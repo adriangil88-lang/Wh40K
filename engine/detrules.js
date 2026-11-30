@@ -1088,16 +1088,17 @@ function enhEligible(u, en) {
 }
 async function assignEnhancements(game) {
   for (let p = 0; p < game.players.length; p++) {
-    const det = game.players[p].detachment; if (!det) continue;
-    const d = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); if (!d || !(d.enhancements || []).length) continue;
+    const dets = game.players[p].detachments || (game.players[p].detachment ? [game.players[p].detachment] : []); if (!dets.length) continue;
+    const d = { name: dets.join(' / '), enhancements: dets.flatMap(det => { const r = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return r ? (r.enhancements || []) : []; }) }; if (!d.enhancements.length) continue;
     const mine = game.units.filter(u => u.owner === p);
     const used = new Set(mine.filter(u => u.enhancement).map(u => fuzz(u.enhancement.name)));
     let count = mine.filter(u => u.enhancement).length;
-    while (count < MAX_ENH) {
+    const MAXE = (require('./muster').BATTLE_SIZES[String(game.battleSize || '').toUpperCase()] || {}).enhancements ?? MAX_ENH;
+    while (count < MAXE) {
       const opts = [];
       for (const en of d.enhancements) { if (used.has(fuzz(en.name))) continue; const us = mine.filter(u => !u.enhancement && U.alive(u).length && enhEligible(u, en)); if (us.length) opts.push({ enhancement: en, units: us }); }
       if (!opts.length) break;
-      const pick = await game.ask('assignEnhancement', p, { detachment: d.name, options: opts, remaining: MAX_ENH - count }, () => null);
+      const pick = await game.ask('assignEnhancement', p, { detachment: d.name, options: opts, remaining: MAXE - count }, () => null);
       if (!pick || !pick.enhancement || !pick.unit) break;
       const o = opts.find(x => fuzz(x.enhancement.name) === fuzz(pick.enhancement.name || pick.enhancement)); if (!o || !o.units.includes(pick.unit)) break;
       pick.unit.enhancement = { detachment: d.name, name: o.enhancement.name }; used.add(fuzz(o.enhancement.name)); count++;
@@ -1174,7 +1175,7 @@ RULES[norm('Hexwarp Thrallband')] = {
 };
 function install(game) {
   if (game._detInstalled) return; game._detInstalled = true;
-  game.players.forEach((pl, p) => { const r = RULES[norm(pl.detachment)]; if (r) r.install(game, p); });
+  game.players.forEach((pl, p) => { (pl.detachments || [pl.detachment]).forEach(dn => { const r = RULES[norm(dn)]; if (r) r.install(game, p); }); });
   game.on('startOfBattle', async () => { await assignEnhancements(game); installEnhancements(game); });
 }
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }

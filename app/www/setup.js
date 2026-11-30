@@ -51,8 +51,10 @@
       const paint = (e, name) => { const i = thumbIdx(name); if (i < 0) { e.textContent = String(name).split(/\s+/).slice(0, 2).map(w => w[0]).join(''); return; } const s = Math.floor(i / 64), j = i % 64; e.style.backgroundImage = `url(thumbs/t${String(s).padStart(3, '0')}.jpg)`; e.style.backgroundSize = '800% 800%'; e.style.backgroundPosition = `${(j % 8) / 7 * 100}% ${Math.floor(j / 8) / 7 * 100}%`; };
       const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList() : [];
       let META = []; try { META = await (await fetch('data/detachment_meta.json')).json(); } catch (e) { }
+      let DPC = {}; try { DPC = await (await fetch('data/detachment_dp.json')).json(); } catch (e) { }
+      const dpOf = d => DPC[d.detachment] ?? 2;
       const metaOf = d => META.find(m => m.detachment === d.detachment && (m.faction || '') === (d.faction || '')) || META.find(m => m.detachment === d.detachment);
-      const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) : false; });
+      const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPC[d.detachment] != null) : false; });
       const S = { layout: 'random', size: 'STRIKE FORCE', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
       const sheet = n => D.find(u => u.name === n) || {};
       const pts = L => L.reduce((s, x) => s + (sheet(x.name).points || 0), 0);
@@ -61,33 +63,37 @@
       const factionOf = p => S.fac[p] || facs[0];
       const kwOf = n => (sheet(n).keywords || []).map(k => String(k).toUpperCase());
       const limitOf = n => (UNIT_LIMIT[S.size] || 3) * ((kwOf(n).includes('BATTLELINE') || kwOf(n).includes('DEDICATED TRANSPORT')) ? 2 : 1);
-      const detOf = p => S.det[p] == null ? null : DL[S.det[p]];
-      const ensureDet = p => { const f = factionOf(p), ok = detsFor(f); if (S.det[p] == null || !ok.includes(DL[S.det[p]])) S.det[p] = ok.length ? DL.indexOf(ok[Math.floor(Math.random() * ok.length)]) : null; };
+      const DPB = () => (M && M.BATTLE_SIZES && M.BATTLE_SIZES[S.size] ? M.BATTLE_SIZES[S.size].dp : 2);
+      const dpSum = p => (S.det[p] || []).reduce((t, i) => t + dpOf(DL[i]), 0);
+      const detAll = p => (S.det[p] || []).map(i => DL[i]);
+      const detOf = p => detAll(p)[0] || null;
+      const ensureDet = p => { const f = factionOf(p), ok = detsFor(f); S.det[p] = (Array.isArray(S.det[p]) ? S.det[p] : []).filter(i => ok.includes(DL[i])); if (!S.det[p].length && ok.length) S.det[p] = [DL.indexOf(ok[Math.floor(Math.random() * ok.length)])]; };
+      const randomDets = p => { const ok = detsFor(factionOf(p)); if (!ok.length) { S.det[p] = []; return; } const first = ok[Math.floor(Math.random() * ok.length)]; S.det[p] = [DL.indexOf(first)]; let left = DPB() - dpOf(first); const pool = ok.filter(d => d !== first && dpOf(d) <= left).sort(() => Math.random() - .5); for (const d of pool) { if (dpOf(d) <= left && Math.random() < .6) { S.det[p].push(DL.indexOf(d)); left -= dpOf(d); } } };
       const armyFaction = p => SMCH.includes(factionOf(p)) ? 'ADEPTUS ASTARTES' : String(factionOf(p)).toUpperCase();   // los capítulos son ejércitos ADEPTUS ASTARTES
       const poolFor = p => poolOf(factionOf(p), S.allies[p]);
       const validate = p => {
         const L = S.lists[p], errs = []; if (!L.length) return { errs: ['Añade al menos una unidad.'], pts: 0 };
         const P = pts(L), cap = SIZES[S.size]; if (P > cap) errs.push(`Suma ${P} pts; el máximo de ${S.size} es ${cap}.`);
-        if (!detOf(p)) errs.push('Elige un destacamento.');
+        if (!detOf(p)) errs.push('Elige un destacamento.'); else { const tot = dpSum(p), dpb = DPB(); if (tot > dpb && detAll(p).length > 1) errs.push(`Destacamentos: ${tot} DP; el máximo de ${S.size} es ${dpb} DP (solo puedes superar el máximo con un único destacamento).`); }
         const by = {}; L.forEach(x => { by[x.name] = (by[x.name] || 0) + 1; });
         for (const [n, c] of Object.entries(by)) { const lim = limitOf(n); if (c > lim) errs.push(`${n}: ${c} unidades iguales; el límite es ${lim}.`); if (kwOf(n).includes('EPIC HERO') && c > 1) errs.push(`${n}: es un EPIC HERO y solo puede incluirse una vez.`); }
         const pool = new Set(poolFor(p).map(u => u.name)); L.forEach(x => { if (!pool.has(x.name)) errs.push(`${x.name} no pertenece a ${factionOf(p)}.`); });
         if (!L.some(x => kwOf(x.name).includes('CHARACTER'))) errs.push('El ejército necesita al menos un personaje (CHARACTER) como Warlord.');
-        if (M && M.validateDetachmentReq && detOf(p)) { const ro = L.map(x => ({ name: x.name, warlord: !!x.warlord })); if (!ro.some(x => x.warlord)) { const c = ro.find(x => kwOf(x.name).includes('CHARACTER')); if (c) c.warlord = true; } M.validateDetachmentReq(detOf(p), ro).errors.forEach(e => errs.push(e)); }
+        if (M && M.validateDetachmentReq && detOf(p)) { const ro = L.map(x => ({ name: x.name, warlord: !!x.warlord })); if (!ro.some(x => x.warlord)) { const c = ro.find(x => kwOf(x.name).includes('CHARACTER')); if (c) c.warlord = true; } detAll(p).forEach(dd => M.validateDetachmentReq(dd, ro).errors.forEach(e => errs.push(e))); }
         if (M && M.validateArmy) { try { M.validateArmy(L.map(x => ({ name: x.name })), S.size, D, { faction: armyFaction(p) }).errors.forEach(e => errs.push(e)); } catch (e) { } }
         return { errs: [...new Set(errs)], pts: P };
       };
       const validate_ = (p, L) => { const keep = S.lists[p]; S.lists[p] = L; const r = validate(p).errs; S.lists[p] = keep; return r; };
       // Ejército al azar: solo fichas de la facción del destacamento elegido, respetando límites de unidad, EPIC HERO único, tope de puntos y Muster Armies; se reintenta hasta que la validación no da avisos
       const randomArmy = p => {
-        ensureDet(p); const cap = SIZES[S.size], pool = poolOf(factionOf(p), false).filter(u => u.points > 0 && u.points <= cap), pick = a => a[Math.floor(Math.random() * a.length)];
+        randomDets(p); const cap = SIZES[S.size], pool = poolOf(factionOf(p), false).filter(u => u.points > 0 && u.points <= cap), pick = a => a[Math.floor(Math.random() * a.length)];
         const chars = pool.filter(u => (u.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')); let best = { L: [], P: 0, bad: 1e9 };
         if (!chars.length) { S.lists[p] = []; return; }
         for (let t = 0; t < 60; t++) {
           const L = [], cnt = {}; let P = 0;
           const tryAdd = u => { const lim = (UNIT_LIMIT[S.size] || 3) * (((u.keywords || []).map(k => String(k).toUpperCase()).some(k => k === 'BATTLELINE' || k === 'DEDICATED TRANSPORT')) ? 2 : 1), epic = (u.keywords || []).map(k => String(k).toUpperCase()).includes('EPIC HERO');
             if ((cnt[u.name] || 0) >= (epic ? 1 : lim) || P + u.points > cap) return false; cnt[u.name] = (cnt[u.name] || 0) + 1; P += u.points; L.push({ name: u.name, count: allowed(u)[0] || 1 }); return true; };
-          const req = (() => { const m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\]/i.exec(JSON.stringify(detOf(p) || {})); return m ? pool.filter(u => [m[1], m[2]].map(x => x.toUpperCase()).includes(u.name.toUpperCase())) : []; })();
+          const req = (() => { const m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\]/i.exec(JSON.stringify(detAll(p))); return m ? pool.filter(u => [m[1], m[2]].map(x => x.toUpperCase()).includes(u.name.toUpperCase())) : []; })();
           if (req.length) { const r = pick(req); tryAdd(r); L[0].warlord = true; } else tryAdd(pick(chars)); for (let i = 0; i < 160 && P < cap - 30; i++) tryAdd(pick(pool));
           const bad = validate_(p, L).length; if (bad < best.bad || (bad === best.bad && P > best.P)) best = { L, P, bad }; if (!bad && P >= cap * 0.9) break;
         }
@@ -116,7 +122,10 @@
         body.appendChild(el('label', '', 'Facción'));
         const chips = el('div', 'ws-chips'); facs.forEach(x => { const b = el('button', 'ws-chip', x); b.setAttribute('aria-pressed', x === f); b.onclick = () => { if (S.fac[p] !== x) { S.fac[p] = x; S.lists[p] = []; S.det[p] = null; S.allies[p] = false; } render(); }; chips.appendChild(b); }); body.appendChild(chips);
         ensureDet(p); const dets = detsFor(f);
-        body.appendChild(el('label', '', `Destacamento (${dets.length} para ${f})`)); const ds = el('select'); dets.forEach(d => ds.add(new Option(d.detachment, DL.indexOf(d)))); if (S.det[p] != null) ds.value = S.det[p]; ds.onchange = () => { S.det[p] = +ds.value; render(); }; body.appendChild(ds);
+        body.appendChild(el('label', '', `Destacamentos para ${f}: ${dpSum(p)} / ${DPB()} DP`));
+        const dl = el('div'); dl.style.cssText = 'display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto';
+        dets.slice().sort((x, y) => dpOf(y) - dpOf(x) || x.detachment.localeCompare(y.detachment)).forEach(d => { const i = DL.indexOf(d), on = S.det[p].includes(i), r = el('label'); r.style.cssText = 'display:flex;gap:8px;align-items:center;color:#e8e6df'; const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = on;
+          ck.onchange = () => { const cur = S.det[p].filter(j => j !== i); if (ck.checked) cur.push(i); if (cur.length) S.det[p] = cur; render(); }; r.append(ck, document.createTextNode(`${d.detachment} — ${dpOf(d)} DP`)); dl.appendChild(r); }); body.appendChild(dl);
         if (IMPERIUM.has(f) || CHAOS.has(f)) { const ar = el('label', ''); ar.style.cssText = 'display:flex;gap:8px;align-items:center;color:#e8e6df'; const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = S.allies[p]; ck.onchange = () => { S.allies[p] = ck.checked; render(); }; ar.append(ck, document.createTextNode(IMPERIUM.has(f) ? 'Incluir aliados (Imperial Agents, Imperial Knights)' : 'Incluir aliados (Legiones Daemonica, Chaos Knights)')); body.appendChild(ar); }
         const tools = el('div', 'ws-row'); tools.style.margin = '10px 0'; const rb = el('button', 'ws-btn', '🎲 Ejército al azar legal'); rb.onclick = () => { randomArmy(p); render(); }; const cb = el('button', 'ws-btn', 'Vaciar'); cb.onclick = () => { S.lists[p] = []; render(); }; tools.append(rb, cb); body.appendChild(tools);
         if (L.length) { body.appendChild(el('label', '', `Lista (${L.length} unidades)`)); const lc = el('div', 'ws-list');
@@ -144,7 +153,7 @@
           if (errs.length && !confirm('Avisos de composición:\n\n' + errs.join('\n') + '\n\n¿Empezar de todos modos?')) return;
           const lay = S.layout === 'random' ? layouts[Math.floor(Math.random() * layouts.length)] : S.layout;
           root0.remove(); st.remove();
-          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, dets: [0, 1].map(p => detOf(p)) });
+          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, dets: [0, 1].map(p => detAll(p)) });
         };
         bar.appendChild(go);
       };

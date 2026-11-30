@@ -79,7 +79,7 @@ async function offerWindow(game, window, player, ctx) {
   for (const def of game.stratagems) {
     if (!(def.window === window || (def.windows || []).includes(window))) continue;
     if (game.players[player].cp < def.cp) continue;
-    if (def.source === 'catalog' && def.detachment && game.players[player].detachment && String(game.players[player].detachment).toLowerCase() !== String(def.detachment).toLowerCase()) continue;   // estratagemas de destacamento: solo para quien lo usa
+    if (def.source === 'catalog' && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some(x => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;   // estratagemas de destacamento: solo para quien lo usa
     if (def.source === 'catalog' && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
     if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
     if (def.notRound1 && game.round === 1) continue;

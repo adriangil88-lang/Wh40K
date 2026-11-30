@@ -88,9 +88,9 @@ function createGame(init, { W, db, D, ask, notify, stratagems }) {
   const sc = { areas: L.areas, objectives: L.objectives, board: { w: 60, h: 44 } };
   // destacamentos elegidos: reglas (detrules), mejoras y estratagemas del catálogo solo para quien los usa
   let strats = stratagems || W.strat.core;
-  if (!stratagems && init.dets) { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'); const extra = []; init.dets.forEach(d => { if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment)); }); const seen = new Set(); strats = [...W.strat.core, ...extra.filter(x => { const k = x.faction + '|' + x.detachment + '|' + x.name; if (seen.has(k)) return false; seen.add(k); return true; })]; }
+  if (!stratagems && init.dets) { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'); const extra = []; init.dets.forEach(dd => [].concat(dd || []).forEach(d => { if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment)); })); const seen = new Set(); strats = [...W.strat.core, ...extra.filter(x => { const k = x.faction + '|' + x.detachment + '|' + x.name; if (seen.has(k)) return false; seen.add(k); return true; })]; }
   const g = new W.Game({ units, scenario: sc, seed: init.seed, first: init.first, stratagems: strats, maxRounds: init.maxRounds || 5, ask, notify });
-  if (init.size) g.battleSize = init.size; (init.dets || []).forEach((d, p) => { if (d && d.detachment) { g.players[p].detachment = d.detachment; g.players[p].detFaction = d.faction; } });
+  if (init.size) g.battleSize = init.size; (init.dets || []).forEach((dd, p) => { const L = [].concat(dd || []).filter(d => d && d.detachment); if (L.length) { g.players[p].detachment = L[0].detachment; g.players[p].detFaction = L[0].faction; g.players[p].detachments = L.map(d => d.detachment); } });
   W.layouts.attach(g, init.layout, 0);
   const prim = Object.keys(W.M.CARDS).filter(k => W.M.CARDS[k].type === 'primary'); const primary = init.primary && prim.includes(init.primary) ? init.primary : prim[(init.seed >>> 0) % prim.length];
   W.M.install(g, primary); W.S.install(g); g.primaryName = primary; return g;

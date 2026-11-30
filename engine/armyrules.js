@@ -145,7 +145,7 @@ function install(game) {
     }
 
     // DRUKHARI — Kabalite Cartel / Murderous Agenda: «At the start of the first battle round, select one of the Contracts below, then select one unit from your opponent’s army that matches the ‘Contract’ description… At the start of your Command phase, if your Contract unit is destroyed, that Contract is completed and you gain 3 Pain tokens.»
-    if (allHave(game, p, 'DRUKHARI') && /kabalite cartel/i.test(game.players[p].detachment || '')) {
+    if (allHave(game, p, 'DRUKHARI') && /kabalite cartel/i.test((game.players[p].detachments || [game.players[p].detachment || '']).join(' | '))) {
       const CONTRACTS = {
         'Trophy Hunters': { ok: u => U.unitKeywords(u).has('CHARACTER'), abil: 'PRECISION', cond: u => ({ unitIs: u }), done: u => !U.alive(u).length },
         'Sow Fear and Terror': { ok: u => { const k = U.unitKeywords(u); return (k.has('INFANTRY') || k.has('MOUNTED')) && !u.models.every(m => (m.keywords || []).includes('CHARACTER')); }, abil: 'SUSTAINED HITS 1', cond: () => ({ kw: ['INFANTRY', 'MOUNTED'] }), done: u => !U.alive(u).some(m => !(m.keywords || []).includes('CHARACTER')) },
@@ -191,7 +191,7 @@ function install(game) {
     }
 
     // LEAGUES OF VOTANN — Persecution Prospect / Assailed From Every Angle / Guerrilla Adepts (texto: armyrules/detachment_sections_11e.json)
-    if (allHave(game, p, 'LEAGUES OF VOTANN') && /persecution prospect/i.test(game.players[p].detachment || '')) {
+    if (allHave(game, p, 'LEAGUES OF VOTANN') && /persecution prospect/i.test((game.players[p].detachments || [game.players[p].detachment || '']).join(' | '))) {
       const marks = []; // efectos de pinned
       const release = () => { for (const t of game.units) { if (t._assailed && t._assailed.owner === p) delete t._assailed; } for (const e of marks.splice(0)) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } };
       game.on('startOfShooting', async (g, who) => { if (who === p) release(); });   // «until the start of your next Shooting phase»
@@ -392,7 +392,7 @@ function install(game) {
     if (allHave(game, p, 'ADEPTUS CUSTODES')) {
       const kat = u => ((u.sheet && u.sheet.rules && u.sheet.rules.faction) || []).some(a => /^martial ka.tah$/i.test(String(a).trim()));
       const mine = () => game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length);
-      const det = () => game.players[p].detachment || '';
+      const det = () => (game.players[p].detachments || [game.players[p].detachment || '']).join(' | ');
       const push = (u, ops, label, duration, extra) => { const eff = { ops: ops.map(o => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration, turn: game.turn, ...(extra || {}) }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); return eff; };
       const FAV = [[/heralds of the throne/i, 'Conservai'], [/talon sortie/i, 'Calistus'], [/gilded guardians/i, 'Salvus'], [/instruments of the emperor/i, 'Dacatarai'], [/wardens of the dark cells/i, 'Kaptaris'], [/magna imperator/i, 'Rendax']];
       const fav = k => FAV.some(([re, n]) => n === k && re.test(det()));
@@ -699,7 +699,7 @@ function install(game) {
           const ops = [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { oath: true } }];
           // FAQ: detachment de Codex: Space Marines o del Faction Pack y ejército sin unidades de BLACK TEMPLARS/BLOOD ANGELS/DARK ANGELS/DEATHWATCH/SPACE WOLVES → +1 a la tirada de herir también (los detachments de apéndice de capítulo, p. ej. Blade of Ultramar / Spearpoint Task Force, no cuentan)
           const CHAP = ['BLACK TEMPLARS', 'BLOOD ANGELS', 'DARK ANGELS', 'DEATHWATCH', 'SPACE WOLVES'], APP = /blade of ultramar|spearpoint task force/i;
-          if (!APP.test(game.players[p].detachment || '') && !game.units.some(x => x.owner === p && CHAP.some(k => U.unitKeywords(x).has(k)))) ops.push({ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { oath: true } });
+          if (!APP.test((game.players[p].detachments || [game.players[p].detachment || '']).join(' | ')) && !game.units.some(x => x.owner === p && CHAP.some(k => U.unitKeywords(x).has(k)))) ops.push({ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { oath: true } });
           const eff = { ops, target: u, player: p, stratagem: 'Oath of Moment', undo: [], duration: 'nextCommand', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); }
         await g.notify(`Oath of Moment: ${t.name} es tu objetivo de Oath of Moment hasta el inicio de tu próxima fase de Mando.`, p); });   // "friendly ADEPTUS ASTARTES units with this ability" (también embarcadas/en reserva)
       game.on('startOfCommand', async (g, who) => { if (who !== p) return; const opts = Object.keys(DOC).filter(d => !used.has(d)); if (!opts.length || !holders().length) return;
@@ -713,7 +713,7 @@ function install(game) {
         game.players[p].cp += 1; await game.notify('Transhuman Strategist: ganas 1CP (tu WARLORD tiene esta habilidad).', p); });
     }
     // ADEPTA SORORITAS — Righteous Purpose: «In your Command phase, you can select up to 3 ADEPTA SORORITAS units from your army (including units that are embarked within TRANSPORTS), until the start of your next Command phase, those units are Righteous.»
-    if (/righteous purpose/i.test(pl.detachment || '') && allHave(game, p, 'ADEPTA SORORITAS')) {
+    if (/righteous purpose/i.test((pl.detachments || [pl.detachment || '']).join(' | ')) && allHave(game, p, 'ADEPTA SORORITAS')) {
       game.on('startOfCommand', async (g, who) => { if (who !== p) return;
         const opts = game.units.filter(u => u.owner === p && U.alive(u).length && U.unitKeywords(u).has('ADEPTA SORORITAS')); if (!opts.length) return;
         const pick = (await game.ask('righteousPurpose', p, { options: opts, max: 3 }, () => [])) || [];

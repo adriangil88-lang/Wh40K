@@ -9023,6 +9023,138 @@ Your unit can make a [normal move] of up to 6".`,
     }
   });
 
+  // muster.js
+  var require_muster = __commonJS({
+    "muster.js"(exports, module) {
+      "use strict";
+      var BATTLE_SIZES = { INCURSION: { points: 1e3, dp: 2, enhancements: 2, unitLimit: 2 }, "STRIKE FORCE": { points: 2e3, dp: 3, enhancements: 4, unitLimit: 3 } };
+      function validate(list, size, db) {
+        const B = BATTLE_SIZES[size];
+        if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
+        const errors = [], byName = {};
+        let pts = 0;
+        const D = Array.isArray(db) ? db : Object.values(db || {});
+        for (const e of list) {
+          const sheet = D.find((u) => u.name === e.name) || {};
+          const kws = (e.keywords || sheet.keywords || []).map((k) => String(k).toUpperCase());
+          byName[e.name] = byName[e.name] || { n: 0, battleline: kws.includes("BATTLELINE"), transport: kws.includes("DEDICATED TRANSPORT"), epic: kws.includes("EPIC HERO") };
+          byName[e.name].n++;
+          pts += e.points != null ? e.points : sheet.points || 0;
+        }
+        if (pts > B.points) errors.push(`El ej\xE9rcito suma ${pts} puntos y el m\xE1ximo de ${size} es ${B.points}.`);
+        for (const [n, v] of Object.entries(byName)) {
+          const lim = v.epic ? 1 : B.unitLimit * (v.battleline || v.transport ? 2 : 1);
+          if (v.n > lim) errors.push(`${n}: ${v.n} unidades con la misma ficha; el l\xEDmite es ${lim}.`);
+        }
+        return { ok: !errors.length, errors, points: pts, limits: B };
+      }
+      var up = (a) => (a || []).map((k) => String(k).toUpperCase());
+      function validateArmy(list, size, db, ctx = {}) {
+        const D = Array.isArray(db) ? db : Object.values(db || {}), errors = [], F = String(ctx.faction || "").toUpperCase();
+        const info = list.map((e) => {
+          const sh = D.find((u) => u.name === e.name) || {};
+          const fk = up(sh.faction_keywords), kk = up(e.keywords || sh.keywords), all = fk.concat(kk).join("|");
+          return { e, fk, kk, all, pts: e.points != null ? e.points : sh.points || 0, has: (k) => fk.includes(k) || kk.includes(k) || new RegExp("(^|[^A-Z])" + k + "([^A-Z]|$)").test(all) };
+        });
+        const cap = { INCURSION: 250, "STRIKE FORCE": 500, ONSLAUGHT: 750 }[String(size).toUpperCase()];
+        const unal = info.filter((i) => i.fk.includes("UNALIGNED FORCES"));
+        const unCap = { INCURSION: 250, "STRIKE FORCE": 500, ONSLAUGHT: 1e3 }[String(size).toUpperCase()];
+        if (unCap != null && unal.reduce((s, i) => s + i.pts, 0) > unCap) errors.push(`Unaligned Forces: m\xE1ximo ${unCap} pts combinados en ${size} (llevas ${unal.reduce((s, i) => s + i.pts, 0)}).`);
+        for (const i of unal) if (i.e.warlord) errors.push(`${i.e.name}: un modelo Unaligned Forces no puede ser tu WARLORD.`);
+        const foreign = info.filter((i) => !i.fk.includes(F) && !i.fk.includes("UNALIGNED FORCES"));
+        const noWE = (arr, why) => arr.forEach((i) => {
+          if (i.e.warlord) errors.push(`${i.e.name}: ${why} no puede ser tu WARLORD.`);
+          if (i.e.enhancement) errors.push(`${i.e.name}: ${why} no puede recibir Mejoras.`);
+        });
+        if (["SCINTILLATING LEGIONS", "PLAGUE LEGIONS", "LEGIONS OF EXCESS", "BLOOD LEGIONS", "ANATHEMA PSYKANA", "HARLEQUINS", "YNNARI"].includes(F)) errors.push(`No puedes seleccionar ${F} como Facci\xF3n del Ej\xE9rcito.`);
+        for (const i of info) if (i.fk.includes("ANATHEMA PSYKANA") || i.has("ANATHEMA PSYKANA")) {
+          if (i.e.warlord) errors.push(`${i.e.name}: un modelo ANATHEMA PSYKANA no puede ser tu WARLORD.`);
+        }
+        const ex = foreign.filter((i) => !(F === "ADEPTUS CUSTODES" && i.has("ANATHEMA PSYKANA")) && !(F === "ASURYANI" && i.has("HARLEQUINS")) && !(F === "AELDARI" && i.has("HARLEQUINS")));
+        const allHas = (k) => info.length > 0 && info.every((i) => i.has(k));
+        const knights = (kind, army, big, small, n) => {
+          const ex2 = ex.filter((i) => i.has(kind));
+          if (!ex2.length) return;
+          if (F === kind) return;
+          if (!allHas(army)) {
+            errors.push(`${kind === "IMPERIAL KNIGHTS" ? "Freeblades" : "Dreadblades"}: todos los modelos del ej\xE9rcito deben tener la palabra clave ${army}.`);
+            return;
+          }
+          const t = ex2.filter((i) => i.has("TITANIC") && i.has(kind)), a = ex2.filter((i) => i.has(small));
+          if (ex2.length !== t.length + a.length) errors.push(`${kind}: solo se permite 1 modelo TITANIC ${kind} o hasta 3 ${small}.`);
+          if (t.length > 1 || a.length > 3 || t.length && a.length) errors.push(`${kind === "IMPERIAL KNIGHTS" ? "Freeblades" : "Dreadblades"}: puedes incluir 1 modelo TITANIC ${kind} o hasta 3 ${small}, no ambos ni m\xE1s.`);
+          noWE(ex2, kind === "IMPERIAL KNIGHTS" ? "Freeblades" : "Dreadblades");
+        };
+        knights("IMPERIAL KNIGHTS", "IMPERIUM", "TITANIC", "ARMIGER");
+        knights("CHAOS KNIGHTS", "CHAOS", "TITANIC", "WAR DOG");
+        const ld = ex.filter((i) => i.has("LEGIONES DAEMONICA"));
+        if (ld.length && F !== "LEGIONES DAEMONICA") {
+          if (!info.filter((i) => !i.has("LEGIONES DAEMONICA")).every((i) => i.has("CHAOS KNIGHTS") || i.has("HERETIC ASTARTES"))) errors.push("Daemonic Pact: todos los modelos del ej\xE9rcito deben tener CHAOS KNIGHTS o HERETIC ASTARTES.");
+          const pts = ld.reduce((s, i) => s + i.pts, 0);
+          if (cap != null && pts > cap) errors.push(`Daemonic Pact: ${pts} puntos de LEGIONES DAEMONICA; el m\xE1ximo es ${cap}.`);
+          noWE(ld, "Daemonic Pact");
+          for (const g of ["KHORNE", "TZEENTCH", "NURGLE", "SLAANESH"]) {
+            const n = ld.filter((i) => i.has(g) && !i.has("BATTLELINE")).length, b = ld.filter((i) => i.has(g) && i.has("BATTLELINE")).length;
+            if (n > b) errors.push(`Daemonic Pact: unidades ${g} no BATTLELINE (${n}) superan a las BATTLELINE (${b}).`);
+          }
+        }
+        if (F === "HERETIC ASTARTES") {
+          const OK = ["KHORNE BERZERKERS", "RUBRIC MARINES", "PLAGUE MARINES", "NOISE MARINES"];
+          const cu = foreign.filter((i) => OK.includes(String(i.e.name).toUpperCase()));
+          const pts = cu.reduce((s, i) => s + i.pts, 0);
+          if (cap != null && pts > cap) errors.push(`Cult of the Dark Gods: ${pts} puntos; el m\xE1ximo es ${cap}.`);
+        }
+        const ag = ex.filter((i) => i.has("AGENTS OF THE IMPERIUM"));
+        if (ag.length && F !== "AGENTS OF THE IMPERIUM") {
+          if (!allHas("IMPERIUM")) errors.push("Assigned Agents: todos los modelos del ej\xE9rcito deben tener la palabra clave IMPERIUM.");
+          const L = { INCURSION: [1, 1, 1], "STRIKE FORCE": [2, 2, 1], ONSLAUGHT: [3, 3, 2] }[String(size).toUpperCase()] || null;
+          if (L) {
+            const nonT = ag.filter((i) => !i.has("DEDICATED TRANSPORT")), c = (k) => nonT.filter((i) => i.has(k)).length;
+            const r = c("RETINUE"), ch = c("CHARACTER"), rq = c("REQUISITIONED");
+            if (r > L[0]) errors.push(`Assigned Agents: ${r} unidades RETINUE; el m\xE1ximo es ${L[0]}.`);
+            if (ch > L[1]) errors.push(`Assigned Agents: ${ch} unidades CHARACTER; el m\xE1ximo es ${L[1]}.`);
+            if (rq > L[2]) errors.push(`Assigned Agents: ${rq} unidades REQUISITIONED; el m\xE1ximo es ${L[2]}.`);
+          }
+        }
+        return { ok: !errors.length, errors };
+      }
+      function validateRoster(roster, size, db, ctx = {}) {
+        const B = BATTLE_SIZES[String(size).toUpperCase()] || BATTLE_SIZES[size], errors = [], D = Array.isArray(db) ? db : Object.values(db || {}), F = String(ctx.faction || "").toUpperCase();
+        const sh = (e) => D.find((u) => u.name === e.name) || {}, kw = (e) => (e.keywords || sh(e).keywords || []).map((k) => String(k).toUpperCase()), fk = (e) => (e.faction_keywords || sh(e).faction_keywords || []).map((k) => String(k).toUpperCase());
+        if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
+        const enh = roster.filter((e) => e.enhancement), names = {};
+        const counted = enh.filter((e) => !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
+        if (counted.length > B.enhancements) errors.push(`${counted.length} mejoras; el l\xEDmite de ${size} es ${B.enhancements}.`);
+        const seen = {};
+        for (const e of enh) {
+          const n = e.enhancement.name, up2 = !!e.enhancement.upgrade;
+          seen[n] = (seen[n] || 0) + 1;
+          if (!up2 && seen[n] > 1) errors.push(`La mejora \xAB${n}\xBB no puede repetirse.`);
+          if (up2 && seen[n] > 3) errors.push(`La Upgrade \xAB${n}\xBB no puede incluirse m\xE1s de 3 veces.`);
+          if (kw(e).includes("EPIC HERO")) errors.push(`${e.name}: un EPIC HERO no puede recibir mejoras.`);
+          else if (!up2 && !kw(e).includes("CHARACTER")) errors.push(`${e.name}: solo una unidad CHARACTER puede recibir mejoras (salvo Upgrade).`);
+        }
+        const w = roster.filter((e) => e.warlord);
+        if (w.length !== 1) errors.push("Debe haber exactamente una unidad como tu WARLORD.");
+        for (const e of w) {
+          if (!kw(e).includes("CHARACTER")) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`);
+          if (F && !fk(e).includes(F) && !(F === "ADEPTUS ASTARTES" && fk(e).includes("ADEPTUS ASTARTES"))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facci\xF3n (${F}).`);
+        }
+        return { ok: !errors.length, errors };
+      }
+      function validateDetachmentReq(detachment, roster) {
+        const t = JSON.stringify(detachment || {}), m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\] in your army, and one of those models must be your(?:\s|\\n)*\[WARLORD\]/i.exec(t);
+        if (!m) return { ok: true, errors: [] };
+        const need = [m[1], m[2]].map((x) => x.toUpperCase()), has = roster.filter((e) => need.includes(String(e.name).toUpperCase()));
+        const errors = [];
+        if (!has.length) errors.push(`Este destacamento exige incluir ${m[1]} y/o ${m[2]}.`);
+        else if (!has.some((e) => e.warlord)) errors.push(`Uno de ${m[1]}/${m[2]} debe ser tu WARLORD.`);
+        return { ok: !errors.length, errors };
+      }
+      module.exports = { BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+    }
+  });
+
   // detrules.js
   var require_detrules = __commonJS({
     "detrules.js"(exports, module) {
@@ -11133,14 +11265,18 @@ Your unit can make a [normal move] of up to 6".`,
       }
       async function assignEnhancements(game) {
         for (let p = 0; p < game.players.length; p++) {
-          const det = game.players[p].detachment;
-          if (!det) continue;
-          const d = require_detachments_raw().find((x) => fuzz(x.name) === fuzz(det));
-          if (!d || !(d.enhancements || []).length) continue;
+          const dets = game.players[p].detachments || (game.players[p].detachment ? [game.players[p].detachment] : []);
+          if (!dets.length) continue;
+          const d = { name: dets.join(" / "), enhancements: dets.flatMap((det) => {
+            const r = require_detachments_raw().find((x) => fuzz(x.name) === fuzz(det));
+            return r ? r.enhancements || [] : [];
+          }) };
+          if (!d.enhancements.length) continue;
           const mine = game.units.filter((u) => u.owner === p);
           const used = new Set(mine.filter((u) => u.enhancement).map((u) => fuzz(u.enhancement.name)));
           let count = mine.filter((u) => u.enhancement).length;
-          while (count < MAX_ENH) {
+          const MAXE = (require_muster().BATTLE_SIZES[String(game.battleSize || "").toUpperCase()] || {}).enhancements ?? MAX_ENH;
+          while (count < MAXE) {
             const opts = [];
             for (const en of d.enhancements) {
               if (used.has(fuzz(en.name))) continue;
@@ -11148,7 +11284,7 @@ Your unit can make a [normal move] of up to 6".`,
               if (us.length) opts.push({ enhancement: en, units: us });
             }
             if (!opts.length) break;
-            const pick = await game.ask("assignEnhancement", p, { detachment: d.name, options: opts, remaining: MAX_ENH - count }, () => null);
+            const pick = await game.ask("assignEnhancement", p, { detachment: d.name, options: opts, remaining: MAXE - count }, () => null);
             if (!pick || !pick.enhancement || !pick.unit) break;
             const o = opts.find((x) => fuzz(x.enhancement.name) === fuzz(pick.enhancement.name || pick.enhancement));
             if (!o || !o.units.includes(pick.unit)) break;
@@ -11295,8 +11431,10 @@ Your unit can make a [normal move] of up to 6".`,
         if (game._detInstalled) return;
         game._detInstalled = true;
         game.players.forEach((pl, p) => {
-          const r = RULES[norm(pl.detachment)];
-          if (r) r.install(game, p);
+          (pl.detachments || [pl.detachment]).forEach((dn) => {
+            const r = RULES[norm(dn)];
+            if (r) r.install(game, p);
+          });
         });
         game.on("startOfBattle", async () => {
           await assignEnhancements(game);
@@ -12146,7 +12284,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               if (d >= 4) await gain("Pain Adept");
             });
           }
-          if (allHave(game, p, "DRUKHARI") && /kabalite cartel/i.test(game.players[p].detachment || "")) {
+          if (allHave(game, p, "DRUKHARI") && /kabalite cartel/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | "))) {
             const CONTRACTS = {
               "Trophy Hunters": { ok: (u) => U.unitKeywords(u).has("CHARACTER"), abil: "PRECISION", cond: (u) => ({ unitIs: u }), done: (u) => !U.alive(u).length },
               "Sow Fear and Terror": { ok: (u) => {
@@ -12253,7 +12391,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               return out;
             };
           }
-          if (allHave(game, p, "LEAGUES OF VOTANN") && /persecution prospect/i.test(game.players[p].detachment || "")) {
+          if (allHave(game, p, "LEAGUES OF VOTANN") && /persecution prospect/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | "))) {
             const marks = [];
             const release = () => {
               for (const t of game.units) {
@@ -12824,7 +12962,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           if (allHave(game, p, "ADEPTUS CUSTODES")) {
             const kat = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => /^martial ka.tah$/i.test(String(a).trim()));
             const mine = () => game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length);
-            const det = () => game.players[p].detachment || "";
+            const det = () => (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ");
             const push = (u, ops, label, duration, extra) => {
               const eff = { ops: ops.map((o) => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration, turn: game.turn, ...extra || {} };
               game.activeEffects = game.activeEffects || [];
@@ -13595,7 +13733,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
                 }
                 const ops = [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { oath: true } }];
                 const CHAP = ["BLACK TEMPLARS", "BLOOD ANGELS", "DARK ANGELS", "DEATHWATCH", "SPACE WOLVES"], APP = /blade of ultramar|spearpoint task force/i;
-                if (!APP.test(game.players[p].detachment || "") && !game.units.some((x) => x.owner === p && CHAP.some((k) => U.unitKeywords(x).has(k)))) ops.push({ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { oath: true } });
+                if (!APP.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) && !game.units.some((x) => x.owner === p && CHAP.some((k) => U.unitKeywords(x).has(k)))) ops.push({ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { oath: true } });
                 const eff = { ops, target: u, player: p, stratagem: "Oath of Moment", undo: [], duration: "nextCommand", turn: game.turn };
                 game.activeEffects = game.activeEffects || [];
                 game.activeEffects.push(eff);
@@ -13638,7 +13776,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               await game.notify("Transhuman Strategist: ganas 1CP (tu WARLORD tiene esta habilidad).", p);
             });
           }
-          if (/righteous purpose/i.test(pl.detachment || "") && allHave(game, p, "ADEPTA SORORITAS")) {
+          if (/righteous purpose/i.test((pl.detachments || [pl.detachment || ""]).join(" | ")) && allHave(game, p, "ADEPTA SORORITAS")) {
             game.on("startOfCommand", async (g, who) => {
               if (who !== p) return;
               const opts = game.units.filter((u) => u.owner === p && U.alive(u).length && U.unitKeywords(u).has("ADEPTA SORORITAS"));
@@ -26480,7 +26618,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         for (const def of game.stratagems) {
           if (!(def.window === window || (def.windows || []).includes(window))) continue;
           if (game.players[player].cp < def.cp) continue;
-          if (def.source === "catalog" && def.detachment && game.players[player].detachment && String(game.players[player].detachment).toLowerCase() !== String(def.detachment).toLowerCase()) continue;
+          if (def.source === "catalog" && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some((x) => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;
           if (def.source === "catalog" && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
           if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
           if (def.notRound1 && game.round === 1) continue;
@@ -32542,138 +32680,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         return L;
       }
       module.exports = { inTerritory, objectivesOf, LAYOUTS, SHAPES, inZone, modelWithin, attach, pip };
-    }
-  });
-
-  // muster.js
-  var require_muster = __commonJS({
-    "muster.js"(exports, module) {
-      "use strict";
-      var BATTLE_SIZES = { INCURSION: { points: 1e3, dp: 2, enhancements: 2, unitLimit: 2 }, "STRIKE FORCE": { points: 2e3, dp: 3, enhancements: 4, unitLimit: 3 } };
-      function validate(list, size, db) {
-        const B = BATTLE_SIZES[size];
-        if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
-        const errors = [], byName = {};
-        let pts = 0;
-        const D = Array.isArray(db) ? db : Object.values(db || {});
-        for (const e of list) {
-          const sheet = D.find((u) => u.name === e.name) || {};
-          const kws = (e.keywords || sheet.keywords || []).map((k) => String(k).toUpperCase());
-          byName[e.name] = byName[e.name] || { n: 0, battleline: kws.includes("BATTLELINE"), transport: kws.includes("DEDICATED TRANSPORT"), epic: kws.includes("EPIC HERO") };
-          byName[e.name].n++;
-          pts += e.points != null ? e.points : sheet.points || 0;
-        }
-        if (pts > B.points) errors.push(`El ej\xE9rcito suma ${pts} puntos y el m\xE1ximo de ${size} es ${B.points}.`);
-        for (const [n, v] of Object.entries(byName)) {
-          const lim = v.epic ? 1 : B.unitLimit * (v.battleline || v.transport ? 2 : 1);
-          if (v.n > lim) errors.push(`${n}: ${v.n} unidades con la misma ficha; el l\xEDmite es ${lim}.`);
-        }
-        return { ok: !errors.length, errors, points: pts, limits: B };
-      }
-      var up = (a) => (a || []).map((k) => String(k).toUpperCase());
-      function validateArmy(list, size, db, ctx = {}) {
-        const D = Array.isArray(db) ? db : Object.values(db || {}), errors = [], F = String(ctx.faction || "").toUpperCase();
-        const info = list.map((e) => {
-          const sh = D.find((u) => u.name === e.name) || {};
-          const fk = up(sh.faction_keywords), kk = up(e.keywords || sh.keywords), all = fk.concat(kk).join("|");
-          return { e, fk, kk, all, pts: e.points != null ? e.points : sh.points || 0, has: (k) => fk.includes(k) || kk.includes(k) || new RegExp("(^|[^A-Z])" + k + "([^A-Z]|$)").test(all) };
-        });
-        const cap = { INCURSION: 250, "STRIKE FORCE": 500, ONSLAUGHT: 750 }[String(size).toUpperCase()];
-        const unal = info.filter((i) => i.fk.includes("UNALIGNED FORCES"));
-        const unCap = { INCURSION: 250, "STRIKE FORCE": 500, ONSLAUGHT: 1e3 }[String(size).toUpperCase()];
-        if (unCap != null && unal.reduce((s, i) => s + i.pts, 0) > unCap) errors.push(`Unaligned Forces: m\xE1ximo ${unCap} pts combinados en ${size} (llevas ${unal.reduce((s, i) => s + i.pts, 0)}).`);
-        for (const i of unal) if (i.e.warlord) errors.push(`${i.e.name}: un modelo Unaligned Forces no puede ser tu WARLORD.`);
-        const foreign = info.filter((i) => !i.fk.includes(F) && !i.fk.includes("UNALIGNED FORCES"));
-        const noWE = (arr, why) => arr.forEach((i) => {
-          if (i.e.warlord) errors.push(`${i.e.name}: ${why} no puede ser tu WARLORD.`);
-          if (i.e.enhancement) errors.push(`${i.e.name}: ${why} no puede recibir Mejoras.`);
-        });
-        if (["SCINTILLATING LEGIONS", "PLAGUE LEGIONS", "LEGIONS OF EXCESS", "BLOOD LEGIONS", "ANATHEMA PSYKANA", "HARLEQUINS", "YNNARI"].includes(F)) errors.push(`No puedes seleccionar ${F} como Facci\xF3n del Ej\xE9rcito.`);
-        for (const i of info) if (i.fk.includes("ANATHEMA PSYKANA") || i.has("ANATHEMA PSYKANA")) {
-          if (i.e.warlord) errors.push(`${i.e.name}: un modelo ANATHEMA PSYKANA no puede ser tu WARLORD.`);
-        }
-        const ex = foreign.filter((i) => !(F === "ADEPTUS CUSTODES" && i.has("ANATHEMA PSYKANA")) && !(F === "ASURYANI" && i.has("HARLEQUINS")) && !(F === "AELDARI" && i.has("HARLEQUINS")));
-        const allHas = (k) => info.length > 0 && info.every((i) => i.has(k));
-        const knights = (kind, army, big, small, n) => {
-          const ex2 = ex.filter((i) => i.has(kind));
-          if (!ex2.length) return;
-          if (F === kind) return;
-          if (!allHas(army)) {
-            errors.push(`${kind === "IMPERIAL KNIGHTS" ? "Freeblades" : "Dreadblades"}: todos los modelos del ej\xE9rcito deben tener la palabra clave ${army}.`);
-            return;
-          }
-          const t = ex2.filter((i) => i.has("TITANIC") && i.has(kind)), a = ex2.filter((i) => i.has(small));
-          if (ex2.length !== t.length + a.length) errors.push(`${kind}: solo se permite 1 modelo TITANIC ${kind} o hasta 3 ${small}.`);
-          if (t.length > 1 || a.length > 3 || t.length && a.length) errors.push(`${kind === "IMPERIAL KNIGHTS" ? "Freeblades" : "Dreadblades"}: puedes incluir 1 modelo TITANIC ${kind} o hasta 3 ${small}, no ambos ni m\xE1s.`);
-          noWE(ex2, kind === "IMPERIAL KNIGHTS" ? "Freeblades" : "Dreadblades");
-        };
-        knights("IMPERIAL KNIGHTS", "IMPERIUM", "TITANIC", "ARMIGER");
-        knights("CHAOS KNIGHTS", "CHAOS", "TITANIC", "WAR DOG");
-        const ld = ex.filter((i) => i.has("LEGIONES DAEMONICA"));
-        if (ld.length && F !== "LEGIONES DAEMONICA") {
-          if (!info.filter((i) => !i.has("LEGIONES DAEMONICA")).every((i) => i.has("CHAOS KNIGHTS") || i.has("HERETIC ASTARTES"))) errors.push("Daemonic Pact: todos los modelos del ej\xE9rcito deben tener CHAOS KNIGHTS o HERETIC ASTARTES.");
-          const pts = ld.reduce((s, i) => s + i.pts, 0);
-          if (cap != null && pts > cap) errors.push(`Daemonic Pact: ${pts} puntos de LEGIONES DAEMONICA; el m\xE1ximo es ${cap}.`);
-          noWE(ld, "Daemonic Pact");
-          for (const g of ["KHORNE", "TZEENTCH", "NURGLE", "SLAANESH"]) {
-            const n = ld.filter((i) => i.has(g) && !i.has("BATTLELINE")).length, b = ld.filter((i) => i.has(g) && i.has("BATTLELINE")).length;
-            if (n > b) errors.push(`Daemonic Pact: unidades ${g} no BATTLELINE (${n}) superan a las BATTLELINE (${b}).`);
-          }
-        }
-        if (F === "HERETIC ASTARTES") {
-          const OK = ["KHORNE BERZERKERS", "RUBRIC MARINES", "PLAGUE MARINES", "NOISE MARINES"];
-          const cu = foreign.filter((i) => OK.includes(String(i.e.name).toUpperCase()));
-          const pts = cu.reduce((s, i) => s + i.pts, 0);
-          if (cap != null && pts > cap) errors.push(`Cult of the Dark Gods: ${pts} puntos; el m\xE1ximo es ${cap}.`);
-        }
-        const ag = ex.filter((i) => i.has("AGENTS OF THE IMPERIUM"));
-        if (ag.length && F !== "AGENTS OF THE IMPERIUM") {
-          if (!allHas("IMPERIUM")) errors.push("Assigned Agents: todos los modelos del ej\xE9rcito deben tener la palabra clave IMPERIUM.");
-          const L = { INCURSION: [1, 1, 1], "STRIKE FORCE": [2, 2, 1], ONSLAUGHT: [3, 3, 2] }[String(size).toUpperCase()] || null;
-          if (L) {
-            const nonT = ag.filter((i) => !i.has("DEDICATED TRANSPORT")), c = (k) => nonT.filter((i) => i.has(k)).length;
-            const r = c("RETINUE"), ch = c("CHARACTER"), rq = c("REQUISITIONED");
-            if (r > L[0]) errors.push(`Assigned Agents: ${r} unidades RETINUE; el m\xE1ximo es ${L[0]}.`);
-            if (ch > L[1]) errors.push(`Assigned Agents: ${ch} unidades CHARACTER; el m\xE1ximo es ${L[1]}.`);
-            if (rq > L[2]) errors.push(`Assigned Agents: ${rq} unidades REQUISITIONED; el m\xE1ximo es ${L[2]}.`);
-          }
-        }
-        return { ok: !errors.length, errors };
-      }
-      function validateRoster(roster, size, db, ctx = {}) {
-        const B = BATTLE_SIZES[String(size).toUpperCase()] || BATTLE_SIZES[size], errors = [], D = Array.isArray(db) ? db : Object.values(db || {}), F = String(ctx.faction || "").toUpperCase();
-        const sh = (e) => D.find((u) => u.name === e.name) || {}, kw = (e) => (e.keywords || sh(e).keywords || []).map((k) => String(k).toUpperCase()), fk = (e) => (e.faction_keywords || sh(e).faction_keywords || []).map((k) => String(k).toUpperCase());
-        if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
-        const enh = roster.filter((e) => e.enhancement), names = {};
-        const counted = enh.filter((e) => !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
-        if (counted.length > B.enhancements) errors.push(`${counted.length} mejoras; el l\xEDmite de ${size} es ${B.enhancements}.`);
-        const seen = {};
-        for (const e of enh) {
-          const n = e.enhancement.name, up2 = !!e.enhancement.upgrade;
-          seen[n] = (seen[n] || 0) + 1;
-          if (!up2 && seen[n] > 1) errors.push(`La mejora \xAB${n}\xBB no puede repetirse.`);
-          if (up2 && seen[n] > 3) errors.push(`La Upgrade \xAB${n}\xBB no puede incluirse m\xE1s de 3 veces.`);
-          if (kw(e).includes("EPIC HERO")) errors.push(`${e.name}: un EPIC HERO no puede recibir mejoras.`);
-          else if (!up2 && !kw(e).includes("CHARACTER")) errors.push(`${e.name}: solo una unidad CHARACTER puede recibir mejoras (salvo Upgrade).`);
-        }
-        const w = roster.filter((e) => e.warlord);
-        if (w.length !== 1) errors.push("Debe haber exactamente una unidad como tu WARLORD.");
-        for (const e of w) {
-          if (!kw(e).includes("CHARACTER")) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`);
-          if (F && !fk(e).includes(F) && !(F === "ADEPTUS ASTARTES" && fk(e).includes("ADEPTUS ASTARTES"))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facci\xF3n (${F}).`);
-        }
-        return { ok: !errors.length, errors };
-      }
-      function validateDetachmentReq(detachment, roster) {
-        const t = JSON.stringify(detachment || {}), m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\] in your army, and one of those models must be your(?:\s|\\n)*\[WARLORD\]/i.exec(t);
-        if (!m) return { ok: true, errors: [] };
-        const need = [m[1], m[2]].map((x) => x.toUpperCase()), has = roster.filter((e) => need.includes(String(e.name).toUpperCase()));
-        const errors = [];
-        if (!has.length) errors.push(`Este destacamento exige incluir ${m[1]} y/o ${m[2]}.`);
-        else if (!has.some((e) => e.warlord)) errors.push(`Uno de ${m[1]}/${m[2]} debe ser tu WARLORD.`);
-        return { ok: !errors.length, errors };
-      }
-      module.exports = { BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
     }
   });
 
@@ -54902,9 +54908,9 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         if (!stratagems && init.dets) {
           const C = require_strat_catalog(), cat = require_stratagems_11e();
           const extra = [];
-          init.dets.forEach((d) => {
+          init.dets.forEach((dd) => [].concat(dd || []).forEach((d) => {
             if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment));
-          });
+          }));
           const seen = /* @__PURE__ */ new Set();
           strats = [...W.strat.core, ...extra.filter((x) => {
             const k = x.faction + "|" + x.detachment + "|" + x.name;
@@ -54915,10 +54921,12 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         }
         const g = new W.Game({ units, scenario: sc, seed: init.seed, first: init.first, stratagems: strats, maxRounds: init.maxRounds || 5, ask, notify });
         if (init.size) g.battleSize = init.size;
-        (init.dets || []).forEach((d, p) => {
-          if (d && d.detachment) {
-            g.players[p].detachment = d.detachment;
-            g.players[p].detFaction = d.faction;
+        (init.dets || []).forEach((dd, p) => {
+          const L2 = [].concat(dd || []).filter((d) => d && d.detachment);
+          if (L2.length) {
+            g.players[p].detachment = L2[0].detachment;
+            g.players[p].detFaction = L2[0].faction;
+            g.players[p].detachments = L2.map((d) => d.detachment);
           }
         });
         W.layouts.attach(g, init.layout, 0);

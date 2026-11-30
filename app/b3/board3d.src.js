@@ -51,6 +51,8 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
       if (!grp.children.length) return null; const bb = new THREE.Box3().setFromObject(grp); grp.userData = { bb }; return grp; })().catch(() => null);
     tmpl.set(ci, pr); return pr;
   }
+  // orientación: cada miniatura mira al modelo enemigo más cercano (solo visual; las reglas de 40K no tienen arcos de frente)
+  function facingOf(u, m) { let best = 1e9, ang = u.owner ? Math.PI / 2 : -Math.PI / 2; for (const v of last) { if (v.owner === u.owner) continue; for (const e of v.models) { if (e.destroyed || e.x == null || e.onBattlefield === false) continue; const d = (e.x - m.x) ** 2 + (e.y - m.y) ** 2; if (d < best) { best = d; ang = Math.atan2(e.x - m.x, e.y - m.y); } } } return ang; }
   let gen = 0;
   async function setUnits(units) {
     last = units; const my = ++gen; dyn.clear();
@@ -58,7 +60,7 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
       for (const m of u.models) { if (m.destroyed || m.x == null || m.onBattlefield === false) continue;
         const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); dyn.add(ring);
         if (T) { const bb = T.userData.bb, sz = new THREE.Vector3(); bb.getSize(sz); const k = (2 * r) / Math.max(sz.x, sz.z, 1e-6) * 1.1, o = T.clone(true); o.scale.setScalar(k);
-          const c = new THREE.Vector3(); bb.getCenter(c); o.position.set(m.x - c.x * k, (m.z || 0) + .12 - bb.min.y * k, m.y - c.z * k); if (m.facing != null) { o.position.set(m.x, o.position.y, m.y); o.rotation.y = -m.facing; const pv = new THREE.Group(); o.position.set(0, 0, 0); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = -m.facing; dyn.add(pv); } else dyn.add(o); }
+          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m); dyn.add(pv); }
         else { const h = Math.max(0.6, Math.min(3, (m.h || 1.2))), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), new THREE.MeshLambertMaterial({ color: team })); c.position.set(m.x, (m.z || 0) + h / 2, m.y); dyn.add(c); } } }
   }
   function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
