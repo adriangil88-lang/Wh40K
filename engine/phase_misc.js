@@ -140,7 +140,7 @@ P.deployArmies = async function (defender) {
     for (let t = 0; t < 8 && !placed; t++) {
       const plan = await this.ask('setUpUnit', p, { unit: u, kind: 'deploy' }, () => null); if (!plan) break;
       const r = this.validateSetUp(u, plan, { each: m => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue' });
-      if (r.ok) { u.location = 'battlefield'; placed = true; } else { if (process.env.NETDBG) console.log('INVALID', r.errors, JSON.stringify(plan).slice(0,200)); await this.notify('Despliegue no válido: ' + r.errors.join('; '), p); }
+      if (r.ok) { u.location = 'battlefield'; placed = true; } else { if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log('INVALID', r.errors, JSON.stringify(plan).slice(0,200)); await this.notify('Despliegue no válido: ' + r.errors.join('; '), p); }
     }
     if (!placed) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); await this.notify(`${u.name} no pudo desplegarse y queda en reservas.`, p); }
     else if (U.unitHas(u, 'TITANIC')) skip[p] = 1;

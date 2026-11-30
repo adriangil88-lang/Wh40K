@@ -1890,7 +1890,7 @@ ${rows.join("\n")}`, player);
               listRaw = s0.slice(0, s0.indexOf(":"));
             } else if (!isListFrag(s0)) listHdr = null;
           }
-          const frag = hdr && /^(?:do not )?have /i.test(s0.replace(/\[|\]/g, "")) ? hdr + ": " + s0 : listHdr && !process.env.NOLIST && isListFrag(s0) ? listRaw + ": " + s0 : s0;
+          const frag = hdr && /^(?:do not )?have /i.test(s0.replace(/\[|\]/g, "")) ? hdr + ": " + s0 : listHdr && !(typeof process !== "undefined" ? process.env : {}).NOLIST && isListFrag(s0) ? listRaw + ": " + s0 : s0;
           const s = frag.replace(/^(?:until the end of the (?:phase|turn),? )/i, (m) => m);
           let done = false;
           {
@@ -25773,7 +25773,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
                 continue;
               }
               if (!parsed.ops.length || parsed.unparsed.length || !parsed.ops.every((o) => STATIC.test(o.k))) {
-                if (process.env.DBGU && a.name === process.env.DBGU) console.log("DBG", JSON.stringify(norm(text)), JSON.stringify(parsed));
+                if ((typeof process !== "undefined" ? process.env : {}).DBGU && a.name === (typeof process !== "undefined" ? process.env : {}).DBGU) console.log("DBG", JSON.stringify(norm(text)), JSON.stringify(parsed));
                 report.skipped.push([u.name, a.name, "unparsed"]);
                 continue;
               }
@@ -27750,7 +27750,11 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           const pick = await this.ask("chooseAbilityInstance", u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]);
           abil[k] = [pick];
         }
-        let skill = w.skill ?? w.BS ?? w.WS, hitMod = 0, atk = { S: w.S, AP: w.AP || 0, D: w.D, wName: w.name, attModel: m, melee, indirectWeapon: !melee && hasAb(w, "INDIRECT FIRE") };
+        const skNum = (v) => {
+          const q = /(\d+)/.exec(String(v ?? ""));
+          return q ? +q[1] : 7;
+        };
+        let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : w.S, AP: w.AP || 0, D: w.D, wName: w.name, attModel: m, melee, indirectWeapon: !melee && hasAb(w, "INDIRECT FIRE") };
         const mv = m.keywords.includes("MONSTER") || m.keywords.includes("VEHICLE");
         let halfRange = false, coverBenefit = false;
         if (!melee) {
@@ -27799,14 +27803,14 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             const ign = await this.ask("psychicIgnore", u.owner, { weapon: w }, () => true);
             if (ign) {
               hitMod = Math.max(0, hitMod);
-              if (skill > w.skill) skill = w.skill;
+              if (skill > skNum(w.skill)) skill = skNum(w.skill);
             }
           }
         } else if (abil.LANCE && this.tf(u).charged && !this.tf(u).noChargeBonus) atk.woundMod = 1;
         if (abil.LANCE && !melee && this.tf(u).charged) atk.woundMod = 1;
         if (u.flags.siegeShieldUnit && o.kind === "closequarters" && this.engagedWith(u).includes(tgt)) {
           hitMod = Math.max(0, hitMod);
-          if (skill > w.skill) skill = w.skill;
+          if (skill > skNum(w.skill)) skill = skNum(w.skill);
         }
         if (abil.MELTA && (!melee && halfRange)) atk.D = typeof w.D === "number" ? w.D + abil.MELTA[0].x : (String(w.D) + "+" + abil.MELTA[0].x).replace(/\+\+|\+-/g, "+");
         if (abil.TORRENT) atk.autoHit = true;
@@ -28946,7 +28950,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               u.location = "battlefield";
               placed = true;
             } else {
-              if (process.env.NETDBG) console.log("INVALID", r.errors, JSON.stringify(plan).slice(0, 200));
+              if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log("INVALID", r.errors, JSON.stringify(plan).slice(0, 200));
               await this.notify("Despliegue no v\xE1lido: " + r.errors.join("; "), p);
             }
           }
@@ -54759,14 +54763,14 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         wrapAsk(localAsk, game) {
           return async (kind, player, pl, def) => {
             const seq = ++this.seq;
-            if (process.env.NETDBG) console.log("enter", this.me, seq, kind, player);
+            if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log("enter", this.me, seq, kind, player);
             const known = this.buf.get(seq);
             let m;
             if (known) m = known;
             else if (player === this.me) {
               const r = await localAsk(kind, player, pl, def);
               const ans = r === void 0 ? def() : r;
-              if (process.env.NETDBG2) {
+              if ((typeof process !== "undefined" ? process.env : {}).NETDBG2) {
                 try {
                   encode(game, pl, ans);
                 } catch (e) {
@@ -54783,7 +54787,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               this.onStatus("ok");
             }
             if (!m) throw new Error("Conexi\xF3n cerrada por el otro jugador");
-            if (process.env.NETDBG) console.log("me", this.me, "seq", seq, kind, player, "h", stateHash(game), m.h);
+            if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log("me", this.me, "seq", seq, kind, player, "h", stateHash(game), m.h);
             if (m.k !== kind || m.p !== player || m.h !== stateHash(game)) {
               const e = new Error(`Desincronizaci\xF3n en la decisi\xF3n #${seq}: local ${kind}/${player}/${stateHash(game)} \xB7 remoto ${m.k}/${m.p}/${m.h}`);
               e.desync = true;

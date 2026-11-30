@@ -60,7 +60,7 @@
         }
         case 'selectUnitToDeploy': return sel('Elige la siguiente unidad a desplegar', pl.units);
         case 'setUpUnit': {
-          const u = pl.unit, ms = W.U.alive(u), step = 2 * Math.max(...ms.map(m => m.r)) + 0.1, per = Math.ceil(Math.sqrt(ms.length));
+          const u = pl.unit, ms = W.U.alive(u), step = 2 * Math.max(...ms.map(m => m.r)) + 0.1; let per = Math.ceil(Math.sqrt(ms.length));
           const pt = await pickPoint(canvas, K, pl.kind === 'deploy' ? `Toca dónde desplegar ${u.name} (dentro de tu zona)` : pl.transport ? `Toca dónde colocar ${u.name} al desembarcar (cerca de ${pl.transport.name})` : `Toca dónde colocar ${u.name} (${pl.kind === 'ingress' ? 'llegada desde reservas: a menos de 6" de un borde y a más de 8" de enemigos' : pl.kind || 'colocación'})`); if (!pt) return null;
           const BW = (getGame() && getGame().scenario && getGame().scenario.board) || { w: 60, h: 44 };
           // ingress sin Deep Strike: la formación se pega al borde más cercano al toque (todo el modelo a ≤ 6" del borde) y se extiende a lo largo de él
@@ -68,10 +68,14 @@
           // desembarco: la formación arranca pegada al modelo del transporte más cercano al toque (hacia el toque) y se extiende en tangente; así queda a la distancia que pide el motor
           const tms = pl.transport ? W.U.alive(pl.transport).filter(x => x.onBattlefield !== false) : [], tm = tms.reduce((b, x) => (!b || Math.hypot(x.x - pt[0], x.y - pt[1]) < Math.hypot(b.x - pt[0], b.y - pt[1]) ? x : b), null);
           const nrm = tm ? (() => { const dx = pt[0] - tm.x, dy = pt[1] - tm.y, L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; })() : null;
-          const cols = Math.min(per, ms.length), rows = Math.ceil(ms.length / per); let ctr = [pt[0], pt[1]];
+          let cols = Math.min(per, ms.length), rows = Math.ceil(ms.length / per); let ctr = [pt[0], pt[1]];
           if (pl.kind === 'deploy' && !tm && edge < 0 && getGame() && getGame().inOwnZone) {   // despliegue: la formación debe quedar entera en tu zona; si el toque la saca, se desplaza al punto válido más cercano
             const G = getGame(), okAt = (cx, cy) => ms.every((m, i) => G.inOwnZone({ x: cx + ((i % per) - (cols - 1) / 2) * step, y: cy + (Math.floor(i / per) - (rows - 1) / 2) * step, r: m.r }, u.owner));
             if (!okAt(ctr[0], ctr[1])) { let best = null, bd = 1e9; for (let dx = -12; dx <= 12; dx += 0.5) for (let dy = -12; dy <= 12; dy += 0.5) { const d = dx * dx + dy * dy; if (d < bd && okAt(pt[0] + dx, pt[1] + dy)) { bd = d; best = [pt[0] + dx, pt[1] + dy]; } } if (best) ctr = best; } }
+          if (pl.kind === 'deploy' && !tm && edge < 0 && getGame() && getGame().validateSetUp) {   // despliegue: si el toque solapa peanas o terreno, se desplaza al punto válido más cercano (en espiral)
+            const G = getGame(), each = m => (G.inOwnZone ? (G.inOwnZone(m, u.owner) ? null : 'x') : null);
+            const test = (cx, cy, pp) => { const cc = Math.min(pp, ms.length), rr = Math.ceil(ms.length / pp); const sv = ms.map(m => ({ x: m.x, y: m.y, z: m.z, rot: m.rot, onBattlefield: m.onBattlefield })), loc = u.location; try { return G.validateSetUp(u, { models: ms.map((m, i) => ({ id: m.id, x: cx + ((i % pp) - (cc - 1) / 2) * step, y: cy + (Math.floor(i / pp) - (rr - 1) / 2) * step })) }, { each }).ok; } catch (e) { return false; } finally { ms.forEach((m, i) => Object.assign(m, sv[i])); u.location = loc; } };
+            if (!test(ctr[0], ctr[1], per)) { const pps = [...new Set([per, per + 1, per - 1, per + 2, per - 2, per + 4, 1, ms.length, Math.ceil(ms.length / 2)])].filter(x => x >= 1 && x <= ms.length); let found = null; for (let rad = 0; rad <= 16 && !found; rad += 0.5) for (let a = 0; a < (rad ? 24 : 1) && !found; a++) for (const pp of pps) { const cx = ctr[0] + Math.cos(a / 24 * 6.2832) * rad, cy = ctr[1] + Math.sin(a / 24 * 6.2832) * rad; if (test(cx, cy, pp)) { found = [cx, cy, pp]; break; } } if (found) { ctr = [found[0], found[1]]; per = found[2]; cols = Math.min(per, ms.length); rows = Math.ceil(ms.length / per); } } }
           const place = (i) => { if (tm && edge < 0) { const off = (tm.r || 1) + r0 + 0.15 + (i % 2) * step, tg = Math.floor(i / 2) * step; return [tm.x + nrm[0] * off - nrm[1] * tg, tm.y + nrm[1] * off + nrm[0] * tg]; }
             if (edge < 0) return [ctr[0] + ((i % per) - (cols - 1) / 2) * step, ctr[1] + (Math.floor(i / per) - (rows - 1) / 2) * step];   // formación centrada en el toque
             const a = (i % 2) * step + r0 + 0.05, b = Math.floor(i / 2) * step;

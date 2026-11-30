@@ -641,7 +641,7 @@ function parseEffect(text) {
     lastStart = curStart; lastEnd = ops.length; curStart = ops.length;
     { const hm = /^(your unit['’]s (?:ranged |melee |torrent )?(?:attacks|weapons)):\s*/i.exec(s0.replace(/\[|\]/g, '')); if (hm) hdr = hm[1]; }
     { const lm = /^(.*?\b(?:can|have)(?: ignore modifiers to(?: your unit['’]s)?)?):\s+\S/i.exec(s0.replace(/\[|\]/g, '')); if (lm && /\b(?:your|enemy|that|this)\b/i.test(lm[1])) { listHdr = lm[1]; listRaw = s0.slice(0, s0.indexOf(':')); } else if (!isListFrag(s0)) listHdr = null; }
-    const frag = hdr && /^(?:do not )?have /i.test(s0.replace(/\[|\]/g, '')) ? hdr + ': ' + s0 : (listHdr && !process.env.NOLIST && isListFrag(s0) ? listRaw + ': ' + s0 : s0);
+    const frag = hdr && /^(?:do not )?have /i.test(s0.replace(/\[|\]/g, '')) ? hdr + ': ' + s0 : (listHdr && !(typeof process !== "undefined" ? process.env : {}).NOLIST && isListFrag(s0) ? listRaw + ': ' + s0 : s0);
     const s = frag.replace(/^(?:until the end of the (?:phase|turn),? )/i, m => m);
     let done = false;
     { const sg = /^(?:in addition, |when doing so, )?if your unit is (riled up|righteous),? (.+?)(?:,? (as well|instead))?\.?$/i.exec(s0.replace(/\[|\]/g, '')); if (sg) { const sub = parseEffect(sg[2]); if (sub.ops.length && !sub.unparsed.length) { if (sg[3] && /instead/i.test(sg[3]) && !sub.ops.some(o => o.cond)) for (let i = lastStart; i < lastEnd; i++) ops[i] = { ...ops[i], notState: sg[1].toLowerCase() }; ops.push(...sub.ops.map(o => ({ ...o, needState: sg[1].toLowerCase() }))); continue; } } }

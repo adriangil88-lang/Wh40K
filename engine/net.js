@@ -40,15 +40,15 @@ class NetSession {
   // Envuelve el askFn local (UI humana o IA) para que lo use el motor
   wrapAsk(localAsk, game) {
     return async (kind, player, pl, def) => {
-      const seq = ++this.seq; if (process.env.NETDBG) console.log('enter', this.me, seq, kind, player); const known = this.buf.get(seq);
+      const seq = ++this.seq; if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log('enter', this.me, seq, kind, player); const known = this.buf.get(seq);
       let m;
       if (known) m = known;                                  // respuesta ya registrada (reproducción o llegada anticipada)
       else if (player === this.me) {
         const r = await localAsk(kind, player, pl, def); const ans = r === undefined ? def() : r;
-        if (process.env.NETDBG2) { try { encode(game, pl, ans); } catch (e) { console.log('ENC FAIL', kind, player, ans && Object.keys(ans), ans && ans.constructor && ans.constructor.name); } } const msg = { t: 'ans', seq, k: kind, p: player, h: stateHash(game), a: encode(game, pl, ans) }; this.buf.set(seq, msg); this.t.send(msg); return ans;
+        if ((typeof process !== "undefined" ? process.env : {}).NETDBG2) { try { encode(game, pl, ans); } catch (e) { console.log('ENC FAIL', kind, player, ans && Object.keys(ans), ans && ans.constructor && ans.constructor.name); } } const msg = { t: 'ans', seq, k: kind, p: player, h: stateHash(game), a: encode(game, pl, ans) }; this.buf.set(seq, msg); this.t.send(msg); return ans;
       } else { this.onStatus('waiting'); m = await this.waitFor(seq); this.onStatus('ok'); }
       if (!m) throw new Error('Conexión cerrada por el otro jugador');
-      if (process.env.NETDBG) console.log('me', this.me, 'seq', seq, kind, player, 'h', stateHash(game), m.h);
+      if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log('me', this.me, 'seq', seq, kind, player, 'h', stateHash(game), m.h);
       if (m.k !== kind || m.p !== player || m.h !== stateHash(game)) { const e = new Error(`Desincronización en la decisión #${seq}: local ${kind}/${player}/${stateHash(game)} · remoto ${m.k}/${m.p}/${m.h}`); e.desync = true; if (this.onDesync) this.onDesync(e); throw e; }
       return decode(game, pl, m.a);
     };

@@ -2,8 +2,8 @@
 (function (root) {
   function modal(build) {
     return new Promise(res => {
-      const bg = document.createElement('div'); bg.style.cssText = 'position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:99;padding:12px';
-      const box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.style.cssText = 'background:#1d2026;color:#e8e6df;border:1px solid #c9a24b;border-radius:10px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:16px;font:16px system-ui';
+      const bg = document.createElement('div'); bg.style.cssText = 'position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:99;padding:0';
+      const box = document.createElement('div'); box.setAttribute('role', 'dialog'); box.style.cssText = 'background:#1d2026;color:#e8e6df;border-top:2px solid #c9a24b;border-radius:14px 14px 0 0;max-width:560px;width:100%;max-height:58vh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);font:16px system-ui;box-shadow:0 -8px 30px #0008';
       bg.appendChild(box); document.body.appendChild(bg);
       const done = v => { bg.remove(); res(v); }; build(box, done);
     });
