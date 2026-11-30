@@ -877,3 +877,6 @@
 
 ## Lote 514
 - detachment_tags.json ampliado con las etiquetas de los Faction Packs oficiales (Necrons, GSC, T'au, Votann, World Eaters, Chaos/Imperial Knights, Sororitas, Custodes, Mechanicus, Blood Angels, AM, Orks, Aeldari, Drukhari). Los PDFs solo traen reglas completas de los destacamentos nuevos; los antiguos del codex no muestran su etiqueta, por lo que las parejas entre nuevo+antiguo solo se aplican donde hay fuente (Dynasty, Hypercrypt, Acrobatic).
+
+## Lote 515
+- Orientación de mallas: comprobadas 20 unidades de muestra con el frente esperado en +Z. Varias infantería salían de lado o de espaldas (Hellblaster, Ork). Heurística por malla (centro de masa de la parte alta frente al centro de la peana) aplicada solo a peanas ≤1.05" y confianza >0.05; vehículos mantienen +Z. No verificable al 100% sin revisar las 8300 mallas.

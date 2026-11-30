@@ -48,7 +48,12 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
     const pr = (async () => { if (!U3p) U3p = fetch(base + 'data/u3d.json').then(r => r.json()).then(d => { U3 = d; }); await U3p; const parts = U3[ci] || [];
       const ps = await Promise.all(parts.map(q => Promise.all([getPiece(q[0]), getTex(q[1])]))), grp = new THREE.Group();
       ps.forEach((p, k) => { if (p[0]) grp.add(mk(p[0], parts[k][2] || null, parts[k][3] || null, p[1])); });
-      if (!grp.children.length) return null; const bb = new THREE.Box3().setFromObject(grp); grp.userData = { bb }; return grp; })().catch(() => null);
+      if (!grp.children.length) return null; const bb = new THREE.Box3().setFromObject(grp);
+      // frente de la miniatura: las poses sostienen armas/cuerpo hacia delante, así que el centro de masa de la parte alta se desplaza respecto al centro de la peana
+      let yaw0 = 0, conf = 0; { const H = bb.max.y - bb.min.y, lo = bb.min.y + .05 * H, hi = bb.min.y + .3 * H; let bx = 0, bz = 0, bn = 0, ux = 0, uz = 0, un = 0;
+        grp.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i += 2) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i); if (y < lo) { bx += x; bz += z; bn++; } else if (y > hi) { ux += x; uz += z; un++; } } });
+        if (bn > 20 && un > 20) { const ox = ux / un - bx / bn, oz = uz / un - bz / bn, sz = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 1e-6); conf = Math.hypot(ox, oz) / sz; if (conf > .05) yaw0 = Math.atan2(ox, oz); } }
+      grp.userData = { bb, yaw0, conf }; return grp; })().catch(() => null);
     tmpl.set(ci, pr); return pr;
   }
   // orientación: cada miniatura mira al modelo enemigo más cercano (solo visual; las reglas de 40K no tienen arcos de frente)
@@ -60,7 +65,7 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
       for (const m of u.models) { if (m.destroyed || m.x == null || m.onBattlefield === false) continue;
         const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); dyn.add(ring);
         if (T) { const bb = T.userData.bb, sz = new THREE.Vector3(); bb.getSize(sz); const k = (2 * r) / Math.max(sz.x, sz.z, 1e-6) * 1.1, o = T.clone(true); o.scale.setScalar(k);
-          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m); dyn.add(pv); }
+          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 ? (T.userData.yaw0 || 0) : 0);   // la corrección de frente solo se aplica a infantería/peanas pequeñas; vehículos y monstruos usan +Z dyn.add(pv); }
         else { const h = Math.max(0.6, Math.min(3, (m.h || 1.2))), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), new THREE.MeshLambertMaterial({ color: team })); c.position.set(m.x, (m.z || 0) + h / 2, m.y); dyn.add(c); } } }
   }
   function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
