@@ -23,7 +23,7 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
     for (const o of L.objectives) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 32), new THREE.MeshLambertMaterial({ color: o.role === 'home0' ? 0xff5555 : o.role === 'home1' ? 0x5588ff : 0xffcc44 })); c.position.set(o.x, 0.06, o.y); stat.add(c); }
   }
   // ---- mallas reales (m/<id>.bin + t/<id>.webp, partes en data/u3d.json por índice de catálogo) ----
-  const base = opts.base || '', pieces = new Map(), texs = new Map(), tmpl = new Map(); let U3 = null, U3p = null, last = [];
+  const base = opts.base || '', pieces = new Map(), texs = new Map(), tmpl = new Map(); let U3 = null, U3p = null, last = []; let MY = {}; fetch(base + 'data/mesh_yaw.json').then(r => r.json()).then(d => { MY = d; }).catch(() => {});
   const inf = u8 => { const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(u8); w.close(); return new Response(ds.readable).arrayBuffer(); };
   async function parse(buf) {
     const dv = new DataView(buf), glen = dv.getUint32(0, true), nv = dv.getUint32(4, true), nt = dv.getUint32(8, true), fl = dv.getUint8(12), hu = fl & 1, big = fl & 2, f = new Float32Array(buf.slice(17, 57));
@@ -53,7 +53,7 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
       let yaw0 = 0, conf = 0; { const H = bb.max.y - bb.min.y, lo = bb.min.y + .05 * H, hi = bb.min.y + .3 * H; let bx = 0, bz = 0, bn = 0, ux = 0, uz = 0, un = 0;
         grp.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i += 2) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i); if (y < lo) { bx += x; bz += z; bn++; } else if (y > hi) { ux += x; uz += z; un++; } } });
         if (bn > 20 && un > 20) { const ox = ux / un - bx / bn, oz = uz / un - bz / bn, sz = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 1e-6); conf = Math.hypot(ox, oz) / sz; if (conf > .05) yaw0 = Math.atan2(ox, oz); } }
-      grp.userData = { bb, yaw0, conf }; return grp; })().catch(() => null);
+      grp.userData = { bb, yaw0, conf, ci }; return grp; })().catch(() => null);
     tmpl.set(ci, pr); return pr;
   }
   // orientación: cada miniatura mira al modelo enemigo más cercano (solo visual; las reglas de 40K no tienen arcos de frente)
@@ -65,7 +65,7 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
       for (const m of u.models) { if (m.destroyed || m.x == null || m.onBattlefield === false) continue;
         const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); dyn.add(ring);
         if (T) { const bb = T.userData.bb, sz = new THREE.Vector3(); bb.getSize(sz); const k = (2 * r) / Math.max(sz.x, sz.z, 1e-6) * 1.1, o = T.clone(true); o.scale.setScalar(k);
-          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 ? (T.userData.yaw0 || 0) : 0);   // la corrección de frente solo se aplica a infantería/peanas pequeñas; vehículos y monstruos usan +Z dyn.add(pv); }
+          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 ? (T.userData.yaw0 || 0) : 0) + (MY[T.userData.ci] || 0) * Math.PI / 2;  dyn.add(pv); }
         else { const h = Math.max(0.6, Math.min(3, (m.h || 1.2))), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), new THREE.MeshLambertMaterial({ color: team })); c.position.set(m.x, (m.z || 0) + h / 2, m.y); dyn.add(c); } } }
   }
   function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
