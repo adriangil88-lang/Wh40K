@@ -867,3 +867,6 @@
 - RESUMEN FINAL WH40K (Lotes 490-494): 55 habilidades pendientes→0 (inst 1847), mecánica Damaged, aproximaciones corregidas (Systematic Vigour, Stars Are Right, Unyielding), tests reforzados (lote474, 493, 494). Suite fails=0, smoke 0 errores, bundle regenerado. Límites documentados: puertas solo estado abierto/cerrado; Vantage Point aproxima tejado por superficie superior. Artefactos NO publicados: esperan autorización del usuario.
 - Lote 508 (interfaz + correcciones críticas): FIX combat.js: BS/WS "3+" se comparaba como cadena (solo impactaba el 6 natural, cobertura perdida) → ahora numérico; Fuerza numérica; FIX process.env en el navegador (el motor no arrancaba en el bundle); nueva interfaz móvil (index/catalogo/play/setup), despliegue con autoajuste de formación, popups como panel inferior.
 - Lote 510: muster.js validateRoster/validateDetachmentReq + unit limit EPIC HERO/DEDICATED TRANSPORT; builder exige requisito de destacamento; 3D con mallas reales (board3d.src.js, m/ t/ u3d.json) y alturas visuales 5"/2".
+
+## Lote 512
+- Muster Armies 25.04: popup de asignación de mejoras (mejora → unidad, "Ninguna" para parar) para el humano y decisión aprendida en la IA. Antes la UI no tenía el caso `assignEnhancement` y nadie recibía mejoras.

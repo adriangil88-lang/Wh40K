@@ -134,6 +134,8 @@ class AI {
         case 'selectBondsman': return self.pick('bondsman', [null].concat(pl.options), o => (o ? o.id || o.name : 'none'), o => (o ? 0.05 : 0));
         case 'selectBondsmanTarget': return self.pick('bondsmanT', pl.options, o => o.id || o.name, o => 0);
         case 'selectDoctrine': return self.pick('doctrine', pl.options, String, o => 0);
+        case 'assignEnhancement': { const all = []; for (const o of pl.options) for (const u of o.units) all.push({ enhancement: o.enhancement, unit: u });
+          const c = self.pick('enhance', [null].concat(all), o => (o ? (o.enhancement.name + '@' + (o.unit.name || o.unit.id)) : 'none'), o => (o ? 0.3 : 0)); return c || null; }
         case 'selectWarlord': return self.pick('warlord', pl.options, o => o.id || o.name, o => 0);
         case 'selectImperative': return self.pick('imperative', pl.options, String, o => 0);
         case 'issueOrder': return self.pick('order', pl.options, String, o => 0);

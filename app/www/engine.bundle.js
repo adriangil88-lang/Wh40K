@@ -29638,6 +29638,12 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
                 return self.pick("bondsmanT", pl.options, (o) => o.id || o.name, (o) => 0);
               case "selectDoctrine":
                 return self.pick("doctrine", pl.options, String, (o) => 0);
+              case "assignEnhancement": {
+                const all = [];
+                for (const o of pl.options) for (const u of o.units) all.push({ enhancement: o.enhancement, unit: u });
+                const c = self.pick("enhance", [null].concat(all), (o) => o ? o.enhancement.name + "@" + (o.unit.name || o.unit.id) : "none", (o) => o ? 0.3 : 0);
+                return c || null;
+              }
               case "selectWarlord":
                 return self.pick("warlord", pl.options, (o) => o.id || o.name, (o) => 0);
               case "selectImperative":

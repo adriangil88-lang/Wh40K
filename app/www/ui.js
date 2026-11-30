@@ -91,6 +91,10 @@
           return { models: ms.map(m => { const q = [m.x + dx, m.y + dy], z = perchZ(W, getGame(), m, q[0], q[1]); return z ? { id: m.id, path: [q], z } : { id: m.id, path: [q] }; }) };
         }
       }
+      if (kind === 'assignEnhancement') {   // Muster Armies 25.04: una mejora por unidad CHARACTER, sin repetir; el jugador elige mejora y unidad
+        const opts = []; for (const o of pl.options) for (const u of o.units) opts.push({ label: `${o.enhancement.name}${o.enhancement.pts != null ? ' (' + o.enhancement.pts + ' pts)' : ''} → ${uname(u)}${o.enhancement.text ? ' — ' + o.enhancement.text : ''}`, value: { enhancement: o.enhancement, unit: u } });
+        return WHPopups.decide({ type: 'one', title: `Mejoras de ${pl.detachment}: asigna una (te quedan ${pl.remaining})`, optional: true, options: opts });
+      }
       if (W.asks.ASKS[kind]) return WHPopups.decide(W.asks.describe(kind, pl));
       return undefined;
     };
