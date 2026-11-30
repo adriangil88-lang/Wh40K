@@ -9050,7 +9050,22 @@ Your unit can make a [normal move] of up to 6".`,
         "Gravis Linebreaker Force": "GRAVIS",
         "Gravis Siege Force": "GRAVIS",
         "Terminator Storm Force": "TERMINATOR",
-        "Ironstorm Spearhead": "IRONSTORM"
+        "Ironstorm Spearhead": "IRONSTORM",
+        "Annihilation Legion": "DYNASTY",
+        "Purestrain Broodswarm": "PURESTRAIN",
+        "Xenocult Masses": "HOSTS",
+        "Auxiliary Cadre": "AUXILIARIES",
+        "Experimental Prototype Cadre": "RETALIATION",
+        "Hearthguard Covenant": "HEARTHGUARD",
+        "Brazen Engines": "ONSLAUGHT",
+        "Hunting Warpack": "WAR DOGS",
+        "Throne-bonded Outriders": "ARMIGERS",
+        "Sacred Champions": "REVEREND",
+        "Might of the Moritoi": "ARMOURY",
+        "Tharanatoi Hammerblow": "LIONS",
+        "Luminen Auto-choir": "DATA-PSALM",
+        "Legacy of Grace": "GRACE",
+        "Wrath of the Doomed": "DOOMED"
       };
     }
   });

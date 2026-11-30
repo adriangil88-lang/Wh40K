@@ -874,3 +874,6 @@
 ## Lote 513
 - Etiquetas únicas de destacamentos (data/detachment_tags.json, confirmadas en Wahapedia y Faction Packs): validación en constructor y en muster.validateDetachmentTags; el ejército al azar las respeta. Cubre Dynasty, Hypercrypt, Acrobatic, Phobos, Doctrines, Tacticus, Gravis, etc.; el resto de facciones no tiene lista completa publicada accesible.
 - Onslaught (3000 pts, 4 DP, 4 mejoras, límite 3): marcado como no oficial en muster.BATTLE_SIZES.
+
+## Lote 514
+- detachment_tags.json ampliado con las etiquetas de los Faction Packs oficiales (Necrons, GSC, T'au, Votann, World Eaters, Chaos/Imperial Knights, Sororitas, Custodes, Mechanicus, Blood Angels, AM, Orks, Aeldari, Drukhari). Los PDFs solo traen reglas completas de los destacamentos nuevos; los antiguos del codex no muestran su etiqueta, por lo que las parejas entre nuevo+antiguo solo se aplican donde hay fuente (Dynasty, Hypercrypt, Acrobatic).
