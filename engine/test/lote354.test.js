@@ -1,0 +1,3 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+const u=R.makeUnit(db,'WARDENS OF ULTRAMAR',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};UA.install(g);
+assert(JSON.stringify(g.unitAbilReport.installed).includes('Second Company Banner'));assert.strictEqual(u.models[0].prof.OC,2);console.log('lote354 ok');

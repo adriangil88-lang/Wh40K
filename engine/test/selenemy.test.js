@@ -1,0 +1,61 @@
+const assert = require('assert'); const E = require('../effects'); const R = require('../roster'); const { Game, strat, U } = require('../index'); const db = R.loadDB();
+(async () => {
+  const a = R.makeUnit(db, 'Intercessor Squad', { owner: 0, count: 5 }), b = R.makeUnit(db, 'Battle Sisters Squad', { owner: 1, count: 10 }), c = R.makeUnit(db, 'Battle Sisters Squad', { owner: 1, count: 10 });
+  a.models.forEach((m, i) => { m.x = 10; m.y = 8 + i * 1.3 }); b.models.forEach((m, i) => { m.x = 18; m.y = 8 + i * 1.3 }); c.models.forEach((m, i) => { m.x = 40; m.y = 8 + i * 1.3 });
+  const msgs = []; const g = new Game({ units: [a, b, c], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 2, stratagems: strat.core, notify: async m => msgs.push(m), ask: async (k, p, pl, d) => d() });
+  for (const u of g.units) u.location = 'battlefield'; g._init = true; g.initDefaults();
+  const r = E.parseEffect('Select one enemy unit within 12" of your unit and roll eight D6: For each 4+, that enemy unit suffers 1 mortal wound.');
+  g.dice.force(4, 4, 4, 1, 1, 1, 1, 1); const before = U.alive(b).length;
+  await E.applyAsync(g, { target: a, player: 0, ops: r.ops, stratagem: 'T', ctx: {} });
+  assert.strictEqual(U.alive(c).length, 10, 'la unidad a 30" no es elegible'); assert(U.alive(b).length < before || b.models.some(m => m.wounds < m.prof.W), 'recibió heridas mortales');
+  const r2 = E.parseEffect('Select one enemy unit (excluding MONSTER / VEHICLE units) within 12" of and visible to your unit: that unit must take a Battle-shock test, subtracting 1 from the result.');
+  g.dice.force(1, 1); await E.applyAsync(g, { target: a, player: 0, ops: r2.ops, stratagem: 'T2', ctx: {} }); assert.strictEqual(b.battleShocked, true, 'test fallado → battle-shock');
+  console.log('selenemy OK');
+})().catch(e => { console.error(e); process.exit(1); });
+(async () => {
+  const E = require('../effects'), R = require('../roster'), { Game, strat, U } = require('../index'); const db = R.loadDB();
+  const a = R.makeUnit(db, 'Intercessor Squad', { owner: 0, count: 5 }), b = R.makeUnit(db, 'Battle Sisters Squad', { owner: 1, count: 10 });
+  a.models.forEach((m, i) => { m.x = 10; m.y = 8 + i * 1.3 }); b.models.forEach((m, i) => { m.x = 14; m.y = 8 + i * 1.3 });
+  const g = new Game({ units: [a, b], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 2, stratagems: strat.core, notify: async () => {}, ask: async (k, p, pl, d) => d() });
+  for (const u of g.units) u.location = 'battlefield'; g._init = true; g.initDefaults();
+  let r = E.parseEffect('Each enemy unit within 12" of and visible to your unit must take a Battle-shock test, subtracting 1 from that test.'); assert.strictEqual(r.unparsed.length, 0);
+  g.dice.force(1, 1); await E.applyAsync(g, { target: a, player: 0, ops: r.ops, stratagem: 'X', ctx: {} }); assert.strictEqual(b.battleShocked, true);
+  r = E.parseEffect('That enemy unit suffers D3+1 mortal wounds.'); assert.strictEqual(r.ops[0].k, 'sel.mortalExpr');
+  console.log('bsArea/mortalExpr OK');
+})().catch(e => { console.error(e); process.exit(1); });
+(async () => {
+  const assert = require('assert'), E = require('../effects'), R = require('../roster'), { Game, strat, U } = require('../index'); const db = R.loadDB();
+  const a = R.makeUnit(db, 'Intercessor Squad', { owner: 0, count: 5 }), b = R.makeUnit(db, 'Battle Sisters Squad', { owner: 1, count: 10 }), c = R.makeUnit(db, 'Battle Sisters Squad', { owner: 1, count: 10 });
+  a.models.forEach((m, i) => { m.x = 10; m.y = 8 + i * 1.3 }); b.models.forEach((m, i) => { m.x = 14; m.y = 8 + i * 1.3 }); c.models.forEach((m, i) => { m.x = 40; m.y = 8 + i * 1.3 });
+  const g = new Game({ units: [a, b, c], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 2, stratagems: strat.core, notify: async () => {}, ask: async (k, p, pl, d) => d() });
+  for (const u of g.units) u.location = 'battlefield'; g._init = true; g.initDefaults();
+  const r = E.parseEffect('Roll one D6 for each enemy unit within 6" of your unit: on a 4+, that enemy unit suffers 3 mortal wounds.'); assert.strictEqual(r.unparsed.length, 0);
+  g.dice.force(5, 6); const w0 = b.models.reduce((s, m) => s + m.wounds, 0), w1 = c.models.reduce((s, m) => s + m.wounds, 0);
+  await E.applyAsync(g, { target: a, player: 0, ops: r.ops, stratagem: 'MWE', ctx: {} });
+  assert(b.models.reduce((s, m) => s + m.wounds, 0) < w0 && U.alive(b).length <= 10, 'unidad a 4" recibe MW'); assert.strictEqual(c.models.reduce((s, m) => s + m.wounds, 0), w1, 'unidad a 30" no');
+  console.log('mwEach OK');
+})().catch(e => { console.error(e); process.exit(1); });
+(async () => {
+  const assert = require('assert'), E = require('../effects'), R = require('../roster'), { Game, strat, U } = require('../index'); const db = R.loadDB();
+  const a = R.makeUnit(db, 'Intercessor Squad', { owner: 0, count: 5 }), b = R.makeUnit(db, 'Battle Sisters Squad', { owner: 1, count: 10 });
+  a.models.forEach((m, i) => { m.x = 10; m.y = 8 + i * 1.3 }); b.models.forEach((m, i) => { m.x = 14; m.y = 8 + i * 1.3 });
+  const g = new Game({ units: [a, b], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 2, stratagems: strat.core, notify: async () => {}, ask: async (k, p, pl, d) => d() });
+  for (const u of g.units) u.location = 'battlefield'; g._init = true; g.initDefaults();
+  const r = E.parseEffect('That enemy unit is marked until the end of the battle. Friendly ADEPTUS ASTARTES units’ attacks that target a marked unit have LETHAL HITS.'); assert.strictEqual(r.unparsed.length, 0);
+  const eff = { target: a, player: 0, ops: r.ops, stratagem: 'MK', ctx: { enemy: b } }; (g.activeEffects ||= []).push(eff);
+  await E.applyAsync(g, eff);
+  const ch = g.activeEffects.find(e => e.target === b && e.ops.some(o => o.k === 'def.atk')); assert(ch, 'estado marcado aplicado al enemigo'); assert.strictEqual(ch.duration, 'battle');
+  console.log('marked OK');
+})().catch(e => { console.error(e); process.exit(1); });
+(async () => {
+  const assert = require('assert'), E = require('../effects'), R = require('../roster'), { Game, strat, U } = require('../index'); const db = R.loadDB();
+  const a = R.makeUnit(db, 'Intercessor Squad', { owner: 0, count: 5 });
+  a.models.forEach((m, i) => { m.x = 10; m.y = 8 + i * 1.3 });
+  const g = new Game({ units: [a], scenario: { areas: [], objectives: [{ x: 50, y: 30, id: 'o1' }], board: { w: 60, h: 44 } }, seed: 2, stratagems: strat.core, notify: async () => {}, ask: async (k, p, pl, d) => d() });
+  for (const u of g.units) u.location = 'battlefield'; g._init = true; g.initDefaults();
+  const r = E.parseEffect('If your unit is within range of an objective marker, until the end of the phase, ranged weapons equipped by models in your unit have the [LETHAL HITS] ability.'); assert.strictEqual(r.unparsed.length, 0);
+  let eff = { target: a, player: 0, ops: r.ops.map(o => ({ ...o })), stratagem: 'PF', ctx: {}, undo: [] }; E.applyOps(g, eff); assert.strictEqual(eff.ops.length, 0, 'lejos del objetivo: sin efecto');
+  g.scenario.objectives[0].x = 10; g.scenario.objectives[0].y = 9;
+  eff = { target: a, player: 0, ops: r.ops.map(o => ({ ...o })), stratagem: 'PF', ctx: {}, undo: [] }; E.applyOps(g, eff); assert.strictEqual(eff.ops.length, 1, 'en alcance: efecto activo');
+  console.log('needObj OK');
+})().catch(e => { console.error(e); process.exit(1); });

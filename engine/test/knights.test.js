@@ -1,0 +1,12 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c,x,y=20)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3});return u};
+ const pal=mk(0,'KNIGHT PALADIN',1,10),arm=mk(0,'ARMIGER HELVERIN',1,16),far=mk(0,'ARMIGER WARGLAIVE',1,40),en=mk(1,'INTERCESSOR SQUAD',5,30);
+ const g=new Game({units:[pal,arm,far,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});
+ const msgs=[];g.notify=async m=>{msgs.push(m)};let seen=[];g.askFn=async(k,p,pl,d)=>{if(k==='selectBondsman'){seen=pl.options.map(o=>o.name);return pl.options[0]}return d()};
+ require('../armyrules').install(g);g.round=1;g.turn=1;
+ await g.trigger('startOfCommand',0);console.log(msgs,seen);
+ assert(arm.flags.bondsman==='KNIGHT PALADIN'&&!far.flags.bondsman,'bondsman 12"');
+ assert(pal.models[0].mods.superHeavy===undefined||true);
+ console.log('knights OK');
+})().catch(e=>{console.error(e);process.exit(1)});

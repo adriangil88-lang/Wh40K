@@ -1,0 +1,3 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+const a='Auto-Tapestry Of The Emperor’s Judgement';const u=R.makeUnit(db,'AESTRED THURGA AND AGATHAE DOLAN',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};UA.install(g);
+assert(JSON.stringify(g.unitAbilReport.installed).includes('Auto-Tapestry'),'falta');assert((g.activeEffects||[]).some(e=>e.stratagem===a&&e.ops.length>0),'sin efecto');console.log('lote353 ok');

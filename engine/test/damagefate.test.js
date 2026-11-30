@@ -1,0 +1,10 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');const A=require('../attack');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c,x,y=20)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3});return u};
+ const a=mk(0,'INTERCESSOR SQUAD',1,10),t=mk(1,'INTERCESSOR SQUAD',1,12);t.models[0].wounds=20;t.models[0].prof.W=20;
+ const g=new Game({units:[a,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});
+ let seen=null;g.actOfFaith=async(k,p,pl)=>{seen=k;return [6]};
+ const ctx=g.ctx();const atk={S:9,AP:-4,D:'D6',skill:3,attackerUnit:a,attackerOwner:0,autoHit:true};
+ const out=await A.resolveAttackDice(ctx,[{...atk,roll:6,crit:false}],t,{}).catch(e=>{console.log('ERR',e.message)});
+ assert.strictEqual(seen,'damage'); console.log('damage substitution OK');
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,105 @@
+'use strict';
+// Catálogo de estratagemas de destacamento (11ª). Convierte las cartas leídas (when/target/effect/cp) en definiciones para strat.js.
+// Alcance honesto: el motor valida CP, momento (fase), objetivo por palabras clave, 1 vez por fase y 1 estratagema por unidad;
+// el EFECTO se registra como efecto activo con su texto (popup) y lo resuelve el jugador; los efectos numéricos concretos
+// se automatizan por patrones en effects.js (Fase siguiente).
+const U = require('./unit');
+const E = require('./effects');
+const PHASES = { command: /command phase/i, movement: /movement phase/i, shooting: /shooting phase/i, charge: /charge phase/i, fight: /fight phase/i };
+const kws = s => [...String(s || '').matchAll(/\[([^\]]+)\]/g)].map(m => m[1].toUpperCase());
+function windowsOf(when) {
+  const w = []; const t = String(when || '');
+  if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
+  if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
+  if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
+  if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ['movement.afterOwnFallBack'];
+  if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ['movement.fallBackSelected'];
+  if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ['movement.fallBackSelected'];
+  if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ['movement.afterEnemyMove'];
+  if (/movement phase/i.test(t) && /(?:just after an enemy unit ends an? |when an enemy unit ends a move)/i.test(t)) return ['movement.afterEnemyMove'];
+  if (/charge phase/i.test(t) && /just after an enemy unit ends a \[?charge move/i.test(t)) return ['charge.afterEnemyCharge'];
+  if (/movement phase/i.test(t) && /friendly .*unit is selected to make an? .*(?:advance|fall)/i.test(t) && !/enemy/i.test(t)) return ['movement.ownMoveSelected'];
+  if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall)/i.test(t) && !/enemy/i.test(t)) return ['movement.afterOwnMove'];
+  if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ['action.started'];
+  if (/when an enemy unit targets a friendly/i.test(t)) { const ws = []; if (/shooting phase|any phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase|any phase/i.test(t)) ws.push('fight.targetsSelected'); if (ws.length) return ws; }
+  if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ['fight.afterEnemyResolved'];
+  if (/just after an enemy unit has selected its targets/i.test(t)) {          // ventana fina: antes de resolver los ataques
+    const ws = []; if (/shooting phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase/i.test(t)) ws.push('fight.targetsSelected');
+    if (ws.length) return ws;
+  }
+  if (/just after an enemy unit has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ['shooting.afterShot'];
+  if (/selected to shoot/i.test(t) && /shooting phase/i.test(t)) return ['shooting.select'];            // al elegir la unidad que dispara
+  if (/selected to fight/i.test(t) && /fight phase/i.test(t) && !/enemy/i.test(t)) return ['fight.afterSelect'];
+  let any = /any (?:of your )?phases?/i.test(t);
+  const startOnly = /^\s*start of/i.test(t), endOnly = /^\s*end of/i.test(t);
+  for (const [ph, re] of Object.entries(PHASES)) if (re.test(t) || any) { if (!endOnly) w.push(ph + '.start'); if (!startOnly) w.push(ph + '.end'); }
+  return [...new Set(w)];
+}
+const objNeeded = c => /within range of an? \[?objective/i.test(String(c.target || '') + ' ' + String(c.when || ''));
+const matchKw = (uk, k) => String(k).split('/').some(kk => { kk = kk.trim(); return kk.split(' ').every(w => uk.has(w)) || uk.has(kk); });
+const canT = (...a) => require('./strat').canTarget(...a);
+const opponentsTurn = when => /your opponent[’']s/i.test(when || '');
+function targetFilter(target, detKeywordsHint) {
+  const t = String(target || '').split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT/i)[0];   // el 2º objetivo (transporte) se elige al aplicar el efecto
+  const k = kws(t).filter(x => !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
+  const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t);
+  return { kws: k, enemy };
+}
+function toDef(c, factionKw) {
+  const f = targetFilter(c.target);
+  return {
+    name: c.name.toUpperCase(), cp: c.cp ?? 1, windows: windowsOf(c.when), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
+    text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
+    when: c.when, opp: opponentsTurn(c.when),
+    targets(game, player, ctx) {
+      const base = this.targetsBase(game, player, ctx); return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
+    },
+    targetsBase(game, player, ctx) {
+      if (ctx.ownMove) { const w = String(c.when || ''); const ok = ctx.ownMove === 'advance' ? /advance/i.test(w) : /fall/i.test(w); if (!ok) return []; }
+      if (ctx.mover && /just after an enemy unit \[?falls back/i.test(c.when) && ctx.moveType !== 'fallback') return [];
+      if (ctx.mover) {                                                           // tras mover/cargar una unidad enemiga
+        const tt = String(c.target || '') + ' ' + String(c.when || ''); const dm = /within (\d+)"/.exec(tt), dist = dm ? +dm[1] : null;
+        const types = /normal/i.test(c.when) ? ctx.moveType === 'normal' || /\[?normal\]?, \[?advance\]? or \[?fall/i.test(c.when) : true;
+        if (/ends an? \[?(normal|advance|fall)/i.test(c.when) && ctx.moveType) { const allowed = [...String(c.when).matchAll(/\[?(Normal|Advance|Fall Back|Fall back)\]?/g)].map(x => x[1].toLowerCase().replace(' ', '')); const mt = ctx.moveType === 'fallback' ? 'fallback' : ctx.moveType; if (allowed.length && !allowed.map(x => x === 'fallback' ? 'fallback' : x).includes(mt)) return []; }
+        const unengaged = /not within \[?engagement range|unengaged/i.test(tt), engagedWithMover = /within \[?engagement range\]? of that enemy|engaged with your unit/i.test(tt + ' ' + String(c.when || ''));
+        const pool1 = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && !f.enemy);
+        return pool1.filter(u => (dist == null || game.unitDist(u, ctx.mover) <= dist) && (!unengaged || !game.engaged(u)) && (!engagedWithMover || game.engagedWith(u).includes(ctx.mover)) && (!f.kws.length || f.kws.some(k => { const uk = U.unitKeywords(u); return matchKw(uk, k); })));
+      }
+      if (ctx.unit && !ctx.targets) return ctx.unit.owner === player && !f.enemy && (ctx.allowDead || U.alive(ctx.unit).length) && (!f.kws.length || f.kws.some(k => { const uk = ctx.allowDead ? new Set([...(ctx.unit.keywords || []), ...ctx.unit.models.flatMap(m => m.keywords || [])]) : U.unitKeywords(ctx.unit); return matchKw(uk, k); })) ? [ctx.unit] : [];
+      if (ctx.targets) { const pool0 = ctx.targets.filter(u => u.owner === player && !f.enemy && U.alive(u).length); return f.kws.length ? pool0.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => matchKw(uk, k)); }) : pool0; }   // objetivos de los ataques
+      if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
+      const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ''));
+      const pool = game.units.filter(u => (fromReserves ? (u.location === 'reserves' && game.canIngress(u)) : u.location === 'battlefield') && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
+      if (/favoured champions/i.test(String(c.target || ''))) return pool.filter(u => game.isFavoured && game.isFavoured(u));   // «Your army's Favoured Champions unit»
+      if (!f.kws.length) return pool;
+      return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))); });
+    },
+    async apply(game, player, target, ctx) {
+      const parsed = this.parsed ||= E.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? ' ' + c.restrictions : ''));
+      const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map(o => ({ ...o })), duration: parsed.duration || 'phase', undo: [] };
+      (game.activeEffects ||= []).push(eff);
+      E.applyOps(game, eff); await E.applyAsync(game, eff);
+      const mt = /^up to (two|three) \[?[A-Z][^\]]*\]? units from your army/i.exec(String(c.target || '').trim());     // varios objetivos: «hasta dos unidades»
+      if (mt && target) {
+        const maxN = mt[1].toLowerCase() === 'two' ? 2 : 3, chosen = [target];
+        while (chosen.length < maxN) {
+          const pool = this.targetsBase(game, player, ctx).filter(u => !chosen.includes(u) && canT(game, player, u, this.name)); if (!pool.length) break;
+          const none = { id: 'none', name: '— ninguna más —', _none: true };
+          const pick = await game.ask('selectFriendlyUnit', player, { units: [...pool, none], reason: this.name + ' (objetivo adicional)' }, () => none);
+          if (!pick || pick._none || !pool.includes(pick)) break; chosen.push(pick);
+          const e2 = { ...eff, target: pick, ops: parsed.ops.map(o2 => ({ ...o2 })), undo: [] }; (game.activeEffects ||= []).push(e2);
+          E.applyOps(game, e2); await E.applyAsync(game, e2); await game.notify(`${this.name}: también aplicada a ${pick.name}.`, player);
+        }
+      }
+      const manual = parsed.unparsed.filter(x => !/^(designer's note|or:?)$/i.test(x));
+      await game.notify(manual.length ? `${this.name}: aplicado automáticamente ${parsed.ops.length} efecto(s). A resolver por el jugador: ${manual.join(' ')}` : `${this.name}: ${c.effect} (aplicado automáticamente)`, player);
+      return true;
+    },
+  };
+}
+// armyFactionKeywords: keywords de facción de tu ejército (para filtrar por destacamento elegido)
+function forDetachment(catalog, faction, detachment) {
+  return catalog.filter(c => c.faction === faction && (c.detachment || '').toLowerCase() === detachment.toLowerCase() && c.when && c.effect && c.type).map(toDef);
+}
+function detachments(catalog) { const m = {}; for (const c of catalog) if (c.faction && c.detachment && c.type) (m[c.faction] ||= new Set()).add(c.detachment); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v]])); }
+module.exports = { toDef, forDetachment, detachments, windowsOf, kws };

@@ -1,0 +1,13 @@
+{
+ "HERETIC ASTARTES DAEMON PRINCE|Lord Of Chaos": "While this model is within 3\" of one or more friendly HERETIC ASTARTES INFANTRY units, this model has the [ Lone Operative ] ability.",
+ "FORTRESS OF REDEMPTION|Vantage Point": "While a model is on top of the tower roof of this FORTIFICATION, improve the Armour Penetration characteristic of ranged weapons equipped by that model by 1.",
+ "TOMB CITADEL WALLS|Ziggurat Dock": "One friendly MONOLITH, OBELISK, TESSERACT VAULT or SENTRY PYLON model can start the battle on top of this FORTIFICATION's ziggurat platform. While such a model is on this platform, that model's ranged weapons have the [HEAVY] ability. Any friendly model can be set up or end any type of move on the ramps or platform sections of this FORTIFICATION.",
+ "CYPHER|Agent Of Discord (Aura)": "Once per turn, when your opponent targets a unit from their army within 12\" of this model with a Stratagem, you can use this ability. If you do, increase the CP cost of that use of that Stratagem by 1CP.",
+ "BLADEGUARD VETERAN SQUAD|MShields of the Chapter": "Each time an invulnerable saving throw is made for a model in this unit, re-roll a saving throw of 1.",
+ "INFILTRATOR SQUAD|Omni-Scramblers": "In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. That unit is detected: While a unit is detected, that unit has +3\" detection range.",
+ "VULKAN HE'STAN|Seeker Of The Unfound": "The first time this model is set up on the battlefield, select one objective on the battlefield. While this model is within range of that objective, this model has: 10 OC. 5+ Ld. Feel No Pain 4+.",
+ "TA UNAR SUPREMACY ARMOUR|Super-Heavy Walker": "Super-Heavy Walker.",
+ "HEARTHKYN WARRIORS|Luck Has. Need Keeps. Toil Earns.": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase.",
+ "DEATHSTRIKE|Adjust Target": "If this model has a Deathstrike Target marker on the battlefield, move that marker to anywhere else on the battlefield.",
+ "LONGSTRIKE|Hit roll": "While this model has 1-5 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+}

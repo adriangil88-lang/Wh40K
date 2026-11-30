@@ -1,0 +1,11 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),T=require('../terrain');const db=R.loadDB();
+const b=R.makeUnit(db,'BASTION',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),foe=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),veh=R.makeUnit(db,'RHINO',{owner:0});
+const g=new Game({units:[b,inf,foe,veh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});
+[b,inf,foe,veh].forEach(u=>{u.location='battlefield';U=u.models.forEach(m=>{m.onBattlefield=true;m.x=20;m.y=20;m.z=0;});});
+const fm=b.models[0];fm.x=20;fm.y=20;fm.z=0;fm.h=6;fm.r=Math.max(fm.r||0,3);
+const put=(u,z)=>{const m=u.models[0];m.x=20;m.y=20;m.z=z;return T.perchError(m,g.units);};
+assert.strictEqual(put(inf,6),null,'infantería amiga puede');
+assert.ok(put(foe,6),'enemigo no puede');
+assert.ok(put(veh,6),'vehículo amigo no puede');
+assert.strictEqual(put(inf,0),null,'a nivel de suelo no aplica');
+console.log('lote187 ok');

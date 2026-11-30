@@ -1,0 +1,11 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit');
+const mk=(det,units,areas)=>{ const g=new Game({units,scenario:{areas:areas||[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]}); g.players[0].detachment=det; g.notify=async()=>{}; g.askFn=async(k,p,pl,d)=>d(); units.forEach(u=>u.location='battlefield'); require('../detrules').install(g); return g; };
+(async()=>{
+  const db=R.loadDB(); const D=Array.isArray(db)?db:Object.values(db); const e=()=>R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});
+  let nec,veh; for(const u of D){try{const x=R.makeUnit(db,u.name,{owner:0,count:1});const k=U.unitKeywords(x);if(!nec&&k.has('NECRONS')&&k.has('INFANTRY'))nec=u.name;if(!veh&&k.has('NECRONS')&&k.has('VEHICLE')&&!k.has('TITANIC'))veh=u.name}catch(e){}}
+  const n=R.makeUnit(db,nec,{owner:0,count:1}), v=R.makeUnit(db,veh,{owner:0,count:1}); let g=mk('Starshatter Arsenal',[n,v,e()]); await g.trigger('startOfBattle'); assert(g.activeEffects.some(x=>x.target===n),'hit obj'); assert(g.activeEffects.some(x=>x.target===v&&x.ops.some(o=>o.abil==='ASSAULT')),'assault');
+  const gs=R.makeUnit(db,'PURESTRAIN GENESTEALERS',{owner:0,count:5}); const ee=e(); gs.models.forEach((m,i)=>{m.x=5;m.y=5+i*1.5}); ee.models.forEach((m,i)=>{m.x=40;m.y=30+i}); g=mk('Purestrain Broodswarm',[gs,ee]); g.askFn=async(k,p,pl,d)=>k==='selectGateUnit'?pl.options[0]:d(); await g.trigger('endOfFight',1); assert.strictEqual(gs.location,'reserves','reservas');
+  const ne=R.makeUnit(db,'NEOPHYTE HYBRIDS',{owner:0,count:5}); ne.models[0].prof.W=3; ne.models[0].wounds=1; ne.models[0].x=10; ne.models[0].y=10; g=mk('Xenocult Masses',[ne,e()],[{id:'a',polys:[[[0,0],[30,0],[30,30],[0,30]]],features:[{category:'dense'}]}]); const T=require('../terrain'); if(T.areaOf(ne.models[0],g.scenario).length){ await g.trigger('startOfCommand',0); assert(ne.models[0].wounds>1,'cura 3'); }
+  const x=R.makeUnit(db,'NEOPHYTE HYBRIDS',{owner:0,count:5}); g=mk('Xenocreed Congregation',[x,e()]); await g.trigger('startOfCommand',0); assert(!g.activeEffects||!g.activeEffects.some(q=>q.stratagem==='Unquestioning Fanaticism'),'sin líder no hay efecto');
+  console.log('lote34 OK',nec,veh);
+})().catch(x=>{console.error(x);process.exit(1)});

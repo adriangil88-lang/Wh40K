@@ -1,0 +1,14 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),St=require('../strat');const db=R.loadDB();
+(async()=>{const h=R.makeUnit(db,'SECUTARII HOPLITES',{owner:0}),v=R.makeUnit(db,'VENATARI CUSTODIANS',{owner:0}),o=R.makeUnit(db,'SECUTARII HOPLITES',{owner:0}),t=R.makeUnit(db,'ADEPTUS CUSTODES'==='x'?'':'VENATARI CUSTODIANS',{owner:0});
+const g=new Game({units:[h,v,o],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+for(const u of [h,v,o])u.location='battlefield';
+const ph=g.turn+':'+g.phase;
+g.stratUse.push({name:'HEROIC INTERVENTION',player:0,phaseKey:ph,target:o,allowRepeat:false,round:g.round});
+assert(St.canTarget(g,0,h,'HEROIC INTERVENTION'),'Titan Guard permite repetir');
+const p=R.makeUnit(db,'TERMAGANTS',{owner:0});p.location='battlefield';
+assert(!St.canTarget(g,0,p,'HEROIC INTERVENTION'),'otra unidad no');
+g.stratUse.push({name:'RAPID INGRESS',player:0,phaseKey:ph,target:o,allowRepeat:false,round:g.round});
+assert(St.canTarget(g,0,v,'RAPID INGRESS'),'Swooping Dive permite repetir');
+g._abilUsed=new Set(['stcost:'+v.id+':Swooping Dive']);
+assert(!St.canTarget(g,0,v,'RAPID INGRESS'),'una vez por batalla agotado');
+console.log('lote215 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

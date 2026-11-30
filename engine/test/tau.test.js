@@ -1,0 +1,13 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c,x)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+i*1.2;m.y=20});return u};
+ const ob=mk(0,'CRISIS FIREKNIFE BATTLESUITS',3,10),gd=mk(0,'BROADSIDE BATTLESUITS',3,14);gd.models.forEach(m=>m.y=30),en=mk(1,'INTERCESSOR SQUAD',5,30);
+ const g=new Game({units:[ob,gd,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+ g.askFn=async(k,p,pl,d)=>k==='selectObservers'?[ob]:k==='selectSpotted'?pl.options[0]:d();
+ require('../armyrules').install(g);
+ await g.trigger('startOfShooting',0);
+ assert(en._spotted,'Spotted'); assert(gd.flags.guided&&!ob.flags.guided,'Guided salvo el Observer');
+ const E=require('../effects'); const atk={S:4,AP:0,D:1,skill:4}; E.modifyAttack(g,gd,en,{range:24},atk,false,gd.models[0]); assert.strictEqual(atk.skill,3,'BS mejora en 1');
+ await g.trigger('endOfShooting',0); assert(!en._spotted&&!gd.flags.guided);
+ console.log('tau OK');
+})().catch(e=>{console.error(e);process.exit(1)});

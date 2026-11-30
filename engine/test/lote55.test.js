@@ -1,0 +1,10 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit');
+(async()=>{ const db=R.loadDB(); const mk=(n,o,c)=>R.makeUnit(db,n,{owner:o,count:c});
+  const a=mk('RAPTORS',0,5), b=mk('INTERCESSOR SQUAD',1,5);
+  const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+  g.notify=async()=>{}; g.units.forEach(x=>x.location='battlefield');
+  U.alive(a).forEach(m=>{m.x=10;m.y=10;}); U.alive(b).forEach((m,i)=>{m.x=14;m.y=10;});
+  const n0=U.bsHooks.length; require('../unitabil').install(g); assert(U.bsHooks.length>n0,'hook');
+  const fixed={twoD6:()=>6}; const r1=U.leadershipRoll(b,fixed); assert.strictEqual(r1.roll,5,'-1 cerca');
+  U.alive(b).forEach(m=>{m.x=40;}); assert.strictEqual(U.leadershipRoll(b,fixed).roll,6,'sin penalizador lejos');
+  console.log('lote55 OK'); })().catch(x=>{console.error(x.message);process.exit(1)});

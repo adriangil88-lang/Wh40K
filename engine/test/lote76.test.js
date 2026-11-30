@@ -1,0 +1,14 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit');
+(async()=>{ const db=R.loadDB();
+  const a=R.makeUnit(db,'ERADICATOR SQUAD WITH MELTA RIFLES',{owner:0,count:3}), inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5}), veh=R.makeUnit(db,'RHINO',{owner:1,count:1});
+  const g=new Game({units:[a,inf,veh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:[]}); g.notify=async()=>{}; g.units.forEach(x=>x.location='battlefield');
+  U.alive(a).forEach((m,i)=>{m.x=10;m.y=10+i*2;}); U.alive(inf).forEach((m,i)=>{m.x=20;m.y=10+i*2;}); U.alive(veh).forEach(m=>{m.x=20;m.y=30;});
+  const m=U.alive(a)[0]; const ws=m.weapons.filter(w=>/melta rifle/i.test(w.name)); assert.strictEqual(ws.length,2,'dos perfiles: '+m.weapons.map(w=>w.name));
+  const std=ws.find(w=>/Standard/.test(w.name)), hun=ws.find(w=>/Hunter/.test(w.name));
+  assert(/Perfil HUNTER/.test(g.targetError(a,m,hun,inf,{kind:'shoot'})||''),'Hunter no puede apuntar a infanteria');
+  assert(!/Perfil HUNTER/.test(g.targetError(a,m,hun,veh,{kind:'shoot'})||''),'Hunter si a vehiculo');
+  assert(!/Perfil HUNTER/.test(g.targetError(a,m,std,inf,{kind:'shoot'})||''));
+  let asked=0; g.askFn=async(k,p,pl,x)=>{ if(k==='selectWeaponProfile'){asked++;return pl.options[1];} return x(); };
+  const sel=await g.oneProfilePerWeapon(0,m,[std,hun]); assert.strictEqual(sel.length,1); assert.strictEqual(sel[0],hun); assert.strictEqual(asked,1);
+  const other=m.weapons.find(w=>/bolt pistol/i.test(w.name)); assert.strictEqual((await g.oneProfilePerWeapon(0,m,[std,other])).length,2,'armas distintas no se tocan');
+  console.log('lote76 OK'); })().catch(x=>{console.error(x.stack||x.message);process.exit(1)});

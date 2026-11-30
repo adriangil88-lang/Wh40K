@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),E=require('../effects'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const pal=R.makeUnit(db,'PALATINE',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[pal,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+g.players[0].miracle=[3,5];await g.trigger('unitSelectedToFight',pal);
+assert.strictEqual(g.players[0].miracle.length,1,'dado descartado');
+const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,pal,en,{name:'Power weapon',range:'Melee'},atk,true,pal.models[0]);
+assert.strictEqual(atk.mwWound,1);
+const atk2={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,pal,en,{name:'Bolt pistol',range:'12"'},atk2,false,pal.models[0]);
+assert.ok(!atk2.mwWound,'solo melee');
+console.log('lote158 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

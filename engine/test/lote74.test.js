@@ -1,0 +1,10 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit'); const W=require('../weapons');
+(async()=>{ const db=R.loadDB();
+  const names=['BIGBOSS','WARBOSS ON WARBIKE','BIG MEK DAKKARIG','KILL TANK','GROT TANKS','WAZDAKKA GUTSMEK'];
+  const us=names.map(n=>R.makeUnit(db,n,{owner:0,count:n==='GROT TANKS'?4:1})); const e=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});
+  assert.strictEqual(us[4].models.length,4);
+  const g=new Game({units:[...us,e],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:[]}); g.notify=async()=>{};
+  const w=us[0].models[0].weapons.find(x=>/Slugga/i.test(x.name)); const a=W.parseAbility(w.abilities.find(x=>/LETHAL/.test(x)));
+  assert(W.applicable(a,new Set(['INFANTRY'])),'Lethal vs infantry'); assert(!W.applicable(a,new Set(['VEHICLE'])),'no vs vehicle'); assert(!W.applicable(a,new Set(['MONSTER'])),'no vs monster');
+  assert(W.applicable(W.parseAbility('SUSTAINED HITS 1: INFANTRY'),new Set(['INFANTRY'])),'positivas intactas');
+  console.log('lote74 OK'); })().catch(x=>{console.error(x.stack||x.message);process.exit(1)});

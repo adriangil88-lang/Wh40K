@@ -1,0 +1,10 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c,x)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=20+Math.floor(i/5)*1.3});return u};
+ const cs=mk(0,'CADIAN CASTELLAN',1,10),sq=mk(0,'CADIAN SHOCK TROOPS',10,14),en=mk(1,'INTERCESSOR SQUAD',5,40);
+ const g=new Game({units:[cs,sq,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+ let n=0;g.askFn=async(k,p,pl,d)=>k==='issueOrder'?(n++===0?'Move! Move! Move!':'Take Aim!'):d();require('../armyrules').install(g);
+ const m0=sq.models[0].prof.M; await g.trigger('startOfCommand',0);
+ const e=g.activeEffects.filter(x=>/^Order – /.test(x.stratagem)&&x.duration!=='expired'); console.log(e.map(x=>x.stratagem),m0,sq.models[0].prof.M);
+ assert.strictEqual(e.length,1,'una sola Orden a la vez'); assert.strictEqual(e[0].stratagem,'Order – Take Aim!'); console.log('orders OK');
+})().catch(e=>{console.error(e);process.exit(1)});

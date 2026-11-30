@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero 40K</title><body style="margin:0;background:#111;color:#ddd;font:14px sans-serif">
+<select id="s"></select><canvas id="c" style="width:100%;display:block"></canvas>
+<script src="popups.js"></script>
+<script>
+(async()=>{const D=await (await fetch('data/board_layouts.json')).json();const s=document.getElementById('s');
+Object.keys(D).forEach(k=>s.add(new Option(k,k)));const c=document.getElementById('c'),g=c.getContext('2d'),K=14;c.width=60*K;c.height=44*K;
+const poly=(p,f,st)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*K,y*K):g.moveTo(x*K,y*K));g.closePath();if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.stroke()}};
+function draw(){const L=D[s.value];g.fillStyle='#2a2f28';g.fillRect(0,0,c.width,c.height);
+for(const z of[0,1])(L.zones[z]||[]).forEach(p=>poly(p,z?'#2a4a7a55':'#7a2a2a55'));
+(L.areas||[]).forEach(a=>{(a.polys||[a.poly]).forEach(p=>poly(p,null,'#bba'));(a.features||[]).forEach(f=>poly(f.poly,f.category=='dense'?'#555a':'#8a7a4a99','#000'))});
+L.objectives.forEach(o=>{g.beginPath();g.arc(o.x*K,o.y*K,.75*K,0,7);g.fillStyle=o.role=='home0'?'#e44':o.role=='home1'?'#48f':'#fc4';g.fill();g.fillStyle='#000';g.fillText(o.id,o.x*K-6,o.y*K+4)})}
+s.onchange=draw;draw();})();
+</script>

@@ -1,0 +1,209 @@
+'use strict';
+const U = require('./unit'), G = require('./geom'), A = require('./attack'), T = require('./terrain'), M = require('./moves');
+const { Game } = require('./game'); const P = Game.prototype;
+// ===== Apéndice "Destroyed" + 24.08 Deadly Demise + 18.05 transporte destruido =====
+const origFlush = P.flushDestroyed;
+P.flushDestroyed = async function () {
+  for (let guard = 0; guard < 50 && this.destroyedNow.length; guard++) {
+    const list = this.destroyedNow; this.destroyedNow = [];
+    // 1) reglas al destruirse (los modelos siguen en el campo hasta resolverlas)
+    for (const { m } of list) { m.pendingRemoval = true; if (m.silent) continue;
+      const u = m.unit;
+      // efecto "no retires ese modelo del campo": si su unidad aún no ha sido elegida para luchar, tirada de dado
+      const lAura = (u && !this.tf(u).fought && this.phase === 'fight') ? (this.lingerAuras || []).find(x => x.test(m)) : null;   // Murder-Maker: aura que permite al modelo seguir en el campo
+      if (u && u.flags && ((u.flags.lingerOnDeath !== undefined && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || (this.phase === 'fight' && !!m.killedByAtk && !!m.killedByAtk.melee))) || lAura) && !this.tf(u).fought) { const lOn = (u.flags.lingerOnDeath !== undefined && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || (this.phase === 'fight' && !!m.killedByAtk && !!m.killedByAtk.melee))) ? u.flags.lingerOnDeath : lAura.th; const raw = this.dice.d6(); const lb = u.flags.lingerBonus; const r = raw + (lb && (u.flags.doctrines || []).includes(lb.doctrine) ? lb.n : 0) + (u.flags.lingerBonusFn ? u.flags.lingerBonusFn(m) : 0); await this.notify(`${u.name}: tirada ${raw}${r !== raw ? ' (+' + (r - raw) + ')' : ''} (necesita ${lOn}+) para no retirar el modelo destruido.`, u.owner); if (r >= lOn) { m.lingering = true; } }
+      // TRANSPORT destruido: emergency disembark ANTES de retirarlo (18.03)
+      if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
+      if (u && !m.silent) await this.offerStratagemWindow('model.destroyed', u.owner, { unit: u, model: m, allowDead: true, active: this.active });
+      // 24.08: tras los desembarcos de emergencia
+      const dd = m.noDeadlyDemise ? undefined : (m.mods.deadlyDemise ?? m.deadlyDemise);
+      if (m.mods.failSafe) {
+        if (dd !== undefined && dd !== null) { const pick = await this.ask('failSafeChoice', m.unit.owner, { model: m }, () => 6); const r = pick === 1 ? 1 : 6; await this.notify(`${m.unit.name}: Fail-Safe Detonator → resultado ${r}.`, m.unit.owner);
+          if (r >= this.ddThr(m)) { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) A.mortalWounds(this.ctx(), x, this.dice.expr(dd)); } }
+        else { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) { const r = this.dice.d6(); await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner); if (r >= 4) A.mortalWounds(this.ctx(), x, this.dice.expr('D3')); } }
+      } else
+      if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : this.dice.d6(); if (r >= this.ddThr(m)) {
+        await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
+        const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6) || (x === m.unit && false));
+        for (const x of near) { const n = this.dice.expr(dd); A.mortalWounds(this.ctx(), x, n); } } }
+      await this.trigger('modelDestroyed', m);
+    }
+    for (const u of new Set(list.map(x => x.m.unit))) if (u && !U.alive(u).length && !u.destroyedFired && !u.destroyWindowOffered) { u.destroyWindowOffered = true; await this.offerStratagemWindow('unit.destroyed', u.owner, { unit: u, allowDead: true, active: this.active }); }   // "just after a unit is destroyed"
+    for (const { m } of list) { if (!m.lingering) m.onBattlefield = false; m.pendingRemoval = false; }
+    for (const u of new Set(list.map(x => x.m.unit))) if (!U.alive(u).length && !u.destroyedFired) { u.destroyedFired = true; u.destroyed = true; if (u.location === 'battlefield') u.location = 'gone'; await this.trigger('unitDestroyed', u); }
+  }
+};
+// ===== 21.02 Surge move =====
+P.surgeMove = async function (u, p, maxDist) {
+  if (u.flags.surgeFixed) maxDist = u.flags.surgeFixed;   // Berzerker's Wrath: sin tirada, hasta N"
+  if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;                 // elegible si: no battle-shock, sin enganchar, no ha movido esta fase
+  const foes = this.enemies(p).filter(e => !U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => m.keywords.includes('FLY')));
+  if (!foes.length) return false; const d = Math.min(...foes.map(e => this.unitDist(u, e))); const target = foes.find(e => this.unitDist(u, e) === d);
+  const all = this.units.filter(x => x.location === 'battlefield' && U.alive(x).length);
+  const spec = { maxFor: () => maxDist, passMVEnemies: true,
+    while: saved => { for (const m of U.alive(u)) { const eng = U.alive(target).some(o => G.within(m, o, 2, 5)); if (!eng) { const s = saved.get(m.id); /* debe acabar lo más cerca posible */ } } return null; },
+    after: () => { const e = U.enemiesEngagedWith(u, all); if (e.some(x => x !== target)) return 'No puede quedar enganchada con unidades que no son el objetivo del surge'; return null; } };
+  const ok = await this.runMove(u, p, 'surge', spec, { target });
+  if (ok) { this.tf(u).moved = true; this.tf(u).noMoreMove = true; } return ok;                // no puede volver a moverse esta fase
+};
+// ===== 24.14 Firing Deck =====
+P.firingDeck = async function (t, p, X) {
+  const emb = (t.embarked || []).filter(u => !this.pf(u).shotSel);
+  const models = emb.flatMap(U.alive); if (!models.length) return [];
+  const picks = await this.ask('firingDeckModels', p, { models, max: X }, () => models.slice(0, X)); const chosen = (picks || []).slice(0, X); const added = [];
+  for (const m of chosen) { const ws = (m.weapons || []).filter(w => w.range !== 'Melee' && !(w.abilities || []).some(a => /ONE SHOT/i.test(a))); const w = await this.ask('selectWeapon', p, { model: m, options: ws }, () => ws[0]); if (w) { added.push(w); (t.models[0].weapons ||= []).push(w); t.models[0].tempWeapons = (t.models[0].tempWeapons || []).concat(w); } }
+  for (const u of emb) this.tf(u).noShoot = true;                                             // hasta el final del turno no pueden disparar
+  return added;
+};
+// ===== 16 Acciones =====
+P.canStartAction = function (u, act) {
+  const f = this.tf(u); if (u.location !== 'battlefield') return false;
+  if (U.unitHas(u, 'AIRCRAFT') || U.unitHas(u, 'FORTIFICATION')) return false;
+  if (u.battleShocked && !u.flags.actionWhileShocked) return false;
+  const oc = U.alive(u).map(m => m.prof.OC); if (oc.every(x => x == null || x === 0)) return false;
+  if (this.engaged(u) && !U.unitHas(u, 'TITANIC') && !u.flags.actionWhileEngaged) return false;
+  if (((f.advanced && !u.flags.actionAfterAdvance) || f.fellBack) && !u.flags.actionAfterMove) return false; if (f.actionStarted || f.noAction) return false;
+  if (this.pf(u).noAction && !u.flags.actionAfterShoot) return false;                                                       // tras disparar en la fase (10.04...)
+  return true;
+};
+P.startAction = async function (u, act, p) {
+  if (!this.canStartAction(u, act)) return false;
+  const used = (this.actionUses ||= {}); const key = act.name + ':' + p + ':' + this.turn; if (act.limit && (used[key] || 0) >= act.limit) return false;
+  used[key] = (used[key] || 0) + 1; const f = this.tf(u); f.actionStarted = act; f.actionMoved = false;  // no puede disparar (salvo TITANIC) ni declarar carga
+  if (!U.unitHas(u, 'TITANIC') && !u.flags.shootAfterAction) f.noShootAction = true; f.noCharge = true;
+  await this.offerStratagemWindow('action.started', p, { unit: u, active: p });   // "cuando una unidad amiga inicia una acción"
+  return true;
+};
+P.initActions = function () { this.on('unitMoved', async (g, u, type) => { if (['pilein', 'consolidate'].includes(type)) return; const f = g.tf(u); if (f.actionStarted) { f.actionStarted = null; } }); // mover (salvo pile-in/consolidación) impide completarla
+  this.on('endOfTurn', async g => { for (const u of g.units) { const a = g.tf(u).actionStarted; if (a && a.completes === 'endOfTurn' && u.location === 'battlefield') await a.effect(g, u); } }); };
+// ===== 23.02 AIRCRAFT: al final del turno del oponente, a reservas estratégicas =====
+P.initAircraft = function () { this.on('endOfTurn', async (g, p) => { for (const u of g.units) if (U.unitHas(u, 'AIRCRAFT') && u.owner === 1 - p && u.location === 'battlefield') { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.repositioned = true; } }); };
+// ===== Despliegue / preparación de la batalla =====
+// Pasos: Muster Armies (adjuntar líderes) → Declare Battle Formations (reservas, embarcados) → Deploy → Resolve Pre-battle Abilities (Scouts) → Begin the Battle
+// Immolator: al inicio de Declare Battle Formations se divide una unidad en dos mitades; una empieza embarcada en este TRANSPORT
+P.splitUnit = function (u) {
+  const al = U.alive(u), k = Math.ceil(al.length / 2), A = al.slice(0, k), B = al.slice(k); const o = { ...u }; delete o.id; o.models = B; o.flags = { ...u.flags }; o.startingStrength = undefined; o.embarked = undefined; o.embarkedIn = null;
+  const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; this.units.push(nu); return nu;
+};
+P.immolatorSplit = async function (decl) {
+  const NM = /^(BATTLE SISTERS SQUAD|DOMINION SQUAD|SISTERS NOVITIATE SQUAD)$/i;
+  for (const t of this.units.filter(x => x.location === 'setup' && ((x.sheet && x.sheet.equipped) || '').includes('At the start of the Declare Battle Formations step, you can select one BATTLE SISTERS SQUAD'))) {
+    const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && NM.test(x.name) && U.alive(x).length >= 2); if (!cands.length) continue;
+    const c = await this.ask('selectFriendlyUnit', t.owner, { units: cands, reason: 'Immolator: dividir unidad' }, () => null); if (!c || !cands.includes(c)) continue;
+    const nu = this.splitUnit(c); await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
+    if (((c.sheet && c.sheet.rules && c.sheet.rules.abilities) || []).some(a => /^cherub/i.test(a.name) || /cherub token/i.test(a.text || ''))) { const keep = await this.ask('selectFriendlyUnit', t.owner, { units: [c, nu], reason: 'Cherub: ¿qué mitad conserva la habilidad?' }, () => c); (keep === nu ? c : nu).flags.noCherub = true; }
+    require('./unitabil').install(this, [nu]); (decl.embark ||= []).push([c.id, t.id]);
+  }
+};
+P.splitUnitBy = function (u, pred) {   // reparte los modelos según pred: los que cumplen pasan a una unidad nueva
+  const B = U.alive(u).filter(pred); const o = { ...u }; delete o.id; o.models = B; o.flags = { ...u.flags }; o.startingStrength = undefined; o.embarked = undefined; o.embarkedIn = null;
+  const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; this.units.push(nu); return nu;
+};
+P.letLooseTheWolves = async function () {   // Wolf Guard Headtakers: al inicio de Declare Battle Formations, dividir Headtakers / Hunting Wolves
+  for (const c of this.units.filter(x => x.location === 'setup' && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^let loose the wolves$/i.test(String(a.name).trim())))) {
+    const isW = m => /hunting wolves/i.test(String(m.compName || m.label || m.name || '')); const al = U.alive(c); if (!al.some(isW) || al.every(isW)) continue;
+    const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Let Loose The Wolves', text: 'Dividir la unidad en dos: una con los Wolf Guard Headtakers y los modelos de líder/apoyo, y otra con los Hunting Wolves' }, () => false); if (!yes) continue;
+    const nu = this.splitUnitBy(c, isW); await this.notify(`Let Loose The Wolves: ${c.name} se divide en dos unidades (${U.alive(c).length} Headtakers y ${U.alive(nu).length} Hunting Wolves).`, c.owner); require('./unitabil').install(this, [nu]);
+  }
+};
+P.combatSquadsSplit = async function () {
+  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.combatSquads && U.alive(x).length === 10 && !x.embarkedIn)) {
+    const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Combat Squads', text: 'Dividir la unidad en dos unidades de cinco modelos antes de desplegar' }, () => false); if (!yes) continue;
+    const nu = this.splitUnit(c); nu.flags.combatSquads = false; c.flags.combatSquads = false; await this.notify(`Combat Squads: ${c.name} se divide en dos unidades de cinco modelos.`, c.owner); require('./unitabil').install(this, [nu]);
+  }
+};
+P.declareFormations = async function (decl) {
+  await this.combatSquadsSplit();
+  await this.letLooseTheWolves();
+  await this.trigger('declareFormations', decl);
+  await this.immolatorSplit(decl);
+  for (const [lid, bid, role] of decl.attach || []) { const l = this.units.find(u => u.id === lid), b = this.units.find(u => u.id === bid); if (l && b) this.attachUnits(b, l, role || 'leader'); }
+  for (const id of decl.reserves || []) { const u = this.units.find(x => x.id === id); if (u && !U.unitHas(u, 'FORTIFICATION')) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); } }   // 20.01
+  for (const u of this.units) if (u.location === 'setup' && ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).some(a => /^this model must start the battle in reserves, but neither it nor any units embarked within it are counted/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()))) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.flags.ingressRound1 = true; u.flags.termiteAssault = true; u.flags.reserveExempt = true; }   // Termite Assault
+  for (const u of this.units) if (u.location === 'setup' && ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).some(a => /^this model must start the battle in reserves, but it is not counted towards any limits placed on the maximum number of reserves units you can start the battle with\./i.test(String(a.text || '').replace(/\s+/g, ' ').trim()))) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.flags.ingressRound1 = true; u.flags.reserveExempt = true; }   // Deathstorm Assault
+  for (const u of this.units) if (u.location === 'setup' && ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).some(a => /^this unit must start the battle in strategic reserves\.\s*in your first movement phase, this unit can make an ingress move\./i.test(String(a.text || '').replace(/\s+/g, ' ').trim()))) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.flags.ingressRound1 = true; u.flags.dropPod = true; }   // Drop Pod Assault
+  for (const [uid, tid] of decl.embark || []) { const u = this.units.find(x => x.id === uid), t = this.units.find(x => x.id === tid); if (u && t && (t.capacity && (() => { const c = t.capacity, sl = x => c.slots ? c.slots(x) : U.alive(x).length; const bg = (u.components || []).find(z => z.role === 'bodyguard'); const okAllow = !c.allow || c.allow(u) || (bg && (u.components || []).some(z => z.role !== 'bodyguard' && z.unit && ((z.unit.sheet && z.unit.sheet.rules && z.unit.sheet.rules.abilities) || []).some(a => /while this model is leading a unit, it can embark within any transport/i.test(String(a.text || '')))) && c.allow({ ...u, keywords: bg.keywords, name: bg.name })); return okAllow && (!c.extra || c.extra(t.embarked || [], u)) && (t.embarked || []).reduce((s, x) => s + sl(x), 0) + sl(u) <= c.n; })())) { u.location = 'embarked'; u.embarkedIn = t; (t.embarked ||= []).push(u); U.alive(u).forEach(m => m.onBattlefield = false); } }
+  for (const u of this.units) if (U.unitHas(u, 'AIRCRAFT') && u.location !== 'gone') { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); }               // 23.01
+  // 20.01: máx. 50% de puntos en reservas estratégicas
+  for (const pl of [0, 1]) { const lim = (this.pointsLimit?.[pl] || Infinity) * 0.5; const pts = this.units.filter(u => u.owner === pl && (u.location === 'reserves' || (u.embarkedIn && u.embarkedIn.location === 'reserves')) && !u.flags.reserveExempt && !(u.embarkedIn && u.embarkedIn.flags.reserveExempt)).reduce((s, u) => s + (u.points || 0), 0); if (pts > lim) throw new Error(`J${pl + 1}: las reservas estratégicas superan el 50% del límite de puntos`); }
+};
+// Paso 8 "Deploy Armies": por turnos, de una en una, totalmente dentro de la zona de despliegue, empieza el Defensor;
+// una unidad TITANIC hace saltar el siguiente turno propio; al acabar, el rival coloca las que le queden. Candidatas: location === 'setup'.
+P.ddThr = function (m) { let t = (m.unit && m.unit.flags && m.unit.flags.ddThreshold) || 6; const k = m.killedByAtk; if (k && k.indirectWeapon && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddIndirect5) t = Math.min(t, 5); if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddQuake && /quake cannon/i.test(String(k.wName || ''))) t = Math.min(t, 3); return t; };   // Armour Obliteration   // Devastating Refrain
+P.deployArmies = async function (defender) {
+  const left = p => this.units.filter(u => u.owner === p && u.location === 'setup' && U.alive(u).length), skip = [0, 0]; let p = defender;
+  while (left(0).length || left(1).length) {
+    if (!left(p).length) { p = 1 - p; continue; }
+    if (skip[p] > 0 && left(1 - p).length) { skip[p]--; p = 1 - p; continue; }
+    const opts = left(p), u0 = opts.length === 1 ? opts[0] : await this.ask('selectUnitToDeploy', p, { units: opts }, () => opts[0]); const u = opts.includes(u0) ? u0 : opts[0];
+    let placed = false;
+    for (let t = 0; t < 8 && !placed; t++) {
+      const plan = await this.ask('setUpUnit', p, { unit: u, kind: 'deploy' }, () => null); if (!plan) break;
+      const r = this.validateSetUp(u, plan, { each: m => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue' });
+      if (r.ok) { u.location = 'battlefield'; placed = true; } else { if (process.env.NETDBG) console.log('INVALID', r.errors, JSON.stringify(plan).slice(0,200)); await this.notify('Despliegue no válido: ' + r.errors.join('; '), p); }
+    }
+    if (!placed) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); await this.notify(`${u.name} no pudo desplegarse y queda en reservas.`, p); }
+    else if (U.unitHas(u, 'TITANIC')) skip[p] = 1;
+    p = 1 - p;
+  }
+};
+// Pasos 8-11 del EC: despliegue, redespliegue (alternan, empieza el Atacante), primer turno (roll-off; gana quien lo obtiene) y reglas previas (alternan, empieza quien jugará primero)
+P.setupBattle = async function (attacker = 0) {
+  const defender = 1 - attacker;
+  const decl = { attach: [], reserves: [], embark: [] };                                    // 7: cada jugador anota en secreto y luego se revelan
+  for (const p of [attacker, defender]) {   // Master Of The Fleet (Uriel Ventris): durante Declare Battle Formations, una unidad PHOBOS/GRAVIS/TACTICUS ADEPTUS ASTARTES INFANTRY gana Deep Strike (antes de anotar las reservas)
+    const has = x => ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^during the declare battle formations step, if your army includes this model, select one phobos, gravis or tacticus adeptus astartes infantry unit from your army\. that unit gains the \[ ?deep strike ?\] ability\.?$/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()));
+    if (!this.units.some(x => x.owner === p && (has(x) || (x.components || []).some(c => c.unit && c.unit !== x && has(c.unit))))) continue;
+    const cands = this.units.filter(x => x.owner === p && U.alive(x).length && U.unitKeywords(x).has('ADEPTUS ASTARTES') && U.unitKeywords(x).has('INFANTRY') && ['PHOBOS', 'GRAVIS', 'TACTICUS'].some(k => U.unitKeywords(x).has(k))); if (!cands.length) continue;
+    const c = await this.ask('selectFriendlyUnit', p, { units: cands, reason: 'Master Of The Fleet: la unidad elegida gana Deep Strike' }, () => cands[0]); const t = cands.includes(c) ? c : cands[0];
+    for (const mm of t.models) { mm.mods = mm.mods || {}; mm.mods.deepStrike = true; } t.flags.deepStrikeGained = 'Master Of The Fleet';
+    await this.notify(`Master Of The Fleet: ${t.name} gana la habilidad Deep Strike.`, p); }
+  for (const p of [attacker, defender]) { const mine = this.units.filter(u => u.owner === p && u.location === 'setup'); const d = await this.ask('declareFormations', p, { units: mine }, () => null); if (d) { decl.reserves.push(...(d.reserves || [])); decl.embark.push(...(d.embark || [])); } }
+  await this.declareFormations(decl);
+  for (const p of [attacker, defender]) {   // Backroom Deals: "durante Declare Battle Formations, elige una de esas unidades; mientras lidere una unidad, sus modelos tienen Infiltrators"
+    const has = x => ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^if your army contains one or more units with this ability, during the declare battle formations step, select one of those units\. while the selected unit is leading a unit, models in that unit have the infiltrators ability/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()));
+    const cands = []; for (const u of this.units.filter(x => x.owner === p)) { if (has(u)) cands.push({ lead: u, host: u }); for (const c of u.components || []) if (c.role !== 'bodyguard' && c.unit && has(c.unit)) cands.push({ lead: c.unit, host: u }); }
+    if (!cands.length) continue;
+    let ch = cands[0]; if (cands.length > 1) { const names = cands.map(c => c.lead.name); const i = await this.ask('chooseAbilityOption', p, { unit: cands[0].host, ability: 'Backroom Deals', options: names }, () => 0); ch = cands[typeof i === 'number' ? i : Math.max(0, names.indexOf(i))] || cands[0]; }
+    if (ch.host !== ch.lead) { const E = require('./effects'); const eff = { stratagem: 'Backroom Deals', player: p, target: ch.host, round: 0, turn: 0, phase: 'any', ops: [{ k: 'unit.abil', abil: 'INFILTRATORS' }], duration: 'battle', undo: [], source: 'datasheet' }; (this.activeEffects ||= []).push(eff); E.applyOps(this, eff); await this.notify(`Backroom Deals: ${ch.host.name} (liderada por ${ch.lead.name}) tiene Infiltrators.`, p); }
+  }
+  await this.deployArmies(defender);                                                      // 8
+  await this.trigger('redeploy', attacker); await this.trigger('redeploy', defender);     // 9: cada jugador resuelve sus reglas de redespliegue
+  let a, b; do { a = this.dice.d6(); b = this.dice.d6(); await this.notify(`Tirada para el primer turno: J${attacker + 1} ${a} · J${defender + 1} ${b}`); } while (a === b);   // 10
+  this.first = a > b ? attacker : defender; this.active = this.first;
+  for (const p of [this.first, 1 - this.first]) { await this.resolvePreBattle(p); await this.trigger('preBattle', p); }   // 11
+};
+// 24.20 Infiltrators: >8" de la zona de despliegue enemiga y de todas las unidades enemigas
+P.infiltratorOk = function (u, p) {
+  if (!U.alive(u).every(m => m.mods.infiltrators)) return false; const z = (this.scenario.deployment || [])[1 - p];
+  return U.alive(u).every(m => !(z && T.pip([m.x, m.y], z)) && !this.enemies(p).some(e => U.alive(e).some(o => G.hdist(m, o) <= 8)));
+};
+// 24.31/24.32 Scouts X"
+P.resolvePreBattle = async function (p) {
+  for (const u of this.units.filter(x => x.owner === p && U.alive(x).length && U.alive(x).every(m => m.mods.scouts || m.scouts))) {
+    const X = Math.min(...U.alive(u).map(m => m.mods.scouts ?? m.scouts));                       // 24.02: el menor número no compartido por todos
+    const zone = (this.scenario.deployment || [])[p];
+    if (u.location === 'reserves') { const ok = await this.ask('scoutSetUp', p, { unit: u, zone }, () => false); /* colocar wholly en zona de despliegue */ if (ok && ok.models) { const r = this.validateSetUp(u, ok, { each: m => zone && !T.pip([m.x, m.y], zone) ? 'Debe quedar totalmente dentro de tu zona de despliegue' : null }); if (r.ok) { u.location = 'battlefield'; } } }
+    else if (u.location === 'battlefield' && zone && U.alive(u).every(m => T.pip([m.x, m.y], zone))) {
+      const enemies = this.enemies(p), all = this.units.filter(x => x.location === 'battlefield');
+      const spec = { maxFor: () => X, passMVEnemies: true, after: () => enemies.some(e => this.unitDist(u, e) <= 8) ? 'Debe quedar a más de 8" de todos los enemigos' : null };
+      await this.runMove(u, p, 'scout', spec, { X });
+    }
+  }
+};
+// ===== Normalización v1.1 de estratagemas de codex (Universal Rules Updates) =====
+// - "can only be selected as the target of a ranged attack if within 12"" -> 18"
+// - "add a new unit identical to destroyed unit" -> RESTRICTIONS: once per battle
+// - "0CP" sin nombre -> reduce 1CP el coste (ver strat.cost opts.reduce)
+P.normalizeStratagem = function (s) {
+  const fix = t => (t || '').replace(/(can only be selected as the target of a ranged attack if the attacking model is within|cannot be targeted by ranged attacks unless the attacking model is within) 12"/gi, '$1 18"');
+  s.text = fix(s.text); if (/new unit to your army that is identical to your destroyed unit/i.test(s.text || '')) { s.oncePerBattle = true; s.restrictions = (s.restrictions || '') + ' You can only use this stratagem once per battle.'; }
+  s.rangeTargetLimit = /18"/.test(s.text || '') ? 18 : s.rangeTargetLimit; return s;
+};
+// Hooks por defecto (se llama al construir)
+const baseCtor = Game.prototype.constructor;
+P.initDefaults = function () { this.initReserves(); this.initActions(); this.initAircraft(); };
+module.exports = {};
+
+// Modelos conservados en el campo (efecto "do not remove that model"): se retiran cuando su unidad ha luchado o al final de la fase
+P.clearLingering = function () { for (const u of this.units) for (const m of u.models) if (m.lingering) { m.lingering = false; m.onBattlefield = false; } };

@@ -1,0 +1,10 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit');
+(async()=>{ const db=R.loadDB(); const mk=(n,o,c)=>R.makeUnit(db,n,{owner:o,count:c});
+  const a=mk('DAEMON PRINCE OF SLAANESH WITH WINGS',0,1), b=mk('INTERCESSOR SQUAD',1,5);
+  const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+  g.notify=async()=>{}; g.units.forEach(x=>x.location='battlefield'); U.alive(a).forEach(m=>{m.x=10;m.y=10;}); U.alive(b).forEach((m,i)=>{m.x=11;m.y=10+i*0.1;});
+  require('../unitabil').install(g);
+  assert((g.unitAbilReport.installed||[]).some(x=>x[0]===a.name&&/evento/.test(x[1])),'evento carga instalado');
+  const w0=U.alive(b).reduce((q,m)=>q+m.wounds,0); await g.trigger('chargeMoveEnded',a,0); await g.flushDestroyed();
+  const w1=U.alive(b).reduce((q,m)=>q+m.wounds,0); assert(w1<=w0,'sin errores; heridas '+w0+'→'+w1);
+  console.log('lote59 OK'); })().catch(x=>{console.error(x.message);process.exit(1)});

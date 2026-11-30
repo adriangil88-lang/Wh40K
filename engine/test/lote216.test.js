@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects');const db=R.loadDB();
+(async()=>{const f=R.makeUnit(db,'FUEGAN',{owner:0}),j=R.makeUnit(db,'JAIN ZAR',{owner:0}),s=R.makeUnit(db,'STRIKING SCORPIONS',{owner:0}),h=R.makeUnit(db,'STRIKING SCORPIONS',{owner:0});
+const g=new Game({units:[f,j,s,h],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+const ins=JSON.stringify(g.unitAbilReport.installed);for(const n of ['Burning Lance','Whirling Death','Mandiblasters'])assert(ins.includes(n),'falta '+n);
+const melta={name:'x',range:24,abilities:['MELTA 2']};
+assert.strictEqual(E.rangeBonus(g,h,melta),0,'sin líder');
+h.components=[{unit:f,role:'leader',keywords:['CHARACTER']}];
+assert.strictEqual(E.rangeBonus(g,h,melta),6,'Melta +6');
+assert.strictEqual(E.rangeBonus(g,h,{name:'y',range:24,abilities:[]}),0,'no melta');
+console.log('lote216 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

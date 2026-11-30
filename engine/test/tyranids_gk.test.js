@@ -1,0 +1,17 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c,x)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=20+Math.floor(i/5)*1.3});return u};
+ const ht=mk(0,'HIVE TYRANT',1,10),gt=mk(0,'TERMAGANTS',10,14),en=mk(1,'INTERCESSOR SQUAD',5,40);
+ const g=new Game({units:[ht,gt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+ g.askFn=async(k,p,pl,d)=>k==='shadowInTheWarp'?true:d();require('../armyrules').install(g);
+ assert(g.synapseRange(gt),'synapse range'); gt.models.forEach(m=>{m.x=50;m.y=40}); assert(!g.synapseRange(gt));
+ await g.trigger('startOfBattle'); await g.trigger('startOfCommand',0); console.log('shadow ok, enemy shocked:',en.battleShocked);
+ console.log('tyranids OK');
+ const gk=mk(1,'PURIFIER SQUAD',5,10); gk.owner=1;
+})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{const mk=(R,db,o,n,c,x)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=20+Math.floor(i/5)*1.3});return u};
+ const db=R.loadDB();const ht=mk(R,db,0,'HIVE TYRANT',1,10),en=mk(R,db,1,'INTERCESSOR SQUAD',5,14);en.models.forEach(m=>m.wounds=1);
+ const g=new Game({units:[ht,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:7,stratagems:[]});const msgs=[];g.notify=async m=>{msgs.push(m)};
+ g.askFn=async(k,p,pl,d)=>k==='shadowInTheWarp'?true:d();require('../armyrules').install(g);
+ await g.trigger('startOfCommand',0); console.log(msgs.filter(m=>/battle-shock|Battle-shock/i.test(m)));
+})().catch(e=>{console.error(e);process.exit(1)});

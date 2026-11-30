@@ -1,0 +1,142 @@
+{
+ "CHIEF LIBRARIAN TIGURIUS": {
+  "level": 3,
+  "abilities": {
+   "Prescience": {
+    "level": 2,
+    "once": false,
+    "text": "In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit has +1 Sv until the start of your next turn."
+   },
+   "Telepathic Assault": {
+    "level": 1,
+    "once": false,
+    "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one visible enemy unit within 24\" of this unit. That enemy unit suffers 2D3 mortal wounds."
+   }
+  }
+ },
+ "WEIRDBOY": {
+  "level": 1,
+  "abilities": {
+   "Da Jump": {
+    "level": 1,
+    "once": true,
+    "text": "In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nPlace this unit in strategic reserves.\nThis unit has Deep Strike."
+   },
+   "Warpath": {
+    "level": 1,
+    "once": false,
+    "text": "In the Fight phase, when this unit is selected to fight, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit’s melee attacks can re-roll wound rolls of 1.\nThis unit’s melee attacks have [Psychic]."
+   }
+  }
+ },
+ "CHIEF LIBRARIAN MEPHISTON": {
+  "level": 3,
+  "abilities": {
+   "Quickening": {
+    "level": 1,
+    "once": false,
+    "text": "In your Command phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThe assault doctrine is active for this unit in addition to any other combat doctrine until the start of your next Command phase."
+   },
+   "Transfixing Gaze": {
+    "level": 2,
+    "once": false,
+    "text": "Start of your opponent’s Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nWhen an enemy unit within 6\" makes a fall-back move, that enemy unit must take a leadership roll. If that test is failed, that enemy unit must Remain Stationary (Core Rules, 09.04)."
+   }
+  }
+ },
+ "EZEKIEL": {
+  "level": 3,
+  "abilities": {
+   "Engulfing Fear": {
+    "level": 1,
+    "once": false,
+    "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one enemy unit within 12\" of this model. That unit makes a battle-shock roll with -1 to that battle-shock roll."
+   },
+   "Whispers of the Shadow Forest": {
+    "level": 1,
+    "once": false,
+    "text": "When an enemy unit targets this unit, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nAttacks that target this unit have -1 to hit rolls until the end of the phase."
+   }
+  }
+ },
+ "LIBRARIAN": {
+  "level": 1,
+  "abilities": {
+   "Veil of Time": {
+    "level": 1,
+    "once": false,
+    "text": "When this unit is selected to make an advance move, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked. \nThis unit can change that advance roll to a 6."
+   },
+   "Force Dome": {
+    "level": 1,
+    "once": false,
+    "text": "In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit has 4+ InSv until the start of your next turn."
+   }
+  }
+ },
+ "LIBRARIAN IN PHOBOS ARMOUR": {
+  "level": 1,
+  "abilities": {
+   "Shrouding": {
+    "level": 1,
+    "once": false,
+    "text": "When an enemy unit targets this unit, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nAttacks that target this unit have -1 to hit rolls until the end of the phase."
+   },
+   "Soul Sight": {
+    "level": 1,
+    "once": false,
+    "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one visible enemy unit. Ranged attacks that target that enemy unit have [IGNORES COVER]."
+   }
+  }
+ },
+ "NJAL STORMCALLER": {
+  "level": 3,
+  "abilities": {
+   "Murderous Hurricane": {
+    "level": 1,
+    "once": false,
+    "text": "In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one visible enemy unit within 12\". That enemy unit cannot make Snap shooting attacks."
+   },
+   "Storm Caller": {
+    "level": 1,
+    "once": false,
+    "text": "When an enemy unit targets this unit, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit has -3\" detection range until the end of the phase."
+   },
+   "Tempest's Wrath": {
+    "level": 1,
+    "once": false,
+    "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one visible enemy unit within 18\". That enemy unit is suppressed until the start of your next turn:\nWhile a unit is suppressed, that unit’s attacks have -1 to hit rolls."
+   }
+  }
+ },
+ "LIBRARIAN IN TERMINATOR ARMOUR": {
+  "level": 1,
+  "abilities": {
+   "Might of Heroes": {
+    "level": 1,
+    "once": false,
+    "text": "In the Fight phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit’s melee attacks have +2 S."
+   },
+   "Thunderous Force": {
+    "level": 1,
+    "once": false,
+    "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit’s ranged attacks have +6\" R."
+   }
+  }
+ },
+ "KILL RIG": {
+  "level": 1,
+  "abilities": {
+   "Beastscent": {
+    "level": 1,
+    "once": false,
+    "text": "In your Movement phase, when a unit embarked within this unit is selected to make a disembark move, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThat disembarking unit’s attacks that target a MONSTER/VEHICLE unit have +1 to wound rolls until the end of the turn."
+   },
+   "Warpath": {
+    "level": 1,
+    "once": false,
+    "text": "In the Fight phase, when this unit is selected to fight, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nThis unit’s melee attacks have [Lethal Hits] and [Psychic]."
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+const assert=require('assert'); const R=require('../roster'); const T=require('../terrain'); const U=require('../unit');
+const db=R.loadDB(); const mk=(n,o,x,y)=>{const u=R.makeUnit(db,n,{owner:o,count:1}); U.alive(u).forEach(m=>{m.x=x;m.y=y;m.z=0;m.onBattlefield=true}); return u;};
+const a=mk('BOYZ',0,0,0), t=mk('INTERCESSOR SQUAD',1,40,0);
+const forts=db.filter(d=>(d.rules.abilities||[]).some(x=>/because of this fortification/i.test(x.text))&&d.profiles).map(d=>d.name);
+console.log('fortificaciones con la regla:',forts.length);
+const f=R.makeUnit(db,forts[0],{owner:1,count:1}); const fm=U.alive(f)[0]; fm.x=20;fm.y=0;fm.z=0;fm.r=Math.max(fm.r||0,8);fm.h=Math.max(fm.h||0,6);
+const A=U.alive(a)[0],B=U.alive(t)[0];
+assert(T.fortBlocked(A,B,[fm]),'fortificación interpuesta bloquea');
+fm.y=30; assert(!T.fortBlocked(A,B,[fm]),'fortificación fuera de línea no bloquea');
+assert(!T.fortBlocked(A,B,[]),'sin fortificaciones no hay cobertura');
+console.log('lote84 OK');

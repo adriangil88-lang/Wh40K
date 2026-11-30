@@ -1,0 +1,40 @@
+[
+ {
+  "name": "Heroic Intervention 15.11",
+  "detachment": "Core",
+  "faction": "T’au Empire",
+  "type": null,
+  "cp": 1,
+  "when": "End of your opponent's [Charge phase].",
+  "target": "One friendly [unengaged] unit within 12\" of one or more enemy units. You can only select a [VEHICLE] unit if itis a [CHARACTER] / [WALKER] unit.",
+  "effect": "Resolve a charge with your unit ( [11.02] ). While doing so, before making the [charge roll], you must select one of the following modes: Leap to Defend: When selecting charge targets, you can only select enemy units that made a [charge move] this phase and are within the maximum distance. +1CP Into the Fray: When making the charge roll, if the result is greater than 6 (after [modifiers] ), change it to 6. When selecting charge targets, you can select any enemy units that are within 6\" of your unit and within the maximum distance.",
+  "restrictions": null,
+  "file": "httpssteamusercontentaakamaihdnetugc157212245546220915416EE2B607994D12891C3C1780403D16BDA799064E.png",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "T’au Empire",
+   "T’au Empire Drones"
+  ],
+  "detachment_full": "T’au Empire Drones"
+ },
+ {
+  "name": "Fire Overwatch 15.08",
+  "detachment": "Core",
+  "faction": "T’au Empire",
+  "type": null,
+  "cp": 1,
+  "when": "End of your opponent's [Movement phase].",
+  "target": "One friendly [unengaged] unit (excluding [TITANIC] units).",
+  "effect": "Your unit shoots using [snap shooting].",
+  "restrictions": null,
+  "file": "httpssteamusercontentaakamaihdnetugc96374494853324266618421EF62E7120F7AE06F9634BCC634F2F87C9FC7.png",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "T’au Empire",
+   "T’au Empire Drones"
+  ],
+  "detachment_full": "T’au Empire Drones"
+ }
+]

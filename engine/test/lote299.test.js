@@ -1,0 +1,5 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+for(const [n,a] of [["CHAOS LORD ON JUGGERNAUT","Bloody Stampede"],["LORD INVOCATUS","Bloody Stampede"],["COMMISSAR","Summary Execution"],["DEATH RIDER COMMISSAR","Summary Execution"],["GUARDIAN DEFENDERS","Crewed Platform"],["STORM GUARDIANS","Crewed Platform"],["CAESTUS ASSAULT RAM","Into The Foe"],["VAMPIRE RAIDER","Into The Foe"],["DARNATH LYSANDER","Inspiring Commander"],["KAYVAAN SHRIKE","Inspiring Commander"],["PEDRO KANTOR","Inspiring Commander"]]){
+const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};UA.install(g);
+assert(JSON.stringify(g.unitAbilReport.installed).includes(a),'falta '+a);}
+console.log('lote299 ok');

@@ -1,0 +1,11 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit');
+(async()=>{ const db=R.loadDB(); const mk=(n,o,c)=>R.makeUnit(db,n,{owner:o,count:c});
+  const a=mk('RAPTORS',0,5), b=mk('INTERCESSOR SQUAD',1,5);
+  const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+  const msgs=[]; g.notify=async(t)=>{msgs.push(t)}; g.units.forEach(x=>x.location='battlefield'); g.askFn=async(k,p,pl,x)=>x();
+  U.alive(a).forEach(m=>{m.x=10;m.y=10;}); U.alive(b).forEach((m,i)=>{m.x=10.8;m.y=10;});
+  require('../unitabil').install(g);
+  assert((g.unitAbilReport.installed||[]).some(x=>x[0]===a.name&&/timed/.test(x[1])),'timed instalada');
+  g.engagedWith=u=>u===a?[b]:u===b?[a]:[]; await g.trigger('startOfFight',0);
+  assert(msgs.some(t=>/debe hacer un test de battle-shock al inicio de la fase de Combate|test de battle-shock/.test(t)),'test lanzado: '+msgs.join('|'));
+  console.log('lote65 OK'); })().catch(x=>{console.error(x.message);process.exit(1)});

@@ -1,0 +1,3 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+const u=R.makeUnit(db,'SICARAN ARCUS',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};UA.install(g);
+assert(u.flags.indirectNoPenaltyOath,'flag Specialised');console.log('lote352 ok');

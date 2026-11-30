@@ -1,0 +1,117 @@
+'use strict';
+const U = require('./unit'), G = require('./geom'), A = require('./attack'), T = require('./terrain'), M = require('./moves');
+const { Dice } = require('./dice');
+// Núcleo del juego: estado, ronda de batalla (07), fase de mando (08), fase de movimiento (09), objetivos (14), triggers.
+class Game {
+  constructor(o) {
+    this.units = o.units; this.scenario = o.scenario || { areas: [], objectives: [], board: { w: 60, h: 44 } };
+    this.dice = o.dice || new Dice(o.seed || 1);
+    this.askFn = o.ask || (async (k, p, pl, d) => d()); this.notifyFn = o.notify || (async () => {});
+    this.players = o.players || [{ cp: 0, name: 'J1' }, { cp: 0, name: 'J2' }];
+    // Hook central de PC: toda subida de CP fuera de reglas base (game._cpRule) es "como resultado de una habilidad" (Spy Network)
+    this._cpSpies = [];
+    this.players.forEach((pl, pi) => { let v = pl.cp || 0; Object.defineProperty(pl, 'cp', { configurable: true, enumerable: true, get: () => v, set: nv => { const d = nv - v; v = nv; if (d > 0 && !this._cpRule && this._cpSpies.length) for (const s of this._cpSpies) s(pi, d); } }); });
+    this.first = o.first ?? 0; this.round = 0; this.turn = 0; this.active = this.first; this.phase = null; this.step = null;
+    this.maxRounds = o.maxRounds || 5; this.hooks = {}; this.log = []; this.stratUse = []; this.over = false; this.destroyedNow = [];
+    this.stratagems = o.stratagems || []; this.turnFlags = {}; this.battleFlags = { insaneBravery: [false, false] };
+  }
+  // ctx para attack.js
+  ctx() { const g = this; return { dice: this.dice, game: this, ask: (k, p, pl, d) => this.ask(k, p, pl, d), notify: m => this.notify(m), get destroyedNow() { return g.destroyedNow; }, set destroyedNow(v) { g.destroyedNow = v; }, reroll: (kind, player, payload) => this.rerollOffer(kind, player, payload), precisionGroups: (order, atk) => this.precisionGroups(order, atk) }; }
+  async ask(kind, player, payload, def) { const r = await this.askFn(kind, player, payload, def); return r === undefined ? def() : r; }
+  async notify(msg, player) { this.log.push(msg); return this.notifyFn(msg, player); }
+  env() { return { scenario: this.scenario, allModels: this.units.filter(u => u.location === 'battlefield').flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1 } }; }
+  on(name, fn) { (this.hooks[name] ||= []).push(fn); }
+  async trigger(name, ...args) { for (const f of this.hooks[name] || []) await f(this, ...args); }
+  mine(p) { return this.units.filter(u => u.owner === p && U.alive(u).length); }
+  bf(p) { return this.units.filter(u => (p === undefined || u.owner === p) && u.location === 'battlefield' && U.alive(u).length); }
+  enemies(p) { return this.bf(1 - p); }
+  engaged(u) { return U.isEngaged(u, this.units.filter(x => x.location === 'battlefield' && U.alive(x).length)); }
+  // 23.02: estar enganchado solo con AIRCRAFT no impide normal/advance
+  engagedNoAir(u) { return U.enemiesEngagedWith(u, this.units.filter(x => x.location === 'battlefield' && U.alive(x).length)).filter(e => !U.unitHas(e, 'AIRCRAFT')); }
+  // Habilidad Fortification: unidad enemiga enganchada SOLO con FORTIFICATIONS. Devuelve null o {exempt:'PISTOL'|'CLOSE-QUARTERS'}
+  fortEngaged(u) { const es = this.engagedWith(u); if (!es.length || !es.every(e => U.unitHas(e, 'FORTIFICATION'))) return null; let ex = 'PISTOL'; for (const e of es) { const ab = ((e.sheet && e.sheet.rules && e.sheet.rules.abilities) || []).find(a => a.name === 'Fortification'); if (!ab) return null; if (/close-quarters/i.test(ab.text)) ex = 'CLOSE-QUARTERS'; } return { exempt: ex }; }
+  engagedWith(u) { return U.enemiesEngagedWith(u, this.units.filter(x => x.location === 'battlefield' && U.alive(x).length)); }
+  tf(u) { return (u.turn ||= { turnId: -1 }).turnId === this.turn ? u.turn : (u.turn = { turnId: this.turn }); } // banderas por turno
+  pf(u) { return (u.phaseF ||= { key: null }).key === this.turn + ':' + this.phase ? u.phaseF : (u.phaseF = { key: this.turn + ':' + this.phase }); }
+  // ---- 01.03 jugador activo -----
+  setActive(p) { this.active = p; }
+  // ---- Destruidos: reglas al destruir (apéndice "Destroyed") -----
+  async flushDestroyed() {
+    const list = this.destroyedNow; this.destroyedNow = [];
+    for (const { m } of list) {
+      m.pendingRemoval = true; if (m.silent) continue;
+      await this.trigger('modelDestroyed', m);
+    }
+    for (const { m } of list) { m.onBattlefield = false; m.pendingRemoval = false; }
+    for (const u of new Set(list.map(x => x.m.unit))) if (!U.alive(u).length) { u.destroyed = true; await this.trigger('unitDestroyed', u); }
+  }
+  // ---- 07 Ronda de batalla -----
+  startBattle() { this.units.forEach(u => { u.startingStrength = U.alive(u).length; }); }
+  async playBattle() {
+    if (!this._init) { this._init = true; this.initDefaults(); }
+    this.startBattle(); require('./detrules').install(this); require('./armyrules').install(this); require('./unitabil').install(this); require('./psychic').install(this); require('./wazdakka').install(this); if (this.secondaries && !this.secondaries.setup) await this.secondaries.choose(); await this.trigger('startOfBattle');
+    for (this.round = 1; this.round <= this.maxRounds && !this.over; this.round++) await this.battleRound();
+    await this.trigger('endOfBattle');
+  }
+  async battleRound() {
+    this.active = this.first; await this.trigger('startOfRound', this.round);       // 07.01
+    for (const p of [this.first, 1 - this.first]) { if (this.over) break; await this.playerTurn(p); } // 07.02
+    this.active = this.first; await this.trigger('endOfRound', this.round);          // 07.03 (1. otras reglas, 2. misión)
+    require('./effects').expire(this, 'round');                                      // efectos «hasta el final de la ronda de batalla»
+    await this.trigger('missionEndOfRound', this.round);
+    this.updateObjectives();
+  }
+  async playerTurn(p) {
+    this.turn++; this.active = p; this.phase = 'start'; await this.trigger('startOfTurn', p);
+    const phases = ['command', 'movement', 'shooting', 'charge', 'fight'];
+    require('./effects').expire(this, 'nextAnyCommand', p); require('./effects').expire(this, 'nextCommand', p);                              // "hasta el inicio de tu próxima fase de Mando"
+    for (const ph of phases) { this.phase = ph; if (ph === 'shooting') require('./effects').expire(this, 'nextShoot', p); if (ph === 'movement') require('./effects').expire(this, 'nextMovement', p); await this.offerStratagemWindow(ph + '.start', p, { active: p, phase: ph }); await this.offerStratagemWindow(ph + '.start', 1 - p, { active: p, phase: ph }); await this['phase_' + ph](p); await this.offerStratagemWindow(ph + '.end', p, { active: p, phase: ph }); await this.offerStratagemWindow(ph + '.end', 1 - p, { active: p, phase: ph }); await this.trigger('endOfPhase', ph, p); await require('./effects').processEndGains(this); require('./effects').expire(this, 'phase'); if (this.clearLingering) this.clearLingering(); this.updateObjectives(); await this.flushDestroyed(); }
+    this.phase = 'end'; await this.endOfTurn(p); require('./effects').expire(this, 'turn'); require('./effects').expire(this, 'endOppTurn', p);
+  }
+  async endOfTurn(p) {
+    await this.trigger('endOfTurn', p);                                              // 1. reglas no-misión
+    // 03.03 recuperar coherencia en el paso Fin de turno de cada jugador (de ambos jugadores)
+    for (const u of this.bf()) if (!U.inCoherency(u)) {
+      const removed = U.regainCoherency(u, ms => null || ms[ms.length - 1]);
+      await this.notify(`${u.name}: fuera de coherencia; se retiran ${removed.length} modelo(s) (destruidos sin disparar reglas de destrucción).`, u.owner);
+    }
+    await this.trigger('missionEndOfTurn', p);                                       // 2. misión
+    this.updateObjectives();
+  }
+  inObjectiveRange(u) { const sc = this.scenario; return (sc.objectives || []).some(o => U.alive(u).some(m => T.inRange(m, o, sc))); }
+  updateObjectives() { for (const o of this.scenario.objectives || []) T.updateControl(o, this.units, this.scenario); }
+  // ---- 08 Fase de mando -----
+  async phase_command(p) {
+    await this.trigger('startOfCommand', p);                                         // 08.01
+    this._cpRule = true; for (const pl of [0, 1]) { this.players[pl].cp += 1; } this._cpRule = false;                           // 08.02: ambos ganan 1 CP
+    await this.notify('Fase de mando: ambos jugadores ganan 1 CP.', p);
+    await this.trigger('gainCoreCP', p);
+    // 08.03 Battle-shock: unidades del jugador activo ya en battle-shock o a/bajo media fuerza
+    const base = this.mine(p).filter(u => u.location === 'battlefield' && (u.battleShocked || U.atOrBelowHalf(u)));
+    const units = [...base, ...[].concat(...(this.bsExtraFns || []).map(f => f(p) || [])).filter(u => !base.includes(u))];   // p.ej. Creeping Dread (Null Maiden Vigil)
+    const wasShocked = new Map(units.map(u => [u, u.battleShocked]));
+    for (const u of units) {
+      let auto = false;
+      auto = await this.offerStratagemWindow('command.battleshock', p, { unit: u }) === 'auto';
+      let r;
+      if (auto) { r = { roll: null, success: true }; }
+      else { let bs = Array.from({ length: Math.max(2, ...(this.bsDiceFns || []).map(f => f(u) || 0)) }, () => this.dice.d6()); if (this.actOfFaith) { const ch = await this.actOfFaith('battleshock', p, { rolls: bs, unit: u }); if (ch) bs = ch; } const bmod = (this.bsModFns || []).reduce((a, f) => a + (f(u, p) || 0), 0); r = U.battleShockRoll(u, { twoD6: () => bs.reduce((a, b) => a + b, 0) }, bmod);
+        // Political Overwatch: «While another OFFICER model is in the same unit as this model, you can re-roll Battle-shock tests taken for that unit.»
+        const pol = [u, ...(u.components || []).map(c => c.unit)].some(x => x && x.flags && x.flags.politicalOverwatch && U.alive(x).length) && U.alive(u).filter(m => (m.keywords || []).includes('OFFICER')).length >= 2; const pol2 = pol || (this.bsRerollFns || []).some(f => f(u));
+        if (!r.success && pol2 && await this.ask('freeReroll', p, { kind: 'battleshock', roll: r.roll, unit: u }, () => true)) { const bs2 = Array.from({ length: bs.length }, () => this.dice.d6()); r = U.battleShockRoll(u, { twoD6: () => bs2.reduce((a, b) => a + b, 0) }, bmod); await this.notify(`${u.name}: repite el test de Battle-shock → ${r.roll}.`, p); } }
+      if (!r.success) await this.trigger('battleShockFailed', u);
+      if (r.success && wasShocked.get(u)) u.battleShocked = false;                  // 08.03: deja de estar en battle-shock
+      await this.notify(`${u.name}: tirada de battle-shock ${r.roll ?? '(automática)'} → ${r.success ? 'superada' : 'fallada; la unidad está en battle-shock'}.`, p);
+    }
+    await this.trigger('commandAbilities', p);                                       // 08.04
+    await this.trigger('endOfCommand', p); await this.trigger('missionEndOfCommand', p); // 08.05
+  }
+  // ---- Estratagemas: ventanas (15) ----
+  stratagemsFor(window, player, ctx) { return this.stratagems.filter(s => s.window === window || (s.windows && s.windows.includes(window))); }
+  async offerStratagemWindow(window, player, ctx) {
+    const strat = require('./strat'); return strat.offerWindow(this, window, player, ctx);
+  }
+  async rerollOffer(kind, player, payload) { const strat = require('./strat'); return strat.commandReroll(this, kind, player, payload); }
+  precisionGroups(order, atk) { return order.filter(g => g.char && g.models.some(m => !m.destroyed && atk.visibleChars && atk.visibleChars.has(m))); }
+}
+module.exports = { Game };

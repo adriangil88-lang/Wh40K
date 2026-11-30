@@ -1,0 +1,4 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster');
+(async()=>{ const db=R.loadDB(); const w=R.makeUnit(db,'WARBOSS',{owner:0,count:1}); const b=R.makeUnit(db,'BOYZ',{owner:0,count:10}); const e=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});
+  const g=new Game({units:[w,b,e],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]}); g.notify=async()=>{}; g.askFn=async(k,p,pl,d)=>k==='selectWarlord'?pl.options.find(u=>u===w)||d():d(); g.units.forEach(x=>x.location='battlefield');
+  require('../detrules').install(g); require('../armyrules').install(g); await g.trigger('startOfBattle'); const cp=g.players[0].cp; await g.trigger('startOfRound'); console.log('cp',cp,'->',g.players[0].cp, !!g.players[0].warlordUnit); assert.strictEqual(g.players[0].cp,cp+1); console.log('daboss OK'); })().catch(x=>{console.error(x.message);process.exit(1)});

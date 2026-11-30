@@ -1,0 +1,12 @@
+const assert = require('assert');
+const G = require('./../game'); const Game = G.Game || G;
+const f = Game.prototype.fortEngaged;
+const mk = (txt) => ({ keywords: ['FORTIFICATION'], sheet: { rules: { abilities: [{ name: 'Fortification', text: txt }] } } });
+const U = require('../unit');
+const orig = U.unitHas; U.unitHas = (u, k) => (u.keywords || []).includes(k);
+const fake = es => ({ engagedWith: () => es });
+assert.strictEqual(f.call(fake([]), {}), null);
+assert.strictEqual(f.call(fake([mk('... unless it is made with a Pistol, subtract 1')]), {}).exempt, 'PISTOL');
+assert.strictEqual(f.call(fake([mk('excluding [CLOSE-QUARTERS] attacks')]), {}).exempt, 'CLOSE-QUARTERS');
+assert.strictEqual(f.call(fake([{ keywords: [], sheet: {} }]), {}), null);
+console.log('fortification OK');

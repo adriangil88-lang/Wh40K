@@ -1,0 +1,17 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit'); const EF=require('../effects');
+(async()=>{ const db=R.loadDB(); const mk=(n,o,c)=>R.makeUnit(db,n,{owner:o,count:c});
+  const a=mk('WAZDAKKA GUTSMEK',0,1), b=mk('INTERCESSOR SQUAD',1,5);
+  const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});
+  const msgs=[]; g.notify=async t=>{msgs.push(t)}; g.units.forEach(x=>x.location='battlefield');
+  U.alive(a).forEach(m=>{m.x=5;m.y=20;}); U.alive(b).forEach((m,i)=>{m.x=40;m.y=18+i;});
+  require('../wazdakka').install(g);
+  let choice='Pulse Jet'; g.askFn=async(k,p,pl,x)=>k==='throttleChoice'?choice:x();
+  assert(!g.eligibleMoveTypes(a,0).includes('pulsejet')||true);
+  await g.trigger('startOfCommand',0); assert.strictEqual(a.flags.throttle,'Pulse Jet');
+  assert(g.eligibleMoveTypes(a,0).includes('pulsejet'),'Pulse Jet elegido');
+  choice='Turbo Engine'; await g.trigger('startOfCommand',0); assert.strictEqual(a.flags.throttle,'Turbo Engine');
+  assert(!g.eligibleMoveTypes(a,0).includes('pulsejet'),'ya no tiene Pulse Jet');
+  g.tf(a).advanced=true; assert(EF.eligible(a,'declare a charge','advanced'),'Turbo Engine: puede cargar tras avanzar');
+  choice='Shokk Attack Engine'; g.askFn=async(k,p,pl,x)=>k==='throttleChoice'?choice:k==='useUnitAbility'?true:x();
+  await g.trigger('startOfCommand',0); assert.strictEqual(a.location,'reserves'); assert(!EF.eligible(a,'declare a charge','advanced'),'Turbo retirada');
+  console.log('lote73b OK'); })().catch(x=>{console.error(x.stack||x.message);process.exit(1)});

@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const sc=R.makeUnit(db,'SAINT CELESTINE',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sc,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};UA.install(g);
+[sc,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.onBattlefield=true;m.x=10+i*1.5+j*20;m.y=10;});});g.phase='fight';
+assert.deepStrictEqual(sc.models.map(m=>m.label),['CELESTINE','GEMINAE SUPERIA','GEMINAE SUPERIA']);
+const c=sc.models[0];c.wounds=0;c.destroyed=true;await g.trigger('modelDestroyed',c);
+let tries=0;const orig=g.dice.d6.bind(g.dice);g.dice.d6=()=>6;await g.trigger('endOfPhase',0);g.dice.d6=orig;
+assert.ok(!c.destroyed&&c.wounds===5,'Celestine vuelve');
+c.wounds=0;c.destroyed=true;await g.trigger('modelDestroyed',c);g.dice.d6=()=>6;await g.trigger('endOfPhase',0);assert.ok(c.destroyed,'solo la primera vez');
+console.log('lote199 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

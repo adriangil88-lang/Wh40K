@@ -1,0 +1,11 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();const A=Array.isArray(db)?db:Object.values(db);
+ const uniq=(kw,ab)=>A.find(x=>(x.faction_keywords||[]).includes(kw)&&(x.rules.faction||[]).some(f=>f.replace(':','')===ab)&&A.filter(y=>y.name===x.name).length===1).name;
+ const mk=(o,n,c,x)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=20+Math.floor(i/5)*1.3});return u};
+ const a=mk(0,uniq('Asuryani','Battle Focus'),5,10),en=mk(1,'INTERCESSOR SQUAD',5,40);
+ const g=new Game({units:[a,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});
+ g.askFn=async(k,p,pl,d)=>k==='agileManoeuvre'?true:d();require('../armyrules').install(g);g.pointsLimit=[2000,2000];g.phase='movement';
+ await g.trigger('startOfRound'); assert.strictEqual(g.players[0].res.BF,4); const M=a.models[0].prof.M;
+ await g.trigger('unitSelectedToMove',a,'normal',0); assert.strictEqual(a.models[0].prof.M,M+2); assert.strictEqual(g.players[0].res.BF,3);
+ await g.trigger('unitSelectedToMove',a,'normal',0); assert.strictEqual(g.players[0].res.BF,3,'una Agile Manoeuvre por unidad y fase'); console.log('aeldari OK');
+})().catch(e=>{console.error(e);process.exit(1)});

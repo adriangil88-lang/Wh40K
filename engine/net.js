@@ -1,0 +1,98 @@
+'use strict';
+// Juego en red (jugador vs jugador) por sincronización determinista ("lockstep"):
+//  · ambos clientes ejecutan el MISMO motor con la misma semilla y las mismas listas;
+//  · cada decisión (game.ask) la responde SOLO el cliente del jugador al que corresponde y se difunde a los demás;
+//  · el otro cliente espera esa respuesta, así que las tiradas y los efectos salen idénticos en los dos.
+//  · cada mensaje lleva un resumen del estado (ronda/turno/fase/dado/CP); si difiere → desincronización detectada.
+//  · el relay guarda el registro completo: al reconectar (o recargar la página) se REPRODUCE la partida hasta el punto actual.
+// El módulo es neutro (Node y navegador): el transporte es cualquier objeto {send(obj), onmessage=fn}.
+const U = require('./unit');
+
+// ---------- códec de respuestas ----------
+// Las respuestas del motor son unidades, modelos, elementos de pl.options, puntos, números, booleanos, listas u objetos con esos datos.
+function payloadObjects(pl) { const out = []; const seen = new Set(); const add = v => { if (v && typeof v === 'object' && !seen.has(v)) { seen.add(v); out.push(v); } };
+  for (const k of Object.keys(pl || {})) { const v = pl[k]; if (Array.isArray(v)) v.forEach(add); else add(v); } return out; }
+function encode(game, pl, ans) {
+  const objs = payloadObjects(pl); const idx = new Map(objs.map((o, i) => [o, i])); const units = new Map(game.units.map(u => [u, u.id])); const models = new Map();
+  for (const u of game.units) for (const m of u.models) models.set(m, m.id);
+  return JSON.stringify({ a: ans === undefined ? null : ans }, (k, v) => {
+    if (v && typeof v === 'object') { if (k === '' ) return v; if (idx.has(v)) return { __o: idx.get(v) }; if (units.has(v)) return { __u: units.get(v) }; if (models.has(v)) return { __m: models.get(v) };
+      if (Array.isArray(v.models) && v.id !== undefined) return { __u: v.id }; if (v.prof && v.id !== undefined && v.weapons) return { __m: v.id }; }
+    return v; });
+}
+function decode(game, pl, s) {
+  const objs = payloadObjects(pl); const units = new Map(game.units.map(u => [u.id, u])); const models = new Map();
+  for (const u of game.units) for (const m of u.models) models.set(m.id, m);
+  return JSON.parse(s, (k, v) => { if (v && typeof v === 'object' && !Array.isArray(v)) { if ('__o' in v) return objs[v.__o]; if ('__u' in v) return units.get(v.__u); if ('__m' in v) return models.get(v.__m); } return v; }).a;
+}
+function stateHash(game) { const g = game; let h = (g.round * 131 + g.turn * 17 + (g.dice.s >>> 0)) >>> 0; h = (h * 31 + (g.players[0].cp | 0) * 7 + (g.players[1].cp | 0)) >>> 0; h = (h * 31 + String(g.phase).length) >>> 0; return h; }
+
+// ---------- sesión ----------
+class NetSession {
+  // transport: {send, onmessage}; me: 0|1 (jugador local); log: mensajes ya conocidos (reanudación)
+  constructor(transport, me, log = []) { this.t = transport; this.me = me; this.seq = 0; this.buf = new Map(); this.waiters = new Map(); this.sent = new Set(); this.closed = false; this.onDesync = null; this.onStatus = () => {};
+    this.t.onmessage = m => this.receive(m); for (const m of log) this.receive(m, true); }
+  receive(m, fromLog) {
+    if (!m || m.t !== 'ans') { if (m && m.t === 'bye') { this.closed = true; this.onStatus('bye'); for (const w of this.waiters.values()) w(null); } return; }
+    if (this.buf.has(m.seq)) return; this.buf.set(m.seq, m); const w = this.waiters.get(m.seq); if (w) { this.waiters.delete(m.seq); w(m); } }
+  replaying() { return this.buf.has(this.seq + 1); }       // quedan respuestas ya registradas por consumir: avance rápido (sin popups)
+  waitFor(seq) { if (this.buf.has(seq)) return Promise.resolve(this.buf.get(seq)); return new Promise(res => this.waiters.set(seq, res)); }
+  // Envuelve el askFn local (UI humana o IA) para que lo use el motor
+  wrapAsk(localAsk, game) {
+    return async (kind, player, pl, def) => {
+      const seq = ++this.seq; if (process.env.NETDBG) console.log('enter', this.me, seq, kind, player); const known = this.buf.get(seq);
+      let m;
+      if (known) m = known;                                  // respuesta ya registrada (reproducción o llegada anticipada)
+      else if (player === this.me) {
+        const r = await localAsk(kind, player, pl, def); const ans = r === undefined ? def() : r;
+        if (process.env.NETDBG2) { try { encode(game, pl, ans); } catch (e) { console.log('ENC FAIL', kind, player, ans && Object.keys(ans), ans && ans.constructor && ans.constructor.name); } } const msg = { t: 'ans', seq, k: kind, p: player, h: stateHash(game), a: encode(game, pl, ans) }; this.buf.set(seq, msg); this.t.send(msg); return ans;
+      } else { this.onStatus('waiting'); m = await this.waitFor(seq); this.onStatus('ok'); }
+      if (!m) throw new Error('Conexión cerrada por el otro jugador');
+      if (process.env.NETDBG) console.log('me', this.me, 'seq', seq, kind, player, 'h', stateHash(game), m.h);
+      if (m.k !== kind || m.p !== player || m.h !== stateHash(game)) { const e = new Error(`Desincronización en la decisión #${seq}: local ${kind}/${player}/${stateHash(game)} · remoto ${m.k}/${m.p}/${m.h}`); e.desync = true; if (this.onDesync) this.onDesync(e); throw e; }
+      return decode(game, pl, m.a);
+    };
+  }
+  // notificaciones del motor: no se muestran durante la reproducción
+  wrapNotify(localNotify) { return async (msg, who) => { if (this.replaying()) return; return localNotify(msg, who); }; }
+  bye() { this.t.send({ t: 'bye' }); }
+}
+
+// Par de transportes en memoria (tests / partida local de dos pantallas)
+function memoryPair() { const a = { onmessage: null }, b = { onmessage: null };
+  a.send = m => { const c = JSON.parse(JSON.stringify(m)); setTimeout(() => b.onmessage && b.onmessage(c), 0); };
+  b.send = m => { const c = JSON.parse(JSON.stringify(m)); setTimeout(() => a.onmessage && a.onmessage(c), 0); }; return [a, b]; }
+
+// Transporte WebSocket contra el relay (navegador: WebSocket nativo; Node: pasar la clase ws)
+function wsTransport(url, room, { WS = (typeof WebSocket !== 'undefined' ? WebSocket : null), role = 'join', token = null } = {}) {
+  return new Promise((res, rej) => { const ws = new WS(url); const tr = { onmessage: null, send: m => ws.send(JSON.stringify({ t: 'relay', room, m })), close: () => ws.close(), info: null };
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', room, role, token }));
+    ws.onerror = e => rej(new Error('No se pudo conectar con el servidor'));
+    ws.onmessage = ev => { const d = JSON.parse(typeof ev.data === 'string' ? ev.data : String(ev.data));
+      if (d.t === 'joined') { tr.info = d; res(tr); } else if (d.t === 'error') rej(new Error(d.msg)); else if (tr.onmessage) tr.onmessage(d); };
+    ws.onclose = () => { if (tr.onmessage) tr.onmessage({ t: 'bye' }); }; });
+}
+
+// Configuración de partida compartida: el anfitrión elige semilla/primer jugador/listas y las envía
+// lista de destacamentos para la pantalla de preparación: [{faction, detachment}] (catálogo de estratagemas + reglas de destacamento sin cartas)
+function detachmentList() { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'), raw = require('./detachments_raw.json'); const out = [], seen = new Set();
+  const D = C.detachments(cat); for (const [f, ds] of Object.entries(D)) for (const d of ds) { out.push({ faction: f, detachment: d }); seen.add(d.toLowerCase()); }
+  for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) { out.push({ faction: '', detachment: r.name }); seen.add(String(r.name).toLowerCase()); }
+  return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
+function makeInit({ lists, layout, seed, first, maxRounds, dets, size }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null }; }
+
+// Construye la partida idéntica en ambos clientes a partir de la configuración compartida.
+// D: board_layouts (id → {areas, objectives, zones}); hooks: {ask, notify}. El orden de creación fija los ids → mismo en los dos lados.
+function createGame(init, { W, db, D, ask, notify, stratagems }) {
+  W.U.resetIds(1); const L = D[init.layout]; const units = init.lists.flatMap((l, o) => l.map(x => { const u = W.roster.makeUnit(db, x.name, { owner: o, count: x.count }); u.location = 'setup'; return u; }));
+  const sc = { areas: L.areas, objectives: L.objectives, board: { w: 60, h: 44 } };
+  // destacamentos elegidos: reglas (detrules), mejoras y estratagemas del catálogo solo para quien los usa
+  let strats = stratagems || W.strat.core;
+  if (!stratagems && init.dets) { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'); const extra = []; init.dets.forEach(d => { if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment)); }); const seen = new Set(); strats = [...W.strat.core, ...extra.filter(x => { const k = x.faction + '|' + x.detachment + '|' + x.name; if (seen.has(k)) return false; seen.add(k); return true; })]; }
+  const g = new W.Game({ units, scenario: sc, seed: init.seed, first: init.first, stratagems: strats, maxRounds: init.maxRounds || 5, ask, notify });
+  if (init.size) g.battleSize = init.size; (init.dets || []).forEach((d, p) => { if (d && d.detachment) { g.players[p].detachment = d.detachment; g.players[p].detFaction = d.faction; } });
+  W.layouts.attach(g, init.layout, 0);
+  const prim = Object.keys(W.M.CARDS).filter(k => W.M.CARDS[k].type === 'primary'); const primary = init.primary && prim.includes(init.primary) ? init.primary : prim[(init.seed >>> 0) % prim.length];
+  W.M.install(g, primary); W.S.install(g); g.primaryName = primary; return g;
+}
+module.exports = { createGame, encode, decode, stateHash, NetSession, memoryPair, wsTransport, makeInit, detachmentList };

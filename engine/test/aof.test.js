@@ -1,0 +1,10 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const u=R.makeUnit(db,'BATTLE SISTERS SQUAD',{owner:0,count:5});u.location='battlefield';const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});en.location='battlefield';
+ const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+ g.askFn=async(k,p,pl,d)=>k==='actOfFaith'?0:d(); require('../armyrules').install(g);
+ await g.trigger('startOfTurn',0); assert.strictEqual(g.players[0].miracle.length,1); const v=g.players[0].miracle[0];
+ const S=require('../strat'); const out=await S.commandReroll(g,'hit',0,{rolls:[1,2,3],unit:u}); assert.deepStrictEqual(out,[v,2,3]); assert.strictEqual(g.players[0].miracle.length,0);
+ g.players[0].miracle.push(6); const out2=await S.commandReroll(g,'hit',0,{rolls:[1],unit:u}); assert(!out2,'una vez por fase');
+ console.log('aof OK');
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const ex=R.makeUnit(db,'EXORCIST',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ex,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+[ex,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*0.6+(u===en?20:0);m.y=10;m.onBattlefield=true;});});
+const w=ex.models[0].weapons.find(x=>/indirect/i.test(JSON.stringify(x.abilities||x.keywords||x.special||'')))||ex.models[0].weapons[0];
+ex.flags.hitUnits=new Set([en]);ex.flags.hitWeps=new Map([[en,new Set([String(w.name)])]]);g.phase='shooting';g.dice.twoD6=()=>2;
+await g.trigger('afterShooting',ex,'normal');
+assert.ok(en.battleShocked,'Battle-shock tras impacto indirecto');
+const e2=en.models[0];e2.killedByAtk={indirectWeapon:true,attackerUnit:ex};assert.strictEqual(g.ddThr(e2),5,'DD 5+');e2.killedByAtk={indirectWeapon:false,attackerUnit:ex};assert.strictEqual(g.ddThr(e2),6);
+console.log('lote173 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

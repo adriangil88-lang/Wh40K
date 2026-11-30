@@ -1,0 +1,12 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const as=R.makeUnit(db,'ASURMEN',{owner:0}),sc=R.makeUnit(db,'SHIELD-CAPTAIN ON DAWNEAGLE JETBIKE',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[as,sc,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>(k==='useOncePerBattle'||k==='useUnitAbility')?true:d();UA.install(g);
+[as,sc,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.onBattlefield=true;m.x=(u===as?10:u===sc?30:45)+i;m.y=10;});});
+const w=as.models[0].weapons.find(x=>/bloody twins/i.test(x.name));g.phase='shooting';
+await g.trigger('unitSelectedToShoot',as,0);
+assert.strictEqual(w.D,'3');assert.ok(w.abilities.includes('DEVASTATING WOUNDS')&&w.abilities.includes('ANTI-INFANTRY 5+'));
+const eff=g.activeEffects.find(e=>e.stratagem==='Hand Of Asuryan');eff.undo.forEach(f=>f());assert.strictEqual(w.D,'2');
+await g.trigger('unitSelectedToShoot',as,0);assert.strictEqual(w.D,'2','una vez por batalla');
+g.phase='fight';g.tf(sc).fought=true;const x0=sc.models[0].x;await g.trigger('endOfFight',0);
+console.log('moved',x0,sc.models[0].x);
+console.log('lote195 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

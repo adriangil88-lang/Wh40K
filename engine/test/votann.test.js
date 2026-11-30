@@ -1,0 +1,11 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const A=Array.isArray(db)?db:Object.values(db);const nm=A.find(x=>(x.faction_keywords||[]).some(k=>/Votann/i.test(k))&&!/VEHICLE/.test((x.keywords||[]).join())).name;
+ const u=R.makeUnit(db,nm,{owner:0,count:3});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=10+i;m.y=20});
+ const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});en.location='battlefield';U.alive(en).forEach((m,i)=>{m.x=30+i;m.y=20});
+ const g=new Game({units:[u,en],scenario:{areas:[],objectives:[{id:'o',x:11,y:20,controller:0,role:'other'}],board:{w:60,h:44}},seed:5,stratagems:[]});
+ g.askFn=async(k,p,pl,d)=>d(); g.unitWithin=()=>false; g.areaPred=()=>()=>false; require('../armyrules').install(g);
+ await g.trigger('startOfBattle'); assert.strictEqual(g.players[0].votann.mode,'Hostile Acquisition'); assert(u.flags.advReroll&&u.flags.rrCharge);
+ g.players[0].votann.yp=7; g.round=1; await g.trigger('endOfCommand',0); assert.strictEqual(g.players[0].votann.mode,'Fortify Takeover'); assert(!u.flags.advReroll);
+ console.log('votann OK',nm,g.players[0].votann.yp);
+})().catch(e=>{console.error(e);process.exit(1)});

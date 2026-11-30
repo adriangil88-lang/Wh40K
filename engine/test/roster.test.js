@@ -1,0 +1,10 @@
+const R = require('../roster'); const assert = require('assert');
+const db = R.loadDB();
+const u = R.makeUnit(db, 'Battle Sisters Squad', { owner: 0, count: 10 });
+assert.strictEqual(u.models.length, 10);
+assert.ok(u.models[0].prof.T >= 3 && u.models[0].prof.W >= 1);
+assert.ok(Math.abs(u.models[0].r - 32 / 25.4 / 2) < 1e-6);
+assert.ok(u.keywords.includes('INFANTRY'));
+const k = R.makeUnit(db, 'Knight Rampager');
+assert.strictEqual(k.models[0].prof.W, 26); assert.strictEqual(k.models[0].prof.InSv, 5);
+console.log('roster ok', db.length, 'unidades; ejemplo:', u.name, u.models[0].weapons.length, 'armas');

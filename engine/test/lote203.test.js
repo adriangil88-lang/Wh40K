@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const sg=R.makeUnit(db,'THE SANGUINOR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sg,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:4,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='selectEnemyUnit'?en:d();UA.install(g);
+en.location='battlefield';en.models.forEach((m,i)=>{m.onBattlefield=true;m.x=20+i;m.y=20;});sg.location='reserves';sg.models.forEach(m=>{m.onBattlefield=false;});
+g.tf(en).charged=true;let called=null;g.canIngress=()=>true;g.ingressMove=async(u,p,o)=>{called=o;return true;};
+g.round=1;await g.trigger('endOfCharge',1);assert.strictEqual(called,null,'no en la ronda 1');
+g.round=2;await g.trigger('endOfCharge',0);assert.strictEqual(called,null,'solo en la fase del oponente');
+await g.trigger('endOfCharge',1);assert.ok(called&&typeof called.after==='function');
+sg.models.forEach((m,i)=>{m.x=22;m.y=20+i;m.onBattlefield=true;});assert.strictEqual(called.after(),null,'trabada');sg.models.forEach(m=>{m.x=40;});assert.ok(/Engagement/.test(called.after()),'no trabada');
+console.log('lote203 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const v=R.makeUnit(db,'VINDICATOR',{owner:0}),e=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:10});
+const g=new Game({units:[v,e],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+v.location='battlefield';e.location='battlefield';v.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});e.models.forEach((m,i)=>{m.x=11.5+(i%5)*0.6;m.y=10+Math.floor(i/5)*0.6;m.onBattlefield=true;});
+assert.ok(v.flags.siegeShieldUnit,'flag');
+assert.ok(g.engagedWith(v).includes(e),'enganchados');
+const w=v.models[0].weapons.find(x=>/demolisher/i.test(x.name));assert.ok(w,'demolisher cannon');
+assert.strictEqual(g.targetError(v,v.models[0],w,e,{kind:'closequarters'}),null,'BLAST permitido vs unidad enganchada');
+await g.shoot(v,'closequarters');
+console.log('lote166 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

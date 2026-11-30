@@ -1,0 +1,15 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');const L=require('../layouts');const {AI}=require('../ai');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='setup';return u};
+ const us=[mk(0,'Battle Sisters Squad',10),mk(0,'Intercessor Squad',5),mk(1,'Intercessor Squad',10),mk(1,'Battle Sisters Squad',5)];
+ const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:[]}); L.attach(g,'p09_A',0);
+ let seed=7; const rng=()=>((seed=seed*16807%2147483647)/2147483647);
+ const ais=[new AI(0,{},{eps:0,rng}),new AI(1,{},{eps:0,rng})]; const hs=ais.map(a=>a.handler(g));
+ g.askFn=async(k,p,pl,d)=>hs[p](k,p,pl,d); const order=[];
+ const af=g.askFn; g.askFn=async(k,p,pl,d)=>{if(k==='setUpUnit'&&pl.kind==='deploy')order.push(p);return af(k,p,pl,d)};
+ await g.setupBattle(0); assert(g.first===0||g.first===1);
+ assert.deepStrictEqual(order,[1,0,1,0],'alternan empezando por el Defensor');
+ assert(us.every(u=>u.location==='battlefield'));
+ for(const u of us) for(const m of U.alive(u)) assert(g.inOwnZone(m,u.owner),'dentro de su zona');
+ console.log('deploy OK');
+})().catch(e=>{console.error(e);process.exit(1)});

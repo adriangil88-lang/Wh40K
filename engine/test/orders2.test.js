@@ -1,0 +1,15 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();
+ const mk=(o,n,c,x,y=20)=>{const u=R.makeUnit(db,n,{owner:o,count:c});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3});return u};
+ const cs=mk(0,'CADIAN CASTELLAN',1,10),ch=mk(0,'CHIMERA',1,10,30),sq=mk(0,'CADIAN SHOCK TROOPS',10,14,30),ka=mk(0,'KASRKIN',5,40),en=mk(1,'INTERCESSOR SQUAD',5,50);
+ cs.location='embarked';cs.embarkedIn=ch;ch.embarked=[cs];U.alive(cs).forEach(m=>m.onBattlefield=false);
+ const g=new Game({units:[cs,ch,sq,ka,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+ const msgs=[];g.notify=async m=>{msgs.push(m)};let n=0;
+ g.askFn=async(k,p,pl,d)=>{if(k==='issueOrder')return pl.reason==='Warrior Elite'?'Take Aim!':(n++<2?'Take Aim!':'(ninguna)');return d()};
+ require('../armyrules').install(g);g.round=1;g.turn=1;g.phase='command';
+ await g.trigger('startOfCommand',0);
+ assert(msgs.some(m=>/CADIAN CASTELLAN da la Orden/.test(m)),'MCV: officer embarcado da orden');
+ assert(msgs.some(m=>/Warrior Elite: KASRKIN/.test(m)),'warrior elite');
+ await g.trigger('startOfMovement',0);assert.strictEqual(msgs.filter(m=>/Warrior Elite/.test(m)).length,1,'una vez por ronda');
+ console.log('orders2 OK');
+})().catch(e=>{console.error(e);process.exit(1)});

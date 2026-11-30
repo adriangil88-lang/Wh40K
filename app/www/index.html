@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warhammer 40,000 Digital</title>
+<style>
+/* Una sola capa oscura de taller: rejilla densa de miniaturas, detalle a pantalla completa. */
+:root{
+  --bg:#14161a; --panel:#1d2026; --line:#2e333c; --text:#e8e6df; --muted:#9aa0ab; --accent:#c9a24b; --warn:#d9694a;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font:700 26px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
+h1 small{font:500 14px var(--body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{flex:1 1 200px;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:10px 12px;font:16px var(--body)}
+input[type=search]:focus-visible,button:focus-visible,.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:6px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:9px 12px;font:500 14px var(--body);cursor:pointer}
+.chip[aria-pressed=true]{color:#14161a;background:var(--accent);border-color:var(--accent)}
+#count{color:var(--muted);font-size:13px}
+main{padding:12px 16px 40px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;padding:0;text-align:left;color:inherit;content-visibility:auto;contain-intrinsic-size:200px 190px}
+.tile .img{aspect-ratio:1;background-color:#eee;background-repeat:no-repeat}
+.tile .nm{padding:7px 9px 8px;font-size:12.5px;line-height:1.25;min-height:2.9em}
+.tile .flag{position:absolute;top:6px;right:6px;background:var(--warn);color:#14161a;font:700 11px var(--display);letter-spacing:.06em;padding:2px 6px;border-radius:4px;text-transform:uppercase}
+#empty{display:none;color:var(--muted);padding:40px 0;text-align:center}
+dialog{border:1px solid var(--line);background:var(--bg);color:var(--text);padding:0;max-width:min(96vw,980px);width:100%;max-height:96vh;border-radius:10px;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+.dh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.dh h2{flex:1;margin:0;font:700 22px/1.05 var(--display);letter-spacing:.03em;text-wrap:balance}
+.btn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;min-width:44px;height:44px;font:20px var(--body);cursor:pointer}
+.stage{background:radial-gradient(circle at 50% 35%,#3a3f4a,#15171b);display:flex;justify-content:center;position:relative}#hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:#9aa0ab;pointer-events:none}
+canvas{width:100%;max-width:960px;height:auto;aspect-ratio:1;display:block;touch-action:none;cursor:grab}
+.meta{padding:12px 16px 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--text);font-weight:500}
+.q{font-size:12px;color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Catálogo Warhammer 40,000 <small id="count"></small></h1>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Buscar unidad o arma" autocomplete="off" aria-label="Buscar unidad">
+    <div class="chips" role="group" aria-label="Filtro de estado">
+      <button class="chip" data-f="all" aria-pressed="true">Todas</button>
+      <button class="chip" data-f="ok" aria-pressed="false">Completas</button>
+      <button class="chip" data-f="inc" aria-pressed="false">Incompletas</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="grid"></div>
+  <div id="empty">Ninguna unidad coincide con la búsqueda.</div>
+</main>
+<dialog id="dlg" aria-label="Detalle de unidad">
+  <div class="dh">
+    <button class="btn" id="prev" aria-label="Anterior">‹</button>
+    <h2 id="dt"></h2>
+    <button class="btn" id="next" aria-label="Siguiente">›</button>
+    <button class="btn" id="close" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="stage"><canvas id="cv" width="1024" height="1024"></canvas><div id="hint">Arrastra para girar · pellizca o rueda para acercar</div></div>
+  <div class="meta" id="dm"></div>
+</dialog>
+<script>
+(function(){
+  var U=[],view=[],cur=-1,filt='all',term='';
+  var grid=document.getElementById('grid'),cnt=document.getElementById('count'),empty=document.getElementById('empty');
+  var dlg=document.getElementById('dlg'),cv=document.getElementById('cv');
+  
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+  var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){paint(e.target);io.unobserve(e.target)}})
+  },{rootMargin:'400px'}):null;
+  function paint(el){
+    var i=+el.dataset.i,s=Math.floor(i/64),j=i%64,im=el.firstChild;
+    im.style.backgroundImage='url(thumbs/t'+String(s).padStart(3,'0')+'.jpg)';
+    im.style.backgroundSize='800% 800%';
+    im.style.backgroundPosition=(j%8)/7*100+'% '+Math.floor(j/8)/7*100+'%';
+  }
+  function build(){
+    var f=document.createDocumentFragment();
+    view.forEach(function(i){
+      var u=U[i],b=document.createElement('button');
+      b.className='tile';b.dataset.i=i;b.type='button';
+      b.innerHTML='<div class="img"></div><div class="nm"></div>'+(u.c?'':'<span class="flag">Incompleta</span>');
+      b.lastChild.previousSibling;b.querySelector('.nm').textContent=u.n;
+      b.setAttribute('aria-label',u.n);
+      f.appendChild(b);
+      if(io)io.observe(b);else paint(b);
+    });
+    grid.replaceChildren(f);
+    cnt.textContent=view.length.toLocaleString('es-ES')+' de '+U.length.toLocaleString('es-ES');
+    empty.style.display=view.length?'none':'block';
+  }
+  function apply(){
+    var t=norm(term.trim());
+    view=[];
+    for(var i=0;i<U.length;i++){
+      var u=U[i];
+      if(filt==='ok'&&!u.c)continue;
+      if(filt==='inc'&&u.c)continue;
+      if(t&&u._s.indexOf(t)<0)continue;
+      view.push(i);
+    }
+    build();
+  }
+  function open(i){
+    cur=i;var u=U[i];
+    document.getElementById('dt').textContent=u.n;
+    var m='<div><b>Piezas:</b> '+u.p+'</div><div><b>Estado:</b> '+(u.c?'completa':'faltan modelos o texturas en la caché de origen')+'</div>';
+    if(u.a.length)m+='<div><b>También llamada:</b> '+u.a.map(function(x){return x.replace(/</g,'&lt;')}).join(' · ')+'</div>';
+    m+='<div class="q" id="ql"></div>';
+    document.getElementById('dm').innerHTML=m;
+    if(!dlg.open)dlg.showModal();
+    drawThumb(i);loadFull(i);
+  }
+  var ql=function(t){var e=document.getElementById('ql');if(e)e.textContent=t};
+  var gl=null,prog=null,U3=null,U3p=null,pieces={},tok=0,meshes=[],cam={yaw:.49,pitch:.25,dist:3.0,cx:0,cy:0,cz:0,r:1},raf=0;
+  function initGL(){
+    if(gl)return true;
+    gl=cv.getContext('webgl',{antialias:true,alpha:false});if(!gl)return false;
+    gl.getExtension('OES_element_index_uint');aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+    function sh(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
+    prog=gl.createProgram();
+    gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 n;attribute vec2 t;uniform mat4 vp;varying vec3 vn;varying vec2 vt;varying vec3 vw;void main(){vn=n;vt=t;vw=p;gl_Position=vp*vec4(p,1.);}'));
+    gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vn;varying vec2 vt;varying vec3 vw;uniform vec3 col;uniform float use;uniform sampler2D tx;uniform vec3 eye;uniform vec3 key;void main(){vec3 n=normalize(vn);vec3 v=normalize(eye-vw);if(dot(n,v)<0.)n=-n;vec3 b=use>.5?texture2D(tx,vt).rgb:col;float d=max(dot(n,normalize(key)),0.);float h=.5+.5*n.y;vec3 c=b*(.30+.30*h+.55*d+.15*max(dot(n,v),0.));gl_FragColor=vec4(c,1.);}'));
+    gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);return true;
+  }
+  var aniso=null;
+  function inf(u8){
+    var ds=new DecompressionStream('deflate-raw');var w=ds.writable.getWriter();w.write(u8);w.close();
+    return new Response(ds.readable).arrayBuffer();
+  }
+  function parse(buf){
+    var dv=new DataView(buf),glen=dv.getUint32(0,true),nv=dv.getUint32(4,true),nt=dv.getUint32(8,true),fl=dv.getUint8(12),hu=fl&1,big=fl&2,f=new Float32Array(buf.slice(17,57));
+    return inf(new Uint8Array(buf,57,glen)).then(function(raw){
+      var u8=new Uint8Array(raw),o=0,i,k;
+      function pl(n,w){w=w||2;var r=new Int32Array(n);for(i=0;i<n;i++){var v=u8[o+i]|(u8[o+n+i]<<8)|(w>2?u8[o+2*n+i]<<16:0);r[i]=(v>>>1)^-(v&1)}o+=n*w;return r}
+      var w=big?3:2,d0=pl(nt,w),d1=pl(nt,w),d2=pl(nt,w),ix=nv>65535?new Uint32Array(nt*3):new Uint16Array(nt*3),a0=0;
+      for(i=0;i<nt;i++){a0+=d0[i];ix[i*3]=a0;ix[i*3+1]=a0+d1[i];ix[i*3+2]=a0+d2[i]}
+      var P=new Float32Array(nv*3),UV=new Float32Array(nv*2),s;
+      for(k=0;k<3;k++){var c=pl(nv);s=0;for(i=0;i<nv;i++){s=(s+c[i])&65535;P[i*3+k]=f[k]+s/65535*f[3+k]}}
+      if(hu)for(k=0;k<2;k++){var c2=pl(nv);s=0;for(i=0;i<nv;i++){s=(s+c2[i])&65535;UV[i*2+k]=f[6+k]+s/65535*f[8+k]}}
+      return {nv:nv,nt:nt,ix:ix,P:P,UV:UV,hu:hu};
+    });
+  }
+  var packs={};
+  function getPiece(i){
+    if(pieces[i])return pieces[i];
+    return pieces[i]=fetch('m/'+i+'.bin').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(parse).catch(function(){return null});
+  }
+  var texs={};
+  function pot(n){var p=1;while(p*2<=n)p*=2;return n-p>p*2-n&&p<2048?p*2:p}
+  function getTex(i){
+    if(i<0)return Promise.resolve(null);
+    if(texs[i])return texs[i];
+    return texs[i]=fetch('t/'+i+'.webp').then(function(r){return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(im){
+      var w=pot(im.width),h=pot(im.height),c=document.createElement('canvas');c.width=w;c.height=h;
+      var x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);if(im.close)im.close();
+      var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+      if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,4);
+      c.width=c.height=1;return t;
+    }).catch(function(){return null});
+  }
+  function mkMesh(p,M,c,tex){
+    var n=p.nv,P=new Float32Array(p.P),N=new Float32Array(n*3),i,ix=p.ix;
+    if(M)for(i=0;i<n;i++){var x=p.P[i*3],y=p.P[i*3+1],z=p.P[i*3+2];P[i*3]=M[0]*x+M[1]*y+M[2]*z+M[3];P[i*3+1]=M[4]*x+M[5]*y+M[6]*z+M[7];P[i*3+2]=M[8]*x+M[9]*y+M[10]*z+M[11]}
+    for(i=0;i<p.nt;i++){
+      var a=ix[i*3]*3,b=ix[i*3+1]*3,d=ix[i*3+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[d]-P[a],vy=P[d+1]-P[a+1],vz=P[d+2]-P[a+2];
+      var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+      N[a]+=nx;N[a+1]+=ny;N[a+2]+=nz;N[b]+=nx;N[b+1]+=ny;N[b+2]+=nz;N[d]+=nx;N[d+1]+=ny;N[d+2]+=nz;
+    }
+    var m={n:p.nt*3,col:c||[.8,.8,.8],use:tex?1:0,tex:tex,P:P},mk=function(d,sz,loc){var bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return {bf:bf,sz:sz,loc:loc}};
+    m.pb=mk(P,3,'p');m.nb=mk(N,3,'n');m.tb=mk(p.UV,2,'t');
+    m.ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);m.it=ix instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;
+    return m;
+  }
+  function freeMeshes(){meshes.forEach(function(m){[m.pb,m.nb,m.tb].forEach(function(b){gl.deleteBuffer(b.bf)});gl.deleteBuffer(m.ib)});meshes=[];Object.keys(texs).forEach(function(k){texs[k].then(function(t){if(t)gl.deleteTexture(t)})});texs={};pieces={}}
+  function fit(){
+    var lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+    meshes.forEach(function(m){for(var i=0;i<m.P.length;i+=3)for(var k=0;k<3;k++){var v=m.P[i+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}});
+    if(lo[0]>hi[0])return;
+    cam.cx=(lo[0]+hi[0])/2;cam.cy=(lo[1]+hi[1])/2;cam.cz=(lo[2]+hi[2])/2;
+    cam.r=Math.max(.001,Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2);
+  }
+  function draw(){
+    raf=0;if(!gl)return;
+    gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.13,.14,.17,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    var cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),d=cam.dist*cam.r;
+    var ex=cam.cx+d*cp*sy,ey=cam.cy+d*sp,ez=cam.cz+d*cp*cy;
+    var fx=cam.cx-ex,fy=cam.cy-ey,fz=cam.cz-ez,fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+    var rx=fy*0-fz*1,ry=fz*0-fx*0,rz=fx*1-fy*0;rx=-fz;ry=0;rz=fx;var rl=Math.hypot(rx,rz)||1;rx/=rl;rz/=rl;
+    var ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;
+    var nr=Math.max(.01,d-cam.r*1.5),fr=d+cam.r*2,fo=1/Math.tan(.5*.6),A=1;
+    var V=[rx,ux,-fx,0,ry,uy,-fy,0,rz,uz,-fz,0,-(rx*ex+ry*ey+rz*ez),-(ux*ex+uy*ey+uz*ez),(fx*ex+fy*ey+fz*ez),1];
+    var Pm=[fo/A,0,0,0,0,fo,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],VP=new Float32Array(16);
+    for(var c=0;c<4;c++)for(var r=0;r<4;r++){var s=0;for(var k=0;k<4;k++)s+=Pm[k*4+r]*V[c*4+k];VP[c*4+r]=s}
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog,'vp'),false,VP);
+    gl.uniform3f(gl.getUniformLocation(prog,'eye'),ex,ey,ez);gl.uniform3f(gl.getUniformLocation(prog,'key'),-ux*.0+ex-cam.cx+rx*-.6*d,ey-cam.cy+d*.6,ez-cam.cz+rz*-.6*d);
+    meshes.forEach(function(m){
+      [m.pb,m.nb,m.tb].forEach(function(b){var l=gl.getAttribLocation(prog,b.loc);gl.bindBuffer(gl.ARRAY_BUFFER,b.bf);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,b.sz,gl.FLOAT,false,0,0)});
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
+      gl.uniform3fv(gl.getUniformLocation(prog,'col'),m.col);gl.uniform1f(gl.getUniformLocation(prog,'use'),m.use);if(m.tex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.uniform1i(gl.getUniformLocation(prog,'tx'),0)}
+      gl.drawElements(gl.TRIANGLES,m.n,m.it,0);
+    });
+  }
+  function redraw(){if(!raf)raf=requestAnimationFrame(draw)}
+  function loadU3(){
+    if(U3p)return U3p;
+    return U3p=fetch('data/u3d.json').then(function(r){return r.json()}).then(function(d){U3=d;return d});
+  }
+  function load3d(i){
+    var my=++tok;if(gl)freeMeshes();
+    if(!initGL()){ql('Tu navegador no admite WebGL');return}
+    loadU3().then(function(d){
+      var parts=d[i]||[];
+      return Promise.all(parts.map(function(q){return Promise.all([getPiece(q[0]),getTex(q[1])])})).then(function(ps){
+        if(my!==tok)return;
+        var miss=0;
+        ps.forEach(function(p,k){if(!p[0]){miss++;return}meshes.push(mkMesh(p[0],parts[k][2]||null,parts[k][3]||null,p[1]))});
+        fit();cam.dist=3.0;redraw();
+        ql('Modelo 3D completo · '+meshes.length+' de '+parts.length+' piezas'+(miss?' (faltan '+miss+')':''));
+      });
+    }).catch(function(){ql('No se pudo cargar el modelo 3D')});
+  }
+  var ptr={},lastd=0;
+  cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptr[e.pointerId]=[e.clientX,e.clientY];lastd=0});
+  cv.addEventListener('pointerup',function(e){delete ptr[e.pointerId]});
+  cv.addEventListener('pointercancel',function(e){delete ptr[e.pointerId]});
+  cv.addEventListener('pointermove',function(e){
+    var p=ptr[e.pointerId];if(!p)return;var ids=Object.keys(ptr);
+    if(ids.length===1){cam.yaw-=(e.clientX-p[0])*.008;cam.pitch=Math.max(-1.4,Math.min(1.4,cam.pitch+(e.clientY-p[1])*.008));p[0]=e.clientX;p[1]=e.clientY}
+    else{p[0]=e.clientX;p[1]=e.clientY;var a=ptr[ids[0]],b=ptr[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastd)cam.dist=Math.max(.6,Math.min(8,cam.dist*lastd/d));lastd=d}
+    redraw();
+  });
+  cv.addEventListener('wheel',function(e){e.preventDefault();cam.dist=Math.max(.6,Math.min(8,cam.dist*(1+e.deltaY*.001)));redraw()},{passive:false});
+  function drawThumb(i){}
+  function loadFull(i){ql('Cargando modelo 3D…');load3d(i)}
+  function step(d){
+    var p=view.indexOf(cur);if(p<0)return;
+    var n=view[p+d];if(n!==undefined)open(n);
+  }
+  grid.addEventListener('click',function(e){var t=e.target.closest('.tile');if(t)open(+t.dataset.i)});
+  document.getElementById('prev').onclick=function(){step(-1)};
+  document.getElementById('next').onclick=function(){step(1)};
+  document.getElementById('close').onclick=function(){dlg.close()};dlg.addEventListener('close',function(){tok++;if(gl)freeMeshes()});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close()});
+  document.addEventListener('keydown',function(e){
+    if(!dlg.open)return;
+    if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);
+  });
+  document.getElementById('q').addEventListener('input',function(e){term=e.target.value;apply()});
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click',function(){
+      filt=c.dataset.f;
+      document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});
+      apply();
+    });
+  });
+  fetch('data/units.json').then(function(r){return r.json()}).then(function(d){
+    U=d;U.forEach(function(u){u._s=norm(u.n+' '+u.a.join(' '))});apply();
+  }).catch(function(){cnt.textContent='No se pudo cargar el catálogo'});
+})();
+</script>
+</body>
+</html>

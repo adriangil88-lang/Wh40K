@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit');const db=R.loadDB();
+(async()=>{const mk=(n,o=0)=>R.makeUnit(db,n,{owner:o});const ch=mk('THE CHANGELING'),kt=mk('KNIGHT TYRANT'),wd=mk('WAR DOG EXECUTIONER'),en=mk('BATTLE SISTERS SQUAD',1);
+const g=new Game({units:[ch,kt,wd,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+const place=(u,x,y)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=x+(i%5)*1.2;m.y=y+Math.floor(i/5)*1.2;m.onBattlefield=true;});};
+place(ch,10,10);place(en,18,10);place(kt,30,30);place(wd,33,30);
+g.dice.twoD6=()=>12;g.dice.d6=()=>6;g.shootingTypes=()=>['normal'];await g.trigger('unitSelectedToShoot',en,1);assert.strictEqual(en.battleShocked,false);assert(!(g.pf(en).formlessBan&&g.pf(en).formlessBan.has(ch)));
+g.pf(en).formlessSeen=new Set();g.dice.twoD6=()=>2;await g.trigger('unitSelectedToShoot',en,1);assert.strictEqual(en.battleShocked,true);assert(g.pf(en).formlessBan.has(ch),'no puede elegirlo');
+assert(g.targetBans.some(f=>f(en,ch,'shoot')),'ban de disparo');
+await g.trigger('endOfPhase');assert(wd.flags.benefitCover||g.activeEffects.some(e=>e.target===wd),'Infernal Aegis dinámico');
+console.log('lote243b ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

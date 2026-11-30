@@ -1,0 +1,12 @@
+const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
+(async()=>{const db=R.loadDB();const A=Array.isArray(db)?db:Object.values(db);
+ const k=A.find(x=>(x.faction_keywords||[]).some(f=>/^Drukhari$/i.test(f))&&(x.keywords||[]).some(w=>/^KABAL$/i.test(w)));
+ const u=R.makeUnit(db,k.name,{owner:0,count:1});u.location='battlefield';const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});en.location='battlefield';
+ const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+ g.players[0].detachment='Kabalite Cartel';
+ g.askFn=async(kd,p,pl,d)=>kd==='selectContract'?'Sow Fear and Terror':d(); require('../armyrules').install(g);
+ g.round=1; await g.trigger('startOfRound'); assert(en._contract,'Contract unit');
+ const E=require('../effects'); const atk={S:4,AP:0,D:1,skill:3}; E.modifyAttack(g,u,en,{range:24},atk,false,u.models[0]); assert.strictEqual(atk.sustained,1);
+ en.models.forEach(m=>m.destroyed=true); await g.trigger('startOfCommand',0); assert.strictEqual(g.players[0].res.PAIN,4,'3 del contrato + 1 al inicio de Mando'); assert(!en._contract);
+ console.log('contract OK',k.name);
+})().catch(e=>{console.error(e);process.exit(1)});

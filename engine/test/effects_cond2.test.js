@@ -1,0 +1,11 @@
+const assert=require('assert');const E=require('../effects');
+const t=s=>E.parseEffect(s);
+let r=t("Until the end of the phase, each time a model in your unit makes an attack that targets a [MONSTER] or [VEHICLE] unit, add 1 to the Damage characteristic of that attack.");
+assert(!r.unparsed.length&&r.ops[0].stat==='d'&&r.ops[0].cond.kw.length===2);
+r=t("Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit that contains 6 or more models, that attack has the [SUSTAINED HITS 1] ability.");
+assert(!r.unparsed.length&&r.ops[0].cond.minModels===6);
+r=t("Until the end of the phase, ranged weapons equipped by models in your units have the [|GNORES COVER] ability.");
+assert(!r.unparsed.length&&r.ops[0].abil==='IGNORES COVER');
+r=t("Until the end of the phase, each time a model in your unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6.");
+assert(!r.unparsed.length&&r.ops[0].n===5);
+console.log('cond2 OK');

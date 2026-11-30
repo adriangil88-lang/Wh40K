@@ -1,0 +1,12 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit');
+(async()=>{ const db=R.loadDB(); const mk=(n,o,c)=>R.makeUnit(db,n,{owner:o,count:c});
+  const a=mk('CHAOS SPAWN',0,1), b=mk('INTERCESSOR SQUAD',1,5);
+  const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
+  g.notify=async()=>{}; g.units.forEach(x=>x.location='battlefield');
+  U.alive(a).forEach((m,i)=>{m.x=10;m.y=10;}); U.alive(b).forEach((m,i)=>{m.x=11.5+i*0.1;m.y=10;});
+  require('../unitabil').install(g);
+  assert((g.unitAbilReport.installed||[]).some(x=>/aura enemiga/.test(x[1])),'aura instalada');
+  const oc0=U.alive(b)[0].prof.OC; await g.trigger('startOfRound');
+  assert.strictEqual(U.alive(b)[0].prof.OC, oc0-1,'OC -1 dentro de 3"');
+  U.alive(b).forEach(m=>{m.x=40;}); await g.trigger('endOfPhase'); assert.strictEqual(U.alive(b)[0].prof.OC, oc0,'OC restaurada');
+  console.log('lote53 OK'); })().catch(x=>{console.error(x.message);process.exit(1)});

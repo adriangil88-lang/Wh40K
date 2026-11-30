@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil');const db=R.loadDB();
+(async()=>{const ws=R.makeUnit(db,'WARP SPIDERS',{owner:0}),pt=R.makeUnit(db,'PTERAXI! SKYSTALKERS',{owner:0});
+const g=new Game({units:[ws,pt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='pickThermals'?'6':(k==='useUnitAbility'?true:d());UA.install(g);
+[ws,pt].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.onBattlefield=true;m.x=10+i+j*20;m.y=10;});});
+g.phase='movement';await g.trigger('unitSelectedToMove',ws,'normal',0);
+assert.strictEqual(ws.flags.moveSet,24);assert.ok(g.tf(ws).noCharge);
+await g.trigger('endOfMovement',0);await g.trigger('endOfTurn',0);assert.strictEqual(ws.flags.moveSet,0);
+let asked=0;g.phase='shooting';g.runMove=async()=>{asked++;};await g.trigger('afterShooting',pt,0);
+console.log('thermals asked move',asked,'noCharge',!!g.tf(pt).noCharge);
+console.log('lote196 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

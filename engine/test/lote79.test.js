@@ -1,0 +1,14 @@
+const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit'); const EF=require('../effects');
+(async()=>{ const db=R.loadDB();
+  const a=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0,count:5}), b=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0,count:5}), e=R.makeUnit(db,'BOYZ',{owner:1,count:10});
+  const g=new Game({units:[a,b,e],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:[]}); g.notify=async()=>{}; g.units.forEach(x=>x.location='battlefield');
+  require('../armyrules').install(g);
+  let pick='assault'; g.askFn=async(k,p,pl,x)=>k==='selectDoctrine'?pick:x();
+  await g.trigger('startOfCommand',0);
+  assert(EF.eligible(a,'declare a charge','advanced'),'ASSAULT: avance no impide declarar carga'); assert(!EF.eligible(a,'shoot','fellback'));
+  pick='tactical'; g.round=2; await g.trigger('startOfCommand',0);
+  assert(EF.eligible(a,'shoot','fellback')&&EF.eligible(a,'declare a charge','fellback'),'TACTICAL'); assert(!EF.eligible(a,'declare a charge','advanced'),'la anterior deja de estar activa');
+  pick='assault'; let n=0; g.askFn=async(k,p,pl,x)=>{ if(k==='selectDoctrine'){ n++; assert(!pl.options.includes('assault')&&!pl.options.includes('tactical'),'cada doctrina solo una vez por batalla: '+pl.options); return 'devastator'; } return x(); };
+  g.round=3; await g.trigger('startOfCommand',0); assert.strictEqual(n,1);
+  assert(a.flags.doctrines[0]==='devastator');
+  console.log('lote79 OK'); })().catch(x=>{console.error(x.stack||x.message);process.exit(1)});
