@@ -60,7 +60,7 @@ async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math
 if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,dets:S.dets,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
 else await online(mode==='host'?'host':'join');
 // ---------- tablero ----------
-let B3=null;$('t3').onclick=()=>{const c3=$('c3'),on=c3.style.display!=='block';c3.style.display=on?'block':'none';c.style.display=on?'none':'block';$('t3').textContent=on?'Vista 2D':'Vista 3D';if(on&&!B3){B3=WHBoard3D.createBoard3D(c3,D[init.layout])}if(on&&window.game)B3.setUnits(window.game.units.filter(onMap))};
+let B3=null;window.__force2d=()=>{if($('c3').style.display==='block')$('t3').click()};$('t3').onclick=()=>{const c3=$('c3'),on=c3.style.display!=='block';c3.style.display=on?'block':'none';c.style.display=on?'none':'block';$('t3').textContent=on?'Vista 2D':'Vista 3D';if(on&&!B3){B3=WHBoard3D.createBoard3D(c3,D[init.layout])}if(on&&window.game)B3.setUnits(window.game.units.filter(onMap))};
 $('help').onclick=()=>WHPopups.notify('Cómo se juega: el motor te avisa de cada paso. Cuando te toque decidir, saldrá un panel inferior con las opciones (elige unidad, objetivo, estratagema…). Para desplegar o mover, toca el tablero donde quieras colocar la unidad. La IA juega con las miniaturas azules; tú con las rojas.');
 $('mbtn').onclick=()=>{if(confirm('¿Salir de la partida y volver al inicio?'))location.href='index.html'};
 const L=D[init.layout];const onMap=u=>u.location==='battlefield';

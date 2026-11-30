@@ -4,7 +4,8 @@
   const sel = (title, units, optional) => WHPopups.decide({ type: 'one', title, optional, options: units.map(u => ({ label: uname(u), value: u })) });
   function pickPoint(canvas, K, hint, hud) {
     return new Promise(res => {
-      const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#1d2026;color:#e8e6df;padding:10px;text-align:center;z-index:9';
+      try { if (window.__force2d) window.__force2d(); } catch (e) { }
+      const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:0;right:0;top:0;padding-top:calc(env(safe-area-inset-top) + 10px)!important;box-shadow:0 2px 10px #0008;background:#1d2026;color:#e8e6df;padding:10px;text-align:center;z-index:40';
       bar.textContent = hint + ' '; const b = document.createElement('button'); b.textContent = 'No mover'; b.style.cssText = 'padding:8px 14px;margin-left:8px';
       bar.appendChild(b); document.body.appendChild(bar);
       const done = v => { canvas.removeEventListener('pointerdown', h); bar.remove(); res(v); };

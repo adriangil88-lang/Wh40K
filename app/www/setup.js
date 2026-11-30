@@ -31,7 +31,16 @@
     opts = opts || {}; const mode = opts.mode || 'ai', ai = mode === 'ai', joiner = mode === 'join', me = joiner ? 1 : 0;
     return new Promise(async res => {
       const W = root.WH40K || {}, M = W.muster, D = Array.isArray(db) ? db : Object.values(db);
-      const facs = [...new Set(D.map(u => (u.faction_keywords || [])[0]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const SMCH = ['Space Wolves', 'Black Templars', 'Blood Angels', 'Dark Angels', 'Deathwatch', 'Ultramarines'], IMPERIUM = new Set(['Adeptus Astartes', ...SMCH, 'Astra Militarum', 'Adepta Sororitas', 'Adeptus Custodes', 'Adeptus Mechanicus', 'Grey Knights', 'Agents Of The Imperium', 'Imperial Knights']), CHAOS = new Set(['Heretic Astartes', 'Death Guard', 'Thousand Sons', 'World Eaters', "Emperor's Children", 'Chaos Knights', 'Legiones Daemonica']);
+      // Facción de ejército de una ficha: los modelos de capítulo (['Adeptus Astartes','Space Wolves']) pertenecen al capítulo; el resto, a su primera palabra clave de facción
+      const armyOf = u => { const fk = u.faction_keywords || []; return fk[0] === 'Adeptus Astartes' && fk[1] ? fk[1] : fk[0]; };
+      const NOARMY = new Set(['YNNARI', 'HARLEQUINS', 'Unaligned Forces', undefined]);   // Muster Armies: no pueden ser la Facción del Ejército
+      const facs = [...new Set(D.map(armyOf).filter(f => !NOARMY.has(f)))].sort((a, b) => a.localeCompare(b));
+      // Unidades que puede llevar un ejército de la facción F: las suyas + (capítulo) los SM genéricos + (Asuryani) Harlequins; con aliados: Agents/Imperial Knights (Imperium) o Daemons/Chaos Knights (Caos)
+      const poolOf = (F, allies) => D.filter(u => { if (u.legends) return false; const fk = u.faction_keywords || [], a = armyOf(u); if (a === F) return true;
+        if (SMCH.includes(F) && fk.length === 1 && fk[0] === 'Adeptus Astartes') return true; if (F === 'Asuryani' && fk[0] === 'HARLEQUINS') return true;
+        if (allies) { if (IMPERIUM.has(F) && ['Agents Of The Imperium', 'Imperial Knights'].includes(a) && !IMPERIUM_SELF(F, a)) return true; if (CHAOS.has(F) && ['Legiones Daemonica', 'Chaos Knights'].includes(a) && !IMPERIUM_SELF(F, a)) return true; } return false; });
+      const IMPERIUM_SELF = (F, a) => F === a;
       const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
       const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       // miniaturas del catálogo: nombre de ficha -> índice de sprite
@@ -40,32 +49,47 @@
       const memo = new Map(), thumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
       const paint = (e, name) => { const i = thumbIdx(name); if (i < 0) { e.textContent = String(name).split(/\s+/).slice(0, 2).map(w => w[0]).join(''); return; } const s = Math.floor(i / 64), j = i % 64; e.style.backgroundImage = `url(thumbs/t${String(s).padStart(3, '0')}.jpg)`; e.style.backgroundSize = '800% 800%'; e.style.backgroundPosition = `${(j % 8) / 7 * 100}% ${Math.floor(j / 8) / 7 * 100}%`; };
       const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList() : [];
-      const S = { layout: 'random', size: 'STRIKE FORCE', lists: [[], []], fac: [null, null], det: [null, null], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
+      let META = []; try { META = await (await fetch('data/detachment_meta.json')).json(); } catch (e) { }
+      const metaOf = d => META.find(m => m.detachment === d.detachment && (m.faction || '') === (d.faction || '')) || META.find(m => m.detachment === d.detachment);
+      const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) : false; });
+      const S = { layout: 'random', size: 'STRIKE FORCE', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
       const sheet = n => D.find(u => u.name === n) || {};
       const pts = L => L.reduce((s, x) => s + (sheet(x.name).points || 0), 0);
       const sizeOf = d => { const R = W.roster && W.roster.sizeRange ? W.roster.sizeRange(d) : { min: 1, max: 99 }; return R; };
       const allowed = d => { const R = sizeOf(d); const v = []; (R.sizes || [[R.min, R.max]]).forEach(([a, b]) => { for (let n = a; n <= Math.min(b, a + 30); n++) v.push(n); }); return [...new Set(v)].sort((a, b) => a - b); };
       const factionOf = p => S.fac[p] || facs[0];
+      const kwOf = n => (sheet(n).keywords || []).map(k => String(k).toUpperCase());
+      const limitOf = n => (UNIT_LIMIT[S.size] || 3) * (kwOf(n).includes('BATTLELINE') ? 2 : 1);
+      const detOf = p => S.det[p] == null ? null : DL[S.det[p]];
+      const ensureDet = p => { const f = factionOf(p), ok = detsFor(f); if (S.det[p] == null || !ok.includes(DL[S.det[p]])) S.det[p] = ok.length ? DL.indexOf(ok[Math.floor(Math.random() * ok.length)]) : null; };
+      const armyFaction = p => SMCH.includes(factionOf(p)) ? 'ADEPTUS ASTARTES' : String(factionOf(p)).toUpperCase();   // los capítulos son ejércitos ADEPTUS ASTARTES
+      const poolFor = p => poolOf(factionOf(p), S.allies[p]);
       const validate = p => {
         const L = S.lists[p], errs = []; if (!L.length) return { errs: ['Añade al menos una unidad.'], pts: 0 };
         const P = pts(L), cap = SIZES[S.size]; if (P > cap) errs.push(`Suma ${P} pts; el máximo de ${S.size} es ${cap}.`);
+        if (!detOf(p)) errs.push('Elige un destacamento.');
         const by = {}; L.forEach(x => { by[x.name] = (by[x.name] || 0) + 1; });
-        for (const [n, c] of Object.entries(by)) { const bl = (sheet(n).keywords || []).map(k => String(k).toUpperCase()).includes('BATTLELINE'); const lim = (UNIT_LIMIT[S.size] || 3) * (bl ? 2 : 1); if (c > lim) errs.push(`${n}: ${c} unidades iguales; el límite es ${lim}.`); }
-        if (!L.some(x => (sheet(x.name).keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER'))) errs.push('El ejército necesita al menos un personaje (CHARACTER) como Warlord.');
-        if (M && M.validateArmy) { try { M.validateArmy(L.map(x => ({ name: x.name })), S.size, D, { faction: String(factionOf(p)).toUpperCase() }).errors.forEach(e => errs.push(e)); } catch (e) { } }
-        return { errs, pts: P };
+        for (const [n, c] of Object.entries(by)) { const lim = limitOf(n); if (c > lim) errs.push(`${n}: ${c} unidades iguales; el límite es ${lim}.`); if (kwOf(n).includes('EPIC HERO') && c > 1) errs.push(`${n}: es un EPIC HERO y solo puede incluirse una vez.`); }
+        const pool = new Set(poolFor(p).map(u => u.name)); L.forEach(x => { if (!pool.has(x.name)) errs.push(`${x.name} no pertenece a ${factionOf(p)}.`); });
+        if (!L.some(x => kwOf(x.name).includes('CHARACTER'))) errs.push('El ejército necesita al menos un personaje (CHARACTER) como Warlord.');
+        if (M && M.validateArmy) { try { M.validateArmy(L.map(x => ({ name: x.name })), S.size, D, { faction: armyFaction(p) }).errors.forEach(e => errs.push(e)); } catch (e) { } }
+        return { errs: [...new Set(errs)], pts: P };
       };
+      const validate_ = (p, L) => { const keep = S.lists[p]; S.lists[p] = L; const r = validate(p).errs; S.lists[p] = keep; return r; };
+      // Ejército al azar: solo fichas de la facción del destacamento elegido, respetando límites de unidad, EPIC HERO único, tope de puntos y Muster Armies; se reintenta hasta que la validación no da avisos
       const randomArmy = p => {
-        const f = factionOf(p), cap = SIZES[S.size], pool = D.filter(u => (u.faction_keywords || [])[0] === f && !u.legends && u.points > 0), best = { L: [], P: 0 };
-        for (let t = 0; t < 12; t++) {
-          const L = [], cnt = {}; let P = 0; const chars = pool.filter(u => (u.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')); if (!chars.length) break;
-          const pick = a => a[Math.floor(Math.random() * a.length)], tryAdd = u => { const bl = (u.keywords || []).map(k => String(k).toUpperCase()).includes('BATTLELINE'), lim = (UNIT_LIMIT[S.size] || 3) * (bl ? 2 : 1); if ((cnt[u.name] || 0) >= lim || P + u.points > cap) return false; cnt[u.name] = (cnt[u.name] || 0) + 1; P += u.points; L.push({ name: u.name, count: allowed(u)[0] || 1 }); return true; };
-          tryAdd(pick(chars)); for (let i = 0; i < 80 && P < cap - 40; i++) tryAdd(pick(pool));
-          if (P > best.P) { best.L = L; best.P = P; if (!validate_(p, L).length) break; }
+        ensureDet(p); const cap = SIZES[S.size], pool = poolOf(factionOf(p), false).filter(u => u.points > 0 && u.points <= cap), pick = a => a[Math.floor(Math.random() * a.length)];
+        const chars = pool.filter(u => (u.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')); let best = { L: [], P: 0, bad: 1e9 };
+        if (!chars.length) { S.lists[p] = []; return; }
+        for (let t = 0; t < 60; t++) {
+          const L = [], cnt = {}; let P = 0;
+          const tryAdd = u => { const lim = (UNIT_LIMIT[S.size] || 3) * ((u.keywords || []).map(k => String(k).toUpperCase()).includes('BATTLELINE') ? 2 : 1), epic = (u.keywords || []).map(k => String(k).toUpperCase()).includes('EPIC HERO');
+            if ((cnt[u.name] || 0) >= (epic ? 1 : lim) || P + u.points > cap) return false; cnt[u.name] = (cnt[u.name] || 0) + 1; P += u.points; L.push({ name: u.name, count: allowed(u)[0] || 1 }); return true; };
+          tryAdd(pick(chars)); for (let i = 0; i < 160 && P < cap - 30; i++) tryAdd(pick(pool));
+          const bad = validate_(p, L).length; if (bad < best.bad || (bad === best.bad && P > best.P)) best = { L, P, bad }; if (!bad && P >= cap * 0.9) break;
         }
         S.lists[p] = best.L;
       };
-      const validate_ = (p, L) => { const keep = S.lists[p]; S.lists[p] = L; const r = validate(p).errs; S.lists[p] = keep; return r; };
       const root0 = el('div', 'ws'); document.body.appendChild(root0);
       const top = el('div', 'ws-top'), body = el('div', 'ws-body'), bar = el('div', 'ws-bar'); root0.append(top, body, bar);
       const render = () => {
@@ -87,10 +111,11 @@
       const army = p => {
         const f = factionOf(p), L = S.lists[p];
         body.appendChild(el('label', '', 'Facción'));
-        const chips = el('div', 'ws-chips'); facs.forEach(x => { const b = el('button', 'ws-chip', x); b.setAttribute('aria-pressed', x === f); b.onclick = () => { if (S.fac[p] !== x) { S.fac[p] = x; S.lists[p] = []; S.det[p] = null; } render(); }; chips.appendChild(b); }); body.appendChild(chips);
-        const dets = DL.filter(d => !d.faction || norm(d.faction) === norm(f) || norm(f).includes(norm(d.faction)) || norm(d.faction).includes(norm(f)));
-        if (dets.length) { body.appendChild(el('label', '', 'Destacamento')); const ds = el('select'); ds.add(new Option('(sin destacamento)', '')); dets.forEach(d => ds.add(new Option(d.detachment, DL.indexOf(d)))); ds.value = S.det[p] == null ? '' : S.det[p]; ds.onchange = () => { S.det[p] = ds.value === '' ? null : +ds.value; }; body.appendChild(ds); }
-        const tools = el('div', 'ws-row'); tools.style.margin = '10px 0'; const rb = el('button', 'ws-btn', '🎲 Ejército al azar'); rb.onclick = () => { randomArmy(p); render(); }; const cb = el('button', 'ws-btn', 'Vaciar'); cb.onclick = () => { S.lists[p] = []; render(); }; tools.append(rb, cb); body.appendChild(tools);
+        const chips = el('div', 'ws-chips'); facs.forEach(x => { const b = el('button', 'ws-chip', x); b.setAttribute('aria-pressed', x === f); b.onclick = () => { if (S.fac[p] !== x) { S.fac[p] = x; S.lists[p] = []; S.det[p] = null; S.allies[p] = false; } render(); }; chips.appendChild(b); }); body.appendChild(chips);
+        ensureDet(p); const dets = detsFor(f);
+        body.appendChild(el('label', '', `Destacamento (${dets.length} para ${f})`)); const ds = el('select'); dets.forEach(d => ds.add(new Option(d.detachment, DL.indexOf(d)))); if (S.det[p] != null) ds.value = S.det[p]; ds.onchange = () => { S.det[p] = +ds.value; render(); }; body.appendChild(ds);
+        if (IMPERIUM.has(f) || CHAOS.has(f)) { const ar = el('label', ''); ar.style.cssText = 'display:flex;gap:8px;align-items:center;color:#e8e6df'; const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = S.allies[p]; ck.onchange = () => { S.allies[p] = ck.checked; render(); }; ar.append(ck, document.createTextNode(IMPERIUM.has(f) ? 'Incluir aliados (Imperial Agents, Imperial Knights)' : 'Incluir aliados (Legiones Daemonica, Chaos Knights)')); body.appendChild(ar); }
+        const tools = el('div', 'ws-row'); tools.style.margin = '10px 0'; const rb = el('button', 'ws-btn', '🎲 Ejército al azar legal'); rb.onclick = () => { randomArmy(p); render(); }; const cb = el('button', 'ws-btn', 'Vaciar'); cb.onclick = () => { S.lists[p] = []; render(); }; tools.append(rb, cb); body.appendChild(tools);
         if (L.length) { body.appendChild(el('label', '', `Lista (${L.length} unidades)`)); const lc = el('div', 'ws-list');
           L.forEach((x, i) => { const d = sheet(x.name), row = el('div', 'ws-unit'), th = el('div', 'ws-th'); paint(th, x.name); const un = el('div', 'ws-un'); un.append(el('b', '', x.name), el('small', '', `${d.points || 0} pts · ${x.count} mod.`));
             const al = allowed(d), step = el('div', 'ws-step'), mn = el('button', '', '−'), pl = el('button', '', '+'); mn.onclick = () => { const k = al.indexOf(x.count); if (k > 0) { x.count = al[k - 1]; render(); } }; pl.onclick = () => { const k = al.indexOf(x.count); if (k < al.length - 1) { x.count = al[k + 1]; render(); } }; if (al.length > 1) step.append(mn, pl);
@@ -99,7 +124,7 @@
         const q = el('input'); q.type = 'search'; q.placeholder = 'Buscar unidad'; q.value = S.q; body.appendChild(q);
         const box = el('div'); box.style.marginTop = '8px'; body.appendChild(box);
         const list = () => { box.replaceChildren(); const t = norm(q.value); let n = 0;
-          D.filter(u => (u.faction_keywords || [])[0] === f && !u.legends && (!t || norm(u.name).includes(t))).sort((a, b) => a.name.localeCompare(b.name)).forEach(u => { if (n++ > 120) return; const row = el('div', 'ws-unit'), th = el('div', 'ws-th'); paint(th, u.name); const un = el('div', 'ws-un'); un.append(el('b', '', u.name), el('small', '', `${u.points} pts`));
+          poolFor(p).filter(u => !t || norm(u.name).includes(t)).sort((a, b) => a.name.localeCompare(b.name)).forEach(u => { if (n++ > 120) return; const row = el('div', 'ws-unit'), th = el('div', 'ws-th'); paint(th, u.name); const un = el('div', 'ws-un'); un.append(el('b', '', u.name), el('small', '', `${u.points} pts`));
             const add = el('button', 'ws-btn sm', 'Añadir'); add.onclick = () => { S.lists[p].push({ name: u.name, count: allowed(u)[0] || 1 }); S.q = q.value; const y = body.scrollTop; render(); body.scrollTop = y; }; row.append(th, un, add); box.appendChild(row); });
           if (!n) box.appendChild(el('p', 'ws-err', 'Ninguna unidad coincide.')); };
         q.oninput = () => { S.q = q.value; list(); }; list();
@@ -116,11 +141,12 @@
           if (errs.length && !confirm('Avisos de composición:\n\n' + errs.join('\n') + '\n\n¿Empezar de todos modos?')) return;
           const lay = S.layout === 'random' ? layouts[Math.floor(Math.random() * layouts.length)] : S.layout;
           root0.remove(); st.remove();
-          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, dets: [0, 1].map(p => S.det[p] == null ? null : DL[S.det[p]]) });
+          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, dets: [0, 1].map(p => detOf(p)) });
         };
         bar.appendChild(go);
       };
       if (ai) { S.fac[1] = facs[Math.floor(Math.random() * facs.length)]; randomArmy(1); }
+      [0, 1].forEach(p => ensureDet(p));
       render();
     });
   };
