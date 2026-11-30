@@ -9023,11 +9023,43 @@ Your unit can make a [normal move] of up to 6".`,
     }
   });
 
+  // detachment_tags.json
+  var require_detachment_tags = __commonJS({
+    "detachment_tags.json"(exports, module) {
+      module.exports = {
+        _fuente: "Wahapedia 11e (listas de destacamentos) y Faction Packs oficiales de Warhammer Community; solo etiquetas confirmadas",
+        "Awakened Dynasty": "DYNASTY",
+        "Hand of the Dynasty": "DYNASTY",
+        "Hypercrypt Legion": "HYPERCRYPT",
+        "The Phaeron's Armoury": "HYPERCRYPT",
+        "Fateful Performance": "ACROBATIC",
+        "Twilight Flickers": "ACROBATIC",
+        "Exhibition of Slaughter": "WYCH CULT",
+        "Kabalite Agonysts": "KABAL",
+        "Tools of Torment": "COVENS",
+        "Abhuman Auxiliaries": "ABHUMAN",
+        "Designation Force": "RECON",
+        "Rollin' Deff": "WAGONS",
+        "Phobos Shadow Force": "PHOBOS",
+        "Phobos Shock Force": "PHOBOS",
+        "Tactical Brethren": "DOCTRINES",
+        "Devastator Brethren": "DOCTRINES",
+        "Assault Brethren": "DOCTRINES",
+        "Tacticus Firestorm Force": "TACTICUS",
+        "Tacticus Attack Force": "TACTICUS",
+        "Gravis Linebreaker Force": "GRAVIS",
+        "Gravis Siege Force": "GRAVIS",
+        "Terminator Storm Force": "TERMINATOR",
+        "Ironstorm Spearhead": "IRONSTORM"
+      };
+    }
+  });
+
   // muster.js
   var require_muster = __commonJS({
     "muster.js"(exports, module) {
       "use strict";
-      var BATTLE_SIZES = { INCURSION: { points: 1e3, dp: 2, enhancements: 2, unitLimit: 2 }, "STRIKE FORCE": { points: 2e3, dp: 3, enhancements: 4, unitLimit: 3 } };
+      var BATTLE_SIZES = { INCURSION: { points: 1e3, dp: 2, enhancements: 2, unitLimit: 2 }, "STRIKE FORCE": { points: 2e3, dp: 3, enhancements: 4, unitLimit: 3 }, ONSLAUGHT: { points: 3e3, dp: 4, enhancements: 4, unitLimit: 3, unofficial: true } };
       function validate(list, size, db) {
         const B = BATTLE_SIZES[size];
         if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
@@ -9151,7 +9183,19 @@ Your unit can make a [normal move] of up to 6".`,
         else if (!has.some((e) => e.warlord)) errors.push(`Uno de ${m[1]}/${m[2]} debe ser tu WARLORD.`);
         return { ok: !errors.length, errors };
       }
-      module.exports = { BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+      var TAGS = require_detachment_tags();
+      function validateDetachmentTags(names) {
+        const seen = {}, errors = [];
+        for (const n of names) {
+          const t = TAGS[n];
+          if (!t) continue;
+          if (seen[t]) errors.push(`${n} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`);
+          else seen[t] = n;
+        }
+        if (new Set(names).size !== names.length) errors.push("No puedes repetir un destacamento.");
+        return errors;
+      }
+      module.exports = { validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
     }
   });
 

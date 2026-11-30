@@ -2,7 +2,7 @@
 // Muster Armies — tabla "Select Battle Size" (11ª). Fuente: Core Rules 25.03 (40k.app, texto de la app) contrastada con el artículo oficial de Warhammer Community.
 // Un ejército no puede superar ninguno de los valores. El Unit Limit es el máximo de unidades con el mismo nombre de ficha; se duplica para BATTLELINE.
 // Pendiente: Detachment Points por destacamento y límite de mejoras (hacen falta los valores DP de cada destacamento: están en la app/Munitorum).
-const BATTLE_SIZES = { INCURSION: { points: 1000, dp: 2, enhancements: 2, unitLimit: 2 }, 'STRIKE FORCE': { points: 2000, dp: 3, enhancements: 4, unitLimit: 3 } };
+const BATTLE_SIZES = { INCURSION: { points: 1000, dp: 2, enhancements: 2, unitLimit: 2 }, 'STRIKE FORCE': { points: 2000, dp: 3, enhancements: 4, unitLimit: 3 }, ONSLAUGHT: { points: 3000, dp: 4, enhancements: 4, unitLimit: 3, unofficial: true } };   // Onslaught: 3000 pts confirmado por Warhammer Community; 4 DP / 4 mejoras según New Recruit y CadetCraft (Wahapedia no lo recoge)
 // list: [{ name, count, points?, keywords? }] -> { ok, errors }
 function validate(list, size, db) {
   const B = BATTLE_SIZES[size]; if (!B) return { ok: false, errors: ['Tamaño de batalla desconocido: ' + size] };
@@ -84,4 +84,7 @@ function validateDetachmentReq(detachment, roster) {
   const errors = []; if (!has.length) errors.push(`Este destacamento exige incluir ${m[1]} y/o ${m[2]}.`); else if (!has.some(e => e.warlord)) errors.push(`Uno de ${m[1]}/${m[2]} debe ser tu WARLORD.`);
   return { ok: !errors.length, errors };
 }
-module.exports = { BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+const TAGS = require('./detachment_tags.json');
+// «This detachment has the X tag and cannot be taken with another X detachment» / «You cannot take multiple detachments with the unique keyword»
+function validateDetachmentTags(names) { const seen = {}, errors = []; for (const n of names) { const t = TAGS[n]; if (!t) continue; if (seen[t]) errors.push(`${n} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`); else seen[t] = n; } if (new Set(names).size !== names.length) errors.push('No puedes repetir un destacamento.'); return errors; }
+module.exports = { validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };

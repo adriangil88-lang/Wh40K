@@ -68,13 +68,15 @@
       const detAll = p => (S.det[p] || []).map(i => DL[i]);
       const detOf = p => detAll(p)[0] || null;
       const ensureDet = p => { const f = factionOf(p), ok = detsFor(f); S.det[p] = (Array.isArray(S.det[p]) ? S.det[p] : []).filter(i => ok.includes(DL[i])); if (!S.det[p].length && ok.length) S.det[p] = [DL.indexOf(ok[Math.floor(Math.random() * ok.length)])]; };
-      const randomDets = p => { const ok = detsFor(factionOf(p)); if (!ok.length) { S.det[p] = []; return; } const first = ok[Math.floor(Math.random() * ok.length)]; S.det[p] = [DL.indexOf(first)]; let left = DPB() - dpOf(first); const pool = ok.filter(d => d !== first && dpOf(d) <= left).sort(() => Math.random() - .5); for (const d of pool) { if (dpOf(d) <= left && Math.random() < .6) { S.det[p].push(DL.indexOf(d)); left -= dpOf(d); } } };
+      let TG = {}; fetch('data/detachment_tags.json').then(r => r.json()).then(j => { TG = j; }).catch(() => {});
+      const tagOf = d => TG[d] || null;
+      const randomDets = p => { const ok = detsFor(factionOf(p)); if (!ok.length) { S.det[p] = []; return; } const first = ok[Math.floor(Math.random() * ok.length)]; S.det[p] = [DL.indexOf(first)]; let left = DPB() - dpOf(first); const pool = ok.filter(d => d !== first && dpOf(d) <= left && !(tagOf(d) && tagOf(d) === tagOf(first))).sort(() => Math.random() - .5); for (const d of pool) { if (dpOf(d) <= left && !S.det[p].some(i => tagOf(DL[i]) && tagOf(DL[i]) === tagOf(d)) && Math.random() < .6) { S.det[p].push(DL.indexOf(d)); left -= dpOf(d); } } };
       const armyFaction = p => SMCH.includes(factionOf(p)) ? 'ADEPTUS ASTARTES' : String(factionOf(p)).toUpperCase();   // los capítulos son ejércitos ADEPTUS ASTARTES
       const poolFor = p => poolOf(factionOf(p), S.allies[p]);
       const validate = p => {
         const L = S.lists[p], errs = []; if (!L.length) return { errs: ['Añade al menos una unidad.'], pts: 0 };
         const P = pts(L), cap = SIZES[S.size]; if (P > cap) errs.push(`Suma ${P} pts; el máximo de ${S.size} es ${cap}.`);
-        if (!detOf(p)) errs.push('Elige un destacamento.'); else { const tot = dpSum(p), dpb = DPB(); if (tot > dpb && detAll(p).length > 1) errs.push(`Destacamentos: ${tot} DP; el máximo de ${S.size} es ${dpb} DP (solo puedes superar el máximo con un único destacamento).`); }
+        if (!detOf(p)) errs.push('Elige un destacamento.'); else { { const seen = {}; for (const d of detAll(p)) { const t = tagOf(d); if (!t) continue; if (seen[t]) errs.push(`${d} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`); else seen[t] = d; } } const tot = dpSum(p), dpb = DPB(); if (tot > dpb && detAll(p).length > 1) errs.push(`Destacamentos: ${tot} DP; el máximo de ${S.size} es ${dpb} DP (solo puedes superar el máximo con un único destacamento).`); }
         const by = {}; L.forEach(x => { by[x.name] = (by[x.name] || 0) + 1; });
         for (const [n, c] of Object.entries(by)) { const lim = limitOf(n); if (c > lim) errs.push(`${n}: ${c} unidades iguales; el límite es ${lim}.`); if (kwOf(n).includes('EPIC HERO') && c > 1) errs.push(`${n}: es un EPIC HERO y solo puede incluirse una vez.`); }
         const pool = new Set(poolFor(p).map(u => u.name)); L.forEach(x => { if (!pool.has(x.name)) errs.push(`${x.name} no pertenece a ${factionOf(p)}.`); });

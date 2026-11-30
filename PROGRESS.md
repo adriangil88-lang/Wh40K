@@ -870,3 +870,7 @@
 
 ## Lote 512
 - Muster Armies 25.04: popup de asignación de mejoras (mejora → unidad, "Ninguna" para parar) para el humano y decisión aprendida en la IA. Antes la UI no tenía el caso `assignEnhancement` y nadie recibía mejoras.
+
+## Lote 513
+- Etiquetas únicas de destacamentos (data/detachment_tags.json, confirmadas en Wahapedia y Faction Packs): validación en constructor y en muster.validateDetachmentTags; el ejército al azar las respeta. Cubre Dynasty, Hypercrypt, Acrobatic, Phobos, Doctrines, Tacticus, Gravis, etc.; el resto de facciones no tiene lista completa publicada accesible.
+- Onslaught (3000 pts, 4 DP, 4 mejoras, límite 3): marcado como no oficial en muster.BATTLE_SIZES.
