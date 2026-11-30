@@ -47,6 +47,7 @@
       let cat = []; const idx = new Map(), idx2 = new Map();
       try { cat = await (await fetch('data/units.json')).json(); cat.forEach((x, i) => { if (!x.c) return; [x.n, ...(x.a || [])].forEach(n => { const k = norm(n); if (k && !idx.has(k)) idx.set(k, i); const k2 = sing(k); if (k2 && !idx2.has(k2)) idx2.set(k2, i); }); }); } catch (e) { }
       const memo = new Map(), thumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
+      window.WHThumbIdx = thumbIdx;
       const paint = (e, name) => { const i = thumbIdx(name); if (i < 0) { e.textContent = String(name).split(/\s+/).slice(0, 2).map(w => w[0]).join(''); return; } const s = Math.floor(i / 64), j = i % 64; e.style.backgroundImage = `url(thumbs/t${String(s).padStart(3, '0')}.jpg)`; e.style.backgroundSize = '800% 800%'; e.style.backgroundPosition = `${(j % 8) / 7 * 100}% ${Math.floor(j / 8) / 7 * 100}%`; };
       const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList() : [];
       let META = []; try { META = await (await fetch('data/detachment_meta.json')).json(); } catch (e) { }
@@ -59,7 +60,7 @@
       const allowed = d => { const R = sizeOf(d); const v = []; (R.sizes || [[R.min, R.max]]).forEach(([a, b]) => { for (let n = a; n <= Math.min(b, a + 30); n++) v.push(n); }); return [...new Set(v)].sort((a, b) => a - b); };
       const factionOf = p => S.fac[p] || facs[0];
       const kwOf = n => (sheet(n).keywords || []).map(k => String(k).toUpperCase());
-      const limitOf = n => (UNIT_LIMIT[S.size] || 3) * (kwOf(n).includes('BATTLELINE') ? 2 : 1);
+      const limitOf = n => (UNIT_LIMIT[S.size] || 3) * ((kwOf(n).includes('BATTLELINE') || kwOf(n).includes('DEDICATED TRANSPORT')) ? 2 : 1);
       const detOf = p => S.det[p] == null ? null : DL[S.det[p]];
       const ensureDet = p => { const f = factionOf(p), ok = detsFor(f); if (S.det[p] == null || !ok.includes(DL[S.det[p]])) S.det[p] = ok.length ? DL.indexOf(ok[Math.floor(Math.random() * ok.length)]) : null; };
       const armyFaction = p => SMCH.includes(factionOf(p)) ? 'ADEPTUS ASTARTES' : String(factionOf(p)).toUpperCase();   // los capítulos son ejércitos ADEPTUS ASTARTES
@@ -72,6 +73,7 @@
         for (const [n, c] of Object.entries(by)) { const lim = limitOf(n); if (c > lim) errs.push(`${n}: ${c} unidades iguales; el límite es ${lim}.`); if (kwOf(n).includes('EPIC HERO') && c > 1) errs.push(`${n}: es un EPIC HERO y solo puede incluirse una vez.`); }
         const pool = new Set(poolFor(p).map(u => u.name)); L.forEach(x => { if (!pool.has(x.name)) errs.push(`${x.name} no pertenece a ${factionOf(p)}.`); });
         if (!L.some(x => kwOf(x.name).includes('CHARACTER'))) errs.push('El ejército necesita al menos un personaje (CHARACTER) como Warlord.');
+        if (M && M.validateDetachmentReq && detOf(p)) { const ro = L.map(x => ({ name: x.name, warlord: !!x.warlord })); if (!ro.some(x => x.warlord)) { const c = ro.find(x => kwOf(x.name).includes('CHARACTER')); if (c) c.warlord = true; } M.validateDetachmentReq(detOf(p), ro).errors.forEach(e => errs.push(e)); }
         if (M && M.validateArmy) { try { M.validateArmy(L.map(x => ({ name: x.name })), S.size, D, { faction: armyFaction(p) }).errors.forEach(e => errs.push(e)); } catch (e) { } }
         return { errs: [...new Set(errs)], pts: P };
       };
@@ -83,9 +85,10 @@
         if (!chars.length) { S.lists[p] = []; return; }
         for (let t = 0; t < 60; t++) {
           const L = [], cnt = {}; let P = 0;
-          const tryAdd = u => { const lim = (UNIT_LIMIT[S.size] || 3) * ((u.keywords || []).map(k => String(k).toUpperCase()).includes('BATTLELINE') ? 2 : 1), epic = (u.keywords || []).map(k => String(k).toUpperCase()).includes('EPIC HERO');
+          const tryAdd = u => { const lim = (UNIT_LIMIT[S.size] || 3) * (((u.keywords || []).map(k => String(k).toUpperCase()).some(k => k === 'BATTLELINE' || k === 'DEDICATED TRANSPORT')) ? 2 : 1), epic = (u.keywords || []).map(k => String(k).toUpperCase()).includes('EPIC HERO');
             if ((cnt[u.name] || 0) >= (epic ? 1 : lim) || P + u.points > cap) return false; cnt[u.name] = (cnt[u.name] || 0) + 1; P += u.points; L.push({ name: u.name, count: allowed(u)[0] || 1 }); return true; };
-          tryAdd(pick(chars)); for (let i = 0; i < 160 && P < cap - 30; i++) tryAdd(pick(pool));
+          const req = (() => { const m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\]/i.exec(JSON.stringify(detOf(p) || {})); return m ? pool.filter(u => [m[1], m[2]].map(x => x.toUpperCase()).includes(u.name.toUpperCase())) : []; })();
+          if (req.length) { const r = pick(req); tryAdd(r); L[0].warlord = true; } else tryAdd(pick(chars)); for (let i = 0; i < 160 && P < cap - 30; i++) tryAdd(pick(pool));
           const bad = validate_(p, L).length; if (bad < best.bad || (bad === best.bad && P > best.P)) best = { L, P, bad }; if (!bad && P >= cap * 0.9) break;
         }
         S.lists[p] = best.L;

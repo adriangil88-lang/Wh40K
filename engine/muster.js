@@ -10,11 +10,11 @@ function validate(list, size, db) {
   const D = Array.isArray(db) ? db : Object.values(db || {});
   for (const e of list) {
     const sheet = D.find(u => u.name === e.name) || {}; const kws = (e.keywords || sheet.keywords || []).map(k => String(k).toUpperCase());
-    byName[e.name] = byName[e.name] || { n: 0, battleline: kws.includes('BATTLELINE') }; byName[e.name].n++;
+    byName[e.name] = byName[e.name] || { n: 0, battleline: kws.includes('BATTLELINE'), transport: kws.includes('DEDICATED TRANSPORT'), epic: kws.includes('EPIC HERO') }; byName[e.name].n++;
     pts += e.points != null ? e.points : (sheet.points || 0);
   }
   if (pts > B.points) errors.push(`El ejército suma ${pts} puntos y el máximo de ${size} es ${B.points}.`);
-  for (const [n, v] of Object.entries(byName)) { const lim = B.unitLimit * (v.battleline ? 2 : 1); if (v.n > lim) errors.push(`${n}: ${v.n} unidades con la misma ficha; el límite es ${lim}.`); }
+  for (const [n, v] of Object.entries(byName)) { const lim = v.epic ? 1 : B.unitLimit * ((v.battleline || v.transport) ? 2 : 1); if (v.n > lim) errors.push(`${n}: ${v.n} unidades con la misma ficha; el límite es ${lim}.`); }
   return { ok: !errors.length, errors, points: pts, limits: B };
 }
 
@@ -62,4 +62,26 @@ function validateArmy(list, size, db, ctx = {}) {
       if (r > L[0]) errors.push(`Assigned Agents: ${r} unidades RETINUE; el máximo es ${L[0]}.`); if (ch > L[1]) errors.push(`Assigned Agents: ${ch} unidades CHARACTER; el máximo es ${L[1]}.`); if (rq > L[2]) errors.push(`Assigned Agents: ${rq} unidades REQUISITIONED; el máximo es ${L[2]}.`); } }
   return { ok: !errors.length, errors };
 }
-module.exports = { BATTLE_SIZES, validate, validateArmy };
+// 25.04 Select Enhancements / Select Units (Warlord). roster: [{ name, keywords?, faction_keywords?, enhancement?:{name,upgrade?}, warlord? }]
+function validateRoster(roster, size, db, ctx = {}) {
+  const B = BATTLE_SIZES[String(size).toUpperCase()] || BATTLE_SIZES[size], errors = [], D = Array.isArray(db) ? db : Object.values(db || {}), F = String(ctx.faction || '').toUpperCase();
+  const sh = e => D.find(u => u.name === e.name) || {}, kw = e => (e.keywords || sh(e).keywords || []).map(k => String(k).toUpperCase()), fk = e => (e.faction_keywords || sh(e).faction_keywords || []).map(k => String(k).toUpperCase());
+  if (!B) return { ok: false, errors: ['Tamaño de batalla desconocido: ' + size] };
+  const enh = roster.filter(e => e.enhancement), names = {};
+  const counted = enh.filter(e => !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
+  if (counted.length > B.enhancements) errors.push(`${counted.length} mejoras; el límite de ${size} es ${B.enhancements}.`);
+  const seen = {}; for (const e of enh) { const n = e.enhancement.name, up = !!e.enhancement.upgrade; seen[n] = (seen[n] || 0) + 1;
+    if (!up && seen[n] > 1) errors.push(`La mejora «${n}» no puede repetirse.`); if (up && seen[n] > 3) errors.push(`La Upgrade «${n}» no puede incluirse más de 3 veces.`);
+    if (kw(e).includes('EPIC HERO')) errors.push(`${e.name}: un EPIC HERO no puede recibir mejoras.`); else if (!up && !kw(e).includes('CHARACTER')) errors.push(`${e.name}: solo una unidad CHARACTER puede recibir mejoras (salvo Upgrade).`); }
+  const w = roster.filter(e => e.warlord); if (w.length !== 1) errors.push('Debe haber exactamente una unidad como tu WARLORD.');
+  for (const e of w) { if (!kw(e).includes('CHARACTER')) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`); if (F && !fk(e).includes(F) && !(F === 'ADEPTUS ASTARTES' && fk(e).includes('ADEPTUS ASTARTES'))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facción (${F}).`); }
+  return { ok: !errors.length, errors };
+}
+// Requisitos de destacamento: "You must include [A] and/or [B] in your army, and one of those models must be your [WARLORD]" (Aeldari, Yvraine/Yncarne)
+function validateDetachmentReq(detachment, roster) {
+  const t = JSON.stringify(detachment || {}), m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\] in your army, and one of those models must be your(?:\s|\\n)*\[WARLORD\]/i.exec(t); if (!m) return { ok: true, errors: [] };
+  const need = [m[1], m[2]].map(x => x.toUpperCase()), has = roster.filter(e => need.includes(String(e.name).toUpperCase()));
+  const errors = []; if (!has.length) errors.push(`Este destacamento exige incluir ${m[1]} y/o ${m[2]}.`); else if (!has.some(e => e.warlord)) errors.push(`Uno de ${m[1]}/${m[2]} debe ser tu WARLORD.`);
+  return { ok: !errors.length, errors };
+}
+module.exports = { BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
