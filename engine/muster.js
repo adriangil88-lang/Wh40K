@@ -84,7 +84,7 @@ function validateDetachmentReq(detachment, roster) {
   const errors = []; if (!has.length) errors.push(`Este destacamento exige incluir ${m[1]} y/o ${m[2]}.`); else if (!has.some(e => e.warlord)) errors.push(`Uno de ${m[1]}/${m[2]} debe ser tu WARLORD.`);
   return { ok: !errors.length, errors };
 }
-const TAGS = require('./detachment_tags.json');
+const TAGS = require('./detachment_tags.json'); const TAGS_N = {}; for (const k in TAGS) TAGS_N[k.replace(/’/g, "'").toLowerCase()] = TAGS[k];
 // «This detachment has the X tag and cannot be taken with another X detachment» / «You cannot take multiple detachments with the unique keyword»
-function validateDetachmentTags(names) { const seen = {}, errors = []; for (const n of names) { const t = TAGS[n]; if (!t) continue; if (seen[t]) errors.push(`${n} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`); else seen[t] = n; } if (new Set(names).size !== names.length) errors.push('No puedes repetir un destacamento.'); return errors; }
+function validateDetachmentTags(names) { const seen = {}, errors = []; for (const n of names) { const t = TAGS_N[String(n).replace(/’/g, "'").toLowerCase()]; if (!t) continue; if (seen[t]) errors.push(`${n} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`); else seen[t] = n; } if (new Set(names).size !== names.length) errors.push('No puedes repetir un destacamento.'); return errors; }
 module.exports = { validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };

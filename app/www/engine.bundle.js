@@ -9027,7 +9027,7 @@ Your unit can make a [normal move] of up to 6".`,
   var require_detachment_tags = __commonJS({
     "detachment_tags.json"(exports, module) {
       module.exports = {
-        _fuente: "Wahapedia 11e (listas de destacamentos) y Faction Packs oficiales de Warhammer Community; solo etiquetas confirmadas",
+        _fuente: "Wahapedia 11e (listas de destacamentos con etiqueta y frases 'This detachment has the X tag') y Faction Packs oficiales; solo parejas con evidencia",
         "Awakened Dynasty": "DYNASTY",
         "Hand of the Dynasty": "DYNASTY",
         "Hypercrypt Legion": "HYPERCRYPT",
@@ -9039,7 +9039,6 @@ Your unit can make a [normal move] of up to 6".`,
         "Tools of Torment": "COVENS",
         "Abhuman Auxiliaries": "ABHUMAN",
         "Designation Force": "RECON",
-        "Rollin' Deff": "WAGONS",
         "Phobos Shadow Force": "PHOBOS",
         "Phobos Shock Force": "PHOBOS",
         "Tactical Brethren": "DOCTRINES",
@@ -9051,11 +9050,9 @@ Your unit can make a [normal move] of up to 6".`,
         "Gravis Siege Force": "GRAVIS",
         "Terminator Storm Force": "TERMINATOR",
         "Ironstorm Spearhead": "IRONSTORM",
-        "Annihilation Legion": "DYNASTY",
         "Purestrain Broodswarm": "PURESTRAIN",
         "Xenocult Masses": "HOSTS",
         "Auxiliary Cadre": "AUXILIARIES",
-        "Experimental Prototype Cadre": "RETALIATION",
         "Hearthguard Covenant": "HEARTHGUARD",
         "Brazen Engines": "ONSLAUGHT",
         "Hunting Warpack": "WAR DOGS",
@@ -9065,7 +9062,24 @@ Your unit can make a [normal move] of up to 6".`,
         "Tharanatoi Hammerblow": "LIONS",
         "Luminen Auto-choir": "DATA-PSALM",
         "Legacy of Grace": "GRACE",
-        "Wrath of the Doomed": "DOOMED"
+        "Wrath of the Doomed": "DOOMED",
+        "Nightmare Hunt": "NIGHTMARE",
+        "Murdertalon Raiders": "NIGHTMARE",
+        "Warpmeld Pact": "MUTANT",
+        "Servants of Change": "MUTANT",
+        "Spearhead-At-Arms": "ARMIGERS",
+        "Throne-Bonded Outriders": "ARMIGERS",
+        "Data-Psalm Conclave": "DATA-PSALM",
+        "Host of Ascension": "HOSTS",
+        "Grizzled Company": "ABHUMAN",
+        "Recon Element": "RECON",
+        "Champions of Faith": "REVEREND",
+        "Kroot Hunting Pack": "AUXILIARIES",
+        "Retaliation Cadre": "BATTLESUIT",
+        "Experimental Prototype Cadre": "BATTLESUIT",
+        "Contagion Engines": "ENGINES",
+        "Flyblown Host": "FLYBLOWN",
+        "Rollin' Deff": "WAGONS"
       };
     }
   });
@@ -9199,10 +9213,12 @@ Your unit can make a [normal move] of up to 6".`,
         return { ok: !errors.length, errors };
       }
       var TAGS = require_detachment_tags();
+      var TAGS_N = {};
+      for (const k in TAGS) TAGS_N[k.replace(/’/g, "'").toLowerCase()] = TAGS[k];
       function validateDetachmentTags(names) {
         const seen = {}, errors = [];
         for (const n of names) {
-          const t = TAGS[n];
+          const t = TAGS_N[String(n).replace(/’/g, "'").toLowerCase()];
           if (!t) continue;
           if (seen[t]) errors.push(`${n} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`);
           else seen[t] = n;

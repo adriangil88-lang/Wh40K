@@ -69,7 +69,7 @@
       const detOf = p => detAll(p)[0] || null;
       const ensureDet = p => { const f = factionOf(p), ok = detsFor(f); S.det[p] = (Array.isArray(S.det[p]) ? S.det[p] : []).filter(i => ok.includes(DL[i])); if (!S.det[p].length && ok.length) S.det[p] = [DL.indexOf(ok[Math.floor(Math.random() * ok.length)])]; };
       let TG = {}; fetch('data/detachment_tags.json').then(r => r.json()).then(j => { TG = j; }).catch(() => {});
-      const tagOf = d => TG[d] || null;
+      const tgn = x => String(x).replace(/’/g, "'").toLowerCase(); let TGN = null; const tagOf = d => { if (!TGN || TGN.src !== TG) { TGN = { src: TG }; for (const k in TG) TGN[tgn(k)] = TG[k]; } return TGN[tgn(d)] || null; };
       const randomDets = p => { const ok = detsFor(factionOf(p)); if (!ok.length) { S.det[p] = []; return; } const first = ok[Math.floor(Math.random() * ok.length)]; S.det[p] = [DL.indexOf(first)]; let left = DPB() - dpOf(first); const pool = ok.filter(d => d !== first && dpOf(d) <= left && !(tagOf(d) && tagOf(d) === tagOf(first))).sort(() => Math.random() - .5); for (const d of pool) { if (dpOf(d) <= left && !S.det[p].some(i => tagOf(DL[i]) && tagOf(DL[i]) === tagOf(d)) && Math.random() < .6) { S.det[p].push(DL.indexOf(d)); left -= dpOf(d); } } };
       const armyFaction = p => SMCH.includes(factionOf(p)) ? 'ADEPTUS ASTARTES' : String(factionOf(p)).toUpperCase();   // los capítulos son ejércitos ADEPTUS ASTARTES
       const poolFor = p => poolOf(factionOf(p), S.allies[p]);
