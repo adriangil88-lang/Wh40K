@@ -880,3 +880,7 @@
 
 ## Lote 515
 - Orientación de mallas: comprobadas 20 unidades de muestra con el frente esperado en +Z. Varias infantería salían de lado o de espaldas (Hellblaster, Ork). Heurística por malla (centro de masa de la parte alta frente al centro de la peana) aplicada solo a peanas ≤1.05" y confianza >0.05; vehículos mantienen +Z. No verificable al 100% sin revisar las 8300 mallas.
+
+## Lote: etiquetas de destacamento y orientación de mallas
+- detachment_tags.json ampliado desde Wahapedia; validación normalizada en muster.js y setup.js.
+- Orientación: data/mesh_yaw.json (giros de cuarto de vuelta por malla, verificados en hojas de contacto). 101 entradas: infantería/vehículos pequeños hojas 0-96 revisadas; grandes: hojas 0-9 de 33 revisadas. Pendiente: grandes sy10-32 y vehículos r<=1.05 con heurística de infantería.
