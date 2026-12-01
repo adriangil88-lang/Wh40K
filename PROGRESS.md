@@ -883,4 +883,4 @@
 
 ## Lote: etiquetas de destacamento y orientación de mallas
 - detachment_tags.json ampliado desde Wahapedia; validación normalizada en muster.js y setup.js.
-- Orientación: data/mesh_yaw.json (giros de cuarto de vuelta por malla, verificados en hojas de contacto). 101 entradas: infantería/vehículos pequeños hojas 0-96 revisadas; grandes: hojas 0-9 de 33 revisadas. Pendiente: grandes sy10-32 y vehículos r<=1.05 con heurística de infantería.
+- Orientación: data/mesh_yaw.json con 109 giros de cuarto de vuelta, verificados en hojas de contacto. Revisadas las 97 hojas de infantería y las 33 grandes. Solo se registraron los casos claros; los ambiguos quedan sin giro. Pendiente: vehículos con r<=1.05 que reciben la heurística de infantería.
