@@ -73,12 +73,13 @@ function wallGeo(L, Hmax, seed, t) {
   return new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 1 });
 }
 
-export function buildTerrain(L, T, sceneryGroup) {
+export function buildTerrain(L, T, opts = {}) {
   rep(T.ground, 4, 2.9333); rep(T.stone, .42, .42); rep(T.rubble, .45, .45); rep(T.metal, .16, .16);
   const mats = { stone: std(T.stone, { roughness: .95 }), rubble: std(T.rubble, { roughness: 1 }), metal: std(T.metal, { roughness: .6, metalness: .35, color: 0xb4bcc6, normalScale: new THREE.Vector2(.3, .3) }) };
   const walls = [], floors = [], crates = [], patches = [], rocks = [], tmp = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), pos = new THREE.Vector3(); let seed = 1;
   for (const a of L.areas || []) {
     (a.polys || [a.poly]).forEach(p => { const g = new THREE.ShapeGeometry(shape(p)); patches.push(flatGeo(g, .012)); });
+    if (opts.skip) continue;
     for (const f of a.features || []) { seed++; const h = f.height != null ? f.height : (f.category === 'dense' ? 5 : 2);
       if (f.category === 'dense') {
         let p = simplify(f.poly, .2); if (area(p) < 0) p.reverse(); const t = .3;

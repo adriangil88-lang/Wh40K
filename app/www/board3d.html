@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tablero 3D</title><body style="margin:0;background:#111;color:#ddd;font:14px sans-serif"><select id="s"></select>
 <canvas id="c" style="width:100vw;height:90vh;display:block;touch-action:none"></canvas>
-<script src="board3d.js?v=20261201b"></script><script>
+<script src="board3d.js?v=20261201c"></script><script>
 (async()=>{const D=await (await fetch('data/board_layouts.json')).json();const s=document.getElementById('s');Object.keys(D).forEach(k=>s.add(new Option(k,k)));
 const B=WHBoard3D.createBoard3D(document.getElementById('c'),D[s.value]);s.onchange=()=>B.setLayout(D[s.value]);})();
 </script>

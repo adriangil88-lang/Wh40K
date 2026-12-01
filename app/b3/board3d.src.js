@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { makeTextures, buildTerrain, buildTable, groundMaterial } from './terrain.js';
+import { buildModPieces } from './modterrain.js';
 // Vista 3D del tablero (60x44 pulgadas, x largo, y ancho; y del motor -> z de three). Solo visual: no alimenta al motor.
 // Altura de las características: PROVISIONAL (visual) hasta medirla en el kit; el motor no la usa.
 export function createBoard3D(canvas, layoutData, opts = {}) {
@@ -18,10 +19,12 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
   const flat = (p, col, y, op) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ShapeGeometry(shape(p)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m);
     if (op > .2) { const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, z]) => new THREE.Vector3(x, y + .004, z))), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9 })); g.add(ln); } return g; };
   const dyn = new THREE.Group(), stat = new THREE.Group(); S.add(stat, dyn);
+  let lgen = 0;
   function setLayout(L) {
     stat.clear();
     for (const z of [0, 1]) (L.zones[z] || []).forEach(p => stat.add(flat(p, z ? 0x3a6fd8 : 0xd03a3a, 0.03, 0.17)));
-    stat.add(buildTerrain(L, TX));
+    const myL = ++lgen; board.material = groundMaterial(TX); stat.add(buildTerrain(L, TX, { skip: true }));
+    buildModPieces(L, opts.base || '', R).then(r => { if (myL !== lgen) return; if (r) { stat.add(r.group); if (r.mat) { const gm = new THREE.MeshStandardMaterial({ map: r.mat, roughness: .92, metalness: 0 }); board.material = gm; } } else stat.add(buildTerrain(L, TX)); }).catch(() => { if (myL === lgen) stat.add(buildTerrain(L, TX)); });
     for (const o of L.objectives) { const col = o.role === 'home0' ? 0xff5555 : o.role === 'home1' ? 0x5588ff : 0xffcc44, c = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.14, 48), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .35, roughness: .4, metalness: .5 })); c.position.set(o.x, 0.07, o.y); c.castShadow = c.receiveShadow = true; stat.add(c); const rg = new THREE.Mesh(new THREE.TorusGeometry(3, .04, 8, 96), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); rg.rotation.x = Math.PI / 2; rg.position.set(o.x, 0.05, o.y); stat.add(rg); }
   }
   // ---- mallas reales (m/<id>.bin + t/<id>.webp, partes en data/u3d.json por índice de catálogo) ----

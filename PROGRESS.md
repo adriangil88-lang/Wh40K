@@ -885,3 +885,7 @@
 - detachment_tags.json ampliado desde Wahapedia; validación normalizada en muster.js y setup.js.
 - Orientación: data/mesh_yaw.json con 109 giros de cuarto de vuelta, verificados en hojas de contacto. Revisadas las 97 hojas de infantería y las 33 grandes. Solo se registraron los casos claros; los ambiguos quedan sin giro. Pendiente: vehículos con r<=1.05 que reciben la heurística de infantería.
 - Terreno 3D de máxima calidad: ruinas huecas (ventanas/puertas/coronación quebrada), barricadas biseladas, escombros instanciados, suelo/piedra/escombro PBR procedurales, mesa de madera y metal con texturas del mod, sombras 8192/4096, ACES + entorno IBL. El mod no trae mallas de terreno.
+
+## Escenografía del mod (3D)
+- Mallas OBJ y texturas originales del mod LCT (data/terrain_pieces.json, tex/terrain/*) y tapetes del mod como suelo.
+- Exacto al mod: mallas, texturas, tapetes. Aproximado: encaje de cada pieza sobre las huellas de las reglas (IoU medio 0.55, terrain_fit.json), porque las 45 disposiciones de las reglas no coinciden 1:1 con los mapas del mod.
