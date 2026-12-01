@@ -1,26 +1,28 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { makeTextures, buildTerrain, buildTable, groundMaterial } from './terrain.js';
 // Vista 3D del tablero (60x44 pulgadas, x largo, y ancho; y del motor -> z de three). Solo visual: no alimenta al motor.
 // Altura de las características: PROVISIONAL (visual) hasta medirla en el kit; el motor no la usa.
 export function createBoard3D(canvas, layoutData, opts = {}) {
-  const R = new THREE.WebGLRenderer({ canvas, antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 3));
-  const S = new THREE.Scene(); S.background = new THREE.Color(0x15171a);
-  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 400); cam.position.set(30, 55, 75);
-  const ctl = new OrbitControls(cam, canvas); ctl.target.set(30, 0, 22); ctl.maxPolarAngle = Math.PI / 2.05; ctl.update();
-  S.add(new THREE.HemisphereLight(0xffffff, 0x445544, 1.1)); const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(20, 60, 10); S.add(sun);
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(60, 44), new THREE.MeshLambertMaterial({ color: 0x3a4236 })); board.rotation.x = -Math.PI / 2; board.position.set(30, 0, 22); S.add(board);
+  const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 3));
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
+  const S = new THREE.Scene(); S.background = new THREE.Color(0x0b0d10); { const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .55; }
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 600); cam.position.set(30, 46, 64);
+  const ctl = new OrbitControls(cam, canvas); ctl.target.set(30, 0, 22); ctl.maxPolarAngle = Math.PI / 2.05; ctl.minDistance = 6; ctl.maxDistance = 140; ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.update();
+  S.add(new THREE.HemisphereLight(0xdde6ff, 0x3a3628, .55)); const sun = new THREE.DirectionalLight(0xfff1dc, 2.9); sun.position.set(-8, 62, 58); sun.target.position.set(30, 0, 22); S.add(sun, sun.target);
+  sun.castShadow = true; { const mob = /Android|iPhone|iPad/i.test(navigator.userAgent), sh = sun.shadow; sh.mapSize.set(mob ? 4096 : 8192, mob ? 4096 : 8192); const c = sh.camera; c.left = -46; c.right = 46; c.top = 46; c.bottom = -46; c.near = 10; c.far = 160; sh.bias = -.0004; sh.normalBias = .035; sh.radius = 2.2; }
+  const TX = makeTextures(R, opts.base || ''); S.add(buildTable(TX));
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(60, 44), groundMaterial(TX)); board.rotation.x = -Math.PI / 2; board.position.set(30, 0, 22); board.receiveShadow = true; S.add(board);
   const shape = p => new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)));
-  const flat = (p, col, y, op) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shape(p)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide })); m.rotation.x = Math.PI / 2; m.position.y = y; return m; };
+  const flat = (p, col, y, op) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ShapeGeometry(shape(p)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m);
+    if (op > .2) { const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, z]) => new THREE.Vector3(x, y + .004, z))), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9 })); g.add(ln); } return g; };
   const dyn = new THREE.Group(), stat = new THREE.Group(); S.add(stat, dyn);
   function setLayout(L) {
     stat.clear();
-    for (const z of [0, 1]) (L.zones[z] || []).forEach(p => stat.add(flat(p, z ? 0x3060c0 : 0xc03030, 0.02, 0.28)));
-    for (const a of L.areas || []) {
-      (a.polys || [a.poly]).forEach(p => stat.add(flat(p, 0xcccc99, 0.03, 0.12)));
-      for (const f of a.features || []) { const h = f.height != null ? f.height : (f.category === 'dense' ? 5 : 2); const g = new THREE.ExtrudeGeometry(shape(f.poly), { depth: h, bevelEnabled: false });
-        const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: f.category === 'dense' ? 0x6b6f75 : 0x9c8a55, transparent: f.height == null, opacity: f.height == null ? 0.85 : 1 })); m.rotation.x = Math.PI / 2; m.position.y = h; stat.add(m); }
-    }
-    for (const o of L.objectives) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 32), new THREE.MeshLambertMaterial({ color: o.role === 'home0' ? 0xff5555 : o.role === 'home1' ? 0x5588ff : 0xffcc44 })); c.position.set(o.x, 0.06, o.y); stat.add(c); }
+    for (const z of [0, 1]) (L.zones[z] || []).forEach(p => stat.add(flat(p, z ? 0x3a6fd8 : 0xd03a3a, 0.03, 0.17)));
+    stat.add(buildTerrain(L, TX));
+    for (const o of L.objectives) { const col = o.role === 'home0' ? 0xff5555 : o.role === 'home1' ? 0x5588ff : 0xffcc44, c = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.14, 48), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .35, roughness: .4, metalness: .5 })); c.position.set(o.x, 0.07, o.y); c.castShadow = c.receiveShadow = true; stat.add(c); const rg = new THREE.Mesh(new THREE.TorusGeometry(3, .04, 8, 96), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); rg.rotation.x = Math.PI / 2; rg.position.set(o.x, 0.05, o.y); stat.add(rg); }
   }
   // ---- mallas reales (m/<id>.bin + t/<id>.webp, partes en data/u3d.json por índice de catálogo) ----
   const base = opts.base || '', pieces = new Map(), texs = new Map(), tmpl = new Map(); let U3 = null, U3p = null, last = []; let MY = {}; fetch(base + 'data/mesh_yaw.json').then(r => r.json()).then(d => { MY = d; }).catch(() => {});
@@ -63,9 +65,9 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
     last = units; const my = ++gen; dyn.clear();
     for (const u of units) { const ci = opts.meshIndex ? opts.meshIndex(u.name) : -1, T = ci >= 0 ? await template(ci) : null; if (my !== gen) return;
       for (const m of u.models) { if (m.destroyed || m.x == null || m.onBattlefield === false) continue;
-        const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); dyn.add(ring);
+        const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); ring.receiveShadow = true; dyn.add(ring);
         if (T) { const bb = T.userData.bb, sz = new THREE.Vector3(); bb.getSize(sz); const k = (2 * r) / Math.max(sz.x, sz.z, 1e-6) * 1.1, o = T.clone(true); o.scale.setScalar(k);
-          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 ? (T.userData.yaw0 || 0) : 0) + (MY[T.userData.ci] || 0) * Math.PI / 2;  dyn.add(pv); }
+          const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 ? (T.userData.yaw0 || 0) : 0) + (MY[T.userData.ci] || 0) * Math.PI / 2;  pv.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } }); dyn.add(pv); }
         else { const h = Math.max(0.6, Math.min(3, (m.h || 1.2))), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), new THREE.MeshLambertMaterial({ color: team })); c.position.set(m.x, (m.z || 0) + h / 2, m.y); dyn.add(c); } } }
   }
   function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
