@@ -136,3 +136,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote L)
 - Repetir 1s a impactar/herir contra CHARACTER (Calgar's Champion, Trophy Taker, Champion of the Kingsguard), +1 A y +1 S cuerpo a cuerpo (Crusade of Wrath), [Lethal Hits: non-Vehicle] (Vivispectral Analysis Targeting), +1 S contra enemigos a ≤9" (Close-quarters Firestorm). Test: lote_abil_a.test.js (comprueba instalación; no simula tiradas).
+
+### Habilidades de ficha pendientes (lote M)
+- Rango de detección −3" (Eliminator Squad Chameleoline Cloaks, Kayvaan Shrike Trifold Path, con Stealth en viñetas) vía `mods.detectionRange`; efectos tras cargar: Vanguard Assault ([LETHAL HITS] melee) y Thunderous Charge (+1 S, +1 D melee). Test: lote_abil_a.test.js.

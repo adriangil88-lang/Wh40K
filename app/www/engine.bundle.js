@@ -2566,6 +2566,13 @@ ${rows.join("\n")}`, player);
           const parts = t0.split("|").map((x) => x.replace(/\.$/, "").trim()).filter(Boolean);
           const apply1 = (p) => {
             let y;
+            if (/^this unit has -3" detection range$/.test(p)) {
+              U.alive(u).forEach((x) => {
+                x.mods = x.mods || {};
+                x.mods.detectionRange = (x.mods.detectionRange ?? 15) - 3;
+              });
+              return true;
+            }
             if (/^this unit has stealth$/.test(p)) {
               kwAll2("STEALTH");
               return true;
@@ -2594,8 +2601,11 @@ ${rows.join("\n")}`, player);
             }
             return false;
           };
-          const isHead = (p) => /^(this unit:?|this unit has:?)$/.test(p), norm2 = (p) => p.replace(/^this unit: ?/, "this unit ");
-          const ok1 = (p) => [/^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some((r) => r.test(norm2(p)));
+          const isHead = (p) => /^(this unit:?|this unit has:?)$/.test(p), hasHead = parts.some(isHead), norm2 = (p) => {
+            p = p.replace(/^this unit: ?/, "this unit ");
+            return hasHead && /^(stealth|mobile|\+1 t|-3" detection range)$/.test(p) ? "this unit has " + p : p;
+          };
+          const ok1 = (p) => [/^this unit has -3" detection range$/, /^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some((r) => r.test(norm2(p)));
           const body = parts.filter((p) => !isHead(p));
           if (body.length && body.every(ok1)) {
             body.forEach((p) => apply1(norm2(p)));
@@ -2628,6 +2638,17 @@ ${rows.join("\n")}`, player);
               return push([{ k: "atk.mod", scope: "all", stat: "s", n: 1, cond: { fn: (g, att, mod, tg) => U.alive(u).some((um) => U.alive(tg).some((tm) => G9.hdist(um, tm) <= rad + 1e-9)) } }]);
             }
           }
+        }
+        {
+          const t2 = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").replace(/^\|/, "").trim().replace(/\.$/, "").toLowerCase().replace(/\.\|/g, "|");
+          const pushC = (ops) => {
+            const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+            return true;
+          };
+          if (/^if this unit made a charge move this turn, this unit's melee attacks have \[lethal hits\]$/.test(t2)) return pushC([{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS", cond: { charged: true } }]);
+          if (/^if this unit made a charge move this turn, this unit's melee attacks have:?\|\+1 s\|\+1 d$/.test(t2)) return pushC([{ k: "atk.mod", scope: "melee", stat: "s", n: 1, cond: { charged: true } }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, cond: { charged: true } }]);
         }
         {
           const tz = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").trim();

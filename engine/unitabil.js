@@ -461,6 +461,7 @@ function installEventAbil(game, u, s, a, tn) {
     const kwAll2 = k => U.alive(u).forEach(x => { x.keywords = x.keywords || []; if (!x.keywords.includes(k)) x.keywords.push(k); });
     let handled = true; const parts = t0.split('|').map(x => x.replace(/\.$/, '').trim()).filter(Boolean);
     const apply1 = p => { let y;
+      if (/^this unit has -3" detection range$/.test(p)) { U.alive(u).forEach(x => { x.mods = x.mods || {}; x.mods.detectionRange = (x.mods.detectionRange ?? 15) - 3; }); return true; }
       if (/^this unit has stealth$/.test(p)) { kwAll2('STEALTH'); return true; }
       if (/^this unit has mobile$/.test(p)) { kwAll2('MOBILE'); return true; }
       if (/^this unit has \+1 t$/.test(p)) { const pv = u.flags.tBonusFn; u.flags.tBonusFn = m => (pv ? pv(m) : 0) + 1; return true; }
@@ -468,8 +469,8 @@ function installEventAbil(game, u, s, a, tn) {
       if (/^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/.test(p)) { u.flags.rrCharge = (u.flags.rrCharge || 0) + 1; return true; }
       if (/^this unit has \+1 to advance rolls and charge rolls$/.test(p)) { u.flags.advBonus = (u.flags.advBonus || 0) + 1; u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; return true; }
       return false; };
-    const isHead = p => /^(this unit:?|this unit has:?)$/.test(p), norm = p => p.replace(/^this unit: ?/, 'this unit ');
-    const ok1 = p => [/^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some(r => r.test(norm(p)));
+    const isHead = p => /^(this unit:?|this unit has:?)$/.test(p), hasHead = parts.some(isHead), norm = p => { p = p.replace(/^this unit: ?/, 'this unit '); return hasHead && /^(stealth|mobile|\+1 t|-3" detection range)$/.test(p) ? 'this unit has ' + p : p; };
+    const ok1 = p => [/^this unit has -3" detection range$/, /^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some(r => r.test(norm(p)));
     const body = parts.filter(p => !isHead(p));
     if (body.length && body.every(ok1)) { body.forEach(p => apply1(norm(p))); return true; } }
   { const t1 = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').replace(/^\|/, '').trim().replace(/\.$/, '').toLowerCase();   // lote L: ataques con condiciones simples
@@ -480,6 +481,10 @@ function installEventAbil(game, u, s, a, tn) {
       const pv = u.flags.aBonusFn; u.flags.aBonusFn = (m, w) => (pv ? pv(m, w) : 0) + 1; return push([{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }]); }
     { const yv = /^this unit's attacks have \[lethal hits: non-(vehicle|monster\/vehicle)\]$/.exec(t1); if (yv) return push([{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { notKw: yv[1] === 'vehicle' ? ['VEHICLE'] : ['MONSTER', 'VEHICLE'] } }]); }
     { const y9 = /^this unit's attacks that target an enemy unit within (\d+)" of this unit have \+1 s$/.exec(t1); if (y9) { const G9 = require('./geom'), rad = +y9[1]; return push([{ k: 'atk.mod', scope: 'all', stat: 's', n: 1, cond: { fn: (g, att, mod, tg) => U.alive(u).some(um => U.alive(tg).some(tm => G9.hdist(um, tm) <= rad + 1e-9)) } }]); } } }
+  { const t2 = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').replace(/^\|/, '').trim().replace(/\.$/, '').toLowerCase().replace(/\.\|/g, '|');   // lote M: tras cargar
+    const pushC = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    if (/^if this unit made a charge move this turn, this unit's melee attacks have \[lethal hits\]$/.test(t2)) return pushC([{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', cond: { charged: true } }]);   // Vanguard Assault
+    if (/^if this unit made a charge move this turn, this unit's melee attacks have:?\|\+1 s\|\+1 d$/.test(t2)) return pushC([{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, cond: { charged: true } }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, cond: { charged: true } }]); }   // Thunderous Charge
   { const tz = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').trim();   // «Re-roll one hit/wound/damage roll» (Power of the Machine Spirit, Aquilon Optics): una por fase de disparo
     const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
     if (yr) { const kw = yr[1] ? ['MONSTER', 'VEHICLE'] : null, dmg = yr[2] ? 1 : 0;
