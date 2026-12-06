@@ -1640,4 +1640,4 @@ function install(game) {
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Kabalite Cartel')]) { RULES[norm('Kabalite Cartel')].pending = []; RULES[norm('Kabalite Cartel')].implementedIn = 'armyrules.js (Murderous Agenda)'; } } catch (e) { /* sin regla */ }
-module.exports = { mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };

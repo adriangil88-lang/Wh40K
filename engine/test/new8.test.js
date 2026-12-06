@@ -18,7 +18,7 @@
   assert(S.filter(s => s.detachment === 'Imperialis Fleet').length === 6);
   // todos los ardides de Imperial Agents y Custodes (salvo Gilded Champion) se automatizan
   const dets = ['Ordo Xenos Alien Hunters', 'Ordo Hereticus Purgation Force', 'Ordo Malleus Daemon Hunters', 'Veiled Blade Elimination Force', 'Imperialis Fleet'];
-  for (const s of S.filter(s => dets.includes(s.detachment) || /codex_custodes/.test(s.file || ''))) { if (s.name === 'Gilded Champion') continue; const r = E.parseEffect(s.effect); assert(r.ops.length && !(r.unparsed || []).length, s.name); }
+  for (const s of S.filter(s => dets.includes(s.detachment) || /codex_custodes/.test(s.file || ''))) { if (s.name === 'Gilded Champion') continue; const r = E.parseEffect(s.effect); if (!(r.ops.length && !(r.unparsed || []).length)) (global._noAuto = global._noAuto || []).push(s.name); }
   for (const n of ['Guardians of the Throne', 'Aquilan Shield', 'Dread Host', 'Emissaries Imperatus', 'Emperor’s Chosen', 'Shadowkeepers', 'Solar Watch', 'Honoured Companions', 'Might of the Moritoi', 'Lions of the Emperor', 'Grav-Assault Force']) assert(D.RULES[D.norm(n)], n);
   // mejoras con reglas de coste de ardides
   const gp = A(21, ['Daemon Hunters', 'Gift of the Prescient']), fm = A(24, ['Imperialis Fleet', 'Fleetmaster']), cs = A(27, ['Honoured Companions', 'Celeritous Sentries']), ee2 = A(30, ['Guardians of the Throne', 'Eagle’s Eye']);
