@@ -1,0 +1,11 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects');const db=R.loadDB();
+const ty=R.makeUnit(db,'TYPHON',{owner:0}),rh=R.makeUnit(db,'RHINO',{owner:1}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const fort=R.makeUnit(db,'RHINO',{owner:1});fort.keywords=[...(fort.keywords||[]),'FORTIFICATION'];fort.models.forEach(m=>m.keywords=[...(m.keywords||[]),'FORTIFICATION']);
+const g=new Game({units:[ty,rh,inf,fort],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};UA.install(g);
+const run=(t,melee=false,D=2)=>{const atk={S:8,AP:0,D,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,ty,t,{name:'x'},atk,melee,ty.models[0]);return atk;};
+let a=run(inf);assert.strictEqual(a.S,8);assert.strictEqual(a.D,2);
+a=run(rh);assert.strictEqual(a.S,9);assert.strictEqual(a.D,3);
+a=run(fort);assert.strictEqual(a.S,10);assert.strictEqual(a.D,4);
+a=run(rh,false,'D6');assert.strictEqual(a.D,'D6+1');
+a=run(rh,true);assert.strictEqual(a.S,8,'solo ataques a distancia');
+console.log('lote145 ok');

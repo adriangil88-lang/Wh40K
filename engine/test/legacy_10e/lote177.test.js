@@ -1,0 +1,12 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index');const db=R.loadDB();
+(async()=>{const im=R.makeUnit(db,'IMMOLATOR',{owner:0}),bs=R.makeUnit(db,'BATTLE SISTERS SQUAD',{owner:0,count:10});
+const g=new Game({units:[im,bs],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='selectFriendlyUnit'&&pl.reason&&/dividir/.test(pl.reason)?pl.units[0]:d();
+require('../unitabil').install(g);[im,bs].forEach(u=>u.location='setup');
+const n0=g.units.length;await g.declareFormations({attach:[],reserves:[],embark:[]});
+assert.strictEqual(g.units.length,n0+1,'nueva unidad');
+const other=g.units.find(u=>u!==bs&&u!==im);
+assert.strictEqual(bs.models.length+other.models.length,10);
+assert.ok(bs.models.length>=5&&other.models.length>=4);
+assert.strictEqual(bs.location,'embarked');assert.strictEqual(bs.embarkedIn,im);assert.strictEqual(other.location,'setup');
+assert.ok(bs.flags.noCherub||other.flags.noCherub,'Cherub solo en una mitad');
+console.log('lote177 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

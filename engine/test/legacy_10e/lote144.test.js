@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects');const db=R.loadDB();
+const kt=R.makeUnit(db,'INDOMITOR KILL TEAM',{owner:0}),ts=R.makeUnit(db,'TALONSTRIKE KILL TEAM',{owner:0}),foe=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[kt,ts,foe],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};UA.install(g);
+const run=(u,t=foe)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,u,t,{name:'x'},atk,false,u.models[0]);return atk;};
+let a=run(kt);assert.strictEqual(a.hitMod||0,0);
+kt.models.pop();a=run(kt);assert.strictEqual(a.hitMod,1,'bajo fuerza inicial: +1 impactar');
+while(kt.models.length>0&&kt.models.length>=kt.startingStrength/2)kt.models.pop();
+a=run(kt);assert.strictEqual(a.woundMod,1,'bajo media fuerza: +1 herir');
+a=run(ts);assert.strictEqual(a.AP||0,0);g.tf(ts).setUp=true;a=run(ts);assert.strictEqual(a.AP,-1,'+1 AP si se colocó este turno');
+console.log('lote144 ok');

@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit');const db=R.loadDB();
+(async()=>{const mk=n=>R.makeUnit(db,n,{owner:0});const cy=mk('CYCLOPS DEMOLITION VEHICLE'),qc=mk('QUARTERMASTER CADRE SQUAD'),rr=mk('REIN AND RAUS'),rd=mk('ROGAL DORN COMMANDER'),tc=mk('MILITARUM TEMPESTUS COMMAND SQUAD'),dc=mk('DEATH COMPANY MARINES');
+const g=new Game({units:[cy,qc,rr,rd,tc,dc],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+assert.strictEqual(cy.flags.ddThreshold,4);
+const med=qc.models.find(m=>/medicae/i.test(m.label));assert(med,'modelo medicae');assert.strictEqual(qc.flags.fnpDyn(qc.models[0]),5);med.destroyed=true;qc.models.filter(m=>/medicae/i.test(m.label)).forEach(m=>m.destroyed=true);assert.strictEqual(qc.flags.fnpDyn(qc.models[0]),null,'sin servidor no hay FNP');
+const eff=n=>g.activeEffects.filter(e=>e.stratagem===n)[0];
+const two=eff('The Ratling Twins').ops[0].cond.fn;assert.strictEqual(two(),true);rr.models[0].destroyed=true;assert.strictEqual(two(),false);
+g.phase='shooting';await g.trigger('unitSelectedToShoot',rd,0);assert.deepStrictEqual(rd.flags.freeRr,{hit:1,wound:1,dmg:1});await g.trigger('afterShooting',rd);assert.strictEqual(rd.flags.freeRr,null);
+assert.strictEqual(eff('An Honourable Death In Combat').ops.length,2);assert(eff('Tempestor Prime').ops[0].cond.fn());
+console.log('lote236 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

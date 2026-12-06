@@ -1,0 +1,10 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit');const db=R.loadDB();
+(async()=>{const names=['VAMPIRE HUNTER','WINDRIDERS','VOIDSMEN-AT-ARMS','CATACHAN COMMAND SQUAD','CATACHAN JUNGLE FIGHTERS','CULEXUS ASSASSIN','INQUISITOR DRAXUS','YNNARI ARCHON'];
+const g=new Game({units:names.map(n=>R.makeUnit(db,n,{owner:0})),scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+const ins=JSON.stringify(g.unitAbilReport.installed);for(const n of ['Titan Hunter','Swift Demise','Masters Of Close Confines','Gung-Ho Command','Jungle Fighters','Abomination','Xenos Hunter','Overlord'])assert(ins.includes(n),'falta '+n);
+const eff=n=>g.activeEffects.filter(e=>e.stratagem===n);
+assert.strictEqual(eff('Swift Demise')[0].ops.length,2);
+const jf=g.units.find(x=>x.name==='CATACHAN JUNGLE FIGHTERS'),c=eff('Jungle Fighters')[0].ops[0].cond.fn;
+assert.strictEqual(c(g),false);g.tf(jf).wasCharged=true;assert.strictEqual(c(g),true,'cargado este turno');
+const ar=g.units.find(x=>x.name==='YNNARI ARCHON');const ov=eff('Overlord')[0].ops;assert.strictEqual(ov[1].v,'all');
+console.log('lote229 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

@@ -1,0 +1,13 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects');const db=R.loadDB();
+(async()=>{const b=R.makeUnit(db,'BAHARROTH',{owner:0}),l=R.makeUnit(db,'VENERABLE LAND RAIDER',{owner:0}),en=R.makeUnit(db,'TERMAGANTS',{owner:1});
+const g=new Game({units:[b,l,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+const ins=JSON.stringify(g.unitAbilReport.installed);for(const n of ['Cry Of The Wind','Assault Ramp'])assert(ins.includes(n),'falta '+n);
+assert((l.flags.disembarkAs||[]).some(x=>x.mode==='assault'),'Assault Ramp: desembarco de asalto');
+const w=b.ranged&&b.ranged[0]||{name:'x',range:'24"',abilities:[]};
+const mk=()=>({skill:3,S:4,AP:0,D:1,attackerUnit:b});
+let a=mk();E.modifyAttack(g,b,en,w,a,false,b.models[0]);assert(!a.critHit,'sin despliegue no hay crítico');
+await g.trigger('unitSetUp',b,0);
+a=mk();E.modifyAttack(g,b,en,w,a,false,b.models[0]);assert.strictEqual(a.critHit,3,'impacto exitoso = crítico (BS 3+)');
+await g.trigger('endOfTurn',0);
+a=mk();E.modifyAttack(g,b,en,w,a,false,b.models[0]);assert(!a.critHit,'se retira al final del turno');
+console.log('lote224 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

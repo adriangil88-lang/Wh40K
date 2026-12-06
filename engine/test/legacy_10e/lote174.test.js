@@ -1,0 +1,11 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index');const db=R.loadDB();
+(async()=>{const names=['TERRAX-PATTERN TERMITE'];
+const tn=names[0];assert.ok(tn,'Termite en BD');
+const t=R.makeUnit(db,tn,{owner:0});
+const ab=(t.sheet.rules.abilities||[]).find(a=>/Termite Assault/i.test(a.name));assert.ok(ab);
+const g=new Game({units:[t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});
+t.location='setup';await g.declareFormations({attach:[],reserves:[],embark:[]});
+assert.strictEqual(t.location,'reserves');assert.ok(t.flags.reserveExempt&&t.flags.ingressRound1);
+const T=require('../terrain');assert.strictEqual(typeof T.fortBlocked,'function');
+const atk=require('fs').readFileSync(__dirname+'/../attack.js','utf8');assert.ok(/invS = invS == null \? 4/.test(atk));
+console.log('lote174 ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
