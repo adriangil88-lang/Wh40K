@@ -256,14 +256,15 @@ function condOk(game, c, target, model, w, attacker) {
 
 add(/^your unit['’]s attacks have: \[?(sustained hits \d|lethal hits)(?::| against) (non-)?monster\/vehicle\]?\.?$/i, m => [{ k: 'atk.abil', scope: 'all', abil: m[1].toUpperCase(), cond: m[2] ? { notKw: ['MONSTER', 'VEHICLE'] } : { kw: ['MONSTER', 'VEHICLE'] } }]);
 add(/^\[?(sustained hits \d|lethal hits): (non-)?monster\/vehicle\]?\.?$/i, m => [{ k: 'atk.abil', scope: 'all', abil: m[1].toUpperCase(), cond: m[2] ? { notKw: ['MONSTER', 'VEHICLE'] } : { kw: ['MONSTER', 'VEHICLE'] } }]);
-// ===== 11e: forma genérica «ataques [que apunten a un [no-]KW] tienen [HABILIDAD[: [no-]KW]]» =====
-add(/^(?:until the end of the (?:phase|turn), )?your unit['’]s (ranged |melee )?attacks(?: that target an? (non-)?\[?(?!battle-shocked)([A-Z][A-Z\/ -]*?)\]? units?,?)? have:? ?\[?(lethal hits|sustained hits \d|devastating wounds|ignores cover|precision|anti-[a-z]+ \d\+|assault|heavy|torrent|twin-linked|lance|blast|melta \d|rapid fire \d|hazardous)(?::? ?(non-)?(?:monster\/vehicle|monster|vehicle))?\]?\.?$/i, m => {
-  const kws = m[3] ? m[3].toUpperCase().split(/\s*\/\s*/).map(x => x.trim()) : null;
-  const tail = /(non-)?(monster\/vehicle|monster|vehicle)\]?\.?$/i.exec(m[0]); let cond = null;
-  if (kws) cond = m[2] ? { notKw: kws } : { kw: kws };
-  else if (m[5] != null || (tail && /:\s*(non-)?(monster|vehicle)/i.test(m[0]))) { const tk = (/(monster\/vehicle|monster|vehicle)\]?\.?$/i.exec(m[0]) || [])[1]; const l = tk ? tk.toUpperCase().split('/') : []; cond = /:\s*non-/i.test(m[0]) ? { notKw: l } : { kw: l }; }
+// ===== 11e: forma genérica «ataques [que apunten a un [no-]KW] tienen [HABILIDAD[: [no-]KW/KW]]» =====
+add(/^(?:until the end of the (?:phase|turn), )?your unit['’]s (ranged |melee )?attacks(?: that target an? (non-)?\[?(?!battle-shocked)([A-Z][A-Z\/ -]*?)\]? units?,?)? have:? ?\[?(lethal hits|sustained hits \d|devastating wounds|ignores cover|precision|anti-[a-z]+ \d\+|assault|heavy|torrent|twin-linked|lance|blast|melta \d|rapid fire \d|hazardous)(?::\s*(non-)?([A-Za-z]+(?:\/[A-Za-z]+)*))?\]?\.?$/i, m => {
+  let cond = null;
+  if (m[3]) { const kws = m[3].toUpperCase().split(/\s*\/\s*/).map(x => x.trim()); cond = m[2] ? { notKw: kws } : { kw: kws }; }
+  else if (m[6]) { const l = m[6].toUpperCase().split('/'); cond = m[5] ? { notKw: l } : { kw: l }; }
   const op = { k: 'atk.abil', scope: (m[1] || 'all').trim().toLowerCase(), abil: m[4].toUpperCase() }; if (cond) op.cond = cond; return [op];
 });
+add(/^(?:until the end of the (?:phase|turn), )?your unit['’]s (melee |ranged )?attacks can ignore modifiers to hit rolls and wound rolls\.?$/i, m => [{ k: 'atk.ignoreMods', scope: (m[1] || 'all').trim().toLowerCase(), hit: true, wound: true }]);
+add(/^your unit['’]s ranged attacks that target an enemy unit within (\d+)" of your unit have \+1 (?:S|strength)\.?$/i, m => [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: +m[1] } }]);
 // ===== 11e: reglas simples =====
 add(/^(?:until the end of the (?:phase|turn), )?your unit has \[?feel no pain (\d)\+\]? against \[?psychic\]? attacks\.?$/i, m => [{ k: 'unit.fnp', x: +m[1], vs: 'psychic' }]);
 add(/^you can re-roll battle-shock tests for your unit\.?$/i, () => [{ k: 'unit.flag', flag: 'rrLeadership', val: true }]);
@@ -658,7 +659,7 @@ function fixSubj(t) { return t.replace(/\b(your|that|those|the|this) ((?:[A-Z][A
 // ¿el modelo tiene la palabra clave? Propia del modelo (p. ej. un CHARACTER agregado) o, si es modelo corriente, la de su unidad
 function mHas(u, m, kw) { return (m.keywords || []).includes(kw) || (!(m.keywords || []).length ? U.unitKeywords(u).has(kw) && !U.alive(u).some(x => (x.keywords || []).includes(kw)) || (U.unitKeywords(u).has(kw) && !U.alive(u).some(x => (x.keywords || []).length)) : false); }
 function parseEffect(text) {
-  text = fixOcr(text); if (typeof text === 'string') text = text.replace(/weapons equipped by your unit\b/gi, 'weapons equipped by models in your unit');
+  text = fixOcr(text); if (typeof text === 'string') text = text.replace(/(:)\s*\n\s*•\s*/g, '$1 ').replace(/\n\s*•\s*/g, '\n'); if (typeof text === 'string') text = text.replace(/weapons equipped by your unit\b/gi, 'weapons equipped by models in your unit');
   let listHdr = null, listRaw = ''; const sdefs = stateDefsOf(text);
   const ops = [], unparsed = []; let duration = durationOf(text || '');
   let hdr = null;   // cabecera "Your unit's ranged attacks: Have X." → los fragmentos "Have Y." siguientes heredan su ámbito
@@ -882,6 +883,7 @@ const IGN = '^(?:until the (?:end of the (?:phase|turn)|start of (?:the next|you
 add(new RegExp(IGN + '(BS|ballistic skill)( and (?:WS|weapon skill))?\\.?$', 'i'), m => m[2] ? [{ k: 'atk.ignoreMods', scope: 'all', skill: true }] : [{ k: 'atk.ignoreMods', scope: 'ranged', skill: true }]);
 add(new RegExp(IGN + '(WS|weapon skill)\\.?$', 'i'), () => [{ k: 'atk.ignoreMods', scope: 'melee', skill: true }]);
 add(new RegExp(IGN + 'hit rolls? and wound rolls?\\.?$', 'i'), () => [{ k: 'atk.ignoreMods', scope: 'all', hit: true, wound: true }]);
+add(new RegExp(IGN + 'hit rolls?\\.?$', 'i'), () => [{ k: 'atk.ignoreMods', scope: 'all', hit: true }]);
 // Listas "Your unit's [ranged|melee] attacks [that target that (enemy) unit] can/have: X." (X = re-roll / habilidad de arma); cada ítem llega por separado
 add(/^your units?['’]s? (ranged |melee )?attacks( that target that (?:enemy )?unit)? can:? re-roll (hit|wound) rolls?( of (\d))?\.?$/i, m => [{ k: 'atk.rr', scope: (m[1] || 'all').trim().toLowerCase() === 'all' ? 'all' : m[1].trim().toLowerCase(), what: m[3].toLowerCase(), v: m[5] ? +m[5] : 'all', ...(m[2] ? { onlySel: true } : {}) }]);
 add(/^your units?['’]s? (ranged |melee )?attacks( that target that (?:enemy )?unit)? have:? \[?(LETHAL HITS|DEVASTATING WOUNDS|SUSTAINED HITS \d)\]?\.?$/i, m => [{ k: 'atk.abil', scope: (m[1] || 'all').trim().toLowerCase() === 'all' ? 'all' : m[1].trim().toLowerCase(), abil: m[3].toUpperCase(), ...(m[2] ? { onlySel: true } : {}) }]);
