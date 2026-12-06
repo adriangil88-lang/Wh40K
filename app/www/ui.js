@@ -53,6 +53,7 @@
           const r = await WHPopups.decide({ type: 'many', optional: true, title: 'Declarar formaciones: ¿qué unidades empiezan en reservas estratégicas? (máx. 50% de puntos)', options: pl.units.map(u => ({ label: uname(u), value: u })) });
           return { reserves: (r || []).map(u => u.id) };
         }
+        case 'attachLeader': return sel(`${pl.unit.name} (${pl.role === 'support' ? 'Apoyo' : 'Líder'}): ¿a qué unidad se adjunta?${pl.mandatory ? '' : ' (opcional)'}`, pl.options, !pl.mandatory);
         case 'selectWeapons': {
           const names = pl.options.map(w => w.name || String(w)); if (new Set(names).size <= 1 && pl.options.length <= 1) return undefined;
           const key = (pl.unit && pl.unit.id) + ':' + (game_turn()) + ':' + names.join('|'); cache = cache || {};

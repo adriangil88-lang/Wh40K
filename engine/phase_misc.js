@@ -112,6 +112,22 @@ P.combatSquadsSplit = async function () {
     const nu = this.splitUnit(c); nu.flags.combatSquads = false; c.flags.combatSquads = false; await this.notify(`Combat Squads: ${c.name} se divide en dos unidades de cinco modelos.`, c.owner); require('./unitabil').install(this, [nu]);
   }
 };
+// 19.01 / 24.22 / 24.34: antes de la batalla cada unidad líder/apoyo elige una unidad guardia que pueda liderar (máx. un líder y un apoyo por guardia); el apoyo debe adjuntarse.
+P.chooseAttachments = async function (decl, order) {
+  decl.attach ||= [];
+  for (const p of order) {
+    const mine = () => this.units.filter(u => u.owner === p && u.location === 'setup' && U.alive(u).length && !u.merged);
+    const roleOf = u => (u.sheet && /SUPPORT/i.test(u.sheet.role || '')) ? 'support' : (u.sheet && /LEADER/i.test(u.sheet.role || '')) ? 'leader' : null;
+    const taken = (b, r) => decl.attach.some(([, bid, rr]) => bid === b.id && rr === r);
+    for (const l of mine().filter(roleOf)) {
+      if (decl.attach.some(([lid]) => lid === l.id)) continue; const r = roleOf(l), leads = ((l.sheet && l.sheet.leads) || []).map(x => String(x).toUpperCase());
+      const cands = mine().filter(b => b !== l && !roleOf(b) && leads.includes(String((b.sheet && b.sheet.name) || b.name).toUpperCase()) && !taken(b, r));
+      if (!cands.length) continue;
+      const c = await this.ask('attachLeader', p, { unit: l, options: cands, role: r, mandatory: r === 'support' }, () => cands[0]);
+      if (c && cands.includes(c)) decl.attach.push([l.id, c.id, r]);
+    }
+  }
+};
 P.declareFormations = async function (decl) {
   await this.combatSquadsSplit();
   await this.letLooseTheWolves();
@@ -159,6 +175,7 @@ P.setupBattle = async function (attacker = 0) {
     for (const mm of t.models) { mm.mods = mm.mods || {}; mm.mods.deepStrike = true; } t.flags.deepStrikeGained = 'Master Of The Fleet';
     await this.notify(`Master Of The Fleet: ${t.name} gana la habilidad Deep Strike.`, p); }
   for (const p of [attacker, defender]) { const mine = this.units.filter(u => u.owner === p && u.location === 'setup'); const d = await this.ask('declareFormations', p, { units: mine }, () => null); if (d) { decl.reserves.push(...(d.reserves || [])); decl.embark.push(...(d.embark || [])); } }
+  await this.chooseAttachments(decl, [attacker, defender]);
   await this.declareFormations(decl);
   for (const p of [attacker, defender]) {   // Backroom Deals: "durante Declare Battle Formations, elige una de esas unidades; mientras lidere una unidad, sus modelos tienen Infiltrators"
     const has = x => ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^if your army contains one or more units with this ability, during the declare battle formations step, select one of those units\. while the selected unit is leading a unit, models in that unit have the infiltrators ability/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()));
