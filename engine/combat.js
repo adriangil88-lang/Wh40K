@@ -143,7 +143,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   if (abil.PSYCHIC && (this._psySyphon || []).some(s => s.owner !== u.owner && s.unit.location === 'battlefield' && U.alive(s.unit).some(x => G.hdist(m, x) <= 12 + 1e-9))) atk.woundMod = (atk.woundMod || 0) - 1;   // P’tarix's Sorcerous Syphon (Aura)
   if (abil.PSYCHIC) atk.psychic = true; if (abil.DEVASTATING) atk.devastating = true; if (abil['TWIN-LINKED']) atk.twinLinked = true; if (abil.PRECISION || it.model.mods.precisionMelee === this.turn + ':' + this.phase) atk.precision = true;
   if (abil.ANTI) atk.critWound = Math.min(...abil.ANTI.map(a => a.y));
-  const critW = abil.ANTI ? abil.ANTI.filter(a => /^NON-/.test(a.x) ? !kws.has(a.x.slice(4)) : kws.has(a.x)).map(a => a.y) : [];
+  const critW = abil.ANTI ? abil.ANTI.filter(a => /^NON-/.test(a.x) ? !a.x.slice(4).split('/').some(k => kws.has(k.trim())) : a.x.split('/').some(k => kws.has(k.trim()))).map(a => a.y) : [];
   if (critW.length) atk.critWound = Math.min(...critW); else delete atk.critWound;
   Object.assign(atk, { skill, baseSkill: skill, hitMod, noSave: false });
   require('./effects').modifyAttack(this, u, tgt, w, atk, melee, it.model);
@@ -232,7 +232,7 @@ P.shoot = async function (u, kind, opts = {}) {
 // 15.09 Snap shooting (Fire Overwatch)
 P.snapShoot = async function (u, p, opts) {
   if (u.flags.noSnap) { await this.notify(`${u.name} no puede hacer Snap shooting (efecto psíquico).`, p); return true; }
-  const eligible = this.enemies(p).filter(t => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
+  const eligible = this.enemies(p).filter(t => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
   if (opts && opts.onlyTarget) { const k = eligible.indexOf(opts.onlyTarget); if (k < 0) { await this.notify(`${u.name}: ${opts.onlyTarget.name} no es un objetivo válido para snap shooting.`, p); return true; } eligible.splice(0, eligible.length, opts.onlyTarget); }
   if (!eligible.length) return true;
   const target = await this.ask('selectSnapTarget', p, { unit: u, options: eligible }, () => eligible[0]);

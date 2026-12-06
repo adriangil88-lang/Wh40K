@@ -943,3 +943,9 @@
 - Wurrband: Powers of da Waaagh! (+1 F a ataques PSYCHIC, +1 por cada 5 modelos), Roar of Mork y Visions of Violence (psychic level 1), Da Krunch, ’Eadbanger, Warphead (nivel 2, Deadly Demise D6, repetir tirada psíquica de 1).
 - Los 4 destacamentos de pack (Rollin’ Deff, More Dakka!, Speedwaaagh!, Freebooter Krew) NO están en el codex v1.2: se mantienen, marcados como pack-era.
 - Test: engine/test/new7.test.js.
+
+## Codex Space Marines limpieza y Codex Custodes (dic 2026)
+- SM: eliminados 15 ardides obsoletos (Gladius, Stormlance, Ironstorm) que no están en el codex de octubre.
+- Custodes: 13 destacamentos importados (fuente: Wahapedia, resumen no literal; tipos de ardid vacíos), 41 ardides (31 automáticos, 10 manuales), mejoras con ENH_BESP (3 efectos pendientes marcados), FAV de Ka'tah ampliado con los nuevos nombres.
+- Motor: ANTI-NON-x/y, freeRr por ardid, ready, conds tgtTHigher/tgtPsyOrShocked, ops abilChoice/shieldHonour, noSnapTarget.
+- Pendiente: Imperial Agents/Deathwatch (solo packs 10e), reglas de destacamento Custodes, ardides manuales.

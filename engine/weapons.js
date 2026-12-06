@@ -5,7 +5,7 @@ function parseAbility(str) {
   let s = norm(str).replace(/^\[|\]$/g, ''), kw = null;
   const ci = s.indexOf(':'); if (ci >= 0) { kw = s.slice(ci + 1).split('/').map(x => x.trim()).filter(Boolean); s = s.slice(0, ci).trim(); }
   let m;
-  if ((m = /^ANTI-([A-Z \-]+?) (\d)\+$/.exec(s))) return { name: 'ANTI', x: m[1].trim(), y: +m[2], kw };
+  if ((m = /^ANTI-([A-Z \-\/]+?) (\d)\+$/.exec(s))) return { name: 'ANTI', x: m[1].trim(), y: +m[2], kw };
   if ((m = /^SUSTAINED HITS D3$/.exec(s))) return { name: 'SUSTAINED HITS', x: 'D3', kw };
   if ((m = /^RAPID FIRE A$/.exec(s))) return { name: 'RAPID FIRE', x: 'A', kw };   // «[RAPID FIRE X], where X is that attack's A»
   if ((m = /^(RAPID FIRE|SUSTAINED HITS|MELTA|CLEAVE|BLAST) ?(\d+)?$/.exec(s))) return { name: m[1], x: m[2] ? +m[2] : (m[1] === 'BLAST' ? 1 : 1), kw };

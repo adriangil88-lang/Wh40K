@@ -227,7 +227,7 @@ module.exports = {};
 // (en unidades con el efecto) que aún no han luchado pueden luchar antes de ser retirados.
 P.phaseKey = function () { return this.turn + ':' + this.phase; };
 P.fightOnDeath = async function (attacker, p) {
-  const cand = (this.destroyedNow || []).filter(x => x.m.unit && x.m.unit.flags && x.m.unit.flags.fightOnDeath !== undefined && x.m.unit.owner !== p && x.m.fought !== this.phaseKey() && !x.m.fodDone && (!x.m.unit.flags.fodMelee || x.byAttack));
+  const cand = (this.destroyedNow || []).filter(x => x.m.unit && x.m.unit.flags && x.m.unit.flags.fightOnDeath !== undefined && x.m.unit.owner !== p && x.m.fought !== this.phaseKey() && !x.m.fodDone && (!x.m.unit.flags.fodModelKw || (x.m.keywords || []).some(k => String(k).toUpperCase() === x.m.unit.flags.fodModelKw)) && (!x.m.unit.flags.fodMelee || x.byAttack));
   for (const x of cand) {
     const m = x.m, need = m.unit.flags.fightOnDeath; m.fodDone = true;
     const fl = m.unit.flags;

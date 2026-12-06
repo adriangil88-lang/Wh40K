@@ -394,7 +394,7 @@ function install(game) {
       const mine = () => game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length);
       const det = () => (game.players[p].detachments || [game.players[p].detachment || '']).join(' | ');
       const push = (u, ops, label, duration, extra) => { const eff = { ops: ops.map(o => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration, turn: game.turn, ...(extra || {}) }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); return eff; };
-      const FAV = [[/heralds of the throne/i, 'Conservai'], [/talon sortie/i, 'Calistus'], [/gilded guardians/i, 'Salvus'], [/instruments of the emperor/i, 'Dacatarai'], [/wardens of the dark cells/i, 'Kaptaris'], [/magna imperator/i, 'Rendax']];
+      const FAV = [[/heralds of the throne|emissaries imperatus/i, 'Conservai'], [/talon sortie|solar watch/i, 'Calistus'], [/gilded guardians|aquilan shield/i, 'Salvus'], [/instruments of the emperor|dread host/i, 'Dacatarai'], [/wardens of the dark cells|shadowkeepers/i, 'Kaptaris'], [/magna imperator|emperor.s chosen/i, 'Rendax']];
       const fav = k => FAV.some(([re, n]) => n === k && re.test(det()));
       const use = async (u, opts, reason) => { if (!u.flags.readied || !U.alive(u).length) return null;
         const c = await game.ask('selectKatah', p, { unit: u, options: opts.concat(['(ninguno)']), reason }, () => '(ninguno)'); if (!opts.includes(c)) return null;

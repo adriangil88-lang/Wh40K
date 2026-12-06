@@ -1271,41 +1271,6 @@
   ]
  },
  {
-  "file": "httpssteamusercontentaakamaihdnetugc169897083724158145575751A090EDBD564014754B138BC4B66FD4E809D2.png",
-  "header": "ADEPTUS CUSTODES — DETACHMENT",
-  "name": "Lions of the Emperor",
-  "rule": "Against All Odds\n[] Each time a model in an [ADEPTUS CUSTODES] unit from your army (excluding [VEHICLES] ) makes an attack, if\nthere are no other friendly units within 6\" of that unit, add 1 to the [Hit roll] and add 1 to the [Wound roll].",
-  "errata": null,
-  "enh_raw": "Superior Creation 25 pts Praesidius 25 pts\n[ADEPTUS CUSTODES INFANTRY] model only. [ADEPTUS CUSTODES] model only.\nThe first time the bearer is destroyed, roll one D6 at the end of The bearer has the [Lone Operative] and [Stealth] abilities.\nthe phase. On a 2+, set the bearer back up on the battlefield, as\nclose as possible to where it was destroyed and not within Admonimortis 30 pts\n[Engagement Range] of one or more enemy units, with its full\nwounds remaining. [SHIELD-CAPTAIN] model only.\nImprove the Strength characteristic of melee weapons equipped\nFierce Conqueror 15 pts by the bearer by 3, and improve the Armour Penetration and\nDamage characteristics of those weapons by 1.\n[SHIELD-CAPTAIN] model only.\nAt the start of the [Fight phase], until the end of the phase, add\n2 to the Attacks characteristic of melee weapons equipped by\nthe bearer for every 5 enemy models within 6\" of the bearer\n(rounding down).",
-  "parsed": true,
-  "enhancements": [
-   {
-    "name": "Superior Creation",
-    "pts": 25,
-    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
-    "text": "The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within [Engagement Range] of one or more enemy units, with its full wounds remaining."
-   },
-   {
-    "name": "Fierce Conqueror",
-    "pts": 15,
-    "restriction": "[SHIELD-CAPTAIN] model only.",
-    "text": "At the start of the [Fight phase], until the end of the phase, add 2 to the Attacks characteristic of melee weapons equipped by the bearer for every 5 enemy models within 6\" of the bearer (rounding down)."
-   },
-   {
-    "name": "Praesidius",
-    "pts": 25,
-    "restriction": "[ADEPTUS CUSTODES] model only.",
-    "text": "The bearer has the [Lone Operative] and [Stealth] abilities."
-   },
-   {
-    "name": "Admonimortis",
-    "pts": 30,
-    "restriction": "[SHIELD-CAPTAIN] model only.",
-    "text": "Improve the Strength characteristic of melee weapons equipped by the bearer by 3, and improve the Armour Penetration and Damage characteristics of those weapons by 1."
-   }
-  ]
- },
- {
   "file": "httpssteamusercontentaakamaihdnetugc170186853413598100432EADA1A82B7850F5672427C57F17017FDEBC92EE.png",
   "header": "ASTRA MILITARUM — DETACHMENT",
   "name": "Hammer of the Emperor",
@@ -2490,41 +2455,6 @@
   ]
  },
  {
-  "file": "httpssteamusercontentaakamaihdnetugc12610112201584892431B14EADCA1DAAA14EDAC0D808872C74B817C81DED.png",
-  "header": "ADEPTUS CUSTODES — DETACHMENT",
-  "name": "Auric Champions",
-  "rule": "Assemblage of Might\n[] At the start of your [Command phase], select one unit from your opponent's army. Until the start of your next\nCommand phase, each time a model in an [ADEPTUS CUSTODES CHARACTER] unit from your army makes an\nattack that targets that enemy unit, add 1 to the [Wound roll].",
-  "errata": "Auric Champions Detachment, Assemblage of Might Detachment Rule\nChange to:\n‘At the start of your Command phase, select one unit from your opponent's army. Until the start of your next\nCommand phase, each time a model in an [ADEPTUS CUSTODES CHARACTER] unit from your army makes an\nattack that targets that enemy unit, add 1 to the Wound roll.",
-  "enh_raw": "Blade Imperator 25 pts Inspirational Exemplar 10 pts\n[ADEPTUS CUSTODES] model only. [ADEPTUS CUSTODES] model only.\nEach time the bearer’s unit ends a [Charge move], select one The bearer has a Leadership characteristic of 5+. Once per\nenemy unit within [Engagement Range] of the bearer and roll battle, at the start of any phase, you can select one friendly\none D6: on a 4+, that enemy unit suffers D3 [mortal wounds]. [ADEPTUS CUSTODES] unit that is [Battle-shocked] and within\nOnce per battle, after the bearer s unit ends a Charge move, all 12\" of the bearer; that unit is no longer Battle-shocked.\nenemy units within 6\" of the bearer must take a [Battle-shock\ntest]. Veiled Blade 25 pts\n7 7 [ADEPTUS CUSTODES] model only.\ninetd iM erssey fi BoD Add 2 to the Attacks characteristic of the bearers melee\n[ADEPTUS CUSTODES] model only. weapons. Once per battle, at the start of any [Command\nThe [bearer’s] unit is eligible to shoot and/or [declare a charge] phase], triple the bearer’s Objective Control characteristic until\nin a turn in which it [Fell Back]. Once per battle, in your the end of the turn.\nopponent's Movement phase, when an enemy unit ends a\n[Normal], [Advance] or Fall Back move within 8\" of the bearer, if\nthe bearer’s unit is not within [Engagement Range] of one or\nmore enemy units, it can make a Normal move of up to 6\".\nErrata\nShow\nAuric Champions Detachment, Martial Philosopher\nEnhancement\nChange third sentence to:\n‘Once per battle, in your opponent's Movement phase, when an\nenemy unit ends a Normal, Advance or Fall Back move within\n8\" of the bearer, if the bearer's unit is not within Engagement\nRange of one or more enemy units, it can make a Normal move\nof up to 6\".",
-  "parsed": true,
-  "enhancements": [
-   {
-    "name": "Blade Imperator",
-    "pts": 25,
-    "restriction": "[ADEPTUS CUSTODES] model only.",
-    "text": "Each time the bearer’s unit ends a [Charge move], select one enemy unit within [Engagement Range] of the bearer and roll one D6: on a 4+, that enemy unit suffers D3 [mortal wounds]. Once per battle, after the bearer s unit ends a Charge move, all enemy units within 6\" of the bearer must take a [Battle-shock test]."
-   },
-   {
-    "name": "Martial Philosopher",
-    "pts": 30,
-    "restriction": "[ADEPTUS CUSTODES] model only.",
-    "text": "The [bearer’s] unit is eligible to shoot and/or [declare a charge] in a turn in which it [Fell Back]. Once per battle, in your opponent's Movement phase, when an enemy unit ends a [Normal], [Advance] or Fall Back move within 8\" of the bearer, if the bearer’s unit is not within [Engagement Range] of one or more enemy units, it can make a Normal move of up to 6\". Errata Show Auric Champions Detachment, Martial Philosopher Enhancement Change third sentence to: ‘Once per battle, in your opponent's Movement phase, when an enemy unit ends a Normal, Advance or Fall Back move within 8\" of the bearer, if the bearer's unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\"."
-   },
-   {
-    "name": "Inspirational Exemplar",
-    "pts": 10,
-    "restriction": "[ADEPTUS CUSTODES] model only.",
-    "text": "The bearer has a Leadership characteristic of 5+. Once per battle, at the start of any phase, you can select one friendly [ADEPTUS CUSTODES] unit that is [Battle-shocked] and within 12\" of the bearer; that unit is no longer Battle-shocked."
-   },
-   {
-    "name": "Veiled Blade",
-    "pts": 25,
-    "restriction": "[ADEPTUS CUSTODES] model only.",
-    "text": "Add 2 to the Attacks characteristic of the bearers melee weapons. Once per battle, at the start of any [Command phase], triple the bearer’s Objective Control characteristic until the end of the turn."
-   }
-  ]
- },
- {
   "file": "httpssteamusercontentaakamaihdnetugc12644024459578991396B1EE69CC8044EF3E82B6629F3A873E12BC3FF618.png",
   "header": "DRUKHARI — DETACHMENT",
   "name": "Covenite Coterie",
@@ -2858,41 +2788,6 @@
     "pts": 20,
     "restriction": "[TAU EMPIRE BATTLESUIT] model only.",
     "text": "At the end of your opponent's turn, if the bearer’s unit is not within [Engagement Range] of one or more enemy units, you can remove that unit from the battlefield and place it into [Strategic Reserves]."
-   }
-  ]
- },
- {
-  "file": "httpssteamusercontentaakamaihdnetugc1381131727231447266755720B3AE797BCD78CF29009090E2371D85FFEE2.png",
-  "header": "ADEPTUS CUSTODES — DETACHMENT",
-  "name": "Null Maiden Vigil",
-  "rule": "Creeping Dread (Aura)\n[] In the [Battle-shock] step of your opponent’s [Command phase], if an enemy unit that is either a [PSYKER] unit or\nbelow its [Starting Strength] is within 12\" of one or more [ANATHEMA PSYKANA] models from your army, that enemy\nunit must take a [Battle-shock test]. If that unit is [Below Half-strength], it must subtract 1 from its Battle-shock test\nthis phase instead.\nDesigner’s Note: This means that all enemy [PSYKER] units within range of this [Aura ability] and all enemy units\nwithin range of this Aura ability that have lost one or more models must take a Battle-shock test in your opponents\nCommand phase, not just those that are Below Half-strength.",
-  "errata": null,
-  "enh_raw": "Enhanced Voidsheen Cloak 10 pts Huntress’ Eye 15 pts\n[ANATHEMA PSYKANA] model only. [ANATHEMA PSYKANA] model only.\nEach time an attack is allocated to the bearer, subtract 1 from In your [Command phase], select one enemy unit within 12\" of\nthe Damage characteristic of that attack. If that attack was the bearer. That unit must take a [Battle-shock test].\nmade by a [PSYKER] or [Battle-shocked] model, change the\nDamage characteristic of that attack to 1 instead. Raptor Blade 5 pts\n— : [ANATHEMA PSYKANA] model only.\nOblivion Knight 25 pts Add 1 to the Attacks, Strength and Damage characteristics of\n[ANATHEMA PSYKANA] model only. the bearers melee weapons. While the bearer is within\nWhile the bearer is leading a unit, each time a model in that unit [Engagement Range] of one or more enemy [PSYKER] units\nmakes an attack, add 1 to the [Hit roll]. If that attack targeted an that are [Battle-shocked], add 2 to the Attacks, Strength and\nenemy [PSYKER] unit, add 1 to the [Wound roll] as well. Damage characteristics of the bearer’s melee weapons instead.",
-  "parsed": true,
-  "enhancements": [
-   {
-    "name": "Enhanced Voidsheen Cloak",
-    "pts": 10,
-    "restriction": "[ANATHEMA PSYKANA] model only.",
-    "text": "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack. If that attack was made by a [PSYKER] or [Battle-shocked] model, change the Damage characteristic of that attack to 1 instead."
-   },
-   {
-    "name": "Oblivion Knight",
-    "pts": 25,
-    "restriction": "[ANATHEMA PSYKANA] model only.",
-    "text": "While the bearer is leading a unit, each time a model in that unit makes an attack, add 1 to the [Hit roll]. If that attack targeted an enemy [PSYKER] unit, add 1 to the [Wound roll] as well."
-   },
-   {
-    "name": "Huntress’ Eye",
-    "pts": 15,
-    "restriction": "[ANATHEMA PSYKANA] model only.",
-    "text": "In your [Command phase], select one enemy unit within 12\" of the bearer. That unit must take a [Battle-shock test]."
-   },
-   {
-    "name": "Raptor Blade",
-    "pts": 5,
-    "restriction": "[ANATHEMA PSYKANA] model only.",
-    "text": "Add 1 to the Attacks, Strength and Damage characteristics of the bearers melee weapons. While the bearer is within [Engagement Range] of one or more enemy [PSYKER] units that are [Battle-shocked], add 2 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons instead."
    }
   ]
  },
@@ -3282,29 +3177,6 @@
     "pts": 10,
     "restriction": "[ASTRA MILITARUM INFANTRY PLATOON] unit only.",
     "text": "In your first [Movement phase], this unit can make an [ingress move]."
-   }
-  ]
- },
- {
-  "file": "httpssteamusercontentaakamaihdnetugc1508729874849190222321FCC6A73155F3E26B82D57F8082685D46EAC10D.png",
-  "header": "ADEPTUS CUSTODES — DETACHMENT",
-  "name": "Might of the Moritoi",
-  "rule": "March of the Honoured Dead\n\n[] Friendly [ADEPTUS CUSTODES WALKER] units:\n\nHave +2\" M.\n\nHave +1 to [advance rolls] and [charge rolls].\n\nThis [detachment] has the [ARMOURY] tag and cannot be taken with another [ARMOURY] detachment.",
-  "errata": null,
-  "enh_raw": "Interred ExpertiseUPGRADE UPGRADE Auramite SarcophagusUPGRADE UPGRADE\nInterred ExpertiseUPGRADE 25 pts Auramite SarcophagusUPGRADE 15 pts\n\n[ADEPTUS CUSTODES WALKER] unit only. This unit’s attacks [ADEPTUS CUSTODES WALKER] unit only. When you target\ncan: this unit with the [Crushing Impact] stratagem, that use is -1 CP.\nRe-roll [hit rolls] of 1.\n\nRe-roll [wound rolls] of 1.",
-  "parsed": true,
-  "enhancements": [
-   {
-    "name": "Interred Expertise",
-    "pts": 25,
-    "restriction": "[ADEPTUS CUSTODES WALKER] unit only.",
-    "text": "This unit’s attacks"
-   },
-   {
-    "name": "Auramite Sarcophagus",
-    "pts": 15,
-    "restriction": "[ADEPTUS CUSTODES WALKER] unit only.",
-    "text": "When you target"
    }
   ]
  },
@@ -5981,6 +5853,427 @@
     "pts": 25,
     "restriction": "[ADEPTA SORORITAS CHARACTER] model only (excluding [PENITENT] units).",
     "text": "(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: Rite of Revelation: While this unit is shooting, enemy units have +6\" detection range. Sermon of Intolerance: This unit’s battle-shock rolls automatically succeed. Catechism of Raging Fervour: This unit has +1\" M. Psalm of Righteous Smiting: This unit’s attacks have +1 S. Chorus of Repudiation: Attacks that target this unit with a S greater than this unit’s T have -1 to wound rolls."
+   }
+  ]
+ },
+ {
+  "file": "codex_orks_11e_v1.2",
+  "header": "ORKS — DETACHMENT",
+  "name": "Wurrband",
+  "rule": "Powers of da Waaagh!\nEach time an [ORKS PSYKER] model makes a [Psychic] attack, add 1 to the Strength characteristic of that attack, and add a further 1 for every 5 models in that model's unit (or embarked within that model).\nFriendly [ORKS PSYKER] units have the following psychic abilities: Roar of Mork (psychic level 1) and Visions of Violence (psychic level 1).\nRoar of Mork: In your Movement phase, if this unit is not battle-shocked, make a psychic roll. On a 1, this unit is battle-shocked. Otherwise, select one enemy unit (excluding MONSTER and VEHICLE units) within 12\". That unit must take a battle-shock test, subtracting 1 from the roll for every 10 models in this unit.\nVisions of Violence: At the start of the Fight phase, if this unit is not battle-shocked, make a psychic roll. On a 1, this unit is battle-shocked. Otherwise, this unit has [Fights First].",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "Wahapedia 11e Orks v1.2 (resumen; redacción no literal)",
+  "enhancements": [
+   {
+    "name": "Da Krunch",
+    "pts": 10,
+    "restriction": "[ORKS PSYKER] model only.",
+    "text": "The bearer has the following ranged weapon: Da Krunch — Range 24\", A 3, BS 4+, S 5, AP -1, D 1; [BLAST 3], [HAZARDOUS], [LETHAL HITS], [PSYCHIC]."
+   },
+   {
+    "name": "'Eadbanger",
+    "pts": 15,
+    "restriction": "[ORKS PSYKER] model only.",
+    "text": "The bearer has the following ranged weapon: 'Eadbanger — Range 24\", A 2, BS 4+, S 6, AP -3, D 3; [HAZARDOUS], [PRECISION], [PSYCHIC]."
+   },
+   {
+    "name": "Warphead",
+    "pts": 25,
+    "restriction": "[ORKS PSYKER] model only.",
+    "text": "The bearer has psyker level 2 and [Deadly Demise D6], and can re-roll its psychic rolls."
+   }
+  ]
+ },
+ {
+  "file": "codex_orks_11e_v1.2",
+  "header": "ORKS — DETACHMENT",
+  "name": "Brute Bosses",
+  "rule": "'Ard as Nails\nWhen a friendly [WARBOSS] model is destroyed, if its unit has not been selected to fight this phase, roll one D6, adding 1 to the roll if that unit is [riled up]: on a 3+, do not remove that model from the battlefield. When that unit has fought, or at the end of the phase (whichever comes first), remove that model from the battlefield.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "Wahapedia 11e Orks v1.2 (resumen; redacción no literal)",
+  "enhancements": [
+   {
+    "name": "Surly as a Squiggoth",
+    "pts": 25,
+    "restriction": "[INFANTRY WARBOSS] model only.",
+    "text": "Once per battle, per army, at the end of a phase in which the bearer was destroyed, roll one D6: on a 2+, set the bearer up again as close as possible to where it was destroyed and unengaged, with 3 wounds remaining."
+   },
+   {
+    "name": "Brutal But Kunnin'",
+    "pts": 30,
+    "restriction": "[WARBOSS] model only.",
+    "text": "The bearer's melee attacks have +1 Damage."
+   },
+   {
+    "name": "Blitzboss",
+    "pts": 20,
+    "restriction": "[WARBOSS] model only.",
+    "text": "A [TRANSPORT] unit (excluding [WALKER] units) that the bearer's unit is embarked within has +2\" Move and a 5+ invulnerable save."
+   },
+   {
+    "name": "Proper Killy",
+    "pts": 15,
+    "restriction": "[WARBOSS] model only.",
+    "text": "The bearer can re-roll Hit rolls of 1."
+   },
+   {
+    "name": "Morgog’s Finkin’ Cap",
+    "pts": 50,
+    "restriction": "[WARBOSS] model only.",
+    "text": "Once per battle, per army, at the end of your opponent's Movement phase, if the bearer's unit is unengaged, it can make a Normal move of up to D6\". If that unit is riled up, you can re-roll that D6."
+   },
+   {
+    "name": "Da Gobshot Thunderbuss",
+    "pts": 20,
+    "restriction": "[WARBOSS] model only.",
+    "text": "The bearer has the following ranged weapon: Da Gobshot Thunderbuss — Range 24\", A 6, BS 4+, S 7, AP -2, D 2; [LETHAL HITS: non-MONSTER/VEHICLE], [RAPID FIRE 6]."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Guardians of the Throne",
+  "rule": "Martial Mastery\nIn the Fight phase, when a friendly [ADEPTUS CUSTODES] unit is selected to fight, until the end of the phase, that unit's melee attacks have your choice of either the [SUSTAINED HITS 1] or [LETHAL HITS] ability.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Bane of Abominations",
+    "pts": 20,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model's attacks that target a [CHARACTER], [MONSTER] or [VEHICLE] unit have +1 to wound rolls."
+   },
+   {
+    "name": "Emperor’s Light",
+    "pts": 15,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model is equipped with the following melee weapon: Emperor’s Light — A 3, WS 2+, S 5, AP -2, D 2; [EXTRA ATTACKS]."
+   },
+   {
+    "name": "Castellan’s Mark",
+    "pts": 25,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "After both players have deployed their armies, select up to three other [ADEPTUS CUSTODES] units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+   },
+   {
+    "name": "Eagle’s Eye",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "Add 1 to the Wounds characteristic of this model. Once per battle, when an attack is allocated to this model, this model has a 3+ invulnerable save until the end of the phase."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Aquilan Shield",
+  "rule": "Gilded Guardians\nWhile a friendly [ADEPTUS CUSTODES] unit (excluding [MONSTER] and [VEHICLE] units) is within range of an objective marker, each time a ranged attack with a Strength characteristic greater than the Toughness characteristic of that unit targets it, subtract 1 from the Wound roll.\nFavoured Ka’tah: SALVUS. Additional effect: until the end of the phase, ranged weapons equipped by models in the unit have +6\" Range.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": "Shield Host",
+  "enhancements": [
+   {
+    "name": "Not A Shell Wasted",
+    "pts": 10,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
+    "text": "Add 1 to the Attacks characteristic of ranged weapons equipped by models in the bearer's unit."
+   },
+   {
+    "name": "Pareldor’s Caducatrix",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "Once per battle, at the start of any phase, this model regains D3+3 lost wounds."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Dread Host",
+  "rule": "Instruments of the Emperor’s Wrath\nFriendly [ADEPTUS CUSTODES] units can re-roll [charge rolls].\nFavoured Ka’tah: DACATARAI. Additional effect: when an enemy unit that is within Engagement Range of your unit makes a [pile-in move] or [consolidation move], reduce the distance of that move by 2\".",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": "Shield Host",
+  "enhancements": [
+   {
+    "name": "Flawless Bladework",
+    "pts": 15,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model's melee attacks have the [SUSTAINED HITS 1] ability."
+   },
+   {
+    "name": "Auric Exemplar",
+    "pts": 15,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model's melee attacks have the [CLEAVE 1] ability."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Emissaries Imperatus",
+  "rule": "Heralds of the Throne\nFriendly [ADEPTUS CUSTODES] units have the [FIGHTS FIRST] ability.\nFavoured Ka’tah: CONSERVAI. Additional effect: until the end of the turn, an [advance move] or [fall-back move] by your unit does not prevent it from being [eligible to start an action].",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": "Shield Host",
+  "enhancements": [
+   {
+    "name": "Edge Of The Blade",
+    "pts": 15,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "If the bearer's unit made a [Charge move] this turn, this model's attacks can re-roll Hit rolls of 1 and Wound rolls of 1."
+   },
+   {
+    "name": "Auriferous Orb",
+    "pts": 20,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model is equipped with the following ranged weapon: Auriferous Orb — Range 12\", A 3, BS 2+, S 1, AP 0, D 1; [ANTI-NON-MONSTER/VEHICLE 2+], [BLINDING LIGHT], [DEVASTATING WOUNDS]. [BLINDING LIGHT]: after the bearer’s unit has shot in your Shooting phase, select one enemy unit hit by an attack made with this weapon; until the start of your next turn, subtract 1 from the Hit rolls of attacks made by models in that unit."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Emperor’s Chosen",
+  "rule": "Magna Imperator\nEach time an [ADEPTUS CUSTODES] unit from your army is selected to attack, until the end of the phase, models in that unit can re-roll one Hit roll and one Wound roll each time that unit attacks.\nFavoured Ka’tah: RENDAX. Additional effect: select one enemy [MONSTER] or [VEHICLE] unit within Engagement Range of your unit and roll one D6: on a 1-2, that unit suffers 1 mortal wound; on a 3-5, that unit suffers D3 mortal wounds; on a 6, that unit suffers 3 mortal wounds.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": "Shield Host",
+  "enhancements": [
+   {
+    "name": "From The Hall Of Armouries",
+    "pts": 15,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model's melee attacks have the [DEVASTATING WOUNDS] ability."
+   },
+   {
+    "name": "Radiant Mantle",
+    "pts": 40,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
+    "text": "Each time an attack targets the bearer's unit, subtract 1 from the Hit roll."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Shadowkeepers",
+  "rule": "Wardens of the Dark Cells\nWhile a friendly [ADEPTUS CUSTODES] unit (excluding [MONSTER] and [VEHICLE] units) is within range of an objective marker, each time a melee attack with a Strength characteristic greater than the Toughness characteristic of that unit targets it, subtract 1 from the Wound roll.\nFavoured Ka’tah: KAPTARIS. Additional effect: select one enemy unit within Engagement Range of your unit; that enemy unit must take a [Battle-shock test], subtracting 1 from the roll. You cannot select the same enemy unit more than once per phase.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": "Shield Host",
+  "enhancements": [
+   {
+    "name": "Unstoppable Destroyer",
+    "pts": 25,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
+    "text": "When the bearer's unit is selected to make a [pile-in move] or [consolidation move], it can move up to 4\" and can use any [consolidation mode], ignoring the Before Moving restrictions of that mode."
+   },
+   {
+    "name": "Genalchemic Warding",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "This model has the [FEEL NO PAIN 5+] ability."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Solar Watch",
+  "rule": "Talon Sortie\nA [fall-back move] made by a friendly [ADEPTUS CUSTODES] unit does not prevent it from being [eligible to declare a charge].\nFavoured Ka’tah: CALISTUS. Additional effect: until the end of the phase, add 2\" to the Move characteristic of models in your unit.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": "Shield Host",
+  "enhancements": [
+   {
+    "name": "Sally Forth",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES SHIELD-CAPTAIN] model only.",
+    "text": "At the start of your [Charge phase], select one other [ADEPTUS CUSTODES INFANTRY] unit from your army within 6\" of the bearer. If that unit made an [advance move] this turn, that [advance move] does not prevent it from declaring a charge."
+   },
+   {
+    "name": "Auric Eagle",
+    "pts": 15,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] / [ADEPTUS CUSTODES MOUNTED] unit only (excluding [TERMINATOR] units).",
+    "text": "This unit has +1 to [advance rolls] and +1 to [charge rolls]."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Honoured Companions",
+  "rule": "Companion’s Watch\nWhile a friendly [TRUSTED SENTINEL] unit is within range of an objective marker, models in that unit can re-roll Wound rolls of 1 when they make an attack.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Arae-Shrike",
+    "pts": 20,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
+    "text": "Enemy units selected to make an [ingress move] cannot be set up within 12\" of the bearer's unit."
+   },
+   {
+    "name": "Celeritous Sentries",
+    "pts": 15,
+    "restriction": "[TRUSTED SENTINEL] unit only.",
+    "text": "Once per phase, this unit can be targeted with the Heroic Intervention Stratagem even if you have already targeted other units with it this phase; that use costs 1 CP less and does not prevent other units from being targeted this phase."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Might of the Moritoi",
+  "rule": "Moritoi Ancients\nFriendly [ADEPTUS CUSTODES DREADNOUGHT] units have the following:\nWhile at its [Starting Strength]: +2 to the Objective Control characteristic of models in that unit.\nWhile below its [Starting Strength]: models in that unit can re-roll Hit rolls of 1 when they make an attack.\nWhile below [Half-strength]: models in that unit can re-roll Hit rolls of 1 and Wound rolls of 1 when they make an attack.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Memento Moritoi",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES DREADNOUGHT] model only.",
+    "text": "You can only select this Enhancement once per army. Add 1 to the Attacks, Strength and Damage characteristics of melee weapons equipped by the bearer."
+   },
+   {
+    "name": "Augury Uplink",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES DREADNOUGHT] model only.",
+    "text": "You can only select this Enhancement once per army. This model has the [FEEL NO PAIN 5+] ability."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Auric Champions",
+  "rule": "Assemblage of Might\nIn your [Command phase], select one enemy unit. Until the start of your next [Command phase], that unit is a dreadful foe. Each time an [ADEPTUS CUSTODES CHARACTER] model from your army makes an attack that targets a dreadful foe, add 1 to the Wound roll.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Shroud Of The Hidden Blade",
+    "pts": 20,
+    "restriction": "[ADEPTUS CUSTODES] model only.",
+    "text": "The bearer has the [STEALTH] and [LONE OPERATIVE] abilities."
+   },
+   {
+    "name": "Superior Creation",
+    "pts": 30,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
+    "text": "Once per battle, per army, at the end of a phase in which the bearer was destroyed, roll one D6: on a 2+, set the bearer back up on the battlefield as close as possible to where it was destroyed and not within [Engagement Range] of one or more enemy units, with 3 wounds remaining."
+   },
+   {
+    "name": "Inspirational Exemplar",
+    "pts": 10,
+    "restriction": "[ADEPTUS CUSTODES INFANTRY] model only.",
+    "text": "Once per battle round, per army, at the start of any phase, select one friendly [ADEPTUS CUSTODES] unit within 9\" of the bearer that is [Battle-shocked]; that unit is no longer [Battle-shocked]."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Lions of the Emperor",
+  "rule": "On Gilded Wings\nAt the end of your opponent’s [Fight phase], you can select one [ADEPTUS CUSTODES TERMINATOR] unit from your army that is not within [Engagement Range] of one or more enemy units and place it into Strategic Reserves.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Lightning Descent",
+    "pts": 20,
+    "restriction": "[ADEPTUS CUSTODES SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR] model only.",
+    "text": "In your first [Movement phase], the bearer's unit can make an [ingress move]."
+   },
+   {
+    "name": "Leonine Ferocity",
+    "pts": 20,
+    "restriction": "[ADEPTUS CUSTODES SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR] model only.",
+    "text": "Once per phase, per army, the bearer's unit can be targeted with the Rapid Ingress Stratagem even if you have already targeted other units with it this phase; that use costs 1 CP less and does not prevent other units from being targeted this phase."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Grav-Assault Force",
+  "rule": "Flare Shields\nFriendly [GRAV-ASSAULT] units have a 4+ invulnerable save against ranged attacks.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Anti-gravitic Mobility",
+    "pts": 15,
+    "restriction": "[GRAV-ASSAULT] unit only.",
+    "text": "A [fall-back move] made by this unit does not prevent it from being [eligible to shoot]."
+   },
+   {
+    "name": "Combat Deployment",
+    "pts": 20,
+    "restriction": "[GRAV-ASSAULT TRANSPORT] model only.",
+    "text": "When an [ADEPTUS CUSTODES] unit embarked within the bearer’s unit is selected to make a [disembark move], until the end of the turn, that unit can re-roll [charge rolls] and cannot be targeted by [snap shooting]."
+   }
+  ]
+ },
+ {
+  "file": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "header": "ADEPTUS CUSTODES — DETACHMENT",
+  "name": "Null Maiden Vigil",
+  "rule": "Silent Sisterhood\nWhen mustering your army, a friendly [ANATHEMA PSYKANA CHARACTER] model can be your WARLORD.\nFriendly [PROSECUTOR SQUAD] units have the [BATTLELINE] ability.\nCreeping Dread (Aura): in your opponent’s [Command phase], during the [Battle-shock step], each enemy [PSYKER] unit or enemy unit that is below its [Starting Strength] that is within 12\" of one or more friendly [ANATHEMA PSYKANA] units must take its [Battle-shock test] subtracting 1 from the roll.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "source_note": "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+  "tag": null,
+  "enhancements": [
+   {
+    "name": "Oblivion Knight",
+    "pts": 15,
+    "restriction": "[ANATHEMA PSYKANA] model only.",
+    "text": "Add 1 to the Hit roll of this model's attacks. Or: if that attack targets a [PSYKER] or [Battle-shocked] unit, add 1 to the Hit roll and add 1 to the Wound roll."
+   },
+   {
+    "name": "Huntress’ Eye",
+    "pts": 10,
+    "restriction": "[ANATHEMA PSYKANA] model only.",
+    "text": "In your [Movement phase], select one enemy unit within 12\" of and visible to the bearer; that unit must take a [Battle-shock test], subtracting 1 from the roll."
    }
   ]
  }

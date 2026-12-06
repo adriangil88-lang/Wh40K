@@ -1062,7 +1062,7 @@ ${rows.join("\n")}`, player);
           s = s.slice(0, ci).trim();
         }
         let m;
-        if (m = /^ANTI-([A-Z \-]+?) (\d)\+$/.exec(s)) return { name: "ANTI", x: m[1].trim(), y: +m[2], kw };
+        if (m = /^ANTI-([A-Z \-\/]+?) (\d)\+$/.exec(s)) return { name: "ANTI", x: m[1].trim(), y: +m[2], kw };
         if (m = /^SUSTAINED HITS D3$/.exec(s)) return { name: "SUSTAINED HITS", x: "D3", kw };
         if (m = /^RAPID FIRE A$/.exec(s)) return { name: "RAPID FIRE", x: "A", kw };
         if (m = /^(RAPID FIRE|SUSTAINED HITS|MELTA|CLEAVE|BLAST) ?(\d+)?$/.exec(s)) return { name: m[1], x: m[2] ? +m[2] : m[1] === "BLAST" ? 1 : 1, kw };
@@ -1405,6 +1405,8 @@ ${rows.join("\n")}`, player);
         if (c.wAbil && !(w && require_weapons().has(w, c.wAbil).length)) return false;
         if (c.wName && !(w && String(w.name || "").toLowerCase().includes(c.wName))) return false;
         if (c.noWAbil && w && require_weapons().has(w, c.noWAbil).length) return false;
+        if (c.tgtTHigher && !(model && model.prof && U.alive(target).some((t) => (t.prof.T || 0) > (model.prof.T || 0)))) return false;
+        if (c.tgtPsyOrShocked && !(U.unitKeywords(target).has("PSYKER") || target.battleShocked)) return false;
         if (c.embKw && !(attacker && (attacker.embarked || []).some((e) => U.unitKeywords(e).has(c.embKw)))) return false;
         if (c.embarkedSelf && !(attacker && (attacker.embarked || []).length)) return false;
         if (c.notWep && w && c.notWep.test(String(w.name || ""))) return false;
@@ -2128,14 +2130,25 @@ ${rows.join("\n")}`, player);
               u.flags.advBonus = 0;
             });
           }
+          if (op.k === "ready") {
+            u.flags.readied = true;
+          }
+          if (op.k === "freeRr") {
+            const prev = u.flags.freeRr;
+            u.flags.freeRr = { hit: op.hit, wound: op.wound, dmg: op.dmg };
+            eff.undo.push(() => {
+              u.flags.freeRr = prev || null;
+            });
+          }
           if (op.k === "unit.pileDist") {
-            u.flags.pileDist = op.n;
+            u.flags.pileDist = op.expr && game.dice ? game.dice.expr(op.expr) : op.n;
             eff.undo.push(() => {
               u.flags.pileDist = 0;
             });
           }
           if (op.k === "fightOnDeath") {
             u.flags.fightOnDeath = op.roll;
+            if (op.modelKw) u.flags.fodModelKw = op.modelKw;
             if (op.shoot) u.flags.sofOnDeath = op.roll;
             if (op.meleeOnly) u.flags.fodMelee = true;
             if (op.vsRound) u.flags.fodRound = true;
@@ -2145,6 +2158,7 @@ ${rows.join("\n")}`, player);
               u.flags.fightOnDeath = void 0;
               u.flags.fodRound = false;
               u.flags.fodMods = void 0;
+              u.flags.fodModelKw = void 0;
             });
           }
           if (op.k === "fodRoll") {
@@ -3696,6 +3710,24 @@ ${rows.join("\n")}`, player);
               await game.snapShoot(u, p, { onlyTarget: at });
             }
           }
+          if (op.k === "abilChoice") {
+            const c = await game.ask("chooseAbilityOption", p, { unit: u, ability: eff.stratagem, options: op.opts }, () => 0);
+            const k = typeof c === "number" ? c : op.opts.indexOf(c);
+            const abil = op.opts[k >= 0 ? k : 0];
+            const e2 = { ops: [{ k: "atk.abil", scope: op.scope, abil }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || "phase", turn: game.turn, round: game.round, phase: game.phase };
+            (game.activeEffects ||= []).push(e2);
+            applyOps(game, e2);
+            await game.notify(`${eff.stratagem}: ${u.name} obtiene [${abil}] en sus ataques ${op.scope === "melee" ? "cuerpo a cuerpo" : "a distancia"} hasta el final de la fase.`, p);
+          }
+          if (op.k === "shieldHonour") {
+            const G = require_geom();
+            for (const e of game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length)) {
+              const cond = { fn: (gg, a, m, tg) => tg !== u && m && U.alive(u).some((um) => G.hdist(m, um) <= 1 + 1e-9) };
+              const e2 = { ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1, cond }, { k: "atk.mod", scope: "all", stat: "to wound", n: -1, cond }], target: e, player: p, stratagem: eff.stratagem, undo: [], duration: "phase", turn: game.turn, round: game.round, phase: game.phase };
+              (game.activeEffects ||= []).push(e2);
+            }
+            await game.notify(`${eff.stratagem}: los modelos enemigos en Engagement Range de ${u.name} que ataquen a otra unidad tienen \u22121 a impactar y \u22121 a herir hasta el final de la fase.`, p);
+          }
           if (op.k === "dakkastorm") {
             const W = require_weapons(), wps = U.alive(u).flatMap((m) => m.weapons || []);
             const hit = [...u.flags.hitUnits || []].filter((t) => t.owner !== p && U.alive(t).length && [...u.flags.hitWeps && u.flags.hitWeps.get(t) || []].some((n) => {
@@ -4355,6 +4387,33 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the battle, that enemy unit is Afflicted\.?$/i, () => [{ k: "state", name: "afflicted", dur: "battle", onSel: true, ops: [{ k: "unit.flag", flag: "afflictedForced" }] }]);
       add(/^that enemy unit is Afflicted until your unit has attacked\.?$/i, () => [{ k: "state", name: "afflicted", dur: "attacker", onSel: true, ops: [{ k: "unit.flag", flag: "afflictedForced" }] }]);
       add(/^each Afflicted enemy unit within range of that objective marker must take a Battle-shock test\.?$/i, () => null);
+      var addB = (re, f) => P.push([{ exec: (s) => re.exec(String(s).replace(/\[|\]/g, "")), test: (s) => re.test(String(s).replace(/\[|\]/g, "")) }, f]);
+      addB(/^your unit is readied\.?$/i, () => [{ k: "ready" }]);
+      addB(/^that fall-back move does not prevent your unit from being eligible to shoot or eligible to declare a charge this turn\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }]);
+      addB(/^that fall-back move does not prevent your unit from being eligible to shoot this turn\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }]);
+      addB(/^that advance move does not prevent your unit from declaring a charge this turn\.?$/i, () => [{ k: "unit.elig", do: "declare a charge", after: "advanced" }]);
+      addB(/^until the end of the turn, ranged weapons equipped by models in your unit have the assault ability(?:, and| and) that advance move does not prevent your unit from declaring a charge\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }]);
+      addB(/^that pile-in move can be up to D3\+3"\.?$/i, () => [{ k: "unit.pileDist", expr: "D3+3" }]);
+      addB(/^until the start of your next turn, each time an attack targets your unit, subtract 1 from the hit roll, and your unit cannot be targeted by snap shooting\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1 }, { k: "unit.flag", flag: "noSnapTarget", val: true }]);
+      addB(/^until the end of the phase, each time a model in your unit makes a melee attack, you can ignore any or all modifiers to the hit roll and\/or wound roll\.?$/i, () => [{ k: "atk.ignoreMods", scope: "melee", hit: true, wound: true }]);
+      addB(/^until the end of the phase, each time a model in your unit makes a ranged attack, you can ignore any or all modifiers to the ballistic skill characteristic and to the hit roll\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", skill: true, hit: true }]);
+      addB(/^until the end of the phase, each time a model in your unit makes a melee attack that targets a unit with a toughness characteristic higher than that of your unit, add 1 to the wound roll\.?$/i, () => [{ k: "atk.mod", scope: "melee", stat: "to wound", n: 1, cond: { tgtTHigher: true } }]);
+      addB(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within 9", add 1 to the strength characteristic of that attack\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { within: 9 } }]);
+      addB(/^until the end of the phase, melee weapons equipped by models in your unit have the lethal hits: character\/monster ability\.?$/i, () => [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS: CHARACTER/MONSTER" }]);
+      addB(/^until the end of the phase, your unit has the fights first ability and must be the next unit you select to fight\.?$/i, () => [{ k: "unit.abil", abil: "FIGHTS FIRST" }, { k: "fight.next" }]);
+      addB(/^until the end of the turn, your unit has the mobile ability\.?$/i, () => [{ k: "unit.abil", abil: "MOBILE" }]);
+      addB(/^until the end of the phase, add 2 to the attacks characteristic of melee weapons equipped by models in your unit \(excluding character models\)\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 2, nFn: (g, u, m) => m && (m.keywords || []).includes("CHARACTER") ? 0 : 2 }]);
+      addB(/^if an attack targets a psyker or battle-shocked unit, add 2 instead\.?$/i, () => [{ k: "noop" }]);
+      addB(/^until the end of the phase, add 1 to the attacks characteristic of torrent weapons equipped by models in your unit\.?$/i, () => [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT", nFn: (g, u, m, w, t) => t && (U.unitKeywords(t).has("PSYKER") || t.battleShocked) ? 2 : 1 }]);
+      addB(/^until the end of the phase, when your unit shoots, you can re-roll one hit roll, one wound roll and one damage roll made for its ranged attacks\.?$/i, () => [{ k: "freeRr", hit: 1, wound: 1, dmg: 1 }]);
+      addB(/^until the end of the phase, models in your unit can re-roll hit rolls of 1 when they make an attack\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }]);
+      addB(/^attacks that target your unit have -1 damage until that enemy unit has attacked\.?$/i, () => [{ k: "def.dmg", n: -1 }]);
+      addB(/^until the end of the phase, each time a model in your unit is destroyed, if your unit has not been selected to fight this phase, roll one d6, adding 1 to the roll if that model is a character model: on a 3\+, do not remove that model from the battlefield\.?$/i, () => [{ k: "fodMod", n: 1, kw: "CHARACTER" }, { k: "fightOnDeath", roll: 3 }]);
+      addB(/^when your unit has fought, or at the end of the phase \(whichever comes first\), remove that model from the battlefield\.?$/i, () => [{ k: "noop" }]);
+      addB(/^until the end of the phase, melee weapons equipped by models in your unit have your choice of either the sustained hits 1 or lethal hits ability\.?$/i, () => [{ k: "abilChoice", scope: "melee", opts: ["SUSTAINED HITS 1", "LETHAL HITS"] }]);
+      addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () => [{ k: "selVisible", kws: [], dist: 12 }]);
+      addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: "sel.chargeMod", n: -1 }]);
+      addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: "shieldHonour" }]);
       module.exports = { returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -5843,41 +5902,6 @@ Enlivened SentinelsUPGRADE 20 pts Tools of DominionUPGRADE 15 pts
           ]
         },
         {
-          file: "httpssteamusercontentaakamaihdnetugc169897083724158145575751A090EDBD564014754B138BC4B66FD4E809D2.png",
-          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
-          name: "Lions of the Emperor",
-          rule: 'Against All Odds\n[] Each time a model in an [ADEPTUS CUSTODES] unit from your army (excluding [VEHICLES] ) makes an attack, if\nthere are no other friendly units within 6" of that unit, add 1 to the [Hit roll] and add 1 to the [Wound roll].',
-          errata: null,
-          enh_raw: 'Superior Creation 25 pts Praesidius 25 pts\n[ADEPTUS CUSTODES INFANTRY] model only. [ADEPTUS CUSTODES] model only.\nThe first time the bearer is destroyed, roll one D6 at the end of The bearer has the [Lone Operative] and [Stealth] abilities.\nthe phase. On a 2+, set the bearer back up on the battlefield, as\nclose as possible to where it was destroyed and not within Admonimortis 30 pts\n[Engagement Range] of one or more enemy units, with its full\nwounds remaining. [SHIELD-CAPTAIN] model only.\nImprove the Strength characteristic of melee weapons equipped\nFierce Conqueror 15 pts by the bearer by 3, and improve the Armour Penetration and\nDamage characteristics of those weapons by 1.\n[SHIELD-CAPTAIN] model only.\nAt the start of the [Fight phase], until the end of the phase, add\n2 to the Attacks characteristic of melee weapons equipped by\nthe bearer for every 5 enemy models within 6" of the bearer\n(rounding down).',
-          parsed: true,
-          enhancements: [
-            {
-              name: "Superior Creation",
-              pts: 25,
-              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
-              text: "The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within [Engagement Range] of one or more enemy units, with its full wounds remaining."
-            },
-            {
-              name: "Fierce Conqueror",
-              pts: 15,
-              restriction: "[SHIELD-CAPTAIN] model only.",
-              text: 'At the start of the [Fight phase], until the end of the phase, add 2 to the Attacks characteristic of melee weapons equipped by the bearer for every 5 enemy models within 6" of the bearer (rounding down).'
-            },
-            {
-              name: "Praesidius",
-              pts: 25,
-              restriction: "[ADEPTUS CUSTODES] model only.",
-              text: "The bearer has the [Lone Operative] and [Stealth] abilities."
-            },
-            {
-              name: "Admonimortis",
-              pts: 30,
-              restriction: "[SHIELD-CAPTAIN] model only.",
-              text: "Improve the Strength characteristic of melee weapons equipped by the bearer by 3, and improve the Armour Penetration and Damage characteristics of those weapons by 1."
-            }
-          ]
-        },
-        {
           file: "httpssteamusercontentaakamaihdnetugc170186853413598100432EADA1A82B7850F5672427C57F17017FDEBC92EE.png",
           header: "ASTRA MILITARUM \u2014 DETACHMENT",
           name: "Hammer of the Emperor",
@@ -7188,67 +7212,6 @@ makes an attack, add 1 to the Hit roll.`,
           ]
         },
         {
-          file: "httpssteamusercontentaakamaihdnetugc12610112201584892431B14EADCA1DAAA14EDAC0D808872C74B817C81DED.png",
-          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
-          name: "Auric Champions",
-          rule: "Assemblage of Might\n[] At the start of your [Command phase], select one unit from your opponent's army. Until the start of your next\nCommand phase, each time a model in an [ADEPTUS CUSTODES CHARACTER] unit from your army makes an\nattack that targets that enemy unit, add 1 to the [Wound roll].",
-          errata: "Auric Champions Detachment, Assemblage of Might Detachment Rule\nChange to:\n\u2018At the start of your Command phase, select one unit from your opponent's army. Until the start of your next\nCommand phase, each time a model in an [ADEPTUS CUSTODES CHARACTER] unit from your army makes an\nattack that targets that enemy unit, add 1 to the Wound roll.",
-          enh_raw: `Blade Imperator 25 pts Inspirational Exemplar 10 pts
-[ADEPTUS CUSTODES] model only. [ADEPTUS CUSTODES] model only.
-Each time the bearer\u2019s unit ends a [Charge move], select one The bearer has a Leadership characteristic of 5+. Once per
-enemy unit within [Engagement Range] of the bearer and roll battle, at the start of any phase, you can select one friendly
-one D6: on a 4+, that enemy unit suffers D3 [mortal wounds]. [ADEPTUS CUSTODES] unit that is [Battle-shocked] and within
-Once per battle, after the bearer s unit ends a Charge move, all 12" of the bearer; that unit is no longer Battle-shocked.
-enemy units within 6" of the bearer must take a [Battle-shock
-test]. Veiled Blade 25 pts
-7 7 [ADEPTUS CUSTODES] model only.
-inetd iM erssey fi BoD Add 2 to the Attacks characteristic of the bearers melee
-[ADEPTUS CUSTODES] model only. weapons. Once per battle, at the start of any [Command
-The [bearer\u2019s] unit is eligible to shoot and/or [declare a charge] phase], triple the bearer\u2019s Objective Control characteristic until
-in a turn in which it [Fell Back]. Once per battle, in your the end of the turn.
-opponent's Movement phase, when an enemy unit ends a
-[Normal], [Advance] or Fall Back move within 8" of the bearer, if
-the bearer\u2019s unit is not within [Engagement Range] of one or
-more enemy units, it can make a Normal move of up to 6".
-Errata
-Show
-Auric Champions Detachment, Martial Philosopher
-Enhancement
-Change third sentence to:
-\u2018Once per battle, in your opponent's Movement phase, when an
-enemy unit ends a Normal, Advance or Fall Back move within
-8" of the bearer, if the bearer's unit is not within Engagement
-Range of one or more enemy units, it can make a Normal move
-of up to 6".`,
-          parsed: true,
-          enhancements: [
-            {
-              name: "Blade Imperator",
-              pts: 25,
-              restriction: "[ADEPTUS CUSTODES] model only.",
-              text: 'Each time the bearer\u2019s unit ends a [Charge move], select one enemy unit within [Engagement Range] of the bearer and roll one D6: on a 4+, that enemy unit suffers D3 [mortal wounds]. Once per battle, after the bearer s unit ends a Charge move, all enemy units within 6" of the bearer must take a [Battle-shock test].'
-            },
-            {
-              name: "Martial Philosopher",
-              pts: 30,
-              restriction: "[ADEPTUS CUSTODES] model only.",
-              text: `The [bearer\u2019s] unit is eligible to shoot and/or [declare a charge] in a turn in which it [Fell Back]. Once per battle, in your opponent's Movement phase, when an enemy unit ends a [Normal], [Advance] or Fall Back move within 8" of the bearer, if the bearer\u2019s unit is not within [Engagement Range] of one or more enemy units, it can make a Normal move of up to 6". Errata Show Auric Champions Detachment, Martial Philosopher Enhancement Change third sentence to: \u2018Once per battle, in your opponent's Movement phase, when an enemy unit ends a Normal, Advance or Fall Back move within 8" of the bearer, if the bearer's unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6".`
-            },
-            {
-              name: "Inspirational Exemplar",
-              pts: 10,
-              restriction: "[ADEPTUS CUSTODES] model only.",
-              text: 'The bearer has a Leadership characteristic of 5+. Once per battle, at the start of any phase, you can select one friendly [ADEPTUS CUSTODES] unit that is [Battle-shocked] and within 12" of the bearer; that unit is no longer Battle-shocked.'
-            },
-            {
-              name: "Veiled Blade",
-              pts: 25,
-              restriction: "[ADEPTUS CUSTODES] model only.",
-              text: "Add 2 to the Attacks characteristic of the bearers melee weapons. Once per battle, at the start of any [Command phase], triple the bearer\u2019s Objective Control characteristic until the end of the turn."
-            }
-          ]
-        },
-        {
           file: "httpssteamusercontentaakamaihdnetugc12644024459578991396B1EE69CC8044EF3E82B6629F3A873E12BC3FF618.png",
           header: "DRUKHARI \u2014 DETACHMENT",
           name: "Covenite Coterie",
@@ -7642,41 +7605,6 @@ you gain 1CP.'`,
               pts: 20,
               restriction: "[TAU EMPIRE BATTLESUIT] model only.",
               text: "At the end of your opponent's turn, if the bearer\u2019s unit is not within [Engagement Range] of one or more enemy units, you can remove that unit from the battlefield and place it into [Strategic Reserves]."
-            }
-          ]
-        },
-        {
-          file: "httpssteamusercontentaakamaihdnetugc1381131727231447266755720B3AE797BCD78CF29009090E2371D85FFEE2.png",
-          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
-          name: "Null Maiden Vigil",
-          rule: 'Creeping Dread (Aura)\n[] In the [Battle-shock] step of your opponent\u2019s [Command phase], if an enemy unit that is either a [PSYKER] unit or\nbelow its [Starting Strength] is within 12" of one or more [ANATHEMA PSYKANA] models from your army, that enemy\nunit must take a [Battle-shock test]. If that unit is [Below Half-strength], it must subtract 1 from its Battle-shock test\nthis phase instead.\nDesigner\u2019s Note: This means that all enemy [PSYKER] units within range of this [Aura ability] and all enemy units\nwithin range of this Aura ability that have lost one or more models must take a Battle-shock test in your opponents\nCommand phase, not just those that are Below Half-strength.',
-          errata: null,
-          enh_raw: 'Enhanced Voidsheen Cloak 10 pts Huntress\u2019 Eye 15 pts\n[ANATHEMA PSYKANA] model only. [ANATHEMA PSYKANA] model only.\nEach time an attack is allocated to the bearer, subtract 1 from In your [Command phase], select one enemy unit within 12" of\nthe Damage characteristic of that attack. If that attack was the bearer. That unit must take a [Battle-shock test].\nmade by a [PSYKER] or [Battle-shocked] model, change the\nDamage characteristic of that attack to 1 instead. Raptor Blade 5 pts\n\u2014 : [ANATHEMA PSYKANA] model only.\nOblivion Knight 25 pts Add 1 to the Attacks, Strength and Damage characteristics of\n[ANATHEMA PSYKANA] model only. the bearers melee weapons. While the bearer is within\nWhile the bearer is leading a unit, each time a model in that unit [Engagement Range] of one or more enemy [PSYKER] units\nmakes an attack, add 1 to the [Hit roll]. If that attack targeted an that are [Battle-shocked], add 2 to the Attacks, Strength and\nenemy [PSYKER] unit, add 1 to the [Wound roll] as well. Damage characteristics of the bearer\u2019s melee weapons instead.',
-          parsed: true,
-          enhancements: [
-            {
-              name: "Enhanced Voidsheen Cloak",
-              pts: 10,
-              restriction: "[ANATHEMA PSYKANA] model only.",
-              text: "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack. If that attack was made by a [PSYKER] or [Battle-shocked] model, change the Damage characteristic of that attack to 1 instead."
-            },
-            {
-              name: "Oblivion Knight",
-              pts: 25,
-              restriction: "[ANATHEMA PSYKANA] model only.",
-              text: "While the bearer is leading a unit, each time a model in that unit makes an attack, add 1 to the [Hit roll]. If that attack targeted an enemy [PSYKER] unit, add 1 to the [Wound roll] as well."
-            },
-            {
-              name: "Huntress\u2019 Eye",
-              pts: 15,
-              restriction: "[ANATHEMA PSYKANA] model only.",
-              text: 'In your [Command phase], select one enemy unit within 12" of the bearer. That unit must take a [Battle-shock test].'
-            },
-            {
-              name: "Raptor Blade",
-              pts: 5,
-              restriction: "[ANATHEMA PSYKANA] model only.",
-              text: "Add 1 to the Attacks, Strength and Damage characteristics of the bearers melee weapons. While the bearer is within [Engagement Range] of one or more enemy [PSYKER] units that are [Battle-shocked], add 2 to the Attacks, Strength and Damage characteristics of the bearer\u2019s melee weapons instead."
             }
           ]
         },
@@ -8217,29 +8145,6 @@ against that attack.`,
               pts: 10,
               restriction: "[ASTRA MILITARUM INFANTRY PLATOON] unit only.",
               text: "In your first [Movement phase], this unit can make an [ingress move]."
-            }
-          ]
-        },
-        {
-          file: "httpssteamusercontentaakamaihdnetugc1508729874849190222321FCC6A73155F3E26B82D57F8082685D46EAC10D.png",
-          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
-          name: "Might of the Moritoi",
-          rule: 'March of the Honoured Dead\n\n[] Friendly [ADEPTUS CUSTODES WALKER] units:\n\nHave +2" M.\n\nHave +1 to [advance rolls] and [charge rolls].\n\nThis [detachment] has the [ARMOURY] tag and cannot be taken with another [ARMOURY] detachment.',
-          errata: null,
-          enh_raw: "Interred ExpertiseUPGRADE UPGRADE Auramite SarcophagusUPGRADE UPGRADE\nInterred ExpertiseUPGRADE 25 pts Auramite SarcophagusUPGRADE 15 pts\n\n[ADEPTUS CUSTODES WALKER] unit only. This unit\u2019s attacks [ADEPTUS CUSTODES WALKER] unit only. When you target\ncan: this unit with the [Crushing Impact] stratagem, that use is -1 CP.\nRe-roll [hit rolls] of 1.\n\nRe-roll [wound rolls] of 1.",
-          parsed: true,
-          enhancements: [
-            {
-              name: "Interred Expertise",
-              pts: 25,
-              restriction: "[ADEPTUS CUSTODES WALKER] unit only.",
-              text: "This unit\u2019s attacks"
-            },
-            {
-              name: "Auramite Sarcophagus",
-              pts: 15,
-              restriction: "[ADEPTUS CUSTODES WALKER] unit only.",
-              text: "When you target"
             }
           ]
         },
@@ -11168,6 +11073,431 @@ This unit's melee attacks have [Lance].`,
               text: '(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: Rite of Revelation: While this unit is shooting, enemy units have +6" detection range. Sermon of Intolerance: This unit\u2019s battle-shock rolls automatically succeed. Catechism of Raging Fervour: This unit has +1" M. Psalm of Righteous Smiting: This unit\u2019s attacks have +1 S. Chorus of Repudiation: Attacks that target this unit with a S greater than this unit\u2019s T have -1 to wound rolls.'
             }
           ]
+        },
+        {
+          file: "codex_orks_11e_v1.2",
+          header: "ORKS \u2014 DETACHMENT",
+          name: "Wurrband",
+          rule: `Powers of da Waaagh!
+Each time an [ORKS PSYKER] model makes a [Psychic] attack, add 1 to the Strength characteristic of that attack, and add a further 1 for every 5 models in that model's unit (or embarked within that model).
+Friendly [ORKS PSYKER] units have the following psychic abilities: Roar of Mork (psychic level 1) and Visions of Violence (psychic level 1).
+Roar of Mork: In your Movement phase, if this unit is not battle-shocked, make a psychic roll. On a 1, this unit is battle-shocked. Otherwise, select one enemy unit (excluding MONSTER and VEHICLE units) within 12". That unit must take a battle-shock test, subtracting 1 from the roll for every 10 models in this unit.
+Visions of Violence: At the start of the Fight phase, if this unit is not battle-shocked, make a psychic roll. On a 1, this unit is battle-shocked. Otherwise, this unit has [Fights First].`,
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "Wahapedia 11e Orks v1.2 (resumen; redacci\xF3n no literal)",
+          enhancements: [
+            {
+              name: "Da Krunch",
+              pts: 10,
+              restriction: "[ORKS PSYKER] model only.",
+              text: 'The bearer has the following ranged weapon: Da Krunch \u2014 Range 24", A 3, BS 4+, S 5, AP -1, D 1; [BLAST 3], [HAZARDOUS], [LETHAL HITS], [PSYCHIC].'
+            },
+            {
+              name: "'Eadbanger",
+              pts: 15,
+              restriction: "[ORKS PSYKER] model only.",
+              text: `The bearer has the following ranged weapon: 'Eadbanger \u2014 Range 24", A 2, BS 4+, S 6, AP -3, D 3; [HAZARDOUS], [PRECISION], [PSYCHIC].`
+            },
+            {
+              name: "Warphead",
+              pts: 25,
+              restriction: "[ORKS PSYKER] model only.",
+              text: "The bearer has psyker level 2 and [Deadly Demise D6], and can re-roll its psychic rolls."
+            }
+          ]
+        },
+        {
+          file: "codex_orks_11e_v1.2",
+          header: "ORKS \u2014 DETACHMENT",
+          name: "Brute Bosses",
+          rule: "'Ard as Nails\nWhen a friendly [WARBOSS] model is destroyed, if its unit has not been selected to fight this phase, roll one D6, adding 1 to the roll if that unit is [riled up]: on a 3+, do not remove that model from the battlefield. When that unit has fought, or at the end of the phase (whichever comes first), remove that model from the battlefield.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "Wahapedia 11e Orks v1.2 (resumen; redacci\xF3n no literal)",
+          enhancements: [
+            {
+              name: "Surly as a Squiggoth",
+              pts: 25,
+              restriction: "[INFANTRY WARBOSS] model only.",
+              text: "Once per battle, per army, at the end of a phase in which the bearer was destroyed, roll one D6: on a 2+, set the bearer up again as close as possible to where it was destroyed and unengaged, with 3 wounds remaining."
+            },
+            {
+              name: "Brutal But Kunnin'",
+              pts: 30,
+              restriction: "[WARBOSS] model only.",
+              text: "The bearer's melee attacks have +1 Damage."
+            },
+            {
+              name: "Blitzboss",
+              pts: 20,
+              restriction: "[WARBOSS] model only.",
+              text: `A [TRANSPORT] unit (excluding [WALKER] units) that the bearer's unit is embarked within has +2" Move and a 5+ invulnerable save.`
+            },
+            {
+              name: "Proper Killy",
+              pts: 15,
+              restriction: "[WARBOSS] model only.",
+              text: "The bearer can re-roll Hit rolls of 1."
+            },
+            {
+              name: "Morgog\u2019s Finkin\u2019 Cap",
+              pts: 50,
+              restriction: "[WARBOSS] model only.",
+              text: `Once per battle, per army, at the end of your opponent's Movement phase, if the bearer's unit is unengaged, it can make a Normal move of up to D6". If that unit is riled up, you can re-roll that D6.`
+            },
+            {
+              name: "Da Gobshot Thunderbuss",
+              pts: 20,
+              restriction: "[WARBOSS] model only.",
+              text: 'The bearer has the following ranged weapon: Da Gobshot Thunderbuss \u2014 Range 24", A 6, BS 4+, S 7, AP -2, D 2; [LETHAL HITS: non-MONSTER/VEHICLE], [RAPID FIRE 6].'
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Guardians of the Throne",
+          rule: "Martial Mastery\nIn the Fight phase, when a friendly [ADEPTUS CUSTODES] unit is selected to fight, until the end of the phase, that unit's melee attacks have your choice of either the [SUSTAINED HITS 1] or [LETHAL HITS] ability.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Bane of Abominations",
+              pts: 20,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "This model's attacks that target a [CHARACTER], [MONSTER] or [VEHICLE] unit have +1 to wound rolls."
+            },
+            {
+              name: "Emperor\u2019s Light",
+              pts: 15,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "This model is equipped with the following melee weapon: Emperor\u2019s Light \u2014 A 3, WS 2+, S 5, AP -2, D 2; [EXTRA ATTACKS]."
+            },
+            {
+              name: "Castellan\u2019s Mark",
+              pts: 25,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "After both players have deployed their armies, select up to three other [ADEPTUS CUSTODES] units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+            },
+            {
+              name: "Eagle\u2019s Eye",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "Add 1 to the Wounds characteristic of this model. Once per battle, when an attack is allocated to this model, this model has a 3+ invulnerable save until the end of the phase."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Aquilan Shield",
+          rule: 'Gilded Guardians\nWhile a friendly [ADEPTUS CUSTODES] unit (excluding [MONSTER] and [VEHICLE] units) is within range of an objective marker, each time a ranged attack with a Strength characteristic greater than the Toughness characteristic of that unit targets it, subtract 1 from the Wound roll.\nFavoured Ka\u2019tah: SALVUS. Additional effect: until the end of the phase, ranged weapons equipped by models in the unit have +6" Range.',
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: "Shield Host",
+          enhancements: [
+            {
+              name: "Not A Shell Wasted",
+              pts: 10,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
+              text: "Add 1 to the Attacks characteristic of ranged weapons equipped by models in the bearer's unit."
+            },
+            {
+              name: "Pareldor\u2019s Caducatrix",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "Once per battle, at the start of any phase, this model regains D3+3 lost wounds."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Dread Host",
+          rule: 'Instruments of the Emperor\u2019s Wrath\nFriendly [ADEPTUS CUSTODES] units can re-roll [charge rolls].\nFavoured Ka\u2019tah: DACATARAI. Additional effect: when an enemy unit that is within Engagement Range of your unit makes a [pile-in move] or [consolidation move], reduce the distance of that move by 2".',
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: "Shield Host",
+          enhancements: [
+            {
+              name: "Flawless Bladework",
+              pts: 15,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "This model's melee attacks have the [SUSTAINED HITS 1] ability."
+            },
+            {
+              name: "Auric Exemplar",
+              pts: 15,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "This model's melee attacks have the [CLEAVE 1] ability."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Emissaries Imperatus",
+          rule: "Heralds of the Throne\nFriendly [ADEPTUS CUSTODES] units have the [FIGHTS FIRST] ability.\nFavoured Ka\u2019tah: CONSERVAI. Additional effect: until the end of the turn, an [advance move] or [fall-back move] by your unit does not prevent it from being [eligible to start an action].",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: "Shield Host",
+          enhancements: [
+            {
+              name: "Edge Of The Blade",
+              pts: 15,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "If the bearer's unit made a [Charge move] this turn, this model's attacks can re-roll Hit rolls of 1 and Wound rolls of 1."
+            },
+            {
+              name: "Auriferous Orb",
+              pts: 20,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: 'This model is equipped with the following ranged weapon: Auriferous Orb \u2014 Range 12", A 3, BS 2+, S 1, AP 0, D 1; [ANTI-NON-MONSTER/VEHICLE 2+], [BLINDING LIGHT], [DEVASTATING WOUNDS]. [BLINDING LIGHT]: after the bearer\u2019s unit has shot in your Shooting phase, select one enemy unit hit by an attack made with this weapon; until the start of your next turn, subtract 1 from the Hit rolls of attacks made by models in that unit.'
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Emperor\u2019s Chosen",
+          rule: "Magna Imperator\nEach time an [ADEPTUS CUSTODES] unit from your army is selected to attack, until the end of the phase, models in that unit can re-roll one Hit roll and one Wound roll each time that unit attacks.\nFavoured Ka\u2019tah: RENDAX. Additional effect: select one enemy [MONSTER] or [VEHICLE] unit within Engagement Range of your unit and roll one D6: on a 1-2, that unit suffers 1 mortal wound; on a 3-5, that unit suffers D3 mortal wounds; on a 6, that unit suffers 3 mortal wounds.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: "Shield Host",
+          enhancements: [
+            {
+              name: "From The Hall Of Armouries",
+              pts: 15,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "This model's melee attacks have the [DEVASTATING WOUNDS] ability."
+            },
+            {
+              name: "Radiant Mantle",
+              pts: 40,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
+              text: "Each time an attack targets the bearer's unit, subtract 1 from the Hit roll."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Shadowkeepers",
+          rule: "Wardens of the Dark Cells\nWhile a friendly [ADEPTUS CUSTODES] unit (excluding [MONSTER] and [VEHICLE] units) is within range of an objective marker, each time a melee attack with a Strength characteristic greater than the Toughness characteristic of that unit targets it, subtract 1 from the Wound roll.\nFavoured Ka\u2019tah: KAPTARIS. Additional effect: select one enemy unit within Engagement Range of your unit; that enemy unit must take a [Battle-shock test], subtracting 1 from the roll. You cannot select the same enemy unit more than once per phase.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: "Shield Host",
+          enhancements: [
+            {
+              name: "Unstoppable Destroyer",
+              pts: 25,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
+              text: `When the bearer's unit is selected to make a [pile-in move] or [consolidation move], it can move up to 4" and can use any [consolidation mode], ignoring the Before Moving restrictions of that mode.`
+            },
+            {
+              name: "Genalchemic Warding",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "This model has the [FEEL NO PAIN 5+] ability."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Solar Watch",
+          rule: 'Talon Sortie\nA [fall-back move] made by a friendly [ADEPTUS CUSTODES] unit does not prevent it from being [eligible to declare a charge].\nFavoured Ka\u2019tah: CALISTUS. Additional effect: until the end of the phase, add 2" to the Move characteristic of models in your unit.',
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: "Shield Host",
+          enhancements: [
+            {
+              name: "Sally Forth",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES SHIELD-CAPTAIN] model only.",
+              text: 'At the start of your [Charge phase], select one other [ADEPTUS CUSTODES INFANTRY] unit from your army within 6" of the bearer. If that unit made an [advance move] this turn, that [advance move] does not prevent it from declaring a charge.'
+            },
+            {
+              name: "Auric Eagle",
+              pts: 15,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] / [ADEPTUS CUSTODES MOUNTED] unit only (excluding [TERMINATOR] units).",
+              text: "This unit has +1 to [advance rolls] and +1 to [charge rolls]."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Honoured Companions",
+          rule: "Companion\u2019s Watch\nWhile a friendly [TRUSTED SENTINEL] unit is within range of an objective marker, models in that unit can re-roll Wound rolls of 1 when they make an attack.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Arae-Shrike",
+              pts: 20,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
+              text: `Enemy units selected to make an [ingress move] cannot be set up within 12" of the bearer's unit.`
+            },
+            {
+              name: "Celeritous Sentries",
+              pts: 15,
+              restriction: "[TRUSTED SENTINEL] unit only.",
+              text: "Once per phase, this unit can be targeted with the Heroic Intervention Stratagem even if you have already targeted other units with it this phase; that use costs 1 CP less and does not prevent other units from being targeted this phase."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Might of the Moritoi",
+          rule: "Moritoi Ancients\nFriendly [ADEPTUS CUSTODES DREADNOUGHT] units have the following:\nWhile at its [Starting Strength]: +2 to the Objective Control characteristic of models in that unit.\nWhile below its [Starting Strength]: models in that unit can re-roll Hit rolls of 1 when they make an attack.\nWhile below [Half-strength]: models in that unit can re-roll Hit rolls of 1 and Wound rolls of 1 when they make an attack.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Memento Moritoi",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES DREADNOUGHT] model only.",
+              text: "You can only select this Enhancement once per army. Add 1 to the Attacks, Strength and Damage characteristics of melee weapons equipped by the bearer."
+            },
+            {
+              name: "Augury Uplink",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES DREADNOUGHT] model only.",
+              text: "You can only select this Enhancement once per army. This model has the [FEEL NO PAIN 5+] ability."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Auric Champions",
+          rule: "Assemblage of Might\nIn your [Command phase], select one enemy unit. Until the start of your next [Command phase], that unit is a dreadful foe. Each time an [ADEPTUS CUSTODES CHARACTER] model from your army makes an attack that targets a dreadful foe, add 1 to the Wound roll.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Shroud Of The Hidden Blade",
+              pts: 20,
+              restriction: "[ADEPTUS CUSTODES] model only.",
+              text: "The bearer has the [STEALTH] and [LONE OPERATIVE] abilities."
+            },
+            {
+              name: "Superior Creation",
+              pts: 30,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
+              text: "Once per battle, per army, at the end of a phase in which the bearer was destroyed, roll one D6: on a 2+, set the bearer back up on the battlefield as close as possible to where it was destroyed and not within [Engagement Range] of one or more enemy units, with 3 wounds remaining."
+            },
+            {
+              name: "Inspirational Exemplar",
+              pts: 10,
+              restriction: "[ADEPTUS CUSTODES INFANTRY] model only.",
+              text: 'Once per battle round, per army, at the start of any phase, select one friendly [ADEPTUS CUSTODES] unit within 9" of the bearer that is [Battle-shocked]; that unit is no longer [Battle-shocked].'
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Lions of the Emperor",
+          rule: "On Gilded Wings\nAt the end of your opponent\u2019s [Fight phase], you can select one [ADEPTUS CUSTODES TERMINATOR] unit from your army that is not within [Engagement Range] of one or more enemy units and place it into Strategic Reserves.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Lightning Descent",
+              pts: 20,
+              restriction: "[ADEPTUS CUSTODES SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR] model only.",
+              text: "In your first [Movement phase], the bearer's unit can make an [ingress move]."
+            },
+            {
+              name: "Leonine Ferocity",
+              pts: 20,
+              restriction: "[ADEPTUS CUSTODES SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR] model only.",
+              text: "Once per phase, per army, the bearer's unit can be targeted with the Rapid Ingress Stratagem even if you have already targeted other units with it this phase; that use costs 1 CP less and does not prevent other units from being targeted this phase."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Grav-Assault Force",
+          rule: "Flare Shields\nFriendly [GRAV-ASSAULT] units have a 4+ invulnerable save against ranged attacks.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Anti-gravitic Mobility",
+              pts: 15,
+              restriction: "[GRAV-ASSAULT] unit only.",
+              text: "A [fall-back move] made by this unit does not prevent it from being [eligible to shoot]."
+            },
+            {
+              name: "Combat Deployment",
+              pts: 20,
+              restriction: "[GRAV-ASSAULT TRANSPORT] model only.",
+              text: "When an [ADEPTUS CUSTODES] unit embarked within the bearer\u2019s unit is selected to make a [disembark move], until the end of the turn, that unit can re-roll [charge rolls] and cannot be targeted by [snap shooting]."
+            }
+          ]
+        },
+        {
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          header: "ADEPTUS CUSTODES \u2014 DETACHMENT",
+          name: "Null Maiden Vigil",
+          rule: 'Silent Sisterhood\nWhen mustering your army, a friendly [ANATHEMA PSYKANA CHARACTER] model can be your WARLORD.\nFriendly [PROSECUTOR SQUAD] units have the [BATTLELINE] ability.\nCreeping Dread (Aura): in your opponent\u2019s [Command phase], during the [Battle-shock step], each enemy [PSYKER] unit or enemy unit that is below its [Starting Strength] that is within 12" of one or more friendly [ANATHEMA PSYKANA] units must take its [Battle-shock test] subtracting 1 from the roll.',
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          source_note: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          tag: null,
+          enhancements: [
+            {
+              name: "Oblivion Knight",
+              pts: 15,
+              restriction: "[ANATHEMA PSYKANA] model only.",
+              text: "Add 1 to the Hit roll of this model's attacks. Or: if that attack targets a [PSYKER] or [Battle-shocked] unit, add 1 to the Hit roll and add 1 to the Wound roll."
+            },
+            {
+              name: "Huntress\u2019 Eye",
+              pts: 10,
+              restriction: "[ANATHEMA PSYKANA] model only.",
+              text: 'In your [Movement phase], select one enemy unit within 12" of and visible to the bearer; that unit must take a [Battle-shock test], subtracting 1 from the roll.'
+            }
+          ]
         }
       ];
     }
@@ -12852,6 +13182,15 @@ This unit's melee attacks have [Lance].`,
         });
       } };
       RULES[norm("Runt Swarm")] = battleEff("Runt Swarm", (u) => kwHas(u, "GRETCHIN"), [{ k: "unit.flag", flag: "actionAfterMove", val: true }]);
+      RULES[norm("Brute Bosses")] = battleEff("Brute Bosses", (u) => U.alive(u).some((m) => (m.keywords || []).some((k) => String(k).toUpperCase() === "WARBOSS")), [{ k: "fodMod", n: 1, flag: "riledUp" }, { k: "fightOnDeath", roll: 3, modelKw: "WARBOSS" }]);
+      RULES[norm("Wurrband")] = battleEff(
+        "Powers of da Waaagh!",
+        (u) => {
+          const k = U.unitKeywords(u);
+          return k.has("ORKS") && k.has("PSYKER");
+        },
+        [{ k: "atk.mod", scope: "all", stat: "s", n: 1, cond: { wAbil: "PSYCHIC" }, nFn: (g, att) => 1 + Math.floor((U.alive(att).length + (att.embarked || []).reduce((s, e) => s + U.alive(e).length, 0)) / 5) }]
+      );
       RULES[norm("Hand of the Dynasty")] = battleEff("Hand of the Dynasty", (u) => kwHas(u, "IMMORTALS") || kwHas(u, "NECRON WARRIORS"), [{ k: "unit.flag", flag: "actionAfterAdvance", val: true }]);
       RULES[norm("Lords of the Forge")] = { install(game, p) {
         let used = /* @__PURE__ */ new Set(), turn = -1;
@@ -13640,18 +13979,273 @@ This unit's melee attacks have [Lance].`,
             await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[k - 1]} hasta el final de la fase.`, p);
           });
           return { ops: [] };
-        }]
+        }],
+        // ---- Codex Orks: Wurrband / Brute Bosses (v1.2) ----
+        [/^da krunch$/i, (g, u, en, bm) => {
+          bm.weapons = (bm.weapons || []).concat([{ name: "Da Krunch", range: 24, A: "3", skill: 4, S: "5", AP: -1, D: "1", abilities: ["BLAST 3", "HAZARDOUS", "LETHAL HITS", "PSYCHIC"], melee: false }]);
+          return { ops: [] };
+        }, "WURRBAND"],
+        [/^'eadbanger$/i, (g, u, en, bm) => {
+          bm.weapons = (bm.weapons || []).concat([{ name: "\u2019Eadbanger", range: 24, A: "2", skill: 4, S: "6", AP: -3, D: "3", abilities: ["HAZARDOUS", "PRECISION", "PSYCHIC"], melee: false }]);
+          return { ops: [] };
+        }, "WURRBAND"],
+        [/^warphead$/i, (g, u, en, bm) => {
+          bm.mods = bm.mods || {};
+          bm.mods.deadlyDemise = "D6";
+          bm.deadlyDemise = "D6";
+          u.flags.warphead = true;
+          return { ops: [] };
+        }, "WURRBAND"],
+        [/^brutal but kunnin'?$/i, (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "d", n: 1, onlyModel: bm }] }), "BRUTE BOSSES"],
+        [/^proper killy$/i, (g, u, en, bm) => ({ ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, onlyModel: bm }] }), "BRUTE BOSSES"],
+        [/^da gobshot thunderbuss$/i, (g, u, en, bm) => {
+          bm.weapons = (bm.weapons || []).concat([{ name: "Da Gobshot Thunderbuss", range: 24, A: "6", skill: 4, S: "7", AP: -2, D: "2", abilities: ["LETHAL HITS: -MONSTER/-VEHICLE", "RAPID FIRE 6"], melee: false }]);
+          return { ops: [] };
+        }, "BRUTE BOSSES"],
+        [/^blitzboss$/i, (g, u) => {
+          let eff = null, tgt = null;
+          const drop = () => {
+            if (eff) {
+              endEff(eff);
+              g.activeEffects = (g.activeEffects || []).filter((e) => e !== eff);
+            }
+            eff = null;
+            tgt = null;
+          };
+          const refresh = async () => {
+            const t = U.alive(u).length && u.location === "embarked" ? u.embarkedIn : null;
+            const ok = t && !U.unitKeywords(t).has("WALKER") && U.unitKeywords(t).has("TRANSPORT");
+            if (ok && t === tgt) return;
+            drop();
+            if (!ok) return;
+            tgt = t;
+            eff = mkEff(g, u.owner, "Blitzboss", t, [{ k: "unit.stat", stat: "M", n: 2 }, { k: "unit.inv", x: 5 }], "battle");
+          };
+          for (const ev of ["startOfPhase", "unitEmbarked", "unitDisembarked", "unitMoved"]) g.on(ev, refresh);
+          return { ops: [] };
+        }, "BRUTE BOSSES"],
+        [/^surly as a squiggoth$/i, (g, u, en, bm) => {
+          let used = false, pend = null;
+          if (!U.unitKeywords(u).has("INFANTRY")) return { ops: [] };
+          g.on("modelDestroyed", async (gg, m) => {
+            if (m !== bm || used || pend) return;
+            pend = { x: m.x, y: m.y, z: m.z };
+          });
+          g.on("endOfPhase", async (gg) => {
+            if (!pend || used) return;
+            const at = pend;
+            pend = null;
+            used = true;
+            const r = gg.dice.d6();
+            await gg.notify(`${en.name}: tirada ${r} (necesita 2+) para que ${u.name} vuelva con 3 heridas.`, u.owner);
+            if (r < 2) return;
+            bm.destroyed = false;
+            bm.wounds = 3;
+            bm.onBattlefield = true;
+            bm.pendingRemoval = false;
+            bm.x = at.x;
+            bm.y = at.y;
+            bm.z = at.z;
+            u.destroyed = false;
+            if (u.location !== "battlefield") u.location = "battlefield";
+            for (let rad = 0; rad <= 12 && gg.engagedWith(u).length; rad += 0.5) for (let a = 0; a < 16 && gg.engagedWith(u).length; a++) {
+              bm.x = at.x + rad * Math.cos(a * Math.PI / 8);
+              bm.y = at.y + rad * Math.sin(a * Math.PI / 8);
+            }
+            await gg.notify(`${en.name}: ${u.name} vuelve a la batalla con 3 heridas, sin estar enzarzado.`, u.owner);
+          });
+          return { ops: [] };
+        }, "BRUTE BOSSES"],
+        [/^morgog'?s finkin'? cap$/i, (g, u) => {
+          let used = false;
+          g.on("endOfMovement", async (gg, p) => {
+            if (used || p === u.owner || u.location !== "battlefield" || !U.alive(u).length || gg.engagedWith(u).length) return;
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Morgog\u2019s Finkin\u2019 Cap", options: ["No usar", 'Mover D6" (normal move)'] }, () => 0);
+            if (!(a === 1 || a === 'Mover D6" (normal move)')) return;
+            used = true;
+            let d = gg.dice.d6();
+            if (u.flags.riledUp) {
+              const k = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Morgog\u2019s Finkin\u2019 Cap (riled up: repetir)", options: ["Mantener " + d, "Repetir la tirada"] }, () => d <= 3 ? 1 : 0);
+              if (k === 1 || k === "Repetir la tirada") {
+                d = gg.dice.d6();
+              }
+            }
+            await gg.notify(`Morgog\u2019s Finkin\u2019 Cap: ${u.name} hace un movimiento normal de hasta ${d}".`, u.owner);
+            await gg.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: false }, {});
+          });
+          return { ops: [] };
+        }, "BRUTE BOSSES"]
       ];
+      (() => {
+        const CK = "ADEPTUS CUSTODES", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const wpn = (bm, w) => {
+          bm.weapons = (bm.weapons || []).concat([w]);
+        };
+        add(/^bane of abominations$/i, "GUARDIANS OF THE THRONE", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { kw: ["CHARACTER", "MONSTER", "VEHICLE"] }, onlyModel: bm }] }));
+        add(/^emperor's light$/i, "GUARDIANS OF THE THRONE", (g, u, en, bm) => {
+          wpn(bm, { name: "Emperor\u2019s Light", range: "Melee", A: "3", skill: 2, S: "5", AP: -2, D: "2", abilities: ["EXTRA ATTACKS"], melee: true });
+          return { ops: [] };
+        });
+        add(/^castellan's mark$/i, "GUARDIANS OF THE THRONE", (g, u) => {
+          let done = false;
+          g.on("redeploy", async (gg, p) => {
+            if (p !== u.owner || done) return;
+            done = true;
+            await gg.notify(`Castellan\u2019s Mark: puedes redesplegar hasta 3 unidades ADEPTUS CUSTODES (que no sean la del portador) en Reservas estrat\xE9gicas, sin importar cu\xE1ntas haya ya.`, p);
+            for (let i = 0; i < 3; i++) {
+              const el = own(gg, p).filter((x) => x !== u && U.unitHas(x, CK));
+              if (!el.length) break;
+              const opts = ["No redesplegar m\xE1s", ...el.map((x) => x.name + " #" + x.id)];
+              const c = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Castellan\u2019s Mark", options: opts }, () => 0);
+              const k = typeof c === "number" ? c : opts.indexOf(c);
+              if (!(k > 0)) break;
+              const t = el[k - 1];
+              t.location = "reserves";
+              U.alive(t).forEach((m) => {
+                m.onBattlefield = false;
+              });
+              await gg.notify(`Castellan\u2019s Mark: ${t.name} pasa a Reservas estrat\xE9gicas.`, p);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^eagle's eye$/i, "GUARDIANS OF THE THRONE", (g, u, en, bm) => {
+          bm.prof.W += 1;
+          bm.wounds += 1;
+          u.enhancement.pending = true;
+          return { ops: [] };
+        });
+        add(/^not a shell wasted$/i, "AQUILAN SHIELD", () => ({ ops: [{ k: "wep.A", scope: "ranged", n: 1 }] }));
+        add(/^pareldor.?s caducatrix$/i, "AQUILAN SHIELD", (g, u, en, bm) => {
+          let used = false;
+          g.on("startOfPhase", async (gg) => {
+            if (used || !U.alive(u).length || u.location !== "battlefield" || !(bm.prof.W > bm.wounds)) return;
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Pareldor\u2019s Caducatrix", options: ["No usar", "Recuperar D3+3 heridas (una vez por batalla)"] }, () => 0);
+            if (!(a === 1 || typeof a === "string" && a !== "No usar")) return;
+            used = true;
+            const n = gg.dice.expr("D3") + 3, b = bm.wounds;
+            bm.wounds = Math.min(bm.prof.W, bm.wounds + n);
+            await gg.notify(`Pareldor\u2019s Caducatrix: ${u.name} recupera ${bm.wounds - b} heridas (tirada D3+3 = ${n}).`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^flawless bladework$/i, "DREAD HOST", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", onlyModel: bm }] }));
+        add(/^auric exemplar$/i, "DREAD HOST", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "CLEAVE 1", onlyModel: bm }] }));
+        add(/^edge of the blade$/i, "EMISSARIES IMPERATUS", (g, u, en, bm) => {
+          const cond = { fn: (gg, a) => !!(gg.tf(a) && gg.tf(a).charged) };
+          return { ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, onlyModel: bm, cond }, { k: "atk.rr", scope: "all", what: "wound", v: 1, onlyModel: bm, cond }] };
+        });
+        add(/^auriferous orb$/i, "EMISSARIES IMPERATUS", (g, u, en, bm) => {
+          wpn(bm, { name: "Auriferous Orb", range: 12, A: "3", skill: 2, S: "1", AP: 0, D: "1", abilities: ["ANTI-NON-MONSTER/VEHICLE 2+", "BLINDING LIGHT", "DEVASTATING WOUNDS"], melee: false });
+          g.on("afterShooting", async (gg, su) => {
+            if (su !== u || !U.alive(u).length) return;
+            const hw = su.flags.hitWeps;
+            const tg = [...su.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length && hw && hw.get(t2) && [...hw.get(t2)].includes("Auriferous Orb"));
+            if (!tg.length) return;
+            const t = tg.length === 1 ? tg[0] : await gg.ask("selectEnemyUnit", u.owner, { units: tg, reason: "Blinding Light" }, () => tg[0]);
+            const tt = tg.includes(t) ? t : tg[0];
+            mkEff(gg, u.owner, "Blinding Light", tt, [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }], "nextCommand");
+            await gg.notify(`Blinding Light: ${tt.name} tiene \u22121 a impactar hasta el inicio de tu pr\xF3ximo turno.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^from the hall of armouries$/i, "EMPEROR\u2019S CHOSEN", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "DEVASTATING WOUNDS", onlyModel: bm }] }));
+        add(/^radiant mantle$/i, "EMPEROR\u2019S CHOSEN", () => ({ ops: [{ k: "def.mod", stat: "to hit", n: -1 }] }));
+        add(/^unstoppable destroyer$/i, "SHADOWKEEPERS", () => ({ ops: [{ k: "unit.pileDist", n: 4 }, { k: "unit.consolDist", n: 4 }] }));
+        add(/^genalchemic warding$/i, "SHADOWKEEPERS", (g, u, en, bm) => ({ ops: [{ k: "unit.fnp", x: 5, vs: "all", models: [bm] }] }));
+        add(/^sally forth$/i, "SOLAR WATCH", (g, u) => {
+          g.on("startOfCharge", async (gg, p) => {
+            if (p !== u.owner || !U.alive(u).length || u.location !== "battlefield") return;
+            const el = own(gg, p).filter((x) => x !== u && U.unitHas(x, CK) && U.unitHas(x, "INFANTRY") && U.alive(x).some((m) => U.alive(u).some((b) => G.hdist(m, b) <= 6 + 1e-9)));
+            if (!el.length) return;
+            const opts = ["No usar", ...el.map((x) => x.name + " #" + x.id)];
+            const c = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Sally Forth", options: opts }, () => 0);
+            const k = typeof c === "number" ? c : opts.indexOf(c);
+            if (!(k > 0)) return;
+            mkEff(gg, p, "Sally Forth", el[k - 1], [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], "turn");
+            await gg.notify(`Sally Forth: el avance de ${el[k - 1].name} no le impide declarar una carga este turno.`, p);
+          });
+          return { ops: [] };
+        });
+        add(/^auric eagle$/i, "SOLAR WATCH", () => ({ ops: [{ k: "unit.advRollBonus", n: 1 }, { k: "unit.chargeMod", n: 1 }] }));
+        add(/^arae-shrike$/i, "HONOURED COMPANIONS", () => ({ ops: [{ k: "unit.noEnemySetup", n: 12 }] }));
+        add(/^celeritous sentries$/i, "HONOURED COMPANIONS", (g, u) => {
+          u.enhancement.pending = true;
+          return { ops: [] };
+        });
+        add(/^memento moritoi$/i, "MIGHT OF THE MORITOI", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, onlyModel: bm }] }));
+        add(/^augury uplink$/i, "MIGHT OF THE MORITOI", (g, u, en, bm) => ({ ops: [{ k: "unit.fnp", x: 5, vs: "all", models: [bm] }] }));
+        add(/^shroud of the hidden blade$/i, "AURIC CHAMPIONS", (g, u, en, bm) => {
+          for (const k of ["STEALTH", "LONE OPERATIVE"]) if (!(bm.keywords || []).includes(k)) bm.keywords.push(k);
+          return { ops: [] };
+        });
+        add(/^inspirational exemplar$/i, "AURIC CHAMPIONS", (g, u) => {
+          const used = {};
+          g.on("startOfPhase", async (gg) => {
+            const p = u.owner;
+            if (used[gg.round] || !U.alive(u).length || u.location !== "battlefield") return;
+            const c = own(gg, p).filter((x) => x.battleShocked && U.unitHas(x, CK) && U.alive(x).some((m) => U.alive(u).some((b) => G.hdist(m, b) <= 9 + 1e-9)));
+            if (!c.length) return;
+            const opts = ["No usar", ...c.map((x) => x.name + " #" + x.id)];
+            const a = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Inspirational Exemplar", options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (!(k > 0)) return;
+            used[gg.round] = true;
+            c[k - 1].battleShocked = false;
+            await gg.notify(`Inspirational Exemplar: ${c[k - 1].name} deja de estar en battle-shock.`, p);
+          });
+          return { ops: [] };
+        });
+        add(/^lightning descent$/i, "LIONS OF THE EMPEROR", (g, u) => {
+          u.enhancement.pending = true;
+          return { ops: [] };
+        });
+        add(/^leonine ferocity$/i, "LIONS OF THE EMPEROR", (g, u) => {
+          u.enhancement.pending = true;
+          return { ops: [] };
+        });
+        add(/^anti-gravitic mobility$/i, "GRAV-ASSAULT FORCE", () => ({ ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }] }));
+        add(/^combat deployment$/i, "GRAV-ASSAULT FORCE", (g, u) => {
+          g.on("unitSelectedToDisembark", async (gg, du, p) => {
+            if (du.embarkedIn !== u || p !== u.owner || !U.unitHas(du, CK)) return;
+            mkEff(gg, p, "Combat Deployment", du, [{ k: "unit.rrCharge" }, { k: "unit.flag", flag: "noSnapTarget", val: true }], "turn");
+            await gg.notify(`Combat Deployment: ${du.name} puede repetir tiradas de carga y no puede ser objetivo de snap shooting este turno.`, p);
+          });
+          return { ops: [] };
+        });
+        add(/^oblivion knight$/i, "NULL MAIDEN VIGIL", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { tgtPsyOrShocked: true }, onlyModel: bm }] }));
+        add(/^huntress.? eye$/i, "NULL MAIDEN VIGIL", (g, u) => {
+          g.on("startOfMovement", async (gg, p) => {
+            if (p !== u.owner || !U.alive(u).length || u.location !== "battlefield") return;
+            const T = require_terrain(), env = gg.env && gg.env();
+            const c = gg.enemies(p).filter((e) => U.alive(e).length && U.alive(e).some((m) => U.alive(u).some((b) => G.hdist(m, b) <= 12 + 1e-9 && (!env || T.visible(b, m, env)))));
+            if (!c.length) return;
+            const opts = ["No usar", ...c.map((x) => x.name + " #" + x.id)];
+            const a = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Huntress\u2019 Eye", options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (!(k > 0)) return;
+            const t = c[k - 1];
+            const r = U.battleShockRoll(t, gg.dice, -1);
+            if (!r.success) await gg.trigger("battleShockFailed", t);
+            await gg.notify(`Huntress\u2019 Eye: ${t.name} hace battle-shock con \u22121: ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, t.owner);
+          });
+          return { ops: [] };
+        });
+        const sur = ENH_BESP.find((e) => e[2] === "BRUTE BOSSES" && e[0].test("surly as a squiggoth"))[1];
+        add(/^superior creation$/i, "AURIC CHAMPIONS", (g, u, en, bm) => sur(g, u, en, bm));
+      })();
+      var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
-        for (const [re, f] of ENH_BESP) if (re.test(String(en.name).replace(/’/g, "'"))) return await f(game, u, en, bm);
-        return null;
+        const b = bespFor(u, en);
+        return b ? await b[1](game, u, en, bm) : null;
       }
       function installEnhancements(game) {
         for (const u of game.units) if (u.enhancement && !u._enhDone) {
           const en = findEnhancement(u.enhancement.detachment, u.enhancement.name);
           if (!en) continue;
           u._enhDone = true;
-          if (ENH_BESP.some(([re]) => re.test(String(en.name).replace(/’/g, "'")))) {
+          if (bespFor(u, en)) {
             game._enhPending = (game._enhPending || []).concat([[u, en]]);
             const bm0 = U.alive(u).find((x) => (x.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
             const pr = installEnhBesp(game, u, en, bm0).then((r2) => {
@@ -15410,7 +16004,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               E2.applyOps(game, eff);
               return eff;
             };
-            const FAV = [[/heralds of the throne/i, "Conservai"], [/talon sortie/i, "Calistus"], [/gilded guardians/i, "Salvus"], [/instruments of the emperor/i, "Dacatarai"], [/wardens of the dark cells/i, "Kaptaris"], [/magna imperator/i, "Rendax"]];
+            const FAV = [[/heralds of the throne|emissaries imperatus/i, "Conservai"], [/talon sortie|solar watch/i, "Calistus"], [/gilded guardians|aquilan shield/i, "Salvus"], [/instruments of the emperor|dread host/i, "Dacatarai"], [/wardens of the dark cells|shadowkeepers/i, "Kaptaris"], [/magna imperator|emperor.s chosen/i, "Rendax"]];
             const fav = (k) => FAV.some(([re, n]) => n === k && re.test(det()));
             const use = async (u, opts, reason) => {
               if (!u.flags.readied || !U.alive(u).length) return null;
@@ -28697,6 +29291,23 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           });
           await g.notify(`${ab.name}: ${u.name} pasa a Strategic Reserves y tiene Deep Strike.`, u.owner);
         },
+        "roar of mork": async (g, u, ab) => {
+          const t = await pickEnemy(g, u, ab, 12, false);
+          if (!t) return;
+          if (U.unitHas(t, "MONSTER") || U.unitHas(t, "VEHICLE")) {
+            await g.notify(`${ab.name}: ${t.name} es MONSTER/VEHICLE; no es un objetivo v\xE1lido.`, u.owner);
+            return;
+          }
+          const mod = -Math.floor(U.alive(u).length / 10);
+          await g.notify(`${ab.name}: ${t.name} hace una tirada de battle-shock${mod ? " con " + mod + " (\u22121 por cada 10 modelos de " + u.name + ")" : " (sin modificador: " + u.name + " tiene menos de 10 modelos)"}.`, u.owner);
+          const r = U.battleShockRoll(t, g.dice, mod);
+          if (!r.success) await g.trigger("battleShockFailed", t);
+          await g.notify(`${ab.name}: ${t.name} \u2192 ${r.roll} ${r.success ? "superado" : "fallado"}.`, t.owner);
+        },
+        "visions of violence": async (g, u, ab) => {
+          mk(g, u, ab.name, u, [{ k: "unit.abil", abil: "FIGHTS FIRST" }], "phase");
+          await g.notify(`${ab.name}: ${u.name} tiene Fights First hasta el final de la fase.`, u.owner);
+        },
         "beastscent": async (g, u, ab, ctx) => {
           const du = ctx && ctx.target;
           if (!du) return;
@@ -28727,6 +29338,16 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             level = Math.max(level, e.level || 0);
             for (const [nm, d] of Object.entries(e.abilities || {})) abs.push({ name: nm, level: d.level, oncePerArmyRound: !!d.once, text: String(d.text || ""), key: nm.toLowerCase(), src: su });
           }
+          if (level && srcs.some((su) => {
+            const k = U.unitKeywords(su);
+            return k.has("ORKS") && k.has("PSYKER");
+          }) && (game.players[u.owner].detachments || [game.players[u.owner].detachment]).some((d) => /^wurrband$/i.test(String(d || "")))) {
+            abs.push(
+              { name: "Roar of Mork", level: 1, oncePerArmyRound: false, text: 'In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one enemy unit (excluding MONSTER and VEHICLE units) within 12". That unit must take a battle-shock test, subtracting 1 from the roll for every 10 models in this unit.', key: "roar of mork", src: srcs[0] },
+              { name: "Visions of Violence", level: 1, oncePerArmyRound: false, text: "In the Fight phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nUntil the end of the phase, this unit has Fights First.", key: "visions of violence", src: srcs[0] }
+            );
+          }
+          if (level && u.enhancement && /^warphead$/i.test(String(u.enhancement.name))) level = Math.max(level, 2);
           if (!abs.length) continue;
           if (!level) {
             rep.skipped.push([u.name, "sin psyker level"]);
@@ -28741,7 +29362,11 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             if (!yes) return false;
             used.set(u.id + ":" + g.round, (used.get(u.id + ":" + g.round) || 0) + ab.level);
             if (ab.oncePerArmyRound) army.add(u.owner + ":" + ab.key + ":" + g.round);
-            const r = g.dice.d6();
+            let r = g.dice.d6();
+            if (r === 1 && u.enhancement && /^warphead$/i.test(String(u.enhancement.name))) {
+              await g.notify(`Warphead: ${u.name} repite la tirada ps\xEDquica (1).`, u.owner);
+              r = g.dice.d6();
+            }
             await g.notify(`${ab.name} (psychic level ${ab.level}): tirada ps\xEDquica de ${u.name} = ${r}${r === 1 ? " \u2192 la unidad queda en battle-shock" : ""}. Nivel ps\xEDquico usado esta ronda: ${level - left()}/${level}.`, u.owner);
             if (r === 1) u.battleShocked = true;
             const fn = EFFECTS[ab.key];
@@ -30423,7 +31048,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         if (abil["TWIN-LINKED"]) atk.twinLinked = true;
         if (abil.PRECISION || it.model.mods.precisionMelee === this.turn + ":" + this.phase) atk.precision = true;
         if (abil.ANTI) atk.critWound = Math.min(...abil.ANTI.map((a) => a.y));
-        const critW = abil.ANTI ? abil.ANTI.filter((a) => /^NON-/.test(a.x) ? !kws.has(a.x.slice(4)) : kws.has(a.x)).map((a) => a.y) : [];
+        const critW = abil.ANTI ? abil.ANTI.filter((a) => /^NON-/.test(a.x) ? !a.x.slice(4).split("/").some((k) => kws.has(k.trim())) : a.x.split("/").some((k) => kws.has(k.trim()))).map((a) => a.y) : [];
         if (critW.length) atk.critWound = Math.min(...critW);
         else delete atk.critWound;
         Object.assign(atk, { skill, baseSkill: skill, hitMod, noSave: false });
@@ -30543,7 +31168,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           await this.notify(`${u.name} no puede hacer Snap shooting (efecto ps\xEDquico).`, p);
           return true;
         }
-        const eligible = this.enemies(p).filter((t) => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !this.targetBanned(u, t, "snap"));
+        const eligible = this.enemies(p).filter((t) => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, "snap"));
         const entries = [];
         const startCount = /* @__PURE__ */ new Map();
         if (opts && opts.onlyTarget) {
@@ -31176,7 +31801,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         return this.turn + ":" + this.phase;
       };
       P.fightOnDeath = async function(attacker, p) {
-        const cand = (this.destroyedNow || []).filter((x) => x.m.unit && x.m.unit.flags && x.m.unit.flags.fightOnDeath !== void 0 && x.m.unit.owner !== p && x.m.fought !== this.phaseKey() && !x.m.fodDone && (!x.m.unit.flags.fodMelee || x.byAttack));
+        const cand = (this.destroyedNow || []).filter((x) => x.m.unit && x.m.unit.flags && x.m.unit.flags.fightOnDeath !== void 0 && x.m.unit.owner !== p && x.m.fought !== this.phaseKey() && !x.m.fodDone && (!x.m.unit.flags.fodModelKw || (x.m.keywords || []).some((k) => String(k).toUpperCase() === x.m.unit.flags.fodModelKw)) && (!x.m.unit.flags.fodMelee || x.byAttack));
         for (const x of cand) {
           const m = x.m, need = m.unit.flags.fightOnDeath;
           m.fodDone = true;
@@ -38261,7 +38886,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 1,
           when: "Your [Shooting phase].",
           target: "Up to two [HERETIC ASTARTES] units from your army that were set up using the [Deep Strike] ability this turn and have not been selected to shoot this phase.",
-          effect: "Until the end of the phase, ranged weapons equipped by models in your units have the [|GNORES COVER] ability.",
+          effect: "Until the end of the phase, ranged weapons equipped by models in your units have the [IGNORES COVER] ability.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc112180374190581077172AE7A2CA8F3A679B12A5E649698BCD56C2818C87.png",
           group: [
@@ -40581,19 +41206,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Vindication Task Force"
         },
         {
-          name: "Mercy Is Weakness",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 2,
-          when: "Your [Shooting phase] or the [Fight phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army that has not been selected to shoot or fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is below its [Starting Strength], that attack has the [SUSTAINED HITS 1] ability, and when making such an attack, if the attacking model is a [VEHICLE], a successful unmodified [Hit roll] of 5+ scores a Critical Hit.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc104271114367371156858ED75F362B895652B05DE0FF7EB73AEE3245BCE2.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
-        },
-        {
           name: "Shield Of Denial",
           detachment: "Champions of Faith",
           faction: "Adepta Sororitas",
@@ -40893,19 +41505,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Inner Circle Task Force"
         },
         {
-          name: "Witch Hunters",
-          detachment: "Null Maiden Vigil",
-          faction: "Adeptus Custodes",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase].",
-          target: "One [ANATHEMA PSYKANA] unit from your army that has not been selected to shoot or fight this phase.",
-          effect: "Select either the [LETHAL HITS] or [SUSTAINED HITS 1] ability. Until the end of the phase, weapons equipped by models in your unit have the selected ability, but models in your unit can only target [PSYKER] units with their attacks.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11644278165434833848018FF5FD12AC974323C2671B3F34AE0C972D3618.png",
-          detachment_full: "Adeptus Custodes Null Maiden Vigil"
-        },
-        {
           name: "Auto-Oracular Retrieval",
           detachment: "Explorator Maniple",
           faction: "Adeptus Mechanicus",
@@ -41036,19 +41635,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Saga of the Beastslayer"
         },
         {
-          name: "Shock Assault",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s melee attacks have [LANCE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12281854251081334463BAE9CD935D0332C8298DE5F7E709D260DB78101B.png",
-          detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
           name: "Shadow Of Anarch",
           detachment: "Banishers",
           faction: "Grey Knights",
@@ -41073,19 +41659,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc12326597554836078977D18EC52245B5A2CC94DD4886373CEB15786E14F0.png",
           detachment_full: "Grey Knights Brotherhood Strike"
-        },
-        {
-          name: "Earning Of A Name",
-          detachment: "Auric Champions",
-          faction: "Adeptus Custodes",
-          type: "Epic Deed",
-          cp: 1,
-          when: "[Fight phase].",
-          target: "Up to two [ADEPTUS CUSTODES CHARACTER] units from your army that have not been selected to fight this phase.",
-          effect: "Until the end of the phase, each time a [CHARACTER] model in either of your units makes an attack that targets a [MONSTER] or [VEHICLE] unit, you can re-roll the [Hit roll] and you can re-roll the [Wound roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1236253109004958517586D52E45A848D8F16D484AD3B6917093E41ABC69.png",
-          detachment_full: "Adeptus Custodes Auric Champions"
         },
         {
           name: "Crash Through",
@@ -41153,19 +41726,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines The Angelic Host"
         },
         {
-          name: "Purgation Sweep",
-          detachment: "Null Maiden Vigil",
-          faction: "Adeptus Custodes",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [WITCHSEEKERS] unit from your army that has not been selected to shoot this phase.",
-          effect: "Until the end of the phase, add 1 to the Attacks characteristic of [Torrent] weapons equipped by models in your unit. If such a weapon targets a [PSYKER] or [Battle-shocked] unit this phase, add 2 to its Attacks characteristic instead.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc126408879570272557310501D80E98A31449D2289A025DBC00EB77A9140C.png",
-          detachment_full: "Adeptus Custodes Null Maiden Vigil"
-        },
-        {
           name: "Pre-Calibrated Purge Solution",
           detachment: "Rad-Zone Corps",
           faction: "Adeptus Mechanicus",
@@ -41190,19 +41750,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc12906400271333883944CA124FF61C4CAF410EEE29F76974FFBF70104C65.png",
           detachment_full: "Astra Militarum Combined Arms"
-        },
-        {
-          name: "Unstoppable Advance",
-          detachment: "Might of the Moritoi",
-          faction: "Adeptus Custodes",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [ADEPTUS CUSTODES WALKER] unit is [selected to move].",
-          target: "That [ADEPTUS CUSTODES WALKER] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc129576543574313066964AC75873B66527944C30FD89CCA92AC4C47A390C.png",
-          detachment_full: "Adeptus Custodes Might of the Moritoi"
         },
         {
           name: "Hallowed Beacon",
@@ -41296,19 +41843,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Abhuman Auxiliaries"
         },
         {
-          name: "Vengeful Animus",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: "Epic Deed",
-          cp: 1,
-          when: "Any phase, just after an [ADEPTUS ASTARTES VEHICLE] model from your army with the [Deadly Demise] ability is [destroyed].",
-          target: "That [ADEPTUS ASTARTES VEHICLE] model. You can use this Stratagem on that model even though it was just destroyed.",
-          effect: "Do not roll one D6 to determine whether [mortal wounds] are inflicted by your model\u2019s Deadly Demise ability. Instead, mortal wounds are automatically inflicted.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13242445235948333325ABEE21A1E9877C7F022AC44138C7E9BC6249D8EA.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
-        },
-        {
           name: "Defect Scrutiny",
           detachment: "Cohort Acquisitus",
           faction: "Adeptus Mechanicus",
@@ -41374,19 +41908,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Headhunter Task Force"
         },
         {
-          name: "Storm Of Fire",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army that has not been selected to shoot this phase.",
-          effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [[IGNORES COVER] ability. If your unit is under the effects of the [Devastator Doctrine], until the end of the phase, improve the Armour Penetration characteristic of such weapons by 1 as well.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13543400628270121678211BCDF7BF8E4331B3C0004592DD211CBC1E4D9E.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
           name: "Arcane Genetic Alchemy",
           detachment: "Shield Host",
           faction: "Adeptus Custodes",
@@ -41437,19 +41958,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc13651238203534683707C58E1943986ED49C6AD2712DDF9B20C9422A326C.png",
           detachment_full: "Adeptus Mechanicus Data-Psalm Conclave"
-        },
-        {
-          name: "Unleash The Lions",
-          detachment: "Lions of the Emperor",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One [ALLARUS CUSTODIANS] or [AQUILON CUSTODIANS] unit from your army that is on the battlefield.",
-          effect: "That unit is split into separate units, each containing one model. These new units each have a [Starting Strength] of 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13686039237444005800FA3D1DB7AF67CC7510085F4CA211449EF1E559F4.png",
-          detachment_full: "Adeptus Custodes Lions of the Emperor"
         },
         {
           name: "Dispense Justice",
@@ -41933,32 +42441,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Companions of Vehemence"
         },
         {
-          name: "Power Of The Machine Spirit",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: "Epic Deed",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has resolved its attacks.",
-          target: "One [ADEPTUS ASTARTES VEHICLE] unit from your army that was reduced to [Below Half-strength] as a result of the attacking unit\u2019s attacks.",
-          effect: "Your unit can shoot as if it were your Shooting phase, but must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc155200335520979440813449FEAD55BD93A6F052515B9FB465D1457AF94A.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
-        },
-        {
-          name: "Desperation\u2019S Price",
-          detachment: "Null Maiden Vigil",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Any phase, just after an enemy [PSYKER] unit has either finished using a Psychic ability that targets a unit, or finished making [Psychic Attacks].",
-          target: 'One [ANATHEMA PSYKANA] unit from your army within 18" of that enemy [PSYKER] unit.',
-          effect: "That enemy [PSYKER] unit must take a [Leadership test] If the test is passed, that [PSYKER] unit is [Battle-shocked]; if the test is failed that [PSYKER] unit suffers 3 [mortal wounds] and is Battle-shocked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc156144093935871902604AC85ECFFAB46980FC1F0D4212B85700D3561E3D.png",
-          detachment_full: "Adeptus Custodes Null Maiden Vigil"
-        },
-        {
           name: "Bastion Of Faith",
           detachment: "Champions of Faith",
           faction: "Adepta Sororitas",
@@ -42230,19 +42712,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc163875954271194667109A91F504373A510456578E6293F5BB46860A4DAE.png",
           detachment_full: "Space Marines Godhammer Assault Force"
-        },
-        {
-          name: "The Emperor\u2019S Auspice",
-          detachment: "Auric Champions",
-          faction: "Adeptus Custodes",
-          type: "Epic Deed",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS CUSTODES CHARACTER] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, [CHARACTER] models in your unit have the [Feel No Pain 4+] ability.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16396782906670520421B8127E7152B531C2D85AA93862886BFBD83CD484.png",
-          detachment_full: "Adeptus Custodes Auric Champions"
         },
         {
           name: "Armour Of Contempt",
@@ -42531,19 +43000,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Armoured Speartip"
         },
         {
-          name: "Gilded Champion",
-          detachment: "Lions of the Emperor",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Any phase, just after an [ADEPTUS CUSTODES CHARACTER] model from your army has used an ability on its [datasheet] that states it can only be used \u2018once per battle\u2019.",
-          target: "That [ADEPTUS CUSTODES CHARACTER] model.",
-          effect: "Your model can use that \u2018once per battle\u2019 ability one additional time during the battle (but not in the same phase).",
-          restrictions: "You cannot use this [Stratagem] on the same [ADEPTUS CUSTODES CHARACTER] model more than once per battle.",
-          file: "httpssteamusercontentaakamaihdnetugc174345229941090057509F40A112214D91EF97E4DEAA1B3DE31804EB40DF.png",
-          detachment_full: "Adeptus Custodes Lions of the Emperor"
-        },
-        {
           name: "Bulwark Imperative",
           detachment: "Rad-Zone Corps",
           faction: "Adeptus Mechanicus",
@@ -42607,19 +43063,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17546714123563155021A96461ADC21BB81901790D467B39A7A64963C6DB.png",
           detachment_full: "Astra Militarum Siege Regiment"
-        },
-        {
-          name: "Only In Death Does Duty End",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: "Epic Deed",
-          cp: 2,
-          when: "[Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, each time a model in your unit is [destroyed], if that model has not fought this phase, do not remove it from play. The destroyed model can fight after the attacking model\u2019s unit has finished making its attacks, and is then removed from play.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17575685265839132201D833944DE63BD8194E56D9BDC44557CE43F30629.png",
-          detachment_full: "Space Marines Gladius Task Force"
         },
         {
           name: "Faith And Fury",
@@ -42737,19 +43180,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1789782084799853761517296A2C41902F1AABA694964BFCF88A8742F44D.png",
           detachment_full: "Space Marines Firestorm Assault Force"
-        },
-        {
-          name: "Anathema Blademastery",
-          detachment: "Null Maiden Vigil",
-          faction: "Adeptus Custodes",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "[Fight phase].",
-          target: "One [VIGILATORS] unit from your army that has not been selected to fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes a melee attack, you can re-roll the [Hit roll] If the target of that attack is [Battle-shocked] or a [PSYKER], you can re-roll the [Wound roll] as well.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc179122464778590687054B66FF0B6926A92E9D069F2C5CC96CBA7F642972.png",
-          detachment_full: "Adeptus Custodes Null Maiden Vigil"
         },
         {
           name: "Servo-Driven Charge",
@@ -42895,19 +43325,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Gate Warden Lance"
         },
         {
-          name: "Vigil Unending",
-          detachment: "Auric Champions",
-          faction: "Adeptus Custodes",
-          type: "Epic Deed",
-          cp: 2,
-          when: "[Fight phase].",
-          target: "One [ADEPTUS CUSTODES CHARACTER] model from your army that was just [destroyed] and has not fought this phase. You can use this Stratagem on that unit even though it was just destroyed.",
-          effect: "Do not remove your destroyed model from play. The destroyed model can fight after the attacking unit has finished [making attacks], and is then removed from play.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc183841235751110420269C29696C4D58C63AF7CFBEF8D13D4F12BD38EED1.png",
-          detachment_full: "Adeptus Custodes Auric Champions"
-        },
-        {
           name: "Ritual Of Warding",
           detachment: "Ordo Malleus Daemon Hunters",
           faction: "Imperial Agents",
@@ -42958,19 +43375,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc924401184130470905260FD6CE0AD0662C836F966B316C0EA1DCD5B2301.png",
           detachment_full: "Imperial Knights Gate Warden Lance"
-        },
-        {
-          name: "Unbowed Conviction",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "[Command phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army that is below its [Starting Strength].",
-          effect: "Until the end of the turn, your unit can ignore any or all modifiers to its characteristics and/or to any roll or test made for it (excluding modifiers to [saving throws] ).",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9258604400617985320117137E60535D2C60EC786188EB8E248DD1408A3.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
           name: "Shield Of Aversion",
@@ -43207,19 +43611,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Inner Circle Task Force"
         },
         {
-          name: "Defiant To The Last",
-          detachment: "Lions of the Emperor",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "[Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS CUSTODES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 2 to the result if that model has the [CHARACTER] keyword. On a 4+, do not remove it from play; the destroyed model can fight after the attacking unit has finished making its attacks (when doing so, it is treated as having 1 wound remaining), and is then removed from play.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1023371523891377052492B4F87D49E3FA5D461CB30ACBF00DA9C184E685.png",
-          detachment_full: "Adeptus Custodes Lions of the Emperor"
-        },
-        {
           name: "Guerrilla Tactics",
           detachment: "Vanguard Spearhead",
           faction: "Space Marines",
@@ -43270,19 +43661,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc104803483245740161298536E3388CF9598B900C88201CEDD4254A5F23D5.png",
           detachment_full: "Imperial Agents Ordo Hereticus Purgation Force"
-        },
-        {
-          name: "Prioritised Eradication",
-          detachment: "Might of the Moritoi",
-          faction: "Adeptus Custodes",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [TELEMON HEAVY DREADNOUGHT] unit is [selected to shoot].",
-          target: "That [TELEMON HEAVY DREADNOUGHT] unit.",
-          effect: "Your unit's: Arachnus Storm Cannon weapons have [RAPID FIRE 6]. lliastus Accelerator Culverin weapons have [RAPID FIRE 2].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc106393899912891334182AFF9B36750E14E067C9738630DE47B594346D81.png",
-          detachment_full: "Adeptus Custodes Might of the Moritoi"
         },
         {
           name: "Suffer Not The Unfaithful",
@@ -43517,19 +43895,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1127302432772242349810D9208ACBD3A5F7A18FCF15029DA40CBBFC5F78.png",
           detachment_full: "Space Marines 1st Company Task Force"
-        },
-        {
-          name: "Peerless Warrior",
-          detachment: "Lions of the Emperor",
-          faction: "Adeptus Custodes",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "[Fight phase].",
-          target: "One [ADEPTUS CUSTODES] unit from your army that has not been selected to fight this phase.",
-          effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [PRECISION] ability.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11292009790315081062C030661FD15E8C2699324971FDC0AE6D4B29979F.png",
-          detachment_full: "Adeptus Custodes Lions of the Emperor"
         },
         {
           name: "Incantation Of The Iron Soul",
@@ -43870,19 +44235,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Saga of the Bold"
         },
         {
-          name: "Slayer Of Champions",
-          detachment: "Auric Champions",
-          faction: "Adeptus Custodes",
-          type: "Epic Deed",
-          cp: 1,
-          when: "Any phase.",
-          target: "One [ADEPTUS CUSTODES CHARACTER] unit from your army that has just [destroyed] the unit you selected at the start of your [Command phase] as the target of your [Assemblage of Might] ability.",
-          effect: "Select one enemy unit on the battlefield Until the start of your next Command phase, each time an [ADEPTUS CUSTODES CHARACTER] model from your army makes an attack that target that enemy unit, add 1 to the [Wound roll] In addition, if the destroyed unit was a [CHARACTER] unit, gain 1CP.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc125393504429517277683FA1AC0AF6F300CB493108D6DF965F550F0B1FA5.png",
-          detachment_full: "Adeptus Custodes Auric Champions"
-        },
-        {
           name: "Heroes Of The Chapter",
           detachment: "1st Company Task Force",
           faction: "Space Marines",
@@ -43907,19 +44259,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc125967804687652527702F1DDBAF3235EB4DD0B4AA13EDFF237D8A180067.png",
           detachment_full: "Space Marines Angelic Inheritors"
-        },
-        {
-          name: "Manoeuvre And Fire",
-          detachment: "Lions of the Emperor",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Your [Movement phase], just after an [ADEPTUS CUSTODES] unit from your army [Falls Back].",
-          target: "That [ADEPTUS CUSTODES] unit.",
-          effect: "Until the end of the turn, your unit is eligible to shoot and [declare a charge] in a turn in which it Fell Back.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1276979030161975720369BE336141F0CDF29FA91C11E483F214CB7079D5.png",
-          detachment_full: "Adeptus Custodes Lions of the Emperor"
         },
         {
           name: "Armour Of Contempt",
@@ -44089,19 +44428,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1353328810444370210781DE5A8FBDAA4CEC393A2646C1B9536255DE3419.png",
           detachment_full: "Space Marines Armoured Speartip"
-        },
-        {
-          name: "Shoulder The Mantle",
-          detachment: "Auric Champions",
-          faction: "Adeptus Custodes",
-          type: "Epic Deed",
-          cp: 1,
-          when: "Your [Movement phase], before the [Reinforcements step].",
-          target: "One [ADEPTUS CUSTODES CHARACTER] model from your army that is not leading a unit.",
-          effect: 'Select one friendly unit (excluding [Battle-shocked] and [Attached] units) within 2" horizontally and 5" vertically of your model that it could lead (as described in the Leader section of its [datasheet] ). Your model attaches to that unit as a Leader. Change that unit\u2019s [Starting Strength] accordingly.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13544186884786538094EF8163AE29DE48BCF9214729DB5B2708F57A8A4A.png",
-          detachment_full: "Adeptus Custodes Auric Champions"
         },
         {
           name: "Reclaim Our Honour!",
@@ -44468,19 +44794,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Luminen Auto-choir"
         },
         {
-          name: "Psy-Chaff Volley",
-          detachment: "Null Maiden Vigil",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [PROSECUTORS] unit from your army that has just shot.",
-          effect: "Select one enemy unit hit by one or more of those attacks. Until the start of your next turn, while your unit is on the battlefield, that enemy unit is prosecuted. While a unit is prosecuted, each time an [ANATHEMA PSYKANA] model makes an attack against that unit, improve the Armour Penetration characteristic of that attack by 1. While a [PSYKER] or [Battle-shocked] unit is prosecuted, each time a model in that unit makes an attack, subtract 1 from the [Hit roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc147298184747672011547CC20D3A29FDB66B03096ADB32BC81C7AF44125A.png",
-          detachment_full: "Adeptus Custodes Null Maiden Vigil"
-        },
-        {
           name: "Moment Of Glory",
           detachment: "Questoris Companions",
           faction: "Imperial Knights",
@@ -44518,19 +44831,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc148466253476909868452FA4F0C391F8CB8298EB0A79E5A9C46AD46E2F5E.png",
           detachment_full: "Astra Militarum Combined Arms"
-        },
-        {
-          name: "Honour The Chapter",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "[Fight phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army.",
-          effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [LANCE] ability. If your unit is under the effects of the [Assault Doctrine], until the end of the phase, improve the Armour Penetration characteristic of such weapons by 1 as well.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14872541167422476417B9AFE49C906973B79620AC6797A762AE2246016C.png",
-          detachment_full: "Space Marines Gladius Task Force"
         },
         {
           name: "Fury Of The First",
@@ -44765,19 +45065,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc156370276902918220805E53CAF6A30D29DA08CB46DA7A0078AAAD01D661.png",
           detachment_full: "Adeptus Mechanicus Lords of the Forge"
-        },
-        {
-          name: "Blitzing Fusillade",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army that has not been selected to shoot this phase.",
-          effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [ASSAULT] ability. lf such a weapon already has this ability, until the end of the phase, that weapon has the [SUSTAINED HITS 1] ability as well.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc156500165790507308870DE4BC639BF95ED0F247A41C4F403B49AFB836D7.png",
-          detachment_full: "Space Marines Stormlance Task Force"
         },
         {
           name: "Let Duty Be Your Shield",
@@ -45144,19 +45431,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Combined Arms"
         },
         {
-          name: "Squad Tactics",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], just after an enemy unit ends a [Normal], [Advance] or [Fall Back move].",
-          target: 'One [ADEPTUS ASTARTES INFANTRY] or [ADEPTUS ASTARTES MOUNTED] unit from your army that is within 8" of the enemy unit that just ended that move.',
-          effect: 'Your unit can make a [Normal move] of up to D6", ora Normal move of up to 6" instead if it is under the effects of the [Tactical Doctrine].',
-          restrictions: "You cannot select a unit that is within [Engagement Range] of one or more enemy units.",
-          file: "httpssteamusercontentaakamaihdnetugc16847591658376225501C13F31BD9F526C9564B4ED23C5AA5975E8ADD41D.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
           name: "Eradication Protocols",
           detachment: "Haloscreed Battle Clade",
           faction: "Adeptus Mechanicus",
@@ -45235,19 +45509,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Freeblade Company"
         },
         {
-          name: "Armour Of Contempt",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17036249129439798714A4C72E744157C91D1DBCEE9D5C6AB22E50813941.png",
-          detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
           name: "Lost To Rage",
           detachment: "The Lost Brethren",
           faction: "Space Marines",
@@ -45298,19 +45559,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17135498752566031062886E57E626BA480E501423B7CB8970771B64BE7F.png",
           detachment_full: "Adeptus Mechanicus Haloscreed Battle Clade"
-        },
-        {
-          name: "Ancient Fury",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: "Epic Deed",
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One [ADEPTUS ASTARTES WALKER] model from your army.",
-          effect: "Until the start of your next Command phase, improve your model\u2019s Move, Toughness, Leadership and Objective Control characteristics by 1 and each time your model makes an attack, add 1 to the [Hit roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1723495194048941189787CF0AF1C76E3E01F5B83F4E48E0B05D5396664C.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
           name: "Armour Of Contempt",
@@ -45376,19 +45624,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17544356237988814774F38174DF70194B002AC5A52A3EBE6C74460F77CF.png",
           detachment_full: "Imperial Knights Dominus Foebreakers"
-        },
-        {
-          name: "Flawless Construction",
-          detachment: "Might of the Moritoi",
-          faction: "Adeptus Custodes",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS CUSTODES WALKER] unit.",
-          target: "That [ADEPTUS CUSTODES WALKER] unit.",
-          effect: "Attacks that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17560919910418370513AA6CD5CD1E61E28BD411C53862E2FA7A2887C760.png",
-          detachment_full: "Adeptus Custodes Might of the Moritoi"
         },
         {
           name: "Hexwrought Reprisal",
@@ -45521,19 +45756,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Agents Ordo Malleus Daemon Hunters"
         },
         {
-          name: "Superhuman Reserves",
-          detachment: "Auric Champions",
-          faction: "Adeptus Custodes",
-          type: "Epic Deed",
-          cp: 2,
-          when: "Any phase, just after an [ADEPTUS CUSTODES WARLORD] model from your army has used an ability on its datasheet or from an Enhancement that says it can only be used Once per battle.",
-          target: "That [ADEPTUS CUSTODES WARLORD] model.",
-          effect: "Your model can use its Once per battle\u2019 ability one additional time during this battle (but not in the same phase).",
-          restrictions: "You cannot use this Stratagem more than once per battle.",
-          file: "httpssteamusercontentaakamaihdnetugc179318365464502644166405C1A336C086410EDBB398F2BEC847E57ACC1A.png",
-          detachment_full: "Adeptus Custodes Auric Champions"
-        },
-        {
           name: "Rapid Gunnery",
           detachment: "Headhunter Task Force",
           faction: "Space Marines",
@@ -45651,19 +45873,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Saga of the Hunter"
         },
         {
-          name: "Full Throttle",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: "Wargear",
-          cp: 2,
-          when: "Your [Movement phase].",
-          target: "One [ADEPTUS ASTARTES MOUNTED] or [ADEPTUS ASTARTES VEHICLE] unit (excluding [WALKERS] ) from your army.",
-          effect: 'Until the end of the phase, if your unit Advances, do not make an [Advance roll] for it. Instead, until the end of the phase, add 6" to the Move characteristic of models in your unit, or 9" instead if your unit is [MOUNTED].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc18267621545090972362A22346EFAF9C5700FEA0B07B9B2E6BCA63A9E8F8.png",
-          detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
           name: "Orbital Teleportarium",
           detachment: "1st Company Task Force",
           faction: "Space Marines",
@@ -45742,19 +45951,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Custodes Silent Hunters"
         },
         {
-          name: "Swift As The Eagle",
-          detachment: "Lions of the Emperor",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has shot.",
-          target: "One [ADEPTUS CUSTODES] unit from your army (excluding [VEHICLE] units) that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: 'Your unit can make a [Normal move] of up to D6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9247593701164217013F8C2E3649F9B47B37DFFA9ABA985CF575350B991.png",
-          detachment_full: "Adeptus Custodes Lions of the Emperor"
-        },
-        {
           name: "Mirage Of Echoes",
           detachment: "Augurium Task Force",
           faction: "Grey Knights",
@@ -45766,19 +45962,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc926583610284487602284F6E2A3B933987E905251AD989F5B61BE95D13D.png",
           detachment_full: "Grey Knights Augurium Task Force"
-        },
-        {
-          name: "Ride Hard, Ride Fast",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS ASTARTES MOUNTED] or [ADEPTUS ASTARTES FLY VEHICLE] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the [Wound roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9294783277780208435B51C55C406DB500C7518DFC72978F99A7C715B13.png",
-          detachment_full: "Space Marines Stormlance Task Force"
         },
         {
           name: "Battle Drill Recall",
@@ -45911,19 +46094,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adepta Sororitas Bringers of Flame"
         },
         {
-          name: "Psychic Abominations",
-          detachment: "Null Maiden Vigil",
-          faction: "Adeptus Custodes",
-          type: "Strategic Ploy",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has selected its targets.",
-          target: "One [ANATHEMA PSYKANA INFANTRY] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: 'Until the end of the phase, your unit has the [Stealth] ability, and [Battle-shocked] and [PSYKER] models can only select your unit as a target of a ranged attack if they are within 12".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc967436270545209868519A3918B721F4BE7C39851B870A380ADA79C0C3F.png",
-          detachment_full: "Adeptus Custodes Null Maiden Vigil"
-        },
-        {
           name: "Angelic Descent",
           detachment: "Army of Faith",
           faction: "Adepta Sororitas",
@@ -45961,19 +46131,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc981372446326735669600EDA4F402F605C0B9A3327A5C5F66C7C26E0589.png",
           detachment_full: "Imperial Agents Veiled Blade Elimination Force"
-        },
-        {
-          name: "Armour Of Contempt",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: "Battle Tactic",
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc98401330717382611727E28C1D4F30BD42C1C7CE15E4EB3E39A01594D58.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
           name: "Swift Interception",
@@ -53052,7 +53209,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 2,
           when: "End of your opponent\u2019s [Charge phase].",
           target: 'One [NECRONS] unit (excluding [MONSTERS] and [VEHICLES] ) from your army that is within 6" of one or more enemy units and would be eligible to [declare a charge] against one or more of those enemy units if it were your Charge phase.',
-          effect: "Your unit now declares a charge that only targets one or more of those enemy units, and you resolve that charge. Note that even if this charge is successful, your unit does not receive any Charge bonus this turn.",
+          effect: "Your unit now declares a charge that only targets one or more of those enemy units, and you resolve that charge.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc95980304061008393611CEB47192C5326D17F6DEAE80A8DEB7E89B2450F.png",
           group: [
@@ -56936,6 +57093,539 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Orks Freebooter Krew"
           ],
           detachment_full: "Orks Freebooter Krew"
+        },
+        {
+          name: "Shield Of Honour",
+          detachment: "Guardians of the Throne",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Start of the [Fight phase].",
+          target: "One [ADEPTUS CUSTODES INFANTRY] / [ADEPTUS CUSTODES MOUNTED] unit from your army.",
+          effect: "Until the end of the phase, each time an enemy model that is within Engagement Range of your unit makes an attack that does not target your unit, subtract 1 from the Hit roll and subtract 1 from the Wound roll.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Guardians of the Throne"
+        },
+        {
+          name: "Superhuman Focus",
+          detachment: "Guardians of the Throne",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "End of any phase.",
+          target: "One [ADEPTUS CUSTODES] unit from your army that is not [readied].",
+          effect: "Your unit is [readied].",
+          restrictions: "You cannot select the same unit as the target of this Stratagem more than once per battle round.",
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Guardians of the Throne"
+        },
+        {
+          name: "In Auramite Clad",
+          detachment: "Guardians of the Throne",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your opponent\u2019s [Shooting phase] or [Fight phase], when an enemy unit targets one or more [ADEPTUS CUSTODES] units from your army (excluding [CUSTODIAN WARDENS] units).",
+          target: "One of those [ADEPTUS CUSTODES] units.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Guardians of the Throne"
+        },
+        {
+          name: "Prime Target",
+          detachment: "Guardians of the Throne",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase], when an [ADEPTUS CUSTODES] unit from your army is selected to shoot.",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "Until the end of the phase, when your unit shoots, you can re-roll one Hit roll, one Wound roll and one Damage roll made for its ranged attacks.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Guardians of the Throne"
+        },
+        {
+          name: "Unlimited Endurance",
+          detachment: "Guardians of the Throne",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase], just after an [ADEPTUS CUSTODES] unit from your army ends an [advance move].",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "Until the end of the turn, ranged weapons equipped by models in your unit have the [ASSAULT] ability, and that [advance move] does not prevent your unit from declaring a charge.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Guardians of the Throne"
+        },
+        {
+          name: "Swift As The Eagle",
+          detachment: "Guardians of the Throne",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: 'Your opponent\u2019s [Movement phase], just after an enemy unit ends a move within 8" of one or more [TRUSTED SENTINEL] units from your army.',
+          target: 'One [TRUSTED SENTINEL] unit from your army that is not within [Engagement Range] of one or more enemy units and is within 8" of that enemy unit.',
+          effect: 'Your unit can make a [Normal move] of up to D3+3".',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Guardians of the Throne"
+        },
+        {
+          name: "Manoeuvre And Fire",
+          detachment: "Aquilan Shield",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase], when an [ADEPTUS CUSTODES] unit from your army is selected to make a [fall-back move].",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "That [fall-back move] does not prevent your unit from being [eligible to shoot] or [eligible to declare a charge] this turn.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Aquilan Shield"
+        },
+        {
+          name: "Tip Of The Talon",
+          detachment: "Aquilan Shield",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase], when an [ADEPTUS CUSTODES] unit from your army is selected to shoot.",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: 'Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within 9", add 1 to the Strength characteristic of that attack.',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Aquilan Shield"
+        },
+        {
+          name: "Rapid Reactions",
+          detachment: "Aquilan Shield",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your opponent\u2019s [Movement phase], just after an enemy unit ends a [fall-back move].",
+          target: "One [ADEPTUS CUSTODES INFANTRY] unit from your army that was within [Engagement Range] of that enemy unit at the start of the phase.",
+          effect: "Your unit can shoot as if it were your [Shooting phase], but it can only target that enemy unit.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Aquilan Shield"
+        },
+        {
+          name: "Lightning Wrath",
+          detachment: "Dread Host",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when an [ADEPTUS CUSTODES] unit from your army is selected to make a [pile-in move].",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: 'That [pile-in move] can be up to D3+3".',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Dread Host"
+        },
+        {
+          name: "Golden Light Of The Moiraides",
+          detachment: "Dread Host",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 2,
+          when: "Your [Movement phase], when an [ADEPTUS CUSTODES] unit from your army is selected to make an [ingress move].",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "Until the start of your next turn, each time an attack targets your unit, subtract 1 from the Hit roll, and your unit cannot be targeted by [snap shooting].",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Dread Host"
+        },
+        {
+          name: "Preternatural Rapidity",
+          detachment: "Dread Host",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase], just after an [ADEPTUS CUSTODES] unit from your army ends an [advance move].",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "That [advance move] does not prevent your unit from declaring a charge this turn.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Dread Host"
+        },
+        {
+          name: "Bearers Of His Light",
+          detachment: "Emissaries Imperatus",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when an [ADEPTUS CUSTODES] unit from your army is selected to fight.",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "Until the end of the phase, each time a model in your unit makes a melee attack, you can ignore any or all modifiers to the Hit roll and/or Wound roll.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Emissaries Imperatus"
+        },
+        {
+          name: "Slayers Of Nightmares",
+          detachment: "Emissaries Imperatus",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when an [ADEPTUS CUSTODES] unit from your army is selected to fight.",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "Until the end of the phase, each time a model in your unit makes a melee attack that targets a unit with a Toughness characteristic higher than that of your unit, add 1 to the Wound roll.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Emissaries Imperatus"
+        },
+        {
+          name: "Selfless Service",
+          detachment: "Emissaries Imperatus",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "End of your opponent\u2019s [Charge phase].",
+          target: 'One [ADEPTUS CUSTODES] unit from your army that is not within [Engagement Range] of one or more enemy units and is within 6" of one or more enemy units (excluding [VEHICLE] units other than [WALKER] units).',
+          effect: 'Your unit can declare a charge. If it does, any charge roll above 6 is treated as a 6, and it can target any enemy unit within 6".',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Emissaries Imperatus"
+        },
+        {
+          name: "In Auramite Clad",
+          detachment: "Emperor\u2019s Chosen",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your opponent\u2019s [Shooting phase] or [Fight phase], when an enemy unit targets one or more [ADEPTUS CUSTODES] units from your army (excluding [CUSTODIAN WARDENS] units).",
+          target: "One of those [ADEPTUS CUSTODES] units.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Emperor\u2019s Chosen"
+        },
+        {
+          name: "Superhuman Focus",
+          detachment: "Emperor\u2019s Chosen",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "End of any phase.",
+          target: "One [ADEPTUS CUSTODES] unit from your army that is not [readied].",
+          effect: "Your unit is [readied].",
+          restrictions: "You cannot select the same unit as the target of this Stratagem more than once per battle round.",
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Emperor\u2019s Chosen"
+        },
+        {
+          name: "Impenetrable Bastion",
+          detachment: "Emperor\u2019s Chosen",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "End of your [Movement phase].",
+          target: "One [ADEPTUS CUSTODES] unit from your army (excluding [MONSTER] and [VEHICLE] units).",
+          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Emperor\u2019s Chosen"
+        },
+        {
+          name: "Grim Responsibility",
+          detachment: "Shadowkeepers",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when an [ADEPTUS CUSTODES INFANTRY] unit from your army is selected to fight.",
+          target: "That [ADEPTUS CUSTODES INFANTRY] unit.",
+          effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [LETHAL HITS: CHARACTER/MONSTER] ability.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Shadowkeepers"
+        },
+        {
+          name: "No Escape",
+          detachment: "Shadowkeepers",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 2,
+          when: "Your opponent\u2019s [Movement phase], just after an enemy unit ends a [fall-back move].",
+          target: 'One [ADEPTUS CUSTODES INFANTRY] unit from your army that is not within [Engagement Range] of one or more enemy units and is within 6" of that enemy unit.',
+          effect: "Your unit can declare a charge, but it can only target enemy units that made a [fall-back move] this phase and are within maximum charge distance.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Shadowkeepers"
+        },
+        {
+          name: "Indomitable Guardians",
+          detachment: "Shadowkeepers",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your opponent\u2019s [Fight phase], just after an enemy unit has fought.",
+          target: "One [ADEPTUS CUSTODES] unit from your army that is within range of an objective marker and eligible to fight.",
+          effect: "Until the end of the phase, your unit has the [FIGHTS FIRST] ability and must be the next unit you select to fight.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Shadowkeepers"
+        },
+        {
+          name: "Inexorable",
+          detachment: "Solar Watch",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase], when an [ADEPTUS CUSTODES] unit from your army is selected to move.",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "Until the end of the turn, you can ignore any or all modifiers to the Move characteristic of models in your unit, to [advance rolls] made for it and to [charge rolls] made for it.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Solar Watch"
+        },
+        {
+          name: "At Spear\u2019s Length",
+          detachment: "Solar Watch",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase], when an [ADEPTUS CUSTODES] unit from your army is selected to make a [fall-back move].",
+          target: "That [ADEPTUS CUSTODES] unit.",
+          effect: "That [fall-back move] does not prevent your unit from being [eligible to shoot] this turn.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Solar Watch"
+        },
+        {
+          name: "Gravimetric Grenade",
+          detachment: "Solar Watch",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Start of your opponent\u2019s [Charge phase].",
+          target: "One [ADEPTUS CUSTODES] unit from your army that is not within [Engagement Range] of one or more enemy units.",
+          effect: 'Select one enemy unit within 12" of and visible to your unit. Until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll.',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Solar Watch"
+        },
+        {
+          name: "Emperor\u2019s Domain",
+          detachment: "Honoured Companions",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when a [TRUSTED SENTINEL] unit from your army is selected to make a [consolidation move].",
+          target: "That [TRUSTED SENTINEL] unit.",
+          effect: "Your unit can use the objective [consolidation mode], regardless of its Before Moving restrictions.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Honoured Companions"
+        },
+        {
+          name: "Avenge The Fallen",
+          detachment: "Honoured Companions",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when a [TRUSTED SENTINEL] unit from your army that is below its [Starting Strength] is selected to fight.",
+          target: "That [TRUSTED SENTINEL] unit.",
+          effect: "Until the end of the phase, add 2 to the Attacks characteristic of melee weapons equipped by models in your unit (excluding [CHARACTER] models).",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Honoured Companions"
+        },
+        {
+          name: "Swift As The Eagle",
+          detachment: "Honoured Companions",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: 'Your opponent\u2019s [Movement phase], just after an enemy unit ends a move within 8" of one or more [TRUSTED SENTINEL] units from your army.',
+          target: 'One [TRUSTED SENTINEL] unit from your army that is not within [Engagement Range] of one or more enemy units and is within 8" of that enemy unit.',
+          effect: 'Your unit can make a [Normal move] of up to D3+3".',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Honoured Companions"
+        },
+        {
+          name: "Honoured Interred",
+          detachment: "Might of the Moritoi",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase] or [Fight phase].",
+          target: "One [ADEPTUS CUSTODES DREADNOUGHT] unit from your army.",
+          effect: 'Until the end of the phase, while a friendly [ADEPTUS CUSTODES] unit is within 6" of your unit, models in that unit can re-roll Hit rolls of 1 when they make an attack.',
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Might of the Moritoi"
+        },
+        {
+          name: "Unceasing Onslaught",
+          detachment: "Might of the Moritoi",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase], just after an [ADEPTUS CUSTODES DREADNOUGHT] unit from your army ends an [advance move].",
+          target: "That [ADEPTUS CUSTODES DREADNOUGHT] unit.",
+          effect: "Until the end of the turn, ranged weapons equipped by models in your unit have the [ASSAULT] ability, and that [advance move] does not prevent your unit from declaring a charge.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Might of the Moritoi"
+        },
+        {
+          name: "Unstoppable Momentum",
+          detachment: "Might of the Moritoi",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Movement phase] or [Charge phase], when an [ADEPTUS CUSTODES DREADNOUGHT] unit from your army is selected to move or declares a charge.",
+          target: "That [ADEPTUS CUSTODES DREADNOUGHT] unit.",
+          effect: "Until the end of the turn, your unit has the [MOBILE] ability.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Might of the Moritoi"
+        },
+        {
+          name: "Gilded Champion",
+          detachment: "Auric Champions",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Any phase, just after an [ADEPTUS CUSTODES CHARACTER] model from your army has used an ability on its [datasheet] that states it can only be used \u2018once per battle\u2019.",
+          target: "That [ADEPTUS CUSTODES CHARACTER] model.",
+          effect: "Your model can use that \u2018once per battle\u2019 ability one additional time during the battle (but not in the same phase).",
+          restrictions: "You cannot use this [Stratagem] on the same [ADEPTUS CUSTODES CHARACTER] model more than once per battle.",
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Auric Champions"
+        },
+        {
+          name: "Duty Unto Death",
+          detachment: "Auric Champions",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when an enemy unit targets one or more [ADEPTUS CUSTODES] units from your army.",
+          target: "One of those [ADEPTUS CUSTODES] units.",
+          effect: "Until the end of the phase, each time a model in your unit is destroyed, if your unit has not been selected to fight this phase, roll one D6, adding 1 to the roll if that model is a [CHARACTER] model: on a 3+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), remove that model from the battlefield.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Auric Champions"
+        },
+        {
+          name: "Vigil Unending",
+          detachment: "Lions of the Emperor",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 2,
+          when: "Your opponent\u2019s [Shooting phase] or [Fight phase], when an enemy unit targets one or more [TERMINATOR] units from your army.",
+          target: "One of those [TERMINATOR] units.",
+          effect: "Attacks that target your unit have -1 Damage until that enemy unit has attacked.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Lions of the Emperor"
+        },
+        {
+          name: "Unleash The Lions",
+          detachment: "Lions of the Emperor",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Command phase].",
+          target: "One [ADEPTUS CUSTODES TERMINATOR] unit from your army that has two or more models and is on the battlefield.",
+          effect: "That unit is split into separate units, each containing one model. These new units each have a [Starting Strength] of 1.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Lions of the Emperor"
+        },
+        {
+          name: "Fury Of The Emperor",
+          detachment: "Lions of the Emperor",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Charge phase], when a [TERMINATOR] unit from your army that made an [ingress move] this turn is selected to declare a charge.",
+          target: "That [TERMINATOR] unit.",
+          effect: "Until the end of the phase, add 2 to charge rolls made for your unit.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Lions of the Emperor"
+        },
+        {
+          name: "Victory Before Death",
+          detachment: "Grav-Assault Force",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Any phase, just after a [GRAV-ASSAULT] unit from your army that was within range of an objective marker is destroyed.",
+          target: "That [GRAV-ASSAULT] unit.",
+          effect: "You can target your unit with this [Stratagem] even though it was just destroyed. Select one [objective] your unit was [controlling] that has no enemy units (excluding [AIRCRAFT]) within range. That objective is [secured].",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Grav-Assault Force"
+        },
+        {
+          name: "Advanced Stabilisers",
+          detachment: "Grav-Assault Force",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase], when a [GRAV-ASSAULT] unit from your army is selected to shoot.",
+          target: "That [GRAV-ASSAULT] unit.",
+          effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [ASSAULT] ability.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Grav-Assault Force"
+        },
+        {
+          name: "Inevitable Annihilation",
+          detachment: "Grav-Assault Force",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase], when a [GRAV-ASSAULT] unit from your army is selected to shoot.",
+          target: "That [GRAV-ASSAULT] unit.",
+          effect: "Until the end of the phase, each time a model in your unit makes a ranged attack, you can ignore any or all modifiers to the Ballistic Skill characteristic and to the Hit roll.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Grav-Assault Force"
+        },
+        {
+          name: "Anathema Blademastery",
+          detachment: "Null Maiden Vigil",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "[Fight phase], when a [VIGILATOR SQUAD] unit from your army is selected to fight.",
+          target: "That [VIGILATOR SQUAD] unit.",
+          effect: "Until the end of the phase, melee weapons equipped by models in your unit have your choice of either the [SUSTAINED HITS 1] or [LETHAL HITS] ability.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Null Maiden Vigil"
+        },
+        {
+          name: "Psy-Chaff Volley",
+          detachment: "Null Maiden Vigil",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase], just after a [PROSECUTOR SQUAD] unit from your army has shot.",
+          target: "That [PROSECUTOR SQUAD] unit.",
+          effect: "Select one enemy unit hit by one or more of those attacks. Until the end of the turn, that unit is prosecuted. Each time an attack targets a prosecuted unit, improve the Armour Penetration characteristic of that attack by 1.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Null Maiden Vigil"
+        },
+        {
+          name: "Purgation Sweep",
+          detachment: "Null Maiden Vigil",
+          faction: "Adeptus Custodes",
+          type: "",
+          cp: 1,
+          when: "Your [Shooting phase], when a [WITCHSEEKER SQUAD] unit from your army is selected to shoot.",
+          target: "That [WITCHSEEKER SQUAD] unit.",
+          effect: "Until the end of the phase, add 1 to the Attacks characteristic of [TORRENT] weapons equipped by models in your unit. If an attack targets a [PSYKER] or [Battle-shocked] unit, add 2 instead.",
+          restrictions: null,
+          file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
+          detachment_full: "Adeptus Custodes Null Maiden Vigil"
         }
       ];
     }

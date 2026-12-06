@@ -37,6 +37,9 @@ const EFFECTS = {
   "tempest's wrath": async (g, u, ab) => { const t = await pickEnemy(g, u, ab, 18, true); if (!t) return; t.flags.suppressed = { by: u.owner, ranged: false, src: ab.name }; await g.notify(`${ab.name}: ${t.name} queda suppressed hasta el inicio de tu próximo turno (sus ataques tienen −1 a impactar).`, u.owner); },
   'warpath': async (g, u, ab) => { const ops = /Lethal Hits/i.test(ab.text) ? [{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: 'melee', abil: 'PSYCHIC' }] : [{ k: 'atk.rr', scope: 'melee', what: 'wound', v: 1 }, { k: 'atk.abil', scope: 'melee', abil: 'PSYCHIC' }]; mk(g, u, ab.name, u, ops, 'phase'); await g.notify(`${ab.name}: los ataques cuerpo a cuerpo de ${u.name} ${/Lethal Hits/i.test(ab.text) ? 'tienen [LETHAL HITS] y [PSYCHIC]' : 'pueden repetir tiradas de herir de 1 y tienen [PSYCHIC]'} hasta el final de la fase.`, u.owner); },
   'da jump': async (g, u, ab) => { u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = false; U.alive(u).forEach(m => { if (!m.keywords.includes('DEEP STRIKE')) m.keywords.push('DEEP STRIKE'); }); await g.notify(`${ab.name}: ${u.name} pasa a Strategic Reserves y tiene Deep Strike.`, u.owner); },
+  'roar of mork': async (g, u, ab) => { const t = await pickEnemy(g, u, ab, 12, false); if (!t) return; if (U.unitHas(t, 'MONSTER') || U.unitHas(t, 'VEHICLE')) { await g.notify(`${ab.name}: ${t.name} es MONSTER/VEHICLE; no es un objetivo válido.`, u.owner); return; }
+    const mod = -Math.floor(U.alive(u).length / 10); await g.notify(`${ab.name}: ${t.name} hace una tirada de battle-shock${mod ? ' con ' + mod + ' (−1 por cada 10 modelos de ' + u.name + ')' : ' (sin modificador: ' + u.name + ' tiene menos de 10 modelos)'}.`, u.owner); const r = U.battleShockRoll(t, g.dice, mod); if (!r.success) await g.trigger('battleShockFailed', t); await g.notify(`${ab.name}: ${t.name} → ${r.roll} ${r.success ? 'superado' : 'fallado'}.`, t.owner); },
+  'visions of violence': async (g, u, ab) => { mk(g, u, ab.name, u, [{ k: 'unit.abil', abil: 'FIGHTS FIRST' }], 'phase'); await g.notify(`${ab.name}: ${u.name} tiene Fights First hasta el final de la fase.`, u.owner); },
   'beastscent': async (g, u, ab, ctx) => { const du = ctx && ctx.target; if (!du) return; mk(g, u, ab.name, du, [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { kw: ['MONSTER', 'VEHICLE'] } }], 'turn'); await g.notify(`${ab.name}: los ataques de ${du.name} contra MONSTER/VEHICLE tienen +1 a herir hasta el final del turno.`, u.owner); },
 };
 
@@ -56,6 +59,10 @@ function install(game) {
     let level = 0; const abs = [];
     for (const su of srcs) { const e = PL[String(su.name || '').toUpperCase()]; if (!e) continue; level = Math.max(level, e.level || 0);
       for (const [nm, d] of Object.entries(e.abilities || {})) abs.push({ name: nm, level: d.level, oncePerArmyRound: !!d.once, text: String(d.text || ''), key: nm.toLowerCase(), src: su }); }
+    if (level && srcs.some(su => { const k = U.unitKeywords(su); return k.has('ORKS') && k.has('PSYKER'); }) && (game.players[u.owner].detachments || [game.players[u.owner].detachment]).some(d => /^wurrband$/i.test(String(d || '')))) {
+      abs.push({ name: 'Roar of Mork', level: 1, oncePerArmyRound: false, text: 'In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nSelect one enemy unit (excluding MONSTER and VEHICLE units) within 12". That unit must take a battle-shock test, subtracting 1 from the roll for every 10 models in this unit.', key: 'roar of mork', src: srcs[0] },
+        { name: 'Visions of Violence', level: 1, oncePerArmyRound: false, text: 'In the Fight phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\nOn a 1, this unit is battle-shocked.\nUntil the end of the phase, this unit has Fights First.', key: 'visions of violence', src: srcs[0] }); }
+    if (level && u.enhancement && /^warphead$/i.test(String(u.enhancement.name))) level = Math.max(level, 2);
     if (!abs.length) continue; if (!level) { rep.skipped.push([u.name, 'sin psyker level']); continue; } rep.psykers.push([u.name, level]);
     const left = () => level - (used.get(u.id + ':' + game.round) || 0);
     const can = ab => u.location === 'battlefield' && U.alive(u).length && !u.battleShocked && ab.level <= left() && !(ab.oncePerArmyRound && army.has(u.owner + ':' + ab.key + ':' + game.round));
@@ -63,7 +70,8 @@ function install(game) {
       if (!can(ab)) return false;
       const yes = await g.ask('usePsychic', u.owner, { unit: u, ability: ab.name, level: ab.level, left: left(), text: ab.text }, () => false); if (!yes) return false;
       used.set(u.id + ':' + g.round, (used.get(u.id + ':' + g.round) || 0) + ab.level); if (ab.oncePerArmyRound) army.add(u.owner + ':' + ab.key + ':' + g.round);
-      const r = g.dice.d6(); await g.notify(`${ab.name} (psychic level ${ab.level}): tirada psíquica de ${u.name} = ${r}${r === 1 ? ' → la unidad queda en battle-shock' : ''}. Nivel psíquico usado esta ronda: ${level - left()}/${level}.`, u.owner);
+      let r = g.dice.d6(); if (r === 1 && u.enhancement && /^warphead$/i.test(String(u.enhancement.name))) { await g.notify(`Warphead: ${u.name} repite la tirada psíquica (1).`, u.owner); r = g.dice.d6(); }
+      await g.notify(`${ab.name} (psychic level ${ab.level}): tirada psíquica de ${u.name} = ${r}${r === 1 ? ' → la unidad queda en battle-shock' : ''}. Nivel psíquico usado esta ronda: ${level - left()}/${level}.`, u.owner);
       if (r === 1) u.battleShocked = true;
       const fn = EFFECTS[ab.key]; if (fn) await fn(g, u, ab, ctx); return true; };
     for (const ab of abs) {

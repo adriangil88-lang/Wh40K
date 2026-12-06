@@ -218,6 +218,8 @@ function condOk(game, c, target, model, w, attacker) {
   if (c.wAbil && !(w && require('./weapons').has(w, c.wAbil).length)) return false;
   if (c.wName && !(w && String(w.name || '').toLowerCase().includes(c.wName))) return false;
   if (c.noWAbil && w && require('./weapons').has(w, c.noWAbil).length) return false;
+  if (c.tgtTHigher && !(model && model.prof && U.alive(target).some(t => (t.prof.T || 0) > (model.prof.T || 0)))) return false;
+  if (c.tgtPsyOrShocked && !(U.unitKeywords(target).has('PSYKER') || target.battleShocked)) return false;
   if (c.embKw && !(attacker && (attacker.embarked || []).some(e => U.unitKeywords(e).has(c.embKw)))) return false;
   if (c.embarkedSelf && !(attacker && (attacker.embarked || []).length)) return false;
   if (c.notWep && w && c.notWep.test(String(w.name || ''))) return false;
@@ -706,8 +708,10 @@ function applyOps(game, eff) {
       else { u.flags.abils = u.flags.abils || []; u.flags.abils.push(A); eff.undo.push(() => { u.flags.abils = u.flags.abils.filter(x => x !== A); }); }
     }
     if (op.k === 'unit.advBonus') { const uk = U.unitKeywords(u); const n = op.alt && op.alt.kw.some(k => uk.has(k)) ? op.alt.n : op.n; u.flags.advBonus = n; eff.undo.push(() => { u.flags.advBonus = 0; }); }
-    if (op.k === 'unit.pileDist') { u.flags.pileDist = op.n; eff.undo.push(() => { u.flags.pileDist = 0; }); }
-    if (op.k === 'fightOnDeath') { u.flags.fightOnDeath = op.roll; if (op.shoot) u.flags.sofOnDeath = op.roll; if (op.meleeOnly) u.flags.fodMelee = true; if (op.vsRound) u.flags.fodRound = true; eff.undo.push(() => { u.flags.fodMelee = false; u.flags.sofOnDeath = undefined; u.flags.fightOnDeath = undefined; u.flags.fodRound = false; u.flags.fodMods = undefined; }); }
+    if (op.k === 'ready') { u.flags.readied = true; }
+    if (op.k === 'freeRr') { const prev = u.flags.freeRr; u.flags.freeRr = { hit: op.hit, wound: op.wound, dmg: op.dmg }; eff.undo.push(() => { u.flags.freeRr = prev || null; }); }
+    if (op.k === 'unit.pileDist') { u.flags.pileDist = op.expr && game.dice ? game.dice.expr(op.expr) : op.n; eff.undo.push(() => { u.flags.pileDist = 0; }); }
+    if (op.k === 'fightOnDeath') { u.flags.fightOnDeath = op.roll; if (op.modelKw) u.flags.fodModelKw = op.modelKw; if (op.shoot) u.flags.sofOnDeath = op.roll; if (op.meleeOnly) u.flags.fodMelee = true; if (op.vsRound) u.flags.fodRound = true; eff.undo.push(() => { u.flags.fodMelee = false; u.flags.sofOnDeath = undefined; u.flags.fightOnDeath = undefined; u.flags.fodRound = false; u.flags.fodMods = undefined; u.flags.fodModelKw = undefined; }); }
     if (op.k === 'fodRoll') { eff.undo.push(() => { u.flags.fodMods = undefined; }); }
     if (op.k === 'fodMod') { (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow }); }
     if (op.k === 'unit.detection') for (const m of u.models) { const old = m.mods.detectionRange; m.mods.detectionRange = (old ?? 15) + op.n; eff.undo.push(() => { m.mods.detectionRange = old; }); }
@@ -1300,6 +1304,19 @@ async function applyAsync(game, eff) {
       if (!at || !U.alive(at).length) await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);
       else { await game.notify(`${u.name} dispara con snap shooting, solo contra ${at.name}.`, p); await game.snapShoot(u, p, { onlyTarget: at }); }
     }
+    if (op.k === 'abilChoice') {
+      const c = await game.ask('chooseAbilityOption', p, { unit: u, ability: eff.stratagem, options: op.opts }, () => 0); const k = typeof c === 'number' ? c : op.opts.indexOf(c); const abil = op.opts[k >= 0 ? k : 0];
+      const e2 = { ops: [{ k: 'atk.abil', scope: op.scope, abil }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2);
+      await game.notify(`${eff.stratagem}: ${u.name} obtiene [${abil}] en sus ataques ${op.scope === 'melee' ? 'cuerpo a cuerpo' : 'a distancia'} hasta el final de la fase.`, p);
+    }
+    if (op.k === 'shieldHonour') {
+      const G = require('./geom');
+      for (const e of game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length)) {
+        const cond = { fn: (gg, a, m, tg) => tg !== u && m && U.alive(u).some(um => G.hdist(m, um) <= 1 + 1e-9) };
+        const e2 = { ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1, cond }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: -1, cond }], target: e, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2);
+      }
+      await game.notify(`${eff.stratagem}: los modelos enemigos en Engagement Range de ${u.name} que ataquen a otra unidad tienen −1 a impactar y −1 a herir hasta el final de la fase.`, p);
+    }
     if (op.k === 'dakkastorm') {
       const W = require('./weapons'), wps = U.alive(u).flatMap(m => m.weapons || []);
       const hit = [...(u.flags.hitUnits || [])].filter(t => t.owner !== p && U.alive(t).length && [...((u.flags.hitWeps && u.flags.hitWeps.get(t)) || [])].some(n => { const w = wps.find(x => String(x.name || '') === n); return !(w && W.has(w, 'INDIRECT FIRE').length); }));
@@ -1685,6 +1702,36 @@ add(/^your unit has \+(\d) Sv\.?$/i, m => [{ k: 'unit.stat', stat: 'Sv', n: -(+m
 add(/^until the end of the battle, that enemy unit is Afflicted\.?$/i, () => [{ k: 'state', name: 'afflicted', dur: 'battle', onSel: true, ops: [{ k: 'unit.flag', flag: 'afflictedForced' }] }]);
 add(/^that enemy unit is Afflicted until your unit has attacked\.?$/i, () => [{ k: 'state', name: 'afflicted', dur: 'attacker', onSel: true, ops: [{ k: 'unit.flag', flag: 'afflictedForced' }] }]);
 add(/^each Afflicted enemy unit within range of that objective marker must take a Battle-shock test\.?$/i, () => null);
+
+// ---- Codex Adeptus Custodes (11e, oct-2026): patrones de los textos del catálogo ----
+const addB = (re, f) => P.push([{ exec: s => re.exec(String(s).replace(/\[|\]/g, '')), test: s => re.test(String(s).replace(/\[|\]/g, '')) }, f]);
+const DUR = '(?:until the end of the (?:phase|turn),? )?';
+addB(/^your unit is readied\.?$/i, () => [{ k: 'ready' }]);
+addB(/^that fall-back move does not prevent your unit from being eligible to shoot or eligible to declare a charge this turn\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }]);
+addB(/^that fall-back move does not prevent your unit from being eligible to shoot this turn\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }]);
+addB(/^that advance move does not prevent your unit from declaring a charge this turn\.?$/i, () => [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }]);
+addB(/^until the end of the turn, ranged weapons equipped by models in your unit have the assault ability(?:, and| and) that advance move does not prevent your unit from declaring a charge\.?$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }]);
+addB(/^that pile-in move can be up to D3\+3"\.?$/i, () => [{ k: 'unit.pileDist', expr: 'D3+3' }]);
+addB(/^until the start of your next turn, each time an attack targets your unit, subtract 1 from the hit roll, and your unit cannot be targeted by snap shooting\.?$/i, () => [{ k: 'def.mod', stat: 'to hit', n: -1 }, { k: 'unit.flag', flag: 'noSnapTarget', val: true }]);
+addB(/^until the end of the phase, each time a model in your unit makes a melee attack, you can ignore any or all modifiers to the hit roll and\/or wound roll\.?$/i, () => [{ k: 'atk.ignoreMods', scope: 'melee', hit: true, wound: true }]);
+addB(/^until the end of the phase, each time a model in your unit makes a ranged attack, you can ignore any or all modifiers to the ballistic skill characteristic and to the hit roll\.?$/i, () => [{ k: 'atk.ignoreMods', scope: 'ranged', skill: true, hit: true }]);
+addB(/^until the end of the phase, each time a model in your unit makes a melee attack that targets a unit with a toughness characteristic higher than that of your unit, add 1 to the wound roll\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { tgtTHigher: true } }]);
+addB(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within 9", add 1 to the strength characteristic of that attack\.?$/i, () => [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: 9 } }]);
+addB(/^until the end of the phase, melee weapons equipped by models in your unit have the lethal hits: character\/monster ability\.?$/i, () => [{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS: CHARACTER/MONSTER' }]);
+addB(/^until the end of the phase, your unit has the fights first ability and must be the next unit you select to fight\.?$/i, () => [{ k: 'unit.abil', abil: 'FIGHTS FIRST' }, { k: 'fight.next' }]);
+addB(/^until the end of the turn, your unit has the mobile ability\.?$/i, () => [{ k: 'unit.abil', abil: 'MOBILE' }]);
+addB(/^until the end of the phase, add 2 to the attacks characteristic of melee weapons equipped by models in your unit \(excluding character models\)\.?$/i, () => [{ k: 'wep.A', scope: 'melee', n: 2, nFn: (g, u, m) => (m && (m.keywords || []).includes('CHARACTER')) ? 0 : 2 }]);
+addB(/^if an attack targets a psyker or battle-shocked unit, add 2 instead\.?$/i, () => [{ k: 'noop' }]);
+addB(/^until the end of the phase, add 1 to the attacks characteristic of torrent weapons equipped by models in your unit\.?$/i, () => [{ k: 'wep.A', scope: 'ranged', n: 1, has: 'TORRENT', nFn: (g, u, m, w, t) => (t && (U.unitKeywords(t).has('PSYKER') || t.battleShocked)) ? 2 : 1 }]);
+addB(/^until the end of the phase, when your unit shoots, you can re-roll one hit roll, one wound roll and one damage roll made for its ranged attacks\.?$/i, () => [{ k: 'freeRr', hit: 1, wound: 1, dmg: 1 }]);
+addB(/^until the end of the phase, models in your unit can re-roll hit rolls of 1 when they make an attack\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }]);
+addB(/^attacks that target your unit have -1 damage until that enemy unit has attacked\.?$/i, () => [{ k: 'def.dmg', n: -1 }]);
+addB(/^until the end of the phase, each time a model in your unit is destroyed, if your unit has not been selected to fight this phase, roll one d6, adding 1 to the roll if that model is a character model: on a 3\+, do not remove that model from the battlefield\.?$/i, () => [{ k: 'fodMod', n: 1, kw: 'CHARACTER' }, { k: 'fightOnDeath', roll: 3 }]);
+addB(/^when your unit has fought, or at the end of the phase \(whichever comes first\), remove that model from the battlefield\.?$/i, () => [{ k: 'noop' }]);
+addB(/^until the end of the phase, melee weapons equipped by models in your unit have your choice of either the sustained hits 1 or lethal hits ability\.?$/i, () => [{ k: 'abilChoice', scope: 'melee', opts: ['SUSTAINED HITS 1', 'LETHAL HITS'] }]);
+addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () => [{ k: 'selVisible', kws: [], dist: 12 }]);
+addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: 'sel.chargeMod', n: -1 }]);
+addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: 'shieldHonour' }]);
 
 module.exports = { returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 

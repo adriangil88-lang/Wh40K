@@ -797,6 +797,11 @@ const isHarl = u => U.unitKeywords(u).has('HARLEQUINS') || /^(TROUPE( MASTER)?|D
 RULES[norm('Fateful Performance')] = { install(game, p) { game.on('beforeChargeRoll', async (g, u, who) => { if (u.owner !== p || !isHarl(u)) return;
   await g.notify(`Acrobatic Onslaught: ${u.name} puede atravesar modelos enemigos en su movimiento de carga.`, p); mkEff(g, p, 'Acrobatic Onslaught', u, [{ k: 'unit.mtm', models: true }], 'phase'); }); } };
 RULES[norm('Runt Swarm')] = battleEff('Runt Swarm', u => kwHas(u, 'GRETCHIN'), [{ k: 'unit.flag', flag: 'actionAfterMove', val: true }]);
+
+// ---- Codex Orks (v1.2): Brute Bosses — 'Ard as Nails; Wurrband — Powers of da Waaagh! ----
+RULES[norm('Brute Bosses')] = battleEff('Brute Bosses', u => U.alive(u).some(m => (m.keywords || []).some(k => String(k).toUpperCase() === 'WARBOSS')), [{ k: 'fodMod', n: 1, flag: 'riledUp' }, { k: 'fightOnDeath', roll: 3, modelKw: 'WARBOSS' }]);
+RULES[norm('Wurrband')] = battleEff('Powers of da Waaagh!', u => { const k = U.unitKeywords(u); return k.has('ORKS') && k.has('PSYKER'); },
+  [{ k: 'atk.mod', scope: 'all', stat: 's', n: 1, cond: { wAbil: 'PSYCHIC' }, nFn: (g, att) => 1 + Math.floor((U.alive(att).length + (att.embarked || []).reduce((s, e) => s + U.alive(e).length, 0)) / 5) }]);
 RULES[norm('Hand of the Dynasty')] = battleEff('Hand of the Dynasty', u => kwHas(u, 'IMMORTALS') || kwHas(u, 'NECRON WARRIORS'), [{ k: 'unit.flag', flag: 'actionAfterAdvance', val: true }]);
 // ---- Lords of the Forge: Baffling Data Screed (War-Form Mantles) ----
 RULES[norm('Lords of the Forge')] = { install(game, p) { let used = new Set(), turn = -1;
@@ -1140,12 +1145,88 @@ const ENH_BESP = [
       if (k === 1) { const eff = []; const on = async (g3, su) => { if (su !== u) return; for (const e of g3.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length)) eff.push(mkEff(g3, p, 'Rite of Revelation', e, [{ k: 'unit.detection', n: 6 }], 'phase')); }; const off = async (g3, su) => { if (su !== u) return; for (const e of eff.splice(0)) { for (const f of (e.undo || []).splice(0)) { try { f(); } catch (x) {} } g3.activeEffects = (g3.activeEffects || []).filter(z => z !== e); } }; gg.on('unitSelectedToShoot', on); gg.on('unitAttacksDone', off); await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[0]} durante esta fase.`, p); return; }
       const ops = [null, [{ k: 'unit.flag', flag: 'bsAuto', val: true }], [{ k: 'unit.stat', stat: 'M', n: 1 }], [{ k: 'atk.mod', scope: 'all', stat: 's', n: 1 }], [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' }]][k - 1];
       mkEff(gg, p, 'Hagiomnifex: ' + OPT[k - 1], u, ops, 'phase'); await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[k - 1]} hasta el final de la fase.`, p); }); return { ops: [] }; }],
+  // ---- Codex Orks: Wurrband / Brute Bosses (v1.2) ----
+  [/^da krunch$/i, (g, u, en, bm) => { bm.weapons = (bm.weapons || []).concat([{ name: 'Da Krunch', range: 24, A: '3', skill: 4, S: '5', AP: -1, D: '1', abilities: ['BLAST 3', 'HAZARDOUS', 'LETHAL HITS', 'PSYCHIC'], melee: false }]); return { ops: [] }; }, 'WURRBAND'],
+  [/^'eadbanger$/i, (g, u, en, bm) => { bm.weapons = (bm.weapons || []).concat([{ name: '’Eadbanger', range: 24, A: '2', skill: 4, S: '6', AP: -3, D: '3', abilities: ['HAZARDOUS', 'PRECISION', 'PSYCHIC'], melee: false }]); return { ops: [] }; }, 'WURRBAND'],
+  [/^warphead$/i, (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.deadlyDemise = 'D6'; bm.deadlyDemise = 'D6'; u.flags.warphead = true; return { ops: [] }; }, 'WURRBAND'],
+  [/^brutal but kunnin'?$/i, (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, onlyModel: bm }] }), 'BRUTE BOSSES'],
+  [/^proper killy$/i, (g, u, en, bm) => ({ ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, onlyModel: bm }] }), 'BRUTE BOSSES'],
+  [/^da gobshot thunderbuss$/i, (g, u, en, bm) => { bm.weapons = (bm.weapons || []).concat([{ name: 'Da Gobshot Thunderbuss', range: 24, A: '6', skill: 4, S: '7', AP: -2, D: '2', abilities: ['LETHAL HITS: -MONSTER/-VEHICLE', 'RAPID FIRE 6'], melee: false }]); return { ops: [] }; }, 'BRUTE BOSSES'],
+  [/^blitzboss$/i, (g, u) => { let eff = null, tgt = null; const drop = () => { if (eff) { endEff(eff); g.activeEffects = (g.activeEffects || []).filter(e => e !== eff); } eff = null; tgt = null; };
+    const refresh = async () => { const t = U.alive(u).length && u.location === 'embarked' ? u.embarkedIn : null; const ok = t && !U.unitKeywords(t).has('WALKER') && U.unitKeywords(t).has('TRANSPORT'); if (ok && t === tgt) return; drop(); if (!ok) return; tgt = t; eff = mkEff(g, u.owner, 'Blitzboss', t, [{ k: 'unit.stat', stat: 'M', n: 2 }, { k: 'unit.inv', x: 5 }], 'battle'); };
+    for (const ev of ['startOfPhase', 'unitEmbarked', 'unitDisembarked', 'unitMoved']) g.on(ev, refresh); return { ops: [] }; }, 'BRUTE BOSSES'],
+  [/^surly as a squiggoth$/i, (g, u, en, bm) => { let used = false, pend = null;
+    if (!U.unitKeywords(u).has('INFANTRY')) return { ops: [] };
+    g.on('modelDestroyed', async (gg, m) => { if (m !== bm || used || pend) return; pend = { x: m.x, y: m.y, z: m.z }; });
+    g.on('endOfPhase', async gg => { if (!pend || used) return; const at = pend; pend = null; used = true; const r = gg.dice.d6(); await gg.notify(`${en.name}: tirada ${r} (necesita 2+) para que ${u.name} vuelva con 3 heridas.`, u.owner); if (r < 2) return;
+      bm.destroyed = false; bm.wounds = 3; bm.onBattlefield = true; bm.pendingRemoval = false; bm.x = at.x; bm.y = at.y; bm.z = at.z; u.destroyed = false; if (u.location !== 'battlefield') u.location = 'battlefield';
+      for (let rad = 0; rad <= 12 && gg.engagedWith(u).length; rad += 0.5) for (let a = 0; a < 16 && gg.engagedWith(u).length; a++) { bm.x = at.x + rad * Math.cos(a * Math.PI / 8); bm.y = at.y + rad * Math.sin(a * Math.PI / 8); }
+      await gg.notify(`${en.name}: ${u.name} vuelve a la batalla con 3 heridas, sin estar enzarzado.`, u.owner); }); return { ops: [] }; }, 'BRUTE BOSSES'],
+  [/^morgog'?s finkin'? cap$/i, (g, u) => { let used = false; g.on('endOfMovement', async (gg, p) => { if (used || p === u.owner || u.location !== 'battlefield' || !U.alive(u).length || gg.engagedWith(u).length) return;
+      const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Morgog’s Finkin’ Cap', options: ['No usar', 'Mover D6" (normal move)'] }, () => 0); if (!(a === 1 || a === 'Mover D6" (normal move)')) return; used = true;
+      let d = gg.dice.d6(); if (u.flags.riledUp) { const k = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Morgog’s Finkin’ Cap (riled up: repetir)', options: ['Mantener ' + d, 'Repetir la tirada'] }, () => (d <= 3 ? 1 : 0)); if (k === 1 || k === 'Repetir la tirada') { d = gg.dice.d6(); } }
+      await gg.notify(`Morgog’s Finkin’ Cap: ${u.name} hace un movimiento normal de hasta ${d}".`, u.owner); await gg.runMove(u, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); }); return { ops: [] }; }, 'BRUTE BOSSES'],
 ];
-async function installEnhBesp(game, u, en, bm) { for (const [re, f] of ENH_BESP) if (re.test(String(en.name).replace(/’/g, "'"))) return await f(game, u, en, bm); return null; }
+// ---- Codex Adeptus Custodes (oct-2026) ----
+(() => {
+  const CK = 'ADEPTUS CUSTODES', own = (g, p) => g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length);
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+  const wpn = (bm, w) => { bm.weapons = (bm.weapons || []).concat([w]); };
+  add(/^bane of abominations$/i, 'GUARDIANS OF THE THRONE', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { kw: ['CHARACTER', 'MONSTER', 'VEHICLE'] }, onlyModel: bm }] }));
+  add(/^emperor's light$/i, 'GUARDIANS OF THE THRONE', (g, u, en, bm) => { wpn(bm, { name: 'Emperor’s Light', range: 'Melee', A: '3', skill: 2, S: '5', AP: -2, D: '2', abilities: ['EXTRA ATTACKS'], melee: true }); return { ops: [] }; });
+  add(/^castellan's mark$/i, 'GUARDIANS OF THE THRONE', (g, u) => { let done = false; g.on('redeploy', async (gg, p) => { if (p !== u.owner || done) return; done = true;
+    await gg.notify(`Castellan’s Mark: puedes redesplegar hasta 3 unidades ADEPTUS CUSTODES (que no sean la del portador) en Reservas estratégicas, sin importar cuántas haya ya.`, p);
+    for (let i = 0; i < 3; i++) { const el = own(gg, p).filter(x => x !== u && U.unitHas(x, CK)); if (!el.length) break; const opts = ['No redesplegar más', ...el.map(x => x.name + ' #' + x.id)];
+      const c = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Castellan’s Mark', options: opts }, () => 0); const k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) break;
+      const t = el[k - 1]; t.location = 'reserves'; U.alive(t).forEach(m => { m.onBattlefield = false; }); await gg.notify(`Castellan’s Mark: ${t.name} pasa a Reservas estratégicas.`, p); } }); return { ops: [] }; });
+  add(/^eagle's eye$/i, 'GUARDIANS OF THE THRONE', (g, u, en, bm) => { bm.prof.W += 1; bm.wounds += 1; u.enhancement.pending = true; return { ops: [] }; });   // pendiente: invulnerable 3+ una vez por batalla al asignar un ataque
+  add(/^not a shell wasted$/i, 'AQUILAN SHIELD', () => ({ ops: [{ k: 'wep.A', scope: 'ranged', n: 1 }] }));
+  add(/^pareldor.?s caducatrix$/i, 'AQUILAN SHIELD', (g, u, en, bm) => { let used = false; g.on('startOfPhase', async gg => { if (used || !U.alive(u).length || u.location !== 'battlefield' || !(bm.prof.W > bm.wounds)) return;
+    const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Pareldor’s Caducatrix', options: ['No usar', 'Recuperar D3+3 heridas (una vez por batalla)'] }, () => 0); if (!(a === 1 || typeof a === 'string' && a !== 'No usar')) return; used = true;
+    const n = gg.dice.expr('D3') + 3, b = bm.wounds; bm.wounds = Math.min(bm.prof.W, bm.wounds + n); await gg.notify(`Pareldor’s Caducatrix: ${u.name} recupera ${bm.wounds - b} heridas (tirada D3+3 = ${n}).`, u.owner); }); return { ops: [] }; });
+  add(/^flawless bladework$/i, 'DREAD HOST', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1', onlyModel: bm }] }));
+  add(/^auric exemplar$/i, 'DREAD HOST', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'CLEAVE 1', onlyModel: bm }] }));
+  add(/^edge of the blade$/i, 'EMISSARIES IMPERATUS', (g, u, en, bm) => { const cond = { fn: (gg, a) => !!(gg.tf(a) && gg.tf(a).charged) }; return { ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, onlyModel: bm, cond }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, onlyModel: bm, cond }] }; });
+  add(/^auriferous orb$/i, 'EMISSARIES IMPERATUS', (g, u, en, bm) => { wpn(bm, { name: 'Auriferous Orb', range: 12, A: '3', skill: 2, S: '1', AP: 0, D: '1', abilities: ['ANTI-NON-MONSTER/VEHICLE 2+', 'BLINDING LIGHT', 'DEVASTATING WOUNDS'], melee: false });
+    g.on('afterShooting', async (gg, su) => { if (su !== u || !U.alive(u).length) return; const hw = su.flags.hitWeps; const tg = [...(su.flags.hitUnits || [])].filter(t => t.owner !== u.owner && U.alive(t).length && hw && hw.get(t) && [...hw.get(t)].includes('Auriferous Orb')); if (!tg.length) return;
+      const t = tg.length === 1 ? tg[0] : await gg.ask('selectEnemyUnit', u.owner, { units: tg, reason: 'Blinding Light' }, () => tg[0]); const tt = tg.includes(t) ? t : tg[0]; mkEff(gg, u.owner, 'Blinding Light', tt, [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1 }], 'nextCommand'); await gg.notify(`Blinding Light: ${tt.name} tiene −1 a impactar hasta el inicio de tu próximo turno.`, u.owner); }); return { ops: [] }; });
+  add(/^from the hall of armouries$/i, "EMPEROR’S CHOSEN", (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'DEVASTATING WOUNDS', onlyModel: bm }] }));
+  add(/^radiant mantle$/i, "EMPEROR’S CHOSEN", () => ({ ops: [{ k: 'def.mod', stat: 'to hit', n: -1 }] }));
+  add(/^unstoppable destroyer$/i, 'SHADOWKEEPERS', () => ({ ops: [{ k: 'unit.pileDist', n: 4 }, { k: 'unit.consolDist', n: 4 }] }));
+  add(/^genalchemic warding$/i, 'SHADOWKEEPERS', (g, u, en, bm) => ({ ops: [{ k: 'unit.fnp', x: 5, vs: 'all', models: [bm] }] }));
+  add(/^sally forth$/i, 'SOLAR WATCH', (g, u) => { g.on('startOfCharge', async (gg, p) => { if (p !== u.owner || !U.alive(u).length || u.location !== 'battlefield') return;
+      const el = own(gg, p).filter(x => x !== u && U.unitHas(x, CK) && U.unitHas(x, 'INFANTRY') && U.alive(x).some(m => U.alive(u).some(b => G.hdist(m, b) <= 6 + 1e-9))); if (!el.length) return;
+      const opts = ['No usar', ...el.map(x => x.name + ' #' + x.id)]; const c = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Sally Forth', options: opts }, () => 0); const k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) return;
+      mkEff(gg, p, 'Sally Forth', el[k - 1], [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], 'turn'); await gg.notify(`Sally Forth: el avance de ${el[k - 1].name} no le impide declarar una carga este turno.`, p); }); return { ops: [] }; });
+  add(/^auric eagle$/i, 'SOLAR WATCH', () => ({ ops: [{ k: 'unit.advRollBonus', n: 1 }, { k: 'unit.chargeMod', n: 1 }] }));
+  add(/^arae-shrike$/i, 'HONOURED COMPANIONS', () => ({ ops: [{ k: 'unit.noEnemySetup', n: 12 }] }));
+  add(/^celeritous sentries$/i, 'HONOURED COMPANIONS', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // descuento de 1 CP en Heroic Intervention: pendiente
+  add(/^memento moritoi$/i, 'MIGHT OF THE MORITOI', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: bm }, { k: 'atk.mod', scope: 'melee', stat: 's', n: 1, onlyModel: bm }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, onlyModel: bm }] }));
+  add(/^augury uplink$/i, 'MIGHT OF THE MORITOI', (g, u, en, bm) => ({ ops: [{ k: 'unit.fnp', x: 5, vs: 'all', models: [bm] }] }));
+  add(/^shroud of the hidden blade$/i, 'AURIC CHAMPIONS', (g, u, en, bm) => { for (const k of ['STEALTH', 'LONE OPERATIVE']) if (!(bm.keywords || []).includes(k)) bm.keywords.push(k); return { ops: [] }; });
+  add(/^inspirational exemplar$/i, 'AURIC CHAMPIONS', (g, u) => { const used = {}; g.on('startOfPhase', async gg => { const p = u.owner; if (used[gg.round] || !U.alive(u).length || u.location !== 'battlefield') return;
+      const c = own(gg, p).filter(x => x.battleShocked && U.unitHas(x, CK) && U.alive(x).some(m => U.alive(u).some(b => G.hdist(m, b) <= 9 + 1e-9))); if (!c.length) return;
+      const opts = ['No usar', ...c.map(x => x.name + ' #' + x.id)]; const a = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Inspirational Exemplar', options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (!(k > 0)) return;
+      used[gg.round] = true; c[k - 1].battleShocked = false; await gg.notify(`Inspirational Exemplar: ${c[k - 1].name} deja de estar en battle-shock.`, p); }); return { ops: [] }; });
+  add(/^lightning descent$/i, 'LIONS OF THE EMPEROR', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // ingress en la primera fase de Movimiento: pendiente
+  add(/^leonine ferocity$/i, 'LIONS OF THE EMPEROR', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // descuento de 1 CP en Rapid Ingress: pendiente
+  add(/^anti-gravitic mobility$/i, 'GRAV-ASSAULT FORCE', () => ({ ops: [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }] }));
+  add(/^combat deployment$/i, 'GRAV-ASSAULT FORCE', (g, u) => { g.on('unitSelectedToDisembark', async (gg, du, p) => { if (du.embarkedIn !== u || p !== u.owner || !U.unitHas(du, CK)) return; mkEff(gg, p, 'Combat Deployment', du, [{ k: 'unit.rrCharge' }, { k: 'unit.flag', flag: 'noSnapTarget', val: true }], 'turn'); await gg.notify(`Combat Deployment: ${du.name} puede repetir tiradas de carga y no puede ser objetivo de snap shooting este turno.`, p); }); return { ops: [] }; });
+  add(/^oblivion knight$/i, 'NULL MAIDEN VIGIL', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, onlyModel: bm }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { tgtPsyOrShocked: true }, onlyModel: bm }] }));
+  add(/^huntress.? eye$/i, 'NULL MAIDEN VIGIL', (g, u) => { g.on('startOfMovement', async (gg, p) => { if (p !== u.owner || !U.alive(u).length || u.location !== 'battlefield') return;
+      const T = require('./terrain'), env = gg.env && gg.env(); const c = gg.enemies(p).filter(e => U.alive(e).length && U.alive(e).some(m => U.alive(u).some(b => G.hdist(m, b) <= 12 + 1e-9 && (!env || T.visible(b, m, env))))); if (!c.length) return;
+      const opts = ['No usar', ...c.map(x => x.name + ' #' + x.id)]; const a = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Huntress’ Eye', options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (!(k > 0)) return;
+      const t = c[k - 1]; const r = U.battleShockRoll(t, gg.dice, -1); if (!r.success) await gg.trigger('battleShockFailed', t); await gg.notify(`Huntress’ Eye: ${t.name} hace battle-shock con −1: ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, t.owner); }); return { ops: [] }; });
+  // Superior Creation = misma mecánica que Surly as a Squiggoth (3 heridas, 2+, una vez por batalla)
+  const sur = ENH_BESP.find(e => e[2] === 'BRUTE BOSSES' && e[0].test('surly as a squiggoth'))[1];
+  add(/^superior creation$/i, 'AURIC CHAMPIONS', (g, u, en, bm) => sur(g, u, en, bm));
+})();
+const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
+async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {
   for (const u of game.units) if (u.enhancement && !u._enhDone) {
     const en = findEnhancement(u.enhancement.detachment, u.enhancement.name); if (!en) continue; u._enhDone = true;
-    if (ENH_BESP.some(([re]) => re.test(String(en.name).replace(/’/g, "'")))) { game._enhPending = (game._enhPending || []).concat([[u, en]]); const bm0 = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; const pr = installEnhBesp(game, u, en, bm0).then(r => { if (r && r.ops && r.ops.length) { const eff = { ops: r.ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); } }); (game._enhPromises ||= []).push(pr); continue; }
+    if (bespFor(u, en)) { game._enhPending = (game._enhPending || []).concat([[u, en]]); const bm0 = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; const pr = installEnhBesp(game, u, en, bm0).then(r => { if (r && r.ops && r.ops.length) { const eff = { ops: r.ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); } }); (game._enhPromises ||= []).push(pr); continue; }
     const r = parseEnhancement(en.text); if (!r.ops.length) { u.enhancement.pending = true; continue; }
     const bm = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0];
     const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
