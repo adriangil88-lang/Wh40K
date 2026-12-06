@@ -20,3 +20,10 @@ const bt=R.makeUnit(db,'BLOODTHIRSTER',{owner:0});const en=R.makeUnit(db,'INTERC
 const g=new Game({units:[bt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
 [bt,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});const n0=(g.activeEffects||[]).length;UA.install(g);
 assert((g.activeEffects||[]).some(e=>e.stratagem==='Daemon Lord of Khorne'),'aura Bloodthirster instalada');console.log('abil_c ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote D: Fury of the Machine Spirit / Tactical Precision instaladas
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const lc=R.makeUnit(db,'LAND RAIDER CRUSADER',{owner:0}),lt=R.makeUnit(db,'LIEUTENANT',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[lc,lt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[lc,lt,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);assert(ef('Fury of the Machine Spirit'),'Fury');assert(ef('Tactical Precision'),'Tactical Precision');
+console.log('abil_d ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

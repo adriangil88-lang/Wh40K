@@ -84,3 +84,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote C)
 - Auras "mientras una unidad amiga [KW] esté a Z" de este modelo, cada ataque cuerpo a cuerpo/a distancia suma +1 a impactar/herir" (p. ej. Daemon Lord of Khorne del Bloodthirster): efecto dinámico por unidad amiga con comprobación de distancia en cada ataque. Test: lote_abil_a.test.js (comprueba la instalación, no el cálculo de dados).
+
+### Habilidades de ficha pendientes (lote D)
+- "Los ataques de esta unidad [a distancia/cuerpo a cuerpo] (que apuntan a una unidad a ≤N") tienen [Lethal Hits | Devastating Wounds | Sustained Hits 1] (: non-MONSTER/VEHICLE)": Fury/Wrath of the Machine Spirit, Tactical Precision. Condición por distancia desde cualquier modelo de la unidad al objetivo y por palabras clave del objetivo. Test: lote_abil_a.test.js (comprueba instalación, no tiradas).

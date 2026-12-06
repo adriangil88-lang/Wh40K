@@ -2514,6 +2514,20 @@ ${rows.join("\n")}`, player);
         if (/^each time you target the bearer['’]s unit with a stratagem, roll one d6, adding 1 to the result if there are one or more friendly officer models within 6["”]: on a 5\+, you gain 1cp\.?$/i.test(tn) || /^while this model is leading a unit, it can embark within any transport that its bodyguard unit can embark within\.?$/i.test(tn)) return true;
         if (/^(covering fire|backroom deals|vox-net|pouncing leap|shock charge)$/i.test(String(a.name).trim()) && /fire overwatch stratagem|infiltrators ability|issue an order|heroic intervention stratagem|crushing impact stratagem/i.test(tn)) return true;
         {
+          const yl = /^this unit['’]s (ranged |melee )?attacks(?: that target a unit within (\d+)["”] of this unit)? have \[(lethal hits|devastating wounds|sustained hits 1)(?:: (non-monster\/vehicle))?\]\.?$/i.exec(tn);
+          if (yl) {
+            const G9 = require_geom();
+            const rad = yl[2] ? +yl[2] : null, sc = yl[1] ? yl[1].trim().toLowerCase() : "all";
+            const cond = {};
+            if (yl[4]) cond.notKw = ["MONSTER", "VEHICLE"];
+            if (rad != null) cond.fn = (g, att, mod, tg) => U.alive(u).some((um) => U.alive(tg).some((tm) => G9.hdist(um, tm) <= rad + 1e-9));
+            const eff = { ops: [{ k: "atk.abil", scope: sc === "ranged" || sc === "melee" ? sc : "all", abil: yl[3].toUpperCase(), cond }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+            return true;
+          }
+        }
+        {
           const yb = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, each time a model in that unit makes (?:a|an) (melee|ranged) attack, add 1 to the (hit|wound) roll\.?$/i.exec(tn.replace(/’/g, "'"));
           if (yb) {
             const kw = yb[1].toUpperCase(), rad = +yb[2], sc = yb[3].toLowerCase(), st = yb[4].toLowerCase() === "hit" ? "to hit" : "to wound";
