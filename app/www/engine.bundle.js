@@ -1063,6 +1063,7 @@ ${rows.join("\n")}`, player);
         let m;
         if (m = /^ANTI-([A-Z \-]+?) (\d)\+$/.exec(s)) return { name: "ANTI", x: m[1].trim(), y: +m[2], kw };
         if (m = /^SUSTAINED HITS D3$/.exec(s)) return { name: "SUSTAINED HITS", x: "D3", kw };
+        if (m = /^RAPID FIRE A$/.exec(s)) return { name: "RAPID FIRE", x: "A", kw };
         if (m = /^(RAPID FIRE|SUSTAINED HITS|MELTA|CLEAVE|BLAST) ?(\d+)?$/.exec(s)) return { name: m[1], x: m[2] ? +m[2] : m[1] === "BLAST" ? 1 : 1, kw };
         if (s === "PISTOL") s = "CLOSE-QUARTERS";
         return { name: s, kw };
@@ -1408,6 +1409,14 @@ ${rows.join("\n")}`, player);
         if (c.tgtObjNotMine && !(attacker && (game.scenario.objectives || []).some((o) => o.controller !== attacker.owner && U.alive(target).some((m) => T.inRange(m, o, game.scenario))))) return false;
         if (c.selfObjMine && !(attacker && (game.scenario.objectives || []).some((o) => o.controller === attacker.owner && U.alive(attacker).some((m) => T.inRange(m, o, game.scenario))))) return false;
         if (c.tgtObj && !(game.inObjectiveRange && game.inObjectiveRange(target))) return false;
+        if (c.lootEither) {
+          const lo = game._loot && attacker && game._loot[attacker.owner];
+          if (!(lo && (U.alive(attacker).some((m) => T.inRange(m, lo, game.scenario)) || U.alive(target).some((m) => T.inRange(m, lo, game.scenario))))) return false;
+        }
+        if (c.lootTgt) {
+          const lo = game._loot && attacker && game._loot[attacker.owner];
+          if (!(lo && U.alive(target).some((m) => T.inRange(m, lo, game.scenario)))) return false;
+        }
         if (c.objEither && !(game.inObjectiveRange && (attacker && game.inObjectiveRange(attacker) || game.inObjectiveRange(target)))) return false;
         if (c.vis && model && game.env && !U.alive(target).some((tt) => T.visible(model, tt, game.env()))) return false;
         if (c.within != null) {
@@ -1736,6 +1745,14 @@ ${rows.join("\n")}`, player);
       add(new RegExp("^" + UPX + String.raw`(?:models in )?your unit has the \[?feel no pain (\d)\+\]? ability against \[?psychic\]? attacks? and mortal wounds\.?$`, "i"), (m) => [{ k: "unit.fnp", x: +m[1], vs: "psychic" }, { k: "unit.fnp", x: +m[1], vs: "mortal" }]);
       add(new RegExp("^" + UPX + String.raw`models in your unit have the \[?feel no pain (\d)\+\]? ability against \[?psychic\]? attacks? and mortal wounds\.?$`, "i"), (m) => [{ k: "unit.fnp", x: +m[1], vs: "psychic" }, { k: "unit.fnp", x: +m[1], vs: "mortal" }]);
       add(new RegExp("^" + UPX + String.raw`models in your unit have the benefit of cover\.?$`, "i"), () => [{ k: "unit.flag", flag: "benefitCover" }]);
+      add(/^until the end of the phase, melee weapons equipped by models in your unit have the \[?lance\]? ability and, if your unit made a \[?charge move\]? this turn, until the end of the phase, add 1 to the damage characteristic of those weapons\.?$/i, () => [{ k: "atk.abil", scope: "melee", abil: "LANCE" }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, cond: { charged: true } }]);
+      add(/^until the end of the phase, your unit has the \[?benefit of cover\]?\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
+      add(/^until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it \[?fell back\]? or \[?advanced\]? \(unless it used its turbo this turn\)\.?$/i, () => [{ k: "unit.elig", do: "shoot and declare a charge", after: "fellback" }, { k: "unit.elig", do: "shoot and declare a charge", after: "advanced", noTurbo: true }]);
+      add(/^until the end of the phase, ranged weapons equipped by models in your unit \(excluding \[?torrent\]? weapons\) have the (\[?anti-[a-z\-]+ \d\+\]?) and (\[?anti-[a-z\-]+ \d\+\]?) abilities\.?$/i, (m) => [m[1], m[2]].map((a) => ({ k: "atk.abil", scope: "ranged", abil: a.replace(/[\[\]]/g, "").toUpperCase(), cond: { noWAbil: "TORRENT" } })));
+      add(/^your unit[’']s ranged attacks \(excluding attacks made by weapons selected with \[?firing deck\]?\) have \[?rapid fire x\]?, where x is that attack[’']s a\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE A", cond: { noWAbil: "FIRING DECK" } }]);
+      add(/^until the end of the phase, each time a model in your unit targets an \[?infantry\]? unit with a ranged weapon, that weapon has the \[?blast\]? ability\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "BLAST", cond: { kw: ["INFANTRY"] } }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit within range of the loot objective, you can re-roll the \[?wound roll\]?\.?$/i, () => [{ k: "atk.rr", what: "wound", v: "all", scope: "all", cond: { lootTgt: true } }]);
+      add(/^until the start of your next command phase, the \[?waaagh!?\]? is active for your unit, even if you have already called a waaagh! this battle\.?$/i, () => [{ k: "unit.flag", flag: "riledUp" }]);
       add(new RegExp("^" + UPX + String.raw`each time an attack is allocated to your unit, halve the damage characteristic of that attack\.?$`, "i"), () => [{ k: "def.dmgHalve" }]);
       add(new RegExp("^" + UPX + String.raw`each time your unit advances, do not make an advance roll for it\. instead, until the end of the phase, add (\d)" to the move characteristic of your unit\.?$`, "i"), (m) => [{ k: "unit.noAdvRoll" }, { k: "unit.stat", stat: "M", n: +m[1] }]);
       add(/^until the end of the phase, each time a model in an? \[?emperor['’]s children character\]? unit from your army that is not your army['’]s favoured champions makes an attack, add 1 to the strength characteristic of that attack\.?$/i, () => [{ k: "ecJealous" }]);
@@ -2455,12 +2472,12 @@ ${rows.join("\n")}`, player);
         o._eff = e;
         return o;
       }));
-      function grantedAbilities(game, unit, melee, model) {
+      function grantedAbilities(game, unit, melee, model, w, tgt) {
         const W = require_weapons(), out = [];
         for (const op of effectsOn(game, unit, "atk.abil")) {
           if (op.nonChar && model && (model.keywords || []).includes("CHARACTER")) continue;
-          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond || op.self || op.selfKw && !(model && (model.keywords || []).includes(op.selfKw)) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
-          out.push(W.parseAbility(op.abil));
+          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && (model.keywords || []).includes(op.selfKw)) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
+          out.push(op.abil === "RAPID FIRE +1" ? { name: "RAPID FIRE", x: 1, plus: true, kw: null } : W.parseAbility(op.abil));
         }
         return out;
       }
@@ -10985,6 +11002,139 @@ This unit's melee attacks have [Lance].`,
               text: "This model\u2019s melee attacks have +2 A."
             }
           ]
+        },
+        {
+          file: "faction_pack_orks_v1.0.pdf",
+          header: "ORKS \u2014 DETACHMENT",
+          name: "Rollin\u2019 Deff",
+          rule: "Thundering Wagons\n[] Friendly [BATTLEWAGON] / [HUNTA RIG] / [KILL RIG] units have [WAGON].\nFriendly [WAGON] units can re-roll [charge rolls].\nWhen a friendly [WAGON] unit is selected to make an [advance move], that unit can change advance rolls to a 6.\nThis detachment has the WAGONS tag and cannot be taken with another WAGONS detachment.",
+          errata: null,
+          enh_raw: "Boarding Ramps 10 pts\n[WAGON] unit only.\nWhen a unit embarked within this unit is selected to make a [disembark move], that unit has +1 to [charge rolls] until the end of the turn.\nTargetin\u2019 Gizmos 15 pts\n[WAGON] unit only.\nWhile a [BIG MEK] model is embarked within this unit: This unit\u2019s ranged attacks have [IGNORES COVER]. If the Waaagh! is active for this unit, this unit\u2019s ranged attacks have [SUSTAINED HITS 1].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Boarding Ramps",
+              pts: 10,
+              restriction: "[WAGON] unit only.",
+              text: "When a unit embarked within this unit is selected to make a [disembark move], that unit has +1 to [charge rolls] until the end of the turn."
+            },
+            {
+              name: "Targetin\u2019 Gizmos",
+              pts: 15,
+              restriction: "[WAGON] unit only.",
+              text: "While a [BIG MEK] model is embarked within this unit: This unit\u2019s ranged attacks have [IGNORES COVER]. If the Waaagh! is active for this unit, this unit\u2019s ranged attacks have [SUSTAINED HITS 1]."
+            }
+          ]
+        },
+        {
+          file: "faction_pack_orks_v1.0.pdf",
+          header: "ORKS \u2014 DETACHMENT",
+          name: "More Dakka!",
+          rule: "Dakka! Dakka! Dakka!\n[] Friendly [ORKS INFANTRY] units\u2019 ranged attacks have [ASSAULT].\nIn your Shooting phase, if the Waaagh! is active for your army, friendly [ORKS INFANTRY] units\u2019 ranged attacks have [SUSTAINED HITS 1].",
+          errata: null,
+          enh_raw: "Dead Shiny Shootas 15 pts\n[ORKS INFANTRY] unit only.\nThis unit\u2019s ranged attacks have: [RAPID FIRE 1]. Or: If that attack already has [RAPID FIRE], +1 to the value of that [RAPID FIRE] (e.g. [RAPID FIRE 1] becomes [RAPID FIRE 2]).\nDa Gobshot Thunderbuss 15 pts\n[ORKS INFANTRY] model only.\nThis model\u2019s ranged attacks have: [DEVASTATING WOUNDS]. [HAZARDOUS].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Dead Shiny Shootas",
+              pts: 15,
+              restriction: "[ORKS INFANTRY] unit only.",
+              text: "This unit\u2019s ranged attacks have: [RAPID FIRE 1]. Or: If that attack already has [RAPID FIRE], +1 to the value of that [RAPID FIRE] (e.g. [RAPID FIRE 1] becomes [RAPID FIRE 2])."
+            },
+            {
+              name: "Da Gobshot Thunderbuss",
+              pts: 15,
+              restriction: "[ORKS INFANTRY] model only.",
+              text: "This model\u2019s ranged attacks have: [DEVASTATING WOUNDS]. [HAZARDOUS]."
+            }
+          ]
+        },
+        {
+          file: "faction_pack_orks_v1.0.pdf",
+          header: "ORKS \u2014 DETACHMENT",
+          name: "Speedwaaagh!",
+          rule: 'Turbo Boostas\n[] Each time a [SPEED FREEKS] or [TRUKK] unit (excluding [AIRCRAFT]) from your army [Advances], it can use its turbo. If it does, do not make an Advance roll for it; instead, until the end of the phase, models in that unit have a Move characteristic of 24" but can only move in one straight line, and until the end of the turn, ranged weapons equipped by those models have the [ASSAULT] ability and that unit cannot declare a charge.',
+          errata: null,
+          enh_raw: "Kustom Shokk Box 10 pts\n[DEFFKILLA WARTRIKE] model only.\nEach time the bearer uses its turbo, its unit can move horizontally through terrain features.\nDakkamek 25 pts\n[MEK] model only.\nEach time the bearer uses its Mekaniak ability, until the start of your next Command phase, ranged weapons equipped by the selected [VEHICLE] model have the [RAPID FIRE 1] ability.\nSupa-burny Fuel 15 pts\n[DEFFKILLA WARTRIKE] model only.\nChange the Attacks characteristic of the bearer\u2019s killa jet \u2013 burna weapon to 3D6, and change the Attacks characteristic of the bearer\u2019s killa jet \u2013 cutta weapon to 3.\nMaster Meknologist 20 pts\n[BIG MEK] model only.\nImprove the Ballistic Skill characteristic of the bearer\u2019s ranged weapons by 1.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Kustom Shokk Box",
+              pts: 10,
+              restriction: "[DEFFKILLA WARTRIKE] model only.",
+              text: "Each time the bearer uses its turbo, its unit can move horizontally through terrain features."
+            },
+            {
+              name: "Dakkamek",
+              pts: 25,
+              restriction: "[MEK] model only.",
+              text: "Each time the bearer uses its Mekaniak ability, until the start of your next Command phase, ranged weapons equipped by the selected [VEHICLE] model have the [RAPID FIRE 1] ability."
+            },
+            {
+              name: "Supa-burny Fuel",
+              pts: 15,
+              restriction: "[DEFFKILLA WARTRIKE] model only.",
+              text: "Change the Attacks characteristic of the bearer\u2019s killa jet \u2013 burna weapon to 3D6, and change the Attacks characteristic of the bearer\u2019s killa jet \u2013 cutta weapon to 3."
+            },
+            {
+              name: "Master Meknologist",
+              pts: 20,
+              restriction: "[BIG MEK] model only.",
+              text: "Improve the Ballistic Skill characteristic of the bearer\u2019s ranged weapons by 1."
+            }
+          ]
+        },
+        {
+          file: "faction_pack_orks_v1.0.pdf",
+          header: "ORKS \u2014 DETACHMENT",
+          name: "Freebooter Krew",
+          rule: "Here Be Loot\n[] At the start of your Command phase, select one objective marker. Until the start of your next Command phase, that objective marker is your loot objective.\nEach time a model in an [ORKS INFANTRY], [ORKS MOUNTED] or [ORKS WALKER] unit from your army makes an attack, that attack has the [SUSTAINED HITS 1] ability if either or both of the following are true: That model\u2019s unit is within range of your loot objective. That attack targets a unit within range of your loot objective.",
+          errata: null,
+          enh_raw: 'Da Kaptin 10 pts\n[WARBOSS] model only.\nOnce per battle round, at the start of any phase, you can select one friendly [ORKS] unit that is [Battle-shocked] and within 12" of the bearer. That unit suffers D3 [mortal wounds] and it is no longer Battle-shocked.\nGit-spotter Squig 20 pts\n[ORKS] model only.\nRanged weapons equipped by models in the bearer\u2019s unit have the [IGNORES COVER] ability.\nBionik Workshop 15 pts\n[BIG MEK] or [PAINBOY] model only.\nAt the start of the battle, roll one D3 and compare the result to the list below. Until the end of the battle, models in the bearer\u2019s unit have that bioniks ability. 1. Bionik Legs: Add 2" to the Move characteristic of this model. 2. Bionik Arms: Add 1 to the Strength characteristic of melee weapons equipped by this model. 3. Bionik Bonce: Improve the Weapon Skill characteristic of melee weapons equipped by this model by 1.\nRazgit\u2019s Magik Map 25 pts\n[ORKS] model only.\nAfter both players have deployed their armies, select up to three [ORKS INFANTRY] units from your army and redeploy them. When doing so, you can set those units up in [Strategic Reserves], regardless of how many units are already in Strategic Reserves.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Da Kaptin",
+              pts: 10,
+              restriction: "[WARBOSS] model only.",
+              text: 'Once per battle round, at the start of any phase, you can select one friendly [ORKS] unit that is [Battle-shocked] and within 12" of the bearer. That unit suffers D3 [mortal wounds] and it is no longer Battle-shocked.'
+            },
+            {
+              name: "Git-spotter Squig",
+              pts: 20,
+              restriction: "[ORKS] model only.",
+              text: "Ranged weapons equipped by models in the bearer\u2019s unit have the [IGNORES COVER] ability."
+            },
+            {
+              name: "Bionik Workshop",
+              pts: 15,
+              restriction: "[BIG MEK] or [PAINBOY] model only.",
+              text: 'At the start of the battle, roll one D3 and compare the result to the list below. Until the end of the battle, models in the bearer\u2019s unit have that bioniks ability. 1. Bionik Legs: Add 2" to the Move characteristic of this model. 2. Bionik Arms: Add 1 to the Strength characteristic of melee weapons equipped by this model. 3. Bionik Bonce: Improve the Weapon Skill characteristic of melee weapons equipped by this model by 1.'
+            },
+            {
+              name: "Razgit\u2019s Magik Map",
+              pts: 25,
+              restriction: "[ORKS] model only.",
+              text: "After both players have deployed their armies, select up to three [ORKS INFANTRY] units from your army and redeploy them. When doing so, you can set those units up in [Strategic Reserves], regardless of how many units are already in Strategic Reserves."
+            }
+          ]
+        },
+        {
+          file: "faction_pack_adepta_sororitas_v1.0.pdf",
+          header: "ADEPTA SORORITAS \u2014 DETACHMENT",
+          name: "Sanctified Orators",
+          rule: "Hymns of Battle\n[] Enhancements selected from this detachment do not count towards the total number of enhancements in your army.\nFriendly [ADEPTA SORORITAS CHARACTER] units have +1 Ld.",
+          errata: null,
+          enh_raw: 'Hagiomnifex 25 pts\n[ADEPTA SORORITAS CHARACTER] model only (excluding [PENITENT] units).\n(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: Rite of Revelation: While this unit is shooting, enemy units have +6" detection range. Sermon of Intolerance: This unit\u2019s battle-shock rolls automatically succeed. Catechism of Raging Fervour: This unit has +1" M. Psalm of Righteous Smiting: This unit\u2019s attacks have +1 S. Chorus of Repudiation: Attacks that target this unit with a S greater than this unit\u2019s T have -1 to wound rolls.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Hagiomnifex",
+              pts: 25,
+              restriction: "[ADEPTA SORORITAS CHARACTER] model only (excluding [PENITENT] units).",
+              text: '(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: Rite of Revelation: While this unit is shooting, enemy units have +6" detection range. Sermon of Intolerance: This unit\u2019s battle-shock rolls automatically succeed. Catechism of Raging Fervour: This unit has +1" M. Psalm of Righteous Smiting: This unit\u2019s attacks have +1 S. Chorus of Repudiation: Attacks that target this unit with a S greater than this unit\u2019s T have -1 to wound rolls.'
+            }
+          ]
         }
       ];
     }
@@ -11046,7 +11196,8 @@ This unit's melee attacks have [Lance].`,
         "Experimental Prototype Cadre": "BATTLESUIT",
         "Contagion Engines": "ENGINES",
         "Flyblown Host": "FLYBLOWN",
-        "Rollin' Deff": "WAGONS"
+        "Rollin' Deff": "WAGONS",
+        "Rollin\u2019 Deff": "WAGONS"
       };
     }
   });
@@ -12115,6 +12266,70 @@ This unit's melee attacks have [Lance].`,
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY")))
               mkEff(g, p, "Dakka! Dakka! Dakka!", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "wep.R", scope: "ranged", n: 3, self: { flag: "riledUp" } }], "battle");
+          });
+        }
+      };
+      RULES[norm("Rollin\u2019 Deff")] = {
+        install(game, p) {
+          const isW = (u) => {
+            const k = U.unitKeywords(u);
+            return k.has("WAGON") || k.has("BATTLEWAGON") || k.has("HUNTA RIG") || k.has("KILL RIG");
+          };
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && ["BATTLEWAGON", "HUNTA RIG", "KILL RIG"].some((k) => U.unitKeywords(x).has(k)))) u.keywords.push("WAGON");
+            for (const u of g.units.filter((x) => x.owner === p && isW(x))) u.flags.rrCharge = true;
+          });
+          game.on("unitSelectedToMove", async (g, u, type, who) => {
+            if (u.owner !== p || type !== "advance" || !isW(u)) return;
+            await g.notify(`Thundering Wagons: ${u.name} cambia su tirada de avance a 6.`, p);
+            mkEff(g, p, "Thundering Wagons", u, [{ k: "unit.flag", flag: "noAdvRoll", val: true }, { k: "unit.flag", flag: "advBonus", val: 6 }], "phase");
+          });
+        }
+      };
+      RULES[norm("More Dakka!")] = {
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY")))
+              mkEff(g, p, "Dakka! Dakka! Dakka!", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", self: { flag: "riledUp" } }], "battle");
+          });
+        }
+      };
+      RULES[norm("Speedwaaagh!")] = {
+        install(game, p) {
+          game.on("unitSelectedToMove", async (g, u, type, who) => {
+            if (u.owner !== p || type !== "advance") return;
+            const k = U.unitKeywords(u);
+            if (!(k.has("SPEED FREEKS") || k.has("TRUKK")) || k.has("AIRCRAFT")) return;
+            if (!await g.ask("useUnitAbility", p, { unit: u, ability: "Turbo Boostas", text: `Turbo Boostas: \xBF${u.name} usa su turbo? (sin tirada de avance; M 24" en l\xEDnea recta; ASSAULT hasta fin de turno; no puede declarar cargas)` }, () => true)) return;
+            g.tf(u).turbo = true;
+            await g.notify(`Turbo Boostas: ${u.name} usa su turbo (M 24", una sola l\xEDnea recta; no puede declarar una carga este turno).`, p);
+            mkEff(g, p, "Turbo Boostas", u, [{ k: "unit.flag", flag: "noAdvRoll", val: true }, { k: "unit.stat", stat: "M", set: 24 }], "phase");
+            mkEff(g, p, "Turbo Boostas", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "unit.noCharge" }], "turn");
+          });
+        }
+      };
+      RULES[norm("Freebooter Krew")] = {
+        install(game, p) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            const all = (g.scenario.objectives || []).slice();
+            if (!all.length) return;
+            const a = await g.ask("selectObjective", p, { options: all, reason: "Here Be Loot: elige el objetivo bot\xEDn" }, () => all[0]);
+            const o = all.includes(a) ? a : all[0];
+            (g._loot ||= {})[p] = o;
+            await g.notify(`Here Be Loot: el objetivo ${o.name || o.id || ""} es tu objetivo bot\xEDn hasta el inicio de tu pr\xF3xima fase de mando.`, p);
+          });
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ORKS") && ["INFANTRY", "MOUNTED", "WALKER"].some((k) => U.unitKeywords(x).has(k))))
+              mkEff(g, p, "Here Be Loot", u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { lootEither: true } }], "battle");
+          });
+        }
+      };
+      RULES[norm("Sanctified Orators")] = {
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("CHARACTER")))
+              mkEff(g, p, "Hymns of Battle", u, [{ k: "unit.stat", stat: "Ld", n: 1 }], "battle");
           });
         }
       };
@@ -13203,6 +13418,14 @@ This unit's melee attacks have [Lance].`,
         [/^your unit has a leadership characteristic of (\d)\+\.?$/i, (m) => [{ k: "bearer.Ld", v: +m[1] }]],
         [/^your unit has a save characteristic of (\d)\+\.?$/i, (m) => [{ k: "bearer.Sv", v: +m[1] }]],
         [/^add (\d) to your unit['’]s objective control characteristic\.?$/i, (m) => [{ k: "bearer.OC", n: +m[1] }]]
+      );
+      ENH_PATTERNS.push(
+        [/^ranged weapons equipped by (?:models in )?your unit have the \[?ignores cover\]? abilit(?:y|ies)\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]],
+        // Git-spotter Squig
+        [/^improve the ballistic skill characteristic of your unit['’]s ranged weapons by 1\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }]],
+        // Master Meknologist
+        [/^your unit['’]s ranged attacks have: \[?rapid fire 1\]?\. or: if that attack already has \[?rapid fire\]?, \+1 to the value of that \[?rapid fire\]?.*$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE +1" }]]
+        // Dead Shiny Shootas
       );
       ENH_PATTERNS.push(
         [/^your unit can re-roll \[?charge rolls?\]?\.?$/i, () => [{ k: "unit.rrCharge" }]],
@@ -29900,6 +30123,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           const as = require_effects().attacksSet(this, it.unit || it.model && it.model.unit, w, it.model);
           if (as != null) n = as;
         }
+        const nA = n;
         {
           const EF = require_effects();
           n += EF.attacksBonus(this, it.unit || it.model && it.model.unit, w, it.model, tgt);
@@ -29909,7 +30133,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         const bl = siegeUnit ? null : params.abil.BLAST;
         if (bl) n += (bl[0].x || 1) * Math.floor(nT / 5);
         const rf = params.abil["RAPID FIRE"];
-        if (rf && params.halfRange) n += rf[0].x;
+        if (rf && params.halfRange) n += rf[0].x === "A" ? nA : rf[0].x;
         let cl = params.abil.CLEAVE;
         {
           const ef = require_effects();
@@ -29925,7 +30149,11 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
       P.attackParams = async function(u, it, tgt, o, env) {
         const w = it.weapon, m = it.model, melee = isMelee(w), kws = kwOf(tgt);
         const abil = W.applicableAbilities(w, kws);
-        for (const a of require_effects().grantedAbilities(this, u, melee, m)) if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a];
+        for (const a of require_effects().grantedAbilities(this, u, melee, m, w, tgt)) {
+          if (a.plus) {
+            abil["RAPID FIRE"] = abil["RAPID FIRE"] ? [{ ...abil["RAPID FIRE"][0], x: abil["RAPID FIRE"][0].x === "A" ? "A" : abil["RAPID FIRE"][0].x + 1 }] : [{ name: "RAPID FIRE", x: 1 }];
+          } else if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a];
+        }
         for (const k of Object.keys(abil)) if (abil[k].length > 1) {
           const pick = await this.ask("chooseAbilityInstance", u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]);
           abil[k] = [pick];
@@ -56165,6 +56393,348 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
           detachment_full: "Space Marines Wrath of the Doomed"
+        },
+        {
+          name: "Brutal Broadside",
+          detachment: "Rollin\u2019 Deff",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase], when a friendly [BATTLEWAGON] unit is [selected to shoot].",
+          target: "That [BATTLEWAGON] unit.",
+          effect: "Your unit\u2019s ranged attacks (excluding attacks made by weapons selected with [Firing Deck]) have [RAPID FIRE X], where X is that attack\u2019s A.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Rollin\u2019 Deff"
+          ],
+          detachment_full: "Orks Rollin\u2019 Deff"
+        },
+        {
+          name: "Impending Crunch",
+          detachment: "Rollin\u2019 Deff",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Charge phase], when a friendly [WAGON] unit ends a [charge move].",
+          target: "That [WAGON] unit.",
+          effect: "Each enemy unit engaged with your unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Rollin\u2019 Deff"
+          ],
+          detachment_full: "Orks Rollin\u2019 Deff"
+        },
+        {
+          name: "Devastating Drift",
+          detachment: "Rollin\u2019 Deff",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Fight phase], when a friendly [WAGON] unit that made a [charge move] this turn is [selected to fight].",
+          target: "That [WAGON] unit.",
+          effect: "Your unit\u2019s melee attacks have [CLEAVE 1].",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Rollin\u2019 Deff"
+          ],
+          detachment_full: "Orks Rollin\u2019 Deff"
+        },
+        {
+          name: "Long, Uncontrolled Bursts",
+          detachment: "More Dakka!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase], when a friendly [ORKS INFANTRY] unit is [selected to shoot].",
+          target: "That [ORKS INFANTRY] unit.",
+          effect: "Your unit\u2019s ranged attacks have [IGNORES COVER].",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks More Dakka!"
+          ],
+          detachment_full: "Orks More Dakka!"
+        },
+        {
+          name: "Speshul Shells",
+          detachment: "More Dakka!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase], when a friendly [ORKS INFANTRY] unit is [selected to shoot].",
+          target: "That [ORKS INFANTRY] unit.",
+          effect: 'Your unit\u2019s ranged attacks that target a unit within 9" have +1 AP.',
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks More Dakka!"
+          ],
+          detachment_full: "Orks More Dakka!"
+        },
+        {
+          name: "Call Dat Dakka?",
+          detachment: "More Dakka!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [ORKS INFANTRY] unit has [shot].",
+          target: "That [ORKS INFANTRY] unit.",
+          effect: "Your unit shoots using [snap shooting], but while doing so your unit can only target that enemy unit.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks More Dakka!"
+          ],
+          detachment_full: "Orks More Dakka!"
+        },
+        {
+          name: "On Da Move",
+          detachment: "Speedwaaagh!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Movement phase].",
+          target: "One [ORKS] unit from your army that has not been selected to move this phase.",
+          effect: "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it [Fell Back] or [Advanced] (unless it used its turbo this turn).",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Speedwaaagh!"
+          ],
+          detachment_full: "Orks Speedwaaagh!"
+        },
+        {
+          name: "Ded Killy Construction",
+          detachment: "Speedwaaagh!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Fight phase].",
+          target: "One [SPEED FREEKS] or [TRUKK] unit from your army that has not been selected to fight this phase.",
+          effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [LANCE] ability and, if your unit made a [Charge move] this turn, until the end of the phase, add 1 to the Damage characteristic of those weapons.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Speedwaaagh!"
+          ],
+          detachment_full: "Orks Speedwaaagh!"
+        },
+        {
+          name: "Mobile Dakkastorm",
+          detachment: "Speedwaaagh!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase], just after a [SPEED FREEKS] or [TRUKK] unit from your army has [shot].",
+          target: "That [SPEED FREEKS] or [TRUKK] unit.",
+          effect: "Select one enemy unit hit by one or more of those attacks (excluding attacks made with [Indirect Fire] weapons). Until the end of the phase, each time a model in a [SPEED FREEKS] or [TRUKK] unit from your army makes an attack that targets that unit, improve the Strength characteristic of that attack by 2.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Speedwaaagh!"
+          ],
+          detachment_full: "Orks Speedwaaagh!"
+        },
+        {
+          name: "Dust Trails",
+          detachment: "Speedwaaagh!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has [selected its targets].",
+          target: "One [ORKS] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+          effect: "Until the end of the phase, your unit has the [Benefit of Cover].",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Speedwaaagh!"
+          ],
+          detachment_full: "Orks Speedwaaagh!"
+        },
+        {
+          name: "Speshul Ammo",
+          detachment: "Speedwaaagh!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase].",
+          target: "One [ORKS] unit from your army that has not been selected to shoot this phase.",
+          effect: "Until the end of the phase, ranged weapons equipped by models in your unit (excluding [TORRENT] weapons) have the [ANTI-MONSTER 4+] and [ANTI-VEHICLE 4+] abilities.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Speedwaaagh!"
+          ],
+          detachment_full: "Orks Speedwaaagh!"
+        },
+        {
+          name: "Evasive Manoova",
+          detachment: "Speedwaaagh!",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "End of your opponent\u2019s [Fight phase].",
+          target: "One [SPEED FREEKS] or [TRUKK] unit from your army that is not within [Engagement Range] of one or more enemy units.",
+          effect: "Remove your unit from the battlefield and place it into [Strategic Reserves].",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Speedwaaagh!"
+          ],
+          detachment_full: "Orks Speedwaaagh!"
+        },
+        {
+          name: "Bash And Grab",
+          detachment: "Freebooter Krew",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "The [Fight phase].",
+          target: "One [ORKS] unit from your army that has not been selected to fight this phase.",
+          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit within range of the loot objective, you can re-roll the [wound roll].",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Freebooter Krew"
+          ],
+          detachment_full: "Orks Freebooter Krew"
+        },
+        {
+          name: "Grab And Bash",
+          detachment: "Freebooter Krew",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Command phase].",
+          target: "One [ORKS] unit from your army (excluding [GRETCHIN] units) that is within range of the loot objective.",
+          effect: "Until the start of your next Command phase, the [Waaagh!] is active for your unit, even if you have already called a Waaagh! this battle.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Freebooter Krew"
+          ],
+          detachment_full: "Orks Freebooter Krew"
+        },
+        {
+          name: "Boardin\u2019 Rush",
+          detachment: "Freebooter Krew",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Movement phase].",
+          target: "One [ORKS] unit from your army that has not been selected to move this phase.",
+          effect: 'Until the end of the phase, each time your unit [Advances], do not make an Advance roll. Instead, until the end of the phase, add 6" to the Move characteristic of models in your unit.',
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Freebooter Krew"
+          ],
+          detachment_full: "Orks Freebooter Krew"
+        },
+        {
+          name: "Deck Fraggers",
+          detachment: "Freebooter Krew",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase].",
+          target: "One [ORKS] unit from your army that has not been selected to shoot this phase.",
+          effect: "Until the end of the phase, each time a model in your unit targets an [INFANTRY] unit with a ranged weapon, that weapon has the [BLAST] ability.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Freebooter Krew"
+          ],
+          detachment_full: "Orks Freebooter Krew"
+        },
+        {
+          name: "Rolling Loot-Heap",
+          detachment: "Freebooter Krew",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your [Shooting phase].",
+          target: "One [FLASH GITZ] unit from your army that has not been selected to shoot this phase.",
+          effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [ANTI-VEHICLE 4+] ability.",
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Freebooter Krew"
+          ],
+          detachment_full: "Orks Freebooter Krew"
+        },
+        {
+          name: "Krump And Run",
+          detachment: "Freebooter Krew",
+          faction: "Orks",
+          type: null,
+          cp: 1,
+          when: "Your opponent\u2019s [Movement phase], just after an enemy unit [falls back].",
+          target: "One [ORKS] unit from your army that was within [Engagement Range] of that enemy unit at the start of the phase and is not within range of one or more enemy units.",
+          effect: 'Your unit can make a [Normal move] of up to 6".',
+          restrictions: null,
+          file: "faction_pack_orks_v1.0.pdf",
+          group: [
+            "Detachments and Stratagems",
+            "Xenos",
+            "Orks",
+            "Orks Freebooter Krew"
+          ],
+          detachment_full: "Orks Freebooter Krew"
         }
       ];
     }
@@ -56360,7 +56930,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           seen.add(d.toLowerCase());
         }
         for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) {
-          out.push({ faction: "", detachment: r.name });
+          out.push({ faction: (/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header || "")) || [])[1] ? String(/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header))[1]).toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : "", detachment: r.name });
           seen.add(String(r.name).toLowerCase());
         }
         return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));

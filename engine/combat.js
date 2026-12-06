@@ -93,11 +93,12 @@ P.attackCount = async function (it, params, tgt) {
       if (await this.ask('rerollAttackCount', un0.owner, { unit: un0, weapon: w, roll: n }, () => n < avg)) { const n2 = this.dice.expr(w.A); await this.notify(`Point-Blank Devastation: ${un0.name} repite el número de ataques de ${w.name}: ${n} → ${n2}.`, un0.owner); n = n2; } } }
   if (/d/i.test(String(w.A)) && !isMelee(w)) { const un = it.unit || (it.model && it.model.unit); const rr = (this.activeEffects || []).find(e => !e.ended && e.ops.some(o => o.k === 'rrAttackCount') && e.selected === tgt && un && e.player === un.owner && U.unitKeywords(un).has('DEATH GUARD'));
     if (rr) { const avg = String(w.A).match(/D(\d)/i) ? (+String(w.A).match(/D(\d)/i)[1] + 1) / 2 : 3.5; if (await this.ask('rerollAttackCount', un.owner, { unit: un, weapon: w, roll: n }, () => n < avg)) { const n2 = this.dice.expr(w.A); await this.notify(`${rr.stratagem}: ${un.name} repite el número de ataques de ${w.name}: ${n} → ${n2}.`, un.owner); n = n2; } } } { const as = require('./effects').attacksSet(this, it.unit || (it.model && it.model.unit), w, it.model); if (as != null) n = as; }   // efecto: 'cambia el valor de Ataques a N'
+  const nA = n;   // A del arma (antes de bonificaciones): [RAPID FIRE X] con X = A
   { const EF = require('./effects'); n += EF.attacksBonus(this, it.unit || (it.model && it.model.unit), w, it.model, tgt); }   // efectos activos: +N a Ataques
   const nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;       // modelos en el objetivo en Select Targets
   const siegeUnit = (it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);   // Siege Shield (unidad): el arma puede perder [BLAST] contra una unidad enganchada con ella
   const bl = siegeUnit ? null : params.abil.BLAST; if (bl) n += (bl[0].x || 1) * Math.floor(nT / 5);                         // 24.05
-  const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) n += rf[0].x;                         // 24.30
+  const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) n += rf[0].x === 'A' ? nA : rf[0].x;                         // 24.30
   let cl = params.abil.CLEAVE; { const ef = require('./effects'); const own = require('./weapons').has(w, 'CLEAVE'); if (ef.effectsOn(this, it.unit || (it.model && it.model.unit), 'atk.cleaveBonus').length && w.range === 'Melee') { const ox = own.length ? own[0].x : 0; cl = [{ x: ox ? ox + 1 : 1 }]; } }
   if (cl && it.singleTarget) n += cl[0].x * Math.floor(nT / 5);           // 24.06
   return n;
@@ -106,7 +107,7 @@ P.attackCount = async function (it, params, tgt) {
 P.attackParams = async function (u, it, tgt, o, env) {
   const w = it.weapon, m = it.model, melee = isMelee(w), kws = kwOf(tgt);
   const abil = W.applicableAbilities(w, kws);
-  for (const a of require('./effects').grantedAbilities(this, u, melee, m)) if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a];   // habilidades concedidas por efectos
+  for (const a of require('./effects').grantedAbilities(this, u, melee, m, w, tgt)) { if (a.plus) { abil['RAPID FIRE'] = abil['RAPID FIRE'] ? [{ ...abil['RAPID FIRE'][0], x: (abil['RAPID FIRE'][0].x === 'A' ? 'A' : abil['RAPID FIRE'][0].x + 1) }] : [{ name: 'RAPID FIRE', x: 1 }]; } else if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a]; }   // habilidades concedidas por efectos
   for (const k of Object.keys(abil)) if (abil[k].length > 1) { const pick = await this.ask('chooseAbilityInstance', u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]); abil[k] = [pick]; } // 24.02
   const skNum = v => { const q = /(\d+)/.exec(String(v ?? '')); return q ? +q[1] : 7; };   // «3+» -> 3 (BS/WS 'N/A' o '-' -> 7: solo impacta con crítico; las armas TORRENT impactan automáticamente)
   let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : w.S, AP: w.AP || 0, D: w.D, wName: w.name, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };

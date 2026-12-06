@@ -506,6 +506,52 @@ RULES[norm('Shoota Boyz')] = {
       mkEff(g, p, 'Dakka! Dakka! Dakka!', u, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'wep.R', scope: 'ranged', n: 3, self: { flag: 'riledUp' } }], 'battle'); });
   },
 };
+// ---- Rollin' Deff: Thundering Wagons ----
+RULES[norm('Rollin’ Deff')] = {
+  install(game, p) {
+    const isW = u => { const k = U.unitKeywords(u); return k.has('WAGON') || k.has('BATTLEWAGON') || k.has('HUNTA RIG') || k.has('KILL RIG'); };
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && ['BATTLEWAGON', 'HUNTA RIG', 'KILL RIG'].some(k => U.unitKeywords(x).has(k)))) u.keywords.push('WAGON');
+      for (const u of g.units.filter(x => x.owner === p && isW(x))) u.flags.rrCharge = true; });   // los WAGON pueden repetir tiradas de carga
+    game.on('unitSelectedToMove', async (g, u, type, who) => { if (u.owner !== p || type !== 'advance' || !isW(u)) return;
+      await g.notify(`Thundering Wagons: ${u.name} cambia su tirada de avance a 6.`, p);
+      mkEff(g, p, 'Thundering Wagons', u, [{ k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.flag', flag: 'advBonus', val: 6 }], 'phase'); });
+  },
+};
+// ---- More Dakka!: Dakka! Dakka! Dakka! ----
+RULES[norm('More Dakka!')] = {
+  install(game, p) {
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY')))
+      mkEff(g, p, 'Dakka! Dakka! Dakka!', u, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', self: { flag: 'riledUp' } }], 'battle'); });
+  },
+};
+// ---- Speedwaaagh!: Turbo Boostas ----
+RULES[norm('Speedwaaagh!')] = {
+  install(game, p) {
+    game.on('unitSelectedToMove', async (g, u, type, who) => { if (u.owner !== p || type !== 'advance') return; const k = U.unitKeywords(u);
+      if (!(k.has('SPEED FREEKS') || k.has('TRUKK')) || k.has('AIRCRAFT')) return;
+      if (!await g.ask('useUnitAbility', p, { unit: u, ability: 'Turbo Boostas', text: `Turbo Boostas: ¿${u.name} usa su turbo? (sin tirada de avance; M 24" en línea recta; ASSAULT hasta fin de turno; no puede declarar cargas)` }, () => true)) return;
+      g.tf(u).turbo = true; await g.notify(`Turbo Boostas: ${u.name} usa su turbo (M 24", una sola línea recta; no puede declarar una carga este turno).`, p);
+      mkEff(g, p, 'Turbo Boostas', u, [{ k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.stat', stat: 'M', set: 24 }], 'phase');
+      mkEff(g, p, 'Turbo Boostas', u, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.noCharge' }], 'turn'); });
+  },
+};
+// ---- Freebooter Krew: Here Be Loot ----
+RULES[norm('Freebooter Krew')] = {
+  install(game, p) {
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return; const all = (g.scenario.objectives || []).slice(); if (!all.length) return;
+      const a = await g.ask('selectObjective', p, { options: all, reason: 'Here Be Loot: elige el objetivo botín' }, () => all[0]); const o = all.includes(a) ? a : all[0];
+      (g._loot ||= {})[p] = o; await g.notify(`Here Be Loot: el objetivo ${o.name || o.id || ''} es tu objetivo botín hasta el inicio de tu próxima fase de mando.`, p); });
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('ORKS') && ['INFANTRY', 'MOUNTED', 'WALKER'].some(k => U.unitKeywords(x).has(k))))
+      mkEff(g, p, 'Here Be Loot', u, [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { lootEither: true } }], 'battle'); });
+  },
+};
+// ---- Sanctified Orators: Hymns of Battle ----
+RULES[norm('Sanctified Orators')] = {
+  install(game, p) {
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('ADEPTA SORORITAS') && U.unitKeywords(x).has('CHARACTER')))
+      mkEff(g, p, 'Hymns of Battle', u, [{ k: 'unit.stat', stat: 'Ld', n: 1 }], 'battle'); });
+  },
+};
 // ---- Realspace Raiders: Alliance of Agony ----
 RULES[norm('Realspace Raiders')] = {
   install(game, p) {
@@ -1005,6 +1051,11 @@ ENH_PATTERNS.push(
   [/^your unit has a leadership characteristic of (\d)\+\.?$/i, m => [{ k: 'bearer.Ld', v: +m[1] }]],
   [/^your unit has a save characteristic of (\d)\+\.?$/i, m => [{ k: 'bearer.Sv', v: +m[1] }]],
   [/^add (\d) to your unit['’]s objective control characteristic\.?$/i, m => [{ k: 'bearer.OC', n: +m[1] }]],
+);
+ENH_PATTERNS.push(
+  [/^ranged weapons equipped by (?:models in )?your unit have the \[?ignores cover\]? abilit(?:y|ies)\.?$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER' }]],   // Git-spotter Squig
+  [/^improve the ballistic skill characteristic of your unit['’]s ranged weapons by 1\.?$/i, () => [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }]],   // Master Meknologist
+  [/^your unit['’]s ranged attacks have: \[?rapid fire 1\]?\. or: if that attack already has \[?rapid fire\]?, \+1 to the value of that \[?rapid fire\]?.*$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'RAPID FIRE +1' }]],   // Dead Shiny Shootas
 );
 ENH_PATTERNS.push(
   [/^your unit can re-roll \[?charge rolls?\]?\.?$/i, () => [{ k: 'unit.rrCharge' }]],

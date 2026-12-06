@@ -21266,5 +21266,347 @@
   "restrictions": null,
   "file": "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
   "detachment_full": "Space Marines Wrath of the Doomed"
+ },
+ {
+  "name": "Brutal Broadside",
+  "detachment": "Rollin’ Deff",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase], when a friendly [BATTLEWAGON] unit is [selected to shoot].",
+  "target": "That [BATTLEWAGON] unit.",
+  "effect": "Your unit’s ranged attacks (excluding attacks made by weapons selected with [Firing Deck]) have [RAPID FIRE X], where X is that attack’s A.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Rollin’ Deff"
+  ],
+  "detachment_full": "Orks Rollin’ Deff"
+ },
+ {
+  "name": "Impending Crunch",
+  "detachment": "Rollin’ Deff",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Charge phase], when a friendly [WAGON] unit ends a [charge move].",
+  "target": "That [WAGON] unit.",
+  "effect": "Each enemy unit engaged with your unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Rollin’ Deff"
+  ],
+  "detachment_full": "Orks Rollin’ Deff"
+ },
+ {
+  "name": "Devastating Drift",
+  "detachment": "Rollin’ Deff",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Fight phase], when a friendly [WAGON] unit that made a [charge move] this turn is [selected to fight].",
+  "target": "That [WAGON] unit.",
+  "effect": "Your unit’s melee attacks have [CLEAVE 1].",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Rollin’ Deff"
+  ],
+  "detachment_full": "Orks Rollin’ Deff"
+ },
+ {
+  "name": "Long, Uncontrolled Bursts",
+  "detachment": "More Dakka!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase], when a friendly [ORKS INFANTRY] unit is [selected to shoot].",
+  "target": "That [ORKS INFANTRY] unit.",
+  "effect": "Your unit’s ranged attacks have [IGNORES COVER].",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks More Dakka!"
+  ],
+  "detachment_full": "Orks More Dakka!"
+ },
+ {
+  "name": "Speshul Shells",
+  "detachment": "More Dakka!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase], when a friendly [ORKS INFANTRY] unit is [selected to shoot].",
+  "target": "That [ORKS INFANTRY] unit.",
+  "effect": "Your unit’s ranged attacks that target a unit within 9\" have +1 AP.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks More Dakka!"
+  ],
+  "detachment_full": "Orks More Dakka!"
+ },
+ {
+  "name": "Call Dat Dakka?",
+  "detachment": "More Dakka!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your opponent’s [Shooting phase], when an enemy unit that targeted a friendly [ORKS INFANTRY] unit has [shot].",
+  "target": "That [ORKS INFANTRY] unit.",
+  "effect": "Your unit shoots using [snap shooting], but while doing so your unit can only target that enemy unit.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks More Dakka!"
+  ],
+  "detachment_full": "Orks More Dakka!"
+ },
+ {
+  "name": "On Da Move",
+  "detachment": "Speedwaaagh!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Movement phase].",
+  "target": "One [ORKS] unit from your army that has not been selected to move this phase.",
+  "effect": "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it [Fell Back] or [Advanced] (unless it used its turbo this turn).",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Speedwaaagh!"
+  ],
+  "detachment_full": "Orks Speedwaaagh!"
+ },
+ {
+  "name": "Ded Killy Construction",
+  "detachment": "Speedwaaagh!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Fight phase].",
+  "target": "One [SPEED FREEKS] or [TRUKK] unit from your army that has not been selected to fight this phase.",
+  "effect": "Until the end of the phase, melee weapons equipped by models in your unit have the [LANCE] ability and, if your unit made a [Charge move] this turn, until the end of the phase, add 1 to the Damage characteristic of those weapons.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Speedwaaagh!"
+  ],
+  "detachment_full": "Orks Speedwaaagh!"
+ },
+ {
+  "name": "Mobile Dakkastorm",
+  "detachment": "Speedwaaagh!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase], just after a [SPEED FREEKS] or [TRUKK] unit from your army has [shot].",
+  "target": "That [SPEED FREEKS] or [TRUKK] unit.",
+  "effect": "Select one enemy unit hit by one or more of those attacks (excluding attacks made with [Indirect Fire] weapons). Until the end of the phase, each time a model in a [SPEED FREEKS] or [TRUKK] unit from your army makes an attack that targets that unit, improve the Strength characteristic of that attack by 2.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Speedwaaagh!"
+  ],
+  "detachment_full": "Orks Speedwaaagh!"
+ },
+ {
+  "name": "Dust Trails",
+  "detachment": "Speedwaaagh!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your opponent’s [Shooting phase], just after an enemy unit has [selected its targets].",
+  "target": "One [ORKS] unit from your army that was selected as the target of one or more of the attacking unit’s attacks.",
+  "effect": "Until the end of the phase, your unit has the [Benefit of Cover].",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Speedwaaagh!"
+  ],
+  "detachment_full": "Orks Speedwaaagh!"
+ },
+ {
+  "name": "Speshul Ammo",
+  "detachment": "Speedwaaagh!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase].",
+  "target": "One [ORKS] unit from your army that has not been selected to shoot this phase.",
+  "effect": "Until the end of the phase, ranged weapons equipped by models in your unit (excluding [TORRENT] weapons) have the [ANTI-MONSTER 4+] and [ANTI-VEHICLE 4+] abilities.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Speedwaaagh!"
+  ],
+  "detachment_full": "Orks Speedwaaagh!"
+ },
+ {
+  "name": "Evasive Manoova",
+  "detachment": "Speedwaaagh!",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "End of your opponent’s [Fight phase].",
+  "target": "One [SPEED FREEKS] or [TRUKK] unit from your army that is not within [Engagement Range] of one or more enemy units.",
+  "effect": "Remove your unit from the battlefield and place it into [Strategic Reserves].",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Speedwaaagh!"
+  ],
+  "detachment_full": "Orks Speedwaaagh!"
+ },
+ {
+  "name": "Bash And Grab",
+  "detachment": "Freebooter Krew",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "The [Fight phase].",
+  "target": "One [ORKS] unit from your army that has not been selected to fight this phase.",
+  "effect": "Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit within range of the loot objective, you can re-roll the [wound roll].",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Freebooter Krew"
+  ],
+  "detachment_full": "Orks Freebooter Krew"
+ },
+ {
+  "name": "Grab And Bash",
+  "detachment": "Freebooter Krew",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Command phase].",
+  "target": "One [ORKS] unit from your army (excluding [GRETCHIN] units) that is within range of the loot objective.",
+  "effect": "Until the start of your next Command phase, the [Waaagh!] is active for your unit, even if you have already called a Waaagh! this battle.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Freebooter Krew"
+  ],
+  "detachment_full": "Orks Freebooter Krew"
+ },
+ {
+  "name": "Boardin’ Rush",
+  "detachment": "Freebooter Krew",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Movement phase].",
+  "target": "One [ORKS] unit from your army that has not been selected to move this phase.",
+  "effect": "Until the end of the phase, each time your unit [Advances], do not make an Advance roll. Instead, until the end of the phase, add 6\" to the Move characteristic of models in your unit.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Freebooter Krew"
+  ],
+  "detachment_full": "Orks Freebooter Krew"
+ },
+ {
+  "name": "Deck Fraggers",
+  "detachment": "Freebooter Krew",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase].",
+  "target": "One [ORKS] unit from your army that has not been selected to shoot this phase.",
+  "effect": "Until the end of the phase, each time a model in your unit targets an [INFANTRY] unit with a ranged weapon, that weapon has the [BLAST] ability.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Freebooter Krew"
+  ],
+  "detachment_full": "Orks Freebooter Krew"
+ },
+ {
+  "name": "Rolling Loot-Heap",
+  "detachment": "Freebooter Krew",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your [Shooting phase].",
+  "target": "One [FLASH GITZ] unit from your army that has not been selected to shoot this phase.",
+  "effect": "Until the end of the phase, ranged weapons equipped by models in your unit have the [ANTI-VEHICLE 4+] ability.",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Freebooter Krew"
+  ],
+  "detachment_full": "Orks Freebooter Krew"
+ },
+ {
+  "name": "Krump And Run",
+  "detachment": "Freebooter Krew",
+  "faction": "Orks",
+  "type": null,
+  "cp": 1,
+  "when": "Your opponent’s [Movement phase], just after an enemy unit [falls back].",
+  "target": "One [ORKS] unit from your army that was within [Engagement Range] of that enemy unit at the start of the phase and is not within range of one or more enemy units.",
+  "effect": "Your unit can make a [Normal move] of up to 6\".",
+  "restrictions": null,
+  "file": "faction_pack_orks_v1.0.pdf",
+  "group": [
+   "Detachments and Stratagems",
+   "Xenos",
+   "Orks",
+   "Orks Freebooter Krew"
+  ],
+  "detachment_full": "Orks Freebooter Krew"
  }
 ]

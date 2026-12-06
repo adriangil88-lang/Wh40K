@@ -77,7 +77,7 @@ function wsTransport(url, room, { WS = (typeof WebSocket !== 'undefined' ? WebSo
 // lista de destacamentos para la pantalla de preparación: [{faction, detachment}] (catálogo de estratagemas + reglas de destacamento sin cartas)
 function detachmentList() { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'), raw = require('./detachments_raw.json'); const out = [], seen = new Set();
   const D = C.detachments(cat); for (const [f, ds] of Object.entries(D)) for (const d of ds) { out.push({ faction: f, detachment: d }); seen.add(d.toLowerCase()); }
-  for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) { out.push({ faction: '', detachment: r.name }); seen.add(String(r.name).toLowerCase()); }
+  for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) { out.push({ faction: (/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header || '')) || [])[1] ? String(/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header))[1]).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : '', detachment: r.name }); seen.add(String(r.name).toLowerCase()); }
   return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
 function makeInit({ lists, layout, seed, first, maxRounds, dets, size }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null }; }
 

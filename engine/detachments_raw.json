@@ -5850,5 +5850,138 @@
     "text": "This model’s melee attacks have +2 A."
    }
   ]
+ },
+ {
+  "file": "faction_pack_orks_v1.0.pdf",
+  "header": "ORKS — DETACHMENT",
+  "name": "Rollin’ Deff",
+  "rule": "Thundering Wagons\n[] Friendly [BATTLEWAGON] / [HUNTA RIG] / [KILL RIG] units have [WAGON].\nFriendly [WAGON] units can re-roll [charge rolls].\nWhen a friendly [WAGON] unit is selected to make an [advance move], that unit can change advance rolls to a 6.\nThis detachment has the WAGONS tag and cannot be taken with another WAGONS detachment.",
+  "errata": null,
+  "enh_raw": "Boarding Ramps 10 pts\n[WAGON] unit only.\nWhen a unit embarked within this unit is selected to make a [disembark move], that unit has +1 to [charge rolls] until the end of the turn.\nTargetin’ Gizmos 15 pts\n[WAGON] unit only.\nWhile a [BIG MEK] model is embarked within this unit: This unit’s ranged attacks have [IGNORES COVER]. If the Waaagh! is active for this unit, this unit’s ranged attacks have [SUSTAINED HITS 1].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Boarding Ramps",
+    "pts": 10,
+    "restriction": "[WAGON] unit only.",
+    "text": "When a unit embarked within this unit is selected to make a [disembark move], that unit has +1 to [charge rolls] until the end of the turn."
+   },
+   {
+    "name": "Targetin’ Gizmos",
+    "pts": 15,
+    "restriction": "[WAGON] unit only.",
+    "text": "While a [BIG MEK] model is embarked within this unit: This unit’s ranged attacks have [IGNORES COVER]. If the Waaagh! is active for this unit, this unit’s ranged attacks have [SUSTAINED HITS 1]."
+   }
+  ]
+ },
+ {
+  "file": "faction_pack_orks_v1.0.pdf",
+  "header": "ORKS — DETACHMENT",
+  "name": "More Dakka!",
+  "rule": "Dakka! Dakka! Dakka!\n[] Friendly [ORKS INFANTRY] units’ ranged attacks have [ASSAULT].\nIn your Shooting phase, if the Waaagh! is active for your army, friendly [ORKS INFANTRY] units’ ranged attacks have [SUSTAINED HITS 1].",
+  "errata": null,
+  "enh_raw": "Dead Shiny Shootas 15 pts\n[ORKS INFANTRY] unit only.\nThis unit’s ranged attacks have: [RAPID FIRE 1]. Or: If that attack already has [RAPID FIRE], +1 to the value of that [RAPID FIRE] (e.g. [RAPID FIRE 1] becomes [RAPID FIRE 2]).\nDa Gobshot Thunderbuss 15 pts\n[ORKS INFANTRY] model only.\nThis model’s ranged attacks have: [DEVASTATING WOUNDS]. [HAZARDOUS].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Dead Shiny Shootas",
+    "pts": 15,
+    "restriction": "[ORKS INFANTRY] unit only.",
+    "text": "This unit’s ranged attacks have: [RAPID FIRE 1]. Or: If that attack already has [RAPID FIRE], +1 to the value of that [RAPID FIRE] (e.g. [RAPID FIRE 1] becomes [RAPID FIRE 2])."
+   },
+   {
+    "name": "Da Gobshot Thunderbuss",
+    "pts": 15,
+    "restriction": "[ORKS INFANTRY] model only.",
+    "text": "This model’s ranged attacks have: [DEVASTATING WOUNDS]. [HAZARDOUS]."
+   }
+  ]
+ },
+ {
+  "file": "faction_pack_orks_v1.0.pdf",
+  "header": "ORKS — DETACHMENT",
+  "name": "Speedwaaagh!",
+  "rule": "Turbo Boostas\n[] Each time a [SPEED FREEKS] or [TRUKK] unit (excluding [AIRCRAFT]) from your army [Advances], it can use its turbo. If it does, do not make an Advance roll for it; instead, until the end of the phase, models in that unit have a Move characteristic of 24\" but can only move in one straight line, and until the end of the turn, ranged weapons equipped by those models have the [ASSAULT] ability and that unit cannot declare a charge.",
+  "errata": null,
+  "enh_raw": "Kustom Shokk Box 10 pts\n[DEFFKILLA WARTRIKE] model only.\nEach time the bearer uses its turbo, its unit can move horizontally through terrain features.\nDakkamek 25 pts\n[MEK] model only.\nEach time the bearer uses its Mekaniak ability, until the start of your next Command phase, ranged weapons equipped by the selected [VEHICLE] model have the [RAPID FIRE 1] ability.\nSupa-burny Fuel 15 pts\n[DEFFKILLA WARTRIKE] model only.\nChange the Attacks characteristic of the bearer’s killa jet – burna weapon to 3D6, and change the Attacks characteristic of the bearer’s killa jet – cutta weapon to 3.\nMaster Meknologist 20 pts\n[BIG MEK] model only.\nImprove the Ballistic Skill characteristic of the bearer’s ranged weapons by 1.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Kustom Shokk Box",
+    "pts": 10,
+    "restriction": "[DEFFKILLA WARTRIKE] model only.",
+    "text": "Each time the bearer uses its turbo, its unit can move horizontally through terrain features."
+   },
+   {
+    "name": "Dakkamek",
+    "pts": 25,
+    "restriction": "[MEK] model only.",
+    "text": "Each time the bearer uses its Mekaniak ability, until the start of your next Command phase, ranged weapons equipped by the selected [VEHICLE] model have the [RAPID FIRE 1] ability."
+   },
+   {
+    "name": "Supa-burny Fuel",
+    "pts": 15,
+    "restriction": "[DEFFKILLA WARTRIKE] model only.",
+    "text": "Change the Attacks characteristic of the bearer’s killa jet – burna weapon to 3D6, and change the Attacks characteristic of the bearer’s killa jet – cutta weapon to 3."
+   },
+   {
+    "name": "Master Meknologist",
+    "pts": 20,
+    "restriction": "[BIG MEK] model only.",
+    "text": "Improve the Ballistic Skill characteristic of the bearer’s ranged weapons by 1."
+   }
+  ]
+ },
+ {
+  "file": "faction_pack_orks_v1.0.pdf",
+  "header": "ORKS — DETACHMENT",
+  "name": "Freebooter Krew",
+  "rule": "Here Be Loot\n[] At the start of your Command phase, select one objective marker. Until the start of your next Command phase, that objective marker is your loot objective.\nEach time a model in an [ORKS INFANTRY], [ORKS MOUNTED] or [ORKS WALKER] unit from your army makes an attack, that attack has the [SUSTAINED HITS 1] ability if either or both of the following are true: That model’s unit is within range of your loot objective. That attack targets a unit within range of your loot objective.",
+  "errata": null,
+  "enh_raw": "Da Kaptin 10 pts\n[WARBOSS] model only.\nOnce per battle round, at the start of any phase, you can select one friendly [ORKS] unit that is [Battle-shocked] and within 12\" of the bearer. That unit suffers D3 [mortal wounds] and it is no longer Battle-shocked.\nGit-spotter Squig 20 pts\n[ORKS] model only.\nRanged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability.\nBionik Workshop 15 pts\n[BIG MEK] or [PAINBOY] model only.\nAt the start of the battle, roll one D3 and compare the result to the list below. Until the end of the battle, models in the bearer’s unit have that bioniks ability. 1. Bionik Legs: Add 2\" to the Move characteristic of this model. 2. Bionik Arms: Add 1 to the Strength characteristic of melee weapons equipped by this model. 3. Bionik Bonce: Improve the Weapon Skill characteristic of melee weapons equipped by this model by 1.\nRazgit’s Magik Map 25 pts\n[ORKS] model only.\nAfter both players have deployed their armies, select up to three [ORKS INFANTRY] units from your army and redeploy them. When doing so, you can set those units up in [Strategic Reserves], regardless of how many units are already in Strategic Reserves.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Da Kaptin",
+    "pts": 10,
+    "restriction": "[WARBOSS] model only.",
+    "text": "Once per battle round, at the start of any phase, you can select one friendly [ORKS] unit that is [Battle-shocked] and within 12\" of the bearer. That unit suffers D3 [mortal wounds] and it is no longer Battle-shocked."
+   },
+   {
+    "name": "Git-spotter Squig",
+    "pts": 20,
+    "restriction": "[ORKS] model only.",
+    "text": "Ranged weapons equipped by models in the bearer’s unit have the [IGNORES COVER] ability."
+   },
+   {
+    "name": "Bionik Workshop",
+    "pts": 15,
+    "restriction": "[BIG MEK] or [PAINBOY] model only.",
+    "text": "At the start of the battle, roll one D3 and compare the result to the list below. Until the end of the battle, models in the bearer’s unit have that bioniks ability. 1. Bionik Legs: Add 2\" to the Move characteristic of this model. 2. Bionik Arms: Add 1 to the Strength characteristic of melee weapons equipped by this model. 3. Bionik Bonce: Improve the Weapon Skill characteristic of melee weapons equipped by this model by 1."
+   },
+   {
+    "name": "Razgit’s Magik Map",
+    "pts": 25,
+    "restriction": "[ORKS] model only.",
+    "text": "After both players have deployed their armies, select up to three [ORKS INFANTRY] units from your army and redeploy them. When doing so, you can set those units up in [Strategic Reserves], regardless of how many units are already in Strategic Reserves."
+   }
+  ]
+ },
+ {
+  "file": "faction_pack_adepta_sororitas_v1.0.pdf",
+  "header": "ADEPTA SORORITAS — DETACHMENT",
+  "name": "Sanctified Orators",
+  "rule": "Hymns of Battle\n[] Enhancements selected from this detachment do not count towards the total number of enhancements in your army.\nFriendly [ADEPTA SORORITAS CHARACTER] units have +1 Ld.",
+  "errata": null,
+  "enh_raw": "Hagiomnifex 25 pts\n[ADEPTA SORORITAS CHARACTER] model only (excluding [PENITENT] units).\n(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: Rite of Revelation: While this unit is shooting, enemy units have +6\" detection range. Sermon of Intolerance: This unit’s battle-shock rolls automatically succeed. Catechism of Raging Fervour: This unit has +1\" M. Psalm of Righteous Smiting: This unit’s attacks have +1 S. Chorus of Repudiation: Attacks that target this unit with a S greater than this unit’s T have -1 to wound rolls.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Hagiomnifex",
+    "pts": 25,
+    "restriction": "[ADEPTA SORORITAS CHARACTER] model only (excluding [PENITENT] units).",
+    "text": "(Once per turn, per unit) At the start of a phase, you can use this ability. If you do, select one of the abilities below: Rite of Revelation: While this unit is shooting, enemy units have +6\" detection range. Sermon of Intolerance: This unit’s battle-shock rolls automatically succeed. Catechism of Raging Fervour: This unit has +1\" M. Psalm of Righteous Smiting: This unit’s attacks have +1 S. Chorus of Repudiation: Attacks that target this unit with a S greater than this unit’s T have -1 to wound rolls."
+   }
+  ]
  }
 ]
