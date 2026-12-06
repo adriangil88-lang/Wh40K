@@ -107,3 +107,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Lesk's Heroes (lote J)
 - Implementada solo la parte «repetir tests de battle-shock y de Liderazgo» (flag rrLeadership). La parte «Add 1 to the Leadership characteristic» NO se aplica: en 11e mejorar Ld es restar (24/«When Modifying Characteristics») y el texto literal «add 1» es ambiguo (sumar empeoraría el Ld). Pendiente de decisión por la filosofía del diseño/FAQ.
+
+### Estratagemas sin automatizar (lote A)
+- Kill Shot, Pick Them Off y Righteous Vengeance ahora se parsean a efectos (repetir tiradas condicionadas por estado de fuerza del objetivo/atacante). Test: stratA.test.js (comprueba el parseo; no simula tiradas).
+- De las 418 restantes, ~28 son «cada vez que un modelo de tu unidad…» con condiciones únicas (marcadores de objetivo de destacamento, Pile-in/Consolidación ampliadas, etc.); requieren ganchos específicos por destacamento.
