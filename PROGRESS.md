@@ -936,3 +936,10 @@
 - Pendientes de comparar con su pack más reciente: Imperial Agents/Deathwatch (aún 10e), Custodes y Space Marines (codex oct-2026), Chaos (CSM v1.2 26-ago), Death Guard, World Eaters, Emperor's Children, Knights, Votann, T'au, Sororitas, Grey Knights.
 - Necrons v1.2 (26-ago) elimina la nota "sin bono de carga" de Unnatural Aggression → revertido (el v1.1 la tenía). CSM v1.2: typo [IGNORES COVER] en Siegebreaker Strike. Verificados sin cambios: World Eaters v1.2, Emperor's Children v1.0, Imperial Knights v1.2, Grey Knights v1.2, Chaos Knights v1.2, Adepta Sororitas v1.2, Thousand Sons v1.2.
 - Quedan: Death Guard, Chaos Daemons, Votann, T'au (últimos packs), Custodes y Space Marines (codex oct), Imperial Agents/Deathwatch.
+
+## Codex Orks v1.2: Wurrband y Brute Bosses (dic 2026)
+- Añadidos al catálogo (1 DP cada uno): fuente Wahapedia 11e Orks v1.2; el texto del catálogo es resumen fiel (números exactos), no literal.
+- Brute Bosses: ’Ard as Nails (fightOnDeath 3+, +1 si riled up, solo modelos WARBOSS: nuevo `modelKw`), Surly as a Squiggoth, Brutal But Kunnin’, Blitzboss, Proper Killy, Morgog’s Finkin’ Cap, Da Gobshot Thunderbuss (mejora bespoke ligada al destacamento: no choca con More Dakka!).
+- Wurrband: Powers of da Waaagh! (+1 F a ataques PSYCHIC, +1 por cada 5 modelos), Roar of Mork y Visions of Violence (psychic level 1), Da Krunch, ’Eadbanger, Warphead (nivel 2, Deadly Demise D6, repetir tirada psíquica de 1).
+- Los 4 destacamentos de pack (Rollin’ Deff, More Dakka!, Speedwaaagh!, Freebooter Krew) NO están en el codex v1.2: se mantienen, marcados como pack-era.
+- Test: engine/test/new7.test.js.
