@@ -78,3 +78,11 @@ const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,
 [...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
 assert.strictEqual(us[0].flags.tBonusFn&&us[0].flags.tBonusFn(us[0].models[0]),1,'Sanguinary +1 T');assert(us[1].flags.advReroll&&us[1].flags.rrCharge,'Murderfang rerolls');
 assert(us[2].flags.advBonus===1&&us[2].flags.chargeMod===1,'Angel’s Wrath');assert(us[3].flags.advReroll,'Baal');assert(U.unitHas(us[4],'MOBILE'),'Suboden MOBILE');console.log('abil_k ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote L
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['KAIUS KONORIUS','KOR’SARRO KHAN','ARJAC ROCKFIST','HIGH MARSHAL HELBRECHT','APOTHECARY BIOLOGIS','AGGRESSOR SQUAD'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);
+for(const n of ['Calgar’s Champion','Trophy Taker','Champion of the Kingsguard','Crusade of Wrath','Vivispectral Analysis Targeting','Close-quarters Firestorm'])assert(ef(n),n+' instalada');
+console.log('abil_l ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

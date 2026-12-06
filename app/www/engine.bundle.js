@@ -2603,6 +2603,33 @@ ${rows.join("\n")}`, player);
           }
         }
         {
+          const t1 = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").replace(/^\|/, "").trim().replace(/\.$/, "").toLowerCase();
+          const push = (ops) => {
+            const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+            return true;
+          };
+          if (/^this (?:model|unit)'s attacks that target a character unit(?: can)?:?\|?(?:can )?re-roll hit rolls of 1\|?\.?(?:re-roll|can re-roll) wound rolls of 1$/.test(t1.replace(/\|\s*/g, "|").replace(/\.\|/g, "|")) || /^this (?:model|unit)'s attacks that target a character unit(?: can)?:?\|(?:can )?re-roll hit rolls of 1\|(?:can )?re-roll wound rolls of 1$/.test(t1))
+            return push([{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { kw: ["CHARACTER"] } }, { k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { kw: ["CHARACTER"] } }]);
+          if (/^this unit's melee attacks have:?\|\+1 a\.?\|\+1 s$/.test(t1)) {
+            const pv = u.flags.aBonusFn;
+            u.flags.aBonusFn = (m2, w) => (pv ? pv(m2, w) : 0) + 1;
+            return push([{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }]);
+          }
+          {
+            const yv = /^this unit's attacks have \[lethal hits: non-(vehicle|monster\/vehicle)\]$/.exec(t1);
+            if (yv) return push([{ k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { notKw: yv[1] === "vehicle" ? ["VEHICLE"] : ["MONSTER", "VEHICLE"] } }]);
+          }
+          {
+            const y9 = /^this unit's attacks that target an enemy unit within (\d+)" of this unit have \+1 s$/.exec(t1);
+            if (y9) {
+              const G9 = require_geom(), rad = +y9[1];
+              return push([{ k: "atk.mod", scope: "all", stat: "s", n: 1, cond: { fn: (g, att, mod, tg) => U.alive(u).some((um) => U.alive(tg).some((tm) => G9.hdist(um, tm) <= rad + 1e-9)) } }]);
+            }
+          }
+        }
+        {
           const tz = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").trim();
           const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
           if (yr) {

@@ -133,3 +133,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote K)
 - Estáticas simples con soporte de viñetas: «This unit has Stealth», «has MOBILE», «+1 T» (Sanguinary Priest), «puede repetir tiradas de avance/carga» (Murderfang, Baal Predator, Captain in Terminator Armour), «+1 a avance y carga» (Captain with Jump Pack). Se aplican solo si TODAS las líneas de la habilidad son reconocidas (no hay aplicación parcial). Test: lote_abil_a.test.js.
+
+### Habilidades de ficha pendientes (lote L)
+- Repetir 1s a impactar/herir contra CHARACTER (Calgar's Champion, Trophy Taker, Champion of the Kingsguard), +1 A y +1 S cuerpo a cuerpo (Crusade of Wrath), [Lethal Hits: non-Vehicle] (Vivispectral Analysis Targeting), +1 S contra enemigos a ≤9" (Close-quarters Firestorm). Test: lote_abil_a.test.js (comprueba instalación; no simula tiradas).

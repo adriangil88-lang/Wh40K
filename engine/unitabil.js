@@ -472,6 +472,14 @@ function installEventAbil(game, u, s, a, tn) {
     const ok1 = p => [/^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some(r => r.test(norm(p)));
     const body = parts.filter(p => !isHead(p));
     if (body.length && body.every(ok1)) { body.forEach(p => apply1(norm(p))); return true; } }
+  { const t1 = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').replace(/^\|/, '').trim().replace(/\.$/, '').toLowerCase();   // lote L: ataques con condiciones simples
+    const push = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    if (/^this (?:model|unit)'s attacks that target a character unit(?: can)?:?\|?(?:can )?re-roll hit rolls of 1\|?\.?(?:re-roll|can re-roll) wound rolls of 1$/.test(t1.replace(/\|\s*/g, '|').replace(/\.\|/g, '|')) || /^this (?:model|unit)'s attacks that target a character unit(?: can)?:?\|(?:can )?re-roll hit rolls of 1\|(?:can )?re-roll wound rolls of 1$/.test(t1))   // Calgar's Champion, Trophy Taker, Champion of the Kingsguard
+      return push([{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { kw: ['CHARACTER'] } }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { kw: ['CHARACTER'] } }]);
+    if (/^this unit's melee attacks have:?\|\+1 a\.?\|\+1 s$/.test(t1)) {   // Crusade of Wrath
+      const pv = u.flags.aBonusFn; u.flags.aBonusFn = (m, w) => (pv ? pv(m, w) : 0) + 1; return push([{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }]); }
+    { const yv = /^this unit's attacks have \[lethal hits: non-(vehicle|monster\/vehicle)\]$/.exec(t1); if (yv) return push([{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { notKw: yv[1] === 'vehicle' ? ['VEHICLE'] : ['MONSTER', 'VEHICLE'] } }]); }
+    { const y9 = /^this unit's attacks that target an enemy unit within (\d+)" of this unit have \+1 s$/.exec(t1); if (y9) { const G9 = require('./geom'), rad = +y9[1]; return push([{ k: 'atk.mod', scope: 'all', stat: 's', n: 1, cond: { fn: (g, att, mod, tg) => U.alive(u).some(um => U.alive(tg).some(tm => G9.hdist(um, tm) <= rad + 1e-9)) } }]); } } }
   { const tz = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').trim();   // «Re-roll one hit/wound/damage roll» (Power of the Machine Spirit, Aquilon Optics): una por fase de disparo
     const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
     if (yr) { const kw = yr[1] ? ['MONSTER', 'VEHICLE'] : null, dmg = yr[2] ? 1 : 0;
