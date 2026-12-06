@@ -17288,7 +17288,7 @@ ${rows.join("\n")}`, player);
       add(/^select one enemy unit(?: \(excluding ([A-Za-z ,\/]+?)\s*\))? hit by (?:one or more of )?(?:your unit's|those) (?:ranged )?attacks(?: this phase)?\.?$/i, (m) => [{ k: "select", who: "enemy", hitBy: true, ...m[1] ? { exclKw: exclList(m[1]) } : {} }]);
       add(/^select one enemy unit(?: \(excluding ([A-Za-z ,\/]+?)\s*\))? (?:that is )?within (\d+)["”] of(?: and visible to)? your unit\.?$/i, (m) => [{ k: "select", who: "enemy", within: +m[2], .../visible/i.test(m[0]) ? { vis: true } : {}, ...m[1] ? { exclKw: exclList(m[1]) } : {} }]);
       add(/^select one enemy unit visible to your unit\.?$/i, () => [{ k: "select", who: "enemy", vis: true }]);
-      add(/^select one enemy unit (?:visible to and within (\d+)["”] of|within (\d+)["”] of and visible to) your unit\.?$/i, (m) => [{ k: "select", who: "enemy", vis: true, within: +(m[1] || m[2]) }]);
+      add(/^select one enemy unit (?:visible to and within (\d+)["”] of|within (\d+)["”] of and visible to) your (?:unit|model)\.?$/i, (m) => [{ k: "select", who: "enemy", vis: true, within: +(m[1] || m[2]) }]);
       add(/^that enemy unit suffers (D3\+\d|D6\+\d|D6|D3|\d+) \[?mortal wounds?\]?\.?$/i, (m) => [{ k: "sel.mortalExpr", dice: /^\d+$/.test(m[1]) ? +m[1] : m[1].toUpperCase() }]);
       add(
         /^each enemy unit (engaged with|within (\d+)["”] of(?: and visible to)?) your unit (?:makes a battle-shock (?:roll|test), with -(\d) to that battle-shock (?:roll|test)|must take a battle-shock test(?:, subtracting (\d) from that test)?)\.?$/i,

@@ -123,3 +123,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Estratagemas sin automatizar (lote D)
 - Outcast Ambush (armas a distancia con [IGNORES COVER] y [RAPID FIRE 1], +1 AP). Test: stratA.test.js (parseo).
 - No parseables sin ganchos nuevos (frases adicionales): Righteous Blows/Secure Biomass/Dark Harvest (battle-shock al destruir, críticos de HARVESTER, varias unidades), Battle Drill Recall (Remained Stationary), Swarm-Guided Salvoes/Fate Inescapable (ignorar modificadores / Crítico a herir mejora AP), FNP/invulnerables condicionados (Rapid Regeneration, Ablative Carapace, Blessing Of Burning Blood).
+
+### Estratagemas sin automatizar (lote E)
+- «Select one enemy unit within X" of and visible to your model» (modelo en vez de unidad) ahora se parsea: Presentiment Of Dread (selección + test de battle-shock −1). Test: stratA.test.js.
+- Análisis de las 418 restantes: 14 mencionan test de battle-shock (muchas con efectos extra: suprimido, mortales, destruidos), 10 «ignorar modificadores», 6 FNP, 4 invulnerables, 3 multi-unidad; todas con cláusulas específicas de destacamento. Siguiente paso razonable: ganchos genéricos para «battle-shock al destruir», «unidad suprimida» y FNP/invulnerable condicionados.
