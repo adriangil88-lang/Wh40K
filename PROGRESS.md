@@ -925,3 +925,8 @@
 - Nuevo evento `startOfPhase`; condición `embKw`; battle-shock automático (`bsAuto`).
 - Ardides: Call Dat Dakka? (`snapReact`, snap shooting solo contra el atacante) y Mobile Dakkastorm (+2 F contra la unidad impactada).
 - Pendiente: Boarding Ramps, Instant of Grace (CHARACTER a nivel de modelo), parte de selección de Ded Killy Construction.
+
+## Verificación contra Faction Packs (dic-2026)
+- BA/DA/SW: los packs v1.2 (30-sep-2026) solo traen Legends; las reglas viven en la app (v2.8.1, oct-2026) y coinciden con el catálogo → sin cambios. BT v1.1: Blade Of Detestation. Tyranids v1.2: sin diferencias.
+- Drukhari v1.2: typo "DRUKHARII" en Scintillating Tempo. Necrons v1.1: Unnatural Aggression sin bono de carga.
+- Dudas abiertas: la app v2.8.1 de Orks (codex sept-2026) no lista Rollin' Deff, More Dakka!, Speedwaaagh! ni Freebooter Krew (ya implementados desde el pack); pendiente confirmar.
