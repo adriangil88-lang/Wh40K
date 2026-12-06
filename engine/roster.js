@@ -142,6 +142,7 @@ function makeUnit(db, name, opts = {}) {
     const allW = [...d.ranged.map(w => weaponOf(w, false)), ...d.melee.map(w => weaponOf(w, true))];
     const pick = allW.filter(w => { const list = loads[i] || []; const wn = w.name.toLowerCase().replace(/-\s+/g, '-'); return !list.length || list.includes(wbase(w.name)) || list.includes(wn) || list.some(x => wfuzzy(x, wbase(w.name))); });   // si el equipo no casa con ningún arma (OCR), el modelo conserva todas
     models.push(mkModel({ prof: mkProf(p), keywords: [], weapons: (pick.length ? pick : allW), r: bd.r ?? 1, len: bd.len, hullPending: !!bd.hull || bd.r == null, label: p.name || d.name }));
+    { const kwm = d.kw_models || {}, ks = Object.keys(kwm); if (ks.length) { const lab = sg((compNames[i] || '') + ' ' + (p.name || '')); const key = ks.find(k => lab.includes(sg(k)) && sg(k)); if (key) models[models.length - 1].keywords = kwm[key].map(k => k.toUpperCase()); } }
     models[models.length - 1].compName = compNames[i] || null;   // nombre de línea de la composición (p. ej. «Ancient»)
   }
   const unit = mkUnit({ owner: opts.owner ?? 0, name: d.name, models, keywords, points: d.points, sheet: d });
