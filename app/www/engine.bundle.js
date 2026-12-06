@@ -5123,8 +5123,8 @@ Or: [SUSTAINED HITS 1].`,
             {
               name: "Breath of Vaul",
               pts: 10,
-              restriction: "[ASURYANI] model only.",
-              text: ""
+              restriction: "ASURYANI model only.",
+              text: "While the bearer is leading a STORM GUARDIANS unit, each time you roll to determine the number of attacks made with a flamer equipped by a model in that unit, you can re-roll the result, and each time you make a Damage roll for a model equipped with a fusion gun in that unit, you can re-roll the result."
             }
           ]
         },
@@ -7251,8 +7251,8 @@ of up to 6".`,
             {
               name: "Adaptive Reprisal",
               pts: 15,
-              restriction: "[GENESTEALER CULTS INFANTRY] model only.",
-              text: "When you target this unit with the [Heroic Intervention]"
+              restriction: "GENESTEALER CULTS INFANTRY model only.",
+              text: "When you target this unit with the Heroic Intervention stratagem, that use is -1 CP."
             }
           ]
         },
@@ -7438,8 +7438,8 @@ up to D6\u201D."`,
             {
               name: "Predatory Instincts",
               pts: 20,
-              restriction: "[ABOMINANT], [BIOPHAGUS] or [PATRIARCH] model only.",
-              text: "Models in the [bearer] \u2019s unit have the [Infiltrators] ability."
+              restriction: "ABOMINANT, BIOPHAGUS or PATRIARCH model only.",
+              text: "Models in the bearer's unit have the Infiltrators ability. You can target this unit with the Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do: That use is -1 CP. That use does not prevent any uses of that stratagem on other units this phase."
             },
             {
               name: "Biomorph Adaptation",
@@ -55849,7 +55849,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           type: null,
           when: "Start of the [Fight phase].",
           target: "One friendly [engaged THOUSAND SONS PSYKER] unit.",
-          effect: "Start of the Fight phase. One friendly engaged Thousand Sons Psyker unit. Select one enemy unit engaged with your unit. Roll six D6: For each 4+, that enemy unit suffers 1 [mortal wound].",
+          effect: "Select one enemy unit engaged with your unit. Roll six D6: For each 4+, that enemy unit suffers 1 [mortal wound].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc10093823622402857650E289A0F1602CB20F4EB3928781F962FEA841620E.png",
           detachment_full: "Thousand Sons Ritual of Regeneration"

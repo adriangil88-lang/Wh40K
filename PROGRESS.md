@@ -907,3 +907,8 @@
 - El "tipo" del ardid no figura en las cartas y ninguna regla lo usa: strat_catalog.js ya no lo exige (filtra por cuándo/efecto).
 - detachment_dp.json: +59 valores (Warhammer Community/Wahapedia/Wargamer). Sin fuente aún: Ork Flyboyz, Madcap Meks, Runt Swarm, Shoota Boyz, Wreckas; Vengeful Hosts; Kroot Raiding Party; Starfire Cadre.
 - Bundle regenerado, tests del motor OK.
+
+## Contraste con los Faction Packs oficiales (6-dic)
+- Descargados 15 packs PDF de assets.warhammer-community.com (Orks, CSM, TS, DG, WE, CK, Votann, Aeldari, GSC, Drukhari, AM, Custodes, AdMech, Sororitas). De 59 ardides presentes en ellos, 56 coinciden exactamente con el motor (los 3 restantes eran artefactos del parser salvo Mutagenic Magicks, corregido).
+- Erratas de los packs: el mod ya las incorpora casi todas. Corregidas 3 mejoras truncadas (Breath of Vaul, Predatory Instincts, Adaptive Reprisal) y Mutagenic Magicks.
+- Pendiente: el pack de Orks trae 4 destacamentos que no están en el mod (Rollin' Deff, More Dakka!, Speedwaaagh!, Freebooter Krew); Sanctified Orators (Sororitas) tampoco consta.
