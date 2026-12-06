@@ -1308,7 +1308,7 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
       const opts = ['No usar', ...el.map(x => x.name + ' #' + x.id)], c = await g.ask('chooseAbilityOption', p, { ability: 'On Gilded Wings', options: opts }, () => 0), k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) return;
       const t = el[k - 1]; t.location = 'reserves'; U.alive(t).forEach(m => { m.onBattlefield = false; }); await g.notify(`On Gilded Wings: ${t.name} pasa a Reservas estratégicas.`, p); }); } };
 }
-const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
+const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {
   for (const u of game.units) if (u.enhancement && !u._enhDone) {

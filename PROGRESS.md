@@ -983,3 +983,7 @@
 ## Thousand Sons 11e (dic 2026)
 - 5 destacamentos nuevos (Grand Coven, Changehost of Deceit, Warpmeld Pact, Rubricae Phalanx, Warpforged Cabal) con datos, mejoras, DP. Nuevo evento ritualManifested y u.flags.svBonusFn (attack.js).
 - Solo flag (motor aun no los consume): ritualRangeBonus, ritualRangeBonusNearVehicle, incandaeum, warpmeldDagger, warpSyphon, arcaneThralls (bsRerollFns), Duplicitous Malediction, Strategic Slaughter, Lord of the Rubricae (cond), Flowing Flesh. Reglas Kindred Sorcery, Infernal Pacts, Warpfire Infusion, Hexwarp Thrallband (sin texto), Warpmeld Sacrifice pendientes.
+
+## Datos LITERALES de Wahapedia 11e (dic 2026)
+- Tecnica: curl -L desde la shell a wahapedia.ru/wh40k11ed/factions/<slug>/ (slugs: emperor-s-children, t-au-empire...). tools/scrape.py -> engine/wahapedia_lit.json (256 destacamentos: regla, mejoras, estratagemas, DP, Force Disposition); tools/merge.py los vuelca en detachments_raw.json (277 entradas). Sustituye a los resumenes anteriores.
+- Siguiente: reimplementar reglas/mejoras segun texto literal (varias hechas antes con resumenes difieren) y auditar frase a frase; comparar tambien stratagems_11e.json con las estratagemas literales.
