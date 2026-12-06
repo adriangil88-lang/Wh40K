@@ -120,7 +120,7 @@ P.moveFallback = async function (u, p) {
   else if (mode === 'desperate' && fortF && u.battleShocked && fortF.exempt === 'PISTOL') await this.notify(`${u.name}: Fortification, sin tiradas de peligro por retirarse en battle-shock.`, p);
   else if (mode === 'desperate' && u.flags.desperateAuto) await this.notify(`${u.name}: la prueba de Escape desesperado se supera automáticamente.`, p);
   else if (mode === 'desperate') {
-    const h = A.hazardRolls(this.ctx(), u, U.alive(u).length, (u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some(e => e.flags.hazardMinusShocked) || auraD.some(e => e.flags.hazardMinusShocked)))) ? -1 : 0, !!u.flags.rrDesperate);                       // peligro por cada modelo
+    const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, (u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some(e => e.flags.hazardMinusShocked) || auraD.some(e => e.flags.hazardMinusShocked)))) ? -1 : 0, !!u.flags.rrDesperate);                       // peligro por cada modelo
     await this.notify(`${u.name}: escape desesperado, tiradas de peligro ${h.rolls.join(',')} → ${h.mortal} herida(s) mortal(es).`, p);
     await this.flushDestroyed();
     if (!U.alive(u).length) return false;

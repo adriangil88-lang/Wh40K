@@ -490,9 +490,9 @@ var WH40K = (() => {
         }
         return done;
       }
-      function hazardRolls(ctx, unit, n, mod = 0, rr = false) {
-        const rolls = ctx.dice.rollN(n);
-        if (rr) {
+      function hazardRolls(ctx, unit, n, mod = 0, rr = false, pre = null) {
+        const rolls = pre || ctx.dice.rollN(n);
+        if (rr && !pre) {
           for (let i = 0; i < rolls.length; i++) if (rolls[i] + mod <= 2) rolls[i] = ctx.dice.d6();
         }
         let fails = rolls.filter((r) => r + mod <= 2).length;
@@ -508,6 +508,14 @@ var WH40K = (() => {
           }
         }
         return { rolls, fails, mortal: mw };
+      }
+      async function hazardRollsA(ctx, unit, n, mod = 0, rr = false) {
+        const rolls = ctx.dice.rollN(n);
+        if (rr) {
+          for (let i = 0; i < rolls.length; i++) if (rolls[i] + mod <= 2) rolls[i] = ctx.dice.d6();
+        }
+        const alt = rolls.some((r) => r + mod <= 2) ? await offer(ctx, unit.owner, "hazard", { rolls, unit }) : null;
+        return hazardRolls(ctx, unit, n, mod, rr, alt || rolls);
       }
       function loseWounds(ctx, m, n, byAttack, mortal = false, d1 = false, psy = false) {
         const cands = [m.mods.fnp || m.fnp || null, m.unit.flags && m.unit.flags.fnpDyn ? m.unit.flags.fnpDyn(m) : null, psy ? m.mods.fnpPsy || null : null, psy ? m.mods.fnpPsyNull || null : null, mortal ? m.mods.fnpMortal || null : null, d1 ? m.mods.fnpD1 || null : null, m.unit.flags && m.unit.flags._hazardNow && m.mods.fnpHazard ? m.mods.fnpHazard : null, byAttack && m.mods.fnpBS && m.unit.lastAttackerUnit && m.unit.lastAttackerUnit.battleShocked ? m.mods.fnpBS : null].filter(Boolean);
@@ -911,7 +919,7 @@ ${rows.join("\n")}`, player);
         }
         return out;
       }
-      module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, hazardRolls, resolveAttackDice, sixChanger };
+      module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };
     }
   });
 
@@ -43035,7 +43043,7 @@ Change first paragraph to:
         else if (mode === "desperate" && fortF && u.battleShocked && fortF.exempt === "PISTOL") await this.notify(`${u.name}: Fortification, sin tiradas de peligro por retirarse en battle-shock.`, p);
         else if (mode === "desperate" && u.flags.desperateAuto) await this.notify(`${u.name}: la prueba de Escape desesperado se supera autom\xE1ticamente.`, p);
         else if (mode === "desperate") {
-          const h = A.hazardRolls(this.ctx(), u, U.alive(u).length, u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some((e) => e.flags.hazardMinusShocked) || auraD.some((e) => e.flags.hazardMinusShocked))) ? -1 : 0, !!u.flags.rrDesperate);
+          const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some((e) => e.flags.hazardMinusShocked) || auraD.some((e) => e.flags.hazardMinusShocked))) ? -1 : 0, !!u.flags.rrDesperate);
           await this.notify(`${u.name}: escape desesperado, tiradas de peligro ${h.rolls.join(",")} \u2192 ${h.mortal} herida(s) mortal(es).`, p);
           await this.flushDestroyed();
           if (!U.alive(u).length) return false;
@@ -43279,7 +43287,7 @@ Change first paragraph to:
           if (dd) dist = dd;
         }
         if (mode === "combat") {
-          const h = A.hazardRolls(this.ctx(), u, U.alive(u).length);
+          const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length);
           await this.notify(`${u.name}: desembarco de combate, peligro ${h.rolls.join(",")} \u2192 ${h.mortal} mortal(es).`, p);
           await this.flushDestroyed();
           if (!U.alive(u).length) return false;
@@ -43334,7 +43342,7 @@ Change first paragraph to:
       };
       P.emergencyDisembark = async function(t, p) {
         for (const u of [...t.embarked || []]) {
-          const h = A.hazardRolls(this.ctx(), u, U.alive(u).length);
+          const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length);
           await this.notify(`${u.name}: desembarco de emergencia, peligro ${h.rolls.join(",")} \u2192 ${h.mortal} mortal(es).`, u.owner);
           if (!U.alive(u).length) continue;
           const near = (m) => t.models.filter((x) => x.onBattlefield).some((x) => G.hdist(m, x) + 2 * m.r <= 6 + 1e-9);
@@ -43874,7 +43882,7 @@ Change first paragraph to:
         if (entries.length) this.tf(u).shot = true;
         const hazardousNow = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC")).length;
         if (hazardousNow) {
-          const h = A.hazardRolls(this.ctx(), u, hazardousNow);
+          const h = await A.hazardRollsA(this.ctx(), u, hazardousNow);
           await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(",")} \u2192 ${h.mortal} mortal(es).`, p);
         }
         if (!opts.only) await this.shootOnDeath(u);
@@ -44443,7 +44451,7 @@ Change first paragraph to:
         const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length).length;
         await this.resolveEntries(u, entries, { kind: "fight" });
         if (hazardous) {
-          const h = A.hazardRolls(this.ctx(), u, hazardous);
+          const h = await A.hazardRollsA(this.ctx(), u, hazardous);
           await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(",")} \u2192 ${h.mortal} mortal(es).`, p);
         }
         if (!opts.only) await this.fightOnDeath(u, p);

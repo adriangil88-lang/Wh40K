@@ -71,7 +71,7 @@ P.disembarkMove = async function (u, p, opts = {}) {
     if (await this.ask('tacticalPossible', p, { unit: u }, () => true)) mode = 'tactical'; else mode = 'combat';
   }
   let dist = opts.dist ?? (mode === 'combat' ? 6 : 3); if (opts.dist == null && mode !== 'combat' && t.flags && t.flags.disembarkWhollyFn) { const dd = t.flags.disembarkWhollyFn(u); if (dd) dist = dd; }   // Speed Of The Kill (Raider)
-  if (mode === 'combat') { const h = A.hazardRolls(this.ctx(), u, U.alive(u).length); await this.notify(`${u.name}: desembarco de combate, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); await this.flushDestroyed(); if (!U.alive(u).length) return false; }
+  if (mode === 'combat') { const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length); await this.notify(`${u.name}: desembarco de combate, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); await this.flushDestroyed(); if (!U.alive(u).length) return false; }
   const o = { wholly: near(dist), allowEngaged: opts.allowEngaged ?? (mode === 'combat'), info: { mode, dist, transport: t },
     each: mode === 'combat' ? m => (this.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).some(o => G.within(m, o, 2, 5)) && !this.engagedWith(t).includes(e)) ? 'Solo se puede enganchar con unidades con las que el TRANSPORTE está enganchado' : null) : undefined };
   if (mode === 'rapid') { const prior = tf.ingressConstraint; if (prior) o.each = prior; }                  // mismas restricciones que el transporte
@@ -87,7 +87,7 @@ P.disembarkMove = async function (u, p, opts = {}) {
 // 18.05: transporte destruido: antes de retirarlo, movimiento de desembarco de emergencia de cada unidad embarcada
 P.emergencyDisembark = async function (t, p) {
   for (const u of [...(t.embarked || [])]) {
-    const h = A.hazardRolls(this.ctx(), u, U.alive(u).length); await this.notify(`${u.name}: desembarco de emergencia, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, u.owner);
+    const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length); await this.notify(`${u.name}: desembarco de emergencia, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, u.owner);
     if (!U.alive(u).length) continue;
     const near = m => t.models.filter(x => x.onBattlefield).some(x => G.hdist(m, x) + 2 * m.r <= 6 + 1e-9);
     u.location = 'battlefield'; const ok = await setUp(this, u, u.owner, 'emergency', { wholly: near, allowEngaged: true, info: { mode: 'emergency', dist: 6, transport: t } });

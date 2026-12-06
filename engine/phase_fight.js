@@ -189,7 +189,7 @@ P.fight = async function (u, p, opts = {}) {
   entries.forEach(e => { e.startCount = startCount; e.singleTarget = used.size === 1 && e.targets.length === 1; });
   const hazardous = entries.filter(e => W.has(e.weapon, 'HAZARDOUS').length).length;
   await this.resolveEntries(u, entries, { kind: 'fight' });
-  if (hazardous) { const h = A.hazardRolls(this.ctx(), u, hazardous); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
+  if (hazardous) { const h = await A.hazardRollsA(this.ctx(), u, hazardous); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.fightOnDeath(u, p);
   if (!opts.only) for (const m of u.models) if (m.lingering) { m.lingering = false; m.onBattlefield = false; }   // 'when your unit has fought … that model is removed'
   await this.flushDestroyed();

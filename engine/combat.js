@@ -222,7 +222,7 @@ P.shoot = async function (u, kind, opts = {}) {
   const res = await this.resolveEntries(u, entries, { kind, ...opts });
   if (entries.length) this.tf(u).shot = true;                                         // 04.03.04: si ningún modelo hace ataques, la unidad NO ha disparado
   const hazardousNow = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC'))).length;
-  if (hazardousNow) { const h = A.hazardRolls(this.ctx(), u, hazardousNow); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
+  if (hazardousNow) { const h = await A.hazardRollsA(this.ctx(), u, hazardousNow); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.shootOnDeath(u);
   await this.flushDestroyed();
   if (fdAdded.length) { const mw = u.models[0].weapons; for (const w of fdAdded) { const i = mw.indexOf(w); if (i >= 0) mw.splice(i, 1); } }   // las armas del Firing Deck solo valen mientras resuelve sus ataques

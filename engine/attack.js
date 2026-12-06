@@ -74,12 +74,18 @@ function mortalWounds(ctx, unit, n, psy = false) {
   return done;
 }
 // 06.03 tirada de peligro: 1-2 falla -> 1 mortal, o 3 si todos los modelos son MONSTER/VEHICLE
-function hazardRolls(ctx, unit, n, mod = 0, rr = false) {
-  const rolls = ctx.dice.rollN(n); if (rr) for (let i = 0; i < rolls.length; i++) if (rolls[i] + mod <= 2) rolls[i] = ctx.dice.d6();   // repetir las tiradas fallidas (Elevated Strider / Dynamic Efficiency)
+function hazardRolls(ctx, unit, n, mod = 0, rr = false, pre = null) {
+  const rolls = pre || ctx.dice.rollN(n); if (rr && !pre) for (let i = 0; i < rolls.length; i++) if (rolls[i] + mod <= 2) rolls[i] = ctx.dice.d6();   // repetir las tiradas fallidas (Elevated Strider / Dynamic Efficiency)
   let fails = rolls.filter(r => r + mod <= 2).length;
   const allMV = U.alive(unit).every(U.isMV);
   const mw = fails * (allMV ? 3 : 1); if (mw) { unit.flags = unit.flags || {}; unit.flags._hazardNow = true; try { mortalWounds(ctx, unit, mw); } finally { unit.flags._hazardNow = false; } }
   return { rolls, fails, mortal: mw };
+}
+// 15.02 Command Re-roll sobre tiradas de peligro: se tiran, se ofrece repetir una y se aplican las heridas mortales
+async function hazardRollsA(ctx, unit, n, mod = 0, rr = false) {
+  const rolls = ctx.dice.rollN(n); if (rr) for (let i = 0; i < rolls.length; i++) if (rolls[i] + mod <= 2) rolls[i] = ctx.dice.d6();
+  const alt = rolls.some(r => r + mod <= 2) ? await offer(ctx, unit.owner, 'hazard', { rolls, unit }) : null;
+  return hazardRolls(ctx, unit, n, mod, rr, alt || rolls);
 }
 // FNP 24.12: cada vez que un modelo fuera a perder una herida, D6: X+ evita la herida. Devuelve heridas realmente perdidas.
 function loseWounds(ctx, m, n, byAttack, mortal = false, d1 = false, psy = false) {
@@ -245,4 +251,4 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     const n = dice.expr(String(t.a.mwOnCrit.n)); if (ctx.notify) await ctx.notify(`Herida crítica: ${target.name} sufre ${n} herida(s) mortal(es).`, attOwner); mortalWounds(ctx, target, n); }
   return out;
 }
-module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, hazardRolls, resolveAttackDice, sixChanger };
+module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };

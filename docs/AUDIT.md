@@ -63,3 +63,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Hallazgo: `rules.core` de las fichas no se traducía a ganchos del motor (Deadly Demise, FNP, Scouts, Stealth, Lone Operative, Deep Strike, Infiltrators, Fights First, Hover, Firing Deck estaban inertes). Corregido con `applyCoreAbilities` en roster.makeUnit. Test: test/core11.test.js.
 - Firing Deck (24.14): `shoot` ahora llama a `firingDeck` para TRANSPORTs con unidad embarcada; las armas añadidas se retiran tras resolver.
 - DEDICATED TRANSPORT sin unidad embarcada tras declarar formaciones: destruido (phase_misc.js).
+
+### Líneas 3080–3219 (25.04 mejoras/Upgrades + índice) y Command Re-roll sobre hazard
+- 25.04 (solo CHARACTER, EPIC HERO excluido, sin repetir mejora, Upgrade hasta 3): ya cubierto en muster.js.
+- 15.02: las tiradas de peligro (hazard) ahora ofrecen Command Re-roll (`hazardRollsA`, usada en Hazardous, desembarco de combate/emergencia y Desperate Escape) antes de aplicar heridas mortales.
