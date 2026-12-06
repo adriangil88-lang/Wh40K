@@ -141,3 +141,9 @@ const g=new Game({units:[tr,inf,en],scenario:{areas:[],objectives:[],board:{w:60
 tr.location='battlefield';tr.models.forEach((m,j)=>{m.x=10;m.y=10;m.onBattlefield=true;});inf.location='battlefield';inf.models.forEach((m,j)=>{m.x=12+j*0.5;m.y=10;m.onBattlefield=true;});en.location='battlefield';en.models.forEach((m,j)=>{m.x=50;m.y=40;m.onBattlefield=true;});UA.install(g);
 await g.trigger('endOfMovement',1);
 assert(inf.embarkedIn===tr,'Mount Up!: la infantería embarca al final de la fase de movimiento rival');console.log('abil_t ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote U: capacidad de transporte con apóstrofo tipográfico y texto en el nombre de la habilidad
+(()=>{const R=require('../roster'),db=R.loadDB();
+const df=R.makeUnit(db,'DEVILFISH',{owner:0}).capacity;assert(df&&df.n===12,'Devilfish capacidad 12');
+assert(df.allow(R.makeUnit(db,'STRIKE TEAM',{owner:0})),'Devilfish admite Fire Warriors');assert(!df.allow(R.makeUnit(db,'BROADSIDE BATTLESUITS',{owner:0})),'Devilfish excluye BATTLESUIT');
+const tw=R.makeUnit(db,'TIDEWALL DRONEPORT',{owner:0}).capacity;assert(tw&&tw.n===11,'Tidewall 11');
+const yv=R.makeUnit(db,'YNNARI VENOM',{owner:0}).capacity;assert(yv&&yv.n===6&&yv.allow(R.makeUnit(db,'YNNARI WYCHES',{owner:0})),'Venom 6 y admite Wyches');console.log('abil_u ok');})();

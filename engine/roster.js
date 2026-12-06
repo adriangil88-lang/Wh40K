@@ -95,7 +95,7 @@ function parseCapacity(d) {
       extra: (emb, u) => emb.concat([u]).filter(isVeh).length <= 4 && emb.concat([u]).filter(isBS).reduce((s, x) => s + nBS(x), 0) <= 8,
       allow: u => (isVeh(u) || (isBS(u) && (u.models || []).every(m => (m.prof && m.prof.W != null ? m.prof.W : 0) <= 9)) || ((hasK(u, 'INFANTRY') && K(u).some(k => k === 'T’AU EMPIRE' || k === "T'AU EMPIRE" || k.startsWith('T') && k.endsWith('AU EMPIRE'))) || (hasK(u, 'TACTICAL') && hasK(u, 'DRONE')))) };
   }
-  const capAb = ((d.rules && d.rules.abilities) || []).map(a => String(a.text || '')).filter(x => /transport capacity of/i.test(x)).join(' ');   // la capacidad suele estar en una habilidad sin nombre de la ficha 11e (no en «equipped»)
+  const capAb = ((d.rules && d.rules.abilities) || []).map(a => /transport capacity of/i.test(a.name || '') ? String(a.name) + ': ' + String(a.text || '') : String(a.text || '')).filter(x => /transport capacity of/i.test(x)).join(' ').replace(/[’‘]/g, "'");   // la capacidad suele estar en una habilidad sin nombre de la ficha 11e (no en «equipped»)
   const t = String(CAP_OVR[ovKey] || (/transport capacity of/i.test(d.equipped || '') ? d.equipped : '') || capAb || d.equipped || '').replace(/\s+/g, ' ');
   { const nl = /transport capacity of (\d+) models from the following units: ([A-Z][A-Z' \-,]*?)(?= (?:Before|At|When|Each|This|It)\b|\.|$)/.exec(t);   // Ynnari Venom/Raider: lista de unidades por nombre
     if (nl) { const names = nl[2].split(',').map(s => s.trim().toUpperCase()).filter(Boolean); return { n: +nl[1], text: nl[0], allow: u => names.includes(String(u.name || '').toUpperCase()) }; }
@@ -118,7 +118,7 @@ function parseCapacity(d) {
   const weights = []; const wre = /(?:each|and each) ([^.]*?) models? takes? (?:up )?the space of (\d+) models?/gi; let wm;
   while ((wm = wre.exec(t))) weights.push({ kws: wm[1].split(/,| or | and /i).map(s => s.trim().toUpperCase()).filter(Boolean), n: +wm[2] });
   const slots = u => (u.models || []).filter(x => !x.destroyed && x.onBattlefield !== undefined ? !x.destroyed : !x.destroyed).reduce((s, x) => { const ks = [...(x.keywords || []), ...(u.keywords || []), String(x.label || '')].map(k => String(k).toUpperCase()); const w = weights.find(g => g.kws.some(k => ks.some(q => q === k || q.split(' ').includes(k) || k.split(' ').every(z => ks.includes(z) || q.split(' ').includes(z))))); return s + (w ? w.n : 1); }, 0);
-  const base = u => { const kws = (u.keywords || []).map(k => String(k).toUpperCase()); return groups.some(g => g.every(w => kws.some(k => k === w || k.split(' ').includes(w)))) && !excl.some(e => has(kws, e)); };
+  const base = u => { const kws = (u.keywords || []).map(k => String(k).toUpperCase().replace(/[’‘]/g, "'")); return groups.some(g => g.every(w => kws.some(k => k === w || k.split(' ').includes(w)))) && !excl.some(e => has(kws, e)); };
   const tacExc = /^RAZORBACK\|ADEPTUS ASTARTES$/.test(ovKey);   // «(excluding TACTICUS CHARACTER models that began the battle attached to a non-TACTICUS unit)»
   const allow = tacExc ? (u => { if (base(u)) return true; const bg = (u.components || []).find(z => z.role === 'bodyguard'); const ld = (u.components || []).filter(z => z.role !== 'bodyguard'); return !!bg && !(bg.keywords || []).map(k => String(k).toUpperCase()).includes('TACTICUS') && ld.every(z => { const ks = (z.keywords || []).map(k => String(k).toUpperCase()); return !ks.includes('TACTICUS') || ks.includes('CHARACTER'); }) && base({ ...u, keywords: bg.keywords }); }) : base;
   return { n, text: m[0], slots, weights, allow };

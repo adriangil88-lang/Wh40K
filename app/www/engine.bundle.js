@@ -1340,7 +1340,7 @@ ${rows.join("\n")}`, player);
             allow: (u) => isVeh(u) || isBS(u) && (u.models || []).every((m2) => (m2.prof && m2.prof.W != null ? m2.prof.W : 0) <= 9) || (hasK(u, "INFANTRY") && K(u).some((k) => k === "T\u2019AU EMPIRE" || k === "T'AU EMPIRE" || k.startsWith("T") && k.endsWith("AU EMPIRE")) || hasK(u, "TACTICAL") && hasK(u, "DRONE"))
           };
         }
-        const capAb = (d.rules && d.rules.abilities || []).map((a) => String(a.text || "")).filter((x) => /transport capacity of/i.test(x)).join(" ");
+        const capAb = (d.rules && d.rules.abilities || []).map((a) => /transport capacity of/i.test(a.name || "") ? String(a.name) + ": " + String(a.text || "") : String(a.text || "")).filter((x) => /transport capacity of/i.test(x)).join(" ").replace(/[’‘]/g, "'");
         const t = String(CAP_OVR[ovKey] || (/transport capacity of/i.test(d.equipped || "") ? d.equipped : "") || capAb || d.equipped || "").replace(/\s+/g, " ");
         {
           const nl = /transport capacity of (\d+) models from the following units: ([A-Z][A-Z' \-,]*?)(?= (?:Before|At|When|Each|This|It)\b|\.|$)/.exec(t);
@@ -1402,7 +1402,7 @@ ${rows.join("\n")}`, player);
           return s + (w ? w.n : 1);
         }, 0);
         const base = (u) => {
-          const kws = (u.keywords || []).map((k) => String(k).toUpperCase());
+          const kws = (u.keywords || []).map((k) => String(k).toUpperCase().replace(/[’‘]/g, "'"));
           return groups.some((g) => g.every((w) => kws.some((k) => k === w || k.split(" ").includes(w)))) && !excl.some((e) => has(kws, e));
         };
         const tacExc = /^RAZORBACK\|ADEPTUS ASTARTES$/.test(ovKey);

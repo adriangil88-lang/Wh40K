@@ -163,3 +163,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Mount Up! (STORMLORD): al final de la fase de Movimiento rival, si no hay embarcados, se puede embarcar una unidad ASTRA MILITARUM INFANTRY (no ARTILLERY) a ≤6" no enganchada. Test abil_t.
 - **Fallo de datos corregido (roster.parseCapacity):** 111 TRANSPORT no tenían capacidad porque el texto «transport capacity of …» está en una habilidad sin nombre de la ficha 11e y no en `equipped`. Ahora se lee también de rules.abilities. Quedan sin capacidad por texto no estándar o ausente: DEVILFISH, TIDEWALL (3), YNNARI RAIDER/VENOM, MINOTAUR, VENDETTA GUNSHIP (pendiente de revisar a mano).
 - Suite completa OK tras el cambio.
+
+### Lote U: capacidad de transporte (revisión)
+- DEVILFISH, TIDEWALL (3) y YNNARI RAIDER/VENOM: capacidad ahora cargada (apóstrofo tipográfico ’ normalizado en texto y palabras clave; en Ynnari el encabezado está en el nombre de la habilidad). Test abil_u: Devilfish 12 admite Fire Warriors y excluye BATTLESUIT; Venom 6 admite Wyches.
+- Siguen SIN capacidad por falta de texto en la ficha: MINOTAUR y VENDETTA GUNSHIP (Astra Militarum). No se inventa: pendiente de fuente literal (wahapedia 11e por curl). Tidewall Shieldline: variante «22 con Tidewall defence platform» no modelada (usa 11).
