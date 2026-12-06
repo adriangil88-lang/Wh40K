@@ -924,7 +924,7 @@
 - Mejoras a medida (`ENH_BESP` en detrules.js): Targetin' Gizmos (ambas versiones; requiere BIG MEK embarcado, SUSTAINED HITS 1 si Waaagh!), Supa-burny Fuel (Ataques 3D6 / 3), Kustom Shokk Box (turbo atraviesa terreno), Dakkamek (RAPID FIRE 1 hasta tu próximo Mando, vía Mekaniak), Da Kaptin, Bionik Workshop (D3 al inicio), Razgit's Magik Map (redespliegue), Hagiomnifex (5 opciones, una vez por turno).
 - Nuevo evento `startOfPhase`; condición `embKw`; battle-shock automático (`bsAuto`).
 - Ardides: Call Dat Dakka? (`snapReact`, snap shooting solo contra el atacante) y Mobile Dakkastorm (+2 F contra la unidad impactada).
-- Pendiente: Boarding Ramps, Instant of Grace (CHARACTER a nivel de modelo), parte de selección de Ded Killy Construction.
+- Hecho también: Boarding Ramps (+1 a cargas tras desembarcar) e Instant Of Grace (la unidad gana CHARACTER, texto de la app). Pendiente: parte de selección de Ded Killy Construction.
 
 ## Verificación contra Faction Packs (dic-2026)
 - BA/DA/SW: los packs v1.2 (30-sep-2026) solo traen Legends; las reglas viven en la app (v2.8.1, oct-2026) y coinciden con el catálogo → sin cambios. BT v1.1: Blade Of Detestation. Tyranids v1.2: sin diferencias.

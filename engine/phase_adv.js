@@ -58,6 +58,7 @@ P.disembarkRule = function (u, after) { const t = u.embarkedIn; if (!t) return n
 P.disembarkMove = async function (u, p, opts = {}) {
   await this.trigger('unitSelectedToDisembark', u, p);
   const t = u.embarkedIn, tf = this.tf(t), moved = tf.movedKind;
+  if (t.enhancement && /^boarding ramps$/i.test(t.enhancement.name)) { const E8 = require('./effects'), eff = { ops: [{ k: 'unit.chargeMod', n: 1 }], target: u, player: u.owner, stratagem: 'Mejora: Boarding Ramps', undo: [], duration: 'turn', turn: this.turn }; (this.activeEffects ||= []).push(eff); E8.applyOps(this, eff); await this.notify(`Boarding Ramps: ${u.name} suma +1 a las tiradas de carga hasta el final del turno.`, u.owner); }
   let mode;
   if (opts.dist != null) mode = 'stratagem';                                                              // desembarque por estratagema: distancia/enganche fijados por el texto
   else if (tf.advanced && this.disembarkRule(u, 'advance')) mode = 'shock';                              // 18.07: el transporte avanzó

@@ -4345,6 +4345,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the (?:phase|turn), models in your unit have a Save characteristic of (\d)\+\.?$/i, (m) => [{ k: "unit.stat", stat: "Sv", set: +m[1] }]);
       add(/^until the (?:end of the (?:phase|turn)|start of your next command phase), your unit is not eligible to declare a charge\.?$/i, () => [{ k: "unit.noCharge" }]);
       add(/^until the (?:start of your next command phase|end of the (?:phase|turn)), your (?:unit|model|[A-Za-z]+ unit) has the \[?([A-Z][A-Z\- ]*?)\]? keyword\.?$/i, (m) => [{ k: "unit.addKw", kw: m[1].toUpperCase() }]);
+      add(/^your unit has \[?CHARACTER\]? until the start of your next command phase\.?$/i, () => [{ k: "unit.addKw", kw: "CHARACTER" }]);
       add(/^until the start of your next command phase, your unit has \[?([A-Z][A-Z\- ]*?)\]?\.?$/i, (m) => /^CHARACTER$/i.test(m[1]) ? [{ k: "unit.addKw", kw: m[1].toUpperCase() }] : null);
       add(new RegExp(`^until the end of the (?:phase|turn),? (ranged|melee) weapons equipped by (?:your models|models in your unit) have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);
       add(/^[Uu]ntil the end of the (?:phase|turn), ([A-Z][A-Z\- ]*?) models in your unit have the \[?Feel No Pain (\d)\+\]? ability\.?$/, (m) => [{ k: "unit.fnp", x: +m[2], vs: "all", mkw: m[1] }]);
@@ -29923,6 +29924,12 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
       P.disembarkMove = async function(u, p, opts = {}) {
         await this.trigger("unitSelectedToDisembark", u, p);
         const t = u.embarkedIn, tf = this.tf(t), moved = tf.movedKind;
+        if (t.enhancement && /^boarding ramps$/i.test(t.enhancement.name)) {
+          const E8 = require_effects(), eff = { ops: [{ k: "unit.chargeMod", n: 1 }], target: u, player: u.owner, stratagem: "Mejora: Boarding Ramps", undo: [], duration: "turn", turn: this.turn };
+          (this.activeEffects ||= []).push(eff);
+          E8.applyOps(this, eff);
+          await this.notify(`Boarding Ramps: ${u.name} suma +1 a las tiradas de carga hasta el final del turno.`, u.owner);
+        }
         let mode;
         if (opts.dist != null) mode = "stratagem";
         else if (tf.advanced && this.disembarkRule(u, "advance")) mode = "shock";
@@ -53044,7 +53051,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 2,
           when: "End of your opponent\u2019s [Charge phase].",
           target: 'One [NECRONS] unit (excluding [MONSTERS] and [VEHICLES] ) from your army that is within 6" of one or more enemy units and would be eligible to [declare a charge] against one or more of those enemy units if it were your Charge phase.',
-          effect: "Your unit now declares a charge that only targets one or more of those enemy units, and you resolve that charge.",
+          effect: "Your unit now declares a charge that only targets one or more of those enemy units, and you resolve that charge. Note that even if this charge is successful, your unit does not receive any Charge bonus this turn.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc95980304061008393611CEB47192C5326D17F6DEAE80A8DEB7E89B2450F.png",
           group: [
@@ -53099,7 +53106,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           faction: "Drukhari",
           type: "Strategic Ploy",
           cp: 1,
-          when: "Your [Movement phase] or your [Charge phase], just after a [DRUKHARII] or [HARLEQUINS] unit from your army is selected to make a [Normal], [Advance] or [Fall Back move], is set up on the battlefield, or declares a charge.",
+          when: "Your [Movement phase] or your [Charge phase], just after a [DRUKHARI] or [HARLEQUINS] unit from your army is selected to make a Normal, Advance or [Fall Back move], is set up on the battlefield, or declares a charge.",
           target: "That unit.",
           effect: "Until the end of the turn, enemy units cannot use the [Fire Overwatch] Stratagem to shoot at your unit.",
           restrictions: null,
