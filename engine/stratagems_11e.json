@@ -2933,7 +2933,7 @@
     "cp": 1,
     "when": "Your [Shooting phase].",
     "target": "Up to two [HERETIC ASTARTES] units from your army that were set up using the [Deep Strike] ability this turn and have not been selected to shoot this phase.",
-    "effect": "Until the end of the phase, ranged weapons equipped by models in your units have the [|GNORES COVER] ability.",
+    "effect": "Until the end of the phase, ranged weapons equipped by models in your units have the [IGNORES COVER] ability.",
     "restrictions": null,
     "file": "httpssteamusercontentaakamaihdnetugc112180374190581077172AE7A2CA8F3A679B12A5E649698BCD56C2818C87.png",
     "group": [
@@ -17724,7 +17724,7 @@
     "cp": 2,
     "when": "End of your opponent’s [Charge phase].",
     "target": "One [NECRONS] unit (excluding [MONSTERS] and [VEHICLES] ) from your army that is within 6\" of one or more enemy units and would be eligible to [declare a charge] against one or more of those enemy units if it were your Charge phase.",
-    "effect": "Your unit now declares a charge that only targets one or more of those enemy units, and you resolve that charge. Note that even if this charge is successful, your unit does not receive any Charge bonus this turn.",
+    "effect": "Your unit now declares a charge that only targets one or more of those enemy units, and you resolve that charge.",
     "restrictions": null,
     "file": "httpssteamusercontentaakamaihdnetugc95980304061008393611CEB47192C5326D17F6DEAE80A8DEB7E89B2450F.png",
     "group": [
