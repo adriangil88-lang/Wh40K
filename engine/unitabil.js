@@ -450,6 +450,8 @@ function installEventAbil(game, u, s, a, tn) {
       for (const h of game.units.filter(x => x.owner === u.owner && U.unitHas(x, kw))) { const prev = h.flags.aBonusFn;
         h.flags.aBonusFn = (m, w) => (prev ? prev(m, w) : 0) + ((u.location === 'battlefield' && U.alive(u).length && U.alive(u).some(um => U.alive(h).some(hm => G9.hdist(um, hm) <= rad + 1e-9))) ? 1 : 0); }
       return true; } }
+  if (/^add 1 to the leadership characteristic of models in this unit and you can re-roll battle-shock and leadership tests taken for this unit\.?$/i.test(tn)) {   // Lesk's Heroes: solo la parte de repetir tests (ver AUDIT: «Add 1 to Ld» es ambiguo)
+    u.flags.rrLeadership = true; return true; }
   { const ya = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the toughness characteristic of models in that unit\.?$/i.exec(tn);   // Daemon Lord of Nurgle (T de unidad amiga, aura)
     if (ya) { const kw = ya[1].toUpperCase(), rad = +ya[2], G9 = require('./geom');
       for (const h of game.units.filter(x => x.owner === u.owner && U.unitHas(x, kw))) { const prev = h.flags.tBonusFn;

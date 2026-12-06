@@ -65,3 +65,9 @@ const g=new Game({units:[sk,bl,en],scenario:{areas:[],objectives:[],board:{w:60,
 sk.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});bl.models.forEach((m,i)=>{m.x=14+i;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=40+i;m.y=30;m.onBattlefield=true;});
 [sk,bl,en].forEach(u=>u.location='battlefield');UA.install(g);
 assert(typeof bl.flags.aBonusFn==='function','aBonusFn instalada');assert.strictEqual(bl.flags.aBonusFn(bl.models[0],{}),1,'+1 A cerca');bl.models.forEach(m=>{m.x=40;m.y=10;});assert.strictEqual(bl.flags.aBonusFn(bl.models[0],{}),0,'0 lejos');console.log('abil_i ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote J: Lesk's Heroes (re-roll)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hl=R.makeUnit(db,'HELL’S LAST',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[hl,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert(hl.flags.rrLeadership,'Lesk: repetir battle-shock');console.log('abil_j ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

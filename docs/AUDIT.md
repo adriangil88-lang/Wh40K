@@ -104,3 +104,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Gancho de Ataques con auras (lote I)
 - Nuevo gancho `unit.flags.aBonusFn(modelo, arma)` sumado a la A de armas cuerpo a cuerpo antes de [RAPID FIRE]/BLAST (combat.js). Aura "Rage Embodied" (Skarbrand: +1 A melee a unidades amigas BLOOD LEGIONS a ≤6"). Test dentro/fuera en lote_abil_a.test.js. Pendiente: +1 Ld / repetir tests (Lesk's Heroes).
+
+### Lesk's Heroes (lote J)
+- Implementada solo la parte «repetir tests de battle-shock y de Liderazgo» (flag rrLeadership). La parte «Add 1 to the Leadership characteristic» NO se aplica: en 11e mejorar Ld es restar (24/«When Modifying Characteristics») y el texto literal «add 1» es ambiguo (sumar empeoraría el Ld). Pendiente de decisión por la filosofía del diseño/FAQ.

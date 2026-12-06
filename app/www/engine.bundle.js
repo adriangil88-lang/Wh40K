@@ -2541,6 +2541,10 @@ ${rows.join("\n")}`, player);
             return true;
           }
         }
+        if (/^add 1 to the leadership characteristic of models in this unit and you can re-roll battle-shock and leadership tests taken for this unit\.?$/i.test(tn)) {
+          u.flags.rrLeadership = true;
+          return true;
+        }
         {
           const ya = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the toughness characteristic of models in that unit\.?$/i.exec(tn);
           if (ya) {
