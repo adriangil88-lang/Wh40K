@@ -1262,6 +1262,15 @@ async function applyAsync(game, eff) {
       require('./attack').mortalWounds(game.ctx(), u, n); await game.flushDestroyed(); km.wounds = Math.min(km.prof.W, km.wounds + n); continue;
     }
     if (op.k === 'heal' && op.ifKw && !U.unitKeywords(u).has(op.ifKw)) continue;
+    if (op.k === 'heal' && op.unitHeal) {   // 02.02.04: la unidad cura herida a herida; si todos los modelos están enteros, revive un modelo destruido (no CHARACTER) con 1 herida
+      const hn = op.nExpr ? game.dice.expr(op.nExpr) : op.n; let revived = 0, healed = 0;
+      for (let i = 0; i < hn; i++) {
+        const ms = U.alive(u).filter(m => m.wounds < m.prof.W);
+        if (ms.length) { const m = await game.ask('selectModel', p, { group: { models: ms } }, () => ms[0]); const mm = ms.includes(m) ? m : ms[0]; mm.wounds++; healed++; continue; }
+        const dead = u.models.filter(m => m.destroyed && !(m.keywords || []).includes('CHARACTER')); if (!dead.length) break;
+        const m = dead[0], pos = await game.ask('placeReturnedModel', p, { unit: u, model: m }, () => null) || returnSlot(game, u, m); if (!pos) break;
+        m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = 1; m.onBattlefield = true; m.pendingRemoval = false; revived++; }
+      await game.notify(`${u.name}: cura ${healed} herida(s)${revived ? ' y revive ' + revived + ' modelo(s) con 1 herida' : ''}.`, p); continue; }
     if (op.k === 'heal') { const hn = op.nExpr ? game.dice.expr(op.nExpr) : op.n; const ms = U.alive(u).filter(m => m.wounds < m.prof.W); if (ms.length) { const m = await game.ask('selectModel', p, { group: { models: ms } }, () => ms[0]); const mm = ms.includes(m) ? m : ms[0]; mm.wounds = Math.min(mm.prof.W, mm.wounds + hn); } }
     if (op.k === 'select') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.vis || U.alive(u).some(m => U.alive(x).some(o => require('./terrain').visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some(k => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some(k => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || (game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9)) && (!op.attackedMe || (u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ':' + game.phase)) && (!op.notEngaged || !game.engagedWith(x).some(f => f.owner === p)) && (!op.hitBy || (u.flags.hitUnits && u.flags.hitUnits.has(x))) && (!op.hitWepRe || [...((u.flags.hitWeps && u.flags.hitWeps.get(x)) || [])].some(n => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some(t => U.alive(u).some(m => require('./terrain').visible(m, t, game.env())))));
@@ -1562,7 +1571,7 @@ add(/^until the end of the phase, models in your unit have the Feel No Pain (\d)
 // ---- Lote: frases cortas (long tail) ----
 add(/^your unit has \+(\d) T\.?$/i, m => [{ k: 'unit.stat', stat: 'T', n: +m[1] }]);
 add(/^your unit has \+(\d)" M\.?$/i, m => [{ k: 'unit.stat', stat: 'M', n: +m[1] }]);
-add(/^your unit heals (\d+|D3(?:\+\d)?) wounds\.?$/i, m => [{ k: 'heal', nExpr: /^\d+$/.test(m[1]) ? undefined : m[1].toUpperCase(), n: /^\d+$/.test(m[1]) ? +m[1] : undefined }]);
+add(/^your unit heals (\d+|D3(?:\+\d)?) wounds\.?$/i, m => [{ k: 'heal', unitHeal: true, nExpr: /^\d+$/.test(m[1]) ? undefined : m[1].toUpperCase(), n: /^\d+$/.test(m[1]) ? +m[1] : undefined }]);
 add(/^that unit is no longer battle-shocked\.?$/i, () => [{ k: 'self.unshock' }]);
 add(/^your unit suffers (D3|D6|\d+) mortal wounds\.?$/i, m => [{ k: 'self.mortalExpr', dice: /^\d+$/.test(m[1]) ? m[1] : m[1].toUpperCase() }]);
 add(/^then, your unit suffers 3D3 mortal wounds\.?$/i, () => [{ k: 'self.mortalExpr', dice: '3D3' }]);

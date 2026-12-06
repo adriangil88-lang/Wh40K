@@ -55,7 +55,10 @@ const ocOf = m => { if (m.unit.battleShocked) return null; if (m.unit.flags && m
 function inCoherency(u) {
   const a = alive(u).filter(m => m.onBattlefield);
   if (a.length < 2) return true;
-  return a.every(m => a.some(o => o !== m && G.within(m, o, 2, 5)) && a.every(o => o === m || G.within(m, o, 9, 5)));
+  if (!a.every(m => a.some(o => o !== m && G.within(m, o, 2, 5)) && a.every(o => o === m || G.within(m, o, 9, 5)))) return false;
+  const seen = new Set([a[0]]), q = [a[0]];                                   // FAQ 03.03: una única agrupación contigua (no varios grupos)
+  while (q.length) { const c = q.pop(); for (const o of a) if (!seen.has(o) && G.within(c, o, 2, 5)) { seen.add(o); q.push(o); } }
+  return seen.size === a.length;
 }
 // 03.04 Engagement: 2" horizontal, 5" vertical
 const engagedModels = (m, enemyUnits) => enemyUnits.flatMap(e => alive(e)).filter(o => o.onBattlefield && G.within(m, o, 2, 5));

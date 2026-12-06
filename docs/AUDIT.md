@@ -48,3 +48,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - **25 Muster Armies** — tamaños de batalla (Incursion 1000/2DP/2 mejoras/límite 2; Strike Force 2000/3DP/4/3) conformes en muster.js; pendiente verificar doble límite Battleline/Dedicated Transport y EPIC HERO=1.
 - **25.03–25.04 Muster** — límite de unidades (doble Battleline/Dedicated Transport, EPIC HERO=1), mejoras (una por unidad, no repetidas, EPIC HERO no, Upgrades hasta 3 fuera del límite), apoyo obligatorio adjunto: conformes (muster.js).
 - Secciones principales 04–25 auditadas. PENDIENTE: subapartados detallados del final del fichero (líneas ~2060–3219: 01.x–25.x), FAQ restantes y errata sueltas.
+- **Subapartados 01.01–03.04 (líneas 2060–2420)** — leídos: splitting units (errata partición equilibrada), within/wholly within, as close as possible, automatic hits no críticos, re-rolls (2D6 completo, una vez), random D al asignar, ignore modifiers parcial, tokens, replacing models: conformes.
+  - CORREGIDO 02.02.04 «tu unidad cura N heridas»: ahora herida a herida; si todos los modelos están enteros revive un modelo no CHARACTER con 1 herida (antes curaba solo a un modelo y no revivía). Op `heal.unitHeal` en effects.js.
+  - CORREGIDO 02.04.01: arma sin característica S («-») cuenta como S 1 al herir (antes producía NaN → 5+).
+  - CORREGIDO FAQ 03.03: la coherencia debe ser un único grupo contiguo (antes dos grupos separados a ≤9″ pasaban); unit.js inCoherency.
+  - LIMITACIÓN: regainCoherency elige automáticamente qué modelos retirar (el jugador debería elegir).
+- Pendiente: líneas 2420–3219 (resto de subapartados) y FAQ/erratas sueltas.

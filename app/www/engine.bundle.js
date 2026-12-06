@@ -130,7 +130,16 @@ var WH40K = (() => {
       function inCoherency(u) {
         const a = alive(u).filter((m) => m.onBattlefield);
         if (a.length < 2) return true;
-        return a.every((m) => a.some((o) => o !== m && G.within(m, o, 2, 5)) && a.every((o) => o === m || G.within(m, o, 9, 5)));
+        if (!a.every((m) => a.some((o) => o !== m && G.within(m, o, 2, 5)) && a.every((o) => o === m || G.within(m, o, 9, 5)))) return false;
+        const seen = /* @__PURE__ */ new Set([a[0]]), q = [a[0]];
+        while (q.length) {
+          const c = q.pop();
+          for (const o of a) if (!seen.has(o) && G.within(c, o, 2, 5)) {
+            seen.add(o);
+            q.push(o);
+          }
+        }
+        return seen.size === a.length;
       }
       var engagedModels = (m, enemyUnits) => enemyUnits.flatMap((e) => alive(e)).filter((o) => o.onBattlefield && G.within(m, o, 2, 5));
       function enemiesEngagedWith(u, allUnits) {
@@ -16182,6 +16191,33 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "heal" && op.ifKw && !U.unitKeywords(u).has(op.ifKw)) continue;
+          if (op.k === "heal" && op.unitHeal) {
+            const hn = op.nExpr ? game.dice.expr(op.nExpr) : op.n;
+            let revived = 0, healed = 0;
+            for (let i = 0; i < hn; i++) {
+              const ms = U.alive(u).filter((m2) => m2.wounds < m2.prof.W);
+              if (ms.length) {
+                const m2 = await game.ask("selectModel", p, { group: { models: ms } }, () => ms[0]);
+                const mm = ms.includes(m2) ? m2 : ms[0];
+                mm.wounds++;
+                healed++;
+                continue;
+              }
+              const dead = u.models.filter((m2) => m2.destroyed && !(m2.keywords || []).includes("CHARACTER"));
+              if (!dead.length) break;
+              const m = dead[0], pos = await game.ask("placeReturnedModel", p, { unit: u, model: m }, () => null) || returnSlot(game, u, m);
+              if (!pos) break;
+              m.x = pos.x;
+              m.y = pos.y;
+              m.destroyed = false;
+              m.wounds = 1;
+              m.onBattlefield = true;
+              m.pendingRemoval = false;
+              revived++;
+            }
+            await game.notify(`${u.name}: cura ${healed} herida(s)${revived ? " y revive " + revived + " modelo(s) con 1 herida" : ""}.`, p);
+            continue;
+          }
           if (op.k === "heal") {
             const hn = op.nExpr ? game.dice.expr(op.nExpr) : op.n;
             const ms = U.alive(u).filter((m) => m.wounds < m.prof.W);
@@ -16870,7 +16906,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, models in your unit have the Feel No Pain (\d)\+ ability against attacks with an unmodified Damage characteristic of 1\.?$/i, (m) => [{ k: "unit.fnp", x: +m[1], vs: "d1" }]);
       add(/^your unit has \+(\d) T\.?$/i, (m) => [{ k: "unit.stat", stat: "T", n: +m[1] }]);
       add(/^your unit has \+(\d)" M\.?$/i, (m) => [{ k: "unit.stat", stat: "M", n: +m[1] }]);
-      add(/^your unit heals (\d+|D3(?:\+\d)?) wounds\.?$/i, (m) => [{ k: "heal", nExpr: /^\d+$/.test(m[1]) ? void 0 : m[1].toUpperCase(), n: /^\d+$/.test(m[1]) ? +m[1] : void 0 }]);
+      add(/^your unit heals (\d+|D3(?:\+\d)?) wounds\.?$/i, (m) => [{ k: "heal", unitHeal: true, nExpr: /^\d+$/.test(m[1]) ? void 0 : m[1].toUpperCase(), n: /^\d+$/.test(m[1]) ? +m[1] : void 0 }]);
       add(/^that unit is no longer battle-shocked\.?$/i, () => [{ k: "self.unshock" }]);
       add(/^your unit suffers (D3|D6|\d+) mortal wounds\.?$/i, (m) => [{ k: "self.mortalExpr", dice: /^\d+$/.test(m[1]) ? m[1] : m[1].toUpperCase() }]);
       add(/^then, your unit suffers 3D3 mortal wounds\.?$/i, () => [{ k: "self.mortalExpr", dice: "3D3" }]);
@@ -43624,7 +43660,7 @@ Change first paragraph to:
           const q = /(\d+)/.exec(String(v ?? ""));
           return q ? +q[1] : 7;
         };
-        let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : w.S, AP: w.AP || 0, D: w.D, wName: w.name, attModel: m, melee, indirectWeapon: !melee && hasAb(w, "INDIRECT FIRE") };
+        let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S, AP: w.AP || 0, D: w.D, wName: w.name, attModel: m, melee, indirectWeapon: !melee && hasAb(w, "INDIRECT FIRE") };
         const mv = m.keywords.includes("MONSTER") || m.keywords.includes("VEHICLE");
         let halfRange = false, coverBenefit = false;
         if (!melee) {
