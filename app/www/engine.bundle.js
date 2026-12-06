@@ -2546,6 +2546,28 @@ ${rows.join("\n")}`, player);
           }
         }
         {
+          const tq = tn.replace(/\s+/g, " ").replace(/’/g, "'").trim();
+          let yf = /^while this unit contains an? ([a-z' -]+?) model, ([a-z' -]+?) models in this unit have the feel no pain (\d)\+ ability\.?$/i.exec(tq), trig, tgt, x;
+          if (yf) {
+            trig = yf[1].toUpperCase();
+            tgt = yf[2].toUpperCase();
+            x = +yf[3];
+          } else if (yf = /^while one or more ([a-z' -]+?) models are in the same unit as this model, those \1 models have the feel no pain (\d)\+ ability\.?$/i.exec(tq)) {
+            trig = tgt = yf[1].toUpperCase();
+            x = +yf[2];
+          }
+          if (yf) {
+            const prev = u.flags.fnpDyn;
+            const has = (m2, k) => (m2.keywords || []).includes(k) || String(m2.name || "").toUpperCase().includes(k);
+            u.flags.fnpDyn = (m2) => {
+              const p = prev ? prev(m2) : null;
+              if (!U.alive(u).some((q) => has(q, trig)) || !has(m2, tgt)) return p;
+              return p ? Math.min(p, x) : x;
+            };
+            return true;
+          }
+        }
+        {
           const yl = /^this unit['’]s (ranged |melee )?attacks(?: that target a unit within (\d+)["”] of this unit)? have \[(lethal hits|devastating wounds|sustained hits 1)(?:: (non-monster\/vehicle))?\]\.?$/i.exec(tn);
           if (yl) {
             const G9 = require_geom();

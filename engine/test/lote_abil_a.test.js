@@ -42,3 +42,11 @@ const g=new Game({units:[lr,gl,en],scenario:{areas:[],objectives:[],board:{w:60,
 await g.trigger('startOfShooting',0);
 assert(lr.flags.freeRr&&lr.flags.freeRr.hit===1&&lr.flags.freeRr.wound===1,'Land Raider freeRr');assert(gl.flags.freeRr&&gl.flags.freeRr.dmg===1&&gl.flags.freeRr.kw.includes('VEHICLE'),'Lancer freeRr dmg');
 await g.trigger('startOfCharge',0);assert(!lr.flags.freeRr,'se limpia');console.log('abil_f ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote G: FNP condicional
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const nd=R.makeUnit(db,'NORK DEDDOG',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[nd,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[nd,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert(typeof nd.flags.fnpDyn==='function','fnpDyn instalada');
+const off=nd.models.find(m=>(m.keywords||[]).includes('OFFICER'));if(off)assert.strictEqual(nd.flags.fnpDyn(off),4,'OFFICER FNP 4+');
+console.log('abil_g ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

@@ -451,6 +451,12 @@ function installEventAbil(game, u, s, a, tn) {
       game.on('startOfShooting', async (g, who) => { if (who !== u.owner || u.location !== 'battlefield') return; u.flags.freeRr = { hit: 1, wound: 1, dmg, kw }; });
       game.on('startOfCharge', async (g, who) => { if (who === u.owner && u.flags.freeRr && u.flags.freeRr.kw === kw) u.flags.freeRr = null; });
       return true; } }
+  { const tq = tn.replace(/\s+/g, ' ').replace(/’/g, "'").trim();   // FNP condicional por modelo (Mutated Bodyguard, Ogryn Bodyguard)
+    let yf = /^while this unit contains an? ([a-z' -]+?) model, ([a-z' -]+?) models in this unit have the feel no pain (\d)\+ ability\.?$/i.exec(tq), trig, tgt, x;
+    if (yf) { trig = yf[1].toUpperCase(); tgt = yf[2].toUpperCase(); x = +yf[3]; }
+    else if ((yf = /^while one or more ([a-z' -]+?) models are in the same unit as this model, those \1 models have the feel no pain (\d)\+ ability\.?$/i.exec(tq))) { trig = tgt = yf[1].toUpperCase(); x = +yf[2]; }
+    if (yf) { const prev = u.flags.fnpDyn; const has = (m, k) => (m.keywords || []).includes(k) || String(m.name || '').toUpperCase().includes(k);
+      u.flags.fnpDyn = (m) => { const p = prev ? prev(m) : null; if (!U.alive(u).some(q => has(q, trig)) || !has(m, tgt)) return p; return p ? Math.min(p, x) : x; }; return true; } }
   { const yl = /^this unit['’]s (ranged |melee )?attacks(?: that target a unit within (\d+)["”] of this unit)? have \[(lethal hits|devastating wounds|sustained hits 1)(?:: (non-monster\/vehicle))?\]\.?$/i.exec(tn);   // Fury/Wrath of the Machine Spirit, Tactical Precision
     if (yl) { const G9 = require('./geom'); const rad = yl[2] ? +yl[2] : null, sc = yl[1] ? yl[1].trim().toLowerCase() : 'all'; const cond = {}; if (yl[4]) cond.notKw = ['MONSTER', 'VEHICLE'];
       if (rad != null) cond.fn = (g, att, mod, tg) => U.alive(u).some(um => U.alive(tg).some(tm => G9.hdist(um, tm) <= rad + 1e-9));

@@ -94,3 +94,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote F)
 - "Repetir UNA tirada de impactar / herir / daño" para ataques a distancia (Power of the Machine Spirit; Aquilon Optics solo contra MONSTER/VEHICLE): se concede al inicio de la fase de disparo del propietario (`flags.freeRr`, mecánica ya existente con popup 'freeReroll') y se retira al inicio de la fase de carga. Solo cubre el turno del propietario (no Fire Overwatch en turno rival). Test: lote_abil_a.test.js.
+
+### Habilidades de ficha pendientes (lote G)
+- FNP condicional por modelo (Mutated Bodyguard, Ogryn Bodyguard): `flags.fnpDyn` por unidad; el modelo disparador/objetivo se identifica por palabra clave de modelo o por nombre. Limitación: si la ficha no da palabras clave a nivel de modelo (p. ej. NORK DEDDOG), el efecto no se activa; el test solo comprueba la instalación.
+- Auras +1 T / +1 A / Ld (Great Unclean One, Skarbrand, Lesk's Heroes) NO implementadas: requieren un gancho de modificación de características en el motor (T/A/Ld por modelo con auras), pendiente.
