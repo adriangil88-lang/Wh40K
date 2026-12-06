@@ -34,3 +34,11 @@ const g=new Game({units:[hw,hl,en],scenario:{areas:[],objectives:[],board:{w:60,
 [hw,hl,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
 const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);assert(ef('Bring it Down!'),'Bring it Down');assert(ef('Heroic Example'),'Heroic Example');
 console.log('abil_e ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote F: re-roll one (Power of the Machine Spirit)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const lr=R.makeUnit(db,'LAND RAIDER',{owner:0}),gl=R.makeUnit(db,'GLADIATOR LANCER',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[lr,gl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[lr,gl,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('startOfShooting',0);
+assert(lr.flags.freeRr&&lr.flags.freeRr.hit===1&&lr.flags.freeRr.wound===1,'Land Raider freeRr');assert(gl.flags.freeRr&&gl.flags.freeRr.dmg===1&&gl.flags.freeRr.kw.includes('VEHICLE'),'Lancer freeRr dmg');
+await g.trigger('startOfCharge',0);assert(!lr.flags.freeRr,'se limpia');console.log('abil_f ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

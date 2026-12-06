@@ -2531,6 +2531,21 @@ ${rows.join("\n")}`, player);
           }
         }
         {
+          const tz = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").trim();
+          const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
+          if (yr) {
+            const kw = yr[1] ? ["MONSTER", "VEHICLE"] : null, dmg = yr[2] ? 1 : 0;
+            game.on("startOfShooting", async (g, who) => {
+              if (who !== u.owner || u.location !== "battlefield") return;
+              u.flags.freeRr = { hit: 1, wound: 1, dmg, kw };
+            });
+            game.on("startOfCharge", async (g, who) => {
+              if (who === u.owner && u.flags.freeRr && u.flags.freeRr.kw === kw) u.flags.freeRr = null;
+            });
+            return true;
+          }
+        }
+        {
           const yl = /^this unit['’]s (ranged |melee )?attacks(?: that target a unit within (\d+)["”] of this unit)? have \[(lethal hits|devastating wounds|sustained hits 1)(?:: (non-monster\/vehicle))?\]\.?$/i.exec(tn);
           if (yl) {
             const G9 = require_geom();

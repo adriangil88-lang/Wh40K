@@ -91,3 +91,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades de ficha pendientes (lote E)
 - Bring it Down! (repetir 1s a impactar/herir contra MONSTER/VEHICLE) y Heroic Example (repetir impactar mientras el modelo indicado esté vivo). Test: lote_abil_a.test.js (instalación).
 - Pendientes de este tipo: "repetir UNA tirada de impactar/herir/daño" (Power of the Machine Spirit, Aquilon Optics): requiere contador por fase en el motor.
+
+### Habilidades de ficha pendientes (lote F)
+- "Repetir UNA tirada de impactar / herir / daño" para ataques a distancia (Power of the Machine Spirit; Aquilon Optics solo contra MONSTER/VEHICLE): se concede al inicio de la fase de disparo del propietario (`flags.freeRr`, mecánica ya existente con popup 'freeReroll') y se retira al inicio de la fase de carga. Solo cubre el turno del propietario (no Fire Overwatch en turno rival). Test: lote_abil_a.test.js.

@@ -445,6 +445,12 @@ function installEventAbil(game, u, s, a, tn) {
   { const yh = /^while this unit['’]s ([a-z' -]+?) model is on the battlefield, each time a model in this unit makes an attack, you can re-roll the hit roll\.?$/i.exec(tn);   // Heroic Example
     if (yh) { const nm = yh[1].toUpperCase(); const eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: () => U.alive(u).some(m => String(m.name || '').toUpperCase() === nm) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
       (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; } }
+  { const tz = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').trim();   // «Re-roll one hit/wound/damage roll» (Power of the Machine Spirit, Aquilon Optics): una por fase de disparo
+    const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
+    if (yr) { const kw = yr[1] ? ['MONSTER', 'VEHICLE'] : null, dmg = yr[2] ? 1 : 0;
+      game.on('startOfShooting', async (g, who) => { if (who !== u.owner || u.location !== 'battlefield') return; u.flags.freeRr = { hit: 1, wound: 1, dmg, kw }; });
+      game.on('startOfCharge', async (g, who) => { if (who === u.owner && u.flags.freeRr && u.flags.freeRr.kw === kw) u.flags.freeRr = null; });
+      return true; } }
   { const yl = /^this unit['’]s (ranged |melee )?attacks(?: that target a unit within (\d+)["”] of this unit)? have \[(lethal hits|devastating wounds|sustained hits 1)(?:: (non-monster\/vehicle))?\]\.?$/i.exec(tn);   // Fury/Wrath of the Machine Spirit, Tactical Precision
     if (yl) { const G9 = require('./geom'); const rad = yl[2] ? +yl[2] : null, sc = yl[1] ? yl[1].trim().toLowerCase() : 'all'; const cond = {}; if (yl[4]) cond.notKw = ['MONSTER', 'VEHICLE'];
       if (rad != null) cond.fn = (g, att, mod, tg) => U.alive(u).some(um => U.alive(tg).some(tm => G9.hdist(um, tm) <= rad + 1e-9));
