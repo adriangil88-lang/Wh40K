@@ -58,3 +58,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
   - CORREGIDO 04.03.04: una unidad que fue seleccionada para disparar pero no hizo ningún ataque NO cuenta como que ha disparado (tf.shot solo si hubo ataques).
   - CORREGIDO 19.02/05.02.01: contra una unidad adjunta se usa la mayor T entre los modelos *bodyguard* vivos (antes, la mayor de todos los modelos, incluidos líderes).
   - NO AUDITADO A FONDO: límites de modificación de características (Sv nunca 1+, Ld entre 4+ y 9+, T≥1, AP≤0…): el motor aplica los modificadores sobre la tirada, no sobre la característica; revisar en la fase de pulido.
+
+### Habilidades núcleo de ficha (24.xx) y transporte dedicado
+- Hallazgo: `rules.core` de las fichas no se traducía a ganchos del motor (Deadly Demise, FNP, Scouts, Stealth, Lone Operative, Deep Strike, Infiltrators, Fights First, Hover, Firing Deck estaban inertes). Corregido con `applyCoreAbilities` en roster.makeUnit. Test: test/core11.test.js.
+- Firing Deck (24.14): `shoot` ahora llama a `firingDeck` para TRANSPORTs con unidad embarcada; las armas añadidas se retiran tras resolver.
+- DEDICATED TRANSPORT sin unidad embarcada tras declarar formaciones: destruido (phase_misc.js).

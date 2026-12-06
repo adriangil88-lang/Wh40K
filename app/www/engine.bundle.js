@@ -1408,6 +1408,37 @@ ${rows.join("\n")}`, player);
         }) : base;
         return { n, text: m[0], slots, weights, allow };
       }
+      function applyCoreAbilities(unit, d) {
+        const core = (d.rules && d.rules.core || []).map((c) => String(c).trim().replace(/\.$/, ""));
+        let m;
+        const kwAll = (k) => unit.models.forEach((x) => {
+          if (!x.keywords.includes(k)) x.keywords.push(k);
+        });
+        for (const c of core) {
+          if (m = /^deadly demise\s+(.+)$/i.exec(c)) {
+            const v = /^\d+$/.test(m[1]) ? +m[1] : m[1].toUpperCase().replace(/\s+/g, "");
+            unit.models.forEach((x) => {
+              x.deadlyDemise = v;
+            });
+          } else if (m = /^feel no pain\s+(\d)\+?/i.exec(c)) unit.models.forEach((x) => {
+            x.fnp = +m[1];
+          });
+          else if (m = /^scouts\s+(\d+)/i.exec(c)) unit.models.forEach((x) => {
+            x.scouts = +m[1];
+          });
+          else if (/^stealth$/i.test(c)) kwAll("STEALTH");
+          else if (m = /^lone operative(?:\s+(\d+))?/i.exec(c)) {
+            kwAll("LONE OPERATIVE");
+            unit.loneRange = m[1] ? +m[1] : 12;
+          } else if (/^deep strike$/i.test(c)) kwAll("DEEP STRIKE");
+          else if (/^infiltrators$/i.test(c)) unit.models.forEach((x) => {
+            x.mods.infiltrators = true;
+          });
+          else if (/^fights first$/i.test(c)) kwAll("FIGHTS FIRST");
+          else if (/^hover$/i.test(c)) kwAll("HOVER");
+          else if (m = /^firing deck\s+(\d+)/i.exec(c)) unit.firingDeckX = +m[1];
+        }
+      }
       function makeUnit(db, name, opts = {}) {
         const d = typeof name === "string" ? findSheet(db, name) : name;
         if (!d) throw new Error("Ficha no encontrada: " + name);
@@ -1444,6 +1475,7 @@ ${rows.join("\n")}`, player);
           models[models.length - 1].compName = compNames[i] || null;
         }
         const unit = mkUnit({ owner: opts.owner ?? 0, name: d.name, models, keywords, points: d.points, sheet: d });
+        applyCoreAbilities(unit, d);
         const cap = parseCapacity(d);
         if (cap && !unit.capacity) unit.capacity = cap;
         return unit;
@@ -43801,6 +43833,8 @@ Change first paragraph to:
         const entries = [];
         const startCount = /* @__PURE__ */ new Map();
         const selected = [];
+        let fdAdded = [];
+        if (u.firingDeckX && (u.embarked || []).some((e) => U.alive(e).length) && kind !== "closequarters") fdAdded = await this.firingDeck(u, p, u.firingDeckX);
         for (const m of U.alive(u).filter((m2) => !opts.only || opts.only.includes(m2))) {
           if (this.tf(u).fellBack && u.flags.fellBackShooters && !u.flags.fellBackShooters(m)) continue;
           let ws = this.shootableWeapons(u, m, kind);
@@ -43845,6 +43879,13 @@ Change first paragraph to:
         }
         if (!opts.only) await this.shootOnDeath(u);
         await this.flushDestroyed();
+        if (fdAdded.length) {
+          const mw = u.models[0].weapons;
+          for (const w of fdAdded) {
+            const i = mw.indexOf(w);
+            if (i >= 0) mw.splice(i, 1);
+          }
+        }
         this.lastShotTargets = new Set(entries.flatMap((e) => (e.targets || []).map((t) => t.unit)));
         this.lastShotEntries = entries;
         await this.trigger("afterShooting", u, kind);
@@ -44862,6 +44903,15 @@ Change first paragraph to:
             (t.embarked ||= []).push(u);
             U.alive(u).forEach((m) => m.onBattlefield = false);
           }
+        }
+        for (const u of this.units) if (U.unitHas(u, "DEDICATED TRANSPORT") && u.location !== "gone" && U.alive(u).length && !(u.embarked && u.embarked.length)) {
+          U.alive(u).forEach((m) => {
+            m.destroyed = true;
+            m.silent = true;
+            m.onBattlefield = false;
+          });
+          u.location = "gone";
+          await this.notify(`${u.name}: TRANSPORTE DEDICADO sin unidad embarcada; se destruye (sin disparar reglas de destrucci\xF3n).`, u.owner);
         }
         for (const u of this.units) if (U.unitHas(u, "AIRCRAFT") && u.location !== "gone") {
           u.location = "reserves";

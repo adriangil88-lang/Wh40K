@@ -123,6 +123,24 @@ function parseCapacity(d) {
   return { n, text: m[0], slots, weights, allow };
 }
 // opts: {owner, count, profileIndex, x,y}
+// Habilidades núcleo (24) listadas en la ficha (rules.core): se traducen a los ganchos que usa el motor (palabras clave / campos del modelo).
+function applyCoreAbilities(unit, d) {
+  const core = ((d.rules && d.rules.core) || []).map(c => String(c).trim().replace(/\.$/, '')); let m;
+  const kwAll = k => unit.models.forEach(x => { if (!x.keywords.includes(k)) x.keywords.push(k); });
+  for (const c of core) {
+    if ((m = /^deadly demise\s+(.+)$/i.exec(c))) { const v = /^\d+$/.test(m[1]) ? +m[1] : m[1].toUpperCase().replace(/\s+/g, ''); unit.models.forEach(x => { x.deadlyDemise = v; }); }
+    else if ((m = /^feel no pain\s+(\d)\+?/i.exec(c))) unit.models.forEach(x => { x.fnp = +m[1]; });
+    else if ((m = /^scouts\s+(\d+)/i.exec(c))) unit.models.forEach(x => { x.scouts = +m[1]; });
+    else if (/^stealth$/i.test(c)) kwAll('STEALTH');
+    else if ((m = /^lone operative(?:\s+(\d+))?/i.exec(c))) { kwAll('LONE OPERATIVE'); unit.loneRange = m[1] ? +m[1] : 12; }
+    else if (/^deep strike$/i.test(c)) kwAll('DEEP STRIKE');
+    else if (/^infiltrators$/i.test(c)) unit.models.forEach(x => { x.mods.infiltrators = true; });
+    else if (/^fights first$/i.test(c)) kwAll('FIGHTS FIRST');
+    else if (/^hover$/i.test(c)) kwAll('HOVER');
+    else if ((m = /^firing deck\s+(\d+)/i.exec(c))) unit.firingDeckX = +m[1];
+  }
+}
+
 function makeUnit(db, name, opts = {}) {
   const d = typeof name === 'string' ? findSheet(db, name) : name;
   if (!d) throw new Error('Ficha no encontrada: ' + name);
@@ -146,6 +164,7 @@ function makeUnit(db, name, opts = {}) {
     models[models.length - 1].compName = compNames[i] || null;   // nombre de línea de la composición (p. ej. «Ancient»)
   }
   const unit = mkUnit({ owner: opts.owner ?? 0, name: d.name, models, keywords, points: d.points, sheet: d });
+  applyCoreAbilities(unit, d);                                                       // 24.xx habilidades núcleo de la ficha → ganchos del motor
   const cap = parseCapacity(d); if (cap && !unit.capacity) unit.capacity = cap;   // capacidad de transporte a partir del texto de la ficha
   return unit;
 }

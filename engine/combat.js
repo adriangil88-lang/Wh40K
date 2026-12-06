@@ -188,6 +188,7 @@ P.shootingTypes = function (u) {
 P.shoot = async function (u, kind, opts = {}) {
   if (u.flags.shootOnly && !opts.onlyTarget) opts = Object.assign({}, opts, { onlyTarget: u.flags.shootOnly });   // p.ej. Guerrilla Adepts
   const p = u.owner, env = this.env(); const entries = []; const startCount = new Map(); const selected = [];
+  let fdAdded = []; if (u.firingDeckX && (u.embarked || []).some(e => U.alive(e).length) && kind !== 'closequarters') fdAdded = await this.firingDeck(u, p, u.firingDeckX);   // 24.14 Firing Deck
   // 04.01 seleccionar armas
   for (const m of U.alive(u).filter(m => !opts.only || opts.only.includes(m))) {
     if (this.tf(u).fellBack && u.flags.fellBackShooters && !u.flags.fellBackShooters(m)) continue;   // Battlesuit Support System: solo los modelos con ese wargear disparan tras Fall Back
@@ -224,6 +225,7 @@ P.shoot = async function (u, kind, opts = {}) {
   if (hazardousNow) { const h = A.hazardRolls(this.ctx(), u, hazardousNow); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.shootOnDeath(u);
   await this.flushDestroyed();
+  if (fdAdded.length) { const mw = u.models[0].weapons; for (const w of fdAdded) { const i = mw.indexOf(w); if (i >= 0) mw.splice(i, 1); } }   // las armas del Firing Deck solo valen mientras resuelve sus ataques
   this.lastShotTargets = new Set(entries.flatMap(e => (e.targets || []).map(t => t.unit)));
   this.lastShotEntries = entries;
   await this.trigger('afterShooting', u, kind);
