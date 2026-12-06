@@ -78,3 +78,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades de ficha pendientes (lote A) y heridas mortales
 - Nuevas: Psychic Hood (FNP 4+ vs psíquico), Enforcer (elegible para cargar tras Fall Back), Narthecium (cura D3+1). Test: test/lote_abil_a.test.js (Narthecium sin test directo).
 - Heridas mortales 06.02: la selección de modelo sigue la jerarquía de la regla pero elige automáticamente entre modelos equivalentes (la función es síncrona y se invoca desde >120 sitios); limitación conocida, sin elección de jugador.
+
+### Habilidades de ficha pendientes (lote B)
+- Runes of the Blood God (FNP 4+ vs heridas mortales y psíquicos), Unflinching (repetir tests de battle-shock), Medicae Medi-packs (FNP 5+ mientras haya Medicae Servitor; sin test directo). Test: lote_abil_a.test.js.

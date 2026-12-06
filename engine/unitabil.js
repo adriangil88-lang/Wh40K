@@ -438,6 +438,15 @@ function installEventAbil(game, u, s, a, tn) {
   }
   if (/^each time you target the bearer['’]s unit with a stratagem, roll one d6, adding 1 to the result if there are one or more friendly officer models within 6["”]: on a 5\+, you gain 1cp\.?$/i.test(tn) || /^while this model is leading a unit, it can embark within any transport that its bodyguard unit can embark within\.?$/i.test(tn)) return true;   // Vox-Caster (strat.use RE_TETHER) / Authority Of The Inquisition (registradas)
   if (/^(covering fire|backroom deals|vox-net|pouncing leap|shock charge)$/i.test(String(a.name).trim()) && /fire overwatch stratagem|infiltrators ability|issue an order|heroic intervention stratagem|crushing impact stratagem/i.test(tn)) return true;   // resueltas en combat.js (snap 5+/4+), phase_misc (Backroom Deals), armyrules (Órdenes vox) y strat.use (coste)
+  if (/^this model has the feel no pain 4\+ ability against mortal wounds and psychic attacks\.?$/i.test(tn)) {   // Runes Of The Blood God
+    const eff = { ops: [{ k: 'unit.fnp', x: 4, vs: 'psychic' }, { k: 'unit.fnp', x: 4, vs: 'mortal' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
+  }
+  if (/^you can re-roll battle-shock tests for this unit\.?$/i.test(tn)) { u.flags.rrLeadership = true; return true; }   // Unflinching
+  const ymp = /^whilst this unit contains one or more ([a-z' -]+?)s?, models in this unit have the feel no pain (\d)\+ ability\.?$/i.exec(tn); if (ymp) {   // Medicae Medi-packs
+    const nm = ymp[1].toUpperCase().replace(/\s+/g, ' '), x = +ymp[2], prev = u.flags.fnpDyn;
+    u.flags.fnpDyn = (m) => { const p = prev ? prev(m) : null; const on = U.alive(u).some(q => String(q.name || '').toUpperCase().replace(/S$/, '').includes(nm.replace(/S$/, ''))); return on ? (p ? Math.min(p, x) : x) : p; }; return true;
+  }
   if (/^this unit has feel no pain 4\+ against psychic attacks\.?$/i.test(tn)) {   // Psychic Hood
     const eff = { ops: [{ k: 'unit.fnp', x: 4, vs: 'psychic' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

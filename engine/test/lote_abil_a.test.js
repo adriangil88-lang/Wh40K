@@ -7,3 +7,10 @@ UA.install(g);
 assert(lib.models.every(m=>m.mods.fnpPsy===4||(m.mods.fnp)),'Psychic Hood: FNP 4+ psíquico');
 assert(E.eligible(enf,'declare a charge','fellback'),'Enforcer: puede declarar carga tras Fall Back');
 console.log('abil_a ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote B
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['GREATER BRASS SCORPION','KILL TEAM CASSIUS','QUARTERMASTER CADRE SQUAD'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert(us[0].models.every(m=>m.mods.fnpMortal===4||m.mods.fnp),'Runes: FNP 4+ mortales');assert(us[1].flags.rrLeadership,'Unflinching');
+console.log('abil_b ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
