@@ -62,15 +62,21 @@ function crossesObscuring(p, q, sc, A, B) {
 const isHidden = (m, sc, turnInfo) => {
   if (m.unit && m.unit.flags && m.unit.flags.cannotBeHidden) return false;   // Burna Bomb
   if (!(m.keywords.some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) || (m.unit && U.unitHas(m.unit, 'INFANTRY') && false))) return false;
-  const ar = areaOf(m, sc).filter(a => a.features.some(f => f.category === 'dense')); if (!ar.length) return false;
+  const ar = areaOf(m, sc).filter(a => a.features.some(f => f.category === 'dense' || f.category === 'light')); if (!ar.length) return false;   // errata 13.09: light/dense
   const f = m.unit.flags; return !(f.rangedAttackedTurn === turnInfo.turn || f.rangedAttackedTurn === turnInfo.prevTurn); // 13.09
 };
 const detection = m => m.mods.detectionRange ?? 15;
+// 13.11.01 Gone to ground: oculto + no totalmente visible por terreno denso intermedio (+ sin ataques a distancia, ya incluido en isHidden) → −3" al detection range
+function goneToGround(A, B, sc) {
+  const nonDense = new Set(); for (const ar of sc.areas) for (const f of ar.features) if (f.category !== 'dense') nonDense.add(f.id);
+  const ps = samples(A), qs = samples(B);
+  return !qs.every(q => ps.some(p => !terrainBlocks(p, q, sc, nonDense)));
+}
 // 06.01 visibilidad modelo->modelo. observador A, observado B. ctx: {scenario, allModels, turnInfo}
 function visible(A, B, env) {
   const sc = env.scenario;
   if (B.unit && U.unitHas(B.unit, 'LONE OPERATIVE') && !(B.unit.attached) && !(B.unit.flags && B.unit.flags.noLoneOp)) { const d = B.unit.loneRange ?? 12; if (G.hdist(A, B) > d) return false; }
-  if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B)) return false; // 13.09
+  if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B) - (goneToGround(A, B, sc) ? 3 : 0)) return false; // 13.09 / 13.11.01
   const rays = clearRays(A, B, sc, env.allModels); if (!rays.length) return false;
   return rays.some(([p, q]) => !crossesObscuring(p, q, sc, A, B)); // 13.10
 }
