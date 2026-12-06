@@ -187116,6 +187116,244 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
             }
           ],
           dp: 2
+        },
+        {
+          file: "wahapedia 11e Chaos Daemons (resumen, no literal; pack jun-2026)",
+          header: "CHAOS DAEMONS \u2014 DETACHMENT",
+          name: "Daemonic Incursion",
+          rule: 'Warp Rifts Each time a KHORNE / TZEENTCH / NURGLE / SLAANESH unit from your army with the Deep Strike ability is set up on the battlefield using that ability, if it is set up wholly within the Shadow of Chaos or wholly within 6" of a friendly GREATER DAEMON or named character unit with the same Chaos God keyword, it can be set up anywhere more than 6" horizontally away from all enemy models, instead of more than 8".',
+          errata: null,
+          enh_raw: `A'rgath, The King Of Blades 20 pts
+KHORNE LEGIONES DAEMONICA model only.
+Add 1 to the Attacks and Strength characteristics of the bearer\u2019s melee weapons, or 2 while it is within your Shadow of Chaos.
+Soulstealer 15 pts
+SLAANESH LEGIONES DAEMONICA model only.
+Each time the bearer\u2019s attacks destroy an enemy model, roll one D6 (adding 1 while the bearer is within your Shadow of Chaos): on a 4+, the bearer regains 1 lost wound.
+The Endless Gift 30 pts
+NURGLE LEGIONES DAEMONICA model only.
+The bearer has the Feel No Pain 5+ ability.
+The Everstave 25 pts
+TZEENTCH LEGIONES DAEMONICA model only.
+Add 1 to the Strength and 3" to the Range of the bearer\u2019s ranged weapons, or 2 and 6" while it is within your Shadow of Chaos.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "A'rgath, The King Of Blades",
+              pts: 20,
+              restriction: "KHORNE LEGIONES DAEMONICA model only.",
+              text: "Add 1 to the Attacks and Strength characteristics of the bearer\u2019s melee weapons, or 2 while it is within your Shadow of Chaos."
+            },
+            {
+              name: "Soulstealer",
+              pts: 15,
+              restriction: "SLAANESH LEGIONES DAEMONICA model only.",
+              text: "Each time the bearer\u2019s attacks destroy an enemy model, roll one D6 (adding 1 while the bearer is within your Shadow of Chaos): on a 4+, the bearer regains 1 lost wound."
+            },
+            {
+              name: "The Endless Gift",
+              pts: 30,
+              restriction: "NURGLE LEGIONES DAEMONICA model only.",
+              text: "The bearer has the Feel No Pain 5+ ability."
+            },
+            {
+              name: "The Everstave",
+              pts: 25,
+              restriction: "TZEENTCH LEGIONES DAEMONICA model only.",
+              text: 'Add 1 to the Strength and 3" to the Range of the bearer\u2019s ranged weapons, or 2 and 6" while it is within your Shadow of Chaos.'
+            }
+          ],
+          dp: 3
+        },
+        {
+          file: "wahapedia 11e Chaos Daemons (resumen, no literal; pack jun-2026)",
+          header: "CHAOS DAEMONS \u2014 DETACHMENT",
+          name: "Shadow Legion",
+          rule: "Thralls Of The First Prince Your army cannot include DAEMON PRINCE, DAEMON PRINCE WITH WINGS or EPIC HERO units (excluding Be\u2019lakor), but can include certain HERETIC ASTARTES units up to a points limit set by battle size. Be\u2019lakor and HERETIC ASTARTES units gain the SHADOW LEGION and UNDIVIDED keywords; LEGIONES DAEMONICA units gain SHADOW LEGION.",
+          errata: null,
+          enh_raw: 'Leaping Shadows 25 pts\nSHADOW LEGION model only.\nThe bearer\u2019s unit has the Scouts 9" ability.\nMantle Of Gloom 20 pts\nSHADOW LEGION model only.\nAura. Enemy units within Engagement Range of the bearer\u2019s unit have -1 Objective Control.\nFade To Darkness 30 pts\nSHADOW LEGION model only.\nAt the end of the Fight phase, if the bearer\u2019s unit destroyed an enemy unit this phase and is not within Engagement Range of enemy units, it can be placed into Strategic Reserves.\nMalice Made Manifest 25 pts\nSHADOW LEGION model only.\nAt the start of the Fight phase, select one enemy unit within Engagement Range of the bearer\u2019s unit and roll one D6: on a 2-5 it suffers D3 mortal wounds; on a 6 it suffers 3 mortal wounds.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Leaping Shadows",
+              pts: 25,
+              restriction: "SHADOW LEGION model only.",
+              text: 'The bearer\u2019s unit has the Scouts 9" ability.'
+            },
+            {
+              name: "Mantle Of Gloom",
+              pts: 20,
+              restriction: "SHADOW LEGION model only.",
+              text: "Aura. Enemy units within Engagement Range of the bearer\u2019s unit have -1 Objective Control."
+            },
+            {
+              name: "Fade To Darkness",
+              pts: 30,
+              restriction: "SHADOW LEGION model only.",
+              text: "At the end of the Fight phase, if the bearer\u2019s unit destroyed an enemy unit this phase and is not within Engagement Range of enemy units, it can be placed into Strategic Reserves."
+            },
+            {
+              name: "Malice Made Manifest",
+              pts: 25,
+              restriction: "SHADOW LEGION model only.",
+              text: "At the start of the Fight phase, select one enemy unit within Engagement Range of the bearer\u2019s unit and roll one D6: on a 2-5 it suffers D3 mortal wounds; on a 6 it suffers 3 mortal wounds."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Chaos Daemons (resumen, no literal; pack jun-2026)",
+          header: "CHAOS DAEMONS \u2014 DETACHMENT",
+          name: "Blood Legion",
+          rule: 'Murdercall In your opponent\u2019s Movement phase, when an enemy unit (excluding AIRCRAFT) ends a move within 8" of one or more LEGIONES DAEMONICA KHORNE units from your army, one of those units can make a surge move of up to D6". Blood Tainted If you destroy an enemy unit that is within range of an objective marker and your Level of Control is higher, you keep control of that objective marker.',
+          errata: null,
+          enh_raw: `Slaughterthirst 25 pts
+KHORNE LEGIONES DAEMONICA model only.
+Aura. While a friendly KHORNE unit (excluding MONSTER units) is within 6" of the bearer, melee weapons equipped by models in that unit have [LANCE].
+Fury's Cage 20 pts
+KHORNE LEGIONES DAEMONICA MONSTER model only.
+When the bearer\u2019s unit is selected to fight, it can suffer D3+1 mortal wounds; if it does, until the end of the phase you can re-roll Hit rolls and Wound rolls for its attacks.
+Brazenmaw 15 pts
+KHORNE LEGIONES DAEMONICA model only.
+Add 2 to Charge rolls made for the bearer\u2019s unit.
+Gateway Unto Damnation 10 pts
+KHORNE LEGIONES DAEMONICA MONSTER model only.
+Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has destroyed an enemy unit this battle, it has Deadly Demise D3+3.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Slaughterthirst",
+              pts: 25,
+              restriction: "KHORNE LEGIONES DAEMONICA model only.",
+              text: 'Aura. While a friendly KHORNE unit (excluding MONSTER units) is within 6" of the bearer, melee weapons equipped by models in that unit have [LANCE].'
+            },
+            {
+              name: "Fury's Cage",
+              pts: 20,
+              restriction: "KHORNE LEGIONES DAEMONICA MONSTER model only.",
+              text: "When the bearer\u2019s unit is selected to fight, it can suffer D3+1 mortal wounds; if it does, until the end of the phase you can re-roll Hit rolls and Wound rolls for its attacks."
+            },
+            {
+              name: "Brazenmaw",
+              pts: 15,
+              restriction: "KHORNE LEGIONES DAEMONICA model only.",
+              text: "Add 2 to Charge rolls made for the bearer\u2019s unit."
+            },
+            {
+              name: "Gateway Unto Damnation",
+              pts: 10,
+              restriction: "KHORNE LEGIONES DAEMONICA MONSTER model only.",
+              text: "Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has destroyed an enemy unit this battle, it has Deadly Demise D3+3."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Chaos Daemons (resumen, no literal; pack jun-2026)",
+          header: "CHAOS DAEMONS \u2014 DETACHMENT",
+          name: "Legion of Excess",
+          rule: "Beguiling Aura SLAANESH units from your army are eligible to declare a charge in a turn in which they made a Fall Back move. Seductive Gambit When a SLAANESH unit from your army ends a Charge move, it can use a Seductive Gambit: until the end of the turn it loses Fights First and you can re-roll Hit rolls and Wound rolls of 1 for its melee attacks.",
+          errata: null,
+          enh_raw: 'False Majesty 30 pts\nSLAANESH LEGIONES DAEMONICA model only.\nAura. Add 1 to Wound rolls for melee attacks made by friendly SLAANESH units (excluding MONSTER units) within 6" of the bearer.\nDreaming Crown 30 pts\nSLAANESH LEGIONES DAEMONICA model only.\nAura. Add 1 to Hit rolls for melee attacks made by friendly SLAANESH units (excluding MONSTER units) within 6" of the bearer.\nAvatar Of Perfection 15 pts\nSLAANESH LEGIONES DAEMONICA MONSTER model only.\nIf no other friendly units are within 6" of the bearer at the start of a phase, you can re-roll its Advance and Charge rolls until the end of the phase.\nSoul Glutton 10 pts\nSLAANESH LEGIONES DAEMONICA MONSTER model only.\nAt the end of the Fight phase, if the bearer\u2019s attacks destroyed one or more enemy models this phase, it regains up to D3 lost wounds.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "False Majesty",
+              pts: 30,
+              restriction: "SLAANESH LEGIONES DAEMONICA model only.",
+              text: 'Aura. Add 1 to Wound rolls for melee attacks made by friendly SLAANESH units (excluding MONSTER units) within 6" of the bearer.'
+            },
+            {
+              name: "Dreaming Crown",
+              pts: 30,
+              restriction: "SLAANESH LEGIONES DAEMONICA model only.",
+              text: 'Aura. Add 1 to Hit rolls for melee attacks made by friendly SLAANESH units (excluding MONSTER units) within 6" of the bearer.'
+            },
+            {
+              name: "Avatar Of Perfection",
+              pts: 15,
+              restriction: "SLAANESH LEGIONES DAEMONICA MONSTER model only.",
+              text: 'If no other friendly units are within 6" of the bearer at the start of a phase, you can re-roll its Advance and Charge rolls until the end of the phase.'
+            },
+            {
+              name: "Soul Glutton",
+              pts: 10,
+              restriction: "SLAANESH LEGIONES DAEMONICA MONSTER model only.",
+              text: "At the end of the Fight phase, if the bearer\u2019s attacks destroyed one or more enemy models this phase, it regains up to D3 lost wounds."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Chaos Daemons (resumen, no literal; pack jun-2026)",
+          header: "CHAOS DAEMONS \u2014 DETACHMENT",
+          name: "Plague Legion",
+          rule: 'Melancholic Miasma Enemy units within 9" of a LEGIONES DAEMONICA NURGLE unit from your army count as being within your Shadow of Chaos. In each Command phase, select one enemy unit within your Shadow of Chaos; it must take a Battle-shock test.',
+          errata: null,
+          enh_raw: 'Cankerblight 15 pts\nNURGLE LEGIONES DAEMONICA model only.\nWhen an enemy unit (excluding MONSTER and VEHICLE units) within 6" of the bearer fails a Battle-shock test, the bearer can destroy one model in that unit.\nMaggot Maws 15 pts\nNURGLE LEGIONES DAEMONICA model only.\nIn your Shooting phase, select one enemy unit within 6" of the bearer; it must take a Battle-shock test, then roll one D6: on a 3+ it suffers D3 mortal wounds.\nDroning Shroud 35 pts\nNURGLE LEGIONES DAEMONICA MONSTER model only.\nAura. Friendly NURGLE units within 6" of the bearer can only be selected as the target of a ranged attack if the attacking model is within 18".\nFont Of Spores 20 pts\nNURGLE LEGIONES DAEMONICA MONSTER model only.\nAura. Improve the Armour Penetration characteristic of weapons equipped by friendly NURGLE models within 6" of the bearer by 1.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Cankerblight",
+              pts: 15,
+              restriction: "NURGLE LEGIONES DAEMONICA model only.",
+              text: 'When an enemy unit (excluding MONSTER and VEHICLE units) within 6" of the bearer fails a Battle-shock test, the bearer can destroy one model in that unit.'
+            },
+            {
+              name: "Maggot Maws",
+              pts: 15,
+              restriction: "NURGLE LEGIONES DAEMONICA model only.",
+              text: 'In your Shooting phase, select one enemy unit within 6" of the bearer; it must take a Battle-shock test, then roll one D6: on a 3+ it suffers D3 mortal wounds.'
+            },
+            {
+              name: "Droning Shroud",
+              pts: 35,
+              restriction: "NURGLE LEGIONES DAEMONICA MONSTER model only.",
+              text: 'Aura. Friendly NURGLE units within 6" of the bearer can only be selected as the target of a ranged attack if the attacking model is within 18".'
+            },
+            {
+              name: "Font Of Spores",
+              pts: 20,
+              restriction: "NURGLE LEGIONES DAEMONICA MONSTER model only.",
+              text: 'Aura. Improve the Armour Penetration characteristic of weapons equipped by friendly NURGLE models within 6" of the bearer by 1.'
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Chaos Daemons (resumen, no literal; pack jun-2026)",
+          header: "CHAOS DAEMONS \u2014 DETACHMENT",
+          name: "Scintillating Legion",
+          rule: "Fates In Flux You start the battle with three Flux tokens. You can spend a Flux token to re-roll certain rolls for a TZEENTCH model or unit from your army; each token you spend gives your opponent one Flux token, which they can spend in the same way. In your Command phase, if your opponent has any Flux tokens, you gain one.",
+          errata: null,
+          enh_raw: 'Inescapable Eye 15 pts\nTZEENTCH LEGIONES DAEMONICA model only.\nIn your Command phase, if your opponent has any Flux tokens, you gain one additional Flux token.\nInfernal Puppeteer 20 pts\nTZEENTCH LEGIONES DAEMONICA MONSTER model only.\nWhen a friendly TZEENTCH LEGIONES DAEMONICA unit is selected to shoot, enemy units visible to it have +9" detection range until the end of the phase.\nNeverblade 25 pts\nTZEENTCH LEGIONES DAEMONICA MONSTER model only.\nAdd 2 to the Strength, 1 to the Attacks and improve the Armour Penetration by 1 for the bearer\u2019s melee weapons, and add 1 to its Hit rolls.\nImprobable Shield 30 pts\nTZEENTCH LEGIONES DAEMONICA model only.\nAura. Friendly TZEENTCH units within 6" of the bearer have Feel No Pain 4+ against Psychic attacks and mortal wounds.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Inescapable Eye",
+              pts: 15,
+              restriction: "TZEENTCH LEGIONES DAEMONICA model only.",
+              text: "In your Command phase, if your opponent has any Flux tokens, you gain one additional Flux token."
+            },
+            {
+              name: "Infernal Puppeteer",
+              pts: 20,
+              restriction: "TZEENTCH LEGIONES DAEMONICA MONSTER model only.",
+              text: 'When a friendly TZEENTCH LEGIONES DAEMONICA unit is selected to shoot, enemy units visible to it have +9" detection range until the end of the phase.'
+            },
+            {
+              name: "Neverblade",
+              pts: 25,
+              restriction: "TZEENTCH LEGIONES DAEMONICA MONSTER model only.",
+              text: "Add 2 to the Strength, 1 to the Attacks and improve the Armour Penetration by 1 for the bearer\u2019s melee weapons, and add 1 to its Hit rolls."
+            },
+            {
+              name: "Improbable Shield",
+              pts: 30,
+              restriction: "TZEENTCH LEGIONES DAEMONICA model only.",
+              text: 'Aura. Friendly TZEENTCH units within 6" of the bearer have Feel No Pain 4+ against Psychic attacks and mortal wounds.'
+            }
+          ],
+          dp: 2
         }
       ];
     }
@@ -189291,8 +189529,9 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
             if (who !== p) return;
             const opp = g.players[1 - p];
             if (opp.res && opp.res.FLUX > 0) {
-              pl().FLUX = (pl().FLUX || 0) + 1;
-              await g.notify(`Fates in Flux: tu rival tiene fichas de Flux; ganas 1 (ahora ${pl().FLUX}).`, p);
+              const extra = g.units.some((x) => x.owner === p && x.flags.inescapableEye && x.location === "battlefield" && U.alive(x).length) ? 1 : 0;
+              pl().FLUX = (pl().FLUX || 0) + 1 + extra;
+              await g.notify(`Fates in Flux: tu rival tiene fichas de Flux; ganas ${1 + extra} (ahora ${pl().FLUX}).`, p);
             }
           });
         }
@@ -190536,6 +190775,283 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           return { ops: [] };
         });
         add(/^rejuvenating swarm$/i, "PARAGONS OF PUTRESCENCE", () => ({ ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }));
+      })();
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const G2 = require_geom();
+        const sh = (g, p) => g.shadowOfChaos && g.shadowOfChaos[p];
+        const inSh = (g, u) => {
+          const s = sh(g, u.owner);
+          return !!(s && s.within(u));
+        };
+        const dist = (a, b) => U.alive(a).some((m) => U.alive(b).some((t) => G2.hdist(m, t) <= 0 + 1e9 && true)) && Math.min(...U.alive(a).flatMap((m) => U.alive(b).map((t) => G2.hdist(m, t))));
+        const within = (a, b, r) => U.alive(a).length && U.alive(b).length && U.alive(a).some((m) => U.alive(b).some((t) => G2.hdist(m, t) <= r + 1e-9));
+        const aura = (g, u, name, test, r, ops) => g.on("startOfBattle", async (gg) => {
+          for (const t of gg.units.filter((x) => x.owner === u.owner && test(x))) {
+            const e = mkEff(gg, u.owner, name, t, ops, "battle");
+            e.alive = () => u.location === "battlefield" && within(u, t, r);
+          }
+        });
+        const KH = (x) => U.unitHas(x, "KHORNE"), NU = (x) => U.unitHas(x, "NURGLE"), SL = (x) => U.unitHas(x, "SLAANESH"), TZ = (x) => U.unitHas(x, "TZEENTCH"), MON = (x) => U.unitHas(x, "MONSTER");
+        add(/^a'rgath, the king of blades$/i, "DAEMONIC INCURSION", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, nFn: (gg) => inSh(gg, u) ? 2 : 1, onlyModel: bm }, { k: "wep.A", scope: "melee", n: 1, nFn: (gg) => inSh(gg, u) ? 2 : 1, onlyModel: bm }] }));
+        add(/^soulstealer$/i, "DAEMONIC INCURSION", (g, u) => {
+          g.on("modelDestroyed", async (gg, m) => {
+            const v = m && m.unit;
+            if (!v || v.owner === u.owner || v.lastAttackerUnit !== u || gg.phase !== "fight" || !U.alive(u).length) return;
+            const r = gg.dice.d6() + (inSh(gg, u) ? 1 : 0);
+            const w = U.alive(u).find((x) => x.wounds < x.prof.W);
+            await gg.notify(`Soulstealer: D6 = ${r}${r >= 4 ? " \u2192 recupera 1 herida" : ""}.`, u.owner);
+            if (r >= 4 && w) w.wounds += 1;
+          });
+          return { ops: [] };
+        });
+        add(/^the endless gift$/i, "DAEMONIC INCURSION", (g, u, en, bm) => {
+          bm.fnp = Math.min(bm.fnp || 7, 5);
+          return { ops: [] };
+        });
+        add(/^the everstave$/i, "DAEMONIC INCURSION", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, nFn: (gg) => inSh(gg, u) ? 2 : 1, onlyModel: bm }, { k: "wep.R", scope: "ranged", n: 3, nFn: (gg) => inSh(gg, u) ? 6 : 3, onlyModel: bm }] }));
+        add(/^leaping shadows$/i, "SHADOW LEGION", () => ({ ops: [{ k: "unit.abil", abil: 'SCOUTS 9"' }] }));
+        add(/^mantle of gloom$/i, "SHADOW LEGION", (g, u) => {
+          g.on("startOfBattle", async (gg) => {
+            for (const e of gg.units.filter((x) => x.owner !== u.owner)) {
+              const prev = e.flags.ocBonusFn;
+              e.flags.ocBonusFn = (m) => (prev ? prev(m) : 0) - (u.location === "battlefield" && U.alive(u).length && gg.engagedWith && gg.engagedWith(e).includes(u) ? Math.min(1, m.prof.OC || 0) : 0);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^fade to darkness$/i, "SHADOW LEGION", (g, u) => {
+          const killed = /* @__PURE__ */ new Set();
+          g.on("modelDestroyed", async (gg, m) => {
+            if (m && m.unit && m.unit.lastAttackerUnit === u && gg.phase === "fight" && !U.alive(m.unit).length) killed.add(u);
+          });
+          g.on("endOfFight", async (gg) => {
+            const k = killed.has(u);
+            killed.clear();
+            if (!k || !U.alive(u).length || u.location !== "battlefield" || gg.engagedWith && gg.engagedWith(u).length) return;
+            const opts = ["No usar", "A Reservas estrat\xE9gicas"];
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Fade to Darkness", options: opts }, () => 0);
+            if ((typeof a === "number" ? a : opts.indexOf(a)) !== 1) return;
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            await gg.notify(`Fade to Darkness: ${u.name} pasa a Reservas estrat\xE9gicas.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^malice made manifest$/i, "SHADOW LEGION", (g, u) => {
+          g.on("startOfFight", async (gg) => {
+            if (!U.alive(u).length || u.location !== "battlefield") return;
+            const foes = gg.engagedWith ? gg.engagedWith(u) : [];
+            if (!foes.length) return;
+            const c = await gg.ask("selectEnemyUnit", u.owner, { units: foes, reason: "Malice Made Manifest" }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const r = gg.dice.d6();
+            const n = r === 6 ? 3 : r >= 2 ? gg.dice.expr("D3") : 0;
+            await gg.notify(`Malice Made Manifest: D6 = ${r} \u2192 ${n} heridas mortales a ${t.name}.`, u.owner);
+            if (n) require_attack().mortalWounds(gg.ctx(), t, n);
+          });
+          return { ops: [] };
+        });
+        add(/^slaughterthirst$/i, "BLOOD LEGION", (g, u) => {
+          aura(g, u, "Slaughterthirst", (x) => KH(x) && !MON(x), 6, [{ k: "atk.abil", scope: "melee", abil: "LANCE" }]);
+          return { ops: [] };
+        });
+        add(/^fury's cage$/i, "BLOOD LEGION", (g, u) => {
+          g.on("unitSelectedToFight", async (gg, f) => {
+            if (f !== u || !U.alive(u).length) return;
+            const opts = ["No usar", "Sufrir D3+1 heridas mortales (repetir impactos y heridas)"];
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Fury\u2019s Cage", options: opts }, () => 0);
+            if ((typeof a === "number" ? a : opts.indexOf(a)) !== 1) return;
+            const n = gg.dice.expr("D3") + 1;
+            require_attack().mortalWounds(gg.ctx(), u, n);
+            await gg.notify(`Fury\u2019s Cage: ${u.name} sufre ${n} heridas mortales; repite impactos y heridas hasta el final de la fase.`, u.owner);
+            mkEff(gg, u.owner, "Fury\u2019s Cage", u, [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }, { k: "atk.rr", scope: "all", what: "wound", v: "all" }], "phase");
+          });
+          return { ops: [] };
+        });
+        add(/^brazenmaw$/i, "BLOOD LEGION", () => ({ ops: [{ k: "sel.chargeMod", n: 2 }] }));
+        add(/^gateway unto damnation$/i, "BLOOD LEGION", (g, u, en, bm) => {
+          u.flags.ddThreshold = 2;
+          g.on("modelDestroyed", async (gg, m) => {
+            if (m && m.unit && m.unit.owner !== u.owner && m.unit.lastAttackerUnit === u && !U.alive(m.unit).length) {
+              bm.mods.deadlyDemise = "D3+3";
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^false majesty$/i, "LEGION OF EXCESS", (g, u) => {
+          aura(g, u, "False Majesty", (x) => SL(x) && !MON(x), 6, [{ k: "atk.mod", scope: "melee", stat: "to wound", n: 1 }]);
+          return { ops: [] };
+        });
+        add(/^dreaming crown$/i, "LEGION OF EXCESS", (g, u) => {
+          aura(g, u, "Dreaming Crown", (x) => SL(x) && !MON(x), 6, [{ k: "atk.mod", scope: "melee", stat: "to hit", n: 1 }]);
+          return { ops: [] };
+        });
+        add(/^avatar of perfection$/i, "LEGION OF EXCESS", (g, u) => {
+          const alone = () => !g.units.some((x) => x !== u && x.owner === u.owner && x.location === "battlefield" && within(u, x, 6));
+          g.on("startOfPhase", async (gg) => {
+            if (!U.alive(u).length || u.location !== "battlefield" || !alone()) return;
+            const e = mkEff(gg, u.owner, "Avatar of Perfection", u, [{ k: "unit.advReroll" }, { k: "unit.rrCharge" }], "phase");
+          });
+          return { ops: [] };
+        });
+        add(/^soul glutton$/i, "LEGION OF EXCESS", (g, u) => {
+          let k = false;
+          g.on("modelDestroyed", async (gg, m) => {
+            if (m && m.unit && m.unit.lastAttackerUnit === u && gg.phase === "fight") k = true;
+          });
+          g.on("endOfFight", async (gg) => {
+            if (!k) return;
+            k = false;
+            const w = U.alive(u).find((x) => x.wounds < x.prof.W);
+            if (!w) return;
+            const n = Math.min(gg.dice.expr("D3"), w.prof.W - w.wounds);
+            w.wounds += n;
+            await gg.notify(`Soul Glutton: ${u.name} recupera ${n} herida(s).`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^cankerblight$/i, "PLAGUE LEGION", (g, u) => {
+          g.on("battleShockFailed", async (gg, t) => {
+            if (!t || t.owner === u.owner || U.unitHas(t, "MONSTER") || U.unitHas(t, "VEHICLE") || !within(u, t, 6) || u.location !== "battlefield") return;
+            const opts = ["No usar", "Destruir un modelo"];
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Cankerblight", options: opts }, () => 1);
+            if ((typeof a === "number" ? a : opts.indexOf(a)) !== 1) return;
+            const m = U.alive(t)[0];
+            if (m) {
+              await gg.notify(`Cankerblight: un modelo de ${t.name} es destruido.`, u.owner);
+              require_attack().destroyModel(gg.ctx(), m);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^maggot maws$/i, "PLAGUE LEGION", (g, u) => {
+          g.on("startOfShooting", async (gg, who) => {
+            if (who !== u.owner || !U.alive(u).length || u.location !== "battlefield") return;
+            const foes = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && within(u, e, 6));
+            if (!foes.length) return;
+            const opts = ["No usar", ...foes.map((x) => x.name + " #" + x.id)];
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Maggot Maws", options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (!(k > 0)) return;
+            const t = foes[k - 1];
+            const r = U.battleShockRoll(t, gg.dice);
+            await gg.notify(`Maggot Maws: ${t.name} hace test de Battle-shock ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, u.owner);
+            if (!r.success) await gg.trigger("battleShockFailed", t);
+            else await gg.trigger("battleShockPassed", t);
+            const d = gg.dice.d6();
+            await gg.notify(`Maggot Maws: D6 = ${d}${d >= 3 ? " \u2192 D3 heridas mortales" : ""}.`, u.owner);
+            if (d >= 3) require_attack().mortalWounds(gg.ctx(), t, gg.dice.expr("D3"));
+          });
+          return { ops: [] };
+        });
+        add(/^droning shroud$/i, "PLAGUE LEGION", (g, u) => {
+          aura(g, u, "Droning Shroud", NU, 6, [{ k: "def.rangeLimit", dist: 18 }]);
+          return { ops: [] };
+        });
+        add(/^font of spores$/i, "PLAGUE LEGION", (g, u) => {
+          aura(g, u, "Font of Spores", NU, 6, [{ k: "atk.mod", scope: "all", stat: "ap", n: 1 }]);
+          return { ops: [] };
+        });
+        add(/^inescapable eye$/i, "SCINTILLATING LEGION", (g, u) => {
+          u.flags.inescapableEye = true;
+          return { ops: [] };
+        });
+        add(/^infernal puppeteer$/i, "SCINTILLATING LEGION", (g, u) => {
+          g.on("unitSelectedToShoot", async (gg, s) => {
+            if (s.owner !== u.owner || !U.alive(u).length || !U.unitHas(s, "TZEENTCH") || !U.unitHas(s, "LEGIONES DAEMONICA")) return;
+            const foes = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length);
+            for (const f of foes) {
+              for (const m of f.models) {
+                const old = m.mods.detectionRange;
+                m.mods.detectionRange = (old ?? 15) + 9;
+                const k = () => {
+                  m.mods.detectionRange = old;
+                };
+                (gg._puppet ||= []).push(k);
+              }
+            }
+          });
+          g.on("afterShooting", async (gg) => {
+            (gg._puppet || []).splice(0).forEach((f) => f());
+          });
+          return { ops: [] };
+        });
+        add(/^neverblade$/i, "SCINTILLATING LEGION", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 2, onlyModel: bm }, { k: "wep.A", scope: "melee", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "to hit", n: 1, onlyModel: bm }] }));
+        add(/^improbable shield$/i, "SCINTILLATING LEGION", (g, u) => {
+          const upd = () => {
+            for (const t of g.units.filter((x) => x.owner === u.owner && TZ(x))) {
+              const on = u.location === "battlefield" && within(u, t, 6);
+              for (const m of t.models) {
+                if (on) {
+                  m._impS = m._impS || {};
+                  if (!m._impS.on) {
+                    m._impS = { on: true, mort: m.mods.fnpMortal, psy: m.mods.fnpPsy };
+                    m.mods.fnpMortal = Math.min(m.mods.fnpMortal || 7, 4);
+                    m.mods.fnpPsy = Math.min(m.mods.fnpPsy || 7, 4);
+                  }
+                } else if (m._impS && m._impS.on) {
+                  if (m._impS.mort) m.mods.fnpMortal = m._impS.mort;
+                  else delete m.mods.fnpMortal;
+                  if (m._impS.psy) m.mods.fnpPsy = m._impS.psy;
+                  else delete m.mods.fnpPsy;
+                  m._impS = null;
+                }
+              }
+            }
+          };
+          for (const ev of ["startOfBattle", "startOfPhase", "unitMoved", "modelDestroyed"]) g.on(ev, async () => upd());
+          return { ops: [] };
+        });
+      })();
+      (function() {
+        const G2 = require_geom();
+        const own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
+        const GODS = ["KHORNE", "TZEENTCH", "NURGLE", "SLAANESH"], BIGK = ["GREATER DAEMON"];
+        RULES[norm("Daemonic Incursion")] = { pending: [], install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && GODS.some((k) => U.unitHas(x, k)) && (U.unitHas(x, "DEEP STRIKE") || (x.abilities || []).some((a) => /deep strike/i.test(a.name || a))))) {
+              const god = GODS.find((k) => U.unitHas(u, k));
+              const prev = u.flags.ingressMinDistFn;
+              u.flags.ingressMinDistFn = (m) => {
+                const s = g.shadowOfChaos && g.shadowOfChaos[p];
+                const inSh = !!(s && s.withinModels && s.withinModels([m]));
+                const near = own(g, p).some((b) => b !== u && U.unitHas(b, god) && (U.unitHas(b, "GREATER DAEMON") || U.unitHas(b, "CHARACTER") && U.unitHas(b, "EPIC HERO")) && U.alive(b).some((bm) => G2.hdist(bm, m) <= 6 + 1e-9));
+                return inSh || near ? 6 : prev ? prev(m) : 8;
+              };
+            }
+          });
+        } };
+        RULES[norm("Blood Legion")] = { pending: [], install(game, p) {
+          game.on("unitMoved", async (g, e) => {
+            if (!e || e.owner === p || g.phase !== "movement" || g.active === p || U.unitHas(e, "AIRCRAFT")) return;
+            const c = own(g, p).filter((u2) => U.unitHas(u2, "LEGIONES DAEMONICA") && U.unitHas(u2, "KHORNE") && !g.engagedWith(u2).length && U.alive(u2).some((m) => U.alive(e).some((t) => G2.hdist(m, t) <= 8 + 1e-9)));
+            if (!c.length) return;
+            const opts = ["No usar", ...c.map((x) => x.name + " #" + x.id)];
+            const a = await g.ask("chooseAbilityOption", p, { unit: c[0], ability: "Murdercall", options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (!(k > 0)) return;
+            const u = c[k - 1], d = g.dice.d6();
+            await g.notify(`Murdercall: ${u.name} puede hacer un movimiento de oleada de hasta ${d}".`, p);
+            if (g.surgeMove) await g.surgeMove(u, d, { reason: "Murdercall" });
+          });
+        } };
+        RULES[norm("Legion of Excess")] = { pending: [], install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitHas(x, "SLAANESH"))) mkEff(g, p, "Beguiling Aura", u, [{ k: "unit.elig", do: "declare a charge", after: "fellback" }], "battle");
+          });
+          game.on("chargeMoveEnded", async (g, u) => {
+            if (!u || u.owner !== p || !U.unitHas(u, "SLAANESH") || !U.alive(u).length) return;
+            const opts = ["No usar", "Seductive Gambit"];
+            const a = await g.ask("chooseAbilityOption", p, { unit: u, ability: "Seductive Gambit", options: opts }, () => 0);
+            if ((typeof a === "number" ? a : opts.indexOf(a)) !== 1) return;
+            g.tf(u).fightsFirstTurn = void 0;
+            mkEff(g, p, "Seductive Gambit", u, [{ k: "atk.rr", scope: "melee", what: "hit", v: 1 }, { k: "atk.rr", scope: "melee", what: "wound", v: 1 }], "turn");
+            await g.notify(`Seductive Gambit: ${u.name} pierde Fights First este turno y repite 1s en impactar y herir (cuerpo a cuerpo).`, p);
+          });
+        } };
       })();
       (function() {
         const DGK = "DEATH GUARD", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
@@ -192115,14 +192631,16 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
             const within = (u) => within0(u) || u.location === "battlefield" && shExt.some((f) => f(u));
             game.shadowOfChaos = game.shadowOfChaos || {};
             game.shadowOfChaos[p] = { within, ext: shExt };
-            const within0 = (u) => {
-              if (!game.areaPred || u.location !== "battlefield") return false;
-              const z = zones(), pz = game.areaPred("zone", p), oz = game.areaPred("zone", 1 - p), ms = U.alive(u);
+            const within0m = (ms) => {
+              if (!game.areaPred) return false;
+              const z = zones(), pz = game.areaPred("zone", p), oz = game.areaPred("zone", 1 - p);
               if (z.own && game.unitWithin(ms, pz)) return true;
               if (z.opp && game.unitWithin(ms, oz)) return true;
               if (z.nml && game.unitWithin(ms, (x, y) => !pz(x, y) && !oz(x, y))) return true;
               return false;
             };
+            const within0 = (u) => u.location === "battlefield" && within0m(U.alive(u));
+            game.shadowOfChaos[p].withinModels = within0m;
             const BIG = ["BLOODTHIRSTER", "GREAT UNCLEAN ONE", "KAIROS FATEWEAVER", "KEEPER OF SECRETS", "LORD OF CHANGE", "ROTIGUS", "SHALAXI HELBANE", "SKARBRAND"];
             const bigNear = (u) => game.units.some((b) => b.owner === p && b.location === "battlefield" && U.alive(b).length && (BIG.includes(String(b.name).toUpperCase()) || [...U.unitKeywords(b)].some((k) => BIG.includes(k))) && U.alive(b).some((bm) => U.alive(u).some((um) => G.hdist(bm, um) <= 6 + 1e-9)));
             U.bsHooks.push({

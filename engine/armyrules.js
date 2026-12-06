@@ -512,9 +512,10 @@ function install(game) {
         const half = list => list.length > 0 && list.filter(o => o.controller === p).length * 2 >= list.length;   // FAQ: sin objetivos en la zona no se activa
         z.nml = half(nm); z.opp = half(od); return z; };
       const shExt = []; const within = u => within0(u) || (u.location === 'battlefield' && shExt.some(f => f(u))); game.shadowOfChaos = game.shadowOfChaos || {}; game.shadowOfChaos[p] = { within, ext: shExt };   // shExt: reglas de destacamento que amplían la Shadow of Chaos
-      const within0 = u => { if (!game.areaPred || u.location !== 'battlefield') return false; const z = zones(), pz = game.areaPred('zone', p), oz = game.areaPred('zone', 1 - p), ms = U.alive(u);
+      const within0m = ms => { if (!game.areaPred) return false; const z = zones(), pz = game.areaPred('zone', p), oz = game.areaPred('zone', 1 - p);
         if (z.own && game.unitWithin(ms, pz)) return true; if (z.opp && game.unitWithin(ms, oz)) return true;
         if (z.nml && game.unitWithin(ms, (x, y) => !pz(x, y) && !oz(x, y))) return true; return false; };
+      const within0 = u => u.location === 'battlefield' && within0m(U.alive(u)); game.shadowOfChaos[p].withinModels = within0m;
       const BIG = ['BLOODTHIRSTER', 'GREAT UNCLEAN ONE', 'KAIROS FATEWEAVER', 'KEEPER OF SECRETS', 'LORD OF CHANGE', 'ROTIGUS', 'SHALAXI HELBANE', 'SKARBRAND'];
       const bigNear = u => game.units.some(b => b.owner === p && b.location === 'battlefield' && U.alive(b).length && (BIG.includes(String(b.name).toUpperCase()) || [...U.unitKeywords(b)].some(k => BIG.includes(k))) && U.alive(b).some(bm => U.alive(u).some(um => G.hdist(bm, um) <= 6 + 1e-9)));
       U.bsHooks.push({ game,

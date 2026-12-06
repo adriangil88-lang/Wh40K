@@ -973,3 +973,6 @@
 - Reglas de destacamento automatizadas (Worldblight, Miasmic Bombardment, Manifold Maladies, Reverberant Rancidity, Numberless Horde, Deadly Vectors, Verminous Haze, Warped and Rusted Animus, Hypervirulent Strains).
 - 30 mejoras con ENH_BESP (excepto Visions of Virulence: requiere Pestilent Fallout, manual). Nuevos ganchos: battleShockPassed, ingressMinDistFn, st.bonus/hostSrc (Plagas extra), narthecium3.
 - Pendiente: Sorrowsyphon (destruir D3 Bodyguard), Lord of the Walking Pox (timing reservas), Shriekworm Familiar y Tendrilous (Lone Operative) sin mecánica completa.
+
+## Chaos Daemons 11e (dic 2026)
+- 6 destacamentos: datos, reglas y 24 mejoras (ENH_BESP); DP fijados. Pendiente: WE, TS, Knights, EC, CSM, SM, Sororitas, T'au, Votann, Tyranids y auditoría frase a frase.
