@@ -481,6 +481,14 @@ function installEventAbil(game, u, s, a, tn) {
       const pv = u.flags.aBonusFn; u.flags.aBonusFn = (m, w) => (pv ? pv(m, w) : 0) + 1; return push([{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }]); }
     { const yv = /^this unit's attacks have \[lethal hits: non-(vehicle|monster\/vehicle)\]$/.exec(t1); if (yv) return push([{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { notKw: yv[1] === 'vehicle' ? ['VEHICLE'] : ['MONSTER', 'VEHICLE'] } }]); }
     { const y9 = /^this unit's attacks that target an enemy unit within (\d+)" of this unit have \+1 s$/.exec(t1); if (y9) { const G9 = require('./geom'), rad = +y9[1]; return push([{ k: 'atk.mod', scope: 'all', stat: 's', n: 1, cond: { fn: (g, att, mod, tg) => U.alive(u).some(um => U.alive(tg).some(tm => G9.hdist(um, tm) <= rad + 1e-9)) } }]); } } }
+  { const t3 = tn.replace(/\s+/g, ' ').replace(/’/g, "'").trim().replace(/\.$/, '').toLowerCase();   // lote N
+    const pushN = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    if (t3 === 'each time this model makes a ranged attack, if it is within range of an objective marker you control, re-roll a hit roll of 1')   // Battlefield Control (Macharius)
+      return pushN([{ k: 'atk.rr', scope: 'ranged', what: 'hit', v: 1, cond: { fn: g => (g.scenario.objectives || []).some(o => o.controller === u.owner && U.alive(u).some(m => require('./terrain').inRange(m, o, g.scenario))) } }]);
+    if (t3 === 'each time a ranged attack targets this model, worsen the armour penetration characteristic of that attack by 1')   // Rugged Reliability (Malcador)
+      return pushN([{ k: 'def.mod', stat: 'ap', n: -1, scope: 'ranged' }]);
+    if (t3 === 'each time this model makes an attack that targets a monster or vehicle unit, you can re-roll the damage roll')   // Power Overload (Valdor)
+      return pushN([{ k: 'atk.rr', scope: 'all', what: 'damage', v: 'all', cond: { kw: ['MONSTER', 'VEHICLE'] } }]); }
   { const t2 = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').replace(/^\|/, '').trim().replace(/\.$/, '').toLowerCase().replace(/\.\|/g, '|');   // lote M: tras cargar
     const pushC = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
     if (/^if this unit made a charge move this turn, this unit's melee attacks have \[lethal hits\]$/.test(t2)) return pushC([{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', cond: { charged: true } }]);   // Vanguard Assault

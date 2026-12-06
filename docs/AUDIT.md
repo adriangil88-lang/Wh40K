@@ -139,3 +139,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote M)
 - Rango de detección −3" (Eliminator Squad Chameleoline Cloaks, Kayvaan Shrike Trifold Path, con Stealth en viñetas) vía `mods.detectionRange`; efectos tras cargar: Vanguard Assault ([LETHAL HITS] melee) y Thunderous Charge (+1 S, +1 D melee). Test: lote_abil_a.test.js.
+
+### Habilidades de ficha pendientes (lote N)
+- Macharius Battlefield Control (repetir 1s a impactar a distancia dentro de rango de objetivo controlado), Malcador Rugged Reliability (AP −1 peor contra ataques a distancia al modelo), Valdor Power Overload (repetir daño vs MONSTER/VEHICLE). Test: lote_abil_a.test.js (instalación; no simula tiradas).

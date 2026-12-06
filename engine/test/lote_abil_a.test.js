@@ -94,3 +94,9 @@ const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,
 const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);assert(ef('Vanguard Assault'),'Vanguard');assert(ef('Thunderous Charge'),'Thunderous');
 assert(us[2].models.every(m=>m.mods.detectionRange===12),'Eliminator -3 detección');assert(us[3].models.every(m=>m.mods.detectionRange===12),'Shrike -3 detección');
 const U=require('../unit');assert(U.unitHas(us[3],'STEALTH'),'Shrike Stealth');console.log('abil_m ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote N
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['MACHARIUS','MALCADOR','VALDOR'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);for(const n of ['Battlefield Control','Rugged Reliability','Power Overload'])assert(ef(n),n+' instalada');console.log('abil_n ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

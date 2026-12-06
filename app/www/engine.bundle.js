@@ -2640,6 +2640,21 @@ ${rows.join("\n")}`, player);
           }
         }
         {
+          const t3 = tn.replace(/\s+/g, " ").replace(/’/g, "'").trim().replace(/\.$/, "").toLowerCase();
+          const pushN = (ops) => {
+            const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+            return true;
+          };
+          if (t3 === "each time this model makes a ranged attack, if it is within range of an objective marker you control, re-roll a hit roll of 1")
+            return pushN([{ k: "atk.rr", scope: "ranged", what: "hit", v: 1, cond: { fn: (g) => (g.scenario.objectives || []).some((o) => o.controller === u.owner && U.alive(u).some((m2) => require_terrain().inRange(m2, o, g.scenario))) } }]);
+          if (t3 === "each time a ranged attack targets this model, worsen the armour penetration characteristic of that attack by 1")
+            return pushN([{ k: "def.mod", stat: "ap", n: -1, scope: "ranged" }]);
+          if (t3 === "each time this model makes an attack that targets a monster or vehicle unit, you can re-roll the damage roll")
+            return pushN([{ k: "atk.rr", scope: "all", what: "damage", v: "all", cond: { kw: ["MONSTER", "VEHICLE"] } }]);
+        }
+        {
           const t2 = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").replace(/^\|/, "").trim().replace(/\.$/, "").toLowerCase().replace(/\.\|/g, "|");
           const pushC = (ops) => {
             const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
