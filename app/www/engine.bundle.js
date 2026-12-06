@@ -43001,17 +43001,21 @@ Change first paragraph to:
         const ts = (sh.abilities || []).some((a) => /^titanic strides$/i.test(String(a.name)));
         if (!core && !ab && !ts) return () => {
         };
+        const mobile = core || ts ? !!await this.ask("superHeavyMobile", p, { unit: u }, () => false) : false;
         U.alive(u).forEach((m) => {
           m.mods.superHeavy = true;
-          if (core || ts) m.mods.shTall = true;
+          if (mobile) m.mods.shTall = true;
         });
         spec.passEnemyModel = (em) => !em.keywords.includes("TITANIC") && !U.unitHas(em.unit, "TITANIC");
         delete u.flags.shTallCrossed;
         return async () => {
-          if (u.flags.shTallCrossed) {
-            delete u.flags.shTallCrossed;
+          delete u.flags.shTallCrossed;
+          U.alive(u).forEach((m) => {
+            delete m.mods.shTall;
+          });
+          if (mobile) {
             const r = this.dice.d6();
-            await this.notify(`${u.name}: SUPER-HEAVY WALKER atraves\xF3 terreno de m\xE1s de 4" \u2192 D6 = ${r}${r === 1 ? ": queda en battle-shock" : ""}.`, p);
+            await this.notify(`${u.name}: SUPER-HEAVY WALKER (MOBILE hasta el fin del movimiento) \u2192 D6 = ${r}${r === 1 ? ": queda en battle-shock" : ""}.`, p);
             if (r === 1) u.battleShocked = true;
           }
         };

@@ -53,6 +53,7 @@
           const r = await WHPopups.decide({ type: 'many', optional: true, title: 'Declarar formaciones: ¿qué unidades empiezan en reservas estratégicas? (máx. 50% de puntos)', options: pl.units.map(u => ({ label: uname(u), value: u })) });
           return { reserves: (r || []).map(u => u.id) };
         }
+        case 'superHeavyMobile': return WHPopups.decide({ type: 'one', title: `${pl.unit.name} (SUPER-HEAVY WALKER): ¿tendrá la palabra clave MOBILE hasta el fin de este movimiento? Al acabar, D6: con 1 queda en battle-shock.`, options: [{ label: 'Sí (MOBILE)', value: true }, { label: 'No', value: false }] });
         case 'attachLeader': return sel(`${pl.unit.name} (${pl.role === 'support' ? 'Apoyo' : 'Líder'}): ¿a qué unidad se adjunta?${pl.mandatory ? '' : ' (opcional)'}`, pl.options, !pl.mandatory);
         case 'selectWeapons': {
           const names = pl.options.map(w => w.name || String(w)); if (new Set(names).size <= 1 && pl.options.length <= 1) return undefined;

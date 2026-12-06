@@ -148,9 +148,11 @@ P.superHeavyPrep = async function (u, p, spec) {
   const sh = (u.sheet && u.sheet.rules) || {}, core = (sh.core || []).some(a => /^super-heavy walker/i.test(a)), ab = (sh.abilities || []).some(a => /^super-heavy walker/i.test(String(a.name)));
   const ts = (sh.abilities || []).some(a => /^titanic strides$/i.test(String(a.name)));   // Titanic Strides (Wraithknight…): misma regla que Super-Heavy Walker, incluido terreno de más de 4" con D6
   if (!core && !ab && !ts) return () => {};
-  U.alive(u).forEach(m => { m.mods.superHeavy = true; if (core || ts) m.mods.shTall = true; });
+  // 24.35: antes de mover se puede elegir que todos los modelos tengan MOBILE hasta el fin del movimiento (atraviesan terreno denso); al acabar, D6: 1 = battle-shocked
+  const mobile = (core || ts) ? !!(await this.ask('superHeavyMobile', p, { unit: u }, () => false)) : false;
+  U.alive(u).forEach(m => { m.mods.superHeavy = true; if (mobile) m.mods.shTall = true; });
   spec.passEnemyModel = em => !em.keywords.includes('TITANIC') && !U.unitHas(em.unit, 'TITANIC'); delete u.flags.shTallCrossed;
-  return async () => { if (u.flags.shTallCrossed) { delete u.flags.shTallCrossed; const r = this.dice.d6(); await this.notify(`${u.name}: SUPER-HEAVY WALKER atravesó terreno de más de 4" → D6 = ${r}${r === 1 ? ': queda en battle-shock' : ''}.`, p); if (r === 1) u.battleShocked = true; } };
+  return async () => { delete u.flags.shTallCrossed; U.alive(u).forEach(m => { delete m.mods.shTall; }); if (mobile) { const r = this.dice.d6(); await this.notify(`${u.name}: SUPER-HEAVY WALKER (MOBILE hasta el fin del movimiento) → D6 = ${r}${r === 1 ? ': queda en battle-shock' : ''}.`, p); if (r === 1) u.battleShocked = true; } };
 };
 P.runMove = async function (u, p, type, spec, extra = {}) {
   spec.moveType = type;
