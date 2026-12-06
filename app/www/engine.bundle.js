@@ -4345,6 +4345,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the (?:phase|turn), models in your unit have a Save characteristic of (\d)\+\.?$/i, (m) => [{ k: "unit.stat", stat: "Sv", set: +m[1] }]);
       add(/^until the (?:end of the (?:phase|turn)|start of your next command phase), your unit is not eligible to declare a charge\.?$/i, () => [{ k: "unit.noCharge" }]);
       add(/^until the (?:start of your next command phase|end of the (?:phase|turn)), your (?:unit|model|[A-Za-z]+ unit) has the \[?([A-Z][A-Z\- ]*?)\]? keyword\.?$/i, (m) => [{ k: "unit.addKw", kw: m[1].toUpperCase() }]);
+      add(/^until the end of the turn, each time an \[?adeptus mechanicus\]? unit disembarks from that model after it has made a \[?normal move\]?, that unit is still eligible to declare a charge this turn\.?$/i, () => [{ k: "unit.flag", flag: "chargeAfterNormalDisembark", val: true }]);
       add(/^your unit has \[?CHARACTER\]? until the start of your next command phase\.?$/i, () => [{ k: "unit.addKw", kw: "CHARACTER" }]);
       add(/^until the start of your next command phase, your unit has \[?([A-Z][A-Z\- ]*?)\]?\.?$/i, (m) => /^CHARACTER$/i.test(m[1]) ? [{ k: "unit.addKw", kw: m[1].toUpperCase() }] : null);
       add(new RegExp(`^until the end of the (?:phase|turn),? (ranged|melee) weapons equipped by (?:your models|models in your unit) have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);
@@ -29990,7 +29991,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         this.tf(u).disembarkedKw = [...U.unitKeywords(t)];
         this.tf(u).disembarkedFrom = t;
         await this.trigger("unitDisembarked", u, p);
-        if ((mode === "rapid" || mode === "shock") && !(t.flags && t.flags.chargeAfterAnyDisembark) && !(t.flags && t.flags.chargeAfterDisembark && U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods && m.mods.deepStrike))) this.tf(u).noCharge = true;
+        if ((mode === "rapid" || mode === "shock") && !(t.flags && t.flags.chargeAfterAnyDisembark) && !(t.flags && t.flags.chargeAfterNormalDisembark && tf.movedKind === "normal" && U.unitKeywords(u).has("ADEPTUS MECHANICUS")) && !(t.flags && t.flags.chargeAfterDisembark && U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods && m.mods.deepStrike))) this.tf(u).noCharge = true;
         if (mode === "combat") {
           u.battleShocked = true;
           this.tf(u).noCharge = true;
@@ -39799,7 +39800,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 1,
           when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has selected its targets.",
           target: "One [THOUSAND SONS PSYKER] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Your unit has [Stealth]. If your unit is wholly within your army\u2019s [Flow of Magic], your unit has 03 [detection range].",
+          effect: "Your unit has [Stealth]. If your unit is wholly within your army\u2019s [Flow of Magic], your unit has -3 [detection range].",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17000714070954025604E1049CE04AFF15D9ED61DDBF2C4FF141FAE0D965.png",
           group: [
@@ -41276,7 +41277,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 1,
           when: "Your [Movement phase].",
           target: "One [SKORPIUS DUNERIDER] model from your army that has not been selected to move this phase.",
-          effect: "Until the end of the turn, each time an [ADEPTUS MECHANICUS] unit [disembarks] from that model after it has made a [Normal move], that unit makes an [assault disembark move] (Core Rules, [18.06] ) for that disembarkation.",
+          effect: "Until the end of the turn, each time an [ADEPTUS MECHANICUS] unit disembarks from that model after it has made a [Normal move], that unit is still eligible to declare a charge this turn.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc13208754742266998640162A9049A182F8911C7FBB23FFBDE5C0E7D6B7E4.png",
           detachment_full: "Adeptus Mechanicus Haloscreed Battle Clade"
@@ -42693,7 +42694,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 1,
           when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has selected its targets.",
           target: "One [ASTRA MILITARUM] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
+          effect: "Until the end of the phase, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc177307397097509454834394AC93153564572B24D48DBE5D1587C591F447.png",
           detachment_full: "Astra Militarum Grizzled Company"
@@ -42751,7 +42752,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Custodes Null Maiden Vigil"
         },
         {
-          name: "Servoudriven Charge",
+          name: "Servo-Driven Charge",
           detachment: "Eradication Cohort",
           faction: "Adeptus Mechanicus",
           type: "Wargear",
@@ -42836,7 +42837,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 1,
           when: "Your [Movement phase], just after an [ADEPTUS MECHANICUS] unit from your army makes a [Fall Back move].",
           target: "That [ADEPTUS MECHANICUS] unit.",
-          effect: "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back, and, if itis a [HALO OVERRIDE] unit, you can re-roll [Desperate Escape tests] taken for it.",
+          effect: "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back, and, if it is a [HALO OVERRIDE] unit, you can re-roll [Desperate Escape tests] taken for it.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1825503469650925332977015727F70D93B1CD115108764A2D647F5C435D.png",
           detachment_full: "Adeptus Mechanicus Haloscreed Battle Clade"
@@ -45163,7 +45164,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           cp: 1,
           when: "Your [Shooting phase] or the [Fight phase].",
           target: "One [ADEPTUS MECHANICUS] unit from your army that has not been selected to shoot or fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack, re-roll a [Wound roll] of 1, and, if itis a [HALO OVERRIDE] unit, re-roll a [Hit roll] of 1.",
+          effect: "Until the end of the phase, each time a model in your unit makes an attack, re-roll a [Wound roll] of 1, and, if it is a [HALO OVERRIDE] unit, re-roll a [Hit roll] of 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc16877322985655196299F49F24DCBA8A5837F8E5CB6ED15CAEC3BC71D3DF.png",
           detachment_full: "Adeptus Mechanicus Haloscreed Battle Clade"

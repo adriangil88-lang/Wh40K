@@ -1671,6 +1671,7 @@ add(/^(?:otherwise, )?your unit can (?:immediately )?make a fall back move(?: of
 add(/^until the end of the (?:phase|turn), models in your unit have a Save characteristic of (\d)\+\.?$/i, m => [{ k: 'unit.stat', stat: 'Sv', set: +m[1] }]);
 add(/^until the (?:end of the (?:phase|turn)|start of your next command phase), your unit is not eligible to declare a charge\.?$/i, () => [{ k: 'unit.noCharge' }]);
 add(/^until the (?:start of your next command phase|end of the (?:phase|turn)), your (?:unit|model|[A-Za-z]+ unit) has the \[?([A-Z][A-Z\- ]*?)\]? keyword\.?$/i, m => [{ k: 'unit.addKw', kw: m[1].toUpperCase() }]);
+add(/^until the end of the turn, each time an \[?adeptus mechanicus\]? unit disembarks from that model after it has made a \[?normal move\]?, that unit is still eligible to declare a charge this turn\.?$/i, () => [{ k: 'unit.flag', flag: 'chargeAfterNormalDisembark', val: true }]);   // Aggressive Impulse
 add(/^your unit has \[?CHARACTER\]? until the start of your next command phase\.?$/i, () => [{ k: 'unit.addKw', kw: 'CHARACTER' }]);   // Instant Of Grace
 add(/^until the start of your next command phase, your unit has \[?([A-Z][A-Z\- ]*?)\]?\.?$/i, m => /^CHARACTER$/i.test(m[1]) ? [{ k: 'unit.addKw', kw: m[1].toUpperCase() }] : null);
 add(new RegExp(`^until the end of the (?:phase|turn),? (ranged|melee) weapons equipped by (?:your models|models in your unit) have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);
