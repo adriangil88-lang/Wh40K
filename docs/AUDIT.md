@@ -115,3 +115,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Estratagemas sin automatizar (lote B)
 - Warding Salvoes (repetir herir si el objetivo está en rango de objetivo), Hyperferocity (repetir 1s; todas si hay TYRANIDS amigos a ≤6" del objetivo), Close-Quarters Barrage (+1 S y AP a distancia contra unidad a ≤12"). Test: stratA.test.js (parseo; no simula tiradas).
 - Omitidas por depender de estados de destacamento sin modelar: Codex Discipline («auspex scanned»), Ranger Tactics («assailed unit»), Entrophasic Aura Targeting («unravelling»).
+
+### Estratagemas sin automatizar (lote C)
+- Unmatched Fortitude, Lancebreaker, Flawless Construction, Unyielding Forms (−1 a herir si la F del ataque supera la R de tu unidad; condición S>T ya existente) y Forewarned (−1 a impactar y −1 a herir contra tu unidad). Test: stratA.test.js (parseo).
+- Siguen sin parsear (requieren ganchos nuevos): Baleful Halo / Bulwark Imperative (varias unidades objetivo), invulnerables y FNP condicionados al estado del destacamento (Hallowed Ground, Synapse Range, Boon of Blood), Implacable Guardians (−1 Daño por asignación), Selfless Bodyguard, Displacer Field.
