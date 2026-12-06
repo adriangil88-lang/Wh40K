@@ -967,3 +967,9 @@
 - Custodes 41/41 ardides automáticos (Gilded Champion reabre una habilidad de una vez por batalla registrada).
 - Mejoras automatizadas: Eagle's Eye (inv 3+ una vez), Celeritous Sentries, Leonine Ferocity, Lightning Descent, Gift of the Prescient (Rapid Ingress 0 PC, >6"), Fleetmaster (0 PC por ronda), Beacon Angelis, Decoy Targets, Intraneural Biotech.
 - Motor: stratRule (cpReducers + game.stratRepeat en canTarget), ingressMinDist, eagleEye en attack.js.
+
+## Death Guard 11e (dic 2026)
+- Importados rule+mejoras de los 6 destacamentos principales (Virulent Vectorium, Mortarion's Hammer, Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium, Death Lord's Chosen) desde Wahapedia 11e + errata del pack v1.3 (resumen, no literal). DP 3/2/2/2/2/2 y 1/1/1 (Contagion Engines, Flyblown Host, Paragons).
+- Reglas de destacamento automatizadas (Worldblight, Miasmic Bombardment, Manifold Maladies, Reverberant Rancidity, Numberless Horde, Deadly Vectors, Verminous Haze, Warped and Rusted Animus, Hypervirulent Strains).
+- 30 mejoras con ENH_BESP (excepto Visions of Virulence: requiere Pestilent Fallout, manual). Nuevos ganchos: battleShockPassed, ingressMinDistFn, st.bonus/hostSrc (Plagas extra), narthecium3.
+- Pendiente: Sorrowsyphon (destruir D3 Bodyguard), Lord of the Walking Pox (timing reservas), Shriekworm Familiar y Tendrilous (Lone Operative) sin mecánica completa.

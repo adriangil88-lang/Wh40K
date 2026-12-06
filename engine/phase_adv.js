@@ -107,7 +107,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   const awayD = opts.awayDist == null ? null : (opts.altDist && U.unitHas(u, opts.altKw || 'MONSTER') ? opts.altDist : opts.awayDist);
   const each = awayD != null ? (m => enemy.some(e => U.alive(e).some(o => G.hdist(m, o) <= awayD)) ? `Debe quedar a más de ${awayD}" de todos los enemigos` : null) : m => {
     if (u.flags.dsAfflictedDist && this.phase === 'movement' && this.active === p) { if (enemy.some(e => e._affl && U.alive(e).some(o => G.hdist(m, o) <= u.flags.dsAfflictedDist + 1e-9))) return `Debe quedar a más de ${u.flags.dsAfflictedDist}" de todos los enemigos Afflicted`; if (enemy.some(e => !e._affl && U.alive(e).some(o => G.hdist(m, o) <= 8))) return 'Debe quedar a más de 8" de los demás enemigos'; return null; }   // Death Approaches
-    { const dmin = u.flags.ingressMinDist || 8; if (enemy.some(e => U.alive(e).some(o => G.hdist(m, o) <= dmin))) return `Debe quedar a más de ${dmin}" de todos los enemigos`; }
+    { const dmin = u.flags.ingressMinDistFn ? u.flags.ingressMinDistFn(m) : (u.flags.ingressMinDist || 8); if (enemy.some(e => U.alive(e).some(o => G.hdist(m, o) <= dmin))) return `Debe quedar a más de ${dmin}" de todos los enemigos`; }
     if (this.round + (u.flags.roundPlus1 ? 1 : 0) < 3 && !deep && !u.flags.outflank) { const z = (sc.deployment || [])[1 - p]; if (z && T.pip([m.x, m.y], z)) return 'No puede colocarse en la zona de despliegue enemiga antes de la 3ª ronda'; }
     if (this.round < 3 && deep && false) return null;
     return null;

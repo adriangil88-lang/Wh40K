@@ -99,7 +99,7 @@ class Game {
         // Political Overwatch: «While another OFFICER model is in the same unit as this model, you can re-roll Battle-shock tests taken for that unit.»
         const pol = [u, ...(u.components || []).map(c => c.unit)].some(x => x && x.flags && x.flags.politicalOverwatch && U.alive(x).length) && U.alive(u).filter(m => (m.keywords || []).includes('OFFICER')).length >= 2; const pol2 = pol || (this.bsRerollFns || []).some(f => f(u));
         if (!r.success && pol2 && await this.ask('freeReroll', p, { kind: 'battleshock', roll: r.roll, unit: u }, () => true)) { const bs2 = Array.from({ length: bs.length }, () => this.dice.d6()); r = U.battleShockRoll(u, { twoD6: () => bs2.reduce((a, b) => a + b, 0) }, bmod); await this.notify(`${u.name}: repite el test de Battle-shock → ${r.roll}.`, p); } }
-      if (!r.success) await this.trigger('battleShockFailed', u);
+      if (!r.success) await this.trigger('battleShockFailed', u); else await this.trigger('battleShockPassed', u);
       if (r.success && wasShocked.get(u)) u.battleShocked = false;                  // 08.03: deja de estar en battle-shock
       await this.notify(`${u.name}: tirada de battle-shock ${r.roll ?? '(automática)'} → ${r.success ? 'superada' : 'fallada; la unidad está en battle-shock'}.`, p);
     }

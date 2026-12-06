@@ -51,7 +51,7 @@ function install(game) {
         const undo = [], ms = u.models.filter(m => m.wounds > 0 || true);
         const set = (m, k, v) => { const old = m.prof[k]; m.prof[k] = v; undo.push(() => { m.prof[k] = old; }); };
         for (const m of ms) if (base && m.prof.T != null) set(m, 'T', m.prof.T - 1);
-        const has = n => all || st.plague === n;
+        const has = n => all || st.plague === n || (st.bonus && st.bonus.has(n)) || (st.hostSrc || []).some(h => h.plague === n && U.alive(h.src).length && h.src.location === 'battlefield' && U.alive(h.src).some(s => U.alive(u).some(t => G.hdist(s, t) <= rangeFor(s) + 1e-9)));
         if (has('Rattlejoint Ague')) for (const m of ms) if (m.prof.Sv != null) set(m, 'Sv', m.prof.Sv + 1);
         if (has('Scabrous Soulrot')) for (const m of ms) { if (m.prof.M != null) set(m, 'M', Math.max(0, m.prof.M - 1)); if (m.prof.Ld != null) set(m, 'Ld', m.prof.Ld + 1); if (m.prof.OC != null && m.prof.OC > 1) set(m, 'OC', m.prof.OC - 1); }
         if (has('Skullsquirm Blight')) {
@@ -61,12 +61,12 @@ function install(game) {
         st.applied.set(u, { undo, base, all }); u._affl = base;
       };
       const refresh = () => {
-        const src = game.units.filter(x => x.owner === p && x.location === 'battlefield').flatMap(x => U.alive(x).filter(m => U.unitKeywords(x).has('DEATH GUARD')));
+        const src = game.units.filter(x => x.owner === p && x.location === 'battlefield').flatMap(x => U.alive(x).filter(m => U.unitKeywords(x).has('DEATH GUARD') || x.flags.nurglesGift));
         for (const u of game.units) { if (u.owner === p) continue;
           const onf = u.location === 'battlefield' && U.alive(u).length > 0, all = onf && !!u.flags.allPlagues; const wantBase = onf && (!!u.flags.afflictedForced || U.alive(u).some(t => src.some(s => G.hdist(s, t) <= rangeFor(s) + 1e-9)) || st.extra.some(x => x.pred ? x.pred(u) : x.unit && x.unit.location === 'battlefield' && U.alive(x.unit).some(s => U.alive(u).some(t => G.hdist(s, t) <= x.range + 1e-9))));
           const want = wantBase || all, cur = st.applied.get(u); if (cur && (cur.base !== wantBase || cur.all !== all)) undoAffl(u); const has = st.applied.has(u); if (want && !has) doAffl(u, wantBase, all); else if (!want && has) undoAffl(u); }
       };
-      st.refresh = refresh; st.range = range; game.players[p].nurgle = st;
+      st.bonus = new Set(); st.rebuild = () => { for (const u of [...st.applied.keys()]) undoAffl(u); refresh(); }; st.refresh = refresh; st.range = range; game.players[p].nurgle = st;
       game.on('startOfBattle', async () => { st.plague = await game.ask('selectPlague', p, { options: ['Skullsquirm Blight', 'Rattlejoint Ague', 'Scabrous Soulrot'] }, () => 'Skullsquirm Blight'); await game.notify('Nurgle’s Gift: Plaga elegida ' + st.plague + '. Las unidades enemigas Afflicted tienen -1 a la Resistencia y sufren su efecto.', p); refresh(); });
       for (const ev of ['startOfRound', 'startOfTurn', 'startOfCommand', 'startOfMovement', 'unitMoved', 'startOfShooting', 'startOfCharge', 'startOfFight', 'modelDestroyed', 'unitDestroyed', 'attacksResolved']) game.on(ev, async () => { if (st.plague) refresh(); });
     }

@@ -1424,6 +1424,94 @@ RULES[norm('Hexwarp Thrallband')] = {
       } });
   },
 };
+// ---- DEATH GUARD: mejoras (11e) ----
+(function () {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]); const DGK = 'DEATH GUARD';
+  const E1 = (g, p, name, t, ops, dur = 'battle') => mkEff(g, p, name, t, ops, dur);
+  const mine = (g, p) => g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length);
+  add(/^daemon weapon of nurgle$/i, 'VIRULENT VECTORIUM', (g, u, en, bm) => ({ ops: [{ k: 'atk.crit', what: 'hit', n: 5, scope: 'melee', onlyModel: bm }] }));
+  add(/^furnace of plagues$/i, 'VIRULENT VECTORIUM', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, onlyModel: bm }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 1, onlyModel: bm }, { k: 'atk.abil', scope: 'melee', abil: 'DEVASTATING WOUNDS', onlyModel: bm }] }));
+  add(/^arch contaminator$/i, 'VIRULENT VECTORIUM', () => ({ ops: [{ k: 'atk.rr', what: 'wound', v: 'all', scope: 'all', cond: { fn: (g, a) => !!(g.inObjectiveRange && g.inObjectiveRange(a)) } }] }));
+  add(/^revolting regeneration$/i, 'VIRULENT VECTORIUM', (g, u, en, bm) => { bm.fnp = Math.min(bm.fnp || 7, 5); return { ops: [] }; });
+  add(/^eye of affliction$/i, 'MORTARIONS HAMMER', () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER', cond: { afflicted: true } }] }));
+  add(/^bilemaw blight$/i, 'MORTARIONS HAMMER', (g, u) => { g.on('startOfShooting', async (gg, who) => { if (who !== u.owner || !U.alive(u).length) return; E1(gg, u.owner, 'Bilemaw Blight', u, [{ k: 'wep.R', scope: 'ranged', n: 12, wname: 'plague wind' }], 'phase'); await gg.notify('Bilemaw Blight: +12" al alcance del Plague Wind del portador hasta el final de la fase.', u.owner); }); return { ops: [] }; });
+  add(/^shriekworm familiar$/i, 'MORTARIONS HAMMER', (g, u) => { u.flags.freeOverwatchPerRound = true; return { ops: [] }; });
+  add(/^tendrilous emissions$/i, 'MORTARIONS HAMMER', (g, u) => { const G2 = require('./geom'); g.on('startOfBattle', async gg => { for (const v of gg.units.filter(x => x.owner === u.owner && U.unitHas(x, DGK) && U.unitHas(x, 'VEHICLE'))) E1(gg, u.owner, 'Tendrilous Emissions', v, [{ k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn: (g2, a) => U.alive(u).length && U.alive(a).some(m => U.alive(u).some(b => G2.hdist(m, b) <= 3 + 1e-9)) } }]); }); u.flags.loneOpNearVehicles = 3; return { ops: [] }; });
+  add(/^fell harvester$/i, 'TALLYBAND SUMMONERS', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 2, onlyModel: bm }] }));
+  add(/^beckoning blight$/i, 'TALLYBAND SUMMONERS', (g, u) => { const G2 = require('./geom'); g.on('startOfBattle', async gg => { for (const t of gg.units.filter(x => x.owner === u.owner && U.unitHas(x, 'PLAGUE LEGIONS'))) { const prev = t.flags.ingressMinDistFn; t.flags.ingressMinDistFn = m => (U.alive(u).length && U.alive(u).some(b => G2.hdist(m, b) + m.r <= 12 + 1e-9)) ? 6 : (prev ? prev(m) : 8); } }); return { ops: [] }; });
+  add(/^talisman of burgeoning$/i, 'SHAMBLEROT VECTORIUM', (g, u) => { g.on('startOfBattle', async gg => { const pw = U.alive(u).filter(m => /poxwalker/i.test(m.name || m.prof && m.prof.name || '') || (m.keywords || []).includes('POXWALKERS')); for (const m of pw) m.prof.T += 1; if (pw.length) await gg.notify('Talisman of Burgeoning: los POXWALKERS de la unidad tienen +1 Resistencia.', u.owner); }); return { ops: [] }; });
+  add(/^vile vigour$/i, 'DEATH LORDS CHOSEN', () => ({ ops: [{ k: 'unit.moveBonus', n: 1 }] }));
+  add(/^face of death$/i, 'DEATH LORDS CHOSEN', (g, u) => { g.on('startOfFight', async gg => { if (!U.alive(u).length || u.location !== 'battlefield') return; const G2 = require('./geom'); const foes = gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(t => U.alive(u).some(m => G2.hdist(m, t) <= 1 + 1e-9))); for (const f of foes) { const r = U.battleShockRoll(f, gg.dice); await gg.notify(`Face of Death: ${f.name} hace test de Battle-shock ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, u.owner); if (!r.success) await gg.trigger('battleShockFailed', f); } }); return { ops: [] }; });
+  add(/^warprot talisman$/i, 'DEATH LORDS CHOSEN', (g, u) => { let used = false; g.on('endOfTurn', async (gg, who) => { if (used || who === u.owner || u.location !== 'battlefield' || !U.alive(u).length) return; const G2 = require('./geom'); if (gg.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).some(t => U.alive(u).some(m => G2.hdist(m, t) <= 1 + 1e-9)))) return;
+    const opts = ['No usar', 'Colocar en Reservas estratégicas']; const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Warprot Talisman', options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (k !== 1) return; used = true; u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); await gg.notify(`Warprot Talisman: ${u.name} pasa a Reservas estratégicas.`, u.owner); }); return { ops: [] }; });
+  add(/^insectile murmuration$/i, 'FLYBLOWN HOST', () => ({ ops: [{ k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn: (g, a, m, tgt) => { const st = g.players[a.owner].nurgle; return !!(tgt && tgt._affl); } } }] }));
+  add(/^plagueveil$/i, 'FLYBLOWN HOST', () => ({ ops: [{ k: 'unit.detection', n: -3 }] }));
+  add(/^parasitic woe-reaper$/i, 'CONTAGION ENGINES', (g, u) => { g.on('afterFight', async (gg, f) => { if (f !== u || !U.alive(u).length) return; const m = U.alive(u).find(x => x.wounds < x.prof.W); if (m) { const n = Math.min(gg.dice.expr('D3'), m.prof.W - m.wounds); m.wounds += n; await gg.notify(`Parasitic Woe-Reaper: un modelo de ${u.name} cura ${n} herida(s).`, u.owner); } }); return { ops: [] }; });
+  add(/^lancet of the worldsore$/i, 'CONTAGION ENGINES', () => ({ ops: [{ k: 'unit.abil', abil: 'MOBILE' }] }));
+
+  add(/^helm of the fly king$/i, 'DEATH LORDS CHOSEN', () => ({ ops: [{ k: 'def.rangeLimit', dist: 18 }] }));
+  add(/^entropic knell$/i, 'TALLYBAND SUMMONERS', (g, u) => { const G2 = require('./geom'); (g.bsModFns ||= []).push((t, act) => (t.owner !== u.owner && U.alive(u).length && u.location === 'battlefield' && U.strengthState(t).belowStart && U.alive(t).some(m => U.alive(u).some(b => G2.hdist(m, b) <= 6 + 1e-9))) ? -1 : 0); return { ops: [] }; });
+  add(/^tome of bounteous blessings$/i, 'TALLYBAND SUMMONERS', (g, u) => { const G2 = require('./geom'); const near = t => t.owner === u.owner && U.unitHas(t, 'PLAGUE LEGIONS') && U.alive(u).length && u.location === 'battlefield' && U.alive(t).some(m => U.alive(u).some(b => G2.hdist(m, b) <= 12 + 1e-9));
+    (g.bsModFns ||= []).push(t => near(t) ? 1 : 0);
+    g.on('battleShockPassed', async (gg, t) => { if (!near(t)) return; if (U.unitHas(t, 'BATTLELINE')) { const dead = t.models.filter(m => m.destroyed); const n = Math.min(gg.dice.expr('D3'), dead.length); const E2 = require('./effects'); for (let i = 0; i < n; i++) { const m = dead[i], pos = E2.returnSlot(gg, t, m); if (!pos) break; m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = m.prof.W; m.onBattlefield = true; m.pendingRemoval = false; } await gg.notify(`Tome of Bounteous Blessings: ${n} modelo(s) vuelven a ${t.name}.`, u.owner); }
+      else { const m = U.alive(t).find(x => x.wounds < x.prof.W); if (m) { const n = Math.min(gg.dice.expr('D3'), m.prof.W - m.wounds); m.wounds += n; await gg.notify(`Tome of Bounteous Blessings: ${t.name} cura ${n} herida(s).`, u.owner); } } }); return { ops: [] }; });
+  add(/^witherbone pipes$/i, 'SHAMBLEROT VECTORIUM', (g, u) => { const led = t => t === u || (t.components || []).some(c => c.unit === u); (g.bsModFns ||= []).push(t => (led(t) && U.unitHas(t, 'POXWALKERS')) ? 1 : 0); g.on('startOfBattle', async gg => { if (U.unitHas(u, 'POXWALKERS')) for (const m of U.alive(u)) m.prof.OC = (m.prof.OC || 0) + 1; }); return { ops: [] }; });
+  add(/^lord of the walking pox$/i, 'SHAMBLEROT VECTORIUM', (g, u) => { u.flags.walkingPoxRound3 = true; return { ops: [] }; });
+  add(/^sorrowsyphon$/i, 'SHAMBLEROT VECTORIUM', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'd', n: 1, cond: { wName: 'plague wind' }, onlyModel: bm }] }));
+  add(/^needle of nurgle$/i, 'CHAMPIONS OF CONTAGION', (g, u) => { u.flags.narthecium3 = true; return { ops: [] }; });
+  const plagueOpts = ['Skullsquirm Blight', 'Rattlejoint Ague', 'Scabrous Soulrot'];
+  add(/^host of the hybridised pox$/i, 'PARAGONS OF PUTRESCENCE', (g, u) => { let used = false; g.on('startOfCommand', async (gg, who) => { if (who !== u.owner || used || !U.alive(u).length || u.location !== 'battlefield') return; const st = gg.players[u.owner].nurgle; if (!st) return; const c = await gg.ask('selectPlague', u.owner, { options: plagueOpts.filter(x => x !== st.plague) }, () => null); if (!plagueOpts.includes(c)) return; used = true; st.unitBonus = st.unitBonus || new Map(); st.hostSrc = st.hostSrc || []; st.hostSrc.push({ src: u, plague: c }); await gg.notify(`Host of the Hybridised Pox: las unidades enemigas al alcance de Contagion de ${u.name} también sufren ${c} hasta el final de la batalla.`, u.owner); st.rebuild && st.rebuild(); }); return { ops: [] }; });
+  add(/^cornucophagus$/i, 'CHAMPIONS OF CONTAGION', (g, u) => { g.on('declareFormations', async gg => { const st = gg.players[u.owner].nurgle; if (!st) return; const c = await gg.ask('selectPlague', u.owner, { options: plagueOpts }, () => plagueOpts[0]); if (!plagueOpts.includes(c)) return; st.hostSrc = st.hostSrc || []; st.hostSrc.push({ src: u, plague: c }); await gg.notify(`Cornucophagus: ${c} afecta también a las unidades enemigas al alcance de Contagion de ${u.name}.`, u.owner); }); return { ops: [] }; });
+  add(/^final ingredient$/i, 'CHAMPIONS OF CONTAGION', (g, u) => { let used = false, chDied = false; g.on('modelDestroyed', async (gg, m) => { if (gg.phase === 'fight' && m && (m.keywords || []).includes('CHARACTER')) chDied = true; }); g.on('endOfFight', async () => { if (used || !chDied) return; chDied = false; const st = g.players[u.owner].nurgle; if (!st || !U.alive(u).length) return; const c = await g.ask('selectPlague', u.owner, { options: plagueOpts }, () => null); if (!plagueOpts.includes(c)) return; used = true; st.bonus.add(c); await g.notify(`Final Ingredient: la Plaga ${c} se suma a las unidades enemigas Afflicted hasta el final de la batalla.`, u.owner); st.rebuild && st.rebuild(); }); return { ops: [] }; });
+  add(/^rejuvenating swarm$/i, 'PARAGONS OF PUTRESCENCE', () => ({ ops: [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' }] }));
+})();
+// ---- DEATH GUARD (packs 11e): reglas de destacamento + mejoras (fuente: Wahapedia 11e / pack v1.3, resumen no literal) ----
+(function () {
+  const DGK = 'DEATH GUARD', own = (g, p) => g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length);
+  const nst = (g, p) => g.players[p].nurgle;
+  const pickN = async (g, p, label, el, max) => { const done = []; for (let i = 0; i < max; i++) { const c = el.filter(x => !done.includes(x)); if (!c.length) break; const opts = ['No elegir más', ...c.map(x => x.name + ' #' + x.id)];
+    const a = await g.ask('chooseAbilityOption', p, { unit: c[0], ability: label, options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (!(k > 0)) break; done.push(c[k - 1]); } return done; };
+  const bsz = g => String(g.battleSize || (g.scenario && g.scenario.battleSize) || 'STRIKE FORCE').toUpperCase();
+  const bysize = (g, a) => bsz(g) === 'INCURSION' ? a[0] : bsz(g) === 'ONSLAUGHT' ? a[2] : a[1];
+  // Paragons of Putrescence — Hypervirulent Strains
+  RULES[norm('Paragons of Putrescence')] = { pending: [], install(game, p) { game.on('startOfBattle', async () => { for (const u of game.units) if (u.owner === p && kwHas(u, DGK, 'CHARACTER')) { u.flags.contagionBonusPar = 3; u.flags.contagionBonus = Math.max(u.flags.contagionBonus || 0, 3); } const st = nst(game, p); st && st.refresh && st.refresh(); }); } };
+  // Contagion Engines — Warped and Rusted Animus
+  RULES[norm('Contagion Engines')] = { pending: [], install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && /^(FOETID BLOAT-DRONE|FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER|HELBRUTE|MYPHITIC BLIGHT-HAULER)$/i.test(String(x.name).replace(/^.*?:\s*/, '').trim()) || U.alive(x).some(m => /^(FOETID BLOAT-DRONE|HELBRUTE|MYPHITIC BLIGHT-HAULER)/i.test(m.name || '')) )) mkEff(g, p, 'Warped and Rusted Animus', u, [{ k: 'unit.addKw', kw: 'CONTAGION ENGINE' }, { k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }], 'battle'); }); } };
+  // Flyblown Host — Verminous Haze (hasta dos PLAGUE MARINES con Infiltrators)
+  RULES[norm('Flyblown Host')] = { pending: [], install(game, p) { game.on('declareFormations', async g => { const el = g.units.filter(x => x.owner === p && U.alive(x).length && U.unitHas(x, 'PLAGUE MARINES') && ['setup', 'battlefield', 'reserves'].includes(x.location)); const ch = await pickN(g, p, 'Verminous Haze', el, 2);
+    for (const t of ch) { mkEff(g, p, 'Verminous Haze', t, [{ k: 'unit.abil', abil: 'INFILTRATORS' }], 'battle'); await g.notify(`Verminous Haze: ${t.name} obtiene Infiltrators.`, p); } }); } };
+  // Virulent Vectorium — Worldblight (errata v1.1/1.3)
+  RULES[norm('Virulent Vectorium')] = { pending: [], install(game, p) { const marked = new Set(); const T = require('./terrain');
+    game.on('startOfBattle', async () => { const st = nst(game, p); if (!st) return; st.extra.push({ pred: t => { const sc = game.scenario; return (sc.objectives || []).some(o => marked.has(o) && o.controller === p && U.alive(t).some(m => T.inRange(m, o, sc))); } }); });
+    game.on('endOfCommand', async (g, who) => { if (who !== p) return; const sc = g.scenario, my = own(g, p).filter(u => U.unitHas(u, DGK));
+      for (const o of (sc.objectives || [])) if (o.controller === p && my.some(u => U.alive(u).some(m => T.inRange(m, o, sc)))) { o.secured = p; marked.add(o); await g.notify(`Worldblight: el marcador de objetivo ${o.id || ''} queda asegurado; las unidades enemigas a su alcance están Afflicted mientras lo controles.`, p); }
+      const st = nst(g, p); st && st.refresh && st.refresh(); }); } };
+  // Mortarion's Hammer — Miasmic Bombardment
+  RULES[norm('Mortarions Hammer')] = { pending: [], install(game, p) { const G2 = require('./geom'); let eff = [];
+    game.on('startOfRound', async g => { eff.forEach(u => { delete u.flags.afflictedForced; }); eff = []; const mine = own(g, p).flatMap(u => U.alive(u)); const el = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && !U.alive(e).some(t => mine.some(m => G2.hdist(m, t) <= 12 + 1e-9)));
+      const n = bysize(g, [1, 2, 3]); const ch = await pickN(g, p, 'Miasmic Bombardment', el, n); for (const t of ch) { t.flags.afflictedForced = true; eff.push(t); await g.notify(`Miasmic Bombardment: ${t.name} está Afflicted hasta el final de la ronda.`, p); } const st = nst(g, p); st && st.refresh && st.refresh(); });
+    game.on('endOfRound', async g => { eff.forEach(u => { delete u.flags.afflictedForced; }); eff = []; const st = nst(g, p); st && st.refresh && st.refresh(); }); } };
+  // Champions of Contagion — Manifold Maladies
+  RULES[norm('Champions of Contagion')] = { pending: [], install(game, p) { game.on('startOfRound', async g => { const st = nst(g, p); if (!st || !st.plague) return; const opts = ['Skullsquirm Blight', 'Rattlejoint Ague', 'Scabrous Soulrot'];
+    const c = await g.ask('selectPlague', p, { options: opts }, () => st.plague); if (opts.includes(c) && c !== st.plague) { st.plague = c; await g.notify(`Manifold Maladies: nueva Plaga ${c}.`, p); st.rebuild && st.rebuild(); } }); } };
+  // Tallyband Summoners — Reverberant Rancidity
+  RULES[norm('Tallyband Summoners')] = { pending: [], install(game, p) { const G2 = require('./geom');
+    const near = (a, b) => U.alive(a).some(m => U.alive(b).some(t => G2.hdist(m, t) <= 7 + 1e-9));
+    const sync = () => { const mine = own(game, p); for (const u of mine) { const pl = U.unitHas(u, 'PLAGUE LEGIONS'), dg = U.unitHas(u, DGK);
+      if (pl) u.flags.nurglesGift = mine.some(x => x !== u && U.unitHas(x, DGK) && near(u, x)); if (dg) u.flags.contagionBonus = Math.max(u.flags.contagionBonusBase || 0, mine.some(x => U.unitHas(x, 'PLAGUE LEGIONS') && near(u, x)) ? 3 : 0); const bs = u.flags.contagionBonusPar || 0; if (dg) u.flags.contagionBonus = Math.max(u.flags.contagionBonus || 0, bs); }
+      const st = nst(game, p); st && st.refresh && st.refresh(); };
+    for (const ev of ['startOfBattle', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight', 'unitMoved', 'unitSetUp']) game.on(ev, async () => sync()); } };
+  // Shamblerot Vectorium — Numberless Horde
+  RULES[norm('Shamblerot Vectorium')] = { pending: [], install(game, p) { const R = require('./roster'); const rounds = () => bysize(game, [[2, 3], [2, 3, 4], [2, 3, 4, 5]]);
+    game.on('startOfCommand', async (g, who) => { if (who !== p || !rounds().includes(g.round)) return; let nu; try { nu = R.makeUnit(R.loadDB(), 'POXWALKERS', { owner: p, count: 10 }); } catch (e) { return; }
+      nu.location = 'reserves'; nu.models.forEach(m => { m.onBattlefield = false; }); g.units.push(nu); mkEff(g, p, 'Numberless Horde', nu, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle'); await g.notify(`Numberless Horde: se añade una unidad de 10 POXWALKERS a tus Reservas estratégicas.`, p); });
+    game.on('startOfBattle', async g => { for (const u of g.units) if (u.owner === p && U.unitHas(u, 'POXWALKERS')) mkEff(g, p, 'Numberless Horde', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle'); }); } };
+  // Death Lord's Chosen — Deadly Vectors
+  RULES[norm('Death Lords Chosen')] = { pending: [], install(game, p) { game.on('startOfCommand', async (g, who) => { if (who === p) return; const st = nst(g, p); if (!st) return;
+    for (const u of g.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && x._affl)) { const base = g.dice.twoD6(); const half = U.alive(u).length * 2 < (u.startingStrength || U.alive(u).length); const r = base - (half ? 1 : 0);
+      await g.notify(`Deadly Vectors: ${u.name} (Afflicted) tira 2D6 = ${base}${half ? ' −1 (por debajo de la mitad)' : ''} = ${r}${r <= 6 ? ' → sufre D3 heridas mortales' : ''}.`, p);
+      if (r <= 6) { const n = g.dice.expr('D3'); A.mortalWounds(g.ctx(), u, n); } } }); } };
+})();
 function install(game) {
   if (game._detInstalled) return; game._detInstalled = true;
   game.players.forEach((pl, p) => { (pl.detachments || [pl.detachment]).forEach(dn => { const r = RULES[norm(dn)]; if (r) r.install(game, p); }); });
@@ -1432,4 +1520,4 @@ function install(game) {
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Kabalite Cartel')]) { RULES[norm('Kabalite Cartel')].pending = []; RULES[norm('Kabalite Cartel')].implementedIn = 'armyrules.js (Murderous Agenda)'; } } catch (e) { /* sin regla */ }
-module.exports = { mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements };
+module.exports = { mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };

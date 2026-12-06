@@ -4080,11 +4080,11 @@
   "name": "Contagion Engines",
   "rule": "Warped and Rusted Animus 1] Friendly [FOETID BLOAT-DRONE] / [FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER] / [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] units have [CONTAGION ENGINE].\n\nFriendly [CONTAGION ENGINE] units’ [ranged attacks] have [ASSAULT].\nThis [detachment] has the [ENGINES] tag and cannot be taken with another [ENGINES] detachment.",
   "errata": null,
-  "enh_raw": "Parasitic Woe] Reaperu 15 pts\n[CONTAGION ENGINE] unit only.\nWhen this unit has [fought], one model in this unit [heals] D3 wounds.\nLancet of the Worldsore 15 pts\nFriendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.\nThis unit has [MOBILE].",
+  "enh_raw": "Parasitic Woe-Reaper 15 pts\n[CONTAGION ENGINE] unit only.\nWhen this unit has [fought], one model in this unit [heals] D3 wounds.\nLancet of the Worldsore 15 pts\nFriendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.\nThis unit has [MOBILE].",
   "parsed": true,
   "enhancements": [
    {
-    "name": "Parasitic Woe] Reaperu",
+    "name": "Parasitic Woe-Reaper",
     "pts": 15,
     "restriction": "[CONTAGION ENGINE] unit only.",
     "text": "When this unit has [fought], one model in this unit [heals] D3 wounds."
@@ -6300,5 +6300,221 @@
     "text": "In your [Movement phase], select one enemy unit within 12\" of and visible to the bearer; that unit must take a [Battle-shock test], subtracting 1 from the roll."
    }
   ]
+ },
+ {
+  "file": "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+  "header": "DEATH GUARD — DETACHMENT",
+  "name": "Virulent Vectorium",
+  "rule": "Worldblight At the end of your Command phase, select one objective marker controlled by a friendly DEATH GUARD unit. That objective marker is secured by you. While you control it, enemy units within range of it are Afflicted.",
+  "errata": null,
+  "enh_raw": "Daemon Weapon Of Nurgle 10 pts\nDEATH GUARD model only.\nCritical hits with this model’s melee weapons are scored on unmodified hit rolls of 5+.\nFurnace Of Plagues 25 pts\nDEATH GUARD model only.\nThis model’s melee weapons have +1 S and +1 AP and [DEVASTATING WOUNDS].\nArch Contaminator 25 pts\nDEATH GUARD model only.\nWhile this unit is within range of an objective marker, its attacks can re-roll wound rolls.\nRevolting Regeneration 30 pts\nDEATH GUARD model only.\nThis model has [FEEL NO PAIN 5+].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Daemon Weapon Of Nurgle",
+    "pts": 10,
+    "restriction": "DEATH GUARD model only.",
+    "text": "Critical hits with this model’s melee weapons are scored on unmodified hit rolls of 5+."
+   },
+   {
+    "name": "Furnace Of Plagues",
+    "pts": 25,
+    "restriction": "DEATH GUARD model only.",
+    "text": "This model’s melee weapons have +1 S and +1 AP and [DEVASTATING WOUNDS]."
+   },
+   {
+    "name": "Arch Contaminator",
+    "pts": 25,
+    "restriction": "DEATH GUARD model only.",
+    "text": "While this unit is within range of an objective marker, its attacks can re-roll wound rolls."
+   },
+   {
+    "name": "Revolting Regeneration",
+    "pts": 30,
+    "restriction": "DEATH GUARD model only.",
+    "text": "This model has [FEEL NO PAIN 5+]."
+   }
+  ],
+  "dp": 3
+ },
+ {
+  "file": "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+  "header": "DEATH GUARD — DETACHMENT",
+  "name": "Mortarions Hammer",
+  "rule": "Miasmic Bombardment At the start of each battle round, select enemy units that are more than 12\" from your models (1 unit in Incursion, 2 in Strike Force, 3 in Onslaught). Those units are Afflicted until the end of the battle round.",
+  "errata": null,
+  "enh_raw": "Eye Of Affliction 20 pts\nDEATH GUARD model only.\nRanged weapons equipped by models in the bearer’s unit have [IGNORES COVER] while targeting Afflicted enemy units.\nBilemaw Blight 10 pts\nMALIGNANT PLAGUECASTER model only.\nAt the start of your Shooting phase, add 12\" to the Range of the bearer’s Plague Wind weapon until the end of the phase.\nShriekworm Familiar 15 pts\nDEATH GUARD model only.\nOnce per battle round, this unit can use Fire Overwatch for 0CP.\nTendrilous Emissions 30 pts\nLORD OF VIRULENCE model only.\nWhile within 3\" of one or more friendly DEATH GUARD VEHICLE units, the bearer has the Lone Operative ability, and those VEHICLE units can re-roll Wound rolls of 1 for attacks that target visible units.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Eye Of Affliction",
+    "pts": 20,
+    "restriction": "DEATH GUARD model only.",
+    "text": "Ranged weapons equipped by models in the bearer’s unit have [IGNORES COVER] while targeting Afflicted enemy units."
+   },
+   {
+    "name": "Bilemaw Blight",
+    "pts": 10,
+    "restriction": "MALIGNANT PLAGUECASTER model only.",
+    "text": "At the start of your Shooting phase, add 12\" to the Range of the bearer’s Plague Wind weapon until the end of the phase."
+   },
+   {
+    "name": "Shriekworm Familiar",
+    "pts": 15,
+    "restriction": "DEATH GUARD model only.",
+    "text": "Once per battle round, this unit can use Fire Overwatch for 0CP."
+   },
+   {
+    "name": "Tendrilous Emissions",
+    "pts": 30,
+    "restriction": "LORD OF VIRULENCE model only.",
+    "text": "While within 3\" of one or more friendly DEATH GUARD VEHICLE units, the bearer has the Lone Operative ability, and those VEHICLE units can re-roll Wound rolls of 1 for attacks that target visible units."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+  "header": "DEATH GUARD — DETACHMENT",
+  "name": "Champions of Contagion",
+  "rule": "Manifold Maladies At the start of each battle round, you can swap your chosen Plague (see Nurgle’s Gift) for another Plague.",
+  "errata": null,
+  "enh_raw": "Final Ingredient 20 pts\nBIOLOGUS PUTRIFIER model only.\nOnce per battle, after a fight in which one or more CHARACTER models were destroyed, select one Plague; it applies to Afflicted enemy units for the rest of the battle.\nVisions Of Virulence 15 pts\nMALIGNANT PLAGUECASTER model only.\nEnemy units enfeebled by the bearer’s Pestilent Fallout ability are also Afflicted.\nNeedle Of Nurgle 25 pts\nPLAGUE SURGEON model only.\nWhen the bearer uses its Tainted Narthecium ability, return up to D3 destroyed models to the unit instead of 1.\nCornucophagus 35 pts\nLORD OF POXES model only.\nIn the Declare Battle Formations step, choose one Plague. Enemy units within Contagion Range of the bearer also have that Plague.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Final Ingredient",
+    "pts": 20,
+    "restriction": "BIOLOGUS PUTRIFIER model only.",
+    "text": "Once per battle, after a fight in which one or more CHARACTER models were destroyed, select one Plague; it applies to Afflicted enemy units for the rest of the battle."
+   },
+   {
+    "name": "Visions Of Virulence",
+    "pts": 15,
+    "restriction": "MALIGNANT PLAGUECASTER model only.",
+    "text": "Enemy units enfeebled by the bearer’s Pestilent Fallout ability are also Afflicted."
+   },
+   {
+    "name": "Needle Of Nurgle",
+    "pts": 25,
+    "restriction": "PLAGUE SURGEON model only.",
+    "text": "When the bearer uses its Tainted Narthecium ability, return up to D3 destroyed models to the unit instead of 1."
+   },
+   {
+    "name": "Cornucophagus",
+    "pts": 35,
+    "restriction": "LORD OF POXES model only.",
+    "text": "In the Declare Battle Formations step, choose one Plague. Enemy units within Contagion Range of the bearer also have that Plague."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+  "header": "DEATH GUARD — DETACHMENT",
+  "name": "Tallyband Summoners",
+  "rule": "Reverberant Rancidity PLAGUE LEGIONS units within 7\" of DEATH GUARD units gain Nurgle’s Gift; DEATH GUARD units within 7\" of PLAGUE LEGIONS units have +3\" Contagion Range. PLAGUE LEGIONS units can be included up to 500/1000/1500 points by battle size but cannot be your Warlord.",
+  "errata": null,
+  "enh_raw": "Beckoning Blight 20 pts\nDEATH GUARD model only.\nPLAGUE LEGIONS units set up wholly within 12\" of the bearer using Deep Strike can be set up more than 6\" horizontally from enemy units instead of 8\".\nFell Harvester 10 pts\nDEATH GUARD model only.\nAdd 2 to the Attacks characteristic of the bearer’s melee weapons.\nEntropic Knell 15 pts\nGREAT UNCLEAN ONE model only.\nIn the Battle-shock step, enemy units within 6\" of the bearer that are below Starting Strength subtract 1 from their Battle-shock tests.\nTome Of Bounteous Blessings 20 pts\nMALIGNANT PLAGUECASTER model only.\nPLAGUE LEGIONS units within 12\" of the bearer add 1 to their Battle-shock tests. If such a test is passed, one model in that unit regains up to D3 lost wounds (or, for a BATTLELINE unit, return up to D3 destroyed models to it).",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Beckoning Blight",
+    "pts": 20,
+    "restriction": "DEATH GUARD model only.",
+    "text": "PLAGUE LEGIONS units set up wholly within 12\" of the bearer using Deep Strike can be set up more than 6\" horizontally from enemy units instead of 8\"."
+   },
+   {
+    "name": "Fell Harvester",
+    "pts": 10,
+    "restriction": "DEATH GUARD model only.",
+    "text": "Add 2 to the Attacks characteristic of the bearer’s melee weapons."
+   },
+   {
+    "name": "Entropic Knell",
+    "pts": 15,
+    "restriction": "GREAT UNCLEAN ONE model only.",
+    "text": "In the Battle-shock step, enemy units within 6\" of the bearer that are below Starting Strength subtract 1 from their Battle-shock tests."
+   },
+   {
+    "name": "Tome Of Bounteous Blessings",
+    "pts": 20,
+    "restriction": "MALIGNANT PLAGUECASTER model only.",
+    "text": "PLAGUE LEGIONS units within 12\" of the bearer add 1 to their Battle-shock tests. If such a test is passed, one model in that unit regains up to D3 lost wounds (or, for a BATTLELINE unit, return up to D3 destroyed models to it)."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+  "header": "DEATH GUARD — DETACHMENT",
+  "name": "Shamblerot Vectorium",
+  "rule": "Numberless Horde In the listed battle rounds, add one 10-model POXWALKERS unit to your army in Strategic Reserves. POXWALKERS units have the BATTLELINE keyword.",
+  "errata": null,
+  "enh_raw": "Witherbone Pipes 25 pts\nNOXIOUS BLIGHTBRINGER model only.\nWhile the bearer is leading a POXWALKERS unit, that unit has +1 OC and you add 1 to its Battle-shock and Leadership tests.\nLord Of The Walking Pox 15 pts\nDEATH GUARD model only.\nIf the bearer is leading a POXWALKERS unit that is in Strategic Reserves, treat the current battle round as the third battle round for the purposes of setting it up.\nSorrowsyphon 10 pts\nMALIGNANT PLAGUECASTER model only.\nWhile the bearer is leading a POXWALKERS unit, its Plague Wind weapon has +1 Damage; after it has made its attacks, D3 Bodyguard models in the bearer’s unit are destroyed.\nTalisman Of Burgeoning 25 pts\nDEATH GUARD model only.\nWhile the bearer is leading a unit, POXWALKERS models in it have +1 Toughness.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Witherbone Pipes",
+    "pts": 25,
+    "restriction": "NOXIOUS BLIGHTBRINGER model only.",
+    "text": "While the bearer is leading a POXWALKERS unit, that unit has +1 OC and you add 1 to its Battle-shock and Leadership tests."
+   },
+   {
+    "name": "Lord Of The Walking Pox",
+    "pts": 15,
+    "restriction": "DEATH GUARD model only.",
+    "text": "If the bearer is leading a POXWALKERS unit that is in Strategic Reserves, treat the current battle round as the third battle round for the purposes of setting it up."
+   },
+   {
+    "name": "Sorrowsyphon",
+    "pts": 10,
+    "restriction": "MALIGNANT PLAGUECASTER model only.",
+    "text": "While the bearer is leading a POXWALKERS unit, its Plague Wind weapon has +1 Damage; after it has made its attacks, D3 Bodyguard models in the bearer’s unit are destroyed."
+   },
+   {
+    "name": "Talisman Of Burgeoning",
+    "pts": 25,
+    "restriction": "DEATH GUARD model only.",
+    "text": "While the bearer is leading a unit, POXWALKERS models in it have +1 Toughness."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+  "header": "DEATH GUARD — DETACHMENT",
+  "name": "Death Lords Chosen",
+  "rule": "Deadly Vectors In your opponent’s Command phase, each Afflicted enemy unit rolls 2D6 (-1 if Below Half-strength). On a 6 or less, it suffers D3 mortal wounds.",
+  "errata": null,
+  "enh_raw": "Face Of Death 10 pts\nTERMINATOR model only.\nAt the start of the Fight phase, each enemy unit within Engagement Range of the bearer’s unit must take a Battle-shock test.\nVile Vigour 15 pts\nTERMINATOR model only.\nWhile the bearer is leading a unit, models in it have +1\" Move and you can re-roll that unit’s Advance rolls.\nWarprot Talisman 30 pts\nTERMINATOR model only.\nOnce per battle, at the end of your opponent’s turn, if the bearer’s unit is not within Engagement Range of enemy units, you can place it into Strategic Reserves.\nHelm Of The Fly King 20 pts\nTERMINATOR model only.\nWhile the bearer is leading a unit, models in it can only be targeted by ranged attacks made from within 18\".",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Face Of Death",
+    "pts": 10,
+    "restriction": "TERMINATOR model only.",
+    "text": "At the start of the Fight phase, each enemy unit within Engagement Range of the bearer’s unit must take a Battle-shock test."
+   },
+   {
+    "name": "Vile Vigour",
+    "pts": 15,
+    "restriction": "TERMINATOR model only.",
+    "text": "While the bearer is leading a unit, models in it have +1\" Move and you can re-roll that unit’s Advance rolls."
+   },
+   {
+    "name": "Warprot Talisman",
+    "pts": 30,
+    "restriction": "TERMINATOR model only.",
+    "text": "Once per battle, at the end of your opponent’s turn, if the bearer’s unit is not within Engagement Range of enemy units, you can place it into Strategic Reserves."
+   },
+   {
+    "name": "Helm Of The Fly King",
+    "pts": 20,
+    "restriction": "TERMINATOR model only.",
+    "text": "While the bearer is leading a unit, models in it can only be targeted by ranged attacks made from within 18\"."
+   }
+  ],
+  "dp": 2
  }
 ]

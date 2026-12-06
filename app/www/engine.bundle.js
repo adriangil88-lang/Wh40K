@@ -171279,21 +171279,26 @@ FAQ`,
             if (/^(?:while X is leading a unit, )?in your command phase, you can return 1 destroyed model \(excluding character models\) to X\.?$/i.test(tX)) {
               game.on("startOfCommand", async (g, p) => {
                 if (p !== u.owner || !U.alive(s.unit).length) return;
-                const dead = u.models.filter((m3) => m3.destroyed && !(s.unit.models || []).includes(m3) && !(m3.keywords || []).includes("CHARACTER"));
+                const dead = u.models.filter((m2) => m2.destroyed && !(s.unit.models || []).includes(m2) && !(m2.keywords || []).includes("CHARACTER"));
                 if (!dead.length) return;
                 if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Devuelve 1 modelo destruido (no CHARACTER) a la unidad" }, () => true)) return;
-                const m2 = dead[0], pos = E2.returnSlot(g, u, m2);
-                if (!pos) {
-                  await g.notify(`${a.name}: no hay sitio para devolver el modelo.`, u.owner);
-                  return;
+                const nret = u.flags.narthecium3 ? Math.min(dead.length, g.dice.expr("D3")) : 1;
+                let back = 0;
+                for (let ri = 0; ri < nret; ri++) {
+                  const m2 = dead[ri], pos = E2.returnSlot(g, u, m2);
+                  if (!pos) {
+                    await g.notify(`${a.name}: no hay sitio para devolver el modelo.`, u.owner);
+                    break;
+                  }
+                  m2.x = pos.x;
+                  m2.y = pos.y;
+                  m2.destroyed = false;
+                  m2.wounds = m2.prof.W;
+                  m2.onBattlefield = true;
+                  m2.pendingRemoval = false;
+                  back++;
                 }
-                m2.x = pos.x;
-                m2.y = pos.y;
-                m2.destroyed = false;
-                m2.wounds = m2.prof.W;
-                m2.onBattlefield = true;
-                m2.pendingRemoval = false;
-                await g.notify(`${a.name}: vuelve 1 modelo destruido a ${u.name}.`, u.owner);
+                if (back) await g.notify(`${a.name}: vuelven ${back} modelo(s) destruido(s) a ${u.name}.`, u.owner);
               });
               return true;
             }
@@ -184539,11 +184544,11 @@ enemy unit's attacks have -1 A.`
           name: "Contagion Engines",
           rule: "Warped and Rusted Animus 1] Friendly [FOETID BLOAT-DRONE] / [FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER] / [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] units have [CONTAGION ENGINE].\n\nFriendly [CONTAGION ENGINE] units\u2019 [ranged attacks] have [ASSAULT].\nThis [detachment] has the [ENGINES] tag and cannot be taken with another [ENGINES] detachment.",
           errata: null,
-          enh_raw: "Parasitic Woe] Reaperu 15 pts\n[CONTAGION ENGINE] unit only.\nWhen this unit has [fought], one model in this unit [heals] D3 wounds.\nLancet of the Worldsore 15 pts\nFriendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.\nThis unit has [MOBILE].",
+          enh_raw: "Parasitic Woe-Reaper 15 pts\n[CONTAGION ENGINE] unit only.\nWhen this unit has [fought], one model in this unit [heals] D3 wounds.\nLancet of the Worldsore 15 pts\nFriendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.\nThis unit has [MOBILE].",
           parsed: true,
           enhancements: [
             {
-              name: "Parasitic Woe] Reaperu",
+              name: "Parasitic Woe-Reaper",
               pts: 15,
               restriction: "[CONTAGION ENGINE] unit only.",
               text: "When this unit has [fought], one model in this unit [heals] D3 wounds."
@@ -186895,6 +186900,222 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
               text: 'In your [Movement phase], select one enemy unit within 12" of and visible to the bearer; that unit must take a [Battle-shock test], subtracting 1 from the roll.'
             }
           ]
+        },
+        {
+          file: "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+          header: "DEATH GUARD \u2014 DETACHMENT",
+          name: "Virulent Vectorium",
+          rule: "Worldblight At the end of your Command phase, select one objective marker controlled by a friendly DEATH GUARD unit. That objective marker is secured by you. While you control it, enemy units within range of it are Afflicted.",
+          errata: null,
+          enh_raw: "Daemon Weapon Of Nurgle 10 pts\nDEATH GUARD model only.\nCritical hits with this model\u2019s melee weapons are scored on unmodified hit rolls of 5+.\nFurnace Of Plagues 25 pts\nDEATH GUARD model only.\nThis model\u2019s melee weapons have +1 S and +1 AP and [DEVASTATING WOUNDS].\nArch Contaminator 25 pts\nDEATH GUARD model only.\nWhile this unit is within range of an objective marker, its attacks can re-roll wound rolls.\nRevolting Regeneration 30 pts\nDEATH GUARD model only.\nThis model has [FEEL NO PAIN 5+].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Daemon Weapon Of Nurgle",
+              pts: 10,
+              restriction: "DEATH GUARD model only.",
+              text: "Critical hits with this model\u2019s melee weapons are scored on unmodified hit rolls of 5+."
+            },
+            {
+              name: "Furnace Of Plagues",
+              pts: 25,
+              restriction: "DEATH GUARD model only.",
+              text: "This model\u2019s melee weapons have +1 S and +1 AP and [DEVASTATING WOUNDS]."
+            },
+            {
+              name: "Arch Contaminator",
+              pts: 25,
+              restriction: "DEATH GUARD model only.",
+              text: "While this unit is within range of an objective marker, its attacks can re-roll wound rolls."
+            },
+            {
+              name: "Revolting Regeneration",
+              pts: 30,
+              restriction: "DEATH GUARD model only.",
+              text: "This model has [FEEL NO PAIN 5+]."
+            }
+          ],
+          dp: 3
+        },
+        {
+          file: "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+          header: "DEATH GUARD \u2014 DETACHMENT",
+          name: "Mortarions Hammer",
+          rule: 'Miasmic Bombardment At the start of each battle round, select enemy units that are more than 12" from your models (1 unit in Incursion, 2 in Strike Force, 3 in Onslaught). Those units are Afflicted until the end of the battle round.',
+          errata: null,
+          enh_raw: 'Eye Of Affliction 20 pts\nDEATH GUARD model only.\nRanged weapons equipped by models in the bearer\u2019s unit have [IGNORES COVER] while targeting Afflicted enemy units.\nBilemaw Blight 10 pts\nMALIGNANT PLAGUECASTER model only.\nAt the start of your Shooting phase, add 12" to the Range of the bearer\u2019s Plague Wind weapon until the end of the phase.\nShriekworm Familiar 15 pts\nDEATH GUARD model only.\nOnce per battle round, this unit can use Fire Overwatch for 0CP.\nTendrilous Emissions 30 pts\nLORD OF VIRULENCE model only.\nWhile within 3" of one or more friendly DEATH GUARD VEHICLE units, the bearer has the Lone Operative ability, and those VEHICLE units can re-roll Wound rolls of 1 for attacks that target visible units.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Eye Of Affliction",
+              pts: 20,
+              restriction: "DEATH GUARD model only.",
+              text: "Ranged weapons equipped by models in the bearer\u2019s unit have [IGNORES COVER] while targeting Afflicted enemy units."
+            },
+            {
+              name: "Bilemaw Blight",
+              pts: 10,
+              restriction: "MALIGNANT PLAGUECASTER model only.",
+              text: 'At the start of your Shooting phase, add 12" to the Range of the bearer\u2019s Plague Wind weapon until the end of the phase.'
+            },
+            {
+              name: "Shriekworm Familiar",
+              pts: 15,
+              restriction: "DEATH GUARD model only.",
+              text: "Once per battle round, this unit can use Fire Overwatch for 0CP."
+            },
+            {
+              name: "Tendrilous Emissions",
+              pts: 30,
+              restriction: "LORD OF VIRULENCE model only.",
+              text: 'While within 3" of one or more friendly DEATH GUARD VEHICLE units, the bearer has the Lone Operative ability, and those VEHICLE units can re-roll Wound rolls of 1 for attacks that target visible units.'
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+          header: "DEATH GUARD \u2014 DETACHMENT",
+          name: "Champions of Contagion",
+          rule: "Manifold Maladies At the start of each battle round, you can swap your chosen Plague (see Nurgle\u2019s Gift) for another Plague.",
+          errata: null,
+          enh_raw: "Final Ingredient 20 pts\nBIOLOGUS PUTRIFIER model only.\nOnce per battle, after a fight in which one or more CHARACTER models were destroyed, select one Plague; it applies to Afflicted enemy units for the rest of the battle.\nVisions Of Virulence 15 pts\nMALIGNANT PLAGUECASTER model only.\nEnemy units enfeebled by the bearer\u2019s Pestilent Fallout ability are also Afflicted.\nNeedle Of Nurgle 25 pts\nPLAGUE SURGEON model only.\nWhen the bearer uses its Tainted Narthecium ability, return up to D3 destroyed models to the unit instead of 1.\nCornucophagus 35 pts\nLORD OF POXES model only.\nIn the Declare Battle Formations step, choose one Plague. Enemy units within Contagion Range of the bearer also have that Plague.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Final Ingredient",
+              pts: 20,
+              restriction: "BIOLOGUS PUTRIFIER model only.",
+              text: "Once per battle, after a fight in which one or more CHARACTER models were destroyed, select one Plague; it applies to Afflicted enemy units for the rest of the battle."
+            },
+            {
+              name: "Visions Of Virulence",
+              pts: 15,
+              restriction: "MALIGNANT PLAGUECASTER model only.",
+              text: "Enemy units enfeebled by the bearer\u2019s Pestilent Fallout ability are also Afflicted."
+            },
+            {
+              name: "Needle Of Nurgle",
+              pts: 25,
+              restriction: "PLAGUE SURGEON model only.",
+              text: "When the bearer uses its Tainted Narthecium ability, return up to D3 destroyed models to the unit instead of 1."
+            },
+            {
+              name: "Cornucophagus",
+              pts: 35,
+              restriction: "LORD OF POXES model only.",
+              text: "In the Declare Battle Formations step, choose one Plague. Enemy units within Contagion Range of the bearer also have that Plague."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+          header: "DEATH GUARD \u2014 DETACHMENT",
+          name: "Tallyband Summoners",
+          rule: 'Reverberant Rancidity PLAGUE LEGIONS units within 7" of DEATH GUARD units gain Nurgle\u2019s Gift; DEATH GUARD units within 7" of PLAGUE LEGIONS units have +3" Contagion Range. PLAGUE LEGIONS units can be included up to 500/1000/1500 points by battle size but cannot be your Warlord.',
+          errata: null,
+          enh_raw: 'Beckoning Blight 20 pts\nDEATH GUARD model only.\nPLAGUE LEGIONS units set up wholly within 12" of the bearer using Deep Strike can be set up more than 6" horizontally from enemy units instead of 8".\nFell Harvester 10 pts\nDEATH GUARD model only.\nAdd 2 to the Attacks characteristic of the bearer\u2019s melee weapons.\nEntropic Knell 15 pts\nGREAT UNCLEAN ONE model only.\nIn the Battle-shock step, enemy units within 6" of the bearer that are below Starting Strength subtract 1 from their Battle-shock tests.\nTome Of Bounteous Blessings 20 pts\nMALIGNANT PLAGUECASTER model only.\nPLAGUE LEGIONS units within 12" of the bearer add 1 to their Battle-shock tests. If such a test is passed, one model in that unit regains up to D3 lost wounds (or, for a BATTLELINE unit, return up to D3 destroyed models to it).',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Beckoning Blight",
+              pts: 20,
+              restriction: "DEATH GUARD model only.",
+              text: 'PLAGUE LEGIONS units set up wholly within 12" of the bearer using Deep Strike can be set up more than 6" horizontally from enemy units instead of 8".'
+            },
+            {
+              name: "Fell Harvester",
+              pts: 10,
+              restriction: "DEATH GUARD model only.",
+              text: "Add 2 to the Attacks characteristic of the bearer\u2019s melee weapons."
+            },
+            {
+              name: "Entropic Knell",
+              pts: 15,
+              restriction: "GREAT UNCLEAN ONE model only.",
+              text: 'In the Battle-shock step, enemy units within 6" of the bearer that are below Starting Strength subtract 1 from their Battle-shock tests.'
+            },
+            {
+              name: "Tome Of Bounteous Blessings",
+              pts: 20,
+              restriction: "MALIGNANT PLAGUECASTER model only.",
+              text: 'PLAGUE LEGIONS units within 12" of the bearer add 1 to their Battle-shock tests. If such a test is passed, one model in that unit regains up to D3 lost wounds (or, for a BATTLELINE unit, return up to D3 destroyed models to it).'
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+          header: "DEATH GUARD \u2014 DETACHMENT",
+          name: "Shamblerot Vectorium",
+          rule: "Numberless Horde In the listed battle rounds, add one 10-model POXWALKERS unit to your army in Strategic Reserves. POXWALKERS units have the BATTLELINE keyword.",
+          errata: null,
+          enh_raw: "Witherbone Pipes 25 pts\nNOXIOUS BLIGHTBRINGER model only.\nWhile the bearer is leading a POXWALKERS unit, that unit has +1 OC and you add 1 to its Battle-shock and Leadership tests.\nLord Of The Walking Pox 15 pts\nDEATH GUARD model only.\nIf the bearer is leading a POXWALKERS unit that is in Strategic Reserves, treat the current battle round as the third battle round for the purposes of setting it up.\nSorrowsyphon 10 pts\nMALIGNANT PLAGUECASTER model only.\nWhile the bearer is leading a POXWALKERS unit, its Plague Wind weapon has +1 Damage; after it has made its attacks, D3 Bodyguard models in the bearer\u2019s unit are destroyed.\nTalisman Of Burgeoning 25 pts\nDEATH GUARD model only.\nWhile the bearer is leading a unit, POXWALKERS models in it have +1 Toughness.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Witherbone Pipes",
+              pts: 25,
+              restriction: "NOXIOUS BLIGHTBRINGER model only.",
+              text: "While the bearer is leading a POXWALKERS unit, that unit has +1 OC and you add 1 to its Battle-shock and Leadership tests."
+            },
+            {
+              name: "Lord Of The Walking Pox",
+              pts: 15,
+              restriction: "DEATH GUARD model only.",
+              text: "If the bearer is leading a POXWALKERS unit that is in Strategic Reserves, treat the current battle round as the third battle round for the purposes of setting it up."
+            },
+            {
+              name: "Sorrowsyphon",
+              pts: 10,
+              restriction: "MALIGNANT PLAGUECASTER model only.",
+              text: "While the bearer is leading a POXWALKERS unit, its Plague Wind weapon has +1 Damage; after it has made its attacks, D3 Bodyguard models in the bearer\u2019s unit are destroyed."
+            },
+            {
+              name: "Talisman Of Burgeoning",
+              pts: 25,
+              restriction: "DEATH GUARD model only.",
+              text: "While the bearer is leading a unit, POXWALKERS models in it have +1 Toughness."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Death Guard (resumen, no literal; pack jun-2026)",
+          header: "DEATH GUARD \u2014 DETACHMENT",
+          name: "Death Lords Chosen",
+          rule: "Deadly Vectors In your opponent\u2019s Command phase, each Afflicted enemy unit rolls 2D6 (-1 if Below Half-strength). On a 6 or less, it suffers D3 mortal wounds.",
+          errata: null,
+          enh_raw: 'Face Of Death 10 pts\nTERMINATOR model only.\nAt the start of the Fight phase, each enemy unit within Engagement Range of the bearer\u2019s unit must take a Battle-shock test.\nVile Vigour 15 pts\nTERMINATOR model only.\nWhile the bearer is leading a unit, models in it have +1" Move and you can re-roll that unit\u2019s Advance rolls.\nWarprot Talisman 30 pts\nTERMINATOR model only.\nOnce per battle, at the end of your opponent\u2019s turn, if the bearer\u2019s unit is not within Engagement Range of enemy units, you can place it into Strategic Reserves.\nHelm Of The Fly King 20 pts\nTERMINATOR model only.\nWhile the bearer is leading a unit, models in it can only be targeted by ranged attacks made from within 18".',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Face Of Death",
+              pts: 10,
+              restriction: "TERMINATOR model only.",
+              text: "At the start of the Fight phase, each enemy unit within Engagement Range of the bearer\u2019s unit must take a Battle-shock test."
+            },
+            {
+              name: "Vile Vigour",
+              pts: 15,
+              restriction: "TERMINATOR model only.",
+              text: 'While the bearer is leading a unit, models in it have +1" Move and you can re-roll that unit\u2019s Advance rolls.'
+            },
+            {
+              name: "Warprot Talisman",
+              pts: 30,
+              restriction: "TERMINATOR model only.",
+              text: "Once per battle, at the end of your opponent\u2019s turn, if the bearer\u2019s unit is not within Engagement Range of enemy units, you can place it into Strategic Reserves."
+            },
+            {
+              name: "Helm Of The Fly King",
+              pts: 20,
+              restriction: "TERMINATOR model only.",
+              text: 'While the bearer is leading a unit, models in it can only be targeted by ranged attacks made from within 18".'
+            }
+          ],
+          dp: 2
         }
       ];
     }
@@ -190107,6 +190328,381 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           });
         }
       };
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const DGK = "DEATH GUARD";
+        const E1 = (g, p, name, t, ops, dur = "battle") => mkEff(g, p, name, t, ops, dur);
+        const mine = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
+        add(/^daemon weapon of nurgle$/i, "VIRULENT VECTORIUM", (g, u, en, bm) => ({ ops: [{ k: "atk.crit", what: "hit", n: 5, scope: "melee", onlyModel: bm }] }));
+        add(/^furnace of plagues$/i, "VIRULENT VECTORIUM", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1, onlyModel: bm }, { k: "atk.abil", scope: "melee", abil: "DEVASTATING WOUNDS", onlyModel: bm }] }));
+        add(/^arch contaminator$/i, "VIRULENT VECTORIUM", () => ({ ops: [{ k: "atk.rr", what: "wound", v: "all", scope: "all", cond: { fn: (g, a) => !!(g.inObjectiveRange && g.inObjectiveRange(a)) } }] }));
+        add(/^revolting regeneration$/i, "VIRULENT VECTORIUM", (g, u, en, bm) => {
+          bm.fnp = Math.min(bm.fnp || 7, 5);
+          return { ops: [] };
+        });
+        add(/^eye of affliction$/i, "MORTARIONS HAMMER", () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER", cond: { afflicted: true } }] }));
+        add(/^bilemaw blight$/i, "MORTARIONS HAMMER", (g, u) => {
+          g.on("startOfShooting", async (gg, who) => {
+            if (who !== u.owner || !U.alive(u).length) return;
+            E1(gg, u.owner, "Bilemaw Blight", u, [{ k: "wep.R", scope: "ranged", n: 12, wname: "plague wind" }], "phase");
+            await gg.notify('Bilemaw Blight: +12" al alcance del Plague Wind del portador hasta el final de la fase.', u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^shriekworm familiar$/i, "MORTARIONS HAMMER", (g, u) => {
+          u.flags.freeOverwatchPerRound = true;
+          return { ops: [] };
+        });
+        add(/^tendrilous emissions$/i, "MORTARIONS HAMMER", (g, u) => {
+          const G2 = require_geom();
+          g.on("startOfBattle", async (gg) => {
+            for (const v of gg.units.filter((x) => x.owner === u.owner && U.unitHas(x, DGK) && U.unitHas(x, "VEHICLE"))) E1(gg, u.owner, "Tendrilous Emissions", v, [{ k: "atk.rr", what: "wound", v: 1, scope: "all", cond: { fn: (g2, a) => U.alive(u).length && U.alive(a).some((m) => U.alive(u).some((b) => G2.hdist(m, b) <= 3 + 1e-9)) } }]);
+          });
+          u.flags.loneOpNearVehicles = 3;
+          return { ops: [] };
+        });
+        add(/^fell harvester$/i, "TALLYBAND SUMMONERS", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 2, onlyModel: bm }] }));
+        add(/^beckoning blight$/i, "TALLYBAND SUMMONERS", (g, u) => {
+          const G2 = require_geom();
+          g.on("startOfBattle", async (gg) => {
+            for (const t of gg.units.filter((x) => x.owner === u.owner && U.unitHas(x, "PLAGUE LEGIONS"))) {
+              const prev = t.flags.ingressMinDistFn;
+              t.flags.ingressMinDistFn = (m) => U.alive(u).length && U.alive(u).some((b) => G2.hdist(m, b) + m.r <= 12 + 1e-9) ? 6 : prev ? prev(m) : 8;
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^talisman of burgeoning$/i, "SHAMBLEROT VECTORIUM", (g, u) => {
+          g.on("startOfBattle", async (gg) => {
+            const pw = U.alive(u).filter((m) => /poxwalker/i.test(m.name || m.prof && m.prof.name || "") || (m.keywords || []).includes("POXWALKERS"));
+            for (const m of pw) m.prof.T += 1;
+            if (pw.length) await gg.notify("Talisman of Burgeoning: los POXWALKERS de la unidad tienen +1 Resistencia.", u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^vile vigour$/i, "DEATH LORDS CHOSEN", () => ({ ops: [{ k: "unit.moveBonus", n: 1 }] }));
+        add(/^face of death$/i, "DEATH LORDS CHOSEN", (g, u) => {
+          g.on("startOfFight", async (gg) => {
+            if (!U.alive(u).length || u.location !== "battlefield") return;
+            const G2 = require_geom();
+            const foes = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((t) => U.alive(u).some((m) => G2.hdist(m, t) <= 1 + 1e-9)));
+            for (const f of foes) {
+              const r = U.battleShockRoll(f, gg.dice);
+              await gg.notify(`Face of Death: ${f.name} hace test de Battle-shock ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, u.owner);
+              if (!r.success) await gg.trigger("battleShockFailed", f);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^warprot talisman$/i, "DEATH LORDS CHOSEN", (g, u) => {
+          let used = false;
+          g.on("endOfTurn", async (gg, who) => {
+            if (used || who === u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const G2 = require_geom();
+            if (gg.units.some((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).some((t) => U.alive(u).some((m) => G2.hdist(m, t) <= 1 + 1e-9)))) return;
+            const opts = ["No usar", "Colocar en Reservas estrat\xE9gicas"];
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Warprot Talisman", options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (k !== 1) return;
+            used = true;
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            await gg.notify(`Warprot Talisman: ${u.name} pasa a Reservas estrat\xE9gicas.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^insectile murmuration$/i, "FLYBLOWN HOST", () => ({ ops: [{ k: "atk.rr", what: "wound", v: 1, scope: "all", cond: { fn: (g, a, m, tgt) => {
+          const st = g.players[a.owner].nurgle;
+          return !!(tgt && tgt._affl);
+        } } }] }));
+        add(/^plagueveil$/i, "FLYBLOWN HOST", () => ({ ops: [{ k: "unit.detection", n: -3 }] }));
+        add(/^parasitic woe-reaper$/i, "CONTAGION ENGINES", (g, u) => {
+          g.on("afterFight", async (gg, f) => {
+            if (f !== u || !U.alive(u).length) return;
+            const m = U.alive(u).find((x) => x.wounds < x.prof.W);
+            if (m) {
+              const n = Math.min(gg.dice.expr("D3"), m.prof.W - m.wounds);
+              m.wounds += n;
+              await gg.notify(`Parasitic Woe-Reaper: un modelo de ${u.name} cura ${n} herida(s).`, u.owner);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^lancet of the worldsore$/i, "CONTAGION ENGINES", () => ({ ops: [{ k: "unit.abil", abil: "MOBILE" }] }));
+        add(/^helm of the fly king$/i, "DEATH LORDS CHOSEN", () => ({ ops: [{ k: "def.rangeLimit", dist: 18 }] }));
+        add(/^entropic knell$/i, "TALLYBAND SUMMONERS", (g, u) => {
+          const G2 = require_geom();
+          (g.bsModFns ||= []).push((t, act) => t.owner !== u.owner && U.alive(u).length && u.location === "battlefield" && U.strengthState(t).belowStart && U.alive(t).some((m) => U.alive(u).some((b) => G2.hdist(m, b) <= 6 + 1e-9)) ? -1 : 0);
+          return { ops: [] };
+        });
+        add(/^tome of bounteous blessings$/i, "TALLYBAND SUMMONERS", (g, u) => {
+          const G2 = require_geom();
+          const near = (t) => t.owner === u.owner && U.unitHas(t, "PLAGUE LEGIONS") && U.alive(u).length && u.location === "battlefield" && U.alive(t).some((m) => U.alive(u).some((b) => G2.hdist(m, b) <= 12 + 1e-9));
+          (g.bsModFns ||= []).push((t) => near(t) ? 1 : 0);
+          g.on("battleShockPassed", async (gg, t) => {
+            if (!near(t)) return;
+            if (U.unitHas(t, "BATTLELINE")) {
+              const dead = t.models.filter((m) => m.destroyed);
+              const n = Math.min(gg.dice.expr("D3"), dead.length);
+              const E22 = require_effects();
+              for (let i = 0; i < n; i++) {
+                const m = dead[i], pos = E22.returnSlot(gg, t, m);
+                if (!pos) break;
+                m.x = pos.x;
+                m.y = pos.y;
+                m.destroyed = false;
+                m.wounds = m.prof.W;
+                m.onBattlefield = true;
+                m.pendingRemoval = false;
+              }
+              await gg.notify(`Tome of Bounteous Blessings: ${n} modelo(s) vuelven a ${t.name}.`, u.owner);
+            } else {
+              const m = U.alive(t).find((x) => x.wounds < x.prof.W);
+              if (m) {
+                const n = Math.min(gg.dice.expr("D3"), m.prof.W - m.wounds);
+                m.wounds += n;
+                await gg.notify(`Tome of Bounteous Blessings: ${t.name} cura ${n} herida(s).`, u.owner);
+              }
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^witherbone pipes$/i, "SHAMBLEROT VECTORIUM", (g, u) => {
+          const led = (t) => t === u || (t.components || []).some((c) => c.unit === u);
+          (g.bsModFns ||= []).push((t) => led(t) && U.unitHas(t, "POXWALKERS") ? 1 : 0);
+          g.on("startOfBattle", async (gg) => {
+            if (U.unitHas(u, "POXWALKERS")) for (const m of U.alive(u)) m.prof.OC = (m.prof.OC || 0) + 1;
+          });
+          return { ops: [] };
+        });
+        add(/^lord of the walking pox$/i, "SHAMBLEROT VECTORIUM", (g, u) => {
+          u.flags.walkingPoxRound3 = true;
+          return { ops: [] };
+        });
+        add(/^sorrowsyphon$/i, "SHAMBLEROT VECTORIUM", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "ranged", stat: "d", n: 1, cond: { wName: "plague wind" }, onlyModel: bm }] }));
+        add(/^needle of nurgle$/i, "CHAMPIONS OF CONTAGION", (g, u) => {
+          u.flags.narthecium3 = true;
+          return { ops: [] };
+        });
+        const plagueOpts = ["Skullsquirm Blight", "Rattlejoint Ague", "Scabrous Soulrot"];
+        add(/^host of the hybridised pox$/i, "PARAGONS OF PUTRESCENCE", (g, u) => {
+          let used = false;
+          g.on("startOfCommand", async (gg, who) => {
+            if (who !== u.owner || used || !U.alive(u).length || u.location !== "battlefield") return;
+            const st = gg.players[u.owner].nurgle;
+            if (!st) return;
+            const c = await gg.ask("selectPlague", u.owner, { options: plagueOpts.filter((x) => x !== st.plague) }, () => null);
+            if (!plagueOpts.includes(c)) return;
+            used = true;
+            st.unitBonus = st.unitBonus || /* @__PURE__ */ new Map();
+            st.hostSrc = st.hostSrc || [];
+            st.hostSrc.push({ src: u, plague: c });
+            await gg.notify(`Host of the Hybridised Pox: las unidades enemigas al alcance de Contagion de ${u.name} tambi\xE9n sufren ${c} hasta el final de la batalla.`, u.owner);
+            st.rebuild && st.rebuild();
+          });
+          return { ops: [] };
+        });
+        add(/^cornucophagus$/i, "CHAMPIONS OF CONTAGION", (g, u) => {
+          g.on("declareFormations", async (gg) => {
+            const st = gg.players[u.owner].nurgle;
+            if (!st) return;
+            const c = await gg.ask("selectPlague", u.owner, { options: plagueOpts }, () => plagueOpts[0]);
+            if (!plagueOpts.includes(c)) return;
+            st.hostSrc = st.hostSrc || [];
+            st.hostSrc.push({ src: u, plague: c });
+            await gg.notify(`Cornucophagus: ${c} afecta tambi\xE9n a las unidades enemigas al alcance de Contagion de ${u.name}.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^final ingredient$/i, "CHAMPIONS OF CONTAGION", (g, u) => {
+          let used = false, chDied = false;
+          g.on("modelDestroyed", async (gg, m) => {
+            if (gg.phase === "fight" && m && (m.keywords || []).includes("CHARACTER")) chDied = true;
+          });
+          g.on("endOfFight", async () => {
+            if (used || !chDied) return;
+            chDied = false;
+            const st = g.players[u.owner].nurgle;
+            if (!st || !U.alive(u).length) return;
+            const c = await g.ask("selectPlague", u.owner, { options: plagueOpts }, () => null);
+            if (!plagueOpts.includes(c)) return;
+            used = true;
+            st.bonus.add(c);
+            await g.notify(`Final Ingredient: la Plaga ${c} se suma a las unidades enemigas Afflicted hasta el final de la batalla.`, u.owner);
+            st.rebuild && st.rebuild();
+          });
+          return { ops: [] };
+        });
+        add(/^rejuvenating swarm$/i, "PARAGONS OF PUTRESCENCE", () => ({ ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }));
+      })();
+      (function() {
+        const DGK = "DEATH GUARD", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
+        const nst = (g, p) => g.players[p].nurgle;
+        const pickN = async (g, p, label, el, max) => {
+          const done = [];
+          for (let i = 0; i < max; i++) {
+            const c = el.filter((x) => !done.includes(x));
+            if (!c.length) break;
+            const opts = ["No elegir m\xE1s", ...c.map((x) => x.name + " #" + x.id)];
+            const a = await g.ask("chooseAbilityOption", p, { unit: c[0], ability: label, options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (!(k > 0)) break;
+            done.push(c[k - 1]);
+          }
+          return done;
+        };
+        const bsz = (g) => String(g.battleSize || g.scenario && g.scenario.battleSize || "STRIKE FORCE").toUpperCase();
+        const bysize = (g, a) => bsz(g) === "INCURSION" ? a[0] : bsz(g) === "ONSLAUGHT" ? a[2] : a[1];
+        RULES[norm("Paragons of Putrescence")] = { pending: [], install(game, p) {
+          game.on("startOfBattle", async () => {
+            for (const u of game.units) if (u.owner === p && kwHas(u, DGK, "CHARACTER")) {
+              u.flags.contagionBonusPar = 3;
+              u.flags.contagionBonus = Math.max(u.flags.contagionBonus || 0, 3);
+            }
+            const st = nst(game, p);
+            st && st.refresh && st.refresh();
+          });
+        } };
+        RULES[norm("Contagion Engines")] = { pending: [], install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && /^(FOETID BLOAT-DRONE|FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER|HELBRUTE|MYPHITIC BLIGHT-HAULER)$/i.test(String(x.name).replace(/^.*?:\s*/, "").trim()) || U.alive(x).some((m) => /^(FOETID BLOAT-DRONE|HELBRUTE|MYPHITIC BLIGHT-HAULER)/i.test(m.name || "")))) mkEff(g, p, "Warped and Rusted Animus", u, [{ k: "unit.addKw", kw: "CONTAGION ENGINE" }, { k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], "battle");
+          });
+        } };
+        RULES[norm("Flyblown Host")] = { pending: [], install(game, p) {
+          game.on("declareFormations", async (g) => {
+            const el = g.units.filter((x) => x.owner === p && U.alive(x).length && U.unitHas(x, "PLAGUE MARINES") && ["setup", "battlefield", "reserves"].includes(x.location));
+            const ch = await pickN(g, p, "Verminous Haze", el, 2);
+            for (const t of ch) {
+              mkEff(g, p, "Verminous Haze", t, [{ k: "unit.abil", abil: "INFILTRATORS" }], "battle");
+              await g.notify(`Verminous Haze: ${t.name} obtiene Infiltrators.`, p);
+            }
+          });
+        } };
+        RULES[norm("Virulent Vectorium")] = { pending: [], install(game, p) {
+          const marked = /* @__PURE__ */ new Set();
+          const T = require_terrain();
+          game.on("startOfBattle", async () => {
+            const st = nst(game, p);
+            if (!st) return;
+            st.extra.push({ pred: (t) => {
+              const sc = game.scenario;
+              return (sc.objectives || []).some((o) => marked.has(o) && o.controller === p && U.alive(t).some((m) => T.inRange(m, o, sc)));
+            } });
+          });
+          game.on("endOfCommand", async (g, who) => {
+            if (who !== p) return;
+            const sc = g.scenario, my = own(g, p).filter((u) => U.unitHas(u, DGK));
+            for (const o of sc.objectives || []) if (o.controller === p && my.some((u) => U.alive(u).some((m) => T.inRange(m, o, sc)))) {
+              o.secured = p;
+              marked.add(o);
+              await g.notify(`Worldblight: el marcador de objetivo ${o.id || ""} queda asegurado; las unidades enemigas a su alcance est\xE1n Afflicted mientras lo controles.`, p);
+            }
+            const st = nst(g, p);
+            st && st.refresh && st.refresh();
+          });
+        } };
+        RULES[norm("Mortarions Hammer")] = { pending: [], install(game, p) {
+          const G2 = require_geom();
+          let eff = [];
+          game.on("startOfRound", async (g) => {
+            eff.forEach((u) => {
+              delete u.flags.afflictedForced;
+            });
+            eff = [];
+            const mine = own(g, p).flatMap((u) => U.alive(u));
+            const el = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !U.alive(e).some((t) => mine.some((m) => G2.hdist(m, t) <= 12 + 1e-9)));
+            const n = bysize(g, [1, 2, 3]);
+            const ch = await pickN(g, p, "Miasmic Bombardment", el, n);
+            for (const t of ch) {
+              t.flags.afflictedForced = true;
+              eff.push(t);
+              await g.notify(`Miasmic Bombardment: ${t.name} est\xE1 Afflicted hasta el final de la ronda.`, p);
+            }
+            const st = nst(g, p);
+            st && st.refresh && st.refresh();
+          });
+          game.on("endOfRound", async (g) => {
+            eff.forEach((u) => {
+              delete u.flags.afflictedForced;
+            });
+            eff = [];
+            const st = nst(g, p);
+            st && st.refresh && st.refresh();
+          });
+        } };
+        RULES[norm("Champions of Contagion")] = { pending: [], install(game, p) {
+          game.on("startOfRound", async (g) => {
+            const st = nst(g, p);
+            if (!st || !st.plague) return;
+            const opts = ["Skullsquirm Blight", "Rattlejoint Ague", "Scabrous Soulrot"];
+            const c = await g.ask("selectPlague", p, { options: opts }, () => st.plague);
+            if (opts.includes(c) && c !== st.plague) {
+              st.plague = c;
+              await g.notify(`Manifold Maladies: nueva Plaga ${c}.`, p);
+              st.rebuild && st.rebuild();
+            }
+          });
+        } };
+        RULES[norm("Tallyband Summoners")] = { pending: [], install(game, p) {
+          const G2 = require_geom();
+          const near = (a, b) => U.alive(a).some((m) => U.alive(b).some((t) => G2.hdist(m, t) <= 7 + 1e-9));
+          const sync = () => {
+            const mine = own(game, p);
+            for (const u of mine) {
+              const pl = U.unitHas(u, "PLAGUE LEGIONS"), dg = U.unitHas(u, DGK);
+              if (pl) u.flags.nurglesGift = mine.some((x) => x !== u && U.unitHas(x, DGK) && near(u, x));
+              if (dg) u.flags.contagionBonus = Math.max(u.flags.contagionBonusBase || 0, mine.some((x) => U.unitHas(x, "PLAGUE LEGIONS") && near(u, x)) ? 3 : 0);
+              const bs = u.flags.contagionBonusPar || 0;
+              if (dg) u.flags.contagionBonus = Math.max(u.flags.contagionBonus || 0, bs);
+            }
+            const st = nst(game, p);
+            st && st.refresh && st.refresh();
+          };
+          for (const ev of ["startOfBattle", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp"]) game.on(ev, async () => sync());
+        } };
+        RULES[norm("Shamblerot Vectorium")] = { pending: [], install(game, p) {
+          const R = require_roster();
+          const rounds = () => bysize(game, [[2, 3], [2, 3, 4], [2, 3, 4, 5]]);
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p || !rounds().includes(g.round)) return;
+            let nu;
+            try {
+              nu = R.makeUnit(R.loadDB(), "POXWALKERS", { owner: p, count: 10 });
+            } catch (e) {
+              return;
+            }
+            nu.location = "reserves";
+            nu.models.forEach((m) => {
+              m.onBattlefield = false;
+            });
+            g.units.push(nu);
+            mkEff(g, p, "Numberless Horde", nu, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
+            await g.notify(`Numberless Horde: se a\xF1ade una unidad de 10 POXWALKERS a tus Reservas estrat\xE9gicas.`, p);
+          });
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units) if (u.owner === p && U.unitHas(u, "POXWALKERS")) mkEff(g, p, "Numberless Horde", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
+          });
+        } };
+        RULES[norm("Death Lords Chosen")] = { pending: [], install(game, p) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who === p) return;
+            const st = nst(g, p);
+            if (!st) return;
+            for (const u of g.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length && x._affl)) {
+              const base = g.dice.twoD6();
+              const half = U.alive(u).length * 2 < (u.startingStrength || U.alive(u).length);
+              const r = base - (half ? 1 : 0);
+              await g.notify(`Deadly Vectors: ${u.name} (Afflicted) tira 2D6 = ${base}${half ? " \u22121 (por debajo de la mitad)" : ""} = ${r}${r <= 6 ? " \u2192 sufre D3 heridas mortales" : ""}.`, p);
+              if (r <= 6) {
+                const n = g.dice.expr("D3");
+                A.mortalWounds(g.ctx(), u, n);
+              }
+            }
+          });
+        } };
+      })();
       function install(game) {
         if (game._detInstalled) return;
         game._detInstalled = true;
@@ -190143,7 +190739,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
         }
       } catch (e) {
       }
-      module.exports = { mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements };
+      module.exports = { mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
     }
   });
 
@@ -190376,7 +190972,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
                 });
               };
               for (const m of ms) if (base && m.prof.T != null) set(m, "T", m.prof.T - 1);
-              const has = (n) => all || st.plague === n;
+              const has = (n) => all || st.plague === n || st.bonus && st.bonus.has(n) || (st.hostSrc || []).some((h) => h.plague === n && U.alive(h.src).length && h.src.location === "battlefield" && U.alive(h.src).some((s) => U.alive(u).some((t) => G.hdist(s, t) <= rangeFor(s) + 1e-9)));
               if (has("Rattlejoint Ague")) {
                 for (const m of ms) if (m.prof.Sv != null) set(m, "Sv", m.prof.Sv + 1);
               }
@@ -190402,7 +190998,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
               u._affl = base;
             };
             const refresh = () => {
-              const src = game.units.filter((x) => x.owner === p && x.location === "battlefield").flatMap((x) => U.alive(x).filter((m) => U.unitKeywords(x).has("DEATH GUARD")));
+              const src = game.units.filter((x) => x.owner === p && x.location === "battlefield").flatMap((x) => U.alive(x).filter((m) => U.unitKeywords(x).has("DEATH GUARD") || x.flags.nurglesGift));
               for (const u of game.units) {
                 if (u.owner === p) continue;
                 const onf = u.location === "battlefield" && U.alive(u).length > 0, all = onf && !!u.flags.allPlagues;
@@ -190413,6 +191009,11 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
                 if (want && !has) doAffl(u, wantBase, all);
                 else if (!want && has) undoAffl(u);
               }
+            };
+            st.bonus = /* @__PURE__ */ new Set();
+            st.rebuild = () => {
+              for (const u of [...st.applied.keys()]) undoAffl(u);
+              refresh();
             };
             st.refresh = refresh;
             st.range = range;
@@ -193151,6 +193752,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
               }
             }
             if (!r.success) await this.trigger("battleShockFailed", u);
+            else await this.trigger("battleShockPassed", u);
             if (r.success && wasShocked.get(u)) u.battleShocked = false;
             await this.notify(`${u.name}: tirada de battle-shock ${r.roll ?? "(autom\xE1tica)"} \u2192 ${r.success ? "superada" : "fallada; la unidad est\xE1 en battle-shock"}.`, p);
           }
@@ -193730,7 +194332,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
             return null;
           }
           {
-            const dmin = u.flags.ingressMinDist || 8;
+            const dmin = u.flags.ingressMinDistFn ? u.flags.ingressMinDistFn(m) : u.flags.ingressMinDist || 8;
             if (enemy.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= dmin))) return `Debe quedar a m\xE1s de ${dmin}" de todos los enemigos`;
           }
           if (this.round + (u.flags.roundPlus1 ? 1 : 0) < 3 && !deep && !u.flags.outflank) {
