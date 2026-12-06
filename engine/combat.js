@@ -187,7 +187,6 @@ P.shootingTypes = function (u) {
 // Shoot completo (04): selección de armas, objetivos, resolución
 P.shoot = async function (u, kind, opts = {}) {
   if (u.flags.shootOnly && !opts.onlyTarget) opts = Object.assign({}, opts, { onlyTarget: u.flags.shootOnly });   // p.ej. Guerrilla Adepts
-  this.tf(u).shot = true;                                                             // para elegibilidad excluyente (shoot O charge)
   const p = u.owner, env = this.env(); const entries = []; const startCount = new Map(); const selected = [];
   // 04.01 seleccionar armas
   for (const m of U.alive(u).filter(m => !opts.only || opts.only.includes(m))) {
@@ -220,6 +219,7 @@ P.shoot = async function (u, kind, opts = {}) {
   const hazardous = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC'))).length;
   for (const e of entries) if (hasAb(e.weapon, 'ONE SHOT')) e.weapon.oneShotUsed = true; // 24.26
   const res = await this.resolveEntries(u, entries, { kind, ...opts });
+  if (entries.length) this.tf(u).shot = true;                                         // 04.03.04: si ningún modelo hace ataques, la unidad NO ha disparado
   const hazardousNow = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC'))).length;
   if (hazardousNow) { const h = A.hazardRolls(this.ctx(), u, hazardousNow); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.shootOnDeath(u);

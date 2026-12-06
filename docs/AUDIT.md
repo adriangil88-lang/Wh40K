@@ -54,3 +54,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
   - CORREGIDO FAQ 03.03: la coherencia debe ser un único grupo contiguo (antes dos grupos separados a ≤9″ pasaban); unit.js inCoherency.
   - LIMITACIÓN: regainCoherency elige automáticamente qué modelos retirar (el jugador debería elegir).
 - Pendiente: líneas 2420–3219 (resto de subapartados) y FAQ/erratas sueltas.
+- **Subapartados 03.02, 04.01–04.03, 05.02–05.04, 07–09, 11.02.01, 12.04.01 (líneas 2420–2860)** — conformes: set-up fallido (unidad no seleccionada), grandes modelos, Hunter profiles, identical attacks, splitting melee, pass en la fase de lucha cuando todas las elegibles están a >5″, battle-shock sin duplicar tirada, Out of Phase, definiciones de ronda/turno/fase, Fight on Death (modelos presentes a todos los efectos).
+  - CORREGIDO 04.03.04: una unidad que fue seleccionada para disparar pero no hizo ningún ataque NO cuenta como que ha disparado (tf.shot solo si hubo ataques).
+  - CORREGIDO 19.02/05.02.01: contra una unidad adjunta se usa la mayor T entre los modelos *bodyguard* vivos (antes, la mayor de todos los modelos, incluidos líderes).
+  - NO AUDITADO A FONDO: límites de modificación de características (Sv nunca 1+, Ld entre 4+ y 9+, T≥1, AP≤0…): el motor aplica los modificadores sobre la tirada, no sobre la característica; revisar en la fase de pulido.

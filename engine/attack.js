@@ -101,7 +101,8 @@ async function showTable(ctx, title, rows, player) { if (!ctx.game || ctx.game.s
 const reqStr = n => n <= 2 ? '2+' : n > 6 ? '6 (solo natural)' : n + '+';
 async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   const dice = ctx.dice, attOwner = attacks.length ? (attacks[0].attackerOwner ?? 1 - target.owner) : 1 - target.owner;
-  const Tdef = opts.T ?? Math.max(...U.alive(target).map(m => (m.mods && m.mods.supportWeapon && U.alive(target).length > 1) ? m.mods.supportWeapon : ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T)));   // Support Weapon: con otros modelos en la unidad, ese modelo tiene T3 mientras se resuelve el ataque
+  const tPool = (() => { const al = U.alive(target); if (!(target.attached && target.components)) return al; const bg = target.components.find(c => c.role === 'bodyguard'); const bm = bg ? al.filter(m => bg.models.includes(m)) : []; return bm.length ? bm : al; })();   // 19.02/05.02.01: unidad adjunta → mayor T entre los modelos bodyguard vivos
+  const Tdef = opts.T ?? Math.max(...tPool.map(m => (m.mods && m.mods.supportWeapon && U.alive(target).length > 1) ? m.mods.supportWeapon : ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T)));   // Support Weapon: con otros modelos en la unidad, ese modelo tiene T3 mientras se resuelve el ataque
   const out = { hits: 0, wounds: 0, saved: 0, damaged: 0, mortal: 0, devMortal: 0 };
   // 1. HIT ROLLS (simultáneas)
   { const by = new Map(); for (const a of attacks) { const k = a.autoHit ? 'auto' : `${a.skill}|${clampMod(a.hitMod)}|${a.critHit || 6}`; const r = by.get(k) || { n: 0, a }; r.n++; by.set(k, r); }

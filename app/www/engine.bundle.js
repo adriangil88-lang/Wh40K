@@ -546,7 +546,14 @@ ${rows.join("\n")}`, player);
       var reqStr = (n) => n <= 2 ? "2+" : n > 6 ? "6 (solo natural)" : n + "+";
       async function resolveAttackDice(ctx, attacks, target, opts = {}) {
         const dice = ctx.dice, attOwner = attacks.length ? attacks[0].attackerOwner ?? 1 - target.owner : 1 - target.owner;
-        const Tdef = opts.T ?? Math.max(...U.alive(target).map((m) => m.mods && m.mods.supportWeapon && U.alive(target).length > 1 ? m.mods.supportWeapon : (m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T));
+        const tPool = (() => {
+          const al = U.alive(target);
+          if (!(target.attached && target.components)) return al;
+          const bg = target.components.find((c) => c.role === "bodyguard");
+          const bm = bg ? al.filter((m) => bg.models.includes(m)) : [];
+          return bm.length ? bm : al;
+        })();
+        const Tdef = opts.T ?? Math.max(...tPool.map((m) => m.mods && m.mods.supportWeapon && U.alive(target).length > 1 ? m.mods.supportWeapon : (m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T));
         const out = { hits: 0, wounds: 0, saved: 0, damaged: 0, mortal: 0, devMortal: 0 };
         {
           const by = /* @__PURE__ */ new Map();
@@ -43790,7 +43797,6 @@ Change first paragraph to:
       };
       P.shoot = async function(u, kind, opts = {}) {
         if (u.flags.shootOnly && !opts.onlyTarget) opts = Object.assign({}, opts, { onlyTarget: u.flags.shootOnly });
-        this.tf(u).shot = true;
         const p = u.owner, env = this.env();
         const entries = [];
         const startCount = /* @__PURE__ */ new Map();
@@ -43831,6 +43837,7 @@ Change first paragraph to:
         const hazardous = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC")).length;
         for (const e of entries) if (hasAb(e.weapon, "ONE SHOT")) e.weapon.oneShotUsed = true;
         const res = await this.resolveEntries(u, entries, { kind, ...opts });
+        if (entries.length) this.tf(u).shot = true;
         const hazardousNow = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC")).length;
         if (hazardousNow) {
           const h = A.hazardRolls(this.ctx(), u, hazardousNow);
