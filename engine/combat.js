@@ -230,9 +230,10 @@ P.shoot = async function (u, kind, opts = {}) {
   return res;
 };
 // 15.09 Snap shooting (Fire Overwatch)
-P.snapShoot = async function (u, p) {
+P.snapShoot = async function (u, p, opts) {
   if (u.flags.noSnap) { await this.notify(`${u.name} no puede hacer Snap shooting (efecto psíquico).`, p); return true; }
   const eligible = this.enemies(p).filter(t => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
+  if (opts && opts.onlyTarget) { const k = eligible.indexOf(opts.onlyTarget); if (k < 0) { await this.notify(`${u.name}: ${opts.onlyTarget.name} no es un objetivo válido para snap shooting.`, p); return true; } eligible.splice(0, eligible.length, opts.onlyTarget); }
   if (!eligible.length) return true;
   const target = await this.ask('selectSnapTarget', p, { unit: u, options: eligible }, () => eligible[0]);
   const env = this.env();

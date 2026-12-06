@@ -104,6 +104,7 @@ var WH40K = (() => {
       }
       var bsHooks = [];
       function battleShockRoll(u, dice, extra = 0) {
+        if (u.flags && u.flags.bsAuto) return { roll: 12, success: true, auto: true };
         const hs = bsHooks.filter((h) => h.game.units.includes(u));
         let roll = dice.twoD6() + extra;
         roll += hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0);
@@ -1404,6 +1405,7 @@ ${rows.join("\n")}`, player);
         if (c.wAbil && !(w && require_weapons().has(w, c.wAbil).length)) return false;
         if (c.wName && !(w && String(w.name || "").toLowerCase().includes(c.wName))) return false;
         if (c.noWAbil && w && require_weapons().has(w, c.noWAbil).length) return false;
+        if (c.embKw && !(attacker && (attacker.embarked || []).some((e) => U.unitKeywords(e).has(c.embKw)))) return false;
         if (c.embarkedSelf && !(attacker && (attacker.embarked || []).length)) return false;
         if (c.notWep && w && c.notWep.test(String(w.name || ""))) return false;
         if (c.tgtObjNotMine && !(attacker && (game.scenario.objectives || []).some((o) => o.controller !== attacker.owner && U.alive(target).some((m) => T.inRange(m, o, game.scenario))))) return false;
@@ -3686,6 +3688,32 @@ ${rows.join("\n")}`, player);
               }
             }
           }
+          if (op.k === "snapReact") {
+            const at = eff.ctx && eff.ctx.attacker;
+            if (!at || !U.alive(at).length) await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);
+            else {
+              await game.notify(`${u.name} dispara con snap shooting, solo contra ${at.name}.`, p);
+              await game.snapShoot(u, p, { onlyTarget: at });
+            }
+          }
+          if (op.k === "dakkastorm") {
+            const W = require_weapons(), wps = U.alive(u).flatMap((m) => m.weapons || []);
+            const hit = [...u.flags.hitUnits || []].filter((t) => t.owner !== p && U.alive(t).length && [...u.flags.hitWeps && u.flags.hitWeps.get(t) || []].some((n) => {
+              const w = wps.find((x) => String(x.name || "") === n);
+              return !(w && W.has(w, "INDIRECT FIRE").length);
+            }));
+            if (!hit.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga recibi\xF3 impactos v\xE1lidos (sin Indirect Fire).`, p);
+            else {
+              const t0 = hit.length === 1 ? hit[0] : await game.ask("selectSnapTarget", p, { unit: u, options: hit, reason: eff.stratagem }, () => hit[0]);
+              const t = hit.includes(t0) ? t0 : hit[0];
+              for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && (U.unitKeywords(y).has("SPEED FREEKS") || U.unitKeywords(y).has("TRUKK")))) {
+                const e2 = { ops: [{ k: "atk.mod", scope: "all", stat: "s", n: op.n, cond: { unitIs: t } }], target: x, player: p, stratagem: eff.stratagem, undo: [], duration: "phase", turn: game.turn };
+                (game.activeEffects ||= []).push(e2);
+                applyOps(game, e2);
+              }
+              await game.notify(`${eff.stratagem}: las unidades SPEED FREEKS / TRUKK suman +${op.n} a la Fuerza de sus ataques contra ${t.name} hasta el final de la fase.`, p);
+            }
+          }
           if (op.k === "doctrine.select") {
             const c = await game.ask("selectDoctrine", p, { unit: u, options: op.options, reason: eff.stratagem }, () => op.options[0]);
             eff.doctrine = op.options.includes(c) ? c : op.options[0];
@@ -4248,6 +4276,9 @@ ${rows.join("\n")}`, player);
       add(/^select one enemy unit \[?visible\]? to your unit\.?$/i, () => [{ k: "select", who: "enemy", visible: true }]);
       add(/^until the end of the phase, each time a \[?death guard\]? unit from your army selects that enemy unit as the target of any ranged attacks, you can re-roll the dice to determine how many attacks a weapon equipped by a model in that unit makes\.?$/i, () => [{ k: "rrAttackCount" }]);
       add(/^your unit shoots using normal shooting, but while doing so your unit can only target that enemy unit\.?$/i, () => [{ k: "shootReact", needVisible: false }]);
+      add(/^your unit shoots using snap shooting, but while doing so your unit can only target that enemy unit\.?$/i, () => [{ k: "snapReact" }]);
+      add(/^select one enemy unit hit by one or more of those attacks \(excluding attacks made with \[?indirect fire\]? weapons\)\.?$/i, () => [{ k: "dakkastorm", n: 2 }]);
+      add(/^until the end of the phase, each time a model in a \[?speed freeks\]? or \[?trukk\]? unit from your army makes an attack that targets that unit, improve the strength characteristic of that attack by 2\.?$/i, () => [{ k: "noop" }]);
       add(/^it cannot \[?embark\]? within a \[?transport\]? at the end of this move if it \[?disembarked\]? from a \[?transport\]? this turn\.?$/i, () => [{ k: "noEmbarkIfDisembarked" }]);
       add(/^if your unit is not within \[?engagement range\]? of one or more enemy units, it can make a \[?normal\]? move of up to (\d+)["”], or up to (\d+)["”] if it is a \[?mounted\]? unit; otherwise, your unit can make a \[?fall back move\]?\.?$/i, (m) => [{ k: "move", type: "normal", dist: m[1], alt: { kw: ["MOUNTED"], dist: m[2] }, unengaged: true }, { k: "move", type: "fallback", dist: "M", engagedOnly: true }]);
       add(/^provided your unit is not within \[?engagement range\]? of one or more enemy units and every model in your unit is within (\d+)["”] of an \[?([A-Z][A-Z ]*?) transport\]? from your army, it can \[?embark\]? within that \[?transport\]?\.?$/i, (m) => [{ k: "embark", dist: +m[1], tkw: m[2].toUpperCase(), noEngaged: true }]);
@@ -11731,7 +11762,7 @@ This unit's melee attacks have [Lance].`,
       RULES[norm("Rad-Zone Corps")] = {
         install(game, p) {
           const opp = 1 - p;
-          const A = require_attack();
+          const A2 = require_attack();
           const inZone = (g) => g.units.filter((f) => f.owner === opp && f.location === "battlefield" && U.alive(f).length && g.unitWithin && g.unitWithin(U.alive(f), g.areaPred("zone", opp)));
           game.on("startOfRound", async (g) => {
             if (g.round !== 1) return;
@@ -11751,7 +11782,7 @@ This unit's melee attacks have [Lance].`,
               if (r >= need) {
                 const n = g.dice.expr("D3");
                 await g.notify(`${t.name} sufre ${n} heridas mortales.`, p);
-                A.mortalWounds(g.ctx(), t, n);
+                A2.mortalWounds(g.ctx(), t, n);
               }
             }
           });
@@ -11762,7 +11793,7 @@ This unit's melee attacks have [Lance].`,
               await g.notify(`Fallout sobre ${t.name}: ${r} (necesita 3+).`, p);
               if (r < 3) continue;
               await g.notify(`${t.name} sufre 1 herida mortal y debe hacer un test de Battle-shock.`, p);
-              A.mortalWounds(g.ctx(), t, 1);
+              A2.mortalWounds(g.ctx(), t, 1);
               if (!U.alive(t).length) continue;
               const bs = U.battleShockRoll(t, g.dice);
               await g.notify(`${t.name}: test de Battle-shock ${bs.roll} \u2192 ${bs.success ? "superado" : "fallado"}.`, p);
@@ -11792,12 +11823,12 @@ This unit's melee attacks have [Lance].`,
             const all = g.scenario.objectives || [];
             if (all.length < 2) return;
             const a = await g.ask("selectObjective", p, { options: all, reason: "Dauntless Defenders: primera fundaci\xF3n" }, () => all[0]);
-            const A = all.includes(a) ? a : all[0];
-            const rest = all.filter((o) => o !== A);
+            const A2 = all.includes(a) ? a : all[0];
+            const rest = all.filter((o) => o !== A2);
             const b = await g.ask("selectObjective", p, { options: rest, reason: "Dauntless Defenders: segunda fundaci\xF3n" }, () => rest[0]);
             const B = rest.includes(b) ? b : rest[0];
-            st.objs = [A, B];
-            await g.notify(`Dauntless Defenders: tus fundaciones est\xE1n en ${A.id ?? "objetivo"} y ${B.id ?? "objetivo"}; las unidades IMPERIAL KNIGHTS sobre la l\xEDnea defensiva ganan Against the Horde.`, p);
+            st.objs = [A2, B];
+            await g.notify(`Dauntless Defenders: tus fundaciones est\xE1n en ${A2.id ?? "objetivo"} y ${B.id ?? "objetivo"}; las unidades IMPERIAL KNIGHTS sobre la l\xEDnea defensiva ganan Against the Horde.`, p);
           });
           const go = async (g, u, who) => {
             if (who !== p || u.owner !== p || !st.objs) return;
@@ -11813,7 +11844,7 @@ This unit's melee attacks have [Lance].`,
         RULES[norm(name)] = {
           install(game, p) {
             const opp = 1 - p;
-            const G = require_geom();
+            const G2 = require_geom();
             const st = game.players[p].areaFx = { nml: false, oppZone: false };
             const objsIn = (pred) => (game.scenario.objectives || []).filter((o) => pred(o.y, o.x));
             const half = (pred) => {
@@ -11888,8 +11919,8 @@ This unit's melee attacks have [Lance].`,
       };
       RULES[norm("Questor Forgepact")] = {
         install(game, p) {
-          const G = require_geom();
-          const nearIK = (g, a) => g.units.some((k) => k !== a && k.owner === p && k.location === "battlefield" && U.alive(k).length && U.unitKeywords(k).has("IMPERIAL KNIGHTS") && U.alive(k).some((km) => U.alive(a).some((am) => G.hdist(km, am) <= 6 + 1e-9)));
+          const G2 = require_geom();
+          const nearIK = (g, a) => g.units.some((k) => k !== a && k.owner === p && k.location === "battlefield" && U.alive(k).length && U.unitKeywords(k).has("IMPERIAL KNIGHTS") && U.alive(k).some((km) => U.alive(a).some((am) => G2.hdist(km, am) <= 6 + 1e-9)));
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ADEPTUS MECHANICUS")))
               mkEff(g, p, "Assisted Targeting", u, [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1, cond: { fn: (gg, a) => nearIK(gg, a) } }, { k: "atk.abil", scope: "ranged", abil: "HEAVY", cond: { fn: (gg, a) => nearIK(gg, a) } }], "battle");
@@ -11899,7 +11930,7 @@ This unit's melee attacks have [Lance].`,
             const picked = /* @__PURE__ */ new Set();
             for (const tp of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length)) for (const tm of U.alive(tp).filter((m) => (m.keywords || []).includes("TECH-PRIEST") || U.unitKeywords(tp).has("TECH-PRIEST"))) {
               const cands = [];
-              for (const k of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.unitKeywords(x).has("IMPERIAL KNIGHTS"))) for (const km of U.alive(k)) if (!picked.has(km) && km.wounds < km.prof.W && G.hdist(tm, km) <= 3 + 1e-9) cands.push({ k, km });
+              for (const k of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.unitKeywords(x).has("IMPERIAL KNIGHTS"))) for (const km of U.alive(k)) if (!picked.has(km) && km.wounds < km.prof.W && G2.hdist(tm, km) <= 3 + 1e-9) cands.push({ k, km });
               if (!cands.length) continue;
               const c = await g.ask("selectModel", p, { group: { models: cands.map((x) => x.km) }, reason: "Sacristan Pledge" }, () => cands[0].km);
               const tgt = cands.find((x) => x.km === c) || cands[0];
@@ -11914,7 +11945,7 @@ This unit's melee attacks have [Lance].`,
       RULES[norm("Armoured Infantry")] = {
         install(game, p) {
           game.players[p].orderExt = { kws: ["SQUADRON"], orders: ["On My Signal"] };
-          const G = require_geom();
+          const G2 = require_geom();
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p)) {
               const k = U.unitKeywords(u);
@@ -11924,7 +11955,7 @@ This unit's melee attacks have [Lance].`,
           });
           game.on("unitMoved", async (g, e, type) => {
             if (e.owner === p || !["normal", "advance"].includes(type)) return;
-            for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.onMySignal && x.flags.signalTurn !== g.turn && U.alive(x).some((m) => U.alive(e).some((em) => G.hdist(m, em) <= 8 + 1e-9)))) {
+            for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.onMySignal && x.flags.signalTurn !== g.turn && U.alive(x).some((m) => U.alive(e).some((em) => G2.hdist(m, em) <= 8 + 1e-9)))) {
               const yes = await g.ask("useOnMySignal", p, { unit: u, enemy: e }, () => false);
               if (!yes) continue;
               u.flags.signalTurn = g.turn;
@@ -11971,7 +12002,7 @@ This unit's melee attacks have [Lance].`,
       };
       RULES[norm("Subterranean Assault")] = {
         install(game, p) {
-          const G = require_geom();
+          const G2 = require_geom();
           const st = game.players[p].tunnels = [];
           const enemies = (g) => g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length);
           game.on("startOfBattle", async (g) => {
@@ -11984,7 +12015,7 @@ This unit's melee attacks have [Lance].`,
           game.on("unitSetUp", async (g, u, who) => {
             if (who !== p || u.owner !== p || !U.unitKeywords(u).has("BURROWER") || u.flags.tunnelPlaced === g.turn + ":" + g.round) return;
             u.flags.tunnelPlaced = g.turn + ":" + g.round;
-            const okPt = (x, y) => U.alive(u).some((m) => G.hdist(m, { x, y, r: 0 }) <= 1 + 1e-9) && enemies(g).every((e) => U.alive(e).every((m) => G.hdist(m, { x, y, r: 0 }) > 3 + 1e-9));
+            const okPt = (x, y) => U.alive(u).some((m) => G2.hdist(m, { x, y, r: 0 }) <= 1 + 1e-9) && enemies(g).every((e) => U.alive(e).every((m) => G2.hdist(m, { x, y, r: 0 }) > 3 + 1e-9));
             let pt = await g.ask("placeTunnelMarker", p, { unit: u }, () => null);
             if (!pt || !okPt(pt.x, pt.y)) {
               pt = null;
@@ -12006,8 +12037,8 @@ This unit's melee attacks have [Lance].`,
             const use = await g.ask("useTunnelIngress", p, { unit: u, markers: st.length }, () => false);
             if (!use) return;
             opts.each = (m) => {
-              if (!st.some((t) => G.hdist(m, { x: t.x, y: t.y, r: 0 }) + m.r * 2 <= 9 + 1e-9 || Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9)) return 'Debe quedar entera a 9" o menos de un Tunnel Marker';
-              if (enemies(g).some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 6 + 1e-9))) return 'Debe quedar a m\xE1s de 6" de todos los enemigos';
+              if (!st.some((t) => G2.hdist(m, { x: t.x, y: t.y, r: 0 }) + m.r * 2 <= 9 + 1e-9 || Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9)) return 'Debe quedar entera a 9" o menos de un Tunnel Marker';
+              if (enemies(g).some((e) => U.alive(e).some((o) => G2.hdist(m, o) <= 6 + 1e-9))) return 'Debe quedar a m\xE1s de 6" de todos los enemigos';
               return null;
             };
           });
@@ -12015,7 +12046,7 @@ This unit's melee attacks have [Lance].`,
             if (e.owner === p || U.unitHas(e, "AIRCRAFT")) return;
             for (let i = st.length - 1; i >= 0; i--) {
               const t = st[i];
-              if (U.alive(e).some((m) => G.hdist(m, { x: t.x, y: t.y, r: 0 }) <= 3 + 1e-9)) {
+              if (U.alive(e).some((m) => G2.hdist(m, { x: t.x, y: t.y, r: 0 }) <= 3 + 1e-9)) {
                 st.splice(i, 1);
                 await g.notify('Un Tunnel Marker es eliminado por un enemigo a 3" o menos.', p);
               }
@@ -12099,11 +12130,11 @@ This unit's melee attacks have [Lance].`,
       };
       RULES[norm("Brood Brother Auxilia")] = {
         install(game, p) {
-          const G = require_geom(), T = require_terrain();
+          const G2 = require_geom(), T = require_terrain();
           let live = [];
           game.on("unitSelectedToShoot", async (g, u, who) => {
             if (who !== p || u.owner !== p || !U.unitKeywords(u).has("ASTRA MILITARUM")) return;
-            const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => U.alive(u).some((m) => G.hdist(m, em) <= 18 + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
+            const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => U.alive(u).some((m) => G2.hdist(m, em) <= 18 + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
             if (!foes.length) return;
             const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Integrated Tactics (opcional)", optional: true }, () => null);
             if (!c || !foes.includes(c)) return;
@@ -12170,7 +12201,7 @@ This unit's melee attacks have [Lance].`,
       function reconRule(name, label, eligible) {
         RULES[norm(name)] = {
           install(game, p) {
-            const G = require_geom(), T = require_terrain();
+            const G2 = require_geom(), T = require_terrain();
             let effs = [];
             game.on("startOfShooting", async (g, who) => {
               if (who !== p) return;
@@ -12178,7 +12209,7 @@ This unit's melee attacks have [Lance].`,
               effs = [];
               const marked = /* @__PURE__ */ new Set();
               for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && eligible(x))) {
-                const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !marked.has(e) && U.alive(e).some((em) => U.alive(u).some((m) => G.hdist(m, em) <= 12 + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
+                const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !marked.has(e) && U.alive(e).some((em) => U.alive(u).some((m) => G2.hdist(m, em) <= 12 + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
                 if (!foes.length) continue;
                 const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: `${name}: ${u.name} marca una unidad (${label})`, optional: true }, () => foes[0]);
                 if (!c || !foes.includes(c)) continue;
@@ -12255,8 +12286,8 @@ This unit's melee attacks have [Lance].`,
       };
       RULES[norm("Null Maiden Vigil")] = {
         install(game, p) {
-          const G = require_geom();
-          const near = (g, u) => g.units.some((a) => a.owner === p && a.location === "battlefield" && U.alive(a).length && U.unitKeywords(a).has("ANATHEMA PSYKANA") && U.alive(a).some((am) => U.alive(u).some((m) => G.hdist(am, m) <= 12 + 1e-9)));
+          const G2 = require_geom();
+          const near = (g, u) => g.units.some((a) => a.owner === p && a.location === "battlefield" && U.alive(a).length && U.unitKeywords(a).has("ANATHEMA PSYKANA") && U.alive(a).some((am) => U.alive(u).some((m) => G2.hdist(am, m) <= 12 + 1e-9)));
           (game.bsExtraFns ||= []).push((act) => act === p ? [] : game.units.filter((u) => u.owner === act && u.location === "battlefield" && U.alive(u).length && (U.unitKeywords(u).has("PSYKER") || U.strengthState(u).belowStart) && near(game, u)));
           (game.bsModFns ||= []).push((u, act) => act !== p && u.owner === act && U.strengthState(u).belowHalf && near(game, u) ? -1 : 0);
         }
@@ -12303,7 +12334,7 @@ This unit's melee attacks have [Lance].`,
             if (!await g.ask("useUnitAbility", p, { unit: u, ability: "Turbo Boostas", text: `Turbo Boostas: \xBF${u.name} usa su turbo? (sin tirada de avance; M 24" en l\xEDnea recta; ASSAULT hasta fin de turno; no puede declarar cargas)` }, () => true)) return;
             g.tf(u).turbo = true;
             await g.notify(`Turbo Boostas: ${u.name} usa su turbo (M 24", una sola l\xEDnea recta; no puede declarar una carga este turno).`, p);
-            mkEff(g, p, "Turbo Boostas", u, [{ k: "unit.flag", flag: "noAdvRoll", val: true }, { k: "unit.stat", stat: "M", set: 24 }], "phase");
+            mkEff(g, p, "Turbo Boostas", u, [{ k: "unit.flag", flag: "noAdvRoll", val: true }, { k: "unit.stat", stat: "M", set: 24 }].concat(u.enhancement && /kustom shokk box/i.test(u.enhancement.name) ? [{ k: "unit.moveThrough" }] : []), "phase");
             mkEff(g, p, "Turbo Boostas", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "unit.noCharge" }], "turn");
           });
         }
@@ -12768,10 +12799,10 @@ This unit's melee attacks have [Lance].`,
         run();
       };
       RULES[norm("Talons of the Emperor")] = { install(game, p) {
-        const G = require_geom();
+        const G2 = require_geom();
         const live = /* @__PURE__ */ new Map();
         const alive = (x) => x.location === "battlefield" && U.alive(x).length;
-        const nearPsy = (u) => game.units.some((a) => a.owner === p && alive(a) && U.unitKeywords(a).has("ANATHEMA PSYKANA") && U.alive(a).some((am) => U.alive(u).some((m) => G.hdist(am, m) <= 6 + 1e-9)));
+        const nearPsy = (u) => game.units.some((a) => a.owner === p && alive(a) && U.unitKeywords(a).has("ANATHEMA PSYKANA") && U.alive(a).some((am) => U.alive(u).some((m) => G2.hdist(am, m) <= 6 + 1e-9)));
         game.on("startOfBattle", async (g) => {
           for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ANATHEMA PSYKANA"))) mkEff(g, p, "Deadly Unity", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, a) => gg.units.some((c) => c !== a && c.owner === p && alive(c) && U.unitKeywords(c).has("ADEPTUS CUSTODES") && !U.unitKeywords(c).has("ANATHEMA PSYKANA") && gg.unitDist(a, c) <= 6 + 1e-9) } }], "battle");
         });
@@ -12925,12 +12956,12 @@ This unit's melee attacks have [Lance].`,
       RULES[norm("Sanctic Spearhead")] = advSix("Mailed Fist", (u) => kwHas(u, "GREY KNIGHTS", "VEHICLE"), (g, u) => mkEff(g, u.owner, "Mailed Fist (ASSAULT)", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], "turn"));
       RULES[norm("Hearthband")] = { install(game, p) {
         const elite = (u) => /^(KAHL|EINHYR HEARTHGUARD|UTHAR THE DESTINED)\b/i.test(u.name) || kwHas(u, "KAHL") || kwHas(u, "EINHYR HEARTHGUARD") || kwHas(u, "UTHAR THE DESTINED");
-        const G = require_geom();
+        const G2 = require_geom();
         const okT = (g, a, m, t) => {
           if (!t) return false;
           if (g.engagedWith && g.engagedWith(a).includes(t)) return true;
           if (!m) return false;
-          const dist = (u2) => Math.min(...U.alive(u2).map((x) => G.hdist(m, x)));
+          const dist = (u2) => Math.min(...U.alive(u2).map((x) => G2.hdist(m, x)));
           const dt = dist(t);
           return !g.units.some((e) => e !== t && e.owner === t.owner && e.location === "battlefield" && U.alive(e).length && dist(e) < dt - 1e-9);
         };
@@ -12946,9 +12977,9 @@ This unit's melee attacks have [Lance].`,
         "Firebase Control",
         (u) => kwHas(u, "LEAGUES OF VOTANN", "INFANTRY"),
         [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { fn: (g, a) => {
-          const G = require_geom();
+          const G2 = require_geom();
           const tr = g.units.filter((x) => x !== a && x.owner === a.owner && x.location === "battlefield" && U.alive(x).length && kwHas(x, "LEAGUES OF VOTANN", "TRANSPORT"));
-          return U.alive(a).length > 0 && tr.some((t) => U.alive(a).every((m) => U.alive(t).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)));
+          return U.alive(a).length > 0 && tr.some((t) => U.alive(a).every((m) => U.alive(t).some((tm) => G2.hdist(m, tm) <= 6 + 1e-9)));
         } } }]
       );
       RULES[norm("Corsair Coterie")] = { install(game, p) {
@@ -13037,12 +13068,12 @@ This unit's melee attacks have [Lance].`,
         const base = RULES[norm("Auxiliary Cadre")];
         RULES[norm("Auxiliary Cadre")] = { install(game, p) {
           base.install(game, p);
-          const G = require_geom();
+          const G2 = require_geom();
           game.on("unitSelectedToShoot", async (g, u, who) => {
             if (who !== p || u.owner !== p) return;
             const k = U.unitKeywords(u);
             if (!(k.has("KROOT") || k.has("VESPID STINGWINGS") || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()))) return;
-            const near = g.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).length && (U.unitKeywords(s).has("GHOSTKEEL BATTLESUIT") || U.unitKeywords(s).has("STEALTH BATTLESUITS")) && U.alive(s).some((sm) => U.alive(u).some((m) => G.hdist(sm, m) <= 6 + 1e-9)));
+            const near = g.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).length && (U.unitKeywords(s).has("GHOSTKEEL BATTLESUIT") || U.unitKeywords(s).has("STEALTH BATTLESUITS")) && U.alive(s).some((sm) => U.alive(u).some((m) => G2.hdist(sm, m) <= 6 + 1e-9)));
             if (!near) return;
             await g.notify(`Localised Stealth Projectors: los ataques de ${u.name} no le impiden estar hidden.`, p);
             mkEff(g, p, "Localised Stealth Projectors", u, [{ k: "unit.flag", flag: "keepHidden", val: true }], "phase");
@@ -13273,7 +13304,7 @@ This unit's melee attacks have [Lance].`,
         });
         game.on("endOfPhase", async (g, ph, who) => {
           if (ph !== "shooting" || who === p || !lost.length) return;
-          const G = require_geom();
+          const G2 = require_geom();
           const cands = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("YNNARI") && (U.unitKeywords(x).has("INFANTRY") || U.unitKeywords(x).has("MOUNTED")) && lost.some((l) => l.pts.some((pt) => U.alive(x).some((m) => Math.hypot(m.x - pt.x, m.y - pt.y) - (m.r || 0) - pt.r <= 6 + 1e-9))));
           lost.length = 0;
           if (!cands.length) return;
@@ -13314,14 +13345,14 @@ This unit's melee attacks have [Lance].`,
       };
       RULES[norm("Pantheon of Woe")] = {
         install(game, p) {
-          const G = require_geom();
+          const G2 = require_geom();
           const st = { boosted: /* @__PURE__ */ new Set(), effs: /* @__PURE__ */ new Map() };
           game.players[p].pantheon = st;
           const monsters = () => game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("NECRONS") && U.unitKeywords(x).has("MONSTER"));
           const refresh = () => {
             const ms = monsters();
             for (const e of game.units.filter((x) => x.owner !== p)) {
-              const want = e.location === "battlefield" && U.alive(e).length && ms.some((m) => U.alive(m).some((a) => U.alive(e).some((b) => G.hdist(a, b) <= (st.boosted.has(m) ? 9 : 6) + 1e-9)));
+              const want = e.location === "battlefield" && U.alive(e).length && ms.some((m) => U.alive(m).some((a) => U.alive(e).some((b) => G2.hdist(a, b) <= (st.boosted.has(m) ? 9 : 6) + 1e-9)));
               e.flags.unravelling = want;
               const has = st.effs.get(e);
               if (want && !has) {
@@ -13485,11 +13516,152 @@ This unit's melee attacks have [Lance].`,
         const d = require_detachments_raw().find((x) => fuzz(x.name) === fuzz(det));
         return d && d.enhancements.find((e) => fuzz(e.name) === fuzz(name));
       }
+      var G = require_geom();
+      var A = require_attack();
+      var ENH_BESP = [
+        [/^targetin.? gizmos$/i, () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER", cond: { embKw: "BIG MEK" } }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { embKw: "BIG MEK" }, self: { flag: "riledUp" } }] })],
+        [/^supa-burny fuel$/i, () => ({ ops: [{ k: "wep.setA", scope: "all", wname: "killa jet.*burna", n: "3D6" }, { k: "wep.setA", scope: "all", wname: "killa jet.*cutta", n: 3 }] })],
+        [/^bionik workshop$/i, async (g, u, en, bm) => {
+          const r = g.dice.expr("D3");
+          const own = u.owner;
+          if (r === 1) {
+            bm.prof.M = (bm.prof.M || 0) + 2;
+            await g.notify(`Bionik Workshop (${u.name}): D3 = 1 \u2192 Bionik Legs (+2" M).`, own);
+            return { ops: [] };
+          }
+          if (r === 2) {
+            await g.notify(`Bionik Workshop (${u.name}): D3 = 2 \u2192 Bionik Arms (+1 Fuerza a sus armas cuerpo a cuerpo).`, own);
+            return { ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, onlyModel: bm }] };
+          }
+          await g.notify(`Bionik Workshop (${u.name}): D3 = 3 \u2192 Bionik Bonce (mejora 1 la Habilidad de Armas de sus armas cuerpo a cuerpo).`, own);
+          return { ops: [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1, onlyModel: bm }] };
+        }],
+        [/^da kaptin$/i, (g, u) => {
+          const used = {};
+          g.on("startOfPhase", async (gg, ph) => {
+            const p = u.owner;
+            if (!U.alive(u).length || u.location !== "battlefield" || used[gg.round]) return;
+            const c = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && x.battleShocked && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.alive(x).some((m) => U.alive(u).some((b) => G.hdist(m, b) <= 12 + 1e-9)));
+            if (!c.length) return;
+            const o = ["No usar", ...c.map((x) => x.name + " #" + x.id)];
+            const a = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Da Kaptin", options: o }, () => 0);
+            const k = typeof a === "number" ? a : o.indexOf(a);
+            if (!(k > 0)) return;
+            used[gg.round] = true;
+            const t = c[k - 1];
+            const n = gg.dice.expr("D3");
+            await gg.notify(`Da Kaptin: ${t.name} sufre ${n} heridas mortales y deja de estar en battle-shock.`, p);
+            A.mortalWounds(gg.ctx(), t, n);
+            t.battleShocked = false;
+            await gg.flushDestroyed();
+          });
+          return { ops: [] };
+        }],
+        [/^razgit.?s magik map$/i, (g, u) => {
+          let done = false;
+          g.on("redeploy", async (gg, p) => {
+            if (p !== u.owner || done) return;
+            done = true;
+            await gg.notify(`Razgit\u2019s Magik Map: puedes redesplegar hasta 3 unidades ORKS INFANTRY (tambi\xE9n a Reservas estrat\xE9gicas sin l\xEDmite).`, p);
+            for (let i = 0; i < 3; i++) {
+              const el = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitHas(x, "ORKS") && U.unitHas(x, "INFANTRY") && !x._magikDone);
+              if (!el.length) break;
+              const names = el.map((x) => x.name + " #" + x.id), opts = ["No redesplegar m\xE1s", ...names];
+              const c = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Razgit\u2019s Magik Map", options: opts }, () => 0);
+              const k = typeof c === "number" ? c : opts.indexOf(c);
+              if (!(k > 0)) break;
+              const t = el[k - 1];
+              t._magikDone = true;
+              const W = ["Reservas estrat\xE9gicas", "Volver a desplegar"];
+              const wh = await gg.ask("chooseAbilityOption", p, { unit: t, ability: "Razgit\u2019s Magik Map (destino)", options: W }, () => 0);
+              const w = typeof wh === "number" ? wh : W.indexOf(wh);
+              if (w === 1) {
+                t.location = "setup";
+                U.alive(t).forEach((mm) => mm.onBattlefield = false);
+                let placed = false;
+                for (let tr = 0; tr < 8 && !placed; tr++) {
+                  const plan = await gg.ask("setUpUnit", p, { unit: t, kind: "deploy" }, () => null);
+                  if (!plan) break;
+                  const r = gg.validateSetUp(t, plan, { each: (mm) => (gg.inOwnZone ? gg.inOwnZone(mm, p) : true) ? null : "Debe estar totalmente dentro de tu zona de despliegue" });
+                  if (r.ok) {
+                    t.location = "battlefield";
+                    placed = true;
+                  } else await gg.notify("Despliegue no v\xE1lido: " + r.errors.join("; "), p);
+                }
+                if (!placed) t.location = "reserves";
+              } else {
+                t.location = "reserves";
+                U.alive(t).forEach((mm) => mm.onBattlefield = false);
+              }
+              await gg.notify(`Razgit\u2019s Magik Map: ${t.name} ${t.location === "reserves" ? "pasa a Reservas estrat\xE9gicas" : "se redespliega"}.`, p);
+            }
+          });
+          return { ops: [] };
+        }],
+        [/^hagiomnifex$/i, (g, u) => {
+          const used = {};
+          const OPT = ['Rite of Revelation (enemigos +6" de detecci\xF3n mientras dispara)', "Sermon of Intolerance (battle-shock autom\xE1tico superado)", 'Catechism of Raging Fervour (+1" M)', "Psalm of Righteous Smiting (+1 F)", "Chorus of Repudiation (-1 a herir si F > R)"];
+          g.on("startOfPhase", async (gg, ph) => {
+            const p = u.owner;
+            const key = gg.turn;
+            if (!U.alive(u).length || u.location !== "battlefield" || used[key]) return;
+            const o = ["No usar", ...OPT];
+            const a = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Hagiomnifex", options: o }, () => 0);
+            const k = typeof a === "number" ? a : o.indexOf(a);
+            if (!(k > 0)) return;
+            used[key] = true;
+            if (k === 1) {
+              const eff = [];
+              const on = async (g3, su) => {
+                if (su !== u) return;
+                for (const e of g3.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length)) eff.push(mkEff(g3, p, "Rite of Revelation", e, [{ k: "unit.detection", n: 6 }], "phase"));
+              };
+              const off = async (g3, su) => {
+                if (su !== u) return;
+                for (const e of eff.splice(0)) {
+                  for (const f of (e.undo || []).splice(0)) {
+                    try {
+                      f();
+                    } catch (x) {
+                    }
+                  }
+                  g3.activeEffects = (g3.activeEffects || []).filter((z) => z !== e);
+                }
+              };
+              gg.on("unitSelectedToShoot", on);
+              gg.on("unitAttacksDone", off);
+              await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[0]} durante esta fase.`, p);
+              return;
+            }
+            const ops = [null, [{ k: "unit.flag", flag: "bsAuto", val: true }], [{ k: "unit.stat", stat: "M", n: 1 }], [{ k: "atk.mod", scope: "all", stat: "s", n: 1 }], [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }]][k - 1];
+            mkEff(gg, p, "Hagiomnifex: " + OPT[k - 1], u, ops, "phase");
+            await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[k - 1]} hasta el final de la fase.`, p);
+          });
+          return { ops: [] };
+        }]
+      ];
+      async function installEnhBesp(game, u, en, bm) {
+        for (const [re, f] of ENH_BESP) if (re.test(String(en.name).replace(/’/g, "'"))) return await f(game, u, en, bm);
+        return null;
+      }
       function installEnhancements(game) {
         for (const u of game.units) if (u.enhancement && !u._enhDone) {
           const en = findEnhancement(u.enhancement.detachment, u.enhancement.name);
           if (!en) continue;
           u._enhDone = true;
+          if (ENH_BESP.some(([re]) => re.test(String(en.name).replace(/’/g, "'")))) {
+            game._enhPending = (game._enhPending || []).concat([[u, en]]);
+            const bm0 = U.alive(u).find((x) => (x.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
+            const pr = installEnhBesp(game, u, en, bm0).then((r2) => {
+              if (r2 && r2.ops && r2.ops.length) {
+                const eff2 = { ops: r2.ops, target: u, player: u.owner, stratagem: "Mejora: " + en.name, undo: [], duration: "battle" };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+            });
+            (game._enhPromises ||= []).push(pr);
+            continue;
+          }
           const r = parseEnhancement(en.text);
           if (!r.ops.length) {
             u.enhancement.pending = true;
@@ -13600,8 +13772,8 @@ This unit's melee attacks have [Lance].`,
       };
       RULES[norm("Plague Legion")] = {
         install(game, p) {
-          const G = require_geom();
-          const near = (u) => u.owner !== p && game.units.some((b) => b.owner === p && b.location === "battlefield" && U.alive(b).length && U.unitKeywords(b).has("LEGIONES DAEMONICA") && U.unitKeywords(b).has("NURGLE") && U.alive(b).some((bm) => U.alive(u).some((um) => G.hdist(bm, um) <= 9 + 1e-9)));
+          const G2 = require_geom();
+          const near = (u) => u.owner !== p && game.units.some((b) => b.owner === p && b.location === "battlefield" && U.alive(b).length && U.unitKeywords(b).has("LEGIONES DAEMONICA") && U.unitKeywords(b).has("NURGLE") && U.alive(b).some((bm) => U.alive(u).some((um) => G2.hdist(bm, um) <= 9 + 1e-9)));
           game.on("startOfBattle", async () => {
             const sh = game.shadowOfChaos && game.shadowOfChaos[p];
             if (sh) sh.ext.push(near);
@@ -13619,7 +13791,7 @@ This unit's melee attacks have [Lance].`,
             if (!r.success) await game.trigger("battleShockFailed", t);
             const pw = game.players[p].plagueWoes;
             if (pw && pw.unit.location === "battlefield" && U.alive(pw.unit).length) {
-              const others = game.units.filter((f) => f !== t && f.owner !== p && f.location === "battlefield" && U.alive(f).length && U.alive(f).some((fm) => U.alive(pw.unit).some((pm) => G.hdist(fm, pm) <= pw.dist + 1e-9)));
+              const others = game.units.filter((f) => f !== t && f.owner !== p && f.location === "battlefield" && U.alive(f).length && U.alive(f).some((fm) => U.alive(pw.unit).some((pm) => G2.hdist(fm, pm) <= pw.dist + 1e-9)));
               if (others.length) {
                 const c2 = await game.ask("selectEnemyUnit", p, { units: others, reason: "Plague Of Woes" }, () => others[0]);
                 const t2 = others.includes(c2) ? c2 : others[0];
@@ -13704,6 +13876,7 @@ This unit's melee attacks have [Lance].`,
         game.on("startOfBattle", async () => {
           await assignEnhancements(game);
           installEnhancements(game);
+          await Promise.all(game._enhPromises || []);
         });
       }
       try {
@@ -17987,6 +18160,17 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
               await g.notify(`${a.name}: ${t.unit.name} recupera ${t.wounds - b} herida(s) y suma +1 a impactar hasta tu pr\xF3xima fase de movimiento.`, u.owner);
               if (cur) dropE(g, cur);
               cur = mkE7([{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, onlyModel: t }], t.unit);
+              if (u.enhancement && /^dakkamek$/i.test(u.enhancement.name)) {
+                if (u._dakkaE) dropE(g, u._dakkaE);
+                u._dakkaE = mkE7([{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE 1", onlyModel: t }], t.unit);
+                await g.notify(`Dakkamek: las armas a distancia de ${t.unit.name} tienen [RAPID FIRE 1] hasta el inicio de tu pr\xF3xima fase de mando.`, u.owner);
+              }
+            });
+            game.on("startOfCommand", async (g, who) => {
+              if (who === u.owner && u._dakkaE) {
+                dropE(g, u._dakkaE);
+                u._dakkaE = null;
+              }
             });
             game.on("startOfMovement", async (g) => {
               if (cur && g.active === u.owner) {
@@ -29213,6 +29397,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           require_effects().expire(this, "nextCommand", p);
           for (const ph of phases) {
             this.phase = ph;
+            await this.trigger("startOfPhase", ph, p);
             if (ph === "shooting") require_effects().expire(this, "nextShoot", p);
             if (ph === "movement") require_effects().expire(this, "nextMovement", p);
             await this.offerStratagemWindow(ph + ".start", p, { active: p, phase: ph });
@@ -30345,7 +30530,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         }
         return res;
       };
-      P.snapShoot = async function(u, p) {
+      P.snapShoot = async function(u, p, opts) {
         if (u.flags.noSnap) {
           await this.notify(`${u.name} no puede hacer Snap shooting (efecto ps\xEDquico).`, p);
           return true;
@@ -30353,6 +30538,14 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         const eligible = this.enemies(p).filter((t) => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !this.targetBanned(u, t, "snap"));
         const entries = [];
         const startCount = /* @__PURE__ */ new Map();
+        if (opts && opts.onlyTarget) {
+          const k = eligible.indexOf(opts.onlyTarget);
+          if (k < 0) {
+            await this.notify(`${u.name}: ${opts.onlyTarget.name} no es un objetivo v\xE1lido para snap shooting.`, p);
+            return true;
+          }
+          eligible.splice(0, eligible.length, opts.onlyTarget);
+        }
         if (!eligible.length) return true;
         const target = await this.ask("selectSnapTarget", p, { unit: u, options: eligible }, () => eligible[0]);
         const env = this.env();
@@ -53697,7 +53890,7 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           faction: "Space Marines",
           type: null,
           when: "Your [Charge phase], when a friendly [SWORD BRETHREN SQUAD] unit ends a [charge move].",
-          target: "That [SWORD BRETHREN SQUAD].",
+          target: "That [SWORD BRETHREN SQUAD] unit.",
           effect: "Select one enemy unit [engaged] with your unit. Roll one D6 for each model in your unit engaged with that enemy unit: For each 4+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",

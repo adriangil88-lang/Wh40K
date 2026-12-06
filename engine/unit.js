@@ -39,6 +39,7 @@ function leadershipRoll(u, dice) {
 }
 const bsHooks = [];   // reglas de ejército: { game, mod(u) → número, after(u, r) } (Shadow of Chaos...)
 function battleShockRoll(u, dice, extra = 0) {
+  if (u.flags && u.flags.bsAuto) return { roll: 12, success: true, auto: true };   // Hagiomnifex: Sermon of Intolerance
   const hs = bsHooks.filter(h => h.game.units.includes(u));
   let roll = dice.twoD6() + extra; roll += hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0);
   const lds = alive(u).map(m => m.prof.Ld).filter(x => x != null); let r = { roll, success: lds.some(l => roll >= l) };

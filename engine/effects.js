@@ -218,6 +218,7 @@ function condOk(game, c, target, model, w, attacker) {
   if (c.wAbil && !(w && require('./weapons').has(w, c.wAbil).length)) return false;
   if (c.wName && !(w && String(w.name || '').toLowerCase().includes(c.wName))) return false;
   if (c.noWAbil && w && require('./weapons').has(w, c.noWAbil).length) return false;
+  if (c.embKw && !(attacker && (attacker.embarked || []).some(e => U.unitKeywords(e).has(c.embKw)))) return false;
   if (c.embarkedSelf && !(attacker && (attacker.embarked || []).length)) return false;
   if (c.notWep && w && c.notWep.test(String(w.name || ''))) return false;
   if (c.tgtObjNotMine && !(attacker && (game.scenario.objectives || []).some(o => o.controller !== attacker.owner && U.alive(target).some(m => T.inRange(m, o, game.scenario))))) return false;
@@ -1294,6 +1295,19 @@ async function applyAsync(game, eff) {
         else { await game.notify(`${u.name} dispara como en tu fase de Disparo, solo contra ${at.name}.`, p); await game.shoot(u, type, { onlyTarget: at, needVisible: op.needVisible }); }
       }
     }
+    if (op.k === 'snapReact') {
+      const at = eff.ctx && eff.ctx.attacker;
+      if (!at || !U.alive(at).length) await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);
+      else { await game.notify(`${u.name} dispara con snap shooting, solo contra ${at.name}.`, p); await game.snapShoot(u, p, { onlyTarget: at }); }
+    }
+    if (op.k === 'dakkastorm') {
+      const W = require('./weapons'), wps = U.alive(u).flatMap(m => m.weapons || []);
+      const hit = [...(u.flags.hitUnits || [])].filter(t => t.owner !== p && U.alive(t).length && [...((u.flags.hitWeps && u.flags.hitWeps.get(t)) || [])].some(n => { const w = wps.find(x => String(x.name || '') === n); return !(w && W.has(w, 'INDIRECT FIRE').length); }));
+      if (!hit.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga recibió impactos válidos (sin Indirect Fire).`, p);
+      else { const t0 = hit.length === 1 ? hit[0] : await game.ask('selectSnapTarget', p, { unit: u, options: hit, reason: eff.stratagem }, () => hit[0]); const t = hit.includes(t0) ? t0 : hit[0];
+        for (const x of game.units.filter(y => y.owner === p && y.location === 'battlefield' && U.alive(y).length && (U.unitKeywords(y).has('SPEED FREEKS') || U.unitKeywords(y).has('TRUKK')))) { const e2 = { ops: [{ k: 'atk.mod', scope: 'all', stat: 's', n: op.n, cond: { unitIs: t } }], target: x, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn }; (game.activeEffects ||= []).push(e2); applyOps(game, e2); }
+        await game.notify(`${eff.stratagem}: las unidades SPEED FREEKS / TRUKK suman +${op.n} a la Fuerza de sus ataques contra ${t.name} hasta el final de la fase.`, p); }
+    }
     if (op.k === 'doctrine.select') {
       const c = await game.ask('selectDoctrine', p, { unit: u, options: op.options, reason: eff.stratagem }, () => op.options[0]); eff.doctrine = op.options.includes(c) ? c : op.options[0];
     }
@@ -1586,6 +1600,9 @@ add(/^select one \[?visible\]? enemy unit within \[?contagion range\]? of your u
 add(/^select one enemy unit \[?visible\]? to your unit\.?$/i, () => [{ k: 'select', who: 'enemy', visible: true }]);
 add(/^until the end of the phase, each time a \[?death guard\]? unit from your army selects that enemy unit as the target of any ranged attacks, you can re-roll the dice to determine how many attacks a weapon equipped by a model in that unit makes\.?$/i, () => [{ k: 'rrAttackCount' }]);
 add(/^your unit shoots using normal shooting, but while doing so your unit can only target that enemy unit\.?$/i, () => [{ k: 'shootReact', needVisible: false }]);
+add(/^your unit shoots using snap shooting, but while doing so your unit can only target that enemy unit\.?$/i, () => [{ k: 'snapReact' }]);   // Call Dat Dakka?
+add(/^select one enemy unit hit by one or more of those attacks \(excluding attacks made with \[?indirect fire\]? weapons\)\.?$/i, () => [{ k: 'dakkastorm', n: 2 }]);   // Mobile Dakkastorm (1/2)
+add(/^until the end of the phase, each time a model in a \[?speed freeks\]? or \[?trukk\]? unit from your army makes an attack that targets that unit, improve the strength characteristic of that attack by 2\.?$/i, () => [{ k: 'noop' }]);   // (2/2: lo aplica la op anterior)
 add(/^it cannot \[?embark\]? within a \[?transport\]? at the end of this move if it \[?disembarked\]? from a \[?transport\]? this turn\.?$/i, () => [{ k: 'noEmbarkIfDisembarked' }]);
 add(/^if your unit is not within \[?engagement range\]? of one or more enemy units, it can make a \[?normal\]? move of up to (\d+)["”], or up to (\d+)["”] if it is a \[?mounted\]? unit; otherwise, your unit can make a \[?fall back move\]?\.?$/i, m => [{ k: 'move', type: 'normal', dist: m[1], alt: { kw: ['MOUNTED'], dist: m[2] }, unengaged: true }, { k: 'move', type: 'fallback', dist: 'M', engagedOnly: true }]);
 add(/^provided your unit is not within \[?engagement range\]? of one or more enemy units and every model in your unit is within (\d+)["”] of an \[?([A-Z][A-Z ]*?) transport\]? from your army, it can \[?embark\]? within that \[?transport\]?\.?$/i, m => [{ k: 'embark', dist: +m[1], tkw: m[2].toUpperCase(), noEngaged: true }]);

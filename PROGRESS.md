@@ -919,3 +919,9 @@
 - Pendiente/manuales: Mobile Dakkastorm, Call Dat Dakka? (snap shooting dirigido), Boarding Ramps, Targetin' Gizmos, Kustom Shokk Box, Dakkamek, Supa-burny Fuel, Da Kaptin, Bionik Workshop, Razgit's Magik Map, Hagiomnifex (informativas). Kustom Shokk Box 10 pts inferido. Test new5.
 
 - Confirmado: Kustom Shokk Box 10 pts (Munitorum Field Manual v4.3). DP añadidos (Wahapedia 11ª / MFM oficial / 40k.app): Flyboyz, Madcap Meks, Runt Swarm, Wreckas, Shoota Boyz y Vengeful Hosts = 1 DP. Kroot Raiding Party y Starfire Cadre son destacamentos de Boarding Actions (sin DP).
+
+## Pendientes Orks/Sororitas automatizados
+- Mejoras a medida (`ENH_BESP` en detrules.js): Targetin' Gizmos (ambas versiones; requiere BIG MEK embarcado, SUSTAINED HITS 1 si Waaagh!), Supa-burny Fuel (Ataques 3D6 / 3), Kustom Shokk Box (turbo atraviesa terreno), Dakkamek (RAPID FIRE 1 hasta tu próximo Mando, vía Mekaniak), Da Kaptin, Bionik Workshop (D3 al inicio), Razgit's Magik Map (redespliegue), Hagiomnifex (5 opciones, una vez por turno).
+- Nuevo evento `startOfPhase`; condición `embKw`; battle-shock automático (`bsAuto`).
+- Ardides: Call Dat Dakka? (`snapReact`, snap shooting solo contra el atacante) y Mobile Dakkastorm (+2 F contra la unidad impactada).
+- Pendiente: Boarding Ramps, Instant of Grace (CHARACTER a nivel de modelo), parte de selección de Ded Killy Construction.

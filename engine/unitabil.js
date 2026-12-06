@@ -797,7 +797,9 @@ function installEventAbil(game, u, s, a, tn) {
         const cands = g.units.filter(f => f.owner === u.owner && f.location === 'battlefield' && U.unitKeywords(f).has('ORKS') && U.unitKeywords(f).has('VEHICLE')).flatMap(f => U.alive(f).filter(x => !usedT.has(g.turn + ':' + x.id) && U.alive(u).some(sm => G7.hdist(sm, x) <= 3 + 1e-9))); if (!cands.length) return;
         const pick = await g.ask('selectModel', u.owner, { group: { models: cands }, reason: a.name }, () => cands[0]); const t = cands.includes(pick) ? pick : cands[0]; usedT.add(g.turn + ':' + t.id);
         const n = g.dice.expr('D3'), b = t.wounds; t.wounds = Math.min(t.prof.W, t.wounds + n); await g.notify(`${a.name}: ${t.unit.name} recupera ${t.wounds - b} herida(s) y suma +1 a impactar hasta tu próxima fase de movimiento.`, u.owner);
-        if (cur) dropE(g, cur); cur = mkE7([{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, onlyModel: t }], t.unit); });
+        if (cur) dropE(g, cur); cur = mkE7([{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, onlyModel: t }], t.unit);
+        if (u.enhancement && /^dakkamek$/i.test(u.enhancement.name)) { if (u._dakkaE) dropE(g, u._dakkaE); u._dakkaE = mkE7([{ k: 'atk.abil', scope: 'ranged', abil: 'RAPID FIRE 1', onlyModel: t }], t.unit); await g.notify(`Dakkamek: las armas a distancia de ${t.unit.name} tienen [RAPID FIRE 1] hasta el inicio de tu próxima fase de mando.`, u.owner); } });
+      game.on('startOfCommand', async (g, who) => { if (who === u.owner && u._dakkaE) { dropE(g, u._dakkaE); u._dakkaE = null; } });
       game.on('startOfMovement', async g => { if (cur && g.active === u.owner) { dropE(g, cur); cur = null; } }); return true; }
     if (/^other character models attached to that unit have the feel no pain 4\+ ability\.?$/i.test(t7)) {   // Yvraine's Champion
       for (const h of game.units) { if (h === u || h.owner !== u.owner) continue; const prev = h.flags.fnpDyn;

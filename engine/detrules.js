@@ -531,7 +531,7 @@ RULES[norm('Speedwaaagh!')] = {
       if (!(k.has('SPEED FREEKS') || k.has('TRUKK')) || k.has('AIRCRAFT')) return;
       if (!await g.ask('useUnitAbility', p, { unit: u, ability: 'Turbo Boostas', text: `Turbo Boostas: ¿${u.name} usa su turbo? (sin tirada de avance; M 24" en línea recta; ASSAULT hasta fin de turno; no puede declarar cargas)` }, () => true)) return;
       g.tf(u).turbo = true; await g.notify(`Turbo Boostas: ${u.name} usa su turbo (M 24", una sola línea recta; no puede declarar una carga este turno).`, p);
-      mkEff(g, p, 'Turbo Boostas', u, [{ k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.stat', stat: 'M', set: 24 }], 'phase');
+      mkEff(g, p, 'Turbo Boostas', u, [{ k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.stat', stat: 'M', set: 24 }].concat(u.enhancement && /kustom shokk box/i.test(u.enhancement.name) ? [{ k: 'unit.moveThrough' }] : []), 'phase');
       mkEff(g, p, 'Turbo Boostas', u, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.noCharge' }], 'turn'); });
   },
 };
@@ -1111,9 +1111,41 @@ function parseEnhancement(text) {
 }
 const fuzz = x => norm(x).replace(/L/g, 'I');   // el OCR confunde I/l
 function findEnhancement(det, name) { const d = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return d && d.enhancements.find(e => fuzz(e.name) === fuzz(name)); }
+
+// Mejoras con reglas propias (no expresables como un patrón de texto).
+const G = require('./geom'), A = require('./attack');
+const ENH_BESP = [
+  [/^targetin.? gizmos$/i, () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER', cond: { embKw: 'BIG MEK' } }, { k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { embKw: 'BIG MEK' }, self: { flag: 'riledUp' } }] })],
+  [/^supa-burny fuel$/i, () => ({ ops: [{ k: 'wep.setA', scope: 'all', wname: 'killa jet.*burna', n: '3D6' }, { k: 'wep.setA', scope: 'all', wname: 'killa jet.*cutta', n: 3 }] })],
+  [/^bionik workshop$/i, async (g, u, en, bm) => {
+    const r = g.dice.expr('D3'); const own = u.owner;
+    if (r === 1) { bm.prof.M = (bm.prof.M || 0) + 2; await g.notify(`Bionik Workshop (${u.name}): D3 = 1 → Bionik Legs (+2" M).`, own); return { ops: [] }; }
+    if (r === 2) { await g.notify(`Bionik Workshop (${u.name}): D3 = 2 → Bionik Arms (+1 Fuerza a sus armas cuerpo a cuerpo).`, own); return { ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, onlyModel: bm }] }; }
+    await g.notify(`Bionik Workshop (${u.name}): D3 = 3 → Bionik Bonce (mejora 1 la Habilidad de Armas de sus armas cuerpo a cuerpo).`, own); return { ops: [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1, onlyModel: bm }] }; }],
+  [/^da kaptin$/i, (g, u) => { const used = {}; g.on('startOfPhase', async (gg, ph) => { const p = u.owner; if (!U.alive(u).length || u.location !== 'battlefield' || used[gg.round]) return;
+      const c = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && x.battleShocked && U.alive(x).length && U.unitKeywords(x).has('ORKS') && U.alive(x).some(m => U.alive(u).some(b => G.hdist(m, b) <= 12 + 1e-9))); if (!c.length) return;
+      const o = ['No usar', ...c.map(x => x.name + ' #' + x.id)]; const a = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Da Kaptin', options: o }, () => 0); const k = typeof a === 'number' ? a : o.indexOf(a); if (!(k > 0)) return;
+      used[gg.round] = true; const t = c[k - 1]; const n = gg.dice.expr('D3'); await gg.notify(`Da Kaptin: ${t.name} sufre ${n} heridas mortales y deja de estar en battle-shock.`, p); A.mortalWounds(gg.ctx(), t, n); t.battleShocked = false; await gg.flushDestroyed(); }); return { ops: [] }; }],
+  [/^razgit.?s magik map$/i, (g, u) => { let done = false; g.on('redeploy', async (gg, p) => { if (p !== u.owner || done) return; done = true;
+      await gg.notify(`Razgit’s Magik Map: puedes redesplegar hasta 3 unidades ORKS INFANTRY (también a Reservas estratégicas sin límite).`, p);
+      for (let i = 0; i < 3; i++) { const el = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitHas(x, 'ORKS') && U.unitHas(x, 'INFANTRY') && !x._magikDone); if (!el.length) break;
+        const names = el.map(x => x.name + ' #' + x.id), opts = ['No redesplegar más', ...names]; const c = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Razgit’s Magik Map', options: opts }, () => 0); const k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) break;
+        const t = el[k - 1]; t._magikDone = true; const W = ['Reservas estratégicas', 'Volver a desplegar']; const wh = await gg.ask('chooseAbilityOption', p, { unit: t, ability: 'Razgit’s Magik Map (destino)', options: W }, () => 0); const w = typeof wh === 'number' ? wh : W.indexOf(wh);
+        if (w === 1) { t.location = 'setup'; U.alive(t).forEach(mm => mm.onBattlefield = false); let placed = false; for (let tr = 0; tr < 8 && !placed; tr++) { const plan = await gg.ask('setUpUnit', p, { unit: t, kind: 'deploy' }, () => null); if (!plan) break; const r = gg.validateSetUp(t, plan, { each: mm => (gg.inOwnZone ? gg.inOwnZone(mm, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue' }); if (r.ok) { t.location = 'battlefield'; placed = true; } else await gg.notify('Despliegue no válido: ' + r.errors.join('; '), p); } if (!placed) t.location = 'reserves'; }
+        else { t.location = 'reserves'; U.alive(t).forEach(mm => mm.onBattlefield = false); }
+        await gg.notify(`Razgit’s Magik Map: ${t.name} ${t.location === 'reserves' ? 'pasa a Reservas estratégicas' : 'se redespliega'}.`, p); } }); return { ops: [] }; }],
+  [/^hagiomnifex$/i, (g, u) => { const used = {}; const OPT = ['Rite of Revelation (enemigos +6" de detección mientras dispara)', 'Sermon of Intolerance (battle-shock automático superado)', 'Catechism of Raging Fervour (+1" M)', 'Psalm of Righteous Smiting (+1 F)', 'Chorus of Repudiation (-1 a herir si F > R)'];
+    g.on('startOfPhase', async (gg, ph) => { const p = u.owner; const key = gg.turn; if (!U.alive(u).length || u.location !== 'battlefield' || used[key]) return;
+      const o = ['No usar', ...OPT]; const a = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Hagiomnifex', options: o }, () => 0); const k = typeof a === 'number' ? a : o.indexOf(a); if (!(k > 0)) return; used[key] = true;
+      if (k === 1) { const eff = []; const on = async (g3, su) => { if (su !== u) return; for (const e of g3.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length)) eff.push(mkEff(g3, p, 'Rite of Revelation', e, [{ k: 'unit.detection', n: 6 }], 'phase')); }; const off = async (g3, su) => { if (su !== u) return; for (const e of eff.splice(0)) { for (const f of (e.undo || []).splice(0)) { try { f(); } catch (x) {} } g3.activeEffects = (g3.activeEffects || []).filter(z => z !== e); } }; gg.on('unitSelectedToShoot', on); gg.on('unitAttacksDone', off); await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[0]} durante esta fase.`, p); return; }
+      const ops = [null, [{ k: 'unit.flag', flag: 'bsAuto', val: true }], [{ k: 'unit.stat', stat: 'M', n: 1 }], [{ k: 'atk.mod', scope: 'all', stat: 's', n: 1 }], [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' }]][k - 1];
+      mkEff(gg, p, 'Hagiomnifex: ' + OPT[k - 1], u, ops, 'phase'); await gg.notify(`Hagiomnifex: ${u.name} usa ${OPT[k - 1]} hasta el final de la fase.`, p); }); return { ops: [] }; }],
+];
+async function installEnhBesp(game, u, en, bm) { for (const [re, f] of ENH_BESP) if (re.test(String(en.name).replace(/’/g, "'"))) return await f(game, u, en, bm); return null; }
 function installEnhancements(game) {
   for (const u of game.units) if (u.enhancement && !u._enhDone) {
     const en = findEnhancement(u.enhancement.detachment, u.enhancement.name); if (!en) continue; u._enhDone = true;
+    if (ENH_BESP.some(([re]) => re.test(String(en.name).replace(/’/g, "'")))) { game._enhPending = (game._enhPending || []).concat([[u, en]]); const bm0 = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; const pr = installEnhBesp(game, u, en, bm0).then(r => { if (r && r.ops && r.ops.length) { const eff = { ops: r.ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); } }); (game._enhPromises ||= []).push(pr); continue; }
     const r = parseEnhancement(en.text); if (!r.ops.length) { u.enhancement.pending = true; continue; }
     const bm = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0];
     const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
@@ -1227,7 +1259,7 @@ RULES[norm('Hexwarp Thrallband')] = {
 function install(game) {
   if (game._detInstalled) return; game._detInstalled = true;
   game.players.forEach((pl, p) => { (pl.detachments || [pl.detachment]).forEach(dn => { const r = RULES[norm(dn)]; if (r) r.install(game, p); }); });
-  game.on('startOfBattle', async () => { await assignEnhancements(game); installEnhancements(game); });
+  game.on('startOfBattle', async () => { await assignEnhancements(game); installEnhancements(game); await Promise.all(game._enhPromises || []); });
 }
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
