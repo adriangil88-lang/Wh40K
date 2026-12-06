@@ -8,3 +8,5 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Generado con tools/ds_parse.py desde el HTML literal de Wahapedia (1480 fichas; 1590 con las 110 legends/sin equivalente marcadas not11e). Incluye costes por tramos, keywords por modelo, rol SUPPORT, daño y habilidades literales.
 - units_db.json (10e/OCR) sigue activo: sustituirlo directamente rompe 197 tests (T/W/Sv/puntos y habilidades cambian en 11e; 359 habilidades nuevas sin handler en unitabil.js).
 - Migración pendiente por pasos: handlers de habilidades 11e, costes por tramo en muster/roster, kw_models, SUPPORT, daño.
+- Cobertura de habilidades (unitabil.install, muestra de 400 fichas): BD antigua 465 instaladas/23 omitidas; BD 11e 398 instaladas/227 omitidas (+28 fichas con error). Las omitidas son habilidades con texto 11e nuevo (p. ej. Press the Attack, Righteous Fury, Honour of Ultramar, Chief Librarian): requieren handlers/parseo propios, por lotes. Herramienta: /tmp/wah/rep.js (copiada a tools/rep.js).
+- units_db_11e.json: los nombres de habilidad llevan el sufijo «(Once per…)/(Aura)/(Psychic)» en `label` y el nombre limpio en `name`.
