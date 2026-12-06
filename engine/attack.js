@@ -128,6 +128,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     else if (a.failHitMax && roll <= a.failHitMax) res = { result: 'fail' };           // 'fail on an unmodified hit roll of 1-N'
     else if (a.minHit && roll < a.minHit) res = { result: 'fail' }; // p.ej. fuego indirecto / snap shooting: solo 6 impacta
     else res = hitRoll(roll, a.skill, a.hitMod || 0, a.critHit || 6, false);
+    if (a.snapNoCrit && res.result === 'crit') res = { result: 'hit' };                 // 15.09 snap shooting: los impactos no son críticos
     if (res.result === 'fail') continue;
     out.hits++;
     if (res.result === 'crit' && !a.autoHit && a.precisionOnCritHit) a.precision = true;   // «on a Critical Hit, that attack has the [PRECISION] ability»

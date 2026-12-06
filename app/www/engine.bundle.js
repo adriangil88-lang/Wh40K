@@ -604,6 +604,7 @@ ${rows.join("\n")}`, player);
           else if (a.failHitMax && roll <= a.failHitMax) res = { result: "fail" };
           else if (a.minHit && roll < a.minHit) res = { result: "fail" };
           else res = hitRoll(roll, a.skill, a.hitMod || 0, a.critHit || 6, false);
+          if (a.snapNoCrit && res.result === "crit") res = { result: "hit" };
           if (res.result === "fail") continue;
           out.hits++;
           if (res.result === "crit" && !a.autoHit && a.precisionOnCritHit) a.precision = true;
@@ -43626,7 +43627,12 @@ Change first paragraph to:
             const kw = /allocated to an? ([A-Za-z ]+?) model from your army/i.exec(tx) || /targets a friendly ([A-Za-z ]+?) unit/i.exec(tx);
             return !kw || U.unitKeywords(tgt).has(kw[1].trim().toUpperCase());
           })).flatMap((f) => U.alive(f));
-          const cover = T.hasCover(m, tgt, env, { fortModels, ignoresCover: !!abil["IGNORES COVER"] || !!tgt.flags.noCover || (tgt._icf || []).some((f) => f(u)) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && (o.forcedCover || u.flags.attackersGiveCover || o.kind === "indirect" && hasAb(w, "INDIRECT FIRE") || tgt.flags.smokeUntil === this.turn + ":shooting" || !!tgt.flags.benefitCover || false) });
+          const cover = T.hasCover(m, tgt, env, { fortModels, ignoresCover: !!abil["IGNORES COVER"] || !!tgt.flags.noCover || (tgt._icf || []).some((f) => f(u)) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && (o.forcedCover || u.flags.attackersGiveCover || o.kind === "indirect" && hasAb(w, "INDIRECT FIRE") || tgt.flags.smokeUntil === this.turn + ":shooting" || (() => {
+            const sm = this.units.filter((f) => f !== tgt && f.owner === tgt.owner && f.flags.smokeUntil === this.turn + ":shooting" && U.alive(f).length);
+            if (!sm.length) return false;
+            const ms = new Set(sm.flatMap((f) => f.models));
+            return !T.unitFullyVisible(m, tgt, env) && T.unitFullyVisible(m, tgt, { ...env, allModels: (env.allModels || []).filter((x) => !ms.has(x)) });
+          })() || !!tgt.flags.benefitCover || false) });
           if (cover) {
             skill += 1;
             coverBenefit = true;
@@ -43654,6 +43660,7 @@ Change first paragraph to:
             if (cfa) cf = this.units.some((f) => f !== u && f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && (f.keywords || []).includes("PLATOON") && this.unitDist(u, f) <= 6) ? 4 : 5;
             atk.minHit = Math.min(u.flags.snapMinHit || 6, cf || 6);
             atk.noRerollHit = true;
+            atk.snapNoCrit = true;
           }
           if (abil.PSYCHIC) {
             const ign = await this.ask("psychicIgnore", u.owner, { weapon: w }, () => true);
