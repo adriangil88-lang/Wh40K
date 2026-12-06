@@ -148,4 +148,19 @@ function makeUnit(db, name, opts = {}) {
   const cap = parseCapacity(d); if (cap && !unit.capacity) unit.capacity = cap;   // capacidad de transporte a partir del texto de la ficha
   return unit;
 }
-module.exports = { parseCapacity, sizeRange, loadDB, findSheet, makeUnit, weaponOf, baseDims };
+
+// Coste 11e: tramos por orden de unidad (1.ª a 2.ª, 3.ª+...) y por tamaño. nth: 1 = primera unidad con esa ficha en el ejército.
+function unitCost(d, count, nth = 1) {
+  if (!d) return 0; const tiers = (d.costs || []).filter(c => !/^WARGEAR OPTIONS/i.test(c.tier));
+  if (!tiers.length) return d.points || 0;
+  const ord = t => { const x = String(t).replace(/^.*\|\s*/, '').toUpperCase(); let m;
+    if ((m = /(\d+)(?:ST|ND|RD|TH) TO (\d+)(?:ST|ND|RD|TH)/.exec(x))) return [+m[1], +m[2]];
+    if ((m = /(\d+)(?:ST|ND|RD|TH)\+/.exec(x))) return [+m[1], Infinity];
+    if ((m = /(\d+)(?:ST|ND|RD|TH) UNIT\b/.exec(x))) return [+m[1], +m[1]];
+    return [1, Infinity]; };
+  let tier = tiers.find(c => { const [a, b] = ord(c.tier); return nth >= a && nth <= b; }) || tiers[tiers.length - 1];
+  const sz = tier.sizes.map(([t, p]) => [+((/(\d+)/.exec(t) || [])[1] || 0), p]).sort((a, b) => a[0] - b[0]);
+  if (!sz.length) return d.points || 0; const c = count ?? sz[0][0];
+  const hit = sz.find(([n]) => n >= c) || sz[sz.length - 1]; return hit[1];
+}
+module.exports = { unitCost, parseCapacity, sizeRange, loadDB, findSheet, makeUnit, weaponOf, baseDims };

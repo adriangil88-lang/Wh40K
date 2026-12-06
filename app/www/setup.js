@@ -57,7 +57,8 @@
       const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPC[d.detachment] != null) : false; });
       const S = { layout: 'random', size: 'STRIKE FORCE', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
       const sheet = n => D.find(u => u.name === n) || {};
-      const pts = L => L.reduce((s, x) => s + (sheet(x.name).points || 0), 0);
+      const UC = (d, c, n) => (W.roster && W.roster.unitCost) ? W.roster.unitCost(d, c, n) : (d.points || 0);
+      const pts = L => { const k = {}; return L.reduce((s, x) => { k[x.name] = (k[x.name] || 0) + 1; return s + UC(sheet(x.name), x.count, k[x.name]); }, 0); };
       const sizeOf = d => { const R = W.roster && W.roster.sizeRange ? W.roster.sizeRange(d) : { min: 1, max: 99 }; return R; };
       const allowed = d => { const R = sizeOf(d); const v = []; (R.sizes || [[R.min, R.max]]).forEach(([a, b]) => { for (let n = a; n <= Math.min(b, a + 30); n++) v.push(n); }); return [...new Set(v)].sort((a, b) => a - b); };
       const factionOf = p => S.fac[p] || facs[0];
@@ -131,7 +132,7 @@
         if (IMPERIUM.has(f) || CHAOS.has(f)) { const ar = el('label', ''); ar.style.cssText = 'display:flex;gap:8px;align-items:center;color:#e8e6df'; const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = S.allies[p]; ck.onchange = () => { S.allies[p] = ck.checked; render(); }; ar.append(ck, document.createTextNode(IMPERIUM.has(f) ? 'Incluir aliados (Imperial Agents, Imperial Knights)' : 'Incluir aliados (Legiones Daemonica, Chaos Knights)')); body.appendChild(ar); }
         const tools = el('div', 'ws-row'); tools.style.margin = '10px 0'; const rb = el('button', 'ws-btn', '🎲 Ejército al azar legal'); rb.onclick = () => { randomArmy(p); render(); }; const cb = el('button', 'ws-btn', 'Vaciar'); cb.onclick = () => { S.lists[p] = []; render(); }; tools.append(rb, cb); body.appendChild(tools);
         if (L.length) { body.appendChild(el('label', '', `Lista (${L.length} unidades)`)); const lc = el('div', 'ws-list');
-          L.forEach((x, i) => { const d = sheet(x.name), row = el('div', 'ws-unit'), th = el('div', 'ws-th'); paint(th, x.name); const un = el('div', 'ws-un'); un.append(el('b', '', x.name), el('small', '', `${d.points || 0} pts · ${x.count} mod.`));
+          L.forEach((x, i) => { const d = sheet(x.name), row = el('div', 'ws-unit'), th = el('div', 'ws-th'); paint(th, x.name); const un = el('div', 'ws-un'); un.append(el('b', '', x.name), el('small', '', `${UC(d, x.count, L.slice(0, i + 1).filter(y => y.name === x.name).length)} pts · ${x.count} mod.`));
             const al = allowed(d), step = el('div', 'ws-step'), mn = el('button', '', '−'), pl = el('button', '', '+'); mn.onclick = () => { const k = al.indexOf(x.count); if (k > 0) { x.count = al[k - 1]; render(); } }; pl.onclick = () => { const k = al.indexOf(x.count); if (k < al.length - 1) { x.count = al[k + 1]; render(); } }; if (al.length > 1) step.append(mn, pl);
             const rm = el('button', 'ws-x', '✕'); rm.setAttribute('aria-label', 'Quitar'); rm.onclick = () => { L.splice(i, 1); render(); }; row.append(th, un, step, rm); lc.appendChild(row); }); body.appendChild(lc); }
         body.appendChild(el('label', '', 'Añadir unidades'));

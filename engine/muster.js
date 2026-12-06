@@ -11,7 +11,7 @@ function validate(list, size, db) {
   for (const e of list) {
     const sheet = D.find(u => u.name === e.name) || {}; const kws = (e.keywords || sheet.keywords || []).map(k => String(k).toUpperCase());
     byName[e.name] = byName[e.name] || { n: 0, battleline: kws.includes('BATTLELINE'), transport: kws.includes('DEDICATED TRANSPORT'), epic: kws.includes('EPIC HERO') }; byName[e.name].n++;
-    pts += e.points != null ? e.points : (sheet.points || 0);
+    pts += e.points != null ? e.points : require('./roster').unitCost(sheet, e.count, byName[e.name].n);
   }
   if (pts > B.points) errors.push(`El ejército suma ${pts} puntos y el máximo de ${size} es ${B.points}.`);
   for (const [n, v] of Object.entries(byName)) { const lim = v.epic ? 1 : B.unitLimit * ((v.battleline || v.transport) ? 2 : 1); if (v.n > lim) errors.push(`${n}: ${v.n} unidades con la misma ficha; el límite es ${lim}.`); }

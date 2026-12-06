@@ -264,6 +264,9 @@ add(/^(?:until the end of the (?:phase|turn), )?your unit['’]s (ranged |melee 
   else if (m[5] != null || (tail && /:\s*(non-)?(monster|vehicle)/i.test(m[0]))) { const tk = (/(monster\/vehicle|monster|vehicle)\]?\.?$/i.exec(m[0]) || [])[1]; const l = tk ? tk.toUpperCase().split('/') : []; cond = /:\s*non-/i.test(m[0]) ? { notKw: l } : { kw: l }; }
   const op = { k: 'atk.abil', scope: (m[1] || 'all').trim().toLowerCase(), abil: m[4].toUpperCase() }; if (cond) op.cond = cond; return [op];
 });
+// ===== 11e: reglas simples =====
+add(/^(?:until the end of the (?:phase|turn), )?your unit has \[?feel no pain (\d)\+\]? against \[?psychic\]? attacks\.?$/i, m => [{ k: 'unit.fnp', x: +m[1], vs: 'psychic' }]);
+add(/^you can re-roll battle-shock tests for your unit\.?$/i, () => [{ k: 'unit.flag', flag: 'rrLeadership', val: true }]);
 // ===== familia 3 =====
 add(/^your unit has \[?feel no pain (\d)\+\]?( against \[?mortal wounds\]?)?\.?$/i, m => [{ k: 'unit.fnp', x: +m[1], vs: m[2] ? 'mortal' : 'all' }]);
 add(/^(?:until the end of the (?:phase|turn),? )?(?:models in )?your unit (?:has|have) (?:the )?\[?feel no pain (\d)\+\]?(?: ability)?( against \[?mortal wounds\]?)?\.?$/i, m => [{ k: 'unit.fnp', x: +m[1], vs: m[2] ? 'mortal' : 'all' }]);
