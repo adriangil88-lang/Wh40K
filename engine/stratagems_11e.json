@@ -18570,7 +18570,7 @@
   "faction": "Space Marines",
   "type": null,
   "when": "Your [Charge phase], when a friendly [SWORD BRETHREN SQUAD] unit ends a [charge move].",
-  "target": "That [SWORD BRETHREN SQUAD].",
+  "target": "That [SWORD BRETHREN SQUAD] unit.",
   "effect": "Select one enemy unit [engaged] with your unit. Roll one D6 for each model in your unit engaged with that enemy unit: For each 4+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
   "restrictions": null,
   "file": "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",
