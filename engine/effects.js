@@ -257,7 +257,7 @@ function condOk(game, c, target, model, w, attacker) {
 add(/^your unit['’]s attacks have: \[?(sustained hits \d|lethal hits)(?::| against) (non-)?monster\/vehicle\]?\.?$/i, m => [{ k: 'atk.abil', scope: 'all', abil: m[1].toUpperCase(), cond: m[2] ? { notKw: ['MONSTER', 'VEHICLE'] } : { kw: ['MONSTER', 'VEHICLE'] } }]);
 add(/^\[?(sustained hits \d|lethal hits): (non-)?monster\/vehicle\]?\.?$/i, m => [{ k: 'atk.abil', scope: 'all', abil: m[1].toUpperCase(), cond: m[2] ? { notKw: ['MONSTER', 'VEHICLE'] } : { kw: ['MONSTER', 'VEHICLE'] } }]);
 // ===== 11e: forma genérica «ataques [que apunten a un [no-]KW] tienen [HABILIDAD[: [no-]KW]]» =====
-add(/^(?:until the end of the (?:phase|turn), )?your unit['’]s (ranged |melee )?attacks(?: that target an? (non-)?\[?([A-Z][A-Z\/ -]*?)\]? units?,?)? have:? ?\[?(lethal hits|sustained hits \d|devastating wounds|ignores cover|precision|anti-[a-z]+ \d\+|assault|heavy|torrent|twin-linked|lance|blast|melta \d|rapid fire \d|hazardous)(?::? ?(non-)?(?:monster\/vehicle|monster|vehicle))?\]?\.?$/i, m => {
+add(/^(?:until the end of the (?:phase|turn), )?your unit['’]s (ranged |melee )?attacks(?: that target an? (non-)?\[?(?!battle-shocked)([A-Z][A-Z\/ -]*?)\]? units?,?)? have:? ?\[?(lethal hits|sustained hits \d|devastating wounds|ignores cover|precision|anti-[a-z]+ \d\+|assault|heavy|torrent|twin-linked|lance|blast|melta \d|rapid fire \d|hazardous)(?::? ?(non-)?(?:monster\/vehicle|monster|vehicle))?\]?\.?$/i, m => {
   const kws = m[3] ? m[3].toUpperCase().split(/\s*\/\s*/).map(x => x.trim()) : null;
   const tail = /(non-)?(monster\/vehicle|monster|vehicle)\]?\.?$/i.exec(m[0]); let cond = null;
   if (kws) cond = m[2] ? { notKw: kws } : { kw: kws };
