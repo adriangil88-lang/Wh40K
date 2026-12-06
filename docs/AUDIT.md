@@ -127,3 +127,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Estratagemas sin automatizar (lote E)
 - «Select one enemy unit within X" of and visible to your model» (modelo en vez de unidad) ahora se parsea: Presentiment Of Dread (selección + test de battle-shock −1). Test: stratA.test.js.
 - Análisis de las 418 restantes: 14 mencionan test de battle-shock (muchas con efectos extra: suprimido, mortales, destruidos), 10 «ignorar modificadores», 6 FNP, 4 invulnerables, 3 multi-unidad; todas con cláusulas específicas de destacamento. Siguiente paso razonable: ganchos genéricos para «battle-shock al destruir», «unidad suprimida» y FNP/invulnerable condicionados.
+
+### Revisión de tests legacy 10e
+- Se ejecutaron los 186 tests de test/legacy_10e (copiados temporalmente con rutas corregidas): fallan todos, como cabe esperar, porque verifican datos/reglas de 10e (fichas, costes de estratagemas, habilidades de esa edición). Muestra revisada (lote152 fnpDyn, lote134 Rites of Battle −1 PC, etc.): discrepancias de datos 11e, no fallos del motor. Se mantienen en cuarentena; no aportan cobertura 11e.
