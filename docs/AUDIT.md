@@ -158,3 +158,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote S
 - Blackstar Cluster Launcher (CORVUS BLACKSTAR): al terminar un movimiento normal se puede elegir un enemigo sobre el que se ha pasado, 6D6, 1 herida mortal por cada 4+ (reutiliza el mecanismo de movedOver). Test abil_s comprueba que causa heridas.
+
+### Habilidades lote T (+ corrección de datos de transporte)
+- Mount Up! (STORMLORD): al final de la fase de Movimiento rival, si no hay embarcados, se puede embarcar una unidad ASTRA MILITARUM INFANTRY (no ARTILLERY) a ≤6" no enganchada. Test abil_t.
+- **Fallo de datos corregido (roster.parseCapacity):** 111 TRANSPORT no tenían capacidad porque el texto «transport capacity of …» está en una habilidad sin nombre de la ficha 11e y no en `equipped`. Ahora se lee también de rules.abilities. Quedan sin capacidad por texto no estándar o ausente: DEVILFISH, TIDEWALL (3), YNNARI RAIDER/VENOM, MINOTAUR, VENDETTA GUNSHIP (pendiente de revisar a mano).
+- Suite completa OK tras el cambio.

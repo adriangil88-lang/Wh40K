@@ -922,6 +922,12 @@ function installEventAbil(game, u, s, a, tn) {
         const opts = g.units.filter(f => f.owner === u.owner && f !== u && f.location === 'battlefield' && U.alive(f).length && U.alive(f).length <= 6 && U.unitKeywords(f).has('HARLEQUINS') && U.unitKeywords(f).has('INFANTRY') && !g.engagedWith(f).length && g.canEmbark(f, u, { dist: 6, ignoreSetUp: true })); if (!opts.length) return;
         const c = await g.ask('selectFriendlyUnit', u.owner, { units: opts, reason: a.name, optional: true }, () => opts[0]); if (!c || !opts.includes(c)) return;
         await g.notify(`${a.name}: ${c.name} embarca en ${u.name}.`, u.owner); await g.embark(c, u); }); return true; } }
+  { const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, ' ');
+    if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {   // Mount Up!
+      game.on('endOfMovement', async (g, who) => { if (who === u.owner || !U.alive(u).length || u.location !== 'battlefield' || (u.embarked || []).length) return;
+        const opts = g.units.filter(f => f.owner === u.owner && f !== u && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('ASTRA MILITARUM') && U.unitKeywords(f).has('INFANTRY') && !U.unitKeywords(f).has('ARTILLERY') && !g.engagedWith(f).length && g.canEmbark(f, u, { dist: 6, ignoreSetUp: true })); if (!opts.length) return;
+        const c = await g.ask('selectFriendlyUnit', u.owner, { units: opts, reason: a.name, optional: true }, () => opts[0]); if (!c || !opts.includes(c)) return;
+        await g.notify(`${a.name}: ${c.name} embarca en ${u.name}.`, u.owner); await g.embark(c, u); }); return true; } }
   { const t9 = tn.replace(/’/g, "'").replace(/\s+/g, ' ');
     if (/^in your movement phase, when this unit ends a normal move, units embarked within this unit can make an assault disembark move\.?$/i.test(t9)) {   // Assault Ramp
       const eff = { ops: [{ k: 'transport.disembarkAs', mode: 'assault', kw: null, after: 'normal', forced: false }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; }

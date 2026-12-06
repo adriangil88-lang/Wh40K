@@ -95,7 +95,8 @@ function parseCapacity(d) {
       extra: (emb, u) => emb.concat([u]).filter(isVeh).length <= 4 && emb.concat([u]).filter(isBS).reduce((s, x) => s + nBS(x), 0) <= 8,
       allow: u => (isVeh(u) || (isBS(u) && (u.models || []).every(m => (m.prof && m.prof.W != null ? m.prof.W : 0) <= 9)) || ((hasK(u, 'INFANTRY') && K(u).some(k => k === 'T’AU EMPIRE' || k === "T'AU EMPIRE" || k.startsWith('T') && k.endsWith('AU EMPIRE'))) || (hasK(u, 'TACTICAL') && hasK(u, 'DRONE')))) };
   }
-  const t = String(CAP_OVR[ovKey] || d.equipped || '').replace(/\s+/g, ' ');
+  const capAb = ((d.rules && d.rules.abilities) || []).map(a => String(a.text || '')).filter(x => /transport capacity of/i.test(x)).join(' ');   // la capacidad suele estar en una habilidad sin nombre de la ficha 11e (no en «equipped»)
+  const t = String(CAP_OVR[ovKey] || (/transport capacity of/i.test(d.equipped || '') ? d.equipped : '') || capAb || d.equipped || '').replace(/\s+/g, ' ');
   { const nl = /transport capacity of (\d+) models from the following units: ([A-Z][A-Z' \-,]*?)(?= (?:Before|At|When|Each|This|It)\b|\.|$)/.exec(t);   // Ynnari Venom/Raider: lista de unidades por nombre
     if (nl) { const names = nl[2].split(',').map(s => s.trim().toUpperCase()).filter(Boolean); return { n: +nl[1], text: nl[0], allow: u => names.includes(String(u.name || '').toUpperCase()) }; }
     const un = /transport capacity of (\d+) ([A-Za-z' \-]+?) units?\b/i.exec(t);   // Night Scythe / Night Shroud: 1 unidad NECRONS INFANTRY

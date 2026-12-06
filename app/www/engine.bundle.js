@@ -1340,7 +1340,8 @@ ${rows.join("\n")}`, player);
             allow: (u) => isVeh(u) || isBS(u) && (u.models || []).every((m2) => (m2.prof && m2.prof.W != null ? m2.prof.W : 0) <= 9) || (hasK(u, "INFANTRY") && K(u).some((k) => k === "T\u2019AU EMPIRE" || k === "T'AU EMPIRE" || k.startsWith("T") && k.endsWith("AU EMPIRE")) || hasK(u, "TACTICAL") && hasK(u, "DRONE"))
           };
         }
-        const t = String(CAP_OVR[ovKey] || d.equipped || "").replace(/\s+/g, " ");
+        const capAb = (d.rules && d.rules.abilities || []).map((a) => String(a.text || "")).filter((x) => /transport capacity of/i.test(x)).join(" ");
+        const t = String(CAP_OVR[ovKey] || (/transport capacity of/i.test(d.equipped || "") ? d.equipped : "") || capAb || d.equipped || "").replace(/\s+/g, " ");
         {
           const nl = /transport capacity of (\d+) models from the following units: ([A-Z][A-Z' \-,]*?)(?= (?:Before|At|When|Each|This|It)\b|\.|$)/.exec(t);
           if (nl) {
@@ -3784,6 +3785,21 @@ ${rows.join("\n")}`, player);
             game.on("endOfFight", async (g) => {
               if (!U.alive(u).length || u.location !== "battlefield" || (u.embarked || []).length) return;
               const opts = g.units.filter((f) => f.owner === u.owner && f !== u && f.location === "battlefield" && U.alive(f).length && U.alive(f).length <= 6 && U.unitKeywords(f).has("HARLEQUINS") && U.unitKeywords(f).has("INFANTRY") && !g.engagedWith(f).length && g.canEmbark(f, u, { dist: 6, ignoreSetUp: true }));
+              if (!opts.length) return;
+              const c = await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name, optional: true }, () => opts[0]);
+              if (!c || !opts.includes(c)) return;
+              await g.notify(`${a.name}: ${c.name} embarca en ${u.name}.`, u.owner);
+              await g.embark(c, u);
+            });
+            return true;
+          }
+        }
+        {
+          const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
+          if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {
+            game.on("endOfMovement", async (g, who) => {
+              if (who === u.owner || !U.alive(u).length || u.location !== "battlefield" || (u.embarked || []).length) return;
+              const opts = g.units.filter((f) => f.owner === u.owner && f !== u && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("ASTRA MILITARUM") && U.unitKeywords(f).has("INFANTRY") && !U.unitKeywords(f).has("ARTILLERY") && !g.engagedWith(f).length && g.canEmbark(f, u, { dist: 6, ignoreSetUp: true }));
               if (!opts.length) return;
               const c = await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name, optional: true }, () => opts[0]);
               if (!c || !opts.includes(c)) return;

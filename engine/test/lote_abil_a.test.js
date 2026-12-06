@@ -134,3 +134,10 @@ const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44
 [u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
 u.flags.movedOver=[en];const b=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<10&&!ok;i++){await g.trigger('unitMoved',u,'normal');ok=en.models.reduce((s,m)=>s+m.wounds,0)<b||en.models.some(m=>m.destroyed);}
 assert(ok,'Blackstar: heridas mortales causadas');console.log('abil_s ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote T: Mount Up! (Stormlord)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tr=R.makeUnit(db,'STORMLORD',{owner:0}),inf=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[tr,inf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+tr.location='battlefield';tr.models.forEach((m,j)=>{m.x=10;m.y=10;m.onBattlefield=true;});inf.location='battlefield';inf.models.forEach((m,j)=>{m.x=12+j*0.5;m.y=10;m.onBattlefield=true;});en.location='battlefield';en.models.forEach((m,j)=>{m.x=50;m.y=40;m.onBattlefield=true;});UA.install(g);
+await g.trigger('endOfMovement',1);
+assert(inf.embarkedIn===tr,'Mount Up!: la infantería embarca al final de la fase de movimiento rival');console.log('abil_t ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
