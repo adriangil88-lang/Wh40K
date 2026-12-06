@@ -107,7 +107,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   const awayD = opts.awayDist == null ? null : (opts.altDist && U.unitHas(u, opts.altKw || 'MONSTER') ? opts.altDist : opts.awayDist);
   const each = awayD != null ? (m => enemy.some(e => U.alive(e).some(o => G.hdist(m, o) <= awayD)) ? `Debe quedar a más de ${awayD}" de todos los enemigos` : null) : m => {
     if (u.flags.dsAfflictedDist && this.phase === 'movement' && this.active === p) { if (enemy.some(e => e._affl && U.alive(e).some(o => G.hdist(m, o) <= u.flags.dsAfflictedDist + 1e-9))) return `Debe quedar a más de ${u.flags.dsAfflictedDist}" de todos los enemigos Afflicted`; if (enemy.some(e => !e._affl && U.alive(e).some(o => G.hdist(m, o) <= 8))) return 'Debe quedar a más de 8" de los demás enemigos'; return null; }   // Death Approaches
-    if (enemy.some(e => U.alive(e).some(o => G.hdist(m, o) <= 8))) return 'Debe quedar a más de 8" de todos los enemigos';
+    { const dmin = u.flags.ingressMinDist || 8; if (enemy.some(e => U.alive(e).some(o => G.hdist(m, o) <= dmin))) return `Debe quedar a más de ${dmin}" de todos los enemigos`; }
     if (this.round + (u.flags.roundPlus1 ? 1 : 0) < 3 && !deep && !u.flags.outflank) { const z = (sc.deployment || [])[1 - p]; if (z && T.pip([m.x, m.y], z)) return 'No puede colocarse en la zona de despliegue enemiga antes de la 3ª ronda'; }
     if (this.round < 3 && deep && false) return null;
     return null;
@@ -119,7 +119,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   u.location = 'battlefield'; this.tf(u).setUp = true; this.tf(u).movedKind = 'ingress'; this.tf(u).ingressDone = true;
   this.tf(u).noOtherMoveUntilCharge = true; u.arrivedRound = this.round; if (opts.noCharge) this.tf(u).noCharge = true; if (opts.noChargeIfWithin && enemy.some(e => U.alive(e).some(o => U.alive(u).some(m => G.hdist(m, o) <= opts.noChargeIfWithin + 1e-9)))) this.tf(u).noCharge = true;                                    // AFTER MOVING
   for (const e of (u.embarked || [])) { e.location = 'embarked'; }
-  this.tf(u).ingressConstraint = each; await this.trigger('unitSetUp', u, p); return true;
+  this.tf(u).ingressConstraint = each; delete u.flags.ingressMinDist; await this.trigger('unitSetUp', u, p); return true;
 };
 P.initReserves = function () { this.on('endOfRound', async g => { if (g.round !== 3) return; for (const u of g.units) if (u.location === 'reserves' && !u.flags.inAmbush && !u.flags.rebornExempt && !u.hasIngressed && !u.repositioned && !(u.embarkedIn && u.embarkedIn.hasIngressed)) { U.alive(u).forEach(m => { m.destroyed = true; }); u.location = 'gone'; await g.notify(`${u.name} no llegó de las reservas estratégicas: destruida.`, u.owner); } }); };
 // ===== 19 Unidades adjuntas =====

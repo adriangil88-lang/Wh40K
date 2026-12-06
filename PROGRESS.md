@@ -962,3 +962,8 @@
 - Ardides: 40 de 41 de Custodes y 30 de 30 de Imperial Agents se automatizan (solo Gilded Champion queda manual).
 - Motor: sel.defMod, honouredInterred, splitAll, objWard (+ setupBans por keyword), displacerMove, mastersVoid, lineOfFire, Selfless Bodyguard en attack.js, consolidación a objetivo forzada, chargeNow cap6/onlyFellBack, def.mod objRange/exclKw.
 - Pendiente: Gilded Champion; mejoras Gift of the Prescient, Decoy Targets, Intraneural Biotech, Fleetmaster, Beacon Angelis (0 PC), Celeritous Sentries, Lightning Descent, Leonine Ferocity; keywords TRUSTED SENTINEL y GRAV-ASSAULT (se usan como aparecen en los datasheets).
+
+## Mejoras y ardides pendientes cerrados (dic 2026)
+- Custodes 41/41 ardides automáticos (Gilded Champion reabre una habilidad de una vez por batalla registrada).
+- Mejoras automatizadas: Eagle's Eye (inv 3+ una vez), Celeritous Sentries, Leonine Ferocity, Lightning Descent, Gift of the Prescient (Rapid Ingress 0 PC, >6"), Fleetmaster (0 PC por ronda), Beacon Angelis, Decoy Targets, Intraneural Biotech.
+- Motor: stratRule (cpReducers + game.stratRepeat en canTarget), ingressMinDist, eagleEye en attack.js.

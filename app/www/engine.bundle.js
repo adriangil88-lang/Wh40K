@@ -765,7 +765,19 @@ ${rows.join("\n")}`, player);
               if (ctx.game) await ctx.game.notify(`${m.unit.name}: salvaci\xF3n invulnerable de 1 repetida \u2192 ${r2}.`, target.owner);
               s.roll = r2;
             }
+            {
+              const ee = m.eagleEye;
+              if (ee && ctx.game) {
+                const k = ctx.game.turn + ":" + ctx.game.phase;
+                if (!ee.used) {
+                  ee.used = true;
+                  ee.key = k;
+                  if (ctx.notify) await ctx.notify(`Eagle\u2019s Eye: ${m.unit.name} tiene salvaci\xF3n invulnerable 3+ hasta el final de la fase (una vez por batalla).`, m.unit.owner);
+                }
+              }
+            }
             let invS = m.prof.InSv;
+            if (m.eagleEye && ctx.game && m.eagleEye.key === ctx.game.turn + ":" + ctx.game.phase && (invS == null || invS > 3)) invS = 3;
             if (!a.melee && m.prof.InSvR != null && (invS == null || m.prof.InSvR < invS)) invS = m.prof.InSvR;
             if (!a.melee && a.attModel && ctx.game && (m.keywords.includes("INFANTRY") || U.unitKeywords(m.unit).has("INFANTRY")) && !(m.unit.flags && m.unit.flags.noCover)) {
               const dl = ctx.game.units.filter((f) => f.owner === m.unit.owner && f.location === "battlefield" && U.alive(f).length && (f.sheet && f.sheet.rules && f.sheet.rules.abilities || []).some((x) => /while an infantry model has the benefit of cover as a result of this fortification/i.test(String(x.text || "")))).flatMap((f) => U.alive(f));
@@ -178986,6 +178998,17 @@ FAQ`,
             }
             await game.notify(`${eff.stratagem}: mientras una unidad ADEPTUS CUSTODES est\xE9 a 6" de ${u.name}, repite impactos de 1 hasta el final de la fase.`, p);
           }
+          if (op.k === "gildedChampion") {
+            const used = [...game._abilUsed || []].filter((k) => String(k).includes(":" + u.id + ":") && !/^cpred|^strRule|^strd|^stcost/.test(String(k)));
+            const opts = ["Ninguna", ...used.map((k) => String(k))];
+            if (used.length) {
+              const c = await game.ask("chooseAbilityOption", p, { unit: u, ability: eff.stratagem, options: opts }, () => 0), k = typeof c === "number" ? c : opts.indexOf(c);
+              if (k > 0) {
+                game._abilUsed.delete(used[k - 1]);
+                await game.notify(`${eff.stratagem}: ${u.name} puede volver a usar su habilidad de una vez por batalla (no en la misma fase).`, p);
+              }
+            } else await game.notify(`${eff.stratagem}: ${u.name} no ha usado ninguna habilidad de una vez por batalla registrada; aplica el efecto a mano si procede.`, p);
+          }
           if (op.k === "splitAll") {
             const al = U.alive(u);
             if (al.length < 2) continue;
@@ -179773,6 +179796,7 @@ FAQ`,
       addB(/^until the end of the phase, each time an? \[?agents of the imperium\]? unit from your army arrives from strategic reserves this turn, it can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: "mastersVoid" }]);
       addB(/^until the end of the phase, each time a \[?precision\]? attack is allocated to a \[?character\]? model in your unit, if your unit contains one or more bodyguard models, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice instead\.?$/i, () => [{ k: "unit.flag", flag: "selflessBodyguard" }]);
       addB(/^after the attacking unit has finished making its attacks, if your unit is not within engagement range of one or more enemy units, it can make a normal move of up to (\d+)" as if it had the \[?fly\]? keyword\.?$/i, (m) => [{ k: "displacerMove", n: +m[1] }]);
+      addB(/^your model can use that ['‘’]once per battle['‘’] ability one additional time during the battle \(but not in the same phase\)\.?$/i, () => [{ k: "gildedChampion" }]);
     }
   });
 
@@ -189444,6 +189468,23 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           return { ops: [] };
         }, "BRUTE BOSSES"]
       ];
+      var stratRule = (game, bearer, o) => {
+        const host = (t) => t === bearer || (t.components || []).some((c) => c.unit === bearer) || o.other && t.owner === bearer.owner && (!o.kw || U.unitHas(t, o.kw));
+        const key = (t) => "strRule:" + bearer.id + ":" + o.label + ":" + (o.per === "round" ? game.round : o.per === "phase" ? game.turn + ":" + game.phase : "b");
+        const okUnit = (t, name) => t && o.names.includes(String(name).toUpperCase()) && host(t) && U.alive(bearer).length && bearer.location === "battlefield" && (o.per === "none" || !(game._abilUsed || /* @__PURE__ */ new Set()).has(key(t)));
+        if (o.repeat) (game.stratRepeat ||= []).push((t, name, p) => p === bearer.owner && okUnit(t, name));
+        (game.cpReducers ||= []).push(async (def, t, p, c) => {
+          if (p !== bearer.owner || !okUnit(t, def.name)) return 0;
+          if (o.delta < 0 && c < 0) return 0;
+          const yes = await game.ask("useUnitAbility", p, { unit: bearer, ability: o.label, text: `${def.name}: ${o.delta >= 99 ? "cuesta 0 PC" : o.delta > 0 ? "\u2212" + o.delta + " PC" : "+" + -o.delta + " PC"}` }, () => true);
+          if (!yes) return 0;
+          if (o.per !== "none") (game._abilUsed ||= /* @__PURE__ */ new Set()).add(key(t));
+          if (o.repeat) game._cpRepeat = true;
+          if (o.onUse) o.onUse(t);
+          await game.notify(`${o.label}: ${def.name} sobre ${t.name} (${o.delta >= 99 ? "0 PC" : (o.delta > 0 ? "\u2212" : "+") + Math.abs(o.delta) + " PC"}).`, p);
+          return o.delta >= 99 ? c : o.delta;
+        });
+      };
       (() => {
         const CK = "ADEPTUS CUSTODES", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
         const add = (re, det, f) => ENH_BESP.push([re, f, det]);
@@ -189481,7 +189522,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
         add(/^eagle's eye$/i, "GUARDIANS OF THE THRONE", (g, u, en, bm) => {
           bm.prof.W += 1;
           bm.wounds += 1;
-          u.enhancement.pending = true;
+          bm.eagleEye = { used: false };
           return { ops: [] };
         });
         add(/^not a shell wasted$/i, "AQUILAN SHIELD", () => ({ ops: [{ k: "wep.A", scope: "ranged", n: 1 }] }));
@@ -189539,7 +189580,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
         add(/^auric eagle$/i, "SOLAR WATCH", () => ({ ops: [{ k: "unit.advRollBonus", n: 1 }, { k: "unit.chargeMod", n: 1 }] }));
         add(/^arae-shrike$/i, "HONOURED COMPANIONS", () => ({ ops: [{ k: "unit.noEnemySetup", n: 12 }] }));
         add(/^celeritous sentries$/i, "HONOURED COMPANIONS", (g, u) => {
-          u.enhancement.pending = true;
+          stratRule(g, u, { names: ["HEROIC INTERVENTION"], per: "phase", delta: 1, repeat: true, label: "Celeritous Sentries" });
           return { ops: [] };
         });
         add(/^memento moritoi$/i, "MIGHT OF THE MORITOI", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, onlyModel: bm }] }));
@@ -189566,11 +189607,11 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           return { ops: [] };
         });
         add(/^lightning descent$/i, "LIONS OF THE EMPEROR", (g, u) => {
-          u.enhancement.pending = true;
+          u.flags.ingressRound1 = true;
           return { ops: [] };
         });
         add(/^leonine ferocity$/i, "LIONS OF THE EMPEROR", (g, u) => {
-          u.enhancement.pending = true;
+          stratRule(g, u, { names: ["RAPID INGRESS"], per: "phase", delta: 1, repeat: true, label: "Leonine Ferocity" });
           return { ops: [] };
         });
         add(/^anti-gravitic mobility$/i, "GRAV-ASSAULT FORCE", () => ({ ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }] }));
@@ -189643,6 +189684,10 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           });
           return { ops: [] };
         });
+        add(/^beacon angelis$/i, "ALIEN HUNTERS", (g, u) => {
+          stratRule(g, u, { names: ["RAPID INGRESS"], per: "none", delta: 99, label: "Beacon Angelis" });
+          return { ops: [{ k: "unit.abil", abil: "DEEP STRIKE" }] };
+        });
         add(/^blackweave shroud$/i, "ALIEN HUNTERS", (g, u, en, bm) => ({ ops: [{ k: "unit.fnp", x: 4, vs: "all", models: [bm] }] }));
         add(/^universal anathema$/i, "ALIEN HUNTERS", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "ANTI-INFANTRY 2+", onlyModel: bm }, { k: "atk.abil", scope: "melee", abil: "ANTI-MONSTER 4+", onlyModel: bm }] }));
         add(/^daemon slayer$/i, "DAEMON HUNTERS", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm }, { k: "atk.abil", scope: "melee", abil: "ANTI-DAEMON 3+", onlyModel: bm }] }));
@@ -189666,7 +189711,9 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           return { ops: [] };
         });
         add(/^gift of the prescient$/i, "DAEMON HUNTERS", (g, u) => {
-          u.enhancement.pending = true;
+          stratRule(g, u, { names: ["RAPID INGRESS"], per: "battle", delta: 99, kw: "GREY KNIGHTS TERMINATOR SQUAD", other: true, label: "Gift of the Prescient", onUse: (t) => {
+            t.flags.ingressMinDist = 6;
+          } });
           return { ops: [] };
         });
         add(/^grimoire of true names/i, "DAEMON HUNTERS", (g, u) => {
@@ -189709,8 +189756,26 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           u.flags.explosivesOn = 3;
           return { ops: [] };
         });
-        add(/^(decoy targets|intraneural biotech)$/i, "VEILED BLADE ELIMINATION FORCE", (g, u) => {
-          u.enhancement.pending = true;
+        add(/^intraneural biotech$/i, "VEILED BLADE ELIMINATION FORCE", (g, u) => {
+          stratRule(g, u, { names: ["HEROIC INTERVENTION"], per: "none", delta: -1, repeat: true, label: "Intraneural Biotech" });
+          return { ops: [] };
+        });
+        add(/^decoy targets$/i, "VEILED BLADE ELIMINATION FORCE", (g, u) => {
+          let n = 0;
+          g.on("startOfPhase", async (gg) => {
+            if (gg.phase !== "movement" || gg.active !== u.owner || n >= 2 || !U.alive(u).length || u.location !== "battlefield" || u.flags.decoyRound === gg.round) return;
+            const c = gg.units.filter((x) => x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && U.unitHas(x, "INFANTRY") && !gg.engaged(x)).flatMap((x) => U.alive(x).filter((m2) => !(u.models || []).includes(m2) && m2.wounds < m2.prof.W));
+            if (!c.length) return;
+            const opts = ["No usar", ...c.map((m2) => m2.unit.name + " #" + m2.unit.id + " (" + m2.wounds + "/" + m2.prof.W + " heridas)")];
+            const a = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Decoy Targets", options: opts }, () => 0);
+            const k = typeof a === "number" ? a : opts.indexOf(a);
+            if (!(k > 0)) return;
+            const m = c[k - 1];
+            n++;
+            u.flags.decoyRound = gg.round;
+            m.wounds = m.prof.W;
+            await gg.notify(`Decoy Targets: el modelo de ${m.unit.name} se destruye y se vuelve a colocar donde estaba, con todas sus heridas (${n}/2 usos).`, u.owner);
+          });
           return { ops: [] };
         });
         add(/^digital weapons$/i, "IMPERIALIS FLEET", (g, u) => {
@@ -189744,7 +189809,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           return { ops: [] };
         });
         add(/^fleetmaster$/i, "IMPERIALIS FLEET", (g, u) => {
-          u.enhancement.pending = true;
+          stratRule(g, u, { names: ["VIOLENT ACQUISITION", "MASTERS OF THE VOID", "CLOSE-QUARTERS BARRAGE"], per: "round", delta: 99, label: "Fleetmaster" });
           return { ops: [] };
         });
       })();
@@ -192498,7 +192563,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
         }
         const ph = game.turn + ":" + game.phase;
         const used = game.stratUse.filter((s) => s.player === player && s.phaseKey === ph);
-        if (used.some((s) => s.name === name && !s.allowRepeat) && !(/^heroic intervention$/i.test(name) && hasAbilRe(unit, RE_HI)) && !freeRepeatAbil(game, unit, name)) return false;
+        if (used.some((s) => s.name === name && !s.allowRepeat) && !(/^heroic intervention$/i.test(name) && hasAbilRe(unit, RE_HI)) && !freeRepeatAbil(game, unit, name) && !(game.stratRepeat || []).some((f) => f(unit, name, player))) return false;
         if (used.some((s) => s.target === unit && !s.allowMulti)) return false;
         return true;
       };
@@ -193664,7 +193729,10 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
             if (enemy.some((e) => !e._affl && U.alive(e).some((o) => G.hdist(m, o) <= 8))) return 'Debe quedar a m\xE1s de 8" de los dem\xE1s enemigos';
             return null;
           }
-          if (enemy.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 8))) return 'Debe quedar a m\xE1s de 8" de todos los enemigos';
+          {
+            const dmin = u.flags.ingressMinDist || 8;
+            if (enemy.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= dmin))) return `Debe quedar a m\xE1s de ${dmin}" de todos los enemigos`;
+          }
           if (this.round + (u.flags.roundPlus1 ? 1 : 0) < 3 && !deep && !u.flags.outflank) {
             const z = (sc.deployment || [])[1 - p];
             if (z && T.pip([m.x, m.y], z)) return "No puede colocarse en la zona de despliegue enemiga antes de la 3\xAA ronda";
@@ -193692,6 +193760,7 @@ Visions of Violence: At the start of the Fight phase, if this unit is not battle
           e.location = "embarked";
         }
         this.tf(u).ingressConstraint = each;
+        delete u.flags.ingressMinDist;
         await this.trigger("unitSetUp", u, p);
         return true;
       };

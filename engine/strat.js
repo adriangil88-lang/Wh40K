@@ -26,7 +26,7 @@ const canTarget = (game, player, unit, name) => {
     if (!ok) return false; }
   const ph = game.turn + ':' + game.phase;
   const used = game.stratUse.filter(s => s.player === player && s.phaseKey === ph);
-  if (used.some(s => s.name === name && !s.allowRepeat) && !(/^heroic intervention$/i.test(name) && hasAbilRe(unit, RE_HI)) && !freeRepeatAbil(game, unit, name)) return false;              // 15.01: misma estratagema 1 vez por fase
+  if (used.some(s => s.name === name && !s.allowRepeat) && !(/^heroic intervention$/i.test(name) && hasAbilRe(unit, RE_HI)) && !freeRepeatAbil(game, unit, name) && !(game.stratRepeat || []).some(f => f(unit, name, player))) return false;              // 15.01: misma estratagema 1 vez por fase
   if (used.some(s => s.target === unit && !s.allowMulti)) return false;             // 15.01: misma unidad solo 1 estratagema por fase
   return true;
 };
