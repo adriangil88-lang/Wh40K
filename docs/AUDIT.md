@@ -142,3 +142,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote N)
 - Macharius Battlefield Control (repetir 1s a impactar a distancia dentro de rango de objetivo controlado), Malcador Rugged Reliability (AP −1 peor contra ataques a distancia al modelo), Valdor Power Overload (repetir daño vs MONSTER/VEHICLE). Test: lote_abil_a.test.js (instalación; no simula tiradas).
+
+### Habilidades lote O
+- Rapid Disembarkation (Impulsor / Anathema Psykana Rhino): al terminar un avance del transporte, unidades embarcadas pueden hacer desembarco de choque (reutiliza `flags.disembarkAs`). Test en lote_abil_a (abil_o). Suite completa OK.

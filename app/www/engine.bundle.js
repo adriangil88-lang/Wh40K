@@ -13094,6 +13094,10 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your movement phase, when this unit ends an advance move, units embarked within this unit can make a shock disembark move\.?$/i.test(tn)) {
+          (u.flags.disembarkAs ||= []).push({ mode: "shock", kw: null, after: "advance", forced: true });
+          return true;
+        }
         if (/^units can disembark from this transport after it has advanced\.? units that do so count as having made a normal move, and cannot declare a charge that turn\.?$/i.test(tn)) {
           (u.flags.disembarkAs ||= []).push({ mode: "shock", kw: null, after: "advance", forced: true });
           return true;

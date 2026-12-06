@@ -100,3 +100,9 @@ const names=['MACHARIUS','MALCADOR','VALDOR'];const us=names.map(n=>R.makeUnit(d
 const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
 [...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
 const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);for(const n of ['Battlefield Control','Rugged Reliability','Power Overload'])assert(ef(n),n+' instalada');console.log('abil_n ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote O: Rapid Disembarkation
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const imp=R.makeUnit(db,'IMPULSOR',{owner:0}),rh=R.makeUnit(db,'ANATHEMA PSYKANA RHINO',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[imp,rh,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[imp,rh,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const t of [imp,rh])assert((t.flags.disembarkAs||[]).some(r=>r.after==='advance'&&r.mode==='shock'),t.name+': desembarco tras avanzar');console.log('abil_o ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

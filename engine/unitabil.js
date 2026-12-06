@@ -3682,6 +3682,8 @@ function installEventAbil(game, u, s, a, tn) {
       const yes = await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: '+3 Ataques y [DEVASTATING WOUNDS] en los ataques cuerpo a cuerpo hasta el final de la fase' }, () => true); if (!yes) return;
       const eff = { ctx: null, stratagem: a.name, player: u.owner, target: u, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'atk.mod', scope: 'melee', stat: 'a', n: 3 }, { k: 'atk.abil', scope: 'melee', abil: 'DEVASTATING WOUNDS' }], duration: 'phase', undo: [], source: 'datasheet' }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: ${u.name} gana +3 Ataques y DEVASTATING WOUNDS en melé esta fase.`, u.owner); });
     return true; }
+  if (/^in your movement phase, when this unit ends an advance move, units embarked within this unit can make a shock disembark move\.?$/i.test(tn)) {   // Rapid Disembarkation (Impulsor) / Assault Vehicle (Anathema Psykana Rhino)
+    (u.flags.disembarkAs ||= []).push({ mode: 'shock', kw: null, after: 'advance', forced: true }); return true; }
   if (/^units can disembark from this transport after it has advanced\.? units that do so count as having made a normal move, and cannot declare a charge that turn\.?$/i.test(tn)) {   // Assault Vehicle (misma resolución que el desembarco de choque tras avanzar)
     (u.flags.disembarkAs ||= []).push({ mode: 'shock', kw: null, after: 'advance', forced: true }); return true; }
   if (/^if a friendly ([a-z ]+?) vehicle model is destroyed within 12" of this model, until the end of the battle, this model's ([A-Za-z\- ]+?) has an attacks characteristic of (\d+)\.?$/i.test(tn.replace(/’/g, "'"))) {   // Vengeance For The Omnissiah
