@@ -42278,7 +42278,13 @@ Change first paragraph to:
           c += st.n;
           await game.notify(`${st.src}: ${def.name} cuesta +${st.n}PC para J${player + 1}.`, player);
         }
-        if (game.players[player].cp < c) return false;
+        if (game.players[player].cp < c) {
+          if (c > cost(game, def, player, choice) && game.players[player].cp >= cost(game, def, player, choice)) {
+            game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, allowRepeat: false });
+            await game.notify(`${def.name}: no hay PC suficientes tras el aumento de coste (${c}PC); no se gasta ning\xFAn PC y cuenta como usada esta fase.`, player);
+          }
+          return false;
+        }
         game.players[player].cp -= c;
         {
           const tt = target && hasAbilRe(target, RE_TETHER);
