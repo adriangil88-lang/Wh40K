@@ -889,3 +889,9 @@
 ## Escenografía del mod (3D)
 - Mallas OBJ y texturas originales del mod LCT (data/terrain_pieces.json, tex/terrain/*) y tapetes del mod como suelo.
 - Exacto al mod: mallas, texturas, tapetes. Aproximado: encaje de cada pieza sobre las huellas de las reglas (IoU medio 0.55, terrain_fit.json), porque las 45 disposiciones de las reglas no coinciden 1:1 con los mapas del mod.
+
+## Terreno = piezas del mod (T5S2), 6-dic
+- Los 45 mapas del mod T5S2 se emparejan 1:1 con las 45 disposiciones del EC (orden de páginas + posición de objetivos, error medio ~1").
+- Las 24 piezas de cada mapa se colocan con la posición/giro/escala exactos del mod; huellas (XZ de la malla), categorías (Dense/Light/Torre) y alturas (min(h,3") para Sólido) salen de las mallas. Texturas y tapete exactos por mapa.
+- Zonas de despliegue y objetivos siguen siendo los del EC (reglas). Respaldo del terreno anterior: no en repo.
+- Test terrain_layouts actualizado (24 piezas/mapa, alturas>0).
