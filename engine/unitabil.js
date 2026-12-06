@@ -438,6 +438,13 @@ function installEventAbil(game, u, s, a, tn) {
   }
   if (/^each time you target the bearer['’]s unit with a stratagem, roll one d6, adding 1 to the result if there are one or more friendly officer models within 6["”]: on a 5\+, you gain 1cp\.?$/i.test(tn) || /^while this model is leading a unit, it can embark within any transport that its bodyguard unit can embark within\.?$/i.test(tn)) return true;   // Vox-Caster (strat.use RE_TETHER) / Authority Of The Inquisition (registradas)
   if (/^(covering fire|backroom deals|vox-net|pouncing leap|shock charge)$/i.test(String(a.name).trim()) && /fire overwatch stratagem|infiltrators ability|issue an order|heroic intervention stratagem|crushing impact stratagem/i.test(tn)) return true;   // resueltas en combat.js (snap 5+/4+), phase_misc (Backroom Deals), armyrules (Órdenes vox) y strat.use (coste)
+  if (/^each time a model in this unit makes a ranged attack that targets a monster (?:or|of) vehicle unit, re-roll a hit roll of 1 and re-roll a wound roll of 1\.?$/i.test(tn)) {   // Bring it Down!
+    const cond = { kw: ['MONSTER', 'VEHICLE'] };
+    const eff = { ops: [{ k: 'atk.rr', scope: 'ranged', what: 'hit', v: 1, cond }, { k: 'atk.rr', scope: 'ranged', what: 'wound', v: 1, cond }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; }
+  { const yh = /^while this unit['’]s ([a-z' -]+?) model is on the battlefield, each time a model in this unit makes an attack, you can re-roll the hit roll\.?$/i.exec(tn);   // Heroic Example
+    if (yh) { const nm = yh[1].toUpperCase(); const eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: () => U.alive(u).some(m => String(m.name || '').toUpperCase() === nm) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+      (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; } }
   { const yl = /^this unit['’]s (ranged |melee )?attacks(?: that target a unit within (\d+)["”] of this unit)? have \[(lethal hits|devastating wounds|sustained hits 1)(?:: (non-monster\/vehicle))?\]\.?$/i.exec(tn);   // Fury/Wrath of the Machine Spirit, Tactical Precision
     if (yl) { const G9 = require('./geom'); const rad = yl[2] ? +yl[2] : null, sc = yl[1] ? yl[1].trim().toLowerCase() : 'all'; const cond = {}; if (yl[4]) cond.notKw = ['MONSTER', 'VEHICLE'];
       if (rad != null) cond.fn = (g, att, mod, tg) => U.alive(u).some(um => U.alive(tg).some(tm => G9.hdist(um, tm) <= rad + 1e-9));

@@ -87,3 +87,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades de ficha pendientes (lote D)
 - "Los ataques de esta unidad [a distancia/cuerpo a cuerpo] (que apuntan a una unidad a ≤N") tienen [Lethal Hits | Devastating Wounds | Sustained Hits 1] (: non-MONSTER/VEHICLE)": Fury/Wrath of the Machine Spirit, Tactical Precision. Condición por distancia desde cualquier modelo de la unidad al objetivo y por palabras clave del objetivo. Test: lote_abil_a.test.js (comprueba instalación, no tiradas).
+
+### Habilidades de ficha pendientes (lote E)
+- Bring it Down! (repetir 1s a impactar/herir contra MONSTER/VEHICLE) y Heroic Example (repetir impactar mientras el modelo indicado esté vivo). Test: lote_abil_a.test.js (instalación).
+- Pendientes de este tipo: "repetir UNA tirada de impactar/herir/daño" (Power of the Machine Spirit, Aquilon Optics): requiere contador por fase en el motor.
