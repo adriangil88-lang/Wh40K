@@ -2531,6 +2531,17 @@ ${rows.join("\n")}`, player);
           }
         }
         {
+          const yA = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the attacks characteristic of melee weapons equipped by models in that unit\.?$/i.exec(tn);
+          if (yA) {
+            const kw = yA[1].toUpperCase(), rad = +yA[2], G9 = require_geom();
+            for (const h of game.units.filter((x) => x.owner === u.owner && U.unitHas(x, kw))) {
+              const prev = h.flags.aBonusFn;
+              h.flags.aBonusFn = (m2, w) => (prev ? prev(m2, w) : 0) + (u.location === "battlefield" && U.alive(u).length && U.alive(u).some((um) => U.alive(h).some((hm) => G9.hdist(um, hm) <= rad + 1e-9)) ? 1 : 0);
+            }
+            return true;
+          }
+        }
+        {
           const ya = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the toughness characteristic of models in that unit\.?$/i.exec(tn);
           if (ya) {
             const kw = ya[1].toUpperCase(), rad = +ya[2], G9 = require_geom();
@@ -43820,6 +43831,10 @@ Change first paragraph to:
         {
           const as = require_effects().attacksSet(this, it.unit || it.model && it.model.unit, w, it.model);
           if (as != null) n = as;
+        }
+        {
+          const un = it.unit || it.model && it.model.unit;
+          if (un && un.flags && un.flags.aBonusFn && isMelee(w)) n += un.flags.aBonusFn(it.model, w);
         }
         const nA = n;
         {

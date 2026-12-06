@@ -58,3 +58,10 @@ gu.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});pl.models.forEach((m
 [gu,pl,en].forEach(u=>u.location='battlefield');UA.install(g);
 assert(typeof pl.flags.tBonusFn==='function','tBonusFn instalada en Plaguebearers');assert.strictEqual(pl.flags.tBonusFn(pl.models[0]),1,'+1 T dentro de 6"');
 pl.models.forEach(m=>{m.x=40;m.y=10;});assert.strictEqual(pl.flags.tBonusFn(pl.models[0]),0,'0 fuera de 6"');console.log('abil_h ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote I: aura +1 A melee (Skarbrand)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sk=R.makeUnit(db,'SKARBRAND',{owner:0});const bl=R.makeUnit(db,'BLOODLETTERS',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sk,bl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+sk.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});bl.models.forEach((m,i)=>{m.x=14+i;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=40+i;m.y=30;m.onBattlefield=true;});
+[sk,bl,en].forEach(u=>u.location='battlefield');UA.install(g);
+assert(typeof bl.flags.aBonusFn==='function','aBonusFn instalada');assert.strictEqual(bl.flags.aBonusFn(bl.models[0],{}),1,'+1 A cerca');bl.models.forEach(m=>{m.x=40;m.y=10;});assert.strictEqual(bl.flags.aBonusFn(bl.models[0],{}),0,'0 lejos');console.log('abil_i ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

@@ -101,3 +101,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Gancho de Toughness con auras (lote H)
 - Nuevo gancho `unit.flags.tBonusFn(modelo)` sumado a la T del defensor al herir (attack.js, resolveAttackDice). Aura "Daemon Lord of Nurgle" (Great Unclean One: +1 T a unidades amigas PLAGUE LEGIONS a ≤6"). Test con distancia dentro/fuera en lote_abil_a.test.js. Pendiente: aplicar el mismo gancho a otros usos de T (p. ej. ataque de Tank Shock/Deadly Demise no lo usan), +1 A (Skarbrand) y Ld (Lesk's Heroes).
+
+### Gancho de Ataques con auras (lote I)
+- Nuevo gancho `unit.flags.aBonusFn(modelo, arma)` sumado a la A de armas cuerpo a cuerpo antes de [RAPID FIRE]/BLAST (combat.js). Aura "Rage Embodied" (Skarbrand: +1 A melee a unidades amigas BLOOD LEGIONS a ≤6"). Test dentro/fuera en lote_abil_a.test.js. Pendiente: +1 Ld / repetir tests (Lesk's Heroes).

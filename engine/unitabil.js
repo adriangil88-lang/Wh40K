@@ -445,6 +445,11 @@ function installEventAbil(game, u, s, a, tn) {
   { const yh = /^while this unit['’]s ([a-z' -]+?) model is on the battlefield, each time a model in this unit makes an attack, you can re-roll the hit roll\.?$/i.exec(tn);   // Heroic Example
     if (yh) { const nm = yh[1].toUpperCase(); const eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: () => U.alive(u).some(m => String(m.name || '').toUpperCase() === nm) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
       (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; } }
+  { const yA = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the attacks characteristic of melee weapons equipped by models in that unit\.?$/i.exec(tn);   // Rage Embodied (Skarbrand)
+    if (yA) { const kw = yA[1].toUpperCase(), rad = +yA[2], G9 = require('./geom');
+      for (const h of game.units.filter(x => x.owner === u.owner && U.unitHas(x, kw))) { const prev = h.flags.aBonusFn;
+        h.flags.aBonusFn = (m, w) => (prev ? prev(m, w) : 0) + ((u.location === 'battlefield' && U.alive(u).length && U.alive(u).some(um => U.alive(h).some(hm => G9.hdist(um, hm) <= rad + 1e-9))) ? 1 : 0); }
+      return true; } }
   { const ya = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the toughness characteristic of models in that unit\.?$/i.exec(tn);   // Daemon Lord of Nurgle (T de unidad amiga, aura)
     if (ya) { const kw = ya[1].toUpperCase(), rad = +ya[2], G9 = require('./geom');
       for (const h of game.units.filter(x => x.owner === u.owner && U.unitHas(x, kw))) { const prev = h.flags.tBonusFn;
