@@ -72,7 +72,7 @@ class Game {
     await this.trigger('endOfTurn', p);                                              // 1. reglas no-misión
     // 03.03 recuperar coherencia en el paso Fin de turno de cada jugador (de ambos jugadores)
     for (const u of this.bf()) if (!U.inCoherency(u)) {
-      const removed = U.regainCoherency(u, ms => null || ms[ms.length - 1]);
+      const removed = []; while (!U.inCoherency(u)) { const ms = U.alive(u); const c = await this.ask('selectModel', u.owner, { group: { models: ms }, reason: 'Coherencia (03.03): elige el modelo que se retira' }, () => ms[ms.length - 1]); const m = ms.includes(c) ? c : ms[ms.length - 1]; m.destroyed = true; m.silent = true; removed.push(m); }
       await this.notify(`${u.name}: fuera de coherencia; se retiran ${removed.length} modelo(s) (destruidos sin disparar reglas de destrucción).`, u.owner);
     }
     await this.trigger('missionEndOfTurn', p);                                       // 2. misión

@@ -54,6 +54,8 @@
           return { reserves: (r || []).map(u => u.id) };
         }
         case 'superHeavyMobile': return WHPopups.decide({ type: 'one', title: `${pl.unit.name} (SUPER-HEAVY WALKER): ¿tendrá la palabra clave MOBILE hasta el fin de este movimiento? Al acabar, D6: con 1 queda en battle-shock.`, options: [{ label: 'Sí (MOBILE)', value: true }, { label: 'No', value: false }] });
+        case 'selectModel': { const ms = pl.models || (pl.group && pl.group.models); if (!pl.reason || !ms || ms.length < 2) return undefined;
+          return WHPopups.decide({ type: 'one', title: pl.reason, options: ms.map((m, i) => ({ label: `Modelo ${i + 1}${m.name ? ' ' + m.name : ''} (${Math.round(m.x * 10) / 10}", ${Math.round(m.y * 10) / 10}")`, value: m })) }); }
         case 'attachLeader': return sel(`${pl.unit.name} (${pl.role === 'support' ? 'Apoyo' : 'Líder'}): ¿a qué unidad se adjunta?${pl.mandatory ? '' : ' (opcional)'}`, pl.options, !pl.mandatory);
         case 'selectWeapons': {
           const names = pl.options.map(w => w.name || String(w)); if (new Set(names).size <= 1 && pl.options.length <= 1) return undefined;

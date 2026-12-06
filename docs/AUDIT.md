@@ -71,3 +71,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Erratas/clamps
 - Errata 18.05 pt.2 (desembarco de emergencia): un modelo solo puede quedar enganchado si no puede colocarse sin enganchar dentro de 6" del transporte (`preferUnengaged` en validateSetUp, muestreo de posiciones cada 0,5").
 - Modificación de características: OC ≥ 0 aplicado en `ocOf`. Resto de límites (Sv/InSv, AP ≤ 0, tiradas ±1, etc.) ya se respetan por construcción en las tiradas; los modificadores de Ld actúan sobre la tirada, no sobre la característica.
+
+### Elección de modelos retirados (03.03)
+- Al recuperar coherencia en Fin de turno, el propietario elige qué modelo se retira (ask `selectModel` con `reason`; popup en ui.js; por defecto el último). Los modelos retirados siguen destruyéndose sin activar reglas de destrucción.
