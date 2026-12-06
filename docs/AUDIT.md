@@ -119,3 +119,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Estratagemas sin automatizar (lote C)
 - Unmatched Fortitude, Lancebreaker, Flawless Construction, Unyielding Forms (−1 a herir si la F del ataque supera la R de tu unidad; condición S>T ya existente) y Forewarned (−1 a impactar y −1 a herir contra tu unidad). Test: stratA.test.js (parseo).
 - Siguen sin parsear (requieren ganchos nuevos): Baleful Halo / Bulwark Imperative (varias unidades objetivo), invulnerables y FNP condicionados al estado del destacamento (Hallowed Ground, Synapse Range, Boon of Blood), Implacable Guardians (−1 Daño por asignación), Selfless Bodyguard, Displacer Field.
+
+### Estratagemas sin automatizar (lote D)
+- Outcast Ambush (armas a distancia con [IGNORES COVER] y [RAPID FIRE 1], +1 AP). Test: stratA.test.js (parseo).
+- No parseables sin ganchos nuevos (frases adicionales): Righteous Blows/Secure Biomass/Dark Harvest (battle-shock al destruir, críticos de HARVESTER, varias unidades), Battle Drill Recall (Remained Stationary), Swarm-Guided Salvoes/Fate Inescapable (ignorar modificadores / Crítico a herir mejora AP), FNP/invulnerables condicionados (Rapid Regeneration, Ablative Carapace, Blessing Of Burning Blood).
