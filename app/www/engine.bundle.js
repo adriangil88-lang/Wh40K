@@ -187354,6 +187354,186 @@ Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has 
             }
           ],
           dp: 2
+        },
+        {
+          file: "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+          header: "WORLD EATERS \u2014 DETACHMENT",
+          name: "Cult of Blood",
+          rule: "Idols of Khorne At the start of your Command phase, select one of the following Idol auras (each can be selected only once per battle) for your TITANIC and MONSTER units: Infinite Rage, Burning Wrath, Blessed Blood. JAKHALS and GOREMONGERS units from your army have the BATTLELINE keyword.",
+          errata: null,
+          enh_raw: 'Chosen Of The Blood God 15 pts\nMONSTER model only.\nAdd 3" to the range of Aura abilities of the bearer.\nButcher Lord 10 pts\nGOREMONGERS or JAKHALS INFANTRY Leader model only.\nThe bearer has the Infiltrators ability.\nBrazen Form 25 pts\nMONSTER model only.\nAdd 1 to the Toughness characteristic of the bearer and it has the Feel No Pain 5+ ability.\nStrategic Slaughter 20 pts\nWORLD EATERS model only.\nAfter both players have deployed their armies, you can select up to three JAKHALS and/or GOREMONGERS units from your army and redeploy them into Strategic Reserves.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Chosen Of The Blood God",
+              pts: 15,
+              restriction: "MONSTER model only.",
+              text: 'Add 3" to the range of Aura abilities of the bearer.'
+            },
+            {
+              name: "Butcher Lord",
+              pts: 10,
+              restriction: "GOREMONGERS or JAKHALS INFANTRY Leader model only.",
+              text: "The bearer has the Infiltrators ability."
+            },
+            {
+              name: "Brazen Form",
+              pts: 25,
+              restriction: "MONSTER model only.",
+              text: "Add 1 to the Toughness characteristic of the bearer and it has the Feel No Pain 5+ ability."
+            },
+            {
+              name: "Strategic Slaughter",
+              pts: 20,
+              restriction: "WORLD EATERS model only.",
+              text: "After both players have deployed their armies, you can select up to three JAKHALS and/or GOREMONGERS units from your army and redeploy them into Strategic Reserves."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+          header: "WORLD EATERS \u2014 DETACHMENT",
+          name: "Berzerker Warband",
+          rule: "Relentless Rage Add 1 to the Attacks characteristic of melee weapons equipped by models in WORLD EATERS units from your army.",
+          errata: null,
+          enh_raw: "Berzerker Glaive 35 pts\nWORLD EATERS model only.\nAdd 1 to the Attacks and Damage characteristics of the bearer\u2019s melee weapons (excluding Extra Attacks weapons).\nHelm Of Brazen Ire 30 pts\nWORLD EATERS model only.\nEach time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack.\nFavoured Of Khorne 20 pts\nWORLD EATERS model only.\nWhile the bearer is on the battlefield, each time you make a Blessings of Khorne roll you can re-roll up to two of the dice.\nBattle-Lust 20 pts\nWORLD EATERS model only.\nYou can re-roll Charge rolls made for the bearer\u2019s unit. While Unbridled Bloodlust is active, add 1 to those Charge rolls.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Berzerker Glaive",
+              pts: 35,
+              restriction: "WORLD EATERS model only.",
+              text: "Add 1 to the Attacks and Damage characteristics of the bearer\u2019s melee weapons (excluding Extra Attacks weapons)."
+            },
+            {
+              name: "Helm Of Brazen Ire",
+              pts: 30,
+              restriction: "WORLD EATERS model only.",
+              text: "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack."
+            },
+            {
+              name: "Favoured Of Khorne",
+              pts: 20,
+              restriction: "WORLD EATERS model only.",
+              text: "While the bearer is on the battlefield, each time you make a Blessings of Khorne roll you can re-roll up to two of the dice."
+            },
+            {
+              name: "Battle-Lust",
+              pts: 20,
+              restriction: "WORLD EATERS model only.",
+              text: "You can re-roll Charge rolls made for the bearer\u2019s unit. While Unbridled Bloodlust is active, add 1 to those Charge rolls."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+          header: "WORLD EATERS \u2014 DETACHMENT",
+          name: "Khorne Daemonkin",
+          rule: "Blood Tithe Each time an enemy unit is destroyed by a unit from your army, roll one D6: on a 3+, you gain 1 Blood Tithe point. At the start of your Command phase you can spend Blood Tithe points on abilities such as Feel No Pain, Lance, invulnerable saves or Blessings of Khorne.",
+          errata: null,
+          enh_raw: "Icon Of War 25 pts\nWORLD EATERS model only.\nBLOOD LEGIONS units from your army within range of the bearer have the Blessings of Khorne ability.\nBlood-Forged Armour 20 pts\nBLOOD LEGIONS or WORLD EATERS model only.\nThe bearer has a Save characteristic of 2+. When the bearer is destroyed, you gain 1 Blood Tithe point.\nDisciple Of Khorne 15 pts\nFLESH HOUNDS or BLOODCRUSHERS Leader, LORD ON JUGGERNAUT model only.\nThe bearer\u2019s unit has the Deep Strike ability and the BLOOD LEGIONS keyword instead of the WORLD EATERS keyword.\nBlade Of Endless Bloodshed 30 pts\nWORLD EATERS model only.\nAdd 1 to the Attacks, Strength and Damage characteristics of the bearer\u2019s melee weapons. Each time the bearer\u2019s unit destroys an enemy unit with melee attacks, you gain 1 Blood Tithe point.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Icon Of War",
+              pts: 25,
+              restriction: "WORLD EATERS model only.",
+              text: "BLOOD LEGIONS units from your army within range of the bearer have the Blessings of Khorne ability."
+            },
+            {
+              name: "Blood-Forged Armour",
+              pts: 20,
+              restriction: "BLOOD LEGIONS or WORLD EATERS model only.",
+              text: "The bearer has a Save characteristic of 2+. When the bearer is destroyed, you gain 1 Blood Tithe point."
+            },
+            {
+              name: "Disciple Of Khorne",
+              pts: 15,
+              restriction: "FLESH HOUNDS or BLOODCRUSHERS Leader, LORD ON JUGGERNAUT model only.",
+              text: "The bearer\u2019s unit has the Deep Strike ability and the BLOOD LEGIONS keyword instead of the WORLD EATERS keyword."
+            },
+            {
+              name: "Blade Of Endless Bloodshed",
+              pts: 30,
+              restriction: "WORLD EATERS model only.",
+              text: "Add 1 to the Attacks, Strength and Damage characteristics of the bearer\u2019s melee weapons. Each time the bearer\u2019s unit destroys an enemy unit with melee attacks, you gain 1 Blood Tithe point."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+          header: "WORLD EATERS \u2014 DETACHMENT",
+          name: "Possessed Slaughterband",
+          rule: 'Brazen Fury Each time a model in a WORLD EATERS POSSESSED unit from your army is destroyed by a ranged attack made by an enemy unit, that unit can make a Surge move of up to D6".',
+          errata: null,
+          enh_raw: "Malicious Vigour 30 pts\nSLAUGHTERBOUND model only.\nBrazen Fury Surge moves made by the bearer\u2019s unit count as having rolled a 6.\nKilling Clarity 15 pts\nWORLD EATERS DAEMON model only.\nEach time the bearer\u2019s unit destroys an enemy unit, roll one D6: on a 4+, you gain 1CP.\nFrenzied Focus 20 pts\nWORLD EATERS DAEMON model only.\nMelee attacks made by the bearer score Critical Hits on unmodified Hit rolls of 5+.\nViolent Demise 10 pts\nWORLD EATERS DAEMON model only.\nThe bearer\u2019s Deadly Demise ability inflicts mortal wounds on a D6 roll of 2+ instead of 6, and is Deadly Demise D3+1.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Malicious Vigour",
+              pts: 30,
+              restriction: "SLAUGHTERBOUND model only.",
+              text: "Brazen Fury Surge moves made by the bearer\u2019s unit count as having rolled a 6."
+            },
+            {
+              name: "Killing Clarity",
+              pts: 15,
+              restriction: "WORLD EATERS DAEMON model only.",
+              text: "Each time the bearer\u2019s unit destroys an enemy unit, roll one D6: on a 4+, you gain 1CP."
+            },
+            {
+              name: "Frenzied Focus",
+              pts: 20,
+              restriction: "WORLD EATERS DAEMON model only.",
+              text: "Melee attacks made by the bearer score Critical Hits on unmodified Hit rolls of 5+."
+            },
+            {
+              name: "Violent Demise",
+              pts: 10,
+              restriction: "WORLD EATERS DAEMON model only.",
+              text: "The bearer\u2019s Deadly Demise ability inflicts mortal wounds on a D6 roll of 2+ instead of 6, and is Deadly Demise D3+1."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+          header: "WORLD EATERS \u2014 DETACHMENT",
+          name: "Goretrack Onslaught",
+          rule: "Rush To The Fray Each time a WORLD EATERS unit from your army disembarks from a TRANSPORT, until the end of the turn add 1 to Charge rolls made for it and melee weapons equipped by its models have [LANCE].",
+          errata: null,
+          enh_raw: 'Murderous Onslaught 5 pts\nWORLD EATERS model only.\nIf the bearer\u2019s unit disembarked this turn, the enemy cannot use the Fire Overwatch Stratagem to target it.\nAggressive Deployment 20 pts\nWORLD EATERS model only.\nIf the bearer starts the battle embarked within a DEDICATED TRANSPORT, that transport has the Scouts 9" ability.\nUnleash Hell 10 pts\nWORLD EATERS model only.\nOnce per Shooting phase, one friendly VEHICLE within range of the bearer, or the bearer\u2019s transport, can suppress an enemy unit it hits.\nInfernal Infusion 25 pts\nWORLD EATERS model only.\nOnce per battle, at the start of the Fight phase, the bearer\u2019s unit has the Fights First ability until the end of the phase.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Murderous Onslaught",
+              pts: 5,
+              restriction: "WORLD EATERS model only.",
+              text: "If the bearer\u2019s unit disembarked this turn, the enemy cannot use the Fire Overwatch Stratagem to target it."
+            },
+            {
+              name: "Aggressive Deployment",
+              pts: 20,
+              restriction: "WORLD EATERS model only.",
+              text: 'If the bearer starts the battle embarked within a DEDICATED TRANSPORT, that transport has the Scouts 9" ability.'
+            },
+            {
+              name: "Unleash Hell",
+              pts: 10,
+              restriction: "WORLD EATERS model only.",
+              text: "Once per Shooting phase, one friendly VEHICLE within range of the bearer, or the bearer\u2019s transport, can suppress an enemy unit it hits."
+            },
+            {
+              name: "Infernal Infusion",
+              pts: 25,
+              restriction: "WORLD EATERS model only.",
+              text: "Once per battle, at the start of the Fight phase, the bearer\u2019s unit has the Fights First ability until the end of the phase."
+            }
+          ],
+          dp: 2
         }
       ];
     }
@@ -191035,7 +191215,7 @@ Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has 
             if (!(k > 0)) return;
             const u = c[k - 1], d = g.dice.d6();
             await g.notify(`Murdercall: ${u.name} puede hacer un movimiento de oleada de hasta ${d}".`, p);
-            if (g.surgeMove) await g.surgeMove(u, d, { reason: "Murdercall" });
+            if (g.surgeMove) await g.surgeMove(u, p, d);
           });
         } };
         RULES[norm("Legion of Excess")] = { pending: [], install(game, p) {
@@ -191052,6 +191232,104 @@ Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has 
             await g.notify(`Seductive Gambit: ${u.name} pierde Fights First este turno y repite 1s en impactar y herir (cuerpo a cuerpo).`, p);
           });
         } };
+      })();
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const we = (x) => U.unitHas(x, "WORLD EATERS");
+        RULES[norm("Berzerker Warband")] = { pending: [], install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && we(x))) mkEff(g, p, "Relentless Rage", u, [{ k: "wep.A", scope: "melee", n: 1 }], "battle");
+          });
+        } };
+        RULES[norm("Goretrack Onslaught")] = { pending: [], install(game, p) {
+          game.on("unitDisembarked", async (g, u) => {
+            if (!u || u.owner !== p || !we(u)) return;
+            mkEff(g, p, "Rush To The Fray", u, [{ k: "unit.chargeMod", n: 1 }, { k: "atk.abil", scope: "melee", abil: "LANCE" }], "turn");
+            await g.notify(`Rush To The Fray: ${u.name} +1 a la carga y [LANCE] hasta final de turno.`, p);
+          });
+        } };
+        RULES[norm("Possessed Slaughterband")] = { pending: [], install(game, p) {
+          game.on("modelDestroyed", async (g, m) => {
+            const u = m && m.unit;
+            if (!u || u.owner !== p || !we(u) || !U.unitHas(u, "POSSESSED") || g.phase !== "shooting" || !U.alive(u).length) return;
+            const mv = g.units.some((x) => x === u && x.flags.maliciousVigour) ? 6 : g.dice.d6();
+            u._brazen = Math.max(u._brazen || 0, mv);
+          });
+          game.on("afterShooting", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && x._brazen)) {
+              const d = u._brazen;
+              u._brazen = 0;
+              if (U.alive(u).length && g.surgeMove) {
+                await g.notify(`Brazen Fury: ${u.name} hace un movimiento de oleada de hasta ${d}".`, p);
+                await g.surgeMove(u, p, d);
+              }
+            }
+          });
+        } };
+        add(/^berzerker glaive$/i, "BERZERKER WARBAND", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm, noExtra: true }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, onlyModel: bm, noExtra: true }] }));
+        add(/^helm of brazen ire$/i, "BERZERKER WARBAND", (g, u, en, bm) => ({ ops: [{ k: "def.mod", stat: "d", n: -1, onlyModel: bm }] }));
+        add(/^favoured of khorne$/i, "BERZERKER WARBAND", (g, u) => {
+          u.flags.blessingsRerollTwo = true;
+          return { ops: [] };
+        });
+        add(/^battle-lust$/i, "BERZERKER WARBAND", () => ({ ops: [{ k: "unit.advReroll" }, { k: "unit.rrCharge" }] }));
+        add(/^chosen of the blood god$/i, "CULT OF BLOOD", (g, u) => {
+          u.flags.auraRangeBonus = 3;
+          return { ops: [] };
+        });
+        add(/^butcher lord$/i, "CULT OF BLOOD", () => ({ ops: [{ k: "unit.abil", abil: "INFILTRATORS" }] }));
+        add(/^brazen form$/i, "CULT OF BLOOD", (g, u, en, bm) => {
+          bm.fnp = Math.min(bm.fnp || 7, 5);
+          return { ops: [{ k: "atk.mod", scope: "def", stat: "t", n: 1, onlyModel: bm }] };
+        });
+        add(/^strategic slaughter$/i, "CULT OF BLOOD", () => ({ ops: [] }));
+        add(/^killing clarity$/i, "POSSESSED SLAUGHTERBAND", (g, u) => {
+          g.on("afterFight", async (gg, f) => {
+            if (f !== u) return;
+          });
+          g.on("modelDestroyed", async (gg, m) => {
+            const v = m && m.unit;
+            if (!v || v.owner === u.owner || v.lastAttackerUnit !== u || U.alive(v).length) return;
+            const r = gg.dice.d6();
+            await gg.notify(`Killing Clarity: D6 = ${r}${r >= 4 ? " \u2192 +1 CP" : ""}.`, u.owner);
+            if (r >= 4) gg.players[u.owner].cp += 1;
+          });
+          return { ops: [] };
+        });
+        add(/^frenzied focus$/i, "POSSESSED SLAUGHTERBAND", (g, u, en, bm) => ({ ops: [{ k: "atk.crit", scope: "melee", hit: 5, onlyModel: bm }] }));
+        add(/^violent demise$/i, "POSSESSED SLAUGHTERBAND", (g, u, en, bm) => {
+          u.flags.ddThreshold = 2;
+          bm.mods.deadlyDemise = "D3+1";
+          return { ops: [] };
+        });
+        add(/^malicious vigour$/i, "POSSESSED SLAUGHTERBAND", (g, u) => {
+          u.flags.maliciousVigour = true;
+          return { ops: [] };
+        });
+        add(/^murderous onslaught$/i, "GORETRACK ONSLAUGHT", (g, u) => {
+          u.flags.noOverwatchIfDisembarked = true;
+          return { ops: [] };
+        });
+        add(/^aggressive deployment$/i, "GORETRACK ONSLAUGHT", (g, u) => {
+          const tr = u.embarkedIn || u.transport;
+          if (tr) tr.flags.scouts = 9;
+          return { ops: [] };
+        });
+        add(/^unleash hell$/i, "GORETRACK ONSLAUGHT", (g, u) => {
+          u.flags.unleashHell = true;
+          return { ops: [] };
+        });
+        add(/^infernal infusion$/i, "GORETRACK ONSLAUGHT", (g, u) => {
+          let used = false;
+          g.on("startOfFight", async (gg) => {
+            if (used || !U.alive(u).length) return;
+            const a = await gg.ask("useOncePerBattle", u.owner, { unit: u, ability: "Infernal Infusion", text: "La unidad tiene Fights First hasta fin de fase." }, () => true);
+            if (!a) return;
+            used = true;
+            gg.tf(u).fightsFirstTurn = gg.turn;
+          });
+          return { ops: [] };
+        });
       })();
       (function() {
         const DGK = "DEATH GUARD", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);

@@ -1516,11 +1516,35 @@ RULES[norm('Hexwarp Thrallband')] = {
   RULES[norm('Blood Legion')] = { pending: [], install(game, p) { game.on('unitMoved', async (g, e) => { if (!e || e.owner === p || g.phase !== 'movement' || g.active === p || U.unitHas(e, 'AIRCRAFT')) return;
     const c = own(g, p).filter(u => U.unitHas(u, 'LEGIONES DAEMONICA') && U.unitHas(u, 'KHORNE') && !g.engagedWith(u).length && U.alive(u).some(m => U.alive(e).some(t => G2.hdist(m, t) <= 8 + 1e-9))); if (!c.length) return;
     const opts = ['No usar', ...c.map(x => x.name + ' #' + x.id)]; const a = await g.ask('chooseAbilityOption', p, { unit: c[0], ability: 'Murdercall', options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (!(k > 0)) return;
-    const u = c[k - 1], d = g.dice.d6(); await g.notify(`Murdercall: ${u.name} puede hacer un movimiento de oleada de hasta ${d}".`, p); if (g.surgeMove) await g.surgeMove(u, d, { reason: 'Murdercall' }); }); } };
+    const u = c[k - 1], d = g.dice.d6(); await g.notify(`Murdercall: ${u.name} puede hacer un movimiento de oleada de hasta ${d}".`, p); if (g.surgeMove) await g.surgeMove(u, p, d); }); } };
   // Legion of Excess — Beguiling Aura / Seductive Gambit
   RULES[norm('Legion of Excess')] = { pending: [], install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitHas(x, 'SLAANESH'))) mkEff(g, p, 'Beguiling Aura', u, [{ k: 'unit.elig', do: 'declare a charge', after: 'fellback' }], 'battle'); });
     game.on('chargeMoveEnded', async (g, u) => { if (!u || u.owner !== p || !U.unitHas(u, 'SLAANESH') || !U.alive(u).length) return; const opts = ['No usar', 'Seductive Gambit']; const a = await g.ask('chooseAbilityOption', p, { unit: u, ability: 'Seductive Gambit', options: opts }, () => 0); if ((typeof a === 'number' ? a : opts.indexOf(a)) !== 1) return;
       g.tf(u).fightsFirstTurn = undefined; mkEff(g, p, 'Seductive Gambit', u, [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1 }], 'turn'); await g.notify(`Seductive Gambit: ${u.name} pierde Fights First este turno y repite 1s en impactar y herir (cuerpo a cuerpo).`, p); }); } };
+})();
+
+// ---- WORLD EATERS (11e) ----
+(function () {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]); const we = x => U.unitHas(x, 'WORLD EATERS');
+  RULES[norm('Berzerker Warband')] = { pending: [], install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && we(x))) mkEff(g, p, 'Relentless Rage', u, [{ k: 'wep.A', scope: 'melee', n: 1 }], 'battle'); }); } };
+  RULES[norm('Goretrack Onslaught')] = { pending: [], install(game, p) { game.on('unitDisembarked', async (g, u) => { if (!u || u.owner !== p || !we(u)) return; mkEff(g, p, 'Rush To The Fray', u, [{ k: 'unit.chargeMod', n: 1 }, { k: 'atk.abil', scope: 'melee', abil: 'LANCE' }], 'turn'); await g.notify(`Rush To The Fray: ${u.name} +1 a la carga y [LANCE] hasta final de turno.`, p); }); } };
+  RULES[norm('Possessed Slaughterband')] = { pending: [], install(game, p) { game.on('modelDestroyed', async (g, m) => { const u = m && m.unit; if (!u || u.owner !== p || !we(u) || !U.unitHas(u, 'POSSESSED') || g.phase !== 'shooting' || !U.alive(u).length) return; const mv = g.units.some(x => x === u && x.flags.maliciousVigour) ? 6 : g.dice.d6(); u._brazen = Math.max(u._brazen || 0, mv); }); game.on('afterShooting', async g => { for (const u of g.units.filter(x => x.owner === p && x._brazen)) { const d = u._brazen; u._brazen = 0; if (U.alive(u).length && g.surgeMove) { await g.notify(`Brazen Fury: ${u.name} hace un movimiento de oleada de hasta ${d}".`, p); await g.surgeMove(u, p, d); } } }); } };
+  add(/^berzerker glaive$/i, 'BERZERKER WARBAND', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: bm, noExtra: true }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, onlyModel: bm, noExtra: true }] }));
+  add(/^helm of brazen ire$/i, 'BERZERKER WARBAND', (g, u, en, bm) => ({ ops: [{ k: 'def.mod', stat: 'd', n: -1, onlyModel: bm }] }));
+  add(/^favoured of khorne$/i, 'BERZERKER WARBAND', (g, u) => { u.flags.blessingsRerollTwo = true; return { ops: [] }; });
+  add(/^battle-lust$/i, 'BERZERKER WARBAND', () => ({ ops: [{ k: 'unit.advReroll' }, { k: 'unit.rrCharge' }] }));
+  add(/^chosen of the blood god$/i, 'CULT OF BLOOD', (g, u) => { u.flags.auraRangeBonus = 3; return { ops: [] }; });
+  add(/^butcher lord$/i, 'CULT OF BLOOD', () => ({ ops: [{ k: 'unit.abil', abil: 'INFILTRATORS' }] }));
+  add(/^brazen form$/i, 'CULT OF BLOOD', (g, u, en, bm) => { bm.fnp = Math.min(bm.fnp || 7, 5); return { ops: [{ k: 'atk.mod', scope: 'def', stat: 't', n: 1, onlyModel: bm }] }; });
+  add(/^strategic slaughter$/i, 'CULT OF BLOOD', () => ({ ops: [] }));
+  add(/^killing clarity$/i, 'POSSESSED SLAUGHTERBAND', (g, u) => { g.on('afterFight', async (gg, f) => { if (f !== u) return; }); g.on('modelDestroyed', async (gg, m) => { const v = m && m.unit; if (!v || v.owner === u.owner || v.lastAttackerUnit !== u || U.alive(v).length) return; const r = gg.dice.d6(); await gg.notify(`Killing Clarity: D6 = ${r}${r >= 4 ? ' → +1 CP' : ''}.`, u.owner); if (r >= 4) gg.players[u.owner].cp += 1; }); return { ops: [] }; });
+  add(/^frenzied focus$/i, 'POSSESSED SLAUGHTERBAND', (g, u, en, bm) => ({ ops: [{ k: 'atk.crit', scope: 'melee', hit: 5, onlyModel: bm }] }));
+  add(/^violent demise$/i, 'POSSESSED SLAUGHTERBAND', (g, u, en, bm) => { u.flags.ddThreshold = 2; bm.mods.deadlyDemise = 'D3+1'; return { ops: [] }; });
+  add(/^malicious vigour$/i, 'POSSESSED SLAUGHTERBAND', (g, u) => { u.flags.maliciousVigour = true; return { ops: [] }; });
+  add(/^murderous onslaught$/i, 'GORETRACK ONSLAUGHT', (g, u) => { u.flags.noOverwatchIfDisembarked = true; return { ops: [] }; });
+  add(/^aggressive deployment$/i, 'GORETRACK ONSLAUGHT', (g, u) => { const tr = u.embarkedIn || u.transport; if (tr) tr.flags.scouts = 9; return { ops: [] }; });
+  add(/^unleash hell$/i, 'GORETRACK ONSLAUGHT', (g, u) => { u.flags.unleashHell = true; return { ops: [] }; });
+  add(/^infernal infusion$/i, 'GORETRACK ONSLAUGHT', (g, u) => { let used = false; g.on('startOfFight', async gg => { if (used || !U.alive(u).length) return; const a = await gg.ask('useOncePerBattle', u.owner, { unit: u, ability: 'Infernal Infusion', text: 'La unidad tiene Fights First hasta fin de fase.' }, () => true); if (!a) return; used = true; gg.tf(u).fightsFirstTurn = gg.turn; }); return { ops: [] }; });
 })();
 // ---- DEATH GUARD (packs 11e): reglas de destacamento + mejoras (fuente: Wahapedia 11e / pack v1.3, resumen no literal) ----
 (function () {

@@ -6732,5 +6732,185 @@
    }
   ],
   "dp": 2
+ },
+ {
+  "file": "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+  "header": "WORLD EATERS — DETACHMENT",
+  "name": "Cult of Blood",
+  "rule": "Idols of Khorne At the start of your Command phase, select one of the following Idol auras (each can be selected only once per battle) for your TITANIC and MONSTER units: Infinite Rage, Burning Wrath, Blessed Blood. JAKHALS and GOREMONGERS units from your army have the BATTLELINE keyword.",
+  "errata": null,
+  "enh_raw": "Chosen Of The Blood God 15 pts\nMONSTER model only.\nAdd 3\" to the range of Aura abilities of the bearer.\nButcher Lord 10 pts\nGOREMONGERS or JAKHALS INFANTRY Leader model only.\nThe bearer has the Infiltrators ability.\nBrazen Form 25 pts\nMONSTER model only.\nAdd 1 to the Toughness characteristic of the bearer and it has the Feel No Pain 5+ ability.\nStrategic Slaughter 20 pts\nWORLD EATERS model only.\nAfter both players have deployed their armies, you can select up to three JAKHALS and/or GOREMONGERS units from your army and redeploy them into Strategic Reserves.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Chosen Of The Blood God",
+    "pts": 15,
+    "restriction": "MONSTER model only.",
+    "text": "Add 3\" to the range of Aura abilities of the bearer."
+   },
+   {
+    "name": "Butcher Lord",
+    "pts": 10,
+    "restriction": "GOREMONGERS or JAKHALS INFANTRY Leader model only.",
+    "text": "The bearer has the Infiltrators ability."
+   },
+   {
+    "name": "Brazen Form",
+    "pts": 25,
+    "restriction": "MONSTER model only.",
+    "text": "Add 1 to the Toughness characteristic of the bearer and it has the Feel No Pain 5+ ability."
+   },
+   {
+    "name": "Strategic Slaughter",
+    "pts": 20,
+    "restriction": "WORLD EATERS model only.",
+    "text": "After both players have deployed their armies, you can select up to three JAKHALS and/or GOREMONGERS units from your army and redeploy them into Strategic Reserves."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+  "header": "WORLD EATERS — DETACHMENT",
+  "name": "Berzerker Warband",
+  "rule": "Relentless Rage Add 1 to the Attacks characteristic of melee weapons equipped by models in WORLD EATERS units from your army.",
+  "errata": null,
+  "enh_raw": "Berzerker Glaive 35 pts\nWORLD EATERS model only.\nAdd 1 to the Attacks and Damage characteristics of the bearer’s melee weapons (excluding Extra Attacks weapons).\nHelm Of Brazen Ire 30 pts\nWORLD EATERS model only.\nEach time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack.\nFavoured Of Khorne 20 pts\nWORLD EATERS model only.\nWhile the bearer is on the battlefield, each time you make a Blessings of Khorne roll you can re-roll up to two of the dice.\nBattle-Lust 20 pts\nWORLD EATERS model only.\nYou can re-roll Charge rolls made for the bearer’s unit. While Unbridled Bloodlust is active, add 1 to those Charge rolls.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Berzerker Glaive",
+    "pts": 35,
+    "restriction": "WORLD EATERS model only.",
+    "text": "Add 1 to the Attacks and Damage characteristics of the bearer’s melee weapons (excluding Extra Attacks weapons)."
+   },
+   {
+    "name": "Helm Of Brazen Ire",
+    "pts": 30,
+    "restriction": "WORLD EATERS model only.",
+    "text": "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack."
+   },
+   {
+    "name": "Favoured Of Khorne",
+    "pts": 20,
+    "restriction": "WORLD EATERS model only.",
+    "text": "While the bearer is on the battlefield, each time you make a Blessings of Khorne roll you can re-roll up to two of the dice."
+   },
+   {
+    "name": "Battle-Lust",
+    "pts": 20,
+    "restriction": "WORLD EATERS model only.",
+    "text": "You can re-roll Charge rolls made for the bearer’s unit. While Unbridled Bloodlust is active, add 1 to those Charge rolls."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+  "header": "WORLD EATERS — DETACHMENT",
+  "name": "Khorne Daemonkin",
+  "rule": "Blood Tithe Each time an enemy unit is destroyed by a unit from your army, roll one D6: on a 3+, you gain 1 Blood Tithe point. At the start of your Command phase you can spend Blood Tithe points on abilities such as Feel No Pain, Lance, invulnerable saves or Blessings of Khorne.",
+  "errata": null,
+  "enh_raw": "Icon Of War 25 pts\nWORLD EATERS model only.\nBLOOD LEGIONS units from your army within range of the bearer have the Blessings of Khorne ability.\nBlood-Forged Armour 20 pts\nBLOOD LEGIONS or WORLD EATERS model only.\nThe bearer has a Save characteristic of 2+. When the bearer is destroyed, you gain 1 Blood Tithe point.\nDisciple Of Khorne 15 pts\nFLESH HOUNDS or BLOODCRUSHERS Leader, LORD ON JUGGERNAUT model only.\nThe bearer’s unit has the Deep Strike ability and the BLOOD LEGIONS keyword instead of the WORLD EATERS keyword.\nBlade Of Endless Bloodshed 30 pts\nWORLD EATERS model only.\nAdd 1 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons. Each time the bearer’s unit destroys an enemy unit with melee attacks, you gain 1 Blood Tithe point.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Icon Of War",
+    "pts": 25,
+    "restriction": "WORLD EATERS model only.",
+    "text": "BLOOD LEGIONS units from your army within range of the bearer have the Blessings of Khorne ability."
+   },
+   {
+    "name": "Blood-Forged Armour",
+    "pts": 20,
+    "restriction": "BLOOD LEGIONS or WORLD EATERS model only.",
+    "text": "The bearer has a Save characteristic of 2+. When the bearer is destroyed, you gain 1 Blood Tithe point."
+   },
+   {
+    "name": "Disciple Of Khorne",
+    "pts": 15,
+    "restriction": "FLESH HOUNDS or BLOODCRUSHERS Leader, LORD ON JUGGERNAUT model only.",
+    "text": "The bearer’s unit has the Deep Strike ability and the BLOOD LEGIONS keyword instead of the WORLD EATERS keyword."
+   },
+   {
+    "name": "Blade Of Endless Bloodshed",
+    "pts": 30,
+    "restriction": "WORLD EATERS model only.",
+    "text": "Add 1 to the Attacks, Strength and Damage characteristics of the bearer’s melee weapons. Each time the bearer’s unit destroys an enemy unit with melee attacks, you gain 1 Blood Tithe point."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+  "header": "WORLD EATERS — DETACHMENT",
+  "name": "Possessed Slaughterband",
+  "rule": "Brazen Fury Each time a model in a WORLD EATERS POSSESSED unit from your army is destroyed by a ranged attack made by an enemy unit, that unit can make a Surge move of up to D6\".",
+  "errata": null,
+  "enh_raw": "Malicious Vigour 30 pts\nSLAUGHTERBOUND model only.\nBrazen Fury Surge moves made by the bearer’s unit count as having rolled a 6.\nKilling Clarity 15 pts\nWORLD EATERS DAEMON model only.\nEach time the bearer’s unit destroys an enemy unit, roll one D6: on a 4+, you gain 1CP.\nFrenzied Focus 20 pts\nWORLD EATERS DAEMON model only.\nMelee attacks made by the bearer score Critical Hits on unmodified Hit rolls of 5+.\nViolent Demise 10 pts\nWORLD EATERS DAEMON model only.\nThe bearer’s Deadly Demise ability inflicts mortal wounds on a D6 roll of 2+ instead of 6, and is Deadly Demise D3+1.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Malicious Vigour",
+    "pts": 30,
+    "restriction": "SLAUGHTERBOUND model only.",
+    "text": "Brazen Fury Surge moves made by the bearer’s unit count as having rolled a 6."
+   },
+   {
+    "name": "Killing Clarity",
+    "pts": 15,
+    "restriction": "WORLD EATERS DAEMON model only.",
+    "text": "Each time the bearer’s unit destroys an enemy unit, roll one D6: on a 4+, you gain 1CP."
+   },
+   {
+    "name": "Frenzied Focus",
+    "pts": 20,
+    "restriction": "WORLD EATERS DAEMON model only.",
+    "text": "Melee attacks made by the bearer score Critical Hits on unmodified Hit rolls of 5+."
+   },
+   {
+    "name": "Violent Demise",
+    "pts": 10,
+    "restriction": "WORLD EATERS DAEMON model only.",
+    "text": "The bearer’s Deadly Demise ability inflicts mortal wounds on a D6 roll of 2+ instead of 6, and is Deadly Demise D3+1."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e World Eaters (resumen, no literal; pack jul-2026)",
+  "header": "WORLD EATERS — DETACHMENT",
+  "name": "Goretrack Onslaught",
+  "rule": "Rush To The Fray Each time a WORLD EATERS unit from your army disembarks from a TRANSPORT, until the end of the turn add 1 to Charge rolls made for it and melee weapons equipped by its models have [LANCE].",
+  "errata": null,
+  "enh_raw": "Murderous Onslaught 5 pts\nWORLD EATERS model only.\nIf the bearer’s unit disembarked this turn, the enemy cannot use the Fire Overwatch Stratagem to target it.\nAggressive Deployment 20 pts\nWORLD EATERS model only.\nIf the bearer starts the battle embarked within a DEDICATED TRANSPORT, that transport has the Scouts 9\" ability.\nUnleash Hell 10 pts\nWORLD EATERS model only.\nOnce per Shooting phase, one friendly VEHICLE within range of the bearer, or the bearer’s transport, can suppress an enemy unit it hits.\nInfernal Infusion 25 pts\nWORLD EATERS model only.\nOnce per battle, at the start of the Fight phase, the bearer’s unit has the Fights First ability until the end of the phase.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Murderous Onslaught",
+    "pts": 5,
+    "restriction": "WORLD EATERS model only.",
+    "text": "If the bearer’s unit disembarked this turn, the enemy cannot use the Fire Overwatch Stratagem to target it."
+   },
+   {
+    "name": "Aggressive Deployment",
+    "pts": 20,
+    "restriction": "WORLD EATERS model only.",
+    "text": "If the bearer starts the battle embarked within a DEDICATED TRANSPORT, that transport has the Scouts 9\" ability."
+   },
+   {
+    "name": "Unleash Hell",
+    "pts": 10,
+    "restriction": "WORLD EATERS model only.",
+    "text": "Once per Shooting phase, one friendly VEHICLE within range of the bearer, or the bearer’s transport, can suppress an enemy unit it hits."
+   },
+   {
+    "name": "Infernal Infusion",
+    "pts": 25,
+    "restriction": "WORLD EATERS model only.",
+    "text": "Once per battle, at the start of the Fight phase, the bearer’s unit has the Fights First ability until the end of the phase."
+   }
+  ],
+  "dp": 2
  }
 ]

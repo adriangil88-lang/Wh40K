@@ -976,3 +976,6 @@
 
 ## Chaos Daemons 11e (dic 2026)
 - 6 destacamentos: datos, reglas y 24 mejoras (ENH_BESP); DP fijados. Pendiente: WE, TS, Knights, EC, CSM, SM, Sororitas, T'au, Votann, Tyranids y auditoría frase a frase.
+
+## World Eaters 11e (dic 2026)
+- 5 destacamentos nuevos (Cult of Blood, Berzerker Warband, Khorne Daemonkin, Possessed Slaughterband, Goretrack Onslaught) con datos y mejoras. Pendiente: Idols of Khorne y Blood Tithe (reglas), Strategic Slaughter, Icon of War etc.
