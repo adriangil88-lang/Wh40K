@@ -136,7 +136,7 @@ const core = [
   { name: 'SMOKESCREEN', cp: 1, windows: ['shooting.startOpp'], text: 'Una unidad SMOKE: hasta fin de fase, los ataques contra ella (o contra unidades que no ve por sus modelos) dan beneficio de cobertura.',
     targets: (g, p) => g.bf(p).filter(u => U.unitHas(u, 'SMOKE')), apply: async (g, p, t) => { t.flags.smokeUntil = g.turn + ':shooting'; return true; } },
   { name: 'HEROIC INTERVENTION', cp: 1, windows: ['charge.endOpp'], text: 'Una unidad no enganchada a 12" de enemigos hace una carga (Leap to Defend / Into the Fray +1PC).',
-    targets: (g, p) => g.bf(p).filter(u => !g.engaged(u) && g.enemies(p).some(e => g.unitDist(u, e) <= 12) && (!U.unitHas(u, 'VEHICLE') || (U.unitHas(u, 'CHARACTER') || U.unitHas(u, 'WALKER')))),
+    targets: (g, p) => g.bf(p).filter(u => !g.engaged(u) && g.tf(u).disembarked !== 'rapid' && g.enemies(p).some(e => g.unitDist(u, e) <= 12) && (!U.unitHas(u, 'VEHICLE') || (U.unitHas(u, 'CHARACTER') || U.unitHas(u, 'WALKER')))),
     apply: async (g, p, t, c, ch) => g.heroicIntervention(t, p, ch) },
   { name: 'COUNTEROFFENSIVE', cp: 2, windows: ['fight.afterEnemyResolved'], text: 'Una unidad elegible para luchar gana Fights First y debe ser la siguiente en luchar.',
     targets: (g, p, c) => (c.eligible || []).filter(u => u.owner === p), apply: async (g, p, t) => { t.flags.fightsFirstUntil = g.turn + ':fight'; g.mustFightNext = t; return true; } },

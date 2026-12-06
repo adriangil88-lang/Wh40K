@@ -219,7 +219,7 @@ P.consolidate = async function (u, p) {
       if (u.flags.consolEngage && U.alive(u).some(m => { const s0 = startPos.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; }) && !this.engagedWith(u).length) return 'Para mover más de 3" la unidad debe terminar enganchada con alguna unidad enemiga';
       return null; } };
   const ok = await this.runMove(u, p, 'consolidate', spec, { mode, targets, obj });
-  if (ok && mode === 'engaging') for (const e of this.engagedWith(u).filter(e => !this.pf(e).fought)) { // el oponente debe seleccionarlas: pasan a ser elegibles y luchan
+  if (ok && (mode === 'engaging' || mode === 'ongoing')) for (const e of this.engagedWith(u).filter(e => !this.pf(e).fought)) { // el oponente debe seleccionarlas: pasan a ser elegibles y luchan
     this.pf(e).engagedAtStart = true; await this.fightUnit(e, e.owner); }
   return ok;
 };

@@ -83,7 +83,17 @@ const RULE_PATTERNS = [
 ];
 function parseArmyRule(sentence) { let t = sentence.replace(/\s+/g, ' ').trim(); t = t.replace(/^.*?(?=Friendly |Each time )/, ''); for (const [re, f] of RULE_PATTERNS) { const m = re.exec(t); if (m) return f(m); } return null; }
 function sentencesOf(text) { return String(text || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z\[])/).map(x => x.trim()).filter(Boolean); }
+const LIT_SKIP = new Set(['CP', 'OC', 'AP', 'D3', 'D6', 'A', 'S', 'T', 'W', 'BS', 'WS', 'SV', 'DP', 'II']);
+// Texto literal de Wahapedia: las palabras clave van en MAYÚSCULAS sin corchetes; los patrones esperan [KEYWORD]. También normaliza comillas de pulgadas.
+function litNorm(t) {
+  t = String(t).replace(/(\d)"/g, '$1”').replace(/(\d)″/g, '$1”');
+  return t.replace(/(\[[^\]]*\])|\b([A-Z][A-Z0-9’'\-]*(?: [A-Z][A-Z0-9’'\-]*)*)\b/g, (m, br, up) => {
+    if (br) return br; const w = up.split(' ');
+    if (w.length === 1 && (LIT_SKIP.has(up) || up.length < 2 || /^D\d/.test(up))) return up;
+    return '[' + up + ']'; });
+}
 function addDataRule(name, ruleText) {
+  ruleText = litNorm(ruleText);
   const parsed = [], pending = [];
   const sig = r => JSON.stringify([r.kws, r.ops.map(o => [o.k, o.what, o.scope, o.abil])]);
   let subj = null, lastAtk = null;   // sujeto de una lista «Friendly [X] units: / Have …» que continúa en las frases siguientes
@@ -1349,7 +1359,7 @@ async function assignEnhancements(game) {
       const opts = [];
       for (const en of d.enhancements) { if (used.has(fuzz(en.name))) continue; const us = mine.filter(u => !u.enhancement && U.alive(u).length && enhEligible(u, en)); if (us.length) opts.push({ enhancement: en, units: us }); }
       if (!opts.length) break;
-      const pick = await game.ask('assignEnhancement', p, { detachment: d.name, options: opts, remaining: MAXE - count }, () => null);
+      const pick = game.ask ? await game.ask('assignEnhancement', p, { detachment: d.name, options: opts, remaining: MAXE - count }, () => null) : null;
       if (!pick || !pick.enhancement || !pick.unit) break;
       const o = opts.find(x => fuzz(x.enhancement.name) === fuzz(pick.enhancement.name || pick.enhancement)); if (!o || !o.units.includes(pick.unit)) break;
       pick.unit.enhancement = { detachment: d.name, name: o.enhancement.name }; used.add(fuzz(o.enhancement.name)); count++;
