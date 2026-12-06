@@ -113,3 +113,9 @@ const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44
 [u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*2+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
 const before=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<20&&!ok;i++){await g.trigger('startOfShooting',0);ok=en.models.reduce((s,m)=>s+m.wounds,0)<before||en.models.some(m=>m.destroyed);}
 assert(ok,'Neutronium: heridas mortales tras varios intentos');console.log('abil_p ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote Q: Unstoppable Champion (revive con viñetas, una vez por batalla)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'WATCH CAPTAIN ARTEMIS',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+const m=u.models[0];m.wounds=0;m.destroyed=true;await g.trigger('modelDestroyed',m);
+assert((g.endPhaseGains||[]).some(x=>x.name==='Unstoppable Champion'&&x.th===2&&x.wounds===3),'Unstoppable Champion registrado (2+, 3 heridas)');console.log('abil_q ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

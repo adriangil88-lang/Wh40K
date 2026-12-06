@@ -149,3 +149,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades lote P
 - Neutronium Cascade Mine (VENATARI WITH KINETIC DESTROYERS): al inicio de cualquier fase (Mando/Movimiento/Disparo/Carga/Combate) se puede elegir un enemigo a 3", 1D6, 2+: D3 heridas mortales (2D3 si VEHICLE/MONSTER). Test abil_p (lote_abil_a) comprueba que causa heridas.
 - Comprobado que Finest Hour y Narthecium ya estaban automatizadas (la lista JSON está desactualizada).
+
+### Habilidades lote Q
+- Unstoppable Champion (WATCH CAPTAIN ARTEMIS): el texto con viñeta no casaba con el patrón de revivir; normalizado. Al final de la fase tirada D6 2+, vuelve con 3 heridas, desenganchado. Una vez por batalla (etiqueta «Once per battle»). Test abil_q verifica el registro (2+, 3 heridas); no simula la tirada.

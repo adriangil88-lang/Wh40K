@@ -13336,8 +13336,9 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
-        const alwaysRev = /^at the end of a phase in which this model is destroyed, roll one d6: /i.test(tn);
-        if (alwaysRev) tn = tn.replace(/^at the end of a phase in which this model is destroyed, roll one d6: /i, "the first time this model is destroyed, at the end of the phase, roll one d6: ");
+        if (/^at the end of a phase in which this model is destroyed, roll one d6:/i.test(tn)) tn = tn.replace(/:\s*•\s*/, ": ").replace(/unengaged with/i, "unengaged, with").replace(/\s+/g, " ");
+        const alwaysRev = /^at the end of a phase in which this model is destroyed, roll one d6: /i.test(tn) && !/once per battle/i.test(a.label || "");
+        if (/^at the end of a phase in which this model is destroyed, roll one d6: /i.test(tn)) tn = tn.replace(/^at the end of a phase in which this model is destroyed, roll one d6: /i, "the first time this model is destroyed, at the end of the phase, roll one d6: ");
         if (m = /^at the start of the battle, you can set up one teleport homer token for this unit (?:anywhere )?on the battlefield(?: that is not in your opponent['’]s deployment zone)?\. if you do[,:] (.+)$/i.exec(tn)) {
           const free = /once per battle, you can target this unit with the rapid ingress stratagem for [0o] ?cp/i.test(m[1]);
           const near = +((/within (\d+)"(?: horizontally)? of (?:that|the) (?:teleport homer )?token/i.exec(m[1]) || [])[1] || 3), away = +((/not within (\d+)"(?: horizontally)? of (?:any )?(?:enemy)/i.exec(m[1]) || [])[1] || 9);
