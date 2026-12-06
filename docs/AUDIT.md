@@ -98,3 +98,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades de ficha pendientes (lote G)
 - FNP condicional por modelo (Mutated Bodyguard, Ogryn Bodyguard): `flags.fnpDyn` por unidad; el modelo disparador/objetivo se identifica por palabra clave de modelo o por nombre. Limitación: si la ficha no da palabras clave a nivel de modelo (p. ej. NORK DEDDOG), el efecto no se activa; el test solo comprueba la instalación.
 - Auras +1 T / +1 A / Ld (Great Unclean One, Skarbrand, Lesk's Heroes) NO implementadas: requieren un gancho de modificación de características en el motor (T/A/Ld por modelo con auras), pendiente.
+
+### Gancho de Toughness con auras (lote H)
+- Nuevo gancho `unit.flags.tBonusFn(modelo)` sumado a la T del defensor al herir (attack.js, resolveAttackDice). Aura "Daemon Lord of Nurgle" (Great Unclean One: +1 T a unidades amigas PLAGUE LEGIONS a ≤6"). Test con distancia dentro/fuera en lote_abil_a.test.js. Pendiente: aplicar el mismo gancho a otros usos de T (p. ej. ataque de Tank Shock/Deadly Demise no lo usan), +1 A (Skarbrand) y Ld (Lesk's Heroes).

@@ -561,7 +561,7 @@ ${rows.join("\n")}`, player);
           const bm = bg ? al.filter((m) => bg.models.includes(m)) : [];
           return bm.length ? bm : al;
         })();
-        const Tdef = opts.T ?? Math.max(...tPool.map((m) => m.mods && m.mods.supportWeapon && U.alive(target).length > 1 ? m.mods.supportWeapon : (m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T));
+        const Tdef = opts.T ?? Math.max(...tPool.map((m) => m.mods && m.mods.supportWeapon && U.alive(target).length > 1 ? m.mods.supportWeapon : ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T) + (m.unit && m.unit.flags && m.unit.flags.tBonusFn && typeof ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T) === "number" ? m.unit.flags.tBonusFn(m) : 0)));
         const out = { hits: 0, wounds: 0, saved: 0, damaged: 0, mortal: 0, devMortal: 0 };
         {
           const by = /* @__PURE__ */ new Map();
@@ -2527,6 +2527,17 @@ ${rows.join("\n")}`, player);
             const eff = { ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: () => U.alive(u).some((m2) => String(m2.name || "").toUpperCase() === nm) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
             (game.activeEffects ||= []).push(eff);
             E2.applyOps(game, eff);
+            return true;
+          }
+        }
+        {
+          const ya = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, add 1 to the toughness characteristic of models in that unit\.?$/i.exec(tn);
+          if (ya) {
+            const kw = ya[1].toUpperCase(), rad = +ya[2], G9 = require_geom();
+            for (const h of game.units.filter((x) => x.owner === u.owner && U.unitHas(x, kw))) {
+              const prev = h.flags.tBonusFn;
+              h.flags.tBonusFn = (m2) => (prev ? prev(m2) : 0) + (u.location === "battlefield" && U.alive(u).length && U.alive(u).some((um) => U.alive(h).some((hm) => G9.hdist(um, hm) <= rad + 1e-9)) ? 1 : 0);
+            }
             return true;
           }
         }

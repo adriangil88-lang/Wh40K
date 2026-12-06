@@ -50,3 +50,11 @@ const g=new Game({units:[nd,en],scenario:{areas:[],objectives:[],board:{w:60,h:4
 assert(typeof nd.flags.fnpDyn==='function','fnpDyn instalada');
 const off=nd.models.find(m=>(m.keywords||[]).includes('OFFICER'));if(off)assert.strictEqual(nd.flags.fnpDyn(off),4,'OFFICER FNP 4+');
 console.log('abil_g ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote H: aura +1 T
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),G=require('../geom'),U=require('../unit'),db=R.loadDB();
+const gu=R.makeUnit(db,'GREAT UNCLEAN ONE',{owner:0});const pl=R.makeUnit(db,'PLAGUEBEARERS',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[gu,pl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl2,d)=>d();
+gu.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});pl.models.forEach((m,i)=>{m.x=14+i;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=40+i;m.y=30;m.onBattlefield=true;});
+[gu,pl,en].forEach(u=>u.location='battlefield');UA.install(g);
+assert(typeof pl.flags.tBonusFn==='function','tBonusFn instalada en Plaguebearers');assert.strictEqual(pl.flags.tBonusFn(pl.models[0]),1,'+1 T dentro de 6"');
+pl.models.forEach(m=>{m.x=40;m.y=10;});assert.strictEqual(pl.flags.tBonusFn(pl.models[0]),0,'0 fuera de 6"');console.log('abil_h ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
