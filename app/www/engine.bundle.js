@@ -2513,6 +2513,19 @@ ${rows.join("\n")}`, player);
         }
         if (/^each time you target the bearer['’]s unit with a stratagem, roll one d6, adding 1 to the result if there are one or more friendly officer models within 6["”]: on a 5\+, you gain 1cp\.?$/i.test(tn) || /^while this model is leading a unit, it can embark within any transport that its bodyguard unit can embark within\.?$/i.test(tn)) return true;
         if (/^(covering fire|backroom deals|vox-net|pouncing leap|shock charge)$/i.test(String(a.name).trim()) && /fire overwatch stratagem|infiltrators ability|issue an order|heroic intervention stratagem|crushing impact stratagem/i.test(tn)) return true;
+        {
+          const yb = /^while a friendly ([a-z' -]+?) unit is within (\d)["”] of this model, each time a model in that unit makes (?:a|an) (melee|ranged) attack, add 1 to the (hit|wound) roll\.?$/i.exec(tn.replace(/’/g, "'"));
+          if (yb) {
+            const kw = yb[1].toUpperCase(), rad = +yb[2], sc = yb[3].toLowerCase(), st = yb[4].toLowerCase() === "hit" ? "to hit" : "to wound";
+            for (const h of game.units.filter((x) => x.owner === u.owner)) {
+              const G9 = require_geom();
+              const eff = { ops: [{ k: "atk.mod", scope: sc, stat: st, n: 1, cond: { fn: () => u.location === "battlefield" && U.alive(u).length > 0 && U.unitHas(h, kw) && U.alive(h).some((hm) => U.alive(u).some((um) => G9.hdist(hm, um) <= rad + 1e-9)) } }], target: h, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+              (game.activeEffects ||= []).push(eff);
+              E2.applyOps(game, eff);
+            }
+            return true;
+          }
+        }
         if (/^this model has the feel no pain 4\+ ability against mortal wounds and psychic attacks\.?$/i.test(tn)) {
           const eff = { ops: [{ k: "unit.fnp", x: 4, vs: "psychic" }, { k: "unit.fnp", x: 4, vs: "mortal" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

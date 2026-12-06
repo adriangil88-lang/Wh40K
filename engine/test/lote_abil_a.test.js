@@ -14,3 +14,9 @@ const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,
 [...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
 assert(us[0].models.every(m=>m.mods.fnpMortal===4||m.mods.fnp),'Runes: FNP 4+ mortales');assert(us[1].flags.rrLeadership,'Unflinching');
 console.log('abil_b ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote C: aura Bloodthirster
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bt=R.makeUnit(db,'BLOODTHIRSTER',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[bt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[bt,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});const n0=(g.activeEffects||[]).length;UA.install(g);
+assert((g.activeEffects||[]).some(e=>e.stratagem==='Daemon Lord of Khorne'),'aura Bloodthirster instalada');console.log('abil_c ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
