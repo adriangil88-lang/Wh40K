@@ -4049,5 +4049,1806 @@
     "text": "This unit’s attacks have [PRECISION]."
    }
   ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+  "header": "DETACHMENT RULE\n\nLegacy of the Angel [| Friendly [BLOOD ANGELS CHARACTER] units:\nCan re-roll [hit rolls] of 1.\nCan re-roll [wound rolls] of 1.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Angelic Inheritors",
+  "rule": "Legacy of the Angel [| Friendly [BLOOD ANGELS CHARACTER] units:\n\nCan re-roll [hit rolls] of 1.\nCan re-roll [wound rolls] of 1.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Prescient Flash 25 pts\n[ADEPTUS ASTARTES] model only.\nThis unit has [Scouts 6\").\nOrdained Sacrifice 25 pts\n[ADEPTUS ASTARTES] model only.\n(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining.\nBlazing Icon 20 pts\n[ADEPTUS ASTARTES] model only.\nEnemy units cannot target this unit with [snap shooting] attacks.\nUnto Death 15 pts\n[ADEPTUS ASTARTES] model only.\n(Once per battle, per army) In your [Command phase] you can\nuse this ability. If you do, until the end of the turn this unit can:\nRe-roll [advance rolls].\nRe-roll [charge rolls].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Prescient Flash",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit has [Scouts 6\")."
+   },
+   {
+    "name": "Ordained Sacrifice",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining."
+   },
+   {
+    "name": "Blazing Icon",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "Enemy units cannot target this unit with [snap shooting] attacks."
+   },
+   {
+    "name": "Unto Death",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "(Once per battle, per army) In your [Command phase] you can\nuse this ability. If you do, until the end of the turn this unit can:\nRe-roll [advance rolls].\nRe-roll [charge rolls]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+  "header": "DETACHMENT RULE\n\nMission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:\nFuror Tactics: If the [devastator doctrine] is active for your unit, your unit’s attacks have [SUSTAINED HITS 1].\nMalleus Tactics: If the [tactical doctrine] is active for your unit, your unit’s attacks have [LETHAL HITS].\nPurgatus Tactics: If the [assault doctrine] is active for your unit, your unit’s attacks that target an enemy unit within 9\" of this unit have [PRECISION].\nRESTRICTIONS: Your army can include [ADEPTUS ASTARTES DEATHWATCH] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nWith the exception of [KILL TEAM CASSIUS] (see Legends: [Agents of the Imperium] ), your army cannot include any [AGENTS OF THE IMPERIUM DEATHWATCH] units.",
+  "name": "Black Spear Task Force",
+  "rule": "Mission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:\n\nFuror Tactics: If the [devastator doctrine] is active for your unit, your unit’s attacks have [SUSTAINED HITS 1].\nMalleus Tactics: If the [tactical doctrine] is active for your unit, your unit’s attacks have [LETHAL HITS].\nPurgatus Tactics: If the [assault doctrine] is active for your unit, your unit’s attacks that target an enemy unit within 9\" of this unit have [PRECISION].\nRESTRICTIONS: Your army can include [ADEPTUS ASTARTES DEATHWATCH] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nWith the exception of [KILL TEAM CASSIUS] (see Legends: [Agents of the Imperium] ), your army cannot include any [AGENTS OF THE IMPERIUM DEATHWATCH] units.",
+  "errata": null,
+  "enh_raw": "The Thief of Secrets 10 pts\n[WATCH MASTER]/ [CAPTAIN] model only.\nThis model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nThe Thief of Secrets\nThe Thief of Secrets:\nMelee:\n6:\n2+:\n6:\n=\n2\nThe Tome of Ectoclades 15 pts\n[WATCH MASTER]/ [CAPTAIN] model only.\n(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, the [assault doctrine], [devastator\ndoctrine] and [tactical doctrine] are active for this unit until the\nstart of your next Command phase.\nBeacon Angelis 25 pts\n[ADEPTUS ASTARTES] model only.\nIf this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP.\nOsseus Key (Aura) 20 pts\n[WATCH MASTER] / [TECHMARINE] model only.\nWhile an enemy [VEHICLE] unit is within 6\" of this model, that\nenemy unit's attacks have -1 A.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "The Thief of Secrets",
+    "pts": 10,
+    "restriction": "[WATCH MASTER]/ [CAPTAIN] model only.",
+    "text": "This model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nThe Thief of Secrets\nThe Thief of Secrets:\nMelee:\n6:\n2+:\n6:\n=\n2"
+   },
+   {
+    "name": "The Tome of Ectoclades",
+    "pts": 15,
+    "restriction": "[WATCH MASTER]/ [CAPTAIN] model only.",
+    "text": "(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, the [assault doctrine], [devastator\ndoctrine] and [tactical doctrine] are active for this unit until the\nstart of your next Command phase."
+   },
+   {
+    "name": "Beacon Angelis",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "If this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP."
+   },
+   {
+    "name": "Osseus Key (Aura)",
+    "pts": 20,
+    "restriction": "[WATCH MASTER] / [TECHMARINE] model only.",
+    "text": "While an enemy [VEHICLE] unit is within 6\" of this model, that\nenemy unit's attacks have -1 A."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc15562609005424334051FAB18470CD6532473A74E6D069DA5E69D43B9BED.png",
+  "header": "DETACHMENT RULE\n\nAdamantine Avalanche At the start of the [Fight phase], if a friendly [TERMINATOR SQUAD] unit is [engaged], make a [Blessings of Khorne roll] and use the results to activate one [Blessing of Khorne]. Until the end of the phase, that Blessing of Khorne is active for friendly [TERMINATOR SQUAD] units in addition to any other Blessings of Khorne that are currently active.",
+  "name": "Butchers of Khorne",
+  "rule": "Adamantine Avalanche At the start of the [Fight phase], if a friendly [TERMINATOR SQUAD] unit is [engaged], make a [Blessings of Khorne roll] and use the results to activate one [Blessing of Khorne]. Until the end of the phase, that Blessing of Khorne is active for friendly [TERMINATOR SQUAD] units in addition to any other Blessings of Khorne that are currently active.\n\n",
+  "errata": null,
+  "enh_raw": "Sanctified in Slaughter 15 pts\n[TERMINATOR SQUAD] unit only.\nThis unit has +1 OC.\nGore-Stained Veterans 20 pts\n[TERMINATOR SQUAD] unit only.\nThis unit’s [melee attacks] have +1 WS.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Sanctified in Slaughter",
+    "pts": 15,
+    "restriction": "[TERMINATOR SQUAD] unit only.",
+    "text": "This unit has +1 OC."
+   },
+   {
+    "name": "Gore-Stained Veterans",
+    "pts": 20,
+    "restriction": "[TERMINATOR SQUAD] unit only.",
+    "text": "This unit’s [melee attacks] have +1 WS."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+  "header": "DETACHMENT RULE\n\nAdaptive Defence ] While a friendly [ADEPTUS ASTARTES] unit is within a [terrain area], that unit’s attacks can re-roll [wound rolls] of 1.\nFriendly [ADEPTUS ASTARTES] units are entrenched while all of the following apply:\nThat unit is within a terrain area.\nThat unit was not set up this turn.\nNo model in that unit moved more than 3\" this turn.\nFriendly [DARNATH LYSANDER] / [TOR GARADON] units have the following ability:\nDefensive Mastery: At the start of each phase, this unit is entrenched.\n[DARNATH LYSANDER] ’s/ [TOR GARADON]’s unit is always entrenched, regardless of the conditions listed above.\nRestrictions: Your army can include [IMPERIAL FISTS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Ceramite Sentinels",
+  "rule": "Adaptive Defence ] While a friendly [ADEPTUS ASTARTES] unit is within a [terrain area], that unit’s attacks can re-roll [wound rolls] of 1.\n\nFriendly [ADEPTUS ASTARTES] units are entrenched while all of the following apply:\nThat unit is within a terrain area.\nThat unit was not set up this turn.\nNo model in that unit moved more than 3\" this turn.\nFriendly [DARNATH LYSANDER] / [TOR GARADON] units have the following ability:\nDefensive Mastery: At the start of each phase, this unit is entrenched.\n[DARNATH LYSANDER] ’s/ [TOR GARADON]’s unit is always entrenched, regardless of the conditions listed above.\nRestrictions: Your army can include [IMPERIAL FISTS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Honour Indefatigable 10 pts\n[GRAVIS] model only.\n(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining.\nDefensive Mastery 10 pts\n[ADEPTUS ASTARTES] model only.\nWhen both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves.\nCastellum Omnivox 10 pts\n[ADEPTUS ASTARTES] unit only.\nWhen this unit makes a [advance] / [fall-back move], that move does not prevent this unit from being [eligible to start an action].\nSpy-skull Data Link 10 pts\n[ADEPTUS ASTARTES] unit only.\nThis unit’s ranged weapons have [IGNORES COVER].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Honour Indefatigable",
+    "pts": 10,
+    "restriction": "[GRAVIS] model only.",
+    "text": "(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining."
+   },
+   {
+    "name": "Defensive Mastery",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "When both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves."
+   },
+   {
+    "name": "Castellum Omnivox",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES] unit only.",
+    "text": "When this unit makes a [advance] / [fall-back move], that move does not prevent this unit from being [eligible to start an action]."
+   },
+   {
+    "name": "Spy-skull Data Link",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES] unit only.",
+    "text": "This unit’s ranged weapons have [IGNORES COVER]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc171781202635787812428B125D55A59E070EF786309BDEFCE1DEF16C8A93.png",
+  "header": "DETACHMENT RULE\n\nWarped and Rusted Animus 1] Friendly [FOETID BLOAT-DRONE] / [FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER] / [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] units have [CONTAGION ENGINE].\nFriendly [CONTAGION ENGINE] units’ [ranged attacks] have [ASSAULT].\nThis [detachment] has the [ENGINES] tag and cannot be taken with another [ENGINES] detachment.",
+  "name": "Contagion Engines",
+  "rule": "Warped and Rusted Animus 1] Friendly [FOETID BLOAT-DRONE] / [FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER] / [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] units have [CONTAGION ENGINE].\n\nFriendly [CONTAGION ENGINE] units’ [ranged attacks] have [ASSAULT].\nThis [detachment] has the [ENGINES] tag and cannot be taken with another [ENGINES] detachment.",
+  "errata": null,
+  "enh_raw": "Parasitic Woe] Reaperu 15 pts\n[CONTAGION ENGINE] unit only.\nWhen this unit has [fought], one model in this unit [heals] D3 wounds.\nLancet of the Worldsore 15 pts\nFriendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.\nThis unit has [MOBILE].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Parasitic Woe] Reaperu",
+    "pts": 15,
+    "restriction": "[CONTAGION ENGINE] unit only.",
+    "text": "When this unit has [fought], one model in this unit [heals] D3 wounds."
+   },
+   {
+    "name": "Lancet of the Worldsore",
+    "pts": 15,
+    "restriction": "Friendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.",
+    "text": "This unit has [MOBILE]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc11783833211464664376B8C8198923ED03D652DE68C664AE790070F3E362.png",
+  "header": "DETACHMENT RULE\n\nBlack-winged Vigilance Friendly [RAVENWING FLY] units’ ranged attacks have [IGNORES COVER].\nFriendly [OUTRIDER SQUAD] units have [BATTLELINE].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Darkflight Pursuit",
+  "rule": "Black-winged Vigilance Friendly [RAVENWING FLY] units’ ranged attacks have [IGNORES COVER].\n\nFriendly [OUTRIDER SQUAD] units have [BATTLELINE].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Thundercowl Turbines 15 pts\n[RAVENWING FLY] / [RAVENWING MOUNTED] unit only.\nIn your first [Movement phase], this unit can make an [ingress move].\nNightforged Battery (Upgarde) 10 pts\n[LAND SPEEDER VENGEANCE] unit only.\nThis unit can re-roll: Rolls to determine the A of a weapon. [Hazard rolls].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Thundercowl Turbines",
+    "pts": 15,
+    "restriction": "[RAVENWING FLY] / [RAVENWING MOUNTED] unit only.",
+    "text": "In your first [Movement phase], this unit can make an [ingress move]."
+   },
+   {
+    "name": "Nightforged Battery (Upgarde)",
+    "pts": 10,
+    "restriction": "[LAND SPEEDER VENGEANCE] unit only.",
+    "text": "This unit can re-roll: Rolls to determine the A of a weapon. [Hazard rolls]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc171762221218247088844B8FAE4789EA1456C2F4A68508C8386B9B1C7BD5.png",
+  "header": "DETACHMENT RULE\n\nRain of Ruin Friendly [HAVOCS] / [OBLITERATORS] units’ [ranged attacks] have [HEAVY].",
+  "name": "Devotees of Destruction",
+  "rule": "Rain of Ruin Friendly [HAVOCS] / [OBLITERATORS] units’ [ranged attacks] have [HEAVY].\n\n",
+  "errata": null,
+  "enh_raw": "Pact of Destruction 15 pts\n[WARPSMITH] model only.\nWhen this unit uses its [Dark Pacts] ability, this unit can re-roll\n[Leadership rolls].\nIn your [Shooting phase], when this unit has [shot], if this unit\nused its Dark Pacts ability and if those attacks [destroyed] an\nenemy model, this unit [heals] 3 wounds\nEye of Oblivion 20 pts\n[WARPSMITH] model only.\nWhen this unit is [selected to shoot], select one enemy unit\nwithin 24\" of this unit. That enemy unit has +6\" [detection range]\nuntil this unit has [shot].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Pact of Destruction",
+    "pts": 15,
+    "restriction": "[WARPSMITH] model only.",
+    "text": "When this unit uses its [Dark Pacts] ability, this unit can re-roll\n[Leadership rolls].\nIn your [Shooting phase], when this unit has [shot], if this unit\nused its Dark Pacts ability and if those attacks [destroyed] an\nenemy model, this unit [heals] 3 wounds"
+   },
+   {
+    "name": "Eye of Oblivion",
+    "pts": 20,
+    "restriction": "[WARPSMITH] model only.",
+    "text": "When this unit is [selected to shoot], select one enemy unit\nwithin 24\" of this unit. That enemy unit has +6\" [detection range]\nuntil this unit has [shot]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc10798979758256103312317639CDBA36575C5535765D3F43C81E17F965CC.png",
+  "header": "DETACHMENT RULE\n\nPurge and Sanctify Each time a friendly [CRUSADER SQUAD] unit makes a [surge move], instead of selecting a surge target, you can select the closest [objective] to that unit. When that unit makes that surge move, each model in that unit must end that surge move [as close as possible] to that objective instead.\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Fist of the God-Emperor",
+  "rule": "Purge and Sanctify Each time a friendly [CRUSADER SQUAD] unit makes a [surge move], instead of selecting a surge target, you can select the closest [objective] to that unit. When that unit makes that surge move, each model in that unit must end that surge move [as close as possible] to that objective instead.\n\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Righteous Fervour 15 pts\n[CRUSADER SQUAD] unit only.\nThis unit can re-roll [Advance rolls].\nOathbound Exemplar 10 pts\n[ADEPTUS ASTARTES INFANTRY] unit only.\nWhen this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Righteous Fervour",
+    "pts": 15,
+    "restriction": "[CRUSADER SQUAD] unit only.",
+    "text": "This unit can re-roll [Advance rolls]."
+   },
+   {
+    "name": "Oathbound Exemplar",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] unit only.",
+    "text": "When this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1610992625167254384182AC08DE3238079E2831419456EFF00CB0C93FB6.png",
+  "header": "DETACHMENT RULE\n\nFrantic Focus When a friendly [EMPEROR’S CHILDREN BATTLELINE] unit is selected to make an [advance] / [fall-back move], that unit’s [BATTLELINE] models’ attacks have [SUSTAINED HITS 1] until the end of the turn.",
+  "name": "Frenzied Host",
+  "rule": "Frantic Focus When a friendly [EMPEROR’S CHILDREN BATTLELINE] unit is selected to make an [advance] / [fall-back move], that unit’s [BATTLELINE] models’ attacks have [SUSTAINED HITS 1] until the end of the turn.\n\n",
+  "errata": null,
+  "enh_raw": "Euphoric Crown 20 pts\n[LORD EXULTANT] model only.\nThis model’s [melee attacks] have +1 S.\nHowling Plate 20 pts\n[LORD EXULTANT] model only.\nThis unit’s [ranged attacks] have +1 AP.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Euphoric Crown",
+    "pts": 20,
+    "restriction": "[LORD EXULTANT] model only.",
+    "text": "This model’s [melee attacks] have +1 S."
+   },
+   {
+    "name": "Howling Plate",
+    "pts": 20,
+    "restriction": "[LORD EXULTANT] model only.",
+    "text": "This unit’s [ranged attacks] have +1 AP."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+  "header": "DETACHMENT RULE\n\nCodex Discipline You can select one [combat doctrine] one additional time per battle.",
+  "name": "Gladius Task Force",
+  "rule": "Codex Discipline You can select one [combat doctrine] one additional time per battle.\n\n",
+  "errata": null,
+  "enh_raw": "Standard of the Emperor Ascendant 25 pts\n[ANCIENT] model only.\nThis model has:\n+1 OC and Ld.\n[Feel No Pain 5+].\nThe following ability:\nAncient Exhortation (Once per battle, per army): When this unit\nis [selected to fight], you can use this ability. If you do, this\nunit’s melee attacks have +1 A until the end of the phase.\nAdept of the Codex 20 pts\n[CAPTAIN] model only.\nThe [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine].\nLaurels of Triumph 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model’s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP.\nArtificer Armour 15 pts\n[ADEPTUS ASTARTES] model only.\nThis model has:\n2+ Sv.\n[Feel No Pain 5+].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Standard of the Emperor Ascendant",
+    "pts": 25,
+    "restriction": "[ANCIENT] model only.",
+    "text": "This model has:\n+1 OC and Ld.\n[Feel No Pain 5+].\nThe following ability:\nAncient Exhortation (Once per battle, per army): When this unit\nis [selected to fight], you can use this ability. If you do, this\nunit’s melee attacks have +1 A until the end of the phase."
+   },
+   {
+    "name": "Adept of the Codex",
+    "pts": 20,
+    "restriction": "[CAPTAIN] model only.",
+    "text": "The [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine]."
+   },
+   {
+    "name": "Laurels of Triumph",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model’s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP."
+   },
+   {
+    "name": "Artificer Armour",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model has:\n2+ Sv.\n[Feel No Pain 5+]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc14418745246741554185AD08ACF75C11F9F300D486B92D4B594EE856D3EA.png",
+  "header": "DETACHMENT RULE\n\nScenting Fear (Once per [battle round], per army) In your [Shooting phase], you can select one [visible] enemy unit within 12\" of a friendly [WAR DOG] unit. That enemy unit has +6\" [detection range].\nThis [detachment] has the [WAR DOGS] tag and cannot be taken with another [WAR DOGS] detachment.",
+  "name": "Hunting Warpack",
+  "rule": "Scenting Fear (Once per [battle round], per army) In your [Shooting phase], you can select one [visible] enemy unit within 12\" of a friendly [WAR DOG] unit. That enemy unit has +6\" [detection range].\n\nThis [detachment] has the [WAR DOGS] tag and cannot be taken with another [WAR DOGS] detachment.",
+  "errata": null,
+  "enh_raw": "Soul-Spoor Auspicatoru 15 pts\n[HUNTSMAN] unit only.\nThis unit’s [ranged attacks] have +6\" R.\nSnarling Rivalry 10 pts\n[EXECUTIONER] unit only.\nThis unit’s [ranged attacks] have [IGNORES COVER].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Soul-Spoor Auspicatoru",
+    "pts": 15,
+    "restriction": "[HUNTSMAN] unit only.",
+    "text": "This unit’s [ranged attacks] have +6\" R."
+   },
+   {
+    "name": "Snarling Rivalry",
+    "pts": 10,
+    "restriction": "[EXECUTIONER] unit only.",
+    "text": "This unit’s [ranged attacks] have [IGNORES COVER]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc136074138950200897851BDA9CC355D17516FA2EB1B6FBA2A76B89BDF4C3.png",
+  "header": "DETACHMENT RULE\n\nDread Catechism it In the [Fight phase], when a friendly [CHAPLAIN] unit [destroys] an enemy unit, enemy units within 6\" of that [CHAPLAIN] unit make a [battle-shock roll].\nFriendly [CHAPLAIN] units have the following ability:\nSower of Dread (Aura): While an enemy unit is within 6\" of this unit, that enemy unit has -1 Ld.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Interrogation Conclave",
+  "rule": "Dread Catechism it In the [Fight phase], when a friendly [CHAPLAIN] unit [destroys] an enemy unit, enemy units within 6\" of that [CHAPLAIN] unit make a [battle-shock roll].\n\nFriendly [CHAPLAIN] units have the following ability:\nSower of Dread (Aura): While an enemy unit is within 6\" of this unit, that enemy unit has -1 Ld.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Limitless Zeal 10 pts\n[CHAPLAIN] model only.\nThis unit has +1 to [charge rolls].\nInescapable Interrogation 20 pts\n[CHAPLAIN] model only.\nThis unit's ranged attacks have [IGNORES COVER].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Limitless Zeal",
+    "pts": 10,
+    "restriction": "[CHAPLAIN] model only.",
+    "text": "This unit has +1 to [charge rolls]."
+   },
+   {
+    "name": "Inescapable Interrogation",
+    "pts": 20,
+    "restriction": "[CHAPLAIN] model only.",
+    "text": "This unit's ranged attacks have [IGNORES COVER]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc127693738925508892005731FFB71D545B0841117D3DCD89F183456D01BA.png",
+  "header": "DETACHMENT RULE\n\nLegacy of the Angel [| Friendly [BLOOD ANGELS INFANTRY CHARACTER] units (excluding [COMMANDER DANTE] units) have +1 to [advance rolls] and [charge rolls].\nThis detachment has the [GRACE] tag and cannot be taken with another [GRACE] detachment.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Legacy of Grace",
+  "rule": "Legacy of the Angel [| Friendly [BLOOD ANGELS INFANTRY CHARACTER] units (excluding [COMMANDER DANTE] units) have +1 to [advance rolls] and [charge rolls].\n\nThis detachment has the [GRACE] tag and cannot be taken with another [GRACE] detachment.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Blood Boil 10 pts\n[ADEPTUS ASTARTES PSYKER] model only.\nThis model’s [PSYCHIC] attacks:\nHave [ANTI:] non- [MONSTER] / [VEHICLE 5+].\nCan re-roll [damage rolls].\nAureole of the Angel 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit has -3\" [detection range].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Blood Boil",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES PSYKER] model only.",
+    "text": "This model’s [PSYCHIC] attacks:\nHave [ANTI:] non- [MONSTER] / [VEHICLE 5+].\nCan re-roll [damage rolls]."
+   },
+   {
+    "name": "Aureole of the Angel",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit has -3\" [detection range]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",
+  "header": "DETACHMENT RULE\n\nFaith-fuelled Resolve In the [Fight phase], if a friendly [SWORD BRETHREN SQUAD] unit is within range of an [objective], that unit’s melee attacks have +1 A.\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Marshals Household",
+  "rule": "Faith-fuelled Resolve In the [Fight phase], if a friendly [SWORD BRETHREN SQUAD] unit is within range of an [objective], that unit’s melee attacks have +1 A.\n\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Fervent Exemplars 10 pts\n[SWORD BRETHREN SQUAD] unit only.\nThis unit has +1 to [charge rolls].\nInheritors of Sigismund 15 pts\n[SWORD BRETHREN SQUAD] unit only.\nThis unit has [Fights First].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Fervent Exemplars",
+    "pts": 10,
+    "restriction": "[SWORD BRETHREN SQUAD] unit only.",
+    "text": "This unit has +1 to [charge rolls]."
+   },
+   {
+    "name": "Inheritors of Sigismund",
+    "pts": 15,
+    "restriction": "[SWORD BRETHREN SQUAD] unit only.",
+    "text": "This unit has [Fights First]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+  "header": "DETACHMENT RULE\n\nTerror Made Manifest In the [Battle-shock step] of your opponent’s [Command phase], if an enemy unit that is below its [Starting Strength] is within 12\" of one or more [HERETIC ASTARTES] units from your army, that enemy unit must take a [Battle-shock test], subtracting 1 from the result. Enemy units affected by this Detachment rule do not need to take any other Battle-shock tests in the same phase.\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a unit that is [Below Half-strength], add 1 to the [Hit roll].\nEach time an attack targets a [HERETIC ASTARTES] unit from your army, if the attacking model is Battle shocked, subtract 1 from the Hit roll.\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a BattleO shocked unit, add 1 to the [Wound roll].",
+  "name": "Nightmare Hunt",
+  "rule": "Terror Made Manifest In the [Battle-shock step] of your opponent’s [Command phase], if an enemy unit that is below its [Starting Strength] is within 12\" of one or more [HERETIC ASTARTES] units from your army, that enemy unit must take a [Battle-shock test], subtracting 1 from the result. Enemy units affected by this Detachment rule do not need to take any other Battle-shock tests in the same phase.\n\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a unit that is [Below Half-strength], add 1 to the [Hit roll].\nEach time an attack targets a [HERETIC ASTARTES] unit from your army, if the attacking model is Battle shocked, subtract 1 from the Hit roll.\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a BattleO shocked unit, add 1 to the [Wound roll].",
+  "errata": null,
+  "enh_raw": "Greyveil Hex 25 pts\n[CHAOS LORD] model only.\nModels in the bearer’s unit have the [Stealth] ability.\nWhile the bearer’s unit is within range of one or more objective\nmarkers you control, that unit can only be selected as the target\nof a ranged attack if the attacking model is within 18\".\nTerrorglut Parasite 20 pts\n[HERETIC ASTARTES] model only.\nAt the start of the [Fight phase], each enemy unit within\n[Engagement Range] of the bearer must take a [Battle-shock\ntest], subtracting 1 from the result.\nWarp-fuelled Thrusters 20 pts\n[CHAOS LORD JUMP PACK] model only.\nAt the end of your opponent's [Fight phase], if the bearer’s unit\nis not within [Engagement Range] of one or more enemy units,\nyou can remove the bearer’s unit from the battlefield and place\nit into [Strategic Reserves].\nSorrowscent Vulture 35 pts\n[LEADER: WARP TALONS CHAOS LORD JUMP PACK] model only.\nModels in the bearer’s unit have the [Scouts 6\"] ability. In the Declare Battle Formations step, the bearer can be [attached] to a [WARP TALONS] unit.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Greyveil Hex",
+    "pts": 25,
+    "restriction": "[CHAOS LORD] model only.",
+    "text": "Models in the bearer’s unit have the [Stealth] ability.\nWhile the bearer’s unit is within range of one or more objective\nmarkers you control, that unit can only be selected as the target\nof a ranged attack if the attacking model is within 18\"."
+   },
+   {
+    "name": "Terrorglut Parasite",
+    "pts": 20,
+    "restriction": "[HERETIC ASTARTES] model only.",
+    "text": "At the start of the [Fight phase], each enemy unit within\n[Engagement Range] of the bearer must take a [Battle-shock\ntest], subtracting 1 from the result."
+   },
+   {
+    "name": "Warp-fuelled Thrusters",
+    "pts": 20,
+    "restriction": "[CHAOS LORD JUMP PACK] model only.",
+    "text": "At the end of your opponent's [Fight phase], if the bearer’s unit\nis not within [Engagement Range] of one or more enemy units,\nyou can remove the bearer’s unit from the battlefield and place\nit into [Strategic Reserves]."
+   },
+   {
+    "name": "Sorrowscent Vulture",
+    "pts": 35,
+    "restriction": "[LEADER: WARP TALONS CHAOS LORD JUMP PACK] model only.",
+    "text": "Models in the bearer’s unit have the [Scouts 6\"] ability. In the Declare Battle Formations step, the bearer can be [attached] to a [WARP TALONS] unit."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12635870274331298450A79F1478F3D9A7C1BB90021B5865933DB0433CDC.png",
+  "header": "DETACHMENT RULE\n\nVanguard Ambushers At the end of your [Movement phase], if a friendly [PHOBOS] unit is [hidden], that unit’s attacks can re-roll [wound rolls] of 1 until the end of the turn.",
+  "name": "Phobos Shock Force",
+  "rule": "Vanguard Ambushers At the end of your [Movement phase], if a friendly [PHOBOS] unit is [hidden], that unit’s attacks can re-roll [wound rolls] of 1 until the end of the turn.\n\n",
+  "errata": null,
+  "enh_raw": "Seal of Shrouding 15 pts\n[PHOBOS] model only.\nEnemy units cannot target this unit with [snap shooting] attacks.\nVenator Omni-auspex 15 pts\n[PHOBOS] model only.\nThis unit’s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1-2.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Seal of Shrouding",
+    "pts": 15,
+    "restriction": "[PHOBOS] model only.",
+    "text": "Enemy units cannot target this unit with [snap shooting] attacks."
+   },
+   {
+    "name": "Venator Omni-auspex",
+    "pts": 15,
+    "restriction": "[PHOBOS] model only.",
+    "text": "This unit’s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1-2."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc170313562135844922639C7C0BA076F017052CF8A54F751166BB244B7134.png",
+  "header": "DETACHMENT RULE\n\nHoly Quest Friendly [CELESTIAN] units’ attacks have +1 BS and WS.\nThis detachment has the [REVEREND] tag and cannot be taken with another [REVEREND] detachment.",
+  "name": "Sacred Champions",
+  "rule": "Holy Quest Friendly [CELESTIAN] units’ attacks have +1 BS and WS.\n\nThis detachment has the [REVEREND] tag and cannot be taken with another [REVEREND] detachment.",
+  "errata": null,
+  "enh_raw": "Writ of Compunction 20 pts\n[CELESTIAN SACRESANTS] unit only.\nThis unit has +1 OC.\nPerfervid Haste 10 pts\n[ADEPTA SORORITAS] model only.\nThis unit has +1\" M.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Writ of Compunction",
+    "pts": 20,
+    "restriction": "[CELESTIAN SACRESANTS] unit only.",
+    "text": "This unit has +1 OC."
+   },
+   {
+    "name": "Perfervid Haste",
+    "pts": 10,
+    "restriction": "[ADEPTA SORORITAS] model only.",
+    "text": "This unit has +1\" M."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc183438647293548890583169B165E086CEA3A821F315DF9F56C415248D2C.png",
+  "header": "DETACHMENT RULE\n\nEnsorcelled Animus il Friendly [SEKHETAR ROBOTS] units’ attacks have [PSYCHIC].\nFriendly [THOUSAND SONS PSYKER] units have the following ability:\nInfusion (Aura): While a friendly [SEKHETAR ROBOTS] unit is within 12” of this unit, that unit's [melee attacks] have +1 WS.",
+  "name": "Sekhetar Cohort",
+  "rule": "Ensorcelled Animus il Friendly [SEKHETAR ROBOTS] units’ attacks have [PSYCHIC].\n\nFriendly [THOUSAND SONS PSYKER] units have the following ability:\nInfusion (Aura): While a friendly [SEKHETAR ROBOTS] unit is within 12” of this unit, that unit's [melee attacks] have +1 WS.",
+  "errata": null,
+  "enh_raw": "Walking Rampart 30 pts\n[SORCERER] / [EXALTED SORCERER] model only.\nThis model has the following abilities:\nSoul Bound: In your [Movement phase], at the start or end of\nthis unit's move, you can select one friendly [SEKHETAR\nROBOTS] unit within 3\" of this model. That [SEKHETAR\nROBOTS] unit [heals] D3+1 wounds.\nKine-shielded Guardians: While this model is within 3\" of a\nfriendly SEKHETAR ROBOTS unit, this model has [Lone\nOperative]\nOcculus Infernum 20 pts\n[SORCERER] / [EXALTED SORCERER] model only.\nIn your [Movement phase], at the start or end of this unit’s\nmove, you can select one friendly [SEKHETAR ROBOTS] unit\nwithin 6\" of this unit. That unit’s ranged attacks have +1 BS until\nthe start of your next turn.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Walking Rampart",
+    "pts": 30,
+    "restriction": "[SORCERER] / [EXALTED SORCERER] model only.",
+    "text": "This model has the following abilities:\nSoul Bound: In your [Movement phase], at the start or end of\nthis unit's move, you can select one friendly [SEKHETAR\nROBOTS] unit within 3\" of this model. That [SEKHETAR\nROBOTS] unit [heals] D3+1 wounds.\nKine-shielded Guardians: While this model is within 3\" of a\nfriendly SEKHETAR ROBOTS unit, this model has [Lone\nOperative]"
+   },
+   {
+    "name": "Occulus Infernum",
+    "pts": 20,
+    "restriction": "[SORCERER] / [EXALTED SORCERER] model only.",
+    "text": "In your [Movement phase], at the start or end of this unit’s\nmove, you can select one friendly [SEKHETAR ROBOTS] unit\nwithin 6\" of this unit. That unit’s ranged attacks have +1 BS until\nthe start of your next turn."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+  "header": "DETACHMENT RULE\n\nShadow Tactics Friendly [ADEPTUS ASTARTES] units have [Stealth].\nFriendly [PHOBOS] / [SCOUT SQUAD] units have -3\" [detection range].\nFriendly [AETHON SHAAN] units have the following ability:\nUnparalleled Tactician: (Once per [battle round], per army) When you use the [Into Darkness] stratagem, that use is -1CP.",
+  "name": "Shadowmark Talon",
+  "rule": "Shadow Tactics Friendly [ADEPTUS ASTARTES] units have [Stealth].\n\nFriendly [PHOBOS] / [SCOUT SQUAD] units have -3\" [detection range].\nFriendly [AETHON SHAAN] units have the following ability:\nUnparalleled Tactician: (Once per [battle round], per army) When you use the [Into Darkness] stratagem, that use is -1CP.",
+  "errata": null,
+  "enh_raw": "Blackwing Shroud 25 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis unit has [Infiltrators].\nHunter's Instincts 25 pts\n[ADEPTUS ASTARTES] model only.\nIn your first [Movement phase], this unit can make an [ingress\nmove].\nUmbral Raptor 15 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis model has:\n[Fights First].\n[Lone Operative].\nCoronal Susurrant 30 pts\n[PHOBOS] model only.\nEach enemy unit (excluding [MONSTER] / [VEHICLE] units)\n[engaged] with this unit cannot be targeted by controlling player\n[stratagems].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Blackwing Shroud",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] model only.",
+    "text": "This unit has [Infiltrators]."
+   },
+   {
+    "name": "Hunter's Instincts",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "In your first [Movement phase], this unit can make an [ingress\nmove]."
+   },
+   {
+    "name": "Umbral Raptor",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] model only.",
+    "text": "This model has:\n[Fights First].\n[Lone Operative]."
+   },
+   {
+    "name": "Coronal Susurrant",
+    "pts": 30,
+    "restriction": "[PHOBOS] model only.",
+    "text": "Each enemy unit (excluding [MONSTER] / [VEHICLE] units)\n[engaged] with this unit cannot be targeted by controlling player\n[stratagems]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc13360980787956996913EBC04C9BB045088408A9C3E3B1FA7E33925C5B5D.png",
+  "header": "DETACHMENT RULE\n\nLightning-fast Strike Friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +2\" M.",
+  "name": "Stormlance Task Force",
+  "rule": "Lightning-fast Strike Friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +2\" M.\n\n",
+  "errata": null,
+  "enh_raw": "Supercharged Engines 10 pts\n[ADEPTUS ASTARTES MOUNTED] unit only.\nThis unit can re-roll [advance rolls].\nAuspex Triangulation Shrines 10 pts\n[ADEPTUS ASTARTES SPEEDER] unit only.\nAt the start of your [Shooting phase], select one [visible] enemy unit within 12\" of this unit. That enemy unit is spotted: While a unit is spotted, that unit has +3\" [detection range].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Supercharged Engines",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES MOUNTED] unit only.",
+    "text": "This unit can re-roll [advance rolls]."
+   },
+   {
+    "name": "Auspex Triangulation Shrines",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES SPEEDER] unit only.",
+    "text": "At the start of your [Shooting phase], select one [visible] enemy unit within 12\" of this unit. That enemy unit is spotted: While a unit is spotted, that unit has +3\" [detection range]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc15489927048797271549867A3C82227DF991C07E46D95B3818B290C12452.png",
+  "header": "DETACHMENT RULE\n\nWrath of the Chapter Friendly [TACTICUS] units can re-roll [advance rolls].",
+  "name": "Tacticus Attack Force",
+  "rule": "Wrath of the Chapter Friendly [TACTICUS] units can re-roll [advance rolls].\n\n",
+  "errata": null,
+  "enh_raw": "Martial Paragon 10 pts\n[TACTICUS] model only.\nThis unit’s attacks can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].\nSpearpoint War Leader 15 pts\n[TACTICUS] model only.\nThis unit has [Scouts 6\").",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Martial Paragon",
+    "pts": 10,
+    "restriction": "[TACTICUS] model only.",
+    "text": "This unit’s attacks can:\nRe-roll one [hit roll].\nRe-roll one [wound roll]."
+   },
+   {
+    "name": "Spearpoint War Leader",
+    "pts": 15,
+    "restriction": "[TACTICUS] model only.",
+    "text": "This unit has [Scouts 6\")."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1264740089077046299142E124500718D1DE2C2C970B4675FEC65E64DBD1.png",
+  "header": "DETACHMENT RULE\n\nEmpowered Engines [| Friendly [NECRONS TITANIC FLY] units have +6\" M.\nThis [detachment] has the [HYPERCRYPT] tag and cannot be taken with another [HYPERCRYPT] detachment.",
+  "name": "The Phaerons Armoury",
+  "rule": "Empowered Engines [| Friendly [NECRONS TITANIC FLY] units have +6\" M.\n\nThis [detachment] has the [HYPERCRYPT] tag and cannot be taken with another [HYPERCRYPT] detachment.",
+  "errata": null,
+  "enh_raw": "Relocational Optimiser 25 pts\n[NECRONS] model only.\nWhen this unit is [selected to shoot], if this unit was set up\nusing a [Monolith] ’s Eternity Gate ability this turn, this unit’s\nranged attacks have:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1].\nMortality Shroud (Aura) 10 pts\n[OBELISK] unit only.\nIn your opponent's [Battle-shock step], if an enemy unit within 8\" of this unit is [below starting strength], that enemy unit makes a [battle-shock roll].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Relocational Optimiser",
+    "pts": 25,
+    "restriction": "[NECRONS] model only.",
+    "text": "When this unit is [selected to shoot], if this unit was set up\nusing a [Monolith] ’s Eternity Gate ability this turn, this unit’s\nranged attacks have:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1]."
+   },
+   {
+    "name": "Mortality Shroud (Aura)",
+    "pts": 10,
+    "restriction": "[OBELISK] unit only.",
+    "text": "In your opponent's [Battle-shock step], if an enemy unit within 8\" of this unit is [below starting strength], that enemy unit makes a [battle-shock roll]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc13109312896623494940DD07F96E3B87857DD6275E8D1C1612A80D858802.png",
+  "header": "DETACHMENT RULE\n\nOld Greymanes ] When a friendly [GREY HUNTER] unit [starts an action], that [action] does not prevent this unit from being [eligible to shoot].\nIn the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nErrata Show Veterans of the Fang Detachment, Old Greymanes Detachment Rule, 2nd bullet point Change to:\n‘In the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).’",
+  "name": "Veterans of the Fang",
+  "rule": "Old Greymanes ] When a friendly [GREY HUNTER] unit [starts an action], that [action] does not prevent this unit from being [eligible to shoot].\n\nIn the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nErrata Show Veterans of the Fang Detachment, Old Greymanes Detachment Rule, 2nd bullet point Change to:\n‘In the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).’",
+  "errata": null,
+  "enh_raw": "Eye of the Hunter 20 pts\n[WOLF GUARD BATTLE LEADER] model only.\nThis unit's ranged attacks have:\n[ASSAULT].\n[IGNORES COVER].\n+1 AP.\nWeaver of Sagas 15 pts\n[WOLF PRIEST] model only.\n(Once per battle-round, per army) In your [Movement phase], at\nthe start or end of this unit's move, you can:\nSelect one friendly [ADEPTUS ASTARTES] unit within 6\" of this\nunit. That unit is no longer [battle-shocked].\nOr: Select one friendly [GREY HUNTERS] unit within 18\" of this\nunit. That unit is no longer battle-shocked.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Eye of the Hunter",
+    "pts": 20,
+    "restriction": "[WOLF GUARD BATTLE LEADER] model only.",
+    "text": "This unit's ranged attacks have:\n[ASSAULT].\n[IGNORES COVER].\n+1 AP."
+   },
+   {
+    "name": "Weaver of Sagas",
+    "pts": 15,
+    "restriction": "[WOLF PRIEST] model only.",
+    "text": "(Once per battle-round, per army) In your [Movement phase], at\nthe start or end of this unit's move, you can:\nSelect one friendly [ADEPTUS ASTARTES] unit within 6\" of this\nunit. That unit is no longer [battle-shocked].\nOr: Select one friendly [GREY HUNTERS] unit within 18\" of this\nunit. That unit is no longer battle-shocked."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+  "header": "DETACHMENT RULE\n\nDutiful Tenacity Attacks that target friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] units with a S greater than that unit's T have -1 to [wound rolls].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Wrath of the Rock",
+  "rule": "Dutiful Tenacity Attacks that target friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] units with a S greater than that unit's T have -1 to [wound rolls].\n\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Tempered in Battle (Aura) 10 pts\n[ADEPTUS ASTARTES] model only.\nFriendly [ADEPTUS ASTARTES] units within 6\" of this model\ncan re-roll [leadership rolls].\nDeathwing Assault 15 pts\n[DEATHWING] model with the [Deep Strike] ability only.\nIn your first [Movement phase], this unit can make an [ingress move].\nLord of the Ravenwing 15 pts\n[RAVENWING] model only.\nThis unit can re-roll [charge rolls].\nAncient Weapons 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model’s melee attacks:\nHave +2 S.\nHave +1 AP.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Tempered in Battle (Aura)",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "Friendly [ADEPTUS ASTARTES] units within 6\" of this model\ncan re-roll [leadership rolls]."
+   },
+   {
+    "name": "Deathwing Assault",
+    "pts": 15,
+    "restriction": "[DEATHWING] model with the [Deep Strike] ability only.",
+    "text": "In your first [Movement phase], this unit can make an [ingress move]."
+   },
+   {
+    "name": "Lord of the Ravenwing",
+    "pts": 15,
+    "restriction": "[RAVENWING] model only.",
+    "text": "This unit can re-roll [charge rolls]."
+   },
+   {
+    "name": "Ancient Weapons",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model’s melee attacks:\nHave +2 S.\nHave +1 AP."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc10372033165886059550058A5B6A23CDCADE414383352DE18BFF948D6AA2.png",
+  "header": "DETACHMENT RULE\n\nAssault Mastery You can select the [assault doctrine] one additional time per battle.",
+  "name": "Assault Brethren",
+  "rule": "Assault Mastery You can select the [assault doctrine] one additional time per battle.\n\n",
+  "errata": null,
+  "enh_raw": "Imperium's Sword 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nImperium’s Sword\nImperium’s Sword:\nMelee:\n6:\n2+:\nT:\n=\n3\nFurious Assault 10 pts\n[ADEPTUS ASTARTES INFANTRY] unit only.\nThis unit's melee attacks have [Sustained Hits 1: non-Monster/Vehicle].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Imperium's Sword",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nImperium’s Sword\nImperium’s Sword:\nMelee:\n6:\n2+:\nT:\n=\n3"
+   },
+   {
+    "name": "Furious Assault",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] unit only.",
+    "text": "This unit's melee attacks have [Sustained Hits 1: non-Monster/Vehicle]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+  "header": "DETACHMENT RULE\n\nMastered Doctrines If your army includes a [MARNEUS CALGAR] unit, you can select the [assault doctrine] / [devastator doctrine] / [tactical doctrine] each one additional time per battle.",
+  "name": "Blade of Ultramar",
+  "rule": "Mastered Doctrines If your army includes a [MARNEUS CALGAR] unit, you can select the [assault doctrine] / [devastator doctrine] / [tactical doctrine] each one additional time per battle.\n\n",
+  "errata": null,
+  "enh_raw": "Student of the Codex 20 pts\n[CAPTAIN] model only.\nThe [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine].\nOath of Macragge 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model’s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP.\nArmour of Antoninus 15 pts\n[ADEPTUS ASTARTES] model only.\nThis model has:\n2+ Sv.\n[Feel No Pain 5+].\nVeteran of Behemoth 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit's ranged attacks have [Sustained Hits 1].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Student of the Codex",
+    "pts": 20,
+    "restriction": "[CAPTAIN] model only.",
+    "text": "The [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine]."
+   },
+   {
+    "name": "Oath of Macragge",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model’s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP."
+   },
+   {
+    "name": "Armour of Antoninus",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model has:\n2+ Sv.\n[Feel No Pain 5+]."
+   },
+   {
+    "name": "Veteran of Behemoth",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit's ranged attacks have [Sustained Hits 1]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16407713655143743909EFA204F4130CBE0602D565F4F68C402C2B79F86E.png",
+  "header": "DETACHMENT RULE\n\nEmpyric Wellspring 1] In your [Shooting phase], when a friendly [HERETIC ASTARTES PSYKER] unit (excluding [DAEMON] units) is [selected to shoot], if that unit makes a [Dark Pact], that unit’s [ranged attacks] have +1 S.\nIn the [Fight phase], when a friendly [HERETIC ASTARTES DAEMON PRINCE] / [DAEMON PRINCE WITH WINGS] unit (excluding [KHORNE] units) is [selected to fight], if that unit makes a Dark Pact, that unit’s [melee attacks] have:\n+2S.\n+1 AP.",
+  "name": "Cabal of Chaos",
+  "rule": "Empyric Wellspring 1] In your [Shooting phase], when a friendly [HERETIC ASTARTES PSYKER] unit (excluding [DAEMON] units) is [selected to shoot], if that unit makes a [Dark Pact], that unit’s [ranged attacks] have +1 S.\n\nIn the [Fight phase], when a friendly [HERETIC ASTARTES DAEMON PRINCE] / [DAEMON PRINCE WITH WINGS] unit (excluding [KHORNE] units) is [selected to fight], if that unit makes a Dark Pact, that unit’s [melee attacks] have:\n+2S.\n+1 AP.",
+  "errata": null,
+  "enh_raw": "Touched by the Warp 10 pts\n\n[HERETIC ASTARTES] model only (excluding [KHORNE]\nmodels).\nThis model has [PSYKER].\nThis model’s weapons have [PSYCHIC].\nConduit of Chaos 20 pts\n\n[HERETIC ASTARTES DAEMON] model only (excluding\n[KHORNE] models).\nThis model’s [melee attacks] have [LANCE].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Touched by the Warp",
+    "pts": 10,
+    "restriction": null,
+    "text": "[HERETIC ASTARTES] model only (excluding [KHORNE]\nmodels).\nThis model has [PSYKER].\nThis model’s weapons have [PSYCHIC]."
+   },
+   {
+    "name": "Conduit of Chaos",
+    "pts": 20,
+    "restriction": null,
+    "text": "[HERETIC ASTARTES DAEMON] model only (excluding\n[KHORNE] models).\nThis model’s [melee attacks] have [LANCE]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc11223282892544816871A82ED9AC1150A4410E190619948DD661B1C4B15B.png",
+  "header": "DETACHMENT RULE\n\nThe Great Wolf Watches Friendly [ADEPTUS ASTARTES CHARACTER] units have the following ability:\nCountercharge: (Once per battle round, per unit) When you target this unit with the [Heroic Intervention] stratagem, that use is -1CP.",
+  "name": "Champions of Fenris",
+  "rule": "The Great Wolf Watches Friendly [ADEPTUS ASTARTES CHARACTER] units have the following ability:\n\nCountercharge: (Once per battle round, per unit) When you target this unit with the [Heroic Intervention] stratagem, that use is -1CP.",
+  "errata": null,
+  "enh_raw": "Preyslayer 15 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis unit can re-roll [charge rolls].\nA Giant Amongst Giants 15 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis model has +2 W.\nThis model’s melee attacks have +1 S.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Preyslayer",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] model only.",
+    "text": "This unit can re-roll [charge rolls]."
+   },
+   {
+    "name": "A Giant Amongst Giants",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] model only.",
+    "text": "This model has +2 W.\nThis model’s melee attacks have +1 S."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+  "header": "DETACHMENT RULE\n\nSensational Performance [EMPEROR’S CHILDREN] units from your army have the following ability:\nSensational Performance: Each time this unit is selected to fight, if this unit made a [Charge move] this turn, it can use this ability. If it does, until the end of the phase:\nThis unit cannot target a unit it was within [Engagement Range] of at the start of the turn.\nThis unit cannot target a unit that was the target of another unit’s attack this phase.\nImprove the Strength and Armour Penetration characteristics of this unit’s melee weapons by 1.",
+  "name": "Court of the Phoenician",
+  "rule": "Sensational Performance [EMPEROR’S CHILDREN] units from your army have the following ability:\n\nSensational Performance: Each time this unit is selected to fight, if this unit made a [Charge move] this turn, it can use this ability. If it does, until the end of the phase:\nThis unit cannot target a unit it was within [Engagement Range] of at the start of the turn.\nThis unit cannot target a unit that was the target of another unit’s attack this phase.\nImprove the Strength and Armour Penetration characteristics of this unit’s melee weapons by 1.",
+  "errata": null,
+  "enh_raw": "Tears of the Phoenix 25 pts\n[EMPEROR’S CHILDREN] model only.\nEach time a model in the bearer’s unit makes a melee attack,\nyou can ignore any or all modifiers to that attack’s Weapon Skill\ncharacteristic and any or all modifiers to the [Hit roll] and\n[Wound roll].\nSoulstain Made Manifest 15 pts\n[EMPEROR’S CHILDREN] model only.\nAt the start of the [Fight phase], you can select one enemy unit\nwithin [Engagement Range] of the bearer; that unit must take a\n[Battle-shock test], subtracting 1 from the result.\nExalted Patron 15 pts\n[LEADER: FLAWLESS BLADES LORD EXULTANT] model only.\nAdd 1\" to the Move characteristic of the bearer.\nSpiritsliver 20 pts\n[EMPEROR’S CHILDREN DAEMON PRINCE] model only.\nAdd 1 to the Strength and Attacks characteristics of the\nbearer’s melee weapons.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Tears of the Phoenix",
+    "pts": 25,
+    "restriction": "[EMPEROR’S CHILDREN] model only.",
+    "text": "Each time a model in the bearer’s unit makes a melee attack,\nyou can ignore any or all modifiers to that attack’s Weapon Skill\ncharacteristic and any or all modifiers to the [Hit roll] and\n[Wound roll]."
+   },
+   {
+    "name": "Soulstain Made Manifest",
+    "pts": 15,
+    "restriction": "[EMPEROR’S CHILDREN] model only.",
+    "text": "At the start of the [Fight phase], you can select one enemy unit\nwithin [Engagement Range] of the bearer; that unit must take a\n[Battle-shock test], subtracting 1 from the result."
+   },
+   {
+    "name": "Exalted Patron",
+    "pts": 15,
+    "restriction": "[LEADER: FLAWLESS BLADES LORD EXULTANT] model only.",
+    "text": "Add 1\" to the Move characteristic of the bearer."
+   },
+   {
+    "name": "Spiritsliver",
+    "pts": 20,
+    "restriction": "[EMPEROR’S CHILDREN DAEMON PRINCE] model only.",
+    "text": "Add 1 to the Strength and Attacks characteristics of the\nbearer’s melee weapons."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12797724064688399550EACAC6CF4CAFAC35C9FB7BE3ECA32C2175FBB7D4.png",
+  "header": "DETACHMENT RULE\n\nMission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:\nFuror Tactics If the [devastator doctrine] is active for your unit, your unit’s attacks have [SUSTAINED HITS 1].\nMalleus Tactics If the [tactical doctrine] is active for your unit, your unit’s attacks have [LETHAL HITS].\nPurgatus Tactics If the [assault doctrine] is active for your unit, your unit's attacks that target an enemy unit within 9\" of this unit have [PRECISION].\nDEATHWATCH ALLIES You can include [DEATHWATCH] units in your army, even though they do not have the same Chapter [faction keyword] as other units in your army. The combined points value of such units cannot exceed 500 points.\nWhen mustering your army, unless otherwise stated, you cannot select a [DEATHWATCH] model to be your [WARLORD]. In addition [KILL TEAM] units can only contain [enhancements] taken from this detachment.\nThis an exception to the [Space Marine Chapters] Army Rules.",
+  "name": "Deathwatch Support",
+  "rule": "Mission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:\n\nFuror Tactics If the [devastator doctrine] is active for your unit, your unit’s attacks have [SUSTAINED HITS 1].\nMalleus Tactics If the [tactical doctrine] is active for your unit, your unit’s attacks have [LETHAL HITS].\nPurgatus Tactics If the [assault doctrine] is active for your unit, your unit's attacks that target an enemy unit within 9\" of this unit have [PRECISION].\nDEATHWATCH ALLIES You can include [DEATHWATCH] units in your army, even though they do not have the same Chapter [faction keyword] as other units in your army. The combined points value of such units cannot exceed 500 points.\nWhen mustering your army, unless otherwise stated, you cannot select a [DEATHWATCH] model to be your [WARLORD]. In addition [KILL TEAM] units can only contain [enhancements] taken from this detachment.\nThis an exception to the [Space Marine Chapters] Army Rules.",
+  "errata": null,
+  "enh_raw": "Beacon Angelis 25 pts\n[ADEPTUS ASTARTES] model only.\nIf this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Beacon Angelis",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "If this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc14337389599328691376C702C7DDD099E960A9C15AB4F40B5E69B5FF3350.png",
+  "header": "DETACHMENT RULE\n\nEager to Kill When a friendly [EMPEROR’S CHILDREN TERMINATOR] unit is set up, that unit has +1 to [charge rolls] until the end of the turn.",
+  "name": "Elegant Brutes",
+  "rule": "Eager to Kill When a friendly [EMPEROR’S CHILDREN TERMINATOR] unit is set up, that unit has +1 to [charge rolls] until the end of the turn.\n\n",
+  "errata": null,
+  "enh_raw": "Cacophonic Accompaniment 20 pts\n[LORD KAKOPHONIST] model only.\nThis model has [Deep Strike].\nThis unit’s [ranged attacks] have [IGNORES COVER]\nFrenzied Ferocity 15 pts\n[EMPEROR'S CHILDREN TERMINATOR SQUAD] unit only.\nThis unit’s attacks have [SUSTAINED HITS 14].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Cacophonic Accompaniment",
+    "pts": 20,
+    "restriction": "[LORD KAKOPHONIST] model only.",
+    "text": "This model has [Deep Strike].\nThis unit’s [ranged attacks] have [IGNORES COVER]"
+   },
+   {
+    "name": "Frenzied Ferocity",
+    "pts": 15,
+    "restriction": "[EMPEROR'S CHILDREN TERMINATOR SQUAD] unit only.",
+    "text": "This unit’s attacks have [SUSTAINED HITS 14]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc11187595548511665886C3AD5EBFC5F0AD74EDF6799F3908C3844DDA02D1.png",
+  "header": "DETACHMENT RULE\n\nVerminous Haze In the [Declare Battle Formations] step, you can select up to two friendly [PLAGUE MARINES] units. Those units have [Infiltrators].\nThis [detachment] has the [FLYBLOWN] tag and cannot be taken with another [FLYBLOWN] detachment.",
+  "name": "Flyblown Host",
+  "rule": "Verminous Haze In the [Declare Battle Formations] step, you can select up to two friendly [PLAGUE MARINES] units. Those units have [Infiltrators].\n\nThis [detachment] has the [FLYBLOWN] tag and cannot be taken with another [FLYBLOWN] detachment.",
+  "errata": null,
+  "enh_raw": "Insectile Murmuration 15 pts\n[PLAGUE MARINES] unit only.\nWhen this unit’s attacks target a unit within [Contagion Range] of a friendly unit, those attacks can re-roll [wound rolls] of 1.\nPlagueveil 15 pts\n[PLAGUE MARINES] unit only.\nThis unit has -3\" [detection range].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Insectile Murmuration",
+    "pts": 15,
+    "restriction": "[PLAGUE MARINES] unit only.",
+    "text": "When this unit’s attacks target a unit within [Contagion Range] of a friendly unit, those attacks can re-roll [wound rolls] of 1."
+   },
+   {
+    "name": "Plagueveil",
+    "pts": 15,
+    "restriction": "[PLAGUE MARINES] unit only.",
+    "text": "This unit has -3\" [detection range]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1288048132515084267070E42D9E159CE8615C3AD1B25A1C54638726D3E0.png",
+  "header": "DETACHMENT RULE\n\nSkystrike 1] Friendly [LAND SPEEDER] / [STORM SPEEDER HAILSTRIKE] / [STORM SPEEDER HAMMERSTRIKE] / [STORM SPEEDER THUNDERSTRIKE] units have [SPEEDER].\nIn your first [Movement phase], friendly SPEEDER units can make an [ingress move].",
+  "name": "Fulguris Task Force",
+  "rule": "Skystrike 1] Friendly [LAND SPEEDER] / [STORM SPEEDER HAILSTRIKE] / [STORM SPEEDER HAMMERSTRIKE] / [STORM SPEEDER THUNDERSTRIKE] units have [SPEEDER].\n\nIn your first [Movement phase], friendly SPEEDER units can make an [ingress move].",
+  "errata": null,
+  "enh_raw": "Bellicose Weapon Spirits 15 pts\n[SPEEDER] unit only.\nThis unit can re-roll: [Damage rolls]. Rolls to determine the A of a weapon.\nRaptorial Cogitator Core 15 pts\n[SPEEDER] unit only.\nThis unit’s ranged attacks have [IGNORES COVER].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Bellicose Weapon Spirits",
+    "pts": 15,
+    "restriction": "[SPEEDER] unit only.",
+    "text": "This unit can re-roll: [Damage rolls]. Rolls to determine the A of a weapon."
+   },
+   {
+    "name": "Raptorial Cogitator Core",
+    "pts": 15,
+    "restriction": "[SPEEDER] unit only.",
+    "text": "This unit’s ranged attacks have [IGNORES COVER]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc11085712902033023915DCD9256D4EEED61C3CE0C4C0526EAD0037DFF999.png",
+  "header": "DETACHMENT RULE\n\nWalking Fortress In a turn a friendly [GRAVIS] unit made a [normal move], that unit's ranged attacks:\nDo not have [Heavy].\nHave +1 to [hit rolls].",
+  "name": "Gravis Linebreaker Force",
+  "rule": "Walking Fortress In a turn a friendly [GRAVIS] unit made a [normal move], that unit's ranged attacks:\n\nDo not have [Heavy].\nHave +1 to [hit rolls].",
+  "errata": null,
+  "enh_raw": "Indefatigable Fortitude 20 pts\n[GRAVIS] model only.\nAttacks that target this unit with a S greater than this unit’s T\nhave -1 to [wound rolls].\nRelentless Advance 20 pts\n[GRAVIS] model only.\nThis unit has [Scouts 5\").",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Indefatigable Fortitude",
+    "pts": 20,
+    "restriction": "[GRAVIS] model only.",
+    "text": "Attacks that target this unit with a S greater than this unit’s T\nhave -1 to [wound rolls]."
+   },
+   {
+    "name": "Relentless Advance",
+    "pts": 20,
+    "restriction": "[GRAVIS] model only.",
+    "text": "This unit has [Scouts 5\")."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc17957400395394898620EB49F98CD6E29E4DA6AB3D5A08841E706F0AAE2C.png",
+  "header": "DETACHMENT RULE\n\nWretched Thralls t You can include [DAMNED] units in your army (see Codex: [Chaos Space Marines] ). The combined points cost of such units cannot exceed 500 points.\nFriendly [DAMNED] units can re-roll [leadership rolls].",
+  "name": "Iconoclast Fiefdom",
+  "rule": "Wretched Thralls t You can include [DAMNED] units in your army (see Codex: [Chaos Space Marines] ). The combined points cost of such units cannot exceed 500 points.\n\nFriendly [DAMNED] units can re-roll [leadership rolls].",
+  "errata": null,
+  "enh_raw": "Cruel Lashmaster (Aura) 25 pts\n[CHAOS KNIGHTS] model only.\nWhile a friendly [DAMNED] unit is within 6\" of this model, when\nthat unit is selected to make a [normal] / [advance] / [fall-back\nmove] that unit has +2\" M until the end of the phase.\nIconoclast Idol (Aura) 20 pts\n[CHAOS KNIGHTS] model only.\nWhile a friendly [DAMNED] unit is within 6\" of this model, when\nyou target that unit with the [Heroic Intervention] stratagem, that\nuse is -1 CP.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Cruel Lashmaster (Aura)",
+    "pts": 25,
+    "restriction": "[CHAOS KNIGHTS] model only.",
+    "text": "While a friendly [DAMNED] unit is within 6\" of this model, when\nthat unit is selected to make a [normal] / [advance] / [fall-back\nmove] that unit has +2\" M until the end of the phase."
+   },
+   {
+    "name": "Iconoclast Idol (Aura)",
+    "pts": 20,
+    "restriction": "[CHAOS KNIGHTS] model only.",
+    "text": "While a friendly [DAMNED] unit is within 6\" of this model, when\nyou target that unit with the [Heroic Intervention] stratagem, that\nuse is -1 CP."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc13811238574620452755ED0FB3488266371E85415EFCA629BCA2EF0719D7.png",
+  "header": "DETACHMENT RULE\n\nEnduring Vengeance Friendly [ADEPTUS ASTARTES DREADNOUGHT] units can re-roll [hit rolls] of 1.",
+  "name": "Ironclad Champions",
+  "rule": "Enduring Vengeance Friendly [ADEPTUS ASTARTES DREADNOUGHT] units can re-roll [hit rolls] of 1.\n\n",
+  "errata": null,
+  "enh_raw": "Artificer Sarcophagus 40 pts\n[DREADNOUGHT] unit only.\nAttacks that target this unit have -1 D.\nVenerable Champion (Aura) 30 pts\n[DREADNOUGHT] unit only.\nWhile a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is within 6\" of this unit, that unit's attacks can re-roll [hit rolls] of 1.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Artificer Sarcophagus",
+    "pts": 40,
+    "restriction": "[DREADNOUGHT] unit only.",
+    "text": "Attacks that target this unit have -1 D."
+   },
+   {
+    "name": "Venerable Champion (Aura)",
+    "pts": 30,
+    "restriction": "[DREADNOUGHT] unit only.",
+    "text": "While a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is within 6\" of this unit, that unit's attacks can re-roll [hit rolls] of 1."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12609833388512539224D1835E26F300EAD223CC6A7AB007EEE363245F54.png",
+  "header": "DETACHMENT RULE\n\nLoping Charge Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Legends of Saga and Song",
+  "rule": "Loping Charge Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].\n\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Thirst For Glory 15 pts\n[ADEPTUS ASTARTES TERMINATOR] model only.\nThis unit has +1 OC.\nFierce Example 25 pts\n[WOLF GUARD TERMINATORS] unit only.\nThis unit has +1 T.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Thirst For Glory",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES TERMINATOR] model only.",
+    "text": "This unit has +1 OC."
+   },
+   {
+    "name": "Fierce Example",
+    "pts": 25,
+    "restriction": "[WOLF GUARD TERMINATORS] unit only.",
+    "text": "This unit has +1 T."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+  "header": "DETACHMENT RULE\n\nArmoured Wrath Each time a friendly [ADEPTUS ASTARTES] unit is [selected to shoot] or [selected to fight] apply one of the following when resolving those attacks:\nIf that unit is within 6\" of a friendly [CANNOK VAR] / [IRON FATHER FEIRROS] unit you can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].\nRe-roll one [damage roll].\nOtherwise you can:\nRe-roll one hit roll.\nOr: Re-roll one wound roll.\nOr: Re-roll one damage roll.",
+  "name": "Medusas Wrath",
+  "rule": "Armoured Wrath Each time a friendly [ADEPTUS ASTARTES] unit is [selected to shoot] or [selected to fight] apply one of the following when resolving those attacks:\n\nIf that unit is within 6\" of a friendly [CANNOK VAR] / [IRON FATHER FEIRROS] unit you can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].\nRe-roll one [damage roll].\nOtherwise you can:\nRe-roll one hit roll.\nOr: Re-roll one wound roll.\nOr: Re-roll one damage roll.",
+  "errata": null,
+  "enh_raw": "Target Augury Web 30 pts\n[TECHMARINE] model only.\nIn your [movement phase], at the start or end of this unit’s\nmove, you can select one friendly [ADEPTUS ASTARTES\nVEHICLE] model within 3\" of this unit. That [VEHICLE] model’s\nattacks have [LETHAL HITS] until the start of your next\n[Command phase]\nMaster of the Machine War 25 pts\n[ADEPTUS ASTARTES] model only.\nIn your [Movement phase], you can select one [visible] friendly\n[ADEPTUS ASTARTES VEHICLE] unit within 6\" of this model\nand then select the [devastator doctrine] or [tactical doctrine].\nThat doctrine is active for that [VEHICLE] unit until the start of\nyour next [Command phase].\nAdept of the Omnissiah 25 pts\n[TECHMARINE] model only.\n(Once per battle round, per army) When an enemy unit targets\na friendly [ADEPTUS ASTARTES VEHICLE] unit within 6\" of\nthis unit, you can use this ability. If you do, that [VEHICLE] unit\nhas [Feel No Pain 5+] until that enemy unit has attacked.\nThe Flesh is Weak 15 pts\n[ADEPTUS ASTARTES] model only.\nThis model:\nHas +1 T.\nHas [Feel No Pain 5+].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Target Augury Web",
+    "pts": 30,
+    "restriction": "[TECHMARINE] model only.",
+    "text": "In your [movement phase], at the start or end of this unit’s\nmove, you can select one friendly [ADEPTUS ASTARTES\nVEHICLE] model within 3\" of this unit. That [VEHICLE] model’s\nattacks have [LETHAL HITS] until the start of your next\n[Command phase]"
+   },
+   {
+    "name": "Master of the Machine War",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "In your [Movement phase], you can select one [visible] friendly\n[ADEPTUS ASTARTES VEHICLE] unit within 6\" of this model\nand then select the [devastator doctrine] or [tactical doctrine].\nThat doctrine is active for that [VEHICLE] unit until the start of\nyour next [Command phase]."
+   },
+   {
+    "name": "Adept of the Omnissiah",
+    "pts": 25,
+    "restriction": "[TECHMARINE] model only.",
+    "text": "(Once per battle round, per army) When an enemy unit targets\na friendly [ADEPTUS ASTARTES VEHICLE] unit within 6\" of\nthis unit, you can use this ability. If you do, that [VEHICLE] unit\nhas [Feel No Pain 5+] until that enemy unit has attacked."
+   },
+   {
+    "name": "The Flesh is Weak",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model:\nHas +1 T.\nHas [Feel No Pain 5+]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc15086396557068123187E0D1BFDF86D06BD8015A54DCDE22E9117EFA1D14.png",
+  "header": "DETACHMENT RULE\n\nHypervirulent Strains Friendly [DEATH GUARD CHARACTER] units have +3\" to their [Contagion Range] (to a maximum of 12\").",
+  "name": "Paragons of Putrescence",
+  "rule": "Hypervirulent Strains Friendly [DEATH GUARD CHARACTER] units have +3\" to their [Contagion Range] (to a maximum of 12\").\n\n",
+  "errata": null,
+  "enh_raw": "Rejuvenating Swarm 20 pts\n\n[DEATH GUARD INFANTRY] model only (excluding\n[TERMINATOR] models).\nAttacks that target this unit with a S greater than this unit’s T\nhave -1 to [wound rolls].\nHost of the Hybridised Pox 40 pts\n[DEATH GUARD INFANTRY] model only.\n(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, select one of the [Plague] listed in\n[Nurgle’s Gift]. Enemy units within [Contagion Range] of this\nunit also have the effect of that Plague in addition to your\narmy’s chosen Plague until the end of the battle.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Rejuvenating Swarm",
+    "pts": 20,
+    "restriction": null,
+    "text": "[DEATH GUARD INFANTRY] model only (excluding\n[TERMINATOR] models).\nAttacks that target this unit with a S greater than this unit’s T\nhave -1 to [wound rolls]."
+   },
+   {
+    "name": "Host of the Hybridised Pox",
+    "pts": 40,
+    "restriction": "[DEATH GUARD INFANTRY] model only.",
+    "text": "(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, select one of the [Plague] listed in\n[Nurgle’s Gift]. Enemy units within [Contagion Range] of this\nunit also have the effect of that Plague in addition to your\narmy’s chosen Plague until the end of the battle."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+  "header": "DETACHMENT RULE\n\nMaddened Ferocity Each time an [ADEPTUS ASTARTES] model from your army makes a melee attack, re-roll a [Wound roll] of 1.\nEach time an [ADEPTUS ASTARTES] unit from your army is selected to fight, if that unit made a [Charge move] this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.\nIf your unit is [Battle-shocked], add 2 to the Attacks characteristic of melee weapons equipped by models in that unit instead.\nRestrictions Your army can include [BLOOD ANGELS] units, but it cannot include [ADEPTUS ASTARTES] units drawn from any other [Chapter].",
+  "name": "Rage-cursed Onslaught",
+  "rule": "Maddened Ferocity Each time an [ADEPTUS ASTARTES] model from your army makes a melee attack, re-roll a [Wound roll] of 1.\n\nEach time an [ADEPTUS ASTARTES] unit from your army is selected to fight, if that unit made a [Charge move] this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.\nIf your unit is [Battle-shocked], add 2 to the Attacks characteristic of melee weapons equipped by models in that unit instead.\nRestrictions Your army can include [BLOOD ANGELS] units, but it cannot include [ADEPTUS ASTARTES] units drawn from any other [Chapter].",
+  "errata": null,
+  "enh_raw": "Carmine Reliquary 30 pts\n[CHAPLAIN] model only.\nModels in the bearer’s unit have the [Scouts 6\" ability. Each\ntime you take a [Battle-shock test] for an [ADEPTUS\nASTARTES] unit within 6\" of the bearer, you can re-roll the\nresult.\nSanguinary Tear (Aura) 35 pts\n[ADEPTUS ASTARTES] model only.\nWhile a friendly [DEATH COMPANY] unit is within 6\" of the\nbearer, add 1 to the Strength characteristic of weapons\nequipped by models in that unit.\nMaster of the Red Thirst 25 pts\n[ADEPTUS ASTARTES] model only.\nOnce per battle, at the start of the [Fight phase], the bearer can\nuse this Enhancement. If it does, until the end of the phase,\nmodels in the bearer’s unit have the [Fights First] ability.\nAngel’s Fang 25 pts\n[ADEPTUS ASTARTES] model only.\nEach time the bearer makes a melee attack that targets a\n[CHARACTER], [MONSTER] or [VEHICLE] unit, that attack has\nthe [SUSTAINED HITS 2] ability.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Carmine Reliquary",
+    "pts": 30,
+    "restriction": "[CHAPLAIN] model only.",
+    "text": "Models in the bearer’s unit have the [Scouts 6\" ability. Each\ntime you take a [Battle-shock test] for an [ADEPTUS\nASTARTES] unit within 6\" of the bearer, you can re-roll the\nresult."
+   },
+   {
+    "name": "Sanguinary Tear (Aura)",
+    "pts": 35,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "While a friendly [DEATH COMPANY] unit is within 6\" of the\nbearer, add 1 to the Strength characteristic of weapons\nequipped by models in that unit."
+   },
+   {
+    "name": "Master of the Red Thirst",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "Once per battle, at the start of the [Fight phase], the bearer can\nuse this Enhancement. If it does, until the end of the phase,\nmodels in the bearer’s unit have the [Fights First] ability."
+   },
+   {
+    "name": "Angel’s Fang",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "Each time the bearer makes a melee attack that targets a\n[CHARACTER], [MONSTER] or [VEHICLE] unit, that attack has\nthe [SUSTAINED HITS 2] ability."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc12378903897380270308A7388ED540BF4D94497C841C26A12F1177D29DE7.png",
+  "header": "DETACHMENT RULE\n\nLegendary Slayers Attacks made by friendly [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] units have [Lethal Hits:\nCharacter/Monster/Vehicle].",
+  "name": "Saga of the Beastslayer",
+  "rule": "Legendary Slayers Attacks made by friendly [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] units have [Lethal Hits:\n\nCharacter/Monster/Vehicle].",
+  "errata": null,
+  "enh_raw": "Hunter's Guile 20 pts\n[ADEPTUS ASTARTES] model only.\nWhen both players have deployed their armies, you can\nredeploy up to three friendly [BLOOD CLAWS] / [Thunderwolf\nCavalry] / [WULFEN] units. When doing so, you can set those\nunits up in [strategic reserves], regardless of how many units\nare already in strategic reserves.\nWolf-Touched 15 pts\n[LEADER: WULFENJ, [WULFEN WITH STORM SHIELDS ADEPTUS ASTARTES] model only.\nThis unit has: [WULFEN]. +2\" M.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Hunter's Guile",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "When both players have deployed their armies, you can\nredeploy up to three friendly [BLOOD CLAWS] / [Thunderwolf\nCavalry] / [WULFEN] units. When doing so, you can set those\nunits up in [strategic reserves], regardless of how many units\nare already in strategic reserves."
+   },
+   {
+    "name": "Wolf-Touched",
+    "pts": 15,
+    "restriction": "[LEADER: WULFENJ, [WULFEN WITH STORM SHIELDS ADEPTUS ASTARTES] model only.",
+    "text": "This unit has: [WULFEN]. +2\" M."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+  "header": "DETACHMENT RULE\n\nBoons of the Brood Weapons equipped by [HARLEQUINS MOUNTED] and [HARLEQUINS VEHICLE] models from your army have the [SUSTAINED HITS 1] ability.\nEach time a [HARLEQUINS] unit from your army [disembarks] from a [TRANSPORT], until the end of the turn, that unit's weapons have the [SUSTAINED HITS 1] ability.\nTRAVELLING PLAYERS [TROUPE] units from your army gain the [BATTLELINE] keyword, and [TROUPE] models in those units have an\nObjective Control characteristic of 2.\nYou can include up to three of each of the following models in your army: [DEATH JESTER], [SHADOWSEER], [TROUPE MASTER].\nWhen mustering your army, you can select a friendly [HARLEQUINS CHARACTER] model to be your [WARLORD].",
+  "name": "Serpents Brood",
+  "rule": "Boons of the Brood Weapons equipped by [HARLEQUINS MOUNTED] and [HARLEQUINS VEHICLE] models from your army have the [SUSTAINED HITS 1] ability.\n\nEach time a [HARLEQUINS] unit from your army [disembarks] from a [TRANSPORT], until the end of the turn, that unit's weapons have the [SUSTAINED HITS 1] ability.\nTRAVELLING PLAYERS [TROUPE] units from your army gain the [BATTLELINE] keyword, and [TROUPE] models in those units have an\nObjective Control characteristic of 2.\nYou can include up to three of each of the following models in your army: [DEATH JESTER], [SHADOWSEER], [TROUPE MASTER].\nWhen mustering your army, you can select a friendly [HARLEQUINS CHARACTER] model to be your [WARLORD].",
+  "errata": null,
+  "enh_raw": "Key of Ghosts 20 pts\n\n[HARLEQUINS] model only (excluding [SOLITAIRE] models).\nModels in the bearer’s unit have the [Scouts 6\"] ability.\nFanged Leer 10 pts\n[DEATH JESTER] model only.\nWhen using the bearer’s Cruel Amusement ability, you can\nselect two of the abilities for its shrieker cannon to gain, instead\nof one.\nWeavers’ Wail 20 pts\n[TROUPE MASTER] model only.\nAdd 3 to the Strength and add 1 to the Attacks characteristics\nof the bearer’s melee weapons.\nShedskin Raiment 25 pts\n[SHADOWSEER] model only.\nAfter both players have deployed their armies, select up to\nthree [HARLEQUINS] units from your army and redeploy them.\nWhen doing so, you can set those units up in [Strategic\nReserves], regardless of how many units are already in\nStrategic Reserves.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Key of Ghosts",
+    "pts": 20,
+    "restriction": null,
+    "text": "[HARLEQUINS] model only (excluding [SOLITAIRE] models).\nModels in the bearer’s unit have the [Scouts 6\"] ability."
+   },
+   {
+    "name": "Fanged Leer",
+    "pts": 10,
+    "restriction": "[DEATH JESTER] model only.",
+    "text": "When using the bearer’s Cruel Amusement ability, you can\nselect two of the abilities for its shrieker cannon to gain, instead\nof one."
+   },
+   {
+    "name": "Weavers’ Wail",
+    "pts": 20,
+    "restriction": "[TROUPE MASTER] model only.",
+    "text": "Add 3 to the Strength and add 1 to the Attacks characteristics\nof the bearer’s melee weapons."
+   },
+   {
+    "name": "Shedskin Raiment",
+    "pts": 25,
+    "restriction": "[SHADOWSEER] model only.",
+    "text": "After both players have deployed their armies, select up to\nthree [HARLEQUINS] units from your army and redeploy them.\nWhen doing so, you can set those units up in [Strategic\nReserves], regardless of how many units are already in\nStrategic Reserves."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+  "header": "DETACHMENT RULE\n\nStorm-swift Onslaught t You can select the [assault doctrine] or [tactical doctrine] one additional time per battle.\nFriendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +1 to [advance rolls].\nFriendly [SUBODEN KHAN] units have the following ability:\nWrath of the First Khan: At the end of the [Fight phase], if this unit was [eligible to fight] this phase, you can use this ability. If you do:\nIf this unit is [unengaged], this unit can make a [normal move].\nOr: If this unit is engaged, this unit can make a [fall-back move].\nRestrictions: Your army can include [WHITE SCARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Spearpoint Task Force",
+  "rule": "Storm-swift Onslaught t You can select the [assault doctrine] or [tactical doctrine] one additional time per battle.\n\nFriendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +1 to [advance rolls].\nFriendly [SUBODEN KHAN] units have the following ability:\nWrath of the First Khan: At the end of the [Fight phase], if this unit was [eligible to fight] this phase, you can use this ability. If you do:\nIf this unit is [unengaged], this unit can make a [normal move].\nOr: If this unit is engaged, this unit can make a [fall-back move].\nRestrictions: Your army can include [WHITE SCARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Stormseer's Wisdom 15 pts\n[ADEPTUS ASTARTES] model only.\nThis unit can re-roll [advance rolls].\nHunter's Eye 25 pts\n[ADEPTUS ASTARTES] model only.\nThis unit’s ranged attacks:\nHave [IGNORES COVER].\nHave [SUSTAINED HITS 1].\nChogorian Huntmaster 20 pts\n[ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit only.\nWhen this unit is selected to make an [ingress move], treat the\ncurrent [battle round] number as being one higher than it\nactually is.\nSpearpoint Paragon 25 pts\n[ADEPTUS ASTARTES] model only.\nThis model’s melee attacks have:\n+1 S and AP.\nOr: If this unit made a [charge move] this turn, +2 S and AP.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Stormseer's Wisdom",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit can re-roll [advance rolls]."
+   },
+   {
+    "name": "Hunter's Eye",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit’s ranged attacks:\nHave [IGNORES COVER].\nHave [SUSTAINED HITS 1]."
+   },
+   {
+    "name": "Chogorian Huntmaster",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit only.",
+    "text": "When this unit is selected to make an [ingress move], treat the\ncurrent [battle round] number as being one higher than it\nactually is."
+   },
+   {
+    "name": "Spearpoint Paragon",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model’s melee attacks have:\n+1 S and AP.\nOr: If this unit made a [charge move] this turn, +2 S and AP."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc17981959480308955937618494E578157F14DFD554402A2A57BAED4355FF.png",
+  "header": "DETACHMENT RULE\n\nNowhere to Hide Friendly [PHOBOS] / [SCOUT SQUAD] units have the following ability:\nTranshuman Perception: In your [Shooting phase], this unit can select one [visible] enemy unit within 12\". That enemy unit is detected:\nWhile a unit is detected, that unit has +3\" [detection range].",
+  "name": "Subversion Assets",
+  "rule": "Nowhere to Hide Friendly [PHOBOS] / [SCOUT SQUAD] units have the following ability:\n\nTranshuman Perception: In your [Shooting phase], this unit can select one [visible] enemy unit within 12\". That enemy unit is detected:\nWhile a unit is detected, that unit has +3\" [detection range].",
+  "errata": null,
+  "enh_raw": "Shroud Field 20 pts\n[PHOBOS] model only.\nThis model has:\n[Lone Operative].\n[Stealth].\nDeath in the DarkK 15 pts\n[INFANTRY PHOBOS] unit only.\nThis unit’s attacks that target a [hidden] unit have +1 to [hit rolls].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Shroud Field",
+    "pts": 20,
+    "restriction": "[PHOBOS] model only.",
+    "text": "This model has:\n[Lone Operative].\n[Stealth]."
+   },
+   {
+    "name": "Death in the DarkK",
+    "pts": 15,
+    "restriction": "[INFANTRY PHOBOS] unit only.",
+    "text": "This unit’s attacks that target a [hidden] unit have +1 to [hit rolls]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1776279082162758386880767914638E35E971796A3E40E69A9726393063.png",
+  "header": "DETACHMENT RULE\n\nCodex Fire-patterns Friendly [TACTICUS] units’ [Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack’s maximum range.",
+  "name": "Tacticus Firestorm Force",
+  "rule": "Codex Fire-patterns Friendly [TACTICUS] units’ [Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack’s maximum range.\n\n",
+  "errata": null,
+  "enh_raw": "Cyber-familiar 15 pts\n[TACTICUS] model only.\nWhen both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves.\nTempered in Battle (Aura) 10 pts\n[TACTICUS] model only.\nFriendly [ADEPTUS ASTARTES] units within 6\" of this model\ncan re-roll [leadership rolls].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Cyber-familiar",
+    "pts": 15,
+    "restriction": "[TACTICUS] model only.",
+    "text": "When both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves."
+   },
+   {
+    "name": "Tempered in Battle (Aura)",
+    "pts": 10,
+    "restriction": "[TACTICUS] model only.",
+    "text": "Friendly [ADEPTUS ASTARTES] units within 6\" of this model\ncan re-roll [leadership rolls]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1749270158016013179256257C9FC4EB84E274B497F29A4AAF4D0AA8774D.png",
+  "header": "DETACHMENT RULE\n\nImperator Unleashed In a turn a friendly [ADEPTUS ASTARTES FLY INFANTRY] unit made an [ingress] / [charge move], that unit’s attacks can re-roll [hit rolls] of 1.",
+  "name": "Vengeful Hosts",
+  "rule": "Imperator Unleashed In a turn a friendly [ADEPTUS ASTARTES FLY INFANTRY] unit made an [ingress] / [charge move], that unit’s attacks can re-roll [hit rolls] of 1.\n\n",
+  "errata": null,
+  "enh_raw": "Avenging Angel 20 pts\n[ADEPTUS ASTARTES FLY INFANTRY] model only.\nWhen this unit ends an [ingress move], select up to one enemy\nunit within 9\" of this unit. That enemy unit makes a [battle-shock\nroll], with -1 to that battle-shock roll.\nOrksbane 20 pts\n[ADEPTUS ASTARTES FLY INFANTRY] model only.\nThis model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nOrksbane [cleave 2]\nOrksbane [cleave 2]:\nMelee:\n4:\n2+:\n8:\n-2:\n3",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Avenging Angel",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES FLY INFANTRY] model only.",
+    "text": "When this unit ends an [ingress move], select up to one enemy\nunit within 9\" of this unit. That enemy unit makes a [battle-shock\nroll], with -1 to that battle-shock roll."
+   },
+   {
+    "name": "Orksbane",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES FLY INFANTRY] model only.",
+    "text": "This model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nOrksbane [cleave 2]\nOrksbane [cleave 2]:\nMelee:\n4:\n2+:\n8:\n-2:\n3"
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc93070416035792560342425DF18C6F42D61D863F90091E50315212C15CC.png",
+  "header": "DETACHMENT RULE\n\nShudderblink When a friendly [LEGIONES DAEMONICA BATTLELINE] unit is selected to make an [advance move]:\nThat unit’s [ranged attacks] have [ASSAULT] until the end of the turn.\nThat move does not prevent that unit from being [eligible to declare a charge].",
+  "name": "Warptide",
+  "rule": "Shudderblink When a friendly [LEGIONES DAEMONICA BATTLELINE] unit is selected to make an [advance move]:\n\nThat unit’s [ranged attacks] have [ASSAULT] until the end of the turn.\nThat move does not prevent that unit from being [eligible to declare a charge].",
+  "errata": null,
+  "enh_raw": "Bane-Forged Weapons 15 pts\n[LEGIONES DAEMONICA BATTLELINE] unit only.\nThis unit’s attacks have +1 S.\nSoul-Hungry Slaughterers 10 pts\n[LEGIONES DAEMONICA BATTLELINE] unit only.\nWhen you target this unit with the [Heroic Intervention] / [Fire Overwatch] stratagem, that use is -1 CP.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Bane-Forged Weapons",
+    "pts": 15,
+    "restriction": "[LEGIONES DAEMONICA BATTLELINE] unit only.",
+    "text": "This unit’s attacks have +1 S."
+   },
+   {
+    "name": "Soul-Hungry Slaughterers",
+    "pts": 10,
+    "restriction": "[LEGIONES DAEMONICA BATTLELINE] unit only.",
+    "text": "When you target this unit with the [Heroic Intervention] / [Fire Overwatch] stratagem, that use is -1 CP."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1808358486426781458642422F2058AF740C2CAC38A2FDC2AAD0374B3EEB.png",
+  "header": "DETACHMENT RULE\n\nChant of Deathless Devotion Friendly [CHAPLAIN] units have 5+ [InSv] against ranged attacks.\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Wrathful Procession",
+  "rule": "Chant of Deathless Devotion Friendly [CHAPLAIN] units have 5+ [InSv] against ranged attacks.\n\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Benediction of Fury 15 pts\n[CHAPLAIN] model only.\nThis model’s melee attacks have [DEVASTATING WOUNDS].\nAdaptable Executioner 20 pts\n[EXECRATOR] model only.\nWhen this unit is [selected to fight], this model’s melee attacks\nhave:\n[CLEAVE 1].\nOr: [PRECISION].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Benediction of Fury",
+    "pts": 15,
+    "restriction": "[CHAPLAIN] model only.",
+    "text": "This model’s melee attacks have [DEVASTATING WOUNDS]."
+   },
+   {
+    "name": "Adaptable Executioner",
+    "pts": 20,
+    "restriction": "[EXECRATOR] model only.",
+    "text": "When this unit is [selected to fight], this model’s melee attacks\nhave:\n[CLEAVE 1].\nOr: [PRECISION]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16774213744997406159CA8792DADAC1F84FD66917777E0501AAFB2022C1.png",
+  "header": "DETACHMENT RULE\n\nAnnihilate the Unworthy Friendly [KNIGHT TYRANT] units’ attacks that target a [battle-shocked] unit have +1 to the [hit roll].",
+  "name": "Bastions of Tyranny",
+  "rule": "Annihilate the Unworthy Friendly [KNIGHT TYRANT] units’ attacks that target a [battle-shocked] unit have +1 to the [hit roll].\n\n",
+  "errata": null,
+  "enh_raw": "Pterrorshade Rookery 20 pts\n[KNIGHT TYRANT] model only.\nWhen this unit is [selected to shoot], select one enemy unit\nwithin 24\" of this unit. That enemy unit has +6\" [detection range]\nuntil this unit has [shot].\nHate-Filled Dominion 20 pts\n[KNIGHT TYRANT] model only.\nThis unit can [re-roll] rolls to determine the A of a weapon.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Pterrorshade Rookery",
+    "pts": 20,
+    "restriction": "[KNIGHT TYRANT] model only.",
+    "text": "When this unit is [selected to shoot], select one enemy unit\nwithin 24\" of this unit. That enemy unit has +6\" [detection range]\nuntil this unit has [shot]."
+   },
+   {
+    "name": "Hate-Filled Dominion",
+    "pts": 20,
+    "restriction": "[KNIGHT TYRANT] model only.",
+    "text": "This unit can [re-roll] rolls to determine the A of a weapon."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1695932195159667957051B07A2DFAB13A6F13BC29D1104DBD9542DFA056.png",
+  "header": "DETACHMENT RULE\n\nRampaging Terrors Friendly [DAEMON VEHICLE] units have the following ability:\nTerror of Khorne: At the start of the [Fight phase], you can select one enemy unit [engaged] with this unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll. You cannot select the same enemy unit for this effect more than once per phase.\nThis [detachment] has the [ONSLAUGHT] tag and cannot be taken with another [ONSLAUGHT] detachment.",
+  "name": "Brazen Engines",
+  "rule": "Rampaging Terrors Friendly [DAEMON VEHICLE] units have the following ability:\n\nTerror of Khorne: At the start of the [Fight phase], you can select one enemy unit [engaged] with this unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll. You cannot select the same enemy unit for this effect more than once per phase.\nThis [detachment] has the [ONSLAUGHT] tag and cannot be taken with another [ONSLAUGHT] detachment.",
+  "errata": null,
+  "enh_raw": "Talons of Butchery 20 pts\n[MAULERFIEND] unit only.\nThis unit's Maulerfiend Fists have [CLEAVE 2].\nMurder-Forged Entity 15 pts\n[WORLD EATERS VEHICLE] unit only.\nThis unit has [DAEMON]",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Talons of Butchery",
+    "pts": 20,
+    "restriction": "[MAULERFIEND] unit only.",
+    "text": "This unit's Maulerfiend Fists have [CLEAVE 2]."
+   },
+   {
+    "name": "Murder-Forged Entity",
+    "pts": 15,
+    "restriction": "[WORLD EATERS VEHICLE] unit only.",
+    "text": "This unit has [DAEMON]"
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc165450405146531149679EF76323C54DBE1AB101CBC0362E90F8386B483A.png",
+  "header": "DETACHMENT RULE\n\nUnholy Avalanche If a friendly [LEGIONES DAEMONICA MOUNTED] unit made a [fall-back move] this turn, that move does not prevent that unit from being [eligible to shoot] / [eligible to declare a charge].",
+  "name": "Cavalcade of Chaos",
+  "rule": "Unholy Avalanche If a friendly [LEGIONES DAEMONICA MOUNTED] unit made a [fall-back move] this turn, that move does not prevent that unit from being [eligible to shoot] / [eligible to declare a charge].\n\n",
+  "errata": null,
+  "enh_raw": "Apocalyptic Steeds 10 pts\n[LEGIONES DAEMONICA MOUNTED] unit only.\nThis unit has +1\" M.\nSoul-Shattering Charge 10 pts\n[LEGIONES DAEMONICA MOUNTED] unit only.\nWhen this unit is [selected to fight], if this unit made a [charge move] this turn, you can use this ability. If you do, when determining which models in this unit can fight, friendly models that are within 3\" of enemy units [engaged] with this unit can target those enemy units.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Apocalyptic Steeds",
+    "pts": 10,
+    "restriction": "[LEGIONES DAEMONICA MOUNTED] unit only.",
+    "text": "This unit has +1\" M."
+   },
+   {
+    "name": "Soul-Shattering Charge",
+    "pts": 10,
+    "restriction": "[LEGIONES DAEMONICA MOUNTED] unit only.",
+    "text": "When this unit is [selected to fight], if this unit made a [charge move] this turn, you can use this ability. If you do, when determining which models in this unit can fight, friendly models that are within 3\" of enemy units [engaged] with this unit can target those enemy units."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc170213151750126818434ED50258C7358797C1286A245960757572627BE2.png",
+  "header": "DETACHMENT RULE\n\nAngelic Judgement Friendly [ADEPTA SORORITAS INFANTRY FLY] units have the following ability:\nCondemnatory Psalms: In your [Shooting phase], this unit can select one [visible] enemy unit within 12\". That enemy unit is condemned:\nWhile a unit is condemned, that unit has +3\" [detection range].",
+  "name": "Chorus of Condemnation",
+  "rule": "Angelic Judgement Friendly [ADEPTA SORORITAS INFANTRY FLY] units have the following ability:\n\nCondemnatory Psalms: In your [Shooting phase], this unit can select one [visible] enemy unit within 12\". That enemy unit is condemned:\nWhile a unit is condemned, that unit has +3\" [detection range].",
+  "errata": null,
+  "enh_raw": "Clarion of Urgency 15 pts\n[CANONESS WITH JUMP PACK] model only.\nAt the end of your opponent's [Fight phase], if this unit is\n[unengaged], you can place this unit in [strategic reserves].\nSymphonic Payload 10 pts\n[EXORCIST] unit only.\nThis unit can re-roll rolls to determine the A of a weapon.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Clarion of Urgency",
+    "pts": 15,
+    "restriction": "[CANONESS WITH JUMP PACK] model only.",
+    "text": "At the end of your opponent's [Fight phase], if this unit is\n[unengaged], you can place this unit in [strategic reserves]."
+   },
+   {
+    "name": "Symphonic Payload",
+    "pts": 10,
+    "restriction": "[EXORCIST] unit only.",
+    "text": "This unit can re-roll rolls to determine the A of a weapon."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc150920340759677368158D60B0C6D126F41B80D9DDD46A4FF0EC29F2DAD8.png",
+  "header": "DETACHMENT RULE\n\nInvocations of Ancient Fury 1] Friendly [ADEPTUS ASTARTES] units’ weapon profiles with ‘Plasma’ in their names are plasma weapon profiles.\nPlasma weapon profiles have +1 S.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Dark Age Arsenal",
+  "rule": "Invocations of Ancient Fury 1] Friendly [ADEPTUS ASTARTES] units’ weapon profiles with ‘Plasma’ in their names are plasma weapon profiles.\n\nPlasma weapon profiles have +1 S.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Petition of Stability 15 pts\n[ADEPTUS ASTARTES] unit only.\nThis unit’s plasma attacks have +6\" R.\nEntreaty of Perpetual Ardouru 15 pts\n[HELLBLASTER SQUAD] only.\nThis unit’s [snap shooting] attacks hit on unmodified [hit rolls] of 5+.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Petition of Stability",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES] unit only.",
+    "text": "This unit’s plasma attacks have +6\" R."
+   },
+   {
+    "name": "Entreaty of Perpetual Ardouru",
+    "pts": 15,
+    "restriction": "[HELLBLASTER SQUAD] only.",
+    "text": "This unit’s [snap shooting] attacks hit on unmodified [hit rolls] of 5+."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc14673707127914121387D100A2B35C10DB1B126D50CCE3406E98BDB96E8A.png",
+  "header": "DETACHMENT RULE\n\nDevastator Mastery You can select the [devastator doctrine] one additional time per battle.",
+  "name": "Devastator Brethren",
+  "rule": "Devastator Mastery You can select the [devastator doctrine] one additional time per battle.\n\n",
+  "errata": null,
+  "enh_raw": "Master-forged Firearms 15 pts\n[ADEPTUS ASTARTES INFANTRY] / [MOUNTED] model only.\nThis model’s ranged attacks (excluding [Psychic] attacks) have\n+1 A, S, AP and D.\nHonour of Vigilance 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit’s ranged attacks have [Lethal Hits].\nIf the [devastator doctrine] is active for this unit, this unit can\nre-roll [advance rolls].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Master-forged Firearms",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] / [MOUNTED] model only.",
+    "text": "This model’s ranged attacks (excluding [Psychic] attacks) have\n+1 A, S, AP and D."
+   },
+   {
+    "name": "Honour of Vigilance",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit’s ranged attacks have [Lethal Hits].\nIf the [devastator doctrine] is active for this unit, this unit can\nre-roll [advance rolls]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc141480560574161038649CDF5D4EA326E14C6B3F3EF74EE7A7C3632CD3F4.png",
+  "header": "DETACHMENT RULE\n\nWrath of Angels The [tactical doctrine] is active for [SANGUINARY GUARD] units in addition to any other [combat doctrine].\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Encarmine Speartip",
+  "rule": "Wrath of Angels The [tactical doctrine] is active for [SANGUINARY GUARD] units in addition to any other [combat doctrine].\n\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Shadow of Abomination 15 pts\n[ADEPTUS ASTARTES JUMP PACK] model only.\n(once per battle, per army) When this unit is [selected to fight]\nyou can use this ability. If you do, this model’s melee attacks\nhave +1 D.\nAngelic Executioner 20 pts\n[ADEPTUS ASTARTES JUMP PACK] model only.\nWhen this unit is [selected to fight], this unit’s melee attacks\nhave:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1]",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Shadow of Abomination",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES JUMP PACK] model only.",
+    "text": "(once per battle, per army) When this unit is [selected to fight]\nyou can use this ability. If you do, this model’s melee attacks\nhave +1 D."
+   },
+   {
+    "name": "Angelic Executioner",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES JUMP PACK] model only.",
+    "text": "When this unit is [selected to fight], this unit’s melee attacks\nhave:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1]"
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+  "header": "DETACHMENT RULE\n\nVulkan's Quest t You can select the [devastator doctrine] one additional time per battle.\nFriendly [ADEPTUS ASTARTES] units’ ranged attacks that target a unit within 12\", have +1 S.\nIf your army includes a [VULKAN HE’STAN] unit, friendly [INFERNUS SQUAD] units have the following:\nWhen this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action].\nWhen this unit [starts an action], that action does not prevent this unit from being [eligible to shoot].\nRestrictions: Your army can include [SALAMANDERS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Forgefathers Seekers",
+  "rule": "Vulkan's Quest t You can select the [devastator doctrine] one additional time per battle.\n\nFriendly [ADEPTUS ASTARTES] units’ ranged attacks that target a unit within 12\", have +1 S.\nIf your army includes a [VULKAN HE’STAN] unit, friendly [INFERNUS SQUAD] units have the following:\nWhen this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action].\nWhen this unit [starts an action], that action does not prevent this unit from being [eligible to shoot].\nRestrictions: Your army can include [SALAMANDERS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Forged in Battle 25 pts\nAdeptus Astartes model only.\nThis unit can [ignore modifiers] to:\nBS.\nWS.\n[Hit rolls].\nWar Tempered Artifice 25 pts\n[ADEPTUS ASTARTES] model only.\nThis model’s melee attacks have:\n+15.\n+1D.\nAdamantine Mantle 20 pts\n[ADEPTUS ASTARTES] model only.\nAttacks allocated to this model have -1 D.\nImmolator 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit’s [TORRENT] weapons have +1 A.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Forged in Battle",
+    "pts": 25,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "This unit can [ignore modifiers] to:\nBS.\nWS.\n[Hit rolls]."
+   },
+   {
+    "name": "War Tempered Artifice",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This model’s melee attacks have:\n+15.\n+1D."
+   },
+   {
+    "name": "Adamantine Mantle",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "Attacks allocated to this model have -1 D."
+   },
+   {
+    "name": "Immolator",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "This unit’s [TORRENT] weapons have +1 A."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc13772378023554675120CCFE3055A8B568880B0E141EDF0EE21CC5B81B21.png",
+  "header": "DETACHMENT RULE\n\nCombined Deployment In your [Shooting phase], when a friendly [ADEPTUS ASTARTES TRANSPORT] unit has shot, you can select one enemy unit hit by those attacks. That enemy unit is assailed until the end of the turn:\nWhile a unit is assailed, when an [ADEPTUS ASTARTES] unit that [disembarked] this turn targets that unit, those attacks have [Sustained Hits 1].",
+  "name": "Gauntlet Task Force",
+  "rule": "Combined Deployment In your [Shooting phase], when a friendly [ADEPTUS ASTARTES TRANSPORT] unit has shot, you can select one enemy unit hit by those attacks. That enemy unit is assailed until the end of the turn:\n\nWhile a unit is assailed, when an [ADEPTUS ASTARTES] unit that [disembarked] this turn targets that unit, those attacks have [Sustained Hits 1].",
+  "errata": null,
+  "enh_raw": "Linebreaker Onslaught 20 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nIf this unit [disembarked] this turn:\nThis unit can re-roll [charge rolls].\nEnemy units cannot target this unit with [snap shooting] attacks.\nDamocles-class Uplink 15 pts\n[CAPTAIN] model only.\nIn your [Movement phase], if this unit is [embarked] within a\n[TRANSPORT] unit, you can select one friendly [ADEPTUS\nASTARTES INFANTRY] unit within 6\" of that [TRANSPORT]\nunit and select one [combat doctrine]. That combat doctrine is\nactive for that [INFANTRY] unit.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Linebreaker Onslaught",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES INFANTRY] model only.",
+    "text": "If this unit [disembarked] this turn:\nThis unit can re-roll [charge rolls].\nEnemy units cannot target this unit with [snap shooting] attacks."
+   },
+   {
+    "name": "Damocles-class Uplink",
+    "pts": 15,
+    "restriction": "[CAPTAIN] model only.",
+    "text": "In your [Movement phase], if this unit is [embarked] within a\n[TRANSPORT] unit, you can select one friendly [ADEPTUS\nASTARTES INFANTRY] unit within 6\" of that [TRANSPORT]\nunit and select one [combat doctrine]. That combat doctrine is\nactive for that [INFANTRY] unit."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16881670286358643883D62F35A8064DC5DB76F76897652D5853B73CAC2D.png",
+  "header": "DETACHMENT RULE\n\nIndomitable Defence While a friendly [GRAVIS] unit is within range of an [objective], attacks that target that unit with a S greater than that unit's T have -1 to [wound rolls].",
+  "name": "Gravis Siege Force",
+  "rule": "Indomitable Defence While a friendly [GRAVIS] unit is within range of an [objective], attacks that target that unit with a S greater than that unit's T have -1 to [wound rolls].\n\n",
+  "errata": null,
+  "enh_raw": "Immovable Conquerors 15 pts\n[GRAVIS] unit only.\nThis unit has +1 OC.\nNarthecis Gauntlet 20 pts\n[APOTHECARY BIOLOGIS] model only.\nin your [Command phase], this unit [heals] D3+1 wounds.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Immovable Conquerors",
+    "pts": 15,
+    "restriction": "[GRAVIS] unit only.",
+    "text": "This unit has +1 OC."
+   },
+   {
+    "name": "Narthecis Gauntlet",
+    "pts": 20,
+    "restriction": "[APOTHECARY BIOLOGIS] model only.",
+    "text": "in your [Command phase], this unit [heals] D3+1 wounds."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
+  "header": "DETACHMENT RULE\n\nVowed Target In your [Command phase], you can use this ability. If you do, select one [objective]. That objective is your vowed objective until your next Command phase.\nFriendly [DEATHWING INFANTRY] unit’s attacks that target an enemy unit within range of your vowed objective have +1 to [wound rolls].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Inner Circle Task Force",
+  "rule": "Vowed Target In your [Command phase], you can use this ability. If you do, select one [objective]. That objective is your vowed objective until your next Command phase.\n\nFriendly [DEATHWING INFANTRY] unit’s attacks that target an enemy unit within range of your vowed objective have +1 to [wound rolls].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Singular Will 20 pts\n[DEATHWING] model only.\nWhen this unit is selected to make a [consolidation move], this\nunit can move up to D3+3\".\nChampion of the Deathwing 20 pts\n[DEATHWING] model only.\nThis unit’s attacks that target an enemy unit within range of\nyour [vowed objective] have [SUSTAINED HITS 1].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Singular Will",
+    "pts": 20,
+    "restriction": "[DEATHWING] model only.",
+    "text": "When this unit is selected to make a [consolidation move], this\nunit can move up to D3+3\"."
+   },
+   {
+    "name": "Champion of the Deathwing",
+    "pts": 20,
+    "restriction": "[DEATHWING] model only.",
+    "text": "This unit’s attacks that target an enemy unit within range of\nyour [vowed objective] have [SUSTAINED HITS 1]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
+  "header": "DETACHMENT RULE\n\nlronstorm Auto-targeters Friendly [ADEPTUS ASTARTES VEHICLE] units’ (excluding [WALKER] units) ranged attacks can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].",
+  "name": "Ironstorm Spearhead",
+  "rule": "lronstorm Auto-targeters Friendly [ADEPTUS ASTARTES VEHICLE] units’ (excluding [WALKER] units) ranged attacks can:\n\nRe-roll one [hit roll].\nRe-roll one [wound roll].",
+  "errata": null,
+  "enh_raw": "Redoubtable Machine Spirit 25 pts\n\n[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit:\nHas 5+ [InSv].\nAt the end of your [Command phase], [heals] 1 wound.\nGunnery Honours 15 pts\n\n[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit’s ranged attacks have [Heavy].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Redoubtable Machine Spirit",
+    "pts": 25,
+    "restriction": null,
+    "text": "[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit:\nHas 5+ [InSv].\nAt the end of your [Command phase], [heals] 1 wound."
+   },
+   {
+    "name": "Gunnery Honours",
+    "pts": 15,
+    "restriction": null,
+    "text": "[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit’s ranged attacks have [Heavy]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc15203190469231447620097992C65B4CA109EFF082DE6891B8AA50213A14.png",
+  "header": "DETACHMENT RULE\n\nLoci of Power Friendly [LEGIONES DAEMONICA CHARACTER] models (excluding [MONSTER] models) have +1 Ld and OC.",
+  "name": "Lords of the Warp",
+  "rule": "Loci of Power Friendly [LEGIONES DAEMONICA CHARACTER] models (excluding [MONSTER] models) have +1 Ld and OC.\n\n",
+  "errata": null,
+  "enh_raw": "Swollen with Power 10 pts\n[LEGIONES DAEMONICA CHARACTER] model only\n(excluding [MONSTER] units). This model has +2 W.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Swollen with Power",
+    "pts": 10,
+    "restriction": "[LEGIONES DAEMONICA CHARACTER] model only",
+    "text": "(excluding [MONSTER] units). This model has +2 W."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1469533807183178546590EF089F0DE10D20B3CEE5AE2C9F2FC2218C932F.png",
+  "header": "DETACHMENT RULE\n\nPrey on the Weak il Friendly [HERETIC ASTARTES INFANTRY FLY] units’ attacks that target a [battle-shocked] unit or a unit at or [below half-strength] can re-roll [hit rolls] of 1.\nWhen an enemy unit’s attacks target a friendly [HERETIC ASTARTES INFANTRY FLY] unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls.\nThis [detachment] has the [NIGHTMARE] tag and cannot be taken with another [NIGHTMARE] detachment.",
+  "name": "Murdertalon Raiders",
+  "rule": "Prey on the Weak il Friendly [HERETIC ASTARTES INFANTRY FLY] units’ attacks that target a [battle-shocked] unit or a unit at or [below half-strength] can re-roll [hit rolls] of 1.\n\nWhen an enemy unit’s attacks target a friendly [HERETIC ASTARTES INFANTRY FLY] unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls.\nThis [detachment] has the [NIGHTMARE] tag and cannot be taken with another [NIGHTMARE] detachment.",
+  "errata": null,
+  "enh_raw": "Shadowcowl Talisman 20 pts\n[CHAOS LORD WITH JUMP PACK] model only.\nThis unit has 5+ [InSv].\nPact of Cursed Pinions 20 pts\n[LEADER: WARP TALONS CHAOS LORD WITH JUMP PACK] model only.\nThis model has [DAEMON]. This model’s [melee attacks] have +1 A.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Shadowcowl Talisman",
+    "pts": 20,
+    "restriction": "[CHAOS LORD WITH JUMP PACK] model only.",
+    "text": "This unit has 5+ [InSv]."
+   },
+   {
+    "name": "Pact of Cursed Pinions",
+    "pts": 20,
+    "restriction": "[LEADER: WARP TALONS CHAOS LORD WITH JUMP PACK] model only.",
+    "text": "This model has [DAEMON]. This model’s [melee attacks] have +1 A."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc167938227228093361415F61461ADAC4A7BFD61C530A977B11AE8557BF0A.png",
+  "header": "DETACHMENT RULE\n\nShadow Masters When a friendly [PHOBOS] or [SCOUT SQUAD] unit has shot:\nThose attacks do not prevent that unit from being [hidden].\nOr: That unit can make a [normal move] of up to D6\". That unit is not [eligible to declare a charge] until the end of the turn.",
+  "name": "Phobos Shadow Force",
+  "rule": "Shadow Masters When a friendly [PHOBOS] or [SCOUT SQUAD] unit has shot:\n\nThose attacks do not prevent that unit from being [hidden].\nOr: That unit can make a [normal move] of up to D6\". That unit is not [eligible to declare a charge] until the end of the turn.",
+  "errata": null,
+  "enh_raw": "Venator Omni-auspex 15 pts\n[PHOBOS] model only.\nThis unit’s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1 and 2.\nExecute and Redeploy 25 pts\n[PHOBOS] model only.\nIn your [Shooting phase], after this unit has shot, if this unit is\n[unengaged], this unit can make a [normal move] of up to 6\". If\nit does, this unit is not [eligible to declare a charge] until the end\nof the turn.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Venator Omni-auspex",
+    "pts": 15,
+    "restriction": "[PHOBOS] model only.",
+    "text": "This unit’s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1 and 2."
+   },
+   {
+    "name": "Execute and Redeploy",
+    "pts": 25,
+    "restriction": "[PHOBOS] model only.",
+    "text": "In your [Shooting phase], after this unit has shot, if this unit is\n[unengaged], this unit can make a [normal move] of up to 6\". If\nit does, this unit is not [eligible to declare a charge] until the end\nof the turn."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc10093823622402857650E289A0F1602CB20F4EB3928781F962FEA841620E.png",
+  "header": "DETACHMENT RULE\n\nSorcerous Invigoration (Once per turn, per unit) When a friendly [THOUSAND SONS PSYKER] unit (excluding [MONSTER] units) successfully manifests a [Ritual], that unit [heals] D3 wounds.",
+  "name": "Ritual of Regeneration",
+  "rule": "Sorcerous Invigoration (Once per turn, per unit) When a friendly [THOUSAND SONS PSYKER] unit (excluding [MONSTER] units) successfully manifests a [Ritual], that unit [heals] D3 wounds.\n\n",
+  "errata": null,
+  "enh_raw": "Eruption of Vitality 35 pts\n[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.\n(Once per battle, per army) When this model is [destroyed], at the end of the phase, roll one D6: On a 2+, set up this model on the battlefield, [unengaged] and [as close as possible] to where it was destroyed. This model is not part of an [attached unit] and its unit has a [starting strength] of 1. This model has 3 wounds remaining.\nCurse of Life 20 pts\n[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.\nWhen this model [heals] as a result of the Sorcerous Invigoration detachment rule, you can add 3 to the number of wounds healed.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Eruption of Vitality",
+    "pts": 35,
+    "restriction": "[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.",
+    "text": "(Once per battle, per army) When this model is [destroyed], at the end of the phase, roll one D6: On a 2+, set up this model on the battlefield, [unengaged] and [as close as possible] to where it was destroyed. This model is not part of an [attached unit] and its unit has a [starting strength] of 1. This model has 3 wounds remaining."
+   },
+   {
+    "name": "Curse of Life",
+    "pts": 20,
+    "restriction": "[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.",
+    "text": "When this model [heals] as a result of the Sorcerous Invigoration detachment rule, you can add 3 to the number of wounds healed."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+  "header": "DETACHMENT RULE\n\nMaster of Wolves Friendly [ADEPTUS ASTARTES] units (excluding [MONSTER] / [VEHICLES] units) with this ability have the following abilities:\nEncircling Jaws: If the [assault doctrine] is active for your unit, your unit has +1 to [advance rolls] and [charge rolls].\nHunter’s Eye: If the [devastator doctrine] is active for your unit, your unit’s ranged attacks can re-roll [hit rolls] of 1.\nFerocious Strike: If the [tactical doctrine] is active for your unit, your unit’s attacks that target an enemy unit with 9\" have [Sustained Hits 1].\nFriendly [LOGAN GRIMNAR] units have the following ability:\nHowling Onslaught: (Once per battle, per army) In your [command phase], you can use this ability. If you do, friendly [ADEPTUS ASTARTES MONSTER] / [VEHICLE] units benefit from the Master of Wolves rule until the start of your next command phase.\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Saga of the Great Wolf",
+  "rule": "Master of Wolves Friendly [ADEPTUS ASTARTES] units (excluding [MONSTER] / [VEHICLES] units) with this ability have the following abilities:\n\nEncircling Jaws: If the [assault doctrine] is active for your unit, your unit has +1 to [advance rolls] and [charge rolls].\nHunter’s Eye: If the [devastator doctrine] is active for your unit, your unit’s ranged attacks can re-roll [hit rolls] of 1.\nFerocious Strike: If the [tactical doctrine] is active for your unit, your unit’s attacks that target an enemy unit with 9\" have [Sustained Hits 1].\nFriendly [LOGAN GRIMNAR] units have the following ability:\nHowling Onslaught: (Once per battle, per army) In your [command phase], you can use this ability. If you do, friendly [ADEPTUS ASTARTES MONSTER] / [VEHICLE] units benefit from the Master of Wolves rule until the start of your next command phase.\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Howlmaw 15 pts\n[WOLF PRIEST] model only.\n(Once per turn, per unit) At the start of the [fight phase], you can\nselect one enemy unit within 6\" of this model. That unit makes a\n[battle-shock roll] with -1 to that battle-shock roll.\nChariots of the Storm 25 pts\n[ADEPTUS ASTARTES] model only.\nWhen both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES] units.\nWhen doing so, you can set those units up in [strategic\nreserves], regardless of how many units are already in strategic\nreserves.\nGrimnar's Mark 15 pts\n[ADEPTUS ASTARTES TERMINATOR CAPTAIN] model only.\n(Once per [battle round], per army) You can target this unit with\nthe [Rapid Ingress] / [Heroic Intervention] stratagem, regardless\nof any other uses of that stratagem this phase. If you do:\nThat use is -1CP.\nThat use does not prevent any uses of that stratagem on other\nunits this phase.\nSkjald's Foretelling 20 pts\nWolf Guard Battle Leader model only.\nThis unit's melee attacks have [Lance].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Howlmaw",
+    "pts": 15,
+    "restriction": "[WOLF PRIEST] model only.",
+    "text": "(Once per turn, per unit) At the start of the [fight phase], you can\nselect one enemy unit within 6\" of this model. That unit makes a\n[battle-shock roll] with -1 to that battle-shock roll."
+   },
+   {
+    "name": "Chariots of the Storm",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "When both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES] units.\nWhen doing so, you can set those units up in [strategic\nreserves], regardless of how many units are already in strategic\nreserves."
+   },
+   {
+    "name": "Grimnar's Mark",
+    "pts": 15,
+    "restriction": "[ADEPTUS ASTARTES TERMINATOR CAPTAIN] model only.",
+    "text": "(Once per [battle round], per army) You can target this unit with\nthe [Rapid Ingress] / [Heroic Intervention] stratagem, regardless\nof any other uses of that stratagem this phase. If you do:\nThat use is -1CP.\nThat use does not prevent any uses of that stratagem on other\nunits this phase."
+   },
+   {
+    "name": "Skjald's Foretelling",
+    "pts": 20,
+    "restriction": "Wolf Guard Battle Leader model only.",
+    "text": "This unit's melee attacks have [Lance]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16773107138951667377150035C38AD40E4F9340B335E782C1A5BB7D5188.png",
+  "header": "DETACHMENT RULE\n\nAll-Seeing Mutant Hordes 1] Friendly [TZAANGORS] units have [BATTLELINE].\nIn your [Shooting phase], while a friendly [MUTANT] unit is shooting, enemy units have +6\" [detection range].\nThis [detachment] has the [MUTANT] tag and cannot be taken with another [MUTANT] detachment.",
+  "name": "Servants of Change",
+  "rule": "All-Seeing Mutant Hordes 1] Friendly [TZAANGORS] units have [BATTLELINE].\n\nIn your [Shooting phase], while a friendly [MUTANT] unit is shooting, enemy units have +6\" [detection range].\nThis [detachment] has the [MUTANT] tag and cannot be taken with another [MUTANT] detachment.",
+  "errata": null,
+  "enh_raw": "Unravelled Fates 15 pts\n[TZAANGOR SHAMAN] model only.\nIn your [Movement phase], at the start or end of this unit’s\nmove, you can select one friendly [battle-shocked MUTANT]\nunit within 6\" of this model. That unit is no longer\nbattle-shocked.\nThicket of Bladed Bone 10 pts\n[SPAWN] unit only.\nThis unit’s [melee attacks] have: +1 AP. [CLEAVE 1].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Unravelled Fates",
+    "pts": 15,
+    "restriction": "[TZAANGOR SHAMAN] model only.",
+    "text": "In your [Movement phase], at the start or end of this unit’s\nmove, you can select one friendly [battle-shocked MUTANT]\nunit within 6\" of this model. That unit is no longer\nbattle-shocked."
+   },
+   {
+    "name": "Thicket of Bladed Bone",
+    "pts": 10,
+    "restriction": "[SPAWN] unit only.",
+    "text": "This unit’s [melee attacks] have: +1 AP. [CLEAVE 1]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc16452979849543874840EDFDAF5A1A664FACD832EB24C36B2DC20375B5BC.png",
+  "header": "DETACHMENT RULE\n\nEntitled to Victory Friendly [FLAWLESS BLADES] units have [Fights First]",
+  "name": "Spectacle of Slaughter",
+  "rule": "Entitled to Victory Friendly [FLAWLESS BLADES] units have [Fights First]\n\n",
+  "errata": null,
+  "enh_raw": "Eager Patrons 20 pts\n[FLAWLESS BLADES] unit only.\nThis unit has +2\" M.\nBeguiling Grotesquerie 15 pts\n[FLAWLESS BLADES] unit only.\nEnemy units cannot target this unit with [snap shooting] attacks.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Eager Patrons",
+    "pts": 20,
+    "restriction": "[FLAWLESS BLADES] unit only.",
+    "text": "This unit has +2\" M."
+   },
+   {
+    "name": "Beguiling Grotesquerie",
+    "pts": 15,
+    "restriction": "[FLAWLESS BLADES] unit only.",
+    "text": "Enemy units cannot target this unit with [snap shooting] attacks."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1496832583366720444718FA62425D6FE58DDDDDDE1679EC4765CC9D561A.png",
+  "header": "DETACHMENT RULE\n\nTactical Mastery You can select the [tactical doctrine] one additional time per battle.",
+  "name": "Tactical Brethren",
+  "rule": "Tactical Mastery You can select the [tactical doctrine] one additional time per battle.\n\n",
+  "errata": null,
+  "enh_raw": "Laurels of Vigilance 10 pts\n[ADEPTUS ASTARTES] model only.\n(Once per [battle round], per army) When you use the [Fire\nOverwatch] / [Heroic Intervention] stratagem, if you target a\nfriendly [ADEPTUS ASTARTES BATTLELINE] unit within 12\" of\nthis model with that stratagem, that use is -1 CP.\nTactical Insight 15 pts\n[CAPTAIN] model only.\nThe [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Laurels of Vigilance",
+    "pts": 10,
+    "restriction": "[ADEPTUS ASTARTES] model only.",
+    "text": "(Once per [battle round], per army) When you use the [Fire\nOverwatch] / [Heroic Intervention] stratagem, if you target a\nfriendly [ADEPTUS ASTARTES BATTLELINE] unit within 12\" of\nthis model with that stratagem, that use is -1 CP."
+   },
+   {
+    "name": "Tactical Insight",
+    "pts": 15,
+    "restriction": "[CAPTAIN] model only.",
+    "text": "The [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc1213069778781504378271A00E511CAEF41715F9B8854221C02DABA89D66.png",
+  "header": "DETACHMENT RULE\n\nDeath Blow Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].",
+  "name": "Terminator Storm Force",
+  "rule": "Death Blow Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].\n\n",
+  "errata": null,
+  "enh_raw": "Champion of the First Company 20 pts\n[ADEPTUS ASTARTES TERMINATOR] model only.\nThis unit's melee attacks have [Lethal Hits].\nCorporeum Reliquary 25 pts\n[ADEPTUS ASTARTES TERMINATOR] model only.\nIn your first [Movement phase], this unit can make an [ingress\nmove].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Champion of the First Company",
+    "pts": 20,
+    "restriction": "[ADEPTUS ASTARTES TERMINATOR] model only.",
+    "text": "This unit's melee attacks have [Lethal Hits]."
+   },
+   {
+    "name": "Corporeum Reliquary",
+    "pts": 25,
+    "restriction": "[ADEPTUS ASTARTES TERMINATOR] model only.",
+    "text": "In your first [Movement phase], this unit can make an [ingress\nmove]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc125297911394340662511D8F8CBA6D77BE9A92A42E55F0A791E03C5A677B.png",
+  "header": "DETACHMENT RULE\n\nWrath of Khorne When a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) is [selected to fight], that unit's [CHARACTER] models’ [melee attacks] can have:\n[CLEAVE 1].\nOr: +1 AP.",
+  "name": "Vessels of Wrath",
+  "rule": "Wrath of Khorne When a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) is [selected to fight], that unit's [CHARACTER] models’ [melee attacks] can have:\n\n[CLEAVE 1].\nOr: +1 AP.",
+  "errata": null,
+  "enh_raw": "Archslaughterer 30 pts\n[WORLD EATERS] model only.\n(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, every [Blessing of Khorne] is active\nfor this unit until the start of your next turn.\nGateways to Glory 10 pts\n[WORLD EATERS DAEMON PRINCE] model only.\nThis model has:\n[MOBILE].\n+1 to [charge rolls].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Archslaughterer",
+    "pts": 30,
+    "restriction": "[WORLD EATERS] model only.",
+    "text": "(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, every [Blessing of Khorne] is active\nfor this unit until the start of your next turn."
+   },
+   {
+    "name": "Gateways to Glory",
+    "pts": 10,
+    "restriction": "[WORLD EATERS DAEMON PRINCE] model only.",
+    "text": "This model has:\n[MOBILE].\n+1 to [charge rolls]."
+   }
+  ]
+ },
+ {
+  "file": "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
+  "header": "DETACHMENT RULE\n\nSanguinius' Fury Friendly [DEATH COMPANY] units have the following:\nAt the start of each phase, the [assault doctrine] is active for this unit.\nThe [devastator] / [tactical doctrine] cannot be active for this unit.\nThis means that, regardless of any other rules, [DEATH COMPANY] units can never have an active doctrine other than the assault doctrine.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "name": "Wrath of the Doomed",
+  "rule": "Sanguinius' Fury Friendly [DEATH COMPANY] units have the following:\n\nAt the start of each phase, the [assault doctrine] is active for this unit.\nThe [devastator] / [tactical doctrine] cannot be active for this unit.\nThis means that, regardless of any other rules, [DEATH COMPANY] units can never have an active doctrine other than the assault doctrine.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+  "errata": null,
+  "enh_raw": "Instinctive Interception 10 pts\n[DEATH COMPANY] model only.\nWhen you target this unit with the [Heroic Intervention]\nstratagem, that use is -1 CP.\nOn the Archtraitor’s Bridge 20 pts\n[DEATH COMPANY] model only.\nThis model’s melee attacks have +2 A.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Instinctive Interception",
+    "pts": 10,
+    "restriction": "[DEATH COMPANY] model only.",
+    "text": "When you target this unit with the [Heroic Intervention]\nstratagem, that use is -1 CP."
+   },
+   {
+    "name": "On the Archtraitor’s Bridge",
+    "pts": 20,
+    "restriction": "[DEATH COMPANY] model only.",
+    "text": "This model’s melee attacks have +2 A."
+   }
+  ]
  }
 ]

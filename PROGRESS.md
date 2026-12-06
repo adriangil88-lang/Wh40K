@@ -901,3 +901,9 @@
 - Causa: sus ardides del catálogo (60 destacamentos, 417 cartas) tienen type=null (las cartas MrAltF4 no traen el tipo) y strat_catalog.detachments()/forDetachment() exigen c.type; además faltan en detachment_dp.json y en detachments_raw.json (sin regla ni mejoras: el mod solo trae sus ardides).
 - El tipo no se usa en ninguna regla del motor; el bloqueo real es la falta de texto exacto de regla/mejoras (WebFetch solo da paráfrasis). Pendiente: texto exacto de 60 destacamentos + DP. DP confirmados: Phobos Shadow/Shock, Tactical/Devastator/Assault Brethren, Terminator Storm, Tacticus Attack/Firestorm, Gravis Linebreaker/Siege, Fist of the God-Emperor, Marshals Household, Encarmine Speartip, Wrath of the Doomed, Darkflight Pursuit, Champions of Fenris, Deathwatch Support = 1; Saga of the Great Wolf = 2; Blade of Ultramar, Black Spear Task Force = 3.
 - Sin cambios de código: no se exponen destacamentos con regla incompleta.
+
+## Destacamentos: datos exactos de las cartas del mod (6-dic)
+- Las 71 cartas de destacamento (imágenes del mod, vía cards_map.json) se leyeron por OCR con detección de cajas: regla, mejoras (pts/restricción/texto) y ardides (CP/cuándo/objetivo/efecto). Validadas contra el catálogo: 71/71 (títulos y nombres de ardides). Añadidas a detachments_raw.json (+71) y sustituyen a las entradas sin tipo de stratagems_11e.json (1341→1336).
+- El "tipo" del ardid no figura en las cartas y ninguna regla lo usa: strat_catalog.js ya no lo exige (filtra por cuándo/efecto).
+- detachment_dp.json: +59 valores (Warhammer Community/Wahapedia/Wargamer). Sin fuente aún: Ork Flyboyz, Madcap Meks, Runt Swarm, Shoota Boyz, Wreckas; Vengeful Hosts; Kroot Raiding Party; Starfire Cadre.
+- Bundle regenerado, tests del motor OK.

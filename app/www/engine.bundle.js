@@ -9018,6 +9018,1973 @@ Your unit can make a [normal move] of up to 6".`,
               text: "This unit\u2019s attacks have [PRECISION]."
             }
           ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          header: "DETACHMENT RULE\n\nLegacy of the Angel [| Friendly [BLOOD ANGELS CHARACTER] units:\nCan re-roll [hit rolls] of 1.\nCan re-roll [wound rolls] of 1.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Angelic Inheritors",
+          rule: "Legacy of the Angel [| Friendly [BLOOD ANGELS CHARACTER] units:\n\nCan re-roll [hit rolls] of 1.\nCan re-roll [wound rolls] of 1.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: 'Prescient Flash 25 pts\n[ADEPTUS ASTARTES] model only.\nThis unit has [Scouts 6").\nOrdained Sacrifice 25 pts\n[ADEPTUS ASTARTES] model only.\n(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining.\nBlazing Icon 20 pts\n[ADEPTUS ASTARTES] model only.\nEnemy units cannot target this unit with [snap shooting] attacks.\nUnto Death 15 pts\n[ADEPTUS ASTARTES] model only.\n(Once per battle, per army) In your [Command phase] you can\nuse this ability. If you do, until the end of the turn this unit can:\nRe-roll [advance rolls].\nRe-roll [charge rolls].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Prescient Flash",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: 'This unit has [Scouts 6").'
+            },
+            {
+              name: "Ordained Sacrifice",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining."
+            },
+            {
+              name: "Blazing Icon",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "Enemy units cannot target this unit with [snap shooting] attacks."
+            },
+            {
+              name: "Unto Death",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "(Once per battle, per army) In your [Command phase] you can\nuse this ability. If you do, until the end of the turn this unit can:\nRe-roll [advance rolls].\nRe-roll [charge rolls]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          header: 'DETACHMENT RULE\n\nMission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:\nFuror Tactics: If the [devastator doctrine] is active for your unit, your unit\u2019s attacks have [SUSTAINED HITS 1].\nMalleus Tactics: If the [tactical doctrine] is active for your unit, your unit\u2019s attacks have [LETHAL HITS].\nPurgatus Tactics: If the [assault doctrine] is active for your unit, your unit\u2019s attacks that target an enemy unit within 9" of this unit have [PRECISION].\nRESTRICTIONS: Your army can include [ADEPTUS ASTARTES DEATHWATCH] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nWith the exception of [KILL TEAM CASSIUS] (see Legends: [Agents of the Imperium] ), your army cannot include any [AGENTS OF THE IMPERIUM DEATHWATCH] units.',
+          name: "Black Spear Task Force",
+          rule: 'Mission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:\n\nFuror Tactics: If the [devastator doctrine] is active for your unit, your unit\u2019s attacks have [SUSTAINED HITS 1].\nMalleus Tactics: If the [tactical doctrine] is active for your unit, your unit\u2019s attacks have [LETHAL HITS].\nPurgatus Tactics: If the [assault doctrine] is active for your unit, your unit\u2019s attacks that target an enemy unit within 9" of this unit have [PRECISION].\nRESTRICTIONS: Your army can include [ADEPTUS ASTARTES DEATHWATCH] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nWith the exception of [KILL TEAM CASSIUS] (see Legends: [Agents of the Imperium] ), your army cannot include any [AGENTS OF THE IMPERIUM DEATHWATCH] units.',
+          errata: null,
+          enh_raw: `The Thief of Secrets 10 pts
+[WATCH MASTER]/ [CAPTAIN] model only.
+This model has the following weapon:
+MELEE WEAPONS:
+RANGE:
+A:
+Ws:
+Ss:
+AP:
+D
+The Thief of Secrets
+The Thief of Secrets:
+Melee:
+6:
+2+:
+6:
+=
+2
+The Tome of Ectoclades 15 pts
+[WATCH MASTER]/ [CAPTAIN] model only.
+(Once per battle, per army) In your [Command phase], you can
+use this ability. If you do, the [assault doctrine], [devastator
+doctrine] and [tactical doctrine] are active for this unit until the
+start of your next Command phase.
+Beacon Angelis 25 pts
+[ADEPTUS ASTARTES] model only.
+If this unit is a [KILL TEAM] unit, this unit has:
+[Deep Strike].
+When you target this unit with the [Rapid Ingress] Stratagem,
+that use is -1CP.
+Osseus Key (Aura) 20 pts
+[WATCH MASTER] / [TECHMARINE] model only.
+While an enemy [VEHICLE] unit is within 6" of this model, that
+enemy unit's attacks have -1 A.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "The Thief of Secrets",
+              pts: 10,
+              restriction: "[WATCH MASTER]/ [CAPTAIN] model only.",
+              text: "This model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nThe Thief of Secrets\nThe Thief of Secrets:\nMelee:\n6:\n2+:\n6:\n=\n2"
+            },
+            {
+              name: "The Tome of Ectoclades",
+              pts: 15,
+              restriction: "[WATCH MASTER]/ [CAPTAIN] model only.",
+              text: "(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, the [assault doctrine], [devastator\ndoctrine] and [tactical doctrine] are active for this unit until the\nstart of your next Command phase."
+            },
+            {
+              name: "Beacon Angelis",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "If this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP."
+            },
+            {
+              name: "Osseus Key (Aura)",
+              pts: 20,
+              restriction: "[WATCH MASTER] / [TECHMARINE] model only.",
+              text: `While an enemy [VEHICLE] unit is within 6" of this model, that
+enemy unit's attacks have -1 A.`
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc15562609005424334051FAB18470CD6532473A74E6D069DA5E69D43B9BED.png",
+          header: "DETACHMENT RULE\n\nAdamantine Avalanche At the start of the [Fight phase], if a friendly [TERMINATOR SQUAD] unit is [engaged], make a [Blessings of Khorne roll] and use the results to activate one [Blessing of Khorne]. Until the end of the phase, that Blessing of Khorne is active for friendly [TERMINATOR SQUAD] units in addition to any other Blessings of Khorne that are currently active.",
+          name: "Butchers of Khorne",
+          rule: "Adamantine Avalanche At the start of the [Fight phase], if a friendly [TERMINATOR SQUAD] unit is [engaged], make a [Blessings of Khorne roll] and use the results to activate one [Blessing of Khorne]. Until the end of the phase, that Blessing of Khorne is active for friendly [TERMINATOR SQUAD] units in addition to any other Blessings of Khorne that are currently active.\n\n",
+          errata: null,
+          enh_raw: "Sanctified in Slaughter 15 pts\n[TERMINATOR SQUAD] unit only.\nThis unit has +1 OC.\nGore-Stained Veterans 20 pts\n[TERMINATOR SQUAD] unit only.\nThis unit\u2019s [melee attacks] have +1 WS.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Sanctified in Slaughter",
+              pts: 15,
+              restriction: "[TERMINATOR SQUAD] unit only.",
+              text: "This unit has +1 OC."
+            },
+            {
+              name: "Gore-Stained Veterans",
+              pts: 20,
+              restriction: "[TERMINATOR SQUAD] unit only.",
+              text: "This unit\u2019s [melee attacks] have +1 WS."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          header: 'DETACHMENT RULE\n\nAdaptive Defence ] While a friendly [ADEPTUS ASTARTES] unit is within a [terrain area], that unit\u2019s attacks can re-roll [wound rolls] of 1.\nFriendly [ADEPTUS ASTARTES] units are entrenched while all of the following apply:\nThat unit is within a terrain area.\nThat unit was not set up this turn.\nNo model in that unit moved more than 3" this turn.\nFriendly [DARNATH LYSANDER] / [TOR GARADON] units have the following ability:\nDefensive Mastery: At the start of each phase, this unit is entrenched.\n[DARNATH LYSANDER] \u2019s/ [TOR GARADON]\u2019s unit is always entrenched, regardless of the conditions listed above.\nRestrictions: Your army can include [IMPERIAL FISTS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].',
+          name: "Ceramite Sentinels",
+          rule: 'Adaptive Defence ] While a friendly [ADEPTUS ASTARTES] unit is within a [terrain area], that unit\u2019s attacks can re-roll [wound rolls] of 1.\n\nFriendly [ADEPTUS ASTARTES] units are entrenched while all of the following apply:\nThat unit is within a terrain area.\nThat unit was not set up this turn.\nNo model in that unit moved more than 3" this turn.\nFriendly [DARNATH LYSANDER] / [TOR GARADON] units have the following ability:\nDefensive Mastery: At the start of each phase, this unit is entrenched.\n[DARNATH LYSANDER] \u2019s/ [TOR GARADON]\u2019s unit is always entrenched, regardless of the conditions listed above.\nRestrictions: Your army can include [IMPERIAL FISTS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].',
+          errata: null,
+          enh_raw: "Honour Indefatigable 10 pts\n[GRAVIS] model only.\n(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining.\nDefensive Mastery 10 pts\n[ADEPTUS ASTARTES] model only.\nWhen both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves.\nCastellum Omnivox 10 pts\n[ADEPTUS ASTARTES] unit only.\nWhen this unit makes a [advance] / [fall-back move], that move does not prevent this unit from being [eligible to start an action].\nSpy-skull Data Link 10 pts\n[ADEPTUS ASTARTES] unit only.\nThis unit\u2019s ranged weapons have [IGNORES COVER].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Honour Indefatigable",
+              pts: 10,
+              restriction: "[GRAVIS] model only.",
+              text: "(Once per battle, per army) At the end of a phase in which this\nmodel is [destroyed], roll one D6:\nOn a 2+, set this model back up on the battlefield [as close as\npossible] to where it was destroyed, [unengaged], with 3\nwounds remaining."
+            },
+            {
+              name: "Defensive Mastery",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "When both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves."
+            },
+            {
+              name: "Castellum Omnivox",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES] unit only.",
+              text: "When this unit makes a [advance] / [fall-back move], that move does not prevent this unit from being [eligible to start an action]."
+            },
+            {
+              name: "Spy-skull Data Link",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES] unit only.",
+              text: "This unit\u2019s ranged weapons have [IGNORES COVER]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc171781202635787812428B125D55A59E070EF786309BDEFCE1DEF16C8A93.png",
+          header: "DETACHMENT RULE\n\nWarped and Rusted Animus 1] Friendly [FOETID BLOAT-DRONE] / [FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER] / [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] units have [CONTAGION ENGINE].\nFriendly [CONTAGION ENGINE] units\u2019 [ranged attacks] have [ASSAULT].\nThis [detachment] has the [ENGINES] tag and cannot be taken with another [ENGINES] detachment.",
+          name: "Contagion Engines",
+          rule: "Warped and Rusted Animus 1] Friendly [FOETID BLOAT-DRONE] / [FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER] / [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] units have [CONTAGION ENGINE].\n\nFriendly [CONTAGION ENGINE] units\u2019 [ranged attacks] have [ASSAULT].\nThis [detachment] has the [ENGINES] tag and cannot be taken with another [ENGINES] detachment.",
+          errata: null,
+          enh_raw: "Parasitic Woe] Reaperu 15 pts\n[CONTAGION ENGINE] unit only.\nWhen this unit has [fought], one model in this unit [heals] D3 wounds.\nLancet of the Worldsore 15 pts\nFriendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.\nThis unit has [MOBILE].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Parasitic Woe] Reaperu",
+              pts: 15,
+              restriction: "[CONTAGION ENGINE] unit only.",
+              text: "When this unit has [fought], one model in this unit [heals] D3 wounds."
+            },
+            {
+              name: "Lancet of the Worldsore",
+              pts: 15,
+              restriction: "Friendly [HELBRUTE] / [MYPHITIC BLIGHT-HAULER] unit only.",
+              text: "This unit has [MOBILE]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc11783833211464664376B8C8198923ED03D652DE68C664AE790070F3E362.png",
+          header: "DETACHMENT RULE\n\nBlack-winged Vigilance Friendly [RAVENWING FLY] units\u2019 ranged attacks have [IGNORES COVER].\nFriendly [OUTRIDER SQUAD] units have [BATTLELINE].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Darkflight Pursuit",
+          rule: "Black-winged Vigilance Friendly [RAVENWING FLY] units\u2019 ranged attacks have [IGNORES COVER].\n\nFriendly [OUTRIDER SQUAD] units have [BATTLELINE].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Thundercowl Turbines 15 pts\n[RAVENWING FLY] / [RAVENWING MOUNTED] unit only.\nIn your first [Movement phase], this unit can make an [ingress move].\nNightforged Battery (Upgarde) 10 pts\n[LAND SPEEDER VENGEANCE] unit only.\nThis unit can re-roll: Rolls to determine the A of a weapon. [Hazard rolls].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Thundercowl Turbines",
+              pts: 15,
+              restriction: "[RAVENWING FLY] / [RAVENWING MOUNTED] unit only.",
+              text: "In your first [Movement phase], this unit can make an [ingress move]."
+            },
+            {
+              name: "Nightforged Battery (Upgarde)",
+              pts: 10,
+              restriction: "[LAND SPEEDER VENGEANCE] unit only.",
+              text: "This unit can re-roll: Rolls to determine the A of a weapon. [Hazard rolls]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc171762221218247088844B8FAE4789EA1456C2F4A68508C8386B9B1C7BD5.png",
+          header: "DETACHMENT RULE\n\nRain of Ruin Friendly [HAVOCS] / [OBLITERATORS] units\u2019 [ranged attacks] have [HEAVY].",
+          name: "Devotees of Destruction",
+          rule: "Rain of Ruin Friendly [HAVOCS] / [OBLITERATORS] units\u2019 [ranged attacks] have [HEAVY].\n\n",
+          errata: null,
+          enh_raw: 'Pact of Destruction 15 pts\n[WARPSMITH] model only.\nWhen this unit uses its [Dark Pacts] ability, this unit can re-roll\n[Leadership rolls].\nIn your [Shooting phase], when this unit has [shot], if this unit\nused its Dark Pacts ability and if those attacks [destroyed] an\nenemy model, this unit [heals] 3 wounds\nEye of Oblivion 20 pts\n[WARPSMITH] model only.\nWhen this unit is [selected to shoot], select one enemy unit\nwithin 24" of this unit. That enemy unit has +6" [detection range]\nuntil this unit has [shot].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Pact of Destruction",
+              pts: 15,
+              restriction: "[WARPSMITH] model only.",
+              text: "When this unit uses its [Dark Pacts] ability, this unit can re-roll\n[Leadership rolls].\nIn your [Shooting phase], when this unit has [shot], if this unit\nused its Dark Pacts ability and if those attacks [destroyed] an\nenemy model, this unit [heals] 3 wounds"
+            },
+            {
+              name: "Eye of Oblivion",
+              pts: 20,
+              restriction: "[WARPSMITH] model only.",
+              text: 'When this unit is [selected to shoot], select one enemy unit\nwithin 24" of this unit. That enemy unit has +6" [detection range]\nuntil this unit has [shot].'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc10798979758256103312317639CDBA36575C5535765D3F43C81E17F965CC.png",
+          header: "DETACHMENT RULE\n\nPurge and Sanctify Each time a friendly [CRUSADER SQUAD] unit makes a [surge move], instead of selecting a surge target, you can select the closest [objective] to that unit. When that unit makes that surge move, each model in that unit must end that surge move [as close as possible] to that objective instead.\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Fist of the God-Emperor",
+          rule: "Purge and Sanctify Each time a friendly [CRUSADER SQUAD] unit makes a [surge move], instead of selecting a surge target, you can select the closest [objective] to that unit. When that unit makes that surge move, each model in that unit must end that surge move [as close as possible] to that objective instead.\n\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Righteous Fervour 15 pts\n[CRUSADER SQUAD] unit only.\nThis unit can re-roll [Advance rolls].\nOathbound Exemplar 10 pts\n[ADEPTUS ASTARTES INFANTRY] unit only.\nWhen this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Righteous Fervour",
+              pts: 15,
+              restriction: "[CRUSADER SQUAD] unit only.",
+              text: "This unit can re-roll [Advance rolls]."
+            },
+            {
+              name: "Oathbound Exemplar",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] unit only.",
+              text: "When this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1610992625167254384182AC08DE3238079E2831419456EFF00CB0C93FB6.png",
+          header: "DETACHMENT RULE\n\nFrantic Focus When a friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit is selected to make an [advance] / [fall-back move], that unit\u2019s [BATTLELINE] models\u2019 attacks have [SUSTAINED HITS 1] until the end of the turn.",
+          name: "Frenzied Host",
+          rule: "Frantic Focus When a friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit is selected to make an [advance] / [fall-back move], that unit\u2019s [BATTLELINE] models\u2019 attacks have [SUSTAINED HITS 1] until the end of the turn.\n\n",
+          errata: null,
+          enh_raw: "Euphoric Crown 20 pts\n[LORD EXULTANT] model only.\nThis model\u2019s [melee attacks] have +1 S.\nHowling Plate 20 pts\n[LORD EXULTANT] model only.\nThis unit\u2019s [ranged attacks] have +1 AP.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Euphoric Crown",
+              pts: 20,
+              restriction: "[LORD EXULTANT] model only.",
+              text: "This model\u2019s [melee attacks] have +1 S."
+            },
+            {
+              name: "Howling Plate",
+              pts: 20,
+              restriction: "[LORD EXULTANT] model only.",
+              text: "This unit\u2019s [ranged attacks] have +1 AP."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          header: "DETACHMENT RULE\n\nCodex Discipline You can select one [combat doctrine] one additional time per battle.",
+          name: "Gladius Task Force",
+          rule: "Codex Discipline You can select one [combat doctrine] one additional time per battle.\n\n",
+          errata: null,
+          enh_raw: "Standard of the Emperor Ascendant 25 pts\n[ANCIENT] model only.\nThis model has:\n+1 OC and Ld.\n[Feel No Pain 5+].\nThe following ability:\nAncient Exhortation (Once per battle, per army): When this unit\nis [selected to fight], you can use this ability. If you do, this\nunit\u2019s melee attacks have +1 A until the end of the phase.\nAdept of the Codex 20 pts\n[CAPTAIN] model only.\nThe [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine].\nLaurels of Triumph 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model\u2019s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP.\nArtificer Armour 15 pts\n[ADEPTUS ASTARTES] model only.\nThis model has:\n2+ Sv.\n[Feel No Pain 5+].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Standard of the Emperor Ascendant",
+              pts: 25,
+              restriction: "[ANCIENT] model only.",
+              text: "This model has:\n+1 OC and Ld.\n[Feel No Pain 5+].\nThe following ability:\nAncient Exhortation (Once per battle, per army): When this unit\nis [selected to fight], you can use this ability. If you do, this\nunit\u2019s melee attacks have +1 A until the end of the phase."
+            },
+            {
+              name: "Adept of the Codex",
+              pts: 20,
+              restriction: "[CAPTAIN] model only.",
+              text: "The [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine]."
+            },
+            {
+              name: "Laurels of Triumph",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model\u2019s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP."
+            },
+            {
+              name: "Artificer Armour",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model has:\n2+ Sv.\n[Feel No Pain 5+]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc14418745246741554185AD08ACF75C11F9F300D486B92D4B594EE856D3EA.png",
+          header: 'DETACHMENT RULE\n\nScenting Fear (Once per [battle round], per army) In your [Shooting phase], you can select one [visible] enemy unit within 12" of a friendly [WAR DOG] unit. That enemy unit has +6" [detection range].\nThis [detachment] has the [WAR DOGS] tag and cannot be taken with another [WAR DOGS] detachment.',
+          name: "Hunting Warpack",
+          rule: 'Scenting Fear (Once per [battle round], per army) In your [Shooting phase], you can select one [visible] enemy unit within 12" of a friendly [WAR DOG] unit. That enemy unit has +6" [detection range].\n\nThis [detachment] has the [WAR DOGS] tag and cannot be taken with another [WAR DOGS] detachment.',
+          errata: null,
+          enh_raw: 'Soul-Spoor Auspicatoru 15 pts\n[HUNTSMAN] unit only.\nThis unit\u2019s [ranged attacks] have +6" R.\nSnarling Rivalry 10 pts\n[EXECUTIONER] unit only.\nThis unit\u2019s [ranged attacks] have [IGNORES COVER].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Soul-Spoor Auspicatoru",
+              pts: 15,
+              restriction: "[HUNTSMAN] unit only.",
+              text: 'This unit\u2019s [ranged attacks] have +6" R.'
+            },
+            {
+              name: "Snarling Rivalry",
+              pts: 10,
+              restriction: "[EXECUTIONER] unit only.",
+              text: "This unit\u2019s [ranged attacks] have [IGNORES COVER]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc136074138950200897851BDA9CC355D17516FA2EB1B6FBA2A76B89BDF4C3.png",
+          header: 'DETACHMENT RULE\n\nDread Catechism it In the [Fight phase], when a friendly [CHAPLAIN] unit [destroys] an enemy unit, enemy units within 6" of that [CHAPLAIN] unit make a [battle-shock roll].\nFriendly [CHAPLAIN] units have the following ability:\nSower of Dread (Aura): While an enemy unit is within 6" of this unit, that enemy unit has -1 Ld.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].',
+          name: "Interrogation Conclave",
+          rule: 'Dread Catechism it In the [Fight phase], when a friendly [CHAPLAIN] unit [destroys] an enemy unit, enemy units within 6" of that [CHAPLAIN] unit make a [battle-shock roll].\n\nFriendly [CHAPLAIN] units have the following ability:\nSower of Dread (Aura): While an enemy unit is within 6" of this unit, that enemy unit has -1 Ld.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].',
+          errata: null,
+          enh_raw: "Limitless Zeal 10 pts\n[CHAPLAIN] model only.\nThis unit has +1 to [charge rolls].\nInescapable Interrogation 20 pts\n[CHAPLAIN] model only.\nThis unit's ranged attacks have [IGNORES COVER].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Limitless Zeal",
+              pts: 10,
+              restriction: "[CHAPLAIN] model only.",
+              text: "This unit has +1 to [charge rolls]."
+            },
+            {
+              name: "Inescapable Interrogation",
+              pts: 20,
+              restriction: "[CHAPLAIN] model only.",
+              text: "This unit's ranged attacks have [IGNORES COVER]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc127693738925508892005731FFB71D545B0841117D3DCD89F183456D01BA.png",
+          header: "DETACHMENT RULE\n\nLegacy of the Angel [| Friendly [BLOOD ANGELS INFANTRY CHARACTER] units (excluding [COMMANDER DANTE] units) have +1 to [advance rolls] and [charge rolls].\nThis detachment has the [GRACE] tag and cannot be taken with another [GRACE] detachment.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Legacy of Grace",
+          rule: "Legacy of the Angel [| Friendly [BLOOD ANGELS INFANTRY CHARACTER] units (excluding [COMMANDER DANTE] units) have +1 to [advance rolls] and [charge rolls].\n\nThis detachment has the [GRACE] tag and cannot be taken with another [GRACE] detachment.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: 'Blood Boil 10 pts\n[ADEPTUS ASTARTES PSYKER] model only.\nThis model\u2019s [PSYCHIC] attacks:\nHave [ANTI:] non- [MONSTER] / [VEHICLE 5+].\nCan re-roll [damage rolls].\nAureole of the Angel 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit has -3" [detection range].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Blood Boil",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES PSYKER] model only.",
+              text: "This model\u2019s [PSYCHIC] attacks:\nHave [ANTI:] non- [MONSTER] / [VEHICLE 5+].\nCan re-roll [damage rolls]."
+            },
+            {
+              name: "Aureole of the Angel",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: 'This unit has -3" [detection range].'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",
+          header: "DETACHMENT RULE\n\nFaith-fuelled Resolve In the [Fight phase], if a friendly [SWORD BRETHREN SQUAD] unit is within range of an [objective], that unit\u2019s melee attacks have +1 A.\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Marshals Household",
+          rule: "Faith-fuelled Resolve In the [Fight phase], if a friendly [SWORD BRETHREN SQUAD] unit is within range of an [objective], that unit\u2019s melee attacks have +1 A.\n\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Fervent Exemplars 10 pts\n[SWORD BRETHREN SQUAD] unit only.\nThis unit has +1 to [charge rolls].\nInheritors of Sigismund 15 pts\n[SWORD BRETHREN SQUAD] unit only.\nThis unit has [Fights First].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Fervent Exemplars",
+              pts: 10,
+              restriction: "[SWORD BRETHREN SQUAD] unit only.",
+              text: "This unit has +1 to [charge rolls]."
+            },
+            {
+              name: "Inheritors of Sigismund",
+              pts: 15,
+              restriction: "[SWORD BRETHREN SQUAD] unit only.",
+              text: "This unit has [Fights First]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          header: 'DETACHMENT RULE\n\nTerror Made Manifest In the [Battle-shock step] of your opponent\u2019s [Command phase], if an enemy unit that is below its [Starting Strength] is within 12" of one or more [HERETIC ASTARTES] units from your army, that enemy unit must take a [Battle-shock test], subtracting 1 from the result. Enemy units affected by this Detachment rule do not need to take any other Battle-shock tests in the same phase.\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a unit that is [Below Half-strength], add 1 to the [Hit roll].\nEach time an attack targets a [HERETIC ASTARTES] unit from your army, if the attacking model is Battle shocked, subtract 1 from the Hit roll.\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a BattleO shocked unit, add 1 to the [Wound roll].',
+          name: "Nightmare Hunt",
+          rule: 'Terror Made Manifest In the [Battle-shock step] of your opponent\u2019s [Command phase], if an enemy unit that is below its [Starting Strength] is within 12" of one or more [HERETIC ASTARTES] units from your army, that enemy unit must take a [Battle-shock test], subtracting 1 from the result. Enemy units affected by this Detachment rule do not need to take any other Battle-shock tests in the same phase.\n\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a unit that is [Below Half-strength], add 1 to the [Hit roll].\nEach time an attack targets a [HERETIC ASTARTES] unit from your army, if the attacking model is Battle shocked, subtract 1 from the Hit roll.\nEach time a [HERETIC ASTARTES] model from your army makes an attack that targets a BattleO shocked unit, add 1 to the [Wound roll].',
+          errata: null,
+          enh_raw: `Greyveil Hex 25 pts
+[CHAOS LORD] model only.
+Models in the bearer\u2019s unit have the [Stealth] ability.
+While the bearer\u2019s unit is within range of one or more objective
+markers you control, that unit can only be selected as the target
+of a ranged attack if the attacking model is within 18".
+Terrorglut Parasite 20 pts
+[HERETIC ASTARTES] model only.
+At the start of the [Fight phase], each enemy unit within
+[Engagement Range] of the bearer must take a [Battle-shock
+test], subtracting 1 from the result.
+Warp-fuelled Thrusters 20 pts
+[CHAOS LORD JUMP PACK] model only.
+At the end of your opponent's [Fight phase], if the bearer\u2019s unit
+is not within [Engagement Range] of one or more enemy units,
+you can remove the bearer\u2019s unit from the battlefield and place
+it into [Strategic Reserves].
+Sorrowscent Vulture 35 pts
+[LEADER: WARP TALONS CHAOS LORD JUMP PACK] model only.
+Models in the bearer\u2019s unit have the [Scouts 6"] ability. In the Declare Battle Formations step, the bearer can be [attached] to a [WARP TALONS] unit.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Greyveil Hex",
+              pts: 25,
+              restriction: "[CHAOS LORD] model only.",
+              text: 'Models in the bearer\u2019s unit have the [Stealth] ability.\nWhile the bearer\u2019s unit is within range of one or more objective\nmarkers you control, that unit can only be selected as the target\nof a ranged attack if the attacking model is within 18".'
+            },
+            {
+              name: "Terrorglut Parasite",
+              pts: 20,
+              restriction: "[HERETIC ASTARTES] model only.",
+              text: "At the start of the [Fight phase], each enemy unit within\n[Engagement Range] of the bearer must take a [Battle-shock\ntest], subtracting 1 from the result."
+            },
+            {
+              name: "Warp-fuelled Thrusters",
+              pts: 20,
+              restriction: "[CHAOS LORD JUMP PACK] model only.",
+              text: "At the end of your opponent's [Fight phase], if the bearer\u2019s unit\nis not within [Engagement Range] of one or more enemy units,\nyou can remove the bearer\u2019s unit from the battlefield and place\nit into [Strategic Reserves]."
+            },
+            {
+              name: "Sorrowscent Vulture",
+              pts: 35,
+              restriction: "[LEADER: WARP TALONS CHAOS LORD JUMP PACK] model only.",
+              text: 'Models in the bearer\u2019s unit have the [Scouts 6"] ability. In the Declare Battle Formations step, the bearer can be [attached] to a [WARP TALONS] unit.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12635870274331298450A79F1478F3D9A7C1BB90021B5865933DB0433CDC.png",
+          header: "DETACHMENT RULE\n\nVanguard Ambushers At the end of your [Movement phase], if a friendly [PHOBOS] unit is [hidden], that unit\u2019s attacks can re-roll [wound rolls] of 1 until the end of the turn.",
+          name: "Phobos Shock Force",
+          rule: "Vanguard Ambushers At the end of your [Movement phase], if a friendly [PHOBOS] unit is [hidden], that unit\u2019s attacks can re-roll [wound rolls] of 1 until the end of the turn.\n\n",
+          errata: null,
+          enh_raw: "Seal of Shrouding 15 pts\n[PHOBOS] model only.\nEnemy units cannot target this unit with [snap shooting] attacks.\nVenator Omni-auspex 15 pts\n[PHOBOS] model only.\nThis unit\u2019s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1-2.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Seal of Shrouding",
+              pts: 15,
+              restriction: "[PHOBOS] model only.",
+              text: "Enemy units cannot target this unit with [snap shooting] attacks."
+            },
+            {
+              name: "Venator Omni-auspex",
+              pts: 15,
+              restriction: "[PHOBOS] model only.",
+              text: "This unit\u2019s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1-2."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc170313562135844922639C7C0BA076F017052CF8A54F751166BB244B7134.png",
+          header: "DETACHMENT RULE\n\nHoly Quest Friendly [CELESTIAN] units\u2019 attacks have +1 BS and WS.\nThis detachment has the [REVEREND] tag and cannot be taken with another [REVEREND] detachment.",
+          name: "Sacred Champions",
+          rule: "Holy Quest Friendly [CELESTIAN] units\u2019 attacks have +1 BS and WS.\n\nThis detachment has the [REVEREND] tag and cannot be taken with another [REVEREND] detachment.",
+          errata: null,
+          enh_raw: 'Writ of Compunction 20 pts\n[CELESTIAN SACRESANTS] unit only.\nThis unit has +1 OC.\nPerfervid Haste 10 pts\n[ADEPTA SORORITAS] model only.\nThis unit has +1" M.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Writ of Compunction",
+              pts: 20,
+              restriction: "[CELESTIAN SACRESANTS] unit only.",
+              text: "This unit has +1 OC."
+            },
+            {
+              name: "Perfervid Haste",
+              pts: 10,
+              restriction: "[ADEPTA SORORITAS] model only.",
+              text: 'This unit has +1" M.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc183438647293548890583169B165E086CEA3A821F315DF9F56C415248D2C.png",
+          header: "DETACHMENT RULE\n\nEnsorcelled Animus il Friendly [SEKHETAR ROBOTS] units\u2019 attacks have [PSYCHIC].\nFriendly [THOUSAND SONS PSYKER] units have the following ability:\nInfusion (Aura): While a friendly [SEKHETAR ROBOTS] unit is within 12\u201D of this unit, that unit's [melee attacks] have +1 WS.",
+          name: "Sekhetar Cohort",
+          rule: "Ensorcelled Animus il Friendly [SEKHETAR ROBOTS] units\u2019 attacks have [PSYCHIC].\n\nFriendly [THOUSAND SONS PSYKER] units have the following ability:\nInfusion (Aura): While a friendly [SEKHETAR ROBOTS] unit is within 12\u201D of this unit, that unit's [melee attacks] have +1 WS.",
+          errata: null,
+          enh_raw: `Walking Rampart 30 pts
+[SORCERER] / [EXALTED SORCERER] model only.
+This model has the following abilities:
+Soul Bound: In your [Movement phase], at the start or end of
+this unit's move, you can select one friendly [SEKHETAR
+ROBOTS] unit within 3" of this model. That [SEKHETAR
+ROBOTS] unit [heals] D3+1 wounds.
+Kine-shielded Guardians: While this model is within 3" of a
+friendly SEKHETAR ROBOTS unit, this model has [Lone
+Operative]
+Occulus Infernum 20 pts
+[SORCERER] / [EXALTED SORCERER] model only.
+In your [Movement phase], at the start or end of this unit\u2019s
+move, you can select one friendly [SEKHETAR ROBOTS] unit
+within 6" of this unit. That unit\u2019s ranged attacks have +1 BS until
+the start of your next turn.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Walking Rampart",
+              pts: 30,
+              restriction: "[SORCERER] / [EXALTED SORCERER] model only.",
+              text: `This model has the following abilities:
+Soul Bound: In your [Movement phase], at the start or end of
+this unit's move, you can select one friendly [SEKHETAR
+ROBOTS] unit within 3" of this model. That [SEKHETAR
+ROBOTS] unit [heals] D3+1 wounds.
+Kine-shielded Guardians: While this model is within 3" of a
+friendly SEKHETAR ROBOTS unit, this model has [Lone
+Operative]`
+            },
+            {
+              name: "Occulus Infernum",
+              pts: 20,
+              restriction: "[SORCERER] / [EXALTED SORCERER] model only.",
+              text: 'In your [Movement phase], at the start or end of this unit\u2019s\nmove, you can select one friendly [SEKHETAR ROBOTS] unit\nwithin 6" of this unit. That unit\u2019s ranged attacks have +1 BS until\nthe start of your next turn.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          header: 'DETACHMENT RULE\n\nShadow Tactics Friendly [ADEPTUS ASTARTES] units have [Stealth].\nFriendly [PHOBOS] / [SCOUT SQUAD] units have -3" [detection range].\nFriendly [AETHON SHAAN] units have the following ability:\nUnparalleled Tactician: (Once per [battle round], per army) When you use the [Into Darkness] stratagem, that use is -1CP.',
+          name: "Shadowmark Talon",
+          rule: 'Shadow Tactics Friendly [ADEPTUS ASTARTES] units have [Stealth].\n\nFriendly [PHOBOS] / [SCOUT SQUAD] units have -3" [detection range].\nFriendly [AETHON SHAAN] units have the following ability:\nUnparalleled Tactician: (Once per [battle round], per army) When you use the [Into Darkness] stratagem, that use is -1CP.',
+          errata: null,
+          enh_raw: "Blackwing Shroud 25 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis unit has [Infiltrators].\nHunter's Instincts 25 pts\n[ADEPTUS ASTARTES] model only.\nIn your first [Movement phase], this unit can make an [ingress\nmove].\nUmbral Raptor 15 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis model has:\n[Fights First].\n[Lone Operative].\nCoronal Susurrant 30 pts\n[PHOBOS] model only.\nEach enemy unit (excluding [MONSTER] / [VEHICLE] units)\n[engaged] with this unit cannot be targeted by controlling player\n[stratagems].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Blackwing Shroud",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] model only.",
+              text: "This unit has [Infiltrators]."
+            },
+            {
+              name: "Hunter's Instincts",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "In your first [Movement phase], this unit can make an [ingress\nmove]."
+            },
+            {
+              name: "Umbral Raptor",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] model only.",
+              text: "This model has:\n[Fights First].\n[Lone Operative]."
+            },
+            {
+              name: "Coronal Susurrant",
+              pts: 30,
+              restriction: "[PHOBOS] model only.",
+              text: "Each enemy unit (excluding [MONSTER] / [VEHICLE] units)\n[engaged] with this unit cannot be targeted by controlling player\n[stratagems]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc13360980787956996913EBC04C9BB045088408A9C3E3B1FA7E33925C5B5D.png",
+          header: 'DETACHMENT RULE\n\nLightning-fast Strike Friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +2" M.',
+          name: "Stormlance Task Force",
+          rule: 'Lightning-fast Strike Friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +2" M.\n\n',
+          errata: null,
+          enh_raw: 'Supercharged Engines 10 pts\n[ADEPTUS ASTARTES MOUNTED] unit only.\nThis unit can re-roll [advance rolls].\nAuspex Triangulation Shrines 10 pts\n[ADEPTUS ASTARTES SPEEDER] unit only.\nAt the start of your [Shooting phase], select one [visible] enemy unit within 12" of this unit. That enemy unit is spotted: While a unit is spotted, that unit has +3" [detection range].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Supercharged Engines",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES MOUNTED] unit only.",
+              text: "This unit can re-roll [advance rolls]."
+            },
+            {
+              name: "Auspex Triangulation Shrines",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES SPEEDER] unit only.",
+              text: 'At the start of your [Shooting phase], select one [visible] enemy unit within 12" of this unit. That enemy unit is spotted: While a unit is spotted, that unit has +3" [detection range].'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc15489927048797271549867A3C82227DF991C07E46D95B3818B290C12452.png",
+          header: "DETACHMENT RULE\n\nWrath of the Chapter Friendly [TACTICUS] units can re-roll [advance rolls].",
+          name: "Tacticus Attack Force",
+          rule: "Wrath of the Chapter Friendly [TACTICUS] units can re-roll [advance rolls].\n\n",
+          errata: null,
+          enh_raw: 'Martial Paragon 10 pts\n[TACTICUS] model only.\nThis unit\u2019s attacks can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].\nSpearpoint War Leader 15 pts\n[TACTICUS] model only.\nThis unit has [Scouts 6").',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Martial Paragon",
+              pts: 10,
+              restriction: "[TACTICUS] model only.",
+              text: "This unit\u2019s attacks can:\nRe-roll one [hit roll].\nRe-roll one [wound roll]."
+            },
+            {
+              name: "Spearpoint War Leader",
+              pts: 15,
+              restriction: "[TACTICUS] model only.",
+              text: 'This unit has [Scouts 6").'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1264740089077046299142E124500718D1DE2C2C970B4675FEC65E64DBD1.png",
+          header: 'DETACHMENT RULE\n\nEmpowered Engines [| Friendly [NECRONS TITANIC FLY] units have +6" M.\nThis [detachment] has the [HYPERCRYPT] tag and cannot be taken with another [HYPERCRYPT] detachment.',
+          name: "The Phaerons Armoury",
+          rule: 'Empowered Engines [| Friendly [NECRONS TITANIC FLY] units have +6" M.\n\nThis [detachment] has the [HYPERCRYPT] tag and cannot be taken with another [HYPERCRYPT] detachment.',
+          errata: null,
+          enh_raw: `Relocational Optimiser 25 pts
+[NECRONS] model only.
+When this unit is [selected to shoot], if this unit was set up
+using a [Monolith] \u2019s Eternity Gate ability this turn, this unit\u2019s
+ranged attacks have:
+[LETHAL HITS].
+Or: [SUSTAINED HITS 1].
+Mortality Shroud (Aura) 10 pts
+[OBELISK] unit only.
+In your opponent's [Battle-shock step], if an enemy unit within 8" of this unit is [below starting strength], that enemy unit makes a [battle-shock roll].`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Relocational Optimiser",
+              pts: 25,
+              restriction: "[NECRONS] model only.",
+              text: "When this unit is [selected to shoot], if this unit was set up\nusing a [Monolith] \u2019s Eternity Gate ability this turn, this unit\u2019s\nranged attacks have:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1]."
+            },
+            {
+              name: "Mortality Shroud (Aura)",
+              pts: 10,
+              restriction: "[OBELISK] unit only.",
+              text: `In your opponent's [Battle-shock step], if an enemy unit within 8" of this unit is [below starting strength], that enemy unit makes a [battle-shock roll].`
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc13109312896623494940DD07F96E3B87857DD6275E8D1C1612A80D858802.png",
+          header: "DETACHMENT RULE\n\nOld Greymanes ] When a friendly [GREY HUNTER] unit [starts an action], that [action] does not prevent this unit from being [eligible to shoot].\nIn the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nErrata Show Veterans of the Fang Detachment, Old Greymanes Detachment Rule, 2nd bullet point Change to:\n\u2018In the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).\u2019",
+          name: "Veterans of the Fang",
+          rule: "Old Greymanes ] When a friendly [GREY HUNTER] unit [starts an action], that [action] does not prevent this unit from being [eligible to shoot].\n\nIn the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].\nErrata Show Veterans of the Fang Detachment, Old Greymanes Detachment Rule, 2nd bullet point Change to:\n\u2018In the Declare Battle Formations step, you can split a friendly [GREY HUNTERS] unit into two units, each containing as equal a number of models as possible (when splitting a unit in this way, make a note of which models form each of the two new units).\u2019",
+          errata: null,
+          enh_raw: `Eye of the Hunter 20 pts
+[WOLF GUARD BATTLE LEADER] model only.
+This unit's ranged attacks have:
+[ASSAULT].
+[IGNORES COVER].
++1 AP.
+Weaver of Sagas 15 pts
+[WOLF PRIEST] model only.
+(Once per battle-round, per army) In your [Movement phase], at
+the start or end of this unit's move, you can:
+Select one friendly [ADEPTUS ASTARTES] unit within 6" of this
+unit. That unit is no longer [battle-shocked].
+Or: Select one friendly [GREY HUNTERS] unit within 18" of this
+unit. That unit is no longer battle-shocked.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Eye of the Hunter",
+              pts: 20,
+              restriction: "[WOLF GUARD BATTLE LEADER] model only.",
+              text: "This unit's ranged attacks have:\n[ASSAULT].\n[IGNORES COVER].\n+1 AP."
+            },
+            {
+              name: "Weaver of Sagas",
+              pts: 15,
+              restriction: "[WOLF PRIEST] model only.",
+              text: `(Once per battle-round, per army) In your [Movement phase], at
+the start or end of this unit's move, you can:
+Select one friendly [ADEPTUS ASTARTES] unit within 6" of this
+unit. That unit is no longer [battle-shocked].
+Or: Select one friendly [GREY HUNTERS] unit within 18" of this
+unit. That unit is no longer battle-shocked.`
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          header: "DETACHMENT RULE\n\nDutiful Tenacity Attacks that target friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] units with a S greater than that unit's T have -1 to [wound rolls].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Wrath of the Rock",
+          rule: "Dutiful Tenacity Attacks that target friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] units with a S greater than that unit's T have -1 to [wound rolls].\n\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: 'Tempered in Battle (Aura) 10 pts\n[ADEPTUS ASTARTES] model only.\nFriendly [ADEPTUS ASTARTES] units within 6" of this model\ncan re-roll [leadership rolls].\nDeathwing Assault 15 pts\n[DEATHWING] model with the [Deep Strike] ability only.\nIn your first [Movement phase], this unit can make an [ingress move].\nLord of the Ravenwing 15 pts\n[RAVENWING] model only.\nThis unit can re-roll [charge rolls].\nAncient Weapons 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model\u2019s melee attacks:\nHave +2 S.\nHave +1 AP.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Tempered in Battle (Aura)",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: 'Friendly [ADEPTUS ASTARTES] units within 6" of this model\ncan re-roll [leadership rolls].'
+            },
+            {
+              name: "Deathwing Assault",
+              pts: 15,
+              restriction: "[DEATHWING] model with the [Deep Strike] ability only.",
+              text: "In your first [Movement phase], this unit can make an [ingress move]."
+            },
+            {
+              name: "Lord of the Ravenwing",
+              pts: 15,
+              restriction: "[RAVENWING] model only.",
+              text: "This unit can re-roll [charge rolls]."
+            },
+            {
+              name: "Ancient Weapons",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model\u2019s melee attacks:\nHave +2 S.\nHave +1 AP."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc10372033165886059550058A5B6A23CDCADE414383352DE18BFF948D6AA2.png",
+          header: "DETACHMENT RULE\n\nAssault Mastery You can select the [assault doctrine] one additional time per battle.",
+          name: "Assault Brethren",
+          rule: "Assault Mastery You can select the [assault doctrine] one additional time per battle.\n\n",
+          errata: null,
+          enh_raw: "Imperium's Sword 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nImperium\u2019s Sword\nImperium\u2019s Sword:\nMelee:\n6:\n2+:\nT:\n=\n3\nFurious Assault 10 pts\n[ADEPTUS ASTARTES INFANTRY] unit only.\nThis unit's melee attacks have [Sustained Hits 1: non-Monster/Vehicle].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Imperium's Sword",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nImperium\u2019s Sword\nImperium\u2019s Sword:\nMelee:\n6:\n2+:\nT:\n=\n3"
+            },
+            {
+              name: "Furious Assault",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] unit only.",
+              text: "This unit's melee attacks have [Sustained Hits 1: non-Monster/Vehicle]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          header: "DETACHMENT RULE\n\nMastered Doctrines If your army includes a [MARNEUS CALGAR] unit, you can select the [assault doctrine] / [devastator doctrine] / [tactical doctrine] each one additional time per battle.",
+          name: "Blade of Ultramar",
+          rule: "Mastered Doctrines If your army includes a [MARNEUS CALGAR] unit, you can select the [assault doctrine] / [devastator doctrine] / [tactical doctrine] each one additional time per battle.\n\n",
+          errata: null,
+          enh_raw: "Student of the Codex 20 pts\n[CAPTAIN] model only.\nThe [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine].\nOath of Macragge 20 pts\n[ADEPTUS ASTARTES] model only.\nThis model\u2019s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP.\nArmour of Antoninus 15 pts\n[ADEPTUS ASTARTES] model only.\nThis model has:\n2+ Sv.\n[Feel No Pain 5+].\nVeteran of Behemoth 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit's ranged attacks have [Sustained Hits 1].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Student of the Codex",
+              pts: 20,
+              restriction: "[CAPTAIN] model only.",
+              text: "The [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine]."
+            },
+            {
+              name: "Oath of Macragge",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model\u2019s melee attacks have:\n+1 S and AP.\nOr: If the [assault doctrine] is active for this unit, +2 S and AP."
+            },
+            {
+              name: "Armour of Antoninus",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model has:\n2+ Sv.\n[Feel No Pain 5+]."
+            },
+            {
+              name: "Veteran of Behemoth",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This unit's ranged attacks have [Sustained Hits 1]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16407713655143743909EFA204F4130CBE0602D565F4F68C402C2B79F86E.png",
+          header: "DETACHMENT RULE\n\nEmpyric Wellspring 1] In your [Shooting phase], when a friendly [HERETIC ASTARTES PSYKER] unit (excluding [DAEMON] units) is [selected to shoot], if that unit makes a [Dark Pact], that unit\u2019s [ranged attacks] have +1 S.\nIn the [Fight phase], when a friendly [HERETIC ASTARTES DAEMON PRINCE] / [DAEMON PRINCE WITH WINGS] unit (excluding [KHORNE] units) is [selected to fight], if that unit makes a Dark Pact, that unit\u2019s [melee attacks] have:\n+2S.\n+1 AP.",
+          name: "Cabal of Chaos",
+          rule: "Empyric Wellspring 1] In your [Shooting phase], when a friendly [HERETIC ASTARTES PSYKER] unit (excluding [DAEMON] units) is [selected to shoot], if that unit makes a [Dark Pact], that unit\u2019s [ranged attacks] have +1 S.\n\nIn the [Fight phase], when a friendly [HERETIC ASTARTES DAEMON PRINCE] / [DAEMON PRINCE WITH WINGS] unit (excluding [KHORNE] units) is [selected to fight], if that unit makes a Dark Pact, that unit\u2019s [melee attacks] have:\n+2S.\n+1 AP.",
+          errata: null,
+          enh_raw: "Touched by the Warp 10 pts\n\n[HERETIC ASTARTES] model only (excluding [KHORNE]\nmodels).\nThis model has [PSYKER].\nThis model\u2019s weapons have [PSYCHIC].\nConduit of Chaos 20 pts\n\n[HERETIC ASTARTES DAEMON] model only (excluding\n[KHORNE] models).\nThis model\u2019s [melee attacks] have [LANCE].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Touched by the Warp",
+              pts: 10,
+              restriction: null,
+              text: "[HERETIC ASTARTES] model only (excluding [KHORNE]\nmodels).\nThis model has [PSYKER].\nThis model\u2019s weapons have [PSYCHIC]."
+            },
+            {
+              name: "Conduit of Chaos",
+              pts: 20,
+              restriction: null,
+              text: "[HERETIC ASTARTES DAEMON] model only (excluding\n[KHORNE] models).\nThis model\u2019s [melee attacks] have [LANCE]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc11223282892544816871A82ED9AC1150A4410E190619948DD661B1C4B15B.png",
+          header: "DETACHMENT RULE\n\nThe Great Wolf Watches Friendly [ADEPTUS ASTARTES CHARACTER] units have the following ability:\nCountercharge: (Once per battle round, per unit) When you target this unit with the [Heroic Intervention] stratagem, that use is -1CP.",
+          name: "Champions of Fenris",
+          rule: "The Great Wolf Watches Friendly [ADEPTUS ASTARTES CHARACTER] units have the following ability:\n\nCountercharge: (Once per battle round, per unit) When you target this unit with the [Heroic Intervention] stratagem, that use is -1CP.",
+          errata: null,
+          enh_raw: "Preyslayer 15 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis unit can re-roll [charge rolls].\nA Giant Amongst Giants 15 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nThis model has +2 W.\nThis model\u2019s melee attacks have +1 S.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Preyslayer",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] model only.",
+              text: "This unit can re-roll [charge rolls]."
+            },
+            {
+              name: "A Giant Amongst Giants",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] model only.",
+              text: "This model has +2 W.\nThis model\u2019s melee attacks have +1 S."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          header: "DETACHMENT RULE\n\nSensational Performance [EMPEROR\u2019S CHILDREN] units from your army have the following ability:\nSensational Performance: Each time this unit is selected to fight, if this unit made a [Charge move] this turn, it can use this ability. If it does, until the end of the phase:\nThis unit cannot target a unit it was within [Engagement Range] of at the start of the turn.\nThis unit cannot target a unit that was the target of another unit\u2019s attack this phase.\nImprove the Strength and Armour Penetration characteristics of this unit\u2019s melee weapons by 1.",
+          name: "Court of the Phoenician",
+          rule: "Sensational Performance [EMPEROR\u2019S CHILDREN] units from your army have the following ability:\n\nSensational Performance: Each time this unit is selected to fight, if this unit made a [Charge move] this turn, it can use this ability. If it does, until the end of the phase:\nThis unit cannot target a unit it was within [Engagement Range] of at the start of the turn.\nThis unit cannot target a unit that was the target of another unit\u2019s attack this phase.\nImprove the Strength and Armour Penetration characteristics of this unit\u2019s melee weapons by 1.",
+          errata: null,
+          enh_raw: 'Tears of the Phoenix 25 pts\n[EMPEROR\u2019S CHILDREN] model only.\nEach time a model in the bearer\u2019s unit makes a melee attack,\nyou can ignore any or all modifiers to that attack\u2019s Weapon Skill\ncharacteristic and any or all modifiers to the [Hit roll] and\n[Wound roll].\nSoulstain Made Manifest 15 pts\n[EMPEROR\u2019S CHILDREN] model only.\nAt the start of the [Fight phase], you can select one enemy unit\nwithin [Engagement Range] of the bearer; that unit must take a\n[Battle-shock test], subtracting 1 from the result.\nExalted Patron 15 pts\n[LEADER: FLAWLESS BLADES LORD EXULTANT] model only.\nAdd 1" to the Move characteristic of the bearer.\nSpiritsliver 20 pts\n[EMPEROR\u2019S CHILDREN DAEMON PRINCE] model only.\nAdd 1 to the Strength and Attacks characteristics of the\nbearer\u2019s melee weapons.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Tears of the Phoenix",
+              pts: 25,
+              restriction: "[EMPEROR\u2019S CHILDREN] model only.",
+              text: "Each time a model in the bearer\u2019s unit makes a melee attack,\nyou can ignore any or all modifiers to that attack\u2019s Weapon Skill\ncharacteristic and any or all modifiers to the [Hit roll] and\n[Wound roll]."
+            },
+            {
+              name: "Soulstain Made Manifest",
+              pts: 15,
+              restriction: "[EMPEROR\u2019S CHILDREN] model only.",
+              text: "At the start of the [Fight phase], you can select one enemy unit\nwithin [Engagement Range] of the bearer; that unit must take a\n[Battle-shock test], subtracting 1 from the result."
+            },
+            {
+              name: "Exalted Patron",
+              pts: 15,
+              restriction: "[LEADER: FLAWLESS BLADES LORD EXULTANT] model only.",
+              text: 'Add 1" to the Move characteristic of the bearer.'
+            },
+            {
+              name: "Spiritsliver",
+              pts: 20,
+              restriction: "[EMPEROR\u2019S CHILDREN DAEMON PRINCE] model only.",
+              text: "Add 1 to the Strength and Attacks characteristics of the\nbearer\u2019s melee weapons."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12797724064688399550EACAC6CF4CAFAC35C9FB7BE3ECA32C2175FBB7D4.png",
+          header: `DETACHMENT RULE
+
+Mission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:
+Furor Tactics If the [devastator doctrine] is active for your unit, your unit\u2019s attacks have [SUSTAINED HITS 1].
+Malleus Tactics If the [tactical doctrine] is active for your unit, your unit\u2019s attacks have [LETHAL HITS].
+Purgatus Tactics If the [assault doctrine] is active for your unit, your unit's attacks that target an enemy unit within 9" of this unit have [PRECISION].
+DEATHWATCH ALLIES You can include [DEATHWATCH] units in your army, even though they do not have the same Chapter [faction keyword] as other units in your army. The combined points value of such units cannot exceed 500 points.
+When mustering your army, unless otherwise stated, you cannot select a [DEATHWATCH] model to be your [WARLORD]. In addition [KILL TEAM] units can only contain [enhancements] taken from this detachment.
+This an exception to the [Space Marine Chapters] Army Rules.`,
+          name: "Deathwatch Support",
+          rule: `Mission Tactics Friendly [KILL TEAM] units with this ability have the following abilities:
+
+Furor Tactics If the [devastator doctrine] is active for your unit, your unit\u2019s attacks have [SUSTAINED HITS 1].
+Malleus Tactics If the [tactical doctrine] is active for your unit, your unit\u2019s attacks have [LETHAL HITS].
+Purgatus Tactics If the [assault doctrine] is active for your unit, your unit's attacks that target an enemy unit within 9" of this unit have [PRECISION].
+DEATHWATCH ALLIES You can include [DEATHWATCH] units in your army, even though they do not have the same Chapter [faction keyword] as other units in your army. The combined points value of such units cannot exceed 500 points.
+When mustering your army, unless otherwise stated, you cannot select a [DEATHWATCH] model to be your [WARLORD]. In addition [KILL TEAM] units can only contain [enhancements] taken from this detachment.
+This an exception to the [Space Marine Chapters] Army Rules.`,
+          errata: null,
+          enh_raw: "Beacon Angelis 25 pts\n[ADEPTUS ASTARTES] model only.\nIf this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Beacon Angelis",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "If this unit is a [KILL TEAM] unit, this unit has:\n[Deep Strike].\nWhen you target this unit with the [Rapid Ingress] Stratagem,\nthat use is -1CP."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc14337389599328691376C702C7DDD099E960A9C15AB4F40B5E69B5FF3350.png",
+          header: "DETACHMENT RULE\n\nEager to Kill When a friendly [EMPEROR\u2019S CHILDREN TERMINATOR] unit is set up, that unit has +1 to [charge rolls] until the end of the turn.",
+          name: "Elegant Brutes",
+          rule: "Eager to Kill When a friendly [EMPEROR\u2019S CHILDREN TERMINATOR] unit is set up, that unit has +1 to [charge rolls] until the end of the turn.\n\n",
+          errata: null,
+          enh_raw: "Cacophonic Accompaniment 20 pts\n[LORD KAKOPHONIST] model only.\nThis model has [Deep Strike].\nThis unit\u2019s [ranged attacks] have [IGNORES COVER]\nFrenzied Ferocity 15 pts\n[EMPEROR'S CHILDREN TERMINATOR SQUAD] unit only.\nThis unit\u2019s attacks have [SUSTAINED HITS 14].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Cacophonic Accompaniment",
+              pts: 20,
+              restriction: "[LORD KAKOPHONIST] model only.",
+              text: "This model has [Deep Strike].\nThis unit\u2019s [ranged attacks] have [IGNORES COVER]"
+            },
+            {
+              name: "Frenzied Ferocity",
+              pts: 15,
+              restriction: "[EMPEROR'S CHILDREN TERMINATOR SQUAD] unit only.",
+              text: "This unit\u2019s attacks have [SUSTAINED HITS 14]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc11187595548511665886C3AD5EBFC5F0AD74EDF6799F3908C3844DDA02D1.png",
+          header: "DETACHMENT RULE\n\nVerminous Haze In the [Declare Battle Formations] step, you can select up to two friendly [PLAGUE MARINES] units. Those units have [Infiltrators].\nThis [detachment] has the [FLYBLOWN] tag and cannot be taken with another [FLYBLOWN] detachment.",
+          name: "Flyblown Host",
+          rule: "Verminous Haze In the [Declare Battle Formations] step, you can select up to two friendly [PLAGUE MARINES] units. Those units have [Infiltrators].\n\nThis [detachment] has the [FLYBLOWN] tag and cannot be taken with another [FLYBLOWN] detachment.",
+          errata: null,
+          enh_raw: 'Insectile Murmuration 15 pts\n[PLAGUE MARINES] unit only.\nWhen this unit\u2019s attacks target a unit within [Contagion Range] of a friendly unit, those attacks can re-roll [wound rolls] of 1.\nPlagueveil 15 pts\n[PLAGUE MARINES] unit only.\nThis unit has -3" [detection range].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Insectile Murmuration",
+              pts: 15,
+              restriction: "[PLAGUE MARINES] unit only.",
+              text: "When this unit\u2019s attacks target a unit within [Contagion Range] of a friendly unit, those attacks can re-roll [wound rolls] of 1."
+            },
+            {
+              name: "Plagueveil",
+              pts: 15,
+              restriction: "[PLAGUE MARINES] unit only.",
+              text: 'This unit has -3" [detection range].'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1288048132515084267070E42D9E159CE8615C3AD1B25A1C54638726D3E0.png",
+          header: "DETACHMENT RULE\n\nSkystrike 1] Friendly [LAND SPEEDER] / [STORM SPEEDER HAILSTRIKE] / [STORM SPEEDER HAMMERSTRIKE] / [STORM SPEEDER THUNDERSTRIKE] units have [SPEEDER].\nIn your first [Movement phase], friendly SPEEDER units can make an [ingress move].",
+          name: "Fulguris Task Force",
+          rule: "Skystrike 1] Friendly [LAND SPEEDER] / [STORM SPEEDER HAILSTRIKE] / [STORM SPEEDER HAMMERSTRIKE] / [STORM SPEEDER THUNDERSTRIKE] units have [SPEEDER].\n\nIn your first [Movement phase], friendly SPEEDER units can make an [ingress move].",
+          errata: null,
+          enh_raw: "Bellicose Weapon Spirits 15 pts\n[SPEEDER] unit only.\nThis unit can re-roll: [Damage rolls]. Rolls to determine the A of a weapon.\nRaptorial Cogitator Core 15 pts\n[SPEEDER] unit only.\nThis unit\u2019s ranged attacks have [IGNORES COVER].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Bellicose Weapon Spirits",
+              pts: 15,
+              restriction: "[SPEEDER] unit only.",
+              text: "This unit can re-roll: [Damage rolls]. Rolls to determine the A of a weapon."
+            },
+            {
+              name: "Raptorial Cogitator Core",
+              pts: 15,
+              restriction: "[SPEEDER] unit only.",
+              text: "This unit\u2019s ranged attacks have [IGNORES COVER]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc11085712902033023915DCD9256D4EEED61C3CE0C4C0526EAD0037DFF999.png",
+          header: "DETACHMENT RULE\n\nWalking Fortress In a turn a friendly [GRAVIS] unit made a [normal move], that unit's ranged attacks:\nDo not have [Heavy].\nHave +1 to [hit rolls].",
+          name: "Gravis Linebreaker Force",
+          rule: "Walking Fortress In a turn a friendly [GRAVIS] unit made a [normal move], that unit's ranged attacks:\n\nDo not have [Heavy].\nHave +1 to [hit rolls].",
+          errata: null,
+          enh_raw: 'Indefatigable Fortitude 20 pts\n[GRAVIS] model only.\nAttacks that target this unit with a S greater than this unit\u2019s T\nhave -1 to [wound rolls].\nRelentless Advance 20 pts\n[GRAVIS] model only.\nThis unit has [Scouts 5").',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Indefatigable Fortitude",
+              pts: 20,
+              restriction: "[GRAVIS] model only.",
+              text: "Attacks that target this unit with a S greater than this unit\u2019s T\nhave -1 to [wound rolls]."
+            },
+            {
+              name: "Relentless Advance",
+              pts: 20,
+              restriction: "[GRAVIS] model only.",
+              text: 'This unit has [Scouts 5").'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc17957400395394898620EB49F98CD6E29E4DA6AB3D5A08841E706F0AAE2C.png",
+          header: "DETACHMENT RULE\n\nWretched Thralls t You can include [DAMNED] units in your army (see Codex: [Chaos Space Marines] ). The combined points cost of such units cannot exceed 500 points.\nFriendly [DAMNED] units can re-roll [leadership rolls].",
+          name: "Iconoclast Fiefdom",
+          rule: "Wretched Thralls t You can include [DAMNED] units in your army (see Codex: [Chaos Space Marines] ). The combined points cost of such units cannot exceed 500 points.\n\nFriendly [DAMNED] units can re-roll [leadership rolls].",
+          errata: null,
+          enh_raw: 'Cruel Lashmaster (Aura) 25 pts\n[CHAOS KNIGHTS] model only.\nWhile a friendly [DAMNED] unit is within 6" of this model, when\nthat unit is selected to make a [normal] / [advance] / [fall-back\nmove] that unit has +2" M until the end of the phase.\nIconoclast Idol (Aura) 20 pts\n[CHAOS KNIGHTS] model only.\nWhile a friendly [DAMNED] unit is within 6" of this model, when\nyou target that unit with the [Heroic Intervention] stratagem, that\nuse is -1 CP.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Cruel Lashmaster (Aura)",
+              pts: 25,
+              restriction: "[CHAOS KNIGHTS] model only.",
+              text: 'While a friendly [DAMNED] unit is within 6" of this model, when\nthat unit is selected to make a [normal] / [advance] / [fall-back\nmove] that unit has +2" M until the end of the phase.'
+            },
+            {
+              name: "Iconoclast Idol (Aura)",
+              pts: 20,
+              restriction: "[CHAOS KNIGHTS] model only.",
+              text: 'While a friendly [DAMNED] unit is within 6" of this model, when\nyou target that unit with the [Heroic Intervention] stratagem, that\nuse is -1 CP.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc13811238574620452755ED0FB3488266371E85415EFCA629BCA2EF0719D7.png",
+          header: "DETACHMENT RULE\n\nEnduring Vengeance Friendly [ADEPTUS ASTARTES DREADNOUGHT] units can re-roll [hit rolls] of 1.",
+          name: "Ironclad Champions",
+          rule: "Enduring Vengeance Friendly [ADEPTUS ASTARTES DREADNOUGHT] units can re-roll [hit rolls] of 1.\n\n",
+          errata: null,
+          enh_raw: `Artificer Sarcophagus 40 pts
+[DREADNOUGHT] unit only.
+Attacks that target this unit have -1 D.
+Venerable Champion (Aura) 30 pts
+[DREADNOUGHT] unit only.
+While a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is within 6" of this unit, that unit's attacks can re-roll [hit rolls] of 1.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Artificer Sarcophagus",
+              pts: 40,
+              restriction: "[DREADNOUGHT] unit only.",
+              text: "Attacks that target this unit have -1 D."
+            },
+            {
+              name: "Venerable Champion (Aura)",
+              pts: 30,
+              restriction: "[DREADNOUGHT] unit only.",
+              text: `While a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is within 6" of this unit, that unit's attacks can re-roll [hit rolls] of 1.`
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12609833388512539224D1835E26F300EAD223CC6A7AB007EEE363245F54.png",
+          header: "DETACHMENT RULE\n\nLoping Charge Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Legends of Saga and Song",
+          rule: "Loping Charge Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].\n\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Thirst For Glory 15 pts\n[ADEPTUS ASTARTES TERMINATOR] model only.\nThis unit has +1 OC.\nFierce Example 25 pts\n[WOLF GUARD TERMINATORS] unit only.\nThis unit has +1 T.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Thirst For Glory",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES TERMINATOR] model only.",
+              text: "This unit has +1 OC."
+            },
+            {
+              name: "Fierce Example",
+              pts: 25,
+              restriction: "[WOLF GUARD TERMINATORS] unit only.",
+              text: "This unit has +1 T."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          header: 'DETACHMENT RULE\n\nArmoured Wrath Each time a friendly [ADEPTUS ASTARTES] unit is [selected to shoot] or [selected to fight] apply one of the following when resolving those attacks:\nIf that unit is within 6" of a friendly [CANNOK VAR] / [IRON FATHER FEIRROS] unit you can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].\nRe-roll one [damage roll].\nOtherwise you can:\nRe-roll one hit roll.\nOr: Re-roll one wound roll.\nOr: Re-roll one damage roll.',
+          name: "Medusas Wrath",
+          rule: 'Armoured Wrath Each time a friendly [ADEPTUS ASTARTES] unit is [selected to shoot] or [selected to fight] apply one of the following when resolving those attacks:\n\nIf that unit is within 6" of a friendly [CANNOK VAR] / [IRON FATHER FEIRROS] unit you can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].\nRe-roll one [damage roll].\nOtherwise you can:\nRe-roll one hit roll.\nOr: Re-roll one wound roll.\nOr: Re-roll one damage roll.',
+          errata: null,
+          enh_raw: 'Target Augury Web 30 pts\n[TECHMARINE] model only.\nIn your [movement phase], at the start or end of this unit\u2019s\nmove, you can select one friendly [ADEPTUS ASTARTES\nVEHICLE] model within 3" of this unit. That [VEHICLE] model\u2019s\nattacks have [LETHAL HITS] until the start of your next\n[Command phase]\nMaster of the Machine War 25 pts\n[ADEPTUS ASTARTES] model only.\nIn your [Movement phase], you can select one [visible] friendly\n[ADEPTUS ASTARTES VEHICLE] unit within 6" of this model\nand then select the [devastator doctrine] or [tactical doctrine].\nThat doctrine is active for that [VEHICLE] unit until the start of\nyour next [Command phase].\nAdept of the Omnissiah 25 pts\n[TECHMARINE] model only.\n(Once per battle round, per army) When an enemy unit targets\na friendly [ADEPTUS ASTARTES VEHICLE] unit within 6" of\nthis unit, you can use this ability. If you do, that [VEHICLE] unit\nhas [Feel No Pain 5+] until that enemy unit has attacked.\nThe Flesh is Weak 15 pts\n[ADEPTUS ASTARTES] model only.\nThis model:\nHas +1 T.\nHas [Feel No Pain 5+].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Target Augury Web",
+              pts: 30,
+              restriction: "[TECHMARINE] model only.",
+              text: 'In your [movement phase], at the start or end of this unit\u2019s\nmove, you can select one friendly [ADEPTUS ASTARTES\nVEHICLE] model within 3" of this unit. That [VEHICLE] model\u2019s\nattacks have [LETHAL HITS] until the start of your next\n[Command phase]'
+            },
+            {
+              name: "Master of the Machine War",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: 'In your [Movement phase], you can select one [visible] friendly\n[ADEPTUS ASTARTES VEHICLE] unit within 6" of this model\nand then select the [devastator doctrine] or [tactical doctrine].\nThat doctrine is active for that [VEHICLE] unit until the start of\nyour next [Command phase].'
+            },
+            {
+              name: "Adept of the Omnissiah",
+              pts: 25,
+              restriction: "[TECHMARINE] model only.",
+              text: '(Once per battle round, per army) When an enemy unit targets\na friendly [ADEPTUS ASTARTES VEHICLE] unit within 6" of\nthis unit, you can use this ability. If you do, that [VEHICLE] unit\nhas [Feel No Pain 5+] until that enemy unit has attacked.'
+            },
+            {
+              name: "The Flesh is Weak",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model:\nHas +1 T.\nHas [Feel No Pain 5+]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc15086396557068123187E0D1BFDF86D06BD8015A54DCDE22E9117EFA1D14.png",
+          header: 'DETACHMENT RULE\n\nHypervirulent Strains Friendly [DEATH GUARD CHARACTER] units have +3" to their [Contagion Range] (to a maximum of 12").',
+          name: "Paragons of Putrescence",
+          rule: 'Hypervirulent Strains Friendly [DEATH GUARD CHARACTER] units have +3" to their [Contagion Range] (to a maximum of 12").\n\n',
+          errata: null,
+          enh_raw: "Rejuvenating Swarm 20 pts\n\n[DEATH GUARD INFANTRY] model only (excluding\n[TERMINATOR] models).\nAttacks that target this unit with a S greater than this unit\u2019s T\nhave -1 to [wound rolls].\nHost of the Hybridised Pox 40 pts\n[DEATH GUARD INFANTRY] model only.\n(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, select one of the [Plague] listed in\n[Nurgle\u2019s Gift]. Enemy units within [Contagion Range] of this\nunit also have the effect of that Plague in addition to your\narmy\u2019s chosen Plague until the end of the battle.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Rejuvenating Swarm",
+              pts: 20,
+              restriction: null,
+              text: "[DEATH GUARD INFANTRY] model only (excluding\n[TERMINATOR] models).\nAttacks that target this unit with a S greater than this unit\u2019s T\nhave -1 to [wound rolls]."
+            },
+            {
+              name: "Host of the Hybridised Pox",
+              pts: 40,
+              restriction: "[DEATH GUARD INFANTRY] model only.",
+              text: "(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, select one of the [Plague] listed in\n[Nurgle\u2019s Gift]. Enemy units within [Contagion Range] of this\nunit also have the effect of that Plague in addition to your\narmy\u2019s chosen Plague until the end of the battle."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          header: "DETACHMENT RULE\n\nMaddened Ferocity Each time an [ADEPTUS ASTARTES] model from your army makes a melee attack, re-roll a [Wound roll] of 1.\nEach time an [ADEPTUS ASTARTES] unit from your army is selected to fight, if that unit made a [Charge move] this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.\nIf your unit is [Battle-shocked], add 2 to the Attacks characteristic of melee weapons equipped by models in that unit instead.\nRestrictions Your army can include [BLOOD ANGELS] units, but it cannot include [ADEPTUS ASTARTES] units drawn from any other [Chapter].",
+          name: "Rage-cursed Onslaught",
+          rule: "Maddened Ferocity Each time an [ADEPTUS ASTARTES] model from your army makes a melee attack, re-roll a [Wound roll] of 1.\n\nEach time an [ADEPTUS ASTARTES] unit from your army is selected to fight, if that unit made a [Charge move] this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.\nIf your unit is [Battle-shocked], add 2 to the Attacks characteristic of melee weapons equipped by models in that unit instead.\nRestrictions Your army can include [BLOOD ANGELS] units, but it cannot include [ADEPTUS ASTARTES] units drawn from any other [Chapter].",
+          errata: null,
+          enh_raw: 'Carmine Reliquary 30 pts\n[CHAPLAIN] model only.\nModels in the bearer\u2019s unit have the [Scouts 6" ability. Each\ntime you take a [Battle-shock test] for an [ADEPTUS\nASTARTES] unit within 6" of the bearer, you can re-roll the\nresult.\nSanguinary Tear (Aura) 35 pts\n[ADEPTUS ASTARTES] model only.\nWhile a friendly [DEATH COMPANY] unit is within 6" of the\nbearer, add 1 to the Strength characteristic of weapons\nequipped by models in that unit.\nMaster of the Red Thirst 25 pts\n[ADEPTUS ASTARTES] model only.\nOnce per battle, at the start of the [Fight phase], the bearer can\nuse this Enhancement. If it does, until the end of the phase,\nmodels in the bearer\u2019s unit have the [Fights First] ability.\nAngel\u2019s Fang 25 pts\n[ADEPTUS ASTARTES] model only.\nEach time the bearer makes a melee attack that targets a\n[CHARACTER], [MONSTER] or [VEHICLE] unit, that attack has\nthe [SUSTAINED HITS 2] ability.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Carmine Reliquary",
+              pts: 30,
+              restriction: "[CHAPLAIN] model only.",
+              text: 'Models in the bearer\u2019s unit have the [Scouts 6" ability. Each\ntime you take a [Battle-shock test] for an [ADEPTUS\nASTARTES] unit within 6" of the bearer, you can re-roll the\nresult.'
+            },
+            {
+              name: "Sanguinary Tear (Aura)",
+              pts: 35,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: 'While a friendly [DEATH COMPANY] unit is within 6" of the\nbearer, add 1 to the Strength characteristic of weapons\nequipped by models in that unit.'
+            },
+            {
+              name: "Master of the Red Thirst",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "Once per battle, at the start of the [Fight phase], the bearer can\nuse this Enhancement. If it does, until the end of the phase,\nmodels in the bearer\u2019s unit have the [Fights First] ability."
+            },
+            {
+              name: "Angel\u2019s Fang",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "Each time the bearer makes a melee attack that targets a\n[CHARACTER], [MONSTER] or [VEHICLE] unit, that attack has\nthe [SUSTAINED HITS 2] ability."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc12378903897380270308A7388ED540BF4D94497C841C26A12F1177D29DE7.png",
+          header: "DETACHMENT RULE\n\nLegendary Slayers Attacks made by friendly [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] units have [Lethal Hits:\nCharacter/Monster/Vehicle].",
+          name: "Saga of the Beastslayer",
+          rule: "Legendary Slayers Attacks made by friendly [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] units have [Lethal Hits:\n\nCharacter/Monster/Vehicle].",
+          errata: null,
+          enh_raw: `Hunter's Guile 20 pts
+[ADEPTUS ASTARTES] model only.
+When both players have deployed their armies, you can
+redeploy up to three friendly [BLOOD CLAWS] / [Thunderwolf
+Cavalry] / [WULFEN] units. When doing so, you can set those
+units up in [strategic reserves], regardless of how many units
+are already in strategic reserves.
+Wolf-Touched 15 pts
+[LEADER: WULFENJ, [WULFEN WITH STORM SHIELDS ADEPTUS ASTARTES] model only.
+This unit has: [WULFEN]. +2" M.`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Hunter's Guile",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "When both players have deployed their armies, you can\nredeploy up to three friendly [BLOOD CLAWS] / [Thunderwolf\nCavalry] / [WULFEN] units. When doing so, you can set those\nunits up in [strategic reserves], regardless of how many units\nare already in strategic reserves."
+            },
+            {
+              name: "Wolf-Touched",
+              pts: 15,
+              restriction: "[LEADER: WULFENJ, [WULFEN WITH STORM SHIELDS ADEPTUS ASTARTES] model only.",
+              text: 'This unit has: [WULFEN]. +2" M.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          header: "DETACHMENT RULE\n\nBoons of the Brood Weapons equipped by [HARLEQUINS MOUNTED] and [HARLEQUINS VEHICLE] models from your army have the [SUSTAINED HITS 1] ability.\nEach time a [HARLEQUINS] unit from your army [disembarks] from a [TRANSPORT], until the end of the turn, that unit's weapons have the [SUSTAINED HITS 1] ability.\nTRAVELLING PLAYERS [TROUPE] units from your army gain the [BATTLELINE] keyword, and [TROUPE] models in those units have an\nObjective Control characteristic of 2.\nYou can include up to three of each of the following models in your army: [DEATH JESTER], [SHADOWSEER], [TROUPE MASTER].\nWhen mustering your army, you can select a friendly [HARLEQUINS CHARACTER] model to be your [WARLORD].",
+          name: "Serpents Brood",
+          rule: "Boons of the Brood Weapons equipped by [HARLEQUINS MOUNTED] and [HARLEQUINS VEHICLE] models from your army have the [SUSTAINED HITS 1] ability.\n\nEach time a [HARLEQUINS] unit from your army [disembarks] from a [TRANSPORT], until the end of the turn, that unit's weapons have the [SUSTAINED HITS 1] ability.\nTRAVELLING PLAYERS [TROUPE] units from your army gain the [BATTLELINE] keyword, and [TROUPE] models in those units have an\nObjective Control characteristic of 2.\nYou can include up to three of each of the following models in your army: [DEATH JESTER], [SHADOWSEER], [TROUPE MASTER].\nWhen mustering your army, you can select a friendly [HARLEQUINS CHARACTER] model to be your [WARLORD].",
+          errata: null,
+          enh_raw: 'Key of Ghosts 20 pts\n\n[HARLEQUINS] model only (excluding [SOLITAIRE] models).\nModels in the bearer\u2019s unit have the [Scouts 6"] ability.\nFanged Leer 10 pts\n[DEATH JESTER] model only.\nWhen using the bearer\u2019s Cruel Amusement ability, you can\nselect two of the abilities for its shrieker cannon to gain, instead\nof one.\nWeavers\u2019 Wail 20 pts\n[TROUPE MASTER] model only.\nAdd 3 to the Strength and add 1 to the Attacks characteristics\nof the bearer\u2019s melee weapons.\nShedskin Raiment 25 pts\n[SHADOWSEER] model only.\nAfter both players have deployed their armies, select up to\nthree [HARLEQUINS] units from your army and redeploy them.\nWhen doing so, you can set those units up in [Strategic\nReserves], regardless of how many units are already in\nStrategic Reserves.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Key of Ghosts",
+              pts: 20,
+              restriction: null,
+              text: '[HARLEQUINS] model only (excluding [SOLITAIRE] models).\nModels in the bearer\u2019s unit have the [Scouts 6"] ability.'
+            },
+            {
+              name: "Fanged Leer",
+              pts: 10,
+              restriction: "[DEATH JESTER] model only.",
+              text: "When using the bearer\u2019s Cruel Amusement ability, you can\nselect two of the abilities for its shrieker cannon to gain, instead\nof one."
+            },
+            {
+              name: "Weavers\u2019 Wail",
+              pts: 20,
+              restriction: "[TROUPE MASTER] model only.",
+              text: "Add 3 to the Strength and add 1 to the Attacks characteristics\nof the bearer\u2019s melee weapons."
+            },
+            {
+              name: "Shedskin Raiment",
+              pts: 25,
+              restriction: "[SHADOWSEER] model only.",
+              text: "After both players have deployed their armies, select up to\nthree [HARLEQUINS] units from your army and redeploy them.\nWhen doing so, you can set those units up in [Strategic\nReserves], regardless of how many units are already in\nStrategic Reserves."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          header: "DETACHMENT RULE\n\nStorm-swift Onslaught t You can select the [assault doctrine] or [tactical doctrine] one additional time per battle.\nFriendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +1 to [advance rolls].\nFriendly [SUBODEN KHAN] units have the following ability:\nWrath of the First Khan: At the end of the [Fight phase], if this unit was [eligible to fight] this phase, you can use this ability. If you do:\nIf this unit is [unengaged], this unit can make a [normal move].\nOr: If this unit is engaged, this unit can make a [fall-back move].\nRestrictions: Your army can include [WHITE SCARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Spearpoint Task Force",
+          rule: "Storm-swift Onslaught t You can select the [assault doctrine] or [tactical doctrine] one additional time per battle.\n\nFriendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] units have +1 to [advance rolls].\nFriendly [SUBODEN KHAN] units have the following ability:\nWrath of the First Khan: At the end of the [Fight phase], if this unit was [eligible to fight] this phase, you can use this ability. If you do:\nIf this unit is [unengaged], this unit can make a [normal move].\nOr: If this unit is engaged, this unit can make a [fall-back move].\nRestrictions: Your army can include [WHITE SCARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Stormseer's Wisdom 15 pts\n[ADEPTUS ASTARTES] model only.\nThis unit can re-roll [advance rolls].\nHunter's Eye 25 pts\n[ADEPTUS ASTARTES] model only.\nThis unit\u2019s ranged attacks:\nHave [IGNORES COVER].\nHave [SUSTAINED HITS 1].\nChogorian Huntmaster 20 pts\n[ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit only.\nWhen this unit is selected to make an [ingress move], treat the\ncurrent [battle round] number as being one higher than it\nactually is.\nSpearpoint Paragon 25 pts\n[ADEPTUS ASTARTES] model only.\nThis model\u2019s melee attacks have:\n+1 S and AP.\nOr: If this unit made a [charge move] this turn, +2 S and AP.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Stormseer's Wisdom",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This unit can re-roll [advance rolls]."
+            },
+            {
+              name: "Hunter's Eye",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This unit\u2019s ranged attacks:\nHave [IGNORES COVER].\nHave [SUSTAINED HITS 1]."
+            },
+            {
+              name: "Chogorian Huntmaster",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit only.",
+              text: "When this unit is selected to make an [ingress move], treat the\ncurrent [battle round] number as being one higher than it\nactually is."
+            },
+            {
+              name: "Spearpoint Paragon",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model\u2019s melee attacks have:\n+1 S and AP.\nOr: If this unit made a [charge move] this turn, +2 S and AP."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc17981959480308955937618494E578157F14DFD554402A2A57BAED4355FF.png",
+          header: 'DETACHMENT RULE\n\nNowhere to Hide Friendly [PHOBOS] / [SCOUT SQUAD] units have the following ability:\nTranshuman Perception: In your [Shooting phase], this unit can select one [visible] enemy unit within 12". That enemy unit is detected:\nWhile a unit is detected, that unit has +3" [detection range].',
+          name: "Subversion Assets",
+          rule: 'Nowhere to Hide Friendly [PHOBOS] / [SCOUT SQUAD] units have the following ability:\n\nTranshuman Perception: In your [Shooting phase], this unit can select one [visible] enemy unit within 12". That enemy unit is detected:\nWhile a unit is detected, that unit has +3" [detection range].',
+          errata: null,
+          enh_raw: "Shroud Field 20 pts\n[PHOBOS] model only.\nThis model has:\n[Lone Operative].\n[Stealth].\nDeath in the DarkK 15 pts\n[INFANTRY PHOBOS] unit only.\nThis unit\u2019s attacks that target a [hidden] unit have +1 to [hit rolls].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Shroud Field",
+              pts: 20,
+              restriction: "[PHOBOS] model only.",
+              text: "This model has:\n[Lone Operative].\n[Stealth]."
+            },
+            {
+              name: "Death in the DarkK",
+              pts: 15,
+              restriction: "[INFANTRY PHOBOS] unit only.",
+              text: "This unit\u2019s attacks that target a [hidden] unit have +1 to [hit rolls]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1776279082162758386880767914638E35E971796A3E40E69A9726393063.png",
+          header: "DETACHMENT RULE\n\nCodex Fire-patterns Friendly [TACTICUS] units\u2019 [Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack\u2019s maximum range.",
+          name: "Tacticus Firestorm Force",
+          rule: "Codex Fire-patterns Friendly [TACTICUS] units\u2019 [Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack\u2019s maximum range.\n\n",
+          errata: null,
+          enh_raw: 'Cyber-familiar 15 pts\n[TACTICUS] model only.\nWhen both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves.\nTempered in Battle (Aura) 10 pts\n[TACTICUS] model only.\nFriendly [ADEPTUS ASTARTES] units within 6" of this model\ncan re-roll [leadership rolls].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Cyber-familiar",
+              pts: 15,
+              restriction: "[TACTICUS] model only.",
+              text: "When both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES\nINFANTRY] units. When doing so, you can set those units up in\n[strategic reserves], regardless of how many units are already\nin strategic reserves."
+            },
+            {
+              name: "Tempered in Battle (Aura)",
+              pts: 10,
+              restriction: "[TACTICUS] model only.",
+              text: 'Friendly [ADEPTUS ASTARTES] units within 6" of this model\ncan re-roll [leadership rolls].'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1749270158016013179256257C9FC4EB84E274B497F29A4AAF4D0AA8774D.png",
+          header: "DETACHMENT RULE\n\nImperator Unleashed In a turn a friendly [ADEPTUS ASTARTES FLY INFANTRY] unit made an [ingress] / [charge move], that unit\u2019s attacks can re-roll [hit rolls] of 1.",
+          name: "Vengeful Hosts",
+          rule: "Imperator Unleashed In a turn a friendly [ADEPTUS ASTARTES FLY INFANTRY] unit made an [ingress] / [charge move], that unit\u2019s attacks can re-roll [hit rolls] of 1.\n\n",
+          errata: null,
+          enh_raw: 'Avenging Angel 20 pts\n[ADEPTUS ASTARTES FLY INFANTRY] model only.\nWhen this unit ends an [ingress move], select up to one enemy\nunit within 9" of this unit. That enemy unit makes a [battle-shock\nroll], with -1 to that battle-shock roll.\nOrksbane 20 pts\n[ADEPTUS ASTARTES FLY INFANTRY] model only.\nThis model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nOrksbane [cleave 2]\nOrksbane [cleave 2]:\nMelee:\n4:\n2+:\n8:\n-2:\n3',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Avenging Angel",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES FLY INFANTRY] model only.",
+              text: 'When this unit ends an [ingress move], select up to one enemy\nunit within 9" of this unit. That enemy unit makes a [battle-shock\nroll], with -1 to that battle-shock roll.'
+            },
+            {
+              name: "Orksbane",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES FLY INFANTRY] model only.",
+              text: "This model has the following weapon:\nMELEE WEAPONS:\nRANGE:\nA:\nWs:\nSs:\nAP:\nD\nOrksbane [cleave 2]\nOrksbane [cleave 2]:\nMelee:\n4:\n2+:\n8:\n-2:\n3"
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc93070416035792560342425DF18C6F42D61D863F90091E50315212C15CC.png",
+          header: "DETACHMENT RULE\n\nShudderblink When a friendly [LEGIONES DAEMONICA BATTLELINE] unit is selected to make an [advance move]:\nThat unit\u2019s [ranged attacks] have [ASSAULT] until the end of the turn.\nThat move does not prevent that unit from being [eligible to declare a charge].",
+          name: "Warptide",
+          rule: "Shudderblink When a friendly [LEGIONES DAEMONICA BATTLELINE] unit is selected to make an [advance move]:\n\nThat unit\u2019s [ranged attacks] have [ASSAULT] until the end of the turn.\nThat move does not prevent that unit from being [eligible to declare a charge].",
+          errata: null,
+          enh_raw: "Bane-Forged Weapons 15 pts\n[LEGIONES DAEMONICA BATTLELINE] unit only.\nThis unit\u2019s attacks have +1 S.\nSoul-Hungry Slaughterers 10 pts\n[LEGIONES DAEMONICA BATTLELINE] unit only.\nWhen you target this unit with the [Heroic Intervention] / [Fire Overwatch] stratagem, that use is -1 CP.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Bane-Forged Weapons",
+              pts: 15,
+              restriction: "[LEGIONES DAEMONICA BATTLELINE] unit only.",
+              text: "This unit\u2019s attacks have +1 S."
+            },
+            {
+              name: "Soul-Hungry Slaughterers",
+              pts: 10,
+              restriction: "[LEGIONES DAEMONICA BATTLELINE] unit only.",
+              text: "When you target this unit with the [Heroic Intervention] / [Fire Overwatch] stratagem, that use is -1 CP."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1808358486426781458642422F2058AF740C2CAC38A2FDC2AAD0374B3EEB.png",
+          header: "DETACHMENT RULE\n\nChant of Deathless Devotion Friendly [CHAPLAIN] units have 5+ [InSv] against ranged attacks.\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Wrathful Procession",
+          rule: "Chant of Deathless Devotion Friendly [CHAPLAIN] units have 5+ [InSv] against ranged attacks.\n\nRestrictions: Your army can include [BLACK TEMPLARS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Benediction of Fury 15 pts\n[CHAPLAIN] model only.\nThis model\u2019s melee attacks have [DEVASTATING WOUNDS].\nAdaptable Executioner 20 pts\n[EXECRATOR] model only.\nWhen this unit is [selected to fight], this model\u2019s melee attacks\nhave:\n[CLEAVE 1].\nOr: [PRECISION].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Benediction of Fury",
+              pts: 15,
+              restriction: "[CHAPLAIN] model only.",
+              text: "This model\u2019s melee attacks have [DEVASTATING WOUNDS]."
+            },
+            {
+              name: "Adaptable Executioner",
+              pts: 20,
+              restriction: "[EXECRATOR] model only.",
+              text: "When this unit is [selected to fight], this model\u2019s melee attacks\nhave:\n[CLEAVE 1].\nOr: [PRECISION]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16774213744997406159CA8792DADAC1F84FD66917777E0501AAFB2022C1.png",
+          header: "DETACHMENT RULE\n\nAnnihilate the Unworthy Friendly [KNIGHT TYRANT] units\u2019 attacks that target a [battle-shocked] unit have +1 to the [hit roll].",
+          name: "Bastions of Tyranny",
+          rule: "Annihilate the Unworthy Friendly [KNIGHT TYRANT] units\u2019 attacks that target a [battle-shocked] unit have +1 to the [hit roll].\n\n",
+          errata: null,
+          enh_raw: 'Pterrorshade Rookery 20 pts\n[KNIGHT TYRANT] model only.\nWhen this unit is [selected to shoot], select one enemy unit\nwithin 24" of this unit. That enemy unit has +6" [detection range]\nuntil this unit has [shot].\nHate-Filled Dominion 20 pts\n[KNIGHT TYRANT] model only.\nThis unit can [re-roll] rolls to determine the A of a weapon.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Pterrorshade Rookery",
+              pts: 20,
+              restriction: "[KNIGHT TYRANT] model only.",
+              text: 'When this unit is [selected to shoot], select one enemy unit\nwithin 24" of this unit. That enemy unit has +6" [detection range]\nuntil this unit has [shot].'
+            },
+            {
+              name: "Hate-Filled Dominion",
+              pts: 20,
+              restriction: "[KNIGHT TYRANT] model only.",
+              text: "This unit can [re-roll] rolls to determine the A of a weapon."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1695932195159667957051B07A2DFAB13A6F13BC29D1104DBD9542DFA056.png",
+          header: "DETACHMENT RULE\n\nRampaging Terrors Friendly [DAEMON VEHICLE] units have the following ability:\nTerror of Khorne: At the start of the [Fight phase], you can select one enemy unit [engaged] with this unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll. You cannot select the same enemy unit for this effect more than once per phase.\nThis [detachment] has the [ONSLAUGHT] tag and cannot be taken with another [ONSLAUGHT] detachment.",
+          name: "Brazen Engines",
+          rule: "Rampaging Terrors Friendly [DAEMON VEHICLE] units have the following ability:\n\nTerror of Khorne: At the start of the [Fight phase], you can select one enemy unit [engaged] with this unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll. You cannot select the same enemy unit for this effect more than once per phase.\nThis [detachment] has the [ONSLAUGHT] tag and cannot be taken with another [ONSLAUGHT] detachment.",
+          errata: null,
+          enh_raw: "Talons of Butchery 20 pts\n[MAULERFIEND] unit only.\nThis unit's Maulerfiend Fists have [CLEAVE 2].\nMurder-Forged Entity 15 pts\n[WORLD EATERS VEHICLE] unit only.\nThis unit has [DAEMON]",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Talons of Butchery",
+              pts: 20,
+              restriction: "[MAULERFIEND] unit only.",
+              text: "This unit's Maulerfiend Fists have [CLEAVE 2]."
+            },
+            {
+              name: "Murder-Forged Entity",
+              pts: 15,
+              restriction: "[WORLD EATERS VEHICLE] unit only.",
+              text: "This unit has [DAEMON]"
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc165450405146531149679EF76323C54DBE1AB101CBC0362E90F8386B483A.png",
+          header: "DETACHMENT RULE\n\nUnholy Avalanche If a friendly [LEGIONES DAEMONICA MOUNTED] unit made a [fall-back move] this turn, that move does not prevent that unit from being [eligible to shoot] / [eligible to declare a charge].",
+          name: "Cavalcade of Chaos",
+          rule: "Unholy Avalanche If a friendly [LEGIONES DAEMONICA MOUNTED] unit made a [fall-back move] this turn, that move does not prevent that unit from being [eligible to shoot] / [eligible to declare a charge].\n\n",
+          errata: null,
+          enh_raw: 'Apocalyptic Steeds 10 pts\n[LEGIONES DAEMONICA MOUNTED] unit only.\nThis unit has +1" M.\nSoul-Shattering Charge 10 pts\n[LEGIONES DAEMONICA MOUNTED] unit only.\nWhen this unit is [selected to fight], if this unit made a [charge move] this turn, you can use this ability. If you do, when determining which models in this unit can fight, friendly models that are within 3" of enemy units [engaged] with this unit can target those enemy units.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Apocalyptic Steeds",
+              pts: 10,
+              restriction: "[LEGIONES DAEMONICA MOUNTED] unit only.",
+              text: 'This unit has +1" M.'
+            },
+            {
+              name: "Soul-Shattering Charge",
+              pts: 10,
+              restriction: "[LEGIONES DAEMONICA MOUNTED] unit only.",
+              text: 'When this unit is [selected to fight], if this unit made a [charge move] this turn, you can use this ability. If you do, when determining which models in this unit can fight, friendly models that are within 3" of enemy units [engaged] with this unit can target those enemy units.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc170213151750126818434ED50258C7358797C1286A245960757572627BE2.png",
+          header: 'DETACHMENT RULE\n\nAngelic Judgement Friendly [ADEPTA SORORITAS INFANTRY FLY] units have the following ability:\nCondemnatory Psalms: In your [Shooting phase], this unit can select one [visible] enemy unit within 12". That enemy unit is condemned:\nWhile a unit is condemned, that unit has +3" [detection range].',
+          name: "Chorus of Condemnation",
+          rule: 'Angelic Judgement Friendly [ADEPTA SORORITAS INFANTRY FLY] units have the following ability:\n\nCondemnatory Psalms: In your [Shooting phase], this unit can select one [visible] enemy unit within 12". That enemy unit is condemned:\nWhile a unit is condemned, that unit has +3" [detection range].',
+          errata: null,
+          enh_raw: "Clarion of Urgency 15 pts\n[CANONESS WITH JUMP PACK] model only.\nAt the end of your opponent's [Fight phase], if this unit is\n[unengaged], you can place this unit in [strategic reserves].\nSymphonic Payload 10 pts\n[EXORCIST] unit only.\nThis unit can re-roll rolls to determine the A of a weapon.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Clarion of Urgency",
+              pts: 15,
+              restriction: "[CANONESS WITH JUMP PACK] model only.",
+              text: "At the end of your opponent's [Fight phase], if this unit is\n[unengaged], you can place this unit in [strategic reserves]."
+            },
+            {
+              name: "Symphonic Payload",
+              pts: 10,
+              restriction: "[EXORCIST] unit only.",
+              text: "This unit can re-roll rolls to determine the A of a weapon."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc150920340759677368158D60B0C6D126F41B80D9DDD46A4FF0EC29F2DAD8.png",
+          header: "DETACHMENT RULE\n\nInvocations of Ancient Fury 1] Friendly [ADEPTUS ASTARTES] units\u2019 weapon profiles with \u2018Plasma\u2019 in their names are plasma weapon profiles.\nPlasma weapon profiles have +1 S.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Dark Age Arsenal",
+          rule: "Invocations of Ancient Fury 1] Friendly [ADEPTUS ASTARTES] units\u2019 weapon profiles with \u2018Plasma\u2019 in their names are plasma weapon profiles.\n\nPlasma weapon profiles have +1 S.\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: 'Petition of Stability 15 pts\n[ADEPTUS ASTARTES] unit only.\nThis unit\u2019s plasma attacks have +6" R.\nEntreaty of Perpetual Ardouru 15 pts\n[HELLBLASTER SQUAD] only.\nThis unit\u2019s [snap shooting] attacks hit on unmodified [hit rolls] of 5+.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Petition of Stability",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES] unit only.",
+              text: 'This unit\u2019s plasma attacks have +6" R.'
+            },
+            {
+              name: "Entreaty of Perpetual Ardouru",
+              pts: 15,
+              restriction: "[HELLBLASTER SQUAD] only.",
+              text: "This unit\u2019s [snap shooting] attacks hit on unmodified [hit rolls] of 5+."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc14673707127914121387D100A2B35C10DB1B126D50CCE3406E98BDB96E8A.png",
+          header: "DETACHMENT RULE\n\nDevastator Mastery You can select the [devastator doctrine] one additional time per battle.",
+          name: "Devastator Brethren",
+          rule: "Devastator Mastery You can select the [devastator doctrine] one additional time per battle.\n\n",
+          errata: null,
+          enh_raw: "Master-forged Firearms 15 pts\n[ADEPTUS ASTARTES INFANTRY] / [MOUNTED] model only.\nThis model\u2019s ranged attacks (excluding [Psychic] attacks) have\n+1 A, S, AP and D.\nHonour of Vigilance 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit\u2019s ranged attacks have [Lethal Hits].\nIf the [devastator doctrine] is active for this unit, this unit can\nre-roll [advance rolls].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Master-forged Firearms",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] / [MOUNTED] model only.",
+              text: "This model\u2019s ranged attacks (excluding [Psychic] attacks) have\n+1 A, S, AP and D."
+            },
+            {
+              name: "Honour of Vigilance",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This unit\u2019s ranged attacks have [Lethal Hits].\nIf the [devastator doctrine] is active for this unit, this unit can\nre-roll [advance rolls]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc141480560574161038649CDF5D4EA326E14C6B3F3EF74EE7A7C3632CD3F4.png",
+          header: "DETACHMENT RULE\n\nWrath of Angels The [tactical doctrine] is active for [SANGUINARY GUARD] units in addition to any other [combat doctrine].\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Encarmine Speartip",
+          rule: "Wrath of Angels The [tactical doctrine] is active for [SANGUINARY GUARD] units in addition to any other [combat doctrine].\n\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Shadow of Abomination 15 pts\n[ADEPTUS ASTARTES JUMP PACK] model only.\n(once per battle, per army) When this unit is [selected to fight]\nyou can use this ability. If you do, this model\u2019s melee attacks\nhave +1 D.\nAngelic Executioner 20 pts\n[ADEPTUS ASTARTES JUMP PACK] model only.\nWhen this unit is [selected to fight], this unit\u2019s melee attacks\nhave:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1]",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Shadow of Abomination",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES JUMP PACK] model only.",
+              text: "(once per battle, per army) When this unit is [selected to fight]\nyou can use this ability. If you do, this model\u2019s melee attacks\nhave +1 D."
+            },
+            {
+              name: "Angelic Executioner",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES JUMP PACK] model only.",
+              text: "When this unit is [selected to fight], this unit\u2019s melee attacks\nhave:\n[LETHAL HITS].\nOr: [SUSTAINED HITS 1]"
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          header: `DETACHMENT RULE
+
+Vulkan's Quest t You can select the [devastator doctrine] one additional time per battle.
+Friendly [ADEPTUS ASTARTES] units\u2019 ranged attacks that target a unit within 12", have +1 S.
+If your army includes a [VULKAN HE\u2019STAN] unit, friendly [INFERNUS SQUAD] units have the following:
+When this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action].
+When this unit [starts an action], that action does not prevent this unit from being [eligible to shoot].
+Restrictions: Your army can include [SALAMANDERS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].`,
+          name: "Forgefathers Seekers",
+          rule: `Vulkan's Quest t You can select the [devastator doctrine] one additional time per battle.
+
+Friendly [ADEPTUS ASTARTES] units\u2019 ranged attacks that target a unit within 12", have +1 S.
+If your army includes a [VULKAN HE\u2019STAN] unit, friendly [INFERNUS SQUAD] units have the following:
+When this unit is selected to make an [advance] / [fall-back move], that advance/fall-back move does not prevent this unit from being [eligible to start an action].
+When this unit [starts an action], that action does not prevent this unit from being [eligible to shoot].
+Restrictions: Your army can include [SALAMANDERS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].`,
+          errata: null,
+          enh_raw: "Forged in Battle 25 pts\nAdeptus Astartes model only.\nThis unit can [ignore modifiers] to:\nBS.\nWS.\n[Hit rolls].\nWar Tempered Artifice 25 pts\n[ADEPTUS ASTARTES] model only.\nThis model\u2019s melee attacks have:\n+15.\n+1D.\nAdamantine Mantle 20 pts\n[ADEPTUS ASTARTES] model only.\nAttacks allocated to this model have -1 D.\nImmolator 20 pts\n[ADEPTUS ASTARTES] model only.\nThis unit\u2019s [TORRENT] weapons have +1 A.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Forged in Battle",
+              pts: 25,
+              restriction: "Adeptus Astartes model only.",
+              text: "This unit can [ignore modifiers] to:\nBS.\nWS.\n[Hit rolls]."
+            },
+            {
+              name: "War Tempered Artifice",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This model\u2019s melee attacks have:\n+15.\n+1D."
+            },
+            {
+              name: "Adamantine Mantle",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "Attacks allocated to this model have -1 D."
+            },
+            {
+              name: "Immolator",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "This unit\u2019s [TORRENT] weapons have +1 A."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc13772378023554675120CCFE3055A8B568880B0E141EDF0EE21CC5B81B21.png",
+          header: "DETACHMENT RULE\n\nCombined Deployment In your [Shooting phase], when a friendly [ADEPTUS ASTARTES TRANSPORT] unit has shot, you can select one enemy unit hit by those attacks. That enemy unit is assailed until the end of the turn:\nWhile a unit is assailed, when an [ADEPTUS ASTARTES] unit that [disembarked] this turn targets that unit, those attacks have [Sustained Hits 1].",
+          name: "Gauntlet Task Force",
+          rule: "Combined Deployment In your [Shooting phase], when a friendly [ADEPTUS ASTARTES TRANSPORT] unit has shot, you can select one enemy unit hit by those attacks. That enemy unit is assailed until the end of the turn:\n\nWhile a unit is assailed, when an [ADEPTUS ASTARTES] unit that [disembarked] this turn targets that unit, those attacks have [Sustained Hits 1].",
+          errata: null,
+          enh_raw: 'Linebreaker Onslaught 20 pts\n[ADEPTUS ASTARTES INFANTRY] model only.\nIf this unit [disembarked] this turn:\nThis unit can re-roll [charge rolls].\nEnemy units cannot target this unit with [snap shooting] attacks.\nDamocles-class Uplink 15 pts\n[CAPTAIN] model only.\nIn your [Movement phase], if this unit is [embarked] within a\n[TRANSPORT] unit, you can select one friendly [ADEPTUS\nASTARTES INFANTRY] unit within 6" of that [TRANSPORT]\nunit and select one [combat doctrine]. That combat doctrine is\nactive for that [INFANTRY] unit.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Linebreaker Onslaught",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES INFANTRY] model only.",
+              text: "If this unit [disembarked] this turn:\nThis unit can re-roll [charge rolls].\nEnemy units cannot target this unit with [snap shooting] attacks."
+            },
+            {
+              name: "Damocles-class Uplink",
+              pts: 15,
+              restriction: "[CAPTAIN] model only.",
+              text: 'In your [Movement phase], if this unit is [embarked] within a\n[TRANSPORT] unit, you can select one friendly [ADEPTUS\nASTARTES INFANTRY] unit within 6" of that [TRANSPORT]\nunit and select one [combat doctrine]. That combat doctrine is\nactive for that [INFANTRY] unit.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16881670286358643883D62F35A8064DC5DB76F76897652D5853B73CAC2D.png",
+          header: "DETACHMENT RULE\n\nIndomitable Defence While a friendly [GRAVIS] unit is within range of an [objective], attacks that target that unit with a S greater than that unit's T have -1 to [wound rolls].",
+          name: "Gravis Siege Force",
+          rule: "Indomitable Defence While a friendly [GRAVIS] unit is within range of an [objective], attacks that target that unit with a S greater than that unit's T have -1 to [wound rolls].\n\n",
+          errata: null,
+          enh_raw: "Immovable Conquerors 15 pts\n[GRAVIS] unit only.\nThis unit has +1 OC.\nNarthecis Gauntlet 20 pts\n[APOTHECARY BIOLOGIS] model only.\nin your [Command phase], this unit [heals] D3+1 wounds.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Immovable Conquerors",
+              pts: 15,
+              restriction: "[GRAVIS] unit only.",
+              text: "This unit has +1 OC."
+            },
+            {
+              name: "Narthecis Gauntlet",
+              pts: 20,
+              restriction: "[APOTHECARY BIOLOGIS] model only.",
+              text: "in your [Command phase], this unit [heals] D3+1 wounds."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
+          header: "DETACHMENT RULE\n\nVowed Target In your [Command phase], you can use this ability. If you do, select one [objective]. That objective is your vowed objective until your next Command phase.\nFriendly [DEATHWING INFANTRY] unit\u2019s attacks that target an enemy unit within range of your vowed objective have +1 to [wound rolls].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Inner Circle Task Force",
+          rule: "Vowed Target In your [Command phase], you can use this ability. If you do, select one [objective]. That objective is your vowed objective until your next Command phase.\n\nFriendly [DEATHWING INFANTRY] unit\u2019s attacks that target an enemy unit within range of your vowed objective have +1 to [wound rolls].\nRestrictions: Your army can include [DARK ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: 'Singular Will 20 pts\n[DEATHWING] model only.\nWhen this unit is selected to make a [consolidation move], this\nunit can move up to D3+3".\nChampion of the Deathwing 20 pts\n[DEATHWING] model only.\nThis unit\u2019s attacks that target an enemy unit within range of\nyour [vowed objective] have [SUSTAINED HITS 1].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Singular Will",
+              pts: 20,
+              restriction: "[DEATHWING] model only.",
+              text: 'When this unit is selected to make a [consolidation move], this\nunit can move up to D3+3".'
+            },
+            {
+              name: "Champion of the Deathwing",
+              pts: 20,
+              restriction: "[DEATHWING] model only.",
+              text: "This unit\u2019s attacks that target an enemy unit within range of\nyour [vowed objective] have [SUSTAINED HITS 1]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
+          header: "DETACHMENT RULE\n\nlronstorm Auto-targeters Friendly [ADEPTUS ASTARTES VEHICLE] units\u2019 (excluding [WALKER] units) ranged attacks can:\nRe-roll one [hit roll].\nRe-roll one [wound roll].",
+          name: "Ironstorm Spearhead",
+          rule: "lronstorm Auto-targeters Friendly [ADEPTUS ASTARTES VEHICLE] units\u2019 (excluding [WALKER] units) ranged attacks can:\n\nRe-roll one [hit roll].\nRe-roll one [wound roll].",
+          errata: null,
+          enh_raw: "Redoubtable Machine Spirit 25 pts\n\n[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit:\nHas 5+ [InSv].\nAt the end of your [Command phase], [heals] 1 wound.\nGunnery Honours 15 pts\n\n[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit\u2019s ranged attacks have [Heavy].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Redoubtable Machine Spirit",
+              pts: 25,
+              restriction: null,
+              text: "[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit:\nHas 5+ [InSv].\nAt the end of your [Command phase], [heals] 1 wound."
+            },
+            {
+              name: "Gunnery Honours",
+              pts: 15,
+              restriction: null,
+              text: "[ADEPTUS ASTARTES VEHICLE] unit only (excluding\n[DEDICATED TRANSPORT] / [FLY] / [WALKER] units). This\nunit\u2019s ranged attacks have [Heavy]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc15203190469231447620097992C65B4CA109EFF082DE6891B8AA50213A14.png",
+          header: "DETACHMENT RULE\n\nLoci of Power Friendly [LEGIONES DAEMONICA CHARACTER] models (excluding [MONSTER] models) have +1 Ld and OC.",
+          name: "Lords of the Warp",
+          rule: "Loci of Power Friendly [LEGIONES DAEMONICA CHARACTER] models (excluding [MONSTER] models) have +1 Ld and OC.\n\n",
+          errata: null,
+          enh_raw: "Swollen with Power 10 pts\n[LEGIONES DAEMONICA CHARACTER] model only\n(excluding [MONSTER] units). This model has +2 W.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Swollen with Power",
+              pts: 10,
+              restriction: "[LEGIONES DAEMONICA CHARACTER] model only",
+              text: "(excluding [MONSTER] units). This model has +2 W."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1469533807183178546590EF089F0DE10D20B3CEE5AE2C9F2FC2218C932F.png",
+          header: "DETACHMENT RULE\n\nPrey on the Weak il Friendly [HERETIC ASTARTES INFANTRY FLY] units\u2019 attacks that target a [battle-shocked] unit or a unit at or [below half-strength] can re-roll [hit rolls] of 1.\nWhen an enemy unit\u2019s attacks target a friendly [HERETIC ASTARTES INFANTRY FLY] unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls.\nThis [detachment] has the [NIGHTMARE] tag and cannot be taken with another [NIGHTMARE] detachment.",
+          name: "Murdertalon Raiders",
+          rule: "Prey on the Weak il Friendly [HERETIC ASTARTES INFANTRY FLY] units\u2019 attacks that target a [battle-shocked] unit or a unit at or [below half-strength] can re-roll [hit rolls] of 1.\n\nWhen an enemy unit\u2019s attacks target a friendly [HERETIC ASTARTES INFANTRY FLY] unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls.\nThis [detachment] has the [NIGHTMARE] tag and cannot be taken with another [NIGHTMARE] detachment.",
+          errata: null,
+          enh_raw: "Shadowcowl Talisman 20 pts\n[CHAOS LORD WITH JUMP PACK] model only.\nThis unit has 5+ [InSv].\nPact of Cursed Pinions 20 pts\n[LEADER: WARP TALONS CHAOS LORD WITH JUMP PACK] model only.\nThis model has [DAEMON]. This model\u2019s [melee attacks] have +1 A.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Shadowcowl Talisman",
+              pts: 20,
+              restriction: "[CHAOS LORD WITH JUMP PACK] model only.",
+              text: "This unit has 5+ [InSv]."
+            },
+            {
+              name: "Pact of Cursed Pinions",
+              pts: 20,
+              restriction: "[LEADER: WARP TALONS CHAOS LORD WITH JUMP PACK] model only.",
+              text: "This model has [DAEMON]. This model\u2019s [melee attacks] have +1 A."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc167938227228093361415F61461ADAC4A7BFD61C530A977B11AE8557BF0A.png",
+          header: 'DETACHMENT RULE\n\nShadow Masters When a friendly [PHOBOS] or [SCOUT SQUAD] unit has shot:\nThose attacks do not prevent that unit from being [hidden].\nOr: That unit can make a [normal move] of up to D6". That unit is not [eligible to declare a charge] until the end of the turn.',
+          name: "Phobos Shadow Force",
+          rule: 'Shadow Masters When a friendly [PHOBOS] or [SCOUT SQUAD] unit has shot:\n\nThose attacks do not prevent that unit from being [hidden].\nOr: That unit can make a [normal move] of up to D6". That unit is not [eligible to declare a charge] until the end of the turn.',
+          errata: null,
+          enh_raw: 'Venator Omni-auspex 15 pts\n[PHOBOS] model only.\nThis unit\u2019s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1 and 2.\nExecute and Redeploy 25 pts\n[PHOBOS] model only.\nIn your [Shooting phase], after this unit has shot, if this unit is\n[unengaged], this unit can make a [normal move] of up to 6". If\nit does, this unit is not [eligible to declare a charge] until the end\nof the turn.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Venator Omni-auspex",
+              pts: 15,
+              restriction: "[PHOBOS] model only.",
+              text: "This unit\u2019s attacks that target a [hidden] unit can:\nRe-roll [wound rolls] of 1.\nOr: If the [assault doctrine] is active for this unit, re-roll wound\nrolls of 1 and 2."
+            },
+            {
+              name: "Execute and Redeploy",
+              pts: 25,
+              restriction: "[PHOBOS] model only.",
+              text: 'In your [Shooting phase], after this unit has shot, if this unit is\n[unengaged], this unit can make a [normal move] of up to 6". If\nit does, this unit is not [eligible to declare a charge] until the end\nof the turn.'
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc10093823622402857650E289A0F1602CB20F4EB3928781F962FEA841620E.png",
+          header: "DETACHMENT RULE\n\nSorcerous Invigoration (Once per turn, per unit) When a friendly [THOUSAND SONS PSYKER] unit (excluding [MONSTER] units) successfully manifests a [Ritual], that unit [heals] D3 wounds.",
+          name: "Ritual of Regeneration",
+          rule: "Sorcerous Invigoration (Once per turn, per unit) When a friendly [THOUSAND SONS PSYKER] unit (excluding [MONSTER] units) successfully manifests a [Ritual], that unit [heals] D3 wounds.\n\n",
+          errata: null,
+          enh_raw: "Eruption of Vitality 35 pts\n[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.\n(Once per battle, per army) When this model is [destroyed], at the end of the phase, roll one D6: On a 2+, set up this model on the battlefield, [unengaged] and [as close as possible] to where it was destroyed. This model is not part of an [attached unit] and its unit has a [starting strength] of 1. This model has 3 wounds remaining.\nCurse of Life 20 pts\n[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.\nWhen this model [heals] as a result of the Sorcerous Invigoration detachment rule, you can add 3 to the number of wounds healed.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Eruption of Vitality",
+              pts: 35,
+              restriction: "[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.",
+              text: "(Once per battle, per army) When this model is [destroyed], at the end of the phase, roll one D6: On a 2+, set up this model on the battlefield, [unengaged] and [as close as possible] to where it was destroyed. This model is not part of an [attached unit] and its unit has a [starting strength] of 1. This model has 3 wounds remaining."
+            },
+            {
+              name: "Curse of Life",
+              pts: 20,
+              restriction: "[INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] model only.",
+              text: "When this model [heals] as a result of the Sorcerous Invigoration detachment rule, you can add 3 to the number of wounds healed."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          header: 'DETACHMENT RULE\n\nMaster of Wolves Friendly [ADEPTUS ASTARTES] units (excluding [MONSTER] / [VEHICLES] units) with this ability have the following abilities:\nEncircling Jaws: If the [assault doctrine] is active for your unit, your unit has +1 to [advance rolls] and [charge rolls].\nHunter\u2019s Eye: If the [devastator doctrine] is active for your unit, your unit\u2019s ranged attacks can re-roll [hit rolls] of 1.\nFerocious Strike: If the [tactical doctrine] is active for your unit, your unit\u2019s attacks that target an enemy unit with 9" have [Sustained Hits 1].\nFriendly [LOGAN GRIMNAR] units have the following ability:\nHowling Onslaught: (Once per battle, per army) In your [command phase], you can use this ability. If you do, friendly [ADEPTUS ASTARTES MONSTER] / [VEHICLE] units benefit from the Master of Wolves rule until the start of your next command phase.\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].',
+          name: "Saga of the Great Wolf",
+          rule: 'Master of Wolves Friendly [ADEPTUS ASTARTES] units (excluding [MONSTER] / [VEHICLES] units) with this ability have the following abilities:\n\nEncircling Jaws: If the [assault doctrine] is active for your unit, your unit has +1 to [advance rolls] and [charge rolls].\nHunter\u2019s Eye: If the [devastator doctrine] is active for your unit, your unit\u2019s ranged attacks can re-roll [hit rolls] of 1.\nFerocious Strike: If the [tactical doctrine] is active for your unit, your unit\u2019s attacks that target an enemy unit with 9" have [Sustained Hits 1].\nFriendly [LOGAN GRIMNAR] units have the following ability:\nHowling Onslaught: (Once per battle, per army) In your [command phase], you can use this ability. If you do, friendly [ADEPTUS ASTARTES MONSTER] / [VEHICLE] units benefit from the Master of Wolves rule until the start of your next command phase.\nRestrictions: Your army can include [SPACE WOLVES] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].',
+          errata: null,
+          enh_raw: `Howlmaw 15 pts
+[WOLF PRIEST] model only.
+(Once per turn, per unit) At the start of the [fight phase], you can
+select one enemy unit within 6" of this model. That unit makes a
+[battle-shock roll] with -1 to that battle-shock roll.
+Chariots of the Storm 25 pts
+[ADEPTUS ASTARTES] model only.
+When both players have deployed their armies, you can
+redeploy up to three friendly [ADEPTUS ASTARTES] units.
+When doing so, you can set those units up in [strategic
+reserves], regardless of how many units are already in strategic
+reserves.
+Grimnar's Mark 15 pts
+[ADEPTUS ASTARTES TERMINATOR CAPTAIN] model only.
+(Once per [battle round], per army) You can target this unit with
+the [Rapid Ingress] / [Heroic Intervention] stratagem, regardless
+of any other uses of that stratagem this phase. If you do:
+That use is -1CP.
+That use does not prevent any uses of that stratagem on other
+units this phase.
+Skjald's Foretelling 20 pts
+Wolf Guard Battle Leader model only.
+This unit's melee attacks have [Lance].`,
+          parsed: true,
+          enhancements: [
+            {
+              name: "Howlmaw",
+              pts: 15,
+              restriction: "[WOLF PRIEST] model only.",
+              text: '(Once per turn, per unit) At the start of the [fight phase], you can\nselect one enemy unit within 6" of this model. That unit makes a\n[battle-shock roll] with -1 to that battle-shock roll.'
+            },
+            {
+              name: "Chariots of the Storm",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: "When both players have deployed their armies, you can\nredeploy up to three friendly [ADEPTUS ASTARTES] units.\nWhen doing so, you can set those units up in [strategic\nreserves], regardless of how many units are already in strategic\nreserves."
+            },
+            {
+              name: "Grimnar's Mark",
+              pts: 15,
+              restriction: "[ADEPTUS ASTARTES TERMINATOR CAPTAIN] model only.",
+              text: "(Once per [battle round], per army) You can target this unit with\nthe [Rapid Ingress] / [Heroic Intervention] stratagem, regardless\nof any other uses of that stratagem this phase. If you do:\nThat use is -1CP.\nThat use does not prevent any uses of that stratagem on other\nunits this phase."
+            },
+            {
+              name: "Skjald's Foretelling",
+              pts: 20,
+              restriction: "Wolf Guard Battle Leader model only.",
+              text: "This unit's melee attacks have [Lance]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16773107138951667377150035C38AD40E4F9340B335E782C1A5BB7D5188.png",
+          header: 'DETACHMENT RULE\n\nAll-Seeing Mutant Hordes 1] Friendly [TZAANGORS] units have [BATTLELINE].\nIn your [Shooting phase], while a friendly [MUTANT] unit is shooting, enemy units have +6" [detection range].\nThis [detachment] has the [MUTANT] tag and cannot be taken with another [MUTANT] detachment.',
+          name: "Servants of Change",
+          rule: 'All-Seeing Mutant Hordes 1] Friendly [TZAANGORS] units have [BATTLELINE].\n\nIn your [Shooting phase], while a friendly [MUTANT] unit is shooting, enemy units have +6" [detection range].\nThis [detachment] has the [MUTANT] tag and cannot be taken with another [MUTANT] detachment.',
+          errata: null,
+          enh_raw: 'Unravelled Fates 15 pts\n[TZAANGOR SHAMAN] model only.\nIn your [Movement phase], at the start or end of this unit\u2019s\nmove, you can select one friendly [battle-shocked MUTANT]\nunit within 6" of this model. That unit is no longer\nbattle-shocked.\nThicket of Bladed Bone 10 pts\n[SPAWN] unit only.\nThis unit\u2019s [melee attacks] have: +1 AP. [CLEAVE 1].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Unravelled Fates",
+              pts: 15,
+              restriction: "[TZAANGOR SHAMAN] model only.",
+              text: 'In your [Movement phase], at the start or end of this unit\u2019s\nmove, you can select one friendly [battle-shocked MUTANT]\nunit within 6" of this model. That unit is no longer\nbattle-shocked.'
+            },
+            {
+              name: "Thicket of Bladed Bone",
+              pts: 10,
+              restriction: "[SPAWN] unit only.",
+              text: "This unit\u2019s [melee attacks] have: +1 AP. [CLEAVE 1]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc16452979849543874840EDFDAF5A1A664FACD832EB24C36B2DC20375B5BC.png",
+          header: "DETACHMENT RULE\n\nEntitled to Victory Friendly [FLAWLESS BLADES] units have [Fights First]",
+          name: "Spectacle of Slaughter",
+          rule: "Entitled to Victory Friendly [FLAWLESS BLADES] units have [Fights First]\n\n",
+          errata: null,
+          enh_raw: 'Eager Patrons 20 pts\n[FLAWLESS BLADES] unit only.\nThis unit has +2" M.\nBeguiling Grotesquerie 15 pts\n[FLAWLESS BLADES] unit only.\nEnemy units cannot target this unit with [snap shooting] attacks.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Eager Patrons",
+              pts: 20,
+              restriction: "[FLAWLESS BLADES] unit only.",
+              text: 'This unit has +2" M.'
+            },
+            {
+              name: "Beguiling Grotesquerie",
+              pts: 15,
+              restriction: "[FLAWLESS BLADES] unit only.",
+              text: "Enemy units cannot target this unit with [snap shooting] attacks."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1496832583366720444718FA62425D6FE58DDDDDDE1679EC4765CC9D561A.png",
+          header: "DETACHMENT RULE\n\nTactical Mastery You can select the [tactical doctrine] one additional time per battle.",
+          name: "Tactical Brethren",
+          rule: "Tactical Mastery You can select the [tactical doctrine] one additional time per battle.\n\n",
+          errata: null,
+          enh_raw: 'Laurels of Vigilance 10 pts\n[ADEPTUS ASTARTES] model only.\n(Once per [battle round], per army) When you use the [Fire\nOverwatch] / [Heroic Intervention] stratagem, if you target a\nfriendly [ADEPTUS ASTARTES BATTLELINE] unit within 12" of\nthis model with that stratagem, that use is -1 CP.\nTactical Insight 15 pts\n[CAPTAIN] model only.\nThe [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Laurels of Vigilance",
+              pts: 10,
+              restriction: "[ADEPTUS ASTARTES] model only.",
+              text: '(Once per [battle round], per army) When you use the [Fire\nOverwatch] / [Heroic Intervention] stratagem, if you target a\nfriendly [ADEPTUS ASTARTES BATTLELINE] unit within 12" of\nthis model with that stratagem, that use is -1 CP.'
+            },
+            {
+              name: "Tactical Insight",
+              pts: 15,
+              restriction: "[CAPTAIN] model only.",
+              text: "The [tactical doctrine] is active for this unit in addition to any\nother [combat doctrine]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc1213069778781504378271A00E511CAEF41715F9B8854221C02DABA89D66.png",
+          header: "DETACHMENT RULE\n\nDeath Blow Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].",
+          name: "Terminator Storm Force",
+          rule: "Death Blow Friendly [ADEPTUS ASTARTES TERMINATOR] units have +1 to [charge rolls].\n\n",
+          errata: null,
+          enh_raw: "Champion of the First Company 20 pts\n[ADEPTUS ASTARTES TERMINATOR] model only.\nThis unit's melee attacks have [Lethal Hits].\nCorporeum Reliquary 25 pts\n[ADEPTUS ASTARTES TERMINATOR] model only.\nIn your first [Movement phase], this unit can make an [ingress\nmove].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Champion of the First Company",
+              pts: 20,
+              restriction: "[ADEPTUS ASTARTES TERMINATOR] model only.",
+              text: "This unit's melee attacks have [Lethal Hits]."
+            },
+            {
+              name: "Corporeum Reliquary",
+              pts: 25,
+              restriction: "[ADEPTUS ASTARTES TERMINATOR] model only.",
+              text: "In your first [Movement phase], this unit can make an [ingress\nmove]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc125297911394340662511D8F8CBA6D77BE9A92A42E55F0A791E03C5A677B.png",
+          header: "DETACHMENT RULE\n\nWrath of Khorne When a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) is [selected to fight], that unit's [CHARACTER] models\u2019 [melee attacks] can have:\n[CLEAVE 1].\nOr: +1 AP.",
+          name: "Vessels of Wrath",
+          rule: "Wrath of Khorne When a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) is [selected to fight], that unit's [CHARACTER] models\u2019 [melee attacks] can have:\n\n[CLEAVE 1].\nOr: +1 AP.",
+          errata: null,
+          enh_raw: "Archslaughterer 30 pts\n[WORLD EATERS] model only.\n(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, every [Blessing of Khorne] is active\nfor this unit until the start of your next turn.\nGateways to Glory 10 pts\n[WORLD EATERS DAEMON PRINCE] model only.\nThis model has:\n[MOBILE].\n+1 to [charge rolls].",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Archslaughterer",
+              pts: 30,
+              restriction: "[WORLD EATERS] model only.",
+              text: "(Once per battle, per army) In your [Command phase], you can\nuse this ability. If you do, every [Blessing of Khorne] is active\nfor this unit until the start of your next turn."
+            },
+            {
+              name: "Gateways to Glory",
+              pts: 10,
+              restriction: "[WORLD EATERS DAEMON PRINCE] model only.",
+              text: "This model has:\n[MOBILE].\n+1 to [charge rolls]."
+            }
+          ]
+        },
+        {
+          file: "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
+          header: "DETACHMENT RULE\n\nSanguinius' Fury Friendly [DEATH COMPANY] units have the following:\nAt the start of each phase, the [assault doctrine] is active for this unit.\nThe [devastator] / [tactical doctrine] cannot be active for this unit.\nThis means that, regardless of any other rules, [DEATH COMPANY] units can never have an active doctrine other than the assault doctrine.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          name: "Wrath of the Doomed",
+          rule: "Sanguinius' Fury Friendly [DEATH COMPANY] units have the following:\n\nAt the start of each phase, the [assault doctrine] is active for this unit.\nThe [devastator] / [tactical doctrine] cannot be active for this unit.\nThis means that, regardless of any other rules, [DEATH COMPANY] units can never have an active doctrine other than the assault doctrine.\nRestrictions: Your army can include [BLOOD ANGELS] units, but it cannot include any [ADEPTUS ASTARTES] units drawn from any [other Chapter].",
+          errata: null,
+          enh_raw: "Instinctive Interception 10 pts\n[DEATH COMPANY] model only.\nWhen you target this unit with the [Heroic Intervention]\nstratagem, that use is -1 CP.\nOn the Archtraitor\u2019s Bridge 20 pts\n[DEATH COMPANY] model only.\nThis model\u2019s melee attacks have +2 A.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Instinctive Interception",
+              pts: 10,
+              restriction: "[DEATH COMPANY] model only.",
+              text: "When you target this unit with the [Heroic Intervention]\nstratagem, that use is -1 CP."
+            },
+            {
+              name: "On the Archtraitor\u2019s Bridge",
+              pts: 20,
+              restriction: "[DEATH COMPANY] model only.",
+              text: "This model\u2019s melee attacks have +2 A."
+            }
+          ]
         }
       ];
     }
@@ -32916,11 +34883,11 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
         };
       }
       function forDetachment(catalog, faction, detachment) {
-        return catalog.filter((c) => c.faction === faction && (c.detachment || "").toLowerCase() === detachment.toLowerCase() && c.when && c.effect && c.type).map(toDef);
+        return catalog.filter((c) => c.faction === faction && (c.detachment || "").toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
       }
       function detachments(catalog) {
         const m = {};
-        for (const c of catalog) if (c.faction && c.detachment && c.type) (m[c.faction] ||= /* @__PURE__ */ new Set()).add(c.detachment);
+        for (const c of catalog) if (c.faction && c.detachment && c.when && c.effect) (m[c.faction] ||= /* @__PURE__ */ new Set()).add(c.detachment);
         return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v]]));
       }
       module.exports = { toDef, forDetachment, detachments, windowsOf, kws };
@@ -33084,25 +35051,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Knights Traitoris Lance"
         },
         {
-          name: "Insensate Bloodthirst",
-          detachment: "Hunting Warpack",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when an enemy unit targets a friendly [WAR DOG] unit.",
-          target: "That [WAR DOG] unit.",
-          effect: "Your unit has [Feel No Pain 5+]",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc104998239623145359531AF266B235A58403345CC11396BE64BC9A70F428.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Hunting Warpack"
-          ],
-          detachment_full: "Chaos Knights Hunting Warpack"
-        },
-        {
           name: "Autostimulants",
           detachment: "Creations of Bile",
           faction: "Chaos Space Marines",
@@ -33158,25 +35106,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Knights Lords of Dread"
           ],
           detachment_full: "Chaos Knights Lords of Dread"
-        },
-        {
-          name: "Agonised Cacophony",
-          detachment: "Frenzied Host",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit.",
-          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has +6" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc107611551256443941560AF60750FE167A5D75B5BACD5DB6AFFDEE23F00C.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Frenzied Host"
-          ],
-          detachment_full: "Emperor\u2019s Children Frenzied Host"
         },
         {
           name: "Binding Shadow",
@@ -33253,25 +35182,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Death Guard Shamblerot Vectorium"
           ],
           detachment_full: "Death Guard Shamblerot Vectorium"
-        },
-        {
-          name: "Raking Pass",
-          detachment: "Murdertalon Raiders",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [HERETIC ASTARTES INFANTRY FLY] unit is selected to make a [fall-back move].",
-          target: "That [HERETIC ASTARTES INFANTRY FLY] unit.",
-          effect: "That move does not prevent your unit from being [eligible to declare a charge].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc110126475176551429139DDA9C719459164032A2329C6593CCAC15D15233.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Murdertalon Raiders"
-          ],
-          detachment_full: "Chaos Space Marines Murdertalon Raiders"
         },
         {
           name: "Selfless Demise",
@@ -33445,25 +35355,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Daemons Plague Legion"
         },
         {
-          name: "Stalking Focus",
-          detachment: "Hunting Warpack",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [WAR DOG] unit within range of an [objective].",
-          target: "That [WAR DOG] unit.",
-          effect: "[Ranged attacks] that target your unit have -1 AP until that enemy unit has [attacked].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1152838786809011778843E8D830BF16F6DC47C213DF8E9344E88C2D23D8.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Hunting Warpack"
-          ],
-          detachment_full: "Chaos Knights Hunting Warpack"
-        },
-        {
           name: "Skinshift",
           detachment: "Pactbound Zealots",
           faction: "Chaos Space Marines",
@@ -33538,25 +35429,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Thousand Sons Changehost of Deceit"
           ],
           detachment_full: "Thousand Sons Changehost of Deceit"
-        },
-        {
-          name: "Undying Hatred",
-          detachment: "Devotees of Destruction",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [HAVOCS] / [OBLITERATORS] unit.",
-          target: "That [HAVOCS/OBLITERATORS] unit.",
-          effect: "Attacks that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc118252266008974482191D46B3B2ACA257B24DF393D70FBEAEF98B9D9D38.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Devotees of Destruction"
-          ],
-          detachment_full: "Chaos Space Marines Devotees of Destruction"
         },
         {
           name: "Violent Excess",
@@ -33654,44 +35526,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Knights Lords of Dread"
         },
         {
-          name: "Absolute Sensory Overload",
-          detachment: "Frenzied Host",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit is [selected to shoot].",
-          target: "That [EMPEROR\u2019S CHILDREN BATTLELINE] unit.",
-          effect: "Those [ranged attacks] do not prevent your unit from being [hidden].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1215408868054940511745BB76DCFC1E848DC70A959A98B163FD8EFBEA0E.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Frenzied Host"
-          ],
-          detachment_full: "Emperor\u2019s Children Frenzied Host"
-        },
-        {
-          name: "Ruination\u2019S Bounty",
-          detachment: "Devotees of Destruction",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [HAVOCS] / [OBLITERATORS] unit is [selected to shoot].",
-          target: "That [HAVOCS/OBLITERATORS] unit.",
-          effect: "When your unit uses the [Dark Pacts] ability, your unit\u2019s [ranged attacks] have: [LETHAL HITS]. [SUSTAINED HITS 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc122093792822740854091C92484DF13D41D2E0219F61C64A253F35750F34.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Devotees of Destruction"
-          ],
-          detachment_full: "Chaos Space Marines Devotees of Destruction"
-        },
-        {
           name: "Shambling Wall",
           detachment: "Shamblerot Vectorium",
           faction: "Death Guard",
@@ -33728,44 +35562,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "World Eaters Berzerker Warband"
           ],
           detachment_full: "World Eaters Berzerker Warband"
-        },
-        {
-          name: "Sadistic Display",
-          detachment: "Nightmare Hunt",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], just after a [HERETIC ASTARTES] unit from your army destroys an enemy unit.",
-          target: "That [HERETIC ASTARTES] unit.",
-          effect: 'Each enemy unit within 6" of and [visible] to your unit (excluding [MONSTER] and [VEHICLE] units) must take a [Battle-shock test].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12434897589959541156125BD58711835CF64630C996F51EA08FAF239C96.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Nightmare Hunt"
-          ],
-          detachment_full: "Chaos Space Marines Nightmare Hunt"
-        },
-        {
-          name: "Prey On The Weak",
-          detachment: "Nightmare Hunt",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase].",
-          target: "One [HERETIC ASTARTES INFANTRY] unit from your army that has not been selected to shoot or fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is [Battle-shocked] and/or [Below Half-strength], you can re-roll the [Hit roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc125218055220591044068BE2592CE92FBD66E159E357B7AAE005AB3CF59A.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Nightmare Hunt"
-          ],
-          detachment_full: "Chaos Space Marines Nightmare Hunt"
         },
         {
           name: "Smeared With Filth",
@@ -33901,44 +35697,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Space Marines Soulforged Warpack"
         },
         {
-          name: "Bloodrust Deluge",
-          detachment: "Contagion Engines",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [CONTAGION ENGINE] unit is [selected to shoot].",
-          target: "That [CONTAGION ENGINE] unit.",
-          effect: "Select one [visible] enemy unit. That enemy unit is [Afflicted] until your unit has [attacked].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12976525886167068033467A2B7D1D612CDC84A71FC65A18CEE475167C63.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Contagion Engines"
-          ],
-          detachment_full: "Death Guard Contagion Engines"
-        },
-        {
-          name: "Talons Sunk Deep",
-          detachment: "Nightmare Hunt",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase].",
-          target: "One [HERETIC ASTARTES INFANTRY] unit from your army that has not been selected to shoot or fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is [Battle-shocked] and/or [Below Half-strength], improve the Armour Penetration characteristic of that attack by 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13008250725184903470DB96E5CEA207AAE4002FC057EE828744484570C3.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Nightmare Hunt"
-          ],
-          detachment_full: "Chaos Space Marines Nightmare Hunt"
-        },
-        {
           name: "Soul-Tally Offering",
           detachment: "Cult of the Arkifane",
           faction: "Chaos Space Marines",
@@ -33994,25 +35752,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Space Marines Soulforged Warpack"
           ],
           detachment_full: "Chaos Space Marines Soulforged Warpack"
-        },
-        {
-          name: "Goaded To Fury",
-          detachment: "Brazen Engines",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [unengaged DAEMON VEHICLE] unit (excluding [TITANIC] units) has [shot].",
-          target: "That [DAEMON VEHICLE] unit.",
-          effect: 'Your unit can make a [surge move] of up to D6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc133920391916666448092D59D221822924F5640D4DD09E1DDB41C9FB6EBE.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Brazen Engines"
-          ],
-          detachment_full: "World Eaters Brazen Engines"
         },
         {
           name: "Disdain For The Weak",
@@ -34108,25 +35847,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Emperor\u2019s Children Mercurial Host"
           ],
           detachment_full: "Emperor\u2019s Children Mercurial Host"
-        },
-        {
-          name: "Leash Of The Masters",
-          detachment: "Hunting Warpack",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [WAR DOG] unit has [shot].",
-          target: "That [WAR DOG] unit.",
-          effect: "Those attacks do not prevent your unit from being [eligible to start an action].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1368114280642495648501CF30B8073803D8DCCA4981FEE9C74C98B24C13.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Hunting Warpack"
-          ],
-          detachment_full: "Chaos Knights Hunting Warpack"
         },
         {
           name: "Uncanny Reactions",
@@ -34262,25 +35982,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "World Eaters Cult of Blood"
         },
         {
-          name: "Honour Is For Fools",
-          detachment: "Spectacle of Slaughter",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [FLAWLESS BLADES] unit is [selected to fight].",
-          target: "That [FLAWLESS BLADES] unit.",
-          effect: "Your unit\u2019s [melee attacks] have [PRECISION].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14106730078776317027CF2398B665D51C294ACB6C8C1478042778447A38.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Spectacle of Slaughter"
-          ],
-          detachment_full: "Emperor\u2019s Children Spectacle of Slaughter"
-        },
-        {
           name: "Runes Of Disdain",
           detachment: "Lords of Dread",
           faction: "Chaos Knights",
@@ -34412,25 +36113,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Death Guard Death Lords Chosen"
           ],
           detachment_full: "Death Guard Death Lords Chosen"
-        },
-        {
-          name: "Carnival Of Excess",
-          detachment: "Lords of the Warp",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when an enemy unit has [fought].",
-          target: "One friendly [LEGIONES DAEMONICA CHARACTER SLAANESH] unit (excluding [MONSTER] units) that has not been [selected to fight] this phase.",
-          effect: "Your unit has [Fights First] and must be the next unit you select to fight.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14378846215025918650457F822B1DACFA585D8C747545C40C8D6AF8059E.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Lords of the Warp"
-          ],
-          detachment_full: "Chaos Daemons Lords of the Warp"
         },
         {
           name: "At The Tyrant\u2019S Command",
@@ -34583,25 +36265,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Knights Traitoris Lance"
           ],
           detachment_full: "Chaos Knights Traitoris Lance"
-        },
-        {
-          name: "Avenge The Masters!",
-          detachment: "Iconoclast Fiefdom",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [CHAOS KNIGHTS] unit is [destroyed] by an enemy unit.",
-          target: "That enemy unit.",
-          effect: "That enemy unit is marked until the end of the battle. Friendly [DAMNED] units\u2019 attacks that target a marked unit have [LETHAL HITS].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1487857400184948261496ACE55BFBAA79043A11607BD5B00D63D27C1F5C.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Iconoclast Fiefdom"
-          ],
-          detachment_full: "Chaos Knights Iconoclast Fiefdom"
         },
         {
           name: "Blessed Transmutations",
@@ -34851,44 +36514,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "World Eaters Possessed Slaughterband"
         },
         {
-          name: "Sinuous Breach",
-          detachment: "Court of the Phoenician",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase] or your [Charge phase].",
-          target: "One [EMPEROR\u2019S CHILDREN DAEMON] unit from your army that has not been selected to move or charge this phase.",
-          effect: "Until the end of the phase, each time your unit makes a [Normal], [Advance] or [Charge move], it can move horizontally through [terrain features].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1566541553694681403551FBD51BB3137012F16FD1772BD63E832FAF1B51.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Court of the Phoenician"
-          ],
-          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
-        },
-        {
-          name: "Warp-Riders",
-          detachment: "Cavalcade of Chaos",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [LEGIONES DAEMONICA MOUNTED] unit is [selected to move].",
-          target: "That [LEGIONES DAEMONICA MOUNTED] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1571865937342118038488BF1994AE6F979A34D5DF9FCAC5628BF1DE2DBA.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Cavalcade of Chaos"
-          ],
-          detachment_full: "Chaos Daemons Cavalcade of Chaos"
-        },
-        {
           name: "Arcane Focus",
           detachment: "Grand Coven",
           faction: "Thousand Sons",
@@ -35041,44 +36666,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Slaaneshs Chosen"
         },
         {
-          name: "Territorial Infection",
-          detachment: "Paragons of Putrescence",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Start of the [Command phase].",
-          target: "One friendly [DEATH GUARD CHARACTER] unit.",
-          effect: "Your unit has +1 OC until the end of the turn.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc161783001257253330839B92B3425F626F3CAE70F50C2131CC70626F3DC8.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Paragons of Putrescence"
-          ],
-          detachment_full: "Death Guard Paragons of Putrescence"
-        },
-        {
-          name: "Psychedelic Soulflame",
-          detachment: "Elegant Brutes",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [EMPEROR\u2019S CHILDREN TERMINATOR] unit is [selected to attack].",
-          target: "That [EMPEROR\u2019S CHILDREN TERMINATOR] unit",
-          effect: "Your unit's attacks have +2 S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc161894382729987271416BAC051C9C9576CD7290E845ECD0D2DDABE21857.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Elegant Brutes"
-          ],
-          detachment_full: "Emperor\u2019s Children Elegant Brutes"
-        },
-        {
           name: "Rabid Infusion",
           detachment: "Champions of Contagion",
           faction: "Death Guard",
@@ -35155,25 +36742,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Carnival of Excess"
         },
         {
-          name: "Plunging Talons",
-          detachment: "Murdertalon Raiders",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [HERETIC ASTARTES INFANTRY FLY] unit that made a [charge move] this turn is [selected to fight].",
-          target: "That [HERETIC ASTARTES INFANTRY FLY] unit.",
-          effect: "Your unit\u2019s [melee attacks] have [LANCE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc164155571668990042776014B3C25AA4566117C26F373603E1849F39BAF8.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Murdertalon Raiders"
-          ],
-          detachment_full: "Chaos Space Marines Murdertalon Raiders"
-        },
-        {
           name: "Plague Of Woes",
           detachment: "Plague Legion",
           faction: "Chaos Daemons",
@@ -35231,82 +36799,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "World Eaters Berzerker Warband"
         },
         {
-          name: "The Land Writhes",
-          detachment: "Servants of Change",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [MONSTER MUTANT] unit is selected to move.",
-          target: "That [MONSTER MUTANT] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc165678878363011127352EDB1B10B03C416C293611CA66F2D3639BEF6F98.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Servants of Change"
-          ],
-          detachment_full: "Thousand Sons Servants of Change"
-        },
-        {
-          name: "Intoxicated By Triumph",
-          detachment: "Spectacle of Slaughter",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when an enemy unit that was [engaged] with a friendly [FLAWLESS BLADES] unit ends a [fall-back] move, if that [FLAWLESS BLADES] unit is [unengaged].",
-          target: "That [FLAWLESS BLADES] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc166256459238124645219E0C3187FDD14705D895C242A3BF8CB3CACB00E4.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Spectacle of Slaughter"
-          ],
-          detachment_full: "Emperor\u2019s Children Spectacle of Slaughter"
-        },
-        {
-          name: "Temporal Instability",
-          detachment: "Servants of Change",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [INFANTRY] / [MOUNTED MUTANT] unit is selected to make an [advance] / [fall back move].",
-          target: "That [INFANTRY/MOUNTED MUTANT] unit.",
-          effect: "In a turn your unit made an advance/fall-back move, that move does not prevent your unit from being [eligible to start an action].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc166327712869672890573F4BB86FDA88EEDB0CD48A3188D210BF444DA508.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Servants of Change"
-          ],
-          detachment_full: "Thousand Sons Servants of Change"
-        },
-        {
-          name: "Trail Of Destruction",
-          detachment: "Brazen Engines",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [DAEMON VEHICLE] unit is [selected to move].",
-          target: "That [DAEMON VEHICLE] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc167625715587877193901D8889F53A62445AC7D956EE7246CAFD1CBD4B00.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Brazen Engines"
-          ],
-          detachment_full: "World Eaters Brazen Engines"
-        },
-        {
           name: "Unbound Arrogance",
           detachment: "Coterie of the Conceited",
           faction: "Emperor\u2019s Children",
@@ -35324,25 +36816,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Emperor\u2019s Children Coterie of the Conceited"
           ],
           detachment_full: "Emperor\u2019s Children Coterie of the Conceited"
-        },
-        {
-          name: "Warp-Twisted Terrors",
-          detachment: "Murdertalon Raiders",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [WARP TALONS] unit ends a move.",
-          target: "That [WARP TALONS] unit.",
-          effect: 'Select one [visible] enemy unit (excluding [MONSTER/VEHICLE] units) within 9" of your unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16923628769138714330D0AAD393F2874C03A9D36E18F4AE42148816BB18.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Murdertalon Raiders"
-          ],
-          detachment_full: "Chaos Space Marines Murdertalon Raiders"
         },
         {
           name: "Strands Of Time",
@@ -35402,25 +36875,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Carnival of Excess"
         },
         {
-          name: "Soulrot Flux",
-          detachment: "Contagion Engines",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when an enemy unit is selected to make a [fall-back move], if that enemy unit is [engaged] with a friendly [CONTAGION ENGINE] unit.",
-          target: "That [CONTAGION ENGINE] unit.",
-          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, roll one D6: On a 1, that enemy unit suffers 1 [mortal wound]. On a 2-5, that enemy unit suffers D3 mortal wounds. On a 6, that enemy unit suffers 3 mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc171381029728078670066CAC2DAD71AFFB525BA86BFF1A45F169058489D3.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Contagion Engines"
-          ],
-          detachment_full: "Death Guard Contagion Engines"
-        },
-        {
           name: "Pitiless Cannonade",
           detachment: "Fellhammer Siege-host",
           faction: "Chaos Space Marines",
@@ -35457,25 +36911,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Knights Infernal Lance"
           ],
           detachment_full: "Chaos Knights Infernal Lance"
-        },
-        {
-          name: "Prismatic Displacement",
-          detachment: "Servants of Change",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [INFANTRY] / [MOUNTED MUTANT] unit is selected to make an [advance] / [fall back move].",
-          target: "That [INFANTRY/MOUNTED MUTANT] unit.",
-          effect: "Your unit\u2019s [ranged attacks] have [ASSAULT] until the end of the turn. That move does not prevent your unit from being [eligible to shoot] / [declare a charge].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17282893329849803825097307FD63E52C8B88C2DF893947FA5F283BC776.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Servants of Change"
-          ],
-          detachment_full: "Thousand Sons Servants of Change"
         },
         {
           name: "Balefire Boon",
@@ -35516,25 +36951,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Knights Infernal Lance"
         },
         {
-          name: "Ectoplasmic Extrusion",
-          detachment: "Sekhetar Cohort",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: 'Your [Shooting phase], when a friendly [SEKHETAR ROBOTS] unit within 12" of a friendly [THOUSAND SONS PSYKER] unit [starts an action].',
-          target: "That [SEKHETAR ROBOTS] unit.",
-          effect: "That action does not prevent your unit from being [eligible to shoot].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17516268371234611186C8DB7783FF703586F315D6FC99BDFD45E125CF3F.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Sekhetar Cohort"
-          ],
-          detachment_full: "Thousand Sons Sekhetar Cohort"
-        },
-        {
           name: "Warpflame Gargoyles",
           detachment: "Warpforged Cabal",
           faction: "Thousand Sons",
@@ -35554,25 +36970,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Thousand Sons Warpforged Cabal"
         },
         {
-          name: "Catalytic Stimulus",
-          detachment: "Court of the Phoenician",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has [shot].",
-          target: "One [EMPEROR\u2019S CHILDREN] unit from your army that lost one or more wounds as a result of those attacks.",
-          effect: 'Your unit can make a [surge move] of up to D6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc176415626229385240024EBCF86B3D8BB46F41F238D3A349645FA7DBD29C.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Court of the Phoenician"
-          ],
-          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
-        },
-        {
           name: "Terrifying Spectacle",
           detachment: "Peerless Bladesmen",
           faction: "Emperor\u2019s Children",
@@ -35590,25 +36987,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Emperor\u2019s Children Peerless Bladesmen"
           ],
           detachment_full: "Emperor\u2019s Children Peerless Bladesmen"
-        },
-        {
-          name: "Malicious Surge",
-          detachment: "Nightmare Hunt",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase].",
-          target: "One [HERETIC ASTARTES INFANTRY] unit from your army.",
-          effect: "Until the end of the phase, your unit is eligible to [declare a charge] in a turn in which it [Advanced].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17925482184947093346EEC3B64E9EEF9AE0B6A60A42122F9577D03F00F8.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Nightmare Hunt"
-          ],
-          detachment_full: "Chaos Space Marines Nightmare Hunt"
         },
         {
           name: "Chosen For Glory",
@@ -35723,25 +37101,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "World Eaters Berzerker Warband"
           ],
           detachment_full: "World Eaters Berzerker Warband"
-        },
-        {
-          name: "Pitiless Focus",
-          detachment: "Bastions of Tyranny",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [KNIGHT TYRANT] unit is selected to make a [fall-back move].",
-          target: "That KNIGHT TYRANT unit.",
-          effect: "That move does not prevent your unit from being [eligible to shoot].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc181644774548380099856DC4D4034BB8E62CB38E55383D685F0B5D32418D.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Bastions of Tyranny"
-          ],
-          detachment_full: "Chaos Knights Bastions of Tyranny"
         },
         {
           name: "Ficklefire",
@@ -35972,25 +37331,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Carnival of Excess"
         },
         {
-          name: "Scorn The Witch",
-          detachment: "Vessels of Wrath",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) suffers a [mortal wound].",
-          target: "That [WORLD EATERS CHARACTER] unit.",
-          effect: "Your unit has [Feel No Pain 4+] against [mortal wounds].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc95266077109546800758EABF147A640E112FCFCFCDFD40B76FB8C75BDEA.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Vessels of Wrath"
-          ],
-          detachment_full: "World Eaters Vessels of Wrath"
-        },
-        {
           name: "Glut Of Souls",
           detachment: "Soulforged Warpack",
           faction: "Chaos Space Marines",
@@ -36084,25 +37424,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Knights Infernal Lance"
           ],
           detachment_full: "Chaos Knights Infernal Lance"
-        },
-        {
-          name: "Horrific Incursion",
-          detachment: "Nightmare Hunt",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase].",
-          target: "One [HERETIC ASTARTES] unit from your army that arrived from [Reserves] this turn.",
-          effect: 'Select one enemy unit (excluding [MONSTER] and [VEHICLE] units) within 12" of and [visible] to your unit: that unit must take a [Battle-shock test], subtracting 1 from the result.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9778336492388706149812B5CA0D9E560B42AA6016A988A5B83AE674094.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Nightmare Hunt"
-          ],
-          detachment_full: "Chaos Space Marines Nightmare Hunt"
         },
         {
           name: "Crazed Focus",
@@ -36276,25 +37597,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Death Guard Mortarions Hammer"
         },
         {
-          name: "Aggravus Spasms",
-          detachment: "Paragons of Putrescence",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting Phase].",
-          target: "One friendly [DEATH GUARD CHARACTER] unit.",
-          effect: 'Select one [visible] enemy unit within [Contagion Range] of your unit. That enemy unit has +6" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc102365290682809232532894B509E3B114C583C70D48AD23EC9E6D8AC690.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Paragons of Putrescence"
-          ],
-          detachment_full: "Death Guard Paragons of Putrescence"
-        },
-        {
           name: "Screaming Descent",
           detachment: "Dread Talons",
           faction: "Chaos Space Marines",
@@ -36331,44 +37633,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Emperor\u2019s Children Peerless Bladesmen"
           ],
           detachment_full: "Emperor\u2019s Children Peerless Bladesmen"
-        },
-        {
-          name: "Intimidating Reminder",
-          detachment: "Bastions of Tyranny",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [KNIGHT TYRANT] unit has [shot].",
-          target: "That [KNIGHT TYRANT] unit.",
-          effect: "Select one enemy unit [hit by] those attacks. That enemy unit is suppressed until the start of your next [Command phase]: While a unit is suppressed, that unit\u2019s attacks have -1 to [hit rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc103486691200988480462DB4CA04BF12DDA00071D2DA78C8608ED2EBDB3C.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Bastions of Tyranny"
-          ],
-          detachment_full: "Chaos Knights Bastions of Tyranny"
-        },
-        {
-          name: "Incorporeal Entities",
-          detachment: "Warptide",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [LEGIONES DAEMONICA BATTLELINE] unit.",
-          target: "That [LEGIONES DAEMONICA BATTLELINE] unit.",
-          effect: "[Ranged attacks] that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc104000240244806977482529DBDC7785F7D902F664992EAF57B3AEA4FC1A.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Warptide"
-          ],
-          detachment_full: "Chaos Daemons Warptide"
         },
         {
           name: "Horrifying Violence",
@@ -36426,63 +37690,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Space Marines Warpstrike Champions"
           ],
           detachment_full: "Chaos Space Marines Warpstrike Champions"
-        },
-        {
-          name: "Rune-Cursed Stronghold",
-          detachment: "Bastions of Tyranny",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [KNIGHT TYRANT] unit suffers a [mortal wound].",
-          target: "That [KNIGHT TYRANT] unit.",
-          effect: "Your unit has [Feel No Pain 5+] against [mortal wounds].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10725447450528326179A3A43DCC0906C07DF4751AE735911F125E4A3095.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Bastions of Tyranny"
-          ],
-          detachment_full: "Chaos Knights Bastions of Tyranny"
-        },
-        {
-          name: "Apoplectic Clarity",
-          detachment: "Brazen Engines",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [DAEMON VEHICLE] unit is [selected to attack].",
-          target: "That [DAEMON VEHICLE] unit.",
-          effect: "Your unit's attacks can [ignore modifiers] to: BS. WS. [Hit rolls] and [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10760831728319996686E4E74008C19C2C8E3B6CD12B27DF4DA7718388E5.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Brazen Engines"
-          ],
-          detachment_full: "World Eaters Brazen Engines"
-        },
-        {
-          name: "Skirling Magicks",
-          detachment: "Lords of the Warp",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [LEGIONES DAEMONICA CHARACTER TZEENTCH] unit (excluding [MONSTER] units) is [selected to shoot].",
-          target: "That [LEGIONES DAEMONICA CHARACTER TZEENTCH] unit.",
-          effect: "Your unit\u2019s [ranged attacks] have [LETHAL HITS].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1076216183349423499111D4A26354AD80DC9F31CCD52E8BBB7D2CA07891.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Lords of the Warp"
-          ],
-          detachment_full: "Chaos Daemons Lords of the Warp"
         },
         {
           name: "Corrupting Taint",
@@ -36713,25 +37920,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Death Guard Mortarions Hammer"
         },
         {
-          name: "Multitudinous Limbs",
-          detachment: "Ritual of Regeneration",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] unit is selected to make an [advance] / [fall back move].",
-          target: "That [INFANTRY/MOUNTED THOUSAND SONS PSYKER] unit.",
-          effect: "That move does not prevent your unit from being [eligible to start an action].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11481128077410609538B2FC51EF12814AC0C237E2C212F7CD133116944C.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Ritual of Regeneration"
-          ],
-          detachment_full: "Thousand Sons Ritual of Regeneration"
-        },
-        {
           name: "Reactive Disembarkation",
           detachment: "Rapid Evisceration",
           faction: "Emperor\u2019s Children",
@@ -36770,25 +37958,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "World Eaters Possessed Slaughterband"
         },
         {
-          name: "Droning Horror",
-          detachment: "Flyblown Host",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [PLAGUE MARINES] unit is [selected to shoot].",
-          target: "That [PLAGUE MARINES] unit.",
-          effect: "Your unit\u2019s [ranged attacks]: Can re-roll [hit rolls] of 1. That target a unit within half range, can re-roll [wound rolls] of 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1155923316772487321450E761650E8A43539B38561EBFCA769F2A4579EA.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Flyblown Host"
-          ],
-          detachment_full: "Death Guard Flyblown Host"
-        },
-        {
           name: "Plaguesurge",
           detachment: "Virulent Vectorium",
           faction: "Death Guard",
@@ -36825,25 +37994,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Daemons Shadow Legion"
           ],
           detachment_full: "Chaos Daemons Shadow Legion"
-        },
-        {
-          name: "Coursing Thralls",
-          detachment: "Iconoclast Fiefdom",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [DAMNED] unit.",
-          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit is hunted: While a unit is hunted, that unit has +6" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11737768308225165039002423F664AF5021BA97AA9463D8EF3D6F8C55A3.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Iconoclast Fiefdom"
-          ],
-          detachment_full: "Chaos Knights Iconoclast Fiefdom"
         },
         {
           name: "Full-Throttle Assault",
@@ -37188,25 +38338,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "World Eaters Goretrack Onslaught"
         },
         {
-          name: "Wrath Beyond Reason",
-          detachment: "Butchers of Khorne",
-          faction: "World Eaters",
-          type: null,
-          cp: 2,
-          when: "Your opponent\u2019s [Shooting Phase], when an enemy unit targets a friendly [TERMINATOR SQUAD] unit.",
-          target: "That [TERMINATOR SQUAD] unit.",
-          effect: "[Ranged attacks] that target your unit have -1 D until that enemy unit has [attacked].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12968594765772848109E4524985CBF30D21209A2662299A9CC5D36BDCAE.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Butchers of Khorne"
-          ],
-          detachment_full: "World Eaters Butchers of Khorne"
-        },
-        {
           name: "Millennia Of Experience",
           detachment: "Veterans of the Long War",
           faction: "Chaos Space Marines",
@@ -37264,25 +38395,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Daemons Daemonic Incursion"
         },
         {
-          name: "From Beyond The Veil",
-          detachment: "Cavalcade of Chaos",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 2,
-          when: "End of the [Movement phase], from the start of the battle.",
-          target: "One friendly [LEGIONES DAEMONICA MOUNTED] unit in [strategic reserves].",
-          effect: "Your unit can make an [ingress move].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13283716135844473203B08180299B95685C3A3FFED52B5169BE0FEDFA59.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Cavalcade of Chaos"
-          ],
-          detachment_full: "Chaos Daemons Cavalcade of Chaos"
-        },
-        {
           name: "Relentless Grind",
           detachment: "Mortarions Hammer",
           faction: "Death Guard",
@@ -37319,25 +38431,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Daemons Shadow Legion"
           ],
           detachment_full: "Chaos Daemons Shadow Legion"
-        },
-        {
-          name: "Fresh Vectors",
-          detachment: "Contagion Engines",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [CONTAGION ENGINE] unit is [selected to attack].",
-          target: "That [CONTAGION ENGINE] unit.",
-          effect: "Your unit\u2019s attacks can re-roll [wound rolls] of 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc134989811195424610060C155596D1111D3E1517B83C9D2206D4E43354C7.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Contagion Engines"
-          ],
-          detachment_full: "Death Guard Contagion Engines"
         },
         {
           name: "Endless Pursuit Of Violence",
@@ -37473,25 +38566,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Carnival of Excess"
         },
         {
-          name: "Contemptuous Disregard",
-          detachment: "Court of the Phoenician",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase].",
-          target: "One [EMPEROR\u2019S CHILDREN] unit from your army.",
-          effect: "Until the end of the phase, each time an attack targets your unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the [Wound roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1382001948253771682749816F36DC5213499935CF039D24F3FB0FA71469.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Court of the Phoenician"
-          ],
-          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
-        },
-        {
           name: "Unfailingly Obdurate",
           detachment: "Renegade Raiders",
           faction: "Chaos Space Marines",
@@ -37549,63 +38623,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Knights Traitoris Lance"
         },
         {
-          name: "Nauseating Paroxysms",
-          detachment: "Flyblown Host",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Start of the [Fight phase]",
-          target: "One friendly [engaged PLAGUE MARINES] unit.",
-          effect: "Select one enemy unit engaged with your unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1404062051567071954238525AB4ACAA5B306CBF24EDE035AB29589D8A96.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Flyblown Host"
-          ],
-          detachment_full: "Death Guard Flyblown Host"
-        },
-        {
-          name: "Snare Of Fire",
-          detachment: "Devotees of Destruction",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged HAVOCS] unit.',
-          target: "That [HAVOCS] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc141093649886842737425033B7A05CAE6111C36D8DF7CDD4C4A7A4852120.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Devotees of Destruction"
-          ],
-          detachment_full: "Chaos Space Marines Devotees of Destruction"
-        },
-        {
-          name: "Punish The Craven",
-          detachment: "Vessels of Wrath",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when a unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [WORLD EATERS CHARACTER] unit.",
-          target: "That [WORLD EATERS CHARACTER] unit.",
-          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the [desperate escape] mode. If that enemy unit is [battle-shocked], -1 from those [hazard rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc141507523044756998217FA132CCF05B7817CFD42ADE5351033441FAE22F.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Vessels of Wrath"
-          ],
-          detachment_full: "World Eaters Vessels of Wrath"
-        },
-        {
           name: "Rot And Renewal",
           detachment: "Plague Legion",
           faction: "Chaos Daemons",
@@ -37623,25 +38640,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Daemons Plague Legion"
           ],
           detachment_full: "Chaos Daemons Plague Legion"
-        },
-        {
-          name: "Fleshy Curse",
-          detachment: "Cabal of Chaos",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [HERETIC ASTARTES PSYKER] unit.",
-          effect: 'Select one [visible] enemy unit within 12" of your unit. Roll one D6: On a 1, that enemy unit suffers 1 [mortal wound]. On a 2-4, that enemy unit suffers D3 mortal wounds. On a 5-6, that enemy unit suffers 2D3 mortal wounds. These mortal wounds are inflicted by a [psychic attack].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1417981155940439917856B775376466B24741611264FA5612779989AF45.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Cabal of Chaos"
-          ],
-          detachment_full: "Chaos Space Marines Cabal of Chaos"
         },
         {
           name: "Death\u2019S Heads",
@@ -37758,44 +38756,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Slaaneshs Chosen"
         },
         {
-          name: "Mutagenic Magicks",
-          detachment: "Ritual of Regeneration",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "Start of the [Fight phase].",
-          target: "One friendly [engaged THOUSAND SONS PSYKER] unit.",
-          effect: "Start of the Fight phase. One friendly engaged Thousand Sons Psyker unit. Select one enemy unit engaged with your unit. Roll six D6: For each 4+, that enemy unit suffers 1 [mortal wound].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14517937934608509499E2C9265872DBC21CAFFEF455ED1A7C260D9BB572.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Ritual of Regeneration"
-          ],
-          detachment_full: "Thousand Sons Ritual of Regeneration"
-        },
-        {
-          name: "Close-Quarters Excruciation",
-          detachment: "Court of the Phoenician",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [EMPEROR\u2019S CHILDREN] unit from your army that has not been selected to shoot this phase.",
-          effect: 'Until the end of the phase, each time an [EMPEROR\u2019S CHILDREN] model in your unit makes an attack that targets an eligible unit within 12", improve the Strength and Armour Penetration characteristics of that attack by 1.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1455703807496323480175258EFE1973521A9C458E38F4858C3DF6C3F023.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Court of the Phoenician"
-          ],
-          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
-        },
-        {
           name: "Draught Of Terror",
           detachment: "Daemonic Incursion",
           faction: "Chaos Daemons",
@@ -37851,44 +38811,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Space Marines Fellhammer Siege-host"
           ],
           detachment_full: "Chaos Space Marines Fellhammer Siege-host"
-        },
-        {
-          name: "Soulseeing",
-          detachment: "Warptide",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [LEGIONES DAEMONICA BATTLELINE] unit.",
-          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has +6" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14826053679489715263FBD1A7DCBAA99CD0F1B06068BD6979DA6A64262E.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Warptide"
-          ],
-          detachment_full: "Chaos Daemons Warptide"
-        },
-        {
-          name: "Eye Of The Swarm",
-          detachment: "Flyblown Host",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [PLAGUE MARINES] unit is [selected to shoot].",
-          target: "That [PLAGUE MARINES] unit.",
-          effect: "Your unit\u2019s [ranged attacks] have [CLOSE-QUARTERS].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14878257179338350360854A2EFDD0D1971DCCC310CFD005BE0D4D570B41.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Flyblown Host"
-          ],
-          detachment_full: "Death Guard Flyblown Host"
         },
         {
           name: "Spiteful Demise",
@@ -37986,25 +38908,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Emperor\u2019s Children Slaaneshs Chosen"
         },
         {
-          name: "Delight In Agony",
-          detachment: "Elegant Brutes",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [EMPEROR\u2019S CHILDREN TERMINATOR] unit.",
-          target: "That [EMPEROR\u2019S CHILDREN TERMINATOR] unit.",
-          effect: "Attacks that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc152447971489358106398AD39B0D828A609F9D28EB7FC93F317E96A2BBE7.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Elegant Brutes"
-          ],
-          detachment_full: "Emperor\u2019s Children Elegant Brutes"
-        },
-        {
           name: "Mireslick",
           detachment: "Tallyband Summoners",
           faction: "Death Guard",
@@ -38043,63 +38946,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Daemons Plague Legion"
         },
         {
-          name: "Inescapable Manifestations",
-          detachment: "Cavalcade of Chaos",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when a unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [LEGIONES DAEMONICA MOUNTED] unit.",
-          target: "That [LEGIONES DAEMONICA MOUNTED] unit.",
-          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the [desperate escape mode]. If that enemy unit is [battle-shocked], -1 from those [hazard rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1540300593331079366925FC03BE0B33F26A07226B002DEFAD1FC8FADC89.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Cavalcade of Chaos"
-          ],
-          detachment_full: "Chaos Daemons Cavalcade of Chaos"
-        },
-        {
-          name: "Relentless Rebirth",
-          detachment: "Ritual of Regeneration",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] unit suffers a [mortal wound].",
-          target: "That [INFANTRY/MOUNTED THOUSAND SONS PSYKER] unit.",
-          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15446479519623323896FC71D8CE37694C8C695773064EB6A41F83BBE128.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Ritual of Regeneration"
-          ],
-          detachment_full: "Thousand Sons Ritual of Regeneration"
-        },
-        {
-          name: "Bilious Blessing",
-          detachment: "Lords of the Warp",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [LEGIONES DAEMONICA CHARACTER NURGLE] unit (excluding [MONSTER] units).",
-          effect: 'Select one [visible] enemy unit within 8" of your unit and roll seven D6: For each 4+, that enemy unit suffers 1 [mortal wound]',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc155260391321271420126FAA0494727A1BAF568F25464CD85B26A223A5E4.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Lords of the Warp"
-          ],
-          detachment_full: "Chaos Daemons Lords of the Warp"
-        },
-        {
           name: "Opportunistic Raiders",
           detachment: "Renegade Raiders",
           faction: "Chaos Space Marines",
@@ -38117,25 +38963,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Space Marines Renegade Raiders"
           ],
           detachment_full: "Chaos Space Marines Renegade Raiders"
-        },
-        {
-          name: "Daemonic Infestation",
-          detachment: "Warptide",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [LEGIONES DAEMONICA BATTLELINE] unit (excluding [PINK HORRORS] units).",
-          effect: "Your unit [heals] 3 wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15631101425006566994BDF042AF9A7D7925B8D12BF9A606BD221C023566.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Warptide"
-          ],
-          detachment_full: "Chaos Daemons Warptide"
         },
         {
           name: "Gift Of Change",
@@ -38214,44 +39041,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Death Guard Death Lords Chosen"
         },
         {
-          name: "Relentless Terror",
-          detachment: "Nightmare Hunt",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], just after a [HERETIC ASTARTES INFANTRY] unit from your army [Falls Back].",
-          target: "That [HERETIC ASTARTES] unit.",
-          effect: "Until the end of the turn, your unit is eligible to [shoot] and [declare a charge] in a turn in which it Fell Back.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1582868611567549399830A7DEFDF3B8FCA2A03F44D05B89FDF009B487DF.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Nightmare Hunt"
-          ],
-          detachment_full: "Chaos Space Marines Nightmare Hunt"
-        },
-        {
-          name: "Call To Murder",
-          detachment: "Lords of the Warp",
-          faction: "Chaos Daemons",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [LEGIONES DAEMONICA KHORNE CHARACTER] unit (excluding [MONSTER] units) that made a [charge move] this turn is [selected to fight].",
-          target: "That [LEGIONES DAEMONICA CHARACTER KHORNE] unit.",
-          effect: "Your unit\u2019s [melee attacks] have +1 A.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc158352985795832947748E4DE82349D7B7DB77E2CA2950C658A11ACAAE5B.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Daemons",
-            "Chaos Daemons Lords of the Warp"
-          ],
-          detachment_full: "Chaos Daemons Lords of the Warp"
-        },
-        {
           name: "Refusal To Be Outdone",
           detachment: "Slaaneshs Chosen",
           faction: "Emperor\u2019s Children",
@@ -38288,25 +39077,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "World Eaters Berzerker Warband"
           ],
           detachment_full: "World Eaters Berzerker Warband"
-        },
-        {
-          name: "Single-Minded Strike",
-          detachment: "Spectacle of Slaughter",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase], when a friendly [FLAWLESS BLADES] unit starts a [charge move].",
-          target: "That [FLAWLESS BLADES] unit.",
-          effect: "Your unit can move through models (excluding [MONSTER/VEHICLE] models).",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15958573423399034022842038AFA829C9748AA259A6B8CB4114529341C3.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Spectacle of Slaughter"
-          ],
-          detachment_full: "Emperor\u2019s Children Spectacle of Slaughter"
         },
         {
           name: "Gore_Hungry Onslaught",
@@ -38364,44 +39134,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Thousand Sons Grand Coven"
           ],
           detachment_full: "Thousand Sons Grand Coven"
-        },
-        {
-          name: "Aspire To Infamy",
-          detachment: "Vessels of Wrath",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) is [selected to fight].",
-          target: "That [WORLD EATERS CHARACTER] unit.",
-          effect: "Your unit's [CHARACTER] models\u2019 [melee attacks] have: +1 A. +2 8S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16206332125503802858A8F3E18DA4286A18F97AB5C3847AF2D62466D913.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Vessels of Wrath"
-          ],
-          detachment_full: "World Eaters Vessels of Wrath"
-        },
-        {
-          name: "Simultaneous Contamination",
-          detachment: "Paragons of Putrescence",
-          faction: "Death Guard",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [DEATH GUARD CHARACTER] unit [starts an action].",
-          target: "That [DEATH GUARD CHARACTER] unit.",
-          effect: "That action does not prevent your unit from being [eligible to shoot].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16284955705243697336C0DDB81F69A121A7BA5DC3D670BF8AB14F14F811.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Death Guard",
-            "Death Guard Paragons of Putrescence"
-          ],
-          detachment_full: "Death Guard Paragons of Putrescence"
         },
         {
           name: "Warding Hex",
@@ -38632,25 +39364,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "World Eaters Goretrack Onslaught"
         },
         {
-          name: "Wreathed In Warpflame",
-          detachment: "Cabal of Chaos",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [HERETIC ASTARTES PSYKER] unit is [selected to shoot].",
-          target: "That [HERETIC ASTARTES PSYKER] unit.",
-          effect: "Your unit\u2019s [ranged attacks] have [IGNORES COVER].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16982872925640429276032F86627045706A732EBE529954EBADD90762E3.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Cabal of Chaos"
-          ],
-          detachment_full: "Chaos Space Marines Cabal of Chaos"
-        },
-        {
           name: "Kaleidoscopic Tempest",
           detachment: "Hexwarp Thrallband",
           faction: "Thousand Sons",
@@ -38668,25 +39381,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Thousand Sons Hexwarp Thrallband"
           ],
           detachment_full: "Thousand Sons Hexwarp Thrallband"
-        },
-        {
-          name: "Warp Fields",
-          detachment: "Sekhetar Cohort",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [SEKHETAR ROBOTS] unit within 12" of a friendly [THOUSAND SONS PSYKER] unit.',
-          target: "That [SEKHETAR ROBOTS] unit.",
-          effect: "[Ranged attacks] that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc170185057775027460897360A79B732B54659F35D81C16A159196C4AA7C4.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Sekhetar Cohort"
-          ],
-          detachment_full: "Thousand Sons Sekhetar Cohort"
         },
         {
           name: "Blessings Of Filth",
@@ -38744,63 +39438,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Knights Houndpack Lance"
           ],
           detachment_full: "Chaos Knights Houndpack Lance"
-        },
-        {
-          name: "Possessive Mania",
-          detachment: "Frenzied Host",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit within range of an [objective].",
-          target: "That [EMPEROR\u2019S CHILDREN BATTLELINE] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has [attacked].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1726712583689854765316015C2BD7A1C6B25A4E7B91856F549DB3525486.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Frenzied Host"
-          ],
-          detachment_full: "Emperor\u2019s Children Frenzied Host"
-        },
-        {
-          name: "Focused Ferocity",
-          detachment: "Butchers of Khorne",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [TERMINATOR SQUAD] unit is [selected to fight].",
-          target: "That [TERMINATOR SQUAD] unit.",
-          effect: "Your unit\u2019s [melee attacks] have +1 A.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17315271447469263928711F312EC82D63355214F1A1D118D3181E0F025B.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Butchers of Khorne"
-          ],
-          detachment_full: "World Eaters Butchers of Khorne"
-        },
-        {
-          name: "Dark Sacrifice",
-          detachment: "Iconoclast Fiefdom",
-          faction: "Chaos Knights",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: 'One friendly [DAMNED] unit (excluding [ACCURSED CULTISTS] units) within 9" of a friendly [CHAOS KNIGHTS] model.',
-          effect: 'Select one [CHAOS KNIGHTS] model within 9" of your unit and roll D3+3: Your [DAMNED] unit suffers that number of [mortal wounds]. That [CHAOS KNIGHTS] model [heals] that number of wounds.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1747173505364226760726D7BC082C6B14178B15B7665343756D7B40CCB2.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Knights",
-            "Chaos Knights Iconoclast Fiefdom"
-          ],
-          detachment_full: "Chaos Knights Iconoclast Fiefdom"
         },
         {
           name: "Persistent Pests",
@@ -38972,44 +39609,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Space Marines Veterans of the Long War"
           ],
           detachment_full: "Chaos Space Marines Veterans of the Long War"
-        },
-        {
-          name: "Infernal Vigour",
-          detachment: "Cabal of Chaos",
-          faction: "Chaos Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [HERETIC ASTARTES PSYKER] / [DAEMON] unit (excluding [KHORNE] units).",
-          effect: "Your unit [heals] D3+1 wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc18070423396934991861D7F9A590941281C962A97DE1891552355A98642A.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Chaos Space Marines",
-            "Chaos Space Marines Cabal of Chaos"
-          ],
-          detachment_full: "Chaos Space Marines Cabal of Chaos"
-        },
-        {
-          name: "Warp Plunge",
-          detachment: "Elegant Brutes",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged EMPEROR\u2019S CHILDREN TERMINATOR] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1811218032761585203585D228AE5B2A36D0285DDABDFE2E5ACBFD817123.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Elegant Brutes"
-          ],
-          detachment_full: "Emperor\u2019s Children Elegant Brutes"
         },
         {
           name: "Diabolic Regeneration",
@@ -39354,25 +39953,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Valourstrike Lance"
         },
         {
-          name: "Arcane Venting",
-          detachment: "Sekhetar Cohort",
-          faction: "Thousand Sons",
-          type: null,
-          cp: 1,
-          when: "End of your [Movement phase].",
-          target: "One friendly [SEKHETAR ROBOTS] unit.",
-          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9646017103508640804D40711CD237DDA6F50781793BE86E595067320A4.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Thousand Sons",
-            "Thousand Sons Sekhetar Cohort"
-          ],
-          detachment_full: "Thousand Sons Sekhetar Cohort"
-        },
-        {
           name: "Aggressive Disembarkation",
           detachment: "Goretrack Onslaught",
           faction: "World Eaters",
@@ -39411,25 +39991,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Chaos Space Marines Fellhammer Siege-host"
         },
         {
-          name: "Euphoric Inspiration",
-          detachment: "Court of the Phoenician",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase].",
-          target: "One [EMPEROR\u2019S CHILDREN DAEMON] unit from your army.",
-          effect: 'Until the end of the phase, you can re-roll [Charge rolls] for friendly [EMPEROR\u2019S CHILDREN] units within 6" of your unit.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc98259931268962141698E5CEA1A6CB6CF7CA809E6F2BB4FE8DFFB186A40.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Court of the Phoenician"
-          ],
-          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
-        },
-        {
           name: "Skulls Beget Blood",
           detachment: "Blood Legion",
           faction: "Chaos Daemons",
@@ -39447,25 +40008,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Daemons Blood Legion"
           ],
           detachment_full: "Chaos Daemons Blood Legion"
-        },
-        {
-          name: "Prideful Superiority",
-          detachment: "Court of the Phoenician",
-          faction: "Emperor\u2019s Children",
-          type: null,
-          cp: 2,
-          when: "[Fight phase].",
-          target: "One [EMPEROR\u2019S CHILDREN] unit from your army that has not been selected to fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a [CHARACTER] unit, you can re-roll the [Hit roll] and you can re-roll the [Wound roll].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc98909100416732532406FCB57767435A9605B44CA13B46F77ECEE681A2C.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "Emperor\u2019s Children",
-            "Emperor\u2019s Children Court of the Phoenician"
-          ],
-          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
         },
         {
           name: "Full Tilt",
@@ -39504,38 +40046,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Chaos Space Marines Pactbound Zealots"
           ],
           detachment_full: "Chaos Space Marines Pactbound Zealots"
-        },
-        {
-          name: "A Trophy For The Throne",
-          detachment: "Butchers of Khorne",
-          faction: "World Eaters",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [TERMINATOR SQUAD] unit is [selected to fight].",
-          target: "That [TERMINATOR SQUAD] unit.",
-          effect: "Your unit\u2019s attacks that target a [MONSTER/VEHICLE] unit have +1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc99529036401847617038AEB9B4E7B521E9EDE8EE4D5C6C58F083DA669EB.png",
-          group: [
-            "Detachments and Stratagems",
-            "Chaos",
-            "World Eaters",
-            "World Eaters Butchers of Khorne"
-          ],
-          detachment_full: "World Eaters Butchers of Khorne"
-        },
-        {
-          name: "Duty Unto Death",
-          detachment: "Inner Circle Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when an enemy unit targets a friendly [DEATHWING] unit.",
-          target: "That [DEATHWING] unit.",
-          effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6, with +1 to that roll if your unit is [engaged] with an enemy unit within range of your [vowed objective]: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10057383477390463576E7784602200973B293009804874FCE2F5104066C.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
         },
         {
           name: "Shattering Salvo",
@@ -39668,19 +40178,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adepta Sororitas Champions of Faith"
         },
         {
-          name: "Forged In Fire",
-          detachment: "Forgefathers Seekers",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [engaged ADEPTUS ASTARTES] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s [Torrent] weapons: Do not have [Blast]. Have [Close-Quarters]. Have +1 A.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10605928911178207214E6BAD509C0FA58184FB902127141F0794671604D.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
-        },
-        {
           name: "Relentless Assault",
           detachment: "Liberator Assault Group",
           faction: "Space Marines",
@@ -39733,19 +40230,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Eradication Cohort"
         },
         {
-          name: "Insensate Rampage",
-          detachment: "Rage-cursed Onslaught",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [DEATH COMPANY] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, models in your unit have the [Feel No Pain 5+] ability.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc106886880211819231347026F5823D223FDF2A8821CE87C66CA349ECDCE0.png",
-          detachment_full: "Space Marines Rage-cursed Onslaught"
-        },
-        {
           name: "Shock Bombardment",
           detachment: "Bastion Task Force",
           faction: "Space Marines",
@@ -39757,19 +40241,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc107002682807551904350693B0284082A57D7A84F14274E32C43432F4286.png",
           detachment_full: "Space Marines Bastion Task Force"
-        },
-        {
-          name: "Kraken Rounds",
-          detachment: "Black Spear Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
-          target: "That [KILL TEAM] unit.",
-          effect: 'Your unit\u2019s ranged attacks: Have +6" R. Have +1 S.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10719576027262446617289C4C6ACC7E9976C51744F493E84CE243AF7062.png",
-          detachment_full: "Space Marines Black Spear Task Force"
         },
         {
           name: "Vox-Relay",
@@ -39837,19 +40308,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Godhammer Assault Force"
         },
         {
-          name: "Murderous Fusillade",
-          detachment: "Shadowmark Talon",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit that made an [ingress move] this turn is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Your unit's ranged attacks have: +1 BS. +1 AP.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10993138849158954794A2F9851025C520EC125DC15F67D612E6A98C00FC.png",
-          detachment_full: "Space Marines Shadowmark Talon"
-        },
-        {
           name: "Marching Ever On",
           detachment: "Reclamation Force",
           faction: "Space Marines",
@@ -39889,19 +40347,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Saga of the Bold"
         },
         {
-          name: "Wind-Swift Evasion",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of the [Fight phase].",
-          target: "One friendly [ADEPTUS ASTARTES MOUNTED] unit that was [eligible to fight] this phase.",
-          effect: "If your unit is [unengaged], your unit can make a [normal move]. Or: If your unit is engaged, your unit can make a [fall-back move].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11085140658049639590565A9DDA73C09A195DBB3314192E6C1E212F401D.png",
-          detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
           name: "Light Of The Emperor",
           detachment: "Army of Faith",
           faction: "Adepta Sororitas",
@@ -39928,19 +40373,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Recon Element"
         },
         {
-          name: "Rage-Fuelled Response",
-          detachment: "Wrath of the Doomed",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [unengaged DEATH COMPANY] unit has shot.",
-          target: "That [DEATH COMPANY] unit.",
-          effect: 'Your unit can make a [surge move] of up to D6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11194612875356669492FB9242095696D800DC5A989912C0A6E4D6E98B25.png",
-          detachment_full: "Space Marines Wrath of the Doomed"
-        },
-        {
           name: "Dragonfire Rounds",
           detachment: "Ordo Xenos Alien Hunters",
           faction: "Imperial Agents",
@@ -39952,32 +40384,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: "You cannot select any units that have already been targeted with either the Kraken Rounds or Hellfire Rounds Stratagems this phase.",
           file: "httpssteamusercontentaakamaihdnetugc11199217495758126166863B5888D861120AD6F60F22B0CE871A15076C82.png",
           detachment_full: "Imperial Agents Ordo Xenos Alien Hunters"
-        },
-        {
-          name: "Mortis Snares",
-          detachment: "Phobos Shadow Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your [Movement phase].",
-          target: "One friendly [unengaged PHOBOS] / [SCOUT SQUAD] unit.",
-          effect: "If your unit is [controlling] an [objective], that objective is snared. While an objective is snared, when an enemy unit ends a move within range of that objective, roll one D6: On a 2+, that enemy unit suffers D6 [mortal wounds]. That objective is no longer snared.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc112130188269945476580E52D9822E2EAA6C8E9FB3995796BA493FC7CADB.png",
-          detachment_full: "Space Marines Phobos Shadow Force"
-        },
-        {
-          name: "Inspirational Battle Canticles",
-          detachment: "Chorus of Condemnation",
-          faction: "Adepta Sororitas",
-          type: null,
-          cp: 1,
-          when: "Start of the [Command phase].",
-          target: "One friendly [ADEPTA SORORITAS INFANTRY FLY] unit or one friendly [EXORCIST] unit.",
-          effect: 'Select one friendly [battle-shocked ADEPTA SORORITAS] unit within 6" of your unit. That unit is no longer battle-shocked.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1122119267098927859953B48E41B09B476B425E0E4D5D9D42EA851FB04D.png",
-          detachment_full: "Adepta Sororitas Chorus of Condemnation"
         },
         {
           name: "Blazing Ire",
@@ -40045,19 +40451,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Lords of the Forge"
         },
         {
-          name: "Ultramarian Adaptivity",
-          detachment: "Blade of Ultramar",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit.",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc113788054210126826852AF46A97AE1411925C0A6B384C289E5B62E697C0.png",
-          detachment_full: "Space Marines Blade of Ultramar"
-        },
-        {
           name: "Martial Mastery",
           detachment: "Inner Circle Task Force",
           faction: "Space Marines",
@@ -40069,58 +40462,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc11424799127261631103C8A116CE339CD7DD771C4372F95451A0ABB80221.png",
           detachment_full: "Space Marines Inner Circle Task Force"
-        },
-        {
-          name: "Domination Fire",
-          detachment: "Tactical Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit has shot.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Select one enemy unit hit by those attacks. That enemy unit is suppressed until the start of your next turn: While a unit is suppressed, that unit\u2019s attacks have -1 to [hit rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11504195780580544306FB5BAC71B8EE9A6E15765FB5D3122E22B4CB0921.png",
-          detachment_full: "Space Marines Tactical Brethren"
-        },
-        {
-          name: "Fenrisian Ferocity",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement] / [Charge phase], when a friendly [ADEPTUS ASTARTES MOUNTED] / [WALKER] unit is [selected to move] or [declares a charge].",
-          target: "That [ADEPTUS ASTARTES MOUNTED] / [WALKER] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc115484104402887135504EB4BC5A8C10D3EF5852E3A75BEADB3D0DB7E897.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
-        },
-        {
-          name: "Hunter'S Instincts",
-          detachment: "Spearpoint Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] / [SPEEDER] unit.',
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] / [SPEEDER] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1158197266398603033123B67D111E364353E9D7EE78AD0C914CC64AEC58.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
-        },
-        {
-          name: "Fangs Of The Pack",
-          detachment: "Legends of Saga and Song",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES TERMINATOR] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES TERMINATOR] unit.",
-          effect: "Your unit\u2019s melee attacks have [PRECISION].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11595952081280342396A33FEE2A63F18B956D3B5AD1783AD4957EE456F1.png",
-          detachment_full: "Space Marines Legends of Saga and Song"
         },
         {
           name: "Witch Hunters",
@@ -40162,32 +40503,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Company of Hunters"
         },
         {
-          name: "Grimnar'S Command",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit (excluding [MONSTER] / [VEHICLE] units).",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc117254491230396872335629D010E1A80252327178115AC02F4DB2B2FE6A.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
-        },
-        {
-          name: "Armoured Impact",
-          detachment: "Gravis Linebreaker Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase], when a friendly [GRAVIS] unit ends a [charge move].",
-          target: "That [GRAVIS] unit.",
-          effect: "When your unit ends a charge move, you can select one enemy unit [engaged] with your unit. If you do, roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc117406622030875019830D12BE4D9B03A8F9906FEEBBABEDDBECF4065909.png",
-          detachment_full: "Space Marines Gravis Linebreaker Force"
-        },
-        {
           name: "Furious Dedication",
           detachment: "Reclamation Force",
           faction: "Space Marines",
@@ -40199,19 +40514,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: "You cannot use this Stratagem more than once per turn.",
           file: "httpssteamusercontentaakamaihdnetugc117559498980089513344E1E114F4B91E7F41144FF6AA43174342F28DB07.png",
           detachment_full: "Space Marines Reclamation Force"
-        },
-        {
-          name: "Courage And Honour!",
-          detachment: "Blade of Ultramar",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s melee attacks have [Lance].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1177693867037789756517C5DCB406D0EDF99BB2EE7DD40AF7461553E82B.png",
-          detachment_full: "Space Marines Blade of Ultramar"
         },
         {
           name: "Heroic Resolve",
@@ -40253,19 +40555,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adepta Sororitas Champions of Faith"
         },
         {
-          name: "Judgement Of The Golden Host",
-          detachment: "Encarmine Speartip",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase], when a friendly [SANGUINARY GUARD] unit form your army ends a [charge move].",
-          target: "That [SANGUINARY GUARD] unit.",
-          effect: "Select one enemy unit [engaged] with your unit. Roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc119067942786269810100B4602581D8EEF516161DB1D87F845F65CE13697.png",
-          detachment_full: "Space Marines Encarmine Speartip"
-        },
-        {
           name: "Rapid Dispersal",
           detachment: "Mechanised Assault",
           faction: "Astra Militarum",
@@ -40279,45 +40568,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Mechanised Assault"
         },
         {
-          name: "Might Of Angels",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s melee attacks have [Lance].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc120542643488301137750949712EA4030DF5CF9FCE8CD26E8A3B8A40484A.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
-          name: "Transhuman Reactions",
-          detachment: "Phobos Shock Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged PHOBOS] unit.',
-          target: "That [PHOBOS] unit.",
-          effect: 'Your unit can make a [normal move] of: Up to D6". Or: If the [tactical doctrine] is active for your unit, up to 6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12064558167232637485F6685BDEFB57FE53A6D86999D2F72018B3F620B1.png",
-          detachment_full: "Space Marines Phobos Shock Force"
-        },
-        {
-          name: "Priority Strike",
-          detachment: "Ceramite Sentinels",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: "Your unit\u2019s attacks that target a [MONSTER] / [VEHICLE] unit, have +1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12091835698013725234FD26A52EB468A5C98101B8C564F3E835385A07AE.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
-        },
-        {
           name: "Combat Manifestation",
           detachment: "Brotherhood Strike",
           faction: "Grey Knights",
@@ -40329,19 +40579,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc12107786255989812171C5B37601D47D7740F022A3F58CA5461F3477EC44.png",
           detachment_full: "Grey Knights Brotherhood Strike"
-        },
-        {
-          name: "Flawless Riders",
-          detachment: "Spearpoint Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement] / [Charge phase], when a friendly [ADEPTUS ASTARTES MOUNTED] unit is [selected to move] or [declares a charge].",
-          target: "That [ADEPTUS ASTARTES MOUNTED] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12125801443361391132FE75E220928F3512A6BBB5121B75AB133BE05C90.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
         },
         {
           name: "Redirected Strike",
@@ -40368,19 +40605,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc121894659299660932953EABFEF4D6478D12C58758DEA847B00505461076.png",
           detachment_full: "Space Marines Saga of the Beastslayer"
-        },
-        {
-          name: "Lay Low The Tyrants",
-          detachment: "Shadowmark Talon",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES INFANTRY].",
-          effect: "Your unit\u2019s melee attacks have [Precision].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc122349079585030568230E48264FBB29502AF207AAC8A340A6C812153502.png",
-          detachment_full: "Space Marines Shadowmark Talon"
         },
         {
           name: "Shock Assault",
@@ -40526,19 +40750,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Rad-Zone Corps"
         },
         {
-          name: "Fangs Of The Pack",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: "Your unit\u2019s melee attacks have [Precision].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1286438418184687282079646B4A6510DC8464FB53C9ADB9287D4BB9ACDA.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
-        },
-        {
           name: "Inspired Command",
           detachment: "Combined Arms",
           faction: "Astra Militarum",
@@ -40550,19 +40761,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc12906400271333883944CA124FF61C4CAF410EEE29F76974FFBF70104C65.png",
           detachment_full: "Astra Militarum Combined Arms"
-        },
-        {
-          name: "Wages Of Cowardice",
-          detachment: "Interrogation Conclave",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when an enemy unit that was [engaged] with a friendly [CHAPLAIN] unit ends a [fall-back move], if that [CHAPLAIN] unit is [unengaged].",
-          target: "That [CHAPLAIN] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc129286498073507047958CCF67C111483E1D449063D625E64CCF1188844E.png",
-          detachment_full: "Space Marines Interrogation Conclave"
         },
         {
           name: "Unstoppable Advance",
@@ -40578,19 +40776,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Custodes Might of the Moritoi"
         },
         {
-          name: "Point-Blank Brutality",
-          detachment: "Tacticus Firestorm Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [engaged TACTICUS] unit is [selected to shoot].",
-          target: "That [TACTICUS] unit.",
-          effect: "Your unit's ranged attacks (excluding [Blast] attacks) have: [Close-Quarters]. [Ignores Cover].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12986862162390419927ACDF6D11490B2C145C117D38959A05718215748E.png",
-          detachment_full: "Space Marines Tacticus Firestorm Force"
-        },
-        {
           name: "Hallowed Beacon",
           detachment: "Warpbane Task Force",
           faction: "Grey Knights",
@@ -40602,19 +40787,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1303495505257630927346A6A1B8EC5DB27B08AFEBCFDBEFBBDC8DAB107A.png",
           detachment_full: "Grey Knights Warpbane Task Force"
-        },
-        {
-          name: "Strike Now For Glory",
-          detachment: "Angelic Inheritors",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit's ranged attacks have [SUSTAINED HITS 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13043336059940721271A62E68524801EF42EEE5CA91972D21CB5ABA64E5.png",
-          detachment_full: "Space Marines Angelic Inheritors"
         },
         {
           name: "Knights Of Iron",
@@ -40654,19 +40826,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc13117493071530835879EEC3EA345D451E4CD0E060E03DA4CC9B84C61B62.png",
           detachment_full: "Imperial Knights Questor Forgepact"
-        },
-        {
-          name: "Blazing Earth",
-          detachment: "Forgefathers Seekers",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Start of your opponent\u2019s [Charge phase].",
-          target: "One friendly [unengaged ADEPTUS ASTARTES] unit equipped with one or more [Torrent] / [Melta] weapons.",
-          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has -1 to [charge rolls].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc131200374369928099097699551E339F808FAF4FE20A7D687DCAB8B5DCBD.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
         },
         {
           name: "Duty Unending",
@@ -40734,19 +40893,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Cohort Acquisitus"
         },
         {
-          name: "Sudden Onslaught",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit is selected to make an [advance move].",
-          target: "That [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
-          effect: "Your unit can change its [advance rolls] to a 6.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13279707789391538135154865C71CE8CE7565E30ADD41E24C9ABF600207.png",
-          detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
           name: "Stirred To Action",
           detachment: "Abhuman Auxiliaries",
           faction: "Astra Militarum",
@@ -40758,32 +40904,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1331677732515091382811EE2E77DA5EEEEB91D5AE4C60F8EEC8CF63B9A7.png",
           detachment_full: "Astra Militarum Abhuman Auxiliaries"
-        },
-        {
-          name: "A Worthy Death",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13368288164392318577469AAB8B414DA89FF4EF33576AB129AB6E27BEA7.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
-          name: "Aggressive Disembarkation",
-          detachment: "Gauntlet Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [ADEPTUS ASTARTES] unit [embarked] within a [TRANSPORT] is [selected to move].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "While making that move, each model in your unit can be set up within the set-up distance of that [TRANSPORT]. This allows you to set up your unit within the set-up distance of your [TRANSPORT], instead of wholly within that distance.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13425039515036014029689AC7DC68CA8364237E869358C22A0C93EBEECB.png",
-          detachment_full: "Space Marines Gauntlet Task Force"
         },
         {
           name: "Programmed Withdrawal",
@@ -40864,19 +40984,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Cohort Acquisitus"
         },
         {
-          name: "Inexorable Valour",
-          detachment: "Encarmine Speartip",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when an enemy unit that was [engaged] with a friendly [SANGUINARY GUARD] unit ends a [fall-back move], if that [SANGUINARY GUARD] unit is [unengaged].",
-          target: "That [SANGUINARY GUARD] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc136198234011194174903010D3FF92874C47AA5E68D4FF5F9E5FFD12195B.png",
-          detachment_full: "Space Marines Encarmine Speartip"
-        },
-        {
           name: "Auto_Sense Coordination",
           detachment: "Orbital Assault Force",
           faction: "Space Marines",
@@ -40927,32 +41034,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1374898483526088997856EDAA61BE2C341785953545CA49FB4E1662F61C.png",
           detachment_full: "Imperial Agents Ordo Hereticus Purgation Force"
-        },
-        {
-          name: "Eye Of The Pack",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], or the [Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Your unit\u2019s attacks can re-roll [wound rolls] of 1 and 2.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc137860753141453670905B27F941A533BE495854F53D8DD8E6E2189D150F.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
-        },
-        {
-          name: "Runes Of Claiming",
-          detachment: "Champions of Fenris",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your [Movement phase].",
-          target: "One friendly [ADEPTUS ASTARTES INFANTRY CHARACTER] unit.",
-          effect: "Select one [objective] your unit is controlling. That objective is [secured].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13802334072475197733B98050C59ED0FE5EBBCA7CA1A48F13EA0F22E588.png",
-          detachment_full: "Space Marines Champions of Fenris"
         },
         {
           name: "Thick-Skulled Obdurance",
@@ -41020,19 +41101,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines The Angelic Host"
         },
         {
-          name: "Unflinching Determination",
-          detachment: "Sacred Champions",
-          faction: "Adepta Sororitas",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [CELESTIAN SACRESANTS] unit is selected to make an [advance] / [fall-back move].",
-          target: "That [CELESTIAN SACRESANTS] unit.",
-          effect: "Your unit's ranged attacks have [ASSAULT] until the end of the turn. That move does not prevent your unit from being [eligible to shoot] / [declare a charge].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1403158046415056236924D84FBEBFCF8FB667138D802DFB6952FBCA3BAF.png",
-          detachment_full: "Adepta Sororitas Sacred Champions"
-        },
-        {
           name: "Inspiring Presence",
           detachment: "Saga of the Bold",
           faction: "Space Marines",
@@ -41044,19 +41112,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1406971887108279315424E89148F6F398F5C32218C9DCB901F499ABCAD5.png",
           detachment_full: "Space Marines Saga of the Bold"
-        },
-        {
-          name: "Tactical Mastery",
-          detachment: "Wrath of the Rock",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [DEATHWING] / [RAVENWING] unit.",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc141150944332466595153691C21DFE23286576A3CD378E6C1649DE773CCD.png",
-          detachment_full: "Space Marines Wrath of the Rock"
         },
         {
           name: "Flare Burst",
@@ -41072,19 +41127,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Siege Regiment"
         },
         {
-          name: "Tactical Withdrawal",
-          detachment: "Phobos Shadow Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged PHOBOS] / [SCOUT SQUAD] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14146577166084890574C280C3FC101729C5801654FD53EEC4BB0DA79C28.png",
-          detachment_full: "Space Marines Phobos Shadow Force"
-        },
-        {
           name: "Truesilver Channelling",
           detachment: "Brotherhood Strike",
           faction: "Grey Knights",
@@ -41096,19 +41138,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1417437717929791570007123B02C043D286EC4FB30E1F81CE4C95604B0B.png",
           detachment_full: "Grey Knights Brotherhood Strike"
-        },
-        {
-          name: "Revelation Of Guilt",
-          detachment: "Dark Age Arsenal",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s plasma ranged attacks have +1 to [hit rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14176885913389965688203EA1264EF2F1A8866F72E3D925E890C62486ED.png",
-          detachment_full: "Space Marines Dark Age Arsenal"
         },
         {
           name: "Crack Shots",
@@ -41137,19 +41166,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Orbital Assault Force"
         },
         {
-          name: "Unrelenting Hunters",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army that has not been selected to move this phase.",
-          effect: "Until the end of the turn, your unit is eligible to [declare a charge] in a turn in which it [Fell Back]. If your unit is a [SPACE WOLVES] unit, until the end of the turn, it is eligible to declare a charge in a turn in which it [Advanced] or Fell Back.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc142257764769319743945BB2B6276AE09ABA7429C31CE723696409E5B39B.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
-        },
-        {
           name: "Disciplined Extermination",
           detachment: "Emperors Shield",
           faction: "Space Marines",
@@ -41161,19 +41177,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc142342373659581404337A3FA555C8DE459E318039394B10E0431D96CDCE.png",
           detachment_full: "Space Marines Emperors Shield"
-        },
-        {
-          name: "Establish Supremacy",
-          detachment: "Ceramite Sentinels",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [entrenched ADEPTUS ASTARTES INFANTRY] unit is selected to make a [consolidation move].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "You can select the objective consolidation mode for that consolidation move, regardless of that consolidation move\u2019s Before Moving restrictions. Designer's Note: This means your unit can move out of [engagement range] with enemy units, provided it meets the conditions of the objective consolidation mode.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1425553134961486448842CF3612F12FB3CA4C12930ED5B30B028A8D8FAA.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
         },
         {
           name: "No Threat Too Great",
@@ -41213,32 +41216,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc143466242805990940637C9F80AF9C54FC4869706502FAE24EBED57D4E11.png",
           detachment_full: "Astra Militarum Siege Regiment"
-        },
-        {
-          name: "Mobile Lethality",
-          detachment: "Spearpoint Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [ADEPTUS ASTARTES] unit is selected to make an [advance] / [fall-back move].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "That fall-back move does not prevent your unit from being [eligible to shoot]. Your unit\u2019s ranged attacks have [ASSAULT].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14363144371141607746E7478DD418FCB15123222A8FA73613BACFA847CB.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
-        },
-        {
-          name: "Fuelled By Faith",
-          detachment: "Wrathful Procession",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [CHAPLAIN] unit suffers a [mortal wound].",
-          target: "That [CHAPLAIN] unit.",
-          effect: "Your unit has [Feel No Pain 4+] against mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1441654980089970127910886C5E861D7158028FEA260C933BFE1D069266.png",
-          detachment_full: "Space Marines Wrathful Procession"
         },
         {
           name: "Honoured To Serve",
@@ -41293,32 +41270,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Unforgiven Task Force"
         },
         {
-          name: "Adaptive Tactics",
-          detachment: "Black Spear Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit.",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14619610039807796512F9564E39358C2868E4DBAA6F856923A4716425EF.png",
-          detachment_full: "Space Marines Black Spear Task Force"
-        },
-        {
-          name: "Tactical Focus",
-          detachment: "Tacticus Attack Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [TACTICUS] unit is selected to make a [consolidation move].",
-          target: "That [TACTICUS] unit.",
-          effect: 'When making that consolidation move, your unit can move up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1464775926423303067851548446659260EA8B2553D09E739A74C7214808.png",
-          detachment_full: "Space Marines Tacticus Attack Force"
-        },
-        {
           name: "Armour Of Contempt",
           detachment: "The Angelic Host",
           faction: "Space Marines",
@@ -41330,19 +41281,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1467278518657609029122E8DCA7444FF89DF65B1B892DDDE76C353A2A3C.png",
           detachment_full: "Space Marines The Angelic Host"
-        },
-        {
-          name: "Heroic Resolve",
-          detachment: "Champions of Fenris",
-          faction: "Space Marines",
-          type: null,
-          cp: 2,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
-          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
-          effect: "Attacks that target your unit have -1 D until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14711102568612010187ADE1A202F765B59A1FBDCEA8B5F3A739DE43C0C4.png",
-          detachment_full: "Space Marines Champions of Fenris"
         },
         {
           name: "Scramble Field",
@@ -41397,32 +41335,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Lions Blade Task Force"
         },
         {
-          name: "Co-Ordinated Strike",
-          detachment: "Saga of the Beastslayer",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: 'One [unengaged BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit that is within 9" of one or more battlefield edges.',
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14830354589723214698BF308E9B3122A293ABC587FF0299E0DA197A46E6.png",
-          detachment_full: "Space Marines Saga of the Beastslayer"
-        },
-        {
-          name: "Armour Of Contempt",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc148536140738966563386F0A487E42023A0343DD8C0AA14710C8AB4A39B7.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
           name: "By Thought Alone",
           detachment: "Immaterial Interdiction",
           faction: "Grey Knights",
@@ -41434,32 +41346,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1486944464492180325688C99CA55CBD87DC6BC3D97B45725DA997E0C5CE.png",
           detachment_full: "Grey Knights Immaterial Interdiction"
-        },
-        {
-          name: "Strike From The Shadows",
-          detachment: "Subversion Assets",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [PHOBOS] / [SCOUT SQUAD] unit has shot.",
-          target: "That [PHOBOS] / [SCOUT SQUAD] unit.",
-          effect: "Those ranged attacks do not prevent your unit from being [hidden].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1489382107483598402798896C5CD66862B0364BD513D6D7E429CD5217B3.png",
-          detachment_full: "Space Marines Subversion Assets"
-        },
-        {
-          name: "Purgation Push",
-          detachment: "Gravis Linebreaker Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [GRAVIS] unit has shot.",
-          target: "That [GRAVIS] unit.",
-          effect: 'If your unit is [unengaged], your unit can make a [normal move] of up to 5", and must end that move within range of an [objective]. Your unit is not [eligible to declare a charge] or [embark] within a [TRANSPORT] until the end of the turn.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14908292180265091010F14193D8E87D23D45250D1EC9B4596C63CEC020E.png",
-          detachment_full: "Space Marines Gravis Linebreaker Force"
         },
         {
           name: "Path Of The Righteous",
@@ -41514,19 +41400,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Agents Ordo Malleus Daemon Hunters"
         },
         {
-          name: "Limb From Limb",
-          detachment: "Rage-cursed Onslaught",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase].",
-          target: "One [ADEPTUS ASTARTES] unit from your army that made a [Charge move] this turn.",
-          effect: "Select either the Strength or Armour Penetration characteristic of melee weapons equipped by models in your unit. Until the end of the phase, add 1 to the selected characteristic. You can instead choose for your unit to give in to the Red Thirst; if it does, it becomes [Battle-shocked] (but the effects of this Stratagem still apply to it), and until the end of the phase, add 1 to the Strength and Armour Penetration characteristics of melee weapons equipped by models in your unit.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1505240676197179751094F863338D7E4EDCDE6000C4C9FD4622188B2246.png",
-          detachment_full: "Space Marines Rage-cursed Onslaught"
-        },
-        {
           name: "Titanic Duel",
           detachment: "Questoris Companions",
           faction: "Imperial Knights",
@@ -41538,19 +41411,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1512521825933381318491085A75693E70390CAF63D51EF83167679D6F55.png",
           detachment_full: "Imperial Knights Questoris Companions"
-        },
-        {
-          name: "Transhuman Swiftness",
-          detachment: "Tacticus Attack Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when an enemy unit has fought.",
-          target: "One friendly [TACTICUS] unit that is within range of an [objective] and is [eligible to fight].",
-          effect: "Your unit has [Fights First] and must be the next unit you [select to fight].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc151733426625170983604F05C17412D746E8E2D8A7106CBE58C16AC87DEF.png",
-          detachment_full: "Space Marines Tacticus Attack Force"
         },
         {
           name: "Bionic Endurance",
@@ -41566,19 +41426,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Skitarii Hunter Cohort"
         },
         {
-          name: "Martial Paragon",
-          detachment: "Legacy of Grace",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES CHARACTER] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
-          effect: "Your unit\u2019s attacks have: [LETHAL HITS]. OR: [SUSTAINED HITS 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1521107688942561348926A31830BE04660892E154AA12102819D9EFF5E2.png",
-          detachment_full: "Space Marines Legacy of Grace"
-        },
-        {
           name: "Sump-Smog Screen",
           detachment: "Designation Force",
           faction: "Astra Militarum",
@@ -41590,19 +41437,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc152533047037013243917B2FDE578A7E7332670DB6AD777D83E5B2E426EB.png",
           detachment_full: "Astra Militarum Designation Force"
-        },
-        {
-          name: "Feint And Thrust",
-          detachment: "Shadowmark Talon",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "The [tactical doctrine] is active for your unit in addition to any other [combat doctrine], until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc152675955283956411573BFE4A2C4E8C7DB017C93756295562A326A8C1AE.png",
-          detachment_full: "Space Marines Shadowmark Talon"
         },
         {
           name: "Armour Of Contempt",
@@ -41628,19 +41462,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           effect: "Until the end of the phase, each time a model in your unit makes an attack, add 1 to the [Wound roll].",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc153460155793304366433EA87B1263976B418FA918B7FAD9EE0CE4D26E04.png",
-          detachment_full: "Space Marines Saga of the Beastslayer"
-        },
-        {
-          name: "Impetuosity",
-          detachment: "Saga of the Beastslayer",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [unengaged BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit has shot.",
-          target: "That [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit.",
-          effect: 'Your unit can make a [surge move] of up to D6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15386098527908321983ED8C44B83149A355F8B508AD96D7F6A1227F2CC3.png",
           detachment_full: "Space Marines Saga of the Beastslayer"
         },
         {
@@ -41696,19 +41517,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
-          name: "Umbral Evasion",
-          detachment: "Phobos Shock Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [PHOBOS] unit.",
-          target: "That [PHOBOS] unit.",
-          effect: "Ranged attacks that target your unit have -1 to [hit rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1556772489402199324237CDC16057366A3CA6431FEE9A65F41170FC0F61.png",
-          detachment_full: "Space Marines Phobos Shock Force"
-        },
-        {
           name: "Desperation\u2019S Price",
           detachment: "Null Maiden Vigil",
           faction: "Adeptus Custodes",
@@ -41720,32 +41528,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc156144093935871902604AC85ECFFAB46980FC1F0D4212B85700D3561E3D.png",
           detachment_full: "Adeptus Custodes Null Maiden Vigil"
-        },
-        {
-          name: "Aura Of The Angel\u2019S Grace",
-          detachment: "Legacy of Grace",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
-          target: "That [CHARACTER] unit.",
-          effect: "Your unit has 5+ [InSv].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15640715610106572732A8B722CF4C5D4C00F97D2D3DB29479E671FEA017.png",
-          detachment_full: "Space Marines Legacy of Grace"
-        },
-        {
-          name: "Wolf Totems",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit suffers a [mortal wound].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1565006289286859494082DEE2EA9A88ACB53E653CCA6DF2EF695807738F.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
         },
         {
           name: "Bastion Of Faith",
@@ -41774,19 +41556,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adepta Sororitas Army of Faith"
         },
         {
-          name: "Wings Of Shadow",
-          detachment: "Darkflight Pursuit",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [RAVENWING FLY] / [MOUNTED] unit.",
-          target: "That [RAVENWING FLY] / [MOUNTED] unit.",
-          effect: "Your unit has [Stealth].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc157373206345922479470E8AD60392EF9F59AE9EEF537D721DBB377F2D64.png",
-          detachment_full: "Space Marines Darkflight Pursuit"
-        },
-        {
           name: "Unwavering Sentinels",
           detachment: "Shield Host",
           faction: "Adeptus Custodes",
@@ -41798,19 +41567,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc157492805457382386429CE0DFD7A30BF7F8A883C351DCE14CDB2B7499DF.png",
           detachment_full: "Adeptus Custodes Shield Host"
-        },
-        {
-          name: "Blinding Blurs Of Vengeance",
-          detachment: "Encarmine Speartip",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [SANGUINARY GUARD] unit.",
-          target: "That [SANGUINARY GUARD] unit.",
-          effect: 'Your unit has: [Stealth]. -3" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc157582847991046520181FA2EAFD6801F941CFE1A0FBCAC3B3D94E1BB046.png",
-          detachment_full: "Space Marines Encarmine Speartip"
         },
         {
           name: "Over The Top",
@@ -41839,19 +41595,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Mechanised Assault"
         },
         {
-          name: "Doctrinal Flexibility",
-          detachment: "Fist of the God-Emperor",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [CRUSADER SQUAD] unit.",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc158138655121174841262E1D28CF58F15B9E8F455E7E8A8E03B8F2F3C01F.png",
-          detachment_full: "Space Marines Fist of the God-Emperor"
-        },
-        {
           name: "Unrelenting Aggression",
           detachment: "Eradication Cohort",
           faction: "Adeptus Mechanicus",
@@ -41878,19 +41621,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Freeblade Company"
         },
         {
-          name: "Storm Of Devastation",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s ranged attacks have [IGNORES COVER].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15890972585013745277707F74C10E4B9BFEBE5C1E0CF8B696AC96158660.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
           name: "Divine Guidance",
           detachment: "Army of Faith",
           faction: "Adepta Sororitas",
@@ -41915,19 +41645,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc15961331351252060801F4CD14BF45FE2488E61C8AC7B1EEC465E38A6737.png",
           detachment_full: "Imperial Agents Ordo Hereticus Purgation Force"
-        },
-        {
-          name: "Mercy Is Weakness",
-          detachment: "Ironclad Champions",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [DREADNOUGHT] unit is [selected to attack].",
-          target: "That [DREADNOUGHT] unit.",
-          effect: "Your unit\u2019s attacks have: [lethal hits]. Or: [Sustained Hits 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1598870391432463737124352CA6D912F327C6B42B83F28EA62DCEA1241A.png",
-          detachment_full: "Space Marines Ironclad Champions"
         },
         {
           name: "Courageous Diversion",
@@ -42021,19 +41738,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Designation Force"
         },
         {
-          name: "Wrath And Ruin",
-          detachment: "Forgefathers Seekers",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "The [assault doctrine] or [tactical doctrine] is active for your unit, until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16199606005140830080D6C3BDE6B902952E402B11C824F9386E05A280DD.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
-        },
-        {
           name: "Birth Of A Saga",
           detachment: "Saga of the Bold",
           faction: "Space Marines",
@@ -42045,19 +41749,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc162034368306664501346793D9F1AFE4E51E4FD1C9D533A66FF7EAE8C62A.png",
           detachment_full: "Space Marines Saga of the Bold"
-        },
-        {
-          name: "Unbridled Feroicity",
-          detachment: "Saga of the Beastslayer",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit is [selected to fight].",
-          target: "That [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit.",
-          effect: "Your unit\u2019s melee attacks have [LANCE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16239819475594893907C3D1ADFAB30A79629EE9EF353877AF5360F157C7.png",
-          detachment_full: "Space Marines Saga of the Beastslayer"
         },
         {
           name: "Wrathful Advance",
@@ -42099,19 +41790,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Custodes Solar Spearhead"
         },
         {
-          name: "No Sacrifice Too Great",
-          detachment: "Dark Age Arsenal",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit's [HAZARDOUS] plasma ranged attacks have +1 Ss.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc163329086949843504705C7945DCB0DAB5B5A55D2836767FBC760AD94181.png",
-          detachment_full: "Space Marines Dark Age Arsenal"
-        },
-        {
           name: "Uncompromising Egress",
           detachment: "Godhammer Assault Force",
           faction: "Space Marines",
@@ -42151,19 +41829,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Emperors Shield"
         },
         {
-          name: "Hellfire Rounds",
-          detachment: "Deathwatch Support",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
-          target: "That [KILL TEAM] unit.",
-          effect: "Your unit\u2019s ranged attacks (excluding [DEVASTATING WOUNDS] attacks) have [ANTI-non-VEHICLE 4+].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16441142505542925148234571BD1CA111000C5331F206D89CBE7DABDA73.png",
-          detachment_full: "Space Marines Deathwatch Support"
-        },
-        {
           name: "Exemplar\u2019S Wisdom",
           detachment: "Spearhead-At-Arms",
           faction: "Imperial Knights",
@@ -42175,19 +41840,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc16472799659279193186844F2D91F89EACF036CE26CA3A7EB1EF5ADBDF70.png",
           detachment_full: "Imperial Knights Spearhead-At-Arms"
-        },
-        {
-          name: "Adamantine Terror",
-          detachment: "Ironclad Champions",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Start of the [Fight phase].",
-          target: "One friendly [DREADNOUGHT] unit.",
-          effect: "Each enemy unit [engaged] with your unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16518771164797532965196AF60A4007714739514C4092925EEE0795E721.png",
-          detachment_full: "Space Marines Ironclad Champions"
         },
         {
           name: "Cogitated Ferocity",
@@ -42216,58 +41868,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Bastion Task Force"
         },
         {
-          name: "Know No Fear",
-          detachment: "Vengeful Hosts",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [battle-shocked ADEPTUS ASTARTES] unit. You can target that unit with this stratagem even though it is battle-shocked.",
-          effect: "Your unit is no longer battle-shocked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16637769517489226035DC5C8A4AD99ABF75F82C6AE8B336D44AB77BA4CD.png",
-          detachment_full: "Space Marines Vengeful Hosts"
-        },
-        {
-          name: "Layered Ceramite",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [ADEPTUS ASTARTES VEHICLE] unit suffers a [mortal wound].",
-          target: "That [ADEPTUS ASTARTES VEHICLE] unit.",
-          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1665133100143128214468CEE543A6A7FC572CF5C478A452A6FCF3704231.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
-        },
-        {
-          name: "Relentless Assault",
-          detachment: "Tacticus Firestorm Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [TACTICUS] unit is [selected to attack].",
-          target: "That [TACTICUS] unit.",
-          effect: "Your unit\u2019s attacks have: [Sustained Hits 1: non-Monster/Vehicle]. Or: [Lethal Hits: Monster/Vehicle].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16694633367540218087EDA69EA83F9FD1DBD5215CB6F0A75B4C8487B448.png",
-          detachment_full: "Space Marines Tacticus Firestorm Force"
-        },
-        {
-          name: "Cloaked Position",
-          detachment: "Subversion Assets",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Start of your opponent\u2019s [Movement phase].",
-          target: "One friendly [unengaged PHOBOS] / [SCOUT SQUAD] unit.",
-          effect: 'Your unit has -3" [detection range] until the end of the turn.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16723914369970457415426FB4A6D1FB560038AA7306E8D1496E121F1F47.png",
-          detachment_full: "Space Marines Subversion Assets"
-        },
-        {
           name: "Draw Them Out",
           detachment: "Recon Element",
           faction: "Astra Militarum",
@@ -42281,19 +41881,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Recon Element"
         },
         {
-          name: "Augmented Targeting",
-          detachment: "Ceramite Sentinels",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s attacks have: [LETHAL HITS]. Or: [SUSTAINED HITS 1]. Or: If your unit is [entrenched], [LETHAL HITS] and [SUSTAINED HITS 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16785221236638612126966A821D16020C4F5F874756236021869DE1F0BD.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
-        },
-        {
           name: "Neural Overload",
           detachment: "Haloscreed Battle Clade",
           faction: "Adeptus Mechanicus",
@@ -42305,19 +41892,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc16801709497002906775D342DEAD514F2FB7DE288882719D2998F21FA49A.png",
           detachment_full: "Adeptus Mechanicus Haloscreed Battle Clade"
-        },
-        {
-          name: "Strike From The Shadows",
-          detachment: "Phobos Shadow Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [hidden PHOBOS] unit is [selected to attack].",
-          target: "That [PHOBOS] unit.",
-          effect: "Your unit\u2019s attacks have: +158. [Lethal Hits].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16830741982598722620A4FDE1BCD319AD217DB4012E3983182192CF0406.png",
-          detachment_full: "Space Marines Phobos Shadow Force"
         },
         {
           name: "Vigilance Eternal",
@@ -42346,19 +41920,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Grizzled Company"
         },
         {
-          name: "Dragonfire Rounds",
-          detachment: "Black Spear Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
-          target: "That [KILL TEAM] unit.",
-          effect: "Your unit\u2019s ranged attacks: Can re-roll [wound rolls] of 1. Have [IGNORES COVER].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1690731182607291229577E3847705C745BE8F83DB2FCB81AB5725137088.png",
-          detachment_full: "Space Marines Black Spear Task Force"
-        },
-        {
           name: "Refusal To Yield",
           detachment: "Vindication Task Force",
           faction: "Space Marines",
@@ -42383,19 +41944,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc16995552411931082447F783AE65F19CCD5BAF9892ABF599D40BCEADF658.png",
           detachment_full: "Adeptus Mechanicus Eradication Cohort"
-        },
-        {
-          name: "Purge By Sectors",
-          detachment: "Vengeful Hosts",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of the [Fight phase].",
-          target: "One friendly [unengaged ADEPTUS ASTARTES FLY INFANTRY] unit that was [eligible to fight] this phase.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1699974698172237175620939F9945ABDAB7B6D2AF903E984D1416AE4DFA.png",
-          detachment_full: "Space Marines Vengeful Hosts"
         },
         {
           name: "Shining Veil",
@@ -42489,32 +42037,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Questoris Companions"
         },
         {
-          name: "Searing Bursts",
-          detachment: "Dark Age Arsenal",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [HELLBLASTER SQUAD] unit has shot.",
-          target: "That [HELLBLASTER SQUAD] unit.",
-          effect: 'Select one enemy unit hit by your unit\u2019s plasma ranged attacks. That enemy unit is seared until the start of your next turn: While a unit is seared, that unit has -2" M.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc171817912607167072248772CBCC543683D2222284BD4C1B0630EC35704C.png",
-          detachment_full: "Space Marines Dark Age Arsenal"
-        },
-        {
-          name: "Devastating Reprise",
-          detachment: "Chorus of Condemnation",
-          faction: "Adepta Sororitas",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [EXORCIST] unit has shot.",
-          target: "One friendly [ADEPTA SORORITAS INFANTRY FLY] unit.",
-          effect: "Select one enemy unit (excluding [MONSTER] / [VEHICLE] units) hit by those ranged attacks. Your unit\u2019s ranged attacks that target that unit have [DEVASTATING WOUNDS].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1726143110782719817078D19BE37989658BCFB7A63C65722603B23077FD.png",
-          detachment_full: "Adepta Sororitas Chorus of Condemnation"
-        },
-        {
           name: "Spiritsear",
           detachment: "Fires of Purgation",
           faction: "Grey Knights",
@@ -42554,19 +42076,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Spearhead-At-Arms"
         },
         {
-          name: "Blade Of Detestation",
-          detachment: "Marshals Household",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase], when a friendly [SWORD BRETHREN SQUAD] unit ends a [charge move].",
-          target: "That [SWORD BRETHREN SQUAD].",
-          effect: "Select one enemy unit [engaged] with your unit. Roll one D6 for each model in your unit engaged with that enemy unit: For each 4+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17353890647703622415348149A213A15875E956421E0981FAAA52158A5B.png",
-          detachment_full: "Space Marines Marshals Household"
-        },
-        {
           name: "Motive Imperative",
           detachment: "Cohort Cybernetica",
           faction: "Adeptus Mechanicus",
@@ -42591,19 +42100,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17406605237435813499D5C5238BF40FE7EFAC2AEFC772840AEAC8DFB573.png",
           detachment_full: "Space Marines Armoured Speartip"
-        },
-        {
-          name: "Methodical Brutality",
-          detachment: "Medusas Wrath",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase] when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit's attacks have [SUSTAINED HITS 1]. SECONDARY EFFECT: If your unit is a [VEHICLE] unit, have +1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17413150902159033974F5553A04838CD41C2ADC370A5A6B0950210C4633.png",
-          detachment_full: "Space Marines Medusas Wrath"
         },
         {
           name: "Gilded Champion",
@@ -42643,19 +42139,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc174624056717029107884C50EB8C2CE4CC8C0A5D5223099578E71E00A1C6.png",
           detachment_full: "Grey Knights Banishers"
-        },
-        {
-          name: "Instant Of Grace",
-          detachment: "Angelic Inheritors",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Your unit has [CHARACTER] until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc174800902747281486232398B05D00B676E7561F2A5503EB2813C86F329E.png",
-          detachment_full: "Space Marines Angelic Inheritors"
         },
         {
           name: "Armour Of Contempt",
@@ -42762,19 +42245,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Freeblade Company"
         },
         {
-          name: "Armour Of Contempt",
-          detachment: "Blade of Ultramar",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17712185738916671736C157424C5735A8907910100E636B759199045B26.png",
-          detachment_full: "Space Marines Blade of Ultramar"
-        },
-        {
           name: "Pious Enmity",
           detachment: "Companions of Vehemence",
           faction: "Space Marines",
@@ -42799,45 +42269,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc177307397097509454834394AC93153564572B24D48DBE5D1587C591F447.png",
           detachment_full: "Astra Militarum Grizzled Company"
-        },
-        {
-          name: "Armour Of Contempt",
-          detachment: "Devastator Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17738946381059377554A965FC8871AB2D6D8488A0FC1AEF110F206C8C63.png",
-          detachment_full: "Space Marines Devastator Brethren"
-        },
-        {
-          name: "Spear Thrust And Sabre Swing",
-          detachment: "Spearpoint Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s melee attacks: Have [LETHAL HITS]. Or: Have [LANCE]. Or: If your unit has [MOUNTED], have [LETHAL HITS] and [LANCE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc177711633188457657532A1D3792A83534047B8E2A76D08CD72E01C4587E.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
-        },
-        {
-          name: "For The Emperor!",
-          detachment: "Tacticus Firestorm Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Command phase].",
-          target: "One friendly [TACTICUS] unit that is within range of an [objective].",
-          effect: "Your unit has +1 OC until the end of the turn.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17790974400440831111CCAFED1C54CC274AA28E038A56B3A69011C21EBB.png",
-          detachment_full: "Space Marines Tacticus Firestorm Force"
         },
         {
           name: "Armour Of Contempt",
@@ -42918,32 +42349,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Company of Hunters"
         },
         {
-          name: "Adaptive Operations",
-          detachment: "Subversion Assets",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [PHOBOS] / [SCOUT SQUAD] unit [starts an action].",
-          target: "That [PHOBOS] / [SCOUT SQUAD] unit.",
-          effect: "That action does not prevent your unit from being [eligible to shoot].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc18034976133653768544ACCE40F0D85BB270BAB8068F782541498A75A13F.png",
-          detachment_full: "Space Marines Subversion Assets"
-        },
-        {
-          name: "Masterful Tactics",
-          detachment: "Tactical Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.',
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: 'Your unit can make a [normal move] of: Up to D6". Or: If the [tactical doctrine] is active for your unit, up to 6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc180524241449922299363675A7DA7744C2DA92CD3A586C352B9B565F923C.png",
-          detachment_full: "Space Marines Tactical Brethren"
-        },
-        {
           name: "Savage Echoes",
           detachment: "Liberator Assault Group",
           faction: "Space Marines",
@@ -42981,19 +42386,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc18173803693773427313964E7F5A1E8D942008B317F4C72E5042993895D7.png",
           detachment_full: "Space Marines Lions Blade Task Force"
-        },
-        {
-          name: "Champion'S Guidance",
-          detachment: "Champions of Fenris",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES CHARACTER] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
-          effect: "Your unit\u2019s melee attacks can re-roll [hit rolls] of 1 and [wound rolls] of 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc182043814089356400636DCF96383761FE87789DDB27D491D081C65116EF.png",
-          detachment_full: "Space Marines Champions of Fenris"
         },
         {
           name: "Crusading Conquerors",
@@ -43178,19 +42570,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Grey Knights Augurium Task Force"
         },
         {
-          name: "Sanctified Blows",
-          detachment: "Sacred Champions",
-          faction: "Adepta Sororitas",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [CELESTIAN SACRESANTS] unit is [selected to fight].",
-          target: "That [CELESTIAN SACRESANTS] unit.",
-          effect: "Your unit\u2019s melee attacks have +1 A and S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9334263193829828692C7403C8D0F169E36301C7C6E327F0B3BF3E660D9.png",
-          detachment_full: "Adepta Sororitas Sacred Champions"
-        },
-        {
           name: "Sanctified Kill Zone",
           detachment: "Warpbane Task Force",
           faction: "Grey Knights",
@@ -43228,32 +42607,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc94428120212793264643CED8EB5F38F02F6F061FA540894F92B13A87A3A.png",
           detachment_full: "Space Marines Bastion Task Force"
-        },
-        {
-          name: "Adaptive Strategy",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit.",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9480304108402269846C337916713B9B31CD3F08F0F9078986AF9C13FA6.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
-          name: "Faithful Fortitude",
-          detachment: "Sacred Champions",
-          faction: "Adepta Sororitas",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [CELESTIAN SACRESANTS] unit suffers a [mortal wound].",
-          target: "That [CELESTIAN SACRESANTS] unit.",
-          effect: "Your unit has [Feel No Pain 5+] against [mortal wounds] until the end of the phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9532736983641859074F2FBC05DE4E92DE1891D11F27A9A6254EFC281C4.png",
-          detachment_full: "Adepta Sororitas Sacred Champions"
         },
         {
           name: "Shroud Protocols",
@@ -43308,19 +42661,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Vindication Task Force"
         },
         {
-          name: "Castigate The Demagogues",
-          detachment: "Wrathful Procession",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [CHAPLAIN] unit is [selected to fight].",
-          target: "That [CHAPLAIN] unit.",
-          effect: "Your unit\u2019s melee attacks have [PRECISION].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9647454683229434083415757854FE05ED40475E5D618DFD4C9DED88C69.png",
-          detachment_full: "Space Marines Wrathful Procession"
-        },
-        {
           name: "Litany Of The Electromancer",
           detachment: "Data-Psalm Conclave",
           faction: "Adeptus Mechanicus",
@@ -43332,32 +42672,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc96555728896802760169D53D3EB0BCBBE12E965F7C264DBA5767D3735B4.png",
           detachment_full: "Adeptus Mechanicus Data-Psalm Conclave"
-        },
-        {
-          name: "Avowed Destruction",
-          detachment: "Fist of the God-Emperor",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "The [Fight phase], when a friendly [CRUSADER SQUAD] unit is [selected to fight].",
-          target: "That [CRUSADER SQUAD] unit.",
-          effect: "Your unit\u2019s melee attacks: Have [LETHAL HITS]. Or: Have [SUSTAINED HITS 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc966633543339132699685B5E367DE8CA4480104D89388C03302527390FE.png",
-          detachment_full: "Space Marines Fist of the God-Emperor"
-        },
-        {
-          name: "Gunship Extraction",
-          detachment: "Terminator Storm Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged ADEPTUS ASTARTES TERMINATOR] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9689579497625104008CF83ED3DB02ACFB7CCBE1D216FFF57F6378CB2ED.png",
-          detachment_full: "Space Marines Terminator Storm Force"
         },
         {
           name: "Armour Of Contempt",
@@ -43438,32 +42752,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Company of Hunters"
         },
         {
-          name: "Storm Of Fire",
-          detachment: "Devastator Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit's ranged attacks have: [Ignores Cover]. Or: If the [devastator doctrine] is active for your unit, [Ignores Cover] and +1 AP.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc994446629419622878467299E61C48F5DC4C6F5839E54AE7FD0A7045E22.png",
-          detachment_full: "Space Marines Devastator Brethren"
-        },
-        {
-          name: "Rite Of Perfervid Wrath",
-          detachment: "Wrathful Procession",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [CHAPLAIN] unit is [selected to fight].",
-          target: "That [CHAPLAIN] unit.",
-          effect: "Your unit\u2019s melee attacks have +1 S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9958241359075270307B5B878A356BAA18744A52160F30A790B519EDBE5.png",
-          detachment_full: "Space Marines Wrathful Procession"
-        },
-        {
           name: "Death On The Wind",
           detachment: "Company of Hunters",
           faction: "Space Marines",
@@ -43475,32 +42763,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc10079651653573646748E4585E2E1E00E5E4718A3354FD452AAB097A636C.png",
           detachment_full: "Space Marines Company of Hunters"
-        },
-        {
-          name: "Icy Calm",
-          detachment: "Veterans of the Fang",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [GREY HUNTERS] unit is selected to make an [advance] / [fall-back move].",
-          target: "That [GREY HUNTERS] unit.",
-          effect: "That move does not prevent your unit from being [eligible to start an action].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1008825862343159552027B6332244AA9CB2C3E2D47CC71654DFD3BEE7ED.png",
-          detachment_full: "Space Marines Veterans of the Fang"
-        },
-        {
-          name: "Suppression Volleys",
-          detachment: "Gravis Siege Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [GRAVIS] unit has shot.",
-          target: "That [GRAVIS] unit.",
-          effect: "Select one enemy unit hit by those attacks. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc101163624791969907449E06D4FFEF8CBAC2CF6BF19632106A74364DD924.png",
-          detachment_full: "Space Marines Gravis Siege Force"
         },
         {
           name: "Unmatched Fortitude",
@@ -43568,19 +42830,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Lions Blade Task Force"
         },
         {
-          name: "Lion'S Will",
-          detachment: "Wrath of the Rock",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit that is within range of an [objective].",
-          effect: "Your unit has +1 OC until the end of the turn.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10412581416764766613695EC03E6253E65333215793C4D17C86339E825E.png",
-          detachment_full: "Space Marines Wrath of the Rock"
-        },
-        {
           name: "Execution Order",
           detachment: "Ordo Hereticus Purgation Force",
           faction: "Imperial Agents",
@@ -43592,45 +42841,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc104803483245740161298536E3388CF9598B900C88201CEDD4254A5F23D5.png",
           detachment_full: "Imperial Agents Ordo Hereticus Purgation Force"
-        },
-        {
-          name: "Merciless Veterans",
-          detachment: "Terminator Storm Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES TERMINATOR] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES TERMINATOR] unit.",
-          effect: "Your unit's ranged attacks have: [Lethal Hits]. [Sustained Hits 1].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10552915628070038447498AA649771B72C43E56233BAFBA0DC1E5D5058D.png",
-          detachment_full: "Space Marines Terminator Storm Force"
-        },
-        {
-          name: "Duty In Death",
-          detachment: "Assault Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6, with +1 to that roll if the [assault doctrine] is active for your unit: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10609869364447566125E76FF07D3CC39C9C2B90FF826F536FABB9A84F7A.png",
-          detachment_full: "Space Marines Assault Brethren"
-        },
-        {
-          name: "Tactical Foresight",
-          detachment: "Blade of Ultramar",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit with a S greater than this unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10625403756042860272DA180D7032677187FEFE193DEA36DE093F856706.png",
-          detachment_full: "Space Marines Blade of Ultramar"
         },
         {
           name: "Prioritised Eradication",
@@ -43672,19 +42882,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Shadowmark Talon"
         },
         {
-          name: "Unbowed Conviction",
-          detachment: "Medusas Wrath",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit that is [below starting strength].",
-          effect: "Until the start of your next Command phase, your unit can [ignore modifiers] to your unit\u2019s: BS and WS. [Hit rolls] and [Wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1069166806659654999262575BFD49F5CCD1211ECFFD0307D15A22BA884F.png",
-          detachment_full: "Space Marines Medusas Wrath"
-        },
-        {
           name: "Unbridled Ardour",
           detachment: "The Angelic Host",
           faction: "Space Marines",
@@ -43709,19 +42906,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1073174861815203518641AAA2FB8E82F9E814A40BA6893B28AB5AF81EA2.png",
           detachment_full: "Adepta Sororitas Champions of Faith"
-        },
-        {
-          name: "Wings Of The Blizzard",
-          detachment: "Legends of Saga and Song",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged ADEPTUS ASTARTES TERMINATOR] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc10740632128832998879463F9EAAC54E34E4E72EFA2C00FD5461F3E66035.png",
-          detachment_full: "Space Marines Legends of Saga and Song"
         },
         {
           name: "Blind Grenades",
@@ -43854,32 +43038,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Knights Dominus Foebreakers"
         },
         {
-          name: "Exemplary Vigilance",
-          detachment: "Blade of Ultramar",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s ranged attacks have [IGNORES COVER].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1118969781441007700809278A958C810D272A612B5C59982E19A6130E2E.png",
-          detachment_full: "Space Marines Blade of Ultramar"
-        },
-        {
-          name: "Hurtling Targets",
-          detachment: "Stormlance Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
-          target: "That [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
-          effect: "Ranged attacks that target your unit have -1 to [hit rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11196250104813522761F9AE21C9A9A9C80043BF0D5228BCD7F84513C2FD.png",
-          detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
           name: "Driven By The Past",
           detachment: "Questoris Companions",
           faction: "Imperial Knights",
@@ -43932,19 +43090,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines 1st Company Task Force"
         },
         {
-          name: "Harmonised Exorcism",
-          detachment: "Chorus of Condemnation",
-          faction: "Adepta Sororitas",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [EXORCIST] unit is [selected to shoot].",
-          target: "That [EXORCIST] unit.",
-          effect: 'Select one unit [visible] to and within 9" of a friendly [ADEPTA SORORITAS INFANTRY FLY] unit. Your unit\u2019s ranged attacks that target that unit have +1 to [hit rolls].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc112762860951310972916CCB5A68CBA2A5D86D112986E334AF56D1A3FC2D.png",
-          detachment_full: "Adepta Sororitas Chorus of Condemnation"
-        },
-        {
           name: "Peerless Warrior",
           detachment: "Lions of the Emperor",
           faction: "Adeptus Custodes",
@@ -43956,19 +43101,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc11292009790315081062C030661FD15E8C2699324971FDC0AE6D4B29979F.png",
           detachment_full: "Adeptus Custodes Lions of the Emperor"
-        },
-        {
-          name: "Crucible Of Battle",
-          detachment: "Forgefathers Seekers",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to attack] an enemy unit within 6".',
-          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Your unit's attacks can: Re-roll [hit rolls] of 1. Re-roll [wound rolls] of 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1132813386751236455193C08CABAD0D32CB46818EA010668DD38B2F6316.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
         },
         {
           name: "Incantation Of The Iron Soul",
@@ -43995,19 +43127,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc11408635010550783690C59EEAF66727159A96EDEBE2C00189572799E903.png",
           detachment_full: "Space Marines Anvil Siege Force"
-        },
-        {
-          name: "In Sacrifice, Victory",
-          detachment: "Wrath of the Rock",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [DEATHWING] / [RAVENWING] unit within range of an [objective] is [destroyed].",
-          target: "That [DEATHWING] / [RAVENWING] unit. You can target that unit with this [stratagem] even though it is destroyed.",
-          effect: "Select one objective: That no enemy units (excluding [AIRCRAFT] units) are within range of. That your unit was [controlling] at the end of the previous phase. That objective is [secured].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1144450508032168310883C3FB5B41D601B6225D4650F23D266D8D99B23C.png",
-          detachment_full: "Space Marines Wrath of the Rock"
         },
         {
           name: "Responsive Displacement",
@@ -44088,19 +43207,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Wrath of the Rock"
         },
         {
-          name: "Armour Of Contempt",
-          detachment: "Rage-cursed Onslaught",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11725140791404056836CCC4AC495BE90A5CF835F4831FD32C85814E6873.png",
-          detachment_full: "Space Marines Rage-cursed Onslaught"
-        },
-        {
           name: "Overpowering Exaction",
           detachment: "Lions Blade Task Force",
           faction: "Space Marines",
@@ -44140,19 +43246,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adepta Sororitas Bringers of Flame"
         },
         {
-          name: "Gene-Wrought Might",
-          detachment: "Assault Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s melee attacks have: [Lance]. Or: If the [assault doctrine] is active for your unit, [Lance] and +1 AP.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1178712748752676305432A474E0FE7BF0E6D83AFB95C8E673456B5C08A7.png",
-          detachment_full: "Space Marines Assault Brethren"
-        },
-        {
           name: "Armour Of Contempt",
           detachment: "1st Company Task Force",
           faction: "Space Marines",
@@ -44190,19 +43283,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc118860221459416594059DF2CEA0855AFA54720960369C290A5383DBE887.png",
           detachment_full: "Adeptus Mechanicus Cohort Cybernetica"
-        },
-        {
-          name: "Armour Of Contempt",
-          detachment: "Black Spear Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11963560194836243326231B443FA7214BC205EFDDB396CBB769E54B8C46.png",
-          detachment_full: "Space Marines Black Spear Task Force"
         },
         {
           name: "Onward For The Emperor",
@@ -44270,19 +43350,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Vanguard Spearhead"
         },
         {
-          name: "Relentless Assault",
-          detachment: "Tacticus Attack Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [TACTICUS] unit is [selected to attack].",
-          target: "That [TACTICUS] unit.",
-          effect: "Your unit\u2019s attacks have: [Sustained Hits 1: non-Monster/Vehicle]. Or: [Lethal Hits: Monster/Vehicle].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1217638873814796390367BB71240DC2C4A28ABE7248D7A38515F4B67F2A.png",
-          detachment_full: "Space Marines Tacticus Attack Force"
-        },
-        {
           name: "Tactical Withdrawal",
           detachment: "Hammer of the Emperor",
           faction: "Astra Militarum",
@@ -44294,19 +43361,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc12199770809023966018E96F54966B7C01493887A3C21C2BDF6794DDCFFC.png",
           detachment_full: "Astra Militarum Hammer of the Emperor"
-        },
-        {
-          name: "Inescapable Justice",
-          detachment: "Wrath of the Rock",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "The Fight phase, when a friendly Adeptus Astartes unit is selected to fight.",
-          target: "That Adeptus Astartes unit.",
-          effect: "Your unit's melee attacks have [Precision].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc122634628539703148486BDE3666A23F08DA4D2791415182363DB14F6D35.png",
-          detachment_full: "Space Marines Wrath of the Rock"
         },
         {
           name: "Shock Onslaught",
@@ -44426,19 +43480,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Angelic Inheritors"
         },
         {
-          name: "Wrath Of The Lion",
-          detachment: "Inner Circle Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase], when a friendly [DEATHWING] unit ends a [charge move].",
-          target: "That [DEATHWING] unit.",
-          effect: "Select one enemy unit [engaged] with your unit. If you do, roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12708499134443409460E657CD52AF171D585981B5ABF687CCBD727C4571.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
-        },
-        {
           name: "Manoeuvre And Fire",
           detachment: "Lions of the Emperor",
           faction: "Adeptus Custodes",
@@ -44491,45 +43532,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Imperial Agents Ordo Malleus Daemon Hunters"
         },
         {
-          name: "The Foe Foreseen",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc129300045991681029860046193549FFB66C5A135365C8355F6A7EE77F02.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
-        },
-        {
-          name: "Burning Vengeance",
-          detachment: "Forgefathers Seekers",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit has shot a friendly [ADEPTUS ASTARTES TRANSPORT] unit.",
-          target: "One friendly [ADEPTUS ASTARTES] unit [embarked] within that [ADEPTUS ASTARTES TRANSPORT] unit.",
-          effect: "Your [ADEPTUS ASTARTES] unit can: Make a [disembark move]. Shoot using [normal shooting], but when doing so your unit can only target that enemy unit.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12963487639514758548ADDBA45E029F5087CCF88E6F5094ACA4E6038C94.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
-        },
-        {
-          name: "A Grim Warning",
-          detachment: "Rage-cursed Onslaught",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase.",
-          target: "One [BLOOD ANGELS] unit from your army that was just destroyed while it was within range of one or more objective markers you controlled at the end of the previous phase. You can use this Stratagem on that unit even though it was just destroyed.",
-          effect: "Select one of those objective markers. That objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12996368198349853788A7089BC1BA8804E2CA47BD956C2FEC46905C215D.png",
-          detachment_full: "Space Marines Rage-cursed Onslaught"
-        },
-        {
           name: "Calculated Feint",
           detachment: "Vanguard Spearhead",
           faction: "Space Marines",
@@ -44541,32 +43543,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc13037746813175395507E2E7E66D179991AF31F940CF37429BE2DC2F7627.png",
           detachment_full: "Space Marines Vanguard Spearhead"
-        },
-        {
-          name: "Stand To The End",
-          detachment: "Ceramite Sentinels",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit (excluding [MONSTER] / [VEHICLE] units).",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls]. Or: If your unit is [entrenched], attacks that target your unit have -1 to wound rolls.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13063660146669388918EF42F4BC2D8DE6E58663A39DF598C520352C4276.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
-        },
-        {
-          name: "Focused Fury",
-          detachment: "Angelic Inheritors",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit\u2019s melee attacks: Have [LETHAL HITS]. Or: If your unit is a [CHARACTER] unit, have [LETHAL HITS], [LANCE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13106796253565439558F924067F51CA05EE81B32F497D942C35C234A63E.png",
-          detachment_full: "Space Marines Angelic Inheritors"
         },
         {
           name: "Purgation Pattern",
@@ -44606,71 +43582,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc131205553614603815769EE86EFB0D42AFBC3348B50F2FF9524DED9F868F.png",
           detachment_full: "Space Marines Firestorm Assault Force"
-        },
-        {
-          name: "Data-Link Augury",
-          detachment: "Fulguris Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [SPEEDER] unit is [selected to shoot].",
-          target: "That [SPEEDER] unit.",
-          effect: 'Select one enemy unit within 24" of your unit. That enemy unit has +6" [detection range] until your unit has shot.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1317547850816942711459D4D249F815D44F3CC851C06DF9D3210C5F98C5.png",
-          detachment_full: "Space Marines Fulguris Task Force"
-        },
-        {
-          name: "Armour Of Contempt",
-          detachment: "Tactical Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc132199615027402720374180450D858B9F3B35C5EBF5C64B838D3BC95B8C.png",
-          detachment_full: "Space Marines Tactical Brethren"
-        },
-        {
-          name: "In The Shadow Of Great Wings",
-          detachment: "Angelic Inheritors",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
-          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
-          effect: 'Your unit has: [Stealth]. -3" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13233096580515674208279E18EA5645D521A66EB839FE8265FB4A9ADA34.png",
-          detachment_full: "Space Marines Angelic Inheritors"
-        },
-        {
-          name: "Stalk Between Worlds",
-          detachment: "Champions of Fenris",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES INFANTRY CHARACTER] unit.",
-          target: "That [ADEPTUS ASTARTES INFANTRY CHARACTER] unit.",
-          effect: "Your unit has [Stealth].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc132447618849385527679692D9CC329A67D1FE035C756DC2422BED800747.png",
-          detachment_full: "Space Marines Champions of Fenris"
-        },
-        {
-          name: "Terrifying Zeal",
-          detachment: "Interrogation Conclave",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase], when a friendly [CHAPLAIN] unit ends a [charge move].",
-          target: "That [CHAPLAIN] unit.",
-          effect: "Select one enemy unit (excluding [MONSTER] / [VEHICLE] units) [engaged] with your unit. That enemy unit makes a [leadership roll]: If that leadership roll fails, that enemy unit\u2019s attacks have -1 to [hit rolls] until the end of the turn.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13275196971500849316C7151BBB9F53F965741D49FF522B620E1E20B18A.png",
-          detachment_full: "Space Marines Interrogation Conclave"
         },
         {
           name: "Unleash The Lions",
@@ -44723,19 +43634,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc134611872891272247564B4C6C65B86D78A2D970E27923C024BA9CDBCF5B.png",
           detachment_full: "Imperial Agents Ordo Xenos Alien Hunters"
-        },
-        {
-          name: "Relics Of The Dark Age",
-          detachment: "Wrath of the Rock",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: "Your unit\u2019s ranged attacks have +2 S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13475789179484750313202EB18DE398C069BA4CFF2F8D1455E310F4EF18.png",
-          detachment_full: "Space Marines Wrath of the Rock"
         },
         {
           name: "Evasive Manoeuvres",
@@ -44842,32 +43740,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Hammer of Avernii"
         },
         {
-          name: "Kraken Rounds",
-          detachment: "Deathwatch Support",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
-          target: "That [KILL TEAM] unit.",
-          effect: 'Your unit\u2019s ranged attacks have: Have +6" R. Have +1 S.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13720530550643007391236D24116E11F828ED6121AE261BF4679C5FF393.png",
-          detachment_full: "Space Marines Deathwatch Support"
-        },
-        {
-          name: "Spirits Of Iron",
-          detachment: "Medusas Wrath",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [ADEPTUS ASTARTES] unit suffers a [mortal wound].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit has [Feel no pain 5+] against mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13783334554832965718EC3581F4E208B0A6FC7F7BB5C9690B16A45FD618.png",
-          detachment_full: "Space Marines Medusas Wrath"
-        },
-        {
           name: "Armour Of Contempt",
           detachment: "Unforgiven Task Force",
           faction: "Space Marines",
@@ -44892,45 +43764,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc13871069580760690976F2B4C1950259AEE6BDEC1E7A261996542C601ECC.png",
           detachment_full: "Imperial Agents Ordo Xenos Alien Hunters"
-        },
-        {
-          name: "Knights Of Iron",
-          detachment: "Wrath of the Rock",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement] / [Charge phase], when a friendly [RAVENWING] unit is [selected to move] or [declares a charge].",
-          target: "That [RAVENWING] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc138976610101841835136DDF4F2D08E60E9E62744164C50FBEFBEA3CF8C0.png",
-          detachment_full: "Space Marines Wrath of the Rock"
-        },
-        {
-          name: "Armour Of Contempt",
-          detachment: "Assault Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc139166350029000974175CD239D2C6395C624259D9F89F1A780DCF57F4CF.png",
-          detachment_full: "Space Marines Assault Brethren"
-        },
-        {
-          name: "Death Begets Vengeance",
-          detachment: "Wrath of the Doomed",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [DEATH COMPANY] unit is [destroyed] by an enemy unit.",
-          target: "That enemy unit.",
-          effect: "That enemy unit is hated until the end of the battle: While a unit is hated, friendly [DEATH COMPANY] units\u2019 attacks that target that unit have +1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13979029450021037044A03FDE091787CA906972C7F2AD5CDD482482BB91.png",
-          detachment_full: "Space Marines Wrath of the Doomed"
         },
         {
           name: "Fortress Of Intimidation",
@@ -44972,19 +43805,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Anvil Siege Force"
         },
         {
-          name: "Hellfire Rounds",
-          detachment: "Black Spear Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
-          target: "That [KILL TEAM] unit.",
-          effect: "Your unit\u2019s ranged attacks (excluding [DEVASTATING WOUNDS] attacks) have [ANTI-non-VEHICLE 4+].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc140731444955865047716763ED573064B3575EC36B4A803A1C3EA04C76E0.png",
-          detachment_full: "Space Marines Black Spear Task Force"
-        },
-        {
           name: "Mordian Minute",
           detachment: "Grizzled Company",
           faction: "Astra Militarum",
@@ -45009,19 +43829,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc14145415369646805203CCA04431913A3DA309590745082CD26CBB934DEF.png",
           detachment_full: "Space Marines Saga of the Hunter"
-        },
-        {
-          name: "Might Of The Machine Spirit",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES VEHICLE] unit (excluding [DEDICATED TRANSPORT] / [FLY] / [WALKER] units).",
-          effect: "Until the start of your next Command phase, your unit can [ignore modifiers] to your unit\u2019s: M. BS. [Hit rolls] and [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14173285177206909122FD11574770AC3E080DDADAF06098B455CBDA4EB4.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
           name: "Emperor\u2019S Vengeance",
@@ -45141,32 +43948,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Wrath of the Rock"
         },
         {
-          name: "Soul-Darkened Fury",
-          detachment: "Legacy of Grace",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when an enemy unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
-          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
-          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the [desperate escape] mode, with -1 to those [hazard rolls] if that enemy unit is [battle-shocked].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14413583626463097735040CA6553211BC37DA8E6E5BA7B67D5510C89DE3.png",
-          detachment_full: "Space Marines Legacy of Grace"
-        },
-        {
-          name: "Exacting Punishment",
-          detachment: "Interrogation Conclave",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [CHAPLAIN] unit is [selected to attack].",
-          target: "That [CHAPLAIN] unit.",
-          effect: "Your unit\u2019s attacks have [PRECISION].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc144284199362989634350BB5452885373F01994354C120F32327FBBB3A03.png",
-          detachment_full: "Space Marines Interrogation Conclave"
-        },
-        {
           name: "Repelling Sphere",
           detachment: "Warpbane Task Force",
           faction: "Grey Knights",
@@ -45217,19 +43998,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc14607388891486774327CBB77D8235C86863244667D8C3D5A573606FD750.png",
           detachment_full: "Imperial Agents Ordo Malleus Daemon Hunters"
-        },
-        {
-          name: "Grizzled Killers",
-          detachment: "Veterans of the Fang",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [GREY HUNTERS] unit is [selected to fight].",
-          target: "That [GREY HUNTERS] unit.",
-          effect: "Your unit\u2019s melee attacks have: [SUSTAINED HITS 1]. [OR: LETHAL HITS].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14638314524004217601E4D912F9214ADE6B0B8AC7B1FA78CE1605C4D311.png",
-          detachment_full: "Space Marines Veterans of the Fang"
         },
         {
           name: "Dropship Extraction",
@@ -45284,19 +44052,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Custodes Null Maiden Vigil"
         },
         {
-          name: "Red Wrath",
-          detachment: "Rage-cursed Onslaught",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], just after an [ADEPTUS ASTARTES] unit from your army [Advances].",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Until the end of the turn, your unit is eligible to either [shoot] or [declare a charge] in a turn in which it Advanced. You can instead choose for your unit to give in to the Red Thirst; if it does, it becomes [Battle-shocked] (but the effects of this Stratagem still apply to it), and until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Advanced.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc14752474210456852198896D249A27AEB30E925E041735F66141D192654B.png",
-          detachment_full: "Space Marines Rage-cursed Onslaught"
-        },
-        {
           name: "Moment Of Glory",
           detachment: "Questoris Companions",
           faction: "Imperial Knights",
@@ -45336,19 +44091,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Combined Arms"
         },
         {
-          name: "Practical Tactics",
-          detachment: "Blade of Ultramar",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.',
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc148553345474153318600115063E074FF6B01D0AF5DA0E0E57B6B3B89341.png",
-          detachment_full: "Space Marines Blade of Ultramar"
-        },
-        {
           name: "Honour The Chapter",
           detachment: "Gladius Task Force",
           faction: "Space Marines",
@@ -45360,19 +44102,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc14872541167422476417B9AFE49C906973B79620AC6797A762AE2246016C.png",
           detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
-          name: "Withdraw And Regroup",
-          detachment: "Spearpoint Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1489475492099810684427023462113DA0931330EA304D0FBDEC97B1A1B0.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
         },
         {
           name: "Fury Of The First",
@@ -45477,19 +44206,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc15173691607710071524165DC633F4ABE1151D11C8A746CA267080D00357.png",
           detachment_full: "Space Marines Liberator Assault Group"
-        },
-        {
-          name: "Annihilating Force",
-          detachment: "Gravis Linebreaker Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [GRAVIS] unit is [selected to attack].",
-          target: "That [GRAVIS] unit.",
-          effect: "Your unit\u2019s attacks have [Lethal Hits].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15208162351155805390889F77D482A288EB4B2093CFA05975A2EBF48894.png",
-          detachment_full: "Space Marines Gravis Linebreaker Force"
         },
         {
           name: "Auto-Divinatory Targeting",
@@ -45609,32 +44325,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Emperors Shield"
         },
         {
-          name: "Responsive Tactics",
-          detachment: "Gladius Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.',
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: 'Your unit can make a [normal move] of up to D6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc155612066581165144192DA25098F956292A115E0D20005AB709744332A2.png",
-          detachment_full: "Space Marines Gladius Task Force"
-        },
-        {
-          name: "Anti-Grav Surge",
-          detachment: "Fulguris Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged SPEEDER] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15602871205158553051E7158F33CC6BDAA701BFD70AA6465A4944E360FD.png",
-          detachment_full: "Space Marines Fulguris Task Force"
-        },
-        {
           name: "Holy Avarice",
           detachment: "Lords of the Forge",
           faction: "Adeptus Mechanicus",
@@ -45659,19 +44349,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc156500165790507308870DE4BC639BF95ED0F247A41C4F403B49AFB836D7.png",
           detachment_full: "Space Marines Stormlance Task Force"
-        },
-        {
-          name: "Stand Unyielding",
-          detachment: "Gravis Siege Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your [Movement phase].",
-          target: "One friendly [GRAVIS] unit.",
-          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15673367019655183488900465E8ED9D6C4F8F92DF5AF958DF4D1CF71EA5.png",
-          detachment_full: "Space Marines Gravis Siege Force"
         },
         {
           name: "Let Duty Be Your Shield",
@@ -45713,19 +44390,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Grey Knights Banishers"
         },
         {
-          name: "Tactical Dreadnought Fortitude",
-          detachment: "Terminator Storm Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 2,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES TERMINATOR] unit.",
-          target: "That [ADEPTUS ASTARTES TERMINATOR] unit.",
-          effect: "Attacks that target your unit have -1 D until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15758031388452324523995485102BB8DE57C7938735D107607F976309BD.png",
-          detachment_full: "Space Marines Terminator Storm Force"
-        },
-        {
           name: "Scriptural Prognosis",
           detachment: "Lords of the Forge",
           faction: "Adeptus Mechanicus",
@@ -45763,19 +44427,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1580012182944111567705339ECC8A26BADFB774EF1B944DADB4074C9113.png",
           detachment_full: "Adeptus Custodes Solar Spearhead"
-        },
-        {
-          name: "Power Of The Machine Spirit",
-          detachment: "Medusas Wrath",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [unengaged ADEPTUS ASTARTES VEHICLE] unit has shot.",
-          target: "That [ADEPTUS ASTARTES VEHICLE] unit.",
-          effect: "Your unit shoots using: [Snap shooting]. Or: If your unit is at [half-strength] / [below half-strength], [normal shooting]. While doing so your unit can only target that enemy unit.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc158142657802567014570DA49CED822AC076BAAA421496D014F03C6BC82E.png",
-          detachment_full: "Space Marines Medusas Wrath"
         },
         {
           name: "Inviolate Jurisdiction",
@@ -45817,19 +44468,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Cohort Cybernetica"
         },
         {
-          name: "Into Darkness",
-          detachment: "Shadowmark Talon",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One [unengaged ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15956829249905014350F5012092419A9969599592AA3CED5A4A72608B61.png",
-          detachment_full: "Space Marines Shadowmark Talon"
-        },
-        {
           name: "Hunters\u2019 Trail",
           detachment: "Saga of the Hunter",
           faction: "Space Marines",
@@ -45856,32 +44494,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines The Lost Brethren"
         },
         {
-          name: "Immolation Protocols",
-          detachment: "Forgefathers Seekers",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to attack].",
-          target: "That [ADEPTUS ASTARTES INFANTRY].",
-          effect: "Your unit's ranged [TORRENT] attacks have +1 AP.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc160385556077607803232ACE938E00C12BE311DEB3C088A53DC09B630D62.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
-        },
-        {
-          name: "Blade-Keen Senses",
-          detachment: "Veterans of the Fang",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [unengaged GREY HUNTERS] unit.",
-          effect: 'Select one [visible] enemy unit within 24" of your unit. That enemy unit has +6" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1605093827041248169047426CAD47391AC9750CAD7C5C0C6BDF6E7D054C.png",
-          detachment_full: "Space Marines Veterans of the Fang"
-        },
-        {
           name: "Cached Acquisition",
           detachment: "Explorator Maniple",
           faction: "Adeptus Mechanicus",
@@ -45895,45 +44507,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adeptus Mechanicus Explorator Maniple"
         },
         {
-          name: "Headhunter Doctrine",
-          detachment: "Ironstorm Spearhead",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES VEHICLE] unit (excluding [DEDICATED TRANSPORT] / [FLY] / [WALKER] units) is [selected to shoot].",
-          target: "That [ADEPTUS ASTARTES VEHICLE] unit.",
-          effect: "Your unit's ranged attacks have [Lethal Hits: Monster/Vehicle].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1612126676917281414059AAAA12D41FF72B2A78B3F579EB8F443A76A8E8.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
-        },
-        {
-          name: "Storm And Secure",
-          detachment: "Gauntlet Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your [Movement phase].",
-          target: "One friendly [ADEPTUS ASTARTES TRANSPORT] unit that has an [ADEPTUS ASTARTES BATTLELINE] unit [embarked] within it.",
-          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc161371359109935229864EA55D49847C58309E9E7F13452589B3E2B2B720.png",
-          detachment_full: "Space Marines Gauntlet Task Force"
-        },
-        {
-          name: "Strike From The Shadows",
-          detachment: "Phobos Shock Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [hidden PHOBOS] unit is [selected to attack].",
-          target: "That [PHOBOS] unit.",
-          effect: "Your unit\u2019s attacks have: +158. [Lethal Hits].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1615461539046470334044A96B6A8D31856150D95B48A8C90E2975C5BE77.png",
-          detachment_full: "Space Marines Phobos Shock Force"
-        },
-        {
           name: "Territorial Advantage",
           detachment: "Saga of the Hunter",
           faction: "Space Marines",
@@ -45945,32 +44518,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc161969676869734787341B927C5F4741B5A5BFAD839BF740DA768AA10992.png",
           detachment_full: "Space Marines Saga of the Hunter"
-        },
-        {
-          name: "Measured Strategist",
-          detachment: "Angelic Inheritors",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES CHARACTER] unit.",
-          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc162029085722907779753F8E28F36939F7A31BB42CE089ED32855BC475D7.png",
-          detachment_full: "Space Marines Angelic Inheritors"
-        },
-        {
-          name: "Evasive Manoeuvers",
-          detachment: "Spearpoint Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
-          target: "That [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
-          effect: "Ranged attacks that target your unit have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc162382928510598199927E66E14FDFD311F4707476DABD84C929FF1FD0E6.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
         },
         {
           name: "Scions Of Guilliman",
@@ -46025,19 +44572,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Liberator Assault Group"
         },
         {
-          name: "Blackstar Extraction",
-          detachment: "Deathwatch Support",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged KILL TEAM] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1635367763822337563820293ACF438D150643C9909F14D5EF78E230D693.png",
-          detachment_full: "Space Marines Deathwatch Support"
-        },
-        {
           name: "Unstoppable",
           detachment: "Solar Spearhead",
           faction: "Adeptus Custodes",
@@ -46049,19 +44583,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc16389102480816543484B63D3DEB9BDE14A3D36C4E7EE837351A4FEAE55A.png",
           detachment_full: "Adeptus Custodes Solar Spearhead"
-        },
-        {
-          name: "Upstoppable Advance",
-          detachment: "Ironclad Champions",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement] / [Charge phase], when a friendly [DREADNOUGHT] unit is [selected to move] or [declares a charge].",
-          target: "That [DREADNOUGHT] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16410254254044447571848A59DEE0DCAC2AB133368C30C1B172A22CCD0E.png",
-          detachment_full: "Space Marines Ironclad Champions"
         },
         {
           name: "Steadfast Superiority",
@@ -46088,19 +44609,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc164577911083384993491BD56D5BE99E03F3E046951F3883D0960599B851.png",
           detachment_full: "Space Marines The Lost Brethren"
-        },
-        {
-          name: "Raptorial Vigilance",
-          detachment: "Shadowmark Talon",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] unit.',
-          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: 'Your unit can make a [normal move] of: Up to D6". Or: If your unit is a [PHOBOS] / [SCOUT SQUAD] unit, up to 6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16500815895221237138F74374098354393E66CBAB40C02566FF9C74B7ED.png",
-          detachment_full: "Space Marines Shadowmark Talon"
         },
         {
           name: "Vengeance Of The Machine Cult",
@@ -46168,19 +44676,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Armoured Infantry"
         },
         {
-          name: "Suppressed Weapons",
-          detachment: "Shadowmark Talon",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit has shot.",
-          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Those attacks do not prevent your unit from being [hidden].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16706179647564159842A19D8F2C3B7383C64656138959F8B6F25E0BF424.png",
-          detachment_full: "Space Marines Shadowmark Talon"
-        },
-        {
           name: "A Threat Ended",
           detachment: "Argent Assault",
           faction: "Grey Knights",
@@ -46218,19 +44713,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc167948823866208338736F03F0D7589F75F10C7F7A24C94835CADE5B1AF4.png",
           detachment_full: "Astra Militarum Combined Arms"
-        },
-        {
-          name: "Angels Defiant",
-          detachment: "Fist of the God-Emperor",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [CRUSADER SQUAD] unit.",
-          target: "That [CRUSADER SQUAD] unit.",
-          effect: "Attacks that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1682681075357145366670636A7DBC0E6791232D723C25273CBE78C78EA2.png",
-          detachment_full: "Space Marines Fist of the God-Emperor"
         },
         {
           name: "Squad Tactics",
@@ -46298,19 +44780,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Godhammer Assault Force"
         },
         {
-          name: "Wolf Totems",
-          detachment: "Champions of Fenris",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [ADEPTUS ASTARTES INFANTRY CHARACTER] unit suffers a [mortal wound].",
-          target: "That [ADEPTUS ASTARTES INFANTRY CHARACTER] unit.",
-          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc16996419517398067363A9ACF46744F51194337EE305D760B99B4C36E825.png",
-          detachment_full: "Space Marines Champions of Fenris"
-        },
-        {
           name: "Rapid Embarkation",
           detachment: "Firestorm Assault Force",
           faction: "Space Marines",
@@ -46322,19 +44791,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: "You cannot target an [INFANTRY] unit that is within [Engagement Range] of one or more enemy units, that cannot normally embark within that [TRANSPORT], or that disembarked from a [TRANSPORT] this turn.",
           file: "httpssteamusercontentaakamaihdnetugc17003893341820391040C6F56602EA72F4EEB8247405B955068FCE8F34E4.png",
           detachment_full: "Space Marines Firestorm Assault Force"
-        },
-        {
-          name: "Battle Instincts",
-          detachment: "Saga of the Great Wolf",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit has shot.",
-          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17018345786357272869D14ACCBB10CC271BFC461BD3F4C42388C9A4E946.png",
-          detachment_full: "Space Marines Saga of the Great Wolf"
         },
         {
           name: "Flanking Manoeuvres",
@@ -46428,97 +44884,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
-          name: "Annihilating Force",
-          detachment: "Gravis Siege Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] or the [Fight phase], when a friendly [GRAVIS] unit is [selected to attack].",
-          target: "That [GRAVIS] unit.",
-          effect: "Your unit\u2019s attacks have [Lethal Hits].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1726419732908605624689851D8F28D85AD7B27052EEA6A86DA6DA5ADDF3.png",
-          detachment_full: "Space Marines Gravis Siege Force"
-        },
-        {
-          name: "Duty Is Never Done",
-          detachment: "Gauntlet Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of the [Fight phase].",
-          target: 'One friendly [unengaged ADEPTUS ASTARTES INFANTRY] unit that was [eligible to fight] this phase, is wholly within 6" of a friendly [TRANSPORT] unit, and is eligible to [embark] within that [TRANSPORT] unit.',
-          effect: "Your unit embarks within that [TRANSPORT] unit.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17304846368122034082B5214834D42C6C3DB55B9062579DB44AB9935EC2.png",
-          detachment_full: "Space Marines Gauntlet Task Force"
-        },
-        {
-          name: "Meteoric Onslaught",
-          detachment: "Vengeful Hosts",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES FLY INFANTRY] unit that made a [charge move] this turn is [selected to attack].",
-          target: "That friendly [ADEPTUS ASTARTES FLY INFANTRY] unit.",
-          effect: "Your unit\u2019s melee attacks have +1 S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17322052504511583594EC5AE2C90BAA16E550C00BB5FB8D7446126E98F6.png",
-          detachment_full: "Space Marines Vengeful Hosts"
-        },
-        {
-          name: "Skyborne Surveillance",
-          detachment: "Darkflight Pursuit",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [RAVENWING FLY] unit has shot.",
-          target: "That [RAVENWING FLY] unit.",
-          effect: '[Visible] enemy units within 6" of your unit have +3" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc1734154916551550777069614262DC605F6B1C0A1550AD2282D8B1970273.png",
-          detachment_full: "Space Marines Darkflight Pursuit"
-        },
-        {
-          name: "Deathless Duty",
-          detachment: "Rage-cursed Onslaught",
-          faction: "Space Marines",
-          type: null,
-          cp: 2,
-          when: "[Fight phase], just after an enemy unit has selected its targets.",
-          target: "One [DEATH COMPANY] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17367423119493833638E0DF162379569FD250D9F44E2B153C97A96347CD.png",
-          detachment_full: "Space Marines Rage-cursed Onslaught"
-        },
-        {
-          name: "Site-To-Site Teleportation",
-          detachment: "Black Spear Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [unengaged ADEPTUS ASTARTES INFANTRY] unit.",
-          effect: "Place your unit in [strategic reserves]. If your unit has [KILL TEAM], your unit has [Deep Strike] until the end of your next [Movement phase].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17388965383864032036D81A97315E51AE6E31234083421D863A1CD87F94.png",
-          detachment_full: "Space Marines Black Spear Task Force"
-        },
-        {
-          name: "Slayers Of Abominations",
-          detachment: "Marshals Household",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Fight phase], when a friendly [SWORD BRETHREN SQUAD] unit is [selected to fight].",
-          target: "That [SWORD BRETHREN SQUAD] unit.",
-          effect: "Your unit\u2019s melee attacks that target a [MONSTER] / [VEHICLE] unit have +2 S.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc174099166365744394950085E0B6A6715FD716D155D38E332FB0BB3C27EC.png",
-          detachment_full: "Space Marines Marshals Household"
-        },
-        {
           name: "Armour Of Contempt",
           detachment: "Forgefathers Seekers",
           faction: "Space Marines",
@@ -46530,32 +44895,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc174252377014558863782DBF9EAAA666EBBF4197DCBC6BAB9C72D092465F.png",
           detachment_full: "Space Marines Forgefathers Seekers"
-        },
-        {
-          name: "Unsparing Execution",
-          detachment: "Marshals Household",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Movement phase], when a unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [SWORD BRETHREN SQUAD] unit.",
-          target: "That [SWORD BRETHREN SQUAD] unit.",
-          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the desperate escape mode, with -1 to those [hazard rolls] if that enemy unit is [battle-shocked].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17434564784225656387E739D761710F17DBE28D74F01CABD4472E93BB69.png",
-          detachment_full: "Space Marines Marshals Household"
-        },
-        {
-          name: "Unyielding Might",
-          detachment: "Ceramite Sentinels",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "[Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit that is within range of an [objective].",
-          effect: "Your unit has +1 OC until the end of the turn.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc174478497500322375824060E9CEE5900C6EA8F8FA1E54970B567848165B.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
         },
         {
           name: "Ultramarian Destiny",
@@ -46636,45 +44975,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Grey Knights Banishers"
         },
         {
-          name: "Reactive Evasion",
-          detachment: "Fulguris Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: 'Your opponent\u2019s [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged SPEEDER] unit.',
-          target: "That [SPEEDER] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17617064453681734288A89D6C53853955D2303F21A505B58820A09AEF97.png",
-          detachment_full: "Space Marines Fulguris Task Force"
-        },
-        {
-          name: "Dragonfire Rounds",
-          detachment: "Deathwatch Support",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
-          target: "That [KILL TEAM] unit.",
-          effect: "Your unit\u2019s ranged attacks: Can re-roll [wound rolls] of 1. Have [IGNORES COVER].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17638086487613690117CBBC2677F7D737F515323CAE5461BF6B0EF6F55C.png",
-          detachment_full: "Space Marines Deathwatch Support"
-        },
-        {
-          name: "No Barrier To Retribution",
-          detachment: "Wrath of the Doomed",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement] or your [Charge phase], when a friendly [DEATH COMPANY DREADNOUGHT] unit is selected to make a [normal] / [advance] / [charge move].",
-          target: "That [DEATH COMPANY DREADNOUGHT] unit.",
-          effect: "Your unit has [MOBILE].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc176561582616541294631B7AF35B1DDCDAA23272A80607E0F1889BFE9554.png",
-          detachment_full: "Space Marines Wrath of the Doomed"
-        },
-        {
           name: "Rapid Tactical Relocation",
           detachment: "Ordo Xenos Alien Hunters",
           faction: "Imperial Agents",
@@ -46725,19 +45025,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17732629396115841198D0068BB70B243E3C57672684D8212E3BFD049B5F.png",
           detachment_full: "Adeptus Mechanicus Luminen Auto-choir"
-        },
-        {
-          name: "Chilling Howl",
-          detachment: "Legends of Saga and Song",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Command phase].",
-          target: "One friendly [WOLF GUARD TERMINATORS] unit.",
-          effect: 'Select one enemy unit within 6" of your unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll if that enemy unit is at or below [half-strength].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc17741475469885797114E9CE552E1231836191343A7F1B2CD6349E6612F0.png",
-          detachment_full: "Space Marines Legends of Saga and Song"
         },
         {
           name: "Multipotentiality",
@@ -46961,19 +45248,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines 1st Company Task Force"
         },
         {
-          name: "Vengeful Animus",
-          detachment: "Medusas Wrath",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Any phase, when a friendly [ADEPTUS ASTARTES VEHICLE] unit is [destroyed], before rolling for [deadly demise].",
-          target: "That friendly [ADEPTUS ASTARTES VEHICLE] unit.",
-          effect: "Change any deadly demise rolls made for this unit to an unmodified 6.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc18324195802788872540F8904F85204C113F48844F7CEC72B6392C2CA93D.png",
-          detachment_full: "Space Marines Medusas Wrath"
-        },
-        {
           name: "Grim Retribution",
           detachment: "Unforgiven Task Force",
           faction: "Space Marines",
@@ -47024,19 +45298,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1841123864384071435787BFCD1C6B72D364BA024929C996066B3F2A5071.png",
           detachment_full: "Space Marines Forgefathers Seekers"
-        },
-        {
-          name: "Hail Of Vengeance",
-          detachment: "Devastator Brethren",
-          faction: "Space Marines",
-          type: null,
-          cp: 2,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit has shot, if those attacks [destroyed] a model in a friendly [ADEPTUS ASTARTES] unit.",
-          target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit shoots using [normal shooting], but while doing so your unit can only target that enemy unit.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc184389972704143330032E75388FCD47519BEAB026D1B2F4EF94ABFE4CD2.png",
-          detachment_full: "Space Marines Devastator Brethren"
         },
         {
           name: "Deathsong Scythes",
@@ -47130,19 +45391,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Anvil Siege Force"
         },
         {
-          name: "Relic Teleportarium",
-          detachment: "Inner Circle Task Force",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Movement phase], when a friendly [DEATHWING] unit with the [Deep Strike] ability is selected to make an [ingress move].",
-          target: "That [DEATHWING] unit.",
-          effect: 'Your unit can be set up more than 6" horizontally from all enemy units (instead of more than 8"). Your unit is not [eligible to declare a charge] until the end of this turn.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9463758024181217060AF69C49959E82B293D2A9BD1E876A15B809FB4C1.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
-        },
-        {
           name: "Carry Forth The Faithful",
           detachment: "Bringers of Flame",
           faction: "Adepta Sororitas",
@@ -47195,19 +45443,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Astra Militarum Armoured Infantry"
         },
         {
-          name: "Birth Of A Saga",
-          detachment: "Champions of Fenris",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES] unit (excluding [MONSTER] / [VEHICLE] units).",
-          effect: "Until the start of your next Command phase, your unit has [CHARACTER].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9619947545609034901E7AB1A6BC8022EB824E1AFE86E1A17C244583644.png",
-          detachment_full: "Space Marines Champions of Fenris"
-        },
-        {
           name: "Drive Them Out!",
           detachment: "Gate Warden Lance",
           faction: "Imperial Knights",
@@ -47247,19 +45482,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Adepta Sororitas Bringers of Flame"
         },
         {
-          name: "Ancient Fury",
-          detachment: "Medusas Wrath",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your [Command phase].",
-          target: "One friendly [ADEPTUS ASTARTES DREADNOUGHT] unit.",
-          effect: 'Until the start of your next Command phase, your unit has: +1" M. +1 T. +1 Ld. +1 OC. +1 to [hit rolls].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9657873365249718758A437921EA29CF27631BB83239F948DCAE430A112.png",
-          detachment_full: "Space Marines Medusas Wrath"
-        },
-        {
           name: "Psychic Abominations",
           detachment: "Null Maiden Vigil",
           faction: "Adeptus Custodes",
@@ -47284,19 +45506,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: "You cannot select a unit that is within [Engagement Range] of one or more enemy units.",
           file: "httpssteamusercontentaakamaihdnetugc9712647234484953528267A338522BCFED9385A0016E4A8302FB855B127.png",
           detachment_full: "Adepta Sororitas Army of Faith"
-        },
-        {
-          name: "We Are Vengeance",
-          detachment: "Darkflight Pursuit",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit that targeted a friendly [unengaged RAVENWING FLY] unit has shot.",
-          target: "That [RAVENWING FLY] unit.",
-          effect: 'Your unit can make a [normal move] of up to D3+3".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9741767734660708154826DBE24CFD910D55AC3D9A748E37626D9831445.png",
-          detachment_full: "Space Marines Darkflight Pursuit"
         },
         {
           name: "Squires Ofthe Hunt",
@@ -47338,19 +45547,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Space Marines Ironstorm Spearhead"
         },
         {
-          name: "Unto The Burning Skies",
-          detachment: "Angelic Inheritors",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One friendly [THE SANGUINOR] / [unengaged ADEPTUS ASTARTES JUMP PACK] unit.",
-          effect: "Place your unit in [strategic reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc984532926498021549620013F5A97B6B85AF4BE9338EECEBBC6334DC5CD.png",
-          detachment_full: "Space Marines Angelic Inheritors"
-        },
-        {
           name: "Swift Interception",
           detachment: "Mechanised Assault",
           faction: "Astra Militarum",
@@ -47362,19 +45558,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc9863082720310212409B89E0944111C2DBB3D0995E03EE5B748556D7952.png",
           detachment_full: "Astra Militarum Mechanised Assault"
-        },
-        {
-          name: "Evasive Repositioning",
-          detachment: "Ceramite Sentinels",
-          faction: "Space Marines",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit has shot.",
-          target: "One friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit that lost a wound as a result of those attacks.",
-          effect: 'Your unit can make a [normal move] of up to D6". Or: If your unit is [entrenched], your unit can make a normal move of up to D3+3". Your unit is not [able to embark] within a [TRANSPORT] until the end of the turn.',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc99410708116044787664096D045F2188F46719A8013D4E5E6E2E3515FCB.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
         },
         {
           name: "Angels Defiant",
@@ -48771,25 +46954,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Leagues of Votann D\xEAlve Assault Shift"
         },
         {
-          name: "Particle Pulse",
-          detachment: "The Phaerons Armoury",
-          faction: "Necrons",
-          type: null,
-          cp: 1,
-          when: "Start of your [Shooting phase].",
-          target: "One friendly [NECRONS TITANIC FLY] unit.",
-          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has +3" [detection range].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc134670076509194352467C0DC6E429B3371863601422E3909E9AB1110D0E.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Necrons",
-            "Necrons The Phaerons Armoury"
-          ],
-          detachment_full: "Necrons The Phaerons Armoury"
-        },
-        {
           name: "Wind Of Blades",
           detachment: "Windrider Host",
           faction: "Aeldari",
@@ -48902,25 +47066,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Aeldari Corsair Coterie"
           ],
           detachment_full: "Aeldari Corsair Coterie"
-        },
-        {
-          name: "Striking Stride",
-          detachment: "Serpents Brood",
-          faction: "Aeldari",
-          type: null,
-          cp: 1,
-          when: "Your [Charge phase].",
-          target: "One [HARLEQUINS] unit from your army.",
-          effect: "Until the end of the phase, your unit is eligible to [declare a charge] in a turn in which it [Advanced].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc138819803965097281478AC2B76361E9FA40AF9D235E35292C9BB4B63D67.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Aeldari",
-            "Aeldari Serpents Brood"
-          ],
-          detachment_full: "Aeldari Serpents Brood"
         },
         {
           name: "Loyal To The End",
@@ -50766,25 +48911,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Aeldari Aspect Host"
         },
         {
-          name: "Weavers\u2019 Coils",
-          detachment: "Serpents Brood",
-          faction: "Aeldari",
-          type: null,
-          cp: 1,
-          when: "End of your [Fight phase].",
-          target: "One [HARLEQUINS MOUNTED] unit from your army that was eligible to fight this phase.",
-          effect: 'If your unit is not within [Engagement Range] of one or more enemy units, it can make a [Normal move]. Otherwise, your unit can make a [Fall Back move] of up to 6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc9492052916148504890A4230BA9CE8ACC76B3C8A1ED222DE3F655CDF640.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Aeldari",
-            "Aeldari Serpents Brood"
-          ],
-          detachment_full: "Aeldari Serpents Brood"
-        },
-        {
           name: "Ablative Carapace",
           detachment: "Assimilation Swarm",
           faction: "Tyranids",
@@ -51621,25 +49747,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Tyranids Assimilation Swarm"
         },
         {
-          name: "Weaving Stride",
-          detachment: "Serpents Brood",
-          faction: "Aeldari",
-          type: null,
-          cp: 1,
-          when: "Your opponent's [Movement phase], just after an enemy unit ends a [Normal], [Advance] or [Fall Back move].",
-          target: 'One [HARLEQUINS INFANTRY] unit from your army that is within 8" of that enemy unit.',
-          effect: 'Your unit can make a [Normal move] of up to 6".',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc11278784271172107308AE2476076DF072B015D08C9173457CEBCCD48D65.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Aeldari",
-            "Aeldari Serpents Brood"
-          ],
-          detachment_full: "Aeldari Serpents Brood"
-        },
-        {
           name: "Dubious Restraint",
           detachment: "Taktikal Brigade",
           faction: "Orks",
@@ -52058,25 +50165,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Orks Da Big Hunt"
         },
         {
-          name: "Skyward Lunge",
-          detachment: "Serpents Brood",
-          faction: "Aeldari",
-          type: null,
-          cp: 1,
-          when: "End of your opponent's [Fight phase].",
-          target: "One [HARLEQUINS VEHICLE] or [HARLEQUINS MOUNTED] unit from your army.",
-          effect: "If your unit is not within [Engagement Range] of one or more enemy units, you can remove it from the battlefield and place it into [Strategic Reserves].",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc12288322390470095239588D3953F45D14612E4DEA27ADFB20E5E799B255.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Aeldari",
-            "Aeldari Serpents Brood"
-          ],
-          detachment_full: "Aeldari Serpents Brood"
-        },
-        {
           name: "Firing Line",
           detachment: "Starfire Cadre",
           faction: "T\u2019au Empire",
@@ -52398,25 +50486,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Tyranids Talons of the Norn Queen"
           ],
           detachment_full: "Tyranids Talons of the Norn Queen"
-        },
-        {
-          name: "Venomous Wrath",
-          detachment: "Serpents Brood",
-          faction: "Aeldari",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [HARLEQUINS VEHICLE] unit from your army that has not been selected to shoot this phase.",
-          effect: 'After your unit has shot, if it is not within [Engagement Range] of one or more enemy units, it can make a [Normal move] of up to 6". Until the end of the turn, your unit is not eligible to [declare a charge].',
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc13496459459575692911B3A5CEABD8AFB4E2987329E09615CE5E2A0F12D0.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Aeldari",
-            "Aeldari Serpents Brood"
-          ],
-          detachment_full: "Aeldari Serpents Brood"
         },
         {
           name: "Close-Range Dakka",
@@ -53008,25 +51077,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
           detachment_full: "Necrons Hypercrypt Legion"
         },
         {
-          name: "Subsurface Quantumweave",
-          detachment: "The Phaerons Armoury",
-          faction: "Necrons",
-          type: null,
-          cp: 1,
-          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [NECRONS TITANIC FLY] unit.",
-          target: "That [NECRONS TITANIC FLY] unit.",
-          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc15091535650404404326305C97010CCB78C076D7457A2243F6AFB66F9871.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Necrons",
-            "Necrons The Phaerons Armoury"
-          ],
-          detachment_full: "Necrons The Phaerons Armoury"
-        },
-        {
           name: "Mob Mentality",
           detachment: "Green Tide",
           faction: "Orks",
@@ -53196,25 +51246,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Leagues of Votann Needga\xE2rd Oathband"
           ],
           detachment_full: "Leagues of Votann Needga\xE2rd Oathband"
-        },
-        {
-          name: "Cosmic Storm",
-          detachment: "The Phaerons Armoury",
-          faction: "Necrons",
-          type: null,
-          cp: 1,
-          when: "Your [Shooting phase], when a friendly [OBELISK] / [TESSERACT VAULT] unit is [selected to shoot].",
-          target: "That [OBELISK/TESSERACT VAULT] unit.",
-          effect: "Your unit's Tesla Sphere weapons have +1 AP.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc153821396360661570913E69233950F94661272644845F683D80E28F9FD0.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Necrons",
-            "Necrons The Phaerons Armoury"
-          ],
-          detachment_full: "Necrons The Phaerons Armoury"
         },
         {
           name: "Counterpredation",
@@ -53671,25 +51702,6 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Aeldari Windrider Host"
           ],
           detachment_full: "Aeldari Windrider Host"
-        },
-        {
-          name: "Fangs Of The Brood",
-          detachment: "Serpents Brood",
-          faction: "Aeldari",
-          type: null,
-          cp: 1,
-          when: "Start of the [Fight phase].",
-          target: "One [TROUPE] unit from your army.",
-          effect: "Until the end of the phase, when using your unit\u2019s Dance of Death ability, you can select three of the abilities for your unit to gain, instead of one.",
-          restrictions: null,
-          file: "httpssteamusercontentaakamaihdnetugc165867774729955937273F75561EDF75A5864F9C3C4167967F72086CE6DD.png",
-          group: [
-            "Detachments and Stratagems",
-            "Xenos",
-            "Aeldari",
-            "Aeldari Serpents Brood"
-          ],
-          detachment_full: "Aeldari Serpents Brood"
         },
         {
           name: "Symbiotic Destruction",
@@ -54773,6 +52785,3386 @@ FAQ`, text_prev: 'Each time your opponent targets a unit from their army with a 
             "Tyranids Subterranean Assault"
           ],
           detachment_full: "Tyranids Subterranean Assault"
+        },
+        {
+          name: "Focused Fury",
+          cp: 1,
+          detachment: "Angelic Inheritors",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s melee attacks: Have [LETHAL HITS]. Or: If your unit is a [CHARACTER] unit, have [LETHAL HITS], [LANCE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          detachment_full: "Space Marines Angelic Inheritors"
+        },
+        {
+          name: "Instant Of Grace",
+          cp: 1,
+          detachment: "Angelic Inheritors",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Your unit has [CHARACTER] until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          detachment_full: "Space Marines Angelic Inheritors"
+        },
+        {
+          name: "Unto The Burning Skies",
+          cp: 1,
+          detachment: "Angelic Inheritors",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [THE SANGUINOR] / [unengaged ADEPTUS ASTARTES JUMP PACK] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          detachment_full: "Space Marines Angelic Inheritors"
+        },
+        {
+          name: "Strike Now For Glory",
+          cp: 1,
+          detachment: "Angelic Inheritors",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s ranged attacks have [SUSTAINED HITS 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          detachment_full: "Space Marines Angelic Inheritors"
+        },
+        {
+          name: "Measured Strategist",
+          cp: 1,
+          detachment: "Angelic Inheritors",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES CHARACTER] unit.",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          detachment_full: "Space Marines Angelic Inheritors"
+        },
+        {
+          name: "In The Shadow Of Great Wings",
+          cp: 1,
+          detachment: "Angelic Inheritors",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
+          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
+          effect: 'Your unit has: [Stealth]. -3" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
+          detachment_full: "Space Marines Angelic Inheritors"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Black Spear Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          detachment_full: "Space Marines Black Spear Task Force"
+        },
+        {
+          name: "Hellfire Rounds",
+          cp: 1,
+          detachment: "Black Spear Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
+          target: "That [KILL TEAM] unit.",
+          effect: "Your unit's ranged attacks (excluding [DEVASTATING WOUNDS] attacks) have [ANTI-non-VEHICLE 4+].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          detachment_full: "Space Marines Black Spear Task Force"
+        },
+        {
+          name: "Adaptive Tactics",
+          cp: 1,
+          detachment: "Black Spear Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit.",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          detachment_full: "Space Marines Black Spear Task Force"
+        },
+        {
+          name: "Kraken Rounds",
+          cp: 1,
+          detachment: "Black Spear Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
+          target: "That [KILL TEAM] unit.",
+          effect: `Your unit's ranged attacks: Have +6"R. Have +1 S.`,
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          detachment_full: "Space Marines Black Spear Task Force"
+        },
+        {
+          name: "Dragonfire Rounds",
+          cp: 1,
+          detachment: "Black Spear Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
+          target: "That [KILL TEAM] unit.",
+          effect: "Your unit's ranged attacks: Can re-roll [wound rolls] of 1. Have [IGNORES COVER].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          detachment_full: "Space Marines Black Spear Task Force"
+        },
+        {
+          name: "Site-To-Site Teleportation",
+          cp: 1,
+          detachment: "Black Spear Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Place your unit in [strategic reserves]. If your unit has [KILL TEAM], your unit has [Deep Strike] until the end of your next [Movement phase].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1014460297318069854890A826528F2BA3C398252F97E31452E286C19278.png",
+          detachment_full: "Space Marines Black Spear Task Force"
+        },
+        {
+          name: "Focused Ferocity",
+          cp: 1,
+          detachment: "Butchers of Khorne",
+          faction: "World Eaters",
+          type: null,
+          when: "[Fight phase], when a friendly [TERMINATOR SQUAD] unit is [selected to fight].",
+          target: "That [TERMINATOR SQUAD] unit.",
+          effect: "Your unit\u2019s [melee attacks] have +1 A.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15562609005424334051FAB18470CD6532473A74E6D069DA5E69D43B9BED.png",
+          detachment_full: "World Eaters Butchers of Khorne"
+        },
+        {
+          name: "Wrath Beyond Reason",
+          cp: 2,
+          detachment: "Butchers of Khorne",
+          faction: "World Eaters",
+          type: null,
+          when: "Your opponent's [Shooting Phase], when an enemy unit targets a friendly [TERMINATOR SQUAD] unit.",
+          target: "That [TERMINATOR SQUAD] unit.",
+          effect: "[Ranged attacks] that target your unit have -1 D until that enemy unit has [attacked].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15562609005424334051FAB18470CD6532473A74E6D069DA5E69D43B9BED.png",
+          detachment_full: "World Eaters Butchers of Khorne"
+        },
+        {
+          name: "A Trophy For The Throne",
+          cp: 1,
+          detachment: "Butchers of Khorne",
+          faction: "World Eaters",
+          type: null,
+          when: "[Fight phase], when a friendly [TERMINATOR SQUAD] unit is [selected to fight].",
+          target: "That [TERMINATOR SQUAD] unit.",
+          effect: "Your unit\u2019s attacks that target a [MONSTER/VEHICLE] unit have +1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15562609005424334051FAB18470CD6532473A74E6D069DA5E69D43B9BED.png",
+          detachment_full: "World Eaters Butchers of Khorne"
+        },
+        {
+          name: "Unyielding Might",
+          cp: 1,
+          detachment: "Ceramite Sentinels",
+          faction: "Space Marines",
+          type: null,
+          when: "[Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit that is within range of an [objective].",
+          effect: "Your unit has +1 OC until the end of the turn.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          detachment_full: "Space Marines Ceramite Sentinels"
+        },
+        {
+          name: "Augmented Targeting",
+          cp: 1,
+          detachment: "Ceramite Sentinels",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s attacks have: [LETHAL HITS]. Or: [SUSTAINED HITS 1]. Or: If your unit is [entrenched], [LETHAL HITS] and [SUSTAINED HITS 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          detachment_full: "Space Marines Ceramite Sentinels"
+        },
+        {
+          name: "Priority Strike",
+          cp: 1,
+          detachment: "Ceramite Sentinels",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: "Your unit\u2019s attacks that target a [MONSTER] / [VEHICLE] unit, have +1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          detachment_full: "Space Marines Ceramite Sentinels"
+        },
+        {
+          name: "Stand To The End",
+          cp: 1,
+          detachment: "Ceramite Sentinels",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit (excluding [MONSTER] / [VEHICLE] units).",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit with a S greater than your unit's T have -1 to [wound rolls]. Or: If your unit is [entrenched], attacks that target your unit have -1 to wound rolls.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          detachment_full: "Space Marines Ceramite Sentinels"
+        },
+        {
+          name: "Establish Supremacy",
+          cp: 1,
+          detachment: "Ceramite Sentinels",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [entrenched ADEPTUS ASTARTES INFANTRY] unit is selected to make a [consolidation move].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "You can select the objective consolidation mode for that consolidation move, regardless of that consolidation move\u2019s Before Moving restrictions. Designer's Note: This means your unit can move out of [engagement range] with enemy units, provided it meets the conditions of the objective consolidation mode.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          detachment_full: "Space Marines Ceramite Sentinels"
+        },
+        {
+          name: "Evasive Repositioning",
+          cp: 1,
+          detachment: "Ceramite Sentinels",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit has shot.",
+          target: "One friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit that lost a wound as a result of those attacks.",
+          effect: 'Your unit can make a [normal move] of up to D6". Or: If your unit is [entrenched], your unit can make a normal move of up to D3+3". Your unit is not [able to embark] within a [TRANSPORT] until the end of the turn.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
+          detachment_full: "Space Marines Ceramite Sentinels"
+        },
+        {
+          name: "Fresh Vectors",
+          cp: 1,
+          detachment: "Contagion Engines",
+          faction: "Death Guard",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [CONTAGION ENGINE] unit is [selected to attack].",
+          target: "That [CONTAGION ENGINE] unit.",
+          effect: "Your unit's attacks can re-roll [wound rolls] of 1.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc171781202635787812428B125D55A59E070EF786309BDEFCE1DEF16C8A93.png",
+          detachment_full: "Death Guard Contagion Engines"
+        },
+        {
+          name: "Soulrot Flux",
+          cp: 1,
+          detachment: "Contagion Engines",
+          faction: "Death Guard",
+          type: null,
+          when: "Your opponent's [Movement phase], when an enemy unit is selected to make a [fall-back move], if that enemy unit is [engaged] with a friendly [CONTAGION ENGINE] unit.",
+          target: "That [CONTAGION ENGINE] unit.",
+          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, roll one D6: On a 1, that enemy unit suffers 1 [mortal wound]. On a 2-5, that enemy unit suffers D3 mortal wounds. On a 6, that enemy unit suffers 3 mortal wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc171781202635787812428B125D55A59E070EF786309BDEFCE1DEF16C8A93.png",
+          detachment_full: "Death Guard Contagion Engines"
+        },
+        {
+          name: "Bloodrust Deluge",
+          cp: 1,
+          detachment: "Contagion Engines",
+          faction: "Death Guard",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [CONTAGION ENGINE] unit is [selected to shoot].",
+          target: "That [CONTAGION ENGINE] unit.",
+          effect: "Select one [visible] enemy unit. That enemy unit is [Afflicted] until your unit has [attacked].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc171781202635787812428B125D55A59E070EF786309BDEFCE1DEF16C8A93.png",
+          detachment_full: "Death Guard Contagion Engines"
+        },
+        {
+          name: "Skyborne Surveillance",
+          cp: 1,
+          detachment: "Darkflight Pursuit",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [RAVENWING FLY] unit has shot.",
+          target: "That [RAVENWING FLY] unit.",
+          effect: '[Visible] enemy units within 6" of your unit have +3" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11783833211464664376B8C8198923ED03D652DE68C664AE790070F3E362.png",
+          detachment_full: "Space Marines Darkflight Pursuit"
+        },
+        {
+          name: "Wings Of Shadow",
+          cp: 1,
+          detachment: "Darkflight Pursuit",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [RAVENWING FLY] / [MOUNTED] unit.",
+          target: "That [RAVENWING FLY] / [MOUNTED] unit.",
+          effect: "Your unit has [Stealth].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11783833211464664376B8C8198923ED03D652DE68C664AE790070F3E362.png",
+          detachment_full: "Space Marines Darkflight Pursuit"
+        },
+        {
+          name: "We Are Vengeance",
+          cp: 1,
+          detachment: "Darkflight Pursuit",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit that targeted a friendly [unengaged RAVENWING FLY] unit has shot.",
+          target: "That [RAVENWING FLY] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11783833211464664376B8C8198923ED03D652DE68C664AE790070F3E362.png",
+          detachment_full: "Space Marines Darkflight Pursuit"
+        },
+        {
+          name: "Ruination\u2019S Bounty",
+          cp: 1,
+          detachment: "Devotees of Destruction",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [HAVOCS] / [OBLITERATORS] unit is [selected to shoot].",
+          target: "That [HAVOCS/OBLITERATORS] unit.",
+          effect: "When your unit uses the [Dark Pacts] ability, your unit\u2019s [ranged attacks] have: [LETHAL HITS]. [SUSTAINED HITS 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc171762221218247088844B8FAE4789EA1456C2F4A68508C8386B9B1C7BD5.png",
+          detachment_full: "Chaos Space Marines Devotees of Destruction"
+        },
+        {
+          name: "Undying Hatred",
+          cp: 1,
+          detachment: "Devotees of Destruction",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [HAVOCS] / [OBLITERATORS] unit.",
+          target: "That [HAVOCS/OBLITERATORS] unit.",
+          effect: "Attacks that target your unit with a S greater than your unit's T have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc171762221218247088844B8FAE4789EA1456C2F4A68508C8386B9B1C7BD5.png",
+          detachment_full: "Chaos Space Marines Devotees of Destruction"
+        },
+        {
+          name: "Snare Of Fire",
+          cp: 1,
+          detachment: "Devotees of Destruction",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged HAVOCS] unit.`,
+          target: "That [HAVOCS] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc171762221218247088844B8FAE4789EA1456C2F4A68508C8386B9B1C7BD5.png",
+          detachment_full: "Chaos Space Marines Devotees of Destruction"
+        },
+        {
+          name: "Doctrinal Flexibility",
+          cp: 1,
+          detachment: "Fist of the God-Emperor",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [CRUSADER SQUAD] unit.",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10798979758256103312317639CDBA36575C5535765D3F43C81E17F965CC.png",
+          detachment_full: "Space Marines Fist of the God-Emperor"
+        },
+        {
+          name: "Avowed Destruction",
+          cp: 1,
+          detachment: "Fist of the God-Emperor",
+          faction: "Space Marines",
+          type: null,
+          when: "The [Fight phase], when a friendly [CRUSADER SQUAD] unit is [selected to fight].",
+          target: "That [CRUSADER SQUAD] unit.",
+          effect: "Your unit\u2019s melee attacks: Have [LETHAL HITS]. Or: Have [SUSTAINED HITS 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10798979758256103312317639CDBA36575C5535765D3F43C81E17F965CC.png",
+          detachment_full: "Space Marines Fist of the God-Emperor"
+        },
+        {
+          name: "Angels Defiant",
+          cp: 1,
+          detachment: "Fist of the God-Emperor",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [CRUSADER SQUAD] unit.",
+          target: "That [CRUSADER SQUAD] unit.",
+          effect: "Attacks that target your unit with a S greater than your unit's T have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10798979758256103312317639CDBA36575C5535765D3F43C81E17F965CC.png",
+          detachment_full: "Space Marines Fist of the God-Emperor"
+        },
+        {
+          name: "Possessive Mania",
+          cp: 1,
+          detachment: "Frenzied Host",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit within range of an [objective].",
+          target: "That [EMPEROR\u2019S CHILDREN BATTLELINE] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has [attacked].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1610992625167254384182AC08DE3238079E2831419456EFF00CB0C93FB6.png",
+          detachment_full: "Emperor\u2019s Children Frenzied Host"
+        },
+        {
+          name: "Absolute Sensory Overload",
+          cp: 1,
+          detachment: "Frenzied Host",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit is [selected to shoot].",
+          target: "That [EMPEROR\u2019S CHILDREN BATTLELINE] unit.",
+          effect: "Those [ranged attacks] do not prevent your unit from being [hidden].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1610992625167254384182AC08DE3238079E2831419456EFF00CB0C93FB6.png",
+          detachment_full: "Emperor\u2019s Children Frenzied Host"
+        },
+        {
+          name: "Agonised Cacophony",
+          cp: 1,
+          detachment: "Frenzied Host",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [EMPEROR\u2019S CHILDREN BATTLELINE] unit.",
+          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has +6" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1610992625167254384182AC08DE3238079E2831419456EFF00CB0C93FB6.png",
+          detachment_full: "Emperor\u2019s Children Frenzied Host"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Gladius Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          detachment_full: "Space Marines Gladius Task Force"
+        },
+        {
+          name: "Might Of Angels",
+          cp: 1,
+          detachment: "Gladius Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s melee attacks have [Lance].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          detachment_full: "Space Marines Gladius Task Force"
+        },
+        {
+          name: "Storm Of Devastation",
+          cp: 1,
+          detachment: "Gladius Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit's ranged attacks have [IGNORES COVER].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          detachment_full: "Space Marines Gladius Task Force"
+        },
+        {
+          name: "A Worthy Death",
+          cp: 1,
+          detachment: "Gladius Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          detachment_full: "Space Marines Gladius Task Force"
+        },
+        {
+          name: "Adaptive Strategy",
+          cp: 1,
+          detachment: "Gladius Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit.",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          detachment_full: "Space Marines Gladius Task Force"
+        },
+        {
+          name: "Responsive Tactics",
+          cp: 1,
+          detachment: "Gladius Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.`,
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: 'Your unit can make a [normal move] of up to D6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
+          detachment_full: "Space Marines Gladius Task Force"
+        },
+        {
+          name: "Insensate Bloodthirst",
+          cp: 1,
+          detachment: "Hunting Warpack",
+          faction: "Chaos Knights",
+          type: null,
+          when: "[Fight phase], when an enemy unit targets a friendly [WAR DOG] unit.",
+          target: "That [WAR DOG] unit.",
+          effect: "Your unit has [Feel No Pain 5+]",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14418745246741554185AD08ACF75C11F9F300D486B92D4B594EE856D3EA.png",
+          detachment_full: "Chaos Knights Hunting Warpack"
+        },
+        {
+          name: "Stalking Focus",
+          cp: 1,
+          detachment: "Hunting Warpack",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [WAR DOG] unit within range of an [objective].",
+          target: "That [WAR DOG] unit.",
+          effect: "[Ranged attacks] that target your unit have -1 AP until that enemy unit has [attacked].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14418745246741554185AD08ACF75C11F9F300D486B92D4B594EE856D3EA.png",
+          detachment_full: "Chaos Knights Hunting Warpack"
+        },
+        {
+          name: "Leash Of The Masters",
+          cp: 1,
+          detachment: "Hunting Warpack",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [WAR DOG] unit has [shot].",
+          target: "That [WAR DOG] unit.",
+          effect: "Those attacks do not prevent your unit from being [eligible to start an action].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14418745246741554185AD08ACF75C11F9F300D486B92D4B594EE856D3EA.png",
+          detachment_full: "Chaos Knights Hunting Warpack"
+        },
+        {
+          name: "Exacting Punishment",
+          cp: 1,
+          detachment: "Interrogation Conclave",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [CHAPLAIN] unit is [selected to attack].",
+          target: "That [CHAPLAIN] unit.",
+          effect: "Your unit's attacks have [PRECISION].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc136074138950200897851BDA9CC355D17516FA2EB1B6FBA2A76B89BDF4C3.png",
+          detachment_full: "Space Marines Interrogation Conclave"
+        },
+        {
+          name: "Wages Of Cowardice",
+          cp: 1,
+          detachment: "Interrogation Conclave",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Movement phase], when an enemy unit that was [engaged] with a friendly [CHAPLAIN] unit ends a [fall-back move], if that [CHAPLAIN] unit is [unengaged].",
+          target: "That [CHAPLAIN] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc136074138950200897851BDA9CC355D17516FA2EB1B6FBA2A76B89BDF4C3.png",
+          detachment_full: "Space Marines Interrogation Conclave"
+        },
+        {
+          name: "Terrifying Zeal",
+          cp: 1,
+          detachment: "Interrogation Conclave",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Charge phase], when a friendly [CHAPLAIN] unit ends a [charge move].",
+          target: "That [CHAPLAIN] unit.",
+          effect: "Select one enemy unit (excluding [MONSTER] / [VEHICLE] units) [engaged] with your unit. That enemy unit makes a [leadership roll]: If that leadership roll fails, that enemy unit\u2019s attacks have -1 to [hit rolls] until the end of the turn.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc136074138950200897851BDA9CC355D17516FA2EB1B6FBA2A76B89BDF4C3.png",
+          detachment_full: "Space Marines Interrogation Conclave"
+        },
+        {
+          name: "Martial Paragon",
+          cp: 1,
+          detachment: "Legacy of Grace",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES CHARACTER] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
+          effect: "Your unit\u2019s attacks have: [LETHAL HITS]. OR: [SUSTAINED HITS 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc127693738925508892005731FFB71D545B0841117D3DCD89F183456D01BA.png",
+          detachment_full: "Space Marines Legacy of Grace"
+        },
+        {
+          name: "Aura Of The Angel\u2019S Grace",
+          cp: 1,
+          detachment: "Legacy of Grace",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
+          target: "That [CHARACTER] unit.",
+          effect: "Your unit has 5+ [InSv].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc127693738925508892005731FFB71D545B0841117D3DCD89F183456D01BA.png",
+          detachment_full: "Space Marines Legacy of Grace"
+        },
+        {
+          name: "Soul-Darkened Fury",
+          cp: 1,
+          detachment: "Legacy of Grace",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Movement phase], when an enemy unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
+          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
+          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the [desperate escape] mode, with -1 to those [hazard rolls] if that enemy unit is [battle-shocked].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc127693738925508892005731FFB71D545B0841117D3DCD89F183456D01BA.png",
+          detachment_full: "Space Marines Legacy of Grace"
+        },
+        {
+          name: "Slayers Of Abominations",
+          cp: 1,
+          detachment: "Marshals Household",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [SWORD BRETHREN SQUAD] unit is [selected to fight].",
+          target: "That [SWORD BRETHREN SQUAD] unit.",
+          effect: "Your unit\u2019s melee attacks that target a [MONSTER] / [VEHICLE] unit have +2 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",
+          detachment_full: "Space Marines Marshals Household"
+        },
+        {
+          name: "Blade Of Detestation",
+          cp: 1,
+          detachment: "Marshals Household",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Charge phase], when a friendly [SWORD BRETHREN SQUAD] unit ends a [charge move].",
+          target: "That [SWORD BRETHREN SQUAD].",
+          effect: "Select one enemy unit [engaged] with your unit. Roll one D6 for each model in your unit engaged with that enemy unit: For each 4+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",
+          detachment_full: "Space Marines Marshals Household"
+        },
+        {
+          name: "Unsparing Execution",
+          cp: 1,
+          detachment: "Marshals Household",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Movement phase], when a unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [SWORD BRETHREN SQUAD] unit.",
+          target: "That [SWORD BRETHREN SQUAD] unit.",
+          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the desperate escape mode, with -1 to those [hazard rolls] if that enemy unit is [battle-shocked].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12020677106238234861FA3EF0389BAB5BCF30289F40690B1650A1C17C26.png",
+          detachment_full: "Space Marines Marshals Household"
+        },
+        {
+          name: "Talons Sunk Deep",
+          cp: 1,
+          detachment: "Nightmare Hunt",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase].",
+          target: "One [HERETIC ASTARTES INFANTRY] unit from your army that has not been selected to shoot or fight this phase.",
+          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is [Battle-shocked] and/or [Below Half-strength], improve the Armour Penetration characteristic of that attack by 1.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          detachment_full: "Chaos Space Marines Nightmare Hunt"
+        },
+        {
+          name: "Sadistic Display",
+          cp: 1,
+          detachment: "Nightmare Hunt",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "[Fight phase], just after a [HERETIC ASTARTES] unit from your army destroys an enemy unit.",
+          target: "That [HERETIC ASTARTES] unit.",
+          effect: 'Each enemy unit within 6" of and [visible] to your unit (excluding [MONSTER] and [VEHICLE] units) must take a [Battle-shock test].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          detachment_full: "Chaos Space Marines Nightmare Hunt"
+        },
+        {
+          name: "Relentless Terror",
+          cp: 1,
+          detachment: "Nightmare Hunt",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Movement phase], just after a [HERETIC ASTARTES INFANTRY] unit from your army [Falls Back].",
+          target: "That [HERETIC ASTARTES] unit.",
+          effect: "Until the end of the turn, your unit is eligible to [shoot] and [declare a charge] in a turn in which it Fell Back.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          detachment_full: "Chaos Space Marines Nightmare Hunt"
+        },
+        {
+          name: "Prey On The Weak",
+          cp: 1,
+          detachment: "Nightmare Hunt",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase].",
+          target: "One [HERETIC ASTARTES INFANTRY] unit from your army that has not been selected to shoot or fight this phase.",
+          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is [Battle-shocked] and/or [Below Half-strength], you can re-roll the [Hit roll].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          detachment_full: "Chaos Space Marines Nightmare Hunt"
+        },
+        {
+          name: "Malicious Surge",
+          cp: 1,
+          detachment: "Nightmare Hunt",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Charge phase].",
+          target: "One [HERETIC ASTARTES INFANTRY] unit from your army.",
+          effect: "Until the end of the phase, your unit is eligible to [declare a charge] in a turn in which it [Advanced].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          detachment_full: "Chaos Space Marines Nightmare Hunt"
+        },
+        {
+          name: "Horrific Incursion",
+          cp: 1,
+          detachment: "Nightmare Hunt",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Movement phase].",
+          target: "One [HERETIC ASTARTES] unit from your army that arrived from [Reserves] this turn.",
+          effect: 'Select one enemy unit (excluding [MONSTER] and [VEHICLE] units) within 12" of and [visible] to your unit: that unit must take a [Battle-shock test], subtracting 1 from the result.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc118985174072283114378369B5004965654080A96CA2A80CC9DB6C605686.png",
+          detachment_full: "Chaos Space Marines Nightmare Hunt"
+        },
+        {
+          name: "Strike From The Shadows",
+          cp: 1,
+          detachment: "Phobos Shock Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [hidden PHOBOS] unit is [selected to attack].",
+          target: "That [PHOBOS] unit.",
+          effect: "Your unit\u2019s attacks have: +1 S. [Lethal Hits].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12635870274331298450A79F1478F3D9A7C1BB90021B5865933DB0433CDC.png",
+          detachment_full: "Space Marines Phobos Shock Force"
+        },
+        {
+          name: "Umbral Evasion",
+          cp: 1,
+          detachment: "Phobos Shock Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [PHOBOS] unit.",
+          target: "That [PHOBOS] unit.",
+          effect: "Ranged attacks that target your unit have -1 to [hit rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12635870274331298450A79F1478F3D9A7C1BB90021B5865933DB0433CDC.png",
+          detachment_full: "Space Marines Phobos Shock Force"
+        },
+        {
+          name: "Transhuman Reactions",
+          cp: 1,
+          detachment: "Phobos Shock Force",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged PHOBOS] unit.`,
+          target: "That [PHOBOS] unit.",
+          effect: 'Your unit can make a [normal move] of: Up to D6". Or: If the [tactical doctrine] is active for your unit, up to 6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12635870274331298450A79F1478F3D9A7C1BB90021B5865933DB0433CDC.png",
+          detachment_full: "Space Marines Phobos Shock Force"
+        },
+        {
+          name: "Sanctified Blows",
+          cp: 1,
+          detachment: "Sacred Champions",
+          faction: "Adepta Sororitas",
+          type: null,
+          when: "[Fight phase], when a friendly [CELESTIAN SACRESANTS] unit is [selected to fight].",
+          target: "That [CELESTIAN SACRESANTS] unit.",
+          effect: "Your unit's melee attacks have +1 A and S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc170313562135844922639C7C0BA076F017052CF8A54F751166BB244B7134.png",
+          detachment_full: "Adepta Sororitas Sacred Champions"
+        },
+        {
+          name: "Unflinching Determination",
+          cp: 1,
+          detachment: "Sacred Champions",
+          faction: "Adepta Sororitas",
+          type: null,
+          when: "Your [Movement phase], when a friendly [CELESTIAN SACRESANTS] unit is selected to make an [advance] / [fall-back move].",
+          target: "That [CELESTIAN SACRESANTS] unit.",
+          effect: "Your unit\u2019s ranged attacks have [ASSAULT] until the end of the turn. That move does not prevent your unit from being [eligible to shoot] / [declare a charge].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc170313562135844922639C7C0BA076F017052CF8A54F751166BB244B7134.png",
+          detachment_full: "Adepta Sororitas Sacred Champions"
+        },
+        {
+          name: "Faithful Fortitude",
+          cp: 1,
+          detachment: "Sacred Champions",
+          faction: "Adepta Sororitas",
+          type: null,
+          when: "Any phase, when a friendly [CELESTIAN SACRESANTS] unit suffers a [mortal wound].",
+          target: "That [CELESTIAN SACRESANTS] unit.",
+          effect: "Your unit has [Feel No Pain 5+] against [mortal wounds] until the end of the phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc170313562135844922639C7C0BA076F017052CF8A54F751166BB244B7134.png",
+          detachment_full: "Adepta Sororitas Sacred Champions"
+        },
+        {
+          name: "Arcane Venting",
+          cp: 1,
+          detachment: "Sekhetar Cohort",
+          faction: "Thousand Sons",
+          type: null,
+          when: "End of your [Movement phase].",
+          target: "One friendly [SEKHETAR ROBOTS] unit.",
+          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc183438647293548890583169B165E086CEA3A821F315DF9F56C415248D2C.png",
+          detachment_full: "Thousand Sons Sekhetar Cohort"
+        },
+        {
+          name: "Warp Fields",
+          cp: 1,
+          detachment: "Sekhetar Cohort",
+          faction: "Thousand Sons",
+          type: null,
+          when: 'Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [SEKHETAR ROBOTS] unit within 12" of a friendly [THOUSAND SONS PSYKER] unit.',
+          target: "That [SEKHETAR ROBOTS] unit.",
+          effect: "[Ranged attacks] that target your unit with a S greater than your unit\u2019s T have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc183438647293548890583169B165E086CEA3A821F315DF9F56C415248D2C.png",
+          detachment_full: "Thousand Sons Sekhetar Cohort"
+        },
+        {
+          name: "Ectoplasmic Extrusion",
+          cp: 1,
+          detachment: "Sekhetar Cohort",
+          faction: "Thousand Sons",
+          type: null,
+          when: 'Your [Shooting phase], when a friendly [SEKHETAR ROBOTS] unit within 12" of a friendly [THOUSAND SONS PSYKER] unit [starts an action].',
+          target: "That [SEKHETAR ROBOTS] unit.",
+          effect: "That action does not prevent your unit from being [eligible to shoot].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc183438647293548890583169B165E086CEA3A821F315DF9F56C415248D2C.png",
+          detachment_full: "Thousand Sons Sekhetar Cohort"
+        },
+        {
+          name: "Into Darkness",
+          cp: 1,
+          detachment: "Shadowmark Talon",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One [unengaged ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          detachment_full: "Space Marines Shadowmark Talon"
+        },
+        {
+          name: "Murderous Fusillade",
+          cp: 1,
+          detachment: "Shadowmark Talon",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit that made an [ingress move] this turn is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Your unit's ranged attacks have: +1BS. +1 AP.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          detachment_full: "Space Marines Shadowmark Talon"
+        },
+        {
+          name: "Feint And Thrust",
+          cp: 1,
+          detachment: "Shadowmark Talon",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "The [tactical doctrine] is active for your unit in addition to any other [combat doctrine], until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          detachment_full: "Space Marines Shadowmark Talon"
+        },
+        {
+          name: "Raptorial Vigilance",
+          cp: 1,
+          detachment: "Shadowmark Talon",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] unit.`,
+          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: 'Your unit can make a [normal move] of: Up to D6". Or: If your unit is a [PHOBOS] / [SCOUT SQUAD] unit, up to 6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          detachment_full: "Space Marines Shadowmark Talon"
+        },
+        {
+          name: "Suppressed Weapons",
+          cp: 1,
+          detachment: "Shadowmark Talon",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit has shot.",
+          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Those attacks do not prevent your unit from being [hidden].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          detachment_full: "Space Marines Shadowmark Talon"
+        },
+        {
+          name: "Lay Low The Tyrants",
+          cp: 1,
+          detachment: "Shadowmark Talon",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES INFANTRY].",
+          effect: "Your unit\u2019s melee attacks have [Precision].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
+          detachment_full: "Space Marines Shadowmark Talon"
+        },
+        {
+          name: "Wind-Swift Evasion",
+          cp: 1,
+          detachment: "Stormlance Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of the [Fight phase].",
+          target: "One friendly [ADEPTUS ASTARTES MOUNTED] unit that was [eligible to fight] this phase.",
+          effect: "If your unit is [unengaged], your unit can make a [normal move]. Or: If your unit is engaged, your unit can make a [fall-back move].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13360980787956996913EBC04C9BB045088408A9C3E3B1FA7E33925C5B5D.png",
+          detachment_full: "Space Marines Stormlance Task Force"
+        },
+        {
+          name: "Hurtling Targets",
+          cp: 1,
+          detachment: "Stormlance Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
+          target: "That [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
+          effect: "Ranged attacks that target your unit have -1 to [hit rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13360980787956996913EBC04C9BB045088408A9C3E3B1FA7E33925C5B5D.png",
+          detachment_full: "Space Marines Stormlance Task Force"
+        },
+        {
+          name: "Sudden Onslaught",
+          cp: 1,
+          detachment: "Stormlance Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement phase], when a friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit is selected to make an [advance move].",
+          target: "That [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
+          effect: "Your unit can change its [advance rolls] to a 6.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13360980787956996913EBC04C9BB045088408A9C3E3B1FA7E33925C5B5D.png",
+          detachment_full: "Space Marines Stormlance Task Force"
+        },
+        {
+          name: "Relentless Assault",
+          cp: 1,
+          detachment: "Tacticus Attack Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [TACTICUS] unit is [selected to attack].",
+          target: "That [TACTICUS] unit.",
+          effect: "Your unit\u2019s attacks have: [Sustained Hits 1: non-Monster/Vehicle]. Or: [Lethal Hits: Monster/Vehicle].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15489927048797271549867A3C82227DF991C07E46D95B3818B290C12452.png",
+          detachment_full: "Space Marines Tacticus Attack Force"
+        },
+        {
+          name: "Tactical Focus",
+          cp: 1,
+          detachment: "Tacticus Attack Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [TACTICUS] unit is selected to make a [consolidation move].",
+          target: "That [TACTICUS] unit.",
+          effect: 'When making that consolidation move, your unit can move up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15489927048797271549867A3C82227DF991C07E46D95B3818B290C12452.png",
+          detachment_full: "Space Marines Tacticus Attack Force"
+        },
+        {
+          name: "Transhuman Swiftness",
+          cp: 1,
+          detachment: "Tacticus Attack Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when an enemy unit has fought.",
+          target: "One friendly [TACTICUS] unit that is within range of an [objective] and is [eligible to fight].",
+          effect: "Your unit has [Fights First] and must be the next unit you [select to fight].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15489927048797271549867A3C82227DF991C07E46D95B3818B290C12452.png",
+          detachment_full: "Space Marines Tacticus Attack Force"
+        },
+        {
+          name: "Subsurface Quantumweave",
+          cp: 1,
+          detachment: "The Phaerons Armoury",
+          faction: "Necrons",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [NECRONS TITANIC FLY] unit.",
+          target: "That [NECRONS TITANIC FLY] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1264740089077046299142E124500718D1DE2C2C970B4675FEC65E64DBD1.png",
+          detachment_full: "Necrons The Phaerons Armoury"
+        },
+        {
+          name: "Cosmic Storm",
+          cp: 1,
+          detachment: "The Phaerons Armoury",
+          faction: "Necrons",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [OBELISK] / [TESSERACT VAULT] unit is [selected to shoot].",
+          target: "That [OBELISK/TESSERACT VAULT] unit.",
+          effect: "Your unit's Tesla Sphere weapons have +1 AP.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1264740089077046299142E124500718D1DE2C2C970B4675FEC65E64DBD1.png",
+          detachment_full: "Necrons The Phaerons Armoury"
+        },
+        {
+          name: "Particle Pulse",
+          cp: 1,
+          detachment: "The Phaerons Armoury",
+          faction: "Necrons",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [NECRONS TITANIC FLY] unit.",
+          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has +3" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1264740089077046299142E124500718D1DE2C2C970B4675FEC65E64DBD1.png",
+          detachment_full: "Necrons The Phaerons Armoury"
+        },
+        {
+          name: "Grizzled Killers",
+          cp: 1,
+          detachment: "Veterans of the Fang",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [GREY HUNTERS] unit is [selected to fight].",
+          target: "That [GREY HUNTERS] unit.",
+          effect: "Your unit's melee attacks have: [SUSTAINED HITS 1]. [OR: LETHAL HITS].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13109312896623494940DD07F96E3B87857DD6275E8D1C1612A80D858802.png",
+          detachment_full: "Space Marines Veterans of the Fang"
+        },
+        {
+          name: "Blade-Keen Senses",
+          cp: 1,
+          detachment: "Veterans of the Fang",
+          faction: "Space Marines",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [unengaged GREY HUNTERS] unit.",
+          effect: 'Select one [visible] enemy unit within 24" of your unit. That enemy unit has +6" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13109312896623494940DD07F96E3B87857DD6275E8D1C1612A80D858802.png",
+          detachment_full: "Space Marines Veterans of the Fang"
+        },
+        {
+          name: "Icy Calm",
+          cp: 1,
+          detachment: "Veterans of the Fang",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement phase], when a friendly [GREY HUNTERS] unit is selected to make an [advance] / [fall-back move].",
+          target: "That [GREY HUNTERS] unit.",
+          effect: "That move does not prevent your unit from being [eligible to start an action].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13109312896623494940DD07F96E3B87857DD6275E8D1C1612A80D858802.png",
+          detachment_full: "Space Marines Veterans of the Fang"
+        },
+        {
+          name: "In Sacrifice, Victory",
+          cp: 1,
+          detachment: "Wrath of the Rock",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [DEATHWING] / [RAVENWING] unit within range of an [objective] is [destroyed].",
+          target: "That [DEATHWING] / [RAVENWING] unit. You can target that unit with this [stratagem] even though it is destroyed.",
+          effect: "Select one objective: That no enemy units (excluding [AIRCRAFT] units) are within range of. That your unit was [controlling] at the end of the previous phase. That objective is [secured].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          detachment_full: "Space Marines Wrath of the Rock"
+        },
+        {
+          name: "Inescapable Justice",
+          cp: 1,
+          detachment: "Wrath of the Rock",
+          faction: "Space Marines",
+          type: null,
+          when: "The Fight phase, when a friendly Adeptus Astartes unit is selected to fight.",
+          target: "That Adeptus Astartes unit.",
+          effect: "Your unit's melee attacks have [Precision].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          detachment_full: "Space Marines Wrath of the Rock"
+        },
+        {
+          name: "Knights Of Iron",
+          cp: 1,
+          detachment: "Wrath of the Rock",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement] / [Charge phase], when a friendly [RAVENWING] unit is [selected to move] or [declares a charge].",
+          target: "That [RAVENWING] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          detachment_full: "Space Marines Wrath of the Rock"
+        },
+        {
+          name: "Lion'S Will",
+          cp: 1,
+          detachment: "Wrath of the Rock",
+          faction: "Space Marines",
+          type: null,
+          when: "[Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit that is within range of an [objective].",
+          effect: "Your unit has +1 OC until the end of the turn.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          detachment_full: "Space Marines Wrath of the Rock"
+        },
+        {
+          name: "Tactical Mastery",
+          cp: 1,
+          detachment: "Wrath of the Rock",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [DEATHWING] / [RAVENWING] unit.",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          detachment_full: "Space Marines Wrath of the Rock"
+        },
+        {
+          name: "Relics Of The Dark Age",
+          cp: 1,
+          detachment: "Wrath of the Rock",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: "Your unit's ranged attacks have +2 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
+          detachment_full: "Space Marines Wrath of the Rock"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Assault Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10372033165886059550058A5B6A23CDCADE414383352DE18BFF948D6AA2.png",
+          detachment_full: "Space Marines Assault Brethren"
+        },
+        {
+          name: "Duty In Death",
+          cp: 1,
+          detachment: "Assault Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6, with +1 to that roll if the [assault doctrine] is active for your unit: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10372033165886059550058A5B6A23CDCADE414383352DE18BFF948D6AA2.png",
+          detachment_full: "Space Marines Assault Brethren"
+        },
+        {
+          name: "Gene-Wrought Might",
+          cp: 1,
+          detachment: "Assault Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit's melee attacks have: [Lance]. Or: If the [assault doctrine] is active for your unit, [Lance] and +1 AP.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10372033165886059550058A5B6A23CDCADE414383352DE18BFF948D6AA2.png",
+          detachment_full: "Space Marines Assault Brethren"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Blade of Ultramar",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          detachment_full: "Space Marines Blade of Ultramar"
+        },
+        {
+          name: "Ultramarian Adaptivity",
+          cp: 1,
+          detachment: "Blade of Ultramar",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit.",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          detachment_full: "Space Marines Blade of Ultramar"
+        },
+        {
+          name: "Practical Tactics",
+          cp: 1,
+          detachment: "Blade of Ultramar",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.`,
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          detachment_full: "Space Marines Blade of Ultramar"
+        },
+        {
+          name: "Exemplary Vigilance",
+          cp: 1,
+          detachment: "Blade of Ultramar",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit's ranged attacks have [IGNORES COVER].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          detachment_full: "Space Marines Blade of Ultramar"
+        },
+        {
+          name: "Courage And Honour!",
+          cp: 1,
+          detachment: "Blade of Ultramar",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s melee attacks have [Lance].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          detachment_full: "Space Marines Blade of Ultramar"
+        },
+        {
+          name: "Tactical Foresight",
+          cp: 1,
+          detachment: "Blade of Ultramar",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit with a S greater than this unit\u2019s T have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12104399748011541487B09FD0C7745EF661BFD1856D81CB8EAC75651F9C.png",
+          detachment_full: "Space Marines Blade of Ultramar"
+        },
+        {
+          name: "Infernal Vigour",
+          cp: 1,
+          detachment: "Cabal of Chaos",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [HERETIC ASTARTES PSYKER] / [DAEMON] unit (excluding [KHORNE] units).",
+          effect: "Your unit [heals] D3+1 wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16407713655143743909EFA204F4130CBE0602D565F4F68C402C2B79F86E.png",
+          detachment_full: "Chaos Space Marines Cabal of Chaos"
+        },
+        {
+          name: "Wreathed In Warpflame",
+          cp: 1,
+          detachment: "Cabal of Chaos",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [HERETIC ASTARTES PSYKER] unit is [selected to shoot].",
+          target: "That [HERETIC ASTARTES PSYKER] unit.",
+          effect: "Your unit\u2019s [ranged attacks] have [IGNORES COVER].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16407713655143743909EFA204F4130CBE0602D565F4F68C402C2B79F86E.png",
+          detachment_full: "Chaos Space Marines Cabal of Chaos"
+        },
+        {
+          name: "Fleshy Curse",
+          cp: 1,
+          detachment: "Cabal of Chaos",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [HERETIC ASTARTES PSYKER] unit.",
+          effect: 'Select one [visible] enemy unit within 12" of your unit. Roll one D6: On a 1, that enemy unit suffers 1 [mortal wound]. On a 2-4, that enemy unit suffers D3 mortal wounds. On a 5-6, that enemy unit suffers 2D3 mortal wounds. These mortal wounds are inflicted by a [psychic attack].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16407713655143743909EFA204F4130CBE0602D565F4F68C402C2B79F86E.png",
+          detachment_full: "Chaos Space Marines Cabal of Chaos"
+        },
+        {
+          name: "Champion'S Guidance",
+          cp: 1,
+          detachment: "Champions of Fenris",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES CHARACTER] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
+          effect: "Your unit\u2019s melee attacks can re-roll [hit rolls] of 1 and [wound rolls] of 1.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11223282892544816871A82ED9AC1150A4410E190619948DD661B1C4B15B.png",
+          detachment_full: "Space Marines Champions of Fenris"
+        },
+        {
+          name: "Birth Of A Saga",
+          cp: 1,
+          detachment: "Champions of Fenris",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit (excluding [MONSTER] / [VEHICLE] units).",
+          effect: "Until the start of your next Command phase, your unit has [CHARACTER].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11223282892544816871A82ED9AC1150A4410E190619948DD661B1C4B15B.png",
+          detachment_full: "Space Marines Champions of Fenris"
+        },
+        {
+          name: "Heroic Resolve",
+          cp: 2,
+          detachment: "Champions of Fenris",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES CHARACTER] unit.",
+          target: "That [ADEPTUS ASTARTES CHARACTER] unit.",
+          effect: "Attacks that target your unit have -1 D until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11223282892544816871A82ED9AC1150A4410E190619948DD661B1C4B15B.png",
+          detachment_full: "Space Marines Champions of Fenris"
+        },
+        {
+          name: "Contemptuous Disregard",
+          cp: 1,
+          detachment: "Court of the Phoenician",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase].",
+          target: "One [EMPEROR\u2019S CHILDREN] unit from your army.",
+          effect: "Until the end of the phase, each time an attack targets your unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the [Wound roll].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
+        },
+        {
+          name: "Sinuous Breach",
+          cp: 1,
+          detachment: "Court of the Phoenician",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your [Movement phase] or your [Charge phase].",
+          target: "One [EMPEROR\u2019S CHILDREN DAEMON] unit from your army that has not been selected to move or charge this phase.",
+          effect: "Until the end of the phase, each time your unit makes a [Normal], [Advance] or [Charge move], it can move horizontally through [terrain features].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
+        },
+        {
+          name: "Euphoric Inspiration",
+          cp: 1,
+          detachment: "Court of the Phoenician",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your [Charge phase].",
+          target: "One [EMPEROR\u2019S CHILDREN DAEMON] unit from your army.",
+          effect: 'Until the end of the phase, you can re-roll [Charge rolls] for friendly [EMPEROR\u2019S CHILDREN] units within 6" of your unit.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
+        },
+        {
+          name: "Prideful Superiority",
+          cp: 2,
+          detachment: "Court of the Phoenician",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "[Fight phase].",
+          target: "One [EMPEROR\u2019S CHILDREN] unit from your army that has not been selected to fight this phase.",
+          effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a [CHARACTER] unit, you can re-roll the [Hit roll] and you can re-roll the [Wound roll].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
+        },
+        {
+          name: "Close-Quarters Excruciation",
+          cp: 1,
+          detachment: "Court of the Phoenician",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your [Shooting phase].",
+          target: "One [EMPEROR\u2019S CHILDREN] unit from your army that has not been selected to shoot this phase.",
+          effect: 'Until the end of the phase, each time an [EMPEROR\u2019S CHILDREN] model in your unit makes an attack that targets an eligible unit within 12", improve the Strength and Armour Penetration characteristics of that attack by 1.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
+        },
+        {
+          name: "Catalytic Stimulus",
+          cp: 1,
+          detachment: "Court of the Phoenician",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your opponent's [Shooting phase], just after an enemy unit has [shot].",
+          target: "One [EMPEROR\u2019S CHILDREN] unit from your army that lost one or more wounds as a result of those attacks.",
+          effect: 'Your unit can make a [surge move] of up to D6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156349528793911041584D21BCF9B359092FB4EAB89B53B6C8F26D1FAA33.png",
+          detachment_full: "Emperor\u2019s Children Court of the Phoenician"
+        },
+        {
+          name: "Kraken Rounds",
+          cp: 1,
+          detachment: "Deathwatch Support",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
+          target: "That [KILL TEAM] unit.",
+          effect: `Your unit's ranged attacks have: Have +6"R. Have +1 S.`,
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12797724064688399550EACAC6CF4CAFAC35C9FB7BE3ECA32C2175FBB7D4.png",
+          detachment_full: "Space Marines Deathwatch Support"
+        },
+        {
+          name: "Hellfire Rounds",
+          cp: 1,
+          detachment: "Deathwatch Support",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
+          target: "That [KILL TEAM] unit.",
+          effect: "Your unit's ranged attacks (excluding [DEVASTATING WOUNDS] attacks) have [ANTI-non-VEHICLE 4+].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12797724064688399550EACAC6CF4CAFAC35C9FB7BE3ECA32C2175FBB7D4.png",
+          detachment_full: "Space Marines Deathwatch Support"
+        },
+        {
+          name: "Dragonfire Rounds",
+          cp: 1,
+          detachment: "Deathwatch Support",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] when a [KILL TEAM] unit is [selected to shoot].",
+          target: "That [KILL TEAM] unit.",
+          effect: "Your unit's ranged attacks: Can re-roll [wound rolls] of 1. Have [IGNORES COVER].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12797724064688399550EACAC6CF4CAFAC35C9FB7BE3ECA32C2175FBB7D4.png",
+          detachment_full: "Space Marines Deathwatch Support"
+        },
+        {
+          name: "Blackstar Extraction",
+          cp: 1,
+          detachment: "Deathwatch Support",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged KILL TEAM] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12797724064688399550EACAC6CF4CAFAC35C9FB7BE3ECA32C2175FBB7D4.png",
+          detachment_full: "Space Marines Deathwatch Support"
+        },
+        {
+          name: "Delight In Agony",
+          cp: 1,
+          detachment: "Elegant Brutes",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [EMPEROR\u2019S CHILDREN TERMINATOR] unit.",
+          target: "That [EMPEROR\u2019S CHILDREN TERMINATOR] unit.",
+          effect: "Attacks that target your unit with a S greater than your unit's T have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14337389599328691376C702C7DDD099E960A9C15AB4F40B5E69B5FF3350.png",
+          detachment_full: "Emperor\u2019s Children Elegant Brutes"
+        },
+        {
+          name: "Warp Plunge",
+          cp: 1,
+          detachment: "Elegant Brutes",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged EMPEROR\u2019S CHILDREN TERMINATOR] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14337389599328691376C702C7DDD099E960A9C15AB4F40B5E69B5FF3350.png",
+          detachment_full: "Emperor\u2019s Children Elegant Brutes"
+        },
+        {
+          name: "Psychedelic Soulflame",
+          cp: 1,
+          detachment: "Elegant Brutes",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [EMPEROR\u2019S CHILDREN TERMINATOR] unit is [selected to attack].",
+          target: "That [EMPEROR\u2019S CHILDREN TERMINATOR] unit",
+          effect: "Your unit\u2019s attacks have +2 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14337389599328691376C702C7DDD099E960A9C15AB4F40B5E69B5FF3350.png",
+          detachment_full: "Emperor\u2019s Children Elegant Brutes"
+        },
+        {
+          name: "Nauseating Paroxysms",
+          cp: 1,
+          detachment: "Flyblown Host",
+          faction: "Death Guard",
+          type: null,
+          when: "Start of the [Fight phase]",
+          target: "One friendly [engaged PLAGUE MARINES] unit.",
+          effect: "Select one enemy unit engaged with your unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11187595548511665886C3AD5EBFC5F0AD74EDF6799F3908C3844DDA02D1.png",
+          detachment_full: "Death Guard Flyblown Host"
+        },
+        {
+          name: "Eye Of The Swarm",
+          cp: 1,
+          detachment: "Flyblown Host",
+          faction: "Death Guard",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [PLAGUE MARINES] unit is [selected to shoot].",
+          target: "That [PLAGUE MARINES] unit.",
+          effect: "Your unit's [ranged attacks] have [CLOSE-QUARTERS].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11187595548511665886C3AD5EBFC5F0AD74EDF6799F3908C3844DDA02D1.png",
+          detachment_full: "Death Guard Flyblown Host"
+        },
+        {
+          name: "Droning Horror",
+          cp: 1,
+          detachment: "Flyblown Host",
+          faction: "Death Guard",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [PLAGUE MARINES] unit is [selected to shoot].",
+          target: "That [PLAGUE MARINES] unit.",
+          effect: "Your unit\u2019s [ranged attacks]: Can re-roll [hit rolls] of 1. That target a unit within half range, can re-roll [wound rolls] of 1.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11187595548511665886C3AD5EBFC5F0AD74EDF6799F3908C3844DDA02D1.png",
+          detachment_full: "Death Guard Flyblown Host"
+        },
+        {
+          name: "Data-Link Augury",
+          cp: 1,
+          detachment: "Fulguris Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [SPEEDER] unit is [selected to shoot].",
+          target: "That [SPEEDER] unit.",
+          effect: 'Select one enemy unit within 24" of your unit. That enemy unit has +6" [detection range] until your unit has shot.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1288048132515084267070E42D9E159CE8615C3AD1B25A1C54638726D3E0.png",
+          detachment_full: "Space Marines Fulguris Task Force"
+        },
+        {
+          name: "Anti-Grav Surge",
+          cp: 1,
+          detachment: "Fulguris Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged SPEEDER] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1288048132515084267070E42D9E159CE8615C3AD1B25A1C54638726D3E0.png",
+          detachment_full: "Space Marines Fulguris Task Force"
+        },
+        {
+          name: "Reactive Evasion",
+          cp: 1,
+          detachment: "Fulguris Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged SPEEDER] unit.`,
+          target: "That [SPEEDER] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1288048132515084267070E42D9E159CE8615C3AD1B25A1C54638726D3E0.png",
+          detachment_full: "Space Marines Fulguris Task Force"
+        },
+        {
+          name: "Annihilating Force",
+          cp: 1,
+          detachment: "Gravis Linebreaker Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [GRAVIS] unit is [selected to attack].",
+          target: "That [GRAVIS] unit.",
+          effect: "Your unit's attacks have [Lethal Hits].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11085712902033023915DCD9256D4EEED61C3CE0C4C0526EAD0037DFF999.png",
+          detachment_full: "Space Marines Gravis Linebreaker Force"
+        },
+        {
+          name: "Armoured Impact",
+          cp: 1,
+          detachment: "Gravis Linebreaker Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Charge phase], when a friendly [GRAVIS] unit ends a [charge move].",
+          target: "That [GRAVIS] unit.",
+          effect: "When your unit ends a charge move, you can select one enemy unit [engaged] with your unit. If you do, roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11085712902033023915DCD9256D4EEED61C3CE0C4C0526EAD0037DFF999.png",
+          detachment_full: "Space Marines Gravis Linebreaker Force"
+        },
+        {
+          name: "Purgation Push",
+          cp: 1,
+          detachment: "Gravis Linebreaker Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [GRAVIS] unit has shot.",
+          target: "That [GRAVIS] unit.",
+          effect: 'If your unit is [unengaged], your unit can make a [normal move] of up to 5", and must end that move within range of an [objective]. Your unit is not [eligible to declare a charge] or [embark] within a [TRANSPORT] until the end of the turn.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11085712902033023915DCD9256D4EEED61C3CE0C4C0526EAD0037DFF999.png",
+          detachment_full: "Space Marines Gravis Linebreaker Force"
+        },
+        {
+          name: "Avenge The Masters!",
+          cp: 1,
+          detachment: "Iconoclast Fiefdom",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Any phase, when a friendly [CHAOS KNIGHTS] unit is [destroyed] by an enemy unit.",
+          target: "That enemy unit.",
+          effect: "That enemy unit is marked until the end of the battle. Friendly [DAMNED] units\u2019 attacks that target a marked unit have [LETHAL HITS].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17957400395394898620EB49F98CD6E29E4DA6AB3D5A08841E706F0AAE2C.png",
+          detachment_full: "Chaos Knights Iconoclast Fiefdom"
+        },
+        {
+          name: "Coursing Thralls",
+          cp: 1,
+          detachment: "Iconoclast Fiefdom",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [DAMNED] unit.",
+          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit is hunted: While a unit is hunted, that unit has +6" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17957400395394898620EB49F98CD6E29E4DA6AB3D5A08841E706F0AAE2C.png",
+          detachment_full: "Chaos Knights Iconoclast Fiefdom"
+        },
+        {
+          name: "Dark Sacrifice",
+          cp: 1,
+          detachment: "Iconoclast Fiefdom",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Your [Command phase].",
+          target: 'One friendly [DAMNED] unit (excluding [ACCURSED CULTISTS] units) within 9" of a friendly [CHAOS KNIGHTS] model.',
+          effect: 'Select one [CHAOS KNIGHTS] model within 9" of your unit and roll D3+3: Your [DAMNED] unit suffers that number of [mortal wounds]. That [CHAOS KNIGHTS] model [heals] that number of wounds.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17957400395394898620EB49F98CD6E29E4DA6AB3D5A08841E706F0AAE2C.png",
+          detachment_full: "Chaos Knights Iconoclast Fiefdom"
+        },
+        {
+          name: "Adamantine Terror",
+          cp: 1,
+          detachment: "Ironclad Champions",
+          faction: "Space Marines",
+          type: null,
+          when: "Start of the [Fight phase].",
+          target: "One friendly [DREADNOUGHT] unit.",
+          effect: "Each enemy unit [engaged] with your unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13811238574620452755ED0FB3488266371E85415EFCA629BCA2EF0719D7.png",
+          detachment_full: "Space Marines Ironclad Champions"
+        },
+        {
+          name: "Upstoppable Advance",
+          cp: 1,
+          detachment: "Ironclad Champions",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement] / [Charge phase], when a friendly [DREADNOUGHT] unit is [selected to move] or [declares a charge].",
+          target: "That [DREADNOUGHT] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13811238574620452755ED0FB3488266371E85415EFCA629BCA2EF0719D7.png",
+          detachment_full: "Space Marines Ironclad Champions"
+        },
+        {
+          name: "Mercy Is Weakness",
+          cp: 1,
+          detachment: "Ironclad Champions",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [DREADNOUGHT] unit is [selected to attack].",
+          target: "That [DREADNOUGHT] unit.",
+          effect: "Your unit\u2019s attacks have: [lethal hits]. Or: [Sustained Hits 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13811238574620452755ED0FB3488266371E85415EFCA629BCA2EF0719D7.png",
+          detachment_full: "Space Marines Ironclad Champions"
+        },
+        {
+          name: "Fangs Of The Pack",
+          cp: 1,
+          detachment: "Legends of Saga and Song",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES TERMINATOR] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES TERMINATOR] unit.",
+          effect: "Your unit\u2019s melee attacks have [PRECISION].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12609833388512539224D1835E26F300EAD223CC6A7AB007EEE363245F54.png",
+          detachment_full: "Space Marines Legends of Saga and Song"
+        },
+        {
+          name: "Wings Of The Blizzard",
+          cp: 1,
+          detachment: "Legends of Saga and Song",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged ADEPTUS ASTARTES TERMINATOR] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12609833388512539224D1835E26F300EAD223CC6A7AB007EEE363245F54.png",
+          detachment_full: "Space Marines Legends of Saga and Song"
+        },
+        {
+          name: "Chilling Howl",
+          cp: 1,
+          detachment: "Legends of Saga and Song",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Command phase].",
+          target: "One friendly [WOLF GUARD TERMINATORS] unit.",
+          effect: 'Select one enemy unit within 6" of your unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll if that enemy unit is at or below [half-strength].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12609833388512539224D1835E26F300EAD223CC6A7AB007EEE363245F54.png",
+          detachment_full: "Space Marines Legends of Saga and Song"
+        },
+        {
+          name: "Methodical Brutality",
+          cp: 1,
+          detachment: "Medusas Wrath",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase] when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit's attacks have [SUSTAINED HITS 1]. SECONDARY EFFECT: If your unit is a [VEHICLE] unit, have +1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          detachment_full: "Space Marines Medusas Wrath"
+        },
+        {
+          name: "Vengeful Animus",
+          cp: 1,
+          detachment: "Medusas Wrath",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [ADEPTUS ASTARTES VEHICLE] unit is [destroyed], before rolling for [deadly demise].",
+          target: "That friendly [ADEPTUS ASTARTES VEHICLE] unit.",
+          effect: "Change any deadly demise rolls made for this unit to an unmodified 6.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          detachment_full: "Space Marines Medusas Wrath"
+        },
+        {
+          name: "Unbowed Conviction",
+          cp: 1,
+          detachment: "Medusas Wrath",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit that is [below starting strength].",
+          effect: "Until the start of your next Command phase, your unit can [ignore modifiers] to your unit's: BS and WS. [Hit rolls] and [Wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          detachment_full: "Space Marines Medusas Wrath"
+        },
+        {
+          name: "Spirits Of Iron",
+          cp: 1,
+          detachment: "Medusas Wrath",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [ADEPTUS ASTARTES] unit suffers a [mortal wound].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit has [Feel no pain 5+] against mortal wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          detachment_full: "Space Marines Medusas Wrath"
+        },
+        {
+          name: "Ancient Fury",
+          cp: 1,
+          detachment: "Medusas Wrath",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES DREADNOUGHT] unit.",
+          effect: 'Until the start of your next Command phase, your unit has: +1" M. +1T. +1 Ld. +1 OC. +1 to [hit rolls].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          detachment_full: "Space Marines Medusas Wrath"
+        },
+        {
+          name: "Power Of The Machine Spirit",
+          cp: 1,
+          detachment: "Medusas Wrath",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit that targeted a friendly [unengaged ADEPTUS ASTARTES VEHICLE] unit has shot.",
+          target: "That [ADEPTUS ASTARTES VEHICLE] unit.",
+          effect: "Your unit shoots using: [Snap shooting]. Or: If your unit is at [half-strength] / [below half-strength], [normal shooting]. While doing so your unit can only target that enemy unit.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
+          detachment_full: "Space Marines Medusas Wrath"
+        },
+        {
+          name: "Territorial Infection",
+          cp: 1,
+          detachment: "Paragons of Putrescence",
+          faction: "Death Guard",
+          type: null,
+          when: "Start of the [Command phase].",
+          target: "One friendly [DEATH GUARD CHARACTER] unit.",
+          effect: "Your unit has +1 OC until the end of the turn.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15086396557068123187E0D1BFDF86D06BD8015A54DCDE22E9117EFA1D14.png",
+          detachment_full: "Death Guard Paragons of Putrescence"
+        },
+        {
+          name: "Simultaneous Contamination",
+          cp: 1,
+          detachment: "Paragons of Putrescence",
+          faction: "Death Guard",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [DEATH GUARD CHARACTER] unit [starts an action].",
+          target: "That [DEATH GUARD CHARACTER] unit.",
+          effect: "That action does not prevent your unit from being [eligible to shoot].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15086396557068123187E0D1BFDF86D06BD8015A54DCDE22E9117EFA1D14.png",
+          detachment_full: "Death Guard Paragons of Putrescence"
+        },
+        {
+          name: "Aggravus Spasms",
+          cp: 1,
+          detachment: "Paragons of Putrescence",
+          faction: "Death Guard",
+          type: null,
+          when: "Start of your [Shooting Phase].",
+          target: "One friendly [DEATH GUARD CHARACTER] unit.",
+          effect: 'Select one [visible] enemy unit within [Contagion Range] of your unit. That enemy unit has +6" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15086396557068123187E0D1BFDF86D06BD8015A54DCDE22E9117EFA1D14.png",
+          detachment_full: "Death Guard Paragons of Putrescence"
+        },
+        {
+          name: "A Grim Warning",
+          cp: 1,
+          detachment: "Rage-cursed Onslaught",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase.",
+          target: "One [BLOOD ANGELS] unit from your army that was just destroyed while it was within range of one or more objective markers you controlled at the end of the previous phase. You can use this Stratagem on that unit even though it was just destroyed.",
+          effect: "Select one of those objective markers. That objective marker remains under your control until your opponent's Level of Control over that objective marker is greater than yours at the end of a phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          detachment_full: "Space Marines Rage-cursed Onslaught"
+        },
+        {
+          name: "Insensate Rampage",
+          cp: 1,
+          detachment: "Rage-cursed Onslaught",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
+          target: "One [DEATH COMPANY] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+          effect: "Until the end of the phase, models in your unit have the [Feel No Pain 5+] ability.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          detachment_full: "Space Marines Rage-cursed Onslaught"
+        },
+        {
+          name: "Deathless Duty",
+          cp: 2,
+          detachment: "Rage-cursed Onslaught",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], just after an enemy unit has selected its targets.",
+          target: "One [DEATH COMPANY] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+          effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          detachment_full: "Space Marines Rage-cursed Onslaught"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Rage-cursed Onslaught",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
+          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          detachment_full: "Space Marines Rage-cursed Onslaught"
+        },
+        {
+          name: "Limb From Limb",
+          cp: 1,
+          detachment: "Rage-cursed Onslaught",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase].",
+          target: "One [ADEPTUS ASTARTES] unit from your army that made a [Charge move] this turn.",
+          effect: "Select either the Strength or Armour Penetration characteristic of melee weapons equipped by models in your unit. Until the end of the phase, add 1 to the selected characteristic. You can instead choose for your unit to give in to the Red Thirst; if it does, it becomes [Battle-shocked] (but the effects of this Stratagem still apply to it), and until the end of the phase, add 1 to the Strength and Armour Penetration characteristics of melee weapons equipped by models in your unit.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          detachment_full: "Space Marines Rage-cursed Onslaught"
+        },
+        {
+          name: "Red Wrath",
+          cp: 1,
+          detachment: "Rage-cursed Onslaught",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement phase], just after an [ADEPTUS ASTARTES] unit from your army [Advances].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Until the end of the turn, your unit is eligible to either [shoot] or [declare a charge] in a turn in which it Advanced. You can instead choose for your unit to give in to the Red Thirst; if it does, it becomes [Battle-shocked] (but the effects of this Stratagem still apply to it), and until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Advanced.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16144139766676116003DCEB6CD1AD41FC52579F905D875F0872214F9DBA.png",
+          detachment_full: "Space Marines Rage-cursed Onslaught"
+        },
+        {
+          name: "Unbridled Feroicity",
+          cp: 1,
+          detachment: "Saga of the Beastslayer",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit is [selected to fight].",
+          target: "That [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit.",
+          effect: "Your unit\u2019s melee attacks have [LANCE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12378903897380270308A7388ED540BF4D94497C841C26A12F1177D29DE7.png",
+          detachment_full: "Space Marines Saga of the Beastslayer"
+        },
+        {
+          name: "Impetuosity",
+          cp: 1,
+          detachment: "Saga of the Beastslayer",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit that targeted a friendly [unengaged BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit has shot.",
+          target: "That [BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit.",
+          effect: 'Your unit can make a [surge move] of up to D6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12378903897380270308A7388ED540BF4D94497C841C26A12F1177D29DE7.png",
+          detachment_full: "Space Marines Saga of the Beastslayer"
+        },
+        {
+          name: "Co-Ordinated Strike",
+          cp: 1,
+          detachment: "Saga of the Beastslayer",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: 'One [unengaged BLOOD CLAWS] / [THUNDERWOLF CAVALRY] / [WULFEN] unit that is within 9" of one or more battlefield edges.',
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc12378903897380270308A7388ED540BF4D94497C841C26A12F1177D29DE7.png",
+          detachment_full: "Space Marines Saga of the Beastslayer"
+        },
+        {
+          name: "Fangs Of The Brood",
+          cp: 1,
+          detachment: "Serpents Brood",
+          faction: "Aeldari",
+          type: null,
+          when: "Start of the [Fight phase].",
+          target: "One [TROUPE] unit from your army.",
+          effect: "Until the end of the phase, when using your unit\u2019s Dance of Death ability, you can select three of the abilities for your unit to gain, instead of one.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          detachment_full: "Aeldari Serpents Brood"
+        },
+        {
+          name: "Striking Stride",
+          cp: 1,
+          detachment: "Serpents Brood",
+          faction: "Aeldari",
+          type: null,
+          when: "Your [Charge phase].",
+          target: "One [HARLEQUINS] unit from your army.",
+          effect: "Until the end of the phase, your unit is eligible to [declare a charge] in a turn in which it [Advanced].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          detachment_full: "Aeldari Serpents Brood"
+        },
+        {
+          name: "Weaving Stride",
+          cp: 1,
+          detachment: "Serpents Brood",
+          faction: "Aeldari",
+          type: null,
+          when: "Your opponent's [Movement phase], just after an enemy unit ends a [Normal], [Advance] or [Fall Back move].",
+          target: 'One [HARLEQUINS INFANTRY] unit from your army that is within 8" of that enemy unit.',
+          effect: 'Your unit can make a [Normal move] of up to 6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          detachment_full: "Aeldari Serpents Brood"
+        },
+        {
+          name: "Venomous Wrath",
+          cp: 1,
+          detachment: "Serpents Brood",
+          faction: "Aeldari",
+          type: null,
+          when: "Your [Shooting phase].",
+          target: "One [HARLEQUINS VEHICLE] unit from your army that has not been selected to shoot this phase.",
+          effect: 'After your unit has shot, if it is not within [Engagement Range] of one or more enemy units, it can make a [Normal move] of up to 6". Until the end of the turn, your unit is not eligible to [declare a charge].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          detachment_full: "Aeldari Serpents Brood"
+        },
+        {
+          name: "Weavers\u2019 Coils",
+          cp: 1,
+          detachment: "Serpents Brood",
+          faction: "Aeldari",
+          type: null,
+          when: "End of your [Fight phase].",
+          target: "One [HARLEQUINS MOUNTED] unit from your army that was eligible to fight this phase.",
+          effect: 'If your unit is not within [Engagement Range] of one or more enemy units, it can make a [Normal move]. Otherwise, your unit can make a [Fall Back move] of up to 6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          detachment_full: "Aeldari Serpents Brood"
+        },
+        {
+          name: "Skyward Lunge",
+          cp: 1,
+          detachment: "Serpents Brood",
+          faction: "Aeldari",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One [HARLEQUINS VEHICLE] or [HARLEQUINS MOUNTED] unit from your army.",
+          effect: "If your unit is not within [Engagement Range] of one or more enemy units, you can remove it from the battlefield and place it into [Strategic Reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10904636694440480053944BA58663D282A7D26BF061533F2DD2151041A0.png",
+          detachment_full: "Aeldari Serpents Brood"
+        },
+        {
+          name: "Evasive Manoeuvers",
+          cp: 1,
+          detachment: "Spearpoint Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
+          target: "That [ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
+          effect: "Ranged attacks that target your unit have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          detachment_full: "Space Marines Spearpoint Task Force"
+        },
+        {
+          name: "Flawless Riders",
+          cp: 1,
+          detachment: "Spearpoint Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement] / [Charge phase], when a friendly [ADEPTUS ASTARTES MOUNTED] unit is [selected to move] or [declares a charge].",
+          target: "That [ADEPTUS ASTARTES MOUNTED] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          detachment_full: "Space Marines Spearpoint Task Force"
+        },
+        {
+          name: "Withdraw And Regroup",
+          cp: 1,
+          detachment: "Spearpoint Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged ADEPTUS ASTARTES MOUNTED] / [SPEEDER] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          detachment_full: "Space Marines Spearpoint Task Force"
+        },
+        {
+          name: "Mobile Lethality",
+          cp: 1,
+          detachment: "Spearpoint Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement phase], when a friendly [ADEPTUS ASTARTES] unit is selected to make an [advance] / [fall-back move].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "That fall-back move does not prevent your unit from being [eligible to shoot]. Your unit's ranged attacks have [ASSAULT].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          detachment_full: "Space Marines Spearpoint Task Force"
+        },
+        {
+          name: "Spear Thrust And Sabre Swing",
+          cp: 1,
+          detachment: "Spearpoint Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s melee attacks: Have [LETHAL HITS]. Or: Have [LANCE]. Or: If your unit has [MOUNTED], have [LETHAL HITS] and [LANCE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          detachment_full: "Space Marines Spearpoint Task Force"
+        },
+        {
+          name: "Hunter'S Instincts",
+          cp: 1,
+          detachment: "Spearpoint Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] / [SPEEDER] unit.`,
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] / [SPEEDER] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
+          detachment_full: "Space Marines Spearpoint Task Force"
+        },
+        {
+          name: "Adaptive Operations",
+          cp: 1,
+          detachment: "Subversion Assets",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [PHOBOS] / [SCOUT SQUAD] unit [starts an action].",
+          target: "That [PHOBOS] / [SCOUT SQUAD] unit.",
+          effect: "That action does not prevent your unit from being [eligible to shoot].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17981959480308955937618494E578157F14DFD554402A2A57BAED4355FF.png",
+          detachment_full: "Space Marines Subversion Assets"
+        },
+        {
+          name: "Cloaked Position",
+          cp: 1,
+          detachment: "Subversion Assets",
+          faction: "Space Marines",
+          type: null,
+          when: "Start of your opponent\u2019s [Movement phase].",
+          target: "One friendly [unengaged PHOBOS] / [SCOUT SQUAD] unit.",
+          effect: 'Your unit has -3" [detection range] until the end of the turn.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17981959480308955937618494E578157F14DFD554402A2A57BAED4355FF.png",
+          detachment_full: "Space Marines Subversion Assets"
+        },
+        {
+          name: "Strike From The Shadows",
+          cp: 1,
+          detachment: "Subversion Assets",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [PHOBOS] / [SCOUT SQUAD] unit has shot.",
+          target: "That [PHOBOS] / [SCOUT SQUAD] unit.",
+          effect: "Those ranged attacks do not prevent your unit from being [hidden].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc17981959480308955937618494E578157F14DFD554402A2A57BAED4355FF.png",
+          detachment_full: "Space Marines Subversion Assets"
+        },
+        {
+          name: "For The Emperor!",
+          cp: 1,
+          detachment: "Tacticus Firestorm Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Command phase].",
+          target: "One friendly [TACTICUS] unit that is within range of an [objective].",
+          effect: "Your unit has +1 OC until the end of the turn.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1776279082162758386880767914638E35E971796A3E40E69A9726393063.png",
+          detachment_full: "Space Marines Tacticus Firestorm Force"
+        },
+        {
+          name: "Point-Blank Brutality",
+          cp: 1,
+          detachment: "Tacticus Firestorm Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [engaged TACTICUS] unit is [selected to shoot].",
+          target: "That [TACTICUS] unit.",
+          effect: "Your unit's ranged attacks (excluding [Blast] attacks) have: [Close-Quarters]. [Ignores Cover].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1776279082162758386880767914638E35E971796A3E40E69A9726393063.png",
+          detachment_full: "Space Marines Tacticus Firestorm Force"
+        },
+        {
+          name: "Relentless Assault",
+          cp: 1,
+          detachment: "Tacticus Firestorm Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [TACTICUS] unit is [selected to attack].",
+          target: "That [TACTICUS] unit.",
+          effect: "Your unit\u2019s attacks have: [Sustained Hits 1: non-Monster/Vehicle]. Or: [Lethal Hits: Monster/Vehicle].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1776279082162758386880767914638E35E971796A3E40E69A9726393063.png",
+          detachment_full: "Space Marines Tacticus Firestorm Force"
+        },
+        {
+          name: "Meteoric Onslaught",
+          cp: 1,
+          detachment: "Vengeful Hosts",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES FLY INFANTRY] unit that made a [charge move] this turn is [selected to attack].",
+          target: "That friendly [ADEPTUS ASTARTES FLY INFANTRY] unit.",
+          effect: "Your unit\u2019s melee attacks have +1 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1749270158016013179256257C9FC4EB84E274B497F29A4AAF4D0AA8774D.png",
+          detachment_full: "Space Marines Vengeful Hosts"
+        },
+        {
+          name: "Know No Fear",
+          cp: 1,
+          detachment: "Vengeful Hosts",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [battle-shocked ADEPTUS ASTARTES] unit. You can target that unit with this stratagem even though it is battle-shocked.",
+          effect: "Your unit is no longer battle-shocked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1749270158016013179256257C9FC4EB84E274B497F29A4AAF4D0AA8774D.png",
+          detachment_full: "Space Marines Vengeful Hosts"
+        },
+        {
+          name: "Purge By Sectors",
+          cp: 1,
+          detachment: "Vengeful Hosts",
+          faction: "Space Marines",
+          type: null,
+          when: "End of the [Fight phase].",
+          target: "One friendly [unengaged ADEPTUS ASTARTES FLY INFANTRY] unit that was [eligible to fight] this phase.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1749270158016013179256257C9FC4EB84E274B497F29A4AAF4D0AA8774D.png",
+          detachment_full: "Space Marines Vengeful Hosts"
+        },
+        {
+          name: "Daemonic Infestation",
+          cp: 1,
+          detachment: "Warptide",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [LEGIONES DAEMONICA BATTLELINE] unit (excluding [PINK HORRORS] units).",
+          effect: "Your unit [heals] 3 wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc93070416035792560342425DF18C6F42D61D863F90091E50315212C15CC.png",
+          detachment_full: "Chaos Daemons Warptide"
+        },
+        {
+          name: "Incorporeal Entities",
+          cp: 1,
+          detachment: "Warptide",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [LEGIONES DAEMONICA BATTLELINE] unit.",
+          target: "That [LEGIONES DAEMONICA BATTLELINE] unit.",
+          effect: "[Ranged attacks] that target your unit with a S greater than your unit's T have -1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc93070416035792560342425DF18C6F42D61D863F90091E50315212C15CC.png",
+          detachment_full: "Chaos Daemons Warptide"
+        },
+        {
+          name: "Soulseeing",
+          cp: 1,
+          detachment: "Warptide",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [LEGIONES DAEMONICA BATTLELINE] unit.",
+          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has +6" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc93070416035792560342425DF18C6F42D61D863F90091E50315212C15CC.png",
+          detachment_full: "Chaos Daemons Warptide"
+        },
+        {
+          name: "Fuelled By Faith",
+          cp: 1,
+          detachment: "Wrathful Procession",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [CHAPLAIN] unit suffers a [mortal wound].",
+          target: "That [CHAPLAIN] unit.",
+          effect: "Your unit has [Feel No Pain 4+] against mortal wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1808358486426781458642422F2058AF740C2CAC38A2FDC2AAD0374B3EEB.png",
+          detachment_full: "Space Marines Wrathful Procession"
+        },
+        {
+          name: "Rite Of Perfervid Wrath",
+          cp: 1,
+          detachment: "Wrathful Procession",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [CHAPLAIN] unit is [selected to fight].",
+          target: "That [CHAPLAIN] unit.",
+          effect: "Your unit\u2019s melee attacks have +1 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1808358486426781458642422F2058AF740C2CAC38A2FDC2AAD0374B3EEB.png",
+          detachment_full: "Space Marines Wrathful Procession"
+        },
+        {
+          name: "Castigate The Demagogues",
+          cp: 1,
+          detachment: "Wrathful Procession",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [CHAPLAIN] unit is [selected to fight].",
+          target: "That [CHAPLAIN] unit.",
+          effect: "Your unit\u2019s melee attacks have [PRECISION].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1808358486426781458642422F2058AF740C2CAC38A2FDC2AAD0374B3EEB.png",
+          detachment_full: "Space Marines Wrathful Procession"
+        },
+        {
+          name: "Rune-Cursed Stronghold",
+          cp: 1,
+          detachment: "Bastions of Tyranny",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Any phase, when a friendly [KNIGHT TYRANT] unit suffers a [mortal wound].",
+          target: "That [KNIGHT TYRANT] unit.",
+          effect: "Your unit has [Feel No Pain 5+] against [mortal wounds].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16774213744997406159CA8792DADAC1F84FD66917777E0501AAFB2022C1.png",
+          detachment_full: "Chaos Knights Bastions of Tyranny"
+        },
+        {
+          name: "Intimidating Reminder",
+          cp: 1,
+          detachment: "Bastions of Tyranny",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [KNIGHT TYRANT] unit has [shot].",
+          target: "That [KNIGHT TYRANT] unit.",
+          effect: "Select one enemy unit [hit by] those attacks. That enemy unit is suppressed until the start of your next [Command phase]: While a unit is suppressed, that unit\u2019s attacks have -1 to [hit rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16774213744997406159CA8792DADAC1F84FD66917777E0501AAFB2022C1.png",
+          detachment_full: "Chaos Knights Bastions of Tyranny"
+        },
+        {
+          name: "Pitiless Focus",
+          cp: 1,
+          detachment: "Bastions of Tyranny",
+          faction: "Chaos Knights",
+          type: null,
+          when: "Your [Movement phase], when a friendly [KNIGHT TYRANT] unit is selected to make a [fall-back move].",
+          target: "That KNIGHT TYRANT unit.",
+          effect: "That move does not prevent your unit from being [eligible to shoot].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16774213744997406159CA8792DADAC1F84FD66917777E0501AAFB2022C1.png",
+          detachment_full: "Chaos Knights Bastions of Tyranny"
+        },
+        {
+          name: "Apoplectic Clarity",
+          cp: 1,
+          detachment: "Brazen Engines",
+          faction: "World Eaters",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [DAEMON VEHICLE] unit is [selected to attack].",
+          target: "That [DAEMON VEHICLE] unit.",
+          effect: "Your unit's attacks can [ignore modifiers] to: BS. WS. [Hit rolls] and [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1695932195159667957051B07A2DFAB13A6F13BC29D1104DBD9542DFA056.png",
+          detachment_full: "World Eaters Brazen Engines"
+        },
+        {
+          name: "Goaded To Fury",
+          cp: 1,
+          detachment: "Brazen Engines",
+          faction: "World Eaters",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit that targeted a friendly [unengaged DAEMON VEHICLE] unit (excluding [TITANIC] units) has [shot].",
+          target: "That [DAEMON VEHICLE] unit.",
+          effect: 'Your unit can make a [surge move] of up to D6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1695932195159667957051B07A2DFAB13A6F13BC29D1104DBD9542DFA056.png",
+          detachment_full: "World Eaters Brazen Engines"
+        },
+        {
+          name: "Trail Of Destruction",
+          cp: 1,
+          detachment: "Brazen Engines",
+          faction: "World Eaters",
+          type: null,
+          when: "Your [Movement phase], when a friendly [DAEMON VEHICLE] unit is [selected to move].",
+          target: "That [DAEMON VEHICLE] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1695932195159667957051B07A2DFAB13A6F13BC29D1104DBD9542DFA056.png",
+          detachment_full: "World Eaters Brazen Engines"
+        },
+        {
+          name: "From Beyond The Veil",
+          cp: 2,
+          detachment: "Cavalcade of Chaos",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "End of the [Movement phase], from the start of the battle.",
+          target: "One friendly [LEGIONES DAEMONICA MOUNTED] unit in [strategic reserves].",
+          effect: "Your unit can make an [ingress move].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc165450405146531149679EF76323C54DBE1AB101CBC0362E90F8386B483A.png",
+          detachment_full: "Chaos Daemons Cavalcade of Chaos"
+        },
+        {
+          name: "Inescapable Manifestations",
+          cp: 1,
+          detachment: "Cavalcade of Chaos",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Your opponent's [Movement phase], when a unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [LEGIONES DAEMONICA MOUNTED] unit.",
+          target: "That [LEGIONES DAEMONICA MOUNTED] unit.",
+          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the [desperate escape mode]. If that enemy unit is [battle-shocked], -1 from those [hazard rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc165450405146531149679EF76323C54DBE1AB101CBC0362E90F8386B483A.png",
+          detachment_full: "Chaos Daemons Cavalcade of Chaos"
+        },
+        {
+          name: "Warp-Riders",
+          cp: 1,
+          detachment: "Cavalcade of Chaos",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Your [Movement phase], when a friendly [LEGIONES DAEMONICA MOUNTED] unit is [selected to move].",
+          target: "That [LEGIONES DAEMONICA MOUNTED] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc165450405146531149679EF76323C54DBE1AB101CBC0362E90F8386B483A.png",
+          detachment_full: "Chaos Daemons Cavalcade of Chaos"
+        },
+        {
+          name: "Inspirational Battle Canticles",
+          cp: 1,
+          detachment: "Chorus of Condemnation",
+          faction: "Adepta Sororitas",
+          type: null,
+          when: "Start of the [Command phase].",
+          target: "One friendly [ADEPTA SORORITAS INFANTRY FLY] unit or one friendly [EXORCIST] unit.",
+          effect: 'Select one friendly [battle-shocked ADEPTA SORORITAS] unit within 6" of your unit. That unit is no longer battle-shocked.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc170213151750126818434ED50258C7358797C1286A245960757572627BE2.png",
+          detachment_full: "Adepta Sororitas Chorus of Condemnation"
+        },
+        {
+          name: "Devastating Reprise",
+          cp: 1,
+          detachment: "Chorus of Condemnation",
+          faction: "Adepta Sororitas",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [EXORCIST] unit has shot.",
+          target: "One friendly [ADEPTA SORORITAS INFANTRY FLY] unit.",
+          effect: "Select one enemy unit (excluding [MONSTER] / [VEHICLE] units) hit by those ranged attacks. Your unit\u2019s ranged attacks that target that unit have [DEVASTATING WOUNDS].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc170213151750126818434ED50258C7358797C1286A245960757572627BE2.png",
+          detachment_full: "Adepta Sororitas Chorus of Condemnation"
+        },
+        {
+          name: "Harmonised Exorcism",
+          cp: 1,
+          detachment: "Chorus of Condemnation",
+          faction: "Adepta Sororitas",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [EXORCIST] unit is [selected to shoot].",
+          target: "That [EXORCIST] unit.",
+          effect: `Select one unit [visible] to and within 9" of a friendly [ADEPTA SORORITAS INFANTRY FLY] unit. Your unit's ranged attacks that target that unit have +1 to [hit rolls].`,
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc170213151750126818434ED50258C7358797C1286A245960757572627BE2.png",
+          detachment_full: "Adepta Sororitas Chorus of Condemnation"
+        },
+        {
+          name: "Searing Bursts",
+          cp: 1,
+          detachment: "Dark Age Arsenal",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [HELLBLASTER SQUAD] unit has shot.",
+          target: "That [HELLBLASTER SQUAD] unit.",
+          effect: 'Select one enemy unit hit by your unit\u2019s plasma ranged attacks. That enemy unit is seared until the start of your next turn: While a unit is seared, that unit has -2" M.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc150920340759677368158D60B0C6D126F41B80D9DDD46A4FF0EC29F2DAD8.png",
+          detachment_full: "Space Marines Dark Age Arsenal"
+        },
+        {
+          name: "Revelation Of Guilt",
+          cp: 1,
+          detachment: "Dark Age Arsenal",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s plasma ranged attacks have +1 to [hit rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc150920340759677368158D60B0C6D126F41B80D9DDD46A4FF0EC29F2DAD8.png",
+          detachment_full: "Space Marines Dark Age Arsenal"
+        },
+        {
+          name: "No Sacrifice Too Great",
+          cp: 1,
+          detachment: "Dark Age Arsenal",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s [HAZARDOUS] plasma ranged attacks have +1 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc150920340759677368158D60B0C6D126F41B80D9DDD46A4FF0EC29F2DAD8.png",
+          detachment_full: "Space Marines Dark Age Arsenal"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Devastator Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14673707127914121387D100A2B35C10DB1B126D50CCE3406E98BDB96E8A.png",
+          detachment_full: "Space Marines Devastator Brethren"
+        },
+        {
+          name: "Hail Of Vengeance",
+          cp: 2,
+          detachment: "Devastator Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit has shot, if those attacks [destroyed] a model in a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit shoots using [normal shooting], but while doing so your unit can only target that enemy unit.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14673707127914121387D100A2B35C10DB1B126D50CCE3406E98BDB96E8A.png",
+          detachment_full: "Space Marines Devastator Brethren"
+        },
+        {
+          name: "Storm Of Fire",
+          cp: 1,
+          detachment: "Devastator Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit's ranged attacks have: [Ignores Cover]. Or: If the [devastator doctrine] is active for your unit, [Ignores Cover] and +1 AP.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc14673707127914121387D100A2B35C10DB1B126D50CCE3406E98BDB96E8A.png",
+          detachment_full: "Space Marines Devastator Brethren"
+        },
+        {
+          name: "Judgement Of The Golden Host",
+          cp: 1,
+          detachment: "Encarmine Speartip",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Charge phase], when a friendly [SANGUINARY GUARD] unit form your army ends a [charge move].",
+          target: "That [SANGUINARY GUARD] unit.",
+          effect: "Select one enemy unit [engaged] with your unit. Roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc141480560574161038649CDF5D4EA326E14C6B3F3EF74EE7A7C3632CD3F4.png",
+          detachment_full: "Space Marines Encarmine Speartip"
+        },
+        {
+          name: "Blinding Blurs Of Vengeance",
+          cp: 1,
+          detachment: "Encarmine Speartip",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit targets a friendly [SANGUINARY GUARD] unit.",
+          target: "That [SANGUINARY GUARD] unit.",
+          effect: 'Your unit has: [Stealth]. -3" [detection range].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc141480560574161038649CDF5D4EA326E14C6B3F3EF74EE7A7C3632CD3F4.png",
+          detachment_full: "Space Marines Encarmine Speartip"
+        },
+        {
+          name: "Inexorable Valour",
+          cp: 1,
+          detachment: "Encarmine Speartip",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Movement phase], when an enemy unit that was [engaged] with a friendly [SANGUINARY GUARD] unit ends a [fall-back move], if that [SANGUINARY GUARD] unit is [unengaged].",
+          target: "That [SANGUINARY GUARD] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc141480560574161038649CDF5D4EA326E14C6B3F3EF74EE7A7C3632CD3F4.png",
+          detachment_full: "Space Marines Encarmine Speartip"
+        },
+        {
+          name: "Blazing Earth",
+          cp: 1,
+          detachment: "Forgefathers Seekers",
+          faction: "Space Marines",
+          type: null,
+          when: "Start of your opponent's [Charge phase].",
+          target: "One friendly [unengaged ADEPTUS ASTARTES] unit equipped with one or more [Torrent] / [Melta] weapons.",
+          effect: 'Select one [visible] enemy unit within 12" of your unit. That enemy unit has -1 to [charge rolls].',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          detachment_full: "Space Marines Forgefathers Seekers"
+        },
+        {
+          name: "Forged In Fire",
+          cp: 1,
+          detachment: "Forgefathers Seekers",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [engaged ADEPTUS ASTARTES] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Your unit\u2019s [Torrent] weapons: Do not have [Blast]. Have [Close-Quarters]. Have +1 A.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          detachment_full: "Space Marines Forgefathers Seekers"
+        },
+        {
+          name: "Crucible Of Battle",
+          cp: 1,
+          detachment: "Forgefathers Seekers",
+          faction: "Space Marines",
+          type: null,
+          when: 'Your [Shooting phase] or the [Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to attack] an enemy unit within 6".',
+          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Your unit\u2019s attacks can: Re-roll [hit rolls] of 1. Re-roll [wound rolls] of 1.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          detachment_full: "Space Marines Forgefathers Seekers"
+        },
+        {
+          name: "Wrath And Ruin",
+          cp: 1,
+          detachment: "Forgefathers Seekers",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "The [assault doctrine] or [tactical doctrine] is active for your unit, until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          detachment_full: "Space Marines Forgefathers Seekers"
+        },
+        {
+          name: "Immolation Protocols",
+          cp: 1,
+          detachment: "Forgefathers Seekers",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES INFANTRY].",
+          effect: "Your unit\u2019s ranged [TORRENT] attacks have +1 AP.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          detachment_full: "Space Marines Forgefathers Seekers"
+        },
+        {
+          name: "Burning Vengeance",
+          cp: 1,
+          detachment: "Forgefathers Seekers",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit has shot a friendly [ADEPTUS ASTARTES TRANSPORT] unit.",
+          target: "One friendly [ADEPTUS ASTARTES] unit [embarked] within that [ADEPTUS ASTARTES TRANSPORT] unit.",
+          effect: "Your [ADEPTUS ASTARTES] unit can: Make a [disembark move]. Shoot using [normal shooting], but when doing so your unit can only target that enemy unit.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
+          detachment_full: "Space Marines Forgefathers Seekers"
+        },
+        {
+          name: "Aggressive Disembarkation",
+          cp: 1,
+          detachment: "Gauntlet Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [ADEPTUS ASTARTES] unit [embarked] within a [TRANSPORT] is [selected to move].",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "While making that move, each model in your unit can be set up within the set-up distance of that [TRANSPORT]. This allows you to set up your unit within the set-up distance of your [TRANSPORT], instead of wholly within that distance.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13772378023554675120CCFE3055A8B568880B0E141EDF0EE21CC5B81B21.png",
+          detachment_full: "Space Marines Gauntlet Task Force"
+        },
+        {
+          name: "Storm And Secure",
+          cp: 1,
+          detachment: "Gauntlet Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your [Movement phase].",
+          target: "One friendly [ADEPTUS ASTARTES TRANSPORT] unit that has an [ADEPTUS ASTARTES BATTLELINE] unit [embarked] within it.",
+          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13772378023554675120CCFE3055A8B568880B0E141EDF0EE21CC5B81B21.png",
+          detachment_full: "Space Marines Gauntlet Task Force"
+        },
+        {
+          name: "Duty Is Never Done",
+          cp: 1,
+          detachment: "Gauntlet Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of the [Fight phase].",
+          target: 'One friendly [unengaged ADEPTUS ASTARTES INFANTRY] unit that was [eligible to fight] this phase, is wholly within 6" of a friendly [TRANSPORT] unit, and is eligible to [embark] within that [TRANSPORT] unit.',
+          effect: "Your unit embarks within that [TRANSPORT] unit.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc13772378023554675120CCFE3055A8B568880B0E141EDF0EE21CC5B81B21.png",
+          detachment_full: "Space Marines Gauntlet Task Force"
+        },
+        {
+          name: "Annihilating Force",
+          cp: 1,
+          detachment: "Gravis Siege Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [GRAVIS] unit is [selected to attack].",
+          target: "That [GRAVIS] unit.",
+          effect: "Your unit's attacks have [Lethal Hits].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16881670286358643883D62F35A8064DC5DB76F76897652D5853B73CAC2D.png",
+          detachment_full: "Space Marines Gravis Siege Force"
+        },
+        {
+          name: "Suppression Volleys",
+          cp: 1,
+          detachment: "Gravis Siege Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [GRAVIS] unit has shot.",
+          target: "That [GRAVIS] unit.",
+          effect: "Select one enemy unit hit by those attacks. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16881670286358643883D62F35A8064DC5DB76F76897652D5853B73CAC2D.png",
+          detachment_full: "Space Marines Gravis Siege Force"
+        },
+        {
+          name: "Stand Unyielding",
+          cp: 1,
+          detachment: "Gravis Siege Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your [Movement phase].",
+          target: "One friendly [GRAVIS] unit.",
+          effect: "Select one [objective] your unit is [controlling]. That objective is [secured].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16881670286358643883D62F35A8064DC5DB76F76897652D5853B73CAC2D.png",
+          detachment_full: "Space Marines Gravis Siege Force"
+        },
+        {
+          name: "Duty Unto Death",
+          cp: 1,
+          detachment: "Inner Circle Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when an enemy unit targets a friendly [DEATHWING] unit.",
+          target: "That [DEATHWING] unit.",
+          effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6, with +1 to that roll if your unit is [engaged] with an enemy unit within range of your [vowed objective]: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
+          detachment_full: "Space Marines Inner Circle Task Force"
+        },
+        {
+          name: "Wrath Of The Lion",
+          cp: 1,
+          detachment: "Inner Circle Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Charge phase], when a friendly [DEATHWING] unit ends a [charge move].",
+          target: "That [DEATHWING] unit.",
+          effect: "Select one enemy unit [engaged] with your unit. If you do, roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
+          detachment_full: "Space Marines Inner Circle Task Force"
+        },
+        {
+          name: "Relic Teleportarium",
+          cp: 1,
+          detachment: "Inner Circle Task Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement phase], when a friendly [DEATHWING] unit with the [Deep Strike] ability is selected to make an [ingress move].",
+          target: "That [DEATHWING] unit.",
+          effect: 'Your unit can be set up more than 6" horizontally from all enemy units (instead of more than 8"). Your unit is not [eligible to declare a charge] until the end of this turn.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
+          detachment_full: "Space Marines Inner Circle Task Force"
+        },
+        {
+          name: "Layered Ceramite",
+          cp: 1,
+          detachment: "Ironstorm Spearhead",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [ADEPTUS ASTARTES VEHICLE] unit suffers a [mortal wound].",
+          target: "That [ADEPTUS ASTARTES VEHICLE] unit.",
+          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
+          detachment_full: "Space Marines Ironstorm Spearhead"
+        },
+        {
+          name: "Headhunter Doctrine",
+          cp: 1,
+          detachment: "Ironstorm Spearhead",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES VEHICLE] unit (excluding [DEDICATED TRANSPORT] / [FLY] / [WALKER] units) is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES VEHICLE] unit.",
+          effect: "Your unit's ranged attacks have [Lethal Hits: Monster/Vehicle].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
+          detachment_full: "Space Marines Ironstorm Spearhead"
+        },
+        {
+          name: "Might Of The Machine Spirit",
+          cp: 1,
+          detachment: "Ironstorm Spearhead",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES VEHICLE] unit (excluding [DEDICATED TRANSPORT] / [FLY] / [WALKER] units).",
+          effect: "Until the start of your next Command phase, your unit can [ignore modifiers] to your unit's: M. BS. [Hit rolls] and [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
+          detachment_full: "Space Marines Ironstorm Spearhead"
+        },
+        {
+          name: "Carnival Of Excess",
+          cp: 1,
+          detachment: "Lords of the Warp",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "[Fight phase], when an enemy unit has [fought].",
+          target: "One friendly [LEGIONES DAEMONICA CHARACTER SLAANESH] unit (excluding [MONSTER] units) that has not been [selected to fight] this phase.",
+          effect: "Your unit has [Fights First] and must be the next unit you select to fight.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15203190469231447620097992C65B4CA109EFF082DE6891B8AA50213A14.png",
+          detachment_full: "Chaos Daemons Lords of the Warp"
+        },
+        {
+          name: "Bilious Blessing",
+          cp: 1,
+          detachment: "Lords of the Warp",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Start of your [Shooting phase].",
+          target: "One friendly [LEGIONES DAEMONICA CHARACTER NURGLE] unit (excluding [MONSTER] units).",
+          effect: 'Select one [visible] enemy unit within 8" of your unit and roll seven D6: For each 4+, that enemy unit suffers 1 [mortal wound]',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15203190469231447620097992C65B4CA109EFF082DE6891B8AA50213A14.png",
+          detachment_full: "Chaos Daemons Lords of the Warp"
+        },
+        {
+          name: "Call To Murder",
+          cp: 1,
+          detachment: "Lords of the Warp",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "[Fight phase], when a friendly [LEGIONES DAEMONICA KHORNE CHARACTER] unit (excluding [MONSTER] units) that made a [charge move] this turn is [selected to fight].",
+          target: "That [LEGIONES DAEMONICA CHARACTER KHORNE] unit.",
+          effect: "Your unit\u2019s [melee attacks] have +1 A.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15203190469231447620097992C65B4CA109EFF082DE6891B8AA50213A14.png",
+          detachment_full: "Chaos Daemons Lords of the Warp"
+        },
+        {
+          name: "Skirling Magicks",
+          cp: 1,
+          detachment: "Lords of the Warp",
+          faction: "Chaos Daemons",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [LEGIONES DAEMONICA CHARACTER TZEENTCH] unit (excluding [MONSTER] units) is [selected to shoot].",
+          target: "That [LEGIONES DAEMONICA CHARACTER TZEENTCH] unit.",
+          effect: "Your unit\u2019s [ranged attacks] have [LETHAL HITS].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15203190469231447620097992C65B4CA109EFF082DE6891B8AA50213A14.png",
+          detachment_full: "Chaos Daemons Lords of the Warp"
+        },
+        {
+          name: "Plunging Talons",
+          cp: 1,
+          detachment: "Murdertalon Raiders",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [HERETIC ASTARTES INFANTRY FLY] unit that made a [charge move] this turn is [selected to fight].",
+          target: "That [HERETIC ASTARTES INFANTRY FLY] unit.",
+          effect: "Your unit\u2019s [melee attacks] have [LANCE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1469533807183178546590EF089F0DE10D20B3CEE5AE2C9F2FC2218C932F.png",
+          detachment_full: "Chaos Space Marines Murdertalon Raiders"
+        },
+        {
+          name: "Warp-Twisted Terrors",
+          cp: 1,
+          detachment: "Murdertalon Raiders",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Movement phase], when a friendly [WARP TALONS] unit ends a move.",
+          target: "That [WARP TALONS] unit.",
+          effect: 'Select one [visible] enemy unit (excluding [MONSTER/VEHICLE] units) within 9" of your unit. That enemy unit makes a [battle-shock roll], with -1 to that battle-shock roll.',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1469533807183178546590EF089F0DE10D20B3CEE5AE2C9F2FC2218C932F.png",
+          detachment_full: "Chaos Space Marines Murdertalon Raiders"
+        },
+        {
+          name: "Raking Pass",
+          cp: 1,
+          detachment: "Murdertalon Raiders",
+          faction: "Chaos Space Marines",
+          type: null,
+          when: "Your [Movement phase], when a friendly [HERETIC ASTARTES INFANTRY FLY] unit is selected to make a [fall-back move].",
+          target: "That [HERETIC ASTARTES INFANTRY FLY] unit.",
+          effect: "That move does not prevent your unit from being [eligible to declare a charge].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1469533807183178546590EF089F0DE10D20B3CEE5AE2C9F2FC2218C932F.png",
+          detachment_full: "Chaos Space Marines Murdertalon Raiders"
+        },
+        {
+          name: "Strike From The Shadows",
+          cp: 1,
+          detachment: "Phobos Shadow Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase] or the [Fight phase], when a friendly [hidden PHOBOS] unit is [selected to attack].",
+          target: "That [PHOBOS] unit.",
+          effect: "Your unit\u2019s attacks have: +1 S. [Lethal Hits].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167938227228093361415F61461ADAC4A7BFD61C530A977B11AE8557BF0A.png",
+          detachment_full: "Space Marines Phobos Shadow Force"
+        },
+        {
+          name: "Tactical Withdrawal",
+          cp: 1,
+          detachment: "Phobos Shadow Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged PHOBOS] / [SCOUT SQUAD] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167938227228093361415F61461ADAC4A7BFD61C530A977B11AE8557BF0A.png",
+          detachment_full: "Space Marines Phobos Shadow Force"
+        },
+        {
+          name: "Mortis Snares",
+          cp: 1,
+          detachment: "Phobos Shadow Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your [Movement phase].",
+          target: "One friendly [unengaged PHOBOS] / [SCOUT SQUAD] unit.",
+          effect: "If your unit is [controlling] an [objective], that objective is snared. While an objective is snared, when an enemy unit ends a move within range of that objective, roll one D6: On a 2+, that enemy unit suffers D6 [mortal wounds]. That objective is no longer snared.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc167938227228093361415F61461ADAC4A7BFD61C530A977B11AE8557BF0A.png",
+          detachment_full: "Space Marines Phobos Shadow Force"
+        },
+        {
+          name: "Relentless Rebirth",
+          cp: 1,
+          detachment: "Ritual of Regeneration",
+          faction: "Thousand Sons",
+          type: null,
+          when: "Any phase, when a friendly [INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] unit suffers a [mortal wound].",
+          target: "That [INFANTRY/MOUNTED THOUSAND SONS PSYKER] unit.",
+          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10093823622402857650E289A0F1602CB20F4EB3928781F962FEA841620E.png",
+          detachment_full: "Thousand Sons Ritual of Regeneration"
+        },
+        {
+          name: "Multitudinous Limbs",
+          cp: 1,
+          detachment: "Ritual of Regeneration",
+          faction: "Thousand Sons",
+          type: null,
+          when: "Your [Movement phase], when a friendly [INFANTRY] / [MOUNTED THOUSAND SONS PSYKER] unit is selected to make an [advance] / [fall back move].",
+          target: "That [INFANTRY/MOUNTED THOUSAND SONS PSYKER] unit.",
+          effect: "That move does not prevent your unit from being [eligible to start an action].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10093823622402857650E289A0F1602CB20F4EB3928781F962FEA841620E.png",
+          detachment_full: "Thousand Sons Ritual of Regeneration"
+        },
+        {
+          name: "Mutagenic Magicks",
+          cp: 1,
+          detachment: "Ritual of Regeneration",
+          faction: "Thousand Sons",
+          type: null,
+          when: "Start of the [Fight phase].",
+          target: "One friendly [engaged THOUSAND SONS PSYKER] unit.",
+          effect: "Start of the Fight phase. One friendly engaged Thousand Sons Psyker unit. Select one enemy unit engaged with your unit. Roll six D6: For each 4+, that enemy unit suffers 1 [mortal wound].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc10093823622402857650E289A0F1602CB20F4EB3928781F962FEA841620E.png",
+          detachment_full: "Thousand Sons Ritual of Regeneration"
+        },
+        {
+          name: "Eye Of The Pack",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], or the [Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] unit is [selected to attack].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] unit.",
+          effect: "Your unit's attacks can re-roll [wound rolls] of 1 and 2.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          detachment_full: "Space Marines Saga of the Great Wolf"
+        },
+        {
+          name: "Fangs Of The Pack",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: null,
+          when: "[Fight phase], when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit is [selected to fight].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: "Your unit\u2019s melee attacks have [Precision].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          detachment_full: "Space Marines Saga of the Great Wolf"
+        },
+        {
+          name: "Grimnar'S Command",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Command phase].",
+          target: "One friendly [ADEPTUS ASTARTES] unit (excluding [MONSTER] / [VEHICLE] units).",
+          effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          detachment_full: "Space Marines Saga of the Great Wolf"
+        },
+        {
+          name: "Wolf Totems",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit suffers a [mortal wound].",
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          detachment_full: "Space Marines Saga of the Great Wolf"
+        },
+        {
+          name: "Fenrisian Ferocity",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement] / [Charge phase], when a friendly [ADEPTUS ASTARTES MOUNTED] / [WALKER] unit is [selected to move] or [declares a charge].",
+          target: "That [ADEPTUS ASTARTES MOUNTED] / [WALKER] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          detachment_full: "Space Marines Saga of the Great Wolf"
+        },
+        {
+          name: "Battle Instincts",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit that targeted a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit has shot.",
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1228728106714905528815F037E8781601074E8878BBD730AC959A08A72F.png",
+          detachment_full: "Space Marines Saga of the Great Wolf"
+        },
+        {
+          name: "Prismatic Displacement",
+          cp: 1,
+          detachment: "Servants of Change",
+          faction: "Thousand Sons",
+          type: null,
+          when: "Your [Movement phase], when a friendly [INFANTRY] / [MOUNTED MUTANT] unit is selected to make an [advance] / [fall back move].",
+          target: "That [INFANTRY/MOUNTED MUTANT] unit.",
+          effect: "Your unit\u2019s [ranged attacks] have [ASSAULT] until the end of the turn. That move does not prevent your unit from being [eligible to shoot] / [declare a charge].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16773107138951667377150035C38AD40E4F9340B335E782C1A5BB7D5188.png",
+          detachment_full: "Thousand Sons Servants of Change"
+        },
+        {
+          name: "The Land Writhes",
+          cp: 1,
+          detachment: "Servants of Change",
+          faction: "Thousand Sons",
+          type: null,
+          when: "Your [Movement phase], when a friendly [MONSTER MUTANT] unit is selected to move.",
+          target: "That [MONSTER MUTANT] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16773107138951667377150035C38AD40E4F9340B335E782C1A5BB7D5188.png",
+          detachment_full: "Thousand Sons Servants of Change"
+        },
+        {
+          name: "Temporal Instability",
+          cp: 1,
+          detachment: "Servants of Change",
+          faction: "Thousand Sons",
+          type: null,
+          when: "Your [Movement phase], when a friendly [INFANTRY] / [MOUNTED MUTANT] unit is selected to make an [advance] / [fall back move].",
+          target: "That [INFANTRY/MOUNTED MUTANT] unit.",
+          effect: "In a turn your unit made an advance/fall-back move, that move does not prevent your unit from being [eligible to start an action].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16773107138951667377150035C38AD40E4F9340B335E782C1A5BB7D5188.png",
+          detachment_full: "Thousand Sons Servants of Change"
+        },
+        {
+          name: "Honour Is For Fools",
+          cp: 1,
+          detachment: "Spectacle of Slaughter",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "[Fight phase], when a friendly [FLAWLESS BLADES] unit is [selected to fight].",
+          target: "That [FLAWLESS BLADES] unit.",
+          effect: "Your unit's [melee attacks] have [PRECISION].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16452979849543874840EDFDAF5A1A664FACD832EB24C36B2DC20375B5BC.png",
+          detachment_full: "Emperor\u2019s Children Spectacle of Slaughter"
+        },
+        {
+          name: "Intoxicated By Triumph",
+          cp: 1,
+          detachment: "Spectacle of Slaughter",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your opponent's [Movement phase], when an enemy unit that was [engaged] with a friendly [FLAWLESS BLADES] unit ends a [fall-back] move, if that [FLAWLESS BLADES] unit is [unengaged].",
+          target: "That [FLAWLESS BLADES] unit.",
+          effect: 'Your unit can make a [normal move] of up to D3+3".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16452979849543874840EDFDAF5A1A664FACD832EB24C36B2DC20375B5BC.png",
+          detachment_full: "Emperor\u2019s Children Spectacle of Slaughter"
+        },
+        {
+          name: "Single-Minded Strike",
+          cp: 1,
+          detachment: "Spectacle of Slaughter",
+          faction: "Emperor\u2019s Children",
+          type: null,
+          when: "Your [Charge phase], when a friendly [FLAWLESS BLADES] unit starts a [charge move].",
+          target: "That [FLAWLESS BLADES] unit.",
+          effect: "Your unit can move through models (excluding [MONSTER/VEHICLE] models).",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc16452979849543874840EDFDAF5A1A664FACD832EB24C36B2DC20375B5BC.png",
+          detachment_full: "Emperor\u2019s Children Spectacle of Slaughter"
+        },
+        {
+          name: "Armour Of Contempt",
+          cp: 1,
+          detachment: "Tactical Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES] unit.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1496832583366720444718FA62425D6FE58DDDDDDE1679EC4765CC9D561A.png",
+          detachment_full: "Space Marines Tactical Brethren"
+        },
+        {
+          name: "Masterful Tactics",
+          cp: 1,
+          detachment: "Tactical Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: `Your opponent's [Movement phase], when an enemy unit ends a move within 8" of a friendly [unengaged ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.`,
+          target: "That [ADEPTUS ASTARTES INFANTRY] / [MOUNTED] unit.",
+          effect: 'Your unit can make a [normal move] of: Up to D6". Or: If the [tactical doctrine] is active for your unit, up to 6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1496832583366720444718FA62425D6FE58DDDDDDE1679EC4765CC9D561A.png",
+          detachment_full: "Space Marines Tactical Brethren"
+        },
+        {
+          name: "Domination Fire",
+          cp: 1,
+          detachment: "Tactical Brethren",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES] unit has shot.",
+          target: "That [ADEPTUS ASTARTES] unit.",
+          effect: "Select one enemy unit hit by those attacks. That enemy unit is suppressed until the start of your next turn: While a unit is suppressed, that unit\u2019s attacks have -1 to [hit rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1496832583366720444718FA62425D6FE58DDDDDDE1679EC4765CC9D561A.png",
+          detachment_full: "Space Marines Tactical Brethren"
+        },
+        {
+          name: "Tactical Dreadnought Fortitude",
+          cp: 2,
+          detachment: "Terminator Storm Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase] or the [Fight phase], when an enemy unit targets a friendly [ADEPTUS ASTARTES TERMINATOR] unit.",
+          target: "That [ADEPTUS ASTARTES TERMINATOR] unit.",
+          effect: "Attacks that target your unit have -1 D until that enemy unit has attacked.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1213069778781504378271A00E511CAEF41715F9B8854221C02DABA89D66.png",
+          detachment_full: "Space Marines Terminator Storm Force"
+        },
+        {
+          name: "Gunship Extraction",
+          cp: 1,
+          detachment: "Terminator Storm Force",
+          faction: "Space Marines",
+          type: null,
+          when: "End of your opponent's [Fight phase].",
+          target: "One friendly [unengaged ADEPTUS ASTARTES TERMINATOR] unit.",
+          effect: "Place your unit in [strategic reserves].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1213069778781504378271A00E511CAEF41715F9B8854221C02DABA89D66.png",
+          detachment_full: "Space Marines Terminator Storm Force"
+        },
+        {
+          name: "Merciless Veterans",
+          cp: 1,
+          detachment: "Terminator Storm Force",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Shooting phase], when a friendly [ADEPTUS ASTARTES TERMINATOR] unit is [selected to shoot].",
+          target: "That [ADEPTUS ASTARTES TERMINATOR] unit.",
+          effect: "Your unit's ranged attacks have: [Lethal Hits]. [Sustained Hits 1].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc1213069778781504378271A00E511CAEF41715F9B8854221C02DABA89D66.png",
+          detachment_full: "Space Marines Terminator Storm Force"
+        },
+        {
+          name: "Scorn The Witch",
+          cp: 1,
+          detachment: "Vessels of Wrath",
+          faction: "World Eaters",
+          type: null,
+          when: "Any phase, when a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) suffers a [mortal wound].",
+          target: "That [WORLD EATERS CHARACTER] unit.",
+          effect: "Your unit has [Feel No Pain 4+] against [mortal wounds].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc125297911394340662511D8F8CBA6D77BE9A92A42E55F0A791E03C5A677B.png",
+          detachment_full: "World Eaters Vessels of Wrath"
+        },
+        {
+          name: "Punish The Craven",
+          cp: 1,
+          detachment: "Vessels of Wrath",
+          faction: "World Eaters",
+          type: null,
+          when: "Your opponent's [Movement phase], when a unit is selected to make a [fall-back move], if that unit is [engaged] with a friendly [WORLD EATERS CHARACTER] unit.",
+          target: "That [WORLD EATERS CHARACTER] unit.",
+          effect: "When an enemy unit engaged with your unit is selected to make a fall-back move, that enemy unit must use the [desperate escape] mode. If that enemy unit is [battle-shocked], -1 from those [hazard rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc125297911394340662511D8F8CBA6D77BE9A92A42E55F0A791E03C5A677B.png",
+          detachment_full: "World Eaters Vessels of Wrath"
+        },
+        {
+          name: "Aspire To Infamy",
+          cp: 1,
+          detachment: "Vessels of Wrath",
+          faction: "World Eaters",
+          type: null,
+          when: "[Fight phase], when a friendly [WORLD EATERS CHARACTER] unit (excluding [EPIC HERO] units) is [selected to fight].",
+          target: "That [WORLD EATERS CHARACTER] unit.",
+          effect: "Your unit's [CHARACTER] models\u2019 [melee attacks] have: +1 A. +2 S.",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc125297911394340662511D8F8CBA6D77BE9A92A42E55F0A791E03C5A677B.png",
+          detachment_full: "World Eaters Vessels of Wrath"
+        },
+        {
+          name: "Death Begets Vengeance",
+          cp: 1,
+          detachment: "Wrath of the Doomed",
+          faction: "Space Marines",
+          type: null,
+          when: "Any phase, when a friendly [DEATH COMPANY] unit is [destroyed] by an enemy unit.",
+          target: "That enemy unit.",
+          effect: "That enemy unit is hated until the end of the battle: While a unit is hated, friendly [DEATH COMPANY] units\u2019 attacks that target that unit have +1 to [wound rolls].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
+          detachment_full: "Space Marines Wrath of the Doomed"
+        },
+        {
+          name: "Rage-Fuelled Response",
+          cp: 1,
+          detachment: "Wrath of the Doomed",
+          faction: "Space Marines",
+          type: null,
+          when: "Your opponent's [Shooting phase], when an enemy unit that targeted a friendly [unengaged DEATH COMPANY] unit has shot.",
+          target: "That [DEATH COMPANY] unit.",
+          effect: 'Your unit can make a [surge move] of up to D6".',
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
+          detachment_full: "Space Marines Wrath of the Doomed"
+        },
+        {
+          name: "No Barrier To Retribution",
+          cp: 1,
+          detachment: "Wrath of the Doomed",
+          faction: "Space Marines",
+          type: null,
+          when: "Your [Movement] or your [Charge phase], when a friendly [DEATH COMPANY DREADNOUGHT] unit is selected to make a [normal] / [advance] / [charge move].",
+          target: "That [DEATH COMPANY DREADNOUGHT] unit.",
+          effect: "Your unit has [MOBILE].",
+          restrictions: null,
+          file: "steamusercontentaakamaihdnetugc15637370446618288775DD335194287018DBB392BC2A36DD847A05D6EEFB.png",
+          detachment_full: "Space Marines Wrath of the Doomed"
         }
       ];
     }
