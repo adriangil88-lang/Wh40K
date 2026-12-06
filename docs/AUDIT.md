@@ -145,3 +145,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote O
 - Rapid Disembarkation (Impulsor / Anathema Psykana Rhino): al terminar un avance del transporte, unidades embarcadas pueden hacer desembarco de choque (reutiliza `flags.disembarkAs`). Test en lote_abil_a (abil_o). Suite completa OK.
+
+### Habilidades lote P
+- Neutronium Cascade Mine (VENATARI WITH KINETIC DESTROYERS): al inicio de cualquier fase (Mando/Movimiento/Disparo/Carga/Combate) se puede elegir un enemigo a 3", 1D6, 2+: D3 heridas mortales (2D3 si VEHICLE/MONSTER). Test abil_p (lote_abil_a) comprueba que causa heridas.
+- Comprobado que Finest Hour y Narthecium ya estaban automatizadas (la lista JSON está desactualizada).

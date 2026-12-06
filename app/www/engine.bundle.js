@@ -13098,6 +13098,25 @@ ${rows.join("\n")}`, player);
           (u.flags.disembarkAs ||= []).push({ mode: "shock", kw: null, after: "advance", forced: true });
           return true;
         }
+        if (/^at the start of any phase, you can select one enemy unit within 3"? of this unit and roll one d6\. on a 2\+:[\s•\-]*that enemy unit suffers d3 mortal wounds\.?[\s•\-]*or: if that enemy unit is a vehicle\/monster unit, that enemy unit suffers 2d3 mortal wounds\.?$/i.test(tn.replace(/[”″]/g, '"'))) {
+          for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            const en = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => U.alive(u).some((um) => G0.hdist(um, em) <= 3 + 1e-9)));
+            if (!en.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: elegir un enemigo a 3" y tirar 1D6 (2+: D3 heridas mortales; 2D3 si es VEHICLE/MONSTER)` }, () => true)) return;
+            const c = en.length === 1 ? en[0] : await g.ask("selectEnemyUnit", u.owner, { units: en, reason: a.name }, () => en[0]);
+            const t = en.includes(c) ? c : en[0];
+            const r = g.dice.d6();
+            await g.notify(`${a.name}: D6 = ${r} contra ${t.name}.`, u.owner);
+            if (r < 2) return;
+            const k = U.unitKeywords(t), big = k.has("VEHICLE") || k.has("MONSTER");
+            const n = big ? g.dice.expr("D3") + g.dice.expr("D3") : g.dice.expr("D3");
+            await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
+            A0.mortalWounds(g.ctx(), t, n);
+            await g.flushDestroyed();
+          });
+          return true;
+        }
         if (/^units can disembark from this transport after it has advanced\.? units that do so count as having made a normal move, and cannot declare a charge that turn\.?$/i.test(tn)) {
           (u.flags.disembarkAs ||= []).push({ mode: "shock", kw: null, after: "advance", forced: true });
           return true;
