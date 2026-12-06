@@ -138,7 +138,7 @@ function makeUnit(db, name, opts = {}) {
     const cn = sg(compNames[i]); let mi = prof0.length > 1 ? prof0.findIndex(q => q && q.name && cn.includes(sg(q.name))) : -1;
     if (mi < 0 && prof0.length === 2 && i > 0 && compNames[i] !== undefined && !prof0.slice(1).some(q => q && q.name && sg(compNames[0]).includes(sg(q.name)))) mi = sg(compNames[0]).includes(sg(prof0[0].name)) ? 1 : -1;   // línea sin perfil propio: va con la tropa, no con el líder   // el perfil sale del nombre del modelo de la composición
     const p = prof0[Math.min(opts.profileIndex ?? (mi >= 0 ? mi : (i === 0 ? 0 : (prof0.length > 1 && i < prof0.length ? i : 0))), prof0.length - 1)];
-    const bd = baseDims((d.bases[0]) || null);
+    const bd = baseDims(((d.bases || [])[0]) || null);
     const allW = [...d.ranged.map(w => weaponOf(w, false)), ...d.melee.map(w => weaponOf(w, true))];
     const pick = allW.filter(w => { const list = loads[i] || []; const wn = w.name.toLowerCase().replace(/-\s+/g, '-'); return !list.length || list.includes(wbase(w.name)) || list.includes(wn) || list.some(x => wfuzzy(x, wbase(w.name))); });   // si el equipo no casa con ningún arma (OCR), el modelo conserva todas
     models.push(mkModel({ prof: mkProf(p), keywords: [], weapons: (pick.length ? pick : allW), r: bd.r ?? 1, len: bd.len, hullPending: !!bd.hull || bd.r == null, label: p.name || d.name }));
