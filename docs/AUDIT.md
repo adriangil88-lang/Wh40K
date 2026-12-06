@@ -111,3 +111,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Estratagemas sin automatizar (lote A)
 - Kill Shot, Pick Them Off y Righteous Vengeance ahora se parsean a efectos (repetir tiradas condicionadas por estado de fuerza del objetivo/atacante). Test: stratA.test.js (comprueba el parseo; no simula tiradas).
 - De las 418 restantes, ~28 son «cada vez que un modelo de tu unidad…» con condiciones únicas (marcadores de objetivo de destacamento, Pile-in/Consolidación ampliadas, etc.); requieren ganchos específicos por destacamento.
+
+### Estratagemas sin automatizar (lote B)
+- Warding Salvoes (repetir herir si el objetivo está en rango de objetivo), Hyperferocity (repetir 1s; todas si hay TYRANIDS amigos a ≤6" del objetivo), Close-Quarters Barrage (+1 S y AP a distancia contra unidad a ≤12"). Test: stratA.test.js (parseo; no simula tiradas).
+- Omitidas por depender de estados de destacamento sin modelar: Codex Discipline («auspex scanned»), Ranger Tactics («assailed unit»), Entrophasic Aura Targeting («unravelling»).
