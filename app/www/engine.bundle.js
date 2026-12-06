@@ -13448,6 +13448,10 @@ ${rows.join("\n")}`, player);
           return true;
         }
         tn = tn.replace(/^in your movement phase, when this unit ends a (normal(?: or advance)?) move, select up to one enemy unit this unit moved over during that move and roll six d6: for each (\d)\+, that unit suffers 1 mortal wound\.?$/i, (x, k, n) => `Each time this unit ends a ${k} move, you can select one enemy unit that it moved over during that move and roll six D6: for each ${n}+, that enemy unit suffers 1 mortal wound.`);
+        {
+          const bs = /^in your movement phase, when this unit ends a normal move, select up to one enemy unit this unit moved over during that move and roll six d6:\s*•?\s*for each (\d)\+, that unit suffers 1 mortal wound\.?$/i.exec(tn);
+          if (bs) tn = `each time this unit ends a normal move, you can select one enemy unit it moved over during that move, then roll six D6: for each ${bs[1]}+, that unit suffers 1 mortal wound.`;
+        }
         if (m = EV_MWMOVE.exec(tn)) {
           const ex = m[2] ? m[2].split(/ and |\//i).map((k) => k.trim().toUpperCase().replace(/S$/, "")) : [];
           const six = /six d6/i.test(m[4]);

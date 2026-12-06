@@ -155,3 +155,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote R
 - Fire Support (RAZORBACK): tras disparar, el jugador elige un enemigo alcanzado; las unidades ADEPTUS ASTARTES desembarcadas de este transporte este turno repiten tiradas de herida contra él hasta fin de fase. Test abil_r comprueba que se aplica el efecto; no simula tiradas.
+
+### Habilidades lote S
+- Blackstar Cluster Launcher (CORVUS BLACKSTAR): al terminar un movimiento normal se puede elegir un enemigo sobre el que se ha pasado, 6D6, 1 herida mortal por cada 4+ (reutiliza el mecanismo de movedOver). Test abil_s comprueba que causa heridas.

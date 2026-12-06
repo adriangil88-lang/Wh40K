@@ -127,3 +127,10 @@ const g=new Game({units:[rz,inf,en],scenario:{areas:[],objectives:[],board:{w:60
 g.phase='shooting';g.active=0;g.tf(inf).disembarkedFrom=rz;rz.flags.hitUnits=new Set([en]);
 const n0=(g.activeEffects||[]).length;await g.trigger('afterShooting',rz,'shoot');
 assert((g.activeEffects||[]).length>n0,'Fire Support: efecto de re-roll aplicado a la unidad desembarcada');console.log('abil_r ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote S: Blackstar Cluster Launcher
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'CORVUS BLACKSTAR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+u.flags.movedOver=[en];const b=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<10&&!ok;i++){await g.trigger('unitMoved',u,'normal');ok=en.models.reduce((s,m)=>s+m.wounds,0)<b||en.models.some(m=>m.destroyed);}
+assert(ok,'Blackstar: heridas mortales causadas');console.log('abil_s ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
