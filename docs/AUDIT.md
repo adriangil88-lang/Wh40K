@@ -67,3 +67,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Líneas 3080–3219 (25.04 mejoras/Upgrades + índice) y Command Re-roll sobre hazard
 - 25.04 (solo CHARACTER, EPIC HERO excluido, sin repetir mejora, Upgrade hasta 3): ya cubierto en muster.js.
 - 15.02: las tiradas de peligro (hazard) ahora ofrecen Command Re-roll (`hazardRollsA`, usada en Hazardous, desembarco de combate/emergencia y Desperate Escape) antes de aplicar heridas mortales.
+
+### Erratas/clamps
+- Errata 18.05 pt.2 (desembarco de emergencia): un modelo solo puede quedar enganchado si no puede colocarse sin enganchar dentro de 6" del transporte (`preferUnengaged` en validateSetUp, muestreo de posiciones cada 0,5").
+- Modificación de características: OC ≥ 0 aplicado en `ocOf`. Resto de límites (Sv/InSv, AP ≤ 0, tiradas ±1, etc.) ya se respetan por construcción en las tiradas; los modificadores de Ld actúan sobre la tirada, no sobre la característica.

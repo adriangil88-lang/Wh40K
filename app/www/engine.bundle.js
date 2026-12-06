@@ -125,7 +125,7 @@ var WH40K = (() => {
         if (m.unit.battleShocked) return null;
         if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0;
         const v = m.prof.OC + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0);
-        return ocHalvers.some((f) => f(m.unit)) ? Math.ceil(v / 2) : v;
+        return Math.max(0, ocHalvers.some((f) => f(m.unit)) ? Math.ceil(v / 2) : v);
       };
       function inCoherency(u) {
         const a = alive(u).filter((m) => m.onBattlefield);
@@ -43195,6 +43195,29 @@ Change first paragraph to:
         }
         if (!U.inCoherency(u)) errs.push("La unidad no est\xE1 en coherencia");
         if (!o.allowEngaged && this.engagedWith(u).length) errs.push("La unidad debe quedar sin enganchar");
+        if (o.preferUnengaged && o.allowEngaged && !errs.length) {
+          const foes = this.units.filter((x) => x.owner !== u.owner && x.location === "battlefield").flatMap(U.alive), others = all.concat(U.alive(u));
+          const free = (m, x, y) => {
+            const c = { x, y, z: m.z || 0, r: m.r, base: m.base, shape: m.shape, rot: m.rot, w: m.w, h: m.h };
+            try {
+              if (x - m.r < 0 || y - m.r < 0 || x + m.r > B.w || y + m.r > B.h) return false;
+              if (!o.wholly(Object.assign(Object.create(Object.getPrototypeOf(m)), m, c))) return false;
+              const cm = Object.assign(Object.create(Object.getPrototypeOf(m)), m, c);
+              if (others.some((q) => q !== m && G.sdist(cm, q) < -1e-6)) return false;
+              return !foes.some((f) => G.within(cm, f, 2, 5));
+            } catch (e) {
+              return false;
+            }
+          };
+          for (const m of U.alive(u)) if (foes.some((f) => G.within(m, f, 2, 5))) {
+            let can = false;
+            for (let dx = -8; dx <= 8 && !can; dx += 0.5) for (let dy = -8; dy <= 8 && !can; dy += 0.5) if (free(m, m.x + dx, m.y + dy)) can = true;
+            if (can) {
+              errs.push("Errata 18.05: un modelo solo puede quedar enganchado si no puede colocarse sin enganchar");
+              break;
+            }
+          }
+        }
         if (o.after) {
           const e = o.after();
           if (e) errs.push(e);
@@ -43347,7 +43370,7 @@ Change first paragraph to:
           if (!U.alive(u).length) continue;
           const near = (m) => t.models.filter((x) => x.onBattlefield).some((x) => G.hdist(m, x) + 2 * m.r <= 6 + 1e-9);
           u.location = "battlefield";
-          const ok = await setUp(this, u, u.owner, "emergency", { wholly: near, allowEngaged: true, info: { mode: "emergency", dist: 6, transport: t } });
+          const ok = await setUp(this, u, u.owner, "emergency", { wholly: near, allowEngaged: true, preferUnengaged: true, info: { mode: "emergency", dist: 6, transport: t } });
           if (!ok) {
             U.alive(u).forEach((m) => {
               m.destroyed = true;
