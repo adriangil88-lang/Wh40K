@@ -190,7 +190,10 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     for (const s of list) {
       while (order.length && order[0].models.every(m => m.destroyed)) order.shift();
       if (!order.length) break;
-      const g = order[0], a = s.a;
+      let g = order[0]; const a = s.a;
+      if (a.precision && target.flags && target.flags.selflessBodyguard && g.models.some(x => !x.destroyed && (x.keywords || []).includes('CHARACTER'))) {   // Selfless Bodyguard
+        const bg = order.filter(o => o !== g && o.models.some(x => !x.destroyed && !(x.keywords || []).includes('CHARACTER')));
+        if (bg.length) { const r = dice.d6(); if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner); if (r >= 2) g = bg[0]; } }
       const pick = await ctx.ask('selectModel', target.owner, { group: g }, () => pickModel(g));
       const m = (pick && !pick.destroyed) ? pick : pickModel(g);
       if (!a.melee && s.roll === 6 && m.unit.flags && m.unit.flags.repulsorGrid && a.attackerUnit && a.attackerUnit.flags) a.attackerUnit.flags._rgMW = (a.attackerUnit.flags._rgMW || 0) + 1;   // Repulsor Grid: salvación sin modificar de 6 → 1 mortal al atacante tras disparar

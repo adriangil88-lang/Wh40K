@@ -16,5 +16,9 @@
   const P = n => E.parseEffect(S.find(s => s.name === n).effect);
   for (const n of ['Violent Acquisition', 'Close-Quarters Barrage', 'Hellfire Rounds', 'Orbital Oversight', 'Blind Grenades', 'Execution Order', 'Adaptive Tactics', 'Rites Of Exorcism', 'Rapid Tactical Relocation', 'Hexagrammic Wards']) { const r = P(n); assert(r.ops.length && !(r.unparsed || []).length, n); }
   assert(S.filter(s => s.detachment === 'Imperialis Fleet').length === 6);
+  // todos los ardides de Imperial Agents y Custodes (salvo Gilded Champion) se automatizan
+  const dets = ['Ordo Xenos Alien Hunters', 'Ordo Hereticus Purgation Force', 'Ordo Malleus Daemon Hunters', 'Veiled Blade Elimination Force', 'Imperialis Fleet'];
+  for (const s of S.filter(s => dets.includes(s.detachment) || /codex_custodes/.test(s.file || ''))) { if (s.name === 'Gilded Champion') continue; const r = E.parseEffect(s.effect); assert(r.ops.length && !(r.unparsed || []).length, s.name); }
+  for (const n of ['Guardians of the Throne', 'Aquilan Shield', 'Dread Host', 'Emissaries Imperatus', 'Emperor’s Chosen', 'Shadowkeepers', 'Solar Watch', 'Honoured Companions', 'Might of the Moritoi', 'Lions of the Emperor', 'Grav-Assault Force']) assert(D.RULES[D.norm(n)], n);
   console.log('new8 ok');
 })().catch(e => { console.error(e); process.exit(1); });

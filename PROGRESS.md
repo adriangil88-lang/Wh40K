@@ -956,3 +956,9 @@
 - Manuales/pendientes: ardides Ritual of Warding, Line of Fire, Masters of the Void, Displacer Field, Selfless Bodyguard; mejoras Gift of the Prescient, Decoy Targets, Intraneural Biotech, Fleetmaster (0 PC), Beacon Angelis (Rapid Ingress 0 PC).
 - Orks pack v1.2: sin cambios en los 4 destacamentos (se mantienen); añadidos tipos de ardid; Battlewagon y Trukk ganan FRAME.
 - Motor: ops tacticChoice, ritesExorcism, rtrelocate, loneDist en def.rangeLimit, atk.mod 'dset', sel.hazardous psíquico, tgtWarlord, Esoteric Explosives (umbral 3+), No Escape vía transfixingGaze.
+
+## Custodes: reglas de destacamento y ardides restantes; Imperial Agents 100% de ardides (dic 2026)
+- Reglas de destacamento Custodes implementadas (Martial Mastery, Gilded Guardians, Wardens of the Dark Cells, Instruments of the Emperor's Wrath, Heralds of the Throne, Magna Imperator, Talon Sortie, Companion's Watch, Moritoi Ancients, On Gilded Wings, Flare Shields). Regla antigua de Lions sustituida.
+- Ardides: 40 de 41 de Custodes y 30 de 30 de Imperial Agents se automatizan (solo Gilded Champion queda manual).
+- Motor: sel.defMod, honouredInterred, splitAll, objWard (+ setupBans por keyword), displacerMove, mastersVoid, lineOfFire, Selfless Bodyguard en attack.js, consolidación a objetivo forzada, chargeNow cap6/onlyFellBack, def.mod objRange/exclKw.
+- Pendiente: Gilded Champion; mejoras Gift of the Prescient, Decoy Targets, Intraneural Biotech, Fleetmaster, Beacon Angelis (0 PC), Celeritous Sentries, Lightning Descent, Leonine Ferocity; keywords TRUSTED SENTINEL y GRAV-ASSAULT (se usan como aparecen en los datasheets).

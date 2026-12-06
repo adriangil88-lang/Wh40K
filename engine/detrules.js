@@ -737,8 +737,6 @@ RULES[norm('Biosanctic Broodsurge')] = { install(game, p) {
     await g.notify(`Hypermorphic Fury: ${u.name} cargó este turno; +1 Ataques a sus armas cuerpo a cuerpo hasta el final de la fase.`, p);
     const e = mkEff(g, p, 'Hypermorphic Fury (ataques)', u, [{ k: 'wep.A', scope: 'melee', n: 1 }], 'phase'); }); } };
 RULES[norm('Kabalite Agonysts')] = battleEff('Contracted Harvest', u => kwHas(u, 'BLADES FOR HIRE') || kwHas(u, 'KABAL'), [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { notKw: ['MONSTER', 'VEHICLE'] } }]);
-RULES[norm('Lions of the Emperor')] = battleEff('Against All Odds', u => kwHas(u, 'ADEPTUS CUSTODES') && !kwHas(u, 'VEHICLE'),
-  [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g, a) => !g.units.some(x => x !== a && x.owner === a.owner && x.location === 'battlefield' && U.alive(x).length && g.unitDist(a, x) <= 6 + 1e-9) } }]);
 RULES[norm('Dominus Foebreakers')] = battleEff('Rain of Devastation', u => kwHas(u, 'IMPERIAL KNIGHTS', 'DOMINUS'),
   [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g, a, m, t) => { const T = require('./terrain'); return t && U.alive(t).some(mm => T.areaOf(mm, g.scenario).length > 0); } } }]);
 RULES[norm('Hallowed Conclave')] = battleEff('Duty Before All', u => kwHas(u, 'GREY KNIGHTS', 'TERMINATOR'), [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }]);
@@ -1264,6 +1262,38 @@ const ENH_BESP = [
   add(/^combat landers$/i, 'IMPERIALIS FLEET', (g, u) => { g.on('declareFormations', async gg => { await pick3(gg, u, 'Combat Landers', ['VOIDFARERS'], t => mkEff(gg, u.owner, 'Combat Landers', t, [{ k: 'unit.abil', abil: 'DEEP STRIKE' }], 'battle')); }); return { ops: [] }; });
   add(/^fleetmaster$/i, 'IMPERIALIS FLEET', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // 0 PC una vez por ronda en 3 Estratagemas: pendiente
 })();
+
+// ---- Codex Adeptus Custodes (oct-2026): reglas de destacamento ----
+{
+  const CK = 'ADEPTUS CUSTODES', isC = u => kwHas(u, CK), notMV = u => !kwHas(u, 'MONSTER') && !kwHas(u, 'VEHICLE');
+  RULES[norm('Guardians of the Throne')] = { install(game, p) {
+    game.on('unitSelectedToFight', async (g, u, who) => { if (u.owner !== p || !isC(u) || !U.alive(u).length) return;
+      const opts = ['SUSTAINED HITS 1', 'LETHAL HITS'], c = await g.ask('chooseAbilityOption', p, { unit: u, ability: 'Martial Mastery', options: opts }, () => opts[0]), a = opts.includes(c) ? c : (typeof c === 'number' ? opts[c] : null) || opts[0];
+      mkEff(g, p, 'Martial Mastery', u, [{ k: 'atk.abil', scope: 'melee', abil: a }], 'phase'); await g.notify(`Martial Mastery: los ataques cuerpo a cuerpo de ${u.name} tienen [${a}] hasta el final de la fase.`, p); }); } };
+  const gilded = (nm, scope) => battleEff(nm, u => isC(u) && notMV(u), [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T', scope, objRange: true }]);
+  RULES[norm('Aquilan Shield')] = gilded('Gilded Guardians', 'ranged');
+  RULES[norm('Shadowkeepers')] = gilded('Wardens of the Dark Cells', 'melee');
+  RULES[norm('Dread Host')] = battleEff('Instruments of the Emperor’s Wrath', isC, [{ k: 'unit.rrCharge' }]);
+  RULES[norm('Emissaries Imperatus')] = battleEff('Heralds of the Throne', isC, [{ k: 'unit.abil', abil: 'FIGHTS FIRST' }]);
+  RULES[norm('Solar Watch')] = battleEff('Talon Sortie', isC, [{ k: 'unit.elig', do: 'declare a charge', after: 'fellback' }]);
+  RULES[norm('Grav-Assault Force')] = battleEff('Flare Shields', u => [...U.unitKeywords(u)].some(k => /GRAV-/.test(k)), [{ k: 'unit.inv', x: 4, ranged: true }]);
+  RULES[norm('Honoured Companions')] = battleEff('Companion’s Watch', u => kwHas(u, 'TRUSTED SENTINEL'), [{ k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn: (g, a) => !!(g.inObjectiveRange && g.inObjectiveRange(a)) } }]);
+  RULES[norm('Emperor’s Chosen')] = { install(game, p) {
+    const set = async (g, u, who) => { if (who !== p || u.owner !== p || !isC(u) || !U.alive(u).length) return; u.flags.freeRr = { hit: 1, wound: 1 }; await g.notify(`Magna Imperator: ${u.name} puede repetir una tirada de impacto y una de herida en cada ataque este fase.`, p); };
+    game.on('unitSelectedToShoot', set); game.on('unitSelectedToFight', set);
+    game.on('afterShooting', async (g, su) => { if (su.owner === p) su.flags.freeRr = null; }); game.on('afterFight', async (g, su) => { if (su.owner === p) su.flags.freeRr = null; }); } };
+  RULES[norm('Might of the Moritoi')] = { install(game, p) {
+    const isD = u => isC(u) && kwHas(u, 'DREADNOUGHT'), cur = new Map();
+    const refresh = g => { for (const u of g.units.filter(x => x.owner === p && isD(x))) { const st = U.strengthState(u), alive = U.alive(u).length && u.location === 'battlefield', key = !alive ? '' : st.belowHalf ? 'half' : st.belowStart ? 'below' : 'full'; const c = cur.get(u);
+        if (c && c.key === key) continue; if (c) { c.eff.undo.slice().reverse().forEach(f => f()); c.eff.ended = true; g.activeEffects = (g.activeEffects || []).filter(e => e !== c.eff); cur.delete(u); } if (!key) continue;
+        const ops = key === 'full' ? [{ k: 'unit.stat', stat: 'OC', n: 2 }] : key === 'below' ? [{ k: 'atk.rr', what: 'hit', v: 1, scope: 'all' }] : [{ k: 'atk.rr', what: 'hit', v: 1, scope: 'all' }, { k: 'atk.rr', what: 'wound', v: 1, scope: 'all' }];
+        cur.set(u, { key, eff: mkEff(g, p, 'Moritoi Ancients', u, ops, 'battle') }); } };
+    for (const ev of ['startOfBattle', 'startOfRound', 'startOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight', 'endOfPhase', 'modelDestroyed', 'unitDestroyed']) game.on(ev, async g => refresh(g)); } };
+  RULES[norm('Lions of the Emperor')] = { install(game, p) {
+    game.on('endOfFight', async (g, who) => { if (who === p) return; const el = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && isC(x) && kwHas(x, 'TERMINATOR') && !g.engaged(x)); if (!el.length) return;
+      const opts = ['No usar', ...el.map(x => x.name + ' #' + x.id)], c = await g.ask('chooseAbilityOption', p, { ability: 'On Gilded Wings', options: opts }, () => 0), k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) return;
+      const t = el[k - 1]; t.location = 'reserves'; U.alive(t).forEach(m => { m.onBattlefield = false; }); await g.notify(`On Gilded Wings: ${t.name} pasa a Reservas estratégicas.`, p); }); } };
+}
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

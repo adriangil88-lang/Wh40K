@@ -26,6 +26,7 @@ P.targetError = function (u, m, w, target, ctxShoot) {
     const blastOk = !!(u.flags.blastEngaged || (u.flags.blastEngagedName && u.flags.blastEngagedName.test(String(w.name || '')))) && this.engagedWith(target).every(x => x === u);   // Line-breaker / Siege Shield: BLAST contra unidad enganchada si ninguna otra unidad amiga está enganchada con ella
     if (ownEng && ctxShoot.kind === 'closequarters') { if (hasAb(w, 'BLAST') && !blastOk) return 'BLAST no puede apuntar a una unidad enganchada'; return null; }
     if (mvTarget) { if (hasAb(w, 'BLAST') && !blastOk) return 'BLAST no puede apuntar a un MONSTER/VEHICLE enganchado'; return null; } // 17.03
+    if (u.flags.lineOfFire && !isMelee(w) && !hasAb(w, 'BLAST') && U.alive(target).some(t => G.hdist(m, t) <= u.flags.lineOfFire + 1e-9)) return null;   // Line of Fire
     return 'El objetivo está enganchado';
   }
   return null;

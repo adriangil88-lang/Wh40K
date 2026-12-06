@@ -826,6 +826,8 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod' && op.cond === 'blNear' && !blNear(game, target)) continue;
     if (op.k === 'def.mod' && op.defLed && !(target.components || []).some(c => c.role === 'leader' && op.defLed.every(k => (c.keywords || []).includes(k)) && U.alive(c.unit || c).length)) continue;
     if (op.k === 'def.mod' && op.cond === 'psyker' && !U.unitKeywords(target).has('PSYKER')) continue;
+    if (op.k === 'def.mod' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
+    if (op.k === 'def.mod' && op.exclKw && op.exclKw.some(k => U.unitKeywords(target).has(k))) continue;
     if (op.k === 'def.mod' && op.cond === 'S>T' && !(atk.S > (game.targetToughness ? game.targetToughness(target) : 0))) continue;
     if (op.k === 'def.mod' && op.cond === 'S>=T' && !(atk.S >= (game.targetToughness ? game.targetToughness(target) : 0))) continue;
     if (op.k === 'def.mod') { if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'ap') atk.AP = (atk.AP || 0) - op.n; else atk.woundMod = (atk.woundMod || 0) + op.n; }
@@ -1316,6 +1318,21 @@ async function applyAsync(game, eff) {
       const e2 = { ops: [{ k: 'atk.abil', scope: op.scope, abil }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2);
       await game.notify(`${eff.stratagem}: ${u.name} obtiene [${abil}] en sus ataques ${op.scope === 'melee' ? 'cuerpo a cuerpo' : 'a distancia'} hasta el final de la fase.`, p);
     }
+    if (op.k === 'displacerMove') { let done = false; const ph = game.phase, tn = game.turn;
+      game.on('afterShooting', async (g, su) => { if (done || g.turn !== tn || su.owner === p || !U.alive(u).length || u.location !== 'battlefield') return; done = true;
+        if (g.engaged(u)) { await g.notify(`${eff.stratagem}: ${u.name} está enganchada; no puede mover.`, p); return; }
+        const prev = u.flags.mtm; u.flags.mtm = { models: true, terrain: true, types: ['normal'] };
+        await g.notify(`${eff.stratagem}: ${u.name} puede hacer un movimiento normal de hasta ${op.n}" como si tuviera FLY.`, p);
+        try { await g.runMove(u, p, 'normal', { maxFor: () => op.n, passMVEnemies: false }, {}); } finally { u.flags.mtm = prev; } }); }
+    if (op.k === 'mastersVoid') { for (const f of game.units.filter(x => x.owner === p && U.alive(x).length && U.unitKeywords(x).has('AGENTS OF THE IMPERIUM'))) { const e2 = { ops: [{ k: 'unit.flag', flag: 'outflank' }], target: f, player: p, stratagem: eff.stratagem, undo: [], duration: 'turn', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2); } await game.notify(`${eff.stratagem}: las unidades AGENTS OF THE IMPERIUM que lleguen de Reservas estratégicas este turno pueden colocarse en la zona de despliegue enemiga (el resto de restricciones siguen).`, p); }
+    if (op.k === 'objWard') { const o = eff.selObj; if (o) { const pseudo = { name: 'objetivo protegido', models: [{ x: o.x, y: o.y, r: 0, wounds: 1, destroyed: false, onBattlefield: true, keywords: [], prof: { W: 1 } }], owner: p }; (game.setupBans ||= []).push({ owner: p, unit: pseudo, dist: op.dist, kw: op.kw, when: () => o.secured === p }); await game.notify(`${eff.stratagem}: las unidades ${op.kw} enemigas no pueden colocarse a ${op.dist}" o menos de ese objetivo mientras siga protegido.`, p); } }
+    if (op.k === 'sel.defMod') { if (sel) { const e2 = { ops: [{ k: 'def.mod', stat: op.stat, n: op.n }], target: sel, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || 'turn', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2); await game.notify(`${eff.stratagem}: ${sel.name} sufre ${op.n > 0 ? '+' : ''}${op.n} ${op.stat === 'ap' ? 'AP' : op.stat} en los ataques que la apuntan hasta el final del turno.`, p); } }
+    if (op.k === 'honouredInterred') { const G = require('./geom');
+      for (const f of game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ADEPTUS CUSTODES'))) { const e2 = { ops: [{ k: 'atk.rr', what: 'hit', v: 1, scope: 'all', cond: { fn: (gg, a) => a === f && U.alive(a).some(m => U.alive(u).some(b => G.hdist(m, b) <= 6 + 1e-9)) } }], target: f, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2); }
+      await game.notify(`${eff.stratagem}: mientras una unidad ADEPTUS CUSTODES esté a 6" de ${u.name}, repite impactos de 1 hasta el final de la fase.`, p); }
+    if (op.k === 'splitAll') { const al = U.alive(u); if (al.length < 2) continue; const nus = [];
+      for (const m of al.slice(1)) { const nu = game.splitUnitBy(u, x => x === m); nu.startingStrength = 1; nus.push(nu); }
+      u.startingStrength = 1; require('./unitabil').install(game, nus); await game.notify(`${u.name}: se divide en ${nus.length + 1} unidades de un modelo (Starting Strength 1).`, p); }
     if (op.k === 'rtrelocate') {
       if (game.engaged(u)) { await game.notify(`${u.name}: está enganchada; no puede usar ${eff.stratagem}.`, p); continue; }
       u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; let done = false; const turn0 = game.turn;
@@ -1436,9 +1453,9 @@ async function applyAsync(game, eff) {
     }
 
     if (op.k === 'chargeNow') {
-      const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && game.unitDist(u, x) <= op.within);
+      const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && game.unitDist(u, x) <= op.within && (!op.onlyFellBack || (game.tf(x) && game.tf(x).fellBack)));
       if (!foes.length) await game.notify(`${u.name}: no hay enemigos a ${op.within}" para cargar.`, p);
-      else await game.resolveCharge(u, p, { onlyTargets: foes, targetRange: op.within, noBonus: eff.ops.some(o2 => o2.k === 'chargeNow.noBonus') });
+      else await game.resolveCharge(u, p, { onlyTargets: foes, targetRange: op.within, cap6: !!op.cap6, noBonus: eff.ops.some(o2 => o2.k === 'chargeNow.noBonus') });
     }
     if (op.k === 'selectObj') {
       const sc = game.scenario, obs = (sc.objectives || []).filter(o => (!op.mine || o.controller === p) && (!op.near || U.alive(u).some(m => T.inRange(m, o, sc))));
@@ -1790,3 +1807,23 @@ addB(/^when doing so, you must select one or more of those enemy units as the ta
 addB(/^in addition, if it is a \[?callidus assassin\]? unit and it makes a charge move as a result of this stratagem, until the end of the turn, each time a model in your unit makes a melee attack, add 1 to the wound roll\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { selfKw: ['CALLIDUS ASSASSIN'], fn: (g, a) => !!(g.tf(a) && g.tf(a).charged) } }]);
 addB(/^remove your unit from the battlefield\.?$/i, () => [{ k: 'rtrelocate' }]);
 addB(/^in the reinforcements step of your next movement phase, set your unit up anywhere on the battlefield that is more than (\d+)" horizontally away from all enemy models\.?$/i, () => []);
+
+// ---- Custodes 11e: ardides restantes ----
+addB(/^your unit can shoot as if it were your shooting phase, but it can only target that enemy unit\.?$/i, () => [{ k: 'shootReact', needVisible: false }]);
+addB(/^if it does, any charge roll above 6 is treated as a 6, and it can target any enemy unit within 6["”]\.?$/i, () => [{ k: 'chargeNow', within: 6, cap6: true }]);
+addB(/^your unit can declare a charge, but it can only target enemy units that made a fall-back move this phase and are within maximum charge distance\.?$/i, () => [{ k: 'chargeNow', within: 12, onlyFellBack: true }]);
+addB(/^until the end of the turn, you can ignore any or all modifiers to the move characteristic of models in your unit, to advance rolls made for it and to charge rolls made for it\.?$/i, () => [{ k: 'unit.flag', flag: 'ignoreNegMods' }]);
+addB(/^your unit can use the objective consolidation mode, regardless of its before moving restrictions\.?$/i, () => [{ k: 'unit.flag', flag: 'consolObjAny' }]);
+addB(/^until the end of the phase, while a friendly adeptus custodes unit is within 6" of your unit, models in that unit can re-roll hit rolls of 1 when they make an attack\.?$/i, () => [{ k: 'honouredInterred' }]);
+addB(/^that unit is split into separate units, each containing one model\.?$/i, () => [{ k: 'splitAll' }]);
+addB(/^these new units each have a starting strength of 1\.?$/i, () => []);
+addB(/^you can target your unit with this stratagem even though it was just destroyed\.?$/i, () => []);
+addB(/^select one objective your unit was controlling that has no enemy units \(excluding aircraft\) within range\.?$/i, () => [{ k: 'objFilter', noEnemy: true, exclKw: 'AIRCRAFT', wasControlling: true }]);
+addB(/^until the end of the turn, that unit is prosecuted\.?$/i, () => []);
+addB(/^each time an attack targets a prosecuted unit, improve the armour penetration characteristic of that attack by 1\.?$/i, () => [{ k: 'sel.defMod', stat: 'ap', n: 1 }]);
+addB(/^until the end of the phase, models in your unit can target enemy units that are within engagement range of one or more friendly units with ranged weapons \(excluding blast weapons ?\), provided the target is within (\d+)"\.?$/i, m => [{ k: 'unit.flag', flag: 'lineOfFire', val: +m[1] }]);
+addB(/^that objective marker is said to be warded and remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn\.?$/i, () => [{ k: 'selectObj', near: true }, { k: 'obj.secure' }]);
+addB(/^while an objective marker is warded and under your control, enemy \[?daemon\]? units cannot be set up on the battlefield within (\d+)" of it\.?$/i, m => [{ k: 'objWard', kw: 'DAEMON', dist: +m[1] }]);
+addB(/^until the end of the phase, each time an? \[?agents of the imperium\]? unit from your army arrives from strategic reserves this turn, it can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: 'mastersVoid' }]);
+addB(/^until the end of the phase, each time a \[?precision\]? attack is allocated to a \[?character\]? model in your unit, if your unit contains one or more bodyguard models, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice instead\.?$/i, () => [{ k: 'unit.flag', flag: 'selflessBodyguard' }]);
+addB(/^after the attacking unit has finished making its attacks, if your unit is not within engagement range of one or more enemy units, it can make a normal move of up to (\d+)" as if it had the \[?fly\]? keyword\.?$/i, m => [{ k: 'displacerMove', n: +m[1] }]);

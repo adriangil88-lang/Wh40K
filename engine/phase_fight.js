@@ -200,7 +200,9 @@ P.consolidate = async function (u, p) {
   const eng = this.engagedWith(u); let mode, targets, obj;
   const near = this.enemies(p).filter(e => this.unitDist(u, e) <= 3);
   const objs = (this.scenario.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));
-  if (eng.length) { mode = 'ongoing'; targets = eng; }
+  let forceObj = false; if (u.flags.consolObjAny && objs.length && (eng.length || near.length)) { const opts = ['objective', eng.length ? 'ongoing' : 'engaging']; const c = await this.ask('chooseAbilityOption', p, { unit: u, ability: 'Emperor’s Domain', options: opts }, () => opts[0]); forceObj = c === 'objective' || c === 0; }
+  if (forceObj) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
+  else if (eng.length) { mode = 'ongoing'; targets = eng; }
   else if (near.length) { mode = 'engaging'; const s = await this.ask('selectConsolidateTargets', p, { unit: u, options: near }, () => near.slice(0, 1)); targets = (s || []).filter(x => near.includes(x)); if (!targets.length) return false; }
   else if (objs.length) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
   else return false;

@@ -112,7 +112,7 @@ P.ingressMove = async function (u, p, opts = {}) {
     if (this.round < 3 && deep && false) return null;
     return null;
   };
-  const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.when || b.when()) && U.alive(b.unit).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
+  const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.kw || U.unitHas(u, b.kw)) && (!b.when || b.when()) && U.alive(b.unit).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
   const each0 = each; const each2 = m => banned(m) || each0(m);
   const ok = await setUp(this, u, p, 'ingress', { wholly: (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
   if (!ok) return false;
