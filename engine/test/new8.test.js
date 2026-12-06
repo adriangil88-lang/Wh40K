@@ -1,0 +1,20 @@
+(async () => {
+  const assert = require('assert'), U = require('../unit'), D = require('../detrules'), E = require('../effects'), S = require('../stratagems_11e.json');
+  const mk = (o, kw, x, n = 1) => U.mkUnit({ owner: o, name: kw[0] + o, keywords: kw, location: 'battlefield', models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { W: 5, T: 4, Sv: 3, M: 6, Ld: 6 }, wounds: 5, x: x + i, y: 1, r: .5, onBattlefield: true, keywords: kw, weapons: [] })) });
+  const game = { units: [], players: [{ detachments: ['Alien Hunters'] }, {}], activeEffects: [], hooks: {}, dice: { expr: () => 1, d6: () => 4, rollN: n => Array(n).fill(4) }, on(k, f) { (this.hooks[k] ||= []).push(f); }, async trigger(k, ...x) { for (const f of this.hooks[k] || []) await f(this, ...x); }, notify: async () => {}, ask: async (k, p, pl, d) => d(), enemies() { return []; } };
+  const A = (n, d) => { const u = mk(0, ['AGENTS OF THE IMPERIUM', 'CHARACTER', 'INFANTRY', 'WATCH MASTER'], n); u.enhancement = { detachment: d[0], name: d[1] }; game.units.push(u); return u; };
+  const bs = A(0, ['Alien Hunters', 'Blackweave Shroud']), ua = A(3, ['Alien Hunters', 'Universal Anathema']), ds = A(6, ['Daemon Hunters', 'Daemon Slayer']), ig = A(9, ['Purgation Force', 'Ignis Judicium']), ne = A(12, ['Purgation Force', 'No Escape (Aura)']), mm = A(15, ['Veiled Blade Elimination Force', 'Micromelta Rounds']), ee = A(18, ['Veiled Blade Elimination Force', 'Esoteric Explosives']);
+  D.installEnhancements(game); await Promise.all(game._enhPromises);
+  const ops = u => game.activeEffects.filter(e => e.target === u).flatMap(e => e.ops);
+  assert(ops(bs).some(o => o.k === 'unit.fnp' && o.x === 4 && o.models && o.models[0] === bs.models[0]));
+  assert(ops(ua).filter(o => o.k === 'atk.abil').length === 2);
+  assert(ops(ds).some(o => o.k === 'wep.A') && ops(ds).some(o => o.abil === 'ANTI-DAEMON 3+'));
+  assert(ops(ig).filter(o => o.k === 'atk.abil').length === 3);
+  assert(ne.flags.transfixingGaze === 'No Escape' && ee.flags.explosivesOn === 3);
+  assert(ops(mm).some(o => o.abil === 'ANTI-VEHICLE 4+'));
+  // Estratagemas nuevos parseados
+  const P = n => E.parseEffect(S.find(s => s.name === n).effect);
+  for (const n of ['Violent Acquisition', 'Close-Quarters Barrage', 'Hellfire Rounds', 'Orbital Oversight', 'Blind Grenades', 'Execution Order', 'Adaptive Tactics', 'Rites Of Exorcism', 'Rapid Tactical Relocation', 'Hexagrammic Wards']) { const r = P(n); assert(r.ops.length && !(r.unparsed || []).length, n); }
+  assert(S.filter(s => s.detachment === 'Imperialis Fleet').length === 6);
+  console.log('new8 ok');
+})().catch(e => { console.error(e); process.exit(1); });

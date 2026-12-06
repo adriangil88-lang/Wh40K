@@ -891,7 +891,7 @@ RULES[norm('Assimilation Swarm')] = {
 RULES[norm('Alien Hunters')] = {
   install(game, p) {
     const T = { 'Furor Tactics': [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }], 'Malleus Tactics': [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }], 'Purgatus Tactics': [{ k: 'atk.abil', scope: 'all', abil: 'PRECISION ON CRITICAL WOUND' }] };
-    const st = game.players[p].tactics = { used: new Set(), effs: [] };
+    const st = game.players[p].tactics = { used: new Set(), effs: [], T };
     game.on('startOfCommand', async (g, who) => { if (who !== p) return; for (const e of st.effs) endEff(e); st.effs = []; g.activeEffects = (g.activeEffects || []).filter(e => !e.ended);
       const avail = Object.keys(T).filter(n => !st.used.has(n)); if (!avail.length) return; const opts = avail.concat(['Ninguna']);
       const c = await g.ask('chooseAbilityOption', p, { ability: 'Deathwatch Mission Tactics', options: opts }, () => opts[0]); const n = opts.includes(c) ? c : opts[0]; if (n === 'Ninguna') return;
@@ -1220,6 +1220,49 @@ const ENH_BESP = [
   // Superior Creation = misma mecánica que Surly as a Squiggoth (3 heridas, 2+, una vez por batalla)
   const sur = ENH_BESP.find(e => e[2] === 'BRUTE BOSSES' && e[0].test('surly as a squiggoth'))[1];
   add(/^superior creation$/i, 'AURIC CHAMPIONS', (g, u, en, bm) => sur(g, u, en, bm));
+})();
+// ---- Imperial Agents 11e (Faction Pack v1.3) ----
+(() => {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+  const AG = 'AGENTS OF THE IMPERIUM';
+  const pick3 = async (g, u, label, kw, apply, exclKw) => { const p = u.owner; const done = new Set();
+    for (let i = 0; i < 3; i++) { const el = g.units.filter(x => x.owner === p && U.alive(x).length && !done.has(x) && U.unitHas(x, kw[0]) && (!kw[1] || U.unitHas(x, kw[1])) && !(exclKw && U.unitHas(x, exclKw)) && (x.location === 'setup' || x.location === 'battlefield' || x.location === 'reserves')); if (!el.length) break;
+      const opts = ['No elegir más', ...el.map(x => x.name + ' #' + x.id)]; const c = await g.ask('chooseAbilityOption', p, { unit: u, ability: label, options: opts }, () => 0); const k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) break;
+      const t = el[k - 1]; done.add(t); apply(t); await g.notify(`${label}: ${t.name} obtiene la habilidad.`, p); } };
+  add(/^amulet of auto-chastisement$/i, 'ALIEN HUNTERS', (g, u) => { g.on('startOfPhase', async (gg, ph) => { if (gg.phase !== 'shooting' || gg.active === u.owner || !U.alive(u).length || u.location !== 'battlefield') return;
+      const T = require('./terrain'), env = gg.env && gg.env(); const c = gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.unitHas(e, 'VEHICLE') && !U.unitHas(e, 'TITANIC') && U.alive(e).some(m => U.alive(u).some(b => G.hdist(m, b) <= 12 + 1e-9 && (!env || T.visible(b, m, env))))); if (!c.length) return;
+      const opts = ['No usar', ...c.map(x => x.name + ' #' + x.id)]; const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Amulet of Auto-Chastisement', options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (!(k > 0)) return;
+      const t = c[k - 1], r = U.leadershipRoll(t, gg.dice);
+      if (r.success) { mkEff(gg, t.owner, 'Amulet of Auto-Chastisement', t, [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1 }], 'phase'); await gg.notify(`Amulet of Auto-Chastisement: ${t.name} supera el test de Liderazgo (${r.roll}); −1 a impactar hasta el final de la fase.`, u.owner); }
+      else { gg.tf(t).noShoot = true; await gg.notify(`Amulet of Auto-Chastisement: ${t.name} falla el test de Liderazgo (${r.roll}); no puede disparar esta fase.`, u.owner); } }); return { ops: [] }; });
+  add(/^blackweave shroud$/i, 'ALIEN HUNTERS', (g, u, en, bm) => ({ ops: [{ k: 'unit.fnp', x: 4, vs: 'all', models: [bm] }] }));
+  add(/^universal anathema$/i, 'ALIEN HUNTERS', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'ANTI-INFANTRY 2+', onlyModel: bm }, { k: 'atk.abil', scope: 'melee', abil: 'ANTI-MONSTER 4+', onlyModel: bm }] }));
+  add(/^daemon slayer$/i, 'DAEMON HUNTERS', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: bm }, { k: 'atk.abil', scope: 'melee', abil: 'ANTI-DAEMON 3+', onlyModel: bm }] }));
+  add(/^formidable resolve$/i, 'DAEMON HUNTERS', (g, u, en, bm) => { bm.prof.Ld = Math.max(2, bm.prof.Ld - 1); bm.prof.W += 1; bm.wounds += 1; let used = false;
+    g.on('startOfPhase', async gg => { if (used || !U.alive(u).length || u.location !== 'battlefield') return; const c = gg.units.filter(x => x.owner === u.owner && x.battleShocked && U.alive(x).length && U.alive(x).some(m => U.alive(u).some(b => G.hdist(m, b) <= 12 + 1e-9))); if (!c.length) return;
+      const opts = ['No usar', ...c.map(x => x.name + ' #' + x.id)]; const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Formidable Resolve', options: opts }, () => 0); const k = typeof a === 'number' ? a : opts.indexOf(a); if (!(k > 0)) return;
+      used = true; c[k - 1].battleShocked = false; await gg.notify(`Formidable Resolve: ${c[k - 1].name} deja de estar en battle-shock.`, u.owner); }); return { ops: [] }; });
+  add(/^gift of the prescient$/i, 'DAEMON HUNTERS', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // Rapid Ingress a 0 PC con más de 6": pendiente
+  add(/^grimoire of true names/i, 'DAEMON HUNTERS', (g, u) => { const A = require('./unitabil').auraSync; if (!A) return { ops: [] };
+    A(g, u, { side: 'enemy', range: 9, name: 'Grimoire of True Names', skipSelf: false, ops: [{ k: 'unit.stat', stat: 'Ld', n: 1 }] });
+    A(g, u, { side: 'enemy', range: 9, name: 'Grimoire of True Names (DAEMON)', skipSelf: false, cond: (gg, f) => U.unitHas(f, 'DAEMON'), ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1 }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: -1 }] }); return { ops: [] }; });
+  add(/^ignis judicium$/i, 'PURGATION FORCE', (g, u, en, bm) => ({ ops: ['DEVASTATING WOUNDS', 'MELTA 1', 'PRECISION'].map(a => ({ k: 'atk.abil', scope: 'ranged', abil: a, onlyModel: bm })) }));
+  add(/^no escape/i, 'PURGATION FORCE', (g, u) => { u.flags.transfixingGaze = 'No Escape'; return { ops: [] }; });
+  add(/^liber heresius$/i, 'PURGATION FORCE', (g, u) => { let done = false; g.on('redeploy', async (gg, p) => { if (p !== u.owner || done) return; done = true;
+      await gg.notify(`Liber Heresius: puedes redesplegar hasta 3 unidades AGENTS OF THE IMPERIUM (también en Reservas estratégicas, sin importar cuántas haya).`, p);
+      for (let i = 0; i < 3; i++) { const el = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitHas(x, AG)); if (!el.length) break; const opts = ['No redesplegar más', ...el.map(x => x.name + ' #' + x.id)];
+        const c = await gg.ask('chooseAbilityOption', p, { unit: u, ability: 'Liber Heresius', options: opts }, () => 0); const k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) break;
+        const t = el[k - 1]; t.location = 'reserves'; U.alive(t).forEach(m => { m.onBattlefield = false; }); await gg.notify(`Liber Heresius: ${t.name} pasa a Reservas estratégicas.`, p); } }); return { ops: [] }; });
+  add(/^micromelta rounds$/i, 'VEILED BLADE ELIMINATION FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'ANTI-MONSTER 4+', onlyModel: bm, cond: { wName: 'exitus rifle' } }, { k: 'atk.abil', scope: 'ranged', abil: 'ANTI-VEHICLE 4+', onlyModel: bm, cond: { wName: 'exitus rifle' } }] }));
+  add(/^esoteric explosives$/i, 'VEILED BLADE ELIMINATION FORCE', (g, u) => { u.flags.explosivesOn = 3; return { ops: [] }; });
+  add(/^(decoy targets|intraneural biotech)$/i, 'VEILED BLADE ELIMINATION FORCE', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // pendiente (Decoy Targets: destruir y recolocar; Intraneural: Heroic Intervention +1 PC)
+  add(/^digital weapons$/i, 'IMPERIALIS FLEET', (g, u) => { g.on('unitSelectedToFight', async (gg, su, who) => { if (su !== u || who !== u.owner || !U.alive(u).length) return; const eng = gg.engagedWith(u); if (!eng.length) return;
+      const rolls = gg.dice.rollN(3); await gg.notify(`Digital Weapons: tirada ${rolls.join(', ')}; ${rolls.filter(r => r >= 4).length} acierto(s) (4+).`, u.owner);
+      for (const r of rolls) { if (r < 4) continue; const cand = eng.filter(e => U.alive(e).length); if (!cand.length) break; const t = cand.length === 1 ? cand[0] : await gg.ask('selectEnemyUnit', u.owner, { units: cand, reason: 'Digital Weapons' }, () => cand[0]);
+        require('./attack').mortalWounds(gg.ctx(), cand.includes(t) ? t : cand[0], 1); await gg.flushDestroyed(); } }); return { ops: [] }; });
+  add(/^clandestine operation$/i, 'IMPERIALIS FLEET', (g, u) => { g.on('declareFormations', async gg => { await pick3(gg, u, 'Clandestine Operation', [AG, 'INFANTRY'], t => mkEff(gg, u.owner, 'Clandestine Operation', t, [{ k: 'unit.abil', abil: 'INFILTRATORS' }], 'battle'), 'GREY KNIGHTS TERMINATOR SQUAD'); }); return { ops: [] }; });
+  add(/^combat landers$/i, 'IMPERIALIS FLEET', (g, u) => { g.on('declareFormations', async gg => { await pick3(gg, u, 'Combat Landers', ['VOIDFARERS'], t => mkEff(gg, u.owner, 'Combat Landers', t, [{ k: 'unit.abil', abil: 'DEEP STRIKE' }], 'battle')); }); return { ops: [] }; });
+  add(/^fleetmaster$/i, 'IMPERIALIS FLEET', (g, u) => { u.enhancement.pending = true; return { ops: [] }; });   // 0 PC una vez por ronda en 3 Estratagemas: pendiente
 })();
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }

@@ -949,3 +949,10 @@
 - Custodes: 13 destacamentos importados (fuente: Wahapedia, resumen no literal; tipos de ardid vacíos), 41 ardides (31 automáticos, 10 manuales), mejoras con ENH_BESP (3 efectos pendientes marcados), FAV de Ka'tah ampliado con los nuevos nombres.
 - Motor: ANTI-NON-x/y, freeRr por ardid, ready, conds tgtTHigher/tgtPsyOrShocked, ops abilChoice/shieldHonour, noSnapTarget.
 - Pendiente: Imperial Agents/Deathwatch (solo packs 10e), reglas de destacamento Custodes, ardides manuales.
+
+## Imperial Agents 11e (Faction Pack v1.3, oct-2026) y Orks v1.2 (dic 2026)
+- Imperial Agents: 5 destacamentos (Ordo Malleus, Ordo Xenos, Ordo Hereticus, Veiled Blade, Imperialis Fleet; DP 2/2/2/1/2). Completadas 8 mejoras truncadas o ausentes, añadidos los 6 ardides de Imperialis Fleet (fuente: Wahapedia, resumen no literal).
+- Automatizado: 25 de 30 ardides (Execution Order, Orbital Oversight, Adaptive Tactics, Rites of Exorcism, Rapid Tactical Relocation, etc.) y 16 de 20 mejoras (Amulet, Blackweave, Digital Weapons, Clandestine Operation, Combat Landers, Liber Heresius, No Escape...).
+- Manuales/pendientes: ardides Ritual of Warding, Line of Fire, Masters of the Void, Displacer Field, Selfless Bodyguard; mejoras Gift of the Prescient, Decoy Targets, Intraneural Biotech, Fleetmaster (0 PC), Beacon Angelis (Rapid Ingress 0 PC).
+- Orks pack v1.2: sin cambios en los 4 destacamentos (se mantienen); añadidos tipos de ardid; Battlewagon y Trukk ganan FRAME.
+- Motor: ops tacticChoice, ritesExorcism, rtrelocate, loneDist en def.rangeLimit, atk.mod 'dset', sel.hazardous psíquico, tgtWarlord, Esoteric Explosives (umbral 3+), No Escape vía transfixingGaze.

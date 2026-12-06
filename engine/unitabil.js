@@ -3876,4 +3876,4 @@ function install(game, only) {
     PROXY_PASS = true; try { install(gp, [L]); } finally { PROXY_PASS = false; } }
   return report;
 }
-module.exports = { install, norm, auraOps, ENEMY_AURA };
+module.exports = { install, norm, auraOps, ENEMY_AURA, auraSync };

@@ -17,7 +17,7 @@ P.targetError = function (u, m, w, target, ctxShoot) {
   else if (!U.alive(target).some(t => T.visible(m, t, env))) return 'El objetivo no es visible para el modelo';
   { const hu = W.has(w, 'HUNTER'); if (hu.length && !hu.some(a => (a.kw || []).some(k => U.unitKeywords(target).has(k)))) return 'Perfil HUNTER: solo puede elegir como objetivo unidades con la palabra clave indicada'; }
   if (!this.rangeOk(m, w, target)) return 'Fuera del alcance del arma';
-  if (!isMelee(w)) for (const op of require('./effects').effectsOn(this, target, 'def.rangeLimit')) if ((!op.kw || U.unitKeywords(target).has(op.kw)) && !(op.ledBy && !(U.alive(op.ledBy).length && (target.components || []).some(c => c.unit === op.ledBy))) && !U.alive(target).some(t => G.hdist(m, t) <= op.dist + 1e-9)) return `El objetivo solo puede ser elegido por modelos a ${op.dist}" o menos`;
+  if (!isMelee(w)) for (const op of require('./effects').effectsOn(this, target, 'def.rangeLimit')) if ((!op.kw || U.unitKeywords(target).has(op.kw)) && !(op.ledBy && !(U.alive(op.ledBy).length && (target.components || []).some(c => c.unit === op.ledBy))) && !U.alive(target).some(t => G.hdist(m, t) <= ((op.loneDist && U.unitHas(target, 'LONE OPERATIVE')) ? op.loneDist : op.dist) + 1e-9)) return `El objetivo solo puede ser elegido por modelos a ${(op.loneDist && U.unitHas(target, 'LONE OPERATIVE')) ? op.loneDist : op.dist}" o menos`;
   if (U.unitHas(target, 'LONE OPERATIVE') && !(target.flags && target.flags.noLoneOp) && hasAb(w, 'INDIRECT FIRE') && !target.attached && this.unitDist({ models: [m] }, target) > (target.loneRange ?? 12)) return 'LONE OPERATIVE: no puede ser objetivo de INDIRECT FIRE';
   if (U.unitHas(target, 'AIRCRAFT') && false) return null;
   const mvTarget = U.unitHas(target, 'MONSTER') || U.unitHas(target, 'VEHICLE');
@@ -255,7 +255,7 @@ P.explosives = async function (u, p) {
     if (far.some(e => !U.alive(e).some(t => G.hdist(m, t) <= 8)) && await this.ask('useOncePerBattle', p, { unit: u, ability: 'Gheistskull', text: 'Una vez por batalla: Explosives puede apuntar a una unidad enemiga visible a ≤18" en vez de ≤8"' }, () => false)) { rngE = 18; u.flags.gheistskullUsed = true; } }
   const opts = this.enemies(p).filter(e => !this.engaged(e) && U.alive(e).some(t => G.hdist(m, t) <= rngE && T.visible(m, t, env)));
   if (!opts.length) return false; const tgt = await this.ask('selectTarget', p, { unit: u, options: opts, kind: 'explosives' }, () => opts[0]);
-  const rolls = this.dice.rollN(6), n = rolls.filter(r => r >= 4).length; A.mortalWounds(this.ctx(), tgt, n); await this.flushDestroyed();
+  const thr = (u.components || [u]).reduce((a, x) => Math.min(a, (x.flags && x.flags.explosivesOn) || 4), 4); const rolls = this.dice.rollN(6), n = rolls.filter(r => r >= thr).length; A.mortalWounds(this.ctx(), tgt, n); await this.flushDestroyed();
   await this.notify(`EXPLOSIVES: ${rolls.join(',')} → ${n} herida(s) mortal(es) a ${tgt.name}.`, p); this.pf(u).shotSel = true; return true;
 };
 // 15.06 Crushing Impact

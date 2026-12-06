@@ -225,6 +225,7 @@ function condOk(game, c, target, model, w, attacker) {
   if (c.notWep && w && c.notWep.test(String(w.name || ''))) return false;
   if (c.tgtObjNotMine && !(attacker && (game.scenario.objectives || []).some(o => o.controller !== attacker.owner && U.alive(target).some(m => T.inRange(m, o, game.scenario))))) return false;
   if (c.selfObjMine && !(attacker && (game.scenario.objectives || []).some(o => o.controller === attacker.owner && U.alive(attacker).some(m => T.inRange(m, o, game.scenario))))) return false;
+  if (c.tgtWarlord && !(U.alive(target).some(x => x.warlord || (x.keywords || []).includes('WARLORD')) || target.warlord || (game.players && game.players[target.owner] && game.players[target.owner].warlordUnit === target))) return false;
   if (c.tgtObj && !(game.inObjectiveRange && game.inObjectiveRange(target))) return false;
   if (c.lootEither) { const lo = game._loot && attacker && game._loot[attacker.owner]; if (!(lo && ((U.alive(attacker).some(m => T.inRange(m, lo, game.scenario))) || U.alive(target).some(m => T.inRange(m, lo, game.scenario))))) return false; }
   if (c.lootTgt) { const lo = game._loot && attacker && game._loot[attacker.owner]; if (!(lo && U.alive(target).some(m => T.inRange(m, lo, game.scenario)))) return false; }
@@ -804,7 +805,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'atk.mod') {
       if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'to wound') atk.woundMod = (atk.woundMod || 0) + op.n;
       else if (op.stat === 'bs' || op.stat === 'ws') atk.skill = Math.max(2, atk.skill - op.n);
-      else { const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n; if (op.stat === 's') atk.S += nn; else if (op.stat === 'ap') atk.AP -= nn; else if (op.stat === 'd') atk.D = typeof atk.D === 'number' ? atk.D + nn : (String(atk.D) + '+' + nn).replace(/\+\+|\+-/g, '+'); }
+      else { const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n; if (op.stat === 's') atk.S += nn; else if (op.stat === 'ap') atk.AP -= nn; else if (op.stat === 'dset') atk.D = nn; else if (op.stat === 'd') atk.D = typeof atk.D === 'number' ? atk.D + nn : (String(atk.D) + '+' + nn).replace(/\+\+|\+-/g, '+'); }
     }
     if (op.k === 'atk.crit') { const cn = op.n === 'skill' ? Math.max(2, atk.skill || 6) : op.n; if (op.what === 'hit') atk.critHit = Math.min(atk.critHit || 6, cn); else atk.critWound = Math.min(atk.critWound || 6, cn); }
     if (op.k === 'atk.abil') {
@@ -1304,10 +1305,27 @@ async function applyAsync(game, eff) {
       if (!at || !U.alive(at).length) await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);
       else { await game.notify(`${u.name} dispara con snap shooting, solo contra ${at.name}.`, p); await game.snapShoot(u, p, { onlyTarget: at }); }
     }
+    if (op.k === 'tacticChoice') {
+      const st = game.players[p].tactics; if (!st || !st.T) { await game.notify('Adaptive Tactics: no hay Deathwatch Mission Tactics activas en este ejército; aplícalo a mano.', p); continue; }
+      const DR = require('./detrules'), opts = Object.keys(st.T), c = await game.ask('chooseAbilityOption', p, { unit: u, ability: 'Adaptive Tactics', options: opts }, () => opts[0]), n = opts.includes(c) ? c : opts[0];
+      for (const e of st.effs.filter(e => e.target === u)) DR.endEff(e); st.effs = st.effs.filter(e => e.target !== u); game.activeEffects = (game.activeEffects || []).filter(e => !e.ended);
+      st.effs.push(DR.mkEff(game, p, n, u, st.T[n], 'battle')); await game.notify(`Adaptive Tactics: ${n} activa para ${u.name} hasta tu próxima fase de Mando (sustituye a cualquier otra).`, p); continue;
+    }
     if (op.k === 'abilChoice') {
       const c = await game.ask('chooseAbilityOption', p, { unit: u, ability: eff.stratagem, options: op.opts }, () => 0); const k = typeof c === 'number' ? c : op.opts.indexOf(c); const abil = op.opts[k >= 0 ? k : 0];
       const e2 = { ops: [{ k: 'atk.abil', scope: op.scope, abil }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2);
       await game.notify(`${eff.stratagem}: ${u.name} obtiene [${abil}] en sus ataques ${op.scope === 'melee' ? 'cuerpo a cuerpo' : 'a distancia'} hasta el final de la fase.`, p);
+    }
+    if (op.k === 'rtrelocate') {
+      if (game.engaged(u)) { await game.notify(`${u.name}: está enganchada; no puede usar ${eff.stratagem}.`, p); continue; }
+      u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; let done = false; const turn0 = game.turn;
+      await game.notify(`${eff.stratagem}: ${u.name} sale del campo; en el paso de Refuerzos de tu próxima fase de Movimiento se colocará a más de 8" horizontales de todos los enemigos.`, p);
+      game.on('startOfMovement', async (g, who) => { if (done || who !== p || g.turn === turn0 || u.location !== 'reserves' || !U.alive(u).length) return; done = true; await g.ingressMove(u, p, { awayDist: 8 }); u.flags.ingressRound1 = false; });
+    }
+    if (op.k === 'ritesExorcism') {
+      if (sel && eff.bsFailed) { for (const f of game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('AGENTS OF THE IMPERIUM'))) { const e2 = { ops: [{ k: 'atk.abil', scope: 'all', abil: 'DEVASTATING WOUNDS', cond: { fn: (gg, a, m, tg) => tg === sel } }], target: f, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2); }
+        await game.notify(`${eff.stratagem}: ${sel.name} falla el battle-shock; los ataques de tus unidades AGENTS OF THE IMPERIUM contra ella tienen [DEVASTATING WOUNDS] hasta el final de la fase.`, p); }
+      else await game.notify(`${eff.stratagem}: ${sel ? sel.name + ' supera el battle-shock; sin efecto adicional.' : 'sin objetivo.'}`, p);
     }
     if (op.k === 'shieldHonour') {
       const G = require('./geom');
@@ -1456,7 +1474,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'sel.moveMW' && sel) { sel.flags.moveMW = (sel.flags.moveMW || 0) + 1; eff.undo.push(() => { sel.flags.moveMW -= 1; }); }
     if (op.k === 'sel.noCover' && sel) { sel.flags.noCover = (sel.flags.noCover || 0) + 1; eff.undo.push(() => { sel.flags.noCover -= 1; }); }
     if (op.k === 'state') { const tg = op.onSel ? sel : u; if (tg && (op.gate !== 'bsFailed' || eff.bsFailed)) { const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (' + op.name + ')', ops: op.ops.map(o => ({ ...o })), duration: op.dur || 'phase', undo: [], text: op.name }; (game.activeEffects ||= []).push(child); applyOps(game, child); refreshNurgle(game); await game.notify(`${tg.name} está ${op.name}.`, p); } }
-    if (op.k === 'sel.hazardous' && sel) { sel.flags.hazardAll = true; eff.undo.push(() => { delete sel.flags.hazardAll; }); }
+    if (op.k === 'sel.hazardous' && sel) { const key = op.psychic ? 'hazardPsychic' : 'hazardAll'; sel.flags[key] = true; eff.undo.push(() => { delete sel.flags[key]; }); }
     if (op.k === 'sel.sixesMortal' && sel) { const rolls = U.alive(sel).map(() => game.dice.d6()); const hits = rolls.filter(r => r === 6).length * op.n; await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${hits} heridas mortales a ${sel.name}.`, p); if (hits) { require('./attack').mortalWounds(game.ctx(), sel, hits); await game.flushDestroyed(); } }
     if (op.k === 'mwEach') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && (op.within ? game.unitDist(u, x) <= op.within : game.engagedWith(u).includes(x)));
@@ -1465,7 +1483,8 @@ async function applyAsync(game, eff) {
     }
     if (op.k === 'sel.ldRoll' && sel) { const roll = game.dice.twoD6(); const lds = U.alive(sel).map(m => m.prof.Ld).filter(x => x != null); const ok = lds.some(l => roll >= l); eff.bsFailed = !ok; await game.notify(`${sel.name}: tirada de liderazgo ${roll} → ${ok ? 'superada' : 'fallada'}.`, 1 - sel.owner === p ? p : sel.owner); }
     if (op.k === 'sel.battleshock' && sel) { const dice = game.dice; const roll = dice.twoD6() + op.mod; const lds = U.alive(sel).map(m => m.prof.Ld).filter(x => x != null); const ok = lds.some(l => roll >= l); if (!ok) { sel.battleShocked = true; await game.trigger('battleShockFailed', sel); } eff.bsFailed = !ok; await game.notify(`${sel.name}: test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, 1 - sel.owner === p ? p : sel.owner); }
-    if (op.k === 'sel.chargeMod' && sel && op.noStack) { const old = sel.flags.chargeMod || 0; if (op.n < old) { sel.flags.chargeMod = op.n; eff.undo.push(() => { sel.flags.chargeMod = old; }); } }
+    if (op.k === 'sel.chargeMod' && ((op.ifSelfKw && !U.unitHas(u, op.ifSelfKw)) || (op.unlessSelfKw && U.unitHas(u, op.unlessSelfKw)))) { /* no aplica a esta unidad */ }
+    else if (op.k === 'sel.chargeMod' && sel && op.noStack) { const old = sel.flags.chargeMod || 0; if (op.n < old) { sel.flags.chargeMod = op.n; eff.undo.push(() => { sel.flags.chargeMod = old; }); } }
     else if (op.k === 'sel.chargeMod' && sel) { sel.flags.chargeMod = (sel.flags.chargeMod || 0) + op.n; eff.undo.push(() => { sel.flags.chargeMod -= op.n; }); }
   }
 }
@@ -1750,3 +1769,24 @@ add(/^(?:until the end of the phase, )?each time a model (?:in your unit|from yo
 // Overwhelming Short-Range Firepower (el texto de origen trae 'or 1' por 'of 1' y un '@' final)
 add(/^(?:until the end of the phase, )?each time (?:your unit|this model) makes an attack that targets the closest eligible enemy unit, re-roll a hit roll of 1 and re-roll a wound roll (?:of|or) 1\.?(?: @)?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { closest: 1e9 } }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { closest: 1e9 } }]);
 
+
+// ---- Imperial Agents 11e (Faction Pack v1.3) ----
+addB(/^select one enemy \[?([A-Z]+)\]? unit on the battlefield\.?$/i, m => [{ k: 'select', who: 'enemy', reqKw: m[1].toUpperCase() }]);
+addB(/^until the start of your next command phase, each time a model in your unit targets that \[?([A-Z]+)\]? unit, its weapons have the \[?precision\]? ability\.?$/i, () => [{ k: 'atk.abil', scope: 'all', abil: 'PRECISION', onlySel: true }]);
+addB(/^until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within (\d+)", or, if your unit has the lone operative ability, if the attacking model is within (\d+)"\.?$/i, m => [{ k: 'def.rangeLimit', dist: +m[1], loneDist: +m[2] }]);
+addB(/^until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit that is within range of an objective marker, that attack has the sustained hits 1, lance and ignores cover abilities\.?$/i, () => ['SUSTAINED HITS 1', 'LANCE', 'IGNORES COVER'].map(a => ({ k: 'atk.abil', scope: 'all', abil: a, cond: { tgtObj: true } })));
+addB(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets a unit within (\d+)", add 1 to the strength characteristic and improve the armour penetration characteristic of that attack by 1\.?$/i, m => [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: +m[1] } }, { k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { within: +m[1] } }]);
+addB(/^until the end of the phase, ranged weapons \(excluding devastating wounds weapons ?\) equipped by models in your unit have the anti-infantry 2\+ and anti-monster 5\+ abilities\.?$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'ANTI-INFANTRY 2+', cond: { noWAbil: 'DEVASTATING' } }, { k: 'atk.abil', scope: 'ranged', abil: 'ANTI-MONSTER 5+', cond: { noWAbil: 'DEVASTATING' } }]);
+addB(/^if that attack is made by an officio assassinorum model and it targets the enemy warlord, you can re-roll the wound roll instead\.?$/i, () => [{ k: 'atk.rr', what: 'wound', v: 'all', scope: 'all', cond: { selfKw: ['OFFICIO ASSASSINORUM'], tgtWarlord: true } }]);
+addB(/^in addition, if it is a ?culexus assassin unit, until the end of the phase, change the damage characteristic of ranged weapons equipped by models in your unit to (\d+)\.?$/i, m => [{ k: 'atk.mod', scope: 'ranged', stat: 'dset', n: +m[1], cond: { selfKw: ['CULEXUS ASSASSIN'] } }]);
+addB(/^until the end of the phase, subtract 1 from charge rolls made for that enemy unit, or, if your unit is a vindicare assassin, subtract 2 from charge rolls made for that enemy unit instead\.?$/i, () => [{ k: 'sel.chargeMod', n: -1, unlessSelfKw: 'VINDICARE ASSASSIN' }, { k: 'sel.chargeMod', n: -2, ifSelfKw: 'VINDICARE ASSASSIN' }]);
+addB(/^in addition, if it is a \[?callidus assassin\]? unit and it makes a charge move as a result of this stratagem, until the end of the turn, add 1 to wound rolls made for melee attacks by models in your unit\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { selfKw: ['CALLIDUS ASSASSIN'], fn: (g, a) => !!(g.tf(a) && g.tf(a).charged) } }]);
+addB(/^until the end of the phase, all psychic weapons equipped by models in the attacking unit have the \[?hazardous\]? ability\.?$/i, () => [{ k: 'sel.hazardous', psychic: true }]);
+addB(/^select the furor tactics, malleus tactics or purgatus tactics\.?$/i, () => [{ k: 'tacticChoice' }]);
+addB(/^until the start of your next command phase, that deathwatch mission tactic is active for your unit instead of any other deathwatch mission tactic that is active for it, even if that tactic has already been selected this battle\.?$/i, () => []);
+addB(/^if that test is failed, then until the end of the phase, each time a friendly \[?agents of the imperium\]? unit makes an attack that targets that \[?daemon\]? unit, that attack has the \[?devastating wounds\]? ability\.?$/i, () => [{ k: 'ritesExorcism' }]);
+addB(/^until the start of your next command phase, that deathwatch mission tactic is active for your unit instead of any other deathwatch mission tactic that is active for your army, even if you have already selected that deathwatch mission tactic this battle\.?$/i, () => []);
+addB(/^when doing so, you must select one or more of those enemy units as the targets of that charge\.?$/i, () => []);
+addB(/^in addition, if it is a \[?callidus assassin\]? unit and it makes a charge move as a result of this stratagem, until the end of the turn, each time a model in your unit makes a melee attack, add 1 to the wound roll\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { selfKw: ['CALLIDUS ASSASSIN'], fn: (g, a) => !!(g.tf(a) && g.tf(a).charged) } }]);
+addB(/^remove your unit from the battlefield\.?$/i, () => [{ k: 'rtrelocate' }]);
+addB(/^in the reinforcements step of your next movement phase, set your unit up anywhere on the battlefield that is more than (\d+)" horizontally away from all enemy models\.?$/i, () => []);

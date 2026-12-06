@@ -48,7 +48,7 @@ function install(game) {
   game.fallbackGaze = async (u, p) => {
     for (const e of game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && x.flags.transfixingGaze)) {
       if (!U.alive(e).some(m => U.alive(u).some(um => G0.hdist(m, um) <= 6 + 1e-9))) continue;
-      const r = U.leadershipRoll(u, game.dice); await game.notify(`Transfixing Gaze: ${u.name} hace una tirada de Liderazgo para retirarse → ${r.roll} ${r.success ? 'superada' : 'fallada: deberá Remain Stationary'}.`, p);
+      const r = U.leadershipRoll(u, game.dice); await game.notify(`${typeof e.flags.transfixingGaze === 'string' ? e.flags.transfixingGaze : 'Transfixing Gaze'}: ${u.name} hace una tirada de Liderazgo para retirarse → ${r.roll} ${r.success ? 'superada' : 'fallada: deberá Remain Stationary'}.`, p);
       if (!r.success) return 'stationary';
     }
     return null;
