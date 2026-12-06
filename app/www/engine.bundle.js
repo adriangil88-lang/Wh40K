@@ -1637,7 +1637,7 @@ ${rows.join("\n")}`, player);
           await g.notify(`${a.name}: ${u.name} va a recuperar hasta ${n} herida(s) perdida(s) (autom\xE1tico).`, u.owner);
           ms[0].wounds = Math.min(ms[0].prof.W, ms[0].wounds + n);
         }],
-        [/^in your command phase, (?:this|your) (?:model|unit) heals (\d|D3|D6) wounds?\.?$/i, "startOfCommand", async (g, u, s, a, m) => {
+        [/^in your command phase, (?:this|your) (?:model|unit) heals (\d|D3\+1|D3|D6) wounds?\.?$/i, "startOfCommand", async (g, u, s, a, m) => {
           const ms = s.models.filter((x) => !x.destroyed && x.wounds > 0 && x.wounds < x.prof.W);
           if (!ms.length) return;
           const n = /^D/i.test(m[1]) ? g.dice.expr(m[1].toUpperCase()) : +m[1];
@@ -2513,6 +2513,16 @@ ${rows.join("\n")}`, player);
         }
         if (/^each time you target the bearer['’]s unit with a stratagem, roll one d6, adding 1 to the result if there are one or more friendly officer models within 6["”]: on a 5\+, you gain 1cp\.?$/i.test(tn) || /^while this model is leading a unit, it can embark within any transport that its bodyguard unit can embark within\.?$/i.test(tn)) return true;
         if (/^(covering fire|backroom deals|vox-net|pouncing leap|shock charge)$/i.test(String(a.name).trim()) && /fire overwatch stratagem|infiltrators ability|issue an order|heroic intervention stratagem|crushing impact stratagem/i.test(tn)) return true;
+        if (/^this unit has feel no pain 4\+ against psychic attacks\.?$/i.test(tn)) {
+          const eff = { ops: [{ k: "unit.fnp", x: 4, vs: "psychic" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^this model.s unit is eligible to declare a charge in a turn in which it fell back\.?$/i.test(tn)) {
+          (u.flags.elig ||= []).push({ do: "declare a charge", after: "fellback" });
+          return true;
+        }
         if (/^models in this unit have the \[ ?feel no pain 4\+ ?\] ability against \[?\|? ?psychic\]? attacks and mortal wounds\.?$/i.test(tn)) {
           const eff = { ops: [{ k: "unit.fnp", x: 4, vs: "psychic" }, { k: "unit.fnp", x: 4, vs: "mortal" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
