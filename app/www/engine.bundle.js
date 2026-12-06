@@ -2557,6 +2557,52 @@ ${rows.join("\n")}`, player);
           }
         }
         {
+          const t0 = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").replace(/^\|/, "").trim().replace(/\.$/, "").toLowerCase();
+          const kwAll2 = (k) => U.alive(u).forEach((x) => {
+            x.keywords = x.keywords || [];
+            if (!x.keywords.includes(k)) x.keywords.push(k);
+          });
+          let handled = true;
+          const parts = t0.split("|").map((x) => x.replace(/\.$/, "").trim()).filter(Boolean);
+          const apply1 = (p) => {
+            let y;
+            if (/^this unit has stealth$/.test(p)) {
+              kwAll2("STEALTH");
+              return true;
+            }
+            if (/^this unit has mobile$/.test(p)) {
+              kwAll2("MOBILE");
+              return true;
+            }
+            if (/^this unit has \+1 t$/.test(p)) {
+              const pv = u.flags.tBonusFn;
+              u.flags.tBonusFn = (m2) => (pv ? pv(m2) : 0) + 1;
+              return true;
+            }
+            if (/^(?:this unit )?can re-roll advance rolls$/.test(p)) {
+              u.flags.advReroll = true;
+              return true;
+            }
+            if (/^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/.test(p)) {
+              u.flags.rrCharge = (u.flags.rrCharge || 0) + 1;
+              return true;
+            }
+            if (/^this unit has \+1 to advance rolls and charge rolls$/.test(p)) {
+              u.flags.advBonus = (u.flags.advBonus || 0) + 1;
+              u.flags.chargeMod = (u.flags.chargeMod || 0) + 1;
+              return true;
+            }
+            return false;
+          };
+          const isHead = (p) => /^(this unit:?|this unit has:?)$/.test(p), norm2 = (p) => p.replace(/^this unit: ?/, "this unit ");
+          const ok1 = (p) => [/^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some((r) => r.test(norm2(p)));
+          const body = parts.filter((p) => !isHead(p));
+          if (body.length && body.every(ok1)) {
+            body.forEach((p) => apply1(norm2(p)));
+            return true;
+          }
+        }
+        {
           const tz = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").trim();
           const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
           if (yr) {

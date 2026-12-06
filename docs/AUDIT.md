@@ -130,3 +130,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Revisión de tests legacy 10e
 - Se ejecutaron los 186 tests de test/legacy_10e (copiados temporalmente con rutas corregidas): fallan todos, como cabe esperar, porque verifican datos/reglas de 10e (fichas, costes de estratagemas, habilidades de esa edición). Muestra revisada (lote152 fnpDyn, lote134 Rites of Battle −1 PC, etc.): discrepancias de datos 11e, no fallos del motor. Se mantienen en cuarentena; no aportan cobertura 11e.
+
+### Habilidades de ficha pendientes (lote K)
+- Estáticas simples con soporte de viñetas: «This unit has Stealth», «has MOBILE», «+1 T» (Sanguinary Priest), «puede repetir tiradas de avance/carga» (Murderfang, Baal Predator, Captain in Terminator Armour), «+1 a avance y carga» (Captain with Jump Pack). Se aplican solo si TODAS las líneas de la habilidad son reconocidas (no hay aplicación parcial). Test: lote_abil_a.test.js.
