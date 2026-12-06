@@ -75,7 +75,7 @@ P.startAction = async function (u, act, p) {
   return true;
 };
 P.initActions = function () { this.on('unitMoved', async (g, u, type) => { if (['pilein', 'consolidate'].includes(type)) return; const f = g.tf(u); if (f.actionStarted) { f.actionStarted = null; } }); // mover (salvo pile-in/consolidación) impide completarla
-  this.on('endOfTurn', async g => { for (const u of g.units) { const a = g.tf(u).actionStarted; if (a && a.completes === 'endOfTurn' && u.location === 'battlefield') await a.effect(g, u); } }); };
+  this.on('endOfTurn', async g => { for (const u of g.units) { const a = g.tf(u).actionStarted; if (a && a.completes === 'endOfTurn' && u.location === 'battlefield' && !(u.battleShocked && !u.flags.actionWhileShocked)) await a.effect(g, u);   } }); }; // FAQ: si pasa a estar battle-shocked tras iniciarla, deja de realizarla
 // ===== 23.02 AIRCRAFT: al final del turno del oponente, a reservas estratégicas =====
 P.initAircraft = function () { this.on('endOfTurn', async (g, p) => { for (const u of g.units) if (U.unitHas(u, 'AIRCRAFT') && u.owner === 1 - p && u.location === 'battlefield') { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.repositioned = true; } }); };
 // ===== Despliegue / preparación de la batalla =====

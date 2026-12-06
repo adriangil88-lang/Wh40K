@@ -121,7 +121,8 @@ P.ingressMove = async function (u, p, opts = {}) {
   for (const e of (u.embarked || [])) { e.location = 'embarked'; }
   this.tf(u).ingressConstraint = each; delete u.flags.ingressMinDist; await this.trigger('unitSetUp', u, p); return true;
 };
-P.initReserves = function () { this.on('endOfRound', async g => { if (g.round !== 3) return; for (const u of g.units) if (u.location === 'reserves' && !u.flags.inAmbush && !u.flags.rebornExempt && !u.hasIngressed && !u.repositioned && !(u.embarkedIn && u.embarkedIn.hasIngressed)) { U.alive(u).forEach(m => { m.destroyed = true; }); u.location = 'gone'; await g.notify(`${u.name} no llegó de las reservas estratégicas: destruida.`, u.owner); } }); };
+P.initReserves = function () { this.on('endOfBattle', async g => { for (const u of g.units) if (u.location === 'reserves') { U.alive(u).forEach(m => { m.destroyed = true; m.onBattlefield = false; }); u.location = 'gone'; } });   // 20.01.02: al final del último turno, las reservas estratégicas se destruyen (sin disparar reglas de destrucción)
+  this.on('endOfRound', async g => { if (g.round !== 3) return; for (const u of g.units) if (u.location === 'reserves' && !u.flags.inAmbush && !u.flags.rebornExempt && !u.hasIngressed && !u.repositioned && !(u.embarkedIn && u.embarkedIn.hasIngressed)) { U.alive(u).forEach(m => { m.destroyed = true; }); u.location = 'gone'; await g.notify(`${u.name} no llegó de las reservas estratégicas: destruida.`, u.owner); } }); };
 // ===== 19 Unidades adjuntas =====
 P.attachUnits = function (bodyguard, leader, role) {
   role = role || (leader.sheet && /SUPPORT/i.test(leader.sheet.role || '') ? 'support' : 'leader');   // 24.34: unidades de apoyo (Support)

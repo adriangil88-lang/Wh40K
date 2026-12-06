@@ -43335,6 +43335,15 @@ Change first paragraph to:
         return true;
       };
       P.initReserves = function() {
+        this.on("endOfBattle", async (g) => {
+          for (const u of g.units) if (u.location === "reserves") {
+            U.alive(u).forEach((m) => {
+              m.destroyed = true;
+              m.onBattlefield = false;
+            });
+            u.location = "gone";
+          }
+        });
         this.on("endOfRound", async (g) => {
           if (g.round !== 3) return;
           for (const u of g.units) if (u.location === "reserves" && !u.flags.inAmbush && !u.flags.rebornExempt && !u.hasIngressed && !u.repositioned && !(u.embarkedIn && u.embarkedIn.hasIngressed)) {
@@ -44659,7 +44668,7 @@ Change first paragraph to:
         this.on("endOfTurn", async (g) => {
           for (const u of g.units) {
             const a = g.tf(u).actionStarted;
-            if (a && a.completes === "endOfTurn" && u.location === "battlefield") await a.effect(g, u);
+            if (a && a.completes === "endOfTurn" && u.location === "battlefield" && !(u.battleShocked && !u.flags.actionWhileShocked)) await a.effect(g, u);
           }
         });
       };
