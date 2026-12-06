@@ -6912,5 +6912,185 @@
    }
   ],
   "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+  "header": "THOUSAND SONS — DETACHMENT",
+  "name": "Grand Coven",
+  "rule": "Kindred Sorcery In your Command phase, select one of the following effects, each usable only once per battle: add 6\" to the Range of Psychic ranged weapons of THOUSAND SONS units; add 1 to Wound rolls for Psychic weapons; Psychic weapons have [DEVASTATING WOUNDS]. (paraphrase)",
+  "errata": null,
+  "enh_raw": "Lord Of Forbidden Lore 20 pts\nTHOUSAND SONS model only.\nAdd 6\" to the range of Rituals the bearer manifests.\nIncandaeum 15 pts\nEXALTED SORCERER model only.\nOnce per battle, the bearer can attempt to manifest Doombolt even if another model already attempted it this phase.\nUmbralefic Crystal 30 pts\nTHOUSAND SONS model only.\nOnce per battle per army, if the bearer’s unit is not within Engagement Range of enemy units, it can be placed into Strategic Reserves and gains Deep Strike.\nEldritch Vortex Of E’taph 35 pts\nTHOUSAND SONS model only.\nAdd 1 to the Strength and Damage characteristics of the bearer’s Psychic weapons.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Lord Of Forbidden Lore",
+    "pts": 20,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "Add 6\" to the range of Rituals the bearer manifests."
+   },
+   {
+    "name": "Incandaeum",
+    "pts": 15,
+    "restriction": "EXALTED SORCERER model only.",
+    "text": "Once per battle, the bearer can attempt to manifest Doombolt even if another model already attempted it this phase."
+   },
+   {
+    "name": "Umbralefic Crystal",
+    "pts": 30,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "Once per battle per army, if the bearer’s unit is not within Engagement Range of enemy units, it can be placed into Strategic Reserves and gains Deep Strike."
+   },
+   {
+    "name": "Eldritch Vortex Of E’taph",
+    "pts": 35,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "Add 1 to the Strength and Damage characteristics of the bearer’s Psychic weapons."
+   }
+  ],
+  "dp": 3
+ },
+ {
+  "file": "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+  "header": "THOUSAND SONS — DETACHMENT",
+  "name": "Changehost of Deceit",
+  "rule": "Infernal Pacts SCINTILLATING LEGIONS units from your army within range of friendly PSYKER units have a 4+ invulnerable save against ranged attacks. THOUSAND SONS units within range of friendly SCINTILLATING LEGIONS PSYKER units have the Cabal of Sorcerers ability. (paraphrase)",
+  "errata": null,
+  "enh_raw": "Nethershriek Mind-Eater 10 pts\nTHOUSAND SONS or LORD OF CHANGE model only.\nIn each of your Shooting phases, select one enemy unit within 12\" of the bearer; it takes a Battle-shock test and, if it fails, suffers 3 mortal wounds.\nDiabolic Savant 20 pts\nTHOUSAND SONS INFANTRY model only.\nAdd 1 to Psychic test results when the bearer Channels the Warp within range of friendly SCINTILLATING LEGIONS units.\nDuplicitous Malediction 15 pts\nTHOUSAND SONS or LORD OF CHANGE model only.\nAfter both armies are deployed, you can redeploy up to three units from your army, and can place them into Strategic Reserves.\nTome Of True Names 20 pts\nTHOUSAND SONS INFANTRY model only.\nOnce per battle, the bearer has a 2+ invulnerable save until the end of the phase.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Nethershriek Mind-Eater",
+    "pts": 10,
+    "restriction": "THOUSAND SONS or LORD OF CHANGE model only.",
+    "text": "In each of your Shooting phases, select one enemy unit within 12\" of the bearer; it takes a Battle-shock test and, if it fails, suffers 3 mortal wounds."
+   },
+   {
+    "name": "Diabolic Savant",
+    "pts": 20,
+    "restriction": "THOUSAND SONS INFANTRY model only.",
+    "text": "Add 1 to Psychic test results when the bearer Channels the Warp within range of friendly SCINTILLATING LEGIONS units."
+   },
+   {
+    "name": "Duplicitous Malediction",
+    "pts": 15,
+    "restriction": "THOUSAND SONS or LORD OF CHANGE model only.",
+    "text": "After both armies are deployed, you can redeploy up to three units from your army, and can place them into Strategic Reserves."
+   },
+   {
+    "name": "Tome Of True Names",
+    "pts": 20,
+    "restriction": "THOUSAND SONS INFANTRY model only.",
+    "text": "Once per battle, the bearer has a 2+ invulnerable save until the end of the phase."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+  "header": "THOUSAND SONS — DETACHMENT",
+  "name": "Warpmeld Pact",
+  "rule": "Warpmeld Sacrifice TZEENTCH MUTANT units from your army can sacrifice themselves for combat bonuses at the cost of D3 mortal wounds. TZAANGOR units from your army have the BATTLELINE keyword. (paraphrase)",
+  "errata": null,
+  "enh_raw": "Warpmeld Dagger 10 pts\nTZAANGOR SHAMAN model only.\nThe bearer can suffer D3 mortal wounds to add that amount to a Psychic test result.\nDiamond Of Distortion 20 pts\nTZAANGOR SHAMAN model only.\nSubtract 1 from Hit rolls for attacks that target the bearer’s unit.\nBray Lord 15 pts\nSORCERER or INFERNAL MASTER model only.\nThe bearer has the Scouts 6\" ability.\nFlowing Flesh 10 pts\nTZAANGOR SHAMAN model only.\nThe bearer has Feel No Pain 4+ and 5 Wounds.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Warpmeld Dagger",
+    "pts": 10,
+    "restriction": "TZAANGOR SHAMAN model only.",
+    "text": "The bearer can suffer D3 mortal wounds to add that amount to a Psychic test result."
+   },
+   {
+    "name": "Diamond Of Distortion",
+    "pts": 20,
+    "restriction": "TZAANGOR SHAMAN model only.",
+    "text": "Subtract 1 from Hit rolls for attacks that target the bearer’s unit."
+   },
+   {
+    "name": "Bray Lord",
+    "pts": 15,
+    "restriction": "SORCERER or INFERNAL MASTER model only.",
+    "text": "The bearer has the Scouts 6\" ability."
+   },
+   {
+    "name": "Flowing Flesh",
+    "pts": 10,
+    "restriction": "TZAANGOR SHAMAN model only.",
+    "text": "The bearer has Feel No Pain 4+ and 5 Wounds."
+   }
+  ],
+  "dp": 2
+ },
+ {
+  "file": "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+  "header": "THOUSAND SONS — DETACHMENT",
+  "name": "Rubricae Phalanx",
+  "rule": "All Is Dust Each time an attack with a Damage characteristic of 1 is allocated to a RUBRICAE model from your army, add 1 to the armour saving throw. (paraphrase)",
+  "errata": null,
+  "enh_raw": "Risen Rubricae 30 pts\nTHOUSAND SONS model only.\nAt the start of Declare Battle Formations, select two RUBRIC MARINES BATTLELINE units or one other RUBRICAE unit from your army; they have the Infiltrators ability.\nArcane Thralls 5 pts\nTHOUSAND SONS model only.\nAura. You can re-roll Battle-shock tests taken for RUBRICAE units from your army within 9\" of the bearer.\nLord Of The Rubricae 15 pts\nTHOUSAND SONS model only.\nAdd 1 to Hit rolls for attacks made by RUBRICAE models in the bearer’s unit.\nThe Stave Abominus 20 pts\nTHOUSAND SONS INFANTRY model only.\nThe bearer’s melee weapons have [SUSTAINED HITS D3] and [DEVASTATING WOUNDS].",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Risen Rubricae",
+    "pts": 30,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "At the start of Declare Battle Formations, select two RUBRIC MARINES BATTLELINE units or one other RUBRICAE unit from your army; they have the Infiltrators ability."
+   },
+   {
+    "name": "Arcane Thralls",
+    "pts": 5,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "Aura. You can re-roll Battle-shock tests taken for RUBRICAE units from your army within 9\" of the bearer."
+   },
+   {
+    "name": "Lord Of The Rubricae",
+    "pts": 15,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "Add 1 to Hit rolls for attacks made by RUBRICAE models in the bearer’s unit."
+   },
+   {
+    "name": "The Stave Abominus",
+    "pts": 20,
+    "restriction": "THOUSAND SONS INFANTRY model only.",
+    "text": "The bearer’s melee weapons have [SUSTAINED HITS D3] and [DEVASTATING WOUNDS]."
+   }
+  ],
+  "dp": 3
+ },
+ {
+  "file": "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+  "header": "THOUSAND SONS — DETACHMENT",
+  "name": "Warpforged Cabal",
+  "rule": "Warpfire Infusion THOUSAND SONS VEHICLE units from your army can re-roll dice when shooting or fighting, more so within range of friendly PSYKER units. While within range of friendly PSYKER units, their Deadly Demise ability triggers on a 5+. (paraphrase)",
+  "errata": null,
+  "enh_raw": "Warp Syphon 5 pts\nTHOUSAND SONS model only.\nWhen the bearer Channels the Warp within range of friendly VEHICLE units, it can inflict 1 mortal wound on one of them and re-roll the bonus D6.\nThe Perplexing Cloak 20 pts\nTHOUSAND SONS INFANTRY model only.\nWhile within range of friendly VEHICLE units, the bearer has the Lone Operative ability.\nBiomechanical Mutation 15 pts\nTHOUSAND SONS model only.\nIn your Command phase, select one friendly VEHICLE within range of the bearer; it regains up to D3 lost wounds.\nWarp-Cursed Runemaster 10 pts\nTHOUSAND SONS model only.\nAdd 6\" to the range of Rituals the bearer manifests while within range of friendly VEHICLE units.",
+  "parsed": true,
+  "enhancements": [
+   {
+    "name": "Warp Syphon",
+    "pts": 5,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "When the bearer Channels the Warp within range of friendly VEHICLE units, it can inflict 1 mortal wound on one of them and re-roll the bonus D6."
+   },
+   {
+    "name": "The Perplexing Cloak",
+    "pts": 20,
+    "restriction": "THOUSAND SONS INFANTRY model only.",
+    "text": "While within range of friendly VEHICLE units, the bearer has the Lone Operative ability."
+   },
+   {
+    "name": "Biomechanical Mutation",
+    "pts": 15,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "In your Command phase, select one friendly VEHICLE within range of the bearer; it regains up to D3 lost wounds."
+   },
+   {
+    "name": "Warp-Cursed Runemaster",
+    "pts": 10,
+    "restriction": "THOUSAND SONS model only.",
+    "text": "Add 6\" to the range of Rituals the bearer manifests while within range of friendly VEHICLE units."
+   }
+  ],
+  "dp": 2
  }
 ]

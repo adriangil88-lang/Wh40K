@@ -979,3 +979,7 @@
 
 ## World Eaters 11e (dic 2026)
 - 5 destacamentos nuevos (Cult of Blood, Berzerker Warband, Khorne Daemonkin, Possessed Slaughterband, Goretrack Onslaught) con datos y mejoras. Pendiente: Idols of Khorne y Blood Tithe (reglas), Strategic Slaughter, Icon of War etc.
+
+## Thousand Sons 11e (dic 2026)
+- 5 destacamentos nuevos (Grand Coven, Changehost of Deceit, Warpmeld Pact, Rubricae Phalanx, Warpforged Cabal) con datos, mejoras, DP. Nuevo evento ritualManifested y u.flags.svBonusFn (attack.js).
+- Solo flag (motor aun no los consume): ritualRangeBonus, ritualRangeBonusNearVehicle, incandaeum, warpmeldDagger, warpSyphon, arcaneThralls (bsRerollFns), Duplicitous Malediction, Strategic Slaughter, Lord of the Rubricae (cond), Flowing Flesh. Reglas Kindred Sorcery, Infernal Pacts, Warpfire Infusion, Hexwarp Thrallband (sin texto), Warpmeld Sacrifice pendientes.

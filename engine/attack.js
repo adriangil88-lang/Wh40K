@@ -207,7 +207,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
       if (swPox) fails = false;
       else if (s.roll === 1) fails = false;
       else if (invS != null && s.roll >= invS) fails = true;
-      else if (s.roll + (a.AP || 0) + ((!a.melee && m.unit.flags && m.unit.flags.svRangedBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonus) || 0) >= m.prof.Sv) fails = true;
+      else if (s.roll + (a.AP || 0) + ((!a.melee && m.unit.flags && m.unit.flags.svRangedBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonusFn) ? m.unit.flags.svBonusFn(a, m) : 0) >= m.prof.Sv) fails = true;
       else fails = false;
       if (!fails && s.roll !== 6 && !swPox) { const ci = await sixChanger(ctx, 'save', target.owner, [{ i: 0, roll: s.roll, model: m }]); if (ci != null) { s.roll = 6; fails = (invS != null && 6 >= invS) || 6 + (a.AP || 0) + ((!a.melee && m.unit.flags && m.unit.flags.svRangedBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonus) || 0) >= m.prof.Sv; } }
       if (fails) { out.saved++; continue; }

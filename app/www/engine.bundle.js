@@ -789,7 +789,7 @@ ${rows.join("\n")}`, player);
             if (swPox) fails = false;
             else if (s.roll === 1) fails = false;
             else if (invS != null && s.roll >= invS) fails = true;
-            else if (s.roll + (a.AP || 0) + (!a.melee && m.unit.flags && m.unit.flags.svRangedBonus || 0) + (m.unit.flags && m.unit.flags.svBonus || 0) >= m.prof.Sv) fails = true;
+            else if (s.roll + (a.AP || 0) + (!a.melee && m.unit.flags && m.unit.flags.svRangedBonus || 0) + (m.unit.flags && m.unit.flags.svBonus || 0) + (m.unit.flags && m.unit.flags.svBonusFn ? m.unit.flags.svBonusFn(a, m) : 0) >= m.prof.Sv) fails = true;
             else fails = false;
             if (!fails && s.roll !== 6 && !swPox) {
               const ci = await sixChanger(ctx, "save", target.owner, [{ i: 0, roll: s.roll, model: m }]);
@@ -187534,6 +187534,186 @@ Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has 
             }
           ],
           dp: 2
+        },
+        {
+          file: "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+          header: "THOUSAND SONS \u2014 DETACHMENT",
+          name: "Grand Coven",
+          rule: 'Kindred Sorcery In your Command phase, select one of the following effects, each usable only once per battle: add 6" to the Range of Psychic ranged weapons of THOUSAND SONS units; add 1 to Wound rolls for Psychic weapons; Psychic weapons have [DEVASTATING WOUNDS]. (paraphrase)',
+          errata: null,
+          enh_raw: 'Lord Of Forbidden Lore 20 pts\nTHOUSAND SONS model only.\nAdd 6" to the range of Rituals the bearer manifests.\nIncandaeum 15 pts\nEXALTED SORCERER model only.\nOnce per battle, the bearer can attempt to manifest Doombolt even if another model already attempted it this phase.\nUmbralefic Crystal 30 pts\nTHOUSAND SONS model only.\nOnce per battle per army, if the bearer\u2019s unit is not within Engagement Range of enemy units, it can be placed into Strategic Reserves and gains Deep Strike.\nEldritch Vortex Of E\u2019taph 35 pts\nTHOUSAND SONS model only.\nAdd 1 to the Strength and Damage characteristics of the bearer\u2019s Psychic weapons.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Lord Of Forbidden Lore",
+              pts: 20,
+              restriction: "THOUSAND SONS model only.",
+              text: 'Add 6" to the range of Rituals the bearer manifests.'
+            },
+            {
+              name: "Incandaeum",
+              pts: 15,
+              restriction: "EXALTED SORCERER model only.",
+              text: "Once per battle, the bearer can attempt to manifest Doombolt even if another model already attempted it this phase."
+            },
+            {
+              name: "Umbralefic Crystal",
+              pts: 30,
+              restriction: "THOUSAND SONS model only.",
+              text: "Once per battle per army, if the bearer\u2019s unit is not within Engagement Range of enemy units, it can be placed into Strategic Reserves and gains Deep Strike."
+            },
+            {
+              name: "Eldritch Vortex Of E\u2019taph",
+              pts: 35,
+              restriction: "THOUSAND SONS model only.",
+              text: "Add 1 to the Strength and Damage characteristics of the bearer\u2019s Psychic weapons."
+            }
+          ],
+          dp: 3
+        },
+        {
+          file: "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+          header: "THOUSAND SONS \u2014 DETACHMENT",
+          name: "Changehost of Deceit",
+          rule: "Infernal Pacts SCINTILLATING LEGIONS units from your army within range of friendly PSYKER units have a 4+ invulnerable save against ranged attacks. THOUSAND SONS units within range of friendly SCINTILLATING LEGIONS PSYKER units have the Cabal of Sorcerers ability. (paraphrase)",
+          errata: null,
+          enh_raw: 'Nethershriek Mind-Eater 10 pts\nTHOUSAND SONS or LORD OF CHANGE model only.\nIn each of your Shooting phases, select one enemy unit within 12" of the bearer; it takes a Battle-shock test and, if it fails, suffers 3 mortal wounds.\nDiabolic Savant 20 pts\nTHOUSAND SONS INFANTRY model only.\nAdd 1 to Psychic test results when the bearer Channels the Warp within range of friendly SCINTILLATING LEGIONS units.\nDuplicitous Malediction 15 pts\nTHOUSAND SONS or LORD OF CHANGE model only.\nAfter both armies are deployed, you can redeploy up to three units from your army, and can place them into Strategic Reserves.\nTome Of True Names 20 pts\nTHOUSAND SONS INFANTRY model only.\nOnce per battle, the bearer has a 2+ invulnerable save until the end of the phase.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Nethershriek Mind-Eater",
+              pts: 10,
+              restriction: "THOUSAND SONS or LORD OF CHANGE model only.",
+              text: 'In each of your Shooting phases, select one enemy unit within 12" of the bearer; it takes a Battle-shock test and, if it fails, suffers 3 mortal wounds.'
+            },
+            {
+              name: "Diabolic Savant",
+              pts: 20,
+              restriction: "THOUSAND SONS INFANTRY model only.",
+              text: "Add 1 to Psychic test results when the bearer Channels the Warp within range of friendly SCINTILLATING LEGIONS units."
+            },
+            {
+              name: "Duplicitous Malediction",
+              pts: 15,
+              restriction: "THOUSAND SONS or LORD OF CHANGE model only.",
+              text: "After both armies are deployed, you can redeploy up to three units from your army, and can place them into Strategic Reserves."
+            },
+            {
+              name: "Tome Of True Names",
+              pts: 20,
+              restriction: "THOUSAND SONS INFANTRY model only.",
+              text: "Once per battle, the bearer has a 2+ invulnerable save until the end of the phase."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+          header: "THOUSAND SONS \u2014 DETACHMENT",
+          name: "Warpmeld Pact",
+          rule: "Warpmeld Sacrifice TZEENTCH MUTANT units from your army can sacrifice themselves for combat bonuses at the cost of D3 mortal wounds. TZAANGOR units from your army have the BATTLELINE keyword. (paraphrase)",
+          errata: null,
+          enh_raw: 'Warpmeld Dagger 10 pts\nTZAANGOR SHAMAN model only.\nThe bearer can suffer D3 mortal wounds to add that amount to a Psychic test result.\nDiamond Of Distortion 20 pts\nTZAANGOR SHAMAN model only.\nSubtract 1 from Hit rolls for attacks that target the bearer\u2019s unit.\nBray Lord 15 pts\nSORCERER or INFERNAL MASTER model only.\nThe bearer has the Scouts 6" ability.\nFlowing Flesh 10 pts\nTZAANGOR SHAMAN model only.\nThe bearer has Feel No Pain 4+ and 5 Wounds.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Warpmeld Dagger",
+              pts: 10,
+              restriction: "TZAANGOR SHAMAN model only.",
+              text: "The bearer can suffer D3 mortal wounds to add that amount to a Psychic test result."
+            },
+            {
+              name: "Diamond Of Distortion",
+              pts: 20,
+              restriction: "TZAANGOR SHAMAN model only.",
+              text: "Subtract 1 from Hit rolls for attacks that target the bearer\u2019s unit."
+            },
+            {
+              name: "Bray Lord",
+              pts: 15,
+              restriction: "SORCERER or INFERNAL MASTER model only.",
+              text: 'The bearer has the Scouts 6" ability.'
+            },
+            {
+              name: "Flowing Flesh",
+              pts: 10,
+              restriction: "TZAANGOR SHAMAN model only.",
+              text: "The bearer has Feel No Pain 4+ and 5 Wounds."
+            }
+          ],
+          dp: 2
+        },
+        {
+          file: "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+          header: "THOUSAND SONS \u2014 DETACHMENT",
+          name: "Rubricae Phalanx",
+          rule: "All Is Dust Each time an attack with a Damage characteristic of 1 is allocated to a RUBRICAE model from your army, add 1 to the armour saving throw. (paraphrase)",
+          errata: null,
+          enh_raw: 'Risen Rubricae 30 pts\nTHOUSAND SONS model only.\nAt the start of Declare Battle Formations, select two RUBRIC MARINES BATTLELINE units or one other RUBRICAE unit from your army; they have the Infiltrators ability.\nArcane Thralls 5 pts\nTHOUSAND SONS model only.\nAura. You can re-roll Battle-shock tests taken for RUBRICAE units from your army within 9" of the bearer.\nLord Of The Rubricae 15 pts\nTHOUSAND SONS model only.\nAdd 1 to Hit rolls for attacks made by RUBRICAE models in the bearer\u2019s unit.\nThe Stave Abominus 20 pts\nTHOUSAND SONS INFANTRY model only.\nThe bearer\u2019s melee weapons have [SUSTAINED HITS D3] and [DEVASTATING WOUNDS].',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Risen Rubricae",
+              pts: 30,
+              restriction: "THOUSAND SONS model only.",
+              text: "At the start of Declare Battle Formations, select two RUBRIC MARINES BATTLELINE units or one other RUBRICAE unit from your army; they have the Infiltrators ability."
+            },
+            {
+              name: "Arcane Thralls",
+              pts: 5,
+              restriction: "THOUSAND SONS model only.",
+              text: 'Aura. You can re-roll Battle-shock tests taken for RUBRICAE units from your army within 9" of the bearer.'
+            },
+            {
+              name: "Lord Of The Rubricae",
+              pts: 15,
+              restriction: "THOUSAND SONS model only.",
+              text: "Add 1 to Hit rolls for attacks made by RUBRICAE models in the bearer\u2019s unit."
+            },
+            {
+              name: "The Stave Abominus",
+              pts: 20,
+              restriction: "THOUSAND SONS INFANTRY model only.",
+              text: "The bearer\u2019s melee weapons have [SUSTAINED HITS D3] and [DEVASTATING WOUNDS]."
+            }
+          ],
+          dp: 3
+        },
+        {
+          file: "wahapedia 11e Thousand Sons (resumen, no literal; pack abr-2026)",
+          header: "THOUSAND SONS \u2014 DETACHMENT",
+          name: "Warpforged Cabal",
+          rule: "Warpfire Infusion THOUSAND SONS VEHICLE units from your army can re-roll dice when shooting or fighting, more so within range of friendly PSYKER units. While within range of friendly PSYKER units, their Deadly Demise ability triggers on a 5+. (paraphrase)",
+          errata: null,
+          enh_raw: 'Warp Syphon 5 pts\nTHOUSAND SONS model only.\nWhen the bearer Channels the Warp within range of friendly VEHICLE units, it can inflict 1 mortal wound on one of them and re-roll the bonus D6.\nThe Perplexing Cloak 20 pts\nTHOUSAND SONS INFANTRY model only.\nWhile within range of friendly VEHICLE units, the bearer has the Lone Operative ability.\nBiomechanical Mutation 15 pts\nTHOUSAND SONS model only.\nIn your Command phase, select one friendly VEHICLE within range of the bearer; it regains up to D3 lost wounds.\nWarp-Cursed Runemaster 10 pts\nTHOUSAND SONS model only.\nAdd 6" to the range of Rituals the bearer manifests while within range of friendly VEHICLE units.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Warp Syphon",
+              pts: 5,
+              restriction: "THOUSAND SONS model only.",
+              text: "When the bearer Channels the Warp within range of friendly VEHICLE units, it can inflict 1 mortal wound on one of them and re-roll the bonus D6."
+            },
+            {
+              name: "The Perplexing Cloak",
+              pts: 20,
+              restriction: "THOUSAND SONS INFANTRY model only.",
+              text: "While within range of friendly VEHICLE units, the bearer has the Lone Operative ability."
+            },
+            {
+              name: "Biomechanical Mutation",
+              pts: 15,
+              restriction: "THOUSAND SONS model only.",
+              text: "In your Command phase, select one friendly VEHICLE within range of the bearer; it regains up to D3 lost wounds."
+            },
+            {
+              name: "Warp-Cursed Runemaster",
+              pts: 10,
+              restriction: "THOUSAND SONS model only.",
+              text: 'Add 6" to the range of Rituals the bearer manifests while within range of friendly VEHICLE units.'
+            }
+          ],
+          dp: 2
         }
       ];
     }
@@ -191332,6 +191512,170 @@ Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has 
         });
       })();
       (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const ts = (x) => U.unitHas(x, "THOUSAND SONS");
+        RULES[norm("Rubricae Phalanx")] = { pending: [], install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitHas(x, "RUBRICAE"))) u.flags.svBonusFn = (a, m) => Number(a.D) === 1 ? 1 : 0;
+          });
+        } };
+        RULES[norm("Ritual of Regeneration")] = { pending: [], install(game, p) {
+          const used = /* @__PURE__ */ new Set();
+          game.on("startOfRound", async () => used.clear());
+          game.on("ritualManifested", async (g, m, r, who) => {
+            const u = m.unit;
+            if (who !== p || !ts(u) || !U.unitHas(u, "PSYKER") || U.unitHas(u, "MONSTER") || used.has(u.id + ":" + g.turn)) return;
+            used.add(u.id + ":" + g.turn);
+            const n = g.dice.expr("D3") + (u.flags.curseOfLife ? 3 : 0);
+            const w = U.alive(u).filter((x) => x.wounds < x.prof.W);
+            let left = n;
+            for (const x of w) {
+              const h = Math.min(left, x.prof.W - x.wounds);
+              x.wounds += h;
+              left -= h;
+              if (!left) break;
+            }
+            await g.notify(`Sorcerous Invigoration: ${u.name} cura ${n - left} herida(s).`, p);
+          });
+        } };
+        RULES[norm("Servants of Change")] = RULES[norm("Servants of Change")] || null;
+        if (!RULES[norm("Servants of Change")]) delete RULES[norm("Servants of Change")];
+        RULES[norm("Warpmeld Pact")] = { pending: ["sacrificio manual"], install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitHas(x, "TZAANGOR"))) U.unitKeywords(u).add && 0;
+          });
+        } };
+        add(/^lord of forbidden lore$/i, "GRAND COVEN", (g, u) => {
+          u.flags.ritualRangeBonus = 6;
+          return { ops: [] };
+        });
+        add(/^incandaeum$/i, "GRAND COVEN", (g, u) => {
+          u.flags.incandaeum = true;
+          return { ops: [] };
+        });
+        add(/^umbralefic crystal$/i, "GRAND COVEN", (g, u) => {
+          let used = false;
+          g.on("startOfMovement", async (gg, who) => {
+            if (used || who !== u.owner || !U.alive(u).length || u.location !== "battlefield" || gg.engagedWith(u).length) return;
+            const a = await gg.ask("useOncePerBattle", who, { unit: u, ability: "Umbralefic Crystal", text: "La unidad pasa a Reservas estrat\xE9gicas y gana Deep Strike." }, () => false);
+            if (!a) return;
+            used = true;
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            u.flags.deepStrike = true;
+            await gg.notify(`Umbralefic Crystal: ${u.name} pasa a Reservas estrat\xE9gicas.`, who);
+          });
+          return { ops: [] };
+        });
+        add(/^eldritch vortex of e.taph$/i, "GRAND COVEN", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "psychic", stat: "s", n: 1, onlyModel: bm }, { k: "atk.mod", scope: "psychic", stat: "d", n: 1, onlyModel: bm }] }));
+        add(/^nethershriek mind-eater$/i, "CHANGEHOST OF DECEIT", (g, u) => {
+          g.on("startOfShooting", async (gg, who) => {
+            if (who !== u.owner || !U.alive(u).length || u.location !== "battlefield") return;
+            const G2 = require_geom();
+            const foes = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.alive(u).some((m) => U.alive(e).some((t2) => G2.hdist(m, t2) <= 12 + 1e-9)));
+            if (!foes.length) return;
+            const c = await gg.ask("selectEnemyUnit", who, { units: foes, reason: "Nethershriek Mind-eater" }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const r = U.battleShockRoll(t, gg.dice);
+            await gg.notify(`Nethershriek: ${t.name} Battle-shock ${r.roll} \u2192 ${r.success ? "superado" : "fallado: 3 heridas mortales"}.`, who);
+            if (!r.success) require_attack().mortalWounds(gg.ctx(), t, 3);
+          });
+          return { ops: [] };
+        });
+        add(/^diabolic savant$/i, "CHANGEHOST OF DECEIT", (g, u) => {
+          u.flags.diabolicSavant = true;
+          (g.psyTestBonusFns ||= []).push((m) => m.unit === u && g.units.some((x) => x.owner === u.owner && U.unitHas(x, "SCINTILLATING LEGIONS") && x.location === "battlefield" && U.alive(x).some((a) => U.alive(u).some((b) => require_geom().hdist(a, b) <= 12))));
+          return { ops: [] };
+        });
+        add(/^duplicitous malediction$/i, "CHANGEHOST OF DECEIT", () => ({ ops: [] }));
+        add(/^tome of true names$/i, "CHANGEHOST OF DECEIT", (g, u, en, bm) => {
+          let used = false;
+          g.on("startOfPhase", async (gg) => {
+            if (used || !U.alive(u).length) return;
+            const a = await gg.ask("useOncePerBattle", u.owner, { unit: u, ability: "Tome of True Names", text: "Salvaci\xF3n invulnerable 2+ hasta fin de fase." }, () => false);
+            if (!a) return;
+            used = true;
+            for (const m of U.alive(u)) {
+              const o = m.prof.InSv;
+              m.prof.InSv = 2;
+              (gg._tomeUndo ||= []).push(() => {
+                m.prof.InSv = o;
+              });
+            }
+          });
+          g.on("endOfPhase", async (gg) => {
+            (gg._tomeUndo || []).splice(0).forEach((f) => f());
+          });
+          return { ops: [] };
+        });
+        add(/^warpmeld dagger$/i, "WARPMELD PACT", (g, u) => {
+          u.flags.warpmeldDagger = true;
+          return { ops: [] };
+        });
+        add(/^diamond of distortion$/i, "WARPMELD PACT", () => ({ ops: [{ k: "def.mod", stat: "to hit", n: -1 }] }));
+        add(/^bray lord$/i, "WARPMELD PACT", () => ({ ops: [{ k: "unit.abil", abil: 'SCOUTS 6"' }] }));
+        add(/^flowing flesh$/i, "WARPMELD PACT", (g, u, en, bm) => {
+          bm.fnp = Math.min(bm.fnp || 7, 4);
+          bm.prof.W = 5;
+          bm.wounds = Math.min(5, (bm.wounds || 0) + (5 - (bm.prof.W0 || 0)));
+          return { ops: [] };
+        });
+        add(/^risen rubricae$/i, "RUBRICAE PHALANX", (g, u) => {
+          g.on("declareFormations", async (gg) => {
+            const c = gg.units.filter((x) => x.owner === u.owner && U.unitHas(x, "RUBRICAE"));
+            const pick = c.filter((x) => U.unitHas(x, "RUBRIC MARINES") && U.unitHas(x, "BATTLELINE")).slice(0, 2);
+            const sel = pick.length ? pick : c.slice(0, 1);
+            for (const x of sel) {
+              x.flags.infiltrators = true;
+              mkEff(gg, u.owner, "Risen Rubricae", x, [{ k: "unit.abil", abil: "INFILTRATORS" }], "battle");
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^arcane thralls$/i, "RUBRICAE PHALANX", (g, u) => {
+          u.flags.arcaneThralls = true;
+          g.bsRerollFns = g.bsRerollFns || [];
+          g.bsRerollFns.push((t) => t.owner === u.owner && U.unitHas(t, "RUBRICAE") && U.alive(u).length && U.alive(t).some((a) => U.alive(u).some((b) => require_geom().hdist(a, b) <= 9)));
+          return { ops: [] };
+        });
+        add(/^lord of the rubricae$/i, "RUBRICAE PHALANX", (g, u) => ({ ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: "rubricae" }] }));
+        add(/^the stave abominus$/i, "RUBRICAE PHALANX", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS D3", onlyModel: bm }, { k: "atk.abil", scope: "melee", abil: "DEVASTATING WOUNDS", onlyModel: bm }] }));
+        add(/^warp syphon$/i, "WARPFORGED CABAL", (g, u) => {
+          u.flags.warpSyphon = true;
+          return { ops: [] };
+        });
+        add(/^the perplexing cloak$/i, "WARPFORGED CABAL", (g, u) => {
+          u.flags.perplexingCloak = true;
+          g.on("startOfPhase", async (gg) => {
+            const G2 = require_geom();
+            const near = gg.units.some((x) => x.owner === u.owner && U.unitHas(x, "VEHICLE") && x.location === "battlefield" && U.alive(x).some((a) => U.alive(u).some((b) => G2.hdist(a, b) <= 6)));
+            u.flags.loneOperative = near;
+          });
+          return { ops: [] };
+        });
+        add(/^biomechanical mutation$/i, "WARPFORGED CABAL", (g, u) => {
+          g.on("startOfCommand", async (gg, who) => {
+            if (who !== u.owner || !U.alive(u).length) return;
+            const G2 = require_geom();
+            const c = gg.units.filter((x) => x.owner === who && U.unitHas(x, "VEHICLE") && x.location === "battlefield" && U.alive(x).some((a) => U.alive(u).some((b) => G2.hdist(a, b) <= 12) && a.wounds < a.prof.W));
+            if (!c.length) return;
+            const t = c[0];
+            const n = gg.dice.expr("D3");
+            const m = U.alive(t).find((x) => x.wounds < x.prof.W);
+            const h = Math.min(n, m.prof.W - m.wounds);
+            m.wounds += h;
+            await gg.notify(`Biomechanical Mutation: ${t.name} recupera ${h} herida(s).`, who);
+          });
+          return { ops: [] };
+        });
+        add(/^warp-cursed runemaster$/i, "WARPFORGED CABAL", (g, u) => {
+          u.flags.ritualRangeBonusNearVehicle = 6;
+          return { ops: [] };
+        });
+      })();
+      (function() {
         const DGK = "DEATH GUARD", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
         const nst = (g, p) => g.players[p].nurgle;
         const pickN = async (g, p, label, el, max) => {
@@ -192884,6 +193228,7 @@ Deadly Demise for the bearer triggers on a 2+ instead of a 6. If the bearer has 
                 if (total >= RIT[r].wc) {
                   await game.notify(`${r}: resultado ${total} \u2265 ${RIT[r].wc}: \xA1se manifiesta!`, p);
                   await RIT[r].run(m, total);
+                  await game.trigger("ritualManifested", m, r, p);
                 } else await game.notify(`${r}: resultado ${total} < ${RIT[r].wc}: falla.`, p);
               }
             });
