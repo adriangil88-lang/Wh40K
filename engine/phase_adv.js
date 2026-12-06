@@ -123,7 +123,8 @@ P.ingressMove = async function (u, p, opts = {}) {
 };
 P.initReserves = function () { this.on('endOfRound', async g => { if (g.round !== 3) return; for (const u of g.units) if (u.location === 'reserves' && !u.flags.inAmbush && !u.flags.rebornExempt && !u.hasIngressed && !u.repositioned && !(u.embarkedIn && u.embarkedIn.hasIngressed)) { U.alive(u).forEach(m => { m.destroyed = true; }); u.location = 'gone'; await g.notify(`${u.name} no llegó de las reservas estratégicas: destruida.`, u.owner); } }); };
 // ===== 19 Unidades adjuntas =====
-P.attachUnits = function (bodyguard, leader, role = 'leader') {
+P.attachUnits = function (bodyguard, leader, role) {
+  role = role || (leader.sheet && /SUPPORT/i.test(leader.sheet.role || '') ? 'support' : 'leader');   // 24.34: unidades de apoyo (Support)
   bodyguard.components ||= [{ unit: bodyguard, role: 'bodyguard', models: [...bodyguard.models], keywords: [...bodyguard.keywords], name: bodyguard.name }];
   bodyguard.components.push({ unit: leader, role, models: [...leader.models], keywords: [...leader.keywords], name: leader.name });
   for (const m of leader.models) { m.unit = bodyguard; bodyguard.models.push(m); }

@@ -87,4 +87,18 @@ function validateDetachmentReq(detachment, roster) {
 const TAGS = require('./detachment_tags.json'); const TAGS_N = {}; for (const k in TAGS) TAGS_N[k.replace(/’/g, "'").toLowerCase()] = TAGS[k];
 // «This detachment has the X tag and cannot be taken with another X detachment» / «You cannot take multiple detachments with the unique keyword»
 function validateDetachmentTags(names) { const seen = {}, errors = []; for (const n of names) { const t = TAGS_N[String(n).replace(/’/g, "'").toLowerCase()]; if (!t) continue; if (seen[t]) errors.push(`${n} y ${seen[t]} comparten la etiqueta ${t}: no se pueden llevar juntos.`); else seen[t] = n; } if (new Set(names).size !== names.length) errors.push('No puedes repetir un destacamento.'); return errors; }
-module.exports = { validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+
+// 24.22/24.34 + 19.01: cada unidad guardia admite como máximo un líder y una unidad de apoyo (salvo que se diga lo contrario) y solo puede liderarla quien lo tenga en «leads».
+// pairs: [{ leader: ficha, bodyguard: ficha, id: idGuardia }]; cada unidad de apoyo del ejército debe estar adjunta (24.34).
+function validateAttach(pairs, army = []) {
+  const errors = [], per = {};
+  for (const { leader, bodyguard, id } of pairs) {
+    const role = /SUPPORT/i.test(leader.role || '') ? 'support' : 'leader';
+    if (!(leader.leads || []).some(n => String(n).toUpperCase() === String(bodyguard.name).toUpperCase())) errors.push(`${leader.name} no puede liderar ${bodyguard.name}.`);
+    const k = id ?? bodyguard.name; per[k] = per[k] || { leader: 0, support: 0 }; if (++per[k][role] > 1) errors.push(`${bodyguard.name}: solo puede tener un ${role === 'support' ? 'apoyo' : 'líder'} adjunto.`);
+  }
+  const att = new Set(pairs.map(p => p.leader));
+  for (const s of army) if (/SUPPORT/i.test(s.role || '') && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
+  return { ok: !errors.length, errors };
+}
+module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };

@@ -35710,7 +35710,20 @@ Change first paragraph to:
         if (new Set(names).size !== names.length) errors.push("No puedes repetir un destacamento.");
         return errors;
       }
-      module.exports = { validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+      function validateAttach(pairs, army = []) {
+        const errors = [], per = {};
+        for (const { leader, bodyguard, id } of pairs) {
+          const role = /SUPPORT/i.test(leader.role || "") ? "support" : "leader";
+          if (!(leader.leads || []).some((n) => String(n).toUpperCase() === String(bodyguard.name).toUpperCase())) errors.push(`${leader.name} no puede liderar ${bodyguard.name}.`);
+          const k = id ?? bodyguard.name;
+          per[k] = per[k] || { leader: 0, support: 0 };
+          if (++per[k][role] > 1) errors.push(`${bodyguard.name}: solo puede tener un ${role === "support" ? "apoyo" : "l\xEDder"} adjunto.`);
+        }
+        const att = new Set(pairs.map((p) => p.leader));
+        for (const s of army) if (/SUPPORT/i.test(s.role || "") && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
+        return { ok: !errors.length, errors };
+      }
+      module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
     }
   });
 
@@ -43317,7 +43330,8 @@ Change first paragraph to:
           }
         });
       };
-      P.attachUnits = function(bodyguard, leader, role = "leader") {
+      P.attachUnits = function(bodyguard, leader, role) {
+        role = role || (leader.sheet && /SUPPORT/i.test(leader.sheet.role || "") ? "support" : "leader");
         bodyguard.components ||= [{ unit: bodyguard, role: "bodyguard", models: [...bodyguard.models], keywords: [...bodyguard.keywords], name: bodyguard.name }];
         bodyguard.components.push({ unit: leader, role, models: [...leader.models], keywords: [...leader.keywords], name: leader.name });
         for (const m of leader.models) {
