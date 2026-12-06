@@ -152,3 +152,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote Q
 - Unstoppable Champion (WATCH CAPTAIN ARTEMIS): el texto con viñeta no casaba con el patrón de revivir; normalizado. Al final de la fase tirada D6 2+, vuelve con 3 heridas, desenganchado. Una vez por batalla (etiqueta «Once per battle»). Test abil_q verifica el registro (2+, 3 heridas); no simula la tirada.
+
+### Habilidades lote R
+- Fire Support (RAZORBACK): tras disparar, el jugador elige un enemigo alcanzado; las unidades ADEPTUS ASTARTES desembarcadas de este transporte este turno repiten tiradas de herida contra él hasta fin de fase. Test abil_r comprueba que se aplica el efecto; no simula tiradas.

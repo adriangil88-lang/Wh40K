@@ -119,3 +119,11 @@ const u=R.makeUnit(db,'WATCH CAPTAIN ARTEMIS',{owner:0});const g=new Game({units
 u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
 const m=u.models[0];m.wounds=0;m.destroyed=true;await g.trigger('modelDestroyed',m);
 assert((g.endPhaseGains||[]).some(x=>x.name==='Unstoppable Champion'&&x.th===2&&x.wounds===3),'Unstoppable Champion registrado (2+, 3 heridas)');console.log('abil_q ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote R: Fire Support (Razorback) — efecto de re-roll sobre unidad desembarcada
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const rz=R.makeUnit(db,'RAZORBACK',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rz,inf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[rz,inf,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.active=0;g.tf(inf).disembarkedFrom=rz;rz.flags.hitUnits=new Set([en]);
+const n0=(g.activeEffects||[]).length;await g.trigger('afterShooting',rz,'shoot');
+assert((g.activeEffects||[]).length>n0,'Fire Support: efecto de re-roll aplicado a la unidad desembarcada');console.log('abil_r ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
