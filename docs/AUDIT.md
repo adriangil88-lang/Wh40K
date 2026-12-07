@@ -560,3 +560,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CZ (habilidades 'timing')
 - Daemonic Poisons (Fulgrim): tras disparar/luchar, una unidad enemiga impactada queda envenenada hasta fin de batalla; al inicio de cada fase de Mando (de cada jugador) tirada de D6 por unidad envenenada en el campo: 4+ → D3 mortales. Se puede envenenar varias unidades con el tiempo.
 - Test abil_cz (marca y tiradas verificadas).
+
+## Lote DA (habilidades 'timing')
+- Architect of Ruin (Kravek Morne): al inicio de la batalla elige enemigo odiado (popup); repite tiradas de herir contra él; al destruirse, elige otro (unitDestroyed).
+- Brutal Disciplinarian (Commissar Graves): una vez por turno, al inicio de cualquier fase, unidad ASTRA MILITARUM INFANTRY multimodelo en battle-shock a ≤24" y visible: se destruye un modelo (el último vivo) y deja el battle-shock. Limitación: el modelo destruido lo elige el motor (el último), no el jugador.
+- Hamadrya's Knowledge (Huron Blackheart): una vez por ronda, si enemigo termina movimiento Normal/Advance/Fall Back a ≤8" y la unidad no está trabada, movimiento Normal de D3+3" (popup).
+- Test abil_da: instalación y efecto de Architect of Ruin; los otros dos sin test de efecto.

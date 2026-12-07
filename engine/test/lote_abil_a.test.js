@@ -832,3 +832,12 @@ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Daemonic Poisons')))thro
 g.active=0;f.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',f);if(!msgs.some(m=>/envenenada/.test(m)))throw new Error('abil_cz sin marca');
 for(let k=0;k<4;k++)await g.trigger('startOfCommand',k%2);if(!msgs.some(m=>/D6 = /.test(m)))throw new Error('abil_cz sin tiradas');
 console.log('abil_cz ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_da: Architect of Ruin, Brutal Disciplinarian, Hamadrya's Knowledge
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['KRAVEK MORNE',/Architect/],['COMMISSAR GRAVES',/Brutal/],['HURON BLACKHEART',/Hamadrya/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0})),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[...us,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[...us,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_da no instalada '+re);
+await g.trigger('startOfBattle');if(!(g.activeEffects||[]).some(e=>e.stratagem==='Architect of Ruin'))throw new Error('abil_da Architect sin efecto');
+console.log('abil_da ok');})().catch(e=>{console.error(e);process.exit(1)});

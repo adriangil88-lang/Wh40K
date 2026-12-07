@@ -4144,6 +4144,74 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^at the start of the battle, select one unit in your opponent's army to be this model's hated foe\. each time this model makes an attack that targets its hated foe, you can re-roll the wound roll\. each time this model's hated foe is destroyed, you can select a new unit from your opponent's army to be its hated foe\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let foe = null;
+          const ms = new Set(s.models);
+          const pick = async (g) => {
+            const c = g.enemies(u.owner).filter((e) => U.alive(e).length && e.location !== "destroyed");
+            if (!c.length) {
+              foe = null;
+              return;
+            }
+            const ch = c.length === 1 ? c[0] : await g.ask("selectEnemyUnit", u.owner, { units: c, reason: a.name }, () => c[0]);
+            foe = c.includes(ch) ? ch : c[0];
+            await g.notify(`${a.name}: ${foe.name} es el enemigo odiado de ${u.name} (repite tiradas de herir contra ella).`, u.owner);
+          };
+          game.on("startOfBattle", async (g) => {
+            await pick(g);
+            const eff = { ops: [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g2, att, model, tgt) => !!foe && tgt === foe && ms.has(model) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+          });
+          game.on("unitDestroyed", async (g, du) => {
+            if (du && du === foe && U.alive(u).length) await pick(g);
+          });
+          return true;
+        }
+        if (/^once per turn, at the start of any phase, you can select one friendly astra militarum infantry unit \(excluding units that only contain one model\) that is battle-shocked and within 24" of and visible to this model\. if you do, one model in that unit is destroyed, and that unit is no longer battle-shocked\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const G9 = require_geom(), T9 = require_terrain();
+          const run = async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            g._abilUsed ||= /* @__PURE__ */ new Set();
+            const key = "bd:" + u.id + ":" + g.round + ":" + g.turn;
+            if (g._abilUsed.has(key)) return;
+            const src = s.models.filter((x) => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
+            const env = g.env();
+            const c = g.units.filter((f) => f.owner === u.owner && f !== u && f.location === "battlefield" && f.battleShocked && U.alive(f).length > 1 && U.unitKeywords(f).has("ASTRA MILITARUM") && U.unitKeywords(f).has("INFANTRY") && src.some((sm) => U.alive(f).some((t2) => G9.hdist(sm, t2) <= 24 + 1e-9) && T9.unitVisible(sm, f, env)));
+            if (!c.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Una unidad ASTRA MILITARUM INFANTRY en battle-shock a 24": se destruye un modelo y deja de estar en battle-shock (una vez por turno)' }, () => false)) return;
+            g._abilUsed.add(key);
+            const ch = c.length === 1 ? c[0] : await g.ask("selectFriendlyUnit", u.owner, { units: c, reason: a.name }, () => c[0]);
+            const t = c.includes(ch) ? ch : c[0];
+            const v = U.alive(t)[U.alive(t).length - 1];
+            v.wounds = 0;
+            v.destroyed = true;
+            (g.destroyedNow ||= []).push({ m: v, byAttack: false });
+            await g.flushDestroyed();
+            t.battleShocked = false;
+            await g.notify(`${a.name}: se destruye un modelo de ${t.name} y deja de estar en battle-shock.`, u.owner);
+          };
+          for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, run);
+          return true;
+        }
+        if (/^once per battle round, when an enemy unit ends a normal, advance or fall back move within 8" of this model's unit, if this model's unit is not within engagement range of one or more enemy units, it can make a normal move of up to d3\+3"\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const G9 = require_geom();
+          game.on("unitMoved", async (g, mu) => {
+            if (!mu || mu.owner === u.owner || u.location !== "battlefield" || !U.alive(u).length || !U.alive(mu).length || mu.location !== "battlefield" || g.engagedWith(u).length) return;
+            const mk = g.tf(mu).movedKind;
+            if (!["normal", "advance", "fallback"].includes(mk)) return;
+            g._abilUsed ||= /* @__PURE__ */ new Set();
+            const key = "hk:" + u.id + ":" + g.round;
+            if (g._abilUsed.has(key)) return;
+            if (!U.alive(mu).some((m2) => U.alive(u).some((x) => G9.hdist(m2, x) <= 8 + 1e-9))) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${mu.name} termina un movimiento a 8": puedes hacer un movimiento Normal de hasta D3+3" (una vez por ronda)` }, () => false)) return;
+            g._abilUsed.add(key);
+            const d = g.dice.d3() + 3;
+            await g.notify(`${a.name}: ${u.name} hace un movimiento Normal de hasta ${d}".`, u.owner);
+            await g.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: true }, {});
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
