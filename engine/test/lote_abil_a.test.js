@@ -1607,3 +1607,12 @@ if(ah.flags.ritualBonus!==1)throw new Error('abil_fx Arch-Sorcerer '+ah.flags.ri
 const ef=g.activeEffects.find(e=>e.target===hc&&e.stratagem==='Airborne Predator');if(!ef)throw new Error('abil_fx sin efecto Airborne');const c=ef.ops[0].cond;
 if(!U.unitKeywords(fl).has('FLY'))console.log('abil_fx nota: Crimson Hunter sin keyword FLY');else if(!E.condOk(g,c,fl,hc.models[0],null,hc))throw new Error('abil_fx no aplica a FLY');if(E.condOk(g,c,gr,hc.models[0],null,hc))throw new Error('abil_fx aplica a no FLY');
 console.log('abil_fx ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fy: Heldrake Airborne Predator (3.ª variante): tras un movimiento Normal elige enemigo sobrevolado; 2D6 (+1 si FLY), por cada 4+ D3 heridas mortales
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const hd=R.makeUnit(db,dsl.find(x=>x.name==='HELDRAKE'&&(x.rules.abilities||[]).some(a=>a.name==='Airborne Predator'&&/moved over/.test(a.text||''))),{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hd,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*5;m.y=10+j*1.2;m.onBattlefield=true;});});UA.install(g);
+const hp=()=>en.models.filter(m=>!m.destroyed).reduce((s,m)=>s+m.wounds,0);const h0=hp();hd.flags.movedOver=[en];
+let seq=[4,3];g.dice.d6=()=>seq.shift();g.dice.d3=()=>2;await g.trigger('unitMoved',hd,'advance');if(hp()!==h0)throw new Error('abil_fy actúa tras Advance');
+seq=[4,3];await g.trigger('unitMoved',hd,'normal');const lost=h0-hp();if(lost!==2)throw new Error('abil_fy heridas mortales '+lost+' (esperado 2: un 4+, un 3 falla)');
+console.log('abil_fy ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -855,3 +855,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FP
 - Arch-Sorcerer of Tzeentch (Ahriman): +1 al resultado del test psíquico de sus Rituales (flags.ritualBonus). Lord of the Planet of the Sorcerers (Magnus): hasta 2 Rituales por turno y +2 al resultado (flags.ritualMax=2). armyrules.js (Cabal of Sorcerers) cuenta intentos por modelo y suma el bono. Test abil_fx comprueba flags (no la tirada completa del Ritual).
 - Airborne Predator (Hive Crone, Heldrake variante 1): +1 a impactar contra unidades con FLY. Heldrake sigue 'unparsed' por la variante de heridas mortales al sobrevolar.
+
+## Lote FQ
+- Heldrake · Airborne Predator (3.ª variante): tras un movimiento Normal elige una unidad enemiga sobrevolada (movedOver); 2D6 (+1 a cada resultado si puede FLY); por cada 4+ D3 heridas mortales. Popup de uso. Test abil_fy.
+- Unaligned Forces: líneas «Up to N pts» (WStrike Force / Onslaught: ruido de tabla OCR) registradas; el tope de puntos y la prohibición de WARLORD ya se validan en muster.js.
