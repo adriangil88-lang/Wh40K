@@ -546,6 +546,18 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: ${t.name} queda ${ent[0]} hasta el inicio de tu próximo turno.`, u.owner);
       let done = false; game.on('startOfTurn', async (g2, who) => { if (done || who !== u.owner) return; done = true; t.flags[ent[0]] = false; for (const f of eff.undo.splice(0)) f(); g2.activeEffects = (g2.activeEffects || []).filter(x => x !== eff); }); });
     return true; }
+  if (/^this unit can re-roll charge rolls\. after this unit ends a charge move, each enemy unit engaged with this unit makes a battle-shock roll, with -1 to that battle-shock roll if it['’]s a non-imperium\/chaos unit\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // Terminatus Assault
+    const eff = { ops: [{ k: 'unit.rrCharge' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff);
+    game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return;
+      for (const e of g.engagedWith(u)) { const kw = U.unitKeywords(e); const sub = (kw.has('IMPERIUM') || kw.has('CHAOS')) ? 0 : 1;
+        await g.notify(`${a.name}: ${e.name} hace una tirada de battle-shock${sub ? ' con -1' : ''}.`, u.owner);
+        const r = U.battleShockRoll(e, g.dice, -sub); if (!r.success) { e.battleShocked = true; await g.trigger('battleShockFailed', e); }
+        await g.notify(`${a.name}: ${e.name} → ${r.roll} ${r.success ? 'superado' : 'fallado: queda en battle-shock'}.`, e.owner); } });
+    return true; }
+  if (/^this unit['’]s attacks that target an infantry unit can: re-roll hit rolls of 1\. re-roll wound rolls of 1\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // Reap a Terrible Tally
+    const eff = { ops: [{ k: 'atk.rr', what: 'hit', v: 1, scope: 'all', cond: { kw: ['INFANTRY'] } }, { k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { kw: ['INFANTRY'] } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; }
+  if (/^attacks that target this unit have -1 d\. this unit cannot be targeted with the tactical dreadnought fortitude stratagem\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // Inner Circle (Deathwing Knights)
+    const eff = { ops: [{ k: 'def.dmg', n: -1 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); u.flags.noTacDreadFortitude = true; return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -341,3 +341,10 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote BJ
 - Madcap Artillery (Mek Gunz): tras disparar, si todas las armas a distancia son la misma, la unidad enemiga alcanzada queda wobbled (Bubblechukka: sus objetivos tienen beneficio de cobertura mientras ataca; combat.js), zapped (Kustom Mega-kannon: -1 Ld), smashed (Smasha Gun: -2" M) o grounded (Traktor Kannon: solo marcador) hasta el inicio de tu próximo turno. NO modelado: las fichas Grot Crew; el efecto de grounded (no puede Take to the Skies) no tiene regla asociada en el motor.
 - Test abil_bj: smashed aplica -2" M, sigue durante el turno rival y expira al inicio de mi turno. Suite completa sin fallos.
+
+## Lote BK
+- Terminatus Assault (Deathwatch Terminator Squad): repetir tiradas de carga; tras su carga, cada unidad enemiga trabada hace battle-shock (-1 si no es IMPERIUM/CHAOS).
+- Reap a Terrible Tally (Aquilon Terminators): repetir impactos y heridas de 1 contra INFANTRY.
+- Inner Circle (Deathwing Knights): ataques contra la unidad -1 D (def.dmg). La exclusión del ardid Tactical Dreadnought Fortitude solo deja la marca u.flags.noTacDreadFortitude; ese ardid no existe en strat.js, así que no se aplica nada más.
+- Corrección de patrón: cond.kw de condOk debe ser un array.
+- Test abil_bk: instalación y ops; no simula combates. Suite completa sin fallos.

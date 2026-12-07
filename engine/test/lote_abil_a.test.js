@@ -472,3 +472,9 @@ if(!en.flags.smashed||en.models[0].prof.M!==m0-2)throw new Error('abil_bj smashe
 g.active=1;await g.trigger('startOfTurn',1);if(!en.flags.smashed)throw new Error('abil_bj expira pronto');
 g.active=0;await g.trigger('startOfTurn',0);if(en.flags.smashed||en.models[0].prof.M!==m0)throw new Error('abil_bj no expira');
 console.log('abil_bj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bk: Terminatus Assault / Reap a Terrible Tally / Inner Circle se instalan
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+for(const [n,ab] of [['DEATHWATCH TERMINATOR SQUAD','Terminatus'],['AQUILON TERMINATORS WITH SOLARITE POWER TALONS','Reap'],['DEATHWING KNIGHTS','Inner Circle']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bk no instalada '+n);
+if(ab==='Reap'&&!(g.activeEffects||[]).some(e=>e.ops.some(o=>o.k==='atk.rr'&&Array.isArray(o.cond.kw))))throw new Error('abil_bk reap cond');
+if(ab==='Inner Circle'&&!(g.activeEffects||[]).some(e=>e.ops.some(o=>o.k==='def.dmg'&&o.n===-1)))throw new Error('abil_bk sin def.dmg');}
+console.log('abil_bk ok');})().catch(e=>{console.error(e);process.exit(1)});
