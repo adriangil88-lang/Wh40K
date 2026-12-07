@@ -841,3 +841,12 @@ const g=new Game({units:[...us,t],scenario:{areas:[],objectives:[],board:{w:60,h
 for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_da no instalada '+re);
 await g.trigger('startOfBattle');if(!(g.activeEffects||[]).some(e=>e.stratagem==='Architect of Ruin'))throw new Error('abil_da Architect sin efecto');
 console.log('abil_da ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_db: ataques condicionados por objetivo (Airborne Predator, Slayer of Tyrants, Monocular Targeting Helms, Broad-spectrum Augurs) + «[A] y [B]» (No Foe Shall Stand)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['HELDRAKE',/Airborne/],['ALLARUS CUSTODIANS',/Slayer/],['HASTARII FUSILIERS',/Monocular/],['HASTARII EXTERMINATORS',/Broad/],['CUSTODIAN GUARD SODALITY WITH PYRITHITE SPEARS',/No Foe/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach(x=>{x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_db no instalada '+re);
+for(const ab of ['Airborne Predator','Slayer of Tyrants','Monocular Targeting Helms','Broad-spectrum Targeting Augurs','No Foe Shall Stand'])if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_db sin efecto '+ab);
+console.log('abil_db ok');})().catch(e=>{console.error(e);process.exit(1)});

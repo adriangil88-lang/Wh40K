@@ -1,0 +1,852 @@
+// Psychic Hood, Enforcer (eligible charge after fall back), Narthecium D3+1
+const assert=require('assert'),R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects');const db=R.loadDB();
+(async()=>{const lib=R.makeUnit(db,'LIBRARIAN',{owner:0}),enf=R.makeUnit(db,'RENEGADE ENFORCER',{owner:0}),ap=R.makeUnit(db,'APOTHECARY',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[lib,enf,ap,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[lib,enf,ap,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});
+UA.install(g);
+assert(lib.models.every(m=>m.mods.fnpPsy===4||(m.mods.fnp)),'Psychic Hood: FNP 4+ psíquico');
+assert(E.eligible(enf,'declare a charge','fellback'),'Enforcer: puede declarar carga tras Fall Back');
+console.log('abil_a ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote B
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['GREATER BRASS SCORPION','KILL TEAM CASSIUS','QUARTERMASTER CADRE SQUAD'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert(us[0].models.every(m=>m.mods.fnpMortal===4||m.mods.fnp),'Runes: FNP 4+ mortales');assert(us[1].flags.rrLeadership,'Unflinching');
+console.log('abil_b ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote C: aura Bloodthirster
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bt=R.makeUnit(db,'BLOODTHIRSTER',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[bt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[bt,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});const n0=(g.activeEffects||[]).length;UA.install(g);
+assert((g.activeEffects||[]).some(e=>e.stratagem==='Daemon Lord of Khorne'),'aura Bloodthirster instalada');console.log('abil_c ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote D: Fury of the Machine Spirit / Tactical Precision instaladas
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const lc=R.makeUnit(db,'LAND RAIDER CRUSADER',{owner:0}),lt=R.makeUnit(db,'LIEUTENANT',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[lc,lt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[lc,lt,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);assert(ef('Fury of the Machine Spirit'),'Fury');assert(ef('Tactical Precision'),'Tactical Precision');
+console.log('abil_d ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote E
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hw=R.makeUnit(db,'CATACHAN HEAVY WEAPONS SQUAD',{owner:0}),hl=R.makeUnit(db,'HELL’S LAST',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hw,hl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[hw,hl,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);assert(ef('Bring it Down!'),'Bring it Down');assert(ef('Heroic Example'),'Heroic Example');
+console.log('abil_e ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote F: re-roll one (Power of the Machine Spirit)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const lr=R.makeUnit(db,'LAND RAIDER',{owner:0}),gl=R.makeUnit(db,'GLADIATOR LANCER',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[lr,gl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[lr,gl,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('startOfShooting',0);
+assert(lr.flags.freeRr&&lr.flags.freeRr.hit===1&&lr.flags.freeRr.wound===1,'Land Raider freeRr');assert(gl.flags.freeRr&&gl.flags.freeRr.dmg===1&&gl.flags.freeRr.kw.includes('VEHICLE'),'Lancer freeRr dmg');
+await g.trigger('startOfCharge',0);assert(!lr.flags.freeRr,'se limpia');console.log('abil_f ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote G: FNP condicional
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const nd=R.makeUnit(db,'NORK DEDDOG',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[nd,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[nd,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert(typeof nd.flags.fnpDyn==='function','fnpDyn instalada');
+const off=nd.models.find(m=>(m.keywords||[]).includes('OFFICER'));if(off)assert.strictEqual(nd.flags.fnpDyn(off),4,'OFFICER FNP 4+');
+console.log('abil_g ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote H: aura +1 T
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),G=require('../geom'),U=require('../unit'),db=R.loadDB();
+const gu=R.makeUnit(db,'GREAT UNCLEAN ONE',{owner:0});const pl=R.makeUnit(db,'PLAGUEBEARERS',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[gu,pl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl2,d)=>d();
+gu.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});pl.models.forEach((m,i)=>{m.x=14+i;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=40+i;m.y=30;m.onBattlefield=true;});
+[gu,pl,en].forEach(u=>u.location='battlefield');UA.install(g);
+assert(typeof pl.flags.tBonusFn==='function','tBonusFn instalada en Plaguebearers');assert.strictEqual(pl.flags.tBonusFn(pl.models[0]),1,'+1 T dentro de 6"');
+pl.models.forEach(m=>{m.x=40;m.y=10;});assert.strictEqual(pl.flags.tBonusFn(pl.models[0]),0,'0 fuera de 6"');console.log('abil_h ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote I: aura +1 A melee (Skarbrand)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sk=R.makeUnit(db,'SKARBRAND',{owner:0});const bl=R.makeUnit(db,'BLOODLETTERS',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sk,bl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+sk.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});bl.models.forEach((m,i)=>{m.x=14+i;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=40+i;m.y=30;m.onBattlefield=true;});
+[sk,bl,en].forEach(u=>u.location='battlefield');UA.install(g);
+assert(typeof bl.flags.aBonusFn==='function','aBonusFn instalada');assert.strictEqual(bl.flags.aBonusFn(bl.models[0],{}),1,'+1 A cerca');bl.models.forEach(m=>{m.x=40;m.y=10;});assert.strictEqual(bl.flags.aBonusFn(bl.models[0],{}),0,'0 lejos');console.log('abil_i ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote J: Lesk's Heroes (re-roll)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hl=R.makeUnit(db,'HELL’S LAST',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[hl,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert(hl.flags.rrLeadership,'Lesk: repetir battle-shock');console.log('abil_j ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote K: estáticas simples
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const names=['SANGUINARY PRIEST','MURDERFANG','CAPTAIN WITH JUMP PACK','BAAL PREDATOR','SUBODEN KHAN'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+assert.strictEqual(us[0].flags.tBonusFn&&us[0].flags.tBonusFn(us[0].models[0]),1,'Sanguinary +1 T');assert(us[1].flags.advReroll&&us[1].flags.rrCharge,'Murderfang rerolls');
+assert(us[2].flags.advBonus===1&&us[2].flags.chargeMod===1,'Angel’s Wrath');assert(us[3].flags.advReroll,'Baal');assert(U.unitHas(us[4],'MOBILE'),'Suboden MOBILE');console.log('abil_k ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote L
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['KAIUS KONORIUS','KOR’SARRO KHAN','ARJAC ROCKFIST','HIGH MARSHAL HELBRECHT','APOTHECARY BIOLOGIS','AGGRESSOR SQUAD'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);
+for(const n of ['Calgar’s Champion','Trophy Taker','Champion of the Kingsguard','Crusade of Wrath','Vivispectral Analysis Targeting','Close-quarters Firestorm'])assert(ef(n),n+' instalada');
+console.log('abil_l ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote M
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['VANGUARD VETERAN SQUAD','THUNDERWOLF CAVALRY','ELIMINATOR SQUAD','KAYVAAN SHRIKE'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);assert(ef('Vanguard Assault'),'Vanguard');assert(ef('Thunderous Charge'),'Thunderous');
+assert(us[2].models.every(m=>m.mods.detectionRange===12),'Eliminator -3 detección');assert(us[3].models.every(m=>m.mods.detectionRange===12),'Shrike -3 detección');
+const U=require('../unit');assert(U.unitHas(us[3],'STEALTH'),'Shrike Stealth');console.log('abil_m ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote N
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['MACHARIUS','MALCADOR','VALDOR'];const us=names.map(n=>R.makeUnit(db,n,{owner:0}));const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[...us,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const ef=n=>(g.activeEffects||[]).some(e=>e.stratagem===n);for(const n of ['Battlefield Control','Rugged Reliability','Power Overload'])assert(ef(n),n+' instalada');console.log('abil_n ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote O: Rapid Disembarkation
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const imp=R.makeUnit(db,'IMPULSOR',{owner:0}),rh=R.makeUnit(db,'ANATHEMA PSYKANA RHINO',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[imp,rh,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[imp,rh,en].forEach(u=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const t of [imp,rh])assert((t.flags.disembarkAs||[]).some(r=>r.after==='advance'&&r.mode==='shock'),t.name+': desembarco tras avanzar');console.log('abil_o ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote P: Neutronium Cascade Mine (instalación)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'VENATARI WITH KINETIC DESTROYERS',{owner:0});const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*2+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const before=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<20&&!ok;i++){await g.trigger('startOfShooting',0);ok=en.models.reduce((s,m)=>s+m.wounds,0)<before||en.models.some(m=>m.destroyed);}
+assert(ok,'Neutronium: heridas mortales tras varios intentos');console.log('abil_p ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote Q: Unstoppable Champion (revive con viñetas, una vez por batalla)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'WATCH CAPTAIN ARTEMIS',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+const m=u.models[0];m.wounds=0;m.destroyed=true;await g.trigger('modelDestroyed',m);
+assert((g.endPhaseGains||[]).some(x=>x.name==='Unstoppable Champion'&&x.th===2&&x.wounds===3),'Unstoppable Champion registrado (2+, 3 heridas)');console.log('abil_q ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote R: Fire Support (Razorback) — efecto de re-roll sobre unidad desembarcada
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const rz=R.makeUnit(db,'RAZORBACK',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rz,inf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[rz,inf,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.active=0;g.tf(inf).disembarkedFrom=rz;rz.flags.hitUnits=new Set([en]);
+const n0=(g.activeEffects||[]).length;await g.trigger('afterShooting',rz,'shoot');
+assert((g.activeEffects||[]).length>n0,'Fire Support: efecto de re-roll aplicado a la unidad desembarcada');console.log('abil_r ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote S: Blackstar Cluster Launcher
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'CORVUS BLACKSTAR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+u.flags.movedOver=[en];const b=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<10&&!ok;i++){await g.trigger('unitMoved',u,'normal');ok=en.models.reduce((s,m)=>s+m.wounds,0)<b||en.models.some(m=>m.destroyed);}
+assert(ok,'Blackstar: heridas mortales causadas');console.log('abil_s ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote T: Mount Up! (Stormlord)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tr=R.makeUnit(db,'STORMLORD',{owner:0}),inf=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[tr,inf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+tr.location='battlefield';tr.models.forEach((m,j)=>{m.x=10;m.y=10;m.onBattlefield=true;});inf.location='battlefield';inf.models.forEach((m,j)=>{m.x=12+j*0.5;m.y=10;m.onBattlefield=true;});en.location='battlefield';en.models.forEach((m,j)=>{m.x=50;m.y=40;m.onBattlefield=true;});UA.install(g);
+await g.trigger('endOfMovement',1);
+assert(inf.embarkedIn===tr,'Mount Up!: la infantería embarca al final de la fase de movimiento rival');console.log('abil_t ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote U: capacidad de transporte con apóstrofo tipográfico y texto en el nombre de la habilidad
+(()=>{const R=require('../roster'),db=R.loadDB();
+const df=R.makeUnit(db,'DEVILFISH',{owner:0}).capacity;assert(df&&df.n===12,'Devilfish capacidad 12');
+assert(df.allow(R.makeUnit(db,'STRIKE TEAM',{owner:0})),'Devilfish admite Fire Warriors');assert(!df.allow(R.makeUnit(db,'BROADSIDE BATTLESUITS',{owner:0})),'Devilfish excluye BATTLESUIT');
+const tw=R.makeUnit(db,'TIDEWALL DRONEPORT',{owner:0}).capacity;assert(tw&&tw.n===11,'Tidewall 11');
+const yv=R.makeUnit(db,'YNNARI VENOM',{owner:0}).capacity;assert(yv&&yv.n===6&&yv.allow(R.makeUnit(db,'YNNARI WYCHES',{owner:0})),'Venom 6 y admite Wyches');console.log('abil_u ok');})();
+// lote V: Death Visions of Sanguinius
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'DEATH COMPANY CAPTAIN',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*1.2+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);g.phase='fight';
+const m=u.models[0];m.wounds=0;m.destroyed=true;await g.trigger('modelDestroyed',m);
+const b=en.models.reduce((s,x)=>s+x.wounds,0);let ok=false;for(let i=0;i<12&&!ok;i++){
+  if(i>0){const m2=u.models[0];await g.trigger('modelDestroyed',m2);} await g.trigger('afterFight',en);
+  ok=en.models.reduce((s,x)=>s+x.wounds,0)<b||en.models.some(x=>x.destroyed);}
+assert(ok,'Death Visions: el atacante sufre heridas mortales');console.log('abil_v ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote W: Combat Embarkation (Repulsor) — embarca y marca re-selección de objetivos
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const rp=R.makeUnit(db,'REPULSOR',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rp,inf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[rp,inf,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+(i===2?25:i*3)+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('chargeTargetsSelected',en,[inf],1);
+assert(inf.embarkedIn===rp,'Repulsor: la unidad objetivo embarca');assert(g._chargeReselect===true,'Repulsor: el cargador puede reseleccionar objetivos');console.log('abil_w ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote X: Purgatus Quarry
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'WATCH MASTER',{owner:0}),e1=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),e2=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,e1,e2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,e1,e2].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*5+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.round=1;await g.trigger('startOfRound');assert(u.flags.hunted===e1,'Purgatus Quarry: presa elegida');
+e1.models.forEach(m=>{m.destroyed=true;m.wounds=0;});await g.trigger('unitDestroyed',e1);assert(u.flags.hunted===e2,'Purgatus Quarry: nueva presa al destruir la anterior');console.log('abil_x ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote Y: Support Vehicle (Trojan)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tj=R.makeUnit(db,'TROJAN SUPPORT VEHICLE',{owner:0}),lr=R.makeUnit(db,'LEMAN RUSS BATTLE TANK',{owner:0});
+const g=new Game({units:[tj,lr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[tj,lr].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+lr.models[0].wounds=lr.models[0].prof.W-5;const w0=lr.models[0].wounds;const n0=(g.activeEffects||[]).length;await g.trigger('startOfCommand',0);
+assert(lr.models[0].wounds>w0,'Support Vehicle: cura al vehículo');assert((g.activeEffects||[]).length>n0,'Support Vehicle: efecto re-roll de 1');console.log('abil_y ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote Z: Earthshaker Rounds (shaken)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const es=R.makeUnit(db,'EARTHSHAKER CARRIAGE BATTERY',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[es,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[es,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*20+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.active=0;es.flags.hitUnits=new Set([en]);es.flags.hitWeps=new Map([[en,new Set(['Earthshaker cannon'])]]);
+await g.trigger('afterShooting',es,'shoot');
+assert(en.flags.shaken===true&&(en.flags.moveBonus||0)===-2&&(en.flags.advBonus||0)===-2&&(en.flags.chargeMod||0)===-2,'Earthshaker: shaken aplicado (-2 Move/Advance/Charge)');console.log('abil_z ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AA: Desiccation Conduit
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'DEATH GUARD CHAOS LORD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*2+j*0.5;m.y=10;m.onBattlefield=true;});});g.players[0].nurgle={range:()=>6};UA.install(g);
+const b=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<20&&!ok;i++){await g.trigger('endOfTurn',0);ok=en.models.reduce((s,m)=>s+m.wounds,0)<b||en.models.some(m=>m.destroyed);}
+assert(ok,'Desiccation Conduit: heridas mortales');console.log('abil_aa ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AB: Brutal Disciplinarian
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const c=R.makeUnit(db,'COMMISSAR GRAVES ON FOOT',{owner:0}),inf=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:0});
+const g=new Game({units:[c,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+[c,inf].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+inf.battleShocked=true;const n0=inf.models.filter(m=>!m.destroyed).length;g.turn=1;await g.trigger('startOfCommand',0);
+assert(inf.models.filter(m=>!m.destroyed).length===n0-1&&!inf.battleShocked,'Brutal Disciplinarian: un modelo destruido y fin de battle-shock');
+inf.battleShocked=true;await g.trigger('startOfMovement',0);assert(inf.battleShocked,'Brutal Disciplinarian: solo una vez por turno');console.log('abil_ab ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AC: Virulent Blessing
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'ROTIGUS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*10+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const n0=(g.activeEffects||[]).length;await g.trigger('startOfFight',0);
+const ef=(g.activeEffects||[]).slice(n0).find(e=>e.target===en&&e.stratagem==='Virulent Blessing');
+assert(ef&&ef.ops[0].k==='def.dmg'&&ef.ops[0].n===1,'Virulent Blessing: efecto +1 Daño sobre el enemigo elegido');
+assert(ef.ops[0].cond.fn(g,u,u.models[0]),'cond: ROTIGUS (PLAGUE LEGIONS) cuenta');assert(!ef.ops[0].cond.fn(g,en,en.models[0]),'cond: otros no cuentan');console.log('abil_ac ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AD: Sacrificial Dagger
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'MASTER OF POSSESSION',{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);g.turn=1;g.phase='shooting';
+const w0=u.models.reduce((s,m)=>s+m.wounds,0);const n0=(g.activeEffects||[]).length;await g.trigger('unitSelectedToShoot',u,0);
+assert(u.models.reduce((s,m)=>s+m.wounds,0)===w0-1,'Sacrificial Dagger: 1 herida mortal a la propia unidad');
+assert((g.activeEffects||[]).length>n0,'Sacrificial Dagger: efecto +1 impactar/herir psíquico');
+const n1=(g.activeEffects||[]).length;await g.trigger('unitSelectedToFight',u,0);assert((g.activeEffects||[]).length===n1,'Sacrificial Dagger: una vez por fase');console.log('abil_ad ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AE: Termite Assault (11e)
+(()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const t=R.makeUnit(db,'TERRAX-PATTERN TERMITE',{owner:0});const g=new Game({units:[t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+assert(t.flags.termiteAssault===true&&t.flags.termiteDist===8,'Termite Assault 11e: flag y distancia 8"');console.log('abil_ae ok');})();
+// lote AF: Termite Assault desembarco obligatorio al colocarse
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const t=R.makeUnit(db,'TERRAX-PATTERN TERMITE',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});
+const g=new Game({units:[t,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+let called=0;g.disembarkMove=async(e)=>{called++;e.embarkedIn=null;return true;};
+t.location='battlefield';t.models.forEach(m=>{m.x=20;m.y=20;m.onBattlefield=true;});inf.location='embarked';inf.embarkedIn=t;t.embarked=[inf];g.tf(t).movedKind='ingress';
+await g.trigger('unitSetUp',t,0);assert(called===1,'Termite Assault: desembarco obligatorio de las unidades embarcadas');
+t.embarked=[];await g.trigger('unitSetUp',t,0);assert(called===1,'sin embarcados no hay desembarco');console.log('abil_af ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AG: Demi-company Commander (Lieutenant) copia la doctrina del CAPTAIN
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const cap=R.makeUnit(db,'CAPTAIN',{owner:0}),lt=R.makeUnit(db,'LIEUTENANT',{owner:0});
+const g=new Game({units:[cap,lt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+[cap,lt].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});
+g.combatDoctrineOps={devastator:[{k:'atk.abil',scope:'ranged',abil:'ASSAULT'}],tactical:[{k:'atk.abil',scope:'ranged',abil:'ASSAULT'}]};UA.install(g);
+const n0=(g.activeEffects||[]).length;await g.trigger('doctrineSelected',cap,'devastator','Strategic Acumen');
+const ef=(g.activeEffects||[]).slice(n0).find(e=>e.target===lt&&e.stratagem==='Combat Doctrines');
+assert(ef&&lt.flags.doctrines&&lt.flags.doctrines[0]==='devastator','Demi-company Commander: el LIEUTENANT recibe la doctrina del CAPTAIN');
+const n1=(g.activeEffects||[]).length;await g.trigger('doctrineSelected',lt,'tactical','Strategic Acumen');assert((g.activeEffects||[]).length===n1,'no se activa si el que usa Strategic Acumen no es CAPTAIN');console.log('abil_ag ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AH: Bloody Fury (Chaos Terminators)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'CHAOS TERMINATORS',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert((g.activeEffects||[]).some(e=>e.stratagem==='Bloody Fury'&&e.ops[0].what==='hit'&&e.ops[0].cond.closest),'Bloody Fury: re-roll de impactos a distancia contra el objetivo más cercano');
+await g.trigger('beforeChargeRoll',u,0);assert(u.flags.rrCharge&&u.flags.chargeMustClosest,'Bloody Fury: re-roll de carga y objetivo más cercano obligatorio');
+await g.trigger('endOfPhase');assert(!u.flags.chargeMustClosest,'se limpia al final de la fase');console.log('abil_ah ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AI: Death Befitting An Officer + Explosive Death
+(()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const lr=R.makeUnit(db,'LEMAN RUSS COMMANDER',{owner:0}),ma=R.makeUnit(db,'MALCADOR INFERNUS',{owner:0});
+const g=new Game({units:[lr,ma],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+assert(lr.flags.sofOnDeath===2&&lr.flags.sofOnlyAttacker===true,'Death Befitting An Officer: 2+, solo contra el atacante');
+assert(ma.flags.sofOnDeath===3&&ma.flags.sofFullWounds===true&&ma.flags.sofWeaponRe.test('Inferno gun'),'Explosive Death: 3+, solo inferno gun, heridas completas');console.log('abil_ai ok');})();
+// abil_aj: barrido de viñetas — el texto con «•» se reintenta aplanado si ningún patrón lo instala
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+let tot=0,inst=0;for(const n of ['ASTRAEUS','PTERAXII SKYSTALKERS','TROUPE']){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+for(const a of u.sheet.rules.abilities.filter(x=>/•/.test(x.text||''))){tot++;if(g.unitAbilReport.installed.some(x=>x[1].startsWith(a.name)))inst++;}}
+assert(tot>=3&&inst===tot,'abil_aj viñetas '+inst+'/'+tot);console.log('abil_aj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ak: Bolter Discipline (objEither) y Full-throttle Assault (cargada)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+for(const [n,ab] of [['INTERCESSOR SQUAD','Bolter Discipline'],['OUTRIDER SQUAD','Full-throttle Assault']]){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+const eff=(g.activeEffects||[]).find(e=>e.stratagem===ab);assert(eff,'abil_ak '+ab);
+if(ab==='Bolter Discipline')assert(eff.ops[0].cond.objEither&&eff.ops[0].n===1,'abil_ak BD');else assert(eff.ops.length===3&&eff.ops.every(o=>o.cond.charged),'abil_ak FTA');}
+console.log('abil_ak ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_al: Rokkit Charge (Stormboyz) y Purgation Run (Land Speeder)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sb=R.makeUnit(db,'STORMBOYZ',{owner:0}),ls=R.makeUnit(db,'LAND SPEEDER',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sb,ls,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.runMove=async()=>{g._surged=true;return true;};
+[sb,ls,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*12+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.tf(sb).charged=true;g.phase='fight';g.active=0;await g.trigger('unitSelectedToFight',sb,0);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Rokkit Charge');assert(e&&e.ops.length===3,'abil_al Rokkit');
+g.phase='shooting';await g.trigger('afterShooting',ls);assert(g._surged&&g.tf(ls).noCharge,'abil_al Purgation');
+console.log('abil_al ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_am: Righteous Fury (Captain Titus) — +1 S y curación D3 / 2D3
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const ti=R.makeUnit(db,'CAPTAIN TITUS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ti,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[ti,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*2;m.y=10+i;m.onBattlefield=true;});});UA.install(g);
+const m=ti.models[0];m.wounds=Math.max(1,m.prof.W-6);const w0=m.wounds;g.phase='fight';g.active=0;
+await g.trigger('unitSelectedToFight',ti,0);assert((g.activeEffects||[]).some(e=>e.stratagem==='Righteous Fury'),'abil_am +1S');
+g.curAttacker=ti;await g.trigger('modelDestroyed',en.models[0]);await g.trigger('afterFight',ti);
+assert(m.wounds>w0+1,'abil_am cura 2D3 '+w0+'→'+m.wounds);
+console.log('abil_am ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_an: Mobbed (Beast Snagga Boyz) — battle-shock -1/-2 a MONSTER/VEHICLE en contacto
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bs=R.makeUnit(db,'BEAST SNAGGA BOYZ',{owner:0}),ra=R.makeUnit(db,'RHINO',{owner:1}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[bs,ra,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+bs.location=ra.location=inf.location='battlefield';bs.models.forEach((m,i)=>{m.x=10+i*0.1;m.y=10;m.onBattlefield=true;});ra.models.forEach((m,i)=>{m.x=11;m.y=10;m.onBattlefield=true;});inf.models.forEach((m,i)=>{m.x=11;m.y=11+i;m.onBattlefield=true;});UA.install(g);
+g.engagedWith=()=>[ra,inf];await g.trigger('chargeMoveEnded',bs,0);
+assert(msgs.some(t=>/Mobbed.*Rhino|Mobbed.*RHINO/i.test(t)),'abil_an RHINO tira');assert(!msgs.some(t=>/Mobbed.*INTERCESSOR/i.test(t)),'abil_an infantería no tira');
+console.log('abil_an ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ao: Cunning Hunters (Grey Hunters) y Haywire Mine (Incursor Squad)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const gh=R.makeUnit(db,'GREY HUNTERS',{owner:0}),inc=R.makeUnit(db,'INCURSOR SQUAD',{owner:0}),rh=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[gh,inc,rh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+[gh,inc,rh].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*3;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Cunning Hunters');assert(e&&e.ops.length===2&&e.ops[1].stat==='ap','abil_ao Cunning');
+const w0=rh.models.reduce((s,m)=>s+m.wounds,0);let n=0;for(let i=0;i<30&&!msgs.some(t=>/Haywire Mine: D6 = [2-6]/.test(t));i++){await g.trigger('startOfShooting',0);n++;}
+assert(msgs.some(t=>/Haywire Mine: D6 = [2-6].*2D3|Haywire Mine: D6 = [2-6].*VEHICLE/.test(t)),'abil_ao Haywire vehículo 2D3');
+console.log('abil_ao ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ap: Armoured Spearhead (Sicaran) y Fervour of the Ancients (Venerable Dreadnought)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sic=R.makeUnit(db,'SICARAN',{owner:0}),vd=R.makeUnit(db,'VENERABLE DREADNOUGHT',{owner:0}),gh=R.makeUnit(db,'GREY HUNTERS',{owner:0});
+const g=new Game({units:[sic,vd,gh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[sic,vd,gh].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*3;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';await g.trigger('startOfShooting',0);assert(sic.flags.freeRr&&sic.flags.freeRr.dmg===1&&sic.flags.freeRr.hit===1,'abil_ap Spearhead');
+assert(U_has(gh,'SPACE WOLVES'),'abil_ap kw');
+await g.trigger('unitSelectedToMove',gh,'advance',0);assert(gh.flags.advRollBonus===1,'abil_ap adv');await g.trigger('endOfMovement',0);assert(!gh.flags.advRollBonus,'abil_ap adv limpio');
+await g.trigger('beforeChargeRoll',gh);assert(gh.flags.chargeMod===1,'abil_ap chg');await g.trigger('endOfCharge',0);assert(!gh.flags.chargeMod,'abil_ap chg limpio');
+function U_has(u,k){return require('../unit').unitHas(u,k);}
+console.log('abil_ap ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_aq: Swift Onslaught (Blade Champion), Impenetrable Defence (Custodian Guard Sodality), High-speed Carnage (Warbikers)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=n=>{const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);return [u,g];};
+let [u,g]=mk('BLADE CHAMPION');assert(u.flags.advReroll&&u.flags.rrCharge,'abil_aq Swift Onslaught');
+[u,g]=mk('CUSTODIAN GUARD SODALITY');let e=(g.activeEffects||[]).find(x=>x.stratagem==='Impenetrable Defence');assert(e&&e.ops[0].cond.objEither,'abil_aq Impenetrable');
+[u,g]=mk('WARBIKERS');e=(g.activeEffects||[]).find(x=>x.stratagem==='High-speed Carnage');assert(e&&e.ops.length===2&&e.ops.every(o=>o.cond.charged),'abil_aq Warbikers');
+console.log('abil_aq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ar: Tactical Mainstay (Intercessor Squad) — acciones estando trabado/en battle-shock y sin perder el disparo
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert(u.flags.actionWhileEngaged&&u.flags.actionWhileShocked&&u.flags.shootAfterAction,'abil_ar flags');
+u.battleShocked=true;assert(g.canStartAction(u,{name:'X'}),'abil_ar acción en battle-shock');
+await g.startAction(u,{name:'X'},0);assert(!g.tf(u).noShootAction,'abil_ar sigue pudiendo disparar');
+console.log('abil_ar ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_as: Data-severed (Cybernetica Datasmith) — sin KASTELAN ROBOT pierde VEHICLE y gana INFANTRY
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),UU=require('../unit'),db=R.loadDB();
+const d=R.makeUnit(db,'CYBERNETICA DATASMITH',{owner:0});const g=new Game({units:[d],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,x)=>x();d.location='battlefield';d.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert(!UU.unitHas(d,'VEHICLE')&&UU.unitHas(d,'INFANTRY'),'abil_as sin Kastelan: INFANTRY');
+d.components=[{unit:{name:'KASTELAN ROBOTS',models:[{wounds:1,destroyed:false,prof:{W:1}}]}}];await g.trigger('startOfCommand',0);
+console.log('abil_as ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_at: Thunderhawk Cluster Bombs (6D6, 3+) y Bomb Squig (una ficha) de Kommandos
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(names)=>{const us=names.map((n,j)=>R.makeUnit(db,n,{owner:j===names.length-1?1:0}));const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+us.forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*8;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='movement';g.active=0;return [us,g,msgs];};
+let [us,g,msgs]=mk(['THUNDERHAWK GUNSHIP','INTERCESSOR SQUAD']);us[0].flags.movedOver=[us[1]];await g.trigger('unitMoved',us[0],'advance');
+assert(msgs.some(t=>/Thunderhawk Cluster Bombs: 6D6 = \[(\d, ){5}\d\]/.test(t)),'abil_at 6D6');
+[us,g,msgs]=mk(['KOMMANDOS','INTERCESSOR SQUAD']);for(let i=0;i<4;i++)await g.trigger('unitMoved',us[0],'normal');
+assert(msgs.filter(t=>/Bomb Squig: D6/.test(t)).length===1,'abil_at una sola ficha '+msgs.join('/'));
+console.log('abil_at ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_au: Bladeguard (Bladeguard Veteran Squad) — elección +1 a impactar / -1 a impactar contra ella
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bg=R.makeUnit(db,'BLADEGUARD VETERAN SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[bg,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};let pick=1;g.ask=async(k,p,pl,d)=>{if(k==='chooseAbilityOption')return pl.options[pick];return d();};
+[bg,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*1.2;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='fight';g.active=0;
+await g.trigger('unitSelectedToFight',bg,0);const e=(g.activeEffects||[]).filter(x=>x.stratagem==='Bladeguard');assert(e.length===1&&e[0].ops[0].k==='def.mod','abil_au -1 contra ella');
+console.log('abil_au ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_av: Bust 'Em (Wartrakks) — unidad busted: ataques de SPEED FREEKS amigos con [Lethal Hits]
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const wt=R.makeUnit(db,'WARTRAKKS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[wt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+[wt,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*6;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==="Bust 'Em"||x.stratagem==='Bust ’Em');assert(e&&e.ops[0].abil==='LETHAL HITS','abil_av efecto');
+const fn=e.ops[0].cond.fn;assert(!fn(g,wt,wt.models[0],en),'abil_av antes: no busted');
+g.phase='shooting';g.active=0;g.lastShotTargets=new Set([en]);await g.trigger('afterShooting',wt);
+assert(fn(g,wt,wt.models[0],en),'abil_av busted tras disparar');
+console.log('abil_av ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_aw: Special-issue Optics and Ammunition (Eliminator Squad)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const el=R.makeUnit(db,'ELIMINATOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[el,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};let pick=1;g.ask=async(k,p,pl,d)=>k==='chooseAbilityOption'?pl.options[pick]:d();
+[el,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*10;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='shooting';g.active=0;
+await g.trigger('unitSelectedToShoot',el,0);assert(en.models[0].mods.detectionRange===21,'abil_aw +6" detección');
+await g.trigger('afterShooting',el);assert(en.models[0].mods.detectionRange===undefined||en.models[0].mods.detectionRange===15,'abil_aw restaurada '+en.models[0].mods.detectionRange);
+pick=0;await g.trigger('unitSelectedToShoot',el,0);assert((g.activeEffects||[]).some(e=>e.stratagem==='Special-issue Optics and Ammunition'),'abil_aw ignores cover');
+console.log('abil_aw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ax: Unyielding Ancient (Venerable Contemptor Dreadnought) — revive 2+ con 3 heridas, cada vez
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'VENERABLE CONTEMPTOR DREADNOUGHT',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert(g.unitAbilReport.installed.some(x=>/Unyielding Ancient/.test(x[1])),'abil_ax instalada');
+const m=u.models[0];await g.trigger('modelDestroyed',m);await g.trigger('modelDestroyed',m);
+const e=(g.endPhaseGains||[]).filter(x=>x.name==='Unyielding Ancient');assert(e.length===1&&e[0].th===2&&e[0].wounds===3,'abil_ax revive 2+ con 3 heridas (una vez por fase)');
+console.log('abil_ax ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ay: Finderz Keeperz (Flash Gitz) y Krushin' Impetus (Warboss in Mega Armour)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const fg=R.makeUnit(db,'FLASH GITZ',{owner:0}),wb=R.makeUnit(db,'WARBOSS IN MEGA ARMOUR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[fg,wb,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+fg.location=wb.location=en.location='battlefield';fg.models.forEach((m,i)=>{m.x=30;m.y=30+i;m.onBattlefield=true;});wb.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;m.onBattlefield=true;});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Finderz Keeperz');assert(e&&e.ops[0].stat==='ap'&&e.ops[0].cond.objEither,'abil_ay Finderz');
+await g.trigger('chargeMoveEnded',wb,0);assert(msgs.some(t=>/Krushin. Impetus: 1D6 = \[\d\]/.test(t)),'abil_ay Krushin '+msgs.join('|'));
+console.log('abil_ay ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_az: Sword of the Throne (Blade Champion) — marca +1 a herir y nueva marca al destruirse
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bc=R.makeUnit(db,'BLADE CHAMPION',{owner:0}),e1=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),e2=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[bc,e1,e2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};let idx=0;g.ask=async(k,p,pl,d)=>k==='selectEnemyUnit'?pl.units[idx]:d();
+[bc,e1,e2].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*5;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Sword of the Throne');assert(e,'abil_az efecto');const fn=e.ops[0].cond.fn;
+await g.trigger('startOfBattle');assert(fn(g,bc,bc.models[0],e1)&&!fn(g,bc,bc.models[0],e2),'abil_az marca e1');
+idx=0;e1.models.forEach(m=>{m.destroyed=true;m.wounds=0;});await g.trigger('unitDestroyed',e1);assert(fn(g,bc,bc.models[0],e2),'abil_az nueva marca e2');
+console.log('abil_az ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ba: Tactical Fluidity (Captain in Phobos Armour) — movimiento normal tras disparar y retirada al final de la lucha rival
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const cp=R.makeUnit(db,'CAPTAIN IN PHOBOS ARMOUR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[cp,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const mv=[];g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.runMove=async(u,p,type,spec)=>{mv.push([type,spec.maxFor()]);return true;};
+[cp,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*20;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.active=0;await g.trigger('afterShooting',cp);assert(mv.length===1&&mv[0][0]==='normal'&&mv[0][1]>=1&&mv[0][1]<=6,'abil_ba normal D6');
+en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;});g.phase='fight';g.active=1;await g.trigger('endOfFight');assert(mv.length===2&&mv[1][0]==='fallback'&&mv[1][1]===6,'abil_ba fallback 6');
+console.log('abil_ba ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bb: Saturation Volleys (variante «non-MONSTER/VEHICLE») instalada; Implacable Vanguard / Righteous Awareness usan movimiento Normal
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sg=R.makeUnit(db,'SAGITTARUM CUSTODIANS SODALITY',{owner:0});const g=new Game({units:[sg],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+sg.location='battlefield';sg.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);assert(g.unitAbilReport.installed.some(x=>/Saturation Volleys/.test(x[1])),'abil_bb Saturation');
+const src=require('fs').readFileSync(require('path').join(__dirname,'..','unitabil.js'),'utf8');
+assert(!/surgeMove\(u, u\.owner, 6\)/.test(src)&&!/Righteous Awareness[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*surgeMove/.test(src),'abil_bb sin surgeMove como normal');
+console.log('abil_bb ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bc: High Marshal (Helbrecht) y Forward Assault Warsuit (Invictor)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hh=R.makeUnit(db,'HIGH MARSHAL HELBRECHT',{owner:0}),iv=R.makeUnit(db,'INVICTOR TACTICAL WARSUIT',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hh,iv,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+hh.location=iv.location=en.location='battlefield';hh.models.forEach((m,i)=>{m.x=10;m.y=10+i;m.onBattlefield=true;});iv.models.forEach((m,i)=>{m.x=30;m.y=30+i;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;m.onBattlefield=true;});UA.install(g);
+await g.trigger('startOfBattle');const ee=(g.activeEffects||[]).find(x=>x.stratagem==='Forward Assault Warsuit');assert(ee&&ee.ops[0].k==='atk.rr'&&ee.ops[0].cond.fn(g,iv,iv.models[0],en),'abil_bc marca');
+let n=0;for(let i=0;i<10&&!msgs.some(t=>/High Marshal: D6 = [2-6]/.test(t));i++){await g.trigger('startOfFight',0);n++;}
+assert(msgs.some(t=>/High Marshal: D6 = \d → .* sufre \d+ herida/.test(t)),'abil_bc High Marshal');
+console.log('abil_bc ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bd: For the Khan! (Kor'sarro Khan) y Divinator-class Auspexes (Incursor Squad)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const kk=R.makeUnit(db,'KOR’SARRO KHAN',{owner:0}),inc=R.makeUnit(db,'INCURSOR SQUAD',{owner:0}),ints=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[kk,inc,ints,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.visibleToAnyFriendly=()=>true;
+[kk,inc,ints,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*4;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e1=(g.activeEffects||[]).find(x=>x.stratagem==='For the Khan!');assert(e1&&e1.ops.length===2,'abil_bd Khan');
+const e2=(g.activeEffects||[]).find(x=>x.stratagem==='Divinator-class Auspexes');assert(e2&&!e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd antes no escaneada');
+g.phase='shooting';g.active=0;await g.trigger('unitSelectedToShoot',ints,0);assert(e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd escaneada');
+await g.trigger('endOfPhase');assert(!e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd limpia al final de fase');
+console.log('abil_bd ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_be: Spear of Chogoris (Suboden), Dat's Our Loot (Lootas), Primarch of the XIII (Guilliman)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sk=R.makeUnit(db,'SUBODEN KHAN',{owner:0}),lo=R.makeUnit(db,'LOOTAS',{owner:0}),rg=R.makeUnit(db,'ROBOUTE GUILLIMAN',{owner:0}),is=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[sk,lo,rg,is,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[sk,lo,rg,is,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*3+(j===3?-1.5:0);m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+assert(g.unitAbilReport.installed.some(x=>x[0]==='SUBODEN KHAN'&&/Spear of Chogoris/.test(x[1])),'abil_be Spear');
+const l=(g.activeEffects||[]).find(x=>x.stratagem==="Dat's Our Loot"||x.stratagem==='Dat’s Our Loot');assert(l&&l.ops.length===2&&l.ops[1].cond.obj,'abil_be Loot');
+const gm=(g.activeEffects||[]).filter(x=>x.stratagem==='Primarch of the XIII');assert(gm.length>=1&&gm.some(e=>e.target===is&&e.ops[0].cond.fn(g,is)),'abil_be Guilliman aura cerca');
+console.log('abil_be ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bf: Moment Shackle (Trajann, cualquier fase) y The Betrayer (Khârn)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tv=R.makeUnit(db,'TRAJANN VALORIS',{owner:0});const g=new Game({units:[tv],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>k==='pickMomentShackle'?'axe':d();
+tv.location='battlefield';tv.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+g.phase='movement';await g.trigger('startOfMovement',0);const e=(g.activeEffects||[]).find(x=>x.stratagem==='Moment Shackle'&&x.ops[0].k==='wep.A');assert(e&&e.ops[0].n===3,'abil_bf +3A');
+const kh=R.makeUnit(db,'KHÂRN THE BETRAYER',{owner:0});const g2=new Game({units:[kh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();kh.location='battlefield';kh.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g2);
+g2.phase='charge';g2.active=0;await g2.trigger('endOfPhase');console.log('abil_bf ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bg: Fiery Conviction y Workshop se instalan
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+for(const [n,ab] of [['JUNITH ERUITA','Fiery Conviction'],['MEKBOY WORKSHOP','Workshop']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bg no instalada '+ab);}
+console.log('abil_bg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bh: Faithful Cenobytes y Mad Dok (curación)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const gr=mk('CHAPLAIN GRIMALDUS',0);const g=new Game({units:[gr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();gr.location='battlefield';gr.models.forEach((m,i)=>{m.x=10+i;m.y=10;m.onBattlefield=true;});UA.install(g);
+const names=gr.models.map(m=>m.compName||m.label);const gm=gr.models.find(m=>/grimaldus/i.test(m.compName||m.label||''));
+if(!gm||gr.models.length<2){console.log('abil_bh skip (modelos)',names);}else{gm.wounds=0;gm.destroyed=true;g.destroyedNow=g.destroyedNow||[];g.destroyedNow.push({m:gm});await g.flushDestroyed();await g.trigger('modelDestroyed',gm);if(gr.models.some(m=>/cenobyte/i.test(m.compName||m.label||'')&&!m.destroyed))throw new Error('abil_bh cenobytes siguen vivos');}
+const md=mk('MAD DOK GROTSNIK',0);const bs=mk('BOYZ',0);const g2=new Game({units:[md,bs],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();for(const x of [md,bs]){x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});}UA.install(g2);
+bs.models[0].wounds=Math.max(0,bs.models[0].prof.W-1);g2.active=0;await g2.trigger('startOfCommand',0);
+console.log('abil_bh ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bi: Keep Huntin' y Drive-by Skorchin' se instalan; Drive-by activa noOverwatch
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+for(const [n,ab] of [['BEASTBOSS',"Keep Huntin"],['BEASTBOSS ON SQUIGOSAUR',"Keep Huntin"],['WARBUGGIES',"Drive-by"]]){const u=mk(n,0);const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bi no instalada '+n);}
+const wb=mk('WARBUGGIES',0),en=mk('BOYZ',1);const g=new Game({units:[wb,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();wb.location=en.location='battlefield';wb.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=14;m.y=10;m.onBattlefield=true;});UA.install(g);g.visibleToAnyFriendly=()=>true;g.active=0;await g.trigger('startOfMovement',0);
+if(!en.flags.noOverwatch)throw new Error('abil_bi noOverwatch no aplicado');
+console.log('abil_bi ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bj: Madcap Artillery (Smasha Gun → smashed -2" M, hasta mi próximo turno)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const mg=mk('MEK GUNZ',0),en=mk('BOYZ',1);const g=new Game({units:[mg,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();mg.location=en.location='battlefield';mg.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=30;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Madcap')))throw new Error('abil_bj no instalada');
+const m0=en.models[0].prof.M;g.active=0;mg.flags.hitUnits=new Set([en]);mg.flags.hitWeps=new Map([[en,new Set(['Smasha Gun'])]]);await g.trigger('afterShooting',mg);
+if(!en.flags.smashed||en.models[0].prof.M!==m0-2)throw new Error('abil_bj smashed no aplicado '+en.models[0].prof.M+' vs '+m0);
+g.active=1;await g.trigger('startOfTurn',1);if(!en.flags.smashed)throw new Error('abil_bj expira pronto');
+g.active=0;await g.trigger('startOfTurn',0);if(en.flags.smashed||en.models[0].prof.M!==m0)throw new Error('abil_bj no expira');
+console.log('abil_bj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bk: Terminatus Assault / Reap a Terrible Tally / Inner Circle se instalan
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+for(const [n,ab] of [['DEATHWATCH TERMINATOR SQUAD','Terminatus'],['AQUILON TERMINATORS WITH SOLARITE POWER TALONS','Reap'],['DEATHWING KNIGHTS','Inner Circle']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bk no instalada '+n);
+if(ab==='Reap'&&!(g.activeEffects||[]).some(e=>e.ops.some(o=>o.k==='atk.rr'&&Array.isArray(o.cond.kw))))throw new Error('abil_bk reap cond');
+if(ab==='Inner Circle'&&!(g.activeEffects||[]).some(e=>e.ops.some(o=>o.k==='def.dmg'&&o.n===-1)))throw new Error('abil_bk sin def.dmg');}
+console.log('abil_bk ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bl: Stand Vigil / Indomitor / Fortis Doctrines
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+for(const [n,ab] of [['SENTINEL GUARD SODALITY','Stand Vigil'],['INDOMITOR KILL TEAM','Indomitor'],['FORTIS KILL TEAM','Fortis']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bl no instalada '+n);if(!(g.activeEffects||[]).some(e=>e.stratagem.startsWith(ab)))throw new Error('abil_bl sin efecto '+n);}
+console.log('abil_bl ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bm: Prophet of da Great Waaagh! (aura +1 hit/wound melee) y Clever Know-wotz se instalan
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+for(const [n,ab] of [['GHAZGHKULL THRAKA','Prophet'],['MEK','Clever']]){const u=mk(n,0);const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bm no instalada '+n);}
+const gh=mk('GHAZGHKULL THRAKA',0),bz=mk('BOYZ',0);const g=new Game({units:[gh,bz],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};gh.location=bz.location='battlefield';gh.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});bz.models.forEach(m=>{m.x=14;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfTurn',0);
+if(!(g.activeEffects||[]).some(e=>e.target===bz&&e.stratagem.startsWith('Prophet')))throw new Error('abil_bm aura no aplicada a Boyz');
+console.log('abil_bm ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bn: Martial Warrior (Aun'Shi) y Elemental Ensnarement (Stonesinger)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const au=mk('AUN’SHI',0);const g=new Game({units:[au],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='chooseAbilityOption'?'Forceful Strike':d();au.location='battlefield';au.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Martial')))throw new Error('abil_bn Martial no instalada');
+g.active=0;g.phase='fight';await g.trigger('unitSelectedToFight',au);if(!(g.activeEffects||[]).some(e=>/Forceful Strike/.test(e.stratagem)&&e.ops[0].abil==='DEVASTATING WOUNDS'))throw new Error('abil_bn sin efecto');
+const st=mk('STONESINGER',0),tk=mk('LAND RAIDER',1);const g2=new Game({units:[st,tk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();st.location=tk.location='battlefield';st.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});tk.models.forEach(m=>{m.x=20;m.y=10;m.onBattlefield=true;});UA.install(g2);
+if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Elemental')))throw new Error('abil_bn Elemental no instalada');
+console.log('abil_bn ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bo: Drakolithe (Leystalker, 2 fichas; herida mortal con 3+)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const ls=mk('LEYSTALKER',0),en=mk('LAND RAIDER',1);const g=new Game({units:[ls,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ls.location=en.location='battlefield';ls.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=16;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Drakolithe')))throw new Error('abil_bo no instalada');
+if(ls.flags.drakolithe!==2)throw new Error('abil_bo fichas '+ls.flags.drakolithe);
+let w0=en.models[0].wounds;g.dice.d6=()=>6;await g.trigger('unitMoved',en);if(ls.flags.drakolithe!==1)throw new Error('abil_bo ficha no gastada');if(en.models[0].wounds!==w0-1)throw new Error('abil_bo sin herida mortal '+en.models[0].wounds+' vs '+w0);
+console.log('abil_bo ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bp: Grand Master of the Ravenwing (MOBILE + doctrina en Mando)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const u=R.makeUnit(db,list.find(x=>x.name==='SAMMAEL'),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Grand Master')))throw new Error('abil_bp no instalada');
+g.combatDoctrineOps=g.combatDoctrineOps||{tactical:[{k:'unit.flag',flag:'tacTest',val:true}]};
+if(!require('../unit').unitKeywords(u).has('MOBILE'))throw new Error('abil_bp sin MOBILE');
+g.active=0;await g.trigger('startOfCommand',0);if(!(u.flags.doctrines&&u.flags.doctrines.length))throw new Error('abil_bp sin doctrina');
+console.log('abil_bp ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bq: The Scent of Blood (+1/+2 a la carga contra enemigo mermado a 9")
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='MAULERFIEND').find(x=>(x.rules.abilities||[]).some(a=>a.name==='The Scent of Blood'));
+const mf=R.makeUnit(db,d,{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=new Game({units:[mf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>dd();mf.location=en.location='battlefield';mf.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=16+i*0.1;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('The Scent')))throw new Error('abil_bq no instalada');
+g.active=0;await g.trigger('beforeChargeRoll',mf);if(mf.flags.chargeMod)throw new Error('abil_bq bono sin mermar '+mf.flags.chargeMod);
+en.models[0].wounds=en.models[0].prof.W-1;await g.trigger('beforeChargeRoll',mf);if(mf.flags.chargeMod!==1)throw new Error('abil_bq sin bono '+mf.flags.chargeMod);
+await g.trigger('endOfCharge');if(mf.flags.chargeMod)throw new Error('abil_bq no se limpia');
+console.log('abil_bq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_br: Destroyer of Futures (guion U+2010): strat.js reduce 1 PC
+(async()=>{const fs=require('fs');const src=fs.readFileSync(__dirname+'/../strat.js','utf8');
+if(!/\\u2010/.test(src)&&!/[‐]/.test(src))throw new Error('abil_br strat sin normalizar guion');
+const R=require('../roster'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='DEFILER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Destroyer of Futures'));const a=d.rules.abilities.find(x=>x.name==='Destroyer of Futures');
+const t=String(a.text).replace(/[’‘]/g,"'").replace(/[‐‑‒–]/g,'-').replace(/\s+/g,' ');if(!/that use is -1 ?cp/i.test(t))throw new Error('abil_br texto');
+console.log('abil_br ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bs: Unleash Wrath (Defiler World Eaters) se instala y dispara la carga contra la unidad puesta en mesa
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='DEFILER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Unleash Wrath'));
+const df=R.makeUnit(db,d,{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});const g=new Game({units:[df,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};let did=null;g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:k==='chooseAbilityOption'?'Declarar una carga':dd();
+df.location=en.location='battlefield';df.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=18;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Unleash')))throw new Error('abil_bs no instalada');
+g.resolveCharge=async(u,p,o)=>{did=o;};g.active=1;g.turn=5;await g.trigger('unitSetUp',en,1);await g.trigger('endOfMovement');
+if(!did||!did.noBonus||did.onlyTargets[0]!==en)throw new Error('abil_bs sin carga '+JSON.stringify(did&&did.noBonus));
+console.log('abil_bs ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bt: Runnin' wiv da Herd se instala
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='PAINBOSS').find(x=>(x.rules.abilities||[]).some(a=>/Runnin/.test(a.name)));
+const u=R.makeUnit(db,d,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>/Runnin/.test(x[1])))throw new Error('abil_bt no instalada');
+const M0=u.models[0].prof.M;await g.trigger('startOfTurn',0);if(u.models[0].prof.M!==M0)throw new Error('abil_bt cambia M sin estar unido');
+const mt=list.find(x=>x.name==='SQUIGHOG BOYZ');
+if(mt){const bg=R.makeUnit(db,mt,{owner:0});bg.location='battlefield';bg.models.forEach(m=>{m.x=11;m.y=10;m.onBattlefield=true;});u.components=[{role:'bodyguard',unit:bg,models:bg.models},{role:'leader',unit:u,models:u.models}];await g.trigger('startOfTurn',0);
+if(u.models[0].prof.M!==M0+4)throw new Error('abil_bt sin +4 M '+u.models[0].prof.M);if(require('../unit').unitKeywords(u).has('INFANTRY'))throw new Error('abil_bt sigue INFANTRY');if(!require('../unit').unitKeywords(u).has('MOUNTED'))throw new Error('abil_bt sin MOUNTED');
+u.components=[];await g.trigger('startOfTurn',0);if(u.models[0].prof.M!==M0)throw new Error('abil_bt no restaura M');}else console.log('abil_bt: sin unidad MOUNTED ORKS en la base');
+console.log('abil_bt ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bu: Aetherstride modifica las opciones de ingress (6", sin carga) y da Sustained Hits D3 a Dark Blessing
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='DAEMON PRINCE OF TZEENTCH WITH WINGS')[0];const u=R.makeUnit(db,d,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:dd();u.location='reserves';u.models.forEach(m=>{m.keywords=(m.keywords||[]).concat('DEEP STRIKE')});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Aetherstride')))throw new Error('abil_bu no instalada');
+const opts={};g.active=0;g.phase='movement';await g.trigger('beforeIngress',u,0,opts);
+if(opts.awayDist!==6||!opts.noCharge)throw new Error('abil_bu opts '+JSON.stringify(opts));
+if(!(g.activeEffects||[]).some(e=>e.ops[0].abil==='SUSTAINED HITS D3'))throw new Error('abil_bu sin efecto');
+console.log('abil_bu ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bv: Spiritual Leader, Punishing Bombardment, Sanctified Flames, Strike from the Skies
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+for(const [n,ab] of [['CHAPLAIN','Spiritual Leader'],['WHIRLWIND','Punishing Bombardment'],['WITCHSEEKER SQUAD','Sanctified Flames'],['VENATARI WITH KINETIC DESTROYERS','Strike from the Skies']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bv no instalada '+ab);}
+// Spiritual Leader: efecto real
+const ch=R.makeUnit(db,find('CHAPLAIN','Spiritual Leader'),{owner:0}),al=R.makeUnit(db,list.find(x=>x.name==='INTERCESSORS'||x.name==='INTERCESSOR SQUAD')||list.find(x=>(x.faction_keywords||[]).includes('ADEPTUS ASTARTES')&&x.name!=='CHAPLAIN'),{owner:0});
+const g=new Game({units:[ch,al],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ch.location=al.location='battlefield';ch.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});al.models.forEach(m=>{m.x=14;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!require('../unit').unitKeywords(al).has('ADEPTUS ASTARTES')){al.keywords.push('ADEPTUS ASTARTES');}
+al.battleShocked=true;await g.trigger('startOfShooting',0);if(al.battleShocked)throw new Error('abil_bv Spiritual Leader no quita battle-shock');
+console.log('abil_bv ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bw: Righteous Denunciation, Vortex Terrors, Regenerating Monstrosities, Duellist's Hubris
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*4;m.y=10;m.onBattlefield=true;});});UA.install(g);return g;};
+for(const [n,ab] of [['INTRANZIA FRAYE','Righteous Denunciation'],['KNIGHT ABOMINANT','Vortex Terrors'],['CHAOS SPAWN','Regenerating Monstrosities'],['LUCIUS THE ETERNAL','Duellist’s Hubris']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=mkg([u]);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bw no instalada '+ab);}
+const cs=R.makeUnit(db,find('CHAOS SPAWN','Regenerating Monstrosities'),{owner:0});const g=mkg([cs]);cs.models[0].wounds=cs.models[0].prof.W-5;const w0=cs.models[0].wounds;await g.trigger('startOfCommand',0);if(cs.models[0].wounds!==w0+3)throw new Error('abil_bw spawn '+cs.models[0].wounds);
+const lu=R.makeUnit(db,find('LUCIUS THE ETERNAL','Duellist’s Hubris'),{owner:0});const g2=mkg([lu]);g2.turn=3;await g2.trigger('startOfFight');if(lu.flags.fightsFirstUntil!=='3:fight')throw new Error('abil_bw lucius');
+console.log('abil_bw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bx: Rampart (2+ inv), Marked by Fate (+1 hit), Blight Bombardment (rr), Terrifying Assault
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mk=(n,ab,o)=>R.makeUnit(db,find(n,ab),{owner:o});
+const en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+for(const [n,ab,phase] of [['DARNATH LYSANDER','Rampart','startOfShooting'],['SORCERER IN TERMINATOR ARMOUR','Marked by Fate','startOfShooting'],['LORD OF VIRULENCE','Blight Bombardment','startOfShooting'],['HELBRUTE','Terrifying Assault',null]]){
+ const u=mk(n,ab,0);const g=new Game({units:[u,R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1})],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*12;m.y=10;m.onBattlefield=true;});});UA.install(g);g.visibleToAnyFriendly=()=>true;
+ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bx no instalada '+ab);
+ if(phase){g.active=0;g.phase='shooting';await g.trigger(phase,0);if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_bx sin efecto '+ab);}}
+console.log('abil_bx ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_by: Shattered Defences, Putrescent Vitality, Blinding Spray
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*6;m.y=10;m.onBattlefield=true;});});UA.install(g);return g;};
+const sd=R.makeUnit(db,find('STORM SPEEDER THUNDERSTRIKE','Shattered Defences'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=mkg([sd,tk]);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Shattered')))throw new Error('abil_by Shattered no instalada');
+g.active=0;sd.flags.hitUnits=new Set([tk]);await g.trigger('afterShooting',sd);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Shattered Defences'))throw new Error('abil_by sin efecto Shattered');
+const pv=R.makeUnit(db,find('DEATH GUARD SORCERER IN TERMINATOR ARMOUR','Putrescent Vitality'),{owner:0});const g2=mkg([pv]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Putrescent')))throw new Error('abil_by Putrescent');
+g2.dice.d6=()=>4;g2.active=0;await g2.trigger('startOfFight');if(!(g2.activeEffects||[]).some(e=>e.stratagem==='Putrescent Vitality'&&e.ops[0].k==='def.dmg'))throw new Error('abil_by sin def.dmg');
+const fb=R.makeUnit(db,find('FOUL BLIGHTSPAWN','Blinding Spray'),{owner:0});const g3=mkg([fb]);g3.turn=2;await g3.trigger('startOfFight');if(fb.flags.fightsFirstUntil!=='2:fight')throw new Error('abil_by Blinding');g3.turn=4;fb.flags.fightsFirstUntil=null;await g3.trigger('startOfFight');if(fb.flags.fightsFirstUntil)throw new Error('abil_by Blinding usada dos veces');
+console.log('abil_by ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bz: Eater Plague y Rebind Rubricae
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);g.visibleToAnyFriendly=()=>true;return g;};
+const ty=R.makeUnit(db,find('TYPHUS','Eater Plague'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=mkg([ty,tk]);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Eater')))throw new Error('abil_bz Eater no instalada');
+const w0=tk.models[0].wounds;let k=0;g.dice.d6=()=>4;g.dice.expr=e=>e==='D6'?3:2;g.active=0;await g.trigger('startOfShooting',0);if(tk.models[0].wounds!==w0-3)throw new Error('abil_bz heridas '+tk.models[0].wounds+' vs '+w0);
+await g.trigger('startOfShooting',0);if(tk.models[0].wounds!==w0-3)throw new Error('abil_bz Eater usada dos veces en el mismo turno');
+const ex=R.makeUnit(db,find('EXALTED SORCERER','Rebind Rubricae'),{owner:0});const g2=mkg([ex]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Rebind')))throw new Error('abil_bz Rebind no instalada');
+console.log('abil_bz ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ca: Master Tactician (Marneus Calgar) y Blood Throne (Rendmaster)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*6;m.y=10;m.onBattlefield=true;});});UA.install(g);g.visibleToAnyFriendly=()=>true;return g;};
+const mc=R.makeUnit(db,find('MARNEUS CALGAR','Master Tactician'),{owner:0});const g=mkg([mc]);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Master Tactician')))throw new Error('abil_ca Master no instalada');
+g.combatDoctrineOps=g.combatDoctrineOps||{tactical:[{k:'unit.flag',flag:'tacTest',val:true}]};g.active=0;await g.trigger('startOfMovement',0);if(!(mc.flags.doctrines&&mc.flags.doctrines.length))throw new Error('abil_ca sin doctrina');
+const rm=R.makeUnit(db,find('RENDMASTER ON BLOOD THRONE','Blood Throne'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g2=mkg([rm,tk]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Blood Throne')))throw new Error('abil_ca Blood Throne no instalada');
+g2.active=0;await g2.trigger('startOfFight');if(!(g2.activeEffects||[]).some(e=>e.stratagem==='Blood Throne'&&e.ops.length===3))throw new Error('abil_ca sin efecto Blood Throne');
+console.log('abil_ca ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cb: Twisted Sorceries (una vez por batalla)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='SORCERER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Twisted Sorceries'));const u=R.makeUnit(db,d,{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:dd();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Twisted')))throw new Error('abil_cb no instalada');
+g.active=0;g.phase='shooting';await g.trigger('startOfShooting',0);const n1=(g.activeEffects||[]).filter(e=>e.stratagem==='Twisted Sorceries').length;if(n1!==1)throw new Error('abil_cb sin efecto');
+g.phase='fight';await g.trigger('startOfFight');if((g.activeEffects||[]).filter(e=>e.stratagem==='Twisted Sorceries').length!==1)throw new Error('abil_cb usada dos veces');
+console.log('abil_cb ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cc: Tide of Muscle, Strafing Run, Go fer da Weak Spot, Targeting Relay, Push Dat Bit Back In
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+for(const [n,ab] of [['BOYZ','Tide of Muscle'],['DAKKAJET','Strafing Run'],['WAZBOM BLASTAJET','Go fer da Weak Spot'],['TRIARCH STALKER','Targeting Relay'],['PAINBOSS','Push Dat Bit Back In']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cc no instalada '+ab);
+ if(/Tide|Strafing|Weak/.test(ab)&&!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_cc sin efecto '+ab);}
+const ts=R.makeUnit(db,find('TRIARCH STALKER','Targeting Relay'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=new Game({units:[ts,tk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ts.location=tk.location='battlefield';ts.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});tk.models.forEach(m=>{m.x=20;m.y=10;m.onBattlefield=true;});UA.install(g);
+g.active=0;ts.flags.hitUnits=new Set([tk]);await g.trigger('afterShooting',ts);if(!tk.flags.noCover)throw new Error('abil_cc sin noCover');await g.trigger('endOfPhase');if(tk.flags.noCover)throw new Error('abil_cc noCover no se limpia');
+console.log('abil_cc ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cd: Ammo Runts, Technomancer
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const b=R.makeUnit(db,find('BOYZ','Ammo Runts'),{owner:0}),t=R.makeUnit(db,find('TECHNOMANCER','Technomancer'),{owner:1}),n=R.makeUnit(db,list.find(x=>x.name==='IMMORTALS'),{owner:1});
+const g=new Game({units:[b,t,n],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[b,t,n].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Ammo Runts','Technomancer'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cd no instalada '+ab);
+g.active=0;await g.trigger('unitSelectedToShoot',b,0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Ammo Runts'))throw new Error('abil_cd sin efecto');
+const m=t.models[0];m.wounds=Math.max(1,m.prof.W-2);const w0=m.wounds;g.active=1;await g.trigger('endOfMovement',1);if(m.wounds<=w0)throw new Error('abil_cd sin cura');
+console.log('abil_cd ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ce: Living Lightning, Geomantic Hunters
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('PLASMANCER','Living Lightning'),{owner:0}),e=R.makeUnit(db,find('CTHONIAN EARTHSHAKERS','Geomantic Hunters'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[p,e,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();[p,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*4;m.y=10;m.onBattlefield=true;});});g.visibleToAnyFriendly=()=>true;UA.install(g);
+for(const ab of ['Living Lightning','Geomantic Hunters'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_ce no instalada '+ab);
+g.active=0;
+for(let k=0;k<3;k++){await g.trigger('unitSelectedToShoot',e,0);}
+const n=(g.activeEffects||[]).filter(x=>x.stratagem==='Geomantic Hunters').length;if(n!==2)throw new Error('abil_ce usos '+n);
+const w0=t.models.reduce((s,m)=>s+m.wounds,0);for(let k=0;k<6;k++)await g.trigger('startOfShooting',0);if(t.models.reduce((s,m)=>s+m.wounds,0)>=w0)throw new Error('abil_ce sin mortales');
+console.log('abil_ce ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cf: Tox-cycler
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='INQUISITOR KROYLE').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Tox-cycler'));const u=R.makeUnit(db,d,{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Tox-cycler')))throw new Error('abil_cf no instalada');
+g.active=0;u.flags.hitWeps=new Map();await g.trigger('afterShooting',u);if((g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin impacto no debe activarse');
+u.flags.hitWeps=new Map([[{},new Set(['Jindarii tox-cycler'])]]);await g.trigger('afterShooting',u);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin efecto');
+console.log('abil_cf ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cg: Makari Hoist Dat Banner, On My Signal Fire
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const gh=R.makeUnit(db,find('GHAZGHKULL THRAKA','Makari, Hoist Dat Banner!'),{owner:0}),by=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:0}),kr=R.makeUnit(db,find('INQUISITOR KROYLE','On My Signal, Fire!'),{owner:1}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:0});
+const g=new Game({units:[gh,by,kr,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?(pl.text||'').startsWith('¿')?false:true:d();[gh,by,kr,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});
+kr.owner=1;UA.install(g);
+for(const ab of ['Makari','On My Signal'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cg no instalada '+ab);
+g.active=0;g.round=1;await g.trigger('startOfMovement',0);if(!(gh.flags.riledUp||by.flags.riledUp))throw new Error('abil_cg Makari sin efecto');
+g.active=0;g.turn=g.turn+1;await g.trigger('startOfTurn',0);if(gh.flags.riledUp||by.flags.riledUp)throw new Error('abil_cg riled no se limpia');
+console.log('abil_cg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ch: Unsubtle Crusader
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='INQUISITOR KARAMAZOV').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Unsubtle Crusader'));const u=R.makeUnit(db,d,{owner:0});const bl=R.makeUnit(db,list.find(x=>x.name==='INTERCESSOR SQUAD'||x.name==='BOYZ'),{owner:0});
+const g=new Game({units:[u,bl],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?!(pl.text||'').startsWith('¿'):dd();u.location=bl.location='setup';UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Unsubtle')))throw new Error('abil_ch no instalada');
+await g.trigger('declareFormations');if(!u.models.some(m=>m.mods.scouts===6)&&!bl.models.some(m=>m.mods.scouts===6))throw new Error('abil_ch sin scouts');
+console.log('abil_ch ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ci: Deff from the Shadows
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='BOSS SNIKROT').find(x=>(x.rules.abilities||[]).some(a=>/^Deff from the Shadows/.test(a.name)));const u=R.makeUnit(db,d,{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:dd();u.location='reserves';UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Deff from')))throw new Error('abil_ci no instalada');
+let n=0;g.canIngress=()=>true;g.ingressMove=async()=>{n++;return true;};g.active=0;await g.trigger('endOfMovement',0);if(n)throw new Error('abil_ci no debe en turno propio');
+g.active=1;await g.trigger('endOfMovement',1);if(n!==1)throw new Error('abil_ci sin ingress');
+console.log('abil_ci ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cj: Paroxysm, Overgrown Barbs
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('WINGED HIVE TYRANT','Paroxysm'),{owner:0}),b=R.makeUnit(db,find('BARBED HIERODULE','Overgrown Barbs'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[p,b,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();[p,b,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});g.visibleToAnyFriendly=()=>true;UA.install(g);
+for(const ab of ['Paroxysm','Overgrown Barbs'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cj no instalada '+ab);
+g.active=0;b.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',b);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Overgrown Barbs'&&e.target===t))throw new Error('abil_cj sin suppressed');
+let any=false;for(let k=0;k<12&&!any;k++){await g.trigger('startOfFight');any=(g.activeEffects||[]).some(e=>e.stratagem==='Paroxysm');}if(!any)throw new Error('abil_cj Paroxysm sin efecto');
+console.log('abil_cj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ck: Fury of the Void, Hallucinogen Grenades
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const k=R.makeUnit(db,find('KHARSETH','Fury of the Void'),{owner:0}),s=R.makeUnit(db,find('STARFANGS','Hallucinogen Grenades'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[k,s,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(kk,p,pl,d)=>kk==='useUnitAbility'?true:d();[k,s,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Fury of the Void','Hallucinogen'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_ck no instalada '+ab);
+g.active=0;k.flags.hitWeps=new Map([[t,new Set(['Dread of the Deep Void'])]]);await g.trigger('afterShooting',k);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Fury of the Void'))throw new Error('abil_ck sin riven');
+g.active=1;s.owner=0;await g.trigger('startOfShooting');if(!(g.activeEffects||[]).some(e=>e.stratagem==='Hallucinogen Grenades'))throw new Error('abil_ck sin stealth');
+console.log('abil_ck ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cl: Panicked Quarry, Empowered by Death, Whispering Web
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const q=R.makeUnit(db,find('LEYSTALKER','Panicked Quarry'),{owner:0}),s=R.makeUnit(db,find('YNNARI SUCCUBUS','Empowered by Death'),{owner:0}),l=R.makeUnit(db,find('LHYKHIS','Whispering Web'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[q,s,l,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[q,s,l,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Panicked Quarry','Empowered by Death','Whispering Web'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cl no instalada '+ab);
+g.active=0;l.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',l);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Whispering Web'))throw new Error('abil_cl Web sin efecto');
+q.flags.hitUnits=new Set([t]);let r=0;g.trigger&&await g.trigger('afterShooting',q);
+console.log('abil_cl ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cm: Rokkit Barrage, Cornered Prey
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const tb=R.makeUnit(db,find('TANKBUSTAS','Rokkit Barrage'),{owner:0}),c=R.makeUnit(db,find('CLANBLADE','Cornered Prey'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[tb,c,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[tb,c,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Rokkit Barrage','Cornered Prey'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cm no instalada '+ab);
+if(!c.flags.forceDesperateOnEnemies||!c.flags.hazardMinusShocked)throw new Error('abil_cm Cornered Prey sin flags');
+g.active=0;tb.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',tb);
+console.log('abil_cm ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cn: Etheric Emergence, Subterranean Tunnels
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+for(const [n,ab] of [['CULEXUS ASSASSIN','Etheric Emergence'],['TRYGON','Subterranean Tunnels']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();u.location='reserves';UA.install(g);
+ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cn no instalada '+ab);
+ g.active=0;g.phase='movement';u.keywords=(u.keywords||[]).concat('DEEP STRIKE');const opts={};await g.trigger('beforeIngress',u,0,opts);if(opts.awayDist!==6||!opts.noCharge)throw new Error('abil_cn sin opts '+ab);}
+console.log('abil_cn ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_co: Dominate Will, Aeronautica Commander
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const e=R.makeUnit(db,find('INQUISITOR EISENHORN','Dominate Will'),{owner:0}),r=R.makeUnit(db,find('REGIMENTAL ATTACHÉS','Aeronautica Commander'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[e,r,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[e,r,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Dominate Will','Aeronautica'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_co no instalada '+ab);
+let eff=false;for(let k=0;k<20&&!eff;k++){g.active=1;await g.trigger('startOfShooting',1);eff=(g.activeEffects||[]).some(x=>x.stratagem==='Dominate Will')||(g.tf(t).noShoot);}
+console.log('abil_co ok',eff?'(efecto)':'(sin visibilidad en test)');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cp: One With the Warp + efecto directo de Dominate Will con visibilidad stub
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),T=require('../terrain'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+T.unitVisible=()=>true;
+const dr=R.makeUnit(db,find('KALDOR DRAIGO','One With the Warp'),{owner:0}),e=R.makeUnit(db,find('INQUISITOR EISENHORN','Dominate Will'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[dr,e,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[dr,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['One With the Warp','Dominate Will'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cp no instalada '+ab);
+const du=(dr.attachedTo||dr);g.tf(du).movedKind='ingress';const c0=du.flags.chargeMod||0;await g.trigger('beforeChargeRoll',du);if((du.flags.chargeMod||0)!==c0+3)throw new Error('abil_cp sin +3 carga');await g.trigger('endOfCharge',0);if((du.flags.chargeMod||0)!==c0)throw new Error('abil_cp +3 no se limpia');
+await g.trigger('beforeChargeRoll',du);if((du.flags.chargeMod||0)!==c0)throw new Error('abil_cp usada dos veces');
+let eff=false;for(let k=0;k<30&&!eff;k++){g.active=1;await g.trigger('startOfShooting',1);eff=(g.activeEffects||[]).some(x=>x.stratagem==='Dominate Will')||g.tf(t).noShoot;}if(!eff)throw new Error('abil_cp Dominate Will sin efecto');
+console.log('abil_cp ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cq: It Itches!, The Third Eye
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('PARASITE OF MORTREX','It Itches!'),{owner:0}),l=R.makeUnit(db,find('ESPERN LOCARNO','The Third Eye'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[p,l,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});let msgs=[];g.notify=async(m)=>{msgs.push(m);};g.ask=async(k,pp,pl,d)=>d();[p,l,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*1.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['It Itches','The Third Eye'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cq no instalada '+ab);
+g.active=0;await g.trigger('startOfShooting',0);if(!msgs.some(m=>/Third Eye/.test(m)&&/battle-shock/.test(m)))throw new Error('abil_cq Third Eye sin test');
+console.log('abil_cq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cr: Webway Shunt Generator, Subterranean Hunter, Nova Burst
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const w=R.makeUnit(db,find('SKATHACH WRAITHKNIGHT','Webway Shunt Generator'),{owner:0}),rt=R.makeUnit(db,find('THE RED TERROR','Subterranean Hunter'),{owner:0}),y=R.makeUnit(db,find('Y’VAHRA BATTLESUIT','Nova Burst'),{owner:0});
+const g=new Game({units:[w,rt,y],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[w,rt,y].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Webway Shunt','Subterranean Hunter','Nova Burst'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cr no instalada '+ab);
+g.active=1;await g.trigger('endOfTurn',1);if(w.location!=='reserves')throw new Error('abil_cr Webway sin reservas');
+await g.trigger('endOfFight');
+g.active=0;const m0=y.models[0].prof.M;await g.trigger('unitSelectedToMove',y,0);if(y.models[0].prof.M!==18)throw new Error('abil_cr Nova Burst sin M18');
+console.log('abil_cr ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cs: Teleportation Matrix (8"), Aggressive Leader-beast
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const sp=R.makeUnit(db,find('SENTRY PYLON','Teleportation Matrix'),{owner:0}),tp=R.makeUnit(db,find('TYRANID PRIME WITH LASH WHIP','Aggressive Leader-beast'),{owner:0});
+const g=new Game({units:[sp,tp],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[sp,tp].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Teleportation Matrix','Aggressive Leader'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cs no instalada '+ab);
+g.active=1;await g.trigger('endOfTurn',1);if(sp.location!=='reserves'||!sp.flags.ingressAway||sp.flags.ingressAway.dist!==8)throw new Error('abil_cs Matrix 8"');
+console.log('abil_cs ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ct: Found 'Em!
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const k=R.makeUnit(db,list.filter(x=>x.name==='KOMMANDOS').find(x=>(x.rules.abilities||[]).some(a=>/^Found/.test(a.name))),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[k,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(kk,p,pl,d)=>kk==='useUnitAbility'?true:d();[k,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Found')))throw new Error('abil_ct no instalada');
+g.active=0;await g.trigger('startOfMovement',0);if(!(g.activeEffects||[]).some(e=>e.stratagem.startsWith('Found')&&e.target===t))throw new Error('abil_ct sin efecto');
+console.log('abil_ct ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cu: Damaged Armour + op atk.apCrit
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const ac=R.makeUnit(db,list.filter(x=>x.name==='CANOPTEK ACANTHRITES').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Damaged Armour')),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[ac,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[ac,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Damaged Armour')))throw new Error('abil_cu no instalada');
+g.active=0;ac.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',ac);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Damaged Armour'))throw new Error('abil_cu sin efecto');
+const atk={AP:-1,D:1,S:5};const w={name:'x',range:24};E.modifyAttack(g,ac,t,w,atk,false,ac.models[0]);if(atk.apBonusOnCrit!==1)throw new Error('abil_cu apBonusOnCrit '+atk.apBonusOnCrit);
+console.log('abil_cu ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cv: Pilin' Out, Idol of Belligerence (instalación + riled)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab||new RegExp('^'+ab).test(a.name)));
+const tr=R.makeUnit(db,find('TRUKK','Pilin'),{owner:0}),st=R.makeUnit(db,find('STOMPA','Idol of Belligerence'),{owner:0}),b=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:0});
+const g=new Game({units:[tr,st,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[tr,st,b].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Pilin','Idol of Belligerence'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cv no instalada '+ab);
+g.active=0;g.phase='movement';g.tf(b).disembarkedFrom=st;await g.trigger('unitDisembarked',b,0);if(!b.flags.riledUp)throw new Error('abil_cv Idol sin riled');
+await g.trigger('startOfTurn',0);if(b.flags.riledUp)throw new Error('abil_cv riled no se limpia');
+console.log('abil_cv ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cw: Agent of Discord, Reign of Confusion, Ancient Tactician, Disintegration Beams, Cut Off Their Escape, Secutor of Olympus
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const specs=[['CYPHER','Agent of Discord'],['CALLIDUS ASSASSIN','Reign of Confusion'],['BJORN THE FELL-HANDED','Ancient Tactician'],['SAGITTARUM CUSTODIANS SODALITY','Disintegration Beams'],['SAMMAEL','Cut Off Their Escape'],['THULIA GHULD','Secutor of Olympus']];
+const us=specs.map(([n,ab])=>R.makeUnit(db,find(n,ab),{owner:0})),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[...us,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[...us,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*2;m.y=10+i;m.onBattlefield=true;});});UA.install(g);
+for(const [n,ab] of specs)if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cw no instalada '+ab);
+if((g.cpTaxes||[]).length<2)throw new Error('abil_cw cpTaxes');if((g.cpReducers||[]).length<1)throw new Error('abil_cw cpReducers');
+g.active=0;await g.trigger('startOfShooting',0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Disintegration Beams'))throw new Error('abil_cw Beams sin efecto');
+console.log('abil_cw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cx: Pestilent Familiar, Payback Time, Unparalleled Luck
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const specs=[['DEATH GUARD SORCERER IN TERMINATOR ARMOUR','Pestilent Familiar'],['SERGEANT HARKER','Payback Time'],['CIAPHAS CAIN','Unparalleled Luck']];
+const us=specs.map(([n,ab])=>R.makeUnit(db,find(n,ab),{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,ab] of specs)if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cx no instalada '+ab);
+g.active=0;g.phase='shooting';await g.trigger('startOfShooting',0);await g.trigger('unitSelectedToShoot',us[1],0);
+for(const ab of ['Pestilent Familiar','Payback Time','Unparalleled Luck'])if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_cx sin efecto '+ab);
+console.log('abil_cx ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cy: A Hearty Pick Me Up, Repulsor Suspensor Technology (instalación)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const a1=R.makeUnit(db,find('PROVISIONALLY PREPARED',/Pick Me Up/),{owner:0}),a2=R.makeUnit(db,find('CORONUS GRAV-CARRIER',/Repulsor/),{owner:0});
+const g=new Game({units:[a1,a2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[a1,a2].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['A Hearty','Repulsor'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cy no instalada '+ab);
+console.log('abil_cy ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cz: Daemonic Poisons
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const f=R.makeUnit(db,list.filter(x=>x.name==='FULGRIM').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Daemonic Poisons')),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[f,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});let msgs=[];g.notify=async(m)=>{msgs.push(m);};g.ask=async(k,p,pl,d)=>d();[f,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Daemonic Poisons')))throw new Error('abil_cz no instalada');
+g.active=0;f.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',f);if(!msgs.some(m=>/envenenada/.test(m)))throw new Error('abil_cz sin marca');
+for(let k=0;k<4;k++)await g.trigger('startOfCommand',k%2);if(!msgs.some(m=>/D6 = /.test(m)))throw new Error('abil_cz sin tiradas');
+console.log('abil_cz ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_da: Architect of Ruin, Brutal Disciplinarian, Hamadrya's Knowledge
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['KRAVEK MORNE',/Architect/],['COMMISSAR GRAVES',/Brutal/],['HURON BLACKHEART',/Hamadrya/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0})),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[...us,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[...us,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_da no instalada '+re);
+await g.trigger('startOfBattle');if(!(g.activeEffects||[]).some(e=>e.stratagem==='Architect of Ruin'))throw new Error('abil_da Architect sin efecto');
+console.log('abil_da ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_db: ataques condicionados por objetivo (Airborne Predator, Slayer of Tyrants, Monocular Targeting Helms, Broad-spectrum Augurs) + «[A] y [B]» (No Foe Shall Stand)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['HELDRAKE',/Airborne/],['ALLARUS CUSTODIANS',/Slayer/],['HASTARII FUSILIERS',/Monocular/],['HASTARII EXTERMINATORS',/Broad/],['CUSTODIAN GUARD SODALITY WITH PYRITHITE SPEARS',/No Foe/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach(x=>{x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_db no instalada '+re);
+for(const ab of ['Airborne Predator','Slayer of Tyrants','Monocular Targeting Helms','Broad-spectrum Targeting Augurs','No Foe Shall Stand'])if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_db sin efecto '+ab);
+console.log('abil_db ok');})().catch(e=>{console.error(e);process.exit(1)});

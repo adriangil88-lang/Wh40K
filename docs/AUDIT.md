@@ -566,3 +566,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Brutal Disciplinarian (Commissar Graves): una vez por turno, al inicio de cualquier fase, unidad ASTRA MILITARUM INFANTRY multimodelo en battle-shock a ≤24" y visible: se destruye un modelo (el último vivo) y deja el battle-shock. Limitación: el modelo destruido lo elige el motor (el último), no el jugador.
 - Hamadrya's Knowledge (Huron Blackheart): una vez por ronda, si enemigo termina movimiento Normal/Advance/Fall Back a ≤8" y la unidad no está trabada, movimiento Normal de D3+3" (popup).
 - Test abil_da: instalación y efecto de Architect of Ruin; los otros dos sin test de efecto.
+
+## Lote DB (habilidades 'unparsed')
+- effects.js: regla «ataques tienen [A] y [B]» (No Foe Shall Stand).
+- unitabil.js: ataques condicionados por palabra clave del objetivo (Airborne Predator: FLY +1 impactar; Monocular Targeting Helms: MONSTER/VEHICLE [IGNORES COVER]; Broad-spectrum Targeting Augurs: [SUSTAINED HITS 1] excluyendo MONSTER/VEHICLE; filtrado por nombre de arma) y Slayer of Tyrants (+1 herir en melé si T objetivo > T propia).
+- Test abil_db (instalación + efecto presente). Limitación: sin test de combate directo.
+- Fallos previos no relacionados (también en el repo antes del lote): lote58, 63, 64, 69, 70 — pendientes de revisar.
