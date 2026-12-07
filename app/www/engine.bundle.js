@@ -3677,6 +3677,50 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, when this unit has shot, select one enemy unit \(excluding monster\/vehicle units\) hit by those attacks\. that enemy unit makes a battle-shock roll, with -1 to that battle-shock roll\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length && !U.unitKeywords(t2).has("MONSTER") && !U.unitKeywords(t2).has("VEHICLE"));
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            await g.notify(`${a.name}: ${t.name} debe hacer un test de battle-shock con -1.`, u.owner);
+            const r = U.battleShockRoll(t, g.dice, -1);
+            await g.notify(`${a.name}: ${t.name} \u2192 ${r.roll} ${r.success ? "supera el test" : "falla: queda en battle-shock"}.`, u.owner);
+            if (!r.success) {
+              t.battleShocked = true;
+              await g.trigger("battleShockFailed", t);
+            }
+          });
+          return true;
+        }
+        if (/^at the start of the fight phase, if this model's unit is below its starting strength, until the end of the phase, models in that unit have the fights first ability\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfFight", async (g) => {
+            if (!s.unit || !U.alive(s.unit).length || s.unit.location !== "battlefield" || !U.alive(u).length || !U.strengthState(s.unit).belowStart) return;
+            const eff = { ops: [{ k: "unit.abil", abil: "FIGHTS FIRST" }], target: s.unit, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${s.unit.name} est\xE1 por debajo de su Starting Strength y tiene Fights First hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^in your shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks\. until the end of the turn, each time a friendly aeldari model makes an attack that targets that unit, an unmodified hit roll of 5\+ scores a critical hit\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length);
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            for (const f of g.units) {
+              if (f.owner !== u.owner || f.location !== "battlefield" || !U.alive(f).length || !U.unitKeywords(f).has("AELDARI")) continue;
+              const eff = { ops: [{ k: "atk.crit", scope: "all", what: "hit", n: 5, cond: { fn: (g2, att, model, tgt) => tgt === t } }], target: f, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn };
+              (g.activeEffects ||= []).push(eff);
+              E2.applyOps(g, eff);
+            }
+            await g.notify(`${a.name}: los AELDARI de tu ej\xE9rcito impactan cr\xEDtico con 5+ contra ${t.name} hasta el final del turno.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

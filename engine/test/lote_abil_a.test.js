@@ -703,3 +703,12 @@ for(const ab of ['Fury of the Void','Hallucinogen'])if(!g.unitAbilReport.install
 g.active=0;k.flags.hitWeps=new Map([[t,new Set(['Dread of the Deep Void'])]]);await g.trigger('afterShooting',k);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Fury of the Void'))throw new Error('abil_ck sin riven');
 g.active=1;s.owner=0;await g.trigger('startOfShooting');if(!(g.activeEffects||[]).some(e=>e.stratagem==='Hallucinogen Grenades'))throw new Error('abil_ck sin stealth');
 console.log('abil_ck ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cl: Panicked Quarry, Empowered by Death, Whispering Web
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const q=R.makeUnit(db,find('LEYSTALKER','Panicked Quarry'),{owner:0}),s=R.makeUnit(db,find('YNNARI SUCCUBUS','Empowered by Death'),{owner:0}),l=R.makeUnit(db,find('LHYKHIS','Whispering Web'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[q,s,l,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[q,s,l,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Panicked Quarry','Empowered by Death','Whispering Web'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cl no instalada '+ab);
+g.active=0;l.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',l);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Whispering Web'))throw new Error('abil_cl Web sin efecto');
+q.flags.hitUnits=new Set([t]);let r=0;g.trigger&&await g.trigger('afterShooting',q);
+console.log('abil_cl ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -482,3 +482,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Fury of the Void (Kharseth): tras disparar, si se impactó con Dread of the Deep Void, la unidad enemiga queda riven; AELDARI del ejército +1 Fuerza contra ella hasta fin de turno (efecto por unidad aliada AELDARI presente en ese momento; unidades que lleguen después no lo reciben).
 - Hallucinogen Grenades (Starfangs): inicio de la fase de disparo del rival, una unidad AELDARI INFANTRY a 36" gana Stealth hasta fin de fase (sin exigir visibilidad desde Starfangs).
 - Test abil_ck; suite limpia.
+
+## Lote CL (habilidades 'timing')
+- Panicked Quarry (Leystalker): tras disparar, enemigo no MONSTER/VEHICLE impactado hace test de battle-shock con -1 (si falla queda en battle-shock y se dispara battleShockFailed).
+- Empowered by Death (Ynnari Succubus): inicio de Fight, si la unidad está bajo Starting Strength, Fights First hasta fin de fase.
+- Whispering Web (Lhykhis): tras disparar, contra la unidad impactada los AELDARI del ejército hacen Critical Hit con 5+ sin modificar hasta fin de turno (solo unidades presentes en ese momento).
+- Test abil_cl: instalación + efecto de Whispering Web; Panicked Quarry y Empowered by Death solo instalación (sin test de efecto).
