@@ -1023,3 +1023,6 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 ## Lote GY — Estratagemas (cola larga, 4)
 - Virtue Of Courage (ARMIGER +1 al impacto contra la unidad elegida, fase) y Reclaim Our Honour! (ADEPTUS ASTARTES +1 al impacto, toda la batalla) vía `state` + `def.atk`.
 - Pendientes que requieren modelado: IGNORES COVER contra una unidad marcada (Servo Designators, Scornful Analysis; hay `tgt._icf`), Hallowed Ground, suppressed/auspex, focus of hatred, Contract, tokens/pledges.
+
+## Lote GZ — IGNORES COVER contra unidad marcada
+- Servo Designators (MILITARUM TEMPESTUS, ataques a distancia) y Scornful Analysis (LEAGUES OF VOTANN): `state` + `def.atk abil:'IGNORES COVER'`; combat.js lo consulta al evaluar cobertura (13.08). Duración «fase» asumida; verificar contra el texto de duración de cada estratagema.
