@@ -969,3 +969,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Tesseract Vault · Powers of the C'tan: al ser seleccionado para disparar, popup (hasta dos veces) para elegir entre Antimatter Meteor / Cosmic Fire / Time's Arrow; se añaden al modelo hasta el final de la fase (se retiran en endOfPhase); sin elegir no puede usar las otras. Test abil_he.
 - Dragon Knights · Agile Reach: se reutiliza el motor `fightReach` (phase_fight): un modelo no enganchado a ≤3" de una unidad enemiga enganchada con su unidad puede apuntarla con armas cuerpo a cuerpo. Test abil_he sólo comprueba el flag (no una lucha completa). Nota: «within 3"» se mide con la misma función que fightReach (G.within).
 - Imperial Fortress Walls · Fortress: sigue sin instalarse (despliegue en contacto de todas las partes + DAMAGED −1 al impactar); pertenece al modelado de fortificaciones pendiente.
+
+## Auditoría final (lotes FQ–GQ)
+- Suite: 312 archivos de test, sin FAIL. Barrido de habilidades: unparsed 0, timing 8 (7 «section» sin texto literal + Imperial Fortress Walls).
+- engine/ y wh40k/engine/ coinciden (el repo sólo añade tests antiguos). app/www/engine.bundle.js regenerado con esbuild (engine/index.js, iife, WH40K); copia previa en /tmp/engine.bundle.bak.js; carga correctamente en un contexto vm. No se ha publicado ningún artefacto.
+- Pendientes: texto literal de las secciones (Yarrick, Abaddon, Lion, Angron, Fulgrim, Thulia); FAQ de Hero of Lion's Gate; texto limpio de Automated Defences y del DAMAGED de Vortex; modelado de fortificaciones/plataformas (Imperial Fortress Walls, Skyshield 5+); Graves en tabla OFF de Voice of Command; rol Support de Cato en muster; Will of Iron (Yarrick) a verificar.
