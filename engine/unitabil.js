@@ -4066,7 +4066,8 @@ function install(game, only) {
         { const bm = BS_AURA.exec(tn); if (bm) { installBsAura(game, u, s, bm); report.installed.push([u.name, a.name + ' (aura battle-shock)']); continue abilLoop; } }
         { const am = ENEMY_AURA.exec(tn); const ao = am && auraOps(am[3]); if (ao) { installEnemyAura(game, u, s, a, am, ao); report.installed.push([u.name, a.name + ' (aura enemiga)']); continue abilLoop; } }
         }
-        const tn = tnB;
+        const matchT = x => TIMED.map(t => [t, t[0].exec(x)]).find(y => y[1] && (!y[0][3] || y[0][3](y[1])));
+        const tn = (!matchT(tnB) && matchT(tnF)) ? tnF : tnB;
         const tm = TIMED.map(t => [t, t[0].exec(tn)]).find(x => x[1] && (!x[0][3] || x[0][3](x[1])));
         if (tm) { const fn = tm[0][2]; const ev = tm[0][1] === 'byText' ? (/command phase/i.test(tm[1][1] || '') ? 'startOfCommand' : 'endOfMovement') : tm[0][1]; const lead = s.models, isL = leader; const handler = async (g, a1, a2) => { if (ev === 'anyPhase') { await fn(g, u, s, a, tm[1]); return; } if (ev === 'afterShooting' && a1 !== u) return; const who = ev === 'afterShooting' ? u.owner : ev === 'endOfMovement' ? (a1 === 'movement' ? a2 : -1) : a1; if (ev !== 'startOfFight' && ev !== 'endOfFight' && who !== u.owner) return; if (isL && !lead.some(x => !x.destroyed && x.wounds > 0)) return; await fn(g, u, s, a, tm[1]); }; for (const e2 of (ev === 'anyPhase' ? ['startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight'] : [ev === 'endOfMovement' ? 'endOfPhase' : ev])) game.on(e2, handler); report.installed.push([u.name, a.name + ' (timed)']); continue; }
         if (SKIP.test(text.replace(/when (?:this|your) unit is selected to make an? (?:advance|fall-back) move, that [a-z-]+ move does not prevent[^.]*\./ig, ''))) { report.skipped.push([u.name, a.name, 'timing']); continue; }

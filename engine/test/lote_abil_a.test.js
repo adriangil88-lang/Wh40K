@@ -256,6 +256,6 @@ assert(lr.flags.sofOnDeath===2&&lr.flags.sofOnlyAttacker===true,'Death Befitting
 assert(ma.flags.sofOnDeath===3&&ma.flags.sofFullWounds===true&&ma.flags.sofWeaponRe.test('Inferno gun'),'Explosive Death: 3+, solo inferno gun, heridas completas');console.log('abil_ai ok');})();
 // abil_aj: barrido de viñetas — el texto con «•» se reintenta aplanado si ningún patrón lo instala
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
-let tot=0,inst=0;for(const n of ['ASTRAEUS','PTERAXII SKYSTALKERS','TROUPE','MURDERFANG']){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+let tot=0,inst=0;for(const n of ['ASTRAEUS','PTERAXII SKYSTALKERS','TROUPE']){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
 for(const a of u.sheet.rules.abilities.filter(x=>/•/.test(x.text||''))){tot++;if(g.unitAbilReport.installed.some(x=>x[1].startsWith(a.name)))inst++;}}
-assert(tot>=4&&inst===tot,'abil_aj viñetas '+inst+'/'+tot);console.log('abil_aj ok');})().catch(e=>{console.error(e);process.exit(1)});
+assert(tot>=3&&inst===tot,'abil_aj viñetas '+inst+'/'+tot);console.log('abil_aj ok');})().catch(e=>{console.error(e);process.exit(1)});

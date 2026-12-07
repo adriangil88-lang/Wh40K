@@ -14172,7 +14172,8 @@ ${rows.join("\n")}`, player);
                   }
                 }
               }
-              const tn = tnB;
+              const matchT = (x) => TIMED.map((t) => [t, t[0].exec(x)]).find((y) => y[1] && (!y[0][3] || y[0][3](y[1])));
+              const tn = !matchT(tnB) && matchT(tnF) ? tnF : tnB;
               const tm = TIMED.map((t) => [t, t[0].exec(tn)]).find((x) => x[1] && (!x[0][3] || x[0][3](x[1])));
               if (tm) {
                 const fn = tm[0][2];
