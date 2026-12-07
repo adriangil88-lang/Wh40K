@@ -931,3 +931,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GI — 'timing'
 - Regimental Attachés · Artillery Commander: al inicio de tu fase de disparo (popup) eliges unidad enemiga a 30" y visible para el modelo Master of Ordnance, no elegida antes esta fase; las armas BLAST de unidades ASTRA MILITARUM ARTILLERY amigas tienen [SUSTAINED HITS 1] contra ella hasta fin de fase. Test abil_gs (condición del efecto; el test usa el T.unitVisible falso de la línea ~742, así que la visibilidad real no se cubre aquí).
 - R'varna Battlesuit · Nova Shielding: una vez por batalla (popup) al ser objetivo de un ataque a distancia: hasta fin de fase, −1 a herir si F > R (cond S>T existente). Test abil_gt.
+
+## Lote GJ — 'timing'
+- The Twin Lance · Retro-thrusters: al final de la fase de lucha, si la unidad era elegible para luchar, popup con tres opciones (no mover / movimiento normal de hasta 6" / retirada); usa runMove del motor. Test abil_gu (runMove simulado: tipo y distancia; no valida el movimiento real).
+- HALLAZGO DE DATOS: Lion El'Jonson (Primarch of the First Legion), Commissar Yarrick (Hero of Hades Hive), Angron (Wrathful Presence), Abaddon (The Warmaster), Fulgrim, Thulia Ghuld, etc. dicen «select one of the abilities in the X section (see below)»; las habilidades de la sección NO están en la BD de datasheets (solo la cabecera). Para implementarlas hay que extraer el texto de la sección (p. ej. de las hojas de datos), no es un problema de regex. Pendiente de fuente.

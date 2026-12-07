@@ -1848,3 +1848,13 @@ g.phase='shooting'; g.active=1; const n0=(g.activeEffects||[]).length; await g.t
 const e=(g.activeEffects||[]).slice(n0).find(x=>x.target===rv&&x.ops[0].k==='def.mod'&&x.ops[0].cond==='S>T'&&x.ops[0].n===-1); if(!e) throw new Error('abil_gt sin efecto');
 const n1=(g.activeEffects||[]).length; await g.trigger('targetsSelected',en,[rv],{kind:'normal'},[]); if((g.activeEffects||[]).length!==n1) throw new Error('abil_gt se usó dos veces en la batalla');
 console.log('abil_gt ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gu: The Twin Lance · Retro-thrusters (movimiento normal de 6" o retirada al final de la fase de lucha si era elegible)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const run=async(choice,eligible)=>{ const tl=R.makeUnit(db,'THE TWIN LANCE',{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}); const g=new Game({units:[tl,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>k==='chooseAbilityOption'?choice:x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+  const calls=[]; g.runMove=async(u,p,type,spec)=>{calls.push([type,spec&&spec.maxFor?spec.maxFor():null]);}; g.phase='fight'; if(eligible) g.tf(tl).eligibleToFightThisPhase=true; await g.trigger('endOfFight',0); return calls; };
+let c=await run(1,true); if(!(c.length===1&&c[0][0]==='normal'&&c[0][1]===6)) throw new Error('abil_gu normal 6": '+JSON.stringify(c));
+c=await run(2,true); if(!(c.length===1&&c[0][0]==='fallback')) throw new Error('abil_gu fallback: '+JSON.stringify(c));
+c=await run(1,false); if(c.length) throw new Error('abil_gu movió sin haber sido elegible');
+console.log('abil_gu ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
