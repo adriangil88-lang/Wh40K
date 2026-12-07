@@ -920,3 +920,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote GF — 'timing'
 - Contorted Epitome · Horrible Fascination: al inicio de la fase de disparo del rival, un solo modelo PSYKER del ejército (control por turno) puede usarla (popup): elige unidad enemiga a 12" y visible, D6: 1 → D3 heridas mortales al PSYKER; 2-5 → −1 a impactar a esa unidad hasta fin de fase; 6 → no es elegible para disparar (flags.noShootThisPhase). Test abil_gp (las tres ramas).
+
+## Lote GG — 'timing'
+- Helbrute · Frenzy (2.ª variante, una vez por turno y unidad): tras resolver el enemigo sus ataques de lucha contra esta unidad, popup; si se usa, vuelve a ser elegible (fought=false) y fija mustFightNext + fightsFirstUntil (mismo mecanismo que Counter-offensive) para que sea la siguiente en luchar. Exige que siga enganchada. Test abil_gq.

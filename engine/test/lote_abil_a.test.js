@@ -1798,3 +1798,15 @@ let r=await run(1); if(r.ce.models.reduce((q,m)=>q+m.wounds,0)!==r.w0-2) throw n
 r=await run(3); if(!(r.g.activeEffects||[]).slice(r.n0).some(e=>e.target===r.en&&e.ops[0].n===-1)) throw new Error('abil_gp con 3 sin −1 impactar');
 r=await run(6); if(r.en.flags.noShootThisPhase!==2) throw new Error('abil_gp con 6 no impide disparar');
 console.log('abil_gp ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gq: Helbrute · Frenzy (2.ª): tras ser objetivo en la fase de lucha, puede volver a luchar y debe ser la siguiente
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const hb=R.makeUnit(db,dsl.find(x=>x.name==='HELBRUTE'&&(x.rules.abilities||[]).some(a=>/Once per turn, per unit/.test(a.text||''))),{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hb,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield');
+hb.models.forEach(m=>{m.x=10;m.y=20;}); en.models.forEach((m,i)=>{m.x=10.8;m.y=20+i*0.2;}); UA.install(g); g.phase='fight'; g.active=1; g.turn=2;
+if(!g.engaged(hb)) throw new Error('abil_gq Helbrute no enganchado en el test');
+g.pf(hb).fought=true; await g.trigger('targetsSelected',en,[hb],{kind:'fight'},[]); await g.trigger('afterFight',en);
+if(g.pf(hb).fought!==false||g.mustFightNext!==hb) throw new Error('abil_gq no reactivó a luchar');
+g.mustFightNext=null; g.pf(hb).fought=true; await g.trigger('targetsSelected',en,[hb],{kind:'fight'},[]); await g.trigger('afterFight',en); if(g.mustFightNext===hb) throw new Error('abil_gq se usó dos veces en el turno');
+console.log('abil_gq ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
