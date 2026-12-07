@@ -1008,3 +1008,6 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 - effects.js: `clampChar` + `unit.stat` acumula valor bruto (`m.rawProf`) y limita al final (modificadores +/− que se cancelan se aplican tras todos). `modifyAttack` limita S ≥ 1, AP ≤ 0, D ≥ 1.
 - Test en lote_strat_gt.test.js. Suite verde.
 - Pendiente documentado: elección de modelo del jugador en heridas mortales (attack.js `mortalWounds` síncrona, >120 llamadas).
+
+## Lote GV — Estratagemas (cola larga)
+- Hardened Killers (CSM): opciones «+1 BS armas a distancia» y «+1 A armas Rapid Fire» parseadas. Resto del backlog (~390) son mecánicas a medida (fichas, pactos, selección múltiple); se abordan por lotes.

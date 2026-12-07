@@ -42,6 +42,8 @@ add(/^(?:until the end of the (?:phase|turn),? )?add (\d) to the attacks charact
 add(/^your unit has (?:an |the )?invulnerable save of (\d)\+(?: until .*)?\.?$/i, m => [{ k: 'unit.inv', x: +m[1] }]);
 add(/^your unit has \+(\d) to charge rolls\.?$/i, m => [{ k: 'unit.chargeMod', n: +m[1] }]);
 add(/^until the start of (?:the next|your next) command phase, add (\d) to the objective control characteristic of models in your unit\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
+add(/^improve the attacks characteristic of rapid fire weapons equipped by models in (?:this|your) unit by (\d)\.?$/i, m => [{ k: 'wep.A', scope: 'ranged', has: 'RAPID FIRE', n: +m[1] }]);   // Hardened Killers (opción)
+add(/^improve the ballistic skill characteristic of ranged weapons equipped by models in (?:this|your) unit by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: +m[1] }]);
 add(/^your unit has \+(\d) OC(?: until .*)?\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
 add(/^(?:until the end of the (?:phase|turn),? )?your unit has \+(\d) OC\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
 // --- elegibilidad ---
