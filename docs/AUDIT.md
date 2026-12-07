@@ -585,3 +585,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unitabil.js: Revel in Desecration (+1 impactar si objetivo no está bajo la mitad), Glutton for Punishment (+1 impactar bajo fuerza inicial, +1 herir bajo la mitad), Savage Exaltation (melé, mismas condiciones sobre el objetivo), Harker's Hellraisers (−1 a impactar a distancia si el atacante está a más de 12").
 - effects.js: nuevo parámetro `minDistAtk` en `def.mod` (distancia mínima del modelo atacante al objetivo).
 - Test abil_de (instalación + comprobación real de Harker cerca/lejos). Limitación: Glutton/Savage/Revel solo verificadas por instalación, sin combate completo. Harker asume que su unidad ya lo lidera.
+
+## Lote DF (habilidades 'unparsed')
+- unitabil.js: Hero of the Imperium (aura dinámica: re-tirar choque de batalla a unidades ASTRA MILITARUM a 6"), Cadia Stands! (parte de re-tirada con OFFICER y objetivo en alcance; se recalcula en cada evento), Saturation Fire ([IGNORES COVER] si el objetivo está en alcance de un objetivo), Lifewards (FNP 4+ de Celestine mientras haya Geminae Superia).
+- Test abil_df (instalación + efecto/fnpDyn). Limitaciones: Cadia Stands! reescribe `flags.rrLeadership` en cada recálculo (puede pisar otra fuente de re-tirada en esa misma unidad); la segunda parte de Cadia Stands! (Benefit of Cover) sigue sin implementar; Thundercharge e Ion Aegis pendientes.

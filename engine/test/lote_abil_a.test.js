@@ -880,3 +880,13 @@ const hk=us[3];const em=en.models[0];const far={...em,x:40,y:10},near={...em,x:h
 const mk=(m)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,en,hk,{range:24,name:'x'},atk,false,m);return atk.hitMod;};
 if(mk(far)!==-1)throw new Error('abil_de Harker lejos '+mk(far));if(mk(near)!==0)throw new Error('abil_de Harker cerca '+mk(near));
 console.log('abil_de ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_df: Hero of the Imperium, Cadia Stands! (re-tirada), Saturation Fire, Lifewards
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['CIAPHAS CAIN',/Hero of the Imperium/],['CADIAN COMMAND SQUAD',/Cadia Stands/],['KNIGHT DESTRIER',/Saturation/],['SAINT CELESTINE',/Lifewards/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*30;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_df no instalada '+re);
+if(!(g.activeEffects||[]).some(e=>e.stratagem==='Saturation Fire'))throw new Error('abil_df sin efecto Saturation Fire');
+if(!us[3].flags.fnpDyn)throw new Error('abil_df sin fnpDyn Lifewards');
+console.log('abil_df ok');})().catch(e=>{console.error(e);process.exit(1)});
