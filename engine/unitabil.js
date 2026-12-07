@@ -1232,6 +1232,8 @@ function installEventAbil(game, u, s, a, tn) {
       const eff = { ops: [{ k: 'atk.abil', scope: 'melee', abil: 'DEVASTATING WOUNDS', cond: { fn: (g, att, model) => !!model && U.alive(u).some(m => /cassius/i.test(m.label || m.compName || '')) && (u.models || []).includes(model) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; }
     { const mi = /^while a friendly ([a-z' -]+?) unit is within (\d+)" of this unit, that unit has stealth\.?$/i.exec(TQ.replace(/[”“]/g, '"')); if (mi) { const kw = mi[1].toUpperCase();   // Icon of Old Caliban
       const R6 = +mi[2]; auraSync(game, u, { name: a.name, side: 'friendly', ops: [{ k: 'unit.abil', abil: 'STEALTH' }], cond: (g, f) => U.unitKeywords(f).has(kw), range: R6 }); return true; } } }
+  { const TH = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(), hm = /^this unit has \+(\d) to hazard rolls made for its ([a-z' ]+?) and ([a-z' ]+?) weapons\.?$/i.exec(TH);
+    if (hm) { u.flags = u.flags || {}; const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); u.flags.hazardWeaponMod = { n: +hm[1], re: new RegExp('^(?:' + esc(hm[2]) + '|' + esc(hm[3]) + ')', 'i') }; return true; } }   // Rites of Thermal Appeasement
   if (/^for the purposes of transport capacity, each (\d+) ([a-z' -]+?) models \(rounding up\) take up the space of 1 model\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Downtrodden (Gretchin)
     const per = +/each (\d+)/i.exec(tn)[1]; u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => Math.ceil(base / per); return true; }
   { const TW = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim();

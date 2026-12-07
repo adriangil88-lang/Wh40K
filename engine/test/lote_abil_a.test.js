@@ -1267,3 +1267,15 @@ if(c1!==1)throw new Error('abil_ep sin habilidad cuesta '+c1+' '+nm);
 if(c2!==0)throw new Error('abil_ep con habilidad cuesta '+c2+' '+nm);
 if(!strat.canTarget(g,0,a,sn)&&false)throw new Error('x');}
 console.log('abil_ep ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_eq: Rites of Thermal Appeasement (+1 a Hazard solo para Plasma Incinerator/Plasma Pistol)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),A=require('../attack'),db=R.loadDB();
+const hb=R.makeUnit(db,'HELLBLASTER SQUAD',{owner:0}),en=R.makeUnit(db,'BATTLE SISTERS SQUAD',{owner:1});
+const g=new Game({units:[hb,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+const place=(u,x,y)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=x+(i%5)*1.2;m.y=y+Math.floor(i/5)*1.2;m.onBattlefield=true;});};place(hb,10,10);place(en,10,20);
+if(!hb.flags.hazardWeaponMod||hb.flags.hazardWeaponMod.n!==1)throw new Error('abil_eq sin flag');
+if(!hb.flags.hazardWeaponMod.re.test('Plasma Incinerator - Supercharge')||hb.flags.hazardWeaponMod.re.test('Bolt Pistol'))throw new Error('abil_eq regex');
+const calls=[];const orig=A.hazardRollsA;A.hazardRollsA=async(c,u,n,mod=0)=>{calls.push({n,mod});return {rolls:[6],mortal:0};};
+hb.flags.hazardAll=true;const types=g.shootingTypes(hb);await g.shoot(hb,types[0],{});A.hazardRollsA=orig;
+if(!calls.some(c=>c.mod===1&&c.n>=1))throw new Error('abil_eq sin llamada con +1 '+JSON.stringify(calls));
+if(calls.reduce((s,c)=>s+c.n,0)<1)throw new Error('abil_eq sin hazard');
+console.log('abil_eq ok');})().catch(e=>{console.error(e);process.exit(1)});

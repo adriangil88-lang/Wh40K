@@ -744,3 +744,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EP — Veiling Smoke (Rhino), Swift Ruin (Venatari)
 - «Puedes apuntar a esta unidad con Smokescreen / Rapid Ingress sin importar otros usos esta fase; ese uso cuesta -1 PC y no impide otros usos»: la mecánica ya existía en strat.js (coste y repetición); se amplía el reconocimiento del texto (con viñetas) en unitabil.js. Test `abil_ep` (coste 1 sin habilidad, 0 con ella).
 - Limitación: el test cubre el coste; la repetición en la misma fase ya la cubre `freeRepeatAbil`.
+
+## Lote EQ — Rites of Thermal Appeasement (Hellblaster Squad)
+- Nueva mecánica de motor: `u.flags.hazardWeaponMod = {n, re}`; en `combat.js` las tiradas de Hazard de las armas que casan con `re` (Plasma Incinerator / Plasma Pistol) se hacen con +N, el resto sin modificador (dos lotes de tiradas). Test `abil_eq` con disparo real (hazardAll) y `hazardRollsA` espiado.
+- Limitación: las armas con modificador y sin él tiran en lotes separados; los mortales se aplican por lote.
