@@ -167,3 +167,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Lote U: capacidad de transporte (revisión)
 - DEVILFISH, TIDEWALL (3) y YNNARI RAIDER/VENOM: capacidad ahora cargada (apóstrofo tipográfico ’ normalizado en texto y palabras clave; en Ynnari el encabezado está en el nombre de la habilidad). Test abil_u: Devilfish 12 admite Fire Warriors y excluye BATTLESUIT; Venom 6 admite Wyches.
 - Siguen SIN capacidad por falta de texto en la ficha: MINOTAUR y VENDETTA GUNSHIP (Astra Militarum). No se inventa: pendiente de fuente literal (wahapedia 11e por curl). Tidewall Shieldline: variante «22 con Tidewall defence platform» no modelada (usa 11).
+
+### Habilidades lote V
+- Death Visions of Sanguinius (DEATH COMPANY CAPTAIN): si el modelo muere en la fase de Combate por los ataques de una unidad enemiga, al terminar esta de combatir se puede tirar D6 (+2 si estaba trabado con una unidad enemiga WARLORD; se considera también si la unidad atacante lo es): 2-3 D3 MW, 4-5 3 MW, 6+ D3+3 MW. Test abil_v comprueba que el atacante sufre heridas.
+- MINOTAUR y VENDETTA GUNSHIP (capacidad de transporte): wahapedia 11e (curl) no muestra la ficha («no cumple los criterios de selección»), por lo que no hay texto literal; no se inventa. Siguen sin capacidad.

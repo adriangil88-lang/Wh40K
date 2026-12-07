@@ -922,6 +922,15 @@ function installEventAbil(game, u, s, a, tn) {
         const opts = g.units.filter(f => f.owner === u.owner && f !== u && f.location === 'battlefield' && U.alive(f).length && U.alive(f).length <= 6 && U.unitKeywords(f).has('HARLEQUINS') && U.unitKeywords(f).has('INFANTRY') && !g.engagedWith(f).length && g.canEmbark(f, u, { dist: 6, ignoreSetUp: true })); if (!opts.length) return;
         const c = await g.ask('selectFriendlyUnit', u.owner, { units: opts, reason: a.name, optional: true }, () => opts[0]); if (!c || !opts.includes(c)) return;
         await g.notify(`${a.name}: ${c.name} embarca en ${u.name}.`, u.owner); await g.embark(c, u); }); return true; } }
+  if (/^in the fight phase, when an enemy unit has fought, if this model was destroyed by those attacks, you can use this ability\. if you do, roll one d6, with \+2 to that roll if this model was engaged with an enemy warlord unit:[\s•\-]*on a 2-3, that enemy unit suffers d3 mortal wounds\.[\s•\-]*on a 4-5, that enemy unit suffers 3 mortal wounds\.[\s•\-]*on a 6\+, that enemy unit suffers d3\+3 mortal wounds\.?$/i.test(tn.replace(/\s+/g, ' '))) {   // Death Visions of Sanguinius
+    const isWl = x => U.alive(x).some(y => y.warlord || (y.keywords || []).includes('WARLORD')) || !!x.warlord || U.unitHas(x, 'WARLORD'); let died = null;
+    game.on('modelDestroyed', async (g, dm) => { if (!s.models.includes(dm) || g.phase !== 'fight') return; died = { wl: g.engagedWith(u).some(e => e.owner !== u.owner && isWl(e)) }; });
+    game.on('afterFight', async (g, fu) => { if (!died || !fu || fu.owner === u.owner) return; const d0 = died; died = null;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `${a.name}: tirar 1D6 (+2 si estaba trabado con un WARLORD enemigo) contra ${fu.name}` }, () => true))) return;
+      const wl = d0.wl || isWl(fu); let r = g.dice.d6(); const tot = r + (wl ? 2 : 0); await g.notify(`${a.name}: D6 = ${r}${wl ? ' +2' : ''} = ${tot}.`, u.owner);
+      if (tot < 2) return; const n = tot >= 6 ? g.dice.expr('D3') + 3 : tot >= 4 ? 3 : g.dice.expr('D3');
+      await g.notify(`${a.name}: ${fu.name} sufre ${n} herida(s) mortal(es).`, u.owner); A0.mortalWounds(g.ctx(), fu, n); await g.flushDestroyed(); });
+    return true; }
   { const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, ' ');
     if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {   // Mount Up!
       game.on('endOfMovement', async (g, who) => { if (who === u.owner || !U.alive(u).length || u.location !== 'battlefield' || (u.embarked || []).length) return;

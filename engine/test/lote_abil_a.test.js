@@ -147,3 +147,13 @@ const df=R.makeUnit(db,'DEVILFISH',{owner:0}).capacity;assert(df&&df.n===12,'Dev
 assert(df.allow(R.makeUnit(db,'STRIKE TEAM',{owner:0})),'Devilfish admite Fire Warriors');assert(!df.allow(R.makeUnit(db,'BROADSIDE BATTLESUITS',{owner:0})),'Devilfish excluye BATTLESUIT');
 const tw=R.makeUnit(db,'TIDEWALL DRONEPORT',{owner:0}).capacity;assert(tw&&tw.n===11,'Tidewall 11');
 const yv=R.makeUnit(db,'YNNARI VENOM',{owner:0}).capacity;assert(yv&&yv.n===6&&yv.allow(R.makeUnit(db,'YNNARI WYCHES',{owner:0})),'Venom 6 y admite Wyches');console.log('abil_u ok');})();
+// lote V: Death Visions of Sanguinius
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'DEATH COMPANY CAPTAIN',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*1.2+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);g.phase='fight';
+const m=u.models[0];m.wounds=0;m.destroyed=true;await g.trigger('modelDestroyed',m);
+const b=en.models.reduce((s,x)=>s+x.wounds,0);let ok=false;for(let i=0;i<12&&!ok;i++){
+  if(i>0){const m2=u.models[0];await g.trigger('modelDestroyed',m2);} await g.trigger('afterFight',en);
+  ok=en.models.reduce((s,x)=>s+x.wounds,0)<b||en.models.some(x=>x.destroyed);}
+assert(ok,'Death Visions: el atacante sufre heridas mortales');console.log('abil_v ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
