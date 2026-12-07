@@ -991,3 +991,12 @@ if(mk(ms,en,false).skill!==4)throw new Error('abil_dp Mindlock sin líder');
 ms.models[0].keywords.push('TECH-PRIEST ENGINSEER');ms.models[0].keywords.push('MUNITORUM SERVITOR');ms.models.forEach(m=>{if(!m.keywords.includes('MUNITORUM SERVITOR'))m.keywords.push('MUNITORUM SERVITOR');});
 const sk=mk(ms,en,false).skill;if(sk!==3)throw new Error('abil_dp Mindlock con líder skill='+sk);
 console.log('abil_dp ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dq: Science Guild Support (Lone Operative dinámico) y Prophet of Destruction (efecto tras destruir)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const ar=R.makeUnit(db,find('ARKANYST EVALUATOR',/Guild/),{owner:0}),inf=R.makeUnit(db,list.find(x=>x.name==='BEREHK STORNBRÖW'),{owner:0}),nk=R.makeUnit(db,find('NEKROSOR AMMENTAR',/Prophet/),{owner:0}),hx=R.makeUnit(db,list.find(x=>x.name==='HEXMARK DESTROYER'),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const us=[ar,inf,nk,hx,en];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+if(!ar.models.every(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_dq Guild Support cerca sin Lone Operative');
+inf.models.forEach(m=>{m.x=50;m.y=40;});await g.trigger('unitMoved',inf);if(ar.models.some(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_dq Lone Operative persiste lejos');
+g.curAttacker=nk;await g.trigger('unitDestroyed',en);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Prophet of Destruction'&&e.target===hx&&e.ops[0].what==='wound'))throw new Error('abil_dq Prophet sin efecto');
+console.log('abil_dq ok');})().catch(e=>{console.error(e);process.exit(1)});

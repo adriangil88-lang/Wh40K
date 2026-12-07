@@ -1101,6 +1101,21 @@ function installEventAbil(game, u, s, a, tn) {
       const lk = q1[1].toUpperCase(), sk = q1[2].toUpperCase(); const isServ = m => (m.keywords || []).includes(sk) || new RegExp(sk, 'i').test(String(m.compName || m.label || m.name || m.kind || ''));
       const led = () => U.alive(u).some(m => (m.keywords || []).includes(lk) || new RegExp(lk.replace(/-/g, '[- ]'), 'i').test(String(m.compName || m.label || m.name || m.kind || '')));
       return mk1([{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1, cond: { fn: (g2, att, model) => ms1.has(model) && isServ(model) && led() } }, { k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1, cond: { fn: (g2, att, model) => ms1.has(model) && isServ(model) && led() } }]); } }
+  { const T0 = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(); let q0; const G0 = require('./geom');
+    const covers0 = (f, phrase) => { let rem = ' ' + phrase.toUpperCase() + ' '; for (const k of [...U.unitKeywords(f)].sort((p1, p2) => p2.length - p1.length)) rem = rem.split(' ' + k + ' ').join('  '); return rem.trim() === ''; };
+    const lone = (test) => { const refresh = async () => { const inR = u.location === 'battlefield' && U.alive(u).length && test(); for (const m of u.models) { const has = m.keywords.includes('LONE OPERATIVE'); if (inR && !has) { m.keywords.push('LONE OPERATIVE'); m._loneAura = true; } else if (!inR && m._loneAura) { m.keywords = m.keywords.filter(k => k !== 'LONE OPERATIVE'); m._loneAura = false; } } };
+      for (const ev of ['startOfBattle', 'unitMoved', 'modelDestroyed', 'unitDestroyed', 'unitSetUp', 'startOfTurn', 'endOfMovement']) game.on(ev, refresh); return true; };
+    const near0 = (o, d) => o.location === 'battlefield' && U.alive(o).some(om => U.alive(u).some(um => G0.hdist(um, om) <= d + 1e-9));
+    if ((q0 = /^while this model is within (\d)" of one or more other friendly ([a-z ]+?) units \(excluding units with the lone operative ability\), this model has the lone operative ability\.?$/i.exec(T0)))   // Science Guild Support
+      return lone(() => game.units.some(o => o !== u && o.owner === u.owner && covers0(o, q0[2]) && !U.unitHas(o, 'LONE OPERATIVE') && near0(o, +q0[1])));
+    if ((q0 = /^while this unit is within (\d)" of one or more friendly ([a-z ]+?) or ([a-z ]+?) units, if this unit is not an attached unit, it has the lone operative ability\.?$/i.exec(T0)))   // Brôkhyr Guild Support
+      return lone(() => !u.attached && game.units.some(o => o !== u && o.owner === u.owner && (covers0(o, q0[2]) || covers0(o, q0[3])) && near0(o, +q0[1])));
+    if (/^each time this model destroys an enemy unit, select one other friendly destroyer cult unit within 9" of it\. until the end of the phase, each time a model in that unit makes an attack, re-roll a wound roll of 1\.?$/i.test(T0)) {   // Prophet of Destruction
+      game.on('unitDestroyed', async (g, dead) => { if (g.curAttacker !== u || !dead || dead.owner === u.owner || !U.alive(u).length) return;
+        const c = g.units.filter(o => o !== u && o.owner === u.owner && o.location === 'battlefield' && U.alive(o).length && covers0(o, 'DESTROYER CULT') && near0(o, 9)); if (!c.length) return;
+        const pick = c.length === 1 ? c[0] : await g.ask('selectFriendlyUnit', u.owner, { units: c, reason: a.name }, () => c[0]); const t = c.includes(pick) ? pick : c[0];
+        const eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }], target: t, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+        await g.notify(`${a.name}: ${t.name} puede repetir tiradas de herir de 1 hasta el final de la fase.`, u.owner); }); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

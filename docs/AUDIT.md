@@ -634,3 +634,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DP (habilidades 'unparsed')
 - unitabil.js: Ancient Conquest (Carnodon: repetir impactar 1 y herir 1 contra enemigo en la zona de despliegue del rival, vía `unitWithin`/`areaPred('zone', rival)`) y Mindlock (Servitors/Munitorum Servitors: +1 BS/WS de modelos SERVITOR mientras un TECHMARINE/ENGINSEER dirija la unidad).
 - Test abil_dp con efectos reales (zona simulada con stubs; Mindlock con y sin líder inyectado). Limitaciones: Ancient Conquest no probado con una zona de despliegue real del escenario; Mindlock reconoce modelos por palabra clave/nombre.
+
+## Lote DQ (habilidades 'unparsed')
+- unitabil.js: Science Guild Support y Brôkhyr Guild Support (Lone Operative dinámico según unidades amigas de Votann cercanas; Brôkhyr solo si no es unidad adjunta) y Prophet of Destruction (tras destruir un enemigo, una unidad DESTROYER CULT amiga a 9" repite herir 1 hasta fin de fase; elección vía `selectFriendlyUnit` si hay varias).
+- Test abil_dq con efectos reales (Lone Operative aparece/desaparece al mover; efecto de Prophet). Limitación: Brôkhyr no probado (solo instalación); Prophet depende de `game.curAttacker` en el momento de `unitDestroyed`.
