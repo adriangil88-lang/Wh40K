@@ -593,3 +593,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DG (habilidades 'unparsed')
 - unitabil.js: Ion Aegis (aura dinámica: ARMIGER a 6" con Benefit of Cover) y Cadia Stands! parte de cobertura (OFFICER + objetivo controlado en alcance; recalculada por eventos). Cadia Stands! tiene dos fichas con el mismo nombre (una re-tirada, otra cobertura): ambas instalan.
 - Test abil_dg (instalación). Limitaciones: sin test de combate de cobertura; la cobertura se concede por unidad entera (no por ataque concreto) y solo contra ataques a distancia en la práctica del motor (flag benefitCover).
+
+## Lote DH (habilidades 'unparsed')
+- unitabil.js: Daemon Lord of Slaanesh / Tzeentch para todas las variantes de legión (Legions of Excess, Scintillating Legions, Legiones Daemonica): aura dinámica a 6" con +1 AP en melé o +1 S a distancia, emparejando la frase de palabra clave contra las palabras clave de la unidad (incluidas las de facción).
+- Test abil_dh (instalación). Limitaciones: sin test de combate; las variantes de otras legiones (p. ej. otras siguen el mismo patrón) se instalan por regex, no verificadas una a una.

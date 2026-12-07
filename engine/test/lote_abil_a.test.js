@@ -900,3 +900,13 @@ if(!g.unitAbilReport.installed.some(x=>/Cadia Stands/.test(x[1])))throw new Erro
 if(!g.unitAbilReport.installed.some(x=>/Ion Aegis/.test(x[1])))throw new Error('abil_dg Ion Aegis no instalada');
 await g.trigger('startOfBattle');
 console.log('abil_dg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dh: Daemon Lord of Slaanesh / Tzeentch por variante de legión (auras)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const fk=(x,re)=>(x.faction_keywords||[]).some(k=>re.test(k));
+const ks=list.find(x=>x.name==='KEEPER OF SECRETS'&&fk(x,/Excess/i)),lc=list.find(x=>x.name==='LORD OF CHANGE'&&fk(x,/Scintillating/i));
+const dn=list.find(x=>x.name==='DAEMONETTES'&&fk(x,/Excess/i)),ph=list.find(x=>x.name==='PINK HORRORS'&&fk(x,/Scintillating/i));
+const us=[ks,lc,dn,ph].map(d=>R.makeUnit(db,d,{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>/Daemon Lord of Slaanesh/.test(x[1]))||!g.unitAbilReport.installed.some(x=>/Daemon Lord of Tzeentch/.test(x[1])))throw new Error('abil_dh no instaladas');
+await g.trigger('startOfBattle');
+console.log('abil_dh ok');})().catch(e=>{console.error(e);process.exit(1)});
