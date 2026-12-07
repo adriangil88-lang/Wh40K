@@ -363,6 +363,9 @@ function installEventAbil(game, u, s, a, tn) {
     const eff = { ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, cond: { charged: true } }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, cond: { charged: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
   }
+  if (/^being engaged\/battle-shocked does not prevent this unit from being eligible to start an action\. when this unit starts an action, that action does not prevent this unit from being eligible to shoot\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Tactical Mainstay (Intercessor Squad)
+    u.flags.actionWhileEngaged = true; u.flags.actionWhileShocked = true; u.flags.shootAfterAction = true; return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

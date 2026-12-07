@@ -319,3 +319,10 @@ let [u,g]=mk('BLADE CHAMPION');assert(u.flags.advReroll&&u.flags.rrCharge,'abil_
 [u,g]=mk('CUSTODIAN GUARD SODALITY');let e=(g.activeEffects||[]).find(x=>x.stratagem==='Impenetrable Defence');assert(e&&e.ops[0].cond.objEither,'abil_aq Impenetrable');
 [u,g]=mk('WARBIKERS');e=(g.activeEffects||[]).find(x=>x.stratagem==='High-speed Carnage');assert(e&&e.ops.length===2&&e.ops.every(o=>o.cond.charged),'abil_aq Warbikers');
 console.log('abil_aq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ar: Tactical Mainstay (Intercessor Squad) — acciones estando trabado/en battle-shock y sin perder el disparo
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert(u.flags.actionWhileEngaged&&u.flags.actionWhileShocked&&u.flags.shootAfterAction,'abil_ar flags');
+u.battleShocked=true;assert(g.canStartAction(u,{name:'X'}),'abil_ar acción en battle-shock');
+await g.startAction(u,{name:'X'},0);assert(!g.tf(u).noShootAction,'abil_ar sigue pudiendo disparar');
+console.log('abil_ar ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -251,3 +251,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Impenetrable Defence (Custodian Guard Sodality): [Sustained Hits 1] contra no-MONSTER/VEHICLE si la unidad o el objetivo están a alcance de un objetivo (`objEither`).
 - High-speed Carnage (Warbikers): tras cargar, melé +1 S y +1 D.
 - Test abil_aq: instalación y condiciones. Mobile Hunter (Pallas) ya se instalaba por el patrón de Purgation Run.
+
+## Lote AR — Tactical Mainstay; Veiling Smoke / Swift Ruin verificadas
+- Tactical Mainstay (Intercessor Squad): activa `actionWhileEngaged`, `actionWhileShocked` y `shootAfterAction` (flags que ya consumía `canStartAction`/`startAction`).
+- Veiling Smoke (Rhino) y Swift Ruin (Venatari): no necesitan instalador; `strat.js` ya resuelve «You can target this unit with the X stratagem, regardless of any other uses… That use is -1 CP» leyendo el texto de la ficha (comprobado con regex sobre el texto aplanado). No hay test de coste real con estratagema.
