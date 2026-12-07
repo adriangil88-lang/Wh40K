@@ -1129,3 +1129,11 @@ us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*0.5
 const jm=jk.models[0];const oc0=U.ocOf(jm);if(oc0!==0)throw new Error('abil_ed OC sin líder '+oc0);
 g.attachUnits(bg,iq,'leader');g.attachUnits(bg,jk,'leader');await g.trigger('unitMoved',bg);
 const oc1=U.ocOf(jm);if(oc1!==1)throw new Error('abil_ed OC con Inquisitor '+oc1);console.log('abil_ed ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ee: Downtrodden (Gretchin ocupan la mitad de hueco de transporte, redondeando hacia arriba)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tk=R.makeUnit(db,'TRUKK',{owner:0}),gr=R.makeUnit(db,'GRETCHIN',{owner:0,count:20});
+if(gr.models.length<20)throw new Error('abil_ee tamaño '+gr.models.length);
+const g=new Game({units:[tk,gr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+[tk,gr].forEach(x=>{x.location='battlefield';});tk.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});gr.models.forEach((m,j)=>{m.x=11+(j%5)*0.1;m.y=10+Math.floor(j/5)*0.1;m.onBattlefield=true;});
+const before=g.canEmbark(gr,tk);UA.install(g);const after=g.canEmbark(gr,tk);
+if(before)throw new Error('abil_ee sin habilidad cabía');if(!after)throw new Error('abil_ee con Downtrodden no cabe');console.log('abil_ee ok');})().catch(e=>{console.error(e);process.exit(1)});

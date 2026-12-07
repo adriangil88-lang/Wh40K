@@ -1217,6 +1217,8 @@ function installEventAbil(game, u, s, a, tn) {
       const ocv = +/is (\d+)\.?$/i.exec(TJ)[1];
       for (const mo of s.models) { mo.mods = mo.mods || {}; mo.mods.ocBonusFn = m => { const hu = game.units.find(y => y.models && y.models.includes(m)) || u; const led = (hu.components || []).some(c => c.role === 'leader' && c.unit !== u && U.unitKeywords(c.unit).has('INQUISITOR')); return led ? (ocv - m.prof.OC) : 0; }; }
       return true; } }
+  if (/^for the purposes of transport capacity, each (\d+) ([a-z' -]+?) models \(rounding up\) take up the space of 1 model\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Downtrodden (Gretchin)
+    const per = +/each (\d+)/i.exec(tn)[1]; u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => Math.ceil(base / per); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

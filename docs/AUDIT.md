@@ -693,3 +693,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unit.js: `ocOf` admite `m.mods.ocBonusFn(m)` (bonus de OC por modelo, útil cuando la unidad se fusiona con un líder).
 - unitabil.js: A Weaponsmith, Not a Warlord (Jokaero Weaponsmith): OC 1 mientras un INQUISITOR lidere su unidad. armyrules.js: la selección automática de WARLORD excluye modelos con «cannot be selected to be your WARLORD».
 - Test abil_ed (OC 0 sin líder, 1 tras adjuntar Inquisitor + Jokaero a Inquisitorial Agents). Limitación: la validación de muster (lista de ejército) no comprueba aún la restricción de Warlord para esta ficha.
+
+## Lote EE (habilidades 'unparsed')
+- phase_adv.js: `slotsOf` admite `unit.flags.transportSlotsFn(unit, base)` (modifica el espacio que ocupa una unidad en un transporte).
+- unitabil.js: Downtrodden (Gretchin): cada 2 modelos (redondeando hacia arriba) ocupan 1 hueco.
+- Test abil_ee (20 Gretchin no caben en un Trukk de 12 sin la habilidad; con ella ocupan 10 y sí embarcan). Limitación: si la unidad Gretchin incluyera modelos que no fueran Gretchin (Runtherd) se contarían como Gretchin; en esta edición la ficha tiene solo Gretchin.

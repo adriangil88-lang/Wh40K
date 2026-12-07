@@ -38,7 +38,7 @@ async function setUp(g, u, p, kind, o) {
   return false;
 }
 // ===== 18 Transportes =====
-const slotsOf = (t, u) => (t.capacity && t.capacity.slots) ? t.capacity.slots(u) : U.alive(u).length;   // modelos grandes ocupan varios huecos
+const slotsOf = (t, u) => { const base = (t.capacity && t.capacity.slots) ? t.capacity.slots(u) : U.alive(u).length; return u.flags && u.flags.transportSlotsFn ? u.flags.transportSlotsFn(u, base) : base; };   // modelos grandes ocupan varios huecos
 const capUsed = t => (t.embarked || []).reduce((s, u) => s + slotsOf(t, u), 0);
 P.transportOf = u => u.embarkedIn || null;
 P.canEmbark = function (u, t, o = {}) {
