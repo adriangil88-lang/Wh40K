@@ -928,3 +928,18 @@ const us=[df,hb,near];const g=new Game({units:us,scenario:{areas:[],objectives:[
 await g.trigger('darkPactMade',df);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Daemonforge'&&e.target===df&&e.ops.some(o=>o.k==='atk.rr'&&o.what==='wound'&&o.v===1)))throw new Error('abil_dk Daemonforge sin efecto');
 near.flags.pactMade='1:shooting';await g.trigger('darkPactMade',near);if(near.flags.darkPactBoth!=='1:shooting'||near.flags.darkPactBothAll!=='1:shooting')throw new Error('abil_dk Dark Ascension sin flag');
 console.log('abil_dk ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dl: P'tarix's Sorcerous Syphon (-1 herir ataque Psychic enemigo a 12"), Gift of Contagion (SUSTAINED HITS 1 vs Afflicted), Gift of Poxes (+3" Contagion)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const sy=R.makeUnit(db,find('THE BLUE SCRIBES',/Syphon/),{owner:0}),gc=R.makeUnit(db,find('MALIGNANT PLAGUECASTER',/Gift of Contagion/),{owner:0}),gp=R.makeUnit(db,find('LORD OF POXES',/Gift of Poxes/),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const us=[sy,gc,gp,en];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('startOfBattle');
+const psy={range:24,name:'bolt',abilities:['PSYCHIC'],keywords:['PSYCHIC']},plain={range:24,name:'gun',abilities:[]};
+const W=require('../weapons');const isPsy=W.has(psy,'PSYCHIC').length>0;
+const mk=(att,tgt,w)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,w,atk,false,att.models[0]);return atk;};
+if(isPsy&&mk(en,sy,psy).woundMod!==-1)throw new Error('abil_dl Syphon no resta con Psychic: '+mk(en,sy,psy).woundMod);
+if(mk(en,sy,plain).woundMod!==0)throw new Error('abil_dl Syphon resta sin Psychic');
+g.players[0].nurgle={applied:new Set([en])};if(!(mk(gc,en,plain).sustained>=1))throw new Error('abil_dl Contagion sin sustained vs Afflicted');
+g.players[0].nurgle={applied:new Set()};if(mk(gc,en,plain).sustained)throw new Error('abil_dl Contagion sustained sin Afflicted');
+if(gp.flags.contagionBonus!==3)throw new Error('abil_dl Poxes sin bono');
+console.log('abil_dl ok',isPsy);})().catch(e=>{console.error(e);process.exit(1)});

@@ -611,3 +611,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unitabil.js: Daemonforge (tras Dark Pact, repetir herir 1 hasta fin de fase; efecto real comprobado) y Dark Ascension (Helbrute: unidad HERETIC ASTARTES a 6° que hace Dark Pact gana ambas habilidades del pacto).
 - armyrules.js: Dark Pact con `darkPactBothAll` concede las dos habilidades a TODAS las armas (antes «Ruination's Bounty» solo a distancia; ese caso sigue siendo solo a distancia).
 - Test abil_dk (efectos reales vía evento darkPactMade). Limitación: sin test de la tirada completa del Dark Pact en la fase de disparo.
+
+## Lote DL (habilidades 'unparsed')
+- unitabil.js: P'tarix's Sorcerous Syphon (aura enemiga a 12": −1 a herir en ataques Psychic; nueva regla en `auraOps`), Gift of Contagion (+[SUSTAINED HITS 1] contra unidad Afflicted, consultando el estado de Nurgle's Gift) y Gift of Poxes (+3" al Contagion Range vía `flags.contagionBonus`).
+- Test abil_dl con efecto real (modifyAttack con y sin arma Psychic; con y sin Afflicted; bono de Contagion).
+- Pendiente: Discordant Disruption (HAZARDOUS sobre armas Psychic enemigas; necesita saber cómo el motor resuelve Hazardous), Lethal Ichor, Ram Jets, Forwards for Blood!.

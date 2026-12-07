@@ -217,6 +217,7 @@ function auraOps(body) {
   for (const c of b.split(/,? and (?=subtract|worsen)/i)) {
     if ((x = /^subtract (\d+) from the (move|objective control|leadership) characteristic$/i.exec(c.trim()))) ops.push({ k: 'unit.stat', stat: /move/i.test(x[2]) ? 'M' : /objective/i.test(x[2]) ? 'OC' : 'Ld', n: /leadership/i.test(x[2]) ? +x[1] : -x[1] });
     else if ((x = /^worsen the leadership characteristic(?: of models in that unit)? by (\d+)$/i.exec(c.trim()))) ops.push({ k: 'unit.stat', stat: 'Ld', n: +x[1] });
+    else if (/^each time a model in (?:that|your) unit makes a \[? ?psychic ?\]? attack, subtract 1 from the wound roll$/i.test(c.trim())) ops.push({ k: 'atk.mod', scope: 'all', stat: 'to wound', n: -1, cond: { fn: (g, att, model, tgt, w) => !!w && require('./weapons').has(w, 'PSYCHIC').length > 0 } });   // P'tarix's Sorcerous Syphon
     else return null;
   }
   return ops.length ? ops : null;
@@ -1048,6 +1049,10 @@ function installEventAbil(game, u, s, a, tn) {
   if (/^while a friendly heretic astartes unit is within 6" of this model, each time that unit makes a dark pact, until the end of the phase, weapons equipped by models in that unit gain both abilities conferred by that pact \(instead of only one\)\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim())) {   // Dark Ascension (Helbrute)
     const G6 = require('./geom'); game.on('darkPactMade', async (g, pu) => { if (pu.owner !== u.owner || !U.alive(u).length || u.location !== 'battlefield' || !U.unitKeywords(pu).has('HERETIC ASTARTES')) return;
       if (!U.alive(u).some(um => U.alive(pu).some(pm => G6.hdist(um, pm) <= 6 + 1e-9))) return; pu.flags.darkPactBoth = pu.flags.pactMade; pu.flags.darkPactBothAll = pu.flags.pactMade; await g.notify(`${a.name}: las armas de ${pu.name} ganarán las dos habilidades del Dark Pact.`, u.owner); }); return true; }
+  { const T5 = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(); const mk5 = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    if (/^while this model is leading a unit, each time a model in that unit makes an attack that targets a unit that is afflicted, that attack has the \[sustained hits 1\] ability\.?$/i.test(T5) || /^each time a model in (?:your|that) unit makes an attack that targets a unit that is afflicted, that attack has the \[sustained hits 1\] ability\.?$/i.test(T5)) {   // Gift of Contagion
+      const ms5 = new Set(s.models); return mk5([{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (g2, att, model, tgt) => { if (!ms5.has(model) || !tgt) return false; const st = g2.players[u.owner] && g2.players[u.owner].nurgle; return !!(st && st.applied && st.applied.has(tgt)); } } }]); }
+    if (/^add 3" to the range of this model's contagion range\.?$/i.test(T5)) { u.flags.contagionBonus = (u.flags.contagionBonus || 0) + 3; for (const m of s.models) { m.unit = m.unit || u; } return true; } }   // Gift of Poxes
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
