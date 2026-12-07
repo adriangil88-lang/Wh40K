@@ -395,3 +395,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Runnin' wiv da Herd (Painboss): mientras acompaña a una unidad MOUNTED (Squighog Boyz), el modelo pierde INFANTRY, gana MOBILE y MOUNTED y +4" M; al separarse o morir la escolta se restaura. Se sincroniza al inicio de batalla/ronda/turno/Mando/Movimiento.
 - Limitación: la palabra clave se cambia en la ficha de la unidad del Painboss (s.unit.keywords) y en sus modelos; si el motor combina las palabras clave de otra forma al formar la unidad unida, solo el cálculo por modelo/unidad del Painboss refleja el cambio.
 - Test abil_bt: sin unir no cambia M; unido a Squighog Boyz gana +4 M, pierde INFANTRY y gana MOUNTED; separado se restaura. Suite completa sin fallos.
+
+## Lote BU
+- Aetherstride (Daemon Prince of Tzeentch con alas): en tu fase de Movimiento, al colocarse con Deep Strike puede elegir (popup) colocarse a más de 6" horizontal de los enemigos (misma ruta que Meteoric Descent: awayDist 6 en ingressMove), no puede declarar carga ese turno (noCharge) y su arma Dark Blessing tiene [SUSTAINED HITS D3] hasta el final del turno.
+- Corrección de patrón: el texto original dice "If it does:" (no "if you do").
+- Test abil_bu: el evento beforeIngress deja awayDist 6 y noCharge, y crea el efecto Sustained Hits D3; no ejecuta la colocación real en el mapa. Suite completa sin fallos.

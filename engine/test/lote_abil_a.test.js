@@ -550,3 +550,11 @@ if(mt){const bg=R.makeUnit(db,mt,{owner:0});bg.location='battlefield';bg.models.
 if(u.models[0].prof.M!==M0+4)throw new Error('abil_bt sin +4 M '+u.models[0].prof.M);if(require('../unit').unitKeywords(u).has('INFANTRY'))throw new Error('abil_bt sigue INFANTRY');if(!require('../unit').unitKeywords(u).has('MOUNTED'))throw new Error('abil_bt sin MOUNTED');
 u.components=[];await g.trigger('startOfTurn',0);if(u.models[0].prof.M!==M0)throw new Error('abil_bt no restaura M');}else console.log('abil_bt: sin unidad MOUNTED ORKS en la base');
 console.log('abil_bt ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bu: Aetherstride modifica las opciones de ingress (6", sin carga) y da Sustained Hits D3 a Dark Blessing
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='DAEMON PRINCE OF TZEENTCH WITH WINGS')[0];const u=R.makeUnit(db,d,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:dd();u.location='reserves';u.models.forEach(m=>{m.keywords=(m.keywords||[]).concat('DEEP STRIKE')});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Aetherstride')))throw new Error('abil_bu no instalada');
+const opts={};g.active=0;g.phase='movement';await g.trigger('beforeIngress',u,0,opts);
+if(opts.awayDist!==6||!opts.noCharge)throw new Error('abil_bu opts '+JSON.stringify(opts));
+if(!(g.activeEffects||[]).some(e=>e.ops[0].abil==='SUSTAINED HITS D3'))throw new Error('abil_bu sin efecto');
+console.log('abil_bu ok');})().catch(e=>{console.error(e);process.exit(1)});

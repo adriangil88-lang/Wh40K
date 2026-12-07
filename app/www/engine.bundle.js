@@ -3049,6 +3049,21 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your movement phase, when this model is set up on the battlefield using the deep strike ability, it can perform an aetherstride\. if it does: it can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units\. until the end of the turn, its dark blessing has the \[sustained hits d3\] ability\. until the end of the turn, it is not eligible to declare a charge\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("beforeIngress", async (g, su, p, opts) => {
+            if (su !== u || g.phase !== "movement" || g.active !== u.owner || !opts || opts.awayDist != null) return;
+            if (!U.alive(u).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike || U.unitKeywords(u).has("DEEP STRIKE"))) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Aetherstride: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas; Dark Blessing con [SUSTAINED HITS D3] hasta fin de turno, pero no podr\xE1 declarar carga' }, () => false)) return;
+            opts.awayDist = 6;
+            opts.noCharge = true;
+            const ms = new Set(u.models);
+            const eff = { ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS D3", cond: { fn: (g2, att, model, tgt, w) => ms.has(model) && /dark blessing/i.test(w && w.name || "") } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${u.name} se coloca con Aetherstride (a m\xE1s de 6" de los enemigos); Dark Blessing tiene [SUSTAINED HITS D3] hasta el final del turno y no puede declarar carga.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
