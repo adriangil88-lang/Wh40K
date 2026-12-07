@@ -706,3 +706,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EG (habilidades 'unparsed')
 - unitabil.js: Fully Loaded Butchery (Hunta Rig: +2 A al arma Butcha Boyz por modelo embarcado, máx. +22; `wep.A` con `nFn`) y Raucous Occupants (Big'ed Bossbunka: suma el OC de los modelos embarcados al suyo cuando está en rango del objetivo propio, vía `m.mods.ocBonusFn`).
 - Test abil_eg (10 embarcados → +20 A; OC con 5 Boyz embarcados dentro del objetivo propio y sin bonus fuera). Limitaciones: el OC de los embarcados se toma con `ocOf` de cada uno (respeta battle-shock); no se probó con un objetivo real definido por misión.
+
+## Lote EH (habilidades 'unparsed')
+- unitabil.js: Throne of Judgement (Inquisitor Karamazov): aura de Liderazgo (aliados a ≤6" mejoran Ld en 1; enemigos a ≤6" lo empeoran en 1) con `auraGrant` + `installEnemyAura` (`unit.stat` Ld).
+- Test abil_eh (Ld efectivo del modelo: aliado -1, enemigo +1, lejano sin cambio). Limitación: se recalcula en eventos de movimiento/ronda/destrucción; el modelo de Karamazov no se beneficia (excluido el propio emisor).

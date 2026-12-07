@@ -1163,3 +1163,15 @@ bb.models.forEach(m=>{m.x=30;m.y=30;});bb.embarked=[by2];by2.location='embarked'
 const base=bb.models[0].prof.OC,oc=U.ocOf(bb.models[0]);if(oc!==(base||0)+5*(U.ocOf(by2.models[0])||0))throw new Error('abil_eg OC '+oc+' base '+base);
 bb.models.forEach(m=>{m.x=5;m.y=50;});const oc2=U.ocOf(bb.models[0]);if(oc2!==(base||0))throw new Error('abil_eg OC fuera '+oc2);
 console.log('abil_eg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_eh: Throne of Judgement (Ld aliado -1 / enemigo +1 a ≤6")
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const ka=R.makeUnit(db,'INQUISITOR KARAMAZOV',{owner:0}),fr=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),far=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const us=[ka,fr,en,far];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach(x=>{x.location='battlefield';});const put=(x,X,Y)=>x.models.forEach((m,j)=>{m.x=X+j*0.01;m.y=Y;m.onBattlefield=true;});
+put(ka,10,10);put(fr,14,10);put(en,10,15);put(far,50,30);
+const ld0=fr.models[0].prof.Ld;UA.install(g);await g.trigger('startOfBattle');await g.trigger('unitMoved',ka);
+const LD=x=>x.models[0].prof.Ld;
+if(LD(fr)!==ld0-1)throw new Error('abil_eh aliado '+LD(fr)+' vs '+(ld0-1));
+if(LD(en)!==ld0+1)throw new Error('abil_eh enemigo '+LD(en)+' vs '+(ld0+1));
+if(LD(far)!==ld0)throw new Error('abil_eh lejano '+LD(far));
+console.log('abil_eh ok');})().catch(e=>{console.error(e);process.exit(1)});
