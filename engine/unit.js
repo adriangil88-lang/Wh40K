@@ -50,7 +50,7 @@ function battleShockRoll(u, dice, extra = 0) {
 }
 // Característica OC: battle-shock la modifica a '-'
 const ocHalvers = [];   // Chitinous Horrors: fn(unit) → true si el Objective Control de sus modelos se reduce a la mitad (se redondea hacia arriba)
-const ocOf = m => { if (m.unit.battleShocked) return null; if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0; const v = m.prof.OC + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0); return Math.max(0, ocHalvers.some(f => f(m.unit)) ? Math.ceil(v / 2) : v); };
+const ocOf = m => { if (m.unit.battleShocked) return null; if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0; const v = m.prof.OC + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0); return Math.max(0, ocHalvers.some(f => f(m.unit)) ? Math.ceil(v / 2) : v); };
 // 03.03 Coherencia: unidad de >1 modelo en campo.
 function inCoherency(u) {
   const a = alive(u).filter(m => m.onBattlefield);

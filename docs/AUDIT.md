@@ -688,3 +688,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - strat.js: los `cpTaxes` aceptan `models` (distancia medida solo desde modelos concretos de la unidad, p. ej. el Inquisitor).
 - unitabil.js: Vox-cast Proclamations (Ostromandeus): +1PC al coste de los ardides del rival cuyo objetivo esté a ≤12" del modelo Ostromandeus.
 - Test abil_ec (uso real de `strat.use`: cuesta 2PC cerca y 1PC lejos). Limitación: no se comprueba la no acumulación con otras reglas de aumento de coste (no la exige el texto de esta habilidad).
+
+## Lote ED (habilidades 'unparsed')
+- unit.js: `ocOf` admite `m.mods.ocBonusFn(m)` (bonus de OC por modelo, útil cuando la unidad se fusiona con un líder).
+- unitabil.js: A Weaponsmith, Not a Warlord (Jokaero Weaponsmith): OC 1 mientras un INQUISITOR lidere su unidad. armyrules.js: la selección automática de WARLORD excluye modelos con «cannot be selected to be your WARLORD».
+- Test abil_ed (OC 0 sin líder, 1 tras adjuntar Inquisitor + Jokaero a Inquisitorial Agents). Limitación: la validación de muster (lista de ejército) no comprueba aún la restricción de Warlord para esta ficha.

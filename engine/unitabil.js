@@ -1212,6 +1212,11 @@ function installEventAbil(game, u, s, a, tn) {
       for (const ev of ['startOfBattle', 'startOfRound', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase']) game.on(ev, async () => { try { refresh(); } catch (e) { /* sin estado */ } }); return true; } }
   { const TX = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(), qx = /^each time your opponent targets a unit from their army with a stratagem, if that unit is within (\d+)" of this unit's [a-z' -]+ model, increase the cost of that use of that stratagem by 1cp\.?$/i.exec(TX);
     if (qx) { (game.cpTaxes ||= []).push({ owner: u.owner, unit: u, models: s.models, dist: +qx[1], n: 1, name: a.name }); return true; } }   // Vox-cast Proclamations (Ostromandeus)
+  { const TJ = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+    if (/^this model cannot be selected to be your warlord\. while an inquisitor model is leading a unit that includes one or more jokaero weaponsmith models, the objective control characteristic of jokaero weaponsmith models in that unit is (\d+)\.?$/i.test(TJ)) {   // A Weaponsmith, Not a Warlord
+      const ocv = +/is (\d+)\.?$/i.exec(TJ)[1];
+      for (const mo of s.models) { mo.mods = mo.mods || {}; mo.mods.ocBonusFn = m => { const hu = game.units.find(y => y.models && y.models.includes(m)) || u; const led = (hu.components || []).some(c => c.role === 'leader' && c.unit !== u && U.unitKeywords(c.unit).has('INQUISITOR')); return led ? (ocv - m.prof.OC) : 0; }; }
+      return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

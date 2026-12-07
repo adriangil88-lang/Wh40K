@@ -349,7 +349,7 @@ function install(game) {
     // WARLORD (regla general: lo elige el jugador entre sus CHARACTER; SUPREME COMMANDER obliga)
     { const pl = game.players[p]; game.on('startOfBattle', async () => { if (pl.warlord) return;
         const cands = game.units.filter(u => u.owner === p && U.alive(u).some(m => (m.keywords || []).includes('CHARACTER') || U.unitKeywords(u).has('CHARACTER'))); if (!cands.length) return;
-        const forced = cands.filter(u => (u.sheet && (u.sheet.rules.abilities || []).some(a => /SUPREME COMMANDER/i.test(a.text)))); const pool = forced.length ? forced : cands;
+        const noWl = u0 => (u0.sheet && (u0.sheet.rules.abilities || []).some(a => /cannot be selected to be your warlord/i.test(String(a.text || '').replace(/[\u2019]/g, "'")))); const cands2 = cands.filter(u0 => !noWl(u0)); const forced = cands2.filter(u => (u.sheet && (u.sheet.rules.abilities || []).some(a => /SUPREME COMMANDER/i.test(a.text)))); const pool = forced.length ? forced : (cands2.length ? cands2 : cands);   // «This model cannot be selected to be your WARLORD» (Jokaero Weaponsmith)
         const c = pool.length === 1 ? pool[0] : await game.ask('selectWarlord', p, { options: pool }, () => pool[0]); const u = pool.includes(c) ? c : pool[0];
         pl.warlord = U.alive(u).find(m => (m.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; pl.warlordUnit = u; await game.notify(`Tu WARLORD es ${u.name}.`, p); }); }
     // AELDARI — Battle Focus (Agile Manoeuvres) y Strands of Fate

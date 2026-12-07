@@ -1121,3 +1121,11 @@ const def={name:'TestStrat',cp:1,apply:async()=>true};g.phase='shooting';g.turn=
 g.players[1].cp=5;await strat.use(g,1,def,en,{},{});const near=5-g.players[1].cp;
 en.models.forEach(m=>{m.x=40;});g.stratUse=[];g.players[1].cp=5;await strat.use(g,1,def,en,{},{});const far=5-g.players[1].cp;
 if(near!==2||far!==1)throw new Error('abil_ec coste cerca/lejos '+near+'/'+far);console.log('abil_ec ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ed: A Weaponsmith, Not a Warlord (OC 1 con un INQUISITOR líder; no puede ser WARLORD)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const bg=R.makeUnit(db,'INQUISITORIAL AGENTS',{owner:0}),iq=R.makeUnit(db,'INQUISITOR',{owner:0}),jk=R.makeUnit(db,'JOKAERO WEAPONSMITH',{owner:0});
+const us=[bg,iq,jk];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*0.5;m.y=10+j*0.01;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const jm=jk.models[0];const oc0=U.ocOf(jm);if(oc0!==0)throw new Error('abil_ed OC sin líder '+oc0);
+g.attachUnits(bg,iq,'leader');g.attachUnits(bg,jk,'leader');await g.trigger('unitMoved',bg);
+const oc1=U.ocOf(jm);if(oc1!==1)throw new Error('abil_ed OC con Inquisitor '+oc1);console.log('abil_ed ok');})().catch(e=>{console.error(e);process.exit(1)});
