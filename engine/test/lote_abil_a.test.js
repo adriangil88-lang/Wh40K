@@ -616,3 +616,19 @@ g.combatDoctrineOps=g.combatDoctrineOps||{tactical:[{k:'unit.flag',flag:'tacTest
 const rm=R.makeUnit(db,find('RENDMASTER ON BLOOD THRONE','Blood Throne'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g2=mkg([rm,tk]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Blood Throne')))throw new Error('abil_ca Blood Throne no instalada');
 g2.active=0;await g2.trigger('startOfFight');if(!(g2.activeEffects||[]).some(e=>e.stratagem==='Blood Throne'&&e.ops.length===3))throw new Error('abil_ca sin efecto Blood Throne');
 console.log('abil_ca ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cb: Twisted Sorceries (una vez por batalla)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='SORCERER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Twisted Sorceries'));const u=R.makeUnit(db,d,{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:dd();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Twisted')))throw new Error('abil_cb no instalada');
+g.active=0;g.phase='shooting';await g.trigger('startOfShooting',0);const n1=(g.activeEffects||[]).filter(e=>e.stratagem==='Twisted Sorceries').length;if(n1!==1)throw new Error('abil_cb sin efecto');
+g.phase='fight';await g.trigger('startOfFight');if((g.activeEffects||[]).filter(e=>e.stratagem==='Twisted Sorceries').length!==1)throw new Error('abil_cb usada dos veces');
+console.log('abil_cb ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cc: Tide of Muscle, Strafing Run, Go fer da Weak Spot, Targeting Relay, Push Dat Bit Back In
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+for(const [n,ab] of [['BOYZ','Tide of Muscle'],['DAKKAJET','Strafing Run'],['WAZBOM BLASTAJET','Go fer da Weak Spot'],['TRIARCH STALKER','Targeting Relay'],['PAINBOSS','Push Dat Bit Back In']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cc no instalada '+ab);
+ if(/Tide|Strafing|Weak/.test(ab)&&!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_cc sin efecto '+ab);}
+const ts=R.makeUnit(db,find('TRIARCH STALKER','Targeting Relay'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=new Game({units:[ts,tk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ts.location=tk.location='battlefield';ts.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});tk.models.forEach(m=>{m.x=20;m.y=10;m.onBattlefield=true;});UA.install(g);
+g.active=0;ts.flags.hitUnits=new Set([tk]);await g.trigger('afterShooting',ts);if(!tk.flags.noCover)throw new Error('abil_cc sin noCover');await g.trigger('endOfPhase');if(tk.flags.noCover)throw new Error('abil_cc noCover no se limpia');
+console.log('abil_cc ok');})().catch(e=>{console.error(e);process.exit(1)});

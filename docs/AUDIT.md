@@ -439,3 +439,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Master Tactician (Marneus Calgar): en tu fase de Movimiento eliges una unidad ADEPTUS ASTARTES visible a 9" y una doctrina de combate, activa hasta el inicio de tu próxima fase de Mando (misma mecánica que Masterful Tactician; el texto no dice "up to one" pero la elección es opcional vía popup).
 - Blood Throne (Rendmaster on Blood Throne): al inicio de la fase de Combate eliges una unidad enemiga a 18" y visible; los ataques de unidades KHORNE LEGIONES DAEMONICA amigas contra ella mejoran Fuerza, AP y Daño en 1 hasta el final de la fase.
 - Test abil_ca: Master Tactician deja una doctrina activa (con un combatDoctrineOps de prueba); Blood Throne crea el efecto con sus 3 operaciones. No se simulan ataques. Suite completa sin fallos.
+
+## Lote CB–CC (habilidades 'timing')
+- CB: Twisted Sorceries (Sorcerer; una vez por batalla, +3 F y A armas PSYCHIC hasta fin de fase, con popup opcional).
+- CC: Tide of Muscle (Lethal Hits tras carga), Strafing Run (+1 impactar a no-FLY), Go fer da Weak Spot (+1 herir a MONSTER/VEHICLE), Targeting Relay (sin cobertura hasta fin de fase), Push Dat Bit Back In (cura 3 a BEAST SNAGGA, una vez por ficha).
+- Tests abil_cb, abil_cc; suite completa limpia. Limitación: fichas Grot Orderly modeladas como un único uso.
