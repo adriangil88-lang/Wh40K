@@ -710,3 +710,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EH (habilidades 'unparsed')
 - unitabil.js: Throne of Judgement (Inquisitor Karamazov): aura de Liderazgo (aliados a ≤6" mejoran Ld en 1; enemigos a ≤6" lo empeoran en 1) con `auraGrant` + `installEnemyAura` (`unit.stat` Ld).
 - Test abil_eh (Ld efectivo del modelo: aliado -1, enemigo +1, lejano sin cambio). Limitación: se recalcula en eventos de movimiento/ronda/destrucción; el modelo de Karamazov no se beneficia (excluido el propio emisor).
+
+## Lote EI — Retinue (Servitors)
+- "Mientras un modelo BROTHERHOOD TECHMARINE lidere esta unidad, sus modelos tienen Deep Strike y Teleport Assault": sincronizado por eventos sobre la unidad anfitriona (el guardaespaldas es el host). Test `abil_ei` (sin líder: nada; con líder: `mods.deepStrike` y `mods.teleportAssault` en todos los modelos; otra unidad intacta).
+- Limitación: el motor no tiene aún una mecánica propia de Teleport Assault; se marca `mods.teleportAssault` (lo leen +3 de carga de otras habilidades) y Deep Strike sí es operativo. El efecto se recalcula en eventos, no de forma continua.

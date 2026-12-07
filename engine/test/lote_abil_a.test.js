@@ -1175,3 +1175,15 @@ if(LD(fr)!==ld0-1)throw new Error('abil_eh aliado '+LD(fr)+' vs '+(ld0-1));
 if(LD(en)!==ld0+1)throw new Error('abil_eh enemigo '+LD(en)+' vs '+(ld0+1));
 if(LD(far)!==ld0)throw new Error('abil_eh lejano '+LD(far));
 console.log('abil_eh ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ei: Retinue (Servitors + BROTHERHOOD TECHMARINE líder -> Deep Strike y Teleport Assault)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sv=R.makeUnit(db,'SERVITORS',{owner:0}),tm=R.makeUnit(db,'BROTHERHOOD TECHMARINE',{owner:0}),sv2=R.makeUnit(db,'SERVITORS',{owner:0});
+const us=[sv,tm,sv2];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach(x=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+j*0.5;m.y=10;m.onBattlefield=true;});});
+UA.install(g);await g.trigger('startOfBattle');
+if(sv.models.some(m=>m.mods&&m.mods.deepStrike))throw new Error('abil_ei sin lider ya tiene DS');
+g.attachUnits(sv,tm,'leader');await g.trigger('unitMoved',sv);
+const ok=x=>x.models.every(m=>m.mods&&m.mods.deepStrike&&m.mods.teleportAssault);
+if(!ok(sv)||!tm.models.every(m=>m.mods&&m.mods.deepStrike))throw new Error('abil_ei con lider no tiene DS/TA');
+if(sv2.models.some(m=>m.mods&&m.mods.deepStrike))throw new Error('abil_ei otra unidad con DS');
+console.log('abil_ei ok');})().catch(e=>{console.error(e);process.exit(1)});
