@@ -838,3 +838,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Old Greymanes (Grey Hunters): en Declare Battle Formations pregunta (popup) si dividir la unidad en dos con un número de modelos lo más igual posible (phase_misc.equalSplit, flag equalSplit). Test abil_fs. Limitación: la nota de qué modelos forman cada unidad es automática (primera mitad / segunda mitad), sin elección del jugador.
 - High Rune Priest (Njal) y Waaagh! Energy (Weirdboy): texto de habilidades psíquicas registrado (psychic.js ya las instala).
 - Pendiente: Taktikal Know-wotz (Kommandos: split en 2×5 + elegir Bomb Squig / Found 'Em!).
+
+## Lote FM
+- Subterranean Assault (Hades Breaching Drill): al colocarse con Deep Strike (ingreso), ofrece colocar una unidad ASTRA MILITARUM INFANTRY de Reservas a ≤9" del Drill y a >8" de enemigos (ingressMove con each personalizado). Test abil_ft (valida la restricción de posición; el movimiento real se simula).
+- Independent Operatives (Cadian Recon Squad): armyrules.giveOrder da duración 'battle' a las Órdenes de esa unidad y sustituye la anterior; fallar Battle-shock termina la Orden. Test abil_fu (comprueba flag y fin por Battle-shock; la emisión de Orden no se ejercita en el test).

@@ -640,7 +640,8 @@ function install(game) {
         let rest = activeOrders(t); while (rest.length >= max) { expireEff(rest[0]); rest = activeOrders(t); } };
       const isAM = (t, m) => { const c = t.components && t.components.find(x => x.models && x.models.includes(m)); return U.unitKeywords(c && c.unit ? c.unit : t).has('ASTRA MILITARUM'); };
       // «Only ASTRA MILITARUM models gain the benefit of an Order issued to their unit.»
-      const giveOrder = (t, o, label = 'Order – ') => { const eff = { ops: [], target: t, player: p, stratagem: label + o, undo: [], duration: 'nextCommand', turn: game.turn };
+      const giveOrder = (t, o, label = 'Order – ') => { if (t.flags && t.flags.independentOps) for (const pe of (game.activeEffects || []).filter(e => e.target === t && !e.ended && e.duration !== 'expired' && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || ''))) { pe.duration = 'expired'; (pe.undo || []).forEach(f => f()); pe.undo = []; }   // Independent Operatives: la nueva Orden sustituye a la anterior
+        const eff = { ops: [], target: t, player: p, stratagem: label + o, undo: [], duration: (t.flags && t.flags.independentOps) ? 'battle' : 'nextCommand', turn: game.turn };
         const am = U.alive(t).filter(m => isAM(t, m)), excl = U.alive(t).filter(m => !am.includes(m));
         for (const op of OPS[o]) {
           if (op.k === 'order.cover') { for (const m of am) { const old = m.prof.Sv; if (old != null && old > 3) { m.prof.Sv = Math.max(3, old - 1); eff.undo.push(() => { m.prof.Sv = old; }); } } }

@@ -1565,3 +1565,21 @@ if(g.units.length!==n0+1)throw new Error('abil_fs no se dividió');const nu=g.un
 for(const nm of ['NJAL STORMCALLER','WEIRDBOY']){const u=R.makeUnit(db,nm,{owner:0});const g2=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});u.location='battlefield';UA.install(g2);P.install(g2);
 if(!g2.psychicReport.abilities.length)throw new Error('abil_fs sin psíquicas '+nm);if(g2.unitAbilReport.skipped.some(x=>/High Rune|Waaagh! Energy/.test(x[1])))throw new Error('abil_fs sigue unparsed '+nm);}
 console.log('abil_fs ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ft: Subterranean Assault (Hades Breaching Drill): al colocarse con Deep Strike, pone una unidad AM INFANTRY de reservas a ≤9" y a >8" de enemigos
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hd=R.makeUnit(db,'HADES BREACHING DRILL',{owner:0}),inf=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:0}),oth=R.makeUnit(db,'LEMAN RUSS BATTLE TANK',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hd,inf,oth,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+const put=(x,px,py)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=px+(j%5)*1.2;m.y=py+Math.floor(j/5)*1.2;m.onBattlefield=true;});};put(hd,20,20);put(en,30,20);inf.location='reserves';oth.location='reserves';[inf,oth].forEach(x=>x.models.forEach(m=>{m.onBattlefield=false;}));
+hd.models.forEach(m=>{m.mods=m.mods||{};m.mods.deepStrike=true;});UA.install(g);let call=null;g.ingressMove=async(t,p,o)=>{call={t,o};return true;};
+g.tf(hd).movedKind='move';await g.trigger('unitSetUp',hd,0);if(call)throw new Error('abil_ft actúa sin Deep Strike/ingress');
+g.tf(hd).movedKind='ingress';await g.trigger('unitSetUp',hd,0);if(!call||call.t!==inf)throw new Error('abil_ft no coloca la infantería de reservas');
+const mk=(x,y)=>({x,y,r:.6,keywords:[],mods:{},unit:inf});if(call.o.each(mk(14,25)))throw new Error('abil_ft rechaza posición válida: '+call.o.each(mk(14,25)));
+if(!call.o.each(mk(45,5)))throw new Error('abil_ft acepta posición a >9" del Drill');if(!call.o.each(mk(26,20)))throw new Error('abil_ft acepta posición a ≤8" de enemigos');
+console.log('abil_ft ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fu: Independent Operatives (Cadian Recon Squad): flag para armyrules.giveOrder y fin de la Orden al fallar Battle-shock
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const cr=R.makeUnit(db,'CADIAN RECON SQUAD',{owner:0});const g=new Game({units:[cr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+cr.location='battlefield';cr.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);if(!cr.flags.independentOps)throw new Error('abil_fu sin flag');
+let undone=0;const ord={ops:[],target:cr,player:0,stratagem:'Order – Take Cover',undo:[()=>{undone++;}],duration:'battle',turn:1};(g.activeEffects||=[]).push(ord);
+await g.trigger('battleShockFailed',cr);if(ord.duration!=='expired'||undone!==1)throw new Error('abil_fu la Orden no termina con Battle-shock');
+console.log('abil_fu ok');})().catch(e=>{console.error(e);process.exit(1)});
