@@ -1583,3 +1583,13 @@ cr.location='battlefield';cr.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefi
 let undone=0;const ord={ops:[],target:cr,player:0,stratagem:'Order – Take Cover',undo:[()=>{undone++;}],duration:'battle',turn:1};(g.activeEffects||=[]).push(ord);
 await g.trigger('battleShockFailed',cr);if(ord.duration!=='expired'||undone!==1)throw new Error('abil_fu la Orden no termina con Battle-shock');
 console.log('abil_fu ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fv: Waaagh! Effigy (Stompa siempre riled up), High-intensity Markerlights (re-roll impactar guiado→spotted), Pain Engine/Torture Device registrados
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();
+const st=R.makeUnit(db,'STOMPA',{owner:0}),te=R.makeUnit(db,'TETRAS',{owner:0}),fr=R.makeUnit(db,'BREACHER TEAM',{owner:0}),tg=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),cr=R.makeUnit(db,'CRONOS',{owner:0}),ta=R.makeUnit(db,'TALOS',{owner:0});
+const g=new Game({units:[st,te,fr,tg,cr,ta],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*4;m.y=10+j*1.2;m.onBattlefield=true;});});UA.install(g);
+if(!st.flags.riledUp)throw new Error('abil_fv Stompa no está riled up');
+const hr=g.activeEffects.find(e=>e.target===fr&&e.stratagem==='High-intensity Markerlights');if(!hr)throw new Error('abil_fv sin efecto Tetras');const f=hr.ops[0].cond.fn;
+te.flags.observer=false;if(f(g,fr,null,tg))throw new Error('abil_fv sin observador');te.flags.observer=true;fr.flags.guided=true;tg._spotted=true;if(!f(g,fr,null,tg))throw new Error('abil_fv no aplica guiado→spotted');tg._spotted=false;if(f(g,fr,null,tg))throw new Error('abil_fv aplica a no-spotted');
+if(g.unitAbilReport.skipped.some(x=>/Pain Engine|Torture Device|Waaagh! Effigy|High-intensity/.test(x[1])))throw new Error('abil_fv sigue unparsed');
+console.log('abil_fv ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -842,3 +842,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FM
 - Subterranean Assault (Hades Breaching Drill): al colocarse con Deep Strike (ingreso), ofrece colocar una unidad ASTRA MILITARUM INFANTRY de Reservas a ≤9" del Drill y a >8" de enemigos (ingressMove con each personalizado). Test abil_ft (valida la restricción de posición; el movimiento real se simula).
 - Independent Operatives (Cadian Recon Squad): armyrules.giveOrder da duración 'battle' a las Órdenes de esa unidad y sustituye la anterior; fallar Battle-shock termina la Orden. Test abil_fu (comprueba flag y fin por Battle-shock; la emisión de Orden no se ejercita en el test).
+
+## Lote FN
+- Waaagh! Effigy (Stompa): la unidad está siempre riled up (efecto unit.flag riledUp, duración batalla). High-intensity Markerlights (Tetras): re-roll de impactar de unidades guiadas contra su unidad spotted cuando Tetras es observadora. Pain Engine (Cronos) y Torture Device (Talos): texto registrado (ya resueltos en armyrules.js, Power from Pain). Test abil_fv.
+- Pendiente (sin cambios): Droneport, Tidewall Defence Platform, Tectonic Fragdrill y Designer's Notes (fortificaciones/fichas).
