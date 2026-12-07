@@ -2748,6 +2748,35 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, when this unit has shot, if all ranged weapons equipped by each mek gunz model in this unit are the same, select one enemy unit hit by those attacks\. that enemy unit has the ability below that matches that weapon['’]s name until the start of your next turn:/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").trim())) {
+          const MAP = { "bubblechukka": ["wobbled", null], "kustom mega-kannon": ["zapped", [{ k: "unit.stat", stat: "Ld", n: -1 }]], "smasha gun": ["smashed", [{ k: "unit.stat", stat: "M", n: -2 }]], "traktor kannon": ["grounded", null] };
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const names = new Set(U.alive(u).flatMap((m2) => (m2.weapons || []).filter((w) => w.range !== "Melee" && !/melee/i.test(String(w.type || ""))).map((w) => String(w.name).toLowerCase())));
+            if (names.size !== 1) return;
+            const wn = [...names][0];
+            const ent = MAP[wn];
+            if (!ent) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length && [...u.flags.hitWeps && u.flags.hitWeps.get(t2) || []].some((x) => String(x).toLowerCase() === wn));
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            t.flags[ent[0]] = true;
+            const eff = { ops: ent[1] || [{ k: "note" }], target: t, player: u.owner, stratagem: a.name + " (" + ent[0] + ")", undo: [], duration: "battle", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${t.name} queda ${ent[0]} hasta el inicio de tu pr\xF3ximo turno.`, u.owner);
+            let done = false;
+            game.on("startOfTurn", async (g2, who) => {
+              if (done || who !== u.owner) return;
+              done = true;
+              t.flags[ent[0]] = false;
+              for (const f of eff.undo.splice(0)) f();
+              g2.activeEffects = (g2.activeEffects || []).filter((x) => x !== eff);
+            });
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
@@ -44934,7 +44963,7 @@ Change first paragraph to:
             const kw = /allocated to an? ([A-Za-z ]+?) model from your army/i.exec(tx) || /targets a friendly ([A-Za-z ]+?) unit/i.exec(tx);
             return !kw || U.unitKeywords(tgt).has(kw[1].trim().toUpperCase());
           })).flatMap((f) => U.alive(f));
-          const cover = T.hasCover(m, tgt, env, { fortModels, ignoresCover: !!abil["IGNORES COVER"] || !!tgt.flags.noCover || (tgt._icf || []).some((f) => f(u)) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && (o.forcedCover || u.flags.attackersGiveCover || o.kind === "indirect" && hasAb(w, "INDIRECT FIRE") || tgt.flags.smokeUntil === this.turn + ":shooting" || (() => {
+          const cover = T.hasCover(m, tgt, env, { fortModels, ignoresCover: !!abil["IGNORES COVER"] || !!tgt.flags.noCover || (tgt._icf || []).some((f) => f(u)) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && (u.flags.wobbled || o.forcedCover || u.flags.attackersGiveCover || o.kind === "indirect" && hasAb(w, "INDIRECT FIRE") || tgt.flags.smokeUntil === this.turn + ":shooting" || (() => {
             const sm = this.units.filter((f) => f !== tgt && f.owner === tgt.owner && f.flags.smokeUntil === this.turn + ":shooting" && U.alive(f).length);
             if (!sm.length) return false;
             const ms = new Set(sm.flatMap((f) => f.models));

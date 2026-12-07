@@ -337,3 +337,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Keep Huntin'! (Beastboss y Beastboss on Squigosaur): al inicio o final de su movimiento, una unidad BEAST SNAGGA a 6" deja de estar en battle-shock y queda riled up hasta el inicio de tu próximo turno (patrón de Get Back in Da Race).
 - Drive-by Skorchin' (Warbuggies): en tu fase de Movimiento, una unidad enemiga visible a 6" (sin MONSTER/VEHICLE) no puede ser objetivo de Fire Overwatch hasta el final del turno (flag noOverwatch, que Fire Overwatch ya respeta).
 - Test abil_bi: instalación de las tres y flag noOverwatch aplicado. Suite completa sin fallos.
+
+## Lote BJ
+- Madcap Artillery (Mek Gunz): tras disparar, si todas las armas a distancia son la misma, la unidad enemiga alcanzada queda wobbled (Bubblechukka: sus objetivos tienen beneficio de cobertura mientras ataca; combat.js), zapped (Kustom Mega-kannon: -1 Ld), smashed (Smasha Gun: -2" M) o grounded (Traktor Kannon: solo marcador) hasta el inicio de tu próximo turno. NO modelado: las fichas Grot Crew; el efecto de grounded (no puede Take to the Skies) no tiene regla asociada en el motor.
+- Test abil_bj: smashed aplica -2" M, sigue durante el turno rival y expira al inicio de mi turno. Suite completa sin fallos.

@@ -536,6 +536,16 @@ function installEventAbil(game, u, s, a, tn) {
       t.flags.noOverwatch = true; await g.notify(`${a.name}: ${t.name} no puede ser objetivo de Fire Overwatch hasta el final del turno.`, u.owner); });
     game.on('endOfTurn', async (g) => { for (const e of g.units) if (e.flags && e.flags.noOverwatch) e.flags.noOverwatch = false; });
     return true; }
+  if (/^in your shooting phase, when this unit has shot, if all ranged weapons equipped by each mek gunz model in this unit are the same, select one enemy unit hit by those attacks\. that enemy unit has the ability below that matches that weapon['’]s name until the start of your next turn:/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // Madcap Artillery (Mek Gunz)
+    const MAP = { 'bubblechukka': ['wobbled', null], 'kustom mega-kannon': ['zapped', [{ k: 'unit.stat', stat: 'Ld', n: -1 }]], 'smasha gun': ['smashed', [{ k: 'unit.stat', stat: 'M', n: -2 }]], 'traktor kannon': ['grounded', null] };
+    game.on('afterShooting', async (g, su) => { if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+      const names = new Set(U.alive(u).flatMap(m => (m.weapons || []).filter(w => w.range !== 'Melee' && !/melee/i.test(String(w.type || ''))).map(w => String(w.name).toLowerCase()))); if (names.size !== 1) return; const wn = [...names][0]; const ent = MAP[wn]; if (!ent) return;
+      const hit = [...(u.flags.hitUnits || [])].filter(t => t.owner !== u.owner && U.alive(t).length && [...((u.flags.hitWeps && u.flags.hitWeps.get(t)) || [])].some(x => String(x).toLowerCase() === wn)); if (!hit.length) return;
+      const c = hit.length === 1 ? hit[0] : await g.ask('selectEnemyUnit', u.owner, { units: hit, reason: a.name }, () => hit[0]); const t = hit.includes(c) ? c : hit[0];
+      t.flags[ent[0]] = true; const eff = { ops: ent[1] || [{ k: 'note' }], target: t, player: u.owner, stratagem: a.name + ' (' + ent[0] + ')', undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+      await g.notify(`${a.name}: ${t.name} queda ${ent[0]} hasta el inicio de tu próximo turno.`, u.owner);
+      let done = false; game.on('startOfTurn', async (g2, who) => { if (done || who !== u.owner) return; done = true; t.flags[ent[0]] = false; for (const f of eff.undo.splice(0)) f(); g2.activeEffects = (g2.activeEffects || []).filter(x => x !== eff); }); });
+    return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
