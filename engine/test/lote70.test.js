@@ -1,6 +1,6 @@
 const assert=require('assert'); const {Game}=require('../index'); const R=require('../roster'); const U=require('../unit'); const E=require('../effects');
 (async()=>{ const db=R.loadDB(); const mk=(n,o,c)=>R.makeUnit(db,n,{owner:o,count:c});
-  const a=mk('KHARN THE BETRAYER',0,1), b=mk('INTERCESSOR SQUAD',1,5);
+  const a=mk('CAPTAIN TITUS',0,1), b=mk('INTERCESSOR SQUAD',1,5);
   const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
   const msgs=[]; g.notify=async(t)=>{msgs.push(t)}; g.units.forEach(x=>x.location='battlefield'); g.askFn=async(k,p,pl,x)=>x();
   U.alive(a).forEach(m=>{m.x=10;m.y=10;}); U.alive(b).forEach(m=>{m.x=40;m.y=30;});

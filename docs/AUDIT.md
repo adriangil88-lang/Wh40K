@@ -871,3 +871,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote FT
 - Valerian · Hero of Lion's Gate: sixChanger sin límite (per:'none') para tiradas de impacto, herida y salvación de este modelo; popup por tirada. El texto fuente no fija límite; si las FAQ lo limitan, cambiar a per:'battle'/'round'. attack.js: sixChanger admite per:'none'. Test abil_gb.
+
+## Lote FU (revisión de fallos antiguos lote58/63/64/69/70)
+- Causa común: los tests apuntaban a datasheets cuyas habilidades cambiaron en la base de datos (Eliminator Squad ya no tiene el efecto al permanecer inmóvil, Razorback/Venerable Dreadnought tienen variantes por facción con habilidades distintas, Scout Squad ya no vuelve a reservas, Kharn ya no existe). No eran fallos del motor.
+- Corregido: lote58 → ELYSIAN SNIPER SQUAD (Mark the Target); lote63 → regex Fire Support; lote64 → variante Grey Knights del Venerable Dreadnought; lote69 → FLESH HOUNDS (Hunters from the Warp); lote70 → CAPTAIN TITUS (Honour of Ultramar). Suite completa en verde.
