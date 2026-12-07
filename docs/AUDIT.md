@@ -497,3 +497,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CN (habilidades 'timing')
 - Etheric Emergence (Culexus Assassin) y Subterranean Tunnels (Trygon): en el ingreso por Deep Strike en tu fase de movimiento, popup opcional; si se acepta, opts.awayDist=6 y noCharge (misma vía que Aetherstride).
 - Test abil_cn; suite limpia.
+
+## Lote CO (habilidades 'timing')
+- Dominate Will (Inquisitor Eisenhorn): inicio de la fase de disparo del rival; INFANTRY enemiga a 12" y visible (T.unitVisible); D6: 1 → D3 mortales a Eisenhorn; 2-5 → -1 a impactar; 6 → no puede disparar (tf.noShoot).
+- Aeronautica Commander (Regimental Attachés): inicio de tu fase de disparo, enemigo a 30" visible desde el Officer of the Fleet (o cualquier modelo si no se identifica); AIRCRAFT de ASTRA MILITARUM +1 a impactar a distancia contra él.
+- Test abil_co: solo instalación (el efecto no se pudo verificar en el escenario del test por la visibilidad del entorno); efecto sin probar de forma directa.

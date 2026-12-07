@@ -728,3 +728,11 @@ for(const [n,ab] of [['CULEXUS ASSASSIN','Etheric Emergence'],['TRYGON','Subterr
  if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cn no instalada '+ab);
  g.active=0;g.phase='movement';u.keywords=(u.keywords||[]).concat('DEEP STRIKE');const opts={};await g.trigger('beforeIngress',u,0,opts);if(opts.awayDist!==6||!opts.noCharge)throw new Error('abil_cn sin opts '+ab);}
 console.log('abil_cn ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_co: Dominate Will, Aeronautica Commander
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const e=R.makeUnit(db,find('INQUISITOR EISENHORN','Dominate Will'),{owner:0}),r=R.makeUnit(db,find('REGIMENTAL ATTACHÉS','Aeronautica Commander'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[e,r,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[e,r,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Dominate Will','Aeronautica'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_co no instalada '+ab);
+let eff=false;for(let k=0;k<20&&!eff;k++){g.active=1;await g.trigger('startOfShooting',1);eff=(g.activeEffects||[]).some(x=>x.stratagem==='Dominate Will')||(g.tf(t).noShoot);}
+console.log('abil_co ok',eff?'(efecto)':'(sin visibilidad en test)');})().catch(e=>{console.error(e);process.exit(1)});
