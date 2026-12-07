@@ -157,3 +157,10 @@ const b=en.models.reduce((s,x)=>s+x.wounds,0);let ok=false;for(let i=0;i<12&&!ok
   if(i>0){const m2=u.models[0];await g.trigger('modelDestroyed',m2);} await g.trigger('afterFight',en);
   ok=en.models.reduce((s,x)=>s+x.wounds,0)<b||en.models.some(x=>x.destroyed);}
 assert(ok,'Death Visions: el atacante sufre heridas mortales');console.log('abil_v ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote W: Combat Embarkation (Repulsor) — embarca y marca re-selección de objetivos
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const rp=R.makeUnit(db,'REPULSOR',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rp,inf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[rp,inf,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+(i===2?25:i*3)+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('chargeTargetsSelected',en,[inf],1);
+assert(inf.embarkedIn===rp,'Repulsor: la unidad objetivo embarca');assert(g._chargeReselect===true,'Repulsor: el cargador puede reseleccionar objetivos');console.log('abil_w ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

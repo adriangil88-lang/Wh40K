@@ -171,3 +171,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades lote V
 - Death Visions of Sanguinius (DEATH COMPANY CAPTAIN): si el modelo muere en la fase de Combate por los ataques de una unidad enemiga, al terminar esta de combatir se puede tirar D6 (+2 si estaba trabado con una unidad enemiga WARLORD; se considera también si la unidad atacante lo es): 2-3 D3 MW, 4-5 3 MW, 6+ D3+3 MW. Test abil_v comprueba que el atacante sufre heridas.
 - MINOTAUR y VENDETTA GUNSHIP (capacidad de transporte): wahapedia 11e (curl) no muestra la ficha («no cumple los criterios de selección»), por lo que no hay texto literal; no se inventa. Siguen sin capacidad.
+
+### Habilidades lote W
+- Combat Embarkation (REPULSOR): tras seleccionar objetivos de carga enemiga, una unidad ADEPTUS ASTARTES desenganchada objetivo de la carga y con todos sus modelos a ≤3" puede embarcar. Nueva mecánica de motor: `g._chargeReselect` hace que phase_fight.resolveCharge vuelva a pedir objetivos de carga al cargador («that enemy unit can then select new charge targets»), con los objetivos aún válidos. Test abil_w (embarca + marca re-selección); la re-selección en sí no tiene test de flujo completo.
+- Nota: Emergency Combat Embarkation (Repressor, Sororitas) no incluye esa frase en su texto y mantiene el comportamiento anterior (carga fallida si todos los objetivos embarcan).

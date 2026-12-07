@@ -2924,6 +2924,19 @@ ${rows.join("\n")}`, player);
           u.flags.blastEngaged = true;
           return true;
         }
+        if (/^in your opponent['’]s charge phase, when an enemy unit has selected charge targets, you can select one friendly unengaged adeptus astartes unit that was one of those charge targets and is eligible to embark within this transport\. if every model in that unit is within 3["”] of this transport, that unit can embark within this transport\. that enemy unit can then select new charge targets for that charge move\.?$/i.test(tn.replace(/\s+/g, " "))) {
+          game.on("chargeTargetsSelected", async (g, cu, targets, p) => {
+            if (p === u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const opts = targets.filter((t) => t.owner === u.owner && U.unitHas(t, "ADEPTUS ASTARTES") && t.location === "battlefield" && U.alive(t).length && !g.engagedWith(t).length && g.canEmbark(t, u));
+            if (!opts.length) return;
+            const c = await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name + ": \xBFembarcar una unidad objetivo de la carga?", optional: true }, () => opts[0]);
+            if (!c || !opts.includes(c)) return;
+            await g.notify(`${a.name}: ${c.name} embarca en ${u.name} antes de la carga de ${cu.name}; ${cu.name} puede seleccionar nuevos objetivos de carga.`, u.owner);
+            await g.embark(c, u);
+            g._chargeReselect = true;
+          });
+          return true;
+        }
         if (/^once per turn, in your opponent['’]s charge phase, after an enemy unit has selected targets for its charge but before it makes a charge move, you can select one adepta sororitas unit from your army that was selected as a target of that charge\. provided that unit is not within engagement range of any enemy units and every model in that unit is within 3["”] of this transport, it can embark within this transport\.?$/i.test(tn.replace(/”/g, '"'))) {
           let usedTurn = -1;
           game.on("chargeTargetsSelected", async (g, cu, targets, p) => {
@@ -44537,6 +44550,18 @@ Change first paragraph to:
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
         await this.trigger("chargeTargetsSelected", u, targets, p);
+        if (this._chargeReselect) {
+          this._chargeReselect = false;
+          const poss2 = poss.filter((e) => e.location === "battlefield" && U.alive(e).length && !this.targetBanned(u, e, "charge"));
+          if (poss2.length) {
+            const ts2 = await this.ask("selectChargeTargets", p, { unit: u, options: poss2, max }, () => [poss2[0]]);
+            const t2 = (ts2 || []).filter((t) => poss2.includes(t));
+            targets.length = 0;
+            targets.push(...t2);
+            if (!targets.length) return false;
+            await this.trigger("chargeTargetsSelected", u, targets, p);
+          }
+        }
         for (let i = targets.length - 1; i >= 0; i--) if (targets[i].location !== "battlefield" || !U.alive(targets[i]).length) targets.splice(i, 1);
         if (!targets.length) {
           await this.notify("Carga fallida: todos los objetivos han embarcado.", p);

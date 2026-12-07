@@ -50,6 +50,11 @@ P.resolveCharge = async function (u, p, o = {}) {
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
   await this.trigger('chargeTargetsSelected', u, targets, p);   // tras seleccionar objetivos y antes del Charge move (Emergency Combat Embarkation)
+  if (this._chargeReselect) {   // Combat Embarkation: «esa unidad enemiga puede entonces seleccionar nuevos objetivos de carga para ese movimiento de carga»
+    this._chargeReselect = false;
+    const poss2 = poss.filter(e => e.location === 'battlefield' && U.alive(e).length && !this.targetBanned(u, e, 'charge'));
+    if (poss2.length) { const ts2 = await this.ask('selectChargeTargets', p, { unit: u, options: poss2, max }, () => [poss2[0]]); const t2 = (ts2 || []).filter(t => poss2.includes(t)); targets.length = 0; targets.push(...t2); if (!targets.length) return false; await this.trigger('chargeTargetsSelected', u, targets, p); }
+  }
   for (let i = targets.length - 1; i >= 0; i--) if (targets[i].location !== 'battlefield' || !U.alive(targets[i]).length) targets.splice(i, 1);
   if (!targets.length) { await this.notify('Carga fallida: todos los objetivos han embarcado.', p); return false; }
   this.noteTargeted(u, targets);
