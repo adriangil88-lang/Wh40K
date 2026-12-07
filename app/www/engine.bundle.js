@@ -3437,6 +3437,41 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, when this unit is selected to shoot, you can use this ability\. if you do, this (unit|model)'s ranged attacks have \+1 to hit rolls\. place (any number of ammo runt|a boss' ammo runt) tokens? next to the unit, removing (them|it) when this ability is used\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          game.on("unitSelectedToShoot", async (g, su, who) => {
+            if (su !== u || used || who !== void 0 && who !== u.owner || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "+1 a impactar en ataques a distancia hasta el final de la fase (ficha Ammo Runt, un solo uso)" }, () => true)) return;
+            used = true;
+            const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${u.name} tiene +1 a impactar a distancia (ficha gastada).`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the end of your movement phase, you can select one friendly necrons model within 6" of the bearer\. that model regains up to d3 lost wounds\. each model can only be selected for this ability once per turn\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("endOfMovement", async (g, who) => {
+            if (who !== void 0 && who !== u.owner) return;
+            if (g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const G9 = require_geom();
+            g._techUsed ||= /* @__PURE__ */ new Set();
+            const c = [];
+            for (const f2 of g.units) if (f2.owner === u.owner && f2.location === "battlefield") {
+              for (const m3 of U.alive(f2)) if (m3.wounds < m3.prof.W && U.unitKeywords(f2).has("NECRONS") && !g._techUsed.has(m3) && U.alive(u).some((b) => G9.hdist(m3, b) <= 6 + 1e-9)) c.push([f2, m3]);
+            }
+            if (!c.length || !await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Un modelo NECRONS a 6" recupera hasta D3 heridas' }, () => true)) return;
+            const [f, m2] = c[0];
+            g._techUsed.add(m2);
+            const d = Math.min(g.dice.d3(), m2.prof.W - m2.wounds);
+            m2.wounds += d;
+            await g.notify(`${a.name}: ${f.name} recupera ${d} herida(s).`, u.owner);
+            game.on("startOfTurn", async () => {
+              g._techUsed = /* @__PURE__ */ new Set();
+            });
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

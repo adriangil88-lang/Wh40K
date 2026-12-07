@@ -632,3 +632,12 @@ for(const [n,ab] of [['BOYZ','Tide of Muscle'],['DAKKAJET','Strafing Run'],['WAZ
 const ts=R.makeUnit(db,find('TRIARCH STALKER','Targeting Relay'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=new Game({units:[ts,tk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ts.location=tk.location='battlefield';ts.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});tk.models.forEach(m=>{m.x=20;m.y=10;m.onBattlefield=true;});UA.install(g);
 g.active=0;ts.flags.hitUnits=new Set([tk]);await g.trigger('afterShooting',ts);if(!tk.flags.noCover)throw new Error('abil_cc sin noCover');await g.trigger('endOfPhase');if(tk.flags.noCover)throw new Error('abil_cc noCover no se limpia');
 console.log('abil_cc ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cd: Ammo Runts, Technomancer
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const b=R.makeUnit(db,find('BOYZ','Ammo Runts'),{owner:0}),t=R.makeUnit(db,find('TECHNOMANCER','Technomancer'),{owner:1}),n=R.makeUnit(db,list.find(x=>x.name==='IMMORTALS'),{owner:1});
+const g=new Game({units:[b,t,n],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[b,t,n].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Ammo Runts','Technomancer'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cd no instalada '+ab);
+g.active=0;await g.trigger('unitSelectedToShoot',b,0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Ammo Runts'))throw new Error('abil_cd sin efecto');
+const m=t.models[0];m.wounds=Math.max(1,m.prof.W-2);const w0=m.wounds;g.active=1;await g.trigger('endOfMovement',1);if(m.wounds<=w0)throw new Error('abil_cd sin cura');
+console.log('abil_cd ok');})().catch(e=>{console.error(e);process.exit(1)});

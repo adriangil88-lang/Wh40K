@@ -444,3 +444,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - CB: Twisted Sorceries (Sorcerer; una vez por batalla, +3 F y A armas PSYCHIC hasta fin de fase, con popup opcional).
 - CC: Tide of Muscle (Lethal Hits tras carga), Strafing Run (+1 impactar a no-FLY), Go fer da Weak Spot (+1 herir a MONSTER/VEHICLE), Targeting Relay (sin cobertura hasta fin de fase), Push Dat Bit Back In (cura 3 a BEAST SNAGGA, una vez por ficha).
 - Tests abil_cb, abil_cc; suite completa limpia. Limitación: fichas Grot Orderly modeladas como un único uso.
+
+## Lote CD (habilidades 'timing')
+- Ammo Runts (Boyz/Nobz) y Boss' Ammo Runt (Warboss): +1 a impactar a distancia hasta fin de fase; modelado como un solo uso (ficha) por unidad. Technomancer: fin de fase de movimiento, un modelo NECRONS a 6" recupera D3 heridas, una vez por modelo y turno (se elige el primero elegible, sin popup de selección de modelo).
+- Test abil_cd; suite limpia.
