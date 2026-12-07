@@ -213,3 +213,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades lote AI
 - Death Befitting An Officer (LEMAN RUSS COMMANDER): el patrón existía pero no casaba con el texto actual (viñeta tras «roll one D6:»), por lo que NO estaba instalada; normalizada. Ahora flags.sofOnDeath=2 y sofOnlyAttacker (dispara tras ser destruido solo contra el atacante, usando combat.shootOnDeath).
 - Explosive Death (MALCADOR INFERNUS): al ser destruido, 3+ para no retirarlo y disparar con su inferno gun tras los ataques del atacante, como si tuviera todas sus heridas, y luego retirarlo. Nuevo en combat.shootOnDeath: flags.sofWeaponRe (filtro de arma) y flags.sofFullWounds (heridas completas durante el disparo). Test abil_ai comprueba solo la instalación de flags; el disparo tras la muerte no tiene test de flujo completo.
+
+## Lote AJ — barrido de viñetas (•)
+- Barrido: 240 habilidades con viñeta en las fichas; 70 se instalaban. Ahora `install()` prueba el texto literal y, si ningún patrón lo instala, reintenta con las viñetas aplanadas (`: •`→`: `, `•`→espacio): 164/240 instaladas. Las 76 restantes tienen patrón aún inexistente (pendientes, ver /tmp/sweep_after2).
+- Los manejadores existentes que dependen de viñetas (p. ej. Bestial Fury, Power of the Machine Spirit) siguen recibiendo el texto literal primero.

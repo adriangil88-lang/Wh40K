@@ -115,7 +115,7 @@ function auraSync(game, u, o) {
   for (const ev of ['startOfBattle', 'startOfRound', 'startOfTurn', 'startOfCommand', 'endOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'endOfMovement', 'endOfFight', 'chargeMoveEnded', 'battleShockFailed']) game.on(ev, async g => { try { refresh(g); } catch (e) { /* sin efecto */ } });
 }
 let PROXY_PASS = false;
-let CUR_S = null;   // fuente (líder/guardaespaldas) que se está instalando; la fija el bucle de install()
+let CUR_TB = null; let CUR_S = null;   // fuente (líder/guardaespaldas) que se está instalando; la fija el bucle de install()
 function leadGrant(game, u, apply) {
   let cur = null; const S = CUR_S;
   const sync = () => { if (!game.units) return;
@@ -457,7 +457,8 @@ function installEventAbil(game, u, s, a, tn) {
       for (const h of game.units.filter(x => x.owner === u.owner && U.unitHas(x, kw))) { const prev = h.flags.tBonusFn;
         h.flags.tBonusFn = (m) => (prev ? prev(m) : 0) + ((u.location === 'battlefield' && U.alive(u).length && U.alive(u).some(um => U.alive(h).some(hm => G9.hdist(um, hm) <= rad + 1e-9))) ? 1 : 0); }
       return true; } }
-  { const t0 = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').replace(/^\|/, '').trim().replace(/\.$/, '').toLowerCase();   // habilidades estáticas simples de unidad (viñetas incluidas)
+  { const tbN = s0 => String(s0).replace(/[•\s]+/g,'').replace(/battle[- ]*shock/ig,'battleshock').replace(/[’‘]/g,"'").replace(/[”“]/g,'"').replace(/[@®]$/,'').toLowerCase();
+    const t0 = (CUR_TB && tbN(CUR_TB) === tbN(tn) ? CUR_TB : tn).replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').replace(/^\|/, '').trim().replace(/\.$/, '').toLowerCase();   // habilidades estáticas simples de unidad (viñetas incluidas)
     const kwAll2 = k => U.alive(u).forEach(x => { x.keywords = x.keywords || []; if (!x.keywords.includes(k)) x.keywords.push(k); });
     let handled = true; const parts = t0.split('|').map(x => x.replace(/\.$/, '').trim()).filter(Boolean);
     const apply1 = p => { let y;
@@ -4045,7 +4046,7 @@ function install(game, only) {
     for (const s of srcs(u)) {
       CUR_S = s;
       const abs = (s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.abilities) || [];
-      for (const a of abs) {
+      abilLoop: for (const a of abs) {
         const text = String((ABIL_OVR[(s.unit.name || '') + '|' + a.name] ?? a.text) || '').trim(); if (!text || a.name === 'CORE') continue;
         const leader = /^while this model is leading a unit,/i.test(text) || (s.role === 'leader' && /^(?:this unit\b|if this unit is attached to a unit at the start of the battle|the first time this unit['’]s|at the start of the battle, if this model is leading)/i.test(text));   // 11ª ed.: en un CHARACTER, "This unit" = la unidad combinada mientras él viva
         if (s.role === 'leader' && /^(?:protector|conqueror|aegis|miaegis) protocol$/i.test(a.name) && /datasmith/i.test(String(s.unit && s.unit.name))) { report.installed.push([u.name, a.name + ' (vía Battle Protocols)']); continue; }
@@ -4054,13 +4055,18 @@ function install(game, only) {
         if (PROXY_PASS && (leader && !LEADPFX || /^(?:this unit\b|if this unit is attached to a unit at the start of the battle|the first time this unit['’]s|at the start of the battle, if this model is leading|in your command phase, if this model is leading)/i.test(text))) continue;   // los textos «while this model is leading…» ya los instaló la pasada principal sobre la unidad combinada
         if (!leader && s.role === 'leader') { report.skipped.push([u.name, a.name, 'leader-self']); continue; }
         if (!leader && /\bthis model\b/i.test(text) && s.models.length !== u.models.length) { report.skipped.push([u.name, a.name, 'this model']); continue; }
-        const tn = text.replace(/battle[- ]+shock/ig, m0 => 'battle-shock').replace(/[”“]/g, '"').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/\s*[@®]\s*$/, '').replace(/^while this model is leading a unit,\s*/i, '').replace(KWLINE, '');
-        if (installEventAbil(game, u, s, a, tn)) { report.installed.push([u.name, a.name + ' (evento)']); continue; }
-        { const ps = postShootParse(tn); if (ps) { installPostShoot(game, u, s, a, ps); report.installed.push([u.name, a.name + ' (tras disparar)']); continue; } }
-        { const cm = COND_SELF.exec(tn); if (cm && installCondSelf(game, u, s, a, cm)) { report.installed.push([u.name, a.name + ' (condicional)']); continue; } }
-        { const a2 = AURA2.exec(tn); if (a2 && installAura2(game, u, s, a, a2)) { report.installed.push([u.name, a.name + ' (aura)']); continue; } }
-        { const bm = BS_AURA.exec(tn); if (bm) { installBsAura(game, u, s, bm); report.installed.push([u.name, a.name + ' (aura battle-shock)']); continue; } }
-        { const am = ENEMY_AURA.exec(tn); const ao = am && auraOps(am[3]); if (ao) { installEnemyAura(game, u, s, a, am, ao); report.installed.push([u.name, a.name + ' (aura enemiga)']); continue; } }
+        CUR_TB = text.replace(/\s+/g, ' ').trim();
+        const tnB = text.replace(/battle[- ]+shock/ig, m0 => 'battle-shock').replace(/[”“]/g, '"').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/\s*[@®]\s*$/, '').replace(/^while this model is leading a unit,\s*/i, '').replace(KWLINE, '');
+        const tnF = tnB.replace(/\s*:?\s*•\s*/g, m0 => /:/.test(m0) ? ': ' : ' ').replace(/\s+/g, ' ').trim();
+        for (const tn of (tnF !== tnB ? [tnB, tnF] : [tnB])) {   // viñetas: primero el texto literal; si ningún patrón lo instala, con las viñetas aplanadas
+        if (installEventAbil(game, u, s, a, tn)) { report.installed.push([u.name, a.name + ' (evento)']); continue abilLoop; }
+        { const ps = postShootParse(tn); if (ps) { installPostShoot(game, u, s, a, ps); report.installed.push([u.name, a.name + ' (tras disparar)']); continue abilLoop; } }
+        { const cm = COND_SELF.exec(tn); if (cm && installCondSelf(game, u, s, a, cm)) { report.installed.push([u.name, a.name + ' (condicional)']); continue abilLoop; } }
+        { const a2 = AURA2.exec(tn); if (a2 && installAura2(game, u, s, a, a2)) { report.installed.push([u.name, a.name + ' (aura)']); continue abilLoop; } }
+        { const bm = BS_AURA.exec(tn); if (bm) { installBsAura(game, u, s, bm); report.installed.push([u.name, a.name + ' (aura battle-shock)']); continue abilLoop; } }
+        { const am = ENEMY_AURA.exec(tn); const ao = am && auraOps(am[3]); if (ao) { installEnemyAura(game, u, s, a, am, ao); report.installed.push([u.name, a.name + ' (aura enemiga)']); continue abilLoop; } }
+        }
+        const tn = tnB;
         const tm = TIMED.map(t => [t, t[0].exec(tn)]).find(x => x[1] && (!x[0][3] || x[0][3](x[1])));
         if (tm) { const fn = tm[0][2]; const ev = tm[0][1] === 'byText' ? (/command phase/i.test(tm[1][1] || '') ? 'startOfCommand' : 'endOfMovement') : tm[0][1]; const lead = s.models, isL = leader; const handler = async (g, a1, a2) => { if (ev === 'anyPhase') { await fn(g, u, s, a, tm[1]); return; } if (ev === 'afterShooting' && a1 !== u) return; const who = ev === 'afterShooting' ? u.owner : ev === 'endOfMovement' ? (a1 === 'movement' ? a2 : -1) : a1; if (ev !== 'startOfFight' && ev !== 'endOfFight' && who !== u.owner) return; if (isL && !lead.some(x => !x.destroyed && x.wounds > 0)) return; await fn(g, u, s, a, tm[1]); }; for (const e2 of (ev === 'anyPhase' ? ['startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight'] : [ev === 'endOfMovement' ? 'endOfPhase' : ev])) game.on(e2, handler); report.installed.push([u.name, a.name + ' (timed)']); continue; }
         if (SKIP.test(text.replace(/when (?:this|your) unit is selected to make an? (?:advance|fall-back) move, that [a-z-]+ move does not prevent[^.]*\./ig, ''))) { report.skipped.push([u.name, a.name, 'timing']); continue; }

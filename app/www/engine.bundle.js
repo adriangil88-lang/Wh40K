@@ -1791,6 +1791,7 @@ ${rows.join("\n")}`, player);
         });
       }
       var PROXY_PASS = false;
+      var CUR_TB = null;
       var CUR_S = null;
       function leadGrant(game, u, apply) {
         let cur = null;
@@ -2558,7 +2559,8 @@ ${rows.join("\n")}`, player);
           }
         }
         {
-          const t0 = tn.replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").replace(/^\|/, "").trim().replace(/\.$/, "").toLowerCase();
+          const tbN = (s0) => String(s0).replace(/[•\s]+/g, "").replace(/battle[- ]*shock/ig, "battleshock").replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/[@®]$/, "").toLowerCase();
+          const t0 = (CUR_TB && tbN(CUR_TB) === tbN(tn) ? CUR_TB : tn).replace(/\s+/g, " ").replace(/’/g, "'").replace(/\s*•\s*/g, "|").replace(/^\|/, "").trim().replace(/\.$/, "").toLowerCase();
           const kwAll2 = (k) => U.alive(u).forEach((x) => {
             x.keywords = x.keywords || [];
             if (!x.keywords.includes(k)) x.keywords.push(k);
@@ -14100,7 +14102,7 @@ ${rows.join("\n")}`, player);
           for (const s of srcs(u)) {
             CUR_S = s;
             const abs = s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.abilities || [];
-            for (const a of abs) {
+            abilLoop: for (const a of abs) {
               const text = String((ABIL_OVR[(s.unit.name || "") + "|" + a.name] ?? a.text) || "").trim();
               if (!text || a.name === "CORE") continue;
               const leader = /^while this model is leading a unit,/i.test(text) || s.role === "leader" && /^(?:this unit\b|if this unit is attached to a unit at the start of the battle|the first time this unit['’]s|at the start of the battle, if this model is leading)/i.test(text);
@@ -14122,50 +14124,55 @@ ${rows.join("\n")}`, player);
                 report.skipped.push([u.name, a.name, "this model"]);
                 continue;
               }
-              const tn = text.replace(/battle[- ]+shock/ig, (m0) => "battle-shock").replace(/[”“]/g, '"').replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().replace(/\s*[@®]\s*$/, "").replace(/^while this model is leading a unit,\s*/i, "").replace(KWLINE, "");
-              if (installEventAbil(game, u, s, a, tn)) {
-                report.installed.push([u.name, a.name + " (evento)"]);
-                continue;
-              }
-              {
-                const ps = postShootParse(tn);
-                if (ps) {
-                  installPostShoot(game, u, s, a, ps);
-                  report.installed.push([u.name, a.name + " (tras disparar)"]);
-                  continue;
+              CUR_TB = text.replace(/\s+/g, " ").trim();
+              const tnB = text.replace(/battle[- ]+shock/ig, (m0) => "battle-shock").replace(/[”“]/g, '"').replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().replace(/\s*[@®]\s*$/, "").replace(/^while this model is leading a unit,\s*/i, "").replace(KWLINE, "");
+              const tnF = tnB.replace(/\s*:?\s*•\s*/g, (m0) => /:/.test(m0) ? ": " : " ").replace(/\s+/g, " ").trim();
+              for (const tn2 of tnF !== tnB ? [tnB, tnF] : [tnB]) {
+                if (installEventAbil(game, u, s, a, tn2)) {
+                  report.installed.push([u.name, a.name + " (evento)"]);
+                  continue abilLoop;
+                }
+                {
+                  const ps = postShootParse(tn2);
+                  if (ps) {
+                    installPostShoot(game, u, s, a, ps);
+                    report.installed.push([u.name, a.name + " (tras disparar)"]);
+                    continue abilLoop;
+                  }
+                }
+                {
+                  const cm = COND_SELF.exec(tn2);
+                  if (cm && installCondSelf(game, u, s, a, cm)) {
+                    report.installed.push([u.name, a.name + " (condicional)"]);
+                    continue abilLoop;
+                  }
+                }
+                {
+                  const a2 = AURA2.exec(tn2);
+                  if (a2 && installAura2(game, u, s, a, a2)) {
+                    report.installed.push([u.name, a.name + " (aura)"]);
+                    continue abilLoop;
+                  }
+                }
+                {
+                  const bm = BS_AURA.exec(tn2);
+                  if (bm) {
+                    installBsAura(game, u, s, bm);
+                    report.installed.push([u.name, a.name + " (aura battle-shock)"]);
+                    continue abilLoop;
+                  }
+                }
+                {
+                  const am = ENEMY_AURA.exec(tn2);
+                  const ao = am && auraOps(am[3]);
+                  if (ao) {
+                    installEnemyAura(game, u, s, a, am, ao);
+                    report.installed.push([u.name, a.name + " (aura enemiga)"]);
+                    continue abilLoop;
+                  }
                 }
               }
-              {
-                const cm = COND_SELF.exec(tn);
-                if (cm && installCondSelf(game, u, s, a, cm)) {
-                  report.installed.push([u.name, a.name + " (condicional)"]);
-                  continue;
-                }
-              }
-              {
-                const a2 = AURA2.exec(tn);
-                if (a2 && installAura2(game, u, s, a, a2)) {
-                  report.installed.push([u.name, a.name + " (aura)"]);
-                  continue;
-                }
-              }
-              {
-                const bm = BS_AURA.exec(tn);
-                if (bm) {
-                  installBsAura(game, u, s, bm);
-                  report.installed.push([u.name, a.name + " (aura battle-shock)"]);
-                  continue;
-                }
-              }
-              {
-                const am = ENEMY_AURA.exec(tn);
-                const ao = am && auraOps(am[3]);
-                if (ao) {
-                  installEnemyAura(game, u, s, a, am, ao);
-                  report.installed.push([u.name, a.name + " (aura enemiga)"]);
-                  continue;
-                }
-              }
+              const tn = tnB;
               const tm = TIMED.map((t) => [t, t[0].exec(tn)]).find((x) => x[1] && (!x[0][3] || x[0][3](x[1])));
               if (tm) {
                 const fn = tm[0][2];
