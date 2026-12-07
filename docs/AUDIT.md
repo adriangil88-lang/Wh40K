@@ -197,3 +197,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AD
 - Sacrificial Dagger (MASTER OF POSSESSION): una vez por fase, al ser elegido para disparar o combatir, puede usarla (popup, por defecto no): su unidad sufre 1 herida mortal y hasta el final de la fase sus ataques psíquicos (armas con [PSYCHIC]) tienen +1 a impactar y +1 a herir. Test abil_ad (herida mortal, efecto, una vez por fase); no tira ataques psíquicos reales.
+
+### Habilidades lote AE
+- Termite Assault (TERRAX-PATTERN TERMITE, texto 11e): empieza en reservas estratégicas (phase_misc acepta ahora el texto 11e con viñeta), ingress en su primer movimiento, y las unidades embarcadas desembarcan al colocarse a MÁS de 8" de enemigos (flags.termiteDist=8; antes el motor usaba 9" del texto 10e para el otro Termite). Test abil_ae solo comprueba el flag y la distancia; no simula el despliegue ni el desembarco forzado. Pendiente: «must make a disembark/assault disembark move» obligatorio (hoy el desembarco sigue siendo opcional como el ingress existente) y la variante «Assault disembark».

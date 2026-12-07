@@ -219,3 +219,7 @@ const w0=u.models.reduce((s,m)=>s+m.wounds,0);const n0=(g.activeEffects||[]).len
 assert(u.models.reduce((s,m)=>s+m.wounds,0)===w0-1,'Sacrificial Dagger: 1 herida mortal a la propia unidad');
 assert((g.activeEffects||[]).length>n0,'Sacrificial Dagger: efecto +1 impactar/herir psíquico');
 const n1=(g.activeEffects||[]).length;await g.trigger('unitSelectedToFight',u,0);assert((g.activeEffects||[]).length===n1,'Sacrificial Dagger: una vez por fase');console.log('abil_ad ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AE: Termite Assault (11e)
+(()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const t=R.makeUnit(db,'TERRAX-PATTERN TERMITE',{owner:0});const g=new Game({units:[t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+assert(t.flags.termiteAssault===true&&t.flags.termiteDist===8,'Termite Assault 11e: flag y distancia 8"');console.log('abil_ae ok');})();

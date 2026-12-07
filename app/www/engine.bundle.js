@@ -2996,6 +2996,14 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^(?:[•\-]\s*)?this unit must start the battle in strategic reserves\.? ?(?:[•\-]\s*)?in your first movement phase, this unit can make an ingress move\.? ?(?:[•\-]\s*)?when this unit is set up, all units embarked within this unit must make a disembark\/assault disembark move, and those units must be set up more than (\d+)["”] away from all enemy units\.?$/i.test(tn.replace(/\s+/g, " "))) {
+          u.flags.termiteAssault = true;
+          u.flags.termiteDist = +/more than (\d+)/i.exec(tn)[1];
+          game.on("startOfBattle", async (g) => {
+            if (u.location === "reserves") u.flags.ingressRound1 = true;
+          });
+          return true;
+        }
         if (/^this model must start the battle in reserves, but neither it nor any units embarked within it are counted towards any limits placed on the maximum number of reserves units you can start the battle with\./i.test(tn)) {
           u.flags.termiteAssault = true;
           return true;
@@ -43860,8 +43868,8 @@ Change first paragraph to:
         if (t.flags && t.flags.termiteAssault && tf.movedKind === "ingress") {
           const prev = o.each;
           o.each = (m) => {
-            const bad = this.units.some((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).some((x) => G.hdist(m, x) <= 9 + 1e-9));
-            return bad ? 'Termite Assault: debe colocarse a m\xE1s de 9" de todos los modelos enemigos' : prev ? prev(m) : null;
+            const bad = this.units.some((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).some((x) => G.hdist(m, x) <= (t.flags.termiteDist || 9) + 1e-9));
+            return bad ? `Termite Assault: debe colocarse a m\xE1s de ${t.flags.termiteDist || 9}" de todos los modelos enemigos` : prev ? prev(m) : null;
           };
         }
         const ok = await setUp(this, u, p, "disembark", o);
@@ -45443,7 +45451,7 @@ Change first paragraph to:
             U.alive(u).forEach((m) => m.onBattlefield = false);
           }
         }
-        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^this model must start the battle in reserves, but neither it nor any units embarked within it are counted/i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
+        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^(?:this model must start the battle in reserves, but neither it nor any units embarked within it are counted|(?:[•\-]\s*)?this unit must start the battle in strategic reserves\.)/i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
           u.location = "reserves";
           U.alive(u).forEach((m) => m.onBattlefield = false);
           u.flags.ingressRound1 = true;
