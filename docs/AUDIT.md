@@ -735,3 +735,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Ya implementada en el motor (attack.js: salvación 4+ para INFANTRY con cobertura de la fortificación; combat.js: cobertura por fortificación interpuesta); solo faltaba registrarla como instalada. Test `abil_en` (registro) + lote84 (geometría).
 - Vengeance Weapon Battery «Automated Defences»: texto fuente corrupto por OCR (cláusula del quad-lascannon ilegible) → NO se implementa hasta disponer del texto limpio (curl del Munitorum/Wahapedia).
 - Siguen pendientes por requerir geometría de secciones de fortificación: Tectonic Fragdrill, Castellum Stronghold, Skyshield Landing Pad.
+
+## Lote EO — Deeds of Legend, Never Shall the Standard Fall, Catechism of Death, Icon of Old Caliban
+- Bladeguard Ancient: +1 A cuerpo a cuerpo mientras esté en alcance de objetivo (cond con `inObjectiveRange`). Ancient in Terminator Armour: -1 a herir si S>T con `objRange`. Kill Team Cassius: [DEVASTATING WOUNDS] en melé solo mientras viva el modelo Cassius. Ravenwing Darkshroud: Stealth a unidades DARK ANGELS aliadas a ≤6" (auraSync). Test `abil_eo`.
+- Limitación: los tres primeros se comprueban sobre la condición del efecto, no con una tirada completa; el Stealth se recalcula en eventos.
+- Pendientes vistos en el tramo 1-60: Marneus Calgar/Guilliman (Codex Adept: doctrinas), Thunderhawk Insertion, Old Greymanes (split), Veiling Smoke/Swift Ruin (-1 CP estratagema), Hero of Lion's Gate, Master of Ka'tahs, Gift of Chaos, Aspire to Glory/Unholy Power (Dark Pact), Crushing Charge, Rituals de Magnus, Scryer of Fates.

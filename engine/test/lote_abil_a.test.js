@@ -1237,3 +1237,20 @@ const w=R.makeUnit(db,'WALL OF MARTYRS DEFENCE EMPLACEMENT',{owner:0});const g=n
 w.location='battlefield';w.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
 if(!g.unitAbilReport.installed.some(x=>/Defence Line/.test(x[1])))throw new Error('abil_en no instalada');
 if(g.unitAbilReport.skipped.some(x=>/Defence Line/.test(x[1])))throw new Error('abil_en skipped');console.log('abil_en ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_eo: Deeds of Legend (+1 A cerca de objetivo), Never Shall the Standard Fall (-1 herir S>T en objetivo), Catechism of Death (DW con Cassius), Icon of Old Caliban (Stealth aura 6")
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const bg=R.makeUnit(db,'BLADEGUARD ANCIENT',{owner:0}),an=R.makeUnit(db,'ANCIENT IN TERMINATOR ARMOUR',{owner:0}),kc=R.makeUnit(db,'KILL TEAM CASSIUS',{owner:0}),rd=R.makeUnit(db,'RAVENWING DARKSHROUD',{owner:0}),da=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),far=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});
+da.keywords=[...da.keywords,'DARK ANGELS'];far.keywords=[...far.keywords,'DARK ANGELS'];
+const us=[bg,an,kc,rd,da,far];const g=new Game({units:us,scenario:{areas:[],objectives:[{id:1,x:10,y:10}],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach(x=>{x.location='battlefield';});const put=(x,X,Y)=>x.models.forEach((m,j)=>{m.x=X+j*0.01;m.y=Y;m.onBattlefield=true;});
+put(bg,10,10);put(an,10.5,10);put(kc,30,30);put(rd,40,10);put(da,44,10);put(far,55,40);
+UA.install(g);await g.trigger('startOfBattle');await g.trigger('unitMoved',rd);
+const find=n=>g.activeEffects.find(e=>e.stratagem===n);
+const f1=find('Deeds of Legend').ops[0].cond.fn;if(!f1(g,bg))throw new Error('abil_eo Deeds en objetivo');put(bg,40,40);if(f1(g,bg))throw new Error('abil_eo Deeds fuera');
+const e2=find('Never Shall the Standard Fall');if(!e2||!e2.ops[0].objRange||e2.ops[0].cond!=='S>T')throw new Error('abil_eo Never Shall');
+const f3=find('Catechism of Death').ops[0].cond.fn;const km=kc.models.find(m=>/cassius/i.test(m.label||m.compName||''));
+if(!km)throw new Error('abil_eo sin modelo Cassius '+kc.models.map(m=>m.label));if(!f3(g,kc,km))throw new Error('abil_eo Catechism con Cassius');
+km.destroyed=true;if(f3(g,kc,kc.models.find(m=>!m.destroyed)||km))throw new Error('abil_eo Catechism sin Cassius');
+const st=x=>x.models.every(m=>m.keywords.includes('STEALTH')||(m.mods&&m.mods.stealth))||g.activeEffects.some(e=>e.target===x&&!e.ended&&e.ops.some(o=>o.abil==='STEALTH'));
+if(!st(da))throw new Error('abil_eo Stealth cercano');if(st(far))throw new Error('abil_eo Stealth lejano');
+console.log('abil_eo ok');})().catch(e=>{console.error(e);process.exit(1)});
