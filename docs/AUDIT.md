@@ -301,3 +301,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Saturation Volleys (Sagittarum Custodians Sodality): el patrón existente solo reconocía «select one enemy unit (excluding monsters and vehicles)»; ahora acepta también «you can select one enemy non-MONSTER/VEHICLE unit … suppressed until the start of your next turn» (con viñeta aplanada).
 - Revisión de `surgeMove` usado como «movimiento normal»: corregidos Implacable Vanguard (normal 6") y Righteous Awareness (normal D6") para usar `runMove 'normal'`. El resto de usos de `surgeMove` en unitabil.js corresponden a fichas que dicen «surge move» (comprobado por el texto del popup adyacente; sin revisar ficha por ficha).
 - Tests: abil_bb; lote403 actualizado a `runMove`.
+
+## Lote BC — High Marshal (Helbrecht) y Forward Assault Warsuit (Invictor)
+- High Marshal: al inicio de la fase de lucha, popup opcional; elige una unidad enemiga trabada y tira D6: 2-3 → D3 heridas mortales, 4-5 → 3, 6+ → D3+3 (1 no hace nada).
+- Forward Assault Warsuit: al inicio de la batalla se elige (opcional según ficha; aquí se elige siempre una marca) una unidad enemiga; los ataques de la unidad contra la marca repiten tiradas de herir de 1; si la marca muere se elige otra.
+- Test abil_bc cubre ambas. Aproximación: la ficha dice «you can select» y se elige siempre una marca (sin opción de no elegir).

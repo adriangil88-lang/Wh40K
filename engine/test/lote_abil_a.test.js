@@ -407,3 +407,12 @@ sg.location='battlefield';sg.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=tr
 const src=require('fs').readFileSync(require('path').join(__dirname,'..','unitabil.js'),'utf8');
 assert(!/surgeMove\(u, u\.owner, 6\)/.test(src)&&!/Righteous Awareness[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*surgeMove/.test(src),'abil_bb sin surgeMove como normal');
 console.log('abil_bb ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bc: High Marshal (Helbrecht) y Forward Assault Warsuit (Invictor)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hh=R.makeUnit(db,'HIGH MARSHAL HELBRECHT',{owner:0}),iv=R.makeUnit(db,'INVICTOR TACTICAL WARSUIT',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[hh,iv,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+hh.location=iv.location=en.location='battlefield';hh.models.forEach((m,i)=>{m.x=10;m.y=10+i;m.onBattlefield=true;});iv.models.forEach((m,i)=>{m.x=30;m.y=30+i;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;m.onBattlefield=true;});UA.install(g);
+await g.trigger('startOfBattle');const ee=(g.activeEffects||[]).find(x=>x.stratagem==='Forward Assault Warsuit');assert(ee&&ee.ops[0].k==='atk.rr'&&ee.ops[0].cond.fn(g,iv,iv.models[0],en),'abil_bc marca');
+let n=0;for(let i=0;i<10&&!msgs.some(t=>/High Marshal: D6 = [2-6]/.test(t));i++){await g.trigger('startOfFight',0);n++;}
+assert(msgs.some(t=>/High Marshal: D6 = \d → .* sufre \d+ herida/.test(t)),'abil_bc High Marshal');
+console.log('abil_bc ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -436,6 +436,26 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: ${u.name} hace un movimiento de retirada de hasta 6".`, u.owner); try { await g.runMove(u, u.owner, 'fallback', { maxFor: () => 6, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } });
     return true;
   }
+  if (/^at the start of the fight phase, select up to one enemy unit engaged with this unit and roll one d6: on a 2-3, that enemy unit suffers d3 mortal wounds\. on a 4-5, that enemy unit suffers 3 mortal wounds\. on a 6\+, that enemy unit suffers d3\+3 mortal wounds\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // High Marshal (High Marshal Helbrecht)
+    game.on('startOfFight', async g => { if (u.location !== 'battlefield' || !U.alive(u).length) return;
+      const foes = g.engagedWith(u).filter(e => U.alive(e).length); if (!foes.length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Elige una unidad enemiga trabada y tira un D6: 2-3 = D3 heridas mortales, 4-5 = 3, 6+ = D3+3' }, () => true))) return;
+      const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+      const r = g.dice.d6(); const mw = r >= 6 ? g.dice.expr('D3') + 3 : r >= 4 ? 3 : r >= 2 ? g.dice.expr('D3') : 0;
+      await g.notify(`${a.name}: D6 = ${r} → ${t.name} sufre ${mw} herida(s) mortal(es).`, u.owner); if (mw) { await A0.mortalWounds(g.ctx(), t, mw); await g.flushDestroyed(); } });
+    return true;
+  }
+  if (/^at the start of the first battle round, you can select one enemy unit to be this unit's mark: this unit's attacks that target this unit's mark can re-roll wound rolls of 1\. each time this unit's mark is destroyed, select one enemy unit to be this unit's mark\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Forward Assault Warsuit (Invictor Tactical Warsuit)
+    let mark = null; const mine = new Set(s.models);
+    const pick = async g => { const foes = g.units.filter(e => e.owner !== u.owner && e.location !== 'gone' && U.alive(e).length); if (!foes.length || !U.alive(u).length) { mark = null; return; }
+      const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name + ': elige la marca' }, () => foes[0]); mark = foes.includes(c) ? c : foes[0];
+      await g.notify(`${a.name}: ${mark.name} es la marca de ${u.name} (repetir tiradas de herir de 1 contra ella).`, u.owner); };
+    const eff = { ops: [{ k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn: (g, att, model, tgt) => !!mark && tgt === mark && mine.has(model) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff);
+    game.on('startOfBattle', async g => { await pick(g); });
+    game.on('unitDestroyed', async (g, du) => { if (mark && du === mark) await pick(g); });
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
