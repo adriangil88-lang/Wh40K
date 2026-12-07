@@ -611,7 +611,7 @@ function install(game) {
         if (!(await game.ask('shadowInTheWarp', p, { phase: 'command', active: who }, () => false))) return; shadowUsed = true;
         await game.notify('Shadow in the Warp: cada unidad enemiga en el campo debe hacer un test de Battle-shock (−1 si está a 6" o menos de una unidad SYNAPSE).', p);
         for (const e of game.units.filter(u => u.owner !== p && u.location === 'battlefield' && U.alive(u).length)) { const near = game.units.some(s => s.owner === p && s.location === 'battlefield' && U.unitKeywords(s).has('SYNAPSE') && U.alive(s).length && game.unitDist(s, e) <= 6 + 1e-9);
-          const eff = { ops: [{ k: 'sel.battleshock', mod: near ? -1 : 0 }], target: hold[0], selected: e, ctx: { enemy: e }, player: p, stratagem: 'Shadow in the Warp', undo: [], duration: 'phase', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); await E.applyAsync(game, eff); } });
+          const terror = game.units.some(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(ab => /^psychic terror$/i.test(String(ab.name).trim()))) ? -1 : 0; const eff = { ops: [{ k: 'sel.battleshock', mod: (near ? -1 : 0) + terror }], target: hold[0], selected: e, ctx: { enemy: e }, player: p, stratagem: 'Shadow in the Warp', undo: [], duration: 'phase', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); await E.applyAsync(game, eff); } });
     }
     // GREY KNIGHTS — Gate of Infinity
     if (allHave(game, p, 'GREY KNIGHTS')) {
@@ -677,6 +677,12 @@ function install(game) {
         for (const u of game.units.filter(x => onField(x) && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^warrior elite$/i.test(String(a.name).trim())) && weUsed.get(x) !== game.round)) {
           if (u.battleShocked) continue; const o = await game.ask('issueOrder', p, { officer: u, options: ALL.concat(['(ninguna)']), left: 1, reason: 'Warrior Elite' }, () => '(ninguna)'); if (!OPS[o]) continue;
           weUsed.set(u, game.round); giveOrder(u, o, 'Order (Warrior Elite) – '); await game.notify(`Warrior Elite: ${u.name} recibe la Orden «${o}» hasta el inicio de tu siguiente fase de Mando.`, p); } });
+      // COMMISSAR GRAVES — Mechanised Spearhead: «In your Movement phase, each time a friendly ASTRA MILITARUM REGIMENT unit disembarks from a TRANSPORT that is within 6" of this model, after that unit has been set up, this model can issue 1 Order to that Regiment unit, regardless of how many Orders this model has already issued this turn.»
+      game.on('unitDisembarked', async (g, du) => { if (!du || du.owner !== p || game.phase !== 'movement' || game.active !== p || !onField(du) || du.battleShocked) return; if (!U.unitKeywords(du).has('REGIMENT') || !U.unitKeywords(du).has('ASTRA MILITARUM')) return;
+        const tr = game.tf(du).disembarkedFrom; if (!tr) return;
+        const gv = game.units.filter(x => onField(x) && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(ab => /^mechanised spearhead$/i.test(String(ab.name).trim())) && U.alive(x).some(m => U.alive(tr).some(tm => G2.hdist(m, tm) <= 6 + 1e-9)) && !x.battleShocked); if (!gv.length) return;
+        const off = gv[0]; const opts = ALLX(); const o = await game.ask('issueOrder', p, { officer: off, options: opts.concat(['(ninguna)']), left: 1, reason: 'Mechanised Spearhead' }, () => opts[0]); if (!OPS[o]) return;
+        clear(du, o); giveOrder(du, o); await game.notify(`Mechanised Spearhead: ${off.name} da la Orden «${o}» a ${du.name} (desembarcó de ${tr.name}) hasta el inicio de tu siguiente fase de Mando.`, p); });
       game.on('battleShockFailed', async (g, u) => { if (u.owner === p) clear(u); });
     }
     // ADEPTUS MECHANICUS — Doctrina Imperatives (texto con errata): «At the start of the battle round, you can select one of the Doctrina Imperatives below. Until the end of the battle round...»

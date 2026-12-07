@@ -1858,3 +1858,23 @@ let c=await run(1,true); if(!(c.length===1&&c[0][0]==='normal'&&c[0][1]===6)) th
 c=await run(2,true); if(!(c.length===1&&c[0][0]==='fallback')) throw new Error('abil_gu fallback: '+JSON.stringify(c));
 c=await run(1,false); if(c.length) throw new Error('abil_gu movió sin haber sido elegible');
 console.log('abil_gu ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gv: Psychic Terror (−1 extra al Battle-shock de la Sombra en el Warp), Pain Adept instalada, Mechanised Spearhead (Orden al desembarcar a ≤6" del transporte)
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const shadow=async(withNt)=>{ const ht=mk(0,'HIVE TYRANT',10,20), en=mk(1,'INTERCESSOR SQUAD',50,30); const us=[ht,en]; if(withNt) us.push(mk(0,'NEUROTYRANT',12,25));
+  const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>k==='shadowInTheWarp'?true:d(); UA.install(g); require('../armyrules').install(g);
+  await g.trigger('startOfCommand',0); const e=(g.activeEffects||[]).find(x=>x.stratagem==='Shadow in the Warp'&&x.selected===en); return e&&e.ops[0].mod; };
+const a=await shadow(false), b=await shadow(true);
+if(a!==0||b!==-1) throw new Error('abil_gv Psychic Terror '+a+' / '+b);
+const ha=R.makeUnit(db,'HAEMONCULUS',{owner:0}); const gh=new Game({units:[ha],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]}); UA.install(gh);
+const sk=((gh.unitAbilReport||{}).skipped||[]).filter(x=>/Pain Adept/.test(JSON.stringify(x))); if(sk.length) throw new Error('abil_gv Pain Adept sin instalar');
+// Graves
+const gr=mk(0,'COMMISSAR GRAVES',20,20), tr=mk(0,'CHIMERA',24,20), sq=mk(0,'CADIAN SHOCK TROOPS',26,24);
+const g=new Game({units:[gr,tr,sq],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>k==='issueOrder'?'Take Aim!':d(); UA.install(g); require('../armyrules').install(g);
+g.phase='movement'; g.active=0; g.tf(sq).disembarkedFrom=tr; await g.trigger('unitDisembarked',sq);
+const o=(g.activeEffects||[]).find(x=>x.target===sq&&/^Order – Take Aim/.test(x.stratagem)&&x.duration!=='expired'); if(!o) throw new Error('abil_gv Graves no emitió Orden');
+tr.models.forEach(m=>{m.x=45;m.y=40;}); sq.models.forEach(m=>{m.x=47;m.y=40;}); (g.activeEffects||[]).forEach(x=>{x.duration='expired';}); await g.trigger('unitDisembarked',sq);
+if((g.activeEffects||[]).some(x=>x.target===sq&&/^Order/.test(x.stratagem)&&x.duration!=='expired')) throw new Error('abil_gv Orden con transporte a >6"');
+console.log('abil_gv ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

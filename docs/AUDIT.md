@@ -935,3 +935,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GJ — 'timing'
 - The Twin Lance · Retro-thrusters: al final de la fase de lucha, si la unidad era elegible para luchar, popup con tres opciones (no mover / movimiento normal de hasta 6" / retirada); usa runMove del motor. Test abil_gu (runMove simulado: tipo y distancia; no valida el movimiento real).
 - HALLAZGO DE DATOS: Lion El'Jonson (Primarch of the First Legion), Commissar Yarrick (Hero of Hades Hive), Angron (Wrathful Presence), Abaddon (The Warmaster), Fulgrim, Thulia Ghuld, etc. dicen «select one of the abilities in the X section (see below)»; las habilidades de la sección NO están en la BD de datasheets (solo la cabecera). Para implementarlas hay que extraer el texto de la sección (p. ej. de las hojas de datos), no es un problema de regex. Pendiente de fuente.
+
+## Lote GK — 'timing'
+- Neurotyrant · Psychic Terror: la Sombra en el Warp aplica −1 adicional (acumulado al de SYNAPSE) al test de Battle-shock de cada unidad enemiga si hay algún Neurotyrant en el campo (armyrules.js).
+- Haemonculus · Pain Adept: ya estaba en armyrules (D6, 4+ → Pain token); ahora se reconoce como instalada (antes figuraba 'timing').
+- Commissar Graves · Mechanised Spearhead: al desembarcar en tu fase de Movimiento una unidad ASTRA MILITARUM REGIMENT de un transporte a ≤6" de Graves, popup para emitir 1 Orden (cualquiera, sin contar el límite de Órdenes). Test abil_gv. Límite: Graves no consta en la tabla de oficiales de Voice of Command (OFF) para sus Órdenes de inicio de Mando.
