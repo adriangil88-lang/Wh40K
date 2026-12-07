@@ -403,6 +403,19 @@ function installEventAbil(game, u, s, a, tn) {
       const turn = g.turn; const clear = async g2 => { if (g2.turn === turn) return; busted.delete(t); }; g.on('startOfTurn', clear); });
     return true;
   }
+  if (/^in your shooting phase, when this unit is selected to shoot, you can select one of the following: this unit's ranged attacks have \[ignores cover\]\. or: select one enemy unit within 24" of this unit\. that enemy unit has \+6" detection range until this unit has shot\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Special-issue Optics and Ammunition (Eliminator Squad)
+    game.on('unitSelectedToShoot', async (g, su, who) => { if (su !== u || (who !== undefined && who !== u.owner) || !U.alive(u).length) return;
+      const foes = g.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && g.unitDist(u, e) <= 24 + 1e-9);
+      const opts = ['Ataques a distancia con [IGNORES COVER]', ...(foes.length ? ['Una unidad enemiga a 24" tiene +6" de alcance de detección hasta que dispare'] : []), 'Ninguna'];
+      const c = await g.ask('chooseAbilityOption', u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]); if (!opts.includes(c) || c === 'Ninguna') return;
+      if (c === opts[0]) { const eff = { ops: [{ k: 'wep.edit', rangedOnly: true, add: 'IGNORES COVER' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: los ataques a distancia de ${u.name} tienen [IGNORES COVER] esta fase.`, u.owner); return; }
+      const e = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name }, () => foes[0]); const t = foes.includes(e) ? e : foes[0];
+      const olds = U.alive(t).map(m => { m.mods = m.mods || {}; const o = m.mods.detectionRange; m.mods.detectionRange = (o ?? 15) + 6; return [m, o]; });
+      await g.notify(`${a.name}: ${t.name} tiene +6" de alcance de detección hasta que ${u.name} dispare.`, u.owner);
+      const restore = async (g2, ru) => { if (ru !== u) return; for (const [m, o] of olds) { if (o === undefined) delete m.mods.detectionRange; else m.mods.detectionRange = o; } };
+      g.on('afterShooting', restore); });
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -272,3 +272,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AV — Bust 'Em (Wartrakks)
 - Tras disparar, la unidad enemiga alcanzada (elegida con popup si hay varias) queda «busted» hasta el final del turno; los ataques de unidades SPEED FREEKS amigas contra ella tienen [Lethal Hits] (efecto condicional sobre las unidades SPEED FREEKS presentes al instalar).
 - Test abil_av comprueba la condición antes/después de disparar; no cubre unidades SPEED FREEKS que lleguen después de la instalación.
+
+## Lote AW — Special-issue Optics and Ammunition (Eliminator Squad)
+- Al ser seleccionada para disparar, popup de elección: ataques a distancia con [Ignores Cover] esa fase, o una unidad enemiga a 24" gana +6" de alcance de detección (`mods.detectionRange`) hasta que la unidad haya disparado (se restaura en `afterShooting`), o ninguna.
+- Test abil_aw cubre ambas ramas. El efecto sobre la detección depende de que el motor lea `mods.detectionRange` al decidir visibilidad.

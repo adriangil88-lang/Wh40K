@@ -358,3 +358,12 @@ const fn=e.ops[0].cond.fn;assert(!fn(g,wt,wt.models[0],en),'abil_av antes: no bu
 g.phase='shooting';g.active=0;g.lastShotTargets=new Set([en]);await g.trigger('afterShooting',wt);
 assert(fn(g,wt,wt.models[0],en),'abil_av busted tras disparar');
 console.log('abil_av ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_aw: Special-issue Optics and Ammunition (Eliminator Squad)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const el=R.makeUnit(db,'ELIMINATOR SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[el,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};let pick=1;g.ask=async(k,p,pl,d)=>k==='chooseAbilityOption'?pl.options[pick]:d();
+[el,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*10;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='shooting';g.active=0;
+await g.trigger('unitSelectedToShoot',el,0);assert(en.models[0].mods.detectionRange===21,'abil_aw +6" detección');
+await g.trigger('afterShooting',el);assert(en.models[0].mods.detectionRange===undefined||en.models[0].mods.detectionRange===15,'abil_aw restaurada '+en.models[0].mods.detectionRange);
+pick=0;await g.trigger('unitSelectedToShoot',el,0);assert((g.activeEffects||[]).some(e=>e.stratagem==='Special-issue Optics and Ammunition'),'abil_aw ignores cover');
+console.log('abil_aw ok');})().catch(e=>{console.error(e);process.exit(1)});

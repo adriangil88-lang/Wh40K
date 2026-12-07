@@ -2442,6 +2442,40 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, when this unit is selected to shoot, you can select one of the following: this unit's ranged attacks have \[ignores cover\]\. or: select one enemy unit within 24" of this unit\. that enemy unit has \+6" detection range until this unit has shot\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("unitSelectedToShoot", async (g, su, who) => {
+            if (su !== u || who !== void 0 && who !== u.owner || !U.alive(u).length) return;
+            const foes = g.units.filter((e2) => e2.owner !== u.owner && e2.location === "battlefield" && U.alive(e2).length && g.unitDist(u, e2) <= 24 + 1e-9);
+            const opts = ["Ataques a distancia con [IGNORES COVER]", ...foes.length ? ['Una unidad enemiga a 24" tiene +6" de alcance de detecci\xF3n hasta que dispare'] : [], "Ninguna"];
+            const c = await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]);
+            if (!opts.includes(c) || c === "Ninguna") return;
+            if (c === opts[0]) {
+              const eff = { ops: [{ k: "wep.edit", rangedOnly: true, add: "IGNORES COVER" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+              (g.activeEffects ||= []).push(eff);
+              E2.applyOps(g, eff);
+              await g.notify(`${a.name}: los ataques a distancia de ${u.name} tienen [IGNORES COVER] esta fase.`, u.owner);
+              return;
+            }
+            const e = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+            const t = foes.includes(e) ? e : foes[0];
+            const olds = U.alive(t).map((m2) => {
+              m2.mods = m2.mods || {};
+              const o = m2.mods.detectionRange;
+              m2.mods.detectionRange = (o ?? 15) + 6;
+              return [m2, o];
+            });
+            await g.notify(`${a.name}: ${t.name} tiene +6" de alcance de detecci\xF3n hasta que ${u.name} dispare.`, u.owner);
+            const restore = async (g2, ru) => {
+              if (ru !== u) return;
+              for (const [m2, o] of olds) {
+                if (o === void 0) delete m2.mods.detectionRange;
+                else m2.mods.detectionRange = o;
+              }
+            };
+            g.on("afterShooting", restore);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
