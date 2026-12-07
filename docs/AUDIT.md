@@ -175,3 +175,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades lote W
 - Combat Embarkation (REPULSOR): tras seleccionar objetivos de carga enemiga, una unidad ADEPTUS ASTARTES desenganchada objetivo de la carga y con todos sus modelos a ≤3" puede embarcar. Nueva mecánica de motor: `g._chargeReselect` hace que phase_fight.resolveCharge vuelva a pedir objetivos de carga al cargador («that enemy unit can then select new charge targets»), con los objetivos aún válidos. Test abil_w (embarca + marca re-selección); la re-selección en sí no tiene test de flujo completo.
 - Nota: Emergency Combat Embarkation (Repressor, Sororitas) no incluye esa frase en su texto y mantiene el comportamiento anterior (carga fallida si todos los objetivos embarcan).
+
+### Habilidades lote X
+- Purgatus Quarry (WATCH MASTER): al inicio de la primera ronda se elige (o no) una unidad enemiga como presa; los ataques de la unidad contra ella repiten tiradas de herida de 1; al destruirse la presa se elige otra. Test abil_x (elección inicial y sustitución al destruir). No comprueba la repetición de tiradas en combate.

@@ -937,6 +937,15 @@ function installEventAbil(game, u, s, a, tn) {
       if (tot < 2) return; const n = tot >= 6 ? g.dice.expr('D3') + 3 : tot >= 4 ? 3 : g.dice.expr('D3');
       await g.notify(`${a.name}: ${fu.name} sufre ${n} herida(s) mortal(es).`, u.owner); A0.mortalWounds(g.ctx(), fu, n); await g.flushDestroyed(); });
     return true; }
+  if (/^at the start of the first battle round, select up to one enemy unit to be this unit['’]s hunted: ?[•\-\s]*this unit['’]s attacks that target this unit['’]s hunted unit can re-roll wound rolls of 1\.? ?[•\-\s]*each time this unit['’]s hunted is destroyed, select up to one enemy unit to be this unit['’]s hunted\.?$/i.test(tn.replace(/\s+/g, ' '))) {   // Purgatus Quarry
+    let eff = null; const pick = async g => { if (eff) { eff.undo.splice(0).forEach(f => { try { f(); } catch (x) {} }); g.activeEffects = (g.activeEffects || []).filter(z => z !== eff); eff = null; }
+      if (!U.alive(u).length) return; const cands = g.enemies(u.owner).filter(e => e.location !== 'destroyed' && !e.destroyed && U.alive(e).length); if (!cands.length) return;
+      const c = await g.ask('selectEnemyUnit', u.owner, { units: cands, reason: a.name + ': elegir la presa (hunted)', optional: true }, () => cands[0]); if (!c || !cands.includes(c)) return;
+      u.flags.hunted = c; eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, att, model, tgt) => tgt === c } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+      await g.notify(`${a.name}: ${c.name} es la presa de ${u.name} (repite tiradas de herida de 1 contra ella).`, u.owner); };
+    game.on('startOfRound', async g => { if (g.round === 1) await pick(g); });
+    game.on('unitDestroyed', async (g, du) => { if (u.flags.hunted && du === u.flags.hunted) { u.flags.hunted = null; await pick(g); } });
+    return true; }
   { const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, ' ');
     if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {   // Mount Up!
       game.on('endOfMovement', async (g, who) => { if (who === u.owner || !U.alive(u).length || u.location !== 'battlefield' || (u.embarked || []).length) return;

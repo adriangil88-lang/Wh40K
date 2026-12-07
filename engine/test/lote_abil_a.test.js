@@ -164,3 +164,10 @@ const g=new Game({units:[rp,inf,en],scenario:{areas:[],objectives:[],board:{w:60
 [rp,inf,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+(i===2?25:i*3)+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
 await g.trigger('chargeTargetsSelected',en,[inf],1);
 assert(inf.embarkedIn===rp,'Repulsor: la unidad objetivo embarca');assert(g._chargeReselect===true,'Repulsor: el cargador puede reseleccionar objetivos');console.log('abil_w ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote X: Purgatus Quarry
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'WATCH MASTER',{owner:0}),e1=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),e2=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,e1,e2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,e1,e2].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*5+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.round=1;await g.trigger('startOfRound');assert(u.flags.hunted===e1,'Purgatus Quarry: presa elegida');
+e1.models.forEach(m=>{m.destroyed=true;m.wounds=0;});await g.trigger('unitDestroyed',e1);assert(u.flags.hunted===e2,'Purgatus Quarry: nueva presa al destruir la anterior');console.log('abil_x ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
