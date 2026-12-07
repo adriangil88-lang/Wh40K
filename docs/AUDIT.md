@@ -812,3 +812,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FF
 - Blood-hungry Annihilator (Chaos Predator Annihilator): re-roll de herir y de daño contra el objetivo MONSTER/VEHICLE más cercano a ≤18" (cond closest+kw). Test abil_fi.
 - Agile (Skathach Wraithknight): moves.js nueva marca moveOverNonTitanic (atraviesa modelos enemigos no TITANIC) + moveOver4 para terreno ≤4". Test abil_fj. Limitación: la comprobación de "otros modelos" cubre modelos enemigos (los amigos ya se atraviesan).
+
+## Lote FG
+- Swallow Whole (The Red Terror): Critical Wound con la gaping maw contra INFANTRY/MOUNTED/BEASTS (atk.crit wound n=-1 con wName+kw) y recupera D3+2 heridas al destruir un modelo de esos tipos con ese arma (killedByAtk). Test abil_fk.
+- Destroyer of Futures (Defiler): strat.js RE_CO: Counter-offensive -1 PC y repetible sin bloquear otros usos. Test abil_fl.
+- Pendiente: Ensorcelled Destruction/Annihilation (necesita registro de unidades alcanzadas por ataques psíquicos de THOUSAND SONS PSYKER esta fase).

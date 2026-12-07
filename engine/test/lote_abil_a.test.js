@@ -1464,3 +1464,23 @@ const m=sk.models[0];const plan=(y,x2)=>({models:[{id:m.id,path:[[x2,y]]}]});
 const r1=M.tryMove(g,sk,plan(10,16),{maxFor:()=>8,moveType:'normal'});if(!r1.ok)throw new Error('abil_fj no atraviesa infantería: '+JSON.stringify(r1.errs||r1));
 m.x=10;m.y=20;const r2=M.tryMove(g,sk,plan(20,16),{maxFor:()=>8,moveType:'normal'});if(r2.ok)throw new Error('abil_fj atraviesa TITANIC');
 console.log('abil_fj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fk: Swallow Whole (Red Terror): Critical Wound con gaping maw vs INFANTRY/MOUNTED/BEASTS y cura D3+2 al destruir uno
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();
+const rt=R.makeUnit(db,'THE RED TERROR',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),veh=R.makeUnit(db,'LAND RAIDER',{owner:1});
+const g=new Game({units:[rt,inf,veh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+[rt,inf,veh].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*10;m.y=10+j*1.5;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const eff=g.activeEffects.find(e=>e.stratagem==='Swallow Whole');if(!eff)throw new Error('abil_fk sin efecto');const o=eff.ops[0];const maw={name:'Gaping maw'},oth={name:'Talons'};
+if(!E.condOk(g,o.cond,inf,rt.models[0],maw,rt))throw new Error('abil_fk no aplica a infantería');if(E.condOk(g,o.cond,veh,rt.models[0],maw,rt))throw new Error('abil_fk aplica a vehículo');if(E.condOk(g,o.cond,inf,rt.models[0],oth,rt))throw new Error('abil_fk aplica a otra arma');
+const mm=rt.models[0];mm.wounds=Math.max(1,mm.wounds-8);const w0=mm.wounds;g.dice.d3=()=>2;const dm=inf.models[0];dm.destroyed=true;dm.killedByAtk={attackerUnit:rt,wName:'Gaping maw'};
+await g.trigger('modelDestroyed',dm);if(mm.wounds!==w0+4)throw new Error('abil_fk cura '+(mm.wounds-w0));
+const w1=mm.wounds;const dv=veh.models[0];dv.destroyed=true;dv.killedByAtk={attackerUnit:rt,wName:'Gaping maw'};await g.trigger('modelDestroyed',dv);if(mm.wounds!==w1)throw new Error('abil_fk cura por vehículo');
+console.log('abil_fk ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fl: Destroyer of Futures (Defiler): Counter-offensive -1 PC y repetible aunque ya se usara en otra unidad esa fase
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),strat=require('../strat'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const df=R.makeUnit(db,dsl.find(x=>x.name==='DEFILER'&&(x.rules.abilities||[]).some(a=>a.name==='Destroyer of Futures')),{owner:0}),oth=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});
+const g=new Game({units:[df,oth],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+[df,oth].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=5+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);g.phase='fight';g.turn=1;g.round=1;g.active=1;
+const def={name:'COUNTER-OFFENSIVE',cp:2,apply:async()=>true};g.players[0].cp=5;await strat.use(g,0,def,oth,{},{});const c1=5-g.players[0].cp;
+g.players[0].cp=5;await strat.use(g,0,def,df,{},{});const c2=5-g.players[0].cp;
+if(c1!==2||c2!==1)throw new Error(`abil_fl costes ${c1}/${c2}`);
+console.log('abil_fl ok');})().catch(e=>{console.error(e);process.exit(1)});
