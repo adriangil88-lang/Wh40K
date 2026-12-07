@@ -1001,6 +1001,17 @@ function installEventAbil(game, u, s, a, tn) {
           for (const m of h.models) { if (inR && !m.keywords.includes('STEALTH')) { m.keywords.push('STEALTH'); given.add(m); } else if (!inR && given.has(m)) { m.keywords = m.keywords.filter(k => k !== 'STEALTH'); given.delete(m); } } } };
       for (const ev of ['startOfBattle', 'unitMoved', 'modelDestroyed', 'unitDestroyed', 'unitSetUp', 'startOfTurn', 'endOfMovement']) game.on(ev, refresh);
       return true; } }
+  { const T9 = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim(); let mq;
+    if (/^while a character model is leading this unit, that character model has the feel no pain 4\+ ability\.?$/i.test(T9)) {   // Silent Bodyguard
+      const prev = u.flags.fnpDyn; u.flags.fnpDyn = m => { const p0 = prev ? prev(m) : null; const mine = (m.keywords || []).includes('CHARACTER') && u.models.some(x => !(x.keywords || []).includes('CHARACTER')); return mine ? (p0 ? Math.min(p0, 4) : 4) : p0; }; return true; }
+    if ((mq = /^(?:while this model is leading a unit, )?models in (?:that|your) unit have the feel no pain (\d)\+ ability against mortal wounds and psychic attacks\.?$/i.exec(T9)) || (mq = /^models in your unit have the feel no pain (\d)\+ ability against mortal wounds and psychic attacks\.?$/i.exec(T9))) {   // Swallow Energy
+      const x = +mq[1]; for (const m of s.models) { m.mods = m.mods || {}; m.mods.fnpMortal = m.mods.fnpMortal ? Math.min(m.mods.fnpMortal, x) : x; m.mods.fnpPsy = m.mods.fnpPsy ? Math.min(m.mods.fnpPsy, x) : x; } return true; }
+    if (/^(?:while this model is leading a unit, )?improve the leadership and objective control characteristics of models in (?:that|your) unit by 1\.?$/i.test(T9)) {   // Well-stocked Supplies
+      const prev = u.flags.ocBonusFn; u.flags.ocBonusFn = m => (prev ? prev(m) : 0) + 1; U.bsHooks.push({ game, mod: uu => (uu === u || uu.models.some(mm => s.models.includes(mm)) ? 1 : 0) }); return true; }
+    if ((mq = /^while this model is within (\d)" of one or more other friendly ([a-z -]+?) units, this model has the lone operative ability\.?$/i.exec(T9))) {   // Mechanicus Bodyguard
+      const kw = mq[2].toUpperCase(), rad = +mq[1], G9 = require('./geom'); const refresh = async () => { const inR = u.location === 'battlefield' && game.units.some(o => o !== u && o.owner === u.owner && o.location === 'battlefield' && U.unitHas(o, kw) && U.alive(o).some(om => U.alive(u).some(um => G9.hdist(um, om) <= rad + 1e-9)));
+        for (const m of u.models) { const has = m.keywords.includes('LONE OPERATIVE'); if (inR && !has) { m.keywords.push('LONE OPERATIVE'); m._loneAura = true; } else if (!inR && m._loneAura) { m.keywords = m.keywords.filter(k => k !== 'LONE OPERATIVE'); m._loneAura = false; } } };
+      for (const ev of ['startOfBattle', 'unitMoved', 'modelDestroyed', 'unitDestroyed', 'unitSetUp', 'startOfTurn', 'endOfMovement']) game.on(ev, refresh); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

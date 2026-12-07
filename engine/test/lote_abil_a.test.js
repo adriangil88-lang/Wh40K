@@ -858,3 +858,13 @@ const f=R.makeUnit(db,k,{owner:0});const g=new Game({units:[d,f],scenario:{areas
 await g.trigger('startOfBattle');if(!f.models.every(m=>m.keywords.includes('STEALTH')))throw new Error('abil_dc sin stealth cerca '+k.name);
 f.models.forEach(m=>{m.x=40;m.y=40;});await g.trigger('unitMoved',f);if(f.models.some(m=>m.keywords.includes('STEALTH')))throw new Error('abil_dc stealth persiste lejos');
 console.log('abil_dc ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dd: Silent Bodyguard, Swallow Energy, Well-stocked Supplies, Mechanicus Bodyguard (instalación + efectos de datos)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['DEATHSHROUD TERMINATORS',/Silent Bodyguard/],['CONTORTED EPITOME',/Swallow Energy/],['PROVISIONALLY PREPARED',/Well-stocked/],['BELISARIUS CAWL',/Mechanicus Bodyguard/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0})),ally=R.makeUnit(db,list.find(x=>x.name==='SKITARII RANGERS'),{owner:0});
+const g=new Game({units:[...us,ally],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[...us,ally].forEach(x=>{x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_dd no instalada '+re);
+if(!us[1].models.every(m=>m.mods&&m.mods.fnpMortal===4&&m.mods.fnpPsy===4))throw new Error('abil_dd Swallow Energy sin FNP');
+await g.trigger('startOfBattle');const bel=us[3];if(!bel.models.every(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_dd Mechanicus Bodyguard sin Lone Operative');
+console.log('abil_dd ok');})().catch(e=>{console.error(e);process.exit(1)});

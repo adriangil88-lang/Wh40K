@@ -576,3 +576,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DC (habilidades 'unparsed')
 - unitabil.js: auras de Stealth sobre unidades amigas con palabra clave en radio (Glamour of Tzeentch, Prince of Darkness, Shroud of Flies). Se recalcula tras movimiento, bajas, despliegue y cambio de turno; solo retira el Stealth que concedió ella misma. Cobertura de palabras clave por frase (p. ej. THOUSAND SONS, LEGIONES DAEMONICA).
 - Test abil_dc (con Daemonettes cerca/lejos). Limitación: el recálculo no ocurre a mitad de un movimiento, solo al terminarlo.
+
+## Lote DD (habilidades 'unparsed')
+- unitabil.js: Silent Bodyguard (FNP 4+ del CHARACTER que lidera, vía fnpDyn), Swallow Energy (FNP 4+ vs heridas mortales y ataques psíquicos), Well-stocked Supplies (+1 OC y +1 Ld vía bsHooks), Mechanicus Bodyguard (Lone Operative dinámico a 3" de unidad ADEPTUS MECHANICUS amiga).
+- Test abil_dd (instalación + datos). Limitaciones: sin test de combate/battle-shock directo; Silent Bodyguard asume que el CHARACTER lidera si la unidad tiene modelos sin CHARACTER; Well-stocked Supplies aplica Ld como +1 a la tirada de battle-shock.
