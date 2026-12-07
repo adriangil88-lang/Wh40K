@@ -472,6 +472,18 @@ function installEventAbil(game, u, s, a, tn) {
     game.on('endOfPhase', async () => { scanned.clear(); });
     return true;
   }
+  if (/^this unit's ranged attacks can re-roll hit rolls of 1\. this unit's ranged attacks that target a unit within range of an objective can re-roll hit rolls\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Dat's Our Loot (Lootas)
+    const eff = { ops: [{ k: 'atk.rr', what: 'hit', v: 1, scope: 'ranged' }, { k: 'atk.rr', what: 'hit', v: 'all', scope: 'ranged', cond: { obj: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
+  }
+  if (/^while a friendly adeptus astartes unit is within 6" of this unit, that unit's attacks can: re-roll hit rolls of 1\. re-roll wound rolls of 1\.?$/i.test(tn.replace(/’/g, "'").replace(/”/g, '"').replace(/\s*•\s*/g, ' '))) {   // Primarch of the XIII (Roboute Guilliman)
+    const near = (g, att) => U.alive(u).length && u.location === 'battlefield' && !!att && U.alive(u).some(um => U.alive(att).some(am => G0.hdist(um, am) <= 6 + 1e-9));
+    for (const h of game.units) { if (h.owner !== u.owner || !U.unitHas(h, 'ADEPTUS ASTARTES')) continue;
+      const fn = (g, att) => near(g, att);
+      const eff = { ops: [{ k: 'atk.rr', what: 'hit', v: 1, scope: 'all', cond: { fn } }, { k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn } }], target: h, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+      (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); }
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
@@ -1880,7 +1892,7 @@ function installEventAbil(game, u, s, a, tn) {
       if (/^each time this unit is selected to shoot, it can use this ability\. if it does, until the end of the phase, add 2 to the attacks characteristic of bolt rifles equipped by models in this unit and you can only select one enemy unit as the target of all of this unit's attacks\.?$/i.test(String(a.text || '').replace(/[’‘]/g, "'").trim())) {   // Target Elimination
         game.on('unitSelectedToShoot', async (g, su, pp) => { if (su !== u || !U.alive(u).length) return; if (!(await g.ask('useOncePerBattle', u.owner, { unit: u, ability: a.name, text: 'Hasta el final de la fase: +2 Ataques a los bolt rifles de la unidad, pero solo podrás elegir una unidad enemiga como objetivo de todos sus ataques.' }, () => true))) return;
           const eff = { ops: [{ k: 'wep.A', scope: 'ranged', wname: 'bolt rifle', n: 2 }, { k: 'unit.flag', flag: 'singleTargetAll', val: true }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: +2 Ataques a los bolt rifles de ${u.name}; todos sus ataques deben ir contra una sola unidad enemiga.`, u.owner); }); return true; }
-      const txN = String(a.text || '').replace(/[’‘]/g, "'").trim();
+      const txN = String(a.text || '').replace(/[’‘]/g, "'").replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim();
       if (/^in your shooting phase, you can select one visible enemy unit within 18" of this unit\. that enemy unit cannot have the benefit of cover\.?$/i.test(txN)) {   // Signum Array
         game.on('startOfShooting', async (g, pp) => { if (pp !== u.owner || !U.alive(u).length || u.location !== 'battlefield') return; const T0 = require('./terrain'), env = g.env && g.env(); const src = U.alive(u);
           const cands = g.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && src.some(sm => U.alive(e).some(em => G0.hdist(sm, em) <= 18 + 1e-9 && (!env || T0.visible(sm, em, env))))); if (!cands.length) return;
@@ -1921,7 +1933,7 @@ function installEventAbil(game, u, s, a, tn) {
           if (!(await g.ask('useOncePerBattle', u.owner, { unit: u, ability: a.name, text: 'Puedes hacer un movimiento Normal de hasta D6"; hasta el final del turno no podrá declarar cargas.' }, () => true))) return;
           const d = g.dice.expr('D6'); await g.runMove(u, u.owner, 'normal', { maxFor: () => d, passMVEnemies: true }, {});
           const eff = { ops: [{ k: 'unit.noCharge' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'turn', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); }); return true; }
-      if (/^this unit's ranged attacks have \[ ?assault ?\]\.\s*when this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge\.\s*if the assault doctrine is active for this unit, this unit has \+1 to advance rolls and charge rolls\.?$/i.test(txN)) {   // Spear Of Chogoris
+      if (/^this unit's ranged attacks have \[ ?assault ?\]\.\s*when this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge\.\s*if the assault doctrine is active for this unit, this unit has \+1 to advance rolls and charge rolls\.?$/i.test(txN.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' '))) {   // Spear Of Chogoris
         const eff = { ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff);
         const dyn = { ops: [{ k: 'unit.advRollBonus', n: 1 }, { k: 'unit.chargeMod', n: 1 }], target: u, player: u.owner, stratagem: a.name + ' (doctrina Assault)', undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(dyn); let on = false;
         const sync = () => { const want = !!(u.flags.doctrines && u.flags.doctrines.includes('assault')) && U.alive(u).length > 0; if (want === on) return; on = want; if (want) E.applyOps(game, dyn); else dyn.undo.splice(0).reverse().forEach(f => f()); };

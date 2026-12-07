@@ -311,3 +311,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - For the Khan! (Kor'sarro Khan): ataques a distancia con [Assault] y de melé con [Lance] (la ficha no lleva punto tras la primera viñeta, por eso no se instalaba).
 - Divinator-class Auspexes (Incursor Squad): cuando una unidad ADEPTUS ASTARTES amiga es seleccionada para disparar, popup opcional; elige unidad enemiga visible a 18" que queda «escaneada» hasta el final de la fase: los ataques a distancia contra ella repiten tiradas de impacto de 1. La ficha no indica duración; se aplica hasta el final de la fase.
 - Test abil_bd.
+
+## Lote BE — Spear of Chogoris, Dat's Our Loot y Primarch of the XIII
+- Spear of Chogoris (Suboden Khan): el texto con viñetas no llegaba al manejador existente (`txN` leía `a.text` sin aplanar); ahora se aplana (sin afectar a otros manejadores: solo había dos usos de «•» en esa región).
+- Dat's Our Loot (Lootas): ataques a distancia repiten tiradas de impacto de 1; si el objetivo está a alcance de un objetivo, repiten cualquier tirada de impacto.
+- Primarch of the XIII (Roboute Guilliman): unidades ADEPTUS ASTARTES amigas a 6" repiten tiradas de impacto y de herir de 1 (condición dinámica por distancia).
+- Barrido de viñetas: 199/240 instaladas antes de este lote (ver sweep_after6 para el nuevo recuento). Test abil_be.

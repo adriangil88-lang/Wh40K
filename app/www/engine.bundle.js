@@ -2593,6 +2593,23 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^this unit's ranged attacks can re-roll hit rolls of 1\. this unit's ranged attacks that target a unit within range of an objective can re-roll hit rolls\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const eff = { ops: [{ k: "atk.rr", what: "hit", v: 1, scope: "ranged" }, { k: "atk.rr", what: "hit", v: "all", scope: "ranged", cond: { obj: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^while a friendly adeptus astartes unit is within 6" of this unit, that unit's attacks can: re-roll hit rolls of 1\. re-roll wound rolls of 1\.?$/i.test(tn.replace(/’/g, "'").replace(/”/g, '"').replace(/\s*•\s*/g, " "))) {
+          const near = (g, att) => U.alive(u).length && u.location === "battlefield" && !!att && U.alive(u).some((um) => U.alive(att).some((am) => G0.hdist(um, am) <= 6 + 1e-9));
+          for (const h of game.units) {
+            if (h.owner !== u.owner || !U.unitHas(h, "ADEPTUS ASTARTES")) continue;
+            const fn = (g, att) => near(g, att);
+            const eff = { ops: [{ k: "atk.rr", what: "hit", v: 1, scope: "all", cond: { fn } }, { k: "atk.rr", what: "wound", v: 1, scope: "all", cond: { fn } }], target: h, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+          }
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
@@ -6887,7 +6904,7 @@ ${rows.join("\n")}`, player);
               });
               return true;
             }
-            const txN = String(a.text || "").replace(/[’‘]/g, "'").trim();
+            const txN = String(a.text || "").replace(/[’‘]/g, "'").replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").trim();
             if (/^in your shooting phase, you can select one visible enemy unit within 18" of this unit\. that enemy unit cannot have the benefit of cover\.?$/i.test(txN)) {
               game.on("startOfShooting", async (g, pp) => {
                 if (pp !== u.owner || !U.alive(u).length || u.location !== "battlefield") return;
@@ -7000,7 +7017,7 @@ ${rows.join("\n")}`, player);
               });
               return true;
             }
-            if (/^this unit's ranged attacks have \[ ?assault ?\]\.\s*when this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge\.\s*if the assault doctrine is active for this unit, this unit has \+1 to advance rolls and charge rolls\.?$/i.test(txN)) {
+            if (/^this unit's ranged attacks have \[ ?assault ?\]\.\s*when this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge\.\s*if the assault doctrine is active for this unit, this unit has \+1 to advance rolls and charge rolls\.?$/i.test(txN.replace(/\s*•\s*/g, " ").replace(/\s+/g, " "))) {
               const eff = { ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
               (game.activeEffects ||= []).push(eff);
               E2.applyOps(game, eff);

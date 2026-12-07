@@ -426,3 +426,12 @@ const e2=(g.activeEffects||[]).find(x=>x.stratagem==='Divinator-class Auspexes')
 g.phase='shooting';g.active=0;await g.trigger('unitSelectedToShoot',ints,0);assert(e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd escaneada');
 await g.trigger('endOfPhase');assert(!e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd limpia al final de fase');
 console.log('abil_bd ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_be: Spear of Chogoris (Suboden), Dat's Our Loot (Lootas), Primarch of the XIII (Guilliman)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sk=R.makeUnit(db,'SUBODEN KHAN',{owner:0}),lo=R.makeUnit(db,'LOOTAS',{owner:0}),rg=R.makeUnit(db,'ROBOUTE GUILLIMAN',{owner:0}),is=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[sk,lo,rg,is,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[sk,lo,rg,is,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*3+(j===3?-1.5:0);m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+assert(g.unitAbilReport.installed.some(x=>x[0]==='SUBODEN KHAN'&&/Spear of Chogoris/.test(x[1])),'abil_be Spear');
+const l=(g.activeEffects||[]).find(x=>x.stratagem==="Dat's Our Loot"||x.stratagem==='Dat’s Our Loot');assert(l&&l.ops.length===2&&l.ops[1].cond.obj,'abil_be Loot');
+const gm=(g.activeEffects||[]).filter(x=>x.stratagem==='Primarch of the XIII');assert(gm.length>=1&&gm.some(e=>e.target===is&&e.ops[0].cond.fn(g,is)),'abil_be Guilliman aura cerca');
+console.log('abil_be ok');})().catch(e=>{console.error(e);process.exit(1)});
