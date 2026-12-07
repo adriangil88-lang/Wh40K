@@ -685,3 +685,12 @@ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Deff from')))throw new E
 let n=0;g.canIngress=()=>true;g.ingressMove=async()=>{n++;return true;};g.active=0;await g.trigger('endOfMovement',0);if(n)throw new Error('abil_ci no debe en turno propio');
 g.active=1;await g.trigger('endOfMovement',1);if(n!==1)throw new Error('abil_ci sin ingress');
 console.log('abil_ci ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cj: Paroxysm, Overgrown Barbs
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('WINGED HIVE TYRANT','Paroxysm'),{owner:0}),b=R.makeUnit(db,find('BARBED HIERODULE','Overgrown Barbs'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[p,b,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();[p,b,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});g.visibleToAnyFriendly=()=>true;UA.install(g);
+for(const ab of ['Paroxysm','Overgrown Barbs'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cj no instalada '+ab);
+g.active=0;b.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',b);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Overgrown Barbs'&&e.target===t))throw new Error('abil_cj sin suppressed');
+let any=false;for(let k=0;k<12&&!any;k++){await g.trigger('startOfFight');any=(g.activeEffects||[]).some(e=>e.stratagem==='Paroxysm');}if(!any)throw new Error('abil_cj Paroxysm sin efecto');
+console.log('abil_cj ok');})().catch(e=>{console.error(e);process.exit(1)});

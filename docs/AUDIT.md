@@ -471,3 +471,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CI (habilidades 'timing')
 - Deff from the Shadows (Boss Snikrot): al final de la fase de movimiento del rival, si está en reservas estratégicas y puede entrar (canIngress), popup y movimiento de Ingress.
 - Test abil_ci (ingressMove simulado); suite limpia.
+
+## Lote CJ (habilidades 'timing')
+- Paroxysm (Winged Hive Tyrant): inicio de Fight, enemigo a 12" visible, D6: 1 → D3 mortales al PSYKER; 2+ → -1 Ataques a sus armas hasta fin de fase.
+- Overgrown Barbs (Barbed Hierodule): tras disparar, enemigo no TITANIC impactado queda suppressed (-1 a impactar). Limitación: el efecto expira en el siguiente Command phase propio (duration 'nextCommand'), no exactamente al inicio del turno, y no comprueba que el modelo siga en el campo.
+- Pendiente: Luck Has. Need Keeps. Toil Earns (Hearthkyn) necesita mecánica de objetivo «pegajoso» (control que permanece) en el motor.
+- Test abil_cj; suite limpia.
