@@ -1110,6 +1110,8 @@ function installEventAbil(game, u, s, a, tn) {
       return lone(() => game.units.some(o => o !== u && o.owner === u.owner && covers0(o, q0[2]) && !U.unitHas(o, 'LONE OPERATIVE') && near0(o, +q0[1])));
     if ((q0 = /^while this unit is within (\d)" of one or more friendly ([a-z ]+?) or ([a-z ]+?) units, if this unit is not an attached unit, it has the lone operative ability\.?$/i.exec(T0)))   // Brôkhyr Guild Support
       return lone(() => !u.attached && game.units.some(o => o !== u && o.owner === u.owner && (covers0(o, q0[2]) || covers0(o, q0[3])) && near0(o, +q0[1])));
+    if ((q0 = /^while each model in this unit is within (\d)" of a friendly ([a-z ]+?) unit \(excluding ([a-z ]+?) units\), this unit has (?:the )?lone operative(?: ability)?\.?$/i.exec(T0)))   // Speednob Support (Wartrakks)
+      return lone(() => U.alive(u).every(um => game.units.some(o => o !== u && o.owner === u.owner && o.location === 'battlefield' && covers0(o, q0[2]) && !(o.name || '').toUpperCase().includes(q0[3].toUpperCase().replace(/S$/, '')) && !U.unitKeywords(o).has(q0[3].toUpperCase()) && U.alive(o).some(om => G0.hdist(um, om) <= +q0[1] + 1e-9))));
     if (/^each time this model destroys an enemy unit, select one other friendly destroyer cult unit within 9" of it\. until the end of the phase, each time a model in that unit makes an attack, re-roll a wound roll of 1\.?$/i.test(T0)) {   // Prophet of Destruction
       game.on('unitDestroyed', async (g, dead) => { if (g.curAttacker !== u || !dead || dead.owner === u.owner || !U.alive(u).length) return;
         const c = g.units.filter(o => o !== u && o.owner === u.owner && o.location === 'battlefield' && U.alive(o).length && covers0(o, 'DESTROYER CULT') && near0(o, 9)); if (!c.length) return;
@@ -1219,6 +1221,13 @@ function installEventAbil(game, u, s, a, tn) {
       return true; } }
   if (/^for the purposes of transport capacity, each (\d+) ([a-z' -]+?) models \(rounding up\) take up the space of 1 model\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Downtrodden (Gretchin)
     const per = +/each (\d+)/i.exec(tn)[1]; u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => Math.ceil(base / per); return true; }
+  { const TW = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^being engaged does not prevent this unit from being eligible to start an action\.?$/i.test(TW)) { u.flags.actionWhileEngaged = true; return true; }   // Never Too Busy to Fight (Boyz)
+    if (/^this unit has \+1 to advance rolls\.?$/i.test(TW)) { u.flags.advRollBonus = (u.flags.advRollBonus || 0) + 1; return true; }   // Fuel-mixa Grot (Deffkilla Wartrike)
+    if (/^each time this unit ends a charge move, each enemy unit within engagement range of this unit must take a battle-shock test\.?$/i.test(TW)) {   // Terminatus Assault (Assigned Agents)
+      game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return;
+        for (const e of g.engagedWith(u)) { await g.notify(`${a.name}: ${e.name} debe hacer una tirada de battle-shock.`, u.owner); const r = U.battleShockRoll(e, g.dice); if (!r.success) { e.battleShocked = true; await g.trigger('battleShockFailed', e); }
+          await g.notify(`${a.name}: ${e.name} → ${r.roll} ${r.success ? 'superado' : 'fallado: queda en battle-shock'}.`, e.owner); } }); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -1137,3 +1137,16 @@ const g=new Game({units:[tk,gr],scenario:{areas:[],objectives:[],board:{w:60,h:4
 [tk,gr].forEach(x=>{x.location='battlefield';});tk.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});gr.models.forEach((m,j)=>{m.x=11+(j%5)*0.1;m.y=10+Math.floor(j/5)*0.1;m.onBattlefield=true;});
 const before=g.canEmbark(gr,tk);UA.install(g);const after=g.canEmbark(gr,tk);
 if(before)throw new Error('abil_ee sin habilidad cabía');if(!after)throw new Error('abil_ee con Downtrodden no cabe');console.log('abil_ee ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ef: Fuel-mixa Grot (+1 avance), Never Too Busy (acciones enganchado), Speednob Support (Lone Operative cerca de SPEED FREEKS), Assigned Agents (battle-shock tras carga)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const wt=R.makeUnit(db,'DEFFKILLA WARTRIKE',{owner:0}),by=R.makeUnit(db,'BOYZ',{owner:0}),wk=R.makeUnit(db,'WARTRAKKS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const sf=R.makeUnit(db,'DEFFKILLA WARTRIKE',{owner:0});sf.keywords.push('SPEED FREEKS');
+const us=[wt,by,wk,sf,en];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*10;m.y=10+j*0.01;m.onBattlefield=true;});});
+wk.models.forEach((m,j)=>{m.x=40;m.y=10+j*0.01;});sf.models.forEach(m=>{m.x=60;m.y=30;});
+UA.install(g);await g.trigger('startOfBattle');
+if(!wt.flags.advRollBonus)throw new Error('abil_ef advRollBonus');if(!by.flags.actionWhileEngaged)throw new Error('abil_ef actionWhileEngaged');
+if(wk.models.some(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_ef Lone Operative sin SPEED FREEKS cerca');
+sf.models.forEach((m,j)=>{m.x=41+j*0.01;m.y=10;});await g.trigger('unitMoved',sf);
+if(!wk.models.every(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_ef Lone Operative con SPEED FREEKS cerca');
+console.log('abil_ef ok');})().catch(e=>{console.error(e);process.exit(1)});

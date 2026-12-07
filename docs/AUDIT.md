@@ -698,3 +698,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - phase_adv.js: `slotsOf` admite `unit.flags.transportSlotsFn(unit, base)` (modifica el espacio que ocupa una unidad en un transporte).
 - unitabil.js: Downtrodden (Gretchin): cada 2 modelos (redondeando hacia arriba) ocupan 1 hueco.
 - Test abil_ee (20 Gretchin no caben en un Trukk de 12 sin la habilidad; con ella ocupan 10 y sí embarcan). Limitación: si la unidad Gretchin incluyera modelos que no fueran Gretchin (Runtherd) se contarían como Gretchin; en esta edición la ficha tiene solo Gretchin.
+
+## Lote EF (habilidades 'unparsed')
+- unitabil.js: Fuel-mixa Grot (+1 a tiradas de avance vía `flags.advRollBonus`), Never Too Busy to Fight (`flags.actionWhileEngaged`), Speednob Support (Wartrakks: Lone Operative si cada modelo está a ≤3" de una unidad SPEED FREEKS que no sea WARTRAKK), Terminatus Assault de Assigned Agents (battle-shock sin modificador a enemigos enganchados tras la carga).
+- Test abil_ef: flags de Fuel-mixa y Never Too Busy; Speednob se activa/desactiva con la distancia. Limitaciones: Never Too Busy y Fuel-mixa solo verificados por flag; Assigned Agents sin test de efecto; Speednob se recalcula en eventos (no continuo).
