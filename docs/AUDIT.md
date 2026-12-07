@@ -670,3 +670,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DY (habilidades 'unparsed')
 - unitabil.js: Truesilver Aegis (Rhino): aura dinámica (`dynAura` con nuevo parámetro `whollyFn`) que da FNP 6+ contra heridas mortales a unidades GREY KNIGHTS amigas totalmente a ≤6" del Rhino (todos sus modelos).
 - Test abil_dy (efecto se activa dentro de 6" y se retira al alejarse). Limitación: se recalcula solo en eventos de movimiento/ronda/destrucción; no se verificó la tirada FNP real contra mortales en combate.
+
+## Lote DZ (habilidades 'unparsed')
+- unitabil.js: Translocation Shroud (Overlord): en `unitAdvancing` pone `noAdvRoll` y +6" a M durante la fase; la unidad (flags.moveThrough y mods.moveThroughAll) atraviesa modelos y terreno en Normal/Advance/Fall Back.
+- Test abil_dz (flags y M+6). Limitación: el movimiento a través se activa de forma permanente (no solo "hasta terminar el movimiento"); la restricción de no acabar sobre otro modelo la aplica el motor de movimiento; no se simuló un avance completo.

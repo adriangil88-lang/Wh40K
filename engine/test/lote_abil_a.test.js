@@ -1083,3 +1083,13 @@ const has=()=>(g.activeEffects||[]).some(e=>e.target===gk&&e.ops.some(o=>o.k==='
 if(!has())throw new Error('abil_dy no FNP dentro de 6"');
 gk.models[0].x=30;await g.trigger('unitMoved',gk);if(has())throw new Error('abil_dy FNP persiste fuera de 6"');
 console.log('abil_dy ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dz: Translocation Shroud (sin tirada de avance, +6" M, mover a través de modelos/terreno)
+(async()=>{const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const ov=R.makeUnit(db,list.find(x=>x.name==='OVERLORD WITH TRANSLOCATION SHROUD'),{owner:0});
+const g=new Game({units:[ov],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+ov.location='battlefield';ov.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfBattle');
+const M0=ov.models[0].prof.M;if(!ov.models[0].mods.moveThroughAll||!ov.flags.moveThrough)throw new Error('abil_dz atravesar');
+if(ov.flags.noAdvRoll)throw new Error('abil_dz noAdvRoll prematuro');
+await g.trigger('unitAdvancing',ov,0);if(!ov.flags.noAdvRoll)throw new Error('abil_dz sin noAdvRoll');
+const M1=ov.models[0].prof.M;const mm=(g.statOf?g.statOf(ov.models[0],'M'):M1);if(M1!==M0+6&&mm!==M0+6)throw new Error('abil_dz M '+M0+' -> '+M1+'/'+mm);
+console.log('abil_dz ok');})().catch(e=>{console.error(e);process.exit(1)});

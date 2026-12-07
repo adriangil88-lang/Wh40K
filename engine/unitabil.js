@@ -1188,6 +1188,14 @@ function installEventAbil(game, u, s, a, tn) {
       const hu = game.units.find(x => x.models && s.models.some(m => x.models.includes(m))) || u;
       const eff = { ops: [{ k: 'def.rangeLimit', dist: +qh[1], ledBy: hu === u ? undefined : u }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' };
       game.on('startOfBattle', async () => { game.activeEffects = game.activeEffects || []; if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff); }); game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); return true; } }
+  { const TS = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim();
+    if (/^each time this model's unit advances, do not make an advance roll for it\. instead, until the end of the phase, add (\d+)" to the move characteristic of models in that unit\. in addition, each time a model in that unit makes a normal, advance or fall back move, until that move is finished, it can move horizontally through models and terrain features \(it cannot finish a move on top of another model or its base\)\.?$/i.test(TS)) {   // Translocation Shroud (Overlord)
+      const add = +/add (\d+)"/i.exec(TS)[1], hu = game.units.find(x => x.models && s.models.some(m => x.models.includes(m))) || u;
+      const setThrough = () => { hu.flags = hu.flags || {}; hu.flags.moveThrough = true; for (const m of hu.models) { m.mods = m.mods || {}; m.mods.moveThroughAll = true; } };
+      setThrough(); game.on('startOfBattle', async () => setThrough());
+      game.on('unitAdvancing', async (g, au) => { if (au !== hu || !U.alive(hu).some(m => s.models.includes(m))) return; setThrough();
+        const eff = { ops: [{ k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.stat', stat: 'M', n: add }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round, source: 'datasheet' };
+        (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: ${hu.name} no hace tirada de avance y suma ${add}" a su Movimiento.`, hu.owner); }); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
