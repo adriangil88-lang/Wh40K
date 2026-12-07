@@ -201,3 +201,12 @@ const g=new Game({units:[c,inf],scenario:{areas:[],objectives:[],board:{w:60,h:4
 inf.battleShocked=true;const n0=inf.models.filter(m=>!m.destroyed).length;g.turn=1;await g.trigger('startOfCommand',0);
 assert(inf.models.filter(m=>!m.destroyed).length===n0-1&&!inf.battleShocked,'Brutal Disciplinarian: un modelo destruido y fin de battle-shock');
 inf.battleShocked=true;await g.trigger('startOfMovement',0);assert(inf.battleShocked,'Brutal Disciplinarian: solo una vez por turno');console.log('abil_ab ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AC: Virulent Blessing
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'ROTIGUS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*10+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+const n0=(g.activeEffects||[]).length;await g.trigger('startOfFight',0);
+const ef=(g.activeEffects||[]).slice(n0).find(e=>e.target===en&&e.stratagem==='Virulent Blessing');
+assert(ef&&ef.ops[0].k==='def.dmg'&&ef.ops[0].n===1,'Virulent Blessing: efecto +1 Daño sobre el enemigo elegido');
+assert(ef.ops[0].cond.fn(g,u,u.models[0]),'cond: ROTIGUS (PLAGUE LEGIONS) cuenta');assert(!ef.ops[0].cond.fn(g,en,en.models[0]),'cond: otros no cuentan');console.log('abil_ac ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

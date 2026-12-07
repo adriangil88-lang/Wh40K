@@ -191,3 +191,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AB
 - Brutal Disciplinarian (COMMISSAR GRAVES ON FOOT): una vez por turno, al inicio de cualquier fase, se puede elegir una unidad ASTRA MILITARUM INFANTRY de más de un modelo en Battle-shock a ≤12"; se destruye un modelo (el de menos heridas; el motor elige, la regla no da elección al jugador sobre cuál) y deja de estar en Battle-shock. Test abil_ab (incluye «una vez por turno»). Se pregunta al jugador (popup useUnitAbility, por defecto no).
+
+### Habilidades lote AC
+- Virulent Blessing (ROTIGUS): al inicio de la fase de Combate se puede elegir un enemigo a ≤24" y visible; hasta el final de la fase los ataques de modelos PLAGUE LEGIONS asignados a esa unidad tienen +1 al Daño (def.dmg con condición por atacante). Test abil_ac comprueba el efecto y la condición; no hace el combate completo.

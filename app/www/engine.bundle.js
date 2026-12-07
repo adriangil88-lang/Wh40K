@@ -3928,6 +3928,23 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^at the start of the fight phase, you can select one enemy unit within 24["”] and visible to this model\. until the end of the phase, each time an attack made by a plague legions model is allocated to a model in that unit, add 1 to the damage characteristic of that attack\.?$/i.test(tn.replace(/\s+/g, " "))) {
+          game.on("startOfFight", async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            const T0 = require_terrain(), env = g.env && g.env();
+            const cands = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => U.alive(u).some((um) => G0.hdist(um, em) <= 24 + 1e-9 && (!env || T0.visible(um, em, env)))));
+            if (!cands.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: a.text }, () => true)) return;
+            const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name, optional: true }, () => cands[0]);
+            if (!c || !cands.includes(c)) return;
+            const pl = (at, md) => U.unitHas(at, "PLAGUE LEGIONS") || (md && md.keywords || []).includes("PLAGUE LEGIONS");
+            const eff = { ops: [{ k: "def.dmg", n: 1, cond: { fn: (gg, at, md) => pl(at, md) } }], target: c, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: los ataques de PLAGUE LEGIONS contra ${c.name} tienen +1 al Da\xF1o esta fase.`, u.owner);
+          });
+          return true;
+        }
         {
           const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
           if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {
