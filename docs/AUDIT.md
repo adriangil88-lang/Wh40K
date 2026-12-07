@@ -1033,3 +1033,8 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 - Conectada también en unitabil.js (85 llamadas), effects.js (16) y armyrules.js (4) donde la función es asíncrona (comprobado con `node --check` una a una). Queda 1 llamada síncrona en armyrules.js (Daemonic Terror, dentro de un callback no asíncrono): elige el motor.
 - Servo Designators / Scornful Analysis: el texto no indica duración → se aplica la general «hasta el final de la fase».
 - Test: lote_mw_choice.test.js.
+
+## Lote HC — «Suppressed»
+- Regla literal (Wahapedia 11e, Suppressor Squad): «While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll.» Patrón «Until the start of your next turn, that enemy unit is suppressed» → `state` (−1 a impactar) hasta el inicio de tu siguiente Mando.
+- Daemonic Terror (armyrules.js): se mantiene síncrono porque el gancho `U.bsHooks.after` es síncrono; convertirlo exigiría hacer asíncrono el battle-shock completo (limitación documentada).
+- Pendiente: Suppression Strafing / Shock Bombardment (condicionadas a battle-shock fallido o a «auspex scanned»), Hallowed Ground, focus of hatred, Contract.
