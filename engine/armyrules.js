@@ -437,7 +437,7 @@ function install(game) {
       game.on('unitSelectedToFight', async (g, u, who) => { if (who !== p && u.owner !== p) return; if (u.owner !== p || !u.flags.readied) return;
         if (!(await use(u, ['Rendax'], 'Martial Ka’tah (selección para luchar)'))) return;
         push(u, [{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', cond: { kw: ['MONSTER', 'VEHICLE'] } }], 'Rendax', 'phase');
-        if (fav('Rendax')) { const es = game.engagedWith(u).filter(e => U.unitKeywords(e).has('MONSTER') || U.unitKeywords(e).has('VEHICLE')); if (es.length) { const t = await game.ask('selectKatahTarget', p, { options: es, reason: 'Rendax (Favoured): tirada de heridas mortales' }, () => es[0]); if (t && es.includes(t)) { const r = game.dice.d6(), n = r <= 2 ? 1 : r <= 5 ? game.dice.expr('D3') : 3; await game.notify(`Rendax: D6 = ${r} → ${t.name} sufre ${n} heridas mortales.`, p); require('./attack').mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } } } });
+        if (fav('Rendax')) { const es = game.engagedWith(u).filter(e => U.unitKeywords(e).has('MONSTER') || U.unitKeywords(e).has('VEHICLE')); if (es.length) { const t = await game.ask('selectKatahTarget', p, { options: es, reason: 'Rendax (Favoured): tirada de heridas mortales' }, () => es[0]); if (t && es.includes(t)) { const r = game.dice.d6(), n = r <= 2 ? 1 : r <= 5 ? game.dice.expr('D3') : 3; await game.notify(`Rendax: D6 = ${r} → ${t.name} sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } } } });
       // AEGIS OF THE EMPEROR: «Feel No Pain 5+ against mortal wounds.»
       const AEG = [{ k: 'unit.fnp', x: 5, vs: 'mortal' }];
       game.on('startOfRound', async () => { if (game.round !== 1) return; for (const u of game.units.filter(x => x.owner === p && U.unitKeywords(x).has('ADEPTUS CUSTODES') && !x.flags.aegis)) { u.flags.aegis = true; push(u, AEG, 'Aegis of the Emperor', 'battle'); } });
@@ -475,7 +475,7 @@ function install(game) {
           const spec = { maxFor: () => d, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? 'Tras mover, la unidad debe estar sin enganchar' : null };
           await game.runMove(u, p, 'normal', spec, {}); game.tf(u).noCharge = true; } },
         "Doombolt": { wc: 7, ok: m => foes(m).some(e => loneOk(m, e)), run: async (m, res) => { const t = await pickT(foes(m).filter(e => loneOk(m, e)), 'Doombolt'); if (!t) return;
-          const n = res >= 11 ? game.dice.expr('D3') + 3 : game.dice.expr('D3'); await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p); (t.flags.psyHits ||= []).push({ k: game.turn + ':' + game.phase, model: m, unit: m.unit }); A2.mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } },
+          const n = res >= 11 ? game.dice.expr('D3') + 3 : game.dice.expr('D3'); await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p); (t.flags.psyHits ||= []).push({ k: game.turn + ':' + game.phase, model: m, unit: m.unit }); await A2.mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } },
         "Twist of Fate": { wc: 9, ok: m => foes(m).length > 0, run: async (m, res) => { const t = await pickT(foes(m), 'Twist of Fate'); if (!t) return; const n = res >= 12 ? 2 : 1;
           for (const u of game.units.filter(x => x.owner === p && own(x) && x.location !== 'gone')) push(u, [{ k: 'atk.mod', scope: 'all', stat: 'ap', n, onlySel: true }], 'Twist of Fate', { selected: t });
           await game.notify(`Twist of Fate: contra ${t.name} los ataques de tus THOUSAND SONS / SCINTILLATING LEGIONS mejoran su AP en ${n} hasta el final de la fase.`, p); } },
@@ -493,7 +493,7 @@ function install(game) {
           if (await game.ask('channelWarp', p, { model: m, ritual: r, rolls: dice.slice(), warpCharge: RIT[r].wc }, () => false)) { ch = true; dice = dice.concat(game.dice.d6()); }
           const dup = new Set(dice).size < dice.length;
           await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(', ')}${ch ? ' (Channel the Warp)' : ''}.`, p);
-          if (ch && dup) { const n = game.dice.expr('D3'); await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p); A2.mortalWounds(game.ctx(), m.unit, n); await game.flushDestroyed(); }
+          if (ch && dup) { const n = game.dice.expr('D3'); await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p); await A2.mortalWoundsA(game.ctx(), m.unit, n); await game.flushDestroyed(); }
           if (m.destroyed) { await game.notify(`${r}: el modelo ha sido destruido; el Ritual no se manifiesta.`, p); continue; }
           const total = dice.reduce((a, b) => a + b, 0) + ((m.unit && m.unit.flags && m.unit.flags.ritualBonus) || 0) + Math.max((game.psyTestBonusFns || []).some(f => f(m, ch)) ? 1 : 0, Math.min(2, m.snareBonus || 0));   // Immaterial Flare: +1 no acumulable con otros modificadores   // Spirit Snare: +1 (máx. +2) al resultado del test psíquico
           if (total >= RIT[r].wc) { await game.notify(`${r}: resultado ${total} ≥ ${RIT[r].wc}: ¡se manifiesta!`, p); await RIT[r].run(m, total); await game.trigger('ritualManifested', m, r, p); } else await game.notify(`${r}: resultado ${total} < ${RIT[r].wc}: falla.`, p);
@@ -592,7 +592,7 @@ function install(game) {
       const darkPact = async (u, who) => { if (who !== p || u.owner !== p || !factionAb(u, 'Dark Pacts') || u.location !== 'battlefield') return;
         if (!(await game.ask('darkPact', p, { unit: u }, () => false))) return;
         const d = [game.dice.d6(), game.dice.d6()]; const r = U.leadershipRoll(u, { twoD6: () => d[0] + d[1] }); await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
-        if (!r.success) { const mw = game.dice.expr('D3'); await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p); A2.mortalWounds(game.ctx(), u, mw); await game.flushDestroyed(); if (!U.alive(u).length) return; }
+        if (!r.success) { const mw = game.dice.expr('D3'); await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p); await A2.mortalWoundsA(game.ctx(), u, mw); await game.flushDestroyed(); if (!U.alive(u).length) return; }
         u.flags.pactMade = game.turn + ':' + game.phase; u.flags.pactRoll = r.roll; u.flags.pactOk = !!r.success;
         await game.trigger('darkPactMade', u);
         if (u.flags.darkPactBoth === u.flags.pactMade) { const scB = u.flags.darkPactBothAll === u.flags.pactMade ? 'all' : 'ranged'; const eff2 = { ops: [{ k: 'atk.abil', scope: scB, abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: scB, abil: 'SUSTAINED HITS 1' }], target: u, player: p, stratagem: "Ruination's Bounty", undo: [], duration: 'phase', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff2); E.applyOps(game, eff2); await game.notify(`Dark Pact: las armas ${scB === 'all' ? '' : 'a distancia '}de ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1].`, p); return; }

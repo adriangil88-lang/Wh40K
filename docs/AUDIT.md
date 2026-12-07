@@ -1030,6 +1030,6 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 ## Lote HA — Heridas mortales (06.02): elección del jugador
 - `attack.mortalWoundsA` (asíncrona): si en el nivel de modelos que pueden recibir la herida (no personajes y ya heridos primero) hay modelos no equivalentes, pregunta al dueño de la unidad (`selectMwModel`, popup; la IA lo decide por autoaprendizaje en ai.js). Si todos son equivalentes no pregunta.
 - Conectada en: herida crítica con mortales (attack), Deadly Demise (phase_misc), mortales de combat.js y phase_move.js.
-- Sigue síncrona (elige el motor): ~95 llamadas en unitabil.js, 16 en effects.js y las de armyrules.js (algunas en funciones no asíncronas). Limitación documentada.
+- Conectada también en unitabil.js (85 llamadas), effects.js (16) y armyrules.js (4) donde la función es asíncrona (comprobado con `node --check` una a una). Queda 1 llamada síncrona en armyrules.js (Daemonic Terror, dentro de un callback no asíncrono): elige el motor.
 - Servo Designators / Scornful Analysis: el texto no indica duración → se aplica la general «hasta el final de la fase».
 - Test: lote_mw_choice.test.js.

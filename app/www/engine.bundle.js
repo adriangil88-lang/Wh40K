@@ -1724,7 +1724,7 @@ ${rows.join("\n")}`, player);
           for (let i = 0; i < N; i++) if (g.dice.d6() >= +m[2]) mw++;
           await g.notify(`${a.name}: ${t.name} sufre ${mw} heridas mortales.`, u.owner);
           if (mw > 0) {
-            A0.mortalWounds(g.ctx(), t, mw);
+            await A0.mortalWoundsA(g.ctx(), t, mw);
             await g.flushDestroyed();
           }
         }],
@@ -2073,7 +2073,7 @@ ${rows.join("\n")}`, player);
             const mw = tr ? ev(tr.d) : 0;
             await g.notify(`${a.name}: ${e.name} \u2192 D6 = ${r}: ${mw} heridas mortales.`, u.owner);
             if (mw > 0) {
-              A0.mortalWounds(g.ctx(), e, mw);
+              await A0.mortalWoundsA(g.ctx(), e, mw);
               await g.flushDestroyed();
             }
           }
@@ -2114,7 +2114,7 @@ ${rows.join("\n")}`, player);
             }
             await g.notify(`${a.name}: ${t.name} test de battle-shock ${roll} \u2192 ${ok ? "superado" : `fallado: sufre ${m[4]} heridas mortales`}.`, u.owner);
             if (!ok) {
-              A0.mortalWounds(g.ctx(), t, +m[4]);
+              await A0.mortalWoundsA(g.ctx(), t, +m[4]);
               await g.flushDestroyed();
             }
           }
@@ -2229,7 +2229,7 @@ ${rows.join("\n")}`, player);
             if (r >= 3) {
               const n = Math.ceil(g.dice.d6() / 2);
               await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              require_attack().mortalWounds(g.ctx(), t, n);
+              await require_attack().mortalWoundsA(g.ctx(), t, n);
               await g.flushDestroyed();
             }
           });
@@ -2378,7 +2378,7 @@ ${rows.join("\n")}`, player);
             const veh = U.unitHas(t, "VEHICLE");
             const mw = veh ? g.dice.expr("D3") + g.dice.expr("D3") : g.dice.expr("D3");
             await g.notify(`${a.name}: D6 = ${r}; ${t.name} sufre ${mw} herida(s) mortal(es)${veh ? " (2D3, VEHICLE)" : " (D3)"}.`, u.owner);
-            A0.mortalWounds(g.ctx(), t, mw);
+            await A0.mortalWoundsA(g.ctx(), t, mw);
             await g.flushDestroyed();
           });
           return true;
@@ -3010,7 +3010,7 @@ ${rows.join("\n")}`, player);
             const r = g.dice.d6();
             await g.notify(`${a.name}: D6 = ${r}${r >= 3 ? " \u2192 " + mu.name + " sufre 1 herida mortal" : " \u2192 sin efecto"}. Fichas restantes: ${u.flags.drakolithe}.`, u.owner);
             if (r >= 3) {
-              A0.mortalWounds(g.ctx(), mu, 1);
+              await A0.mortalWoundsA(g.ctx(), mu, 1);
               await g.flushDestroyed();
             }
           });
@@ -3332,7 +3332,7 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              A0.mortalWounds(g.ctx(), u, n);
+              await A0.mortalWoundsA(g.ctx(), u, n);
               await g.flushDestroyed();
               return;
             }
@@ -3370,11 +3370,11 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              A0.mortalWounds(g.ctx(), u, n);
+              await A0.mortalWoundsA(g.ctx(), u, n);
             } else {
               const n = r === 6 ? g.dice.expr("D3") + 3 : g.dice.expr("D6");
               await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              A0.mortalWounds(g.ctx(), t, n);
+              await A0.mortalWoundsA(g.ctx(), t, n);
             }
             await g.flushDestroyed();
           });
@@ -3392,7 +3392,7 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: D6 = 1 \u2192 ${host.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              A0.mortalWounds(g.ctx(), host, n);
+              await A0.mortalWoundsA(g.ctx(), host, n);
               await g.flushDestroyed();
               return;
             }
@@ -3580,7 +3580,7 @@ ${rows.join("\n")}`, player);
             }
             await g.notify(`${a.name}: 4D6 contra ${t.name} \u2192 [${rs.join(", ")}]: ${n} heridas mortales.`, u.owner);
             if (n > 0) {
-              A0.mortalWounds(g.ctx(), t, n);
+              await A0.mortalWoundsA(g.ctx(), t, n);
               await g.flushDestroyed();
             }
           });
@@ -3710,7 +3710,7 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const mw = g.dice.d3();
               await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${mw} heridas mortales.`, u.owner);
-              A0.mortalWounds(g.ctx(), u, mw);
+              await A0.mortalWoundsA(g.ctx(), u, mw);
               await g.flushDestroyed();
               return;
             }
@@ -3862,7 +3862,7 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const mw = g.dice.d3();
               await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${mw} heridas mortales.`, u.owner);
-              A0.mortalWounds(g.ctx(), u, mw);
+              await A0.mortalWoundsA(g.ctx(), u, mw);
               await g.flushDestroyed();
               return;
             }
@@ -4117,7 +4117,7 @@ ${rows.join("\n")}`, player);
             const mw = r >= 2 ? g.dice.d3() + 1 : 0;
             await g.notify(`${a.name}: D6 = ${r}: ${t.name} sufre ${mw} heridas mortales.`, u.owner);
             if (mw) {
-              A0.mortalWounds(g.ctx(), t, mw);
+              await A0.mortalWoundsA(g.ctx(), t, mw);
               await g.flushDestroyed();
             }
           });
@@ -4228,7 +4228,7 @@ ${rows.join("\n")}`, player);
               if (r >= 4) {
                 const mw = g.dice.d3();
                 await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} sufre ${mw} heridas mortales.`, u.owner);
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
               } else await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} resiste el veneno.`, u.owner);
             }
@@ -4894,7 +4894,7 @@ ${rows.join("\n")}`, player);
               }
               await g.notify(`${a.name}: ${u.name} \u2192 ${hits} aciertos (${th}+) sobre ${t.name}: ${mw} heridas mortales.`, u.owner);
               if (mw > 0) {
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
               }
             });
@@ -4920,7 +4920,7 @@ ${rows.join("\n")}`, player);
               }
               await g.notify(`${a.name}: ${u.name} \u2192 ${hits} aciertos (${th}+) sobre ${t.name}: ${mw} heridas mortales.`, u.owner);
               if (mw > 0) {
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
               }
             });
@@ -5949,7 +5949,7 @@ ${rows.join("\n")}`, player);
             await g.notify(`${t.name}: test de Battle-shock ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, u.owner);
             if (!r.success) {
               await g.trigger("battleShockFailed", t);
-              require_attack().mortalWounds(g.ctx(), t, 3);
+              await require_attack().mortalWoundsA(g.ctx(), t, 3);
               await g.flushDestroyed();
             }
           });
@@ -6207,7 +6207,7 @@ ${rows.join("\n")}`, player);
             for (let i = 0; i < n; i++) if (g.dice.d6() === 1) mw++;
             await g.notify(`${a.name}: ${mw} herida(s) mortal(es) sobre ${u.name}.`, u.owner);
             if (mw) {
-              require_attack().mortalWounds(g.ctx(), u, mw);
+              await require_attack().mortalWoundsA(g.ctx(), u, mw);
               await g.flushDestroyed();
             }
           });
@@ -6289,7 +6289,7 @@ ${rows.join("\n")}`, player);
             if (r < 4) return;
             const n = g.dice.expr("D6");
             await g.notify(`${a.name}: ${c.name} sufre ${n} heridas mortales y su Weapon Skill cuerpo a cuerpo empeora en 1 hasta el final de la fase.`, u.owner);
-            require_attack().mortalWounds(g.ctx(), c, n);
+            await require_attack().mortalWoundsA(g.ctx(), c, n);
             await g.flushDestroyed();
             if (U.alive(c).length) {
               const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "ws", n: -1 }], target: c, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round, source: "datasheet" };
@@ -6723,7 +6723,7 @@ ${rows.join("\n")}`, player);
               const rolls = Array.from({ length: 6 }, () => g.dice.d6()), n = rolls.filter((r) => r >= 4).length;
               await g.notify(`${a.name}: ${u.name} lanza bombas sobre ${t.name}: ${rolls.join(",")} \u2192 ${n} herida(s) mortal(es).`, u.owner);
               if (n) {
-                require_attack().mortalWounds(g.ctx(), t, n);
+                await require_attack().mortalWoundsA(g.ctx(), t, n);
                 await g.flushDestroyed();
               }
             });
@@ -6754,7 +6754,7 @@ ${rows.join("\n")}`, player);
               const n = Math.min(6, U.alive(t).filter(() => g.dice.d6() === 6).length);
               await g.notify(`${a.name}: ${n} herida(s) mortal(es) sobre ${t.name}.`, u.owner);
               if (n) {
-                require_attack().mortalWounds(g.ctx(), t, n);
+                await require_attack().mortalWoundsA(g.ctx(), t, n);
                 await g.flushDestroyed();
               }
             });
@@ -6920,7 +6920,7 @@ ${rows.join("\n")}`, player);
             if (tot < 2) return;
             const n = tot >= 6 ? g.dice.expr("D3") + 3 : tot >= 4 ? 3 : g.dice.expr("D3");
             await g.notify(`${a.name}: ${fu.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-            A0.mortalWounds(g.ctx(), fu, n);
+            await A0.mortalWoundsA(g.ctx(), fu, n);
             await g.flushDestroyed();
           });
           return true;
@@ -7017,7 +7017,7 @@ ${rows.join("\n")}`, player);
               if (r < 4) continue;
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              A0.mortalWounds(g.ctx(), t, n);
+              await A0.mortalWoundsA(g.ctx(), t, n);
               await g.flushDestroyed();
             }
           });
@@ -7049,7 +7049,7 @@ ${rows.join("\n")}`, player);
             if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: a.text }, () => false)) return;
             g._abilUsed.add(key);
             await g.notify(`${a.name}: ${u.name} sufre 1 herida mortal; sus ataques ps\xEDquicos tienen +1 a impactar y +1 a herir hasta el final de la fase.`, u.owner);
-            A0.mortalWounds(g.ctx(), u, 1);
+            await A0.mortalWoundsA(g.ctx(), u, 1);
             await g.flushDestroyed();
             if (!U.alive(u).length) return;
             const cond = { fn: (gg, at, md, tg, w) => s.models.includes(md) && !!(w && W9.has(w, "PSYCHIC").length) };
@@ -7136,7 +7136,7 @@ ${rows.join("\n")}`, player);
             e.flags._rgMW = 0;
             if (!U.alive(e).length) return;
             await g.notify(`${a.name}: ${e.name} sufre ${n} herida(s) mortal(es) por las salvaciones de 6 de ${u.name}.`, u.owner);
-            require_attack().mortalWounds(g.ctx(), e, n);
+            await require_attack().mortalWoundsA(g.ctx(), e, n);
             await g.flushDestroyed();
           });
           return true;
@@ -7283,7 +7283,7 @@ ${rows.join("\n")}`, player);
               if (r === 1) {
                 const n = g.dice.expr("D3");
                 await g.notify(`${a.name}: tirada 1 \u2192 ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-                A0.mortalWounds(g.ctx(), u, n);
+                await A0.mortalWoundsA(g.ctx(), u, n);
                 await g.flushDestroyed();
                 return;
               }
@@ -7468,7 +7468,7 @@ ${rows.join("\n")}`, player);
                 if (r >= 2) {
                   const n = r === 6 ? g.dice.expr("D3") + 3 : g.dice.expr("D3");
                   await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-                  A0.mortalWounds(g.ctx(), t, n);
+                  await A0.mortalWoundsA(g.ctx(), t, n);
                   await g.flushDestroyed();
                 }
               });
@@ -7513,7 +7513,7 @@ ${rows.join("\n")}`, player);
                   if (!U.alive(t).length) continue;
                   const n = g.dice.expr("D3");
                   await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es) por la onda expansiva.`, u.owner);
-                  A0.mortalWounds(g.ctx(), t, n);
+                  await A0.mortalWoundsA(g.ctx(), t, n);
                 }
                 await g.flushDestroyed();
               });
@@ -8164,7 +8164,7 @@ ${rows.join("\n")}`, player);
                 }
                 await g.notify(`${a.name}: ${e.name} \u2192 tiradas ${rolls.join(",")}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -8797,7 +8797,7 @@ ${rows.join("\n")}`, player);
                   if (r >= 4) {
                     const w = g.dice.d6();
                     await g.notify(`${a.name}: ${f.name}: D6 = ${r} \u2192 sufre ${w} heridas mortales.`, u.owner);
-                    A0.mortalWounds(g.ctx(), f, w);
+                    await A0.mortalWoundsA(g.ctx(), f, w);
                   } else await g.notify(`${a.name}: ${f.name}: D6 = ${r} (sin efecto).`, u.owner);
                 }
                 await g.flushDestroyed();
@@ -8874,7 +8874,7 @@ ${rows.join("\n")}`, player);
                       if (r >= 6) {
                         const w = g.dice.expr("D3");
                         await g.notify(`${a.name}: ${e.name} D6 = ${d}${e._affl ? " +1 (Afflicted)" : ""} = ${r}: golpeada por esporas, sufre ${w} heridas mortales.`, u.owner);
-                        A0.mortalWounds(g.ctx(), e, w);
+                        await A0.mortalWoundsA(g.ctx(), e, w);
                       } else await g.notify(`${a.name}: ${e.name} D6 = ${d}${e._affl ? " +1 (Afflicted)" : ""} = ${r}: sin efecto.`, u.owner);
                     }
                   }
@@ -8922,7 +8922,7 @@ ${rows.join("\n")}`, player);
                       if (d >= 4) {
                         const w = g.dice.expr("D3");
                         await g.notify(`${a.name}: ${e.name} D6 = ${d}: golpeada por energ\xEDas, sufre ${w} heridas mortales.`, u.owner);
-                        A0.mortalWounds(g.ctx(), e, w);
+                        await A0.mortalWoundsA(g.ctx(), e, w);
                       } else await g.notify(`${a.name}: ${e.name} D6 = ${d}: sin efecto.`, u.owner);
                     }
                   }
@@ -8961,7 +8961,7 @@ ${rows.join("\n")}`, player);
                 }
                 await g.notify(`${a.name}: ${rs.join(",")} \u2192 ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
                 if (n) {
-                  A0.mortalWounds(g.ctx(), t, n);
+                  await A0.mortalWoundsA(g.ctx(), t, n);
                   await g.flushDestroyed();
                 }
               });
@@ -9037,7 +9037,7 @@ ${rows.join("\n")}`, player);
                 const r = g.dice.d6();
                 const w = r >= 6 ? g.dice.expr("D3") + 3 : r >= 4 ? 3 : g.dice.expr("D3");
                 await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} sufre ${w} heridas mortales.`, u.owner);
-                A0.mortalWounds(g.ctx(), t, w);
+                await A0.mortalWoundsA(g.ctx(), t, w);
                 await g.flushDestroyed();
               });
               return true;
@@ -9274,7 +9274,7 @@ ${rows.join("\n")}`, player);
                 const before = U.alive(e).length;
                 await g.notify(`${a.name}: ${e.name} \u2192 tiradas ${rolls.join(",")}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
                 if (U.alive(e).length < before && U.alive(e).length) {
@@ -9301,7 +9301,7 @@ ${rows.join("\n")}`, player);
                 const mw = r >= 6 ? g.dice.expr("D3") + 3 : r >= 2 ? g.dice.expr("D3") : 0;
                 await g.notify(`${a.name}: ${e.name} \u2192 D6 = ${r}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -9320,7 +9320,7 @@ ${rows.join("\n")}`, player);
                 const mw = r >= 6 ? 3 : r >= 4 ? g.dice.expr("D3") : 0;
                 await g.notify(`${a.name}: ${e.name} \u2192 D6 = ${r0}${r !== r0 ? " +2" : ""} = ${r}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -9414,7 +9414,7 @@ ${rows.join("\n")}`, player);
                 }
                 await g.notify(`${a.name}: ${e.name} \u2192 tiradas ${rolls.join(",")}${near ? " (incluye +2)" : ""}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -9451,7 +9451,7 @@ ${rows.join("\n")}`, player);
                   const mw = r >= 5 ? 3 : r >= 2 ? g.dice.expr("D3") : 0;
                   await g.notify(`${a.name}: ${e.name} \u2192 D6 = ${r}: ${mw} heridas mortales${r >= 5 ? " y test de Battle-shock" : ""}.`, u.owner);
                   if (mw > 0) {
-                    A0.mortalWounds(g.ctx(), e, mw);
+                    await A0.mortalWoundsA(g.ctx(), e, mw);
                     await g.flushDestroyed();
                   }
                   if (r >= 5 && U.alive(e).length) {
@@ -9723,7 +9723,7 @@ ${rows.join("\n")}`, player);
                 if (r <= 2) {
                   const mw = g.dice.expr("D3");
                   await g.notify(`${a.name}: D6 = ${r} \u2192 ${u.name} sufre ${mw} heridas mortales.`, u.owner);
-                  A0.mortalWounds(g.ctx(), u, mw);
+                  await A0.mortalWoundsA(g.ctx(), u, mw);
                   await g.flushDestroyed();
                   return;
                 }
@@ -9747,7 +9747,7 @@ ${rows.join("\n")}`, player);
                 if (r === 1) {
                   const mw = g.dice.expr("D3");
                   await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${mw} heridas mortales.`, u.owner);
-                  A0.mortalWounds(g.ctx(), u, mw);
+                  await A0.mortalWoundsA(g.ctx(), u, mw);
                   await g.flushDestroyed();
                   return;
                 }
@@ -9873,7 +9873,7 @@ ${rows.join("\n")}`, player);
                 if (r === 1) {
                   const mw = g.dice.expr("D3");
                   await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${mw} heridas mortales.`, u.owner);
-                  A0.mortalWounds(g.ctx(), u, mw);
+                  await A0.mortalWoundsA(g.ctx(), u, mw);
                   await g.flushDestroyed();
                   return;
                 }
@@ -10826,7 +10826,7 @@ ${rows.join("\n")}`, player);
                 const mw = r === 6 ? g.dice.expr("D3") + 3 : r >= 4 ? g.dice.expr("D3") : r >= 2 ? 1 : 0;
                 await g.notify(`${a.name}: D6 = ${r} \u2192 ${tg.name} sufre ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), tg, mw);
+                  await A0.mortalWoundsA(g.ctx(), tg, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -11025,7 +11025,7 @@ ${rows.join("\n")}`, player);
                   }
                   await g.notify(`${a.name}: ${rs.join(", ")} \u2192 ${t2.name} sufre ${n} heridas mortales.`, u.owner);
                   if (n > 0) {
-                    A0.mortalWounds(g.ctx(), t2, n);
+                    await A0.mortalWoundsA(g.ctx(), t2, n);
                     await g.flushDestroyed();
                   }
                 } else if (c === "A\xF1adir SPORE MINES (D3 modelos)" && !used) {
@@ -11202,7 +11202,7 @@ ${rows.join("\n")}`, player);
                 }
                 await g.notify(`${a.name}: ${rs.join(", ")} \u2192 ${tg.name} sufre ${n} heridas mortales.`, u.owner);
                 if (n > 0) {
-                  A0.mortalWounds(g.ctx(), tg, n);
+                  await A0.mortalWoundsA(g.ctx(), tg, n);
                   await g.flushDestroyed();
                 }
               });
@@ -11656,7 +11656,7 @@ ${rows.join("\n")}`, player);
                 const mw = r >= 6 ? Math.ceil(g.dice.d6() / 2) + 3 : r >= 4 ? Math.ceil(g.dice.d6() / 2) : r >= 2 ? 1 : 0;
                 await g.notify(`${a.name}: ${e.name} \u2192 D6 = ${r}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -12118,7 +12118,7 @@ ${rows.join("\n")}`, player);
                 const mw = r >= 6 ? 3 : r >= 2 ? Math.ceil(g.dice.d6() / 2) : 0;
                 await g.notify(`${a.name}: ${e.name} \u2192 D6 = ${r}: ${mw} heridas mortales.`, u.owner);
                 if (mw > 0) {
-                  A0.mortalWounds(g.ctx(), e, mw);
+                  await A0.mortalWoundsA(g.ctx(), e, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -12404,7 +12404,7 @@ ${rows.join("\n")}`, player);
                 const d = Array.from({ length: n }, () => g.dice.d6()), mw = d.filter((x) => x >= 4).length;
                 await g.notify(`${a.name}: ${d.join(", ")} \u2192 ${mw} heridas mortales a ${t.name}.`, u.owner);
                 if (mw) {
-                  A0.mortalWounds(g.ctx(), t, mw);
+                  await A0.mortalWoundsA(g.ctx(), t, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -12597,7 +12597,7 @@ ${rows.join("\n")}`, player);
                 const mw = r >= 6 ? 3 : r >= 2 ? Math.ceil(g.dice.d6() / 2) : 0;
                 await g.notify(`${a.name}: resultado ${r} \u2192 ${mw} heridas mortales a ${t.name}.`, u.owner);
                 if (mw) {
-                  A0.mortalWounds(g.ctx(), t, mw);
+                  await A0.mortalWoundsA(g.ctx(), t, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -12619,7 +12619,7 @@ ${rows.join("\n")}`, player);
                 if (r < 2) return;
                 const mw = Math.ceil(g.dice.d6() / 2) + 3;
                 await g.notify(`${a.name}: ${mu.name} sufre ${mw} heridas mortales.`, u.owner);
-                A0.mortalWounds(g.ctx(), mu, mw);
+                await A0.mortalWoundsA(g.ctx(), mu, mw);
                 await g.flushDestroyed();
               });
               return true;
@@ -12696,7 +12696,7 @@ ${rows.join("\n")}`, player);
                     if (r < 4) continue;
                     const d3 = g.dice.d6(), mw = Math.ceil(d3 / 2);
                     await g.notify(`Daemonic Poisons: D3 (${d3}) \u2192 ${mw} heridas mortales a ${t.name}.`, 1 - t.owner);
-                    A0.mortalWounds(g.ctx(), t, mw);
+                    await A0.mortalWoundsA(g.ctx(), t, mw);
                     await g.flushDestroyed();
                   }
                 });
@@ -12754,7 +12754,7 @@ ${rows.join("\n")}`, player);
                 }
                 const d3 = g.dice.d6(), mw = Math.ceil(d3 / 2);
                 await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} sufre ${mw} heridas mortales (D3: ${d3} \u2192 ${mw}) y ${u.name} recupera hasta ${mw} heridas.`, u.owner);
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
                 let left = mw;
                 for (const m2 of U.alive(u)) {
@@ -12786,7 +12786,7 @@ ${rows.join("\n")}`, player);
                 const d = [g.dice.d6(), g.dice.d6(), g.dice.d6()], mw = d.filter((x) => x >= 4).length;
                 await g.notify(`${a.name}: 3D6 = ${d.join(", ")} \u2192 ${mw} heridas mortales a ${t.name}.`, u.owner);
                 if (!mw) return;
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
                 if (!U.alive(t).length) return;
                 const r = U.battleShockRoll(t, g.dice);
@@ -12815,7 +12815,7 @@ ${rows.join("\n")}`, player);
                 const mw = Math.min(6, d.filter((x) => x >= 4).length);
                 await g.notify(`${a.name}: ${d.join(", ")} \u2192 ${mw} heridas mortales a ${t.name}.`, u.owner);
                 if (mw) {
-                  A0.mortalWounds(g.ctx(), t, mw);
+                  await A0.mortalWoundsA(g.ctx(), t, mw);
                   await g.flushDestroyed();
                 }
               });
@@ -13338,7 +13338,7 @@ ${rows.join("\n")}`, player);
             await g.notify(`${a.name}: ${rolls.join(",")} \u2192 ${mw} herida(s) mortal(es) a ${t.name}. Hasta fin de turno no puedes apuntar a esta unidad con el Stratagem Explosives.`, u.owner);
             u.flags.noExplosivesTurn = g.turn;
             if (mw) {
-              A0.mortalWounds(g.ctx(), t, mw);
+              await A0.mortalWoundsA(g.ctx(), t, mw);
               await g.flushDestroyed();
             }
           };
@@ -13376,7 +13376,7 @@ ${rows.join("\n")}`, player);
               if (!U.alive(t).length) continue;
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es) por los restos explosivos.`, u.owner);
-              A0.mortalWounds(g.ctx(), t, n);
+              await A0.mortalWoundsA(g.ctx(), t, n);
             }
             await g.flushDestroyed();
           });
@@ -13677,7 +13677,7 @@ ${rows.join("\n")}`, player);
               const mw = hi ? g.dice.expr("2D3") : g.dice.expr("D3");
               const dm = hi ? 3 : 2;
               await g.notify(`Stasis Bomb: ${e.name} tira D6 = ${r} \u2192 ${mw} herida(s) mortal(es) y \u2212${dm}" M esta fase.`, e.owner);
-              A0.mortalWounds(g.ctx(), e, mw);
+              await A0.mortalWoundsA(g.ctx(), e, mw);
               await g.flushDestroyed();
               if (!U.alive(e).length) return;
               const eff = { ops: [{ k: "unit.stat", stat: "M", n: -dm }], target: e, player: e.flags.slowedBy, stratagem: "Stasis Bomb", undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
@@ -13860,7 +13860,7 @@ ${rows.join("\n")}`, player);
             for (const e of g.enemies(u.owner).filter((x) => x.location === "battlefield" && U.alive(x).length && g.unitDist(u, x) <= 6 + 1e-9)) {
               const r = g.dice.d6();
               await g.notify(`${a.name}: ${e.name} D6 = ${r}${r >= 4 ? " \u2192 D3 heridas mortales" : ""}.`, u.owner);
-              if (r >= 4) A0.mortalWounds(g.ctx(), e, g.dice.expr("D3"));
+              if (r >= 4) await A0.mortalWoundsA(g.ctx(), e, g.dice.expr("D3"));
             }
             await g.flushDestroyed();
           });
@@ -14027,7 +14027,7 @@ ${rows.join("\n")}`, player);
             for (const e of g.enemies(u.owner).filter((x) => x.location === "battlefield" && U.alive(x).length && g.unitDist(u, x) <= 12 + 1e-9)) {
               const r = g.dice.d6();
               await g.notify(`${a.name}: ${e.name} D6 = ${r}${r >= 2 ? r === 6 ? " \u2192 D3+3 heridas mortales" : " \u2192 D3 heridas mortales" : ""}.`, u.owner);
-              if (r >= 2) A0.mortalWounds(g.ctx(), e, g.dice.expr(r === 6 ? "D3+3" : "D3"));
+              if (r >= 2) await A0.mortalWoundsA(g.ctx(), e, g.dice.expr(r === 6 ? "D3+3" : "D3"));
             }
             await g.flushDestroyed();
           });
@@ -14103,7 +14103,7 @@ ${rows.join("\n")}`, player);
             const t = near.includes(c) ? c : near[0];
             const r = g.dice.d6();
             await g.notify(`${a.name}: ${t.name} D6 = ${r}${r >= 4 ? " \u2192 D6 heridas mortales" : " \u2192 sin efecto"}.`, u.owner);
-            if (r >= 4) A0.mortalWounds(g.ctx(), t, g.dice.expr("D6"));
+            if (r >= 4) await A0.mortalWoundsA(g.ctx(), t, g.dice.expr("D6"));
             await g.flushDestroyed();
           });
           return true;
@@ -14161,7 +14161,7 @@ ${rows.join("\n")}`, player);
             const t = near.includes(c) ? c : near[0];
             const r = g.dice.d6();
             await g.notify(`${a.name}: ${t.name} D6 = ${r}${r >= 2 ? " \u2192 D3+1 heridas mortales" : " \u2192 sin efecto"}.`, u.owner);
-            if (r >= 2) A0.mortalWounds(g.ctx(), t, g.dice.expr("D3+1"));
+            if (r >= 2) await A0.mortalWoundsA(g.ctx(), t, g.dice.expr("D3+1"));
             await g.flushDestroyed();
           });
           return true;
@@ -14203,7 +14203,7 @@ ${rows.join("\n")}`, player);
             const r = g.dice.d6();
             await g.notify(`${a.name}: ${t.name} D6 = ${r}${r >= 2 ? " \u2192 D3 heridas mortales, no puede estar oculta y sin cobertura hasta el final de tu pr\xF3ximo turno" : " \u2192 sin efecto"}.`, u.owner);
             if (r >= 2) {
-              A0.mortalWounds(g.ctx(), t, g.dice.expr("D3"));
+              await A0.mortalWoundsA(g.ctx(), t, g.dice.expr("D3"));
               await g.flushDestroyed();
               if (U.alive(t).length) {
                 if (mark) {
@@ -14358,7 +14358,7 @@ ${rows.join("\n")}`, player);
             mw = rolls.filter((r) => r >= 4).length;
             await g.notify(`${a.name}: ${t.name} \u2014 tiradas [${rolls.join(", ")}] \u2192 ${mw} herida(s) mortal(es).`, u.owner);
             if (mw) {
-              A0.mortalWounds(g.ctx(), t, mw);
+              await A0.mortalWoundsA(g.ctx(), t, mw);
               await g.flushDestroyed();
             }
           });
@@ -14382,7 +14382,7 @@ ${rows.join("\n")}`, player);
             const r = g.dice.d6();
             await g.notify(`${a.name}: D6 = ${r}${r >= 2 ? " \u2192 sufre D3 heridas mortales" : ""}.`, u.owner);
             if (r >= 2) {
-              A0.mortalWounds(g.ctx(), su, g.dice.expr("D3"));
+              await A0.mortalWoundsA(g.ctx(), su, g.dice.expr("D3"));
               await g.flushDestroyed();
             }
           });
@@ -14395,7 +14395,7 @@ ${rows.join("\n")}`, player);
             const r = g.dice.d6();
             await g.notify(`${a.name}: ${su.name} D6 = ${r}${r >= 2 ? " \u2192 D6 heridas mortales" : " \u2192 sin efecto"}.`, u.owner);
             if (r >= 2) {
-              A0.mortalWounds(g.ctx(), su, g.dice.expr("D6"));
+              await A0.mortalWoundsA(g.ctx(), su, g.dice.expr("D6"));
               await g.flushDestroyed();
             }
           });
@@ -14639,7 +14639,7 @@ ${rows.join("\n")}`, player);
             if (!U.alive(t).some((tm) => U.alive(u).some((um) => G9.hdist(tm, um) <= 6 + 1e-9))) return;
             const d = g.dice.expr("D3");
             await g.notify(`${a.name}: ${t.name} sufre ${d} herida(s) mortal(es) y ${u.name} recupera hasta D3 heridas.`, u.owner);
-            A0.mortalWounds(g.ctx(), t, d);
+            await A0.mortalWoundsA(g.ctx(), t, d);
             await g.flushDestroyed();
             const hurt = U.alive(u).filter((m2) => m2.wounds < m2.prof.W);
             if (hurt.length) {
@@ -15194,7 +15194,7 @@ ${rows.join("\n")}`, player);
                 if (r >= 4) {
                   const d = gg.dice.expr("D3");
                   await gg.notify(`${a.name}: ${t.name} termina un movimiento; D6 = ${r} \u2192 ${d} heridas mortales.`, u.owner);
-                  A0.mortalWounds(gg.ctx(), t, d);
+                  await A0.mortalWoundsA(gg.ctx(), t, d);
                   await gg.flushDestroyed();
                 }
               };
@@ -15344,7 +15344,7 @@ ${rows.join("\n")}`, player);
                 if (!U.alive(t).length) continue;
                 const n = g.dice.expr("D3");
                 await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es) por la onda expansiva.`, u.owner);
-                A0.mortalWounds(g.ctx(), t, n);
+                await A0.mortalWoundsA(g.ctx(), t, n);
               }
               await g.flushDestroyed();
             });
@@ -15992,7 +15992,7 @@ ${rows.join("\n")}`, player);
               if (!U.alive(x).length) continue;
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: ${x.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              A0.mortalWounds(g.ctx(), x, n);
+              await A0.mortalWoundsA(g.ctx(), x, n);
             }
             await g.flushDestroyed();
           });
@@ -16144,7 +16144,7 @@ ${rows.join("\n")}`, player);
             for (const e of g.enemies(u.owner).filter((x) => x.location === "battlefield" && U.alive(x).length && g.unitDist(u, x) <= 6 + 1e-9)) {
               const r = g.dice.d6(), t = r + (e._affl ? 1 : 0);
               await g.notify(`${a.name}: ${e.name} D6 = ${r}${e._affl ? " +1 (Afflicted)" : ""} = ${t}${t >= 3 ? " \u2192 D3 heridas mortales" : ""}.`, u.owner);
-              if (t >= 3) A0.mortalWounds(g.ctx(), e, g.dice.expr("D3"));
+              if (t >= 3) await A0.mortalWoundsA(g.ctx(), e, g.dice.expr("D3"));
             }
             await g.flushDestroyed();
           });
@@ -16251,7 +16251,7 @@ ${rows.join("\n")}`, player);
               const mw = rolls.filter((r) => r === 1).length;
               await g.notify(`Monofilament Snare: ${mu.name} tira ${rolls.join(",")} \u2192 ${mw} herida(s) mortal(es).`, mu.owner);
               if (mw) {
-                A0.mortalWounds(g.ctx(), mu, mw);
+                await A0.mortalWoundsA(g.ctx(), mu, mw);
                 await g.flushDestroyed();
               }
             });
@@ -16607,7 +16607,7 @@ ${rows.join("\n")}`, player);
             const k = U.unitKeywords(t), big = k.has("VEHICLE") || k.has("MONSTER");
             const n = big ? g.dice.expr("D3") + g.dice.expr("D3") : g.dice.expr("D3");
             await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-            A0.mortalWounds(g.ctx(), t, n);
+            await A0.mortalWoundsA(g.ctx(), t, n);
             await g.flushDestroyed();
           });
           return true;
@@ -16649,7 +16649,7 @@ ${rows.join("\n")}`, player);
             const n = r >= 6 ? Math.ceil(g.dice.d6() / 2) + 3 : r >= 4 ? 3 : r >= 2 ? Math.ceil(g.dice.d6() / 2) : 0;
             await g.notify(`${a.name}: D6 = ${r0}${wl ? " +2 (WARLORD)" : ""} = ${r} \u2192 ${n} herida(s) mortal(es) a ${fu.name}.`, u.owner);
             if (n > 0) {
-              require_attack().mortalWounds(g.ctx(), fu, n);
+              await require_attack().mortalWoundsA(g.ctx(), fu, n);
               await g.flushDestroyed();
             }
           });
@@ -16703,7 +16703,7 @@ ${rows.join("\n")}`, player);
             const mw = rolls.filter((r) => r >= 4).length;
             await g.notify(`${a.name}: ${n} ataque(s) cuerpo a cuerpo asignados a ${u.name}; ${rolls.length}D6 = [${rolls.join(", ")}] \u2192 ${au.name} sufre ${mw} herida(s) mortal(es).`, u.owner);
             if (mw) {
-              A0.mortalWounds(g.ctx(), au, mw);
+              await A0.mortalWoundsA(g.ctx(), au, mw);
               await g.flushDestroyed();
             }
           });
@@ -16838,7 +16838,7 @@ ${rows.join("\n")}`, player);
               if (!r.success) {
                 const mw = g.dice.d3();
                 await g.notify(`${a.name}: ${t.name} sufre ${mw} herida(s) mortal(es).`, u.owner);
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
               }
             };
@@ -16992,7 +16992,7 @@ ${rows.join("\n")}`, player);
               for (const r of rolls) if (r >= 4) mw += g.dice.d3();
               await g.notify(`${a.name}: ${t.name} (${fly ? "puede volar, +1" : "no vuela"}) 2D6 = [${rolls.join(", ")}] \u2192 ${mw} herida(s) mortal(es).`, u.owner);
               if (mw) {
-                A0.mortalWounds(g.ctx(), t, mw);
+                await A0.mortalWoundsA(g.ctx(), t, mw);
                 await g.flushDestroyed();
               }
             });
@@ -17136,7 +17136,7 @@ ${rows.join("\n")}`, player);
             const r = g.dice.d6();
             if (r === 1) {
               const d = g.dice.d3();
-              A0.mortalWounds(g.ctx(), u, d);
+              await A0.mortalWoundsA(g.ctx(), u, d);
               await g.flushDestroyed();
               await g.notify(`${a.name}: tirada 1; ${u.name} sufre ${d} herida(s) mortal(es).`, u.owner);
             } else if (r <= 5) {
@@ -17348,7 +17348,7 @@ ${rows.join("\n")}`, player);
               if (!U.alive(t).length) continue;
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es) por D-rift.`, u.owner);
-              A0.mortalWounds(g.ctx(), t, n);
+              await A0.mortalWoundsA(g.ctx(), t, n);
             }
             await g.flushDestroyed();
           });
@@ -17432,7 +17432,7 @@ ${rows.join("\n")}`, player);
               if (!U.alive(t).length) continue;
               const n = g.dice.expr("D3");
               await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es) por el v\xF3rtice.`, u.owner);
-              A0.mortalWounds(g.ctx(), t, n);
+              await A0.mortalWoundsA(g.ctx(), t, n);
             }
             await g.flushDestroyed();
           });
@@ -17708,7 +17708,7 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const n = Math.ceil(g.dice.d6() / 2);
               await g.notify(`${a.name}: ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              require_attack().mortalWounds(g.ctx(), u, n);
+              await require_attack().mortalWoundsA(g.ctx(), u, n);
               await g.flushDestroyed();
             } else {
               const eff = { ctx: null, stratagem: a.name, player: u.owner, target: t, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: "def.mod", stat: "ap", n: 1 }], duration: "nextMovement", undo: [], source: "datasheet" };
@@ -17743,7 +17743,7 @@ ${rows.join("\n")}`, player);
             if (r === 1) {
               const n = Math.ceil(g.dice.d6() / 2);
               await g.notify(`${a.name}: ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
-              require_attack().mortalWounds(g.ctx(), u, n);
+              await require_attack().mortalWoundsA(g.ctx(), u, n);
               await g.flushDestroyed();
             } else {
               const ops = [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }];
@@ -17957,7 +17957,7 @@ ${rows.join("\n")}`, player);
             for (let i = 0; i < n; i++) if (g.dice.d6() >= th) mw++;
             await g.notify(`${a.name}: ${t.name} sufre ${mw} heridas mortales.`, u.owner);
             if (mw > 0) {
-              A0.mortalWounds(g.ctx(), t, mw);
+              await A0.mortalWoundsA(g.ctx(), t, mw);
               await g.flushDestroyed();
             }
           });
@@ -17994,7 +17994,7 @@ ${rows.join("\n")}`, player);
               mw = tr ? mwExpr(tr.d, g) : 0;
             }
             if (mw > 0) {
-              A0.mortalWounds(g.ctx(), t, mw);
+              await A0.mortalWoundsA(g.ctx(), t, mw);
               await g.flushDestroyed();
             }
             await g.notify(`${a.name}: ${t.name} sufre ${mw} heridas mortales.`, u.owner);
@@ -18211,7 +18211,7 @@ ${rows.join("\n")}`, player);
             await g.notify(`${a.name}: D6 = ${r}${tot !== r ? " +" + (tot - r) + " (Afflicted)" : ""} \u2192 ${tot} (necesita ${ps.eff.th}+).`, u.owner);
             if (tot >= ps.eff.th) {
               const n = ps.eff.n === "D3" ? Math.ceil(g.dice.d6() / 2) : ps.eff.n === "D6" ? g.dice.d6() : +ps.eff.n;
-              require_attack().mortalWounds(g.ctx(), t, n);
+              await require_attack().mortalWoundsA(g.ctx(), t, n);
               await g.flushDestroyed();
               await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, t.owner);
             }
@@ -20389,7 +20389,7 @@ ${rows.join("\n")}`, player);
             await game.notify(`${u.name}: va a sufrir ${op.dice} heridas mortales (autom\xE1tico).`, p);
             const n = game.dice.expr(op.dice);
             await game.notify(`${u.name}: sufre ${n} heridas mortales.`, p);
-            require_attack().mortalWounds(game.ctx(), u, n);
+            await require_attack().mortalWoundsA(game.ctx(), u, n);
             await game.flushDestroyed();
             continue;
           }
@@ -20414,7 +20414,7 @@ ${rows.join("\n")}`, player);
             const n = rolls.filter((r) => r >= op.need).length;
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${n} heridas mortales a ${t.name}.`, p);
             if (n) {
-              require_attack().mortalWounds(game.ctx(), t, n);
+              await require_attack().mortalWoundsA(game.ctx(), t, n);
               await game.flushDestroyed();
             }
             continue;
@@ -20437,7 +20437,7 @@ ${rows.join("\n")}`, player);
             const n = rolls.filter((r) => r >= op.need).length;
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${n} heridas mortales a ${t.name}.`, p);
             if (n) {
-              require_attack().mortalWounds(game.ctx(), t, n);
+              await require_attack().mortalWoundsA(game.ctx(), t, n);
               await game.flushDestroyed();
             }
             continue;
@@ -20524,7 +20524,7 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${sel.name} va a sufrir ${op.dice} heridas mortales (autom\xE1tico).`, p);
             const n = game.dice.expr(op.dice);
             await game.notify(`${eff.stratagem}: ${sel.name} sufre ${n} heridas mortales.`, p);
-            require_attack().mortalWounds(game.ctx(), sel, n);
+            await require_attack().mortalWoundsA(game.ctx(), sel, n);
             await game.flushDestroyed();
             continue;
           }
@@ -20566,7 +20566,7 @@ ${rows.join("\n")}`, player);
               sd.on = false;
               if (sd.mw && U.alive(a).length) {
                 await g.notify(`${eff.stratagem}: ${a.name} sufre ${sd.mw} herida(s) mortal(es).`, p);
-                require_attack().mortalWounds(g.ctx(), a, sd.mw);
+                await require_attack().mortalWoundsA(g.ctx(), a, sd.mw);
                 await g.flushDestroyed();
               }
             });
@@ -20597,7 +20597,7 @@ ${rows.join("\n")}`, player);
             const mw = Math.min(6, k), heal = Math.min(6, k, lost);
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${mw} heridas mortales a ${t.name}; el modelo recupera ${heal} herida(s).`, p);
             if (mw) {
-              require_attack().mortalWounds(game.ctx(), t, mw);
+              await require_attack().mortalWoundsA(game.ctx(), t, mw);
               await game.flushDestroyed();
             }
             mm.wounds = Math.min(mm.prof.W, mm.wounds + heal);
@@ -20883,7 +20883,7 @@ ${rows.join("\n")}`, player);
             const before = U.alive(t).length;
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${n} heridas mortales a ${t.name}.`, p);
             if (n) {
-              require_attack().mortalWounds(game.ctx(), t, n);
+              await require_attack().mortalWoundsA(game.ctx(), t, n);
               await game.flushDestroyed();
             }
             eff.lastMW = { unit: t, killed: before - U.alive(t).length };
@@ -20928,7 +20928,7 @@ ${rows.join("\n")}`, player);
             const n = rolls.filter((r) => r >= op.need).length;
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${n} heridas mortales a ${t.name}.`, p);
             if (n) {
-              require_attack().mortalWounds(game.ctx(), t, n);
+              await require_attack().mortalWoundsA(game.ctx(), t, n);
               await game.flushDestroyed();
             }
             continue;
@@ -20946,7 +20946,7 @@ ${rows.join("\n")}`, player);
             const n = Math.min(op.cap, rolls.filter((r) => r >= op.need).length);
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${n} heridas mortales a ${t.name}.`, p);
             if (n) {
-              require_attack().mortalWounds(game.ctx(), t, n);
+              await require_attack().mortalWoundsA(game.ctx(), t, n);
               await game.flushDestroyed();
             }
             continue;
@@ -21087,7 +21087,7 @@ ${rows.join("\n")}`, player);
             const km = ms.includes(c) ? c : ms[0];
             const n = game.dice.expr("D3") + 3;
             await game.notify(`${eff.stratagem}: ${u.name} sufre ${n} heridas mortales y ${km.unit.name} recupera hasta ${n} heridas.`, p);
-            require_attack().mortalWounds(game.ctx(), u, n);
+            await require_attack().mortalWoundsA(game.ctx(), u, n);
             await game.flushDestroyed();
             km.wounds = Math.min(km.prof.W, km.wounds + n);
             continue;
@@ -21189,7 +21189,7 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "pact.mortal" && eff.pact && eff.pact.made) {
             const n = game.dice.expr(op.dice);
-            require_attack().mortalWounds(game.ctx(), u, n);
+            await require_attack().mortalWoundsA(game.ctx(), u, n);
             await game.flushDestroyed();
             await game.notify(`${u.name} sufre ${n} heridas mortales por el Desperate Pact.`, p);
           }
@@ -21478,7 +21478,7 @@ ${rows.join("\n")}`, player);
               const n = row ? game.dice.expr(row.dice) : 0;
               await game.notify(`${u.name}: tirada ${r} \u2192 ${n} heridas mortales a ${tgt.name}.`, p);
               if (n) {
-                require_attack().mortalWounds(game.ctx(), tgt, n, eff.ops.some((o2) => o2.k === "psyMW"));
+                await require_attack().mortalWoundsA(game.ctx(), tgt, n, eff.ops.some((o2) => o2.k === "psyMW"));
                 await game.flushDestroyed();
               }
             }
@@ -21505,7 +21505,7 @@ ${rows.join("\n")}`, player);
               mm.wounds = Math.min(mm.prof.W, mm.wounds + op.healPer);
             }
             if (hits) {
-              require_attack().mortalWounds(game.ctx(), sel, hits);
+              await require_attack().mortalWoundsA(game.ctx(), sel, hits);
               await game.flushDestroyed();
             }
           }
@@ -21630,7 +21630,7 @@ ${rows.join("\n")}`, player);
                   if (r >= 4) {
                     const n = g.dice.expr("D3");
                     await g.notify(`${e.name} sufre ${n} heridas mortales.`, o.mutated);
-                    require_attack().mortalWounds(g.ctx(), e, n);
+                    await require_attack().mortalWoundsA(g.ctx(), e, n);
                     await g.flushDestroyed();
                   }
                 }
@@ -21696,7 +21696,7 @@ ${rows.join("\n")}`, player);
             const hits = rolls.filter((r) => r === 6).length * op.n;
             await game.notify(`${eff.stratagem}: ${rolls.join(",")} \u2192 ${hits} heridas mortales a ${sel.name}.`, p);
             if (hits) {
-              require_attack().mortalWounds(game.ctx(), sel, hits);
+              await require_attack().mortalWoundsA(game.ctx(), sel, hits);
               await game.flushDestroyed();
             }
           }
@@ -21708,7 +21708,7 @@ ${rows.join("\n")}`, player);
               const n = r >= op.need ? game.dice.expr(op.dice) : 0;
               await game.notify(`${eff.stratagem}: ${x.name} tira ${r} \u2192 ${n} heridas mortales.`, p);
               if (n) {
-                require_attack().mortalWounds(game.ctx(), x, n);
+                await require_attack().mortalWoundsA(game.ctx(), x, n);
                 await game.flushDestroyed();
               }
             }
@@ -45868,7 +45868,7 @@ Change first paragraph to:
                   if (t && es.includes(t)) {
                     const r = game.dice.d6(), n = r <= 2 ? 1 : r <= 5 ? game.dice.expr("D3") : 3;
                     await game.notify(`Rendax: D6 = ${r} \u2192 ${t.name} sufre ${n} heridas mortales.`, p);
-                    require_attack().mortalWounds(game.ctx(), t, n);
+                    await require_attack().mortalWoundsA(game.ctx(), t, n);
                     await game.flushDestroyed();
                   }
                 }
@@ -45974,7 +45974,7 @@ Change first paragraph to:
                 const n = res >= 11 ? game.dice.expr("D3") + 3 : game.dice.expr("D3");
                 await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p);
                 (t.flags.psyHits ||= []).push({ k: game.turn + ":" + game.phase, model: m, unit: m.unit });
-                A2.mortalWounds(game.ctx(), t, n);
+                await A2.mortalWoundsA(game.ctx(), t, n);
                 await game.flushDestroyed();
               } },
               "Twist of Fate": { wc: 9, ok: (m) => foes(m).length > 0, run: async (m, res) => {
@@ -46018,7 +46018,7 @@ Change first paragraph to:
                 if (ch && dup) {
                   const n = game.dice.expr("D3");
                   await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p);
-                  A2.mortalWounds(game.ctx(), m.unit, n);
+                  await A2.mortalWoundsA(game.ctx(), m.unit, n);
                   await game.flushDestroyed();
                 }
                 if (m.destroyed) {
@@ -46260,7 +46260,7 @@ Change first paragraph to:
               if (!r.success) {
                 const mw = game.dice.expr("D3");
                 await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p);
-                A2.mortalWounds(game.ctx(), u, mw);
+                await A2.mortalWoundsA(game.ctx(), u, mw);
                 await game.flushDestroyed();
                 if (!U.alive(u).length) return;
               }

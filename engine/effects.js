@@ -1044,7 +1044,7 @@ async function applyAsync(game, eff) {
       const nu = U.mkUnit({ owner: u.owner, name: u.name, keywords: [...(u.keywords || [])], models, startingStrength: u.startingStrength, location: 'reserves', flags: {} });
       game.units.push(nu); await game.notify(`${u.name}: se añade una unidad idéntica a Reservas Estratégicas con su Starting Strength y todas sus heridas.`, p);
     }
-    if (op.k === 'self.mortalExpr') { await game.notify(`${u.name}: va a sufrir ${op.dice} heridas mortales (automático).`, p); const n = game.dice.expr(op.dice); await game.notify(`${u.name}: sufre ${n} heridas mortales.`, p); require('./attack').mortalWounds(game.ctx(), u, n); await game.flushDestroyed(); continue; }
+    if (op.k === 'self.mortalExpr') { await game.notify(`${u.name}: va a sufrir ${op.dice} heridas mortales (automático).`, p); const n = game.dice.expr(op.dice); await game.notify(`${u.name}: sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(game.ctx(), u, n); await game.flushDestroyed(); continue; }
     if (op.k === 'self.unshock') { u.battleShocked = false; await game.notify(`${u.name} ya no está en battle-shock.`, p); continue; }
     if (op.k === 'rollMWKw') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && game.engagedWith(u).includes(x));
@@ -1052,7 +1052,7 @@ async function applyAsync(game, eff) {
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       const uk = U.unitKeywords(u); const alt = op.alt.find(a => uk.has(a.kw)); const nd = alt ? alt.n : U.alive(u).filter(m => (m.keywords || []).includes(op.perModel) || uk.has(op.perModel) && !alt).length;
       await game.notify(`${eff.stratagem}: tiras ${nd} dado(s) contra ${t.name}; cada ${op.need}+ causa 1 herida mortal.`, p); const rolls = Array.from({ length: nd }, () => game.dice.d6()); const n = rolls.filter(r => r >= op.need).length;
-      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } continue;
+      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } continue;
     }
     if (op.k === 'unit.noCharge') { game.tf(u).noCharge = true; continue; }
     if (op.k === 'rollMWFixed') {
@@ -1061,7 +1061,7 @@ async function applyAsync(game, eff) {
       if (!foes.length) { await game.notify(`${eff.stratagem}: no hay unidad enemiga a Engagement Range.`, p); continue; }
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       await game.notify(`${eff.stratagem}: tiras ${op.count} dado(s) contra ${t.name}; cada ${op.need}+ causa 1 herida mortal.`, p); const rolls = Array.from({ length: op.count }, () => game.dice.d6()); const n = rolls.filter(r => r >= op.need).length;
-      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } continue;
+      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } continue;
     }
     if (op.k === 'eyeOfGods') {
       const cm = U.alive(u).filter(m => (m.keywords || []).includes('CHARACTER')); if (!cm.length) continue;
@@ -1089,7 +1089,7 @@ async function applyAsync(game, eff) {
       sel.flags.allPlagues = true; st.refresh && st.refresh(); eff.undo.push(() => { delete sel.flags.allPlagues; st.refresh && st.refresh(); });
       await game.notify(`${eff.stratagem}: ${sel.name} sufre el efecto de todas las Plagas.`, p); continue;
     }
-    if (op.k === 'sel.mortalExpr') { if (!sel) { await game.notify(`${eff.stratagem}: no hay unidad enemiga seleccionada.`, p); continue; } await game.notify(`${eff.stratagem}: ${sel.name} va a sufrir ${op.dice} heridas mortales (automático).`, p); const n = game.dice.expr(op.dice); await game.notify(`${eff.stratagem}: ${sel.name} sufre ${n} heridas mortales.`, p); require('./attack').mortalWounds(game.ctx(), sel, n); await game.flushDestroyed(); continue; }
+    if (op.k === 'sel.mortalExpr') { if (!sel) { await game.notify(`${eff.stratagem}: no hay unidad enemiga seleccionada.`, p); continue; } await game.notify(`${eff.stratagem}: ${sel.name} va a sufrir ${op.dice} heridas mortales (automático).`, p); const n = game.dice.expr(op.dice); await game.notify(`${eff.stratagem}: ${sel.name} sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(game.ctx(), sel, n); await game.flushDestroyed(); continue; }
     if (op.k === 'bsArea') {
       const T = require('./terrain'), env = game.env ? game.env() : null;
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && (!op.engaged || game.engagedWith(u).includes(x)) && (op.within == null || game.unitDist(u, x) <= op.within) && (!op.vis || U.alive(u).some(m => U.alive(x).some(o => T.visible(m, o, env)))));
@@ -1101,7 +1101,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'selflessDemise') {
       const sd = { on: true, mw: 0, att: game.curAttacker || null };
       game.on('modelDestroyed', async (g, m) => { if (!sd.on || !m.unit || m.unit !== u) return; sd.att ||= g.curAttacker; const r = g.dice.d6(); await g.notify(`${eff.stratagem}: modelo destruido, D6 = ${r}${r === 6 ? ' → 1 herida mortal pendiente al atacante' : ''}.`, p); if (r === 6) sd.mw++; });
-      game.on('unitAttacksDone', async (g, a) => { if (!sd.on || (sd.att && a !== sd.att)) return; sd.on = false; if (sd.mw && U.alive(a).length) { await g.notify(`${eff.stratagem}: ${a.name} sufre ${sd.mw} herida(s) mortal(es).`, p); require('./attack').mortalWounds(g.ctx(), a, sd.mw); await g.flushDestroyed(); } });
+      game.on('unitAttacksDone', async (g, a) => { if (!sd.on || (sd.att && a !== sd.att)) return; sd.on = false; if (sd.mw && U.alive(a).length) { await g.notify(`${eff.stratagem}: ${a.name} sufre ${sd.mw} herida(s) mortal(es).`, p); await require('./attack').mortalWoundsA(g.ctx(), a, sd.mw); await g.flushDestroyed(); } });
       eff.undo.push(() => { sd.on = false; }); continue;
     }
     if (op.k === 'leechspore') {
@@ -1112,7 +1112,7 @@ async function applyAsync(game, eff) {
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       const lost = mm.prof.W - mm.wounds; await game.notify(`${eff.stratagem}: tiras ${lost} dado(s) contra ${t.name}; cada 5+ causa 1 herida mortal (máx. 6) y el modelo recupera 1 herida por cada una.`, p); const rolls = Array.from({ length: lost }, () => game.dice.d6()); const k = rolls.filter(r => r >= 5).length; const mw = Math.min(6, k), heal = Math.min(6, k, lost);
       await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${mw} heridas mortales a ${t.name}; el modelo recupera ${heal} herida(s).`, p);
-      if (mw) { require('./attack').mortalWounds(game.ctx(), t, mw); await game.flushDestroyed(); } mm.wounds = Math.min(mm.prof.W, mm.wounds + heal); continue;
+      if (mw) { await require('./attack').mortalWoundsA(game.ctx(), t, mw); await game.flushDestroyed(); } mm.wounds = Math.min(mm.prof.W, mm.wounds + heal); continue;
     }
     if (op.k === 'terrifyHalf') { if (eff.terr) eff.terr.half = true; continue; }
     if (op.k === 'terrify') {
@@ -1226,7 +1226,7 @@ async function applyAsync(game, eff) {
       if (!foes.length) { await game.notify(`${eff.stratagem}: ninguna unidad enemiga elegible sobre la que haya pasado el movimiento.`, p); continue; }
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       await game.notify(`${eff.stratagem}: tiras ${op.count} dado(s) contra ${t.name}; cada ${op.need}+ causa 1 herida mortal.`, p); const rolls = Array.from({ length: op.count }, () => game.dice.d6()); const n = rolls.filter(r => r >= op.need).length; const before = U.alive(t).length;
-      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); }
+      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); }
       eff.lastMW = { unit: t, killed: before - U.alive(t).length }; continue;
     }
     if (op.k === 'bsAfterKill') {
@@ -1240,14 +1240,14 @@ async function applyAsync(game, eff) {
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       if (op.k === 'bsSel') { const roll = game.dice.twoD6() + op.mod; const lds = U.alive(t).map(m => m.prof.Ld).filter(x => x != null); const ok = lds.some(l => roll >= l); if (!ok) { t.battleShocked = true; await game.trigger('battleShockFailed', t); } await game.notify(`${t.name}: test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, p); continue; }
       await game.notify(`${eff.stratagem}: tiras ${op.count} dado(s) contra ${t.name}; cada ${op.need}+ causa 1 herida mortal.`, p); const rolls = Array.from({ length: op.count }, () => game.dice.d6()); const n = rolls.filter(r => r >= op.need).length;
-      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } continue;
+      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } continue;
     }
     if (op.k === 'rollMWModels') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && game.engagedWith(u).includes(x) && !op.exclKw.some(k => U.unitKeywords(x).has(k)));
       if (!foes.length) { await game.notify(`${eff.stratagem}: no hay unidad enemiga elegible.`, p); continue; }
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       const nd = U.alive(u).length + (eff.spent > 0 ? op.extra : 0); const rolls = Array.from({ length: nd }, () => game.dice.d6()); const n = Math.min(op.cap, rolls.filter(r => r >= op.need).length);
-      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } continue;
+      await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } continue;
     }
     if (op.k === 'unit.moveBonusSpent') { const n = eff.spent || 0; if (n) { u.flags.moveBonus = (u.flags.moveBonus || 0) + n; eff.undo.push(() => { u.flags.moveBonus -= n; }); } continue; }
     if (op.k === 'res.gainEnd') { const kw = op.kw; game.endPhaseGains ||= []; game.endPhaseGains.push({ unit: u, player: p, name: op.name, n: op.n, kw, key: game.phaseKey ? game.phaseKey() : null }); continue; }
@@ -1293,7 +1293,7 @@ async function applyAsync(game, eff) {
       if (!ms.length) { await game.notify(`${eff.stratagem}: no hay modelo CHAOS KNIGHTS válido.`, p); continue; }
       const c = await game.ask('selectModel', p, { group: { models: ms } }, () => ms.find(m => m.wounds < m.prof.W) || ms[0]); const km = ms.includes(c) ? c : ms[0];
       const n = game.dice.expr('D3') + 3; await game.notify(`${eff.stratagem}: ${u.name} sufre ${n} heridas mortales y ${km.unit.name} recupera hasta ${n} heridas.`, p);
-      require('./attack').mortalWounds(game.ctx(), u, n); await game.flushDestroyed(); km.wounds = Math.min(km.prof.W, km.wounds + n); continue;
+      await require('./attack').mortalWoundsA(game.ctx(), u, n); await game.flushDestroyed(); km.wounds = Math.min(km.prof.W, km.wounds + n); continue;
     }
     if (op.k === 'heal' && op.ifKw && !U.unitKeywords(u).has(op.ifKw)) continue;
     if (op.k === 'heal' && op.unitHeal) {   // 02.02.04: la unidad cura herida a herida; si todos los modelos están enteros, revive un modelo destruido (no CHARACTER) con 1 herida
@@ -1345,7 +1345,7 @@ async function applyAsync(game, eff) {
         await game.notify(`${u.name}: Desperate Pact — test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p); }
       else await game.notify(`${u.name}: no hace el Desperate Pact.`, p);
     }
-    if (op.k === 'pact.mortal' && eff.pact && eff.pact.made) { const n = game.dice.expr(op.dice); require('./attack').mortalWounds(game.ctx(), u, n); await game.flushDestroyed(); await game.notify(`${u.name} sufre ${n} heridas mortales por el Desperate Pact.`, p); }
+    if (op.k === 'pact.mortal' && eff.pact && eff.pact.made) { const n = game.dice.expr(op.dice); await require('./attack').mortalWoundsA(game.ctx(), u, n); await game.flushDestroyed(); await game.notify(`${u.name} sufre ${n} heridas mortales por el Desperate Pact.`, p); }
 
 
     if (op.k === 'shootReact') {
@@ -1470,7 +1470,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'rollTable') {
       const tgt = sel || (eff.ctx && eff.ctx.mover);
       if (tgt && U.alive(tgt).length) { const r = game.dice.d6(); const row = op.rows.find(x => r >= x.lo && r <= x.hi); const n = row ? game.dice.expr(row.dice) : 0;
-        await game.notify(`${u.name}: tirada ${r} → ${n} heridas mortales a ${tgt.name}.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), tgt, n, eff.ops.some(o2 => o2.k === 'psyMW')); await game.flushDestroyed(); } }
+        await game.notify(`${u.name}: tirada ${r} → ${n} heridas mortales a ${tgt.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), tgt, n, eff.ops.some(o2 => o2.k === 'psyMW')); await game.flushDestroyed(); } }
     }
     if (op.k === 'rollMW' && !sel && eff.ctx && eff.ctx.mover) sel = eff.ctx.mover;
     if (op.k === 'rollMW' && sel) {
@@ -1479,7 +1479,7 @@ async function applyAsync(game, eff) {
       const rolls = []; let hits = 0; for (let i = 0; i < n; i++) { const r = game.dice.d6(); rolls.push(r); if (r >= op.need) hits++; }
       if (op.cap != null) hits = Math.min(hits, op.cap);
       await game.notify(`${u.name}: ${n} dados (${rolls.join(',')}) — ${hits} heridas mortales a ${sel.name}.`, p); if (op.healPer) for (let i = 0; i < hits; i++) { const ms = U.alive(u).filter(m => m.wounds < m.prof.W); if (!ms.length) break; const m = await game.ask('selectModel', p, { group: { models: ms } }, () => ms[0]); const mm = ms.includes(m) ? m : ms[0]; mm.wounds = Math.min(mm.prof.W, mm.wounds + op.healPer); }
-      if (hits) { require('./attack').mortalWounds(game.ctx(), sel, hits); await game.flushDestroyed(); }
+      if (hits) { await require('./attack').mortalWoundsA(game.ctx(), sel, hits); await game.flushDestroyed(); }
     }
 
     if (op.k === 'embark') {
@@ -1539,7 +1539,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'obj.mutate' && eff.selObj) {
       eff.selObj.mutated = p; await game.notify(`${eff.stratagem}: el marcador de objetivo queda mutado.`, p);
       if (!game._mutHook) { game._mutHook = true; const T2 = require('./terrain');
-        const chk = async (g, e) => { if (!e || e.location !== 'battlefield') return; for (const o of (g.scenario.objectives || [])) { if (o.mutated == null || o.controller !== o.mutated || e.owner === o.mutated) continue; if (!U.alive(e).some(m => T2.inRange(m, o, g.scenario))) continue; const r = g.dice.d6 ? g.dice.d6() : g.dice.expr('D6'); await g.notify(`Mutate Landscape: ${e.name} termina su movimiento junto al objetivo mutado, tirada ${r}.`, o.mutated); if (r >= 4) { const n = g.dice.expr('D3'); await g.notify(`${e.name} sufre ${n} heridas mortales.`, o.mutated); require('./attack').mortalWounds(g.ctx(), e, n); await g.flushDestroyed(); } } };
+        const chk = async (g, e) => { if (!e || e.location !== 'battlefield') return; for (const o of (g.scenario.objectives || [])) { if (o.mutated == null || o.controller !== o.mutated || e.owner === o.mutated) continue; if (!U.alive(e).some(m => T2.inRange(m, o, g.scenario))) continue; const r = g.dice.d6 ? g.dice.d6() : g.dice.expr('D6'); await g.notify(`Mutate Landscape: ${e.name} termina su movimiento junto al objetivo mutado, tirada ${r}.`, o.mutated); if (r >= 4) { const n = g.dice.expr('D3'); await g.notify(`${e.name} sufre ${n} heridas mortales.`, o.mutated); await require('./attack').mortalWoundsA(g.ctx(), e, n); await g.flushDestroyed(); } } };
         game.on('unitMoved', async (g, e, type) => { if (['normal', 'advance', 'fallback'].includes(type)) await chk(g, e); });
         game.on('chargeMoveEnded', async (g, e) => chk(g, e));
         game.on('endOfPhase', async () => { for (const o of (game.scenario.objectives || [])) if (o.mutated != null && o.secured == null && o.controller !== o.mutated) o.mutated = null; }); }
@@ -1552,11 +1552,11 @@ async function applyAsync(game, eff) {
     if (op.k === 'sel.noCover' && sel) { sel.flags.noCover = (sel.flags.noCover || 0) + 1; eff.undo.push(() => { sel.flags.noCover -= 1; }); }
     if (op.k === 'state') { const tg = op.onSel ? sel : u; if (tg && (op.gate !== 'bsFailed' || eff.bsFailed)) { const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (' + op.name + ')', ops: op.ops.map(o => ({ ...o })), duration: op.dur || 'phase', undo: [], text: op.name }; (game.activeEffects ||= []).push(child); applyOps(game, child); refreshNurgle(game); await game.notify(`${tg.name} está ${op.name}.`, p); } }
     if (op.k === 'sel.hazardous' && sel) { const key = op.psychic ? 'hazardPsychic' : 'hazardAll'; sel.flags[key] = true; eff.undo.push(() => { delete sel.flags[key]; }); }
-    if (op.k === 'sel.sixesMortal' && sel) { const rolls = U.alive(sel).map(() => game.dice.d6()); const hits = rolls.filter(r => r === 6).length * op.n; await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${hits} heridas mortales a ${sel.name}.`, p); if (hits) { require('./attack').mortalWounds(game.ctx(), sel, hits); await game.flushDestroyed(); } }
+    if (op.k === 'sel.sixesMortal' && sel) { const rolls = U.alive(sel).map(() => game.dice.d6()); const hits = rolls.filter(r => r === 6).length * op.n; await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${hits} heridas mortales a ${sel.name}.`, p); if (hits) { await require('./attack').mortalWoundsA(game.ctx(), sel, hits); await game.flushDestroyed(); } }
     if (op.k === 'mwEach') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && (op.within ? game.unitDist(u, x) <= op.within : game.engagedWith(u).includes(x)));
       const bn = op.bonus && (U.unitKeywords(u).has(op.bonus.kw) || String(u.name || '').toUpperCase().includes(op.bonus.kw) || (u.components || []).some(c => String(c.name || '').toUpperCase().includes(op.bonus.kw)) || U.alive(u).some(m => String(m.name || '').toUpperCase().includes(op.bonus.kw))) ? op.bonus.n : 0;
-      for (const x of foes) { const r = game.dice.d6() + bn; const n = r >= op.need ? game.dice.expr(op.dice) : 0; await game.notify(`${eff.stratagem}: ${x.name} tira ${r} → ${n} heridas mortales.`, p); if (n) { require('./attack').mortalWounds(game.ctx(), x, n); await game.flushDestroyed(); } }
+      for (const x of foes) { const r = game.dice.d6() + bn; const n = r >= op.need ? game.dice.expr(op.dice) : 0; await game.notify(`${eff.stratagem}: ${x.name} tira ${r} → ${n} heridas mortales.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), x, n); await game.flushDestroyed(); } }
     }
     if (op.k === 'sel.ldRoll' && sel) { const roll = game.dice.twoD6(); const lds = U.alive(sel).map(m => m.prof.Ld).filter(x => x != null); const ok = lds.some(l => roll >= l); eff.bsFailed = !ok; await game.notify(`${sel.name}: tirada de liderazgo ${roll} → ${ok ? 'superada' : 'fallada'}.`, 1 - sel.owner === p ? p : sel.owner); }
     if (op.k === 'sel.battleshock' && sel) { const dice = game.dice; const roll = dice.twoD6() + op.mod; const lds = U.alive(sel).map(m => m.prof.Ld).filter(x => x != null); const ok = lds.some(l => roll >= l); if (!ok) { sel.battleShocked = true; await game.trigger('battleShockFailed', sel); } eff.bsFailed = !ok; await game.notify(`${sel.name}: test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, 1 - sel.owner === p ? p : sel.owner); }

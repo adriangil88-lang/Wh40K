@@ -653,10 +653,10 @@ console.log('effects OK');
   const mk = o => U.mkUnit({ owner: o, name: 'U' + o, location: 'battlefield', models: [1, 2, 3].map(() => U.mkModel({ prof: { W: 1, T: 4, Sv: 7, Ld: 6 }, x: 1, y: 1, r: .5, onBattlefield: true })) });
   const a = mk(0), e = mk(1); let hit = 0; const seq = [6, 6, 1]; let i = 0;
   const dice = { d6: () => seq[i++ % 3], twoD6: () => 12 };
-  const A = require('../attack'), orig = A.mortalWounds; A.mortalWounds = (c, t, n) => { hit = n; };
+  const A = require('../attack'), orig = A.mortalWounds, origA = A.mortalWoundsA; A.mortalWounds = (c, t, n) => { hit = n; }; A.mortalWoundsA = async (c, t, n) => { hit = n; };
   const game = { dice, notify: async () => {}, ctx: () => ({}), flushDestroyed: async () => {}, activeEffects: [] };
   await E.applyAsync(game, { ops: r.ops.map(o => ({ ...o })), target: a, player: 0, stratagem: 'G', ctx: { mover: e }, undo: [] });
-  A.mortalWounds = orig; assert.strictEqual(hit, 2); console.log('Grav-Inhibitor OK');
+  A.mortalWounds = orig; A.mortalWoundsA = origA; assert.strictEqual(hit, 2); console.log('Grav-Inhibitor OK');
 })().catch(e => { console.error(e); process.exit(1); });
 
 (() => {
@@ -691,9 +691,9 @@ console.log('effects OK');
   const r = E.parseEffect(S.find(s => s.name === 'Wall Of Steel').effect);
   const mk = o => U.mkUnit({ owner: o, name: 'U' + o, location: 'battlefield', models: [1, 2, 3].map(() => U.mkModel({ prof: { W: 1, T: 4, Sv: 7 }, x: 1, y: 1, r: .5, onBattlefield: true })) });
   for (const [yp, expect] of [[2, 5], [0, 3]]) {
-    const a = mk(0), e = mk(1); let got = 0; const orig = A.mortalWounds; A.mortalWounds = (c, t, n) => { got = n; };
+    const a = mk(0), e = mk(1); let got = 0; const orig = A.mortalWounds, origA = A.mortalWoundsA; A.mortalWounds = (c, t, n) => { got = n; }; A.mortalWoundsA = async (c, t, n) => { got = n; };
     const game = { players: [{ cp: 1, res: { YP: yp } }, { cp: 0 }], dice: { d6: () => 5 }, enemies: () => [e], engagedWith: () => [e], ask: async (k, p, pl, d) => k === 'spendResource' ? true : pl.units[0], notify: async () => {}, ctx: () => ({}), flushDestroyed: async () => {}, activeEffects: [] };
-    await E.applyAsync(game, { ops: r.ops.map(o => ({ ...o })), target: a, player: 0, stratagem: 'W', undo: [] }); A.mortalWounds = orig;
+    await E.applyAsync(game, { ops: r.ops.map(o => ({ ...o })), target: a, player: 0, stratagem: 'W', undo: [] }); A.mortalWounds = orig; A.mortalWoundsA = origA;
     assert.strictEqual(got, expect);
   }
   console.log('WallOfSteel OK');
@@ -756,11 +756,11 @@ console.log('effects OK');
   await new Promise(r => setTimeout(r, 1200));
   const mk = (o, kw, n, x) => U.mkUnit({ owner: o, name: 'U' + o, keywords: kw, location: 'battlefield', models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { W: 1, T: 4, Sv: 3 }, x: x + i * .1, y: 1, r: .5, onBattlefield: true, keywords: kw })) });
   const a = mk(0, ['WRAITHBLADES'], 3, 0), e = mk(1, ['INFANTRY'], 3, 1);
-  const r = E.parseEffect(S.find(s => s.name === 'Crushing Strides').effect); let got = -1; const orig = A.mortalWounds; A.mortalWounds = (c, t, n) => { got = n; };
+  const r = E.parseEffect(S.find(s => s.name === 'Crushing Strides').effect); let got = -1; const orig = A.mortalWounds; A.mortalWounds = (c, t, n) => { got = n; }; A.mortalWoundsA = async (c, t, n) => { got = n; };
   const game = { dice: { d6: () => 3 }, enemies: () => [e], engagedWith: () => [e], ask: async (k, p, pl) => pl.units[0], notify: async () => {}, ctx: () => ({}), flushDestroyed: async () => {}, activeEffects: [] };
   await E.applyAsync(game, { ops: r.ops.map(o => ({ ...o })), target: a, player: 0, stratagem: 'CS', undo: [] }); assert.strictEqual(got, 3);
   a.keywords.push('WRAITHKNIGHT'); await E.applyAsync(game, { ops: r.ops.map(o => ({ ...o })), target: a, player: 0, stratagem: 'CS', undo: [] }); A.mortalWounds = orig; assert.strictEqual(got, 6);
-  const bh = E.parseEffect(S.find(s => /Breakin/.test(s.name)).effect); a.battleShocked = true; got = -1; A.mortalWounds = (c, t, n) => { got = n; };
+  const bh = E.parseEffect(S.find(s => /Breakin/.test(s.name)).effect); a.battleShocked = true; got = -1; A.mortalWounds = (c, t, n) => { got = n; }; A.mortalWoundsA = async (c, t, n) => { got = n; };
   game.dice.expr = () => 2; await E.applyAsync(game, { ops: bh.ops.map(o => ({ ...o })), target: a, player: 0, stratagem: 'BH', undo: [] }); A.mortalWounds = orig; assert.strictEqual(got, 2); assert(!a.battleShocked);
   console.log('Crushing/Breakin OK');
 })().catch(e => { console.error(e); process.exit(1); });
