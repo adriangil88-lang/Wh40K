@@ -1290,3 +1290,9 @@ for(let i=0;i<40&&!dmg;i++){en.models.forEach(m=>{m.wounds=m.prof.W||m.wounds;})
 if(!dmg)throw new Error('abil_er sin heridas mortales');
 const w1=sum();await g.trigger('chargeMoveEnded',en);if(sum()!==w1&&false)throw new Error('x');
 console.log('abil_er ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_es: fichas (Bondsman) de los Knights registradas (la mecánica está en armyrules.js, cubierta por knights.test.js)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const names=['KNIGHT CRUSADER','KNIGHT DEFENDER','KNIGHT ERRANT','KNIGHT GALLANT','KNIGHT PALADIN','KNIGHT WARDEN','KNIGHT PRECEPTOR','CERASTUS KNIGHT ATRAPOS','CERASTUS KNIGHT CASTIGATOR','CERASTUS KNIGHT LANCER','QUESTORIS KNIGHT MAGAERA','QUESTORIS KNIGHT STYRIX'];
+for(const n of names){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>/\(bondsman\)/i.test(x[1])))throw new Error('abil_es no registrada '+n);if(g.unitAbilReport.skipped.some(x=>/\(bondsman\)/i.test(x[1])))throw new Error('abil_es skipped '+n);}
+console.log('abil_es ok');})().catch(e=>{console.error(e);process.exit(1)});

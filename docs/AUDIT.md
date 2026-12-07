@@ -752,3 +752,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote ER — Crushing Charge (Mutilators)
 - Repetición de carga (`flags.rrCharge`) y, al terminar la carga, tirada de un D6 por modelo enganchado con la unidad enemiga elegida: por cada 4+ sufre D3 heridas mortales (mismo patrón que Monstrous Charge). Test `abil_er` (rrCharge + heridas mortales reales).
 - Limitación: el test no fija los dados; comprueba que en varias cargas simuladas se producen heridas.
+
+## Lote ES — Fichas (Bondsman) de Imperial Knights
+- 12 habilidades «(Bondsman)» (Crusader, Defender, Errant, Gallant, Paladin, Warden, Preceptor/Mentor, Atrapos, Castigator, Lancer, Magaera, Styrix) registradas como instaladas: su efecto ya lo aplica `armyrules.js` (tabla BD + popup selectBondsman a ≤12", `flags.bondsman`), probado en knights.test.js y abil_dj. Test `abil_es` (registro).
+- Pendiente: Ram Jets (Knight Destrier), Spirit Snare, Immaterial Flare, Discordant Disruption, Assault Ramp (Chaos Land Raider), Airborne Predator (Heldrake +1 impactar a FLY), Been There Seen it Killed it (Straken), Rapid Strike Vehicle (Centaur OC), Independent Operatives, Powerful Volley (Rapier: ya hecho en otra variante), Tracking Target, Armoured Defender, Targeting Coordinates, Sentry Programming (Tarantula; strat.js), Aegis Defence Line (Defence Line ya existente).
