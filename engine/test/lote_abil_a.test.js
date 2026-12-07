@@ -1420,3 +1420,10 @@ const g=new Game({units:[u,t,o],scenario:{areas:[],objectives:[],board:{w:60,h:4
 [u,t,o].forEach(x=>{x.location='setup';});UA.install(g);await g.trigger('declareFormations');
 if(!t.models.every(m=>m.mods.deepStrike))throw new Error('abil_fe sin Deep Strike');if(o.models.some(m=>m.mods.deepStrike))throw new Error('abil_fe otra unidad');
 console.log('abil_fe ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ff: Assault Ramp (variantes Chaos Land Raider / Proteus / Spartan) y habilidades psíquicas registradas
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),P=require('../psychic'),db=R.loadDB();
+const mk=n=>{const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});u.location='battlefield';UA.install(g);return [u,g];};
+const [clr]=mk('CHAOS LAND RAIDER');if(!(clr.flags.disembarkAs||[]).some(r=>r.mode==='assault'&&r.after==='normal'&&r.forced))throw new Error('abil_ff Chaos Land Raider sin assault disembark');
+for(const n of ['LAND RAIDER PROTEUS','SPARTAN']){const [u]=mk(n);if(!u.flags.chargeAfterNormalDisembarkAny)throw new Error('abil_ff '+n+' sin flag de carga');}
+for(const n of ['LIBRARIAN','KILL RIG']){const [u,g]=mk(n);P.install(g);if(!g.psychicReport.abilities.length)throw new Error('abil_ff sin habilidades psíquicas '+n);if(g.unitAbilReport.skipped.some(x=>/Librarian|Wurrboy/.test(x[1])))throw new Error('abil_ff sigue unparsed '+n);}
+console.log('abil_ff ok');})().catch(e=>{console.error(e);process.exit(1)});

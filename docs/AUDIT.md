@@ -799,3 +799,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Chosen of the Emperor (Emperor's Champion): muster.js valida «You cannot include more than N X unit(s) in your army» (genérico). Test abil_fd.
 - Thunderhawk Insertion (Calgar): en Declare Battle Formations elige una unidad amiga GRAVIS/PHOBOS/TACTICUS que obtiene Deep Strike (popup de uso + selección). Test abil_fe.
 - Pendiente: Captain of the Honour Guard (Cato: Leader→Support si hay Calgar; requiere cambio de rol en muster/attach).
+
+## Lote FD
+- Assault Ramp: variante Chaos Land Raider (assault disembark forzado tras Normal move) y variantes Proteus/Spartan/Prometheus (flag chargeAfterNormalDisembarkAny: elegibles para cargar tras desembarcar de un Normal move; phase_adv.js). Test abil_ff comprueba flags (no el desembarco completo).
+- Librarian / Chief Librarian / Wurrboy: texto «psychic abilities listed in the Psychic Abilities section» registrado (las habilidades las instala psychic.js).
+- Pendiente: Ram Jets (Knight Destrier, +D3" Move al seleccionar Normal/Advance).
