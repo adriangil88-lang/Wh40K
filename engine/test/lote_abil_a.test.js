@@ -755,3 +755,13 @@ const g=new Game({units:[p,l,t],scenario:{areas:[],objectives:[],board:{w:60,h:4
 for(const ab of ['It Itches','The Third Eye'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cq no instalada '+ab);
 g.active=0;await g.trigger('startOfShooting',0);if(!msgs.some(m=>/Third Eye/.test(m)&&/battle-shock/.test(m)))throw new Error('abil_cq Third Eye sin test');
 console.log('abil_cq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cr: Webway Shunt Generator, Subterranean Hunter, Nova Burst
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const w=R.makeUnit(db,find('SKATHACH WRAITHKNIGHT','Webway Shunt Generator'),{owner:0}),rt=R.makeUnit(db,find('THE RED TERROR','Subterranean Hunter'),{owner:0}),y=R.makeUnit(db,find('Y’VAHRA BATTLESUIT','Nova Burst'),{owner:0});
+const g=new Game({units:[w,rt,y],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[w,rt,y].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Webway Shunt','Subterranean Hunter','Nova Burst'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cr no instalada '+ab);
+g.active=1;await g.trigger('endOfTurn',1);if(w.location!=='reserves')throw new Error('abil_cr Webway sin reservas');
+await g.trigger('endOfFight');
+g.active=0;const m0=y.models[0].prof.M;await g.trigger('unitSelectedToMove',y,0);if(y.models[0].prof.M!==18)throw new Error('abil_cr Nova Burst sin M18');
+console.log('abil_cr ok');})().catch(e=>{console.error(e);process.exit(1)});

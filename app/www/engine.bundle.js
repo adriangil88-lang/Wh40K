@@ -3859,6 +3859,49 @@ ${rows.join("\n")}`, player);
             return true;
           }
         }
+        if (/^once per battle, at the end of your opponent's turn, if this model is not within engagement range of one or more enemy units, you can remove this model from the battlefield and place it into strategic reserves\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          game.on("endOfTurn", async (g, p) => {
+            if (used || p === u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const all = g.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
+            if (U.enemiesEngagedWith(u, all).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Retirar el modelo del campo y colocarlo en Reservas Estrat\xE9gicas (una vez por batalla)" }, () => true)) return;
+            used = true;
+            u.location = "reserves";
+            U.alive(u).forEach((m2) => {
+              m2.onBattlefield = false;
+            });
+            await g.notify(`${a.name}: ${u.name} pasa a Reservas Estrat\xE9gicas.`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the end of the fight phase, if this unit is not within engagement range of one or more enemy units, you can remove it from the battlefield and place it into strategic reserves\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("endOfFight", async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            const all = g.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
+            if (U.enemiesEngagedWith(u, all).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Retirar la unidad del campo y colocarla en Reservas Estrat\xE9gicas" }, () => false)) return;
+            u.location = "reserves";
+            U.alive(u).forEach((m2) => {
+              m2.onBattlefield = false;
+            });
+            await g.notify(`${a.name}: ${u.name} pasa a Reservas Estrat\xE9gicas.`, u.owner);
+          });
+          return true;
+        }
+        if (/^once per battle, before this model makes a normal, advance or fall back move, it can use this ability\. if it does, until the end of the phase, it has a move characteristic of 18"\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          game.on("unitSelectedToMove", async (g, su, who) => {
+            if (su !== u || used || who !== void 0 && who !== u.owner || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Una vez por batalla: Movimiento 18" hasta el final de la fase' }, () => true)) return;
+            used = true;
+            const eff = { ops: [{ k: "unit.stat", stat: "M", set: 18 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${u.name} tiene Movimiento 18" hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

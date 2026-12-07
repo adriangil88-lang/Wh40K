@@ -510,3 +510,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CQ (habilidades 'timing')
 - It Itches! (Parasite of Mortrex, inicio de Fight, enemigo en Engagement Range) y The Third Eye (Espern Locarno, inicio de tu disparo, enemigo a 12"): la unidad enemiga elegida hace test de battle-shock; si falla queda en battle-shock (battleShockFailed).
 - Test abil_cq (Third Eye con efecto verificado; It Itches solo instalación).
+
+## Lote CR (habilidades 'timing')
+- Webway Shunt Generator (Skathach Wraithknight): al final del turno del rival, si no está trabado, una vez por batalla pasa a Reservas Estratégicas (mismo patrón que From Golden Light).
+- Subterranean Hunter (The Red Terror): al final de la fase de Fight, si no está trabada, popup (por defecto No) para pasar a Reservas Estratégicas.
+- Nova Burst (Y'vahra Battlesuit): una vez por batalla, al seleccionarse para mover, Movimiento 18" hasta fin de fase. Limitación: se activa al seleccionar para mover en cualquier modo (no distingue Normal/Advance/Fall Back del resto de movimientos).
+- Test abil_cr; suite limpia.
