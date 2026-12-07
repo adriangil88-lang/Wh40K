@@ -885,3 +885,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FX
 - Vengeance Weapon Battery · Automated Defences: el texto de la BD estaba corrupto por OCR; se contrastó con el texto limpio de Wahapedia. Tres efectos permanentes sobre la unidad (+1 a impactar contra la unidad enemiga más cercana): Punisher gatling cannon si no es MONSTER/VEHICLE; battle cannon si es MONSTER/VEHICLE; quad-lascannon si puede VOLAR. Test abil_ge (condiciones de cada efecto; no hay variante de la BD con quad-lascannon/Punisher equipado, solo battle cannon).
 - Pendiente: corregir el texto fuente de esta habilidad en la BD con el limpio.
+
+## Lote FY — 'unparsed' llega a 0
+- Tectonic Fragdrill / Castellum Stronghold / Skyshield Landing Pad: registrados como permiso de colocación (flag floorPlacement). LIMITACIÓN HONESTA: el motor es 2D y no modela techos, rampas ni plataformas, por lo que (a) la colocación no se restringe ni se concede (no hay nada que impedir) y (b) el invulnerable 5+ contra ataques a distancia de Skyshield sobre la plataforma NO está implementado. Queda como tarea de modelado de fortificaciones.
+- The Archivist · Onslaught: ruido de tabla Unaligned (OCR «he vaur Warlard»); regex tolerante.
+- Test abil_gf comprueba instalación y flag, no efectos de plataforma.
+- Estado: unparsed 0; timing 44; pendientes: muster del rol Support de Cato, límite de Hero of Lion's Gate (FAQ), texto fuente de Automated Defences en la BD, modelado de plataformas de fortificación.

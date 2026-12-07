@@ -1681,3 +1681,12 @@ if(ok(1,inf,'Battle cannon')) throw new Error('abil_ge Battle cannon vs infanter
 inf.models.forEach(x=>{x.destroyed=true;x.wounds=0;});
 if(!ok(1,dr,'Battle cannon')) throw new Error('abil_ge Battle cannon vs vehículo más cercano debería dar +1');
 console.log('abil_ge ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gf: habilidades de fortificación (permisos de colocación) y tabla Unaligned se registran; Cato/Archivist
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const us=['TECTONIC FRAGDRILL','CASTELLUM STRONGHOLD','SKYSHIELD LANDING PAD','THE ARCHIVIST'].map(n=>R.makeUnit(db,n,{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+if(!us.slice(0,3).every(x=>x.flags.floorPlacement)) throw new Error('abil_gf floorPlacement no puesto');
+const sk=(g.unitAbilReport.skipped||[]).filter(x=>us.some(u=>u.name===x[0])&&/Tectonic|Stronghold|Skyshield|Onslaught/.test(x[1])); if(sk.length) throw new Error('abil_gf siguen sin instalar: '+JSON.stringify(sk));
+console.log('abil_gf ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
