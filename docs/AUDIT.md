@@ -722,3 +722,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EK — Rearm, Reload, Fire (Field Ordnance Battery, Heavy Mortar Team)
 - Efecto de batalla `atk.abil` SUSTAINED HITS 1 (ranged) con condición: la unidad bajo una Orden (efecto «Order – …»), con `tf(u).stationary` y, en la Batería, arma [HEAVY]. Test `abil_ek` sobre la condición (sin orden / sin quieta / con ambas / movida).
 - Limitación: comprobado a nivel de condición, no con una tirada completa de ataque.
+
+## Lote EL — Webway Strike (Webway Gate)
+- Al llegar de Reservas Estratégicas una unidad AELDARI aliada, popup opcional: colocación totalmente a ≤6" del Gate (sin la restricción de 9" ni la de Alcance de Enfrentamiento). Si queda enganchada cuenta como carga (`tf.charged`) y puede luchar. Cambio de motor: `ingressMove` admite `opts.allowEngaged`. Test `abil_el`.
+- Limitación: «totalmente a 6"» se valida por modelo (distancia de peana al Gate); no se aplican otras restricciones de la zona de despliegue enemiga a esta colocación.

@@ -1209,3 +1209,18 @@ if(!heavy&&heavyOnly){console.log('abil_ek nota: sin arma Heavy real en '+nm);}
 else if(!fn(g,u,null,null,wH))throw new Error('abil_ek con orden+estacionario no activa '+nm);
 g.tf(u).stationary=false;if(fn(g,u,null,null,wH))throw new Error('abil_ek movida activa '+nm);}
 console.log('abil_ek ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_el: Webway Strike (Webway Gate): ingreso a ≤6" del Gate, en Alcance de Enfrentamiento = carga + puede luchar
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const gate=R.makeUnit(db,'WEBWAY GATE',{owner:0}),au=R.makeUnit(db,'DARK REAPERS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+if(!U.unitKeywords(au).has('AELDARI'))throw new Error('abil_el kw');
+let plan=null;const g=new Game({units:[gate,au,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async(m)=>{if(/no válida/.test(m))console.log(m)},ask:async(k,p,pl,d)=>k==='useUnitAbility'?true:k==='setUpUnit'?plan:d()});
+gate.location='battlefield';gate.models.forEach(m=>{m.x=20;m.y=20;m.onBattlefield=true;});au.location='reserves';au.models.forEach(m=>{m.onBattlefield=false;});
+en.location='battlefield';en.models.forEach((m,j)=>{m.x=20+(j%5)*1.2;m.y=26+Math.floor(j/5)*1.2;m.onBattlefield=true;});
+UA.install(g);await g.trigger('startOfBattle');g.round=2;g.phase='movement';g.active=0;
+// colocación a ~5" del Gate y pegada al enemigo
+plan={models:au.models.map((m,j)=>({id:m.id,x:18+(j%5)*1.6,y:24.3-Math.floor(j/5)*1.6,z:0,rot:0}))};
+const ok=await g.ingressMove(au,0,{});
+if(!ok||au.location!=='battlefield')throw new Error('abil_el no se colocó '+ok);
+if(!g.engagedWith(au).length)throw new Error('abil_el no quedó enganchada');
+if(!g.tf(au).charged||!g.tf(au).eligibleToFightThisPhase)throw new Error('abil_el no cuenta como carga');
+console.log('abil_el ok');})().catch(e=>{console.error(e);process.exit(1)});
