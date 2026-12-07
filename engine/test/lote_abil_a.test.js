@@ -1296,3 +1296,15 @@ const names=['KNIGHT CRUSADER','KNIGHT DEFENDER','KNIGHT ERRANT','KNIGHT GALLANT
 for(const n of names){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
 if(!g.unitAbilReport.installed.some(x=>/\(bondsman\)/i.test(x[1])))throw new Error('abil_es no registrada '+n);if(g.unitAbilReport.skipped.some(x=>/\(bondsman\)/i.test(x[1])))throw new Error('abil_es skipped '+n);}
 console.log('abil_es ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_et: Airborne Predator (+1 impactar a FLY), Been There Seen it Killed it (rr impactar/herir tras cargar), Rapid Strike Vehicle (+1 OC por cada 3 embarcados)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const hd=R.makeUnit(db,list.find(x=>x.name==='HELDRAKE'&&(x.rules.abilities||[]).some(a=>/add 1 to the hit roll/i.test(a.text||''))),{owner:0}),st=R.makeUnit(db,'‘IRON HAND’ STRAKEN',{owner:0}),ce=R.makeUnit(db,'CENTAUR RSV',{owner:0}),inf=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:0,count:10}),fly=R.makeUnit(db,'HELDRAKE',{owner:1}),gnd=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+fly.keywords=[...fly.keywords,'FLY'];
+const us=[hd,st,ce,inf,fly,gnd];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*5;m.y=10+j*0.01;m.onBattlefield=true;});});
+UA.install(g);await g.trigger('startOfBattle');
+const ef=n=>g.activeEffects.find(e=>e.stratagem===n);
+const fh=ef('Airborne Predator').ops[0].cond.fn;if(!fh(g,hd,hd.models[0],fly)||fh(g,hd,hd.models[0],gnd))throw new Error('abil_et Airborne');
+const rr=ef('Been There, Seen it, Killed it');const fr=rr.ops[0].cond.fn;g.tf(st).charged=false;if(fr(g,st,st.models[0]))throw new Error('abil_et Straken sin carga');g.tf(st).charged=true;if(!fr(g,st,st.models[0]))throw new Error('abil_et Straken tras carga');
+const m0=ce.models[0];const oc0=U.ocOf(m0);ce.embarked=[inf];inf.location='embarked';if(U.ocOf(m0)!==oc0+3)throw new Error('abil_et Centaur OC '+U.ocOf(m0)+' vs '+(oc0+3));
+console.log('abil_et ok');})().catch(e=>{console.error(e);process.exit(1)});

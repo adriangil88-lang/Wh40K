@@ -756,3 +756,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote ES — Fichas (Bondsman) de Imperial Knights
 - 12 habilidades «(Bondsman)» (Crusader, Defender, Errant, Gallant, Paladin, Warden, Preceptor/Mentor, Atrapos, Castigator, Lancer, Magaera, Styrix) registradas como instaladas: su efecto ya lo aplica `armyrules.js` (tabla BD + popup selectBondsman a ≤12", `flags.bondsman`), probado en knights.test.js y abil_dj. Test `abil_es` (registro).
 - Pendiente: Ram Jets (Knight Destrier), Spirit Snare, Immaterial Flare, Discordant Disruption, Assault Ramp (Chaos Land Raider), Airborne Predator (Heldrake +1 impactar a FLY), Been There Seen it Killed it (Straken), Rapid Strike Vehicle (Centaur OC), Independent Operatives, Powerful Volley (Rapier: ya hecho en otra variante), Tracking Target, Armoured Defender, Targeting Coordinates, Sentry Programming (Tarantula; strat.js), Aegis Defence Line (Defence Line ya existente).
+
+## Lote ET — Airborne Predator (Heldrake), Been There Seen it Killed it (Straken), Rapid Strike Vehicle (Centaur RSV)
+- Heldrake: +1 impactar contra unidades con FLY; Straken: repetir impacto y herida en melé si cargó este turno (`tf.charged`); Centaur: +1 OC por cada 3 modelos embarcados (`ocBonusFn`, dinámico). Test `abil_et` (condiciones y OC real con unidad embarcada).
+- Pendiente: tercera variante del Heldrake (Emperor's Children: heridas mortales al pasar por encima de enemigos tras un Normal move; requiere registrar las unidades sobrevoladas).
