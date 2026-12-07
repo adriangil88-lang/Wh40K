@@ -1011,3 +1011,16 @@ const t7=en.models.some(m=>m.prof.T>=7);if(mk(kk,en,false).hitMod!==(t7?0:1))thr
 if(!(mk(tp,inf,true).sustained>=1))throw new Error('abil_dr Alpha sin sustained');
 if(mk(ka,inf,true).critHit)throw new Error('abil_dr Sustained Assault sin carga');g.tf(ka).charged=true;if(mk(ka,inf,true).critHit!==4)throw new Error('abil_dr Sustained Assault tras carga '+mk(ka,inf,true).critHit);
 console.log('abil_dr ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ds: Starscythe, Encephalic Diffusion, Ded Glowy Ammo, Father of Pain, Way of the Shaper (efectos reales)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const sc=R.makeUnit(db,find('CRISIS STARSCYTHE BATTLESUITS',/Starscythe/),{owner:0}),ml=R.makeUnit(db,find('MALECEPTOR',/Encephalic/),{owner:0}),kb=R.makeUnit(db,find('KAPTIN BADRUKK',/Ded/),{owner:0}),ur=R.makeUnit(db,find('URIEN RAKARTH',/Father/),{owner:0}),bn=R.makeUnit(db,find('BONESINGER',/Shaper/),{owner:0});
+const veh=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1}),inf=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const T0=inf.models[0].prof.T;
+const us=[sc,ml,kb,ur,bn,veh,inf];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const mk=(att,tgt,melee)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,{range:melee?'Melee':24,name:'x'},atk,!!melee,att.models[0]);return atk;};
+if(mk(sc,inf,false).AP!==-1)throw new Error('abil_ds Starscythe vs infantería '+mk(sc,inf,false).AP);if(mk(sc,veh,false).AP!==0)throw new Error('abil_ds Starscythe vs vehículo');
+if(mk(inf,sc,false).hitMod!==-1)throw new Error('abil_ds Encephalic -1 impactar '+mk(inf,sc,false).hitMod);
+if(inf.models[0].prof.T!==T0-1)throw new Error('abil_ds Ded Glowy Ammo T '+inf.models[0].prof.T+' vs '+T0);
+if(!ur.models.every(m=>m.mods&&m.mods.fnpD1===4))throw new Error('abil_ds Father of Pain');
+console.log('abil_ds ok');})().catch(e=>{console.error(e);process.exit(1)});
