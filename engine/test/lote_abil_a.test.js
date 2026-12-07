@@ -957,3 +957,15 @@ if(!(mk(bf,inf,{range:'Melee',name:'m'},true).sustained>=1))throw new Error('abi
 const s1=mk(sw,veh,{range:'Melee',name:'m'},true);if(!s1.rrHit||!s1.rrWound)throw new Error('abil_dm Surge of Wrath sin rr vs vehículo');if(mk(sw,inf,{range:'Melee',name:'m'},true).rrHit)throw new Error('abil_dm Surge rr vs infantería');
 if(!cx.models.every(m=>m.mods&&m.mods.fnpPsy===2))throw new Error('abil_dm Abomination sin FNP');
 console.log('abil_dm ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dn: Exemplar of the Silvered Host, Champion of the Order of Purifiers, Ward Against the Malefic Arts (efectos reales)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const st=R.makeUnit(db,find('BROTHER-CAPTAIN STERN',/Exemplar/),{owner:0}),cr=R.makeUnit(db,find('CASTELLAN CROWE',/Champion/),{owner:0}),os=R.makeUnit(db,find('INQUISITOR OSTROMANDEUS',/Ward Against/),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const us=[st,cr,os,en];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const mk=(att,tgt,w,melee,mi=0)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,w,atk,!!melee,att.models[mi]);return atk;};
+const psy={range:24,name:'bolt',abilities:['PSYCHIC'],keywords:['PSYCHIC']};if(!require('../weapons').has(psy,'PSYCHIC').length)throw new Error('abil_dn arma psychic no reconocida');
+const a1=mk(en,os,psy,false),a2=mk(en,os,{range:24,name:'gun',abilities:[]},false);
+if(a1.hitMod!==-1||a1.woundMod!==-1)throw new Error('abil_dn Ward psychic '+a1.hitMod+'/'+a1.woundMod);if(a2.hitMod!==0||a2.woundMod!==0)throw new Error('abil_dn Ward no-psychic');
+if(!mk(st,en,{range:'Melee',name:'sword'},true).mwOnCrit)throw new Error('abil_dn Exemplar sin mwOnCrit');
+const bonus=E.attacksBonus(g,cr,{range:12,name:'Purifying Flame incinerator'},cr.models[0],en);if(bonus!==1)throw new Error('abil_dn Champion bonus '+bonus);if(E.attacksBonus(g,cr,{range:12,name:'bolter'},cr.models[0],en)!==0)throw new Error('abil_dn Champion bonus erróneo');
+console.log('abil_dn ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -1077,6 +1077,14 @@ function installEventAbil(game, u, s, a, tn) {
     if (/^while this unit contains a ministorum priest, each time a model in this unit makes a melee attack, add 1 to the wound roll\.?$/i.test(T4))   // Ministorum Sermon (variante Agents of the Imperium)
       return mk4([{ k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { fn: (g2, att, model) => ms4.has(model) && U.alive(u).some(m => /MINISTORUM PRIEST/i.test(String(m.compName || m.label || m.name || '') + ' ' + (m.keywords || []).join(' '))) } }]);
     if ((q4 = /^this model has the feel no pain (\d)\+ ability against psychic attacks\.?$/i.exec(T4))) { for (const m of s.models) { m.mods = m.mods || {}; m.mods.fnpPsy = m.mods.fnpPsy ? Math.min(m.mods.fnpPsy, +q4[1]) : +q4[1]; } return true; } }   // Abomination (Culexus)
+  { const T3 = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(); const ms3 = new Set(s.models);
+    const mk3 = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    if (/^(?:while this model is leading a unit, )?each time a model in (?:that|your) unit makes a melee attack, on a critical wound, the target suffers 1 mortal wound in addition to any normal damage\.?$/i.test(T3))   // Exemplar of the Silvered Host
+      return mk3([{ k: 'atk.mwOnCrit', scope: 'melee', n: 1, cond: { fn: (g2, att, model) => ms3.has(model) || U.alive(u).includes(model) } }]);
+    if (/^(?:while this model is leading a unit, )?add 1 to the attacks characteristic of purifying flame weapons equipped by models in (?:that|your) unit\.?$/i.test(T3))   // Champion of the Order of Purifiers
+      return mk3([{ k: 'wep.A', scope: 'all', n: 1, wname: 'Purifying Flame' }]);
+    if (/^while this unit is leading a unit, each time a psychic attack targets that unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i.test(T3))   // Ward Against the Malefic Arts
+      return mk3([{ k: 'def.mod', scope: 'all', stat: 'to hit', n: -1, psyOnly: true }, { k: 'def.mod', scope: 'all', stat: 'to wound', n: -1, psyOnly: true }]); }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

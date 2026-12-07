@@ -620,3 +620,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DM (habilidades 'unparsed')
 - unitabil.js: Holy Piety, Tank Hunter, Close-range Devastation (mitad de alcance), Battlefield Dominance, Surge of Wrath, Proteus Doctrines, Break the Foe, Ministorum Sermon (ambas variantes), Abomination (FNP 2+ vs Psychic).
 - Test abil_dm con efectos reales (E.modifyAttack: Tank Hunter vs vehículo/infantería, Proteus +1, Break the Foe sustained, Surge of Wrath, FNP). Sin test directo de Holy Piety, Close-range Devastation ni Battlefield Dominance (solo instalación). Holy Piety usa `unit.battleShocked` del atacante.
+
+## Lote DN (habilidades 'unparsed')
+- unitabil.js: Exemplar of the Silvered Host (1 herida mortal en Critical Wound en melé), Champion of the Order of Purifiers (+1 A a armas «Purifying Flame»), Ward Against the Malefic Arts (−1 impactar y −1 herir a Psychic Attacks contra la unidad).
+- effects.js: nuevo parámetro `psyOnly` en `def.mod` (solo contra armas PSYCHIC).
+- Test abil_dn con efectos reales (modifyAttack/attacksBonus). Limitación: Exemplar comprobado solo hasta la configuración del ataque (mwOnCrit), no con la resolución completa de la herida crítica.
