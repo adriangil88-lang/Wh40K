@@ -385,3 +385,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Destroyer of Futures (Defiler, Thousand Sons): su texto usa el guion U+2010 en "‐1 CP", que strat.js no reconocía y por eso no reducía el coste del ardid. strat.js normaliza ahora guiones U+2010–U+2013 a "-" en las 6 normalizaciones de texto de habilidad (afecta a cualquier habilidad que use esos guiones).
 - Test abil_br: solo comprueba que el código normaliza el guion y que el texto casa con la regex de "-1 CP"; no ejecuta el ardid Counter-offensive de extremo a extremo.
 - Suite completa sin fallos.
+
+## Lote BS
+- Unleash Wrath (Defiler, World Eaters): al final de la fase de Movimiento del oponente, si una unidad enemiga se colocó en el campo ese turno a 12" o menos, el Defiler puede disparar contra ella (E.runShootNow con onlyTarget) o declarar una carga contra ella sin bonificación (resolveCharge con onlyTargets, noBonus). El motor marca el turno de colocación (flags.setUpTurn) con el evento unitSetUp.
+- Limitación: el texto exige terminar el movimiento de carga trabado con la unidad elegida; resolveCharge con onlyTargets lo cubre como en el resto de cargas fuera de fase del motor.
+- Test abil_bs: el Defiler declara la carga (resolveCharge sustituido) contra la unidad puesta en mesa con noBonus; la rama de disparo no se prueba. Suite completa sin fallos.

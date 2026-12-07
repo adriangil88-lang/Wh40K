@@ -615,6 +615,15 @@ function installEventAbil(game, u, s, a, tn) {
       for (const e of foes) { const st = U.strengthState(e); if (st.belowHalf) bonus = Math.max(bonus, 2); else if (st.belowStart) bonus = Math.max(bonus, 1); }
       if (!bonus) return; cc = bonus; u.flags.chargeMod = (u.flags.chargeMod || 0) + cc; await g.notify(`${a.name}: ${u.name} suma +${bonus} a la tirada de carga (enemigo mermado a 9").`, u.owner); });
     game.on('endOfCharge', async () => clear()); game.on('endOfPhase', async () => clear()); return true; }
+  if (/^at the end of your opponent's movement phase, you can select one enemy unit that was set up on the battlefield within 12" of this model; this model can then either: shoot at that unit, but only if it is an eligible target\. declare a charge\. this unit must end that charge move engaged with the enemy unit you selected/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Unleash Wrath (Defiler, World Eaters)
+    game.on('unitSetUp', async (g, su) => { if (su && su.flags) su.flags.setUpTurn = g.turn; });
+    game.on('endOfMovement', async (g) => { if (g.active === u.owner || u.location !== 'battlefield' || !U.alive(u).length) return;
+      const cands = g.enemies(u.owner).filter(e => e.location === 'battlefield' && U.alive(e).length && e.flags.setUpTurn === g.turn && U.alive(u).some(m => U.alive(e).some(em => G0.hdist(m, em) <= 12 + 1e-9))); if (!cands.length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Una unidad enemiga puesta en el campo a 12": este modelo puede disparar contra ella o declarar una carga contra ella' }, () => false))) return;
+      const c = cands.length === 1 ? cands[0] : await g.ask('selectEnemyUnit', u.owner, { units: cands, reason: a.name }, () => cands[0]); const t = cands.includes(c) ? c : cands[0];
+      const opts = ['Disparar', 'Declarar una carga']; const o = await g.ask('chooseAbilityOption', u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]); const pick = opts.includes(o) ? o : opts[0];
+      if (pick === 'Disparar') { await E.runShootNow(g, { unit: u, player: u.owner, onlyTarget: t, name: a.name }); }
+      else { await g.notify(`${a.name}: ${u.name} declara una carga contra ${t.name} (sin bonificación de carga este turno).`, u.owner); await g.resolveCharge(u, u.owner, { onlyTargets: [t], targetRange: 12, noBonus: true }); } }); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

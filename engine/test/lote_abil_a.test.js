@@ -530,3 +530,12 @@ const R=require('../roster'),db=R.loadDB();const list=Array.isArray(db.units||db
 const d=list.filter(x=>x.name==='DEFILER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Destroyer of Futures'));const a=d.rules.abilities.find(x=>x.name==='Destroyer of Futures');
 const t=String(a.text).replace(/[’‘]/g,"'").replace(/[‐‑‒–]/g,'-').replace(/\s+/g,' ');if(!/that use is -1 ?cp/i.test(t))throw new Error('abil_br texto');
 console.log('abil_br ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bs: Unleash Wrath (Defiler World Eaters) se instala y dispara la carga contra la unidad puesta en mesa
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='DEFILER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Unleash Wrath'));
+const df=R.makeUnit(db,d,{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});const g=new Game({units:[df,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};let did=null;g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:k==='chooseAbilityOption'?'Declarar una carga':dd();
+df.location=en.location='battlefield';df.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=18;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Unleash')))throw new Error('abil_bs no instalada');
+g.resolveCharge=async(u,p,o)=>{did=o;};g.active=1;g.turn=5;await g.trigger('unitSetUp',en,1);await g.trigger('endOfMovement');
+if(!did||!did.noBonus||did.onlyTargets[0]!==en)throw new Error('abil_bs sin carga '+JSON.stringify(did&&did.noBonus));
+console.log('abil_bs ok');})().catch(e=>{console.error(e);process.exit(1)});
