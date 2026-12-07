@@ -63,6 +63,7 @@ function pickModel(g, choose) {
 // 06.02 heridas mortales (una a una)
 function mortalWounds(ctx, unit, n, psy = false) {
   let done = 0;
+  if (n > 0 && unit && unit.flags && unit.flags.watcherInDark) unit.flags.watcherInDark(ctx);   // Azrael · Watcher in the Dark: al sufrir una herida mortal invoca al Vigía (FNP 4+ contra heridas mortales)
   for (let i = 0; i < n; i++) {
     const a = U.alive(unit); if (!a.length) break;
     const nonc = a.filter(m => !U.isChar(m)); let pool;

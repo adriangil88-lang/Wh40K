@@ -950,3 +950,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Aun'va · Duality Shield: una vez por batalla, al ser objetivo de un ataque (disparo vía targetsSelected, o combate al ser seleccionado para luchar una unidad enemiga enganchada) popup; si se acepta, invulnerable 2+ hasta el final de la fase. Test abil_gx (disparo). Límite: en combate se ofrece al seleccionar la unidad enemiga para luchar, no ataque a ataque; cargas/Overwatch cubiertas sólo por el disparo.
 - Remora Stealth Drones · Aerial Disengagement: en el Movimiento rival, cuando una unidad enemiga termina un movimiento normal/advance/fall back a ≤8" y la unidad no está enganchada, popup para hacer un movimiento normal de hasta 6". Test abil_gy (runMove simulado).
 - Orca Dropship · Jet Pack Insertion: ya estaba implementada; el regex no admitía el texto sin corchetes. Ahora se instala.
+
+## Lote GN — 'timing'
+- Azrael · Watcher in the Dark: al sufrir una herida mortal (hook en attack.mortalWounds) la unidad invoca al Vigía: FNP 4+ contra heridas mortales. El texto no da duración → hasta el final de la fase (filosofía del diseño). «Can summon» se resuelve automáticamente con anuncio, porque sólo aporta beneficio y mortalWounds es síncrono (no admite popup). La herida mortal que dispara la habilidad ya se beneficia del FNP. Test abil_gz.
+- Cobra · D-rift: tras elegir objetivo del D-impaler, D6 por la unidad objetivo y cada unidad a ≤3" (5+ = alcanzada); tras disparar, D3 heridas mortales a cada unidad alcanzada. Test abil_gz (dados simulados).

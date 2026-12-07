@@ -1924,3 +1924,20 @@ c=await run(6,'surge'); if(c.length) throw new Error('abil_gy Remora con tipo no
 const orca=R.makeUnit(db,'ORCA DROPSHIP',{owner:0}); const rep=(()=>{const g=new Game({units:[orca],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]}); UA.install(g); return JSON.stringify((g.unitAbilReport||{}).skipped||[]);})();
 if(/Jet Pack Insertion/.test(rep)) throw new Error('abil_gy Jet Pack no instalada');
 console.log('abil_gy ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gz: Watcher in the Dark (Azrael: FNP 4+ vs mortales al sufrir una, hasta fin de fase) y D-rift (Cobra)
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),A=require('../attack'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const az=mk(0,'AZRAEL',10,10); const msgs=[]; const g=new Game({units:[az],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async m=>{msgs.push(m);}}); g.askFn=async(k,p,pl,d)=>d(); UA.install(g);
+if(U.alive(az)[0].mods&&U.alive(az)[0].mods.fnpMortal) throw new Error('abil_gz FNP antes de sufrir mortal');
+A.mortalWounds(g.ctx(),az,1); if(U.alive(az)[0].mods.fnpMortal!==4) throw new Error('abil_gz sin FNP 4+ tras mortal');
+await g.trigger('endOfPhase','movement',0); if(U.alive(az)[0].mods.fnpMortal) throw new Error('abil_gz FNP no expira');
+const cb=mk(0,'COBRA',10,10), t1=mk(1,'INTERCESSOR SQUAD',30,10), t2=mk(1,'INTERCESSOR SQUAD',33,10), far=mk(1,'INTERCESSOR SQUAD',50,30);
+const g2=new Game({units:[cb,t1,t2,far],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g2.askFn=async(k,p,pl,d)=>d(); UA.install(g2);
+g2.dice.d6=()=>5; g2.dice.expr=()=>2; g2.phase='shooting'; g2.active=0;
+const w0=t1.models.reduce((s,m)=>s+m.wounds,0), w1=t2.models.reduce((s,m)=>s+m.wounds,0), wf=far.models.reduce((s,m)=>s+m.wounds,0);
+await g2.trigger('targetsSelected',cb,[t1],{kind:'ranged'},[{model:cb.models[0],weapon:{name:'D-impaler'},targets:[{unit:t1}]}]); await g2.trigger('afterShooting',cb);
+const d=u=>u.models.reduce((s,m)=>s+m.wounds,0);
+if(!(d(t1)<w0&&d(t2)<w1&&d(far)===wf)) throw new Error('abil_gz D-rift '+[d(t1)-w0,d(t2)-w1,d(far)-wf]);
+console.log('abil_gz ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

@@ -5061,6 +5061,19 @@ function installEventAbil(game, u, s, a, tn) {
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `${mu.name} termina un movimiento a 8" o menos: ${u.name} puede hacer un movimiento normal de hasta 6"` }, () => true))) return;
       try { await g.runMove(u, u.owner, 'normal', { maxFor: () => 6, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } });
     return true; }
+  if (/^in any phase, when this unit suffers a mortal wound, this unit can summon a watcher in the dark\. if it does, this unit has feel no pain 4\+ against mortal wounds\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Watcher in the Dark (Azrael)
+    // Sin duración en el texto → hasta el final de la fase (filosofía del diseño: efectos de fase por defecto). Invocar sólo aporta FNP, así que se invoca automáticamente y se anuncia.
+    let undo = null;
+    u.flags.watcherInDark = ctx => { if (undo) return; const ms = U.alive(u); const prev = ms.map(m => (m.mods || {}).fnpMortal); ms.forEach(m => { m.mods = m.mods || {}; m.mods.fnpMortal = m.mods.fnpMortal ? Math.min(m.mods.fnpMortal, 4) : 4; });
+      undo = () => { ms.forEach((m, i) => { if (m.mods) { if (prev[i] === undefined) delete m.mods.fnpMortal; else m.mods.fnpMortal = prev[i]; } }); };
+      if (ctx && ctx.notify) ctx.notify(`${a.name}: ${u.name} invoca a un Vigía en la Oscuridad: Feel No Pain 4+ contra heridas mortales hasta el final de la fase.`, u.owner); };
+    game.on('endOfPhase', async () => { if (undo) { undo(); undo = null; } }); return true; }
+  if (/^in your shooting phase, just after selecting a target for this model's d-impaler, roll one d6 for the target unit and every other unit within 3" of that unit: on a 5\+, the unit being rolled for is struck by a d-rift\. after this model has finished making its attacks against that target unit this phase, each unit struck by a d-rift this phase suffers d3 mortal wounds\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // D-rift (Cobra)
+    let struck = [];
+    game.on('targetsSelected', async (g, su, targets, o, entries) => { if (su !== u || !entries) return; struck = []; const tg = new Set(); for (const e of entries) if (/d-impaler/i.test(String((e.weapon && e.weapon.name) || ''))) for (const t of (e.targets || [])) tg.add(t.unit);
+      const all = new Set(); for (const t of tg) { all.add(t); for (const e of g.units) if (e !== t && e.location === 'battlefield' && U.alive(e).length && g.unitDist(t, e) <= 3 + 1e-9) all.add(e); }
+      for (const t of all) { const r = g.dice.d6(); await g.notify(`${a.name}: ${t.name} D6 = ${r}${r >= 5 ? ' → alcanzada por D-rift' : ''}.`, u.owner); if (r >= 5) struck.push(t); } });
+    game.on('afterShooting', async (g, su) => { if (su !== u) return; const L = struck; struck = []; for (const t of L) { if (!U.alive(t).length) continue; const n = g.dice.expr('D3'); await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es) por D-rift.`, u.owner); A0.mortalWounds(g.ctx(), t, n); } await g.flushDestroyed(); }); return true; }
   { const tl = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
     if (/^in your shooting phase, when this unit's lifta-droppa destroys an enemy monster\/vehicle model with deadly demise, that enemy model suffers a deadly demise on a roll of 3\+, instead of a 6\.?$/i.test(tl)) { u.flags.ddLifta = true; return true; }   // Da Bigger Dey Are, Da Better Dey Drop
     if (/^at the start of your opponent's charge phase, you can select one visible enemy unit \(excluding monster and vehicle units\) within 12" of this unit\. that unit must take a battle-shock test and, until the end of the turn, subtract 1 from charge rolls made for that unit\.?$/i.test(tl)) {   // Neocapacitor Shields (The Twin Lance)
