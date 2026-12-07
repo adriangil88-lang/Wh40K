@@ -1308,3 +1308,15 @@ const fh=ef('Airborne Predator').ops[0].cond.fn;if(!fh(g,hd,hd.models[0],fly)||f
 const rr=ef('Been There, Seen it, Killed it');const fr=rr.ops[0].cond.fn;g.tf(st).charged=false;if(fr(g,st,st.models[0]))throw new Error('abil_et Straken sin carga');g.tf(st).charged=true;if(!fr(g,st,st.models[0]))throw new Error('abil_et Straken tras carga');
 const m0=ce.models[0];const oc0=U.ocOf(m0);ce.embarked=[inf];inf.location='embarked';if(U.ocOf(m0)!==oc0+3)throw new Error('abil_et Centaur OC '+U.ocOf(m0)+' vs '+(oc0+3));
 console.log('abil_et ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_eu: Armoured Defender (Fire Overwatch impacta con 5+) y Tracking Target (Anti-Monster/Vehicle 5+ del mortero si quieto)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),strat=require('../strat'),db=R.loadDB();
+const md=R.makeUnit(db,'MALCADOR DEFENDER',{owner:0}),co=R.makeUnit(db,'COLOSSUS',{owner:0});
+const g=new Game({units:[md,co],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[md,co].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*10;m.y=10+j*.01;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+g.phase='movement';g.turn=1;g.round=2;g.active=1;g.players[0].cp=5;await strat.use(g,0,{name:'FIRE OVERWATCH',cp:1,apply:async()=>true},md,{},{});
+if(md.flags.snapMinHit!==5)throw new Error('abil_eu snapMinHit '+md.flags.snapMinHit);
+const e=g.activeEffects.find(x=>x.stratagem==='Tracking Target');if(!e)throw new Error('abil_eu sin efecto');const fn=e.ops[0].cond.fn,mortar=co.models[0].weapons.find(w=>/siege mortar/i.test(w.name)),tracks=co.models[0].weapons.find(w=>/tracks/i.test(w.name));
+g.tf(co).stationary=false;if(fn(g,co,co.models[0],md,mortar))throw new Error('abil_eu movido');
+g.tf(co).stationary=true;if(!fn(g,co,co.models[0],md,mortar))throw new Error('abil_eu quieto');if(fn(g,co,co.models[0],md,tracks))throw new Error('abil_eu otra arma');
+if(e.ops.map(o=>o.abil).join()!=='ANTI-MONSTER 5+,ANTI-VEHICLE 5+')throw new Error('abil_eu abils '+e.ops.map(o=>o.abil));
+console.log('abil_eu ok');})().catch(e=>{console.error(e);process.exit(1)});

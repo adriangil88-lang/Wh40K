@@ -760,3 +760,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote ET — Airborne Predator (Heldrake), Been There Seen it Killed it (Straken), Rapid Strike Vehicle (Centaur RSV)
 - Heldrake: +1 impactar contra unidades con FLY; Straken: repetir impacto y herida en melé si cargó este turno (`tf.charged`); Centaur: +1 OC por cada 3 modelos embarcados (`ocBonusFn`, dinámico). Test `abil_et` (condiciones y OC real con unidad embarcada).
 - Pendiente: tercera variante del Heldrake (Emperor's Children: heridas mortales al pasar por encima de enemigos tras un Normal move; requiere registrar las unidades sobrevoladas).
+
+## Lote EU — Armoured Defender (Malcador Defender), Tracking Target (Colossus)
+- Armoured Defender: se amplía el handler de Sentinel Construct (unit/model, orden de la frase) → `snapMinHit` 5 al ser objetivo de Fire Overwatch. Tracking Target: el Colossus siege mortar obtiene [ANTI-MONSTER 5+] y [ANTI-VEHICLE 5+] solo si el Colossus se quedó quieto (`tf.stationary`). Test `abil_eu`.
+- Limitación: Tracking Target comprobado a nivel de condición del efecto, no con una tirada completa.
