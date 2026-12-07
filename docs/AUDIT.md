@@ -531,3 +531,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Nueva mecánica de motor: op `atk.apCrit` (effects.js) + `apBonusOnCrit` en attack.js: «on a Critical Wound, improve the Armour Penetration of that attack by N» (suma a las heridas críticas ya resueltas, antes de las salvaciones).
 - Damaged Armour (Canoptek Acanthrites): tras disparar, enemigo impactado; NECRONS del ejército mejoran 1 el AP en Critical Wound contra él hasta fin de fase.
 - Test abil_cu (op verificada vía modifyAttack; la aplicación en attack.js no tiene test de combate directo).
+
+## Lote CV (habilidades 'timing' + motor)
+- Motor: `disembarkMove(u, p, {mode})` acepta ahora un modo forzado (phase_adv.js), usado por efectos que fijan el tipo de desembarco.
+- Pilin' Out (Trukk): en la fase de movimiento del rival, cuando una unidad enemiga termina un movimiento a ≤8" del transporte, popup (por defecto No) para que cada unidad embarcada desembarque con rapid disembark.
+- Idol of Belligerence (Stompa): al desembarcar de él en tu fase de movimiento (tf.disembarkedFrom), la unidad queda riled up hasta el inicio de tu próximo turno. Corrige el pendiente anotado en el lote CT.
+- Test abil_cv: Idol con efecto verificado; Pilin' Out solo instalación (el desembarco real no se prueba).

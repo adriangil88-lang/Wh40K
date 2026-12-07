@@ -788,3 +788,12 @@ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Damaged Armour')))throw 
 g.active=0;ac.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',ac);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Damaged Armour'))throw new Error('abil_cu sin efecto');
 const atk={AP:-1,D:1,S:5};const w={name:'x',range:24};E.modifyAttack(g,ac,t,w,atk,false,ac.models[0]);if(atk.apBonusOnCrit!==1)throw new Error('abil_cu apBonusOnCrit '+atk.apBonusOnCrit);
 console.log('abil_cu ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cv: Pilin' Out, Idol of Belligerence (instalación + riled)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab||new RegExp('^'+ab).test(a.name)));
+const tr=R.makeUnit(db,find('TRUKK','Pilin'),{owner:0}),st=R.makeUnit(db,find('STOMPA','Idol of Belligerence'),{owner:0}),b=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:0});
+const g=new Game({units:[tr,st,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[tr,st,b].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Pilin','Idol of Belligerence'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cv no instalada '+ab);
+g.active=0;g.phase='movement';g.tf(b).disembarkedFrom=st;await g.trigger('unitDisembarked',b,0);if(!b.flags.riledUp)throw new Error('abil_cv Idol sin riled');
+await g.trigger('startOfTurn',0);if(b.flags.riledUp)throw new Error('abil_cv riled no se limpia');
+console.log('abil_cv ok');})().catch(e=>{console.error(e);process.exit(1)});

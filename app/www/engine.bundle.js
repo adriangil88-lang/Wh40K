@@ -3952,6 +3952,34 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your opponent's movement phase, when an enemy unit ends a move within 8" of this model, units embarked within this model can make a disembark move using the rapid disembark mode\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const G9 = require_geom();
+          game.on("unitMoved", async (g, mu) => {
+            if (!mu || mu.owner === u.owner || g.phase !== "movement" || g.active === u.owner || u.location !== "battlefield" || !U.alive(u).length || !U.alive(mu).length || mu.location !== "battlefield") return;
+            if (!U.alive(mu).some((m2) => U.alive(u).some((x) => G9.hdist(m2, x) <= 8 + 1e-9))) return;
+            for (const e of [...u.embarked || []]) {
+              if (!U.alive(e).length || e.location !== "embarked" || !g.canDisembark(e)) continue;
+              if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${mu.name} termina un movimiento a 8" del transporte: ${e.name} puede desembarcar (rapid disembark)` }, () => false)) continue;
+              await g.notify(`${a.name}: ${e.name} desembarca con rapid disembark.`, u.owner);
+              await g.disembarkMove(e, u.owner, { mode: "rapid" });
+            }
+          });
+          return true;
+        }
+        if (/^in your movement phase, when a unit embarked within this unit is selected to make a disembark move, that unit is riled up until the start of your next turn\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const riled = [];
+          game.on("unitDisembarked", async (g, du) => {
+            if (!du || g.tf(du).disembarkedFrom !== u || g.phase !== "movement" || g.active !== u.owner) return;
+            if (!du.flags.riledUp) riled.push(du);
+            du.flags.riledUp = true;
+            await g.notify(`${a.name}: ${du.name} queda riled up hasta el inicio de tu pr\xF3ximo turno.`, u.owner);
+          });
+          game.on("startOfTurn", async (g, who) => {
+            if (g.active !== u.owner) return;
+            for (const f of riled.splice(0)) f.flags.riledUp = false;
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
@@ -45682,7 +45710,8 @@ Change first paragraph to:
           await this.notify(`Boarding Ramps: ${u.name} suma +1 a las tiradas de carga hasta el final del turno.`, u.owner);
         }
         let mode;
-        if (opts.dist != null) mode = "stratagem";
+        if (opts.mode) mode = opts.mode;
+        else if (opts.dist != null) mode = "stratagem";
         else if (tf.advanced && this.disembarkRule(u, "advance")) mode = "shock";
         else if (tf.movedKind === "normal" && this.disembarkRule(u, "normal")) {
           const r = this.disembarkRule(u, "normal");

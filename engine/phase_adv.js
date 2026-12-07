@@ -68,7 +68,8 @@ P.disembarkMove = async function (u, p, opts = {}) {
   const t = u.embarkedIn, tf = this.tf(t), moved = tf.movedKind;
   if (t.enhancement && /^boarding ramps$/i.test(t.enhancement.name)) { const E8 = require('./effects'), eff = { ops: [{ k: 'unit.chargeMod', n: 1 }], target: u, player: u.owner, stratagem: 'Mejora: Boarding Ramps', undo: [], duration: 'turn', turn: this.turn }; (this.activeEffects ||= []).push(eff); E8.applyOps(this, eff); await this.notify(`Boarding Ramps: ${u.name} suma +1 a las tiradas de carga hasta el final del turno.`, u.owner); }
   let mode;
-  if (opts.dist != null) mode = 'stratagem';                                                              // desembarque por estratagema: distancia/enganche fijados por el texto
+  if (opts.mode) mode = opts.mode;                                                                          // efecto que fija el modo (p. ej. Pilin' Out: rapid disembark)
+  else if (opts.dist != null) mode = 'stratagem';                                                              // desembarque por estratagema: distancia/enganche fijados por el texto
   else if (tf.advanced && this.disembarkRule(u, 'advance')) mode = 'shock';                              // 18.07: el transporte avanzó
   else if (tf.movedKind === 'normal' && this.disembarkRule(u, 'normal')) { const r = this.disembarkRule(u, 'normal'); mode = r.forced ? 'assault' : ((await this.ask('selectDisembarkMode', p, { unit: u, options: ['assault', 'rapid'] }, () => 'assault')) === 'rapid' ? 'rapid' : 'assault'); }   // 18.06
   else if (tf.movedKind === 'normal' || tf.movedKind === 'ingress') mode = 'rapid';                              // 18.04 obligatorio
