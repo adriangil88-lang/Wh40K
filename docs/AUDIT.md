@@ -940,3 +940,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Neurotyrant · Psychic Terror: la Sombra en el Warp aplica −1 adicional (acumulado al de SYNAPSE) al test de Battle-shock de cada unidad enemiga si hay algún Neurotyrant en el campo (armyrules.js).
 - Haemonculus · Pain Adept: ya estaba en armyrules (D6, 4+ → Pain token); ahora se reconoce como instalada (antes figuraba 'timing').
 - Commissar Graves · Mechanised Spearhead: al desembarcar en tu fase de Movimiento una unidad ASTRA MILITARUM REGIMENT de un transporte a ≤6" de Graves, popup para emitir 1 Orden (cualquiera, sin contar el límite de Órdenes). Test abil_gv. Límite: Graves no consta en la tabla de oficiales de Voice of Command (OFF) para sus Órdenes de inicio de Mando.
+
+## Lote GL — 'timing'
+- Hunta Rig · Tramplasquig Charge: Crushing Impact −1PC al apuntar a la unidad (strat.js, patrón «when you target this unit with the X stratagem, that use is -1 CP»).
+- Lifta Wagon · Da Bigger Dey Are, Da Better Dey Drop: Deadly Demise a 3+ si el modelo MONSTER/VEHICLE cae por la Lifta-droppa en tu fase de Disparo (phase_misc ddThr, flag ddLifta).
+- The Twin Lance · Neocapacitor Shields: al inicio de la fase de Carga rival, popup para elegir unidad enemiga visible a 12" (no MONSTER/VEHICLE): test de Battle-shock y −1 a cargas hasta el final del turno. Test abil_gw (visibilidad simulada).

@@ -1878,3 +1878,21 @@ const o=(g.activeEffects||[]).find(x=>x.target===sq&&/^Order – Take Aim/.test(
 tr.models.forEach(m=>{m.x=45;m.y=40;}); sq.models.forEach(m=>{m.x=47;m.y=40;}); (g.activeEffects||[]).forEach(x=>{x.duration='expired';}); await g.trigger('unitDisembarked',sq);
 if((g.activeEffects||[]).some(x=>x.target===sq&&/^Order/.test(x.stratagem)&&x.duration!=='expired')) throw new Error('abil_gv Orden con transporte a >6"');
 console.log('abil_gv ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gw: Tramplasquig Charge (Crushing Impact −1PC), Da Bigger Dey Are (Deadly Demise a 3+ con Lifta-droppa), Neocapacitor Shields (Battle-shock + −1 a cargas)
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),S=require('../strat'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const hr=R.makeUnit(db,'HUNTA RIG',{owner:0}); const g0={players:[{cp:3},{cp:3}],stratUse:[],turn:1,phase:'charge',round:1,notify:async()=>{},ask:async(k,p,pl,d)=>d(),_abilUsed:new Set(),units:[],unitDist:()=>99};
+await S.use(g0,0,{name:'Crushing Impact',cp:1,apply:async()=>true},hr,{}); if(g0.players[0].cp!==3) throw new Error('abil_gw Tramplasquig cp='+g0.players[0].cp);
+const lw=mk(0,'LIFTA WAGON',10,10), tank=mk(1,'LEMAN RUSS BATTLE TANK',14,10), inf=mk(1,'INTERCESSOR SQUAD',30,30);
+const g=new Game({units:[lw,tank,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>d(); UA.install(g);
+g.phase='shooting'; const mm=tank.models[0]; const base=g.ddThr({unit:tank,killedByAtk:{attackerUnit:lw,wName:'Lifta-droppa'}}); const other=g.ddThr({unit:tank,killedByAtk:{attackerUnit:lw,wName:'Big shoota'}});
+if(base!==3||other!==6) throw new Error('abil_gw ddThr '+base+'/'+other);
+// Neocapacitor
+const tl=mk(0,'THE TWIN LANCE',10,10), foe=mk(1,'INTERCESSOR SQUAD',16,10), veh=mk(1,'LEMAN RUSS BATTLE TANK',18,14);
+const g2=new Game({units:[tl,foe,veh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g2.askFn=async(k,p,pl,d)=>k==='selectEnemyUnit'?foe:d(); UA.install(g2);
+g2.visibleToAnyFriendly=()=>true; g2.active=1; g2.phase='charge'; await g2.trigger('startOfCharge',1);
+const e=(g2.activeEffects||[]).find(x=>x.target===foe&&x.stratagem==='Neocapacitor Shields'); if(!e) throw new Error('abil_gw Neocapacitor sin efecto');
+if((g2.activeEffects||[]).some(x=>x.target===veh&&x.stratagem==='Neocapacitor Shields')) throw new Error('abil_gw afectó a un VEHICLE');
+console.log('abil_gw ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
