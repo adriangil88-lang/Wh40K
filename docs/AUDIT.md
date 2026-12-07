@@ -1002,3 +1002,9 @@ Fuente: texto literal de Wahapedia 11e conservado en `armyrules/ds_cache/*.json`
 - Nuevas operaciones: `issueOrderNow` (Inspired Command, Snap To It: el OFFICER emite una Orden fuera del Mando mediante `game.issueOrderNow`, que reutiliza `issue` de Voice of Command) e `imp.both` (Transcendent Cogitation: Conqueror + Protector Imperative a la vez, vía `game._IMP`).
 - Patrones ampliados: invulnerable/FNP contra mortales con palabra clave de unidad (Blessing Of Burning Blood, Incantation Of The Iron Soul), elegibilidad tras Fall Back/Advance con «that unit» (Feigned Weakness, Multipotentiality), +A/+S a armas de «that unit» (Avenge The Fallen, Protocol Of The Hungry Void, Fury Of The Hearth), habilidades por tipo de arma (Daemonic Fury, Cleansing Flames, Unlimited Endurance) y −1 a impactar contra la unidad (Golden Light Of The Moiraides). Test lote_strat_gt.
 - El resto (392) es cola larga de mecánicas únicas (tokens, pledges, elecciones entre efectos, multiobjetivo «those units», detection range, Hallowed Ground…); cada una necesita su propio modelado.
+
+## Lote GU — Límites de características (Rules Appendix 2, «When Modifying Characteristics»)
+Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar todos los modificadores: M ≥ 1", T ≥ 1, Sv no 1+ o mejor, InSv no 1+ o mejor, Ld no 4+ (o mejor) ni 9+ (o peor), OC ≥ 0, alcance ≥ 1", A ≥ 1, WS/BS no 1+ ni 7+, S ≥ 1, AP no peor que 0, D ≥ 1.
+- effects.js: `clampChar` + `unit.stat` acumula valor bruto (`m.rawProf`) y limita al final (modificadores +/− que se cancelan se aplican tras todos). `modifyAttack` limita S ≥ 1, AP ≤ 0, D ≥ 1.
+- Test en lote_strat_gt.test.js. Suite verde.
+- Pendiente documentado: elección de modelo del jugador en heridas mortales (attack.js `mortalWounds` síncrona, >120 llamadas).

@@ -722,13 +722,20 @@ function gateStates(game, eff) { if (eff.ops.some(o => o.needObj)) { const inr =
   if (eff.ops.some(o => o.needKw || o.notKw)) eff.ops = eff.ops.filter(o => (!o.needKw || kwOk(eff.target, o.needKw)) && (!o.notKw || !kwOk(eff.target, o.notKw)));
   if (eff.ops.some(o => o.needState)) eff.ops = eff.ops.filter(o => !o.needState || hasState(game, eff.target, o.needState));
   if (eff.ops.some(o => o.needNear)) { const G = require('./geom'), t = eff.target; eff.ops = eff.ops.filter(o => !o.needNear || o.needNear.some(nr => game.units.some(f => f !== t && f.owner === eff.player && f.location === 'battlefield' && nr.kw.every(k => U.unitKeywords(f).has(k)) && U.alive(f).some(fm => U.alive(t).some(am => G.hdist(am, fm) <= nr.d + 1e-9))))); } }
+// Límites de características tras aplicar modificadores (Rules Appendix 2): M ≥ 1, T ≥ 1, Sv/InSv no mejor que 2+, Ld entre 5+ y 8+, OC ≥ 0, A/S/D ≥ 1 (R ≥ 1)
+function clampChar(stat, v) { if (typeof v !== 'number') return v; switch (stat) { case 'M': case 'T': case 'A': case 'S': case 'D': return Math.max(1, v); case 'Sv': case 'InSv': return Math.max(2, v); case 'Ld': return Math.min(8, Math.max(5, v)); case 'OC': return Math.max(0, v); default: return v; } }
 function applyOps(game, eff) {
   const u = eff.target; if (!u) return; gateStates(game, eff);
   for (const op of eff.ops) {
     if (op.k === 'imp.both' && game._IMP) { const sub = { ops: [].concat(game._IMP['Conqueror Imperative'], game._IMP['Protector Imperative']).map(o => ({ ...o })), target: u, player: eff.player, stratagem: eff.stratagem, undo: [], duration: eff.duration, turn: eff.turn, phase: eff.phase, round: eff.round }; (game.activeEffects ||= []).push(sub); applyOps(game, sub); eff.undo.push(() => { sub.undo.slice().reverse().forEach(f => f()); sub.undo = []; sub.ended = true; game.activeEffects = (game.activeEffects || []).filter(z => z !== sub); }); }
     if (op.k === 'unit.fnp') for (const m of u.models) { if (op.mkw && !mHas(u, m, op.mkw)) continue; if (op.models && !op.models.includes(m)) continue; const key = op.vs === 'bs' ? 'fnpBS' : op.vs === 'psychic' ? 'fnpPsy' : op.vs === 'mortal' ? 'fnpMortal' : op.vs === 'd1' ? 'fnpD1' : 'fnp'; const old = m.mods[key]; if (!old || op.x < old) { m.mods[key] = op.x; eff.undo.push(() => { if (old) m.mods[key] = old; else delete m.mods[key]; }); } }
     if (op.k === 'unit.inv') for (const m of u.models) { if (op.mkw && !mHas(u, m, op.mkw)) continue; if (op.ranged) { const oR = m.prof.InSvR; if (oR == null || op.x < oR) { m.prof.InSvR = op.x; eff.undo.push(() => { if (oR == null) delete m.prof.InSvR; else m.prof.InSvR = oR; }); } continue; } if (op.models && !op.models.includes(m)) continue; const old = m.prof.InSv; if (old == null || op.x < old) { m.prof.InSv = op.x; eff.undo.push(() => { m.prof.InSv = old; }); } }
-    if (op.k === 'unit.stat') for (const m of u.models) { const old = m.prof[op.stat]; if (old != null) { m.prof[op.stat] = op.half ? Math.ceil(old / 2) : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(old, op.min), old + op.n) : old + op.n); eff.undo.push(() => { m.prof[op.stat] = old; }); } }
+    if (op.k === 'unit.stat') for (const m of u.models) { const old = m.prof[op.stat]; if (old != null && typeof old === 'number') {
+        // «When Modifying Characteristics» (Rules Appendix 2): se acumula el valor sin límites y se limita al leerlo: M ≥ 1, T ≥ 1, Sv ≥ 2+, InSv ≥ 2+, Ld 5+..8+, OC ≥ 0
+        const raw = (m.rawProf ||= {}); const base = raw[op.stat] != null && clampChar(op.stat, raw[op.stat]) === old ? raw[op.stat] : old;
+        const nv = op.half ? Math.ceil(base / 2) : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(base, op.min), base + op.n) : base + op.n);
+        raw[op.stat] = nv; m.prof[op.stat] = op.set != null || op.half ? nv : clampChar(op.stat, nv);
+        eff.undo.push(() => { raw[op.stat] = base; m.prof[op.stat] = old; }); } else if (old != null) { m.prof[op.stat] = op.half ? Math.ceil(old / 2) : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(old, op.min), old + op.n) : old + op.n); eff.undo.push(() => { m.prof[op.stat] = old; }); } }
     if (op.k === 'unit.abil') {
       const A = op.abil; const ms = u.models;
       if (A === 'FIGHTS FIRST') ms.forEach(m => { const o = m.mods.fightsFirst; m.mods.fightsFirst = true; eff.undo.push(() => { m.mods.fightsFirst = o; }); });
@@ -873,6 +880,8 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
     if (op.hit && (atk.hitMod || 0) < 0) atk.hitMod = 0; if (op.wound && (atk.woundMod || 0) < 0) atk.woundMod = 0; if (op.skill && atk.baseSkill != null && atk.skill > atk.baseSkill) atk.skill = atk.baseSkill; if (op.ap && atk.AP < atk.baseAP) atk.AP = atk.baseAP;
   }
+  // Rules Appendix 2 «When Modifying Characteristics» (tras aplicar todos los modificadores): S ≥ 1, AP no peor que 0, D ≥ 1
+  if (typeof atk.S === 'number' && atk.S < 1) atk.S = 1; if (typeof atk.AP === 'number' && atk.AP > 0) atk.AP = 0; if (typeof atk.D === 'number' && atk.D < 1) atk.D = 1;
 }
 function refreshNurgle(game) { for (const pl of (Array.isArray(game.players) ? game.players : [])) if (pl.nurgle && pl.nurgle.refresh) pl.nurgle.refresh(); }
 function expire(game, when, player) {
@@ -1827,7 +1836,7 @@ addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () =>
 addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: 'sel.chargeMod', n: -1 }]);
 addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: 'shieldHonour' }]);
 
-module.exports = { returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+module.exports = { clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
 add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: 'atk.ignoreMods', scope: 'ranged', hit: true }]);

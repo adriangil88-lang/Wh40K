@@ -19432,6 +19432,26 @@ ${rows.join("\n")}`, player);
           eff.ops = eff.ops.filter((o) => !o.needNear || o.needNear.some((nr) => game.units.some((f) => f !== t && f.owner === eff.player && f.location === "battlefield" && nr.kw.every((k) => U.unitKeywords(f).has(k)) && U.alive(f).some((fm) => U.alive(t).some((am) => G.hdist(am, fm) <= nr.d + 1e-9)))));
         }
       }
+      function clampChar(stat, v) {
+        if (typeof v !== "number") return v;
+        switch (stat) {
+          case "M":
+          case "T":
+          case "A":
+          case "S":
+          case "D":
+            return Math.max(1, v);
+          case "Sv":
+          case "InSv":
+            return Math.max(2, v);
+          case "Ld":
+            return Math.min(8, Math.max(5, v));
+          case "OC":
+            return Math.max(0, v);
+          default:
+            return v;
+        }
+      }
       function applyOps(game, eff) {
         const u = eff.target;
         if (!u) return;
@@ -19485,7 +19505,17 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "unit.stat") for (const m of u.models) {
             const old = m.prof[op.stat];
-            if (old != null) {
+            if (old != null && typeof old === "number") {
+              const raw = m.rawProf ||= {};
+              const base = raw[op.stat] != null && clampChar(op.stat, raw[op.stat]) === old ? raw[op.stat] : old;
+              const nv = op.half ? Math.ceil(base / 2) : op.set != null ? op.set : op.min != null ? Math.max(Math.min(base, op.min), base + op.n) : base + op.n;
+              raw[op.stat] = nv;
+              m.prof[op.stat] = op.set != null || op.half ? nv : clampChar(op.stat, nv);
+              eff.undo.push(() => {
+                raw[op.stat] = base;
+                m.prof[op.stat] = old;
+              });
+            } else if (old != null) {
               m.prof[op.stat] = op.half ? Math.ceil(old / 2) : op.set != null ? op.set : op.min != null ? Math.max(Math.min(old, op.min), old + op.n) : old + op.n;
               eff.undo.push(() => {
                 m.prof[op.stat] = old;
@@ -20048,6 +20078,9 @@ ${rows.join("\n")}`, player);
           if (op.skill && atk.baseSkill != null && atk.skill > atk.baseSkill) atk.skill = atk.baseSkill;
           if (op.ap && atk.AP < atk.baseAP) atk.AP = atk.baseAP;
         }
+        if (typeof atk.S === "number" && atk.S < 1) atk.S = 1;
+        if (typeof atk.AP === "number" && atk.AP > 0) atk.AP = 0;
+        if (typeof atk.D === "number" && atk.D < 1) atk.D = 1;
       }
       function refreshNurgle(game) {
         for (const pl of Array.isArray(game.players) ? game.players : []) if (pl.nurgle && pl.nurgle.refresh) pl.nurgle.refresh();
@@ -21984,7 +22017,7 @@ ${rows.join("\n")}`, player);
       addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () => [{ k: "selVisible", kws: [], dist: 12 }]);
       addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: "sel.chargeMod", n: -1 }]);
       addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: "shieldHonour" }]);
-      module.exports = { returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+      module.exports = { clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
       add(/^your unit['’]s ranged attacks have:? \[?ignores cover\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);

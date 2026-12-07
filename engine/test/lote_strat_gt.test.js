@@ -24,5 +24,15 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
     const base = un.models[0].prof.InSv; const e1 = run('Until the end of the phase, models in your WORLD EATERS unit have a 5+ invulnerable save.'); ok(un.models[0].prof.InSv === 5, 'invulnerable 5+'); e1.undo.slice().reverse().forEach(f => f()); ok(un.models[0].prof.InSv === base, 'invulnerable se revierte');
     run('Until the end of the turn, your unit is eligible to shoot and declare a charge in turn in which it Fell Back.'); ok(E.eligible(un, 'shoot', 'fellback') || E.eligible(un, 'shoot and declare a charge', 'fellback'), 'elegible tras Fall Back');
     run('Until the end of the phase, Torrent weapons equipped by models in your unit have the DEVASTATING WOUNDS ability'); run('Until the start of your next turn: Attacks that target your unit have -1 to hit rolls.'); run('Until the end of the turn: Your unit\'s ranged attacks have Assault.'); }
+  // Rules Appendix 2 «When Modifying Characteristics»: límites tras aplicar todos los modificadores
+  { ok(E.clampChar('M', -2) === 1 && E.clampChar('T', 0) === 1 && E.clampChar('Sv', 1) === 2 && E.clampChar('InSv', 1) === 2 && E.clampChar('Ld', 3) === 5 && E.clampChar('Ld', 11) === 8 && E.clampChar('OC', -3) === 0 && E.clampChar('A', 0) === 1, 'clampChar');
+    const un = mk(0, 'INTERCESSOR SQUAD', 10, 10), en = mk(1, 'INTERCESSOR SQUAD', 50, 40); const g = new Game({ units: [un, en], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {};
+    const T0 = un.models[0].prof.T, Ld0 = un.models[0].prof.Ld, Sv0 = un.models[0].prof.Sv;
+    const ap = (stat, n) => { const eff = { ops: [{ k: 'unit.stat', stat, n }], target: un, player: 0, stratagem: 'T', undo: [], duration: 'phase', turn: 1 }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); return eff; };
+    const a = ap('T', -(T0 + 4)); ok(un.models[0].prof.T === 1, 'T no baja de 1'); const b = ap('T', 2); ok(un.models[0].prof.T === 1, 'se limita tras todos los modificadores (valor bruto ' + (T0 - T0 - 4 + 2) + ')'); b.undo.slice().reverse().forEach(f => f()); a.undo.slice().reverse().forEach(f => f()); ok(un.models[0].prof.T === T0, 'T se restaura');
+    const c = ap('Ld', -10); ok(un.models[0].prof.Ld === 5, 'Ld no mejor que 5+'); c.undo.slice().reverse().forEach(f => f()); ok(un.models[0].prof.Ld === Ld0, 'Ld restaurado');
+    const d = ap('Sv', -9); ok(un.models[0].prof.Sv === 2, 'Sv no mejor que 2+'); d.undo.slice().reverse().forEach(f => f()); ok(un.models[0].prof.Sv === Sv0, 'Sv restaurado');
+    const atk = { S: 1, AP: 0, D: 1, skill: 3 }; const eff2 = { ops: [{ k: 'atk.mod', scope: 'all', stat: 's', n: -5 }, { k: 'atk.mod', scope: 'all', stat: 'ap', n: -2 }], target: un, player: 0, stratagem: 'T', undo: [], duration: 'phase', turn: 1 }; (g.activeEffects ||= []).push(eff2); E.applyOps(g, eff2);
+    E.modifyAttack(g, un, en, { name: 'x', abilities: [] }, atk, false, un.models[0]); ok(atk.S >= 1 && atk.AP <= 0 && atk.D >= 1, 'S≥1, AP≤0, D≥1: ' + JSON.stringify(atk)); }
   console.log('strat_gt ok');
 } catch (e) { console.log('Error:', e.stack); process.exitCode = 1; } })();
