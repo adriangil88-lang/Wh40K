@@ -943,3 +943,17 @@ g.players[0].nurgle={applied:new Set([en])};if(!(mk(gc,en,plain).sustained>=1))t
 g.players[0].nurgle={applied:new Set()};if(mk(gc,en,plain).sustained)throw new Error('abil_dl Contagion sustained sin Afflicted');
 if(gp.flags.contagionBonus!==3)throw new Error('abil_dl Poxes sin bono');
 console.log('abil_dl ok',isPsy);})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dm: Tank Hunter, Proteus Doctrines, Break the Foe, Surge of Wrath, Abomination (efectos reales con E.modifyAttack)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const th=R.makeUnit(db,find('MACHARIUS VANQUISHER',/Tank Hunter/),{owner:0}),pk=R.makeUnit(db,find('PROTEUS KILL TEAM',/Proteus/),{owner:0}),bf=R.makeUnit(db,find('BEREHK STORNBRÖW',/Break the Foe/),{owner:0}),sw=R.makeUnit(db,find('GRAND MASTER IN NEMESIS DREADKNIGHT',/Surge of Wrath/),{owner:0}),cx=R.makeUnit(db,find('CULEXUS ASSASSIN',/Abomination/),{owner:0});
+const veh=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1}),inf=R.makeUnit(db,list.find(x=>x.name==='INTERCESSOR SQUAD'||x.name==='BOYZ'||x.name==='TERMAGANTS'),{owner:1});
+const us=[th,pk,bf,sw,cx,veh,inf];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const mk=(att,tgt,w,melee)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,w,atk,!!melee,att.models[0]);return atk;};
+const vq={name:th.models[0].weapons.find(w=>/vanquisher/i.test(w.name)).name,range:48,abilities:[]};
+if(!mk(th,veh,vq).rrHit)throw new Error('abil_dm Tank Hunter sin rr vs vehículo');if(mk(th,inf,vq).rrHit)throw new Error('abil_dm Tank Hunter rr vs infantería');
+if(mk(pk,inf,{range:24,name:'x'}).hitMod!==1)throw new Error('abil_dm Proteus sin +1');
+if(!(mk(bf,inf,{range:'Melee',name:'m'},true).sustained>=1))throw new Error('abil_dm Break the Foe sin sustained');
+const s1=mk(sw,veh,{range:'Melee',name:'m'},true);if(!s1.rrHit||!s1.rrWound)throw new Error('abil_dm Surge of Wrath sin rr vs vehículo');if(mk(sw,inf,{range:'Melee',name:'m'},true).rrHit)throw new Error('abil_dm Surge rr vs infantería');
+if(!cx.models.every(m=>m.mods&&m.mods.fnpPsy===2))throw new Error('abil_dm Abomination sin FNP');
+console.log('abil_dm ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -616,3 +616,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unitabil.js: P'tarix's Sorcerous Syphon (aura enemiga a 12": −1 a herir en ataques Psychic; nueva regla en `auraOps`), Gift of Contagion (+[SUSTAINED HITS 1] contra unidad Afflicted, consultando el estado de Nurgle's Gift) y Gift of Poxes (+3" al Contagion Range vía `flags.contagionBonus`).
 - Test abil_dl con efecto real (modifyAttack con y sin arma Psychic; con y sin Afflicted; bono de Contagion).
 - Pendiente: Discordant Disruption (HAZARDOUS sobre armas Psychic enemigas; necesita saber cómo el motor resuelve Hazardous), Lethal Ichor, Ram Jets, Forwards for Blood!.
+
+## Lote DM (habilidades 'unparsed')
+- unitabil.js: Holy Piety, Tank Hunter, Close-range Devastation (mitad de alcance), Battlefield Dominance, Surge of Wrath, Proteus Doctrines, Break the Foe, Ministorum Sermon (ambas variantes), Abomination (FNP 2+ vs Psychic).
+- Test abil_dm con efectos reales (E.modifyAttack: Tank Hunter vs vehículo/infantería, Proteus +1, Break the Foe sustained, Surge of Wrath, FNP). Sin test directo de Holy Piety, Close-range Devastation ni Battlefield Dominance (solo instalación). Holy Piety usa `unit.battleShocked` del atacante.

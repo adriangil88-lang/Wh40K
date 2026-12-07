@@ -1053,6 +1053,30 @@ function installEventAbil(game, u, s, a, tn) {
     if (/^while this model is leading a unit, each time a model in that unit makes an attack that targets a unit that is afflicted, that attack has the \[sustained hits 1\] ability\.?$/i.test(T5) || /^each time a model in (?:your|that) unit makes an attack that targets a unit that is afflicted, that attack has the \[sustained hits 1\] ability\.?$/i.test(T5)) {   // Gift of Contagion
       const ms5 = new Set(s.models); return mk5([{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (g2, att, model, tgt) => { if (!ms5.has(model) || !tgt) return false; const st = g2.players[u.owner] && g2.players[u.owner].nurgle; return !!(st && st.applied && st.applied.has(tgt)); } } }]); }
     if (/^add 3" to the range of this model's contagion range\.?$/i.test(T5)) { u.flags.contagionBonus = (u.flags.contagionBonus || 0) + 3; for (const m of s.models) { m.unit = m.unit || u; } return true; } }   // Gift of Poxes
+  { const T4 = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(); const ms4 = new Set(s.models); const SS4 = require('./unit').strengthState; const G4 = require('./geom'); let q4;
+    const mk4 = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    const kwT = (t, ks) => { const k = U.unitKeywords(t); return ks.some(x => k.has(x)); };
+    const half = (model, tgt, w) => { const r = Number(String((w && w.range) || '').replace(/\D/g, '')); if (!r || !tgt) return false; let d = Infinity; for (const tm of U.alive(tgt)) d = Math.min(d, G4.hdist(model, tm)); return d <= r / 2 + 1e-9; };
+    if (/^each time this model makes a melee attack, unless this model's unit is battle-shocked, you can re-roll the hit roll\.?$/i.test(T4))   // Holy Piety
+      return mk4([{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 'all', cond: { fn: (g2, att, model) => ms4.has(model) && !u.battleShocked && !att.battleShocked } }]);
+    if ((q4 = /^each time this model makes a ranged attack with its ([a-z0-9' -]+?) that targets a monster or vehicle unit, you can re-roll the hit roll\.?$/i.exec(T4)))   // Tank Hunter
+      return mk4([{ k: 'atk.rr', scope: 'ranged', what: 'hit', v: 'all', cond: { fn: (g2, att, model, tgt, w) => ms4.has(model) && !!tgt && !!w && String(w.name || '').toLowerCase() === q4[1].toLowerCase() && kwT(tgt, ['MONSTER', 'VEHICLE']) } }]);
+    if ((q4 = /^each time this model makes a ranged attack with its ([a-z0-9' -]+?) that targets a unit within half range, you can re-roll the hit roll\.?$/i.exec(T4)))   // Close-range Devastation
+      return mk4([{ k: 'atk.rr', scope: 'ranged', what: 'hit', v: 'all', cond: { fn: (g2, att, model, tgt, w) => ms4.has(model) && !!w && String(w.name || '').toLowerCase() === q4[1].toLowerCase() && half(model, tgt, w) } }]);
+    if (/^ranged weapons equipped by this model have the \[ignores cover\] ability while targeting an enemy unit within half range\.?$/i.test(T4))   // Battlefield Dominance
+      return mk4([{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER', cond: { fn: (g2, att, model, tgt, w) => ms4.has(model) && half(model, tgt, w) } }]);
+    if (/^each time this model makes a melee attack that targets a monster or vehicle unit, you can re-roll the hit roll, you can re-roll the wound roll and you can re-roll the damage roll\.?$/i.test(T4)) {   // Surge of Wrath
+      const cf = (g2, att, model, tgt) => ms4.has(model) && !!tgt && kwT(tgt, ['MONSTER', 'VEHICLE']);
+      return mk4([{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 'all', cond: { fn: cf } }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 'all', cond: { fn: cf } }, { k: 'atk.rr', scope: 'melee', what: 'damage', v: 'all', cond: { fn: cf } }]); }
+    if (/^each time a model in this unit makes an attack that targets a unit that is not below half-strength, add 1 to the hit roll\.?$/i.test(T4))   // Proteus Doctrines
+      return mk4([{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g2, att, model, tgt) => ms4.has(model) && !!tgt && !SS4(tgt).belowHalf } }]);
+    if (/^melee weapons equipped by models in this model's unit have the \[sustained hits 1\] ability\.?$/i.test(T4))   // Break the Foe
+      return mk4([{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1' }]);
+    if (/^while this unit contains a ministorum priest, melee weapons equipped by models in this unit have the \[sustained hits 1\] ability\.?$/i.test(T4))   // Ministorum Sermon
+      return mk4([{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1', cond: { fn: (g2, att) => U.alive(u).some(m => /MINISTORUM PRIEST/i.test(String(m.compName || m.label || m.name || '') + ' ' + (m.keywords || []).join(' '))) } }]);
+    if (/^while this unit contains a ministorum priest, each time a model in this unit makes a melee attack, add 1 to the wound roll\.?$/i.test(T4))   // Ministorum Sermon (variante Agents of the Imperium)
+      return mk4([{ k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { fn: (g2, att, model) => ms4.has(model) && U.alive(u).some(m => /MINISTORUM PRIEST/i.test(String(m.compName || m.label || m.name || '') + ' ' + (m.keywords || []).join(' '))) } }]);
+    if ((q4 = /^this model has the feel no pain (\d)\+ ability against psychic attacks\.?$/i.exec(T4))) { for (const m of s.models) { m.mods = m.mods || {}; m.mods.fnpPsy = m.mods.fnpPsy ? Math.min(m.mods.fnpPsy, +q4[1]) : +q4[1]; } return true; } }   // Abomination (Culexus)
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
