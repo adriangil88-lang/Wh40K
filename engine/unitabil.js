@@ -962,6 +962,12 @@ function installEventAbil(game, u, s, a, tn) {
         t.flags.advBonus = (t.flags.advBonus || 0) - 2; const eff = { ops: [{ k: 'unit.moveBonus', n: -2 }, { k: 'unit.chargeMod', n: -2 }], target: t, player: u.owner, stratagem: a.name, undo: [() => { t.flags.shaken = false; t.flags.advBonus = (t.flags.advBonus || 0) + 2; }], duration: 'endOppTurn', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
         await g.notify(`${a.name}: ${t.name} queda shaken (−2" Move, −2 a Advance y Charge) hasta el final del próximo turno rival.`, u.owner); } });
     return true; }
+  if (/^while an enemy unit is within contagion range of this model, at the end of the turn, roll one d6: on a 4\+, that enemy unit suffers d3 mortal wounds\.?$/i.test(tn.replace(/\s+/g, ' '))) {   // Desiccation Conduit
+    game.on('endOfTurn', async g => { if (u.location !== 'battlefield' || !U.alive(u).length) return; const ng = g.players[u.owner] && g.players[u.owner].nurgle; if (!ng) return;
+      const rg = ng.range(); const foes = g.enemies(u.owner).filter(e => e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(em => U.alive(u).some(um => G0.hdist(um, em) <= rg + 1e-9)));
+      for (const t of foes) { const r = g.dice.d6(); await g.notify(`${a.name}: D6 = ${r} contra ${t.name} (necesita 4+).`, u.owner); if (r < 4) continue;
+        const n = g.dice.expr('D3'); await g.notify(`${a.name}: ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner); A0.mortalWounds(g.ctx(), t, n); await g.flushDestroyed(); } });
+    return true; }
   { const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, ' ');
     if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {   // Mount Up!
       game.on('endOfMovement', async (g, who) => { if (who === u.owner || !U.alive(u).length || u.location !== 'battlefield' || (u.embarked || []).length) return;

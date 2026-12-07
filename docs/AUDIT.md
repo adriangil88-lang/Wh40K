@@ -185,3 +185,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote Z
 - Earthshaker Rounds (EARTHSHAKER CARRIAGE BATTERY): tras disparar, una unidad INFANTRY alcanzada con el earthshaker cannon queda «shaken» hasta el final del próximo turno rival: −2" a Move, −2 a tiradas de Advance y de carga (flags.shaken, moveBonus, advBonus, chargeMod; se deshace al expirar con duración endOppTurn). No se apila sobre una unidad ya shaken. Test abil_z comprueba los tres modificadores; no prueba la expiración.
+
+### Habilidades lote AA
+- Desiccation Conduit (DEATH GUARD CHAOS LORD): al final de cada turno, por cada unidad enemiga dentro del Contagion Range (players[owner].nurgle.range(), 3"/6"/9" según ronda y modificadores) se tira D6; con 4+ sufre D3 heridas mortales. Test abil_aa (con rango forzado a 6"); no prueba el rango real por ronda ni que solo cuente la distancia a este modelo concreto (se usa la unidad).

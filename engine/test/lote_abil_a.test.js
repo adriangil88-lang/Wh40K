@@ -186,3 +186,10 @@ const g=new Game({units:[es,en],scenario:{areas:[],objectives:[],board:{w:60,h:4
 g.phase='shooting';g.active=0;es.flags.hitUnits=new Set([en]);es.flags.hitWeps=new Map([[en,new Set(['Earthshaker cannon'])]]);
 await g.trigger('afterShooting',es,'shoot');
 assert(en.flags.shaken===true&&(en.flags.moveBonus||0)===-2&&(en.flags.advBonus||0)===-2&&(en.flags.chargeMod||0)===-2,'Earthshaker: shaken aplicado (-2 Move/Advance/Charge)');console.log('abil_z ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AA: Desiccation Conduit
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'DEATH GUARD CHAOS LORD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*2+j*0.5;m.y=10;m.onBattlefield=true;});});g.players[0].nurgle={range:()=>6};UA.install(g);
+const b=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<20&&!ok;i++){await g.trigger('endOfTurn',0);ok=en.models.reduce((s,m)=>s+m.wounds,0)<b||en.models.some(m=>m.destroyed);}
+assert(ok,'Desiccation Conduit: heridas mortales');console.log('abil_aa ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
