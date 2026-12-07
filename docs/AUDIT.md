@@ -674,3 +674,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DZ (habilidades 'unparsed')
 - unitabil.js: Translocation Shroud (Overlord): en `unitAdvancing` pone `noAdvRoll` y +6" a M durante la fase; la unidad (flags.moveThrough y mods.moveThroughAll) atraviesa modelos y terreno en Normal/Advance/Fall Back.
 - Test abil_dz (flags y M+6). Limitación: el movimiento a través se activa de forma permanente (no solo "hasta terminar el movimiento"); la restricción de no acabar sobre otro modelo la aplica el motor de movimiento; no se simuló un avance completo.
+
+## Lote EA (habilidades 'unparsed')
+- unitabil.js: Armoured Aggressor (Macharius Vulcan) pone `mods.noEngHitPenalty` en sus modelos (ya consumido por combat.js al calcular el -1 de impacto en ataques a distancia estando enganchado).
+- Test abil_ea (solo verifica el flag; la interacción con el cálculo de impacto reutiliza la misma ruta que Death-Hold). Pendiente: Assigned Agents Terminatus Assault.

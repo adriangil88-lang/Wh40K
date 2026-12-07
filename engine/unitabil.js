@@ -1169,7 +1169,7 @@ function installEventAbil(game, u, s, a, tn) {
       const hu = game.units.find(x => x.models && s.models.some(m => x.models.includes(m))) || u;
       const eff = { ops: [{ k: 'wep.A', scope: 'melee', nFn: (g2, un, model, w) => (model && (model.keywords || []).includes('DAEMONHOST') && /^\d+$/.test(String(w.A))) ? +w.A : 0 }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' };
       game.on('startOfBattle', async () => { game.activeEffects = game.activeEffects || []; if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff); }); return true; }
-    if (/^each time this model makes a ranged attack, it does not suffer the penalty to the hit roll for being within engagement range of one or more enemy units\.?$/i.test(TM)) { return false; } }
+  }
   { const TC = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim(); let qc;
     if ((qc = /^each time this unit ends a charge move, select one enemy unit within engagement range of it, then roll one d6 for each model in this unit that is within engagement range of that enemy unit: for each (\d)\+, that enemy unit suffers d3 mortal wounds\.?$/i.exec(TC))) {   // Monstrous Charge (Grotesques)
       const th = +qc[1]; game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return; const foes = g.engagedWith(u); if (!foes.length) return;
@@ -1196,6 +1196,8 @@ function installEventAbil(game, u, s, a, tn) {
       game.on('unitAdvancing', async (g, au) => { if (au !== hu || !U.alive(hu).some(m => s.models.includes(m))) return; setThrough();
         const eff = { ops: [{ k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.stat', stat: 'M', n: add }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round, source: 'datasheet' };
         (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: ${hu.name} no hace tirada de avance y suma ${add}" a su Movimiento.`, hu.owner); }); return true; } }
+  if (/^each time this model makes a ranged attack, it does not suffer the penalty to the hit roll for being within engagement range of one or more enemy units\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Armoured Aggressor (Macharius Vulcan)
+    for (const mo of s.models) { mo.mods = mo.mods || {}; mo.mods.noEngHitPenalty = true; } return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -1093,3 +1093,9 @@ if(ov.flags.noAdvRoll)throw new Error('abil_dz noAdvRoll prematuro');
 await g.trigger('unitAdvancing',ov,0);if(!ov.flags.noAdvRoll)throw new Error('abil_dz sin noAdvRoll');
 const M1=ov.models[0].prof.M;const mm=(g.statOf?g.statOf(ov.models[0],'M'):M1);if(M1!==M0+6&&mm!==M0+6)throw new Error('abil_dz M '+M0+' -> '+M1+'/'+mm);
 console.log('abil_dz ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ea: Armoured Aggressor (Macharius Vulcan) fija mods.noEngHitPenalty (consumido por combat.js al calcular el impacto en Close-quarters)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mv=R.makeUnit(db,list.find(x=>x.name==='MACHARIUS VULCAN'),{owner:0});
+const g=new Game({units:[mv],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+mv.location='battlefield';mv.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfBattle');
+if(!mv.models.every(m=>m.mods&&m.mods.noEngHitPenalty))throw new Error('abil_ea flag');console.log('abil_ea ok');})().catch(e=>{console.error(e);process.exit(1)});
