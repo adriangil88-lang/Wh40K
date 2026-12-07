@@ -646,3 +646,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DS (habilidades 'unparsed')
 - unitabil.js: Starscythe (+1 AP a distancia salvo MONSTER/VEHICLE), Exemplars of Mont'ka (SUSTAINED HITS 1 e IGNORES COVER contra el objetivo elegible más cercano), Encephalic Diffusion (aura enemiga 6": −1 impactar y −1 herir si la unidad atacante está bajo la mitad), Ded Glowy Ammo (aura enemiga 6": −1 T), Father of Pain (FNP 4+ contra ataques de Daño 1), Way of the Shaper (FNP 6+ a modelos WRAITH CONSTRUCT).
 - Test abil_ds con efectos reales (AP, −1 impactar, T). Sin probar con combate completo: Exemplars of Mont'ka (condición «closest»), la parte de herir de Encephalic Diffusion y Way of the Shaper. Father of Pain aplica `fnpD1` a toda la unidad (texto: modelos de la unidad del Urien).
+
+## Lote DT (habilidades 'unparsed')
+- unitabil.js: Beastmaster (re-tirar cargas mientras haya un modelo BEASTMASTER vivo), Court of the Archon (FNP 4+ del líder CHARACTER si la unidad contiene los modelos indicados; vía `fnpDyn`), Supreme Loyalty (Aun'va: +1 a los tests de Liderazgo/battle-shock de unidades T'AU EMPIRE amigas a 6" vía `bsHooks`).
+- Test abil_dt con efectos reales (tirada de battle-shock con y sin aura; flag de recarga de carga). Court of the Archon solo comprobado por instalación (`fnpDyn` presente). Pendientes con bloqueo: Gravitational Field (necesita conocer el objetivo de la carga al tirar), Swallow Whole (crítica sobre herida sin modificar: depende de cómo el motor resuelve `critWound`).

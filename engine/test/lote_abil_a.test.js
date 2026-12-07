@@ -1024,3 +1024,12 @@ if(mk(inf,sc,false).hitMod!==-1)throw new Error('abil_ds Encephalic -1 impactar 
 if(inf.models[0].prof.T!==T0-1)throw new Error('abil_ds Ded Glowy Ammo T '+inf.models[0].prof.T+' vs '+T0);
 if(!ur.models.every(m=>m.mods&&m.mods.fnpD1===4))throw new Error('abil_ds Father of Pain');
 console.log('abil_ds ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dt: Beastmaster (re-tirar cargas), Supreme Loyalty (+1 a tests de Liderazgo/battle-shock cercanos), Court of the Archon (fnpDyn)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),UU=require('../unit'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const bm=R.makeUnit(db,find('BEASTMASTER',/Beastmaster/),{owner:0}),av=R.makeUnit(db,find('AUN’VA',/Supreme/),{owner:0}),ally=R.makeUnit(db,list.find(x=>x.name==='FIRE WARRIORS'||x.name==='STRIKE TEAM'),{owner:0}),far=R.makeUnit(db,list.find(x=>x.name==='FIRE WARRIORS'||x.name==='STRIKE TEAM'),{owner:0}),ca=R.makeUnit(db,find('COURT OF THE ARCHON',/Court/),{owner:0});
+const us=[bm,av,ally,far,ca];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*0.5;m.y=10;m.onBattlefield=true;});});far.models.forEach(m=>{m.x=50;m.y=40;});UA.install(g);await g.trigger('startOfBattle');
+if(!bm.flags.rrCharge)throw new Error('abil_dt Beastmaster sin rrCharge');
+const r1=UU.battleShockRoll(ally,{twoD6:()=>5}),r2=UU.battleShockRoll(far,{twoD6:()=>5});if(r1.roll!==6||r2.roll!==5)throw new Error('abil_dt Supreme Loyalty '+r1.roll+'/'+r2.roll);
+if(typeof ca.flags.fnpDyn!=='function')throw new Error('abil_dt Court sin fnpDyn');
+console.log('abil_dt ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -1145,6 +1145,18 @@ function installEventAbil(game, u, s, a, tn) {
     if (/^enemy units within 6" of this model have -1 t\.?$/i.test(TB)) { installEnemyAura(game, u, s, a, [null, null, '6'], [{ k: 'unit.stat', stat: 'T', n: -1 }]); return true; }   // Ded Glowy Ammo
     if (/^each time an attack with a damage characteristic of 1 is allocated to a model in this model's unit, that model has the feel no pain 4\+ ability against that attack\.?$/i.test(TB)) { for (const m of u.models) { m.mods = m.mods || {}; m.mods.fnpD1 = m.mods.fnpD1 ? Math.min(m.mods.fnpD1, 4) : 4; } return true; }   // Father of Pain
     if (/^(?:while this model is leading a unit, )?wraith construct models in (?:that|your) unit have the feel no pain 6\+ ability\.?$/i.test(TB)) { for (const m of u.models) { if ((m.keywords || []).includes('WRAITH CONSTRUCT')) { m.mods = m.mods || {}; m.mods.fnp = m.mods.fnp ? Math.min(m.mods.fnp, 6) : 6; } } return true; } }   // Way of the Shaper
+  { const TC = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(); let qc; const GC = require('./geom');
+    const nameOf = m => String(m.compName || m.label || m.name || m.kind || '') + ' ' + (m.keywords || []).join(' ');
+    if (/^while this unit contains a beastmaster model, you can re-roll charge rolls made for this unit\.?$/i.test(TC)) {   // Beastmaster
+      const refresh = async () => { u.flags.rrCharge = U.alive(u).some(m => /BEASTMASTER/i.test(nameOf(m))) || undefined; };
+      for (const ev of ['startOfBattle', 'modelDestroyed', 'unitDestroyed', 'startOfTurn', 'startOfCharge']) game.on(ev, refresh); refresh(); return true; }
+    if ((qc = /^while a character model is leading a unit that contains one or more ([a-z, \/-]+?) models?, that character model has the feel no pain (\d)\+ ability\.?$/i.exec(TC))) {   // Court of the Archon
+      const names = qc[1].split(/,\s*|\s*(?:and\/or|and|or|\/)\s*/).map(x => x.trim()).filter(Boolean), x4 = +qc[2];
+      const prev = u.flags.fnpDyn; u.flags.fnpDyn = m => { const p0 = prev ? prev(m) : null; const isLead = (m.keywords || []).includes('CHARACTER') && U.alive(u).some(o => o !== m && names.some(nm => new RegExp(nm.replace(/-/g, '[- ]'), 'i').test(nameOf(o)))); return isLead ? (p0 ? Math.min(p0, x4) : x4) : p0; }; return true; }
+    if ((qc = /^while a friendly ([a-z' -]+?) unit is within (\d)" of this unit, each time that unit takes a battle-shock or leadership test, add 1 to that test\.?$/i.exec(TC))) {   // Supreme Loyalty (Aun'va)
+      const phrase = qc[1].toUpperCase(), d = +qc[2]; const covers = f => { let rem = ' ' + phrase + ' '; for (const k of [...U.unitKeywords(f)].sort((p1, p2) => p2.length - p1.length)) rem = rem.split(' ' + String(k).replace(/[’‘]/g, "'") + ' ').join('  '); return rem.trim() === ''; };
+      const bonus = uu => (uu.owner === u.owner && uu.location === 'battlefield' && covers(uu) && U.alive(u).length && u.location === 'battlefield' && (uu === u || U.alive(u).some(um => U.alive(uu).some(mm => GC.hdist(um, mm) <= d + 1e-9)))) ? 1 : 0;
+      U.bsHooks.push({ game, mod: bonus, ld: bonus }); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
