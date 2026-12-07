@@ -493,3 +493,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Rokkit Barrage (Tankbustas): tras disparar, enemigo impactado hace test de battle-shock con -1.
 - Cornered Prey (Clanblade): reutiliza la mecánica existente unit.forceDesperate (enemigos trabados deben usar desperate escape; -1 a hazard si están en battle-shock).
 - Test abil_cm (instalación y flags de Cornered Prey; Rokkit Barrage sin test de efecto).
+
+## Lote CN (habilidades 'timing')
+- Etheric Emergence (Culexus Assassin) y Subterranean Tunnels (Trygon): en el ingreso por Deep Strike en tu fase de movimiento, popup opcional; si se acepta, opts.awayDist=6 y noCharge (misma vía que Aetherstride).
+- Test abil_cn; suite limpia.

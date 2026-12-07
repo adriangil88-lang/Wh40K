@@ -3744,6 +3744,17 @@ ${rows.join("\n")}`, player);
           E2.applyOps(game, eff);
           return true;
         }
+        if (/^in your movement phase, when this model is set up on the battlefield using the deep strike ability, it (?:can perform an etheric emergence|can use a subterranean tunnel)\. if it does, this model can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units, but until the end of the turn, it is not eligible to declare a charge\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("beforeIngress", async (g, su, p, opts) => {
+            if (su !== u || g.phase !== "movement" || g.active !== u.owner || !opts || opts.awayDist != null) return;
+            if (!(U.alive(u).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike) || U.unitKeywords(u).has("DEEP STRIKE"))) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas; no podr\xE1 declarar carga este turno` }, () => false)) return;
+            opts.awayDist = 6;
+            opts.noCharge = true;
+            await g.notify(`${a.name}: ${u.name} se coloca a m\xE1s de 6" de los enemigos y no podr\xE1 declarar carga este turno.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

@@ -721,3 +721,10 @@ for(const ab of ['Rokkit Barrage','Cornered Prey'])if(!g.unitAbilReport.installe
 if(!c.flags.forceDesperateOnEnemies||!c.flags.hazardMinusShocked)throw new Error('abil_cm Cornered Prey sin flags');
 g.active=0;tb.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',tb);
 console.log('abil_cm ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cn: Etheric Emergence, Subterranean Tunnels
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+for(const [n,ab] of [['CULEXUS ASSASSIN','Etheric Emergence'],['TRYGON','Subterranean Tunnels']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();u.location='reserves';UA.install(g);
+ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cn no instalada '+ab);
+ g.active=0;g.phase='movement';u.keywords=(u.keywords||[]).concat('DEEP STRIKE');const opts={};await g.trigger('beforeIngress',u,0,opts);if(opts.awayDist!==6||!opts.noCharge)throw new Error('abil_cn sin opts '+ab);}
+console.log('abil_cn ok');})().catch(e=>{console.error(e);process.exit(1)});
