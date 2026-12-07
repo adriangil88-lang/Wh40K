@@ -954,3 +954,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GN — 'timing'
 - Azrael · Watcher in the Dark: al sufrir una herida mortal (hook en attack.mortalWounds) la unidad invoca al Vigía: FNP 4+ contra heridas mortales. El texto no da duración → hasta el final de la fase (filosofía del diseño). «Can summon» se resuelve automáticamente con anuncio, porque sólo aporta beneficio y mortalWounds es síncrono (no admite popup). La herida mortal que dispara la habilidad ya se beneficia del FNP. Test abil_gz.
 - Cobra · D-rift: tras elegir objetivo del D-impaler, D6 por la unidad objetivo y cada unidad a ≤3" (5+ = alcanzada); tras disparar, D3 heridas mortales a cada unidad alcanzada. Test abil_gz (dados simulados).
+
+## Lote GO — 'timing'
+- Breacher/Strike Team · DS8 Support Turret: al permanecer inmóvil en tu Movimiento, el Shas'ui (modelo líder de la unidad) recibe la Support turret (30", A2, BS5+, S5, AP0, D1, INDIRECT FIRE, TWIN-LINKED) hasta el inicio de tu siguiente turno (startOfCommand propio). Test abil_ha. Límite: el modelo líder se toma como Shas'ui porque los modelos de la unidad comparten etiqueta.
+- Big Gunz · Designer's Note: ficha recordatorio de Grot Crew, sin efecto en reglas (instalada como no-op).
+- Shield-Captain in Allarus · Archeotech Teleport-shunter: si está sin enganchar y no ha sido seleccionada para mover, se ofrece al inicio de tu Movimiento; pasa a Reservas Estratégicas y hace un ingress move en la misma fase. Test abil_hb (ingressMove simulado). Límite: sólo se ofrece al inicio de la fase (el motor no tiene un punto de acción libre dentro de la fase de Movimiento), aunque el texto permita usarla en cualquier momento antes de mover la unidad.

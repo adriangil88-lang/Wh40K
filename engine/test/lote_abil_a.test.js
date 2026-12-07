@@ -1941,3 +1941,30 @@ await g2.trigger('targetsSelected',cb,[t1],{kind:'ranged'},[{model:cb.models[0],
 const d=u=>u.models.reduce((s,m)=>s+m.wounds,0);
 if(!(d(t1)<w0&&d(t2)<w1&&d(far)===wf)) throw new Error('abil_gz D-rift '+[d(t1)-w0,d(t2)-w1,d(far)-wf]);
 console.log('abil_gz ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_ha: DS8 Support Turret (arma añadida al Shas'ui al permanecer inmóvil, retirada al inicio del siguiente turno) y Designer's Note de Big Gunz (sin efecto)
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const bt=mk(0,'BREACHER TEAM',10,10); const g=new Game({units:[bt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>d(); UA.install(g);
+const has=()=>U.alive(bt)[0].weapons.some(w=>/support turret/i.test(w.name)); if(has()) throw new Error('abil_ha turret antes de tiempo');
+g.phase='movement'; g.active=0; await g.trigger('unitRemainedStationary',bt,0); if(!has()) throw new Error('abil_ha sin Support turret');
+const w=U.alive(bt)[0].weapons.find(w=>/support turret/i.test(w.name)); if(!(w.range===30&&w.S==='5'&&w.AP===0&&w.skill==='5+'&&w.abilities.includes('INDIRECT FIRE'))) throw new Error('abil_ha perfil '+JSON.stringify(w));
+if(U.alive(bt).slice(1).some(m=>m.weapons.some(x=>/support turret/i.test(x.name)))) throw new Error('abil_ha turret en otros modelos');
+await g.trigger('startOfCommand',1); if(!has()) throw new Error('abil_ha retirada en turno rival');
+await g.trigger('startOfCommand',0); if(has()) throw new Error('abil_ha no se retira al inicio de mi turno');
+const bg=R.makeUnit(db,'BIG GUNZ',{owner:0}); const g2=new Game({units:[bg],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]}); UA.install(g2);
+if(/Designer/.test(JSON.stringify((g2.unitAbilReport||{}).skipped||[]))) throw new Error('abil_ha Designer sin instalar');
+console.log('abil_ha ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_hb: Archeotech Teleport-shunter (reservas estratégicas + ingress move en la misma fase; no si está enganchada o ya movió)
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const run=async(opt)=>{ const sc=mk(0,'SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR',10,10), en=mk(1,'INTERCESSOR SQUAD',opt.engaged?11.5:40,10);
+  const g=new Game({units:[sc,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>k==='useUnitAbility'?true:d(); UA.install(g);
+  const loc=[]; g.ingressMove=async u=>{loc.push(u.location);}; g.phase='movement'; g.active=0; if(opt.moved) g.tf(sc).selectedToMove=true; await g.trigger('startOfMovement',0); return {loc,sc}; };
+let r=await run({}); if(!(r.loc.length===1&&r.loc[0]==='reserves')) throw new Error('abil_hb sin ingress '+JSON.stringify(r.loc));
+r=await run({moved:true}); if(r.loc.length) throw new Error('abil_hb tras ser seleccionada para mover');
+r=await run({engaged:true}); if(r.loc.length) throw new Error('abil_hb enganchada');
+console.log('abil_hb ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
