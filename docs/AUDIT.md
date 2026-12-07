@@ -597,3 +597,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DH (habilidades 'unparsed')
 - unitabil.js: Daemon Lord of Slaanesh / Tzeentch para todas las variantes de legión (Legions of Excess, Scintillating Legions, Legiones Daemonica): aura dinámica a 6" con +1 AP en melé o +1 S a distancia, emparejando la frase de palabra clave contra las palabras clave de la unidad (incluidas las de facción).
 - Test abil_dh (instalación). Limitaciones: sin test de combate; las variantes de otras legiones (p. ej. otras siguen el mismo patrón) se instalan por regex, no verificadas una a una.
+
+## Lote DI (habilidades 'unparsed')
+- unitabil.js: Flame-wreathed (Heldrake: tras Normal move, elige enemigo sobrevolado, sin Benefit of Cover hasta fin de turno; con popup opcional y aviso) y Thundercharge (+2 A en melé si el modelo lleva thundershock spear y bellatus reaper chainsword; se evalúa al instalar).
+- Test abil_di (Thundercharge sin/con armas; Flame instalada). Limitaciones: Thundercharge no se reevalúa si cambia el equipo después de la instalación; sin test del flujo de movimiento de Flame-wreathed. Lethal Ichor sigue pendiente (requiere contar ataques asignados por unidad atacante).

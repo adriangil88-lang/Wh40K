@@ -1033,6 +1033,18 @@ function installEventAbil(game, u, s, a, tn) {
     let given7 = false; const refresh7b = async () => { const ok = u.location === 'battlefield' && U.alive(u).some(m => (m.keywords || []).includes('OFFICER')) && (game.scenario.objectives || []).some(o => o.controller === u.owner && U.alive(u).some(m => require('./terrain').inRange(m, o, game.scenario)));
       if (ok && !u.flags.benefitCover) { u.flags.benefitCover = true; given7 = true; } else if (!ok && given7) { u.flags.benefitCover = false; given7 = false; } };
     for (const e of ['startOfBattle', 'unitMoved', 'modelDestroyed', 'unitDestroyed', 'startOfTurn', 'startOfCommand', 'endOfMovement', 'startOfShooting']) game.on(e, refresh7b); return true; }
+  { const T6 = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^each time this model ends a normal move, you can select one enemy unit it moved over during that move\. until the end of the turn, models in that unit cannot have the benefit of cover\.?$/i.test(T6)) {   // Flame-wreathed (Heldrake)
+      game.on('unitMoved', async (g, mu, type) => { if (mu !== u || type !== 'normal' || !U.alive(u).length) return;
+        const cands = (u.flags.movedOver || []).filter(x => x.location === 'battlefield' && U.alive(x).length && x.owner !== u.owner); if (!cands.length) return;
+        if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Elige una unidad enemiga sobrevolada: hasta final de turno no tiene Benefit of Cover' }, () => true))) return;
+        const c = cands.length === 1 ? cands[0] : await g.ask('selectEnemyUnit', u.owner, { units: cands, reason: a.name }, () => cands[0]); const t = cands.includes(c) ? c : cands[0];
+        t.flags.noCover = (t.flags.noCover || 0) + 1; const eff = { ops: [], target: t, player: u.owner, stratagem: a.name, undo: [() => { t.flags.noCover = Math.max(0, (t.flags.noCover || 0) - 1); }], duration: 'turn', turn: g.turn }; (g.activeEffects ||= []).push(eff);
+        await g.notify(`${a.name}: ${t.name} no tiene Benefit of Cover hasta el final del turno.`, u.owner); }); return true; }
+    if (/^if this model is equipped with a thundershock spear and a bellatus reaper chainsword, add 2 to the attacks characteristic of melee weapons equipped by this model\.?$/i.test(T6)) {   // Thundercharge
+      const names = new Set(); for (const m of s.models) for (const w of (m.weapons || [])) names.add(String(w.name || '').toLowerCase());
+      if (![...names].some(n => /thundershock spear/.test(n)) || ![...names].some(n => /bellatus reaper chainsword/.test(n))) return true;
+      const eff = { ops: [{ k: 'wep.A', scope: 'melee', n: 2 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -910,3 +910,10 @@ const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},s
 if(!g.unitAbilReport.installed.some(x=>/Daemon Lord of Slaanesh/.test(x[1]))||!g.unitAbilReport.installed.some(x=>/Daemon Lord of Tzeentch/.test(x[1])))throw new Error('abil_dh no instaladas');
 await g.trigger('startOfBattle');
 console.log('abil_dh ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_di: Thundercharge (solo con ambas armas) y Flame-wreathed (instalación)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mkG=(units)=>{const g=new Game({units,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();units.forEach(x=>{x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});});return g;};
+const d1=R.makeUnit(db,list.find(x=>x.name==='KNIGHT DESTRIER'),{owner:0});let g=mkG([d1]);UA.install(g);if((g.activeEffects||[]).some(e=>e.stratagem==='Thundercharge'))throw new Error('abil_di Thundercharge sin armas');
+const d2=R.makeUnit(db,list.find(x=>x.name==='KNIGHT DESTRIER'),{owner:0});d2.models[0].weapons.push({name:'Thundershock spear',A:'3',range:'Melee'},{name:'Bellatus reaper chainsword',A:'5',range:'Melee'});g=mkG([d2]);UA.install(g);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Thundercharge'))throw new Error('abil_di Thundercharge con armas sin efecto');
+const hd=R.makeUnit(db,list.find(x=>x.name==='HELDRAKE'&&(x.rules.abilities||[]).some(a=>/Flame/.test(a.name))),{owner:0});g=mkG([hd]);UA.install(g);if(!g.unitAbilReport.installed.some(x=>/Flame-wreathed/.test(x[1])))throw new Error('abil_di Flame no instalada');
+console.log('abil_di ok');})().catch(e=>{console.error(e);process.exit(1)});
