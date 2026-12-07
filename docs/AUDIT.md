@@ -825,3 +825,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FI
 - Ensorcelled Annihilation / Ensorcelled Destruction (Chaos Predator): nuevo registro `flags.psyHits` (attack.js al impactar un ataque [PSYCHIC]; armyrules.js para el ritual Doombolt). Annihilation: repetir impactar y daño contra MONSTER/VEHICLE alcanzado; Destruction: +1 Fuerza y +1 AP contra el resto. Solo cuenta si el atacante psíquico es una unidad propia THOUSAND SONS PSYKER y en la misma fase. Test abil_fo.
 - Limitación: otros rituales/habilidades psíquicas que causan heridas mortales sin ataque (aparte de Doombolt) no registran psyHits.
+
+## Lote FJ
+- Aspire to Glory (Exalted Champion): al hacer Dark Pact (evento darkPactMade), +D3 a la Fuerza de las armas del modelo hasta fin de fase. Unholy Power (Sorcerer on Bike): +1 a herir en sus ataques [PSYCHIC] tras un Dark Pact. Gift of Chaos (Sorcerer): tras disparar/luchar elige una unidad enemiga impactada por armas [PSYCHIC]; test de Ld, si falla D3 heridas mortales. Test abil_fp.
+- Limitación Gift of Chaos: si es líder adjunto, el recuento de hitUnits/hitWeps se toma de la unidad que ataca (no se distingue por modelo).

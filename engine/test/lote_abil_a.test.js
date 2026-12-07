@@ -1521,3 +1521,19 @@ veh.flags.psyHits=[{k:'0:fight',model:ah.models[0],unit:ah}];for(const o of ea.o
 const c=g.ctx();const D=require('../dice');c.dice=new (D.Dice||D)();c.dice.force(6,6,6,6,6,6);inf.flags.psyHits=[];
 await A.resolveAttackDice(c,[{skill:2,S:8,AP:-3,D:1,melee:false,psychic:true,attModel:ah.models[0],attackerUnit:ah}],inf);if(!(inf.flags.psyHits||[]).some(h=>h.model===ah.models[0]&&h.k===key))throw new Error('abil_fo attack.js no registra impacto psíquico');
 console.log('abil_fo ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fp: Aspire to Glory (+D3 F), Unholy Power (+1 herir psíquico) al hacer un Dark Pact; Gift of Chaos (test de Ld → D3 heridas mortales)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();
+const ex=R.makeUnit(db,'EXALTED CHAMPION',{owner:0}),sb=R.makeUnit(db,'SORCERER ON BIKE',{owner:0}),so=R.makeUnit(db,'SORCERER',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ex,sb,so,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*6;m.y=10+j*1.2;m.onBattlefield=true;});});UA.install(g);g.phase='shooting';g.turn=1;g.round=1;
+g.dice.d3=()=>2;const n0=g.activeEffects.length;await g.trigger('darkPactMade',ex);const eA=g.activeEffects.slice(n0).find(e=>e.stratagem==='Aspire to Glory');if(!eA)throw new Error('abil_fp Aspire sin efecto');
+if(eA.ops[0].n!==2)throw new Error('abil_fp D3');if(!eA.ops[0].cond.fn(g,ex,ex.models[0])||eA.ops[0].cond.fn(g,ex,so.models[0]))throw new Error('abil_fp Aspire cond');
+const n1=g.activeEffects.length;await g.trigger('darkPactMade',sb);const eU=g.activeEffects.slice(n1).find(e=>e.stratagem==='Unholy Power');if(!eU)throw new Error('abil_fp Unholy sin efecto');
+const ps={name:'p',keywords:['PSYCHIC'],abilities:['PSYCHIC']},np={name:'n',keywords:[],abilities:[]};if(!eU.ops[0].cond.fn(g,sb,sb.models[0],en,ps)||eU.ops[0].cond.fn(g,sb,sb.models[0],en,np))throw new Error('abil_fp Unholy cond');
+if(g.activeEffects.slice(n1).some(e=>e.stratagem==='Aspire to Glory'))throw new Error('abil_fp Aspire con otra unidad');
+// Gift of Chaos
+const wp=so.models[0].weapons.find(w=>require('../weapons').has(w,'PSYCHIC').length>0);if(!wp)throw new Error('abil_fp Sorcerer sin arma psíquica');
+so.flags.hitUnits=new Set([en]);so.flags.hitWeps=new Map([[en,new Set([String(wp.name)])]]);const hp=()=>en.models.filter(m=>!m.destroyed).reduce((s,m)=>s+m.wounds,0);const h0=hp();
+let seq=[6,6,2];g.dice.d6=()=>seq.shift();await g.trigger('afterShooting',so);if(hp()!==h0)throw new Error('abil_fp herido con Ld superado '+(h0-hp()));
+so.flags.hitUnits=new Set([en]);seq=[1,1,2];await g.trigger('afterShooting',so);if(h0-hp()<2)throw new Error('abil_fp sin heridas mortales '+(h0-hp()));
+console.log('abil_fp ok');})().catch(e=>{console.error(e);process.exit(1)});
