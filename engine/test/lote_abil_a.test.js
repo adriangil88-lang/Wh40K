@@ -523,3 +523,10 @@ g.active=0;await g.trigger('beforeChargeRoll',mf);if(mf.flags.chargeMod)throw ne
 en.models[0].wounds=en.models[0].prof.W-1;await g.trigger('beforeChargeRoll',mf);if(mf.flags.chargeMod!==1)throw new Error('abil_bq sin bono '+mf.flags.chargeMod);
 await g.trigger('endOfCharge');if(mf.flags.chargeMod)throw new Error('abil_bq no se limpia');
 console.log('abil_bq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_br: Destroyer of Futures (guion U+2010): strat.js reduce 1 PC
+(async()=>{const fs=require('fs');const src=fs.readFileSync(__dirname+'/../strat.js','utf8');
+if(!/\\u2010/.test(src)&&!/[‐]/.test(src))throw new Error('abil_br strat sin normalizar guion');
+const R=require('../roster'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='DEFILER').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Destroyer of Futures'));const a=d.rules.abilities.find(x=>x.name==='Destroyer of Futures');
+const t=String(a.text).replace(/[’‘]/g,"'").replace(/[‐‑‒–]/g,'-').replace(/\s+/g,' ');if(!/that use is -1 ?cp/i.test(t))throw new Error('abil_br texto');
+console.log('abil_br ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -380,3 +380,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - The Scent of Blood (Maulerfiend, World Eaters): al declarar una carga, +1 a la tirada de carga si hay una unidad enemiga por debajo de su fuerza inicial a 9", +2 si hay una por debajo de la mitad (se toma el mayor, no se acumulan: viñetas "Or"). El bono se limpia al terminar la fase de carga.
 - Revisión de las 10 habilidades con viñeta no instaladas: Veiling Smoke, Swift Ruin y Destroyer of Futures son del tipo "−1 PC regardless of other uses" y las resuelve strat.js (el barrido las sigue contando como no instaladas porque no pasan por unitabil); quedan Priority Target Identified (terreno identificado + 3" de rango de detección), Aetherstride, Unleash Wrath (Defiler World Eaters), Runnin' wiv da Herd, transporte del Manta y Adaptive Instincts.
 - Test abil_bq: sin bono si el enemigo está entero, +1 con enemigo herido (un vehículo de 1 modelo con W-1), limpieza al final. Suite completa sin fallos.
+
+## Lote BR
+- Destroyer of Futures (Defiler, Thousand Sons): su texto usa el guion U+2010 en "‐1 CP", que strat.js no reconocía y por eso no reducía el coste del ardid. strat.js normaliza ahora guiones U+2010–U+2013 a "-" en las 6 normalizaciones de texto de habilidad (afecta a cualquier habilidad que use esos guiones).
+- Test abil_br: solo comprueba que el código normaliza el guion y que el texto casa con la regex de "-1 CP"; no ejecuta el ardid Counter-offensive de extremo a extremo.
+- Suite completa sin fallos.

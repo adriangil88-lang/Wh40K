@@ -43611,11 +43611,11 @@ Change first paragraph to:
       var RE_TETHER = /each time you (?:select this unit as the target of|target (?:this unit|this model['’]s unit|the bearer['’]s unit) with) a stratagem, roll one d6(?:, adding 1 to the result if there are one or more friendly officer models within 6"|): on a ([35])\+, you gain 1 ?cp/i;
       var RE_OFFB = /adding 1 to the result if there are one or more friendly officer models within 6"/i;
       var RE_HI = /you can target this unit with the heroic intervention stratagem, regardless of any other uses of that stratagem this phase\. if you do: that use is -1 ?cp/i;
-      var hasAbilRe = (u, re) => u && sheetAbils(u).find((a) => re.test(String(a.text || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ")));
+      var hasAbilRe = (u, re) => u && sheetAbils(u).find((a) => re.test(String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ")));
       function freeRepeatAbil(game, unit, name) {
         if (!unit || !unit.keywords) return null;
         for (const a of sheetAbils(unit)) {
-          const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ");
+          const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ");
           const mm = /you can target (?:this|that) (?:unit|model) with the ([a-z' ]+?) stratagem for [0o] ?cp, and can do so even if [^.]*?this (?:phase|turn)/i.exec(t) || /you can target (?:this|that) (?:unit|model) with the ([a-z' ]+?) stratagem,? regardless of any other uses of that stratagem this phase/i.exec(t) || /select one unit from your army with this ability as the target of the ([a-z' ]+?) stratagem for [0o] ?cp, provided that unit has not already been the target of that stratagem this phase\. this can allow you to use the \1 stratagem for a second time this phase/i.exec(t) || /one unit from your army with this ability can be targeted with the ([a-z' ]+?) stratagem for [0o] ?cp, even if you have already used that stratagem on a different unit this phase/i.exec(t);
           if (!mm || mm[1].toLowerCase() !== String(name).toLowerCase()) continue;
           if (/^once per battle/i.test(t) && (game._abilUsed || /* @__PURE__ */ new Set()).has("stcost:" + unit.id + ":" + a.name)) continue;
@@ -43646,7 +43646,7 @@ Change first paragraph to:
         for (const f of game.units) {
           if (f.owner !== player || f.location !== "battlefield" || !U2.alive(f).length || f.battleShocked && false) continue;
           for (const a of sheetAbils(f)) {
-            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, " ");
+            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/[”“]/g, '"').replace(/\s+/g, " ");
             const m = RE_CPAURA.exec(t) || RE_CPTG.exec(t);
             if (!m) continue;
             if (!kws.has(m[1].trim().toUpperCase())) continue;
@@ -43675,7 +43675,7 @@ Change first paragraph to:
           await game.notify(`${hasAbilRe(target, RE_HI).name}: ${target.name} puede ser objetivo de ${def.name} (\u22121PC).`, player);
         }
         const red = c > 0 && target && hasAbilRe(target, RE_CPRED);
-        const per = red && /once per turn/i.test(red.text.replace(/[’‘]/g, "'")) ? "t" + game.turn : "r" + game.round;
+        const per = red && /once per turn/i.test(red.text.replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-")) ? "t" + game.turn : "r" + game.round;
         const rk = red && "cpred:" + target.id + ":" + red.name + ":" + per;
         if (red && !(game._abilUsed || /* @__PURE__ */ new Set()).has(rk)) {
           const yes = await game.ask("useCpReduce", player, { unit: target, ability: red.name, stratagem: def.name }, () => true);
@@ -43708,12 +43708,12 @@ Change first paragraph to:
         }
         if (c > 0 && target && target.keywords && !hi) {
           const sa = sheetAbils(target).find((a) => {
-            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ");
+            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ");
             const mm = /you can target (?:this|that) (?:unit|model(?:'s unit)?) with the ([a-z' /]+?) stratagem(?: for [0o] ?cp)?/i.exec(t) || /select one (?:model|unit) from your army with this ability as the target of the ([a-z' ]+?) stratagem for [0o] ?cp/i.exec(t) || /one unit from your army with this ability can be targeted with the ([a-z' ]+?) stratagem for [0o] ?cp, even if/i.exec(t) || /you can target one model with this ability with the ([a-z' ]+?) stratagem for [0o] ?cp/i.exec(t);
             return mm && mm[1].toLowerCase().split(/\s*\/\s*|\s+or(?: the)?\s+/).map((s) => s.trim()).includes(def.name.toLowerCase()) && (!/leading a unit/i.test(t) || (target.components || []).length > 1) && (/for [0o] ?cp/i.test(t) || /that use is -1 ?cp/i.test(t)) && chargeOkG(game, player, target, t);
           });
           if (sa) {
-            const t = String(sa.text).replace(/[’‘]/g, "'"), once = /^once per battle/i.test(t), onceT = /^once per turn/i.test(t) || /can only be targeted with that stratagem once per turn/i.test(t), onceR = /^once per battle round/i.test(t), kr = "strd:" + target.id + ":" + sa.name + ":" + game.round, k3 = "stcost:" + target.id + ":" + sa.name, kt = "sttn:" + target.id + ":" + sa.name + ":" + game.turn, kph = "stph:" + target.id + ":" + sa.name + ":" + game.turn + ":" + game.phase, perPhase = /has not already been the target of that stratagem this phase/i.test(t);
+            const t = String(sa.text).replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-"), once = /^once per battle/i.test(t), onceT = /^once per turn/i.test(t) || /can only be targeted with that stratagem once per turn/i.test(t), onceR = /^once per battle round/i.test(t), kr = "strd:" + target.id + ":" + sa.name + ":" + game.round, k3 = "stcost:" + target.id + ":" + sa.name, kt = "sttn:" + target.id + ":" + sa.name + ":" + game.turn, kph = "stph:" + target.id + ":" + sa.name + ":" + game.turn + ":" + game.phase, perPhase = /has not already been the target of that stratagem this phase/i.test(t);
             if (!(once && (game._abilUsed || /* @__PURE__ */ new Set()).has(k3)) && !(onceT && (game._abilUsed || /* @__PURE__ */ new Set()).has(kt)) && !(onceR && (game._abilUsed || /* @__PURE__ */ new Set()).has(kr)) && !(perPhase && (game._abilUsed || /* @__PURE__ */ new Set()).has(kph))) {
               const free = /for [0o] ?cp/i.test(t);
               const yes = await game.ask("useUnitAbility", player, { unit: target, ability: sa.name, text: free ? `${def.name} cuesta 0PC` : `${def.name} cuesta \u22121PC` }, () => true);
