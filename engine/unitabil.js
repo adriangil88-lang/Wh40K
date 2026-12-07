@@ -366,6 +366,13 @@ function installEventAbil(game, u, s, a, tn) {
   if (/^being engaged\/battle-shocked does not prevent this unit from being eligible to start an action\. when this unit starts an action, that action does not prevent this unit from being eligible to shoot\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Tactical Mainstay (Intercessor Squad)
     u.flags.actionWhileEngaged = true; u.flags.actionWhileShocked = true; u.flags.shootAfterAction = true; return true;
   }
+  if (/^if there are no kastelan robot models in this unit: this unit loses vehicle\. this unit has infantry\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Data-severed (Cybernetica Datasmith)
+    let sev = false;
+    const hasKR = () => [u, ...(u.components || []).map(c => c.unit)].some(x => x && /KASTELAN ROBOT/i.test(String(x.name || '')) && U.alive(x).length);
+    const sync = () => { const want = !hasKR(); if (want === sev) return; sev = want; u.keywords = (u.keywords || []).filter(k => k !== 'VEHICLE' && k !== 'INFANTRY'); if (want) u.keywords.push('INFANTRY'); else { u.keywords.push('VEHICLE'); } };
+    for (const ev of ['startOfBattle', 'startOfRound', 'startOfTurn', 'startOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight', 'unitMoved', 'modelDestroyed', 'unitDestroyed', 'endOfPhase']) game.on(ev, async () => { sync(); });
+    sync(); return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

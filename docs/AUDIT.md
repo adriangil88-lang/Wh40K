@@ -255,3 +255,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AR — Tactical Mainstay; Veiling Smoke / Swift Ruin verificadas
 - Tactical Mainstay (Intercessor Squad): activa `actionWhileEngaged`, `actionWhileShocked` y `shootAfterAction` (flags que ya consumía `canStartAction`/`startAction`).
 - Veiling Smoke (Rhino) y Swift Ruin (Venatari): no necesitan instalador; `strat.js` ya resuelve «You can target this unit with the X stratagem, regardless of any other uses… That use is -1 CP» leyendo el texto de la ficha (comprobado con regex sobre el texto aplanado). No hay test de coste real con estratagema.
+
+## Lote AS — Data-severed (Cybernetica Datasmith)
+- Si no hay modelos KASTELAN ROBOT en la unidad (ni en la unidad adjunta), pierde VEHICLE y gana INFANTRY; se reevalúa en cada inicio de fase/turno, movimiento y destrucción.
+- Test abil_as solo cubre el caso sin Kastelan (queda INFANTRY, sin VEHICLE). La reversión al adjuntar Kastelan Robots no está probada con una unidad real: la detección usa el nombre de la unidad adjunta.

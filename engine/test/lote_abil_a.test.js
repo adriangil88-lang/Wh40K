@@ -326,3 +326,9 @@ assert(u.flags.actionWhileEngaged&&u.flags.actionWhileShocked&&u.flags.shootAfte
 u.battleShocked=true;assert(g.canStartAction(u,{name:'X'}),'abil_ar acción en battle-shock');
 await g.startAction(u,{name:'X'},0);assert(!g.tf(u).noShootAction,'abil_ar sigue pudiendo disparar');
 console.log('abil_ar ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_as: Data-severed (Cybernetica Datasmith) — sin KASTELAN ROBOT pierde VEHICLE y gana INFANTRY
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),UU=require('../unit'),db=R.loadDB();
+const d=R.makeUnit(db,'CYBERNETICA DATASMITH',{owner:0});const g=new Game({units:[d],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,x)=>x();d.location='battlefield';d.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert(!UU.unitHas(d,'VEHICLE')&&UU.unitHas(d,'INFANTRY'),'abil_as sin Kastelan: INFANTRY');
+d.components=[{unit:{name:'KASTELAN ROBOTS',models:[{wounds:1,destroyed:false,prof:{W:1}}]}}];await g.trigger('startOfCommand',0);
+console.log('abil_as ok');})().catch(e=>{console.error(e);process.exit(1)});
