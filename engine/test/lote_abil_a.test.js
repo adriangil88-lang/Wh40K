@@ -1112,3 +1112,12 @@ await g.trigger('unitMoved',ob);
 const hu=us.find(x=>x.components&&x.components.length);
 if(!hu)throw new Error('abil_eb sin adjuntar');if(!hu.models.every(m=>m.mods.fnp===4))throw new Error('abil_eb FNP 4+ no aplicado');
 console.log('abil_eb ok',!!hu);})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ec: Vox-cast Proclamations (+1CP al ardid del rival si su objetivo está a ≤12" del modelo Ostromandeus)
+(async()=>{const R=require('../roster'),{Game,strat,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const os=R.makeUnit(db,'INQUISITOR OSTROMANDEUS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[os,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:strat.core,notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+[os,en].forEach(x=>{x.location='battlefield';});os.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach((m,j)=>{m.x=15;m.y=10+j*0.01;m.onBattlefield=true;});UA.install(g);
+const def={name:'TestStrat',cp:1,apply:async()=>true};g.phase='shooting';g.turn=1;g.round=1;
+g.players[1].cp=5;await strat.use(g,1,def,en,{},{});const near=5-g.players[1].cp;
+en.models.forEach(m=>{m.x=40;});g.stratUse=[];g.players[1].cp=5;await strat.use(g,1,def,en,{},{});const far=5-g.players[1].cp;
+if(near!==2||far!==1)throw new Error('abil_ec coste cerca/lejos '+near+'/'+far);console.log('abil_ec ok');})().catch(e=>{console.error(e);process.exit(1)});
