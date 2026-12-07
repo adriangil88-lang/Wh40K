@@ -3002,6 +3002,14 @@ ${rows.join("\n")}`, player);
           game.on("startOfBattle", async (g) => {
             if (u.location === "reserves") u.flags.ingressRound1 = true;
           });
+          game.on("unitSetUp", async (g, su, p) => {
+            if (su !== u || u.location !== "battlefield" || g.tf(u).movedKind !== "ingress") return;
+            for (const e of (u.embarked || []).slice()) {
+              if (e.embarkedIn !== u) continue;
+              await g.notify(`${a.name}: ${e.name} debe desembarcar (a m\xE1s de ${u.flags.termiteDist}" de unidades enemigas).`, u.owner);
+              await g.disembarkMove(e, u.owner);
+            }
+          });
           return true;
         }
         if (/^this model must start the battle in reserves, but neither it nor any units embarked within it are counted towards any limits placed on the maximum number of reserves units you can start the battle with\./i.test(tn)) {

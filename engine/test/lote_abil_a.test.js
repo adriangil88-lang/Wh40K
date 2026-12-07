@@ -223,3 +223,11 @@ const n1=(g.activeEffects||[]).length;await g.trigger('unitSelectedToFight',u,0)
 (()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
 const t=R.makeUnit(db,'TERRAX-PATTERN TERMITE',{owner:0});const g=new Game({units:[t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
 assert(t.flags.termiteAssault===true&&t.flags.termiteDist===8,'Termite Assault 11e: flag y distancia 8"');console.log('abil_ae ok');})();
+// lote AF: Termite Assault desembarco obligatorio al colocarse
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const t=R.makeUnit(db,'TERRAX-PATTERN TERMITE',{owner:0}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});
+const g=new Game({units:[t,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+let called=0;g.disembarkMove=async(e)=>{called++;e.embarkedIn=null;return true;};
+t.location='battlefield';t.models.forEach(m=>{m.x=20;m.y=20;m.onBattlefield=true;});inf.location='embarked';inf.embarkedIn=t;t.embarked=[inf];g.tf(t).movedKind='ingress';
+await g.trigger('unitSetUp',t,0);assert(called===1,'Termite Assault: desembarco obligatorio de las unidades embarcadas');
+t.embarked=[];await g.trigger('unitSetUp',t,0);assert(called===1,'sin embarcados no hay desembarco');console.log('abil_af ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

@@ -200,3 +200,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AE
 - Termite Assault (TERRAX-PATTERN TERMITE, texto 11e): empieza en reservas estratégicas (phase_misc acepta ahora el texto 11e con viñeta), ingress en su primer movimiento, y las unidades embarcadas desembarcan al colocarse a MÁS de 8" de enemigos (flags.termiteDist=8; antes el motor usaba 9" del texto 10e para el otro Termite). Test abil_ae solo comprueba el flag y la distancia; no simula el despliegue ni el desembarco forzado. Pendiente: «must make a disembark/assault disembark move» obligatorio (hoy el desembarco sigue siendo opcional como el ingress existente) y la variante «Assault disembark».
+
+### Habilidades lote AF
+- Termite Assault (11e), desembarco obligatorio: al colocarse el transporte por ingress (`unitSetUp` con movedKind 'ingress'), todas las unidades embarcadas desembarcan automáticamente con `disembarkMove` (que ya aplica >8" de enemigos). Test abil_af con disembarkMove simulado (no ejecuta la colocación real). Limitación: si una unidad no puede colocarse, el resultado depende de disembarkMove (la regla no lo cubre) y no se distingue el modo «assault disembark» explícitamente.
