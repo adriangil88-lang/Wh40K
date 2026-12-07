@@ -2476,6 +2476,36 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^when this unit ends a charge move, you can select one enemy unit engaged with this unit\. if you do, roll one d6 for each model in this unit engaged with that enemy unit: for each 3\+, that enemy unit suffers 1 mortal wound\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("chargeMoveEnded", async (g, cu) => {
+            if (cu !== u || !U.alive(u).length) return;
+            const foes = g.engagedWith(u).filter((e) => U.alive(e).length);
+            if (!foes.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Elige una unidad enemiga trabada: D6 por cada modelo tuyo trabado con ella; cada 3+ = 1 herida mortal" }, () => true)) return;
+            const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const n = U.alive(u).filter((m2) => U.alive(t).some((em) => G0.within(m2, em, 2, 5))).length || 0;
+            let mw = 0;
+            const rolls = [];
+            for (let i = 0; i < n; i++) {
+              const r = g.dice.d6();
+              rolls.push(r);
+              if (r >= 3) mw++;
+            }
+            await g.notify(`${a.name}: ${n}D6 = [${rolls.join(", ")}] \u2192 ${t.name} sufre ${mw} herida(s) mortal(es).`, u.owner);
+            if (mw) {
+              await A0.mortalWounds(g.ctx(), t, mw);
+              await g.flushDestroyed();
+            }
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

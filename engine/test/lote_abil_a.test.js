@@ -375,3 +375,11 @@ assert(g.unitAbilReport.installed.some(x=>/Unyielding Ancient/.test(x[1])),'abil
 const m=u.models[0];await g.trigger('modelDestroyed',m);await g.trigger('modelDestroyed',m);
 const e=(g.endPhaseGains||[]).filter(x=>x.name==='Unyielding Ancient');assert(e.length===1&&e[0].th===2&&e[0].wounds===3,'abil_ax revive 2+ con 3 heridas (una vez por fase)');
 console.log('abil_ax ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ay: Finderz Keeperz (Flash Gitz) y Krushin' Impetus (Warboss in Mega Armour)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const fg=R.makeUnit(db,'FLASH GITZ',{owner:0}),wb=R.makeUnit(db,'WARBOSS IN MEGA ARMOUR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[fg,wb,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+fg.location=wb.location=en.location='battlefield';fg.models.forEach((m,i)=>{m.x=30;m.y=30+i;m.onBattlefield=true;});wb.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;m.onBattlefield=true;});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Finderz Keeperz');assert(e&&e.ops[0].stat==='ap'&&e.ops[0].cond.objEither,'abil_ay Finderz');
+await g.trigger('chargeMoveEnded',wb,0);assert(msgs.some(t=>/Krushin. Impetus: 1D6 = \[\d\]/.test(t)),'abil_ay Krushin '+msgs.join('|'));
+console.log('abil_ay ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -281,3 +281,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - No se instalaba porque EV_REVIVE no admitía «unengaged and with 3 wounds remaining». Ahora acepta «and with». Con ello se reconoce: al final de una fase en la que el modelo es destruido, D6 con 2+ → vuelve a colocarse lo más cerca posible, sin trabar y con 3 heridas.
 - Una sola comprobación por fase aunque el modelo se destruya más veces en esa misma fase. Test abil_ax comprueba el registro de la revivición (`endPhaseGains`), no la recolocación real.
 - Covert Stealth Team (Gaunt's Ghosts) ya se instalaba como evento tras el aplanado de viñetas; sin test específico de su movimiento.
+
+## Lote AY — Finderz Keeperz y Krushin' Impetus
+- Barrido de viñetas: 190/240 instaladas (quedan 50; lista regenerable con /tmp/sweep.js).
+- Finderz Keeperz (Flash Gitz): +1 AP a distancia si la unidad o el objetivo están a alcance de un objetivo (`objEither`).
+- Krushin' Impetus (Warboss in Mega Armour): al terminar una carga, popup opcional; elige unidad enemiga trabada y tira un D6 por cada modelo propio trabado con ella (2" H); cada 3+ = 1 herida mortal.
+- Test abil_ay: instalación y tirada (1 modelo trabado). No cubre múltiples modelos.
