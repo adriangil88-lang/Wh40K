@@ -354,3 +354,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Indomitor Doctrines (Indomitor Kill Team): ataques a distancia contra la unidad elegible más cercana +1 S; cuerpo a cuerpo +1 S si cargó este turno.
 - Fortis Doctrines (Fortis Kill Team): +1 al impacto contra unidades por debajo de su fuerza inicial; +1 a herir además si están a la mitad o menos.
 - Test abil_bl: instalación y creación del efecto; no simula combates. Suite completa sin fallos.
+
+## Lote BM
+- Prophet of da Great Waaagh! (Ghazghkull Thraka): aura 6" sobre unidades ORKS amigas (incluida la propia): ataques cuerpo a cuerpo +1 a impactar y +1 a herir.
+- Clever Know-wotz (Mek): al inicio o final de su movimiento, un modelo VEHICLE ORKS (no AIRCRAFT/TITANIC) a 3" recupera D3 heridas y sus ataques tienen +1 a impactar hasta el inicio de tu próxima fase de Movimiento.
+- Decisión de ambigüedad: Prophet se aplica también a la propia unidad de Ghazghkull ("friendly ORKS unit within 6" of this unit" incluye a la propia).
+- Test abil_bm: instalación y aura sobre una unidad de Boyz; Clever Know-wotz solo se comprueba su instalación. Suite completa sin fallos.
