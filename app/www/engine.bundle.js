@@ -4077,6 +4077,42 @@ ${rows.join("\n")}`, player);
           for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, run);
           return true;
         }
+        if (/^(?:while this model is leading a unit, )?in your command phase, you can return up to d3 destroyed models to that unit\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const host = g.units.find((h) => h.owner === u.owner && h !== u && (h.components || []).some((c) => c.unit === u && c.role !== "bodyguard"));
+            if (!host) return;
+            const bg = (host.components || []).find((c) => c.role === "bodyguard");
+            if (!bg) return;
+            const dead = bg.models.filter((m2) => m2.destroyed);
+            if (!dead.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Devolver hasta D3 modelos destruidos a la unidad que lidera" }, () => true)) return;
+            const n = g.dice.d3();
+            const rev = dead.slice(0, n);
+            for (const m2 of rev) (g.endPhaseGains ||= []).push({ revive: m2, unit: host, player: u.owner, name: a.name });
+            await g.notify(`${a.name}: D3 = ${n} \u2192 ${rev.length} modelo(s) vuelven a ${host.name}.`, u.owner);
+            await require_effects().processEndGains(g);
+          });
+          return true;
+        }
+        if (/^in your opponent's shooting phase, when an enemy unit has shot, if this unit lost a wound as a result of those attacks and is unengaged, this unit can make a normal move of up to d6"\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let snap = null;
+          const tot = () => U.alive(u).reduce((q, m2) => q + m2.wounds, 0);
+          game.on("unitSelectedToShoot", async (g, su) => {
+            snap = su && su.owner !== u.owner && g.phase === "shooting" ? tot() : null;
+          });
+          game.on("afterShooting", async (g, su) => {
+            if (snap == null || !su || su.owner === u.owner) return;
+            const lost = snap - tot();
+            snap = null;
+            if (lost <= 0 || !U.alive(u).length || u.location !== "battlefield" || g.engagedWith(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'La unidad perdi\xF3 una herida: puedes hacer un movimiento Normal de hasta D6"' }, () => true)) return;
+            const d = g.dice.expr("D6");
+            await g.notify(`${a.name}: ${u.name} hace un movimiento Normal de hasta ${d}".`, u.owner);
+            await g.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: true }, {});
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

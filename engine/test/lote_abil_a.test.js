@@ -817,3 +817,10 @@ for(const [n,ab] of specs)if(!g.unitAbilReport.installed.some(x=>x[1].startsWith
 g.active=0;g.phase='shooting';await g.trigger('startOfShooting',0);await g.trigger('unitSelectedToShoot',us[1],0);
 for(const ab of ['Pestilent Familiar','Payback Time','Unparalleled Luck'])if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_cx sin efecto '+ab);
 console.log('abil_cx ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cy: A Hearty Pick Me Up, Repulsor Suspensor Technology (instalación)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const a1=R.makeUnit(db,find('PROVISIONALLY PREPARED',/Pick Me Up/),{owner:0}),a2=R.makeUnit(db,find('CORONUS GRAV-CARRIER',/Repulsor/),{owner:0});
+const g=new Game({units:[a1,a2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[a1,a2].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['A Hearty','Repulsor'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cy no instalada '+ab);
+console.log('abil_cy ok');})().catch(e=>{console.error(e);process.exit(1)});

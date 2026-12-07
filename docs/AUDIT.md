@@ -551,3 +551,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Payback Time (Sergeant Harker): una vez por batalla al seleccionarse para disparar, arma Payback con Ataques 6 y [SUSTAINED HITS 3].
 - Unparalleled Luck (Ciaphas Cain): al inicio de cualquier fase, popup (por defecto Sí) para tener InSv 2+ hasta fin de fase.
 - Test abil_cx verifica instalación y efecto de las tres.
+
+## Lote CY (habilidades 'timing')
+- A Hearty 'Pick Me Up' (Provisionally Prepared): en tu fase de mando, si lidera una unidad, devuelve hasta D3 modelos destruidos de la escolta (vía endPhaseGains/processEndGains). Nota técnica: el instalador elimina el prefijo «While this model is leading a unit,» del texto, por eso el regex lo trata como opcional.
+- Repulsor Suspensor Technology (Coronus Grav-carrier): tras disparar el rival, si la unidad perdió una herida y no está trabada, movimiento Normal de hasta D6" (popup).
+- Test abil_cy solo de instalación; efectos sin test directo.
