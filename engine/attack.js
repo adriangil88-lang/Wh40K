@@ -74,6 +74,25 @@ function mortalWounds(ctx, unit, n, psy = false) {
   }
   return done;
 }
+// 06.02 con elección del jugador: «the player controlling the unit chooses» entre modelos no equivalentes del mismo nivel (asíncrona; si todos son equivalentes no se pregunta)
+async function mortalWoundsA(ctx, unit, n, psy = false) {
+  if (!ctx.ask || !(n > 0)) return mortalWounds(ctx, unit, n, psy);
+  let done = 0;
+  if (unit && unit.flags && unit.flags.watcherInDark) unit.flags.watcherInDark(ctx);
+  for (let i = 0; i < n; i++) {
+    const a = U.alive(unit); if (!a.length) break;
+    const nonc = a.filter(m => !U.isChar(m)); let pool;
+    const hurtNC = nonc.filter(m => m.wounds < m.prof.W);
+    if (hurtNC.length) pool = hurtNC; else if (nonc.length) pool = nonc;
+    else { const hc = a.filter(m => m.wounds < m.prof.W); pool = hc.length ? hc : a; }
+    const sig = m => JSON.stringify([m.name || m.kind || '', m.prof, m.wounds, (m.weapons || []).map(w => w.name)]);
+    const reps = []; const seen = new Set(); for (const m of pool) { const s = sig(m); if (!seen.has(s)) { seen.add(s); reps.push(m); } }
+    let m = pool[0];
+    if (reps.length > 1) { const pick = await ctx.ask('selectMwModel', unit.owner, { unit, options: reps, wounds: n - i }, () => reps[0]); if (pick && pool.includes(pick)) m = pick; }
+    loseWounds(ctx, m, 1, false, true, false, psy); done++;
+  }
+  return done;
+}
 // 06.03 tirada de peligro: 1-2 falla -> 1 mortal, o 3 si todos los modelos son MONSTER/VEHICLE
 function hazardRolls(ctx, unit, n, mod = 0, rr = false, pre = null) {
   const rolls = pre || ctx.dice.rollN(n); if (rr && !pre) for (let i = 0; i < rolls.length; i++) if (rolls[i] + mod <= 2) rolls[i] = ctx.dice.d6();   // repetir las tiradas fallidas (Elevated Strider / Dynamic Efficiency)
@@ -253,7 +272,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     ctx.lastAtk = a; if (a.attackerUnit) m.unit.lastAttackerUnit = a.attackerUnit; const lost = loseWounds(ctx, m, Math.min(D, m.wounds), true, true, false, !!a.psychic); out.devMortal += lost;
   }
   for (const t of toSave) if (t.crit && t.a.mwOnCrit && U.alive(target).length && !(t.a.mwOnCrit.exclKw && U.unitKeywords(target).has(t.a.mwOnCrit.exclKw))) {   // «on a Critical Wound, that unit suffers D6 mortal wounds»
-    const n = dice.expr(String(t.a.mwOnCrit.n)); if (ctx.notify) await ctx.notify(`Herida crítica: ${target.name} sufre ${n} herida(s) mortal(es).`, attOwner); mortalWounds(ctx, target, n); }
+    const n = dice.expr(String(t.a.mwOnCrit.n)); if (ctx.notify) await ctx.notify(`Herida crítica: ${target.name} sufre ${n} herida(s) mortal(es).`, attOwner); await mortalWoundsA(ctx, target, n); }
   return out;
 }
-module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };
+module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, mortalWoundsA, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };

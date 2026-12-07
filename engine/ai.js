@@ -107,6 +107,7 @@ class AI {
         case 'selectTemptingTarget': return self.pick('temptingTarget', pl.options, o => o.role || 'o', o => { const mine = pl.forPlayer; return 0; });
         case 'secondaryReplace': return self.pick('secReplace', [null].concat(pl.options), o => o || 'none', o => (o ? 0 : 0.01));
         case 'secondaryDiscard': return pl.options.filter(o => self.pick('secDiscard:' + o, [true, false], String, x => 0));
+        case 'selectMwModel': return self.pick('mwModel', pl.options, o => (o.wounds < o.prof.W ? 'hurt' : 'full') + ':' + (o.prof.W > 1 ? 'multi' : 'single'), o => (o.wounds < o.prof.W ? 0.1 : 0));   // autoaprendizaje: qué modelo sacrifica la IA
         case 'selectGuard': return self.pick('guard', [null].concat(pl.options), o => (o ? 'unit' : 'none'), o => (o ? 0.05 : 0));
         case 'selectAbilityMode': return self.pick('abilMode', pl.options, o => String(o).slice(0, 14), o => 0.05);
         case 'selectObjective': return self.pick('selObj', pl.options, o => o.role || 'o', o => 0.05);

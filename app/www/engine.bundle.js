@@ -508,6 +508,42 @@ var WH40K = (() => {
         }
         return done;
       }
+      async function mortalWoundsA(ctx, unit, n, psy = false) {
+        if (!ctx.ask || !(n > 0)) return mortalWounds(ctx, unit, n, psy);
+        let done = 0;
+        if (unit && unit.flags && unit.flags.watcherInDark) unit.flags.watcherInDark(ctx);
+        for (let i = 0; i < n; i++) {
+          const a = U.alive(unit);
+          if (!a.length) break;
+          const nonc = a.filter((m2) => !U.isChar(m2));
+          let pool;
+          const hurtNC = nonc.filter((m2) => m2.wounds < m2.prof.W);
+          if (hurtNC.length) pool = hurtNC;
+          else if (nonc.length) pool = nonc;
+          else {
+            const hc = a.filter((m2) => m2.wounds < m2.prof.W);
+            pool = hc.length ? hc : a;
+          }
+          const sig = (m2) => JSON.stringify([m2.name || m2.kind || "", m2.prof, m2.wounds, (m2.weapons || []).map((w) => w.name)]);
+          const reps = [];
+          const seen = /* @__PURE__ */ new Set();
+          for (const m2 of pool) {
+            const s = sig(m2);
+            if (!seen.has(s)) {
+              seen.add(s);
+              reps.push(m2);
+            }
+          }
+          let m = pool[0];
+          if (reps.length > 1) {
+            const pick = await ctx.ask("selectMwModel", unit.owner, { unit, options: reps, wounds: n - i }, () => reps[0]);
+            if (pick && pool.includes(pick)) m = pick;
+          }
+          loseWounds(ctx, m, 1, false, true, false, psy);
+          done++;
+        }
+        return done;
+      }
       function hazardRolls(ctx, unit, n, mod = 0, rr = false, pre = null) {
         const rolls = pre || ctx.dice.rollN(n);
         if (rr && !pre) {
@@ -946,11 +982,11 @@ ${rows.join("\n")}`, player);
         for (const t of toSave) if (t.crit && t.a.mwOnCrit && U.alive(target).length && !(t.a.mwOnCrit.exclKw && U.unitKeywords(target).has(t.a.mwOnCrit.exclKw))) {
           const n = dice.expr(String(t.a.mwOnCrit.n));
           if (ctx.notify) await ctx.notify(`Herida cr\xEDtica: ${target.name} sufre ${n} herida(s) mortal(es).`, attOwner);
-          mortalWounds(ctx, target, n);
+          await mortalWoundsA(ctx, target, n);
         }
         return out;
       }
-      module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };
+      module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, mortalWoundsA, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };
     }
   });
 
@@ -48080,7 +48116,7 @@ Change first paragraph to:
           const rolls = U.alive(u).map(() => this.dice.d6()), n = Math.min(6, rolls.filter((r) => r === 1).length);
           await this.notify(`${u.name} se mueve bajo Delayed-Fire: ${rolls.join(",")} \u2192 ${n} heridas mortales.`, 1 - u.owner);
           if (n) {
-            require_attack().mortalWounds(this.ctx(), u, n);
+            await require_attack().mortalWoundsA(this.ctx(), u, n);
             await this.flushDestroyed();
           }
         }
@@ -48958,7 +48994,7 @@ Change first paragraph to:
         const tgt = await this.ask("selectTarget", p, { unit: u, options: opts, kind: "explosives" }, () => opts[0]);
         const thr = (u.components || [u]).reduce((a, x) => Math.min(a, x.flags && x.flags.explosivesOn || 4), 4);
         const rolls = this.dice.rollN(6), n = rolls.filter((r) => r >= thr).length;
-        A.mortalWounds(this.ctx(), tgt, n);
+        await A.mortalWoundsA(this.ctx(), tgt, n);
         await this.flushDestroyed();
         await this.notify(`EXPLOSIVES: ${rolls.join(",")} \u2192 ${n} herida(s) mortal(es) a ${tgt.name}.`, p);
         this.pf(u).shotSel = true;
@@ -48972,8 +49008,8 @@ Change first paragraph to:
         const m = await this.ask("selectModel", p, { models: ms }, () => ms[0]);
         const rolls = this.dice.rollN(m.prof.T);
         const mine = rolls.filter((r) => r === 1).length, theirs = Math.min(6, rolls.filter((r) => r >= 5).length);
-        A.mortalWounds(this.ctx(), u, mine);
-        A.mortalWounds(this.ctx(), tgt, theirs);
+        await A.mortalWoundsA(this.ctx(), u, mine);
+        await A.mortalWoundsA(this.ctx(), tgt, theirs);
         await this.flushDestroyed();
         await this.notify(`CRUSHING IMPACT: ${rolls.join(",")} \u2192 ${mine} a tu unidad, ${theirs} al enemigo.`, p);
         return true;
@@ -49046,7 +49082,7 @@ Change first paragraph to:
               if (r < op.need) continue;
               if (op.res === "mw") {
                 await this.notify(`${e.R.name}: tirada ${r} \u2192 sufre 1 herida mortal.`, e.R.owner);
-                A2.mortalWounds(this.ctx(), e.R, 1);
+                await A2.mortalWoundsA(this.ctx(), e.R, 1);
               } else {
                 const ms = U.alive(e.R);
                 const c = await this.ask("selectOwnModel", e.R.owner, { unit: e.R, models: ms, reason: "un modelo es destruido" }, () => ms[0]);
@@ -49651,14 +49687,14 @@ Change first paragraph to:
                 await this.notify(`${m.unit.name}: Fail-Safe Detonator \u2192 resultado ${r}.`, m.unit.owner);
                 if (r >= this.ddThr(m)) {
                   const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6));
-                  for (const x of near) A.mortalWounds(this.ctx(), x, this.dice.expr(dd));
+                  for (const x of near) await A.mortalWoundsA(this.ctx(), x, this.dice.expr(dd));
                 }
               } else {
                 const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6));
                 for (const x of near) {
                   const r = this.dice.d6();
                   await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner);
-                  if (r >= 4) A.mortalWounds(this.ctx(), x, this.dice.expr("D3"));
+                  if (r >= 4) await A.mortalWoundsA(this.ctx(), x, this.dice.expr("D3"));
                 }
               }
             } else if (dd !== void 0 && dd !== null) {
@@ -49668,7 +49704,7 @@ Change first paragraph to:
                 const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6) || x === m.unit && false);
                 for (const x of near) {
                   const n = this.dice.expr(dd);
-                  A.mortalWounds(this.ctx(), x, n);
+                  await A.mortalWoundsA(this.ctx(), x, n);
                 }
               }
             }
@@ -50213,6 +50249,7 @@ Change first paragraph to:
         selectOrderTarget: { type: "one", from: "options", title: "VOICE OF COMMAND: elige la unidad que recibe la Orden" },
         shadowInTheWarp: { type: "yesno", title: "SHADOW IN THE WARP: \xBFliberas la Sombra en el Warp (una vez por batalla)?" },
         selectGateUnit: { type: "one", from: "options", optional: true, title: "GATE OF INFINITY: elige una unidad para pasar a Strategic Reserves" },
+        selectMwModel: { type: "one", from: "options", title: "HERIDAS MORTALES: elige qu\xE9 modelo de tu unidad pierde la herida (entre los que pueden recibirla)" },
         bloodGodReroll: { type: "many", from: "options", optional: true, title: "THE BLOOD GOD\u2019S FAVOUR: elige hasta seis dados de la tirada de Blessings para repetir" },
         blessingsRoll: { type: "yesno", title: "BLESSINGS OF KHORNE: \xBFhaces la tirada de Blessings (8D6)?" },
         selectBlessing: { type: "one", from: "options", optional: true, title: "BLESSINGS OF KHORNE: elige una Blessing a activar con los dados" },
@@ -50497,6 +50534,9 @@ Change first paragraph to:
                 return self.pick("secReplace", [null].concat(pl.options), (o) => o || "none", (o) => o ? 0 : 0.01);
               case "secondaryDiscard":
                 return pl.options.filter((o) => self.pick("secDiscard:" + o, [true, false], String, (x) => 0));
+              case "selectMwModel":
+                return self.pick("mwModel", pl.options, (o) => (o.wounds < o.prof.W ? "hurt" : "full") + ":" + (o.prof.W > 1 ? "multi" : "single"), (o) => o.wounds < o.prof.W ? 0.1 : 0);
+              // autoaprendizaje: qué modelo sacrifica la IA
               case "selectGuard":
                 return self.pick("guard", [null].concat(pl.options), (o) => o ? "unit" : "none", (o) => o ? 0.05 : 0);
               case "selectAbilityMode":

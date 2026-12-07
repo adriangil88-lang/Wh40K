@@ -267,7 +267,7 @@ P.explosives = async function (u, p) {
     if (far.some(e => !U.alive(e).some(t => G.hdist(m, t) <= 8)) && await this.ask('useOncePerBattle', p, { unit: u, ability: 'Gheistskull', text: 'Una vez por batalla: Explosives puede apuntar a una unidad enemiga visible a ≤18" en vez de ≤8"' }, () => false)) { rngE = 18; u.flags.gheistskullUsed = true; } }
   const opts = this.enemies(p).filter(e => !this.engaged(e) && U.alive(e).some(t => G.hdist(m, t) <= rngE && T.visible(m, t, env)));
   if (!opts.length) return false; const tgt = await this.ask('selectTarget', p, { unit: u, options: opts, kind: 'explosives' }, () => opts[0]);
-  const thr = (u.components || [u]).reduce((a, x) => Math.min(a, (x.flags && x.flags.explosivesOn) || 4), 4); const rolls = this.dice.rollN(6), n = rolls.filter(r => r >= thr).length; A.mortalWounds(this.ctx(), tgt, n); await this.flushDestroyed();
+  const thr = (u.components || [u]).reduce((a, x) => Math.min(a, (x.flags && x.flags.explosivesOn) || 4), 4); const rolls = this.dice.rollN(6), n = rolls.filter(r => r >= thr).length; await A.mortalWoundsA(this.ctx(), tgt, n); await this.flushDestroyed();
   await this.notify(`EXPLOSIVES: ${rolls.join(',')} → ${n} herida(s) mortal(es) a ${tgt.name}.`, p); this.pf(u).shotSel = true; return true;
 };
 // 15.06 Crushing Impact
@@ -275,7 +275,7 @@ P.crushingImpact = async function (u, p) {
   const eng = this.engagedWith(u); if (!eng.length) return false; const tgt = await this.ask('selectEnemyUnit', p, { units: eng }, () => eng[0]);
   const ms = U.alive(u).filter(m => U.alive(tgt).some(o => G.within(m, o, 2, 5))); const m = await this.ask('selectModel', p, { models: ms }, () => ms[0]);
   const rolls = this.dice.rollN(m.prof.T); const mine = rolls.filter(r => r === 1).length, theirs = Math.min(6, rolls.filter(r => r >= 5).length);
-  A.mortalWounds(this.ctx(), u, mine); A.mortalWounds(this.ctx(), tgt, theirs); await this.flushDestroyed();
+  await A.mortalWoundsA(this.ctx(), u, mine); await A.mortalWoundsA(this.ctx(), tgt, theirs); await this.flushDestroyed();
   await this.notify(`CRUSHING IMPACT: ${rolls.join(',')} → ${mine} a tu unidad, ${theirs} al enemigo.`, p); return true;
 };
 module.exports = {};
@@ -316,7 +316,7 @@ P.processRetaliation = async function (log) {
       const n = op.trig === 'wound' ? e.wounds : (e.destroyed ? 1 : 0);
       for (let i = 0; i < n; i++) {
         if (!U.alive(e.R).length) return; const r = this.dice.d6(); if (r < op.need) continue;
-        if (op.res === 'mw') { await this.notify(`${e.R.name}: tirada ${r} → sufre 1 herida mortal.`, e.R.owner); A.mortalWounds(this.ctx(), e.R, 1); }
+        if (op.res === 'mw') { await this.notify(`${e.R.name}: tirada ${r} → sufre 1 herida mortal.`, e.R.owner); await A.mortalWoundsA(this.ctx(), e.R, 1); }
         else { const ms = U.alive(e.R); const c = await this.ask('selectOwnModel', e.R.owner, { unit: e.R, models: ms, reason: 'un modelo es destruido' }, () => ms[0]); const mm = ms.includes(c) ? c : ms[0]; await this.notify(`${e.R.name}: tirada ${r} → un modelo es destruido.`, e.R.owner); mm.destroyed = true; (this.destroyedNow ||= []).push({ m: mm, byAttack: false }); }
         await this.flushDestroyed();
       }

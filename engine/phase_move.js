@@ -170,7 +170,7 @@ P.runMove = async function (u, p, type, spec, extra = {}) {
   if (ok && u.flags.moveMW && ['normal', 'advance', 'fallback'].includes(type) && U.alive(u).length) {   // Delayed-Fire Rounds
     const rolls = U.alive(u).map(() => this.dice.d6()), n = Math.min(6, rolls.filter(r => r === 1).length);
     await this.notify(`${u.name} se mueve bajo Delayed-Fire: ${rolls.join(',')} → ${n} heridas mortales.`, 1 - u.owner);
-    if (n) { require('./attack').mortalWounds(this.ctx(), u, n); await this.flushDestroyed(); }
+    if (n) { await require('./attack').mortalWoundsA(this.ctx(), u, n); await this.flushDestroyed(); }
   }
   if (ok && ['normal', 'advance', 'fallback'].includes(type)) await this.offerEmbark(u, p);
   if (ok && this.phase === 'movement' && ['normal', 'advance', 'fallback'].includes(type)) await this.offerStratagemWindow('movement.afterOwnMove', p, { unit: u, active: p, ownMove: type });

@@ -19,13 +19,13 @@ P.flushDestroyed = async function () {
       const dd = m.noDeadlyDemise ? undefined : (m.mods.deadlyDemise ?? m.deadlyDemise);
       if (m.mods.failSafe) {
         if (dd !== undefined && dd !== null) { const pick = await this.ask('failSafeChoice', m.unit.owner, { model: m }, () => 6); const r = pick === 1 ? 1 : 6; await this.notify(`${m.unit.name}: Fail-Safe Detonator → resultado ${r}.`, m.unit.owner);
-          if (r >= this.ddThr(m)) { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) A.mortalWounds(this.ctx(), x, this.dice.expr(dd)); } }
-        else { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) { const r = this.dice.d6(); await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner); if (r >= 4) A.mortalWounds(this.ctx(), x, this.dice.expr('D3')); } }
+          if (r >= this.ddThr(m)) { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) await A.mortalWoundsA(this.ctx(), x, this.dice.expr(dd)); } }
+        else { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) { const r = this.dice.d6(); await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner); if (r >= 4) await A.mortalWoundsA(this.ctx(), x, this.dice.expr('D3')); } }
       } else
       if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : this.dice.d6(); if (r >= this.ddThr(m)) {
         await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
         const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6) || (x === m.unit && false));
-        for (const x of near) { const n = this.dice.expr(dd); A.mortalWounds(this.ctx(), x, n); } } }
+        for (const x of near) { const n = this.dice.expr(dd); await A.mortalWoundsA(this.ctx(), x, n); } } }
       await this.trigger('modelDestroyed', m);
     }
     for (const u of new Set(list.map(x => x.m.unit))) if (u && !U.alive(u).length && !u.destroyedFired && !u.destroyWindowOffered) { u.destroyWindowOffered = true; await this.offerStratagemWindow('unit.destroyed', u.owner, { unit: u, allowDead: true, active: this.active }); }   // "just after a unit is destroyed"
