@@ -1656,3 +1656,13 @@ const seen=new Set(); const orig=g.resolveEntries.bind(g); g.resolveEntries=asyn
 g.phase='shooting'; g.active=0; await g.shoot(d,'normal',{});
 if(!(seen.has(e1)&&seen.has(e2))) throw new Error('abil_gc no apunta a ambas unidades: '+seen.size);
 console.log('abil_gc ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gd: Kommandos · Taktikal Know-wotz divide 10 modelos en 2×5 con Bomb Squig / Found 'Em! repartidos
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),U=require('../unit'),{Game}=require('../index');const db=R.loadDB();
+const k=R.makeUnit(db,'KOMMANDOS',{owner:0,count:10}); const g=new Game({units:[k],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(kk,p,pl,x)=>kk==='useUnitAbility'?true:(kk==='chooseAbilityOption'?0:x())});
+k.location='setup'; UA.install(g); if(!k.flags.taktikalSplit) throw new Error('abil_gd flag no puesto');
+await g.taktikalSplit(); const us=g.units.filter(x=>x.name==='KOMMANDOS');
+if(us.length!==2||!us.every(x=>U.alive(x).length===5)) throw new Error('abil_gd división incorrecta: '+us.map(x=>U.alive(x).length));
+const f=us.map(x=>[!!x.flags.noBombSquig,!!x.flags.noFoundEm]); if(!(f[0][1]&&f[1][0])) throw new Error('abil_gd reparto de habilidades: '+JSON.stringify(f));
+console.log('abil_gd ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

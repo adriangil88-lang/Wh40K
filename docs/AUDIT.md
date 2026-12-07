@@ -878,3 +878,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote FV
 - Tidewall Droneport · Droneport: flag allEligibleTargets; en la selección de objetivos (combat.js) el arma de los drones genera una entrada por cada unidad enemiga que sea objetivo elegible (ataques completos contra cada una, sin popup de elección). Test abil_gc.
+
+## Lote FW
+- Kommandos · Taktikal Know-wotz: en Declare Battle Formations (phase_misc.taktikalSplit, tras equalSplit) una unidad de 10 modelos puede dividirse en dos de 5; popup de uso y popup para elegir cuál conserva Bomb Squig y cuál Found 'Em! (flags noBombSquig / noFoundEm, comprobados por ambas habilidades). Solo se ofrece con exactamente 10 modelos (starting strength 5 + 5). Los tokens Bomb Squig / Kommando Grot siguen siendo el recordatorio ya existente. Test abil_gd.

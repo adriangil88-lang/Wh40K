@@ -118,6 +118,16 @@ P.equalSplit = async function () {   // Old Greymanes (Grey Hunters): dividir en
     const nu = this.splitUnit(c); nu.flags.equalSplit = false; c.flags.equalSplit = false; await this.notify(`Old Greymanes: ${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos).`, c.owner); require('./unitabil').install(this, [nu]);
   }
 };
+P.taktikalSplit = async function () {   // Kommandos · Taktikal Know-wotz: dividir 10 modelos en dos unidades de 5; una con Bomb Squig y otra con Found 'Em!
+  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.taktikalSplit && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
+    const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Taktikal Know-wotz', text: 'Dividir la unidad en dos unidades de 5 modelos: una tendrá Bomb Squig y la otra Found \u2019Em!' }, () => false); if (!yes) continue;
+    const opts = ['La unidad original tendrá Bomb Squig (la nueva Found \u2019Em!)', 'La unidad original tendrá Found \u2019Em! (la nueva Bomb Squig)'];
+    const pick = await this.ask('chooseAbilityOption', c.owner, { unit: c, ability: 'Taktikal Know-wotz', options: opts }, () => 0); const k = typeof pick === 'number' ? pick : Math.max(0, opts.indexOf(pick));
+    const nu = this.splitUnit(c); c.flags.taktikalSplit = false; nu.flags.taktikalSplit = false;
+    if (k === 0) { c.flags.noFoundEm = true; nu.flags.noBombSquig = true; } else { c.flags.noBombSquig = true; nu.flags.noFoundEm = true; }
+    await this.notify(`Taktikal Know-wotz: ${c.name} se divide en dos unidades de cinco modelos; ${k === 0 ? 'la original tiene Bomb Squig y la nueva Found \u2019Em!' : 'la original tiene Found \u2019Em! y la nueva Bomb Squig'}.`, c.owner); require('./unitabil').install(this, [nu]);
+  }
+};
 // 19.01 / 24.22 / 24.34: antes de la batalla cada unidad líder/apoyo elige una unidad guardia que pueda liderar (máx. un líder y un apoyo por guardia); el apoyo debe adjuntarse.
 P.chooseAttachments = async function (decl, order) {
   decl.attach ||= [];
@@ -137,6 +147,7 @@ P.chooseAttachments = async function (decl, order) {
 P.declareFormations = async function (decl) {
   await this.combatSquadsSplit();
   await this.equalSplit();
+  await this.taktikalSplit();
   await this.letLooseTheWolves();
   await this.trigger('declareFormations', decl);
   await this.immolatorSplit(decl);
