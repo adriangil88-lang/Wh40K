@@ -1,0 +1,32 @@
+{
+ "COMMISSAR YARRICK": {
+  "Counterstrategist": "At the end of your opponent’s Movement phase, you can select one enemy unit that was set up or ended a move within 8\" of this model, and one friendly REGIMENT unit within 6\" of and visible to this model that has not made a Normal move or been targeted with the Fire Overwatch Stratagem this phase. That REGIMENT unit can then either:\nMake a Normal move of up to D6\".\nShoot at that enemy unit, but only if it is an eligible target. Until the end of the phase, each time a model in that unit makes a ranged attack, an unmodified Hit roll of 6 is required to score a hit, irrespective of the attacking weapon’s Ballistic Skill or any modifiers.\nDeclare a charge. That REGIMENT unit must end that charge move engaged with the enemy unit you selected (note that even if this charge is successful, the charging unit does not receive any Charge bonus this turn).",
+  "Decisive Command": "The next Order issued by this model can be issued to one eligible friendly unit within 12\" of this model; if this is the first Order issued by a unit from your army this Command phase, that Order affects not only that eligible unit, but every other eligible friendly unit within 6\" of that eligible unit.",
+  "Inspiring Hero (Aura)": "While a friendly ASTRA MILITARUM unit is within 6\" of this model, you can re-roll Battle-shock and Leadership tests taken for that unit."
+ },
+ "ABADDON THE DESPOILER": {
+  "Paragon of Hatred (Aura)": "While a friendly HERETIC ASTARTES unit is within 6\" (excluding DAMNED units) of this model, each time a model in that unit makes an attack, you can re-roll the Hit roll.",
+  "Mark of Chaos Ascendant (Aura)": "While a friendly HERETIC ASTARTES INFANTRY or HERETIC ASTARTES MOUNTED unit (excluding DAMNED units) is within 6\" of this model, models in that unit have a 4+ invulnerable save.",
+  "Lord of the Traitor Legions (Aura)": "While a friendly HERETIC ASTARTES unit (excluding DAMNED units) is within 6\" of this model, you can re-roll Leadership and Battle-shock tests taken for that unit."
+ },
+ "LION EL’JONSON": {
+  "Mist-wreathed Shadow Realms": "In your Command phase, if this unit is unengaged, you can use this ability. If you do:\nPlace this unit in strategic reserves.\nThis unit can make an ingress move in your next Movement phase (including in your first turn).",
+  "Martial Exemplar": "While a friendly DARK ANGELS unit is within 6\" of this unit, that unit’s melee attacks can:\nRe-roll hit rolls of 1.\nRe-roll wound rolls of 1.",
+  "No Hiding from the Watchers": "While a friendly DARK ANGELS unit is within 6\" of this unit, that unit has Feel No Pain 5+ against psychic attacks and mortal wounds."
+ },
+ "ANGRON": {
+  "The Blood God’s Favour": "Each time you make a Blessings of Khorne roll, if this model is on the battlefield, you can re-roll up to six of the D6 rolled.",
+  "Overwhelming Wrath (Aura)": "Each time an enemy unit within 6\" of this model is selected to Fall Back, that unit must take a Leadership test. If that test is failed, that unit must Remain Stationary this phase instead.",
+  "Driven by Ultimate Rage (Aura)": "While a friendly WORLD EATERS unit is within 6\" of this unit, that unit’s melee attacks can:\nRe‐roll hit rolls of 1.\nRe‐roll wound rolls of 1."
+ },
+ "FULGRIM": {
+  "Beguiling Form": "Each time a model makes an attack that targets this model, subtract 1 from the Hit roll.",
+  "Daemonic Speed": "This model has the Fights First ability.",
+  "Enthralling Hypnosis (Aura)": "While an enemy unit is within 6\" of this model, each time that unit is selected to Fall Back, it must take a Leadership test. If that test is failed, that unit must Remain Stationary this phase instead."
+ },
+ "THULIA GHULD": {
+  "Fanatical Devotion": "You can select one friendly SKITARII or THULIA GHULD unit within 6\" of this model; until the start of your next Command phase, that unit is eligible to shoot and declare a charge in a turn in which it Advanced.",
+  "Adaptive Tactics": "You can select one friendly SKITARII or THULIA GHULD unit within 6\" of this model; until the start of your next Command phase, that unit is eligible to shoot and declare a charge in a turn in which it Fell Back.",
+  "The Fires of Mars": "You can select one friendly SKITARII or THULIA GHULD unit within 6\" of this model; until the start of your next Command phase, the Conqueror Imperative and Protector Imperative are both active for that unit."
+ }
+}

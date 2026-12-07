@@ -92,14 +92,16 @@ let ABIL_OVR = {}; try { ABIL_OVR = require('./abil_overrides.json'); } catch (e
 // Habilidades de «elegir una sección»: al disparar el momento indicado el jugador (o la IA) elige una opción; queda activa hasta la próxima elección.
 // opts: [{name, ...}]; modeOn(u,abil,name) consulta la opción activa. when: 'command' (tu fase de Mando) | 'round' (inicio de ronda) | 'oppShooting' (inicio de la fase de Disparo rival)
 function pickMode(game, u, a, when, options, extra = {}) {
-  const ev = when === 'round' ? 'startOfRound' : when === 'oppShooting' ? 'startOfShooting' : 'startOfCommand';
-  game.on(ev, async (g, who) => { if (when === 'command' && who !== u.owner) return; if (when === 'oppShooting' && who === u.owner) return; if (!U.alive(u).length || u.location !== 'battlefield') return;
+  const ev = when === 'round' ? 'startOfRound' : when === 'oppShooting' ? 'startOfShooting' : when === 'oppCommand' ? 'startOfCommand' : 'startOfCommand';
+  const handler = async (g, who) => { if (when === 'command' && who !== u.owner) return; if (when === 'oppCommand' && who === u.owner) return; if (when === 'oppShooting' && who === u.owner) return; if (!U.alive(u).length || u.location !== 'battlefield') return;
+    if (extra.alsoBefore) { u.flags._pickedAt = u.flags._pickedAt || {}; const key = g.round + ':' + g.turn; if (u.flags._pickedAt[a.name] === key) return; u.flags._pickedAt[a.name] = key; }
     if (extra.cond && !extra.cond(g)) { u.flags.mode = u.flags.mode || {}; u.flags.mode[a.name] = extra.count > 1 ? [] : null; return; }
     const N = extra.count || 1, NONE = '(ninguna)'; const picks = []; let rest = options.map(o => o.name);
     for (let i = 0; i < N && rest.length; i++) { const offer = (extra.optional || N > 1) ? [...rest, NONE] : rest; const c = await g.ask('chooseAbilityOption', u.owner, { unit: u, ability: a.name, options: offer }, () => offer[0]); const pk = offer.includes(c) ? c : offer[0]; if (pk === NONE) break; picks.push(pk); rest = rest.filter(x => x !== pk); }
     u.flags.mode = u.flags.mode || {}; u.flags.mode[a.name] = N > 1 ? picks : (picks[0] || null);
     await g.notify(`${a.name}: ${u.name} tiene ${picks.length ? picks.join(' y ') : 'ninguna habilidad'}${when === 'round' ? ' hasta el inicio de la próxima ronda' : when === 'oppShooting' ? ' hasta el final de la fase' : ' hasta el inicio de tu próxima fase de Mando'}.`, u.owner);
-    for (const pk of picks) { const o = options.find(x => x.name === pk); if (o && o.onPick) await o.onPick(g); } if (extra.onAny) await extra.onAny(g, picks); });
+    for (const pk of picks) { const o = options.find(x => x.name === pk); if (o && o.onPick) await o.onPick(g); } if (extra.onAny) await extra.onAny(g, picks); };
+  game.on(ev, handler); if (extra.alsoBefore) game.on(extra.alsoBefore, async g => handler(g, u.owner));
 }
 const modeOn = (u, abil, name) => { const m = u.flags && u.flags.mode && u.flags.mode[abil]; return Array.isArray(m) ? m.includes(name) : m === name; };
 // Habilidad de líder: "while this model is leading a unit, models in that unit …" -> se aplica a la unidad anfitriona (host) mientras el líder viva y la lidere.
@@ -234,7 +236,7 @@ function installEnemyAura(game, u, s, a, m, ops) {
 }
 // Habilidades por evento: CP al destruir un CHARACTER enemigo y mejoras al terminar una carga
 const EV_CP = /^each time (?:this model|this unit) destroys an enemy CHARACTER model, you gain (\d) ?CP\.?$/i;
-const EV_REVIVE = /^the first time this model is destroyed, (?:(remove it from play without resolving its deadly demise ability\. then, )?at the end of the phase, roll one d6: |roll one d6 at the end of the phase[:.] )on an? (\d)\+, set this model back up on the battlefield,? as close as possible to where it was destroyed(?: and not within engagement range of (?:one or more|any) enemy units|,? unengaged),? (?:and )?with (?:its full|(\d+|D\d)) wounds? remaining\.?(?:.*)$/i;
+const EV_REVIVE = /^the first time this model is destroyed, (?:(remove it from play(?: without resolving its deadly demise ability)?[.,] then, )?at the end of the phase, roll one d6: |roll one d6 at the end of the phase[:.] )on an? (\d)\+, set this model back up on the battlefield,? as close as possible to where it was destroyed(?: and not within engagement range of (?:one or more|any) enemy units|,? unengaged),? (?:and )?with (?:its full|(\d+|D\d)) wounds? remaining\.?(?:.*)$/i;
 const EV_RESERVE = /^at the end of your opponent['’]s turn, if this unit (?:is not within engagement range of one or more enemy units|is unengaged|is more than (\d+)"(?: horizontally)? away from all enemy (units|models)), you can (?:use this ability\. if you do: )?(?:remove (?:this unit|it) from the battlefield and )?place (?:this unit|it) into strategic reserves\.?.*$/i;
 const EV_COVER = /^each time this model has shot, select one enemy unit hit by one or more of those attacks\. until the end of the phase, that (?:enemy )?unit cannot have the benefit of cover\.?$/i;
 const EV_MWMOVE = /^each time (?:this unit|this model) ends a (normal(?: or advance)?) move, you can select one enemy unit(?: \(excluding ([A-Za-z ]+?)(?: units?)?\))? (?:that )?it moved (?:over|across) during that move(,? then| and|\. if you do,) (roll (?:one d6 for each model in this unit|six d6)): for each (\d)\+, that (?:enemy )?unit suffers 1 mortal wound\.?$/i;
@@ -5108,6 +5110,86 @@ function installEventAbil(game, u, s, a, tn) {
       for (const w of chosen) { const nw = { name: w.name, range: parseInt(w.range, 10) || 0, A: w.A, skill: w.BS, S: w.S, AP: -Math.abs(parseInt(w.AP, 10) || 0), D: w.D, abilities: (w.abilities || []).slice(), melee: false }; m.weapons.push(nw); given.push({ m, w: nw }); }
       await g.notify(`${a.name}: ${u.name} se equipa con ${chosen.length ? chosen.map(w => w.name).join(' y ') : 'ningún poder'} hasta el final de la fase.`, u.owner); });
     game.on('endOfPhase', async () => strip()); return true; }
+  // ── Habilidades «de sección» (texto literal Wahapedia 11e): Yarrick, Abaddon, Lion El’Jonson, Angron, Fulgrim, Thulia Ghuld ──
+  { const KWs = (f, ...ks) => ks.some(k => U.unitKeywords(f).has(k)); const A = a.name;
+    const nearU = (f, r) => U.alive(u).length && u.location === 'battlefield' && U.alive(f).some(fm => U.alive(u).some(um => G0.hdist(fm, um) <= r + 1e-9));
+    const fbForce = (name, active) => { (game._fbForce ||= []).push({ src: u, name, active }); };
+    // Commissar Yarrick — Hero of Hades Hive
+    if (/^in your command phase, you can select one of the abilities in the hero of hades hive section/i.test(tn)) {
+      const CS = 'Counterstrategist', DC = 'Decisive Command', IH = 'Inspiring Hero (Aura)';
+      pickMode(game, u, a, 'command', [{ name: CS }, { name: DC }, { name: IH }], { optional: true, alsoBefore: 'beforeOrders' });
+      auraSync(game, u, { side: 'friend', range: 6, name: IH, skipSelf: false, cond: (g, f) => KWs(f, 'ASTRA MILITARUM'), when: g => modeOn(u, A, IH), ops: [{ k: 'unit.flag', flag: 'rrLeadership', val: true }] });
+      const moved = new Set(), normalMoved = new Set(), overw = new Set();
+      game.on('startOfMovement', async () => { moved.clear(); normalMoved.clear(); overw.clear(); });
+      game.on('unitMoved', async (g, mu, type) => { if (mu.owner !== u.owner) moved.add(mu); else if (type === 'normal') normalMoved.add(mu); });
+      game.on('unitSetUp', async (g, su) => { if (su.owner !== u.owner) moved.add(su); });
+      game.on('stratagemUsed', async (g, def, player, target) => { if (target && String(def.name).toUpperCase() === 'FIRE OVERWATCH') overw.add(target); });
+      game.on('endOfMovement', async (g, who) => {
+        if (who === u.owner || !modeOn(u, A, CS) || !U.alive(u).length || u.location !== 'battlefield') return;
+        const foes = [...moved].filter(e => e.location === 'battlefield' && U.alive(e).length && nearU(e, 8));
+        const mine = g.units.filter(f => f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && KWs(f, 'REGIMENT') && nearU(f, 6) && !normalMoved.has(f) && !overw.has(f) && U.alive(f).some(fm => U.alive(u).some(um => T.visible(um, fm, g.env()))));
+        if (!foes.length || !mine.length) return;
+        if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: CS, text: 'Al final de la fase de Movimiento rival: elige una unidad enemiga que se desplegó o terminó un movimiento a 8" y una unidad REGIMENT amiga a 6" y visible; esa unidad podrá mover D6", disparar a la enemiga (impactos solo con 6 sin modificar) o declarar una carga contra ella' }, () => true))) return;
+        const fe = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: CS }, () => foes[0]); const foe = foes.includes(fe) ? fe : foes[0];
+        const ff = mine.length === 1 ? mine[0] : await g.ask('selectFriendlyUnit', u.owner, { units: mine, reason: CS }, () => mine[0]); const fr = mine.includes(ff) ? ff : mine[0];
+        const types = g.shootingTypes(fr); const canCh = (() => { try { return g.canDeclareCharge(fr) && g.unitDist(fr, foe) <= 12; } catch (e) { return false; } })();
+        const opts = ['Movimiento normal de hasta D6"']; if (types.length) opts.push('Disparar (impacta solo con 6 sin modificar)'); if (canCh) opts.push('Declarar una carga'); 
+        const c = await g.ask('chooseAbilityOption', u.owner, { unit: fr, ability: CS, options: opts }, () => opts[opts.length - 1]); const pk = opts.includes(c) ? c : opts[0];
+        if (pk === opts[0]) { const d = g.dice.expr('D6'); await g.notify(`${CS}: ${fr.name} hace un movimiento normal de hasta ${d}".`, u.owner); try { await g.runMove(fr, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } }
+        else if (/^Disparar/.test(pk)) { const ty = await g.ask('selectShootingType', u.owner, { unit: fr, types }, () => types[0]); fr.flags.hitOnly6 = true; try { await g.shoot(fr, types.includes(ty) ? ty : types[0], { onlyTarget: foe }); } finally { delete fr.flags.hitOnly6; } }
+        else { fr.flags.chargeEngageOne = [foe]; try { await g.resolveCharge(fr, u.owner, { onlyTargets: [foe], noBonus: true }); } finally { delete fr.flags.chargeEngageOne; } } });
+      return true; }
+    // Abaddon the Despoiler — The Warmaster
+    if (/^in your command phase, select one warmaster ability/i.test(tn)) {
+      const PH = 'Paragon of Hatred (Aura)', MC = 'Mark of Chaos Ascendant (Aura)', LT = 'Lord of the Traitor Legions (Aura)';
+      const HA = f => KWs(f, 'HERETIC ASTARTES') && !KWs(f, 'DAMNED');
+      pickMode(game, u, a, 'command', [{ name: PH }, { name: MC }, { name: LT }]);
+      auraSync(game, u, { side: 'friend', range: 6, name: PH, skipSelf: false, cond: (g, f) => HA(f), when: g => modeOn(u, A, PH), ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all' }] });
+      auraSync(game, u, { side: 'friend', range: 6, name: MC, skipSelf: false, cond: (g, f) => HA(f) && KWs(f, 'INFANTRY', 'MOUNTED'), when: g => modeOn(u, A, MC), ops: [{ k: 'unit.inv', x: 4 }] });
+      auraSync(game, u, { side: 'friend', range: 6, name: LT, skipSelf: false, cond: (g, f) => HA(f), when: g => modeOn(u, A, LT), ops: [{ k: 'unit.flag', flag: 'rrLeadership', val: true }] });
+      return true; }
+    // Lion El’Jonson — Primarch of the First Legion
+    if (/^at the start of your command phase, you can select up to two of the abilities in the primarch of the first legion section/i.test(tn)) {
+      const MS = 'Mist-wreathed Shadow Realms', ME = 'Martial Exemplar', NH = 'No Hiding from the Watchers';
+      const DA = f => KWs(f, 'DARK ANGELS');
+      pickMode(game, u, a, 'command', [{ name: MS, onPick: async g => {
+          if (g.engaged(u) || u.location !== 'battlefield') return;
+          if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: MS, text: 'Colocar esta unidad en Reservas Estratégicas; podrá hacer un movimiento de Ingreso en tu próxima fase de Movimiento (también en tu primer turno)' }, () => false))) return;
+          u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; await g.notify(`${MS}: ${u.name} pasa a Reservas Estratégicas y podrá hacer un movimiento de Ingreso en tu próxima fase de Movimiento.`, u.owner); } },
+        { name: ME }, { name: NH }], { count: 2, optional: true });
+      auraSync(game, u, { side: 'friend', range: 6, name: ME, skipSelf: false, cond: (g, f) => DA(f), when: g => modeOn(u, A, ME), ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1 }] });
+      auraSync(game, u, { side: 'friend', range: 6, name: NH, skipSelf: false, cond: (g, f) => DA(f), when: g => modeOn(u, A, NH), ops: [{ k: 'unit.fnp', x: 5, vs: 'psychic' }, { k: 'unit.fnp', x: 5, vs: 'mortal' }] });
+      return true; }
+    // Angron — Wrathful Presence
+    if (/^at the start of the battle round, select one wrathful presence ability/i.test(tn)) {
+      const BG = 'The Blood God’s Favour', OW = 'Overwhelming Wrath (Aura)', DR = 'Driven by Ultimate Rage (Aura)';
+      pickMode(game, u, a, 'round', [{ name: BG }, { name: OW }, { name: DR }], { alsoBefore: 'beforeBlessingsRoll' });
+      fbForce(OW, () => modeOn(u, A, OW));
+      auraSync(game, u, { side: 'friend', range: 6, name: DR, skipSelf: false, cond: (g, f) => KWs(f, 'WORLD EATERS'), when: g => modeOn(u, A, DR), ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1 }] });
+      return true; }
+    // Fulgrim — Daemon Primarch of Slaanesh
+    if (/^at the start of your opponent['’]s command phase, select one of the abilities in the daemon primarch of slaanesh section/i.test(tn)) {
+      const BF = 'Beguiling Form', DS = 'Daemonic Speed', EH = 'Enthralling Hypnosis (Aura)';
+      pickMode(game, u, a, 'oppCommand', [{ name: BF }, { name: DS }, { name: EH }]);
+      auraSync(game, u, { side: 'friend', range: 0, name: BF, skipSelf: false, cond: (g, f) => f === u, when: g => modeOn(u, A, BF), ops: [{ k: 'def.mod', stat: 'to hit', n: -1 }] });
+      auraSync(game, u, { side: 'friend', range: 0, name: DS, skipSelf: false, cond: (g, f) => f === u, when: g => modeOn(u, A, DS), ops: [{ k: 'unit.abil', abil: 'FIGHTS FIRST' }] });
+      fbForce(EH, () => modeOn(u, A, EH));
+      return true; }
+    // Thulia Ghuld — Rod of the War Forge (Icon of War)
+    if (/^in your command phase, select one of the abilities in the icon of war section/i.test(tn)) {
+      const FD = 'Fanatical Devotion', AT = 'Adaptive Tactics', FM = 'The Fires of Mars';
+      const SK = f => KWs(f, 'SKITARII', 'THULIA GHULD') || /thulia ghuld/i.test(f.name || '');
+      let cur = null; const clear = g => { if (cur) { cur.undo.slice().reverse().forEach(fn => fn()); cur.undo = []; cur.ended = true; g.activeEffects = (g.activeEffects || []).filter(z => z !== cur); cur = null; } };
+      game.on('startOfCommand', async (g, who) => { if (who === u.owner) clear(g); });
+      const grant = (name, mk) => ({ name, onPick: async g => { clear(g);
+        const tg = g.units.filter(f => f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && SK(f) && nearU(f, 6)); if (!tg.length) return;
+        const c = await g.ask('selectFriendlyUnit', u.owner, { units: tg, reason: name }, () => tg[0]); const t = tg.includes(c) ? c : tg[0]; const ops = mk(g); if (!ops.length) return;
+        const eff = { ops: ops.map(o => ({ ...o })), target: t, player: u.owner, stratagem: name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); cur = eff; await g.notify(`${name}: ${t.name} recibe el efecto hasta el inicio de tu próxima fase de Mando.`, u.owner); } });
+      pickMode(game, u, a, 'command', [grant(FD, g => [{ k: 'unit.elig', do: 'shoot', after: 'advanced' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }]),
+        grant(AT, g => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }]),
+        grant(FM, g => g._IMP ? [].concat(g._IMP['Conqueror Imperative'], g._IMP['Protector Imperative']) : [])]);
+      return true; }
+  }
   { const tl = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
     if (/^in your shooting phase, when this unit's lifta-droppa destroys an enemy monster\/vehicle model with deadly demise, that enemy model suffers a deadly demise on a roll of 3\+, instead of a 6\.?$/i.test(tl)) { u.flags.ddLifta = true; return true; }   // Da Bigger Dey Are, Da Better Dey Drop
     if (/^at the start of your opponent's charge phase, you can select one visible enemy unit \(excluding monster and vehicle units\) within 12" of this unit\. that unit must take a battle-shock test and, until the end of the turn, subtract 1 from charge rolls made for that unit\.?$/i.test(tl)) {   // Neocapacitor Shields (The Twin Lance)
@@ -5191,7 +5273,7 @@ function installEventAbil(game, u, s, a, tn) {
     game.on('unitMoved', async g2 => { const h = u.flags.homer; if (!h) return; const G0 = require('./geom'); if (g2.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).some(mm => G0.hdist(mm, { x: h.x, y: h.y, r: 0 }) <= 1 + 1e-9))) { delete u.flags.homer; await g2.notify(`${a.name}: un enemigo terminó un movimiento a 1" o menos de la ficha; la ficha de Teleport Homer de ${u.name} se retira.`, u.owner); } });
     return true; }
   if ((m = /^each time an attack targets this model['’]s unit, if that unit contains one or more other models, until that attack is resolved, this model has a toughness characteristic of (\d)\.?$/i.exec(tn))) { for (const x of s.models) { x.mods = x.mods || {}; x.mods.supportWeapon = +m[1]; } return true; }
-  if ((m = EV_REVIVE.exec(tn))) { const noDD = !!m[1]; const th = +m[2]; const wtxt = m[3]; const wExpr = /^D\d$/i.test(wtxt) ? wtxt.toUpperCase() : null; const wn = /^\d+$/.test(wtxt) ? +wtxt : null;
+  if ((m = EV_REVIVE.exec(tn))) { const noDD = /without resolving/i.test(m[1] || ''); const th = +m[2]; const wtxt = m[3]; const wExpr = /^D\d$/i.test(wtxt) ? wtxt.toUpperCase() : null; const wn = /^\d+$/.test(wtxt) ? +wtxt : null;
     if (noDD) for (const x of s.models) { x.mods = x.mods || {}; x.mods._dd = x.mods.deadlyDemise ?? x.deadlyDemise; x.mods.deadlyDemise = null; x.deadlyDemise = null; }
     const done = new Set();
     game.on('modelDestroyed', async (g, dm) => { if (!s.models.includes(dm) || (!alwaysRev && done.has(dm))) return; done.add(dm); if (noDD && dm.mods) { dm.mods.deadlyDemise = dm.mods._dd; dm.deadlyDemise = dm.mods._dd; }

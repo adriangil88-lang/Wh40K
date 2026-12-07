@@ -564,7 +564,15 @@ function install(game) {
       const BL = [['Unbridled Bloodlust', 1, null, [{ k: 'unit.chargeMod', n: 1 }]], ['Rage-fuelled Invigoration', 2, null, [{ k: 'unit.pileDist', n: 6 }]], ['Total Carnage', 3, null, [{ k: 'fightOnDeath', roll: 4 }]],
         ['Martial Excellence', 4, 1, [{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1' }]], ['Warp Blades', 5, 2, [{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS' }]], ['Decapitating Strikes', 6, 3, [{ k: 'atk.abil', scope: 'melee', abil: 'DEVASTATING WOUNDS', cond: { kw: ['INFANTRY'] } }]]];
       game.on('startOfRound', async () => { const hold = game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && factionAb(u, 'Blessings Of Khorne')); if (!hold.length) return;
-        if (!(await game.ask('blessingsRoll', p, {}, () => true))) return; const bs = game.players[p].bloodshed || 0; game.players[p].bloodshed = 0; const extraD6 = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0); let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());   // Idol of Blessed Blood: +1D6 por modelo en el campo await game.notify(`Blessings of Khorne: tirada de ${8 + bs}D6${bs ? ` (8 + ${bs} por puntos de Bloodshed de Icon Of Khorne)` : ''} = ${dice.join(', ')}.`, p);
+        if (!(await game.ask('blessingsRoll', p, {}, () => true))) return; await game.trigger('beforeBlessingsRoll', p); const bs = game.players[p].bloodshed || 0; game.players[p].bloodshed = 0; const extraD6 = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0); let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());   // Idol of Blessed Blood: +1D6 por modelo en el campo
+        await game.notify(`Blessings of Khorne: tirada de ${dice.length}D6${bs ? ` (incluye ${bs} por puntos de Bloodshed de Icon Of Khorne)` : ''} = ${dice.join(', ')}.`, p);
+        // Angron — The Blood God’s Favour: «Each time you make a Blessings of Khorne roll, if this model is on the battlefield, you can re-roll up to six of the D6 rolled.»
+        { const an = game.units.find(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.mode && x.flags.mode['Wrathful Presence'] === 'The Blood God’s Favour');
+          if (an) { const opts = dice.map((v, i) => `Dado ${i + 1}: ${v}`);
+            const pick = await game.ask('bloodGodReroll', p, { unit: an, options: opts, dice }, () => opts.filter((o, i) => dice.filter(x => x === dice[i]).length === 1).slice(0, 6));
+            const idx = (Array.isArray(pick) ? pick : []).filter(o => opts.includes(o)).slice(0, 6).map(o => opts.indexOf(o));
+            if (idx.length) { for (const i of [...new Set(idx)]) dice[i] = game.dice.d6(); await game.notify(`The Blood God’s Favour: ${an.name} repite ${new Set(idx).size} dado(s) → ${dice.join(', ')}.`, p); } } }
+        
         const rib = game.units.filter(x => x.owner === p && x.destroyed && !U.alive(x).length && x.location !== 'embarked' && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(ab => /^reborn in blood$/i.test(String(ab.name))));   // Angron: Reborn In Blood
         if (rib.length && dice.filter(x => x === 6).length >= 3) { const an = rib[0];
           if (await game.ask('useUnitAbility', p, { unit: an, ability: 'Reborn In Blood', text: `Usa un triple 6 para que ${an.name} deje de estar destruido (8 heridas) y se coloque con Deep Strike en el paso de Refuerzos de tu próxima fase de Movimiento, en lugar de activar Blessings of Khorne` }, () => false)) {
@@ -625,6 +633,7 @@ function install(game) {
     if (allHave(game, p, 'ASTRA MILITARUM')) {
       const ALL = ['Move! Move! Move!', 'Fix Bayonets!', 'Take Aim!', 'First Rank, Fire! Second Rank, Fire!', 'Take Cover!', 'Duty and Honour!'];
       const OFF = { 'CADIAN CASTELLAN': [2, ['REGIMENT']], 'URSULA CREED': [3, ['REGIMENT']], 'LORD MARSHAL DREIR': [3, ['REGIMENT']], 'LORD SOLAR LEONTUS': [3, ['REGIMENT', 'SQUADRON', 'TITANIC']],
+        'COMMISSAR YARRICK': [2, ['REGIMENT', 'SQUADRON', 'TITANIC']], 'COMMISSAR GRAVES': [1, ['REGIMENT', 'SQUADRON']],
         'COMMISSAR': [1, ['REGIMENT'], ['Duty and Honour!', 'Fix Bayonets!']], 'DEATH RIDER COMMISSAR': [1, ['REGIMENT'], ['Duty and Honour!', 'Fix Bayonets!']],
         'CADIAN COMMAND SQUAD': [1, ['REGIMENT'], null, 24], 'CATACHAN COMMAND SQUAD': [1, ['REGIMENT'], null, 24], 'KRIEG COMMAND SQUAD': [1, ['REGIMENT'], null, 24], 'MILITARUM TEMPESTUS COMMAND SQUAD': [1, ['REGIMENT'], null, 24],
         'LEMAN RUSS COMMANDER': [2, ['SQUADRON'], null, 12], 'ROGAL DORN COMMANDER': [2, ['SQUADRON'], null, 12], "GAUNT'S GHOSTS": [2, ['REGIMENT', "GAUNT'S GHOSTS"]] };
@@ -651,16 +660,23 @@ function install(game) {
         game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); };
       const G2 = require('./geom');
       // Cada Orden: «select one eligible friendly unit within 6" of that Officer model»; origin = modelos desde los que se mide (transporte si el OFFICER va embarcado: Mobile Command Vehicle)
-      const issue = async (off, s, origin) => { const [n0, kws0, only, vox] = s.spec; const n = n0 + (ext().extraN || 0); const by = (ext().by || {})[String(off.name).toUpperCase()] || {}; const kws = kws0.concat(ext().kws || [], by.kws || []); const rng = vox || 6;
+      const issue = async (off, s, origin) => { const [n0, kws0, only, vox] = s.spec; const n = n0 + (ext().extraN || 0); const by = (ext().by || {})[String(off.name).toUpperCase()] || {}; const kws = kws0.concat(ext().kws || [], by.kws || []); let rng = vox || 6;
         for (let i = 0; i < n; i++) {
+          // Yarrick — Decisive Command: «The next Order issued by this model can be issued to one eligible friendly unit within 12" of this model; if this is the first Order issued by a unit from your army this Command phase, that Order affects not only that eligible unit, but every other eligible friendly unit within 6" of that eligible unit.»
+          const dcKey = game.round + ':' + game.turn; const dc = off.flags.mode && off.flags.mode['Hero of Hades Hive'] === 'Decisive Command' && off.flags._dcAt !== dcKey; const rng0 = rng; if (dc) rng = 12;
           const eligAll = game.units.filter(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && !t.battleShocked && kws.some(k => U.unitKeywords(t).has(k)) && U.alive(t).some(m => origin.some(om => G2.hdist(m, om) <= rng + 1e-9)));
+          rng = rng0;
           if (!eligAll.length) break;
           const opts = (only ? only.concat(by.orders || []) : ALLX()); const o = await game.ask('issueOrder', p, { officer: off, options: opts.concat(['(ninguna)']), left: n - i }, () => opts[0]); if (!OPS[o]) break;
           const elig = o === 'On My Signal' ? eligAll.filter(t => U.unitKeywords(t).has('ARMOURED SKIRMISHER')) : eligAll; if (!elig.length) break;
           const t = elig.length === 1 ? elig[0] : await game.ask('selectOrderTarget', p, { officer: off, order: o, options: elig }, () => elig[0]); const tg = elig.includes(t) ? t : elig[0];
-          clear(tg, o); giveOrder(tg, o); await game.notify(`${off.name} da la Orden «${o}» a ${tg.name} hasta el inicio de tu siguiente fase de Mando.`, p); } };
+          const first = !game._cmdOrders || game._cmdOrders.key !== dcKey || game._cmdOrders.n === 0; if (!game._cmdOrders || game._cmdOrders.key !== dcKey) game._cmdOrders = { key: dcKey, n: 0 };
+          clear(tg, o); giveOrder(tg, o); await game.notify(`${off.name} da la Orden «${o}» a ${tg.name} hasta el inicio de tu siguiente fase de Mando.`, p);
+          if (dc) { off.flags._dcAt = dcKey; if (first) for (const x of eligAllKw(kws).filter(x => x !== tg && U.alive(x).some(m => U.alive(tg).some(tm => G2.hdist(m, tm) <= 6 + 1e-9)))) { clear(x, o); giveOrder(x, o); await game.notify(`Decisive Command: ${x.name} (a 6" de ${tg.name}) también recibe la Orden «${o}».`, p); } }
+          game._cmdOrders.n++; } };
+      const eligAllKw = kws => game.units.filter(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && !t.battleShocked && kws.some(k => U.unitKeywords(t).has(k)));
       const onField = u => u.owner === p && u.location === 'battlefield' && U.alive(u).length;
-      game.on('startOfCommand', async (g, who) => { if (who !== p) return;
+      game.on('startOfCommand', async (g, who) => { if (who !== p) return; await game.trigger('beforeOrders', p); game._cmdOrders = { key: game.round + ':' + game.turn, n: 0 };
         for (const off of game.units.filter(onField)) { const s = specOf(off); if (!s) continue; await issue(off, s, U.alive(s.src)); }
         // Mobile Command Vehicle: «one OFFICER model embarked within this TRANSPORT can issue Orders even though it is not on the battlefield … measure distances to and from this TRANSPORT.»
         for (const tr of game.units.filter(onField)) { if (!((tr.sheet && tr.sheet.rules && tr.sheet.rules.abilities) || []).some(a => /^mobile command vehicle$/i.test(String(a.name).trim()))) continue;
@@ -689,6 +705,7 @@ function install(game) {
     if (allHave(game, p, 'ADEPTUS MECHANICUS')) {
       const IMP = { 'Protector Imperative': [{ k: 'atk.abil', scope: 'ranged', abil: 'HEAVY' }, { k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }, { k: 'def.mod', scope: 'melee', stat: 'to hit', n: -1, cond: 'blNear' }],
         'Conqueror Imperative': [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1 }, { k: 'atk.mod', scope: 'all', stat: 'ap', n: 1, cond: { blNearSelf: true } }] };
+      game._IMP = IMP;
       game.on('startOfRound', async () => { const us = game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && factionAb(u, 'Doctrina Imperatives')); if (!us.length) return;
         const c = await game.ask('selectImperative', p, { options: Object.keys(IMP).concat(['(ninguno)']), reason: 'Doctrina Imperatives' }, () => 'Protector Imperative'); if (!IMP[c]) return;
         for (const u of us) { const eff = { ops: IMP[c].map(o => ({ ...o })), target: u, player: p, stratagem: 'Doctrina Imperatives – ' + c, undo: [], duration: 'round', turn: game.turn, round: game.round }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); }

@@ -51,6 +51,11 @@ function install(game) {
       const r = U.leadershipRoll(u, game.dice); await game.notify(`${typeof e.flags.transfixingGaze === 'string' ? e.flags.transfixingGaze : 'Transfixing Gaze'}: ${u.name} hace una tirada de Liderazgo para retirarse → ${r.roll} ${r.success ? 'superada' : 'fallada: deberá Remain Stationary'}.`, p);
       if (!r.success) return 'stationary';
     }
+    // Habilidades de «obligar a permanecer inmóvil» (Overwhelming Wrath de Angron, Enthralling Hypnosis de Fulgrim): test de Liderazgo al ser elegida para Fall Back.
+    for (const f of (game._fbForce || [])) { const e = f.src; if (e.owner === p || e.location !== 'battlefield' || !U.alive(e).length || !f.active()) continue;
+      if (!U.alive(e).some(m => U.alive(u).some(um => G0.hdist(m, um) <= 6 + 1e-9))) continue;
+      const r = U.leadershipRoll(u, game.dice); await game.notify(`${f.name}: ${u.name} hace una tirada de Liderazgo al ser elegida para retirarse → ${r.roll} ${r.success ? 'superada' : 'fallada: deberá Remain Stationary esta fase'}.`, p);
+      if (!r.success) return 'stationary'; }
     return null;
   };
   const used = game._psyUsed = new Map(); const army = game._psyArmy = new Set();

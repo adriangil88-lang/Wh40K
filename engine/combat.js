@@ -135,6 +135,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
     if (o.kind === 'snap') { let cf = 0; const cfa = ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).find(a => /hits are scored on unmodified hit rolls of 5\+, or on unmodified hit rolls of 4\+ instead if this unit is within 6" of one or more friendly platoon units/i.test(String(a.text || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ')));
       if (cfa) cf = this.units.some(f => f !== u && f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && (f.keywords || []).includes('PLATOON') && this.unitDist(u, f) <= 6) ? 4 : 5;
       atk.minHit = Math.min(u.flags.snapMinHit || 6, cf || 6); atk.noRerollHit = true; atk.snapNoCrit = true; }   // 15.09: esos impactos no son críticos
+    if (u.flags.hitOnly6) atk.minHit = 6;   // Counterstrategist (Yarrick): solo impacta una tirada de impacto sin modificar de 6
     if (abil.PSYCHIC) { const ign = await this.ask('psychicIgnore', u.owner, { weapon: w }, () => true); if (ign) { hitMod = Math.max(0, hitMod); if (skill > skNum(w.skill)) skill = skNum(w.skill); } }
   } else if (abil.LANCE && this.tf(u).charged && !this.tf(u).noChargeBonus) atk.woundMod = 1;                                          // 24.21
   if (abil.LANCE && !melee && this.tf(u).charged) atk.woundMod = 1;

@@ -69,6 +69,7 @@ const ASKS = {
   selectOrderTarget:    { type: 'one', from: 'options', title: 'VOICE OF COMMAND: elige la unidad que recibe la Orden' },
   shadowInTheWarp:      { type: 'yesno', title: 'SHADOW IN THE WARP: ¿liberas la Sombra en el Warp (una vez por batalla)?' },
   selectGateUnit:       { type: 'one', from: 'options', optional: true, title: 'GATE OF INFINITY: elige una unidad para pasar a Strategic Reserves' },
+  bloodGodReroll:       { type: 'many', from: 'options', optional: true, title: 'THE BLOOD GOD’S FAVOUR: elige hasta seis dados de la tirada de Blessings para repetir' },
   blessingsRoll:        { type: 'yesno', title: 'BLESSINGS OF KHORNE: ¿haces la tirada de Blessings (8D6)?' },
   selectBlessing:       { type: 'one', from: 'options', optional: true, title: 'BLESSINGS OF KHORNE: elige una Blessing a activar con los dados' },
   darkPact:             { type: 'yesno', title: 'DARK PACT: ¿haces un Dark Pact con esta unidad?' },
