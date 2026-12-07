@@ -3525,6 +3525,54 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your movement phase, you can select a number of friendly orks units equal to or less than the current battle round number\. those units are riled up until the start of your next turn\. place one makari token next to the unit, removing it after this ability is used\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          const riled = [];
+          game.on("startOfMovement", async (g, who) => {
+            if (used || g.active !== u.owner || who !== void 0 && who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            let opts = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("ORKS") && !f.flags.riledUp);
+            if (!opts.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `Hasta ${g.round} unidades ORKS quedan riled up hasta el inicio de tu pr\xF3ximo turno (ficha Makari, un solo uso)` }, () => true)) return;
+            used = true;
+            const got = [];
+            for (let k = 0; k < g.round && opts.length; k++) {
+              if (k > 0 && !await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "\xBFElegir otra unidad ORKS?" }, () => false)) break;
+              const c = opts.length === 1 ? opts[0] : await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name }, () => opts[0]);
+              const t = opts.includes(c) ? c : opts[0];
+              opts = opts.filter((x) => x !== t);
+              t.flags.riledUp = true;
+              riled.push(t);
+              got.push(t.name);
+            }
+            await g.notify(`${a.name}: quedan riled up hasta el inicio de tu pr\xF3ximo turno: ${got.join(", ")}.`, u.owner);
+          });
+          game.on("startOfTurn", async (g, who) => {
+            if (g.active !== u.owner) return;
+            if (!used) return;
+            for (const f of riled.splice(0)) f.flags.riledUp = false;
+          });
+          return true;
+        }
+        if (/^after this unit has shot, you can select one enemy unit hit by those attacks\. until the end of the phase, each time an agents of the imperium or imperium infantry battleline model from your army makes an attack that targets that enemy unit, you can re-roll the hit roll\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length);
+            if (!hit.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Elegir una unidad enemiga impactada: tus modelos AGENTS OF THE IMPERIUM / IMPERIUM INFANTRY BATTLELINE repiten la tirada de impactar contra ella hasta fin de fase" }, () => true)) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            for (const f of g.units) {
+              if (f.owner !== u.owner || f.location !== "battlefield" || !U.alive(f).length) continue;
+              const kw = U.unitKeywords(f);
+              if (!(kw.has("AGENTS OF THE IMPERIUM") || kw.has("IMPERIUM") && kw.has("INFANTRY") && kw.has("BATTLELINE"))) continue;
+              const eff = { ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g2, att, model, tgt) => tgt === t } }], target: f, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+              (g.activeEffects ||= []).push(eff);
+              E2.applyOps(g, eff);
+            }
+            await g.notify(`${a.name}: tus unidades AGENTS OF THE IMPERIUM / IMPERIUM INFANTRY BATTLELINE repiten la tirada de impactar contra ${t.name} hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

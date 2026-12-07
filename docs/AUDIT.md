@@ -458,3 +458,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CF (habilidades 'timing')
 - Tox-cycler (Inquisitor Kroyle): tras disparar, si se impactó con el Jindarii tox-cycler, +2 Fuerza y +2 Daño (tope 6) hasta fin de batalla, solo para ese arma de los modelos de la fuente. Limitación: hitWeps se registra por unidad, no por modelo, así que «this model scored a hit» se aproxima por nombre de arma.
 - Test abil_cf; suite limpia.
+
+## Lote CG (habilidades 'timing')
+- Makari, Hoist Dat Banner! (Ghazghkull): al inicio de la fase de movimiento, hasta N unidades ORKS (N = ronda de batalla) quedan riled up hasta el inicio del siguiente turno; ficha Makari = un solo uso por batalla; selección con popups.
+- On My Signal, Fire! (Inquisitor Kroyle): tras disparar, una unidad enemiga impactada; unidades AGENTS OF THE IMPERIUM / IMPERIUM INFANTRY BATTLELINE del ejército repiten la tirada de impactar contra ella hasta fin de fase.
+- Test abil_cg (Makari con efecto verificado; On My Signal solo instalación, efecto sin test directo).

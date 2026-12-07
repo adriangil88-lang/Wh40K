@@ -660,3 +660,13 @@ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Tox-cycler')))throw new 
 g.active=0;u.flags.hitWeps=new Map();await g.trigger('afterShooting',u);if((g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin impacto no debe activarse');
 u.flags.hitWeps=new Map([[{},new Set(['Jindarii tox-cycler'])]]);await g.trigger('afterShooting',u);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin efecto');
 console.log('abil_cf ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cg: Makari Hoist Dat Banner, On My Signal Fire
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const gh=R.makeUnit(db,find('GHAZGHKULL THRAKA','Makari, Hoist Dat Banner!'),{owner:0}),by=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:0}),kr=R.makeUnit(db,find('INQUISITOR KROYLE','On My Signal, Fire!'),{owner:1}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:0});
+const g=new Game({units:[gh,by,kr,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?(pl.text||'').startsWith('¿')?false:true:d();[gh,by,kr,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});
+kr.owner=1;UA.install(g);
+for(const ab of ['Makari','On My Signal'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cg no instalada '+ab);
+g.active=0;g.round=1;await g.trigger('startOfMovement',0);if(!(gh.flags.riledUp||by.flags.riledUp))throw new Error('abil_cg Makari sin efecto');
+g.active=0;g.turn=g.turn+1;await g.trigger('startOfTurn',0);if(gh.flags.riledUp||by.flags.riledUp)throw new Error('abil_cg riled no se limpia');
+console.log('abil_cg ok');})().catch(e=>{console.error(e);process.exit(1)});
