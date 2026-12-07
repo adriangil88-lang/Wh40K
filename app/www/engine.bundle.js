@@ -3064,6 +3064,49 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^at the start of any phase, you can select one friendly battle-shocked adeptus astartes unit within 6" of this model\. that unit is no longer battle-shocked\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const G9 = require_geom();
+          for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            const cands = g.units.filter((f) => f.owner === u.owner && f.battleShocked && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("ADEPTUS ASTARTES") && U.alive(f).some((fm) => U.alive(u).some((um) => G9.hdist(fm, um) <= 6 + 1e-9)));
+            if (!cands.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Una unidad ADEPTUS ASTARTES en battle-shock a 6" deja de estarlo' }, () => true)) return;
+            const c = cands.length === 1 ? cands[0] : await g.ask("selectFriendlyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
+            const t = cands.includes(c) ? c : cands[0];
+            t.battleShocked = false;
+            await g.notify(`${a.name}: ${t.name} deja de estar en battle-shock.`, u.owner);
+          });
+          return true;
+        }
+        {
+          const pb = /^in your shooting phase, when this unit has shot, select one enemy infantry unit hit by (.+?) attacks\. that enemy unit makes a battle-shock roll\.?$/i.exec(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim()), sf = /^in your shooting phase, when this unit has shot, you can select one enemy unit hit by those attacks\. that enemy unit makes a battle-shock roll, with -1 to that battle-shock roll if that enemy unit is a psyker unit\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim());
+          if (pb || sf) {
+            const wn = pb ? pb[1].toLowerCase() : null;
+            game.on("afterShooting", async (g, su) => {
+              if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+              const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length && (!pb || U.unitKeywords(t2).has("INFANTRY")) && (!wn || [...u.flags.hitWeps && u.flags.hitWeps.get(t2) || []].some((x) => String(x).toLowerCase() === wn)));
+              if (!hit.length) return;
+              if (sf && !await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Elegir una unidad enemiga alcanzada: hace una tirada de battle-shock (-1 si es PSYKER)" }, () => true)) return;
+              const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+              const t = hit.includes(c) ? c : hit[0];
+              const mod = sf && U.unitKeywords(t).has("PSYKER") ? -1 : 0;
+              await g.notify(`${a.name}: ${t.name} debe hacer un test de Battle-shock${mod ? " con -1" : ""}.`, u.owner);
+              const r = U.battleShockRoll(t, g.dice, mod);
+              await g.notify(`${t.name}: test de Battle-shock ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, u.owner);
+              if (!r.success) {
+                t.battleShocked = true;
+                await g.trigger("battleShockFailed", t);
+              }
+            });
+            return true;
+          }
+        }
+        if (/^in your shooting phase, if this unit made an ingress move this turn, this unit's ranged attacks can re-roll hit rolls\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const eff = { ops: [{ k: "atk.rr", what: "hit", v: "all", scope: "ranged", cond: { fn: (g2, att) => att === u && !!(g2.tf(u).ingressDone || g2.tf(u).movedKind === "ingress") } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

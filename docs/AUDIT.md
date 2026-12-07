@@ -400,3 +400,11 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Aetherstride (Daemon Prince of Tzeentch con alas): en tu fase de Movimiento, al colocarse con Deep Strike puede elegir (popup) colocarse a más de 6" horizontal de los enemigos (misma ruta que Meteoric Descent: awayDist 6 en ingressMove), no puede declarar carga ese turno (noCharge) y su arma Dark Blessing tiene [SUSTAINED HITS D3] hasta el final del turno.
 - Corrección de patrón: el texto original dice "If it does:" (no "if you do").
 - Test abil_bu: el evento beforeIngress deja awayDist 6 y noCharge, y crea el efecto Sustained Hits D3; no ejecuta la colocación real en el mapa. Suite completa sin fallos.
+
+## Lote BV (habilidades 'timing')
+- Spiritual Leader (Chaplain): al inicio de cualquier fase (Mando/Movimiento/Disparo/Carga/Combate) una unidad ADEPTUS ASTARTES en battle-shock a 6" deja de estarlo (popup de uso y de selección).
+- Punishing Bombardment (Whirlwind): tras disparar, una unidad enemiga INFANTRY alcanzada por el arma indicada hace test de battle-shock.
+- Sanctified Flames (Witchseeker Squad): tras disparar, puedes elegir una unidad enemiga alcanzada; hace test de battle-shock con -1 si es PSYKER.
+- Strike from the Skies (Venatari with Kinetic Destroyers): si la unidad hizo un movimiento de ingress este turno, sus ataques a distancia pueden repetir las tiradas de impacto.
+- Nuevo script /tmp/sweep_t.js lista las habilidades por motivo de salto (129 'timing', 298 'unparsed' antes de este lote).
+- Test abil_bv: instalación de las cuatro y efecto real de Spiritual Leader; los demás no ejecutan combate. Suite completa sin fallos.

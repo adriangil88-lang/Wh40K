@@ -558,3 +558,13 @@ const opts={};g.active=0;g.phase='movement';await g.trigger('beforeIngress',u,0,
 if(opts.awayDist!==6||!opts.noCharge)throw new Error('abil_bu opts '+JSON.stringify(opts));
 if(!(g.activeEffects||[]).some(e=>e.ops[0].abil==='SUSTAINED HITS D3'))throw new Error('abil_bu sin efecto');
 console.log('abil_bu ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bv: Spiritual Leader, Punishing Bombardment, Sanctified Flames, Strike from the Skies
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+for(const [n,ab] of [['CHAPLAIN','Spiritual Leader'],['WHIRLWIND','Punishing Bombardment'],['WITCHSEEKER SQUAD','Sanctified Flames'],['VENATARI WITH KINETIC DESTROYERS','Strike from the Skies']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bv no instalada '+ab);}
+// Spiritual Leader: efecto real
+const ch=R.makeUnit(db,find('CHAPLAIN','Spiritual Leader'),{owner:0}),al=R.makeUnit(db,list.find(x=>x.name==='INTERCESSORS'||x.name==='INTERCESSOR SQUAD')||list.find(x=>(x.faction_keywords||[]).includes('ADEPTUS ASTARTES')&&x.name!=='CHAPLAIN'),{owner:0});
+const g=new Game({units:[ch,al],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ch.location=al.location='battlefield';ch.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});al.models.forEach(m=>{m.x=14;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!require('../unit').unitKeywords(al).has('ADEPTUS ASTARTES')){al.keywords.push('ADEPTUS ASTARTES');}
+al.battleShocked=true;await g.trigger('startOfShooting',0);if(al.battleShocked)throw new Error('abil_bv Spiritual Leader no quita battle-shock');
+console.log('abil_bv ok');})().catch(e=>{console.error(e);process.exit(1)});
