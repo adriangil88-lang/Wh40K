@@ -540,6 +540,7 @@ function install(game) {
         'KNIGHT DEFENDER': { name: 'Defender’s Duty', ops: [{ k: 'def.dmg', n: -1 }] },
         'KNIGHT ERRANT': { name: 'Errant’s Duty', ops: [{ k: 'unit.advReroll' }, { k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }] },
         'KNIGHT GALLANT': { name: 'Gallant’s Duty', ops: [{ k: 'unit.flag', flag: 'rrCharge' }, { k: 'atk.rr', scope: 'melee', what: 'hit', v: 'all' }] },
+        'KNIGHT PRECEPTOR': { name: 'Mentor', ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (g2, att, model, tgt) => !!tgt && g2.units.some(x => x.owner === att.owner && String(x.name).toUpperCase() === 'KNIGHT PRECEPTOR' && U.alive(x).length && x.quarry === tgt) } }] },   // Mentor (Bondsman): repetir herir contra la presa del Preceptor
         'KNIGHT PALADIN': { name: 'Paladin’s Duty', ops: [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: 'melee', abil: 'LANCE' }] },
         'KNIGHT WARDEN': { name: 'Warden’s Duty', ops: [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }, { k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER' }] },
         'QUESTORIS KNIGHT MAGAERA': { name: 'Magaera’s Duty', ops: [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { closest: 999 } }, { k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { closest: 999 } }] },

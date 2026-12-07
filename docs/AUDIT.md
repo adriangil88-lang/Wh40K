@@ -601,3 +601,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DI (habilidades 'unparsed')
 - unitabil.js: Flame-wreathed (Heldrake: tras Normal move, elige enemigo sobrevolado, sin Benefit of Cover hasta fin de turno; con popup opcional y aviso) y Thundercharge (+2 A en melé si el modelo lleva thundershock spear y bellatus reaper chainsword; se evalúa al instalar).
 - Test abil_di (Thundercharge sin/con armas; Flame instalada). Limitaciones: Thundercharge no se reevalúa si cambia el equipo después de la instalación; sin test del flujo de movimiento de Flame-wreathed. Lethal Ichor sigue pendiente (requiere contar ataques asignados por unidad atacante).
+
+## Lote DJ
+- armyrules.js (Bondsman de Imperial Knights): añadido Mentor (KNIGHT PRECEPTOR): el ARMIGER afectado repite la tirada de herir contra la presa (`quarry`) del Preceptor.
+- Aclaración: las habilidades «(Bondsman)» de cada ficha figuran como «unparsed» en el barrido de unitabil.js porque se resuelven en armyrules.js (tabla BD: Acheron, Atrapos, Castigator, Lancer, Crusader, Defender, Errant, Gallant, Paladin, Warden, Magaera, Styrix y ahora Preceptor). No son un fallo.
+- Test abil_dj: DÉBIL (solo comprueba la presencia de la entrada en el código); falta test de combate con selección de Bondsman.

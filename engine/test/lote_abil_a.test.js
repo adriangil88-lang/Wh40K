@@ -917,3 +917,6 @@ const d1=R.makeUnit(db,list.find(x=>x.name==='KNIGHT DESTRIER'),{owner:0});let g
 const d2=R.makeUnit(db,list.find(x=>x.name==='KNIGHT DESTRIER'),{owner:0});d2.models[0].weapons.push({name:'Thundershock spear',A:'3',range:'Melee'},{name:'Bellatus reaper chainsword',A:'5',range:'Melee'});g=mkG([d2]);UA.install(g);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Thundercharge'))throw new Error('abil_di Thundercharge con armas sin efecto');
 const hd=R.makeUnit(db,list.find(x=>x.name==='HELDRAKE'&&(x.rules.abilities||[]).some(a=>/Flame/.test(a.name))),{owner:0});g=mkG([hd]);UA.install(g);if(!g.unitAbilReport.installed.some(x=>/Flame-wreathed/.test(x[1])))throw new Error('abil_di Flame no instalada');
 console.log('abil_di ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dj: Mentor (Bondsman) del Preceptor: entrada en la tabla de Bondsman con condición de presa
+(async()=>{const src=require('fs').readFileSync(__dirname+'/../armyrules.js','utf8');if(!/'KNIGHT PRECEPTOR': \{ name: 'Mentor'/.test(src)||!/x\.quarry === tgt/.test(src))throw new Error('abil_dj sin Mentor');
+console.log('abil_dj ok');})().catch(e=>{console.error(e);process.exit(1)});
