@@ -913,3 +913,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GD — 'timing'
 - Chaos Rhino · Sorcerous Support: tras disparar elige una unidad enemiga impactada; hasta fin de fase las unidades amigas desembarcadas de ese transporte este turno suman +1 impactar y +1 herir en ataques psíquicos (arma PSYCHIC) contra ella. Test abil_gm (condiciones: objetivo correcto, solo psíquico).
 - Kairos Fateweaver · One Head Looks Back: regex acepta «the use of the stratagem» (variante Legiones Daemonica / Scintillating Legions); registra cpTaxes (+1PC, una vez por turno, a 12"). Test abil_gn.
+
+## Lote GE — 'timing'
+- Painboy · Catch Dat Red Bit: ficha Grot Orderly (una vez por batalla, popup): en la fase de Mando, tras Crude Surgery, cura D3 heridas adicionales. Test abil_go.
+- Decisiones: Azrael · Watcher in the Dark queda pendiente (el texto no fija duración del FNP 4+ contra heridas mortales); Dragon Knights · Agile Reach (objetivos cuerpo a cuerpo desde modelos no enganchados) y Hearthkyn · Luck Has… (control de objetivo persistente) requieren cambios en el motor y siguen en timing.

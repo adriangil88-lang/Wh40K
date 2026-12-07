@@ -1775,3 +1775,13 @@ for(const d of dsl.filter(x=>x.name==='KAIROS FATEWEAVER')){ const k=R.makeUnit(
   const g=new Game({units:[k,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(kk,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
   if(!(g.cpTaxes||[]).some(t=>t.unit===k&&t.n===1&&t.oncePerTurn)) throw new Error('abil_gn sin impuesto de PC en variante '+d.rules.abilities.find(a=>/One Head/.test(a.name)).text.slice(0,80)); }
 console.log('abil_gn ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_go: Painboy · Catch Dat Red Bit: Crude Surgery cura 3 y, una sola vez por batalla, D3 adicionales
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const pb=R.makeUnit(db,'PAINBOY',{owner:0}); const g=new Game({units:[pb],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+const m=pb.models[0]; m.prof={...m.prof,W:10}; const W=10;
+g.dice.d3=()=>2; m.wounds=1; g.phase='command'; g.active=0; await g.trigger('startOfCommand',0);
+if(m.wounds!==1+3+2) throw new Error('abil_go heridas tras mando 1: '+m.wounds+' (esperado 6)');
+await g.trigger('startOfCommand',0); if(m.wounds!==Math.min(W,6+3)) throw new Error('abil_go segunda vez no debe sumar D3: '+m.wounds);
+console.log('abil_go ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
