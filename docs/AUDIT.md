@@ -776,3 +776,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EX — Targeting Coordinates (Praetor)
 - Motor: `u.flags.indirectNoPenaltyFn(w)` (combat.js) permite anular la penalización de Indirect Fire por arma. Praetor: con una Orden activa, el Praetor launcher (ambos perfiles) ignora la penalización al impacto por objetivo no visible. Test `abil_ex` con disparo real (minHit ≥4 sin Orden; 0 con Orden).
 - Pendiente de este tramo: Hero of Lion's Gate (Valerian: cambiar a 6 una tirada de impacto/herida/salvación; requiere popup por tirada y es posiblemente una vez por batalla — texto fuente sin límite explícito, revisar FAQ), Master of Ka'tahs (Shield-Captain: estado «readied», sin mecánica en el motor), Independent Operatives (Cadian Recon: duración de Órdenes hasta nueva Orden/battle-shock; revisar detrules.js).
+
+## Lote EY — Gravitational Field (Tesseract Ark), Lanced Obliteration (Scorpion)
+- Gravitational Field: `flags.chargePenalty = 2` (phase_fight toma el máximo entre objetivos → no acumulativo). Lanced Obliteration: `flags.ddLanced`; `ddThr` baja el umbral de Deadly Demise a 4+ si el modelo lo destruyó el «twin Scorpion pulsar» de esa unidad. Test `abil_ey` (flag + ddThr real; arma/unidad distinta no cambia).
+- Limitación: el -2 de carga se comprueba por el flag; la resta efectiva ya la cubre el mecanismo de chargePenalty de phase_fight.js.

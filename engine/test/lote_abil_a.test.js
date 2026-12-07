@@ -1356,3 +1356,13 @@ const m0=await run(false),m1=await run(true);
 if(!m0.length||!m0.every(x=>x>=4))throw new Error('abil_ex sin orden debe penalizar '+JSON.stringify(m0));
 if(!m1.length||!m1.every(x=>x===0))throw new Error('abil_ex con orden sin penalización '+JSON.stringify(m1));
 console.log('abil_ex ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ey: Gravitational Field (Tesseract Ark: -2 a la carga contra él) y Lanced Obliteration (Scorpion: Deadly Demise con 4+ si lo destruye el twin Scorpion pulsar)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const ta=R.makeUnit(db,'TESSERACT ARK',{owner:0}),sc=R.makeUnit(db,'SCORPION',{owner:0}),tgt=R.makeUnit(db,'LAND RAIDER',{owner:1});
+const g=new Game({units:[ta,sc,tgt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[ta,sc,tgt].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*8;m.y=10+j*.5;m.onBattlefield=true;});});UA.install(g);
+if(ta.flags.chargePenalty!==2)throw new Error('abil_ey chargePenalty '+ta.flags.chargePenalty);
+const m=tgt.models[0];m.killedByAtk={wName:'Twin Scorpion pulsar',attackerUnit:sc};if(g.ddThr(m)!==4)throw new Error('abil_ey ddThr pulsar '+g.ddThr(m));
+m.killedByAtk={wName:'Heavy bolter',attackerUnit:sc};if(g.ddThr(m)!==6)throw new Error('abil_ey ddThr otra arma '+g.ddThr(m));
+m.killedByAtk={wName:'Twin Scorpion pulsar',attackerUnit:ta};if(g.ddThr(m)!==6)throw new Error('abil_ey ddThr otra unidad '+g.ddThr(m));
+console.log('abil_ey ok');})().catch(e=>{console.error(e);process.exit(1)});
