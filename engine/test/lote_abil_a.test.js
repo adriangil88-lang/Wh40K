@@ -1366,3 +1366,12 @@ const m=tgt.models[0];m.killedByAtk={wName:'Twin Scorpion pulsar',attackerUnit:s
 m.killedByAtk={wName:'Heavy bolter',attackerUnit:sc};if(g.ddThr(m)!==6)throw new Error('abil_ey ddThr otra arma '+g.ddThr(m));
 m.killedByAtk={wName:'Twin Scorpion pulsar',attackerUnit:ta};if(g.ddThr(m)!==6)throw new Error('abil_ey ddThr otra unidad '+g.ddThr(m));
 console.log('abil_ey ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ez: capacidades de transporte (Ynnari Raider: lista por nombre; Manta: categorías con límite de Heridas) registradas y aplicadas por canEmbark
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=n=>R.makeUnit(db,n,{owner:0});const rd=mk('YNNARI RAIDER'),mt=mk('MANTA');const g=new Game({units:[rd,mt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[rd,mt].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=5+i*10;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [u,re] of [[rd,/transport capacity of 11/],[mt,/transport capacity of all/]])if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_ez no registrada '+u.name);
+const chk=(n,t,exp)=>{const cu=mk(n);cu.location='battlefield';cu.models.forEach((m,j)=>{m.x=t.models[0].x;m.y=t.models[0].y;m.onBattlefield=true;});g.units.push(cu);const ok=g.canEmbark(cu,t);g.units.pop();if(ok!==exp)throw new Error(`abil_ez ${n} en ${t.name}: ${ok}`);};
+chk('YNNARI WYCHES',rd,true);chk('INTERCESSOR SQUAD',rd,false);
+chk('STRIKE TEAM',mt,true);chk('HAMMERHEAD GUNSHIP',mt,true);chk('BROADSIDE BATTLESUITS',mt,true);chk('RIPTIDE BATTLESUIT',mt,false);chk('INTERCESSOR SQUAD',mt,false);
+console.log('abil_ez ok');})().catch(e=>{console.error(e);process.exit(1)});

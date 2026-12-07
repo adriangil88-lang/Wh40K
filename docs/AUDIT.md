@@ -780,3 +780,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EY — Gravitational Field (Tesseract Ark), Lanced Obliteration (Scorpion)
 - Gravitational Field: `flags.chargePenalty = 2` (phase_fight toma el máximo entre objetivos → no acumulativo). Lanced Obliteration: `flags.ddLanced`; `ddThr` baja el umbral de Deadly Demise a 4+ si el modelo lo destruyó el «twin Scorpion pulsar» de esa unidad. Test `abil_ey` (flag + ddThr real; arma/unidad distinta no cambia).
 - Limitación: el -2 de carga se comprueba por el flag; la resta efectiva ya la cubre el mecanismo de chargePenalty de phase_fight.js.
+
+## Lote EZ — Capacidades de transporte («This model has a transport capacity of …»)
+- ~102 entradas del barrido (83 nombres de unidad, 122 datasheets) eran el texto de capacidad de transporte, que ya interpreta `roster.parseCapacity` (u.capacity: n + allow) y aplica `canEmbark` (phase_adv.js); solo faltaba registrarlas en unitabil.js. Verificado: las 122 datasheets afectadas obtienen `u.capacity.n > 0`. Test `abil_ez` (Ynnari Raider: lista por nombre; Manta: Strike Team/Hammerhead/Broadside sí, Riptide W14 e Intercessors no).
+- Limitación: los límites de categoría del Manta (máx. 4 vehículos / 8 battlesuits dentro de la capacidad total) no se contabilizan por separado; solo el filtro de tipo y Heridas por unidad.
+- Tras este lote 'unparsed' queda en 70 (el resto son fichas de Unaligned/fortificaciones con secciones, Orders, Bondsman-like, Pain tokens, etc.).
