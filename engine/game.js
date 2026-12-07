@@ -19,7 +19,7 @@ class Game {
   ctx() { const g = this; return { dice: this.dice, game: this, ask: (k, p, pl, d) => this.ask(k, p, pl, d), notify: m => this.notify(m), get destroyedNow() { return g.destroyedNow; }, set destroyedNow(v) { g.destroyedNow = v; }, reroll: (kind, player, payload) => this.rerollOffer(kind, player, payload), precisionGroups: (order, atk) => this.precisionGroups(order, atk) }; }
   async ask(kind, player, payload, def) { const r = await this.askFn(kind, player, payload, def); return r === undefined ? def() : r; }
   async notify(msg, player) { this.log.push(msg); return this.notifyFn(msg, player); }
-  env() { return { scenario: this.scenario, allModels: this.units.filter(u => u.location === 'battlefield').flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1 } }; }
+  env() { return { scenario: this.scenario, allModels: this.units.filter(u => u.location === 'battlefield').flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } }; }
   on(name, fn) { (this.hooks[name] ||= []).push(fn); }
   async trigger(name, ...args) { for (const f of this.hooks[name] || []) await f(this, ...args); }
   mine(p) { return this.units.filter(u => u.owner === p && U.alive(u).length); }

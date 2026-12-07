@@ -923,3 +923,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote GG — 'timing'
 - Helbrute · Frenzy (2.ª variante, una vez por turno y unidad): tras resolver el enemigo sus ataques de lucha contra esta unidad, popup; si se usa, vuelve a ser elegible (fought=false) y fija mustFightNext + fightsFirstUntil (mismo mecanismo que Counter-offensive) para que sea la siguiente en luchar. Exige que siga enganchada. Test abil_gq.
+
+## Lote GH — 'timing' (cambio de motor)
+- Lieutenant with Combi-weapon · Priority Target Identified: en tu fase de Mando eliges (popup) un elemento de terreno visible (algún vértice/centroide sin bloqueo de LOS); queda identificado hasta fin de turno (game.identifiedTerrain). Motor: game.env().turnInfo.identified + terrain.idBonus → +3" de rango de detección a unidades enemigas del identificador dentro del área. Test abil_gr (visibilidad real de infantería oculta a 16,8" antes/después/al caducar). Nota: «terrain feature» se modela como área de terreno del escenario.
+- Nota de test: lote_abil_a.test.js reemplaza T.unitVisible globalmente en la línea ~742; los tests posteriores usan T.visible.

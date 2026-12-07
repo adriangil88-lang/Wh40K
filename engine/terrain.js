@@ -66,6 +66,8 @@ const isHidden = (m, sc, turnInfo) => {
   const f = m.unit.flags; return !(f.rangedAttackedTurn === turnInfo.turn || f.rangedAttackedTurn === turnInfo.prevTurn); // 13.09
 };
 const detection = m => m.mods.detectionRange ?? 15;
+// Priority Target Identified: +3" de rango de detección a unidades enemigas dentro de un elemento de terreno identificado (game.identifiedTerrain → env.turnInfo.identified)
+const idBonus = (B, env) => { const it = env && env.turnInfo && env.turnInfo.identified; return it && B.unit && B.unit.owner !== it.owner && it.areas.some(ar => inArea(B, ar)) ? 3 : 0; };
 // 13.11.01 Gone to ground: oculto + no totalmente visible por terreno denso intermedio (+ sin ataques a distancia, ya incluido en isHidden) → −3" al detection range
 function goneToGround(A, B, sc) {
   const nonDense = new Set(); for (const ar of sc.areas) for (const f of ar.features) if (f.category !== 'dense') nonDense.add(f.id);
@@ -76,7 +78,7 @@ function goneToGround(A, B, sc) {
 function visible(A, B, env) {
   const sc = env.scenario;
   if (B.unit && U.unitHas(B.unit, 'LONE OPERATIVE') && !(B.unit.attached) && !(B.unit.flags && B.unit.flags.noLoneOp)) { const d = B.unit.loneRange ?? 12; if (G.hdist(A, B) > d) return false; }
-  if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B) - (goneToGround(A, B, sc) ? 3 : 0)) return false; // 13.09 / 13.11.01
+  if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B) + idBonus(B, env) - (goneToGround(A, B, sc) ? 3 : 0)) return false; // 13.09 / 13.11.01
   const rays = clearRays(A, B, sc, env.allModels); if (!rays.length) return false;
   return rays.some(([p, q]) => !crossesObscuring(p, q, sc, A, B)); // 13.10
 }

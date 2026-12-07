@@ -1810,3 +1810,17 @@ g.pf(hb).fought=true; await g.trigger('targetsSelected',en,[hb],{kind:'fight'},[
 if(g.pf(hb).fought!==false||g.mustFightNext!==hb) throw new Error('abil_gq no reactivó a luchar');
 g.mustFightNext=null; g.pf(hb).fought=true; await g.trigger('targetsSelected',en,[hb],{kind:'fight'},[]); await g.trigger('afterFight',en); if(g.mustFightNext===hb) throw new Error('abil_gq se usó dos veces en el turno');
 console.log('abil_gq ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gr: Lieutenant with Combi-weapon · Priority Target Identified (+3" detección a unidades enemigas dentro del terreno identificado)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),T=require('../terrain'),{Game}=require('../index');const db=R.loadDB();
+const lt=R.makeUnit(db,'LIEUTENANT WITH COMBI-WEAPON',{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const area={id:'a1',name:'Ruinas',polys:[[[20,20],[45,20],[45,40],[20,40]]],features:[{id:'f1',category:'light',poly:[[20,20],[45,20],[45,40],[20,40]]}]};
+const g=new Game({units:[lt,en],scenario:{areas:[area],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield');
+lt.models.forEach(m=>{m.x=18;m.y=30;}); en.models.forEach((m,i)=>{m.x=36.2;m.y=30+i*0.3;m.keywords=['INFANTRY'];}); UA.install(g);
+const before=T.visible(lt.models[0],en.models[0],g.env()); if(before) throw new Error('abil_gr el enemigo oculto ya era visible a 16.5" sin identificar (test mal planteado)');
+g.phase='command'; g.active=0; g.turn=1; await g.trigger('startOfCommand',0);
+if(!g.identifiedTerrain||g.identifiedTerrain.areas[0]!==area) throw new Error('abil_gr terreno no identificado');
+if(!T.visible(lt.models[0],en.models[0],g.env())) throw new Error('abil_gr tras identificar debería ser visible (+3")');
+g.turn=2; if(T.visible(lt.models[0],en.models[0],g.env())) throw new Error('abil_gr la identificación no caduca al final del turno');
+console.log('abil_gr ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
