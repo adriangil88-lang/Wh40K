@@ -3721,6 +3721,29 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, when this unit has shot, select one enemy unit hit by those attacks\. that unit makes a battle-shock roll, with -1 to that battle-shock roll\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length);
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            await g.notify(`${a.name}: ${t.name} debe hacer un test de battle-shock con -1.`, u.owner);
+            const r = U.battleShockRoll(t, g.dice, -1);
+            await g.notify(`${a.name}: ${t.name} \u2192 ${r.roll} ${r.success ? "supera el test" : "falla: queda en battle-shock"}.`, u.owner);
+            if (!r.success) {
+              t.battleShocked = true;
+              await g.trigger("battleShockFailed", t);
+            }
+          });
+          return true;
+        }
+        if (/^when an enemy unit engaged with this unit is selected to make a fall-back move, that enemy unit must use the desperate escape mode\. if that enemy unit is battle-shocked, -1 from those hazard rolls\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const eff = { ops: [{ k: "unit.forceDesperate", hazMinus: true }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

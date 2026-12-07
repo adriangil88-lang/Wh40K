@@ -712,3 +712,12 @@ for(const ab of ['Panicked Quarry','Empowered by Death','Whispering Web'])if(!g.
 g.active=0;l.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',l);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Whispering Web'))throw new Error('abil_cl Web sin efecto');
 q.flags.hitUnits=new Set([t]);let r=0;g.trigger&&await g.trigger('afterShooting',q);
 console.log('abil_cl ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cm: Rokkit Barrage, Cornered Prey
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const tb=R.makeUnit(db,find('TANKBUSTAS','Rokkit Barrage'),{owner:0}),c=R.makeUnit(db,find('CLANBLADE','Cornered Prey'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[tb,c,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[tb,c,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Rokkit Barrage','Cornered Prey'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cm no instalada '+ab);
+if(!c.flags.forceDesperateOnEnemies||!c.flags.hazardMinusShocked)throw new Error('abil_cm Cornered Prey sin flags');
+g.active=0;tb.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',tb);
+console.log('abil_cm ok');})().catch(e=>{console.error(e);process.exit(1)});

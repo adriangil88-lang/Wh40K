@@ -488,3 +488,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Empowered by Death (Ynnari Succubus): inicio de Fight, si la unidad está bajo Starting Strength, Fights First hasta fin de fase.
 - Whispering Web (Lhykhis): tras disparar, contra la unidad impactada los AELDARI del ejército hacen Critical Hit con 5+ sin modificar hasta fin de turno (solo unidades presentes en ese momento).
 - Test abil_cl: instalación + efecto de Whispering Web; Panicked Quarry y Empowered by Death solo instalación (sin test de efecto).
+
+## Lote CM (habilidades 'timing')
+- Rokkit Barrage (Tankbustas): tras disparar, enemigo impactado hace test de battle-shock con -1.
+- Cornered Prey (Clanblade): reutiliza la mecánica existente unit.forceDesperate (enemigos trabados deben usar desperate escape; -1 a hazard si están en battle-shock).
+- Test abil_cm (instalación y flags de Cornered Prey; Rokkit Barrage sin test de efecto).
