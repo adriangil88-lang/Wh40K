@@ -1072,3 +1072,14 @@ il.location='battlefield';at.location='battlefield';il.models.forEach(m=>{m.x=40
 const far=g.targetError(at,at.models[0],gun,il,{kind:'normal'});if(!far||!/12/.test(far))throw new Error('abil_dx lejos: '+far);
 il.models.forEach(m=>{m.x=18;});const near=g.targetError(at,at.models[0],gun,il,{kind:'normal'});if(near&&/12/.test(near))throw new Error('abil_dx cerca: '+near);
 console.log('abil_dx ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dy: Truesilver Aegis (FNP 6+ vs mortales para GREY KNIGHTS wholly within 6" del Rhino)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const rh=R.makeUnit(db,list.find(x=>x.name==='RHINO'&&(x.rules.abilities||[]).some(a=>/Truesilver/.test(a.name))),{owner:0});
+const gk=R.makeUnit(db,list.find(x=>x.name==='STRIKE SQUAD'&&(x.faction_keywords||[]).some(k=>/grey knights/i.test(k))),{owner:0});
+const us=[rh,gk];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach(x=>{x.location='battlefield';});rh.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});gk.models.forEach((m,j)=>{m.x=14;m.y=10+j*0.01;m.onBattlefield=true;});
+UA.install(g);await g.trigger('startOfBattle');
+const has=()=>(g.activeEffects||[]).some(e=>e.target===gk&&e.ops.some(o=>o.k==='unit.fnp'&&o.vs==='mortal'&&o.x===6));
+if(!has())throw new Error('abil_dy no FNP dentro de 6"');
+gk.models[0].x=30;await g.trigger('unitMoved',gk);if(has())throw new Error('abil_dy FNP persiste fuera de 6"');
+console.log('abil_dy ok');})().catch(e=>{console.error(e);process.exit(1)});

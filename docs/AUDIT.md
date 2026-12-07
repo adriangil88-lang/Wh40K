@@ -666,3 +666,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DX (habilidades 'unparsed')
 - unitabil.js: Hunter Unseen (Illic Nightspear): efecto `def.rangeLimit` 12" (ya aplicado en `targetError` de combat.js) sobre la unidad que contiene al modelo.
 - Test abil_dx (targetError a 30" bloquea con mensaje de 12"; a 8" permite). Limitación: si el modelo se une a otra unidad como líder, se usa `ledBy` solo cuando la unidad anfitriona difiere de la propia; no se probó la fusión real.
+
+## Lote DY (habilidades 'unparsed')
+- unitabil.js: Truesilver Aegis (Rhino): aura dinámica (`dynAura` con nuevo parámetro `whollyFn`) que da FNP 6+ contra heridas mortales a unidades GREY KNIGHTS amigas totalmente a ≤6" del Rhino (todos sus modelos).
+- Test abil_dy (efecto se activa dentro de 6" y se retira al alejarse). Limitación: se recalcula solo en eventos de movimiento/ronda/destrucción; no se verificó la tirada FNP real contra mortales en combate.

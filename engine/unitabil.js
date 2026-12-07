@@ -2135,8 +2135,8 @@ function installEventAbil(game, u, s, a, tn) {
     { const t19 = t12.replace(/\s*[®@]\s*$/, '').replace(/”/g, '"').replace(/\[\s+/g, '[').replace(/\s+\]/g, ']').replace(/the\[/g, 'the ['); let y;
       const srcOn2 = () => u.location === 'battlefield' && s.models.some(x => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
       const nearSrc = (f, d) => U.alive(f).some(fm => s.models.some(sm => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));
-      const dynAura = (ownerSel, kwf, d, ops, extra) => { const cur = new Map();
-        const refresh = g => { for (const f of g.units) { const want = ownerSel(f) && f !== u && f.location === 'battlefield' && U.alive(f).length && kwf(f) && srcOn2() && nearSrc(f, d) && (!extra || extra()); const c = cur.get(f);
+      const dynAura = (ownerSel, kwf, d, ops, extra, whollyFn) => { const cur = new Map();
+        const refresh = g => { for (const f of g.units) { const want = ownerSel(f) && f !== u && f.location === 'battlefield' && U.alive(f).length && kwf(f) && srcOn2() && nearSrc(f, d) && (!extra || extra()) && (!whollyFn || whollyFn(f)); const c = cur.get(f);
           if (want && !c) { const eff = { ops: ops.map(o => ({ ...o })), target: f, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); cur.set(f, eff); }
           else if (!want && c) { c.undo.slice().reverse().forEach(fn => fn()); c.undo = []; c.ended = true; g.activeEffects = (g.activeEffects || []).filter(z => z !== c); cur.delete(f); } } };
         for (const ev of ['startOfBattle', 'startOfRound', 'startOfCommand', 'endOfCommand', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'chargeMoveEnded']) game.on(ev, async g => { try { refresh(g); } catch (e) { /* sin estado */ } }); return true; };
@@ -2154,6 +2154,10 @@ function installEventAbil(game, u, s, a, tn) {
           if (want && !has) { has = true; if (!u.keywords.includes('SYNAPSE')) { u.keywords.push('SYNAPSE'); u._neuroSyn = true; } }
           else if (!want && has) { has = false; if (u._neuroSyn) { u.keywords = u.keywords.filter(k => k !== 'SYNAPSE'); u._neuroSyn = false; } } };
         for (const ev of ['startOfBattle', 'startOfRound', 'startOfCommand', 'endOfCommand', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'chargeMoveEnded']) game.on(ev, async () => { try { refresh(); } catch (e) { /* sin estado */ } }); return true; }
+      { let mw; if ((mw = /^while a friendly ([a-z' -]+?) unit is wholly within (\d+)" of this unit, models in that unit have the feel no pain (\d)\+ ability against mortal wounds\.?$/i.exec(t19.replace(/[’‘]/g, "'")))) {   // Truesilver Aegis (Rhino)
+        const kw = mw[1].toUpperCase(), d = +mw[2], x = +mw[3], whol = new Map();
+        const wh = f => U.alive(f).every(fm => s.models.some(sm => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));
+        return dynAura(f => f.owner === u.owner, f => U.unitKeywords(f).has(kw), d, [{ k: 'unit.fnp', x, vs: 'mortal' }], null, wh); } }
       { let m8; if ((m8 = /^while a friendly ([a-z' -]+?) unit is within (\d+)["”] of this model, that unit can re-roll battle-shock rolls\.?$/i.exec(t19))) { const kw = m8[1].toUpperCase(); return dynAura(f => f.owner === u.owner, f => U.unitKeywords(f).has(kw), +m8[2], [{ k: 'unit.flag', flag: 'rrLeadership' }]); } }   // Hero of the Imperium
       { let m7; if ((m7 = /^friendly ([a-z' -]+?) units within (\d+)["”] of this model can re-roll leadership rolls\.?$/i.exec(t19))) { const kw = m7[1].toUpperCase(); return dynAura(f => f.owner === u.owner, f => U.unitKeywords(f).has(kw), +m7[2], [{ k: 'unit.flag', flag: 'rrLeadership' }]); } }   // Aura Of Fervour
       if (/^each time a (?:pink horror or )?blue horror model in this unit is destroyed, after the attacking unit has finished making its attacks, if this unit is not destroyed, roll one d6 for that model\. on a 4\+,/i.test(t19)) {
