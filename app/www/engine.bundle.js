@@ -3889,6 +3889,26 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, after this model has shot, if one or more of those attacks made with its earthshaker cannon scored a hit against an infantry unit, until the end of your opponent['’]s next turn, that infantry unit is shaken\. while a unit is shaken, subtract 2["”] from its move characteristic and subtract 2 from advance and charge rolls made for it\.?$/i.test(tn.replace(/\s+/g, " "))) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || !U.alive(u).length || g.phase !== "shooting" || g.active !== u.owner) return;
+            const hit = [...u.flags.hitUnits || []].filter((t) => t.owner !== u.owner && U.alive(t).length && U.unitHas(t, "INFANTRY") && [...u.flags.hitWeps && u.flags.hitWeps.get(t) || []].some((n) => /earthshaker cannon/i.test(n)));
+            if (!hit.length) return;
+            for (const t of hit) {
+              if (t.flags.shaken) continue;
+              t.flags.shaken = true;
+              t.flags.advBonus = (t.flags.advBonus || 0) - 2;
+              const eff = { ops: [{ k: "unit.moveBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }], target: t, player: u.owner, stratagem: a.name, undo: [() => {
+                t.flags.shaken = false;
+                t.flags.advBonus = (t.flags.advBonus || 0) + 2;
+              }], duration: "endOppTurn", turn: g.turn, phase: g.phase, round: g.round };
+              (g.activeEffects ||= []).push(eff);
+              E2.applyOps(g, eff);
+              await g.notify(`${a.name}: ${t.name} queda shaken (\u22122" Move, \u22122 a Advance y Charge) hasta el final del pr\xF3ximo turno rival.`, u.owner);
+            }
+          });
+          return true;
+        }
         {
           const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
           if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {

@@ -182,3 +182,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ### Habilidades lote Y
 - Support Vehicle (TROJAN SUPPORT VEHICLE): en tu fase de Mando se elige un VEHICLE ASTRA MILITARUM a ≤3"; recupera hasta D3 heridas y repite tiradas de impacto de 1 hasta tu próxima fase de Mando; cada unidad solo una vez por fase de Mando. Test abil_y (cura + efecto). Limitaciones: se elige la unidad (no el modelo) y no se modela la exclusión mutua con Omnissiah's Blessing del Regimental Enginseer.
 - Revisión: Remorseless Barrage ya tenía coincidencias previas en unitabil.js; Earthshaker Rounds («shaken») y Desiccation Conduit (Contagion Range) siguen pendientes.
+
+### Habilidades lote Z
+- Earthshaker Rounds (EARTHSHAKER CARRIAGE BATTERY): tras disparar, una unidad INFANTRY alcanzada con el earthshaker cannon queda «shaken» hasta el final del próximo turno rival: −2" a Move, −2 a tiradas de Advance y de carga (flags.shaken, moveBonus, advBonus, chargeMod; se deshace al expirar con duración endOppTurn). No se apila sobre una unidad ya shaken. Test abil_z comprueba los tres modificadores; no prueba la expiración.

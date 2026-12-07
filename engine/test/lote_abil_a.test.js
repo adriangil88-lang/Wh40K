@@ -178,3 +178,11 @@ const g=new Game({units:[tj,lr],scenario:{areas:[],objectives:[],board:{w:60,h:4
 [tj,lr].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
 lr.models[0].wounds=lr.models[0].prof.W-5;const w0=lr.models[0].wounds;const n0=(g.activeEffects||[]).length;await g.trigger('startOfCommand',0);
 assert(lr.models[0].wounds>w0,'Support Vehicle: cura al vehículo');assert((g.activeEffects||[]).length>n0,'Support Vehicle: efecto re-roll de 1');console.log('abil_y ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote Z: Earthshaker Rounds (shaken)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const es=R.makeUnit(db,'EARTHSHAKER CARRIAGE BATTERY',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[es,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[es,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*20+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.active=0;es.flags.hitUnits=new Set([en]);es.flags.hitWeps=new Map([[en,new Set(['Earthshaker cannon'])]]);
+await g.trigger('afterShooting',es,'shoot');
+assert(en.flags.shaken===true&&(en.flags.moveBonus||0)===-2&&(en.flags.advBonus||0)===-2&&(en.flags.chargeMod||0)===-2,'Earthshaker: shaken aplicado (-2 Move/Advance/Charge)');console.log('abil_z ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
