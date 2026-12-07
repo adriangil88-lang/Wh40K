@@ -1019,3 +1019,7 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 ## Lote GX — Estratagemas (cola larga, 3)
 - Not One Backwards Step: OC ×2 (`unit.stat mul`) + flag `mustRemainStationary` que reduce `eligibleMoveTypes` a «stationary». Test añadido.
 - Cola restante: dependen de mecánicas aún sin modelar (Hallowed Ground, tokens/pledges, suppressed/auspex, focus of hatred, Contract, etc.).
+
+## Lote GY — Estratagemas (cola larga, 4)
+- Virtue Of Courage (ARMIGER +1 al impacto contra la unidad elegida, fase) y Reclaim Our Honour! (ADEPTUS ASTARTES +1 al impacto, toda la batalla) vía `state` + `def.atk`.
+- Pendientes que requieren modelado: IGNORES COVER contra una unidad marcada (Servo Designators, Scornful Analysis; hay `tgt._icf`), Hallowed Ground, suppressed/auspex, focus of hatred, Contract, tokens/pledges.
