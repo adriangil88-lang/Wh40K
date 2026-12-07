@@ -865,3 +865,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Ciaphas Cain · Trapped by Excuses: flag noRedeploy; las habilidades de redespliegue lo ignoran a él y al transporte donde va embarcado.
 - Shield-Captain · Master of Ka'tahs: registrada; el efecto (readied una vez por ronda) ya lo da armyrules (Martial Ka'tah).
 - Test abil_fz comprueba instalación y flag, no el flujo completo de redespliegue.
+
+## Lote FS
+- Cato Sicarius · Captain of the Honour Guard: si el ejército incluye a MARNEUS CALGAR, su rol pasa a SUPPORT (la unión usa sheet.role). Limitación: la validación de muster antes de partida aún usa el rol original. Test abil_ga.

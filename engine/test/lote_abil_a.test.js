@@ -1625,3 +1625,12 @@ UA.install(g); if(!cc.flags.noRedeploy) throw new Error('abil_fz Trapped by Excu
 const ah=R.makeUnit(db,'AHRIMAN',{owner:0}); const g2=new Game({units:[ah],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
 UA.install(g2); if(!(g2.unitAbilReport.installed||[]).some(x=>/Scryer/.test(JSON.stringify(x)))) throw new Error('abil_fz Scryer no instalada');
 console.log('abil_fz ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_ga: Cato Sicarius pasa a rol Support si el ejército incluye a Marneus Calgar
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const mk=(withM)=>{const us=[R.makeUnit(db,'CATO SICARIUS',{owner:0})]; if(withM) us.push(R.makeUnit(db,'MARNEUS CALGAR',{owner:0})); const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()}); UA.install(g); return us[0];};
+const a=mk(true), b=mk(false);
+if(!/SUPPORT/i.test(a.sheet.role||'')) throw new Error('abil_ga Cato no es Support con Calgar: '+a.sheet.role);
+if(/SUPPORT/i.test(b.sheet.role||'')) throw new Error('abil_ga Cato es Support sin Calgar');
+console.log('abil_ga ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
