@@ -3982,6 +3982,25 @@ ${rows.join("\n")}`, player);
           game.on("unitSelectedToFight", run);
           return true;
         }
+        if (/^(?:[•\-]\s*)?this unit['’]s ranged attacks that target the closest eligible target can re-roll hit rolls\.? ?(?:[•\-]\s*)?when this unit declares a charge, you can use this part of this ability\. ?if you do:? ?(?:[•\-]\s*)?this unit can re-roll that charge roll\.? ?(?:[•\-]\s*)?this unit must end that charge move engaged with the closest charge target\.?$/i.test(tn.replace(/\s+/g, " "))) {
+          const eff0 = { ops: [{ k: "atk.rr", scope: "ranged", what: "hit", v: "all", cond: { closest: 9999 } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn, source: "datasheet" };
+          (game.activeEffects ||= []).push(eff0);
+          E2.applyOps(game, eff0);
+          game.on("beforeChargeRoll", async (g, cu, p) => {
+            if (cu !== u || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: a.text }, () => false)) return;
+            u.flags.rrCharge = true;
+            u.flags.chargeMustClosest = true;
+            await g.notify(`${a.name}: ${u.name} puede repetir la tirada de carga y debe terminar enganchada con el objetivo de carga m\xE1s cercano.`, u.owner);
+          });
+          game.on("endOfPhase", async () => {
+            if (u.flags.chargeMustClosest) {
+              u.flags.chargeMustClosest = false;
+              u.flags.rrCharge = false;
+            }
+          });
+          return true;
+        }
         {
           const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
           if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {
@@ -44800,6 +44819,10 @@ Change first paragraph to:
           },
           after: () => {
             const eng = U.enemiesEngagedWith(u, all);
+            if (u.flags.chargeMustClosest && targets.length) {
+              const cl = targets.slice().sort((x, y) => this.unitDist(u, x) - this.unitDist(u, y))[0];
+              if (!eng.includes(cl)) return "La unidad debe terminar la carga enganchada con el objetivo de carga m\xE1s cercano";
+            }
             if (!targets.every((t) => eng.includes(t))) return "La unidad debe quedar enganchada con todos los objetivos de carga";
             if (eng.some((e) => !targets.includes(e))) return "La unidad no puede quedar enganchada con unidades que no son objetivo de carga";
             if (u.flags.chargeEngageOne && !u.flags.chargeEngageOne.some((e) => eng.includes(e))) return "Debe terminar la carga enganchada con una de las unidades enemigas indicadas";

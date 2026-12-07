@@ -206,3 +206,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AG
 - Demi-company Commander (LIEUTENANT): cuando un CAPTAIN amigo usa Strategic Acumen, el LIEUTENANT puede usar esta habilidad (popup) y la doctrina elegida queda activa para su unidad hasta el inicio de tu próxima fase de Mando. Mecánica nueva: Strategic Acumen emite el evento `doctrineSelected` (unidad, doctrina, nombre de habilidad). Test abil_ag (copia la doctrina; no la copia si quien la usa no es CAPTAIN). Solo cubre Strategic Acumen (no Masterful Tactician ni otras fuentes de doctrina).
+
+### Habilidades lote AH
+- Bloody Fury (CHAOS TERMINATORS): parte 1 permanente: ataques a distancia contra el objetivo más cercano elegible repiten tiradas de impacto (atk.rr con cond.closest). Parte 2: al declarar carga (evento beforeChargeRoll) se puede usar (popup, por defecto no): repite la tirada de carga (flags.rrCharge) y el movimiento de carga debe terminar enganchado con el objetivo de carga más cercano (nueva comprobación en phase_fight.resolveCharge, flags.chargeMustClosest; se limpia al fin de fase). Test abil_ah (instalación y flags); la comprobación del objetivo más cercano en un movimiento de carga real no tiene test dedicado.

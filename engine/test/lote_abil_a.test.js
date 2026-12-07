@@ -241,3 +241,10 @@ const n0=(g.activeEffects||[]).length;await g.trigger('doctrineSelected',cap,'de
 const ef=(g.activeEffects||[]).slice(n0).find(e=>e.target===lt&&e.stratagem==='Combat Doctrines');
 assert(ef&&lt.flags.doctrines&&lt.flags.doctrines[0]==='devastator','Demi-company Commander: el LIEUTENANT recibe la doctrina del CAPTAIN');
 const n1=(g.activeEffects||[]).length;await g.trigger('doctrineSelected',lt,'tactical','Strategic Acumen');assert((g.activeEffects||[]).length===n1,'no se activa si el que usa Strategic Acumen no es CAPTAIN');console.log('abil_ag ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AH: Bloody Fury (Chaos Terminators)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'CHAOS TERMINATORS',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert((g.activeEffects||[]).some(e=>e.stratagem==='Bloody Fury'&&e.ops[0].what==='hit'&&e.ops[0].cond.closest),'Bloody Fury: re-roll de impactos a distancia contra el objetivo más cercano');
+await g.trigger('beforeChargeRoll',u,0);assert(u.flags.rrCharge&&u.flags.chargeMustClosest,'Bloody Fury: re-roll de carga y objetivo más cercano obligatorio');
+await g.trigger('endOfPhase');assert(!u.flags.chargeMustClosest,'se limpia al final de la fase');console.log('abil_ah ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

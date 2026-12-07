@@ -989,6 +989,13 @@ function installEventAbil(game, u, s, a, tn) {
       const cond = { fn: (gg, at, md, tg, w) => s.models.includes(md) && !!(w && W9.has(w, 'PSYCHIC').length) };
       const eff = { ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); };
     game.on('unitSelectedToShoot', run); game.on('unitSelectedToFight', run); return true; }
+  if (/^(?:[•\-]\s*)?this unit['’]s ranged attacks that target the closest eligible target can re-roll hit rolls\.? ?(?:[•\-]\s*)?when this unit declares a charge, you can use this part of this ability\. ?if you do:? ?(?:[•\-]\s*)?this unit can re-roll that charge roll\.? ?(?:[•\-]\s*)?this unit must end that charge move engaged with the closest charge target\.?$/i.test(tn.replace(/\s+/g, ' '))) {   // Bloody Fury
+    const eff0 = { ops: [{ k: 'atk.rr', scope: 'ranged', what: 'hit', v: 'all', cond: { closest: 9999 } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' }; (game.activeEffects ||= []).push(eff0); E.applyOps(game, eff0);
+    game.on('beforeChargeRoll', async (g, cu, p) => { if (cu !== u || !U.alive(u).length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: a.text }, () => false))) return;
+      u.flags.rrCharge = true; u.flags.chargeMustClosest = true; await g.notify(`${a.name}: ${u.name} puede repetir la tirada de carga y debe terminar enganchada con el objetivo de carga más cercano.`, u.owner); });
+    game.on('endOfPhase', async () => { if (u.flags.chargeMustClosest) { u.flags.chargeMustClosest = false; u.flags.rrCharge = false; } });
+    return true; }
   { const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, ' ');
     if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {   // Mount Up!
       game.on('endOfMovement', async (g, who) => { if (who === u.owner || !U.alive(u).length || u.location !== 'battlefield' || (u.embarked || []).length) return;

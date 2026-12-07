@@ -67,6 +67,7 @@ P.resolveCharge = async function (u, p, o = {}) {
     while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, targets), after = nearestTarget(m, targets); if (!(after < before - 1e-9) && !(after <= 1e-9 && before <= 1e-9 && false)) return 'Cada modelo debe terminar más cerca de uno o más objetivos de carga'; } return null; },
     after: () => {
       const eng = U.enemiesEngagedWith(u, all);
+      if (u.flags.chargeMustClosest && targets.length) { const cl = targets.slice().sort((x, y) => this.unitDist(u, x) - this.unitDist(u, y))[0]; if (!eng.includes(cl)) return 'La unidad debe terminar la carga enganchada con el objetivo de carga más cercano'; }   // Bloody Fury
       if (!targets.every(t => eng.includes(t))) return 'La unidad debe quedar enganchada con todos los objetivos de carga';
       if (eng.some(e => !targets.includes(e))) return 'La unidad no puede quedar enganchada con unidades que no son objetivo de carga';
       if (u.flags.chargeEngageOne && !u.flags.chargeEngageOne.some(e => eng.includes(e))) return 'Debe terminar la carga enganchada con una de las unidades enemigas indicadas';
