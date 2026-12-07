@@ -138,6 +138,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     if (a.snapNoCrit && res.result === 'crit') res = { result: 'hit' };                 // 15.09 snap shooting: los impactos no son críticos
     if (res.result === 'fail') continue;
     out.hits++;
+    if (a.psychic && a.attModel && ctx.game && target.flags) (target.flags.psyHits ||= []).push({ k: ctx.game.turn + ':' + ctx.game.phase, model: a.attModel, unit: a.attackerUnit || a.attModel.unit });   // Ensorcelled Destruction/Annihilation: unidad alcanzada por ataques psíquicos esta fase
     if (res.result === 'crit' && !a.autoHit && a.precisionOnCritHit) a.precision = true;   // «on a Critical Hit, that attack has the [PRECISION] ability»
     if (res.result === 'crit' && !a.autoHit) {
       if (a.sustained) for (let k = 0, nS = a.sustained === 'D3' ? dice.d3() : a.sustained; k < nS; k++) { out.hits++; woundsPending.push({ a, crit: false }); }

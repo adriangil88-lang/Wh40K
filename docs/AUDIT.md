@@ -821,3 +821,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FH
 - Forwards, for Blood! (Master of Executions): la unidad liderada repite Advance (advReroll) y la tirada D6 del Blood Surge move (surgeReroll → popup rerollSurge en el handler de Blood Surge). Test abil_fm comprueba la concesión de flags al adjuntar (no la tirada completa del surge). Nota: attachUnits(guardaespaldas, líder,'leader').
 - Meet Any Challenge (Chaos Rhino): en el movimiento rival, cuando un enemigo es colocado o termina Normal/Advance/Fall Back a ≤8", las unidades embarcadas pueden desembarcar (popup por unidad + disembarkMove). Test abil_fn.
+
+## Lote FI
+- Ensorcelled Annihilation / Ensorcelled Destruction (Chaos Predator): nuevo registro `flags.psyHits` (attack.js al impactar un ataque [PSYCHIC]; armyrules.js para el ritual Doombolt). Annihilation: repetir impactar y daño contra MONSTER/VEHICLE alcanzado; Destruction: +1 Fuerza y +1 AP contra el resto. Solo cuenta si el atacante psíquico es una unidad propia THOUSAND SONS PSYKER y en la misma fase. Test abil_fo.
+- Limitación: otros rituales/habilidades psíquicas que causan heridas mortales sin ataque (aparte de Doombolt) no registran psyHits.

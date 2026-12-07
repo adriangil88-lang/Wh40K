@@ -475,7 +475,7 @@ function install(game) {
           const spec = { maxFor: () => d, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? 'Tras mover, la unidad debe estar sin enganchar' : null };
           await game.runMove(u, p, 'normal', spec, {}); game.tf(u).noCharge = true; } },
         "Doombolt": { wc: 7, ok: m => foes(m).some(e => loneOk(m, e)), run: async (m, res) => { const t = await pickT(foes(m).filter(e => loneOk(m, e)), 'Doombolt'); if (!t) return;
-          const n = res >= 11 ? game.dice.expr('D3') + 3 : game.dice.expr('D3'); await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p); A2.mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } },
+          const n = res >= 11 ? game.dice.expr('D3') + 3 : game.dice.expr('D3'); await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p); (t.flags.psyHits ||= []).push({ k: game.turn + ':' + game.phase, model: m, unit: m.unit }); A2.mortalWounds(game.ctx(), t, n); await game.flushDestroyed(); } },
         "Twist of Fate": { wc: 9, ok: m => foes(m).length > 0, run: async (m, res) => { const t = await pickT(foes(m), 'Twist of Fate'); if (!t) return; const n = res >= 12 ? 2 : 1;
           for (const u of game.units.filter(x => x.owner === p && own(x) && x.location !== 'gone')) push(u, [{ k: 'atk.mod', scope: 'all', stat: 'ap', n, onlySel: true }], 'Twist of Fate', { selected: t });
           await game.notify(`Twist of Fate: contra ${t.name} los ataques de tus THOUSAND SONS / SCINTILLATING LEGIONS mejoran su AP en ${n} hasta el final de la fase.`, p); } },

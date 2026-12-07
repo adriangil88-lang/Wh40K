@@ -1501,3 +1501,23 @@ UA.install(g);g.phase='movement';g.turn=1;g.round=1;g.active=1;let calls=0;g.dis
 g.tf(far).movedKind='normal';await g.trigger('unitMoved',far);if(calls)throw new Error('abil_fn desembarca con enemigo lejano');
 g.tf(near).movedKind='normal';await g.trigger('unitMoved',near);if(calls!==1)throw new Error('abil_fn no desembarca con enemigo cercano '+calls);
 console.log('abil_fn ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fo: Ensorcelled Annihilation / Destruction: efectos solo contra unidades alcanzadas esta fase por ataques psíquicos de un THOUSAND SONS PSYKER propio
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),A=require('../attack'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const pick=a=>R.makeUnit(db,dsl.find(x=>x.name===a[0]&&(x.rules.abilities||[]).some(z=>z.name===a[1])),{owner:0});
+const ann=pick(['CHAOS PREDATOR ANNIHILATOR','Ensorcelled Annihilation']),des=pick(['CHAOS PREDATOR DESTRUCTOR','Ensorcelled Destruction']),ah=R.makeUnit(db,'AHRIMAN',{owner:0}),sorc=R.makeUnit(db,'SORCERER',{owner:0}),veh=R.makeUnit(db,'LAND RAIDER',{owner:1}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),inf2=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ann,des,ah,sorc,veh,inf,inf2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*5;m.y=10+j*1.2;m.onBattlefield=true;});});UA.install(g);g.phase='shooting';g.turn=1;g.round=1;await g.trigger('startOfBattle');
+const ea=g.activeEffects.find(e=>e.stratagem==='Ensorcelled Annihilation'),ed=g.activeEffects.find(e=>e.stratagem==='Ensorcelled Destruction');if(!ea||!ed)throw new Error('abil_fo sin efectos');
+const key=g.turn+':'+g.phase;const mA=ann.models[0],mD=des.models[0];
+for(const o of ea.ops)if(E.condOk(g,o.cond,veh,mA,null,ann))throw new Error('abil_fo aplica sin ataque psíquico');
+veh.flags.psyHits=[{k:key,model:ah.models[0],unit:ah}];inf.flags.psyHits=[{k:key,model:ah.models[0],unit:ah}];inf2.flags.psyHits=[{k:key,model:sorc.models[0],unit:sorc}];
+for(const o of ea.ops)if(!E.condOk(g,o.cond,veh,mA,null,ann))throw new Error('abil_fo Annihilation no aplica al vehículo alcanzado');
+for(const o of ea.ops)if(E.condOk(g,o.cond,inf,mA,null,ann))throw new Error('abil_fo Annihilation aplica a infantería');
+for(const o of ed.ops)if(!E.condOk(g,o.cond,inf,mD,null,des))throw new Error('abil_fo Destruction no aplica a infantería alcanzada');
+for(const o of ed.ops)if(E.condOk(g,o.cond,veh,mD,null,des))throw new Error('abil_fo Destruction aplica a vehículo');
+for(const o of ed.ops)if(E.condOk(g,o.cond,inf2,mD,null,des))throw new Error('abil_fo Destruction aplica con psíquico no Thousand Sons');
+veh.flags.psyHits=[{k:'0:fight',model:ah.models[0],unit:ah}];for(const o of ea.ops)if(E.condOk(g,o.cond,veh,mA,null,ann))throw new Error('abil_fo aplica fuera de la fase');
+// attack.js registra los impactos psíquicos
+const c=g.ctx();const D=require('../dice');c.dice=new (D.Dice||D)();c.dice.force(6,6,6,6,6,6);inf.flags.psyHits=[];
+await A.resolveAttackDice(c,[{skill:2,S:8,AP:-3,D:1,melee:false,psychic:true,attModel:ah.models[0],attackerUnit:ah}],inf);if(!(inf.flags.psyHits||[]).some(h=>h.model===ah.models[0]&&h.k===key))throw new Error('abil_fo attack.js no registra impacto psíquico');
+console.log('abil_fo ok');})().catch(e=>{console.error(e);process.exit(1)});
