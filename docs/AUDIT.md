@@ -556,3 +556,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - A Hearty 'Pick Me Up' (Provisionally Prepared): en tu fase de mando, si lidera una unidad, devuelve hasta D3 modelos destruidos de la escolta (vía endPhaseGains/processEndGains). Nota técnica: el instalador elimina el prefijo «While this model is leading a unit,» del texto, por eso el regex lo trata como opcional.
 - Repulsor Suspensor Technology (Coronus Grav-carrier): tras disparar el rival, si la unidad perdió una herida y no está trabada, movimiento Normal de hasta D6" (popup).
 - Test abil_cy solo de instalación; efectos sin test directo.
+
+## Lote CZ (habilidades 'timing')
+- Daemonic Poisons (Fulgrim): tras disparar/luchar, una unidad enemiga impactada queda envenenada hasta fin de batalla; al inicio de cada fase de Mando (de cada jugador) tirada de D6 por unidad envenenada en el campo: 4+ → D3 mortales. Se puede envenenar varias unidades con el tiempo.
+- Test abil_cz (marca y tiradas verificadas).

@@ -4113,6 +4113,37 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase and the fight phase, after this model has finished making its attacks, select one enemy unit hit by one or more of those attacks\. until the end of the battle, that enemy unit is poisoned\. at the start of each player's command phase, roll one d6 for each poisoned enemy unit on the battlefield: on a 4\+,\s*that enemy unit suffers d3 mortal wounds\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const poisoned = /* @__PURE__ */ new Set();
+          const mark = async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length && !poisoned.has(t2));
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            poisoned.add(t);
+            await g.notify(`${a.name}: ${t.name} queda envenenada hasta el final de la batalla.`, u.owner);
+          };
+          game.on("afterShooting", mark);
+          game.on("afterFight", mark);
+          game.on("startOfCommand", async (g) => {
+            for (const t of [...poisoned]) {
+              if (!U.alive(t).length) {
+                poisoned.delete(t);
+                continue;
+              }
+              if (t.location !== "battlefield") continue;
+              const r = g.dice.d6();
+              if (r >= 4) {
+                const mw = g.dice.d3();
+                await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} sufre ${mw} heridas mortales.`, u.owner);
+                A0.mortalWounds(g.ctx(), t, mw);
+                await g.flushDestroyed();
+              } else await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} resiste el veneno.`, u.owner);
+            }
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

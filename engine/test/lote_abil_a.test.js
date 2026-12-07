@@ -824,3 +824,11 @@ const a1=R.makeUnit(db,find('PROVISIONALLY PREPARED',/Pick Me Up/),{owner:0}),a2
 const g=new Game({units:[a1,a2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[a1,a2].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
 for(const ab of ['A Hearty','Repulsor'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cy no instalada '+ab);
 console.log('abil_cy ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cz: Daemonic Poisons
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const f=R.makeUnit(db,list.filter(x=>x.name==='FULGRIM').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Daemonic Poisons')),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[f,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});let msgs=[];g.notify=async(m)=>{msgs.push(m);};g.ask=async(k,p,pl,d)=>d();[f,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Daemonic Poisons')))throw new Error('abil_cz no instalada');
+g.active=0;f.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',f);if(!msgs.some(m=>/envenenada/.test(m)))throw new Error('abil_cz sin marca');
+for(let k=0;k<4;k++)await g.trigger('startOfCommand',k%2);if(!msgs.some(m=>/D6 = /.test(m)))throw new Error('abil_cz sin tiradas');
+console.log('abil_cz ok');})().catch(e=>{console.error(e);process.exit(1)});
