@@ -455,3 +455,10 @@ if(!gm||gr.models.length<2){console.log('abil_bh skip (modelos)',names);}else{gm
 const md=mk('MAD DOK GROTSNIK',0);const bs=mk('BOYZ',0);const g2=new Game({units:[md,bs],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();for(const x of [md,bs]){x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});}UA.install(g2);
 bs.models[0].wounds=Math.max(0,bs.models[0].prof.W-1);g2.active=0;await g2.trigger('startOfCommand',0);
 console.log('abil_bh ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bi: Keep Huntin' y Drive-by Skorchin' se instalan; Drive-by activa noOverwatch
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+for(const [n,ab] of [['BEASTBOSS',"Keep Huntin"],['BEASTBOSS ON SQUIGOSAUR',"Keep Huntin"],['WARBUGGIES',"Drive-by"]]){const u=mk(n,0);const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bi no instalada '+n);}
+const wb=mk('WARBUGGIES',0),en=mk('BOYZ',1);const g=new Game({units:[wb,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();wb.location=en.location='battlefield';wb.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=14;m.y=10;m.onBattlefield=true;});UA.install(g);g.visibleToAnyFriendly=()=>true;g.active=0;await g.trigger('startOfMovement',0);
+if(!en.flags.noOverwatch)throw new Error('abil_bi noOverwatch no aplicado');
+console.log('abil_bi ok');})().catch(e=>{console.error(e);process.exit(1)});

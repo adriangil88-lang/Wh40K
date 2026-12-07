@@ -332,3 +332,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Mad Dok (Mad Dok Grotsnik): en tu fase de Mando elige una unidad ORKS INFANTRY a 6" y cura 3 heridas, o (si todos sus modelos tienen sus heridas iniciales) revive un modelo CHARACTER.
 - Faithful Cenobytes (Chaplain Grimaldus): si Grimaldus es destruido, los Cenobyte Servitors restantes también lo son. (La capacidad de transporte 0 no está modelada.)
 - Test abil_bh: la rama de Cenobytes se salta porque la unidad por defecto solo trae a Grimaldus; solo se comprueba que Mad Dok no falla en la fase de Mando. Suite completa sin fallos.
+
+## Lote BI
+- Keep Huntin'! (Beastboss y Beastboss on Squigosaur): al inicio o final de su movimiento, una unidad BEAST SNAGGA a 6" deja de estar en battle-shock y queda riled up hasta el inicio de tu próximo turno (patrón de Get Back in Da Race).
+- Drive-by Skorchin' (Warbuggies): en tu fase de Movimiento, una unidad enemiga visible a 6" (sin MONSTER/VEHICLE) no puede ser objetivo de Fire Overwatch hasta el final del turno (flag noOverwatch, que Fire Overwatch ya respeta).
+- Test abil_bi: instalación de las tres y flag noOverwatch aplicado. Suite completa sin fallos.

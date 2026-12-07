@@ -519,6 +519,23 @@ function installEventAbil(game, u, s, a, tn) {
     game.on('modelDestroyed', async (g, m) => { if (!m || m.unit !== u || !/grimaldus/i.test(m.compName || m.label || '')) return; const rest = U.alive(u).filter(x => x !== m && /cenobyte/i.test(x.compName || x.label || '')); if (!rest.length) return; await g.notify(`${a.name}: Grimaldus ha sido destruido; los Cenobyte Servitors restantes también son destruidos.`, u.owner); for (const x of rest) { x.wounds = 0; x.destroyed = true; g.destroyedNow.push({ m: x }); } await g.flushDestroyed(); });
     return true;
   }
+  if (/^in your movement phase, at the start or end of this unit['’]s move, you can select one friendly beast snagga unit within 6["”] of this unit\. that unit:? is no longer battle-shocked\. is riled up until the start of your next turn\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // Keep Huntin'!
+    const G9 = require('./geom'); let used = null; const riled = [];
+    const go = async (g, su) => { if (su !== u || g.active !== u.owner || g.phase !== 'movement' || !U.alive(u).length) return; const key = g.round + ':' + g.turn + ':' + (u.flags.moveSeq || 0); if (used === key) return;
+      const opts = g.units.filter(f => f.owner === u.owner && f !== u && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('BEAST SNAGGA') && U.alive(f).some(fm => U.alive(u).some(um => G9.hdist(fm, um) <= 6 + 1e-9))); if (!opts.length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Una unidad BEAST SNAGGA a 6" deja de estar en battle-shock y queda riled up hasta el inicio de tu próximo turno' }, () => true))) return;
+      const c = opts.length === 1 ? opts[0] : await g.ask('selectFriendlyUnit', u.owner, { units: opts, reason: a.name }, () => opts[0]); const t = opts.includes(c) ? c : opts[0]; used = key;
+      t.battleShocked = false; if (!t.flags.riledUp) riled.push(t); t.flags.riledUp = true; await g.notify(`${a.name}: ${t.name} deja de estar en battle-shock y queda riled up hasta el inicio de tu próximo turno.`, u.owner); };
+    game.on('unitSelectedToMove', go); game.on('unitMoved', async (g, su) => { if (su === u) await go(g, su); });
+    game.on('startOfTurn', async (g, who) => { if (who !== u.owner && g.active !== u.owner) return; for (const f of riled.splice(0)) f.flags.riledUp = false; }); return true; }
+  if (/^in your movement phase, you can select one visible enemy unit \(excluding monster\/vehicle units\) within 6["”] of this unit: that enemy unit cannot be targeted with the fire overwatch stratagem until the end of the turn\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // Drive-by Skorchin'
+    game.on('startOfMovement', async (g, who) => { if (who !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return;
+      const cands = g.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && !U.unitKeywords(e).has('MONSTER') && !U.unitKeywords(e).has('VEHICLE') && g.unitDist(u, e) <= 6 + 1e-9 && g.visibleToAnyFriendly(e, u.owner)); if (!cands.length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Elegir una unidad enemiga visible a 6": no podrá ser objetivo de Fire Overwatch hasta final del turno' }, () => true))) return;
+      const c = cands.length === 1 ? cands[0] : await g.ask('selectEnemyUnit', u.owner, { units: cands, reason: a.name }, () => cands[0]); const t = cands.includes(c) ? c : cands[0];
+      t.flags.noOverwatch = true; await g.notify(`${a.name}: ${t.name} no puede ser objetivo de Fire Overwatch hasta el final del turno.`, u.owner); });
+    game.on('endOfTurn', async (g) => { for (const e of g.units) if (e.flags && e.flags.noOverwatch) e.flags.noOverwatch = false; });
+    return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
