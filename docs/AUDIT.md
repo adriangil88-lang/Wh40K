@@ -506,3 +506,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CP (habilidades 'timing')
 - One With the Warp (Kaldor Draigo): una vez por batalla, +3 a la tirada de carga si la unidad se colocó este turno por Ingress/Deep Strike (movedKind 'ingress' / setUp / ingressDone); popup opcional; se limpia al terminar la carga. Limitación: Teleport Assault se reconoce solo si marca esos flags.
 - Test abil_cp: también verifica ya el efecto directo de Dominate Will (con T.unitVisible stub), cerrando el pendiente del lote CO.
+
+## Lote CQ (habilidades 'timing')
+- It Itches! (Parasite of Mortrex, inicio de Fight, enemigo en Engagement Range) y The Third Eye (Espern Locarno, inicio de tu disparo, enemigo a 12"): la unidad enemiga elegida hace test de battle-shock; si falla queda en battle-shock (battleShockFailed).
+- Test abil_cq (Third Eye con efecto verificado; It Itches solo instalación).

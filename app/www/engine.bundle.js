@@ -3833,6 +3833,32 @@ ${rows.join("\n")}`, player);
           game.on("endOfCharge", async () => clear());
           return true;
         }
+        {
+          let m9 = /^at the start of (?:the fight phase|your shooting phase), select one enemy unit (within engagement range of this model|within 12" of this model)\. that enemy unit must take a battle-shock test\.?$/i.exec(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim());
+          if (m9) {
+            const eng = /engagement/i.test(m9[1]);
+            const G9 = require_geom();
+            const ev = eng ? "startOfFight" : "startOfShooting";
+            game.on(ev, async (g) => {
+              if (!eng && g.active !== u.owner) return;
+              if (u.location !== "battlefield" || !U.alive(u).length) return;
+              const src = s.models.filter((x) => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
+              if (!src.length) return;
+              const foes = g.enemies(u.owner).filter((f) => f.location === "battlefield" && U.alive(f).length && (eng ? src.some((sm) => U.alive(f).some((t2) => G9.within(sm, t2, 2, 5))) : src.some((sm) => U.alive(f).some((t2) => G9.hdist(sm, t2) <= 12 + 1e-9))));
+              if (!foes.length) return;
+              const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+              const t = foes.includes(c) ? c : foes[0];
+              await g.notify(`${a.name}: ${t.name} debe hacer un test de battle-shock.`, u.owner);
+              const r = U.battleShockRoll(t, g.dice, 0);
+              await g.notify(`${a.name}: ${t.name} \u2192 ${r.roll} ${r.success ? "supera el test" : "falla: queda en battle-shock"}.`, u.owner);
+              if (!r.success) {
+                t.battleShocked = true;
+                await g.trigger("battleShockFailed", t);
+              }
+            });
+            return true;
+          }
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

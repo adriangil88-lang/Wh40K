@@ -747,3 +747,11 @@ const du=(dr.attachedTo||dr);g.tf(du).movedKind='ingress';const c0=du.flags.char
 await g.trigger('beforeChargeRoll',du);if((du.flags.chargeMod||0)!==c0)throw new Error('abil_cp usada dos veces');
 let eff=false;for(let k=0;k<30&&!eff;k++){g.active=1;await g.trigger('startOfShooting',1);eff=(g.activeEffects||[]).some(x=>x.stratagem==='Dominate Will')||g.tf(t).noShoot;}if(!eff)throw new Error('abil_cp Dominate Will sin efecto');
 console.log('abil_cp ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cq: It Itches!, The Third Eye
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('PARASITE OF MORTREX','It Itches!'),{owner:0}),l=R.makeUnit(db,find('ESPERN LOCARNO','The Third Eye'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[p,l,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});let msgs=[];g.notify=async(m)=>{msgs.push(m);};g.ask=async(k,pp,pl,d)=>d();[p,l,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*1.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['It Itches','The Third Eye'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cq no instalada '+ab);
+g.active=0;await g.trigger('startOfShooting',0);if(!msgs.some(m=>/Third Eye/.test(m)&&/battle-shock/.test(m)))throw new Error('abil_cq Third Eye sin test');
+console.log('abil_cq ok');})().catch(e=>{console.error(e);process.exit(1)});
