@@ -678,3 +678,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EA (habilidades 'unparsed')
 - unitabil.js: Armoured Aggressor (Macharius Vulcan) pone `mods.noEngHitPenalty` en sus modelos (ya consumido por combat.js al calcular el -1 de impacto en ataques a distancia estando enganchado).
 - Test abil_ea (solo verifica el flag; la interacción con el cálculo de impacto reutiliza la misma ruta que Death-Hold). Pendiente: Assigned Agents Terminatus Assault.
+
+## Lote EB (habilidades 'unparsed')
+- moves.js: nueva mecánica `m.mods.chargeThroughNonMV` (atravesar modelos que no sean MONSTER/VEHICLE al mover en carga).
+- unitabil.js: Get Out da Way! (Nobz) usa esa mecánica; The Vargard's Duty (Obyron) da FNP 4+ a los modelos de unidades CHARACTER del grupo si Nemesor Zahndrekh está en la misma unidad (refresco por eventos, marca propia por instancia para no pisarse con otras copias).
+- Test abil_eb (flag en Nobz; FNP 4+ real tras `attachUnits`). Limitación: Nobz solo verificado por flag (sin simular carga completa); Obyron se recalcula en eventos de movimiento/colocación/destrucción.

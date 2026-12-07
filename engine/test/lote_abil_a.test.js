@@ -1099,3 +1099,16 @@ const mv=R.makeUnit(db,list.find(x=>x.name==='MACHARIUS VULCAN'),{owner:0});
 const g=new Game({units:[mv],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
 mv.location='battlefield';mv.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfBattle');
 if(!mv.models.every(m=>m.mods&&m.mods.noEngHitPenalty))throw new Error('abil_ea flag');console.log('abil_ea ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_eb: Get Out da Way! (Nobz: atraviesan modelos no MONSTER/VEHICLE al cargar) y The Vargard's Duty (FNP 4+ a CHARACTER con Zahndrekh)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const nb=R.makeUnit(db,'NOBZ',{owner:0});if(!nb.models.every(m=>true))throw 0;
+const ob=R.makeUnit(db,'VARGARD OBYRON',{owner:0}),nz=R.makeUnit(db,'NEMESOR ZAHNDREKH',{owner:0}),lone=R.makeUnit(db,'VARGARD OBYRON',{owner:0});
+const us=[nb,ob,nz,lone];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*8;m.y=10+j*0.01;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+if(!nb.models.every(m=>m.mods&&m.mods.chargeThroughNonMV))throw new Error('abil_eb Nobz flag');
+if(ob.models[0].mods.fnp)throw new Error('abil_eb FNP sin Zahndrekh');
+try{g.attachUnits(nz,ob,'leader');}catch(e){try{g.attachUnits(ob,nz,'support');}catch(e2){console.log('abil_eb skip attach',e2.message);}}
+await g.trigger('unitMoved',ob);
+const hu=us.find(x=>x.components&&x.components.length);
+if(!hu)throw new Error('abil_eb sin adjuntar');if(!hu.models.every(m=>m.mods.fnp===4))throw new Error('abil_eb FNP 4+ no aplicado');
+console.log('abil_eb ok',!!hu);})().catch(e=>{console.error(e);process.exit(1)});

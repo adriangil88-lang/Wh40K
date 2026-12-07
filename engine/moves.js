@@ -31,7 +31,7 @@ function tryMove(game, unit, plan, spec) {
       for (const e of enemies) for (const em of U.alive(e)) {
         if (!em.onBattlefield) continue;
         const mtm = unit.flags.mtm; const mtmOk = mtm && mtm.models && (!mtm.types || mtm.types.includes(spec.moveType)) && !(mtm.excl || []).some(k => keyIn(em, [k]) || U.unitHas(em.unit, k));
-        const pass = flying || spec.passAllModels || mtmOk || ((m.mods.moveThroughAll && ['normal', 'advance', 'fallback'].includes(spec.moveType)) || (m.mods.moveThroughAllC && ['normal', 'advance', 'fallback', 'charge'].includes(spec.moveType))) || (spec.passEnemyModel && spec.passEnemyModel(em)) || (spec.passEnemy && spec.passEnemy(m)) || (keyIn(m, ['MONSTER', 'VEHICLE']) && spec.passMV !== false && spec.passMVEnemies && !keyIn(em, ['MONSTER', 'VEHICLE']));
+        const pass = flying || spec.passAllModels || mtmOk || ((m.mods.moveThroughAll && ['normal', 'advance', 'fallback'].includes(spec.moveType)) || (m.mods.moveThroughAllC && ['normal', 'advance', 'fallback', 'charge'].includes(spec.moveType))) || (spec.moveType === 'charge' && m.mods.chargeThroughNonMV && !keyIn(em, ['MONSTER', 'VEHICLE'])) || (spec.passEnemyModel && spec.passEnemyModel(em)) || (spec.passEnemy && spec.passEnemy(m)) || (keyIn(m, ['MONSTER', 'VEHICLE']) && spec.passMV !== false && spec.passMVEnemies && !keyIn(em, ['MONSTER', 'VEHICLE']));
         const air = U.unitHas(em.unit, 'AIRCRAFT'); // 23.02: se puede mover a través de AIRCRAFT
         if (pass || air) continue;
         if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo enemigo`);

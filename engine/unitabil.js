@@ -1198,6 +1198,18 @@ function installEventAbil(game, u, s, a, tn) {
         (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: ${hu.name} no hace tirada de avance y suma ${add}" a su Movimiento.`, hu.owner); }); return true; } }
   if (/^each time this model makes a ranged attack, it does not suffer the penalty to the hit roll for being within engagement range of one or more enemy units\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Armoured Aggressor (Macharius Vulcan)
     for (const mo of s.models) { mo.mods = mo.mods || {}; mo.mods.noEngHitPenalty = true; } return true; }
+  { const TV = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+    if (/^while making a charge move, this unit can move through models \(excluding monster\/vehicle models\)\.?$/i.test(TV)) {   // Get Out da Way! (Nobz)
+      for (const mo of s.models) { mo.mods = mo.mods || {}; mo.mods.chargeThroughNonMV = true; } return true; }
+    let qv; if ((qv = /^while this model is in the same unit as ([a-z' -]+), character models in that unit have the feel no pain (\d)\+ ability\.?$/i.exec(TV))) {   // The Vargard's Duty (Obyron)
+      const pal = qv[1].toUpperCase(), x = +qv[2];
+      const VK = '_vdFnp' + Math.random().toString(36).slice(2, 7);
+      const charModels = hu => { const comps = (hu.components || []); const src = comps.length ? comps.map(c => c.unit) : [hu]; return src.filter(cu => U.unitKeywords(cu).has('CHARACTER')).flatMap(cu => cu.models); };
+      const unitHasPal = hu => [hu, ...(hu.components || []).map(c => c.unit)].some(y => y && (y.name || '').toUpperCase().includes(pal));
+      const refresh = () => { const hu = game.units.find(y => y.models && s.models.some(m => y.models.includes(m)) || (y.components || []).some(c => c.unit.models.some(m => s.models.includes(m))));
+        const ok = !!hu && s.models.some(m => !m.destroyed && m.wounds > 0) && unitHasPal(hu), want = new Set(ok ? charModels(hu) : []);
+        for (const y of game.units) for (const m of [...(y.models || [])]) { m.mods = m.mods || {}; if (want.has(m) && !m.destroyed) { if (!m.mods[VK]) { m.mods[VK] = { prev: m.mods.fnp || null }; m.mods.fnp = m.mods.fnp ? Math.min(m.mods.fnp, x) : x; } } else if (m.mods[VK]) { const pv = m.mods[VK].prev; if (pv) m.mods.fnp = pv; else delete m.mods.fnp; delete m.mods[VK]; } } };
+      for (const ev of ['startOfBattle', 'startOfRound', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase']) game.on(ev, async () => { try { refresh(); } catch (e) { /* sin estado */ } }); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
