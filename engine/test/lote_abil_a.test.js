@@ -1033,3 +1033,15 @@ if(!bm.flags.rrCharge)throw new Error('abil_dt Beastmaster sin rrCharge');
 const r1=UU.battleShockRoll(ally,{twoD6:()=>5}),r2=UU.battleShockRoll(far,{twoD6:()=>5});if(r1.roll!==6||r2.roll!==5)throw new Error('abil_dt Supreme Loyalty '+r1.roll+'/'+r2.roll);
 if(typeof ca.flags.fnpDyn!=='function')throw new Error('abil_dt Court sin fnpDyn');
 console.log('abil_dt ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_du: Malefic Wardings (invulnerables condicionales vía mods.invCond) y Malefic Warding (Daemonhost)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const co=R.makeUnit(db,find('INQUISITOR COTEAZ',/Malefic/),{owner:0}),dh=R.makeUnit(db,find('DAEMONHOST',/Malefic/),{owner:0});
+const us=[co,dh];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+dh.models[0].keywords.push('INQUISITOR');await g.trigger('startOfBattle');
+const m=co.models[0];const conds=m.mods.invCond||[];if(conds.length!==2)throw new Error('abil_du Wardings invCond '+conds.length);
+if(!(m.prof.InSv<=6))throw new Error('abil_du Wardings base '+m.prof.InSv);
+const psy=conds.find(c=>c.fn({psychic:true}))&&conds.some(c=>c.fn({psychic:true})),dae=conds.some(c=>c.fn({attackerUnit:dh}))&&!conds.some(c=>c.fn({attackerUnit:co}));
+if(!psy)throw new Error('abil_du Wardings vs Psychic');if(!dae)throw new Error('abil_du Wardings vs DAEMON');
+if(dh.models[0].prof.InSv>5)throw new Error('abil_du Warding Daemonhost '+dh.models[0].prof.InSv);
+console.log('abil_du ok',dae);})().catch(e=>{console.error(e);process.exit(1)});

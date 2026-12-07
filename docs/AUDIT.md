@@ -650,3 +650,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DT (habilidades 'unparsed')
 - unitabil.js: Beastmaster (re-tirar cargas mientras haya un modelo BEASTMASTER vivo), Court of the Archon (FNP 4+ del líder CHARACTER si la unidad contiene los modelos indicados; vía `fnpDyn`), Supreme Loyalty (Aun'va: +1 a los tests de Liderazgo/battle-shock de unidades T'AU EMPIRE amigas a 6" vía `bsHooks`).
 - Test abil_dt con efectos reales (tirada de battle-shock con y sin aura; flag de recarga de carga). Court of the Archon solo comprobado por instalación (`fnpDyn` presente). Pendientes con bloqueo: Gravitational Field (necesita conocer el objetivo de la carga al tirar), Swallow Whole (crítica sobre herida sin modificar: depende de cómo el motor resuelve `critWound`).
+
+## Lote DU (habilidades 'unparsed')
+- unitabil.js: Malefic Wardings (Coteaz: 6+ invulnerable base y 4+ contra ataques Psychic y atacantes DAEMON, usando `mods.invCond` ya existente) y Malefic Warding (Daemonhost: 5+ si lo lidera un INQUISITOR). La unidad afectada se localiza en `startOfBattle` (la unidad que contiene los modelos).
+- Test abil_du (condiciones Psychic / DAEMON y valores). Limitación: se aplica en `startOfBattle` y no se reevalúa si el líder muere o se desvincula; sin test de salvación completa en combate.
