@@ -846,3 +846,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FN
 - Waaagh! Effigy (Stompa): la unidad está siempre riled up (efecto unit.flag riledUp, duración batalla). High-intensity Markerlights (Tetras): re-roll de impactar de unidades guiadas contra su unidad spotted cuando Tetras es observadora. Pain Engine (Cronos) y Torture Device (Talos): texto registrado (ya resueltos en armyrules.js, Power from Pain). Test abil_fv.
 - Pendiente (sin cambios): Droneport, Tidewall Defence Platform, Tectonic Fragdrill y Designer's Notes (fortificaciones/fichas).
+
+## Lote FO
+- Tidewall Defence Platform (Tidewall Shieldline): si la unidad está equipada (flags.defencePlatform o «equipped» de la hoja) sus Wounds pasan a 15. Test abil_fw. Limitación: aún no hay interfaz de selección de equipo para activar el flag (queda en el pendiente «setup.js attach UI»).
+- Designer's Note de Armorium Cherub y Squig Mine: fichas físicas; registradas (el uso único lo controla la propia habilidad). Big Gunz (Grot Crew) sigue en 'timing'.
+- Pendiente: Tectonic Fragdrill / Consecrated Ground (estar encima de las secciones de suelo de fortificaciones: el motor no modela suelos), Droneport (el arma del drone defender dispara a todos los objetivos elegibles).

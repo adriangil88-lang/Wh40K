@@ -1593,3 +1593,8 @@ const hr=g.activeEffects.find(e=>e.target===fr&&e.stratagem==='High-intensity Ma
 te.flags.observer=false;if(f(g,fr,null,tg))throw new Error('abil_fv sin observador');te.flags.observer=true;fr.flags.guided=true;tg._spotted=true;if(!f(g,fr,null,tg))throw new Error('abil_fv no aplica guiado→spotted');tg._spotted=false;if(f(g,fr,null,tg))throw new Error('abil_fv aplica a no-spotted');
 if(g.unitAbilReport.skipped.some(x=>/Pain Engine|Torture Device|Waaagh! Effigy|High-intensity/.test(x[1])))throw new Error('abil_fv sigue unparsed');
 console.log('abil_fv ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fw: Tidewall Defence Platform: Wounds 15 solo si está equipado (flags.defencePlatform)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=eq=>{const u=R.makeUnit(db,'TIDEWALL SHIELDLINE',{owner:0});if(eq)u.flags.defencePlatform=true;const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);return u;};
+const a=mk(false),b=mk(true);if(a.models[0].prof.W!==10)throw new Error('abil_fw sin plataforma W='+a.models[0].prof.W);if(b.models[0].prof.W!==15||b.models[0].wounds!==15)throw new Error('abil_fw con plataforma W='+b.models[0].prof.W+'/'+b.models[0].wounds);
+console.log('abil_fw ok');})().catch(e=>{console.error(e);process.exit(1)});
