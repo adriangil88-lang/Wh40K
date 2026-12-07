@@ -794,3 +794,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote FB
 - Rapier Laser Destroyer Battery · Powerful Volley: armas Heavy con [LETHAL HITS] solo con Orden activa y habiendo permanecido estacionaria (patrón de Rearm, Reload, Fire generalizado a Sustained Hits 1 / Lethal Hits). Test abil_fc.
+
+## Lote FC
+- Chosen of the Emperor (Emperor's Champion): muster.js valida «You cannot include more than N X unit(s) in your army» (genérico). Test abil_fd.
+- Thunderhawk Insertion (Calgar): en Declare Battle Formations elige una unidad amiga GRAVIS/PHOBOS/TACTICUS que obtiene Deep Strike (popup de uso + selección). Test abil_fe.
+- Pendiente: Captain of the Honour Guard (Cato: Leader→Support si hay Calgar; requiere cambio de rol en muster/attach).

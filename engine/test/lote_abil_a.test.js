@@ -1406,3 +1406,17 @@ g.activeEffects.push({target:u,stratagem:'Order – Test',ops:[],undo:[],duratio
 if(!fn(g,u,null,null,wH))throw new Error('abil_fc no activa');if(fn(g,u,null,null,wN))throw new Error('abil_fc arma no Heavy');
 g.tf(u).stationary=false;if(fn(g,u,null,null,wH))throw new Error('abil_fc movida');
 console.log('abil_fc ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fd: Chosen of the Emperor: muster rechaza 2 EMPEROR'S CHAMPION
+(()=>{const R=require('../roster'),M=require('../muster'),db=R.loadDB();
+const one=M.validateRoster([{name:'EMPEROR’S CHAMPION',keywords:['CHARACTER']}],'STRIKE FORCE',db,{});
+const two=M.validateRoster([{name:'EMPEROR’S CHAMPION',keywords:['CHARACTER']},{name:'EMPEROR’S CHAMPION',keywords:['CHARACTER']}],'STRIKE FORCE',db,{});
+if(one.errors.some(e=>/más de 1 unidad/.test(e)))throw new Error('abil_fd rechaza una sola');
+if(!two.errors.some(e=>/más de 1 unidad/.test(e)))throw new Error('abil_fd no rechaza dos: '+two.errors.join('|'));
+console.log('abil_fd ok');})();
+// abil_fe: Thunderhawk Insertion (Calgar): una unidad GRAVIS/PHOBOS/TACTICUS gana Deep Strike al declarar formaciones
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'MARNEUS CALGAR',{owner:0}),t=R.makeUnit(db,'INFILTRATOR SQUAD',{owner:0}),o=R.makeUnit(db,'TACTICAL SQUAD',{owner:0});
+const g=new Game({units:[u,t,o],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>k==='selectFriendlyUnit'?t:d()});
+[u,t,o].forEach(x=>{x.location='setup';});UA.install(g);await g.trigger('declareFormations');
+if(!t.models.every(m=>m.mods.deepStrike))throw new Error('abil_fe sin Deep Strike');if(o.models.some(m=>m.mods.deepStrike))throw new Error('abil_fe otra unidad');
+console.log('abil_fe ok');})().catch(e=>{console.error(e);process.exit(1)});
