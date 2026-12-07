@@ -467,3 +467,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CH (habilidades 'timing')
 - Unsubtle Crusader (Inquisitor Karamazov): en Declare Battle Formations, hasta tres unidades AGENTS OF THE IMPERIUM INFANTRY o una IMPERIUM BATTLELINE ganan Scouts 6" (popups de modo y selección).
 - Test abil_ch; suite limpia.
+
+## Lote CI (habilidades 'timing')
+- Deff from the Shadows (Boss Snikrot): al final de la fase de movimiento del rival, si está en reservas estratégicas y puede entrar (canIngress), popup y movimiento de Ingress.
+- Test abil_ci (ingressMove simulado); suite limpia.

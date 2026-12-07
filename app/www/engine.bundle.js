@@ -3597,6 +3597,15 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^at the end of your opponent's movement phase, if this unit is in strategic reserves, this unit can make an ingress move\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("endOfMovement", async (g, p) => {
+            if (p === void 0 || p === u.owner || g.active === u.owner || u.location !== "reserves" || !U.alive(u).length || !g.canIngress(u)) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Al final de la fase de movimiento del rival: hacer un movimiento de Ingress desde reservas estrat\xE9gicas" }, () => true)) return;
+            await g.notify(`${a.name}: ${u.name} hace un movimiento de Ingress.`, u.owner);
+            await g.ingressMove(u, u.owner, {});
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

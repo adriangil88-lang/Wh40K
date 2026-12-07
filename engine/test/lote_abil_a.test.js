@@ -677,3 +677,11 @@ const g=new Game({units:[u,bl],scenario:{areas:[],objectives:[],board:{w:60,h:44
 if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Unsubtle')))throw new Error('abil_ch no instalada');
 await g.trigger('declareFormations');if(!u.models.some(m=>m.mods.scouts===6)&&!bl.models.some(m=>m.mods.scouts===6))throw new Error('abil_ch sin scouts');
 console.log('abil_ch ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ci: Deff from the Shadows
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='BOSS SNIKROT').find(x=>(x.rules.abilities||[]).some(a=>/^Deff from the Shadows/.test(a.name)));const u=R.makeUnit(db,d,{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?true:dd();u.location='reserves';UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Deff from')))throw new Error('abil_ci no instalada');
+let n=0;g.canIngress=()=>true;g.ingressMove=async()=>{n++;return true;};g.active=0;await g.trigger('endOfMovement',0);if(n)throw new Error('abil_ci no debe en turno propio');
+g.active=1;await g.trigger('endOfMovement',1);if(n!==1)throw new Error('abil_ci sin ingress');
+console.log('abil_ci ok');})().catch(e=>{console.error(e);process.exit(1)});

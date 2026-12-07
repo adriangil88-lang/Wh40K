@@ -800,6 +800,10 @@ function installEventAbil(game, u, s, a, tn) {
       for (let k = 0; k < max && opts.length; k++) { if (k > 0 && !(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: '¿Elegir otra unidad?' }, () => false))) break;
         const c = opts.length === 1 ? opts[0] : await g.ask('selectFriendlyUnit', u.owner, { units: opts, reason: a.name }, () => opts[0]); const t = opts.includes(c) ? c : opts[0]; opts = opts.filter(x => x !== t); for (const m of U.alive(t)) m.mods.scouts = Math.max(m.mods.scouts || 0, 6); got.push(t.name); }
       await g.notify(`${a.name}: Scouts 6" para ${got.join(', ')}.`, u.owner); }); return true; }
+  if (/^at the end of your opponent's movement phase, if this unit is in strategic reserves, this unit can make an ingress move\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Deff from the Shadows (Boss Snikrot)
+    game.on('endOfMovement', async (g, p) => { if (p === undefined || p === u.owner || g.active === u.owner || u.location !== 'reserves' || !U.alive(u).length || !g.canIngress(u)) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Al final de la fase de movimiento del rival: hacer un movimiento de Ingress desde reservas estratégicas' }, () => true))) return;
+      await g.notify(`${a.name}: ${u.name} hace un movimiento de Ingress.`, u.owner); await g.ingressMove(u, u.owner, {}); }); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
