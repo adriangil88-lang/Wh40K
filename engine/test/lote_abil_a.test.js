@@ -1703,3 +1703,33 @@ g.dice.twoD6=()=>2; at.flags.hitUnits=new Set([en]); at.flags.hitWeps=new Map([[
 await g.trigger('afterShooting',at,'ranged'); if(!en.battleShocked) throw new Error('abil_gg no hay battle-shock con 2 en 2D6');
 en.battleShocked=false; at.flags.hitWeps=new Map([[en,new Set(['otra arma'])]]); await g.trigger('afterShooting',at,'ranged'); if(en.battleShocked) throw new Error('abil_gg battle-shock sin arma indirecta');
 console.log('abil_gg ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gh: Tyranid Warriors · Adaptive Instincts (texto actual sin «errata»): elige +1 F al seleccionarse para luchar
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),U=require('../unit'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const tw=R.makeUnit(db,dsl.find(x=>x.name==='TYRANID WARRIORS WITH MELEE BIO-WEAPONS'),{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[tw,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>k==='chooseAbilityOption'?1:x()});
+g.units.forEach(x=>x.location='battlefield'); UA.install(g); g.phase='fight'; g.active=0; const n0=(g.activeEffects||[]).length;
+await g.trigger('unitSelectedToFight',tw); const e=(g.activeEffects||[]).slice(n0)[0];
+if(!e||!e.ops.some(o=>o.k==='atk.mod'&&o.stat==='s'&&o.n===1)) throw new Error('abil_gh no aplica +1 F');
+const n1=(g.activeEffects||[]).length; await g.trigger('unitSelectedToFight',tw); if((g.activeEffects||[]).length!==n1) throw new Error('abil_gh se aplicó dos veces en la misma fase');
+console.log('abil_gh ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gi: Tzaangor Shaman · Sacrificial Blessing se instala con el texto actual (sin corchetes en PSYCHIC)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const sh=R.makeUnit(db,'TZAANGOR SHAMAN',{owner:0}); const g=new Game({units:[sh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); UA.install(g);
+if(!(g.unitAbilReport.installed||[]).some(x=>x[0]==='TZAANGOR SHAMAN'&&/Sacrificial/.test(x[1]))) throw new Error('abil_gi no instalada');
+console.log('abil_gi ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gj: Scout Squad · Flexible Asset: puede iniciar acción tras Avanzar/Retirarse
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const mk=(n,o)=>R.makeUnit(db,n,{owner:o}); const sc=mk('SCOUT SQUAD',0), sc2=mk('INTERCESSOR SQUAD',0), en=mk('INTERCESSOR SQUAD',1);
+const g=new Game({units:[sc,sc2,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield');
+sc.models.forEach((m,i)=>{m.x=10;m.y=10+i;}); sc2.models.forEach((m,i)=>{m.x=12;m.y=30+i;}); en.models.forEach((m,i)=>{m.x=50;m.y=40+i;}); UA.install(g);
+g.phase='movement'; g.active=0; g.tf(sc).advanced=true; g.tf(sc2).advanced=true;
+if(!g.canStartAction(sc,'x')) throw new Error('abil_gj scouts no pueden actuar tras avanzar');
+if(g.canStartAction(sc2,'x')) throw new Error('abil_gj unidad normal sí podía actuar tras avanzar');
+g.tf(sc).advanced=false; g.tf(sc).fellBack=true; if(!g.canStartAction(sc,'x')) throw new Error('abil_gj scouts no pueden actuar tras retirarse');
+console.log('abil_gj ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

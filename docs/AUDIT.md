@@ -895,3 +895,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FZ — revisión de 'timing'
 - Hallazgo: 'timing' son habilidades NO instaladas (el texto no coincide con ningún patrón); no son habilidades «sin momento». Varias ya tenían handler pero con regex que exigía corchetes ([INDIRECT FIRE]) que la BD actual no trae.
 - Artillery Team · Remorseless Barrage: regex con corchetes opcionales; tras disparar, la unidad impactada con un arma Indirect Fire hace test de battle-shock (−1 a infantería impactada por multiple rocket launcher). Test abil_gg.
+
+## Lote GA — 'timing'
+- Tyranid Warriors (bio-armas cuerpo a cuerpo) · Adaptive Instincts: el handler exigía el prefijo «errata»; ahora acepta el texto actual. Elige +1 F o +1 R una vez por fase (al ser seleccionada para luchar o al ser objetivo). Test abil_gh.
+- Tzaangor Shaman · Sacrificial Blessing: corchetes opcionales en [PSYCHIC]; instalada. Test abil_gi (solo instalación).
+- Scout Squad · Flexible Asset: flags actionAfterAdvance/actionAfterMove; puede iniciar acción tras Avanzar o Retirarse. Test abil_gj.
+- Quedan en timing las demás (ver /tmp/sweep_timing.txt).
