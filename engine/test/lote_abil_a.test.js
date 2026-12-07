@@ -979,3 +979,15 @@ g.inObjectiveRange=()=>true;if(mk(en,ts).AP!==-1)throw new Error('abil_do Guardi
 g.inObjectiveRange=()=>false;if(mk(en,ts).AP!==-2||mk(ts,en).AP!==-2)throw new Error('abil_do Guardian sin objetivo');
 await g.trigger('chargeMoveEnded',pal,0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Attuned Onslaught'&&e.duration==='turn'))throw new Error('abil_do Attuned sin efecto tras carga');
 console.log('abil_do ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dp: Ancient Conquest (zona de despliegue rival) y Mindlock (BS/WS con líder)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const cn=R.makeUnit(db,find('CARNODON',/Ancient/),{owner:0}),ms=R.makeUnit(db,find('MUNITORUM SERVITORS',/Mindlock/),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const us=[cn,ms,en];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const mk=(att,tgt,melee,sk=4)=>{const atk={S:4,AP:0,D:1,skill:sk,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,{range:melee?'Melee':24,name:'x'},atk,!!melee,att.models[0]);return atk;};
+g.areaPred=()=>0;g.unitWithin=()=>true;let a=mk(cn,en,true);if(a.rrHit!==1||a.rrWound!==1)throw new Error('abil_dp Ancient en zona '+a.rrHit+'/'+a.rrWound);
+g.unitWithin=()=>false;a=mk(cn,en,true);if(a.rrHit||a.rrWound)throw new Error('abil_dp Ancient fuera de zona');
+if(mk(ms,en,false).skill!==4)throw new Error('abil_dp Mindlock sin líder');
+ms.models[0].keywords.push('TECH-PRIEST ENGINSEER');ms.models[0].keywords.push('MUNITORUM SERVITOR');ms.models.forEach(m=>{if(!m.keywords.includes('MUNITORUM SERVITOR'))m.keywords.push('MUNITORUM SERVITOR');});
+const sk=mk(ms,en,false).skill;if(sk!==3)throw new Error('abil_dp Mindlock con líder skill='+sk);
+console.log('abil_dp ok');})().catch(e=>{console.error(e);process.exit(1)});

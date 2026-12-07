@@ -630,3 +630,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unitabil.js: Aggressor Guardian (el atacante empeora 1 el AP contra el Tomb Sentinel en objetivo; el Sentinel mejora 1 el AP contra unidades en objetivo) y Attuned Onslaught (tras carga, +1 Daño en melé a modelos PALADIN SQUAD hasta final de turno).
 - effects.js: `def.ap` admite `objRange` (solo si el objetivo está en alcance de un objetivo).
 - Test abil_do con efectos reales. Limitación: Attuned Onslaught comprobado solo por la creación del efecto, no con un ataque completo; el reconocimiento de «PALADIN SQUAD models» depende del nombre del modelo.
+
+## Lote DP (habilidades 'unparsed')
+- unitabil.js: Ancient Conquest (Carnodon: repetir impactar 1 y herir 1 contra enemigo en la zona de despliegue del rival, vía `unitWithin`/`areaPred('zone', rival)`) y Mindlock (Servitors/Munitorum Servitors: +1 BS/WS de modelos SERVITOR mientras un TECHMARINE/ENGINSEER dirija la unidad).
+- Test abil_dp con efectos reales (zona simulada con stubs; Mindlock con y sin líder inyectado). Limitaciones: Ancient Conquest no probado con una zona de despliegue real del escenario; Mindlock reconoce modelos por palabra clave/nombre.
