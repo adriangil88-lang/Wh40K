@@ -171,3 +171,10 @@ const g=new Game({units:[u,e1,e2],scenario:{areas:[],objectives:[],board:{w:60,h
 [u,e1,e2].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*5+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
 g.round=1;await g.trigger('startOfRound');assert(u.flags.hunted===e1,'Purgatus Quarry: presa elegida');
 e1.models.forEach(m=>{m.destroyed=true;m.wounds=0;});await g.trigger('unitDestroyed',e1);assert(u.flags.hunted===e2,'Purgatus Quarry: nueva presa al destruir la anterior');console.log('abil_x ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote Y: Support Vehicle (Trojan)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tj=R.makeUnit(db,'TROJAN SUPPORT VEHICLE',{owner:0}),lr=R.makeUnit(db,'LEMAN RUSS BATTLE TANK',{owner:0});
+const g=new Game({units:[tj,lr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[tj,lr].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+lr.models[0].wounds=lr.models[0].prof.W-5;const w0=lr.models[0].wounds;const n0=(g.activeEffects||[]).length;await g.trigger('startOfCommand',0);
+assert(lr.models[0].wounds>w0,'Support Vehicle: cura al vehículo');assert((g.activeEffects||[]).length>n0,'Support Vehicle: efecto re-roll de 1');console.log('abil_y ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

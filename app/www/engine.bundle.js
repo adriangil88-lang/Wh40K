@@ -3866,6 +3866,29 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your command phase, select one friendly astra militarum vehicle model within 3["”] of this model\. that vehicle model regains up to d3 lost wounds and, until the start of your next command phase, each time that vehicle model makes an attack, re-roll a hit roll of 1\./i.test(tn.replace(/\s+/g, " "))) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const used = g._svUsed ||= /* @__PURE__ */ new Set();
+            if (g._svTurn !== g.turn) {
+              used.clear();
+              g._svTurn = g.turn;
+            }
+            const opts = g.units.filter((f) => f.owner === u.owner && f !== u && f.location === "battlefield" && U.alive(f).length && !used.has(f) && U.unitHas(f, "ASTRA MILITARUM") && U.unitHas(f, "VEHICLE") && U.alive(f).some((fm) => U.alive(u).some((um) => G0.hdist(um, fm) <= 3 + 1e-9)));
+            if (!opts.length) return;
+            const c = await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name + ': elegir un VEHICLE a 3"', optional: true }, () => opts[0]);
+            if (!c || !opts.includes(c)) return;
+            used.add(c);
+            const hurt = U.alive(c).find((x) => x.wounds < x.prof.W);
+            const n = g.dice.expr("D3");
+            if (hurt) hurt.wounds = Math.min(hurt.prof.W, hurt.wounds + n);
+            const eff = { ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }], target: c, player: u.owner, stratagem: a.name, undo: [], duration: "nextCommand", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${c.name} recupera ${hurt ? "hasta " + n + " herida(s)" : "ninguna herida"} y repite las tiradas de impacto de 1 hasta tu pr\xF3xima fase de Mando.`, u.owner);
+          });
+          return true;
+        }
         {
           const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
           if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {

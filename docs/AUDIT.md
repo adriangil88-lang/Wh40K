@@ -178,3 +178,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote X
 - Purgatus Quarry (WATCH MASTER): al inicio de la primera ronda se elige (o no) una unidad enemiga como presa; los ataques de la unidad contra ella repiten tiradas de herida de 1; al destruirse la presa se elige otra. Test abil_x (elección inicial y sustitución al destruir). No comprueba la repetición de tiradas en combate.
+
+### Habilidades lote Y
+- Support Vehicle (TROJAN SUPPORT VEHICLE): en tu fase de Mando se elige un VEHICLE ASTRA MILITARUM a ≤3"; recupera hasta D3 heridas y repite tiradas de impacto de 1 hasta tu próxima fase de Mando; cada unidad solo una vez por fase de Mando. Test abil_y (cura + efecto). Limitaciones: se elige la unidad (no el modelo) y no se modela la exclusión mutua con Omnissiah's Blessing del Regimental Enginseer.
+- Revisión: Remorseless Barrage ya tenía coincidencias previas en unitabil.js; Earthshaker Rounds («shaken») y Desiccation Conduit (Contagion Range) siguen pendientes.
