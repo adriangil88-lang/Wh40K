@@ -4879,6 +4879,11 @@ function installEventAbil(game, u, s, a, tn) {
       const rolls = Array.from({ length: Math.min(6, n) }, () => g.dice.d6()); const mw = rolls.filter(r => r >= 4).length;
       await g.notify(`${a.name}: ${n} ataque(s) cuerpo a cuerpo asignados a ${u.name}; ${rolls.length}D6 = [${rolls.join(', ')}] → ${au.name} sufre ${mw} herida(s) mortal(es).`, u.owner);
       if (mw) { A0.mortalWounds(g.ctx(), au, mw); await g.flushDestroyed(); } }); return true; }
+  if (/^each time this model makes a ranged attack that targets the closest eligible monster or vehicle target within 18", you can re-roll the wound roll and you can re-roll the damage roll\.?$/i.test(tn.replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim())) {   // Blood-hungry Annihilator
+    const cd = { closest: 18, kw: ['MONSTER', 'VEHICLE'] }; const eff = { ops: [{ k: 'atk.rr', scope: 'ranged', what: 'wound', v: 'all', cond: cd }, { k: 'atk.rr', scope: 'ranged', what: 'damage', v: 'all', cond: { ...cd } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    game.on('startOfBattle', async g => { (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); }); return true; }
+  if (/^each time this model makes a normal, advance or fall back move, it can move over other models \(excluding titanic models\) and terrain features that are 4" or less in height as if they were not there\.?$/i.test(tn.replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim())) {   // Agile (Skathach Wraithknight)
+    for (const mo of u.models || []) { mo.mods = mo.mods || {}; mo.mods.moveOver4 = true; mo.mods.moveOverNonTitanic = true; } return true; }
   { const tq = tn.replace(/[’‘]/g, "'").replace(/®@?|®/g, '').replace(/\s+/g, ' ').trim();
     if (/^this model has the psychic abilities listed in the psychic abilities section\.?$/i.test(tq)) return true;   // Librarian / Chief Librarian / Wurrboy: habilidades psíquicas registradas por psychic.js
     if (/^each time a unit disembarks from this (?:model|transport) after it has made a normal move, that unit makes an assault disembark move \(core rules, 18\.06\) for that disembarkation\.?$/i.test(tq)) { (u.flags.disembarkAs ||= []).push({ mode: 'assault', kw: null, after: 'normal', forced: true }); return true; }   // Assault Ramp (Chaos Land Raider)

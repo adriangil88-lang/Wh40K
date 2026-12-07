@@ -1445,3 +1445,22 @@ await g.trigger('afterFight',at);const lost=h0-hp();if(lost<2)throw new Error('a
 const D=require('../dice');const c=g.ctx();c.dice=new (D.Dice||D)();c.dice.force(6,6,6,6,1,1);const a={skill:2,S:8,AP:-3,D:1,melee:true,attModel:at.models[0],attackerUnit:at,attackerOwner:1};const before=sp.flags.ichorHits.get(at)||0;
 await A.resolveAttackDice(c,[a,{...a}],sp);const after=sp.flags.ichorHits.get(at)||0;if(after-before<1)throw new Error('abil_fh attack.js no cuenta asignaciones '+after);
 console.log('abil_fh ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fi: Blood-hungry Annihilator: repetir herir y daño solo contra el objetivo MONSTER/VEHICLE más cercano a ≤18"
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const u=R.makeUnit(db,dsl.find(x=>x.name==='CHAOS PREDATOR ANNIHILATOR'&&(x.rules.abilities||[]).some(a=>a.name==='Blood-hungry Annihilator')),{owner:0}),veh=R.makeUnit(db,'LAND RAIDER',{owner:1}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),far=R.makeUnit(db,'LAND RAIDER',{owner:1});
+const g=new Game({units:[u,veh,inf,far],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+const put=(x,px)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=px+j*1.5;m.y=10;m.onBattlefield=true;});};put(u,5);put(veh,15);put(inf,40);put(far,50);UA.install(g);await g.trigger('startOfBattle');
+const ops=g.activeEffects.find(e=>e.stratagem==='Blood-hungry Annihilator').ops;if(ops.length!==2)throw new Error('abil_fi ops');
+const m=u.models[0];for(const o of ops)if(!E.condOk(g,o.cond,veh,m,null,u))throw new Error('abil_fi no aplica al vehículo más cercano ('+o.what+')');
+for(const o of ops)if(E.condOk(g,o.cond,far,m,null,u))throw new Error('abil_fi aplica al vehículo lejano');
+console.log('abil_fi ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fj: Agile (Skathach): atraviesa modelos enemigos no TITANIC al mover Normal/Advance/Fall Back; no los TITANIC
+(async()=>{const R=require('../roster'),{Game,strat,U}=require('../index'),UA=require('../unitabil'),M=require('../moves'),db=R.loadDB();
+const sk=R.makeUnit(db,'SKATHACH WRAITHKNIGHT',{owner:0});const mk=(o,x,y,kw)=>U.mkUnit({owner:o,name:'E'+kw,keywords:[kw],models:[U.mkModel({prof:{M:6,T:4,Sv:3,W:1,Ld:6,OC:1},x,y,r:.6,keywords:[kw],weapons:[]})]});
+const inf=mk(1,13,10,'INFANTRY'),tit=mk(1,13,20,'TITANIC');
+const g=new Game({units:[sk,inf,tit],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:strat.core,notify:async()=>{},ask:async(k,p,pl,d)=>d()});g.phase='movement';g.turn=1;g.round=1;
+sk.location='battlefield';sk.models.forEach(m=>{m.x=10;m.y=10;m.r=.6;m.onBattlefield=true;});UA.install(g);
+const m=sk.models[0];const plan=(y,x2)=>({models:[{id:m.id,path:[[x2,y]]}]});
+const r1=M.tryMove(g,sk,plan(10,16),{maxFor:()=>8,moveType:'normal'});if(!r1.ok)throw new Error('abil_fj no atraviesa infantería: '+JSON.stringify(r1.errs||r1));
+m.x=10;m.y=20;const r2=M.tryMove(g,sk,plan(20,16),{maxFor:()=>8,moveType:'normal'});if(r2.ok)throw new Error('abil_fj atraviesa TITANIC');
+console.log('abil_fj ok');})().catch(e=>{console.error(e);process.exit(1)});

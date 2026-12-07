@@ -808,3 +808,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FE
 - Ram Jets (Knight Destrier): nuevo evento 'unitNormalMoving' (phase_move.js) además de 'unitAdvancing'; D3 → +D3" al Move hasta el final de la fase. Test abil_fg.
 - Lethal Ichor (Chaos Spawn): attack.js cuenta cada ataque cuerpo a cuerpo asignado a la unidad (por unidad atacante); al terminar de luchar (afterFight) se tiran hasta 6D6, 4+ = 1 herida mortal al atacante. Test abil_fh. Limitación: se cuenta en la asignación de salvaciones (ataques con [NO SAVE]/devastating-mortal no entran en ese recuento).
+
+## Lote FF
+- Blood-hungry Annihilator (Chaos Predator Annihilator): re-roll de herir y de daño contra el objetivo MONSTER/VEHICLE más cercano a ≤18" (cond closest+kw). Test abil_fi.
+- Agile (Skathach Wraithknight): moves.js nueva marca moveOverNonTitanic (atraviesa modelos enemigos no TITANIC) + moveOver4 para terreno ≤4". Test abil_fj. Limitación: la comprobación de "otros modelos" cubre modelos enemigos (los amigos ya se atraviesan).
