@@ -1785,3 +1785,16 @@ g.dice.d3=()=>2; m.wounds=1; g.phase='command'; g.active=0; await g.trigger('sta
 if(m.wounds!==1+3+2) throw new Error('abil_go heridas tras mando 1: '+m.wounds+' (esperado 6)');
 await g.trigger('startOfCommand',0); if(m.wounds!==Math.min(W,6+3)) throw new Error('abil_go segunda vez no debe sumar D3: '+m.wounds);
 console.log('abil_go ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gp: Contorted Epitome · Horrible Fascination (1: D3 MW al psyker; 2-5: −1 impactar; 6: no puede disparar)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const run=async(roll)=>{ const ce=R.makeUnit(db,'CONTORTED EPITOME',{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+  const g=new Game({units:[ce,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield');
+  ce.models.forEach((m,i)=>{m.x=10;m.y=20+i;}); en.models.forEach((m,i)=>{m.x=18;m.y=20+i;}); UA.install(g);
+  g.dice.d6=()=>roll; g.dice.d3=()=>2; g.turn=2; g.phase='shooting'; g.active=1; const w0=ce.models.reduce((q,m)=>q+m.wounds,0); const n0=(g.activeEffects||[]).length;
+  await g.trigger('startOfShooting',1); return {g,ce,en,w0,n0}; };
+let r=await run(1); if(r.ce.models.reduce((q,m)=>q+m.wounds,0)!==r.w0-2) throw new Error('abil_gp con 1 no hace 2 MW');
+r=await run(3); if(!(r.g.activeEffects||[]).slice(r.n0).some(e=>e.target===r.en&&e.ops[0].n===-1)) throw new Error('abil_gp con 3 sin −1 impactar');
+r=await run(6); if(r.en.flags.noShootThisPhase!==2) throw new Error('abil_gp con 6 no impide disparar');
+console.log('abil_gp ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

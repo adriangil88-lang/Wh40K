@@ -917,3 +917,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GE — 'timing'
 - Painboy · Catch Dat Red Bit: ficha Grot Orderly (una vez por batalla, popup): en la fase de Mando, tras Crude Surgery, cura D3 heridas adicionales. Test abil_go.
 - Decisiones: Azrael · Watcher in the Dark queda pendiente (el texto no fija duración del FNP 4+ contra heridas mortales); Dragon Knights · Agile Reach (objetivos cuerpo a cuerpo desde modelos no enganchados) y Hearthkyn · Luck Has… (control de objetivo persistente) requieren cambios en el motor y siguen en timing.
+
+## Lote GF — 'timing'
+- Contorted Epitome · Horrible Fascination: al inicio de la fase de disparo del rival, un solo modelo PSYKER del ejército (control por turno) puede usarla (popup): elige unidad enemiga a 12" y visible, D6: 1 → D3 heridas mortales al PSYKER; 2-5 → −1 a impactar a esa unidad hasta fin de fase; 6 → no es elegible para disparar (flags.noShootThisPhase). Test abil_gp (las tres ramas).
