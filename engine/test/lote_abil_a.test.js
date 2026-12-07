@@ -292,3 +292,12 @@ bs.location=ra.location=inf.location='battlefield';bs.models.forEach((m,i)=>{m.x
 g.engagedWith=()=>[ra,inf];await g.trigger('chargeMoveEnded',bs,0);
 assert(msgs.some(t=>/Mobbed.*Rhino|Mobbed.*RHINO/i.test(t)),'abil_an RHINO tira');assert(!msgs.some(t=>/Mobbed.*INTERCESSOR/i.test(t)),'abil_an infantería no tira');
 console.log('abil_an ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ao: Cunning Hunters (Grey Hunters) y Haywire Mine (Incursor Squad)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const gh=R.makeUnit(db,'GREY HUNTERS',{owner:0}),inc=R.makeUnit(db,'INCURSOR SQUAD',{owner:0}),rh=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[gh,inc,rh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+[gh,inc,rh].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*3;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Cunning Hunters');assert(e&&e.ops.length===2&&e.ops[1].stat==='ap','abil_ao Cunning');
+const w0=rh.models.reduce((s,m)=>s+m.wounds,0);let n=0;for(let i=0;i<30&&!msgs.some(t=>/Haywire Mine: D6 = [2-6]/.test(t));i++){await g.trigger('startOfShooting',0);n++;}
+assert(msgs.some(t=>/Haywire Mine: D6 = [2-6].*2D3|Haywire Mine: D6 = [2-6].*VEHICLE/.test(t)),'abil_ao Haywire vehículo 2D3');
+console.log('abil_ao ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -2275,6 +2275,34 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in the fight phase, if this unit is within range of an objective, this unit's melee attacks: have \+1 s\. have \+1 ap\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const cf = { fn: (g, att, model) => !!att && att === u && g.phase === "fight" && g.inObjectiveRange(att) };
+          const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, cond: cf }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1, cond: cf }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^in your shooting phase, you can select one visible enemy unit within 6" of this unit and roll one d6\. on a 2\+: that enemy unit suffers d3 mortal wounds\. or: if that enemy unit is a vehicle unit, that enemy unit suffers 2d3 mortal wounds\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("startOfShooting", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const foes = g.units.filter((x) => x.owner !== u.owner && x.location === "battlefield" && U.alive(x).length && U.alive(u).some((um) => U.alive(x).some((em) => G0.hdist(um, em) <= 6 + 1e-9 && T.visible(um, em, g.env()))));
+            if (!foes.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Elige una unidad enemiga visible a 6" y tira un D6: con 2+ sufre D3 heridas mortales (2D3 si es VEHICLE)' }, () => true)) return;
+            const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const r = g.dice.d6();
+            if (r < 2) {
+              await g.notify(`${a.name}: D6 = ${r}; ${t.name} no sufre da\xF1o.`, u.owner);
+              return;
+            }
+            const veh = U.unitHas(t, "VEHICLE");
+            const mw = veh ? g.dice.expr("D3") + g.dice.expr("D3") : g.dice.expr("D3");
+            await g.notify(`${a.name}: D6 = ${r}; ${t.name} sufre ${mw} herida(s) mortal(es)${veh ? " (2D3, VEHICLE)" : " (D3)"}.`, u.owner);
+            A0.mortalWounds(g.ctx(), t, mw);
+            await g.flushDestroyed();
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

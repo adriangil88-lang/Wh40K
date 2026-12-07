@@ -235,3 +235,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AN — Mobbed (Beast Snagga Boyz)
 - Al terminar un movimiento de carga, cada unidad enemiga MONSTER/VEHICLE en contacto hace una tirada de battle-shock con -1 (-2 si la unidad tiene 13+ modelos). Automático, anunciado por popup; si falla se dispara `battleShockFailed`.
 - Test abil_an: solo tira el Rhino, no la infantería (el engagedWith del test es simulado).
+
+## Lote AO — Cunning Hunters y Haywire Mine
+- Cunning Hunters (Grey Hunters): en la fase de lucha, si la unidad está a alcance de un objetivo, melé +1 S y +1 AP (condición evaluada en cada ataque con `inObjectiveRange`).
+- Haywire Mine (Incursor Squad): al inicio de tu fase de disparo, popup opcional; elige unidad enemiga visible a 6", D6 con 2+ → D3 heridas mortales (2D3 si VEHICLE).
+- Tests abil_ao: efecto instalado y tirada de Haywire contra un Rhino (repite hasta obtener 2+); no comprueba el cálculo real de alcance de objetivo.
