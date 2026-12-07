@@ -222,3 +222,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Bolter Discipline (Intercessor Squad): +1 a impactar a distancia si la unidad o el objetivo están a alcance de un objetivo (cond `objEither`).
 - Full-throttle Assault (Outrider Squad): tras cargar, Thunder Hammer +1 a impactar y [Sustained Hits 1]; resto de armas de melé +1 D y [Sustained Hits 1].
 - Test abil_ak comprueba la instalación y las condiciones, no tiradas completas.
+
+## Lote AL — Rokkit Charge y Purgation Run
+- Rokkit Charge (Stormboyz): al ser seleccionada para luchar tras cargar, popup opcional; +1 A y +1 S en melé y [Hazardous] hasta fin de fase.
+- Purgation Run (Land Speeder): tras disparar, popup opcional; movimiento normal de D6" y no puede declarar carga este turno (`tf.noCharge`). Usa `surgeMove` del motor para el movimiento.
+- Test abil_al comprueba efectos y flags (movimiento simulado), no la colocación real.

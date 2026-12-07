@@ -2208,6 +2208,28 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^when this unit is selected to fight, if this unit made a charge move this turn, you can use this ability\. if you do, this unit's melee attacks have: \+1 a and s\. \[hazardous\]\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("unitSelectedToFight", async (g, fu) => {
+            if (fu !== u || !U.alive(u).length || !g.tf(u).charged) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Ataques de mel\xE9 con +1 A y S y [HAZARDOUS] hasta el final de la fase" }, () => true)) return;
+            const eff = { ops: [{ k: "wep.A", scope: "melee", n: 1 }, { k: "atk.mod", scope: "melee", stat: "s", n: 1 }, { k: "wep.edit", meleeOnly: true, add: "HAZARDOUS" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: los ataques de mel\xE9 de ${u.name} tienen +1 A y S y [HAZARDOUS] hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^in your shooting phase, when this unit has shot, you can use this ability\. if you do: this unit can make a normal move of up to d6"\. this unit is not eligible to declare a charge until the end of the turn\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.phase !== "shooting" || g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Movimiento normal de hasta D6"; no podr\xE1 declarar una carga este turno' }, () => true)) return;
+            const d = g.dice.d6();
+            await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}" y no podr\xE1 declarar una carga este turno.`, u.owner);
+            g.tf(u).noCharge = true;
+            if (g.surgeMove) await g.surgeMove(u, u.owner, d);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

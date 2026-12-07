@@ -265,3 +265,12 @@ for(const [n,ab] of [['INTERCESSOR SQUAD','Bolter Discipline'],['OUTRIDER SQUAD'
 const eff=(g.activeEffects||[]).find(e=>e.stratagem===ab);assert(eff,'abil_ak '+ab);
 if(ab==='Bolter Discipline')assert(eff.ops[0].cond.objEither&&eff.ops[0].n===1,'abil_ak BD');else assert(eff.ops.length===3&&eff.ops.every(o=>o.cond.charged),'abil_ak FTA');}
 console.log('abil_ak ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_al: Rokkit Charge (Stormboyz) y Purgation Run (Land Speeder)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sb=R.makeUnit(db,'STORMBOYZ',{owner:0}),ls=R.makeUnit(db,'LAND SPEEDER',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sb,ls,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.surgeMove=async()=>{g._surged=true;};
+[sb,ls,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*12+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.tf(sb).charged=true;g.phase='fight';g.active=0;await g.trigger('unitSelectedToFight',sb,0);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Rokkit Charge');assert(e&&e.ops.length===3,'abil_al Rokkit');
+g.phase='shooting';await g.trigger('afterShooting',ls);assert(g._surged&&g.tf(ls).noCharge,'abil_al Purgation');
+console.log('abil_al ok');})().catch(e=>{console.error(e);process.exit(1)});
