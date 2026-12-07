@@ -969,3 +969,13 @@ if(a1.hitMod!==-1||a1.woundMod!==-1)throw new Error('abil_dn Ward psychic '+a1.h
 if(!mk(st,en,{range:'Melee',name:'sword'},true).mwOnCrit)throw new Error('abil_dn Exemplar sin mwOnCrit');
 const bonus=E.attacksBonus(g,cr,{range:12,name:'Purifying Flame incinerator'},cr.models[0],en);if(bonus!==1)throw new Error('abil_dn Champion bonus '+bonus);if(E.attacksBonus(g,cr,{range:12,name:'bolter'},cr.models[0],en)!==0)throw new Error('abil_dn Champion bonus erróneo');
 console.log('abil_dn ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_do: Aggressor Guardian (AP según objetivo en alcance) y Attuned Onslaught (efecto tras carga)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const ts=R.makeUnit(db,find('CANOPTEK TOMB SENTINEL',/Aggressor/),{owner:0}),pal=R.makeUnit(db,find('PALADIN SQUAD',/Attuned/),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const us=[ts,pal,en];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const mk=(att,tgt,melee)=>{const atk={S:4,AP:-2,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,{range:24,name:'x'},atk,!!melee,att.models[0]);return atk;};
+g.inObjectiveRange=()=>true;if(mk(en,ts).AP!==-1)throw new Error('abil_do Guardian defensa en objetivo '+mk(en,ts).AP);if(mk(ts,en).AP!==-3)throw new Error('abil_do Guardian ataque a objetivo en alcance '+mk(ts,en).AP);
+g.inObjectiveRange=()=>false;if(mk(en,ts).AP!==-2||mk(ts,en).AP!==-2)throw new Error('abil_do Guardian sin objetivo');
+await g.trigger('chargeMoveEnded',pal,0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Attuned Onslaught'&&e.duration==='turn'))throw new Error('abil_do Attuned sin efecto tras carga');
+console.log('abil_do ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -625,3 +625,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unitabil.js: Exemplar of the Silvered Host (1 herida mortal en Critical Wound en melé), Champion of the Order of Purifiers (+1 A a armas «Purifying Flame»), Ward Against the Malefic Arts (−1 impactar y −1 herir a Psychic Attacks contra la unidad).
 - effects.js: nuevo parámetro `psyOnly` en `def.mod` (solo contra armas PSYCHIC).
 - Test abil_dn con efectos reales (modifyAttack/attacksBonus). Limitación: Exemplar comprobado solo hasta la configuración del ataque (mwOnCrit), no con la resolución completa de la herida crítica.
+
+## Lote DO (habilidades 'unparsed')
+- unitabil.js: Aggressor Guardian (el atacante empeora 1 el AP contra el Tomb Sentinel en objetivo; el Sentinel mejora 1 el AP contra unidades en objetivo) y Attuned Onslaught (tras carga, +1 Daño en melé a modelos PALADIN SQUAD hasta final de turno).
+- effects.js: `def.ap` admite `objRange` (solo si el objetivo está en alcance de un objetivo).
+- Test abil_do con efectos reales. Limitación: Attuned Onslaught comprobado solo por la creación del efecto, no con un ataque completo; el reconocimiento de «PALADIN SQUAD models» depende del nombre del modelo.

@@ -860,6 +860,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod' && op.psyOnly && !(w && require('./weapons').has(w, 'PSYCHIC').length)) continue;   // solo contra ataques Psychic
     if (op.k === 'def.mod' && op.minDistAtk && model && U.alive(target).some(tm => require('./geom').hdist(model, tm) <= op.minDistAtk + 1e-9)) continue;   // atacante a mas de N pulgadas (Harker)
     if (op.k === 'def.mod') { if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'ap') atk.AP = (atk.AP || 0) - op.n; else atk.woundMod = (atk.woundMod || 0) + op.n; }
+    if (op.k === 'def.ap' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;   // solo si el objetivo está en alcance de un objetivo
     if (op.k === 'def.ap') atk.AP = Math.min(0, atk.AP + op.n) === 0 && atk.AP + op.n > 0 ? 0 : atk.AP + op.n;   // worsen: AP -2 → -1 (nunca por encima de 0)
     if (op.k === 'def.dmg') atk.damageMod = (atk.damageMod || 0) + op.n;
     if (op.k === 'def.dmgHalve') atk.dmgHalve = true;
