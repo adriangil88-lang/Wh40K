@@ -607,3 +607,12 @@ const w0=tk.models[0].wounds;let k=0;g.dice.d6=()=>4;g.dice.expr=e=>e==='D6'?3:2
 await g.trigger('startOfShooting',0);if(tk.models[0].wounds!==w0-3)throw new Error('abil_bz Eater usada dos veces en el mismo turno');
 const ex=R.makeUnit(db,find('EXALTED SORCERER','Rebind Rubricae'),{owner:0});const g2=mkg([ex]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Rebind')))throw new Error('abil_bz Rebind no instalada');
 console.log('abil_bz ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ca: Master Tactician (Marneus Calgar) y Blood Throne (Rendmaster)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*6;m.y=10;m.onBattlefield=true;});});UA.install(g);g.visibleToAnyFriendly=()=>true;return g;};
+const mc=R.makeUnit(db,find('MARNEUS CALGAR','Master Tactician'),{owner:0});const g=mkg([mc]);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Master Tactician')))throw new Error('abil_ca Master no instalada');
+g.combatDoctrineOps=g.combatDoctrineOps||{tactical:[{k:'unit.flag',flag:'tacTest',val:true}]};g.active=0;await g.trigger('startOfMovement',0);if(!(mc.flags.doctrines&&mc.flags.doctrines.length))throw new Error('abil_ca sin doctrina');
+const rm=R.makeUnit(db,find('RENDMASTER ON BLOOD THRONE','Blood Throne'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g2=mkg([rm,tk]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Blood Throne')))throw new Error('abil_ca Blood Throne no instalada');
+g2.active=0;await g2.trigger('startOfFight');if(!(g2.activeEffects||[]).some(e=>e.stratagem==='Blood Throne'&&e.ops.length===3))throw new Error('abil_ca sin efecto Blood Throne');
+console.log('abil_ca ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -434,3 +434,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Eater Plague (Typhus): una vez por turno, al inicio de tu fase de Disparo, eliges (popup) una unidad enemiga a 18" y visible (excluye Lone Operative no unido a más de 12"): D6 — 1: tu unidad sufre D3 heridas mortales; 2-5: el enemigo D6; 6: D3+3.
 - Rebind Rubricae (Exalted Sorcerer): en tu fase de Mando, si lidera una unidad, D6 — 1: D3 heridas mortales a la unidad; 2-5: devuelve 1 modelo de escolta destruido; 6: hasta 2 (usa el sistema de revive de effects.js).
 - Test abil_bz: Eater Plague con efecto real (3 heridas mortales con D6=4 y D6 forzado a 3; no se repite en el mismo turno); Rebind Rubricae solo se comprueba que se instala, sin probar el revive ni el caso de 1 por falta de fixture de unidad unida. Suite completa sin fallos.
+
+## Lote CA (habilidades 'timing')
+- Master Tactician (Marneus Calgar): en tu fase de Movimiento eliges una unidad ADEPTUS ASTARTES visible a 9" y una doctrina de combate, activa hasta el inicio de tu próxima fase de Mando (misma mecánica que Masterful Tactician; el texto no dice "up to one" pero la elección es opcional vía popup).
+- Blood Throne (Rendmaster on Blood Throne): al inicio de la fase de Combate eliges una unidad enemiga a 18" y visible; los ataques de unidades KHORNE LEGIONES DAEMONICA amigas contra ella mejoran Fuerza, AP y Daño en 1 hasta el final de la fase.
+- Test abil_ca: Master Tactician deja una doctrina activa (con un combatDoctrineOps de prueba); Blood Throne crea el efecto con sus 3 operaciones. No se simulan ataques. Suite completa sin fallos.

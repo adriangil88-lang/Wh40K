@@ -3319,6 +3319,53 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your movement phase, you can select one visible friendly adeptus astartes unit within 9" of this model, and select one combat doctrine\. that combat doctrine is active for that unit until the start of your next command phase\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfMovement", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !g.combatDoctrineOps) return;
+            const src = s.models.filter((x) => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
+            const env = g.env();
+            const opts = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("ADEPTUS ASTARTES") && src.some((sm) => U.alive(f).some((t2) => G0.hdist(sm, t2) <= 9 + 1e-9) && (f === u || T.unitVisible(sm, f, env))));
+            if (!opts.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: a.text }, () => true)) return;
+            const c = opts.length === 1 ? opts[0] : await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name }, () => opts[0]);
+            const t = opts.includes(c) ? c : opts[0];
+            const names = Object.keys(g.combatDoctrineOps);
+            const dn = await g.ask("selectDoctrine", u.owner, { unit: t, options: names, reason: a.name }, () => names[0]);
+            const d = names.includes(dn) ? dn : names[0];
+            const prev = (g.activeEffects || []).filter((e) => e.target === t && e.stratagem === "Combat Doctrines");
+            for (const e of prev) {
+              e.duration = "expired";
+              (e.undo || []).forEach((f) => f());
+              e.undo = [];
+            }
+            const eff = { ops: g.combatDoctrineOps[d].map((o) => ({ ...o })), target: t, player: u.owner, stratagem: "Combat Doctrines", undo: [], duration: "nextCommand", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            const had = t.flags.doctrines;
+            t.flags.doctrines = [d];
+            eff.undo.push(() => {
+              t.flags.doctrines = had;
+            });
+            await g.notify(`${a.name}: la doctrina ${String(d).toUpperCase()} est\xE1 activa para ${t.name} hasta el inicio de tu siguiente fase de Mando.`, u.owner);
+            await g.trigger("doctrineSelected", t, d, a.name);
+          });
+          return true;
+        }
+        if (/^at the start of the fight phase, select one enemy unit within 18" of and visible to this model\. until the end of the phase, each time a friendly khorne legiones daemonica unit makes an attack that targets that unit, improve the strength, armour penetration and damage characteristics of that attack by 1\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfFight", async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length || !g.visibleToAnyFriendly) return;
+            const cands = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && g.unitDist(u, e) <= 18 + 1e-9 && g.visibleToAnyFriendly(e, u.owner));
+            if (!cands.length) return;
+            const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
+            const t = cands.includes(c) ? c : cands[0];
+            const cnd = { fn: (g2, att, model, tgt) => tgt === t && att.owner === u.owner && U.unitKeywords(att).has("KHORNE") && U.unitKeywords(att).has("LEGIONES DAEMONICA") };
+            const eff = { ops: [{ k: "atk.mod", scope: "all", stat: "s", n: 1, cond: cnd }, { k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: cnd }, { k: "atk.mod", scope: "all", stat: "d", n: 1, cond: cnd }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${t.name} queda marcada: los ataques de unidades KHORNE LEGIONES DAEMONICA amigas contra ella mejoran Fuerza, AP y Da\xF1o en 1 hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
