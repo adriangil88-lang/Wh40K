@@ -2939,6 +2939,35 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^this unit has mobile\. in your command phase, you can use this ability\. if you do, select one combat doctrine to be active for this unit until the start of your next command phase\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const kw = { ops: [{ k: "unit.addKw", kw: "MOBILE" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(kw);
+          E2.applyOps(game, kw);
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !g.combatDoctrineOps) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Elegir una doctrina de combate activa para esta unidad hasta el inicio de tu pr\xF3xima fase de Mando" }, () => true)) return;
+            const names = Object.keys(g.combatDoctrineOps);
+            const dn = await g.ask("selectDoctrine", u.owner, { unit: u, options: names, reason: a.name }, () => names[0]);
+            const d = names.includes(dn) ? dn : names[0];
+            const prev = (g.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Combat Doctrines");
+            for (const e of prev) {
+              e.duration = "expired";
+              (e.undo || []).forEach((f) => f());
+              e.undo = [];
+            }
+            const eff = { ops: g.combatDoctrineOps[d].map((o) => ({ ...o })), target: u, player: u.owner, stratagem: "Combat Doctrines", undo: [], duration: "nextCommand", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            const had = u.flags.doctrines;
+            u.flags.doctrines = [d];
+            eff.undo.push(() => {
+              u.flags.doctrines = had;
+            });
+            await g.notify(`${a.name}: la doctrina ${String(d).toUpperCase()} est\xE1 activa para ${u.name} hasta el inicio de tu siguiente fase de Mando.`, u.owner);
+            await g.trigger("doctrineSelected", u, d, a.name);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

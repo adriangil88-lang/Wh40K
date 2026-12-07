@@ -506,3 +506,11 @@ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Drakolithe')))throw new 
 if(ls.flags.drakolithe!==2)throw new Error('abil_bo fichas '+ls.flags.drakolithe);
 let w0=en.models[0].wounds;g.dice.d6=()=>6;await g.trigger('unitMoved',en);if(ls.flags.drakolithe!==1)throw new Error('abil_bo ficha no gastada');if(en.models[0].wounds!==w0-1)throw new Error('abil_bo sin herida mortal '+en.models[0].wounds+' vs '+w0);
 console.log('abil_bo ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bp: Grand Master of the Ravenwing (MOBILE + doctrina en Mando)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const u=R.makeUnit(db,list.find(x=>x.name==='SAMMAEL'),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Grand Master')))throw new Error('abil_bp no instalada');
+g.combatDoctrineOps=g.combatDoctrineOps||{tactical:[{k:'unit.flag',flag:'tacTest',val:true}]};
+if(!require('../unit').unitKeywords(u).has('MOBILE'))throw new Error('abil_bp sin MOBILE');
+g.active=0;await g.trigger('startOfCommand',0);if(!(u.flags.doctrines&&u.flags.doctrines.length))throw new Error('abil_bp sin doctrina');
+console.log('abil_bp ok');})().catch(e=>{console.error(e);process.exit(1)});

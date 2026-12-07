@@ -371,3 +371,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Drakolithe (Leystalker, Dragon Knights): cuando una unidad enemiga termina un movimiento a 8" (la unidad sin trabar, o el enemigo terminó trabado con ella), puedes usarla: D6, con 3+ sufre 1 herida mortal; gasta una ficha Drakolithe. Fichas iniciales: las de "N Drakolithe" del equipo de la hoja (Leystalker = 2).
 - Limitación: Dragon Knights equipa Drakolithe solo por opción de ejército ("por cada 3 modelos, 2 Drakolithe") y el motor no tiene selección de esa opción, así que empiezan con 0 fichas salvo que se fije u.flags.drakolithe.
 - Test abil_bo: Leystalker, 2 fichas, ficha gastada y herida mortal con D6=6. Suite completa sin fallos.
+
+## Lote BP
+- Grand Master of the Ravenwing (Sammael): la unidad gana la palabra clave MOBILE (efecto de batalla) y en tu fase de Mando puedes elegir una doctrina de combate activa para ella hasta el inicio de tu próxima fase de Mando (misma mecánica que Strategic Acumen; dispara doctrineSelected).
+- Test abil_bp: comprueba que se instala, que gana MOBILE y que tras el Mando tiene una doctrina (usa un combatDoctrineOps de prueba). Suite completa sin fallos.
