@@ -112,6 +112,12 @@ P.combatSquadsSplit = async function () {
     const nu = this.splitUnit(c); nu.flags.combatSquads = false; c.flags.combatSquads = false; await this.notify(`Combat Squads: ${c.name} se divide en dos unidades de cinco modelos.`, c.owner); require('./unitabil').install(this, [nu]);
   }
 };
+P.equalSplit = async function () {   // Old Greymanes (Grey Hunters): dividir en dos unidades con un número de modelos lo más igual posible
+  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.equalSplit && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
+    const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Old Greymanes', text: 'Dividir la unidad en dos unidades con un número de modelos lo más igual posible' }, () => false); if (!yes) continue;
+    const nu = this.splitUnit(c); nu.flags.equalSplit = false; c.flags.equalSplit = false; await this.notify(`Old Greymanes: ${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos).`, c.owner); require('./unitabil').install(this, [nu]);
+  }
+};
 // 19.01 / 24.22 / 24.34: antes de la batalla cada unidad líder/apoyo elige una unidad guardia que pueda liderar (máx. un líder y un apoyo por guardia); el apoyo debe adjuntarse.
 P.chooseAttachments = async function (decl, order) {
   decl.attach ||= [];
@@ -130,6 +136,7 @@ P.chooseAttachments = async function (decl, order) {
 };
 P.declareFormations = async function (decl) {
   await this.combatSquadsSplit();
+  await this.equalSplit();
   await this.letLooseTheWolves();
   await this.trigger('declareFormations', decl);
   await this.immolatorSplit(decl);

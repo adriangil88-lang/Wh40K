@@ -833,3 +833,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FK
 - Spirit Snare / Immaterial Flare (variante sin corchetes «Psychic test result») registradas. Immaterial Flare ahora solo suma +1 al Canalizar el Warp (armyrules.js pasa ch a psyTestBonusFns). Test abil_fq.
 - Discordant Disruption (Infernal Enraptures): unidades enemigas PSYKER a ≤12" reciben flags.hazardPsychic (armas [PSYCHIC] = [HAZARDOUS]); se retira al alejarse/destruirse la fuente. Test abil_fr. Limitación: combat.js solo evalúa hazardPsychic en la fase de disparo (las armas psíquicas cuerpo a cuerpo no hacen tirada de Hazard con este flag).
+
+## Lote FL
+- Old Greymanes (Grey Hunters): en Declare Battle Formations pregunta (popup) si dividir la unidad en dos con un número de modelos lo más igual posible (phase_misc.equalSplit, flag equalSplit). Test abil_fs. Limitación: la nota de qué modelos forman cada unidad es automática (primera mitad / segunda mitad), sin elección del jugador.
+- High Rune Priest (Njal) y Waaagh! Energy (Weirdboy): texto de habilidades psíquicas registrado (psychic.js ya las instala).
+- Pendiente: Taktikal Know-wotz (Kommandos: split en 2×5 + elegir Bomb Squig / Found 'Em!).

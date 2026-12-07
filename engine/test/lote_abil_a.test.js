@@ -1555,3 +1555,13 @@ const put=(x,px)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=px+j*1.
 if(!near.flags.hazardPsychic)throw new Error('abil_fr no aplica a PSYKER cercano');if(far.flags.hazardPsychic)throw new Error('abil_fr aplica a PSYKER lejano');if(np.flags.hazardPsychic)throw new Error('abil_fr aplica a no PSYKER');
 near.models.forEach(m=>{m.x=50;});await g.trigger('unitMoved',near);if(near.flags.hazardPsychic)throw new Error('abil_fr no se retira al alejarse');
 console.log('abil_fr ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fs: Old Greymanes (Grey Hunters): dividir en dos unidades lo más iguales posible; High Rune Priest / Waaagh! Energy registrados
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),P=require('../psychic'),U=require('../unit'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const gh=R.makeUnit(db,dsl.find(x=>x.name==='GREY HUNTERS'&&(x.rules.abilities||[]).some(z=>z.name==='Old Greymanes')),{owner:0,count:10});
+const g=new Game({units:[gh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>true});
+gh.location='setup';UA.install(g);if(!gh.flags.equalSplit)throw new Error('abil_fs flag');const n=U.alive(gh).length;const n0=g.units.length;await g.equalSplit();
+if(g.units.length!==n0+1)throw new Error('abil_fs no se dividió');const nu=g.units[g.units.length-1];const a=U.alive(gh).length,b=U.alive(nu).length;if(a+b!==n||Math.abs(a-b)>1)throw new Error(`abil_fs reparto ${a}/${b}`);
+for(const nm of ['NJAL STORMCALLER','WEIRDBOY']){const u=R.makeUnit(db,nm,{owner:0});const g2=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});u.location='battlefield';UA.install(g2);P.install(g2);
+if(!g2.psychicReport.abilities.length)throw new Error('abil_fs sin psíquicas '+nm);if(g2.unitAbilReport.skipped.some(x=>/High Rune|Waaagh! Energy/.test(x[1])))throw new Error('abil_fs sigue unparsed '+nm);}
+console.log('abil_fs ok');})().catch(e=>{console.error(e);process.exit(1)});
