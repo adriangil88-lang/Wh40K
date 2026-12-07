@@ -416,3 +416,13 @@ await g.trigger('startOfBattle');const ee=(g.activeEffects||[]).find(x=>x.strata
 let n=0;for(let i=0;i<10&&!msgs.some(t=>/High Marshal: D6 = [2-6]/.test(t));i++){await g.trigger('startOfFight',0);n++;}
 assert(msgs.some(t=>/High Marshal: D6 = \d → .* sufre \d+ herida/.test(t)),'abil_bc High Marshal');
 console.log('abil_bc ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bd: For the Khan! (Kor'sarro Khan) y Divinator-class Auspexes (Incursor Squad)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const kk=R.makeUnit(db,'KOR’SARRO KHAN',{owner:0}),inc=R.makeUnit(db,'INCURSOR SQUAD',{owner:0}),ints=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),en=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[kk,inc,ints,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.visibleToAnyFriendly=()=>true;
+[kk,inc,ints,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*4;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e1=(g.activeEffects||[]).find(x=>x.stratagem==='For the Khan!');assert(e1&&e1.ops.length===2,'abil_bd Khan');
+const e2=(g.activeEffects||[]).find(x=>x.stratagem==='Divinator-class Auspexes');assert(e2&&!e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd antes no escaneada');
+g.phase='shooting';g.active=0;await g.trigger('unitSelectedToShoot',ints,0);assert(e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd escaneada');
+await g.trigger('endOfPhase');assert(!e2.ops[0].cond.fn(g,ints,ints.models[0],en),'abil_bd limpia al final de fase');
+console.log('abil_bd ok');})().catch(e=>{console.error(e);process.exit(1)});

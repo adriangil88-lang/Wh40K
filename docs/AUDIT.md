@@ -306,3 +306,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - High Marshal: al inicio de la fase de lucha, popup opcional; elige una unidad enemiga trabada y tira D6: 2-3 → D3 heridas mortales, 4-5 → 3, 6+ → D3+3 (1 no hace nada).
 - Forward Assault Warsuit: al inicio de la batalla se elige (opcional según ficha; aquí se elige siempre una marca) una unidad enemiga; los ataques de la unidad contra la marca repiten tiradas de herir de 1; si la marca muere se elige otra.
 - Test abil_bc cubre ambas. Aproximación: la ficha dice «you can select» y se elige siempre una marca (sin opción de no elegir).
+
+## Lote BD — For the Khan! y Divinator-class Auspexes
+- For the Khan! (Kor'sarro Khan): ataques a distancia con [Assault] y de melé con [Lance] (la ficha no lleva punto tras la primera viñeta, por eso no se instalaba).
+- Divinator-class Auspexes (Incursor Squad): cuando una unidad ADEPTUS ASTARTES amiga es seleccionada para disparar, popup opcional; elige unidad enemiga visible a 18" que queda «escaneada» hasta el final de la fase: los ataques a distancia contra ella repiten tiradas de impacto de 1. La ficha no indica duración; se aplica hasta el final de la fase.
+- Test abil_bd.

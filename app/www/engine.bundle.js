@@ -2567,6 +2567,32 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^this unit's ranged attacks have \[ ?assault ?\]\.? this unit's melee attacks have \[ ?lance ?\]\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const eff = { ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.abil", scope: "melee", abil: "LANCE" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^in your shooting phase, when a friendly adeptus astartes unit is selected to shoot, you can use this ability\. if you do, select one visible enemy unit within 18" of this unit\. that unit is scanned: while a unit is scanned, ranged attacks that target that unit can re-roll hit rolls of 1\.?$/i.test(tn.replace(/’/g, "'").replace(/”/g, '"').replace(/\s*•\s*/g, " "))) {
+          const scanned = /* @__PURE__ */ new Set();
+          const eff = { ops: [{ k: "atk.rr", what: "hit", v: 1, scope: "ranged", cond: { fn: (g, att, model, tgt) => scanned.has(tgt) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          game.on("unitSelectedToShoot", async (g, su, who) => {
+            if (su.owner !== u.owner || !U.unitHas(su, "ADEPTUS ASTARTES") || u.location !== "battlefield" || !U.alive(u).length) return;
+            const foes = g.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && !scanned.has(e) && g.unitDist(u, e) <= 18 + 1e-9 && g.visibleToAnyFriendly(e, u.owner));
+            if (!foes.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Elige una unidad enemiga visible a 18": queda escaneada (los ataques a distancia contra ella pueden repetir tiradas de impacto de 1) hasta el final de la fase' }, () => true)) return;
+            const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            scanned.add(t);
+            await g.notify(`${a.name}: ${t.name} queda escaneada hasta el final de la fase.`, u.owner);
+          });
+          game.on("endOfPhase", async () => {
+            scanned.clear();
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
