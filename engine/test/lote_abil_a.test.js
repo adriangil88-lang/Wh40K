@@ -1991,3 +1991,14 @@ await g.trigger('endOfCommand',0); if(ob.secured!==0) throw new Error('abil_hd n
 hw.models.forEach(m=>{m.x=40;m.y=5;}); g.updateObjectives(); if(ob.controller!==0) throw new Error('abil_hd pierde el objetivo al irse');
 en.models.forEach((m,i)=>{m.x=11+i*0.3;m.y=11;}); g.updateObjectives(); if(ob.controller!==1||ob.secured!==null) throw new Error('abil_hd no lo pierde con mayor control rival '+ob.controller);
 console.log('abil_hd ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_he: Powers of the C'tan (hasta 2 armas añadidas hasta fin de fase) y Agile Reach (flag fightReach 3")
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const tv=mk(0,'TESSERACT VAULT',10,10); const g=new Game({units:[tv],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); const picks=['Cosmic Fire','Time’s Arrow']; g.askFn=async(k,p,pl,d)=>k==='selectCtanPower'?picks.shift():d(); UA.install(g);
+const names=()=>U.alive(tv)[0].weapons.map(w=>w.name); if(names().some(n=>/cosmic|meteor|arrow/i.test(n))) throw new Error('abil_he poderes por defecto');
+g.phase='shooting'; await g.trigger('unitSelectedToShoot',tv,0); const n=names(); if(!(n.includes('Cosmic Fire')&&n.includes('Time’s Arrow')&&!n.includes('Antimatter Meteor'))) throw new Error('abil_he armas '+n);
+await g.trigger('endOfPhase','shooting',0); if(names().some(x=>/cosmic|arrow/i.test(x))) throw new Error('abil_he no se retiran');
+const dk=mk(0,'DRAGON KNIGHTS',10,10); const g2=new Game({units:[dk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); UA.install(g2); if(dk.flags.fightReach!==3) throw new Error('abil_he sin fightReach '+dk.flags.fightReach);
+console.log('abil_he ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

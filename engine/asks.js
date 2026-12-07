@@ -65,6 +65,7 @@ const ASKS = {
   selectWarlord:        { type: 'one', from: 'options', title: 'Elige tu WARLORD' },
   selectImperative:     { type: 'one', from: 'options', title: 'DOCTRINA IMPERATIVES: elige el imperativo activo esta ronda' },
   issueOrder:           { type: 'one', from: 'options', title: 'VOICE OF COMMAND: elige una Orden para emitir' },
+  selectCtanPower:      { type: 'one', from: 'options', title: 'POWERS OF THE C’TAN: elige un poder (hasta dos)' },
   selectOrderTarget:    { type: 'one', from: 'options', title: 'VOICE OF COMMAND: elige la unidad que recibe la Orden' },
   shadowInTheWarp:      { type: 'yesno', title: 'SHADOW IN THE WARP: ¿liberas la Sombra en el Warp (una vez por batalla)?' },
   selectGateUnit:       { type: 'one', from: 'options', optional: true, title: 'GATE OF INFINITY: elige una unidad para pasar a Strategic Reserves' },
