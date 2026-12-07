@@ -1744,3 +1744,13 @@ g.combatDoctrineOps={assault:[{k:'atk.mod',scope:'melee',stat:'to hit',n:1}],tac
 const names=Object.keys(g.combatDoctrineOps); const n0=(g.activeEffects||[]).length; g.phase='command'; await g.trigger('startOfCommand',0);
 const effs=(g.activeEffects||[]).slice(n0).filter(e=>/Master Strategist/.test(e.stratagem)); if(effs.length!==1||effs[0].duration!=='nextCommand') throw new Error('abil_gk sin efecto de doctrina: '+effs.length);
 console.log('abil_gk ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gl: Khorne Lord of Skulls · Idol of Blessed Blood: +1D6 en la tirada de Blessings of Khorne
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const mkG=(withIdol)=>{ const us=[]; const wb=dsl.find(x=>x.name==='KHORNE BERZERKERS');
+  if(!wb) throw new Error('abil_gl sin unidad WORLD EATERS con Blessings'); us.push(R.makeUnit(db,wb,{owner:0})); if(withIdol) us.push(R.makeUnit(db,dsl.find(x=>x.name==='KHORNE LORD OF SKULLS'&&(x.rules.abilities||[]).some(a=>a.name==='Idol of Blessed Blood')),{owner:0})); us.push(R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}));
+  const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>k==='blessingsRoll'?true:x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g); require('../armyrules').install(g); g.pointsLimit=[2000,2000]; return g; };
+const count=async(withIdol)=>{ const g=mkG(withIdol); let n=0; const orig=g.dice.d6.bind(g.dice); g.dice.d6=()=>{n++; return 1;}; await g.trigger('startOfRound'); return n; };
+const a=await count(false), b=await count(true); if(!(b===a+1)) throw new Error(`abil_gl dados sin ídolo ${a}, con ídolo ${b}`);
+console.log('abil_gl ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

@@ -905,3 +905,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GB — 'timing'
 - Lion El'Jonson · Master Strategist: en tu fase de Mando eliges una doctrina adicional (no sustituye a las demás ni a Combat Doctrines) hasta el inicio de tu siguiente Mando; popup de uso y de doctrina. Test abil_gk (el test fija g.combatDoctrineOps a mano; la lista real la fija la regla de ejército).
 - Scout Bike Squad · Outflank: regex ampliada a «makes an ingress move … deployment zone»; marca flags.outflank (misma lógica que la variante de reservas). Test abil_gk (solo flag).
+
+## Lote GC — 'timing'
+- Khorne Lord of Skulls · Idol of Blessed Blood: flag blessingsExtraD6; armyrules suma +1D6 a la tirada de Blessings of Khorne por cada modelo con la habilidad en el campo. Test abil_gl (cuenta los dados lanzados con y sin el Lord of Skulls).
+- Tempestus Aquilons · Servo-sentry: corchetes opcionales en [DEEP STRIKE]; la habilidad ya se instala (disparo con el arma centinela tras Deep Strike). Sin test de efecto nuevo (handler preexistente).
