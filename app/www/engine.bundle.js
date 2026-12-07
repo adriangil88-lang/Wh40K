@@ -3107,6 +3107,55 @@ ${rows.join("\n")}`, player);
           E2.applyOps(game, eff);
           return true;
         }
+        {
+          const bsAll = /^at the start of the fight phase, each enemy unit within 6" of this model must take a battle-shock test, subtracting 1 from that test\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim()), vt = /^at the start of your shooting phase, select one enemy unit within 24" of and visible to this model\. that enemy unit must take a battle-shock test\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim());
+          if (bsAll || vt) {
+            const G9 = require_geom();
+            const run = async (g, mod, t) => {
+              await g.notify(`${a.name}: ${t.name} debe hacer un test de Battle-shock${mod ? " con " + mod : ""}.`, u.owner);
+              const r = U.battleShockRoll(t, g.dice, mod);
+              await g.notify(`${t.name}: test de Battle-shock ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, u.owner);
+              if (!r.success) {
+                t.battleShocked = true;
+                await g.trigger("battleShockFailed", t);
+              }
+            };
+            if (bsAll) game.on("startOfFight", async (g) => {
+              if (u.location !== "battlefield" || !U.alive(u).length) return;
+              for (const e of g.enemies(u.owner).filter((x) => x.location === "battlefield" && U.alive(x).length && U.alive(x).some((em) => U.alive(u).some((um) => G9.hdist(um, em) <= 6 + 1e-9)))) await run(g, -1, e);
+            });
+            else game.on("startOfShooting", async (g, who) => {
+              if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+              const cands = g.enemies(u.owner).filter((x) => x.location === "battlefield" && U.alive(x).length && g.unitDist(u, x) <= 24 + 1e-9 && g.visibleToAnyFriendly && g.visibleToAnyFriendly(x, u.owner));
+              if (!cands.length) return;
+              const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
+              await run(g, 0, cands.includes(c) ? c : cands[0]);
+            });
+            return true;
+          }
+        }
+        if (/^at the start of each player's command phase, one model in this unit regains up to 3 lost wounds\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfCommand", async (g) => {
+            if (u.location !== "battlefield") return;
+            const ms = U.alive(u).filter((m3) => m3.wounds < m3.prof.W);
+            if (!ms.length) return;
+            const m2 = ms[0];
+            const n = Math.min(3, m2.prof.W - m2.wounds);
+            m2.wounds += n;
+            await g.notify(`${a.name}: ${u.name} recupera ${n} herida(s) (autom\xE1tico).`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the start of the fight phase; if this model is not leading a unit, until the end of the phase, it has the fights first ability\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfFight", async (g) => {
+            if (!U.alive(u).length || u.location !== "battlefield") return;
+            const host = g.units.find((h) => h !== u && (h.components || []).some((c) => c.unit === u));
+            if (host) return;
+            u.flags.fightsFirstUntil = g.turn + ":fight";
+            await g.notify(`${a.name}: ${u.name} tiene Fights First hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

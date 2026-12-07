@@ -568,3 +568,11 @@ const g=new Game({units:[ch,al],scenario:{areas:[],objectives:[],board:{w:60,h:4
 if(!require('../unit').unitKeywords(al).has('ADEPTUS ASTARTES')){al.keywords.push('ADEPTUS ASTARTES');}
 al.battleShocked=true;await g.trigger('startOfShooting',0);if(al.battleShocked)throw new Error('abil_bv Spiritual Leader no quita battle-shock');
 console.log('abil_bv ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bw: Righteous Denunciation, Vortex Terrors, Regenerating Monstrosities, Duellist's Hubris
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*4;m.y=10;m.onBattlefield=true;});});UA.install(g);return g;};
+for(const [n,ab] of [['INTRANZIA FRAYE','Righteous Denunciation'],['KNIGHT ABOMINANT','Vortex Terrors'],['CHAOS SPAWN','Regenerating Monstrosities'],['LUCIUS THE ETERNAL','Duellist’s Hubris']]){const u=R.makeUnit(db,find(n,ab),{owner:0});const g=mkg([u]);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bw no instalada '+ab);}
+const cs=R.makeUnit(db,find('CHAOS SPAWN','Regenerating Monstrosities'),{owner:0});const g=mkg([cs]);cs.models[0].wounds=cs.models[0].prof.W-5;const w0=cs.models[0].wounds;await g.trigger('startOfCommand',0);if(cs.models[0].wounds!==w0+3)throw new Error('abil_bw spawn '+cs.models[0].wounds);
+const lu=R.makeUnit(db,find('LUCIUS THE ETERNAL','Duellist’s Hubris'),{owner:0});const g2=mkg([lu]);g2.turn=3;await g2.trigger('startOfFight');if(lu.flags.fightsFirstUntil!=='3:fight')throw new Error('abil_bw lucius');
+console.log('abil_bw ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -408,3 +408,10 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Strike from the Skies (Venatari with Kinetic Destroyers): si la unidad hizo un movimiento de ingress este turno, sus ataques a distancia pueden repetir las tiradas de impacto.
 - Nuevo script /tmp/sweep_t.js lista las habilidades por motivo de salto (129 'timing', 298 'unparsed' antes de este lote).
 - Test abil_bv: instalación de las cuatro y efecto real de Spiritual Leader; los demás no ejecutan combate. Suite completa sin fallos.
+
+## Lote BW (habilidades 'timing')
+- Righteous Denunciation (Intranzia Fraye): al inicio de la fase de Combate, cada unidad enemiga a 6" hace test de battle-shock con -1 (automático).
+- Vortex Terrors (Knight Abominant): al inicio de tu fase de Disparo, eliges una unidad enemiga a 24" y visible; hace test de battle-shock.
+- Regenerating Monstrosities (Chaos Spawn): al inicio de la fase de Mando de cada jugador, un modelo de la unidad recupera hasta 3 heridas.
+- Duellist's Hubris (Lucius the Eternal): al inicio de la fase de Combate, si no lidera una unidad, tiene Fights First hasta el final de la fase.
+- Test abil_bw: instalación de las cuatro; efecto real de Regenerating Monstrosities (+3 heridas) y de Duellist's Hubris (fightsFirstUntil). Los tests de battle-shock no se ejecutan. Suite completa sin fallos.
