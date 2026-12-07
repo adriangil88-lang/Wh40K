@@ -817,3 +817,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Swallow Whole (The Red Terror): Critical Wound con la gaping maw contra INFANTRY/MOUNTED/BEASTS (atk.crit wound n=-1 con wName+kw) y recupera D3+2 heridas al destruir un modelo de esos tipos con ese arma (killedByAtk). Test abil_fk.
 - Destroyer of Futures (Defiler): strat.js RE_CO: Counter-offensive -1 PC y repetible sin bloquear otros usos. Test abil_fl.
 - Pendiente: Ensorcelled Destruction/Annihilation (necesita registro de unidades alcanzadas por ataques psíquicos de THOUSAND SONS PSYKER esta fase).
+
+## Lote FH
+- Forwards, for Blood! (Master of Executions): la unidad liderada repite Advance (advReroll) y la tirada D6 del Blood Surge move (surgeReroll → popup rerollSurge en el handler de Blood Surge). Test abil_fm comprueba la concesión de flags al adjuntar (no la tirada completa del surge). Nota: attachUnits(guardaespaldas, líder,'leader').
+- Meet Any Challenge (Chaos Rhino): en el movimiento rival, cuando un enemigo es colocado o termina Normal/Advance/Fall Back a ≤8", las unidades embarcadas pueden desembarcar (popup por unidad + disembarkMove). Test abil_fn.

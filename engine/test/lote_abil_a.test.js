@@ -1484,3 +1484,20 @@ const def={name:'COUNTER-OFFENSIVE',cp:2,apply:async()=>true};g.players[0].cp=5;
 g.players[0].cp=5;await strat.use(g,0,def,df,{},{});const c2=5-g.players[0].cp;
 if(c1!==2||c2!==1)throw new Error(`abil_fl costes ${c1}/${c2}`);
 console.log('abil_fl ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fm: Forwards, for Blood! (Master of Executions): la unidad liderada repite Advance y la tirada de Blood Surge
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const moe=R.makeUnit(db,dsl.find(x=>x.name==='MASTER OF EXECUTIONS'&&(x.rules.abilities||[]).some(a=>/Forwards/.test(a.name))),{owner:0});
+let bg=null,g=null;for(const n of ['KHORNE BERZERKERS','JAKHALS','EIGHTBOUND','BLOODLETTERS']){try{const b=R.makeUnit(db,n,{owner:0});const g0=new Game({units:[moe,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});[moe,b].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*2;m.y=10+j*1.2;m.onBattlefield=true;});});g0.attachUnits(b,moe,'leader');UA.install(g0);bg=b;g=g0;break;}catch(e){}}
+if(!bg)throw new Error('abil_fm no se pudo adjuntar');await g.trigger('startOfBattle');
+const host=g.units.find(x=>x.components&&x.components.length);if(!host||!host.flags.advReroll||!host.flags.surgeReroll)throw new Error('abil_fm flags no concedidos '+JSON.stringify(host&&host.flags.advReroll));
+console.log('abil_fm ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fn: Meet Any Challenge (Chaos Rhino): en el movimiento rival, si un enemigo termina un movimiento Normal a ≤8" las unidades embarcadas pueden desembarcar
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const rh=R.makeUnit(db,dsl.find(x=>x.name==='CHAOS RHINO'&&(x.rules.abilities||[]).some(a=>a.name==='Meet Any Challenge')),{owner:0}),pass=R.makeUnit(db,'KHORNE BERZERKERS',{owner:0}),near=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),far=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rh,pass,near,far],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+const put=(x,px)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=px+(j%5)*1.2;m.y=10+Math.floor(j/5)*1.2;m.onBattlefield=true;});};put(rh,10);put(near,17);put(far,40);
+pass.location='embarked';pass.embarkedIn=rh;rh.embarked=[pass];pass.models.forEach(m=>{m.onBattlefield=false;});
+UA.install(g);g.phase='movement';g.turn=1;g.round=1;g.active=1;let calls=0;g.disembarkMove=async()=>{calls++;return true;};
+g.tf(far).movedKind='normal';await g.trigger('unitMoved',far);if(calls)throw new Error('abil_fn desembarca con enemigo lejano');
+g.tf(near).movedKind='normal';await g.trigger('unitMoved',near);if(calls!==1)throw new Error('abil_fn no desembarca con enemigo cercano '+calls);
+console.log('abil_fn ok');})().catch(e=>{console.error(e);process.exit(1)});
