@@ -227,3 +227,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Rokkit Charge (Stormboyz): al ser seleccionada para luchar tras cargar, popup opcional; +1 A y +1 S en melé y [Hazardous] hasta fin de fase.
 - Purgation Run (Land Speeder): tras disparar, popup opcional; movimiento normal de D6" y no puede declarar carga este turno (`tf.noCharge`). Usa `surgeMove` del motor para el movimiento.
 - Test abil_al comprueba efectos y flags (movimiento simulado), no la colocación real.
+
+## Lote AM — Righteous Fury (Captain Titus)
+- Popup opcional al ser seleccionado para luchar: +1 S en melé hasta fin de fase; al terminar de luchar cura D3 heridas, o 2D3 si el modelo destruyó un modelo enemigo esa fase (se detecta con `modelDestroyed` + `curAttacker`).
+- La herida curada se aplica al primer modelo herido de la unidad (Titus es un solo modelo). Test abil_am con destrucción simulada.

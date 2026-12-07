@@ -306,6 +306,21 @@ function installEventAbil(game, u, s, a, tn) {
       g.tf(u).noCharge = true; if (g.surgeMove) await g.surgeMove(u, u.owner, d); });
     return true;
   }
+  if (/^in the fight phase, you can use this ability\. if you do, this unit's melee attacks have \+1 s, and when this unit has fought: this model heals d3 wounds\. or: if this model destroyed an enemy model this phase, this model heals 2d3 wounds\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Righteous Fury (Captain Titus)
+    let active = false, killed = false;
+    game.on('modelDestroyed', async (g, m) => { if (active && g.curAttacker === u && m && m.unit && m.unit.owner !== u.owner) killed = true; });
+    game.on('unitSelectedToFight', async (g, fu) => { if (fu !== u || !U.alive(u).length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Ataques de melé con +1 S; al terminar de luchar el modelo cura D3 heridas (2D3 si destruyó un modelo enemigo esta fase)' }, () => true))) return;
+      active = true; killed = false;
+      const eff = { ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+      await g.notify(`${a.name}: los ataques de melé de ${u.name} tienen +1 S hasta el final de la fase.`, u.owner); });
+    game.on('afterFight', async (g, fu) => { if (fu !== u || !active) return; active = false; const m = U.alive(u).find(x => x.wounds < x.prof.W) || null;
+      const n = killed ? g.dice.expr('D3') + g.dice.expr('D3') : g.dice.expr('D3'); const sts = U.alive(u).filter(x => x.wounds < x.prof.W);
+      if (!sts.length) { await g.notify(`${a.name}: ${u.name} no tiene heridas que recuperar (curación ${n}).`, u.owner); return; }
+      const t = sts[0]; const before = t.wounds; t.wounds = Math.min(t.prof.W, t.wounds + n);
+      await g.notify(`${a.name}: ${u.name} recupera ${t.wounds - before} herida(s) (${killed ? '2D3, destruyó un modelo enemigo' : 'D3'} = ${n}).`, u.owner); });
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

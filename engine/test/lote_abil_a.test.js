@@ -274,3 +274,13 @@ g.tf(sb).charged=true;g.phase='fight';g.active=0;await g.trigger('unitSelectedTo
 const e=(g.activeEffects||[]).find(x=>x.stratagem==='Rokkit Charge');assert(e&&e.ops.length===3,'abil_al Rokkit');
 g.phase='shooting';await g.trigger('afterShooting',ls);assert(g._surged&&g.tf(ls).noCharge,'abil_al Purgation');
 console.log('abil_al ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_am: Righteous Fury (Captain Titus) — +1 S y curación D3 / 2D3
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const ti=R.makeUnit(db,'CAPTAIN TITUS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ti,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[ti,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*2;m.y=10+i;m.onBattlefield=true;});});UA.install(g);
+const m=ti.models[0];m.wounds=Math.max(1,m.prof.W-6);const w0=m.wounds;g.phase='fight';g.active=0;
+await g.trigger('unitSelectedToFight',ti,0);assert((g.activeEffects||[]).some(e=>e.stratagem==='Righteous Fury'),'abil_am +1S');
+g.curAttacker=ti;await g.trigger('modelDestroyed',en.models[0]);await g.trigger('afterFight',ti);
+assert(m.wounds>w0+1,'abil_am cura 2D3 '+w0+'→'+m.wounds);
+console.log('abil_am ok');})().catch(e=>{console.error(e);process.exit(1)});
