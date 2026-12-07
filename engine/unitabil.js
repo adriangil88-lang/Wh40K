@@ -416,6 +416,17 @@ function installEventAbil(game, u, s, a, tn) {
       g.on('afterShooting', restore); });
     return true;
   }
+  if (/^at the start of the first battle round, select one enemy unit to be this model's mark: this model's attacks that target this model's mark have \+1 to wound rolls\. each time this model's mark is destroyed, select one enemy unit to be this model's mark\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Sword of the Throne (Blade Champion)
+    let mark = null; const mine = new Set(s.models);
+    const pick = async g => { const foes = g.units.filter(e => e.owner !== u.owner && e.location !== 'gone' && U.alive(e).length); if (!foes.length || !U.alive(u).length) { mark = null; return; }
+      const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name + ': elige la marca' }, () => foes[0]); mark = foes.includes(c) ? c : foes[0];
+      await g.notify(`${a.name}: ${mark.name} es la marca de ${u.name} (+1 a herir contra ella).`, u.owner); };
+    const eff = { ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (g, att, model, tgt) => !!mark && tgt === mark && mine.has(model) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff);
+    game.on('startOfBattle', async g => { await pick(g); });
+    game.on('unitDestroyed', async (g, du) => { if (mark && du === mark) await pick(g); });
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -287,3 +287,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Finderz Keeperz (Flash Gitz): +1 AP a distancia si la unidad o el objetivo están a alcance de un objetivo (`objEither`).
 - Krushin' Impetus (Warboss in Mega Armour): al terminar una carga, popup opcional; elige unidad enemiga trabada y tira un D6 por cada modelo propio trabado con ella (2" H); cada 3+ = 1 herida mortal.
 - Test abil_ay: instalación y tirada (1 modelo trabado). No cubre múltiples modelos.
+
+## Lote AZ — Sword of the Throne (Blade Champion)
+- Al inicio de la batalla (primera ronda) se elige una unidad enemiga como marca (popup si hay varias); los ataques de los modelos de esta fuente contra la marca tienen +1 a herir. Si la marca es destruida (`unitDestroyed`), se elige una nueva.
+- Test abil_az cubre la marca y el cambio de marca. Aproximación: se elige al disparar `startOfBattle`; si el evento ya pasó (partida iniciada), no se elige hasta que muera la primera marca.

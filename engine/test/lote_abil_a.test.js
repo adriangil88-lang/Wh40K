@@ -383,3 +383,12 @@ fg.location=wb.location=en.location='battlefield';fg.models.forEach((m,i)=>{m.x=
 const e=(g.activeEffects||[]).find(x=>x.stratagem==='Finderz Keeperz');assert(e&&e.ops[0].stat==='ap'&&e.ops[0].cond.objEither,'abil_ay Finderz');
 await g.trigger('chargeMoveEnded',wb,0);assert(msgs.some(t=>/Krushin. Impetus: 1D6 = \[\d\]/.test(t)),'abil_ay Krushin '+msgs.join('|'));
 console.log('abil_ay ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_az: Sword of the Throne (Blade Champion) — marca +1 a herir y nueva marca al destruirse
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bc=R.makeUnit(db,'BLADE CHAMPION',{owner:0}),e1=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}),e2=R.makeUnit(db,'RHINO',{owner:1});
+const g=new Game({units:[bc,e1,e2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};let idx=0;g.ask=async(k,p,pl,d)=>k==='selectEnemyUnit'?pl.units[idx]:d();
+[bc,e1,e2].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*5;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==='Sword of the Throne');assert(e,'abil_az efecto');const fn=e.ops[0].cond.fn;
+await g.trigger('startOfBattle');assert(fn(g,bc,bc.models[0],e1)&&!fn(g,bc,bc.models[0],e2),'abil_az marca e1');
+idx=0;e1.models.forEach(m=>{m.destroyed=true;m.wounds=0;});await g.trigger('unitDestroyed',e1);assert(fn(g,bc,bc.models[0],e2),'abil_az nueva marca e2');
+console.log('abil_az ok');})().catch(e=>{console.error(e);process.exit(1)});
