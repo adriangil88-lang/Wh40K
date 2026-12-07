@@ -203,3 +203,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AF
 - Termite Assault (11e), desembarco obligatorio: al colocarse el transporte por ingress (`unitSetUp` con movedKind 'ingress'), todas las unidades embarcadas desembarcan automáticamente con `disembarkMove` (que ya aplica >8" de enemigos). Test abil_af con disembarkMove simulado (no ejecuta la colocación real). Limitación: si una unidad no puede colocarse, el resultado depende de disembarkMove (la regla no lo cubre) y no se distingue el modo «assault disembark» explícitamente.
+
+### Habilidades lote AG
+- Demi-company Commander (LIEUTENANT): cuando un CAPTAIN amigo usa Strategic Acumen, el LIEUTENANT puede usar esta habilidad (popup) y la doctrina elegida queda activa para su unidad hasta el inicio de tu próxima fase de Mando. Mecánica nueva: Strategic Acumen emite el evento `doctrineSelected` (unidad, doctrina, nombre de habilidad). Test abil_ag (copia la doctrina; no la copia si quien la usa no es CAPTAIN). Solo cubre Strategic Acumen (no Masterful Tactician ni otras fuentes de doctrina).

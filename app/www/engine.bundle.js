@@ -8747,6 +8747,28 @@ ${rows.join("\n")}`, player);
               });
               return true;
             }
+            if (/^when a friendly captain unit uses its strategic acumen ability, you can use this ability\. if you do, the selected combat doctrine is active for X until the start of your next command phase\.?$/i.test(tX)) {
+              game.on("doctrineSelected", async (g, cu, d, abName) => {
+                if (cu === u || cu.owner !== u.owner || !U.unitHas(cu, "CAPTAIN") || u.location !== "battlefield" || !U.alive(u).length || !g.combatDoctrineOps || !g.combatDoctrineOps[d] || !/strategic acumen/i.test(String(abName || ""))) return;
+                if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: a.text }, () => true)) return;
+                const prev = (g.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Combat Doctrines");
+                for (const e of prev) {
+                  e.duration = "expired";
+                  (e.undo || []).forEach((f) => f());
+                  e.undo = [];
+                }
+                const eff = { ops: g.combatDoctrineOps[d].map((o) => ({ ...o })), target: u, player: u.owner, stratagem: "Combat Doctrines", undo: [], duration: "nextCommand", turn: g.turn };
+                (g.activeEffects ||= []).push(eff);
+                E2.applyOps(g, eff);
+                const had = u.flags.doctrines;
+                u.flags.doctrines = [d];
+                eff.undo.push(() => {
+                  u.flags.doctrines = had;
+                });
+                await g.notify(`${a.name}: la doctrina ${String(d).toUpperCase()} del CAPTAIN ${cu.name} est\xE1 activa tambi\xE9n para ${u.name} hasta el inicio de tu siguiente fase de Mando.`, u.owner);
+              });
+              return true;
+            }
             if (/^in your command phase, you can use this ability\. if you do, select one combat doctrine to be active for X until the start of your next command phase\.?$/i.test(tX)) {
               game.on("startOfCommand", async (g, who) => {
                 if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !g.combatDoctrineOps) return;
@@ -8769,6 +8791,7 @@ ${rows.join("\n")}`, player);
                   u.flags.doctrines = had;
                 });
                 await g.notify(`${a.name}: la doctrina ${String(d).toUpperCase()} est\xE1 activa para ${u.name} hasta el inicio de tu siguiente fase de Mando.`, u.owner);
+                await g.trigger("doctrineSelected", u, d, a.name);
               });
               return true;
             }

@@ -231,3 +231,13 @@ let called=0;g.disembarkMove=async(e)=>{called++;e.embarkedIn=null;return true;}
 t.location='battlefield';t.models.forEach(m=>{m.x=20;m.y=20;m.onBattlefield=true;});inf.location='embarked';inf.embarkedIn=t;t.embarked=[inf];g.tf(t).movedKind='ingress';
 await g.trigger('unitSetUp',t,0);assert(called===1,'Termite Assault: desembarco obligatorio de las unidades embarcadas');
 t.embarked=[];await g.trigger('unitSetUp',t,0);assert(called===1,'sin embarcados no hay desembarco');console.log('abil_af ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AG: Demi-company Commander (Lieutenant) copia la doctrina del CAPTAIN
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const cap=R.makeUnit(db,'CAPTAIN',{owner:0}),lt=R.makeUnit(db,'LIEUTENANT',{owner:0});
+const g=new Game({units:[cap,lt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+[cap,lt].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});
+g.combatDoctrineOps={devastator:[{k:'atk.abil',scope:'ranged',abil:'ASSAULT'}],tactical:[{k:'atk.abil',scope:'ranged',abil:'ASSAULT'}]};UA.install(g);
+const n0=(g.activeEffects||[]).length;await g.trigger('doctrineSelected',cap,'devastator','Strategic Acumen');
+const ef=(g.activeEffects||[]).slice(n0).find(e=>e.target===lt&&e.stratagem==='Combat Doctrines');
+assert(ef&&lt.flags.doctrines&&lt.flags.doctrines[0]==='devastator','Demi-company Commander: el LIEUTENANT recibe la doctrina del CAPTAIN');
+const n1=(g.activeEffects||[]).length;await g.trigger('doctrineSelected',lt,'tactical','Strategic Acumen');assert((g.activeEffects||[]).length===n1,'no se activa si el que usa Strategic Acumen no es CAPTAIN');console.log('abil_ag ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
