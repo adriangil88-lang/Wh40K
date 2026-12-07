@@ -415,3 +415,11 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Regenerating Monstrosities (Chaos Spawn): al inicio de la fase de Mando de cada jugador, un modelo de la unidad recupera hasta 3 heridas.
 - Duellist's Hubris (Lucius the Eternal): al inicio de la fase de Combate, si no lidera una unidad, tiene Fights First hasta el final de la fase.
 - Test abil_bw: instalación de las cuatro; efecto real de Regenerating Monstrosities (+3 heridas) y de Duellist's Hubris (fightsFirstUntil). Los tests de battle-shock no se ejecutan. Suite completa sin fallos.
+
+## Lote BX (habilidades 'timing')
+- Rampart (Darnath Lysander): al inicio de cualquier fase puedes (popup) darle 2+ de salvación invulnerable hasta el final de la fase.
+- Marked by Fate (Sorcerer in Terminator Armour): al inicio de tu fase de Disparo eliges una unidad enemiga visible; sus ataques contra ella suman +1 a impactar hasta el final de la fase.
+- Blight Bombardment (Lord of Virulence): al inicio de tu fase de Disparo eliges una unidad enemiga a 30" y visible; los modelos DEATH GUARD amigos repiten impactos de 1 contra ella (cualquier impacto si el arma es Blast).
+- Terrifying Assault (Helbrute): tras disparar o luchar, una unidad enemiga alcanzada hace test de battle-shock, con -1 si está a 9" de una unidad THOUSAND SONS PSYKER de tu ejército.
+- Corrección de patrón: "InSv" (no "invsv"). Blight Bombardment usa el módulo de armas (weapons.has BLAST).
+- Test abil_bx: instalación y creación de efecto en Rampart, Marked by Fate y Blight Bombardment (la tirada o ataque real no se ejecutan); Terrifying Assault solo instalación. Suite completa sin fallos.

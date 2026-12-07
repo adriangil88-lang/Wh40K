@@ -576,3 +576,13 @@ for(const [n,ab] of [['INTRANZIA FRAYE','Righteous Denunciation'],['KNIGHT ABOMI
 const cs=R.makeUnit(db,find('CHAOS SPAWN','Regenerating Monstrosities'),{owner:0});const g=mkg([cs]);cs.models[0].wounds=cs.models[0].prof.W-5;const w0=cs.models[0].wounds;await g.trigger('startOfCommand',0);if(cs.models[0].wounds!==w0+3)throw new Error('abil_bw spawn '+cs.models[0].wounds);
 const lu=R.makeUnit(db,find('LUCIUS THE ETERNAL','Duellist’s Hubris'),{owner:0});const g2=mkg([lu]);g2.turn=3;await g2.trigger('startOfFight');if(lu.flags.fightsFirstUntil!=='3:fight')throw new Error('abil_bw lucius');
 console.log('abil_bw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bx: Rampart (2+ inv), Marked by Fate (+1 hit), Blight Bombardment (rr), Terrifying Assault
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mk=(n,ab,o)=>R.makeUnit(db,find(n,ab),{owner:o});
+const en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+for(const [n,ab,phase] of [['DARNATH LYSANDER','Rampart','startOfShooting'],['SORCERER IN TERMINATOR ARMOUR','Marked by Fate','startOfShooting'],['LORD OF VIRULENCE','Blight Bombardment','startOfShooting'],['HELBRUTE','Terrifying Assault',null]]){
+ const u=mk(n,ab,0);const g=new Game({units:[u,R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1})],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*12;m.y=10;m.onBattlefield=true;});});UA.install(g);g.visibleToAnyFriendly=()=>true;
+ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bx no instalada '+ab);
+ if(phase){g.active=0;g.phase='shooting';await g.trigger(phase,0);if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_bx sin efecto '+ab);}}
+console.log('abil_bx ok');})().catch(e=>{console.error(e);process.exit(1)});
