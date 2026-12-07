@@ -1170,6 +1170,19 @@ function installEventAbil(game, u, s, a, tn) {
       const eff = { ops: [{ k: 'wep.A', scope: 'melee', nFn: (g2, un, model, w) => (model && (model.keywords || []).includes('DAEMONHOST') && /^\d+$/.test(String(w.A))) ? +w.A : 0 }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' };
       game.on('startOfBattle', async () => { game.activeEffects = game.activeEffects || []; if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff); }); return true; }
     if (/^each time this model makes a ranged attack, it does not suffer the penalty to the hit roll for being within engagement range of one or more enemy units\.?$/i.test(TM)) { return false; } }
+  { const TC = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim(); let qc;
+    if ((qc = /^each time this unit ends a charge move, select one enemy unit within engagement range of it, then roll one d6 for each model in this unit that is within engagement range of that enemy unit: for each (\d)\+, that enemy unit suffers d3 mortal wounds\.?$/i.exec(TC))) {   // Monstrous Charge (Grotesques)
+      const th = +qc[1]; game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return; const foes = g.engagedWith(u); if (!foes.length) return;
+        const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+        const n = U.alive(u).filter(m => U.engagedModels(m, [t]).length > 0).length; let mw = 0, hits = 0; for (let i = 0; i < n; i++) { if (g.dice.d6() >= th) { hits++; mw += g.dice.d3 ? g.dice.d3() : Math.ceil(g.dice.d6() / 2); } }
+        await g.notify(`${a.name}: ${u.name} → ${hits} aciertos (${th}+) sobre ${t.name}: ${mw} heridas mortales.`, u.owner); if (mw > 0) { A0.mortalWounds(g.ctx(), t, mw); await g.flushDestroyed(); } }); return true; }
+    if ((qc = /^this unit can re-roll charge rolls\. after this unit ends a charge move, each enemy unit engaged with this unit makes a battle-shock roll, with -1 to that battle-shock roll if it's a non-imperium\/chaos unit\.?$/i.exec(TC))) {   // Terminatus Assault (Deathwatch Terminators)
+      u.flags = u.flags || {}; u.flags.rrCharge = true;
+      game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return;
+        for (const e of g.engagedWith(u)) { const sub = (U.unitHas(e, 'IMPERIUM') || U.unitHas(e, 'CHAOS')) ? 0 : 1;
+          await g.notify(`${a.name}: ${e.name} hace una tirada de battle-shock${sub ? ' con -1' : ''}.`, u.owner);
+          const r = U.battleShockRoll(e, g.dice, -sub); if (!r.success) { e.battleShocked = true; await g.trigger('battleShockFailed', e); }
+          await g.notify(`${a.name}: ${e.name} → ${r.roll} ${r.success ? 'superado' : 'fallado: queda en battle-shock'}.`, e.owner); } }); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

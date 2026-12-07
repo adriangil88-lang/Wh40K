@@ -1051,3 +1051,14 @@ const co=R.makeUnit(db,list.find(x=>x.name==='INQUISITOR EISENHORN'),{owner:0}),
 const us=[co,dh];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
 const m=dh.models[0];m.keywords.includes('DAEMONHOST')||m.keywords.push('DAEMONHOST');const w=(m.weapons||m.prof.weapons||[]).find(x=>x.range==='Melee');if(!w||!/^\d+$/.test(String(w.A))){console.log('abil_dv skip (A no numerica)',w&&w.A);return;}
 const b=E.attacksBonus(g,co,w,m,co);if(b!==+w.A)throw new Error('abil_dv bonus '+b+' vs '+w.A);console.log('abil_dv ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dw: Monstrous Charge (MW por modelos en contacto) y Terminatus Assault (rr carga + battle-shock)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const gr=R.makeUnit(db,list.find(x=>x.name==='GROTESQUES'),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='RHINO'),{owner:1});
+const tm=R.makeUnit(db,list.find(x=>x.name==='DEATHWATCH TERMINATOR SQUAD'&&(x.rules.abilities||[]).some(a=>/Terminatus/.test(a.name)&&/re-roll/.test(a.text||a.description||''))),{owner:0});
+const us=[gr,en,tm];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*30;m.y=10+j;m.onBattlefield=true;});});
+gr.models.forEach((m,j)=>{m.x=10;m.y=10+j*0.01;});en.models.forEach(m=>{m.x=11;m.y=10;});tm.models.forEach((m,j)=>{m.x=40;m.y=30+j*0.01;});
+UA.install(g);if(!tm.flags.rrCharge)throw new Error('abil_dw rrCharge');
+const w0=U=require('../unit').alive(en).reduce((s,m)=>s+m.wounds,0);let tries=0,dmg=false;
+for(tries=0;tries<40&&!dmg;tries++){en.models.forEach(m=>{m.wounds=m.prof.W||m.wounds;});await g.trigger('chargeMoveEnded',gr);const w1=require('../unit').alive(en).reduce((s,m)=>s+m.wounds,0);dmg=w1<w0||require('../unit').alive(en).length<en.models.length;}
+if(!dmg)throw new Error('abil_dw Monstrous Charge sin heridas mortales');console.log('abil_dw ok');})().catch(e=>{console.error(e);process.exit(1)});

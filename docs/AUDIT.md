@@ -658,3 +658,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DV (habilidades 'unparsed')
 - unitabil.js: Malus Codicium (Eisenhorn): efecto `wep.A` con `nFn` que duplica el A numérico de armas melé de modelos DAEMONHOST de la unidad dirigida.
 - Test abil_dv (verifica el bonus sobre la unidad anfitriona). Limitaciones: A con dados (p.ej. D6) no se duplica; test sin adjuntar realmente el líder. Armoured Aggressor queda pendiente (requiere hook en la penalización de Engagement Range del ataque a distancia).
+
+## Lote DW (habilidades 'unparsed')
+- unitabil.js: Monstrous Charge (Grotesques: al terminar la carga elige enemigo en contacto, D6 por modelo en Engagement Range de ese enemigo, 4+ = D3 heridas mortales) y Terminatus Assault (Deathwatch Terminators: repetir cargas vía `flags.rrCharge` + battle-shock a enemigos en contacto, -1 si no son IMPERIUM/CHAOS).
+- Test abil_dw (heridas mortales reales sobre un Rhino; rrCharge instalado). Limitación: el battle-shock de Terminatus no tiene aserción de efecto; la variante 'Assigned Agents' del mismo nombre (sin -1) sigue sin parsear.
