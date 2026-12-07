@@ -217,3 +217,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AJ — barrido de viñetas (•)
 - Barrido: 240 habilidades con viñeta en las fichas; 70 se instalaban. Ahora `install()` prueba el texto literal y, si ningún patrón lo instala, reintenta con las viñetas aplanadas (`: •`→`: `, `•`→espacio): 167/240 instaladas (TIMED también reintenta aplanado). Las 76 restantes tienen patrón aún inexistente (pendientes, ver /tmp/sweep_after2).
 - Los manejadores existentes que dependen de viñetas (p. ej. Bestial Fury, Power of the Machine Spirit) siguen recibiendo el texto literal primero.
+
+## Lote AK — Bolter Discipline y Full-throttle Assault
+- Bolter Discipline (Intercessor Squad): +1 a impactar a distancia si la unidad o el objetivo están a alcance de un objetivo (cond `objEither`).
+- Full-throttle Assault (Outrider Squad): tras cargar, Thunder Hammer +1 a impactar y [Sustained Hits 1]; resto de armas de melé +1 D y [Sustained Hits 1].
+- Test abil_ak comprueba la instalación y las condiciones, no tiradas completas.

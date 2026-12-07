@@ -259,3 +259,9 @@ assert(ma.flags.sofOnDeath===3&&ma.flags.sofFullWounds===true&&ma.flags.sofWeapo
 let tot=0,inst=0;for(const n of ['ASTRAEUS','PTERAXII SKYSTALKERS','TROUPE']){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
 for(const a of u.sheet.rules.abilities.filter(x=>/•/.test(x.text||''))){tot++;if(g.unitAbilReport.installed.some(x=>x[1].startsWith(a.name)))inst++;}}
 assert(tot>=3&&inst===tot,'abil_aj viñetas '+inst+'/'+tot);console.log('abil_aj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ak: Bolter Discipline (objEither) y Full-throttle Assault (cargada)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+for(const [n,ab] of [['INTERCESSOR SQUAD','Bolter Discipline'],['OUTRIDER SQUAD','Full-throttle Assault']]){const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+const eff=(g.activeEffects||[]).find(e=>e.stratagem===ab);assert(eff,'abil_ak '+ab);
+if(ab==='Bolter Discipline')assert(eff.ops[0].cond.objEither&&eff.ops[0].n===1,'abil_ak BD');else assert(eff.ops.length===3&&eff.ops.every(o=>o.cond.charged),'abil_ak FTA');}
+console.log('abil_ak ok');})().catch(e=>{console.error(e);process.exit(1)});

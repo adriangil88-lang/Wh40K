@@ -2208,6 +2208,19 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^if this unit made a charge move this turn, this unit's: thunder hammer weapons have \+1 to hit rolls and \[sustained hits 1\]\. other melee weapons have \+1 d and \[sustained hits 1\]\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const ch = { charged: true };
+          const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "to hit", n: 1, wname: "thunder hammer", cond: ch }, { k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", cond: ch }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, cond: { charged: true, fn: (g, att, model, tgt, w) => !/thunder hammer/i.test(String(w && w.name || "")) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
         if (/^if this unit made a charge move this turn, this unit's: lightning claws weapons have \[sustained hits 1: non-monster\/vehicle\]\. thunder hammer weapons have \[sustained hits 1: monster\/vehicle\]\.?$/i.test(tn.replace(/’/g, "'"))) {
           const eff = { ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", wname: "lightning claw", cond: { charged: true, notKw: ["MONSTER", "VEHICLE"] } }, { k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", wname: "thunder hammer", cond: { charged: true, kw: ["MONSTER", "VEHICLE"] } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
