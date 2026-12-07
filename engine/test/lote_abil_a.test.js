@@ -341,3 +341,10 @@ assert(msgs.some(t=>/Thunderhawk Cluster Bombs: 6D6 = \[(\d, ){5}\d\]/.test(t)),
 [us,g,msgs]=mk(['KOMMANDOS','INTERCESSOR SQUAD']);for(let i=0;i<4;i++)await g.trigger('unitMoved',us[0],'normal');
 assert(msgs.filter(t=>/Bomb Squig: D6/.test(t)).length===1,'abil_at una sola ficha '+msgs.join('/'));
 console.log('abil_at ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_au: Bladeguard (Bladeguard Veteran Squad) — elección +1 a impactar / -1 a impactar contra ella
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bg=R.makeUnit(db,'BLADEGUARD VETERAN SQUAD',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[bg,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};let pick=1;g.ask=async(k,p,pl,d)=>{if(k==='chooseAbilityOption')return pl.options[pick];return d();};
+[bg,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*1.2;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='fight';g.active=0;
+await g.trigger('unitSelectedToFight',bg,0);const e=(g.activeEffects||[]).filter(x=>x.stratagem==='Bladeguard');assert(e.length===1&&e[0].ops[0].k==='def.mod','abil_au -1 contra ella');
+console.log('abil_au ok');})().catch(e=>{console.error(e);process.exit(1)});

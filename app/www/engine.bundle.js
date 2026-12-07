@@ -2398,6 +2398,25 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in the fight phase, when this unit is selected to fight or when an enemy unit targets this unit, you can select one of the following: this unit's melee attacks have \+1 to hit rolls\. or: attacks that target this unit have -1 to hit rolls\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const offer = async (g, why) => {
+            if (!U.alive(u).length || g.phase !== "fight") return;
+            if (u.flags._bgPhase === g.turn + ":" + g.round + ":" + why) return;
+            const opts = ["Mis ataques de mel\xE9 tienen +1 a impactar", "Los ataques contra esta unidad tienen -1 a impactar", "Ninguna"];
+            const c = await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]);
+            if (!opts.includes(c) || c === "Ninguna") return;
+            const ops = c === opts[0] ? [{ k: "atk.mod", scope: "melee", stat: "to hit", n: 1, cond: { fn: (gg, att) => att === u } }] : [{ k: "def.mod", stat: "to hit", n: -1 }];
+            const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${u.name} \u2014 ${c} hasta el final de la fase.`, u.owner);
+          };
+          game.on("unitSelectedToFight", async (g, su) => {
+            if (su === u) await offer(g, "self");
+            else if (su.owner !== u.owner && g.engagedWith(su).includes(u)) await offer(g, "targeted:" + su.id);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

@@ -264,3 +264,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Thunderhawk Cluster Bombs: al terminar un movimiento normal/avance en tu fase de movimiento, popup opcional; elige una unidad enemiga sobrevolada (`flags.movedOver`) y tira 6D6: cada 3+ = 1 herida mortal.
 - Bomb Squig (Kommandos / Squighog Boyz): reutiliza el instalador de Bomb Squigs con una sola ficha (la anterior tenía dos); D6 3+ → D3 heridas mortales a una unidad visible a 12".
 - Test abil_at: cubre ambos con unidades simuladas; la selección real de sobrevolados depende de phase_move.
+
+## Lote AU — Bladeguard (Bladeguard Veteran Squad)
+- En la fase de lucha, al ser seleccionada para luchar o cuando una unidad enemiga trabada con ella es seleccionada para luchar, popup de elección (`chooseAbilityOption`): +1 a impactar en melé, -1 a impactar a los ataques contra la unidad, o ninguna; dura hasta el final de la fase.
+- Aproximación: «when an enemy unit targets this unit» se detecta al ser seleccionada para luchar una unidad enemiga trabada con ella (el motor no tiene un evento por cada declaración de objetivo en melé). Test abil_au cubre la opción -1.
