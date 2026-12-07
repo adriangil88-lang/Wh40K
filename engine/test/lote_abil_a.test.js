@@ -1733,3 +1733,14 @@ if(!g.canStartAction(sc,'x')) throw new Error('abil_gj scouts no pueden actuar t
 if(g.canStartAction(sc2,'x')) throw new Error('abil_gj unidad normal sí podía actuar tras avanzar');
 g.tf(sc).advanced=false; g.tf(sc).fellBack=true; if(!g.canStartAction(sc,'x')) throw new Error('abil_gj scouts no pueden actuar tras retirarse');
 console.log('abil_gj ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gk: Lion El'Jonson · Master Strategist añade una doctrina sin quitar las demás; Scout Bike Squad · Outflank marca outflank
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const li=R.makeUnit(db,'LION EL’JONSON',{owner:0}), sb=R.makeUnit(db,'SCOUT BIKE SQUAD',{owner:0});
+const g=new Game({units:[li,sb],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>k==='selectDoctrine'?'assault':x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+if(!sb.flags.outflank) throw new Error('abil_gk Outflank no marcado');
+g.combatDoctrineOps={assault:[{k:'atk.mod',scope:'melee',stat:'to hit',n:1}],tactical:[{k:'atk.mod',scope:'ranged',stat:'to hit',n:1}]};
+const names=Object.keys(g.combatDoctrineOps); const n0=(g.activeEffects||[]).length; g.phase='command'; await g.trigger('startOfCommand',0);
+const effs=(g.activeEffects||[]).slice(n0).filter(e=>/Master Strategist/.test(e.stratagem)); if(effs.length!==1||effs[0].duration!=='nextCommand') throw new Error('abil_gk sin efecto de doctrina: '+effs.length);
+console.log('abil_gk ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

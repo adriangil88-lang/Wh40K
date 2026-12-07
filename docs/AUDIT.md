@@ -901,3 +901,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Tzaangor Shaman · Sacrificial Blessing: corchetes opcionales en [PSYCHIC]; instalada. Test abil_gi (solo instalación).
 - Scout Squad · Flexible Asset: flags actionAfterAdvance/actionAfterMove; puede iniciar acción tras Avanzar o Retirarse. Test abil_gj.
 - Quedan en timing las demás (ver /tmp/sweep_timing.txt).
+
+## Lote GB — 'timing'
+- Lion El'Jonson · Master Strategist: en tu fase de Mando eliges una doctrina adicional (no sustituye a las demás ni a Combat Doctrines) hasta el inicio de tu siguiente Mando; popup de uso y de doctrina. Test abil_gk (el test fija g.combatDoctrineOps a mano; la lista real la fija la regla de ejército).
+- Scout Bike Squad · Outflank: regex ampliada a «makes an ingress move … deployment zone»; marca flags.outflank (misma lógica que la variante de reservas). Test abil_gk (solo flag).
