@@ -4032,6 +4032,51 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^once per battle, after selecting targets for a psychic weapon equipped by this model, until the end of the phase, improve the strength and damage characteristics of that weapon by 2\.?(?: designer's note:.*)?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          const W9 = require_weapons();
+          const run = async (g, who) => {
+            if (used || u.location !== "battlefield" || !U.alive(u).length) return;
+            if (g.phase === "shooting" && g.active !== u.owner) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Una vez por batalla: +2 a Fuerza y Da\xF1o de las armas Psychic de este modelo hasta el final de la fase (ficha Pestilent Familiar)" }, () => false)) return;
+            used = true;
+            const ms = new Set(s.models);
+            const cf = (g2, att, model, tgt, w) => ms.has(model) && !!w && W9.has(w, "PSYCHIC").length > 0;
+            const eff = { ops: [{ k: "atk.mod", scope: "all", stat: "s", n: 2, cond: { fn: cf } }, { k: "atk.mod", scope: "all", stat: "d", n: 2, cond: { fn: cf } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: las armas Psychic de ${u.name} tienen +2 Fuerza y +2 Da\xF1o hasta el final de la fase.`, u.owner);
+          };
+          game.on("startOfShooting", run);
+          game.on("startOfFight", async (g) => run(g, u.owner));
+          return true;
+        }
+        if (/^once per battle, when this model is selected to shoot, it can use this ability\. if it does, until the end of the phase, its payback weapon has an attacks characteristic of 6 and the \[sustained hits 3\] ability instead of the \[sustained hits 1\] ability\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          game.on("unitSelectedToShoot", async (g, su, who) => {
+            if (su !== u || used || who !== void 0 && who !== u.owner || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Una vez por batalla: arma Payback con Ataques 6 y [SUSTAINED HITS 3] hasta el final de la fase" }, () => true)) return;
+            used = true;
+            const ms = new Set(s.models);
+            const eff = { ops: [{ k: "wep.setA", scope: "ranged", n: 6, wname: "payback" }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 3", cond: { fn: (g2, att, model, tgt, w) => ms.has(model) && /payback/i.test(String(w && w.name || "")) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: el arma Payback de ${u.name} tiene Ataques 6 y [SUSTAINED HITS 3] hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the start of a phase, you can use this ability\. if you do, this model has 2\+ insv\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const run = async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Al inicio de la fase: este modelo tiene 2+ de salvaci\xF3n invulnerable hasta el final de la fase" }, () => true)) return;
+            const eff = { ops: [{ k: "unit.inv", x: 2, models: s.models }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${s.models[0] ? s.models[0].compName || u.name : u.name} tiene 2+ de salvaci\xF3n invulnerable hasta el final de la fase.`, u.owner);
+          };
+          for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, run);
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

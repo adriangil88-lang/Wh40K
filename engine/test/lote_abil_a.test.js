@@ -807,3 +807,13 @@ for(const [n,ab] of specs)if(!g.unitAbilReport.installed.some(x=>x[1].startsWith
 if((g.cpTaxes||[]).length<2)throw new Error('abil_cw cpTaxes');if((g.cpReducers||[]).length<1)throw new Error('abil_cw cpReducers');
 g.active=0;await g.trigger('startOfShooting',0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Disintegration Beams'))throw new Error('abil_cw Beams sin efecto');
 console.log('abil_cw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cx: Pestilent Familiar, Payback Time, Unparalleled Luck
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const specs=[['DEATH GUARD SORCERER IN TERMINATOR ARMOUR','Pestilent Familiar'],['SERGEANT HARKER','Payback Time'],['CIAPHAS CAIN','Unparalleled Luck']];
+const us=specs.map(([n,ab])=>R.makeUnit(db,find(n,ab),{owner:0}));
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,ab] of specs)if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cx no instalada '+ab);
+g.active=0;g.phase='shooting';await g.trigger('startOfShooting',0);await g.trigger('unitSelectedToShoot',us[1],0);
+for(const ab of ['Pestilent Familiar','Payback Time','Unparalleled Luck'])if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_cx sin efecto '+ab);
+console.log('abil_cx ok');})().catch(e=>{console.error(e);process.exit(1)});

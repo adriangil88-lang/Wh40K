@@ -545,3 +545,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Cut Off Their Escape (Sammael): forceDesperate con hazMinus, excluye MONSTER/VEHICLE.
 - Secutor of Olympus (Thulia Ghuld): inicio de tu disparo, VEHICLE enemigo a 12", D6 2+: D3+1 mortales.
 - Test abil_cw: instalaciones, cpTaxes/cpReducers y efecto de Disintegration Beams; efectos de Secutor/Cut Off sin test directo. Cypher/Callidus: una vez por turno según el motor de cpTaxes.
+
+## Lote CX (habilidades 'timing')
+- Pestilent Familiar (Death Guard Sorcerer in Terminator Armour): una vez por batalla, +2 Fuerza y Daño a las armas Psychic del modelo hasta fin de fase (aplicado a todas sus armas Psychic, no a una sola elegida; se ofrece al inicio de Shooting/Fight).
+- Payback Time (Sergeant Harker): una vez por batalla al seleccionarse para disparar, arma Payback con Ataques 6 y [SUSTAINED HITS 3].
+- Unparalleled Luck (Ciaphas Cain): al inicio de cualquier fase, popup (por defecto Sí) para tener InSv 2+ hasta fin de fase.
+- Test abil_cx verifica instalación y efecto de las tres.
