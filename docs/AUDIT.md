@@ -791,3 +791,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Sentry Programming (Tarantula): registrada; coste 0 PC y repetición resueltos en strat.js (freeRepeatAbil). Test abil_fb.
 - Authority of the Inquisition: registrada; resuelta en canEmbark.
 - 'unparsed' 70 → 66; 'timing' 44. Fallos previos lote58/63/64/69/70 sin cambios.
+
+## Lote FB
+- Rapier Laser Destroyer Battery · Powerful Volley: armas Heavy con [LETHAL HITS] solo con Orden activa y habiendo permanecido estacionaria (patrón de Rearm, Reload, Fire generalizado a Sustained Hits 1 / Lethal Hits). Test abil_fc.

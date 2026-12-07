@@ -1395,3 +1395,14 @@ g.players[0].cp=5;await strat.use(g,0,def,oth,{},{});const c1=5-g.players[0].cp;
 if(c1!==1||c2!==0)throw new Error(`abil_fb costes ${c1}/${c2}`);
 if(!g.unitAbilReport.installed.some(x=>/Authority of the Inquisition/.test(x[1])))throw new Error('abil_fb Authority no registrada');
 console.log('abil_fb ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fc: Rapier Powerful Volley (LETHAL HITS en armas Heavy solo con Orden y sin moverse)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),W=require('../weapons'),db=R.loadDB();
+const u=R.makeUnit(db,'RAPIER LASER DESTROYER BATTERY',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfBattle');
+const e=g.activeEffects.find(x=>x.stratagem==='Powerful Volley');if(!e||e.ops[0].abil!=='LETHAL HITS')throw new Error('abil_fc sin efecto');const fn=e.ops[0].cond.fn;
+const wH={name:'h',keywords:['HEAVY'],abilities:['HEAVY']},wN={name:'n',keywords:[],abilities:[]};
+if(fn(g,u,null,null,wH))throw new Error('abil_fc sin orden');g.tf(u).stationary=true;if(fn(g,u,null,null,wH))throw new Error('abil_fc sin orden 2');
+g.activeEffects.push({target:u,stratagem:'Order – Test',ops:[],undo:[],duration:'turn',ended:false});
+if(!fn(g,u,null,null,wH))throw new Error('abil_fc no activa');if(fn(g,u,null,null,wN))throw new Error('abil_fc arma no Heavy');
+g.tf(u).stationary=false;if(fn(g,u,null,null,wH))throw new Error('abil_fc movida');
+console.log('abil_fc ok');})().catch(e=>{console.error(e);process.exit(1)});
