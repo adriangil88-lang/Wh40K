@@ -1537,3 +1537,21 @@ so.flags.hitUnits=new Set([en]);so.flags.hitWeps=new Map([[en,new Set([String(wp
 let seq=[6,6,2];g.dice.d6=()=>seq.shift();await g.trigger('afterShooting',so);if(hp()!==h0)throw new Error('abil_fp herido con Ld superado '+(h0-hp()));
 so.flags.hitUnits=new Set([en]);seq=[1,1,2];await g.trigger('afterShooting',so);if(h0-hp()<2)throw new Error('abil_fp sin heridas mortales '+(h0-hp()));
 console.log('abil_fp ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fq: Immaterial Flare (+1 solo al canalizar, a ≤6"), Spirit Snare (+1 al destruir un TS PSYKER con Cabal a ≤9", máx. +2)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const pick=a=>R.makeUnit(db,dsl.find(x=>x.name===a[0]&&(x.rules.abilities||[]).some(z=>z.name===a[1])),{owner:0});
+const mu=pick(['MUTALITH VORTEX BEAST','Immaterial Flare']),dp=pick(['DAEMON PRINCE OF TZEENTCH','Spirit Snare']),ah=R.makeUnit(db,'AHRIMAN',{owner:0}),far=R.makeUnit(db,'AHRIMAN',{owner:0});
+const g=new Game({units:[mu,dp,ah,far],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+const put=(x,px)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=px+j*1.2;m.y=10;m.onBattlefield=true;});};put(mu,10);put(ah,14);put(far,45);put(dp,20);UA.install(g);
+const fns=g.psyTestBonusFns||[];if(!fns.length)throw new Error('abil_fq sin fn Flare');if(!fns.some(f=>f(ah.models[0],true)))throw new Error('abil_fq Flare no aplica a ≤6" canalizando');if(fns.some(f=>f(ah.models[0],false)))throw new Error('abil_fq Flare aplica sin canalizar');if(fns.some(f=>f(far.models[0],true)))throw new Error('abil_fq Flare aplica lejos');
+const vic=ah.models[0];vic.destroyed=true;await g.trigger('modelDestroyed',vic);const pm=dp.models[0];if(pm.snareBonus!==1)throw new Error('abil_fq Snare '+pm.snareBonus);
+for(let i=0;i<3;i++){const v=ah.models[0];await g.trigger('modelDestroyed',v);}if(pm.snareBonus!==2)throw new Error('abil_fq Snare máx +2: '+pm.snareBonus);
+console.log('abil_fq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fr: Discordant Disruption (Infernal Enraptures): unidades enemigas PSYKER a ≤12" tienen sus armas psíquicas HAZARDOUS (flag hazardPsychic), y lo pierden al alejarse
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const ie=R.makeUnit(db,'INFERNAL ENRAPTURESS',{owner:0}),near=R.makeUnit(db,'AHRIMAN',{owner:1}),far=R.makeUnit(db,'AHRIMAN',{owner:1}),np=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ie,near,far,np],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+const put=(x,px)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=px+j*1.2;m.y=10;m.onBattlefield=true;});};put(ie,10);put(near,18);put(far,45);put(np,14);UA.install(g);await g.trigger('startOfBattle');
+if(!near.flags.hazardPsychic)throw new Error('abil_fr no aplica a PSYKER cercano');if(far.flags.hazardPsychic)throw new Error('abil_fr aplica a PSYKER lejano');if(np.flags.hazardPsychic)throw new Error('abil_fr aplica a no PSYKER');
+near.models.forEach(m=>{m.x=50;});await g.trigger('unitMoved',near);if(near.flags.hazardPsychic)throw new Error('abil_fr no se retira al alejarse');
+console.log('abil_fr ok');})().catch(e=>{console.error(e);process.exit(1)});

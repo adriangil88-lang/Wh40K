@@ -829,3 +829,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FJ
 - Aspire to Glory (Exalted Champion): al hacer Dark Pact (evento darkPactMade), +D3 a la Fuerza de las armas del modelo hasta fin de fase. Unholy Power (Sorcerer on Bike): +1 a herir en sus ataques [PSYCHIC] tras un Dark Pact. Gift of Chaos (Sorcerer): tras disparar/luchar elige una unidad enemiga impactada por armas [PSYCHIC]; test de Ld, si falla D3 heridas mortales. Test abil_fp.
 - Limitación Gift of Chaos: si es líder adjunto, el recuento de hitUnits/hitWeps se toma de la unidad que ataca (no se distingue por modelo).
+
+## Lote FK
+- Spirit Snare / Immaterial Flare (variante sin corchetes «Psychic test result») registradas. Immaterial Flare ahora solo suma +1 al Canalizar el Warp (armyrules.js pasa ch a psyTestBonusFns). Test abil_fq.
+- Discordant Disruption (Infernal Enraptures): unidades enemigas PSYKER a ≤12" reciben flags.hazardPsychic (armas [PSYCHIC] = [HAZARDOUS]); se retira al alejarse/destruirse la fuente. Test abil_fr. Limitación: combat.js solo evalúa hazardPsychic en la fase de disparo (las armas psíquicas cuerpo a cuerpo no hacen tirada de Hazard con este flag).

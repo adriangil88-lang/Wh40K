@@ -495,7 +495,7 @@ function install(game) {
           await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(', ')}${ch ? ' (Channel the Warp)' : ''}.`, p);
           if (ch && dup) { const n = game.dice.expr('D3'); await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p); A2.mortalWounds(game.ctx(), m.unit, n); await game.flushDestroyed(); }
           if (m.destroyed) { await game.notify(`${r}: el modelo ha sido destruido; el Ritual no se manifiesta.`, p); continue; }
-          const total = dice.reduce((a, b) => a + b, 0) + Math.max((game.psyTestBonusFns || []).some(f => f(m)) ? 1 : 0, Math.min(2, m.snareBonus || 0));   // Immaterial Flare: +1 no acumulable con otros modificadores   // Spirit Snare: +1 (máx. +2) al resultado del test psíquico
+          const total = dice.reduce((a, b) => a + b, 0) + Math.max((game.psyTestBonusFns || []).some(f => f(m, ch)) ? 1 : 0, Math.min(2, m.snareBonus || 0));   // Immaterial Flare: +1 no acumulable con otros modificadores   // Spirit Snare: +1 (máx. +2) al resultado del test psíquico
           if (total >= RIT[r].wc) { await game.notify(`${r}: resultado ${total} ≥ ${RIT[r].wc}: ¡se manifiesta!`, p); await RIT[r].run(m, total); await game.trigger('ritualManifested', m, r, p); } else await game.notify(`${r}: resultado ${total} < ${RIT[r].wc}: falla.`, p);
         } });
     }
