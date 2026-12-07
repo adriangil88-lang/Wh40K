@@ -516,3 +516,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Subterranean Hunter (The Red Terror): al final de la fase de Fight, si no está trabada, popup (por defecto No) para pasar a Reservas Estratégicas.
 - Nova Burst (Y'vahra Battlesuit): una vez por batalla, al seleccionarse para mover, Movimiento 18" hasta fin de fase. Limitación: se activa al seleccionar para mover en cualquier modo (no distingue Normal/Advance/Fall Back del resto de movimientos).
 - Test abil_cr; suite limpia.
+
+## Lote CS (habilidades 'timing')
+- Teleportation Matrix (Sentry Pylon): el handler existente solo aceptaba 9" (Sentry Pylon dice 8"); ahora la distancia se lee del texto y se guarda en ingressAway. Corrige un fallo de exactitud (la habilidad no se instalaba para Sentry Pylon).
+- Aggressive Leader-beast (Tyranid Prime with Lash Whip): surge move D6" tras ser destruido un modelo por disparos del rival (misma mecánica que Glory of Ultramar, sin límite por batalla).
+- Test abil_cs (Matrix con dist 8; Aggressive Leader-beast solo instalación).

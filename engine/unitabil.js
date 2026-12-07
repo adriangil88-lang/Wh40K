@@ -893,6 +893,10 @@ function installEventAbil(game, u, s, a, tn) {
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Una vez por batalla: Movimiento 18" hasta el final de la fase' }, () => true))) return; used = true;
       const eff = { ops: [{ k: 'unit.stat', stat: 'M', set: 18 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
       await g.notify(`${a.name}: ${u.name} tiene Movimiento 18" hasta el final de la fase.`, u.owner); }); return true; }
+  if (/^in your opponent's shooting phase, when an enemy unit has shot, if a model in this unit was destroyed by those attacks, this unit can make a surge move of up to d6"\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Aggressive Leader-beast (Tyranid Prime with Lash Whip)
+    let lost = false; game.on('modelDestroyed', async (g, dm) => { if (dm && (dm.unit === u || (u._proxyHost && dm.unit === u._proxyHost)) && g.phase === 'shooting' && g.active !== u.owner) lost = true; });
+    game.on('afterShooting', async (g, e) => { const was = lost; lost = false; if (!was || e.owner === u.owner || g.phase !== 'shooting' || !U.alive(u).length || u.location !== 'battlefield') return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Un modelo de tu unidad fue destruido por los ataques: puedes hacer un movimiento de oleada (surge) de hasta D6".' }, () => true))) return; await g.surgeMove(u, u.owner, g.dice.expr('D6')); }); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
@@ -4011,12 +4015,12 @@ function installEventAbil(game, u, s, a, tn) {
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `${att.name} ha terminado de atacar y alguno de sus ataques te tenía como objetivo: ¿luchar como si fuera la fase de combate?` }, () => true))) return;
       await g.notify(`${a.name}: ${u.name} lucha como si fuera la fase de combate.`, u.owner); await g.fightUnit(u, u.owner); };
     game.on('afterShooting', go); game.on('afterFight', go); return true; }
-  if (/^once per battle, at the end of your opponent['’]s turn, if this fortification is not within engagement range of one or more enemy units, you can remove it from the battlefield\. in the reinforcements step of your next movement phase, set it up anywhere on the battlefield that is more than 9["”] horizontally away from all enemy models\./i.test(tn)) {   // Teleportation Matrix
-    let used = false;
+  if (/^once per battle, at the end of your opponent['’]s turn, if this fortification is not within engagement range of one or more enemy units, you can remove it from the battlefield\. in the reinforcements step of your next movement phase, set it up anywhere on the battlefield that is more than (\d+)["”] horizontally away from all enemy models\./i.test(tn)) {   // Teleportation Matrix (9" y 8")
+    let used = false; const awayD = +/more than (\d+)/i.exec(tn)[1];
     game.on('endOfTurn', async (g, p) => { if (used || p === u.owner || !U.alive(u).length || u.location !== 'battlefield' || g.engagedWith(u).length) return;
-      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Retirar del campo (una vez por batalla); se vuelve a colocar en tu próximo paso de Refuerzos a más de 9" de todos los enemigos' }, () => false))) return;
-      used = true; u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; u.flags.ingressAway = { dist: 9 };
-      await g.notify(`${a.name}: ${u.name} se retira del campo; volverá en tu próximo paso de Refuerzos a más de 9" de todos los enemigos.`, u.owner); }); return true; }
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `Retirar del campo (una vez por batalla); se vuelve a colocar en tu próximo paso de Refuerzos a más de ${awayD}" de todos los enemigos` }, () => false))) return;
+      used = true; u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; u.flags.ingressAway = { dist: awayD };
+      await g.notify(`${a.name}: ${u.name} se retira del campo; volverá en tu próximo paso de Refuerzos a más de ${awayD}" de todos los enemigos.`, u.owner); }); return true; }
   if (/^(?:protector|conqueror|aegis|miaegis) protocol$/i.test(a.name) && /datasmith/i.test(String(s.unit && s.unit.name))) return true;   // sub-protocolos: los aplica Battle Protocols
   if (/^this unit must start the battle in strategic reserves\. in your first movement phase, this unit can make an ingress move\. when this unit is set up, all units embarked within this unit must make a disembark\/assault disembark move, and those units must be set up more than (\d+)["”] away from all enemy units\.?$/i.test(tn)) {   // Drop Pod Assault
     const away = +/more than (\d+)/i.exec(tn)[1]; u.flags.dropPod = true; u.flags.dropPodAway = away;

@@ -765,3 +765,11 @@ g.active=1;await g.trigger('endOfTurn',1);if(w.location!=='reserves')throw new E
 await g.trigger('endOfFight');
 g.active=0;const m0=y.models[0].prof.M;await g.trigger('unitSelectedToMove',y,0);if(y.models[0].prof.M!==18)throw new Error('abil_cr Nova Burst sin M18');
 console.log('abil_cr ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cs: Teleportation Matrix (8"), Aggressive Leader-beast
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const sp=R.makeUnit(db,find('SENTRY PYLON','Teleportation Matrix'),{owner:0}),tp=R.makeUnit(db,find('TYRANID PRIME WITH LASH WHIP','Aggressive Leader-beast'),{owner:0});
+const g=new Game({units:[sp,tp],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[sp,tp].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['Teleportation Matrix','Aggressive Leader'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cs no instalada '+ab);
+g.active=1;await g.trigger('endOfTurn',1);if(sp.location!=='reserves'||!sp.flags.ingressAway||sp.flags.ingressAway.dist!==8)throw new Error('abil_cs Matrix 8"');
+console.log('abil_cs ok');})().catch(e=>{console.error(e);process.exit(1)});
