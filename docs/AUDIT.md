@@ -589,3 +589,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DF (habilidades 'unparsed')
 - unitabil.js: Hero of the Imperium (aura dinámica: re-tirar choque de batalla a unidades ASTRA MILITARUM a 6"), Cadia Stands! (parte de re-tirada con OFFICER y objetivo en alcance; se recalcula en cada evento), Saturation Fire ([IGNORES COVER] si el objetivo está en alcance de un objetivo), Lifewards (FNP 4+ de Celestine mientras haya Geminae Superia).
 - Test abil_df (instalación + efecto/fnpDyn). Limitaciones: Cadia Stands! reescribe `flags.rrLeadership` en cada recálculo (puede pisar otra fuente de re-tirada en esa misma unidad); la segunda parte de Cadia Stands! (Benefit of Cover) sigue sin implementar; Thundercharge e Ion Aegis pendientes.
+
+## Lote DG (habilidades 'unparsed')
+- unitabil.js: Ion Aegis (aura dinámica: ARMIGER a 6" con Benefit of Cover) y Cadia Stands! parte de cobertura (OFFICER + objetivo controlado en alcance; recalculada por eventos). Cadia Stands! tiene dos fichas con el mismo nombre (una re-tirada, otra cobertura): ambas instalan.
+- Test abil_dg (instalación). Limitaciones: sin test de combate de cobertura; la cobertura se concede por unidad entera (no por ataque concreto) y solo contra ataques a distancia en la práctica del motor (flag benefitCover).

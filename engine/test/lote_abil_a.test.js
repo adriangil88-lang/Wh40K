@@ -890,3 +890,13 @@ for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))
 if(!(g.activeEffects||[]).some(e=>e.stratagem==='Saturation Fire'))throw new Error('abil_df sin efecto Saturation Fire');
 if(!us[3].flags.fnpDyn)throw new Error('abil_df sin fnpDyn Lifewards');
 console.log('abil_df ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dg: Ion Aegis (aura Cover a ARMIGER) y Cadia Stands! (parte de cobertura)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const cad=list.find(x=>x.name==='CADIAN COMMAND SQUAD'&&(x.rules.abilities||[]).some(a=>/Benefit of Cover/i.test(a.text||'')));if(!cad)throw new Error('abil_dg sin ficha Cadia');
+const cas=list.find(x=>x.name==='KNIGHT CASTELLAN'),arm=list.find(x=>(x.keywords||[]).some(k=>/armiger/i.test(k)));
+const us=[R.makeUnit(db,cad,{owner:0}),R.makeUnit(db,cas,{owner:0}),R.makeUnit(db,arm,{owner:0})];
+const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>/Cadia Stands/.test(x[1])))throw new Error('abil_dg Cadia no instalada');
+if(!g.unitAbilReport.installed.some(x=>/Ion Aegis/.test(x[1])))throw new Error('abil_dg Ion Aegis no instalada');
+await g.trigger('startOfBattle');
+console.log('abil_dg ok');})().catch(e=>{console.error(e);process.exit(1)});
