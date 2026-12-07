@@ -477,3 +477,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Overgrown Barbs (Barbed Hierodule): tras disparar, enemigo no TITANIC impactado queda suppressed (-1 a impactar). Limitación: el efecto expira en el siguiente Command phase propio (duration 'nextCommand'), no exactamente al inicio del turno, y no comprueba que el modelo siga en el campo.
 - Pendiente: Luck Has. Need Keeps. Toil Earns (Hearthkyn) necesita mecánica de objetivo «pegajoso» (control que permanece) en el motor.
 - Test abil_cj; suite limpia.
+
+## Lote CK (habilidades 'timing')
+- Fury of the Void (Kharseth): tras disparar, si se impactó con Dread of the Deep Void, la unidad enemiga queda riven; AELDARI del ejército +1 Fuerza contra ella hasta fin de turno (efecto por unidad aliada AELDARI presente en ese momento; unidades que lleguen después no lo reciben).
+- Hallucinogen Grenades (Starfangs): inicio de la fase de disparo del rival, una unidad AELDARI INFANTRY a 36" gana Stealth hasta fin de fase (sin exigir visibilidad desde Starfangs).
+- Test abil_ck; suite limpia.
