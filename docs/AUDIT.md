@@ -423,3 +423,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Terrifying Assault (Helbrute): tras disparar o luchar, una unidad enemiga alcanzada hace test de battle-shock, con -1 si está a 9" de una unidad THOUSAND SONS PSYKER de tu ejército.
 - Corrección de patrón: "InSv" (no "invsv"). Blight Bombardment usa el módulo de armas (weapons.has BLAST).
 - Test abil_bx: instalación y creación de efecto en Rampart, Marked by Fate y Blight Bombardment (la tirada o ataque real no se ejecutan); Terrifying Assault solo instalación. Suite completa sin fallos.
+
+## Lote BY (habilidades 'timing')
+- Shattered Defences (Storm Speeder Thunderstrike): tras disparar, una unidad enemiga MONSTER/VEHICLE alcanzada queda debilitada: los ataques a distancia de unidades ADEPTUS ASTARTES amigas contra ella tienen +1 AP hasta el final de la fase (duración "hasta el final de la fase" por filosofía de diseño; el texto no la precisa).
+- Putrescent Vitality (Death Guard Sorcerer in Terminator Armour): al inicio de la fase de Combate puedes tirar D6: con 1 la unidad sufre D3 heridas mortales; con 2+ resta 1 al Daño de los ataques asignados hasta el final de la fase.
+- Blinding Spray (Foul Blightspawn): una vez por batalla, al inicio de la fase de Combate, la unidad tiene Fights First hasta el final de la fase.
+- Test abil_by: efecto real de las tres (incluido el límite de una vez por batalla de Blinding Spray). Suite completa sin fallos.

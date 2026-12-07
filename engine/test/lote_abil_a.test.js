@@ -586,3 +586,14 @@ for(const [n,ab,phase] of [['DARNATH LYSANDER','Rampart','startOfShooting'],['SO
  if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bx no instalada '+ab);
  if(phase){g.active=0;g.phase='shooting';await g.trigger(phase,0);if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_bx sin efecto '+ab);}}
 console.log('abil_bx ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_by: Shattered Defences, Putrescent Vitality, Blinding Spray
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*6;m.y=10;m.onBattlefield=true;});});UA.install(g);return g;};
+const sd=R.makeUnit(db,find('STORM SPEEDER THUNDERSTRIKE','Shattered Defences'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=mkg([sd,tk]);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Shattered')))throw new Error('abil_by Shattered no instalada');
+g.active=0;sd.flags.hitUnits=new Set([tk]);await g.trigger('afterShooting',sd);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Shattered Defences'))throw new Error('abil_by sin efecto Shattered');
+const pv=R.makeUnit(db,find('DEATH GUARD SORCERER IN TERMINATOR ARMOUR','Putrescent Vitality'),{owner:0});const g2=mkg([pv]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Putrescent')))throw new Error('abil_by Putrescent');
+g2.dice.d6=()=>4;g2.active=0;await g2.trigger('startOfFight');if(!(g2.activeEffects||[]).some(e=>e.stratagem==='Putrescent Vitality'&&e.ops[0].k==='def.dmg'))throw new Error('abil_by sin def.dmg');
+const fb=R.makeUnit(db,find('FOUL BLIGHTSPAWN','Blinding Spray'),{owner:0});const g3=mkg([fb]);g3.turn=2;await g3.trigger('startOfFight');if(fb.flags.fightsFirstUntil!=='2:fight')throw new Error('abil_by Blinding');g3.turn=4;fb.flags.fightsFirstUntil=null;await g3.trigger('startOfFight');if(fb.flags.fightsFirstUntil)throw new Error('abil_by Blinding usada dos veces');
+console.log('abil_by ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -3218,6 +3218,50 @@ ${rows.join("\n")}`, player);
           game.on("afterFight", run);
           return true;
         }
+        if (/^in your shooting phase, when this unit has shot, select one enemy monster\/vehicle unit hit by those attacks\. friendly adeptus astartes units['’]? ranged attacks that target that enemy unit have \+1 ap\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length && (U.unitKeywords(t2).has("MONSTER") || U.unitKeywords(t2).has("VEHICLE")));
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { fn: (g2, att, model, tgt) => tgt === t && att.owner === u.owner && U.unitKeywords(att).has("ADEPTUS ASTARTES") } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${t.name} queda debilitada: los ataques a distancia de unidades ADEPTUS ASTARTES amigas contra ella tienen +1 AP hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the start of the fight phase, you can roll one d6: on a 1, this psyker's unit suffers d3 mortal wounds; on a 2\+, until the end of the phase, each time an attack is allocated to a model in this psyker's unit, subtract 1 from the damage characteristic of that attack\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfFight", async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Tirar D6: con 1 la unidad sufre D3 heridas mortales; con 2+ los ataques asignados a sus modelos tienen -1 Da\xF1o hasta el final de la fase" }, () => true)) return;
+            const r = g.dice.d6();
+            if (r === 1) {
+              const n = g.dice.expr("D3");
+              await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
+              A0.mortalWounds(g.ctx(), u, n);
+              await g.flushDestroyed();
+              return;
+            }
+            const eff = { ops: [{ k: "def.dmg", n: -1 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: D6 = ${r} \u2192 ${u.name} resta 1 al Da\xF1o de los ataques asignados hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^in the fight phase, you can select one model from your army with this ability to use this ability\. if you do, until the end of the phase, that model's unit has the fights first ability\. each model can only be selected for this ability once per battle\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false;
+          game.on("startOfFight", async (g) => {
+            if (used || u.location !== "battlefield" || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Una vez por batalla: la unidad tiene Fights First hasta el final de la fase" }, () => false)) return;
+            used = true;
+            u.flags.fightsFirstUntil = g.turn + ":fight";
+            await g.notify(`${a.name}: ${u.name} tiene Fights First hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
