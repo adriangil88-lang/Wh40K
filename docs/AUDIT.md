@@ -327,3 +327,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Fiery Conviction (Junith Eruita): el manejador existía pero su regex no admitía `•` ni la coma; corregido, ahora se instala.
 - Workshop (Mekboy Workshop): al final de la fase de Movimiento, cada vehículo ORKS amigo a 6" recupera D3 heridas, una vez por turno.
 - Test abil_bg (instalación); suite completa sin fallos.
+
+## Lote BH
+- Mad Dok (Mad Dok Grotsnik): en tu fase de Mando elige una unidad ORKS INFANTRY a 6" y cura 3 heridas, o (si todos sus modelos tienen sus heridas iniciales) revive un modelo CHARACTER.
+- Faithful Cenobytes (Chaplain Grimaldus): si Grimaldus es destruido, los Cenobyte Servitors restantes también lo son. (La capacidad de transporte 0 no está modelada.)
+- Test abil_bh: la rama de Cenobytes se salta porque la unidad por defecto solo trae a Grimaldus; solo se comprueba que Mad Dok no falla en la fase de Mando. Suite completa sin fallos.

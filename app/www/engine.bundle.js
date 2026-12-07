@@ -2657,6 +2657,52 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/in your command phase, select one friendly orks infantry unit within 6" of this model, and select one of the following: that unit heals 3 wounds\. or: if all models in that unit have their starting number of wounds, revive one character model in that unit/i.test(tn.replace(/[”“]/g, '"').replace(/\s*•\s*/g, " "))) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const cands = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("INFANTRY") && U.unitKeywords(f).has("ORKS") && g.unitDist(u, f) <= 6 + 1e-9 && (U.alive(f).some((m2) => m2.wounds < m2.prof.W) || U.alive(f).every((m2) => m2.wounds === m2.prof.W) && f.models.some((m2) => m2.destroyed && /character/i.test((m2.keywords || []).join(" ") + (U.unitKeywords(f).has("CHARACTER") ? " character" : "")))));
+            if (!cands.length) return;
+            const c = await g.ask("selectFriendlyUnit", u.owner, { units: cands, reason: a.name, optional: true }, () => cands[0]);
+            if (!c || !cands.includes(c)) return;
+            const full = U.alive(c).every((m2) => m2.wounds === m2.prof.W);
+            const dead = c.models.find((m2) => m2.destroyed && /character/i.test((m2.keywords || []).join(" ") + (U.unitKeywords(c).has("CHARACTER") ? " character" : "")));
+            const opts = [U.alive(c).some((m2) => m2.wounds < m2.prof.W) ? "Curar 3 heridas" : null, full && dead ? "Revivir un modelo CHARACTER" : null].filter(Boolean);
+            if (!opts.length) return;
+            const pk = opts.length === 1 ? opts[0] : await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]);
+            const pick = opts.includes(pk) ? pk : opts[0];
+            if (/^Curar/.test(pick)) {
+              let n = 3;
+              await g.notify(`${a.name}: ${c.name} recupera hasta 3 heridas (autom\xE1tico).`, u.owner);
+              for (const m2 of U.alive(c)) {
+                if (n <= 0) break;
+                const d = Math.min(n, m2.prof.W - m2.wounds);
+                m2.wounds += d;
+                n -= d;
+              }
+            } else {
+              (g.endPhaseGains ||= []).push({ revive: dead, unit: c, player: u.owner, name: a.name });
+              dead.destroyed = true;
+              await g.notify(`${a.name}: al final de la fase vuelve ${dead.name || c.name} a la unidad.`, u.owner);
+              await require_effects().processEndGains(g);
+            }
+          });
+          return true;
+        }
+        if (/^if this unit['’]s chaplain grimaldus model is destroyed, this unit['’]s remaining cenobyte servitor models are also destroyed\. each cenobyte servitor model in this unit takes up 0 transport capacity\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").trim())) {
+          game.on("modelDestroyed", async (g, m2) => {
+            if (!m2 || m2.unit !== u || !/grimaldus/i.test(m2.compName || m2.label || "")) return;
+            const rest = U.alive(u).filter((x) => x !== m2 && /cenobyte/i.test(x.compName || x.label || ""));
+            if (!rest.length) return;
+            await g.notify(`${a.name}: Grimaldus ha sido destruido; los Cenobyte Servitors restantes tambi\xE9n son destruidos.`, u.owner);
+            for (const x of rest) {
+              x.wounds = 0;
+              x.destroyed = true;
+              g.destroyedNow.push({ m: x });
+            }
+            await g.flushDestroyed();
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

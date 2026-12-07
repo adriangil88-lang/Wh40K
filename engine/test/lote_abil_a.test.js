@@ -446,3 +446,12 @@ g2.phase='charge';g2.active=0;await g2.trigger('endOfPhase');console.log('abil_b
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
 for(const [n,ab] of [['JUNITH ERUITA','Fiery Conviction'],['MEKBOY WORKSHOP','Workshop']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bg no instalada '+ab);}
 console.log('abil_bg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bh: Faithful Cenobytes y Mad Dok (curación)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const gr=mk('CHAPLAIN GRIMALDUS',0);const g=new Game({units:[gr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();gr.location='battlefield';gr.models.forEach((m,i)=>{m.x=10+i;m.y=10;m.onBattlefield=true;});UA.install(g);
+const names=gr.models.map(m=>m.compName||m.label);const gm=gr.models.find(m=>/grimaldus/i.test(m.compName||m.label||''));
+if(!gm||gr.models.length<2){console.log('abil_bh skip (modelos)',names);}else{gm.wounds=0;gm.destroyed=true;g.destroyedNow=g.destroyedNow||[];g.destroyedNow.push({m:gm});await g.flushDestroyed();await g.trigger('modelDestroyed',gm);if(gr.models.some(m=>/cenobyte/i.test(m.compName||m.label||'')&&!m.destroyed))throw new Error('abil_bh cenobytes siguen vivos');}
+const md=mk('MAD DOK GROTSNIK',0);const bs=mk('BOYZ',0);const g2=new Game({units:[md,bs],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();for(const x of [md,bs]){x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});}UA.install(g2);
+bs.models[0].wounds=Math.max(0,bs.models[0].prof.W-1);g2.active=0;await g2.trigger('startOfCommand',0);
+console.log('abil_bh ok');})().catch(e=>{console.error(e);process.exit(1)});
