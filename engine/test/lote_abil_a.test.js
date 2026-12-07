@@ -850,3 +850,11 @@ const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},s
 for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_db no instalada '+re);
 for(const ab of ['Airborne Predator','Slayer of Tyrants','Monocular Targeting Helms','Broad-spectrum Targeting Augurs','No Foe Shall Stand'])if(!(g.activeEffects||[]).some(e=>e.stratagem===ab))throw new Error('abil_db sin efecto '+ab);
 console.log('abil_db ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dc: auras de Stealth dinámicas (Prince of Darkness)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=R.makeUnit(db,list.find(x=>x.name==='DAEMON PRINCE OF CHAOS'),{owner:0}),k=list.find(x=>x.name==='DAEMONETTES');
+const f=R.makeUnit(db,k,{owner:0});const g=new Game({units:[d,f],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(kk,p,pl,df)=>df();
+[d,f].forEach(x=>{x.location='battlefield';x.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('startOfBattle');if(!f.models.every(m=>m.keywords.includes('STEALTH')))throw new Error('abil_dc sin stealth cerca '+k.name);
+f.models.forEach(m=>{m.x=40;m.y=40;});await g.trigger('unitMoved',f);if(f.models.some(m=>m.keywords.includes('STEALTH')))throw new Error('abil_dc stealth persiste lejos');
+console.log('abil_dc ok');})().catch(e=>{console.error(e);process.exit(1)});

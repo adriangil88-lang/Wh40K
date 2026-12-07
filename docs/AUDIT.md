@@ -572,3 +572,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - unitabil.js: ataques condicionados por palabra clave del objetivo (Airborne Predator: FLY +1 impactar; Monocular Targeting Helms: MONSTER/VEHICLE [IGNORES COVER]; Broad-spectrum Targeting Augurs: [SUSTAINED HITS 1] excluyendo MONSTER/VEHICLE; filtrado por nombre de arma) y Slayer of Tyrants (+1 herir en melé si T objetivo > T propia).
 - Test abil_db (instalación + efecto presente). Limitación: sin test de combate directo.
 - Fallos previos no relacionados (también en el repo antes del lote): lote58, 63, 64, 69, 70 — pendientes de revisar.
+
+## Lote DC (habilidades 'unparsed')
+- unitabil.js: auras de Stealth sobre unidades amigas con palabra clave en radio (Glamour of Tzeentch, Prince of Darkness, Shroud of Flies). Se recalcula tras movimiento, bajas, despliegue y cambio de turno; solo retira el Stealth que concedió ella misma. Cobertura de palabras clave por frase (p. ej. THOUSAND SONS, LEGIONES DAEMONICA).
+- Test abil_dc (con Daemonettes cerca/lejos). Limitación: el recálculo no ocurre a mitad de un movimiento, solo al terminarlo.
