@@ -881,3 +881,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote FW
 - Kommandos · Taktikal Know-wotz: en Declare Battle Formations (phase_misc.taktikalSplit, tras equalSplit) una unidad de 10 modelos puede dividirse en dos de 5; popup de uso y popup para elegir cuál conserva Bomb Squig y cuál Found 'Em! (flags noBombSquig / noFoundEm, comprobados por ambas habilidades). Solo se ofrece con exactamente 10 modelos (starting strength 5 + 5). Los tokens Bomb Squig / Kommando Grot siguen siendo el recordatorio ya existente. Test abil_gd.
+
+## Lote FX
+- Vengeance Weapon Battery · Automated Defences: el texto de la BD estaba corrupto por OCR; se contrastó con el texto limpio de Wahapedia. Tres efectos permanentes sobre la unidad (+1 a impactar contra la unidad enemiga más cercana): Punisher gatling cannon si no es MONSTER/VEHICLE; battle cannon si es MONSTER/VEHICLE; quad-lascannon si puede VOLAR. Test abil_ge (condiciones de cada efecto; no hay variante de la BD con quad-lascannon/Punisher equipado, solo battle cannon).
+- Pendiente: corregir el texto fuente de esta habilidad en la BD con el limpio.

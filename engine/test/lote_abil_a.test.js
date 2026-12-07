@@ -1666,3 +1666,18 @@ await g.taktikalSplit(); const us=g.units.filter(x=>x.name==='KOMMANDOS');
 if(us.length!==2||!us.every(x=>U.alive(x).length===5)) throw new Error('abil_gd división incorrecta: '+us.map(x=>U.alive(x).length));
 const f=us.map(x=>[!!x.flags.noBombSquig,!!x.flags.noFoundEm]); if(!(f[0][1]&&f[1][0])) throw new Error('abil_gd reparto de habilidades: '+JSON.stringify(f));
 console.log('abil_gd ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_ge: Vengeance Weapon Battery · Automated Defences (+1 a impactar al objetivo más cercano según arma)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),E=require('../effects'),{Game}=require('../index');const db=R.loadDB();
+const v=R.makeUnit(db,'VENGEANCE WEAPON BATTERY',{owner:0}), inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}), dr=R.makeUnit(db,'REDEMPTOR DREADNOUGHT',{owner:1});
+const g=new Game({units:[v,inf,dr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()});
+g.units.forEach(x=>x.location='battlefield'); v.models[0].x=10; v.models[0].y=20; inf.models.forEach((m,i)=>{m.x=20;m.y=20+i;}); dr.models.forEach(m=>{m.x=30;m.y=20;});
+UA.install(g); const effs=(g.activeEffects||[]).filter(e=>e.target===v&&e.stratagem==='Automated Defences'); if(effs.length!==3) throw new Error('abil_ge efectos: '+effs.length);
+const m=v.models[0]; const ok=(i,tgt,wn)=>E.condOk(g,effs[i].ops[0].cond,tgt,m,{name:wn},v);
+if(!ok(0,inf,'Punisher gatling cannon')) throw new Error('abil_ge Punisher vs infantería más cercana debería dar +1');
+if(ok(0,dr,'Punisher gatling cannon')) throw new Error('abil_ge Punisher no debe dar +1 a un objetivo no más cercano');
+if(ok(1,inf,'Battle cannon')) throw new Error('abil_ge Battle cannon vs infantería no debe dar +1');
+inf.models.forEach(x=>{x.destroyed=true;x.wounds=0;});
+if(!ok(1,dr,'Battle cannon')) throw new Error('abil_ge Battle cannon vs vehículo más cercano debería dar +1');
+console.log('abil_ge ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
