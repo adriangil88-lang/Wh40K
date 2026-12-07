@@ -1252,6 +1252,9 @@ function installEventAbil(game, u, s, a, tn) {
     if (km) {   // Tracking Target (Colossus)
       const wn = km[1].toLowerCase(), own = new Set(s.models), cf = { fn: (g, att, model, tgt, w) => !!model && own.has(model) && !!w && String(w.name || '').toLowerCase().includes(wn) && !!g.tf(u).stationary };
       const eff = { ops: [{ k: 'atk.abil', scope: 'ranged', abil: `ANTI-MONSTER ${km[2]}+`, cond: cf }, { k: 'atk.abil', scope: 'ranged', abil: `ANTI-VEHICLE ${km[3]}+`, cond: cf }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; } }
+  { const TD = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(), dm = /^enemy units that are set up on the battlefield as reinforcements cannot be set up within (\d+)" of this unit's astropath model\.?$/i.exec(TD);
+    if (dm) {   // Divination (Regimental Attachés)
+      const mods = () => U.alive(u).filter(m => /astropath/i.test(m.compName || m.label || '') && m.onBattlefield !== false); (game.setupBans ||= []).push({ owner: u.owner, unit: u, dist: +dm[1], when: () => u.location === 'battlefield' && mods().length > 0, models: mods }); return true; } }
   if (/^for the purposes of transport capacity, each (\d+) ([a-z' -]+?) models \(rounding up\) take up the space of 1 model\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Downtrodden (Gretchin)
     const per = +/each (\d+)/i.exec(tn)[1]; u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => Math.ceil(base / per); return true; }
   { const TW = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim();

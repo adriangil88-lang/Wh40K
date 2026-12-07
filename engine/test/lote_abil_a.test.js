@@ -1334,3 +1334,13 @@ const lostWith=await run(true),lostNo=await run(false);
 if(lostNo<1)throw new Error('abil_ev sin barrera debería perder una herida '+lostNo);
 if(lostWith!==0)throw new Error('abil_ev con barrera 4+ debería salvar '+lostWith);
 console.log('abil_ev ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ew: Divination (Regimental Attachés): refuerzos enemigos no pueden colocarse a ≤12" del Astropath (sí cerca de otros modelos)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const run=async(x,y)=>{const ra=R.makeUnit(db,'REGIMENTAL ATTACHÉS',{owner:0}),re=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:1});
+let plan=null;const g=new Game({units:[ra,re],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='setUpUnit'?plan:d();
+ra.location='battlefield';ra.models.forEach(m=>{m.onBattlefield=true;m.z=0;const ast=/astropath/i.test(m.compName||'');m.x=ast?30:45;m.y=ast?20:10;});
+re.location='reserves';re.models.forEach(m=>{m.onBattlefield=false;m.mods=m.mods||{};m.mods.deepStrike=true;});UA.install(g);g.round=2;g.phase='movement';g.active=1;
+plan={models:[{id:re.models[0].id,x,y,z:0,rot:0}]};return await g.ingressMove(re,1,{});};
+if(await run(30,31.5))throw new Error('abil_ew cerca del Astropath debería prohibirse');
+if(!(await run(45,22)))throw new Error('abil_ew lejos del Astropath (cerca del resto) debería poder');
+console.log('abil_ew ok');})().catch(e=>{console.error(e);process.exit(1)});

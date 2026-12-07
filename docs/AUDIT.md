@@ -768,3 +768,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EV — Defence Line (Aegis Defence Line)
 - Motor: la salvación 4+ por cobertura de barrera ahora reconoce «terrain feature» además de «fortification» y exige la palabra clave de la frase (ASTRA MILITARUM INFANTRY) en attack.js; combat.js y unitabil.js con el mismo patrón. Test `abil_ev` con ataque real (S8 AP-3; con barrera el Cadian salva con el 4 forzado, sin ella pierde la herida).
 - Variante «AEGIS DEFENCE LINE WITH WEAPON EMPLACEMENT» (INFANTRY genérico, «this Fortification»): ya cubierta por el patrón anterior.
+
+## Lote EW — Divination (Regimental Attachés)
+- Los refuerzos enemigos no pueden colocarse a ≤12" del modelo Astropath (sí cerca del resto de la unidad). Motor: las prohibiciones de colocación (`game.setupBans`) admiten `models()` para limitarlas a modelos concretos (phase_adv.js). Test `abil_ew` con `ingressMove` real (rechazado a 11,5" del Astropath; aceptado cerca de otro modelo de la unidad).
+- Limitación: solo afecta a ingresos desde Reservas (Deep Strike/Rapid Ingress/etc. vía ingressMove), no a otras formas de «set up as reinforcements» fuera de ese flujo.
