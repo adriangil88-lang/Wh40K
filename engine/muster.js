@@ -74,7 +74,7 @@ function validateRoster(roster, size, db, ctx = {}) {
     if (!up && seen[n] > 1) errors.push(`La mejora «${n}» no puede repetirse.`); if (up && seen[n] > 3) errors.push(`La Upgrade «${n}» no puede incluirse más de 3 veces.`);
     if (kw(e).includes('EPIC HERO')) errors.push(`${e.name}: un EPIC HERO no puede recibir mejoras.`); else if (!up && !kw(e).includes('CHARACTER')) errors.push(`${e.name}: solo una unidad CHARACTER puede recibir mejoras (salvo Upgrade).`); }
   const w = roster.filter(e => e.warlord); if (w.length !== 1) errors.push('Debe haber exactamente una unidad como tu WARLORD.');
-  for (const e of w) { if (!kw(e).includes('CHARACTER')) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`); if (F && !fk(e).includes(F) && !(F === 'ADEPTUS ASTARTES' && fk(e).includes('ADEPTUS ASTARTES'))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facción (${F}).`); }
+  for (const e of w) { if (((sh(e).rules || {}).abilities || []).some(a => /cannot be selected to be your warlord/i.test(String(a.text || '').replace(/[\u2019\u2018]/g, "'")))) errors.push(`${e.name}: no puede ser seleccionado como tu WARLORD (habilidad de la unidad).`); if (!kw(e).includes('CHARACTER')) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`); if (F && !fk(e).includes(F) && !(F === 'ADEPTUS ASTARTES' && fk(e).includes('ADEPTUS ASTARTES'))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facción (${F}).`); }
   return { ok: !errors.length, errors };
 }
 // Requisitos de destacamento: "You must include [A] and/or [B] in your army, and one of those models must be your [WARLORD]" (Aeldari, Yvraine/Yncarne)

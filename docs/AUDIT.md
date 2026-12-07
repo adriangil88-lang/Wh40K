@@ -726,3 +726,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EL — Webway Strike (Webway Gate)
 - Al llegar de Reservas Estratégicas una unidad AELDARI aliada, popup opcional: colocación totalmente a ≤6" del Gate (sin la restricción de 9" ni la de Alcance de Enfrentamiento). Si queda enganchada cuenta como carga (`tf.charged`) y puede luchar. Cambio de motor: `ingressMove` admite `opts.allowEngaged`. Test `abil_el`.
 - Limitación: «totalmente a 6"» se valida por modelo (distancia de peana al Gate); no se aplican otras restricciones de la zona de despliegue enemiga a esta colocación.
+
+## Lote EM — Validación de WARLORD por habilidad (muster)
+- `validateRoster` rechaza como WARLORD a cualquier unidad cuya habilidad diga «cannot be selected to be your WARLORD» (Jokaero Weaponsmith). Cierra el pendiente de EH/ED. Test `abil_em`. Los modelos Unaligned Forces ya estaban cubiertos.
+- Las entradas del barrido «Strike Force: Up to 500 pts / Onslaught» (Aegis Defence Line, Drones, Archivist…) son texto de reglas Unaligned Forces ya implementadas en muster; fortificaciones tipo Tectonic Fragdrill/Castellum/Skyshield (colocarse sobre secciones) requieren geometría de terreno y siguen pendientes.

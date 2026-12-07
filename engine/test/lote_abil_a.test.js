@@ -1224,3 +1224,10 @@ if(!ok||au.location!=='battlefield')throw new Error('abil_el no se colocó '+ok)
 if(!g.engagedWith(au).length)throw new Error('abil_el no quedó enganchada');
 if(!g.tf(au).charged||!g.tf(au).eligibleToFightThisPhase)throw new Error('abil_el no cuenta como carga');
 console.log('abil_el ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_em: muster rechaza como WARLORD a una unidad cuya habilidad lo prohíbe (Jokaero Weaponsmith)
+(()=>{const R=require('../roster'),M=require('../muster'),db=R.loadDB();
+const r=M.validateRoster([{name:'JOKAERO WEAPONSMITH',warlord:true,keywords:['CHARACTER']}],'STRIKE FORCE',db,{});
+if(!r.errors.some(e=>/no puede ser seleccionado como tu WARLORD/.test(e)))throw new Error('abil_em Jokaero warlord permitido');
+const r2=M.validateRoster([{name:'INQUISITOR',warlord:true,keywords:['CHARACTER']}],'STRIKE FORCE',db,{});
+if(r2.errors.some(e=>/no puede ser seleccionado/.test(e)))throw new Error('abil_em Inquisitor rechazado sin motivo');
+console.log('abil_em ok');})();
