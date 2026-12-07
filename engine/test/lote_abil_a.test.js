@@ -193,3 +193,11 @@ const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44
 [u,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*2+j*0.5;m.y=10;m.onBattlefield=true;});});g.players[0].nurgle={range:()=>6};UA.install(g);
 const b=en.models.reduce((s,m)=>s+m.wounds,0);let ok=false;for(let i=0;i<20&&!ok;i++){await g.trigger('endOfTurn',0);ok=en.models.reduce((s,m)=>s+m.wounds,0)<b||en.models.some(m=>m.destroyed);}
 assert(ok,'Desiccation Conduit: heridas mortales');console.log('abil_aa ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AB: Brutal Disciplinarian
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const c=R.makeUnit(db,'COMMISSAR GRAVES ON FOOT',{owner:0}),inf=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:0});
+const g=new Game({units:[c,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+[c,inf].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*3+j*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+inf.battleShocked=true;const n0=inf.models.filter(m=>!m.destroyed).length;g.turn=1;await g.trigger('startOfCommand',0);
+assert(inf.models.filter(m=>!m.destroyed).length===n0-1&&!inf.battleShocked,'Brutal Disciplinarian: un modelo destruido y fin de battle-shock');
+inf.battleShocked=true;await g.trigger('startOfMovement',0);assert(inf.battleShocked,'Brutal Disciplinarian: solo una vez por turno');console.log('abil_ab ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

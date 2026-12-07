@@ -8431,6 +8431,30 @@ ${rows.join("\n")}`, player);
               });
               return true;
             }
+            if (/^once per turn, at the start of any phase, you can select one friendly astra militarum infantry \(excluding units that only contain one model\) unit that is battle-shocked and within 12" of X\. if you do, one model in X is destroyed, and X is no longer battle-shocked\.?$/i.test(tX.replace(/”/g, '"').replace(/\s+/g, " "))) {
+              const run = async (g) => {
+                if (u.location !== "battlefield" || !U.alive(u).length) return;
+                const key = "brutdis:" + u.id + ":" + g.turn;
+                if ((g._abilUsed ||= /* @__PURE__ */ new Set()).has(key)) return;
+                const G9 = require_geom();
+                const cand = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length > 1 && f.battleShocked && U.unitKeywords(f).has("ASTRA MILITARUM") && U.unitKeywords(f).has("INFANTRY") && U.alive(f).some((fm) => U.alive(u).some((um) => G9.hdist(fm, um) <= 12 + 1e-9)));
+                if (!cand.length) return;
+                if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Disciplina brutal: destruye un modelo de una unidad amiga en Battle-shock a 12" (no de un solo modelo) y deja de estarlo' }, () => false)) return;
+                const c = cand.length === 1 ? cand[0] : await g.ask("selectFriendlyUnit", u.owner, { units: cand, reason: a.name }, () => cand[0]);
+                const t = cand.includes(c) ? c : cand[0];
+                g._abilUsed.add(key);
+                const mdl2 = U.alive(t).slice().sort((x, y2) => x.wounds - y2.wounds)[0];
+                await g.notify(`${a.name}: se destruye un modelo de ${t.name}, que deja de estar en Battle-shock.`, u.owner);
+                mdl2.wounds = 0;
+                A0.destroyModel(g.ctx(), mdl2, false);
+                await g.flushDestroyed();
+                if (U.alive(t).length) t.battleShocked = false;
+              };
+              for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
+                await run(g);
+              });
+              return true;
+            }
             if (/^once per battle round, at the start of any phase, you can select one friendly astra militarum infantry(?: or astra militarum mounted)? unit that is battle-shocked and within 12" of X\. if you do, one model in X is destroyed, and X is then no longer battle-shocked\.?$/i.test(tX.replace(/”/g, '"'))) {
               const mounted = /mounted/i.test(tX);
               const run = async (g) => {

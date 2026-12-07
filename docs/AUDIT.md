@@ -188,3 +188,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AA
 - Desiccation Conduit (DEATH GUARD CHAOS LORD): al final de cada turno, por cada unidad enemiga dentro del Contagion Range (players[owner].nurgle.range(), 3"/6"/9" según ronda y modificadores) se tira D6; con 4+ sufre D3 heridas mortales. Test abil_aa (con rango forzado a 6"); no prueba el rango real por ronda ni que solo cuente la distancia a este modelo concreto (se usa la unidad).
+
+### Habilidades lote AB
+- Brutal Disciplinarian (COMMISSAR GRAVES ON FOOT): una vez por turno, al inicio de cualquier fase, se puede elegir una unidad ASTRA MILITARUM INFANTRY de más de un modelo en Battle-shock a ≤12"; se destruye un modelo (el de menos heridas; el motor elige, la regla no da elección al jugador sobre cuál) y deja de estar en Battle-shock. Test abil_ab (incluye «una vez por turno»). Se pregunta al jugador (popup useUnitAbility, por defecto no).
