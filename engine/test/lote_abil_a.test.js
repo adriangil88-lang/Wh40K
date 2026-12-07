@@ -514,3 +514,12 @@ g.combatDoctrineOps=g.combatDoctrineOps||{tactical:[{k:'unit.flag',flag:'tacTest
 if(!require('../unit').unitKeywords(u).has('MOBILE'))throw new Error('abil_bp sin MOBILE');
 g.active=0;await g.trigger('startOfCommand',0);if(!(u.flags.doctrines&&u.flags.doctrines.length))throw new Error('abil_bp sin doctrina');
 console.log('abil_bp ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bq: The Scent of Blood (+1/+2 a la carga contra enemigo mermado a 9")
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='MAULERFIEND').find(x=>(x.rules.abilities||[]).some(a=>a.name==='The Scent of Blood'));
+const mf=R.makeUnit(db,d,{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=new Game({units:[mf,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>dd();mf.location=en.location='battlefield';mf.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=16+i*0.1;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('The Scent')))throw new Error('abil_bq no instalada');
+g.active=0;await g.trigger('beforeChargeRoll',mf);if(mf.flags.chargeMod)throw new Error('abil_bq bono sin mermar '+mf.flags.chargeMod);
+en.models[0].wounds=en.models[0].prof.W-1;await g.trigger('beforeChargeRoll',mf);if(mf.flags.chargeMod!==1)throw new Error('abil_bq sin bono '+mf.flags.chargeMod);
+await g.trigger('endOfCharge');if(mf.flags.chargeMod)throw new Error('abil_bq no se limpia');
+console.log('abil_bq ok');})().catch(e=>{console.error(e);process.exit(1)});

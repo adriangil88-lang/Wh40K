@@ -375,3 +375,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote BP
 - Grand Master of the Ravenwing (Sammael): la unidad gana la palabra clave MOBILE (efecto de batalla) y en tu fase de Mando puedes elegir una doctrina de combate activa para ella hasta el inicio de tu próxima fase de Mando (misma mecánica que Strategic Acumen; dispara doctrineSelected).
 - Test abil_bp: comprueba que se instala, que gana MOBILE y que tras el Mando tiene una doctrina (usa un combatDoctrineOps de prueba). Suite completa sin fallos.
+
+## Lote BQ
+- The Scent of Blood (Maulerfiend, World Eaters): al declarar una carga, +1 a la tirada de carga si hay una unidad enemiga por debajo de su fuerza inicial a 9", +2 si hay una por debajo de la mitad (se toma el mayor, no se acumulan: viñetas "Or"). El bono se limpia al terminar la fase de carga.
+- Revisión de las 10 habilidades con viñeta no instaladas: Veiling Smoke, Swift Ruin y Destroyer of Futures son del tipo "−1 PC regardless of other uses" y las resuelve strat.js (el barrido las sigue contando como no instaladas porque no pasan por unitabil); quedan Priority Target Identified (terreno identificado + 3" de rango de detección), Aetherstride, Unleash Wrath (Defiler World Eaters), Runnin' wiv da Herd, transporte del Manta y Adaptive Instincts.
+- Test abil_bq: sin bono si el enemigo está entero, +1 con enemigo herido (un vehículo de 1 modelo con W-1), limpieza al final. Suite completa sin fallos.

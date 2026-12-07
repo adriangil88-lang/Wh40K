@@ -608,6 +608,13 @@ function installEventAbil(game, u, s, a, tn) {
       const prev = (g.activeEffects || []).filter(e => e.target === u && e.stratagem === 'Combat Doctrines'); for (const e of prev) { e.duration = 'expired'; (e.undo || []).forEach(f => f()); e.undo = []; }
       const eff = { ops: g.combatDoctrineOps[d].map(o => ({ ...o })), target: u, player: u.owner, stratagem: 'Combat Doctrines', undo: [], duration: 'nextCommand', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); const had = u.flags.doctrines; u.flags.doctrines = [d]; eff.undo.push(() => { u.flags.doctrines = had; });
       await g.notify(`${a.name}: la doctrina ${String(d).toUpperCase()} está activa para ${u.name} hasta el inicio de tu siguiente fase de Mando.`, u.owner); await g.trigger('doctrineSelected', u, d, a.name); }); return true; }
+  if (/^in the charge phase, when this unit declares a charge: if an enemy unit below starting strength is within 9" of this unit, this unit has \+1 to charge rolls\. or: if an enemy unit below half strength is within 9" of this unit, this unit has \+2 to charge rolls\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // The Scent of Blood (Maulerfiend)
+    let cc = 0; const clear = () => { if (cc) { u.flags.chargeMod = (u.flags.chargeMod || 0) - cc; cc = 0; } };
+    game.on('beforeChargeRoll', async (g, cu) => { if (cu !== u || !U.alive(u).length) return; clear();
+      const foes = g.enemies(u.owner).filter(e => e.location === 'battlefield' && U.alive(e).length && g.unitDist(u, e) <= 9 + 1e-9); let bonus = 0;
+      for (const e of foes) { const st = U.strengthState(e); if (st.belowHalf) bonus = Math.max(bonus, 2); else if (st.belowStart) bonus = Math.max(bonus, 1); }
+      if (!bonus) return; cc = bonus; u.flags.chargeMod = (u.flags.chargeMod || 0) + cc; await g.notify(`${a.name}: ${u.name} suma +${bonus} a la tirada de carga (enemigo mermado a 9").`, u.owner); });
+    game.on('endOfCharge', async () => clear()); game.on('endOfPhase', async () => clear()); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
