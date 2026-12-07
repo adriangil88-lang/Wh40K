@@ -1690,3 +1690,16 @@ const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},s
 if(!us.slice(0,3).every(x=>x.flags.floorPlacement)) throw new Error('abil_gf floorPlacement no puesto');
 const sk=(g.unitAbilReport.skipped||[]).filter(x=>us.some(u=>u.name===x[0])&&/Tectonic|Stronghold|Skyshield|Onslaught/.test(x[1])); if(sk.length) throw new Error('abil_gf siguen sin instalar: '+JSON.stringify(sk));
 console.log('abil_gf ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gg: Artillery Team · Remorseless Barrage (battle-shock tras impactar con Indirect Fire; −1 a infantería por multiple rocket launcher)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),U=require('../unit'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const at=R.makeUnit(db,dsl.find(x=>x.name==='ARTILLERY TEAM'&&(x.rules.abilities||[]).some(a=>a.name==='Remorseless Barrage')),{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[at,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()});
+g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+const ind=at.models.flatMap(m=>m.weapons||[]).find(w=>(w.abilities||[]).some(x=>/^indirect fire/i.test(String(x)))); if(!ind) throw new Error('abil_gg sin arma indirecta en la BD');
+const rolls=[3,3]; let seq=rolls.slice(); g.dice.twoD6=()=>seq.shift()+seq.shift(); // 6 → falla Ld 6+? se fuerza con suma
+g.dice.twoD6=()=>2; at.flags.hitUnits=new Set([en]); at.flags.hitWeps=new Map([[en,new Set([ind.name])]]); g.phase='shooting'; g.active=0;
+await g.trigger('afterShooting',at,'ranged'); if(!en.battleShocked) throw new Error('abil_gg no hay battle-shock con 2 en 2D6');
+en.battleShocked=false; at.flags.hitWeps=new Map([[en,new Set(['otra arma'])]]); await g.trigger('afterShooting',at,'ranged'); if(en.battleShocked) throw new Error('abil_gg battle-shock sin arma indirecta');
+console.log('abil_gg ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

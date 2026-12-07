@@ -891,3 +891,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - The Archivist · Onslaught: ruido de tabla Unaligned (OCR «he vaur Warlard»); regex tolerante.
 - Test abil_gf comprueba instalación y flag, no efectos de plataforma.
 - Estado: unparsed 0; timing 44; pendientes: muster del rol Support de Cato, límite de Hero of Lion's Gate (FAQ), texto fuente de Automated Defences en la BD, modelado de plataformas de fortificación.
+
+## Lote FZ — revisión de 'timing'
+- Hallazgo: 'timing' son habilidades NO instaladas (el texto no coincide con ningún patrón); no son habilidades «sin momento». Varias ya tenían handler pero con regex que exigía corchetes ([INDIRECT FIRE]) que la BD actual no trae.
+- Artillery Team · Remorseless Barrage: regex con corchetes opcionales; tras disparar, la unidad impactada con un arma Indirect Fire hace test de battle-shock (−1 a infantería impactada por multiple rocket launcher). Test abil_gg.
