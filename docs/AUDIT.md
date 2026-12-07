@@ -537,3 +537,11 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Pilin' Out (Trukk): en la fase de movimiento del rival, cuando una unidad enemiga termina un movimiento a ≤8" del transporte, popup (por defecto No) para que cada unidad embarcada desembarque con rapid disembark.
 - Idol of Belligerence (Stompa): al desembarcar de él en tu fase de movimiento (tf.disembarkedFrom), la unidad queda riled up hasta el inicio de tu próximo turno. Corrige el pendiente anotado en el lote CT.
 - Test abil_cv: Idol con efecto verificado; Pilin' Out solo instalación (el desembarco real no se prueba).
+
+## Lote CW (habilidades 'timing')
+- Agent of Discord (Cypher) y Reign of Confusion (Callidus Assassin): impuesto de +1 CP a estratagemas del rival sobre unidades a ≤12" (reutiliza game.cpTaxes de One Head Looks Back; regex tolerante a «tht» y «this model can use»).
+- Ancient Tactician (Bjorn): estratagemas que lo (o a su unidad) tienen como objetivo cuestan −1 CP (cpReducers, automático).
+- Disintegration Beams (Sagittarum Custodians Sodality): al inicio de tu disparo, popup; ataques a distancia con [DEVASTATING WOUNDS] hasta fin de fase.
+- Cut Off Their Escape (Sammael): forceDesperate con hazMinus, excluye MONSTER/VEHICLE.
+- Secutor of Olympus (Thulia Ghuld): inicio de tu disparo, VEHICLE enemigo a 12", D6 2+: D3+1 mortales.
+- Test abil_cw: instalaciones, cpTaxes/cpReducers y efecto de Disintegration Beams; efectos de Secutor/Cut Off sin test directo. Cypher/Callidus: una vez por turno según el motor de cpTaxes.

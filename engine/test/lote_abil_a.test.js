@@ -797,3 +797,13 @@ for(const ab of ['Pilin','Idol of Belligerence'])if(!g.unitAbilReport.installed.
 g.active=0;g.phase='movement';g.tf(b).disembarkedFrom=st;await g.trigger('unitDisembarked',b,0);if(!b.flags.riledUp)throw new Error('abil_cv Idol sin riled');
 await g.trigger('startOfTurn',0);if(b.flags.riledUp)throw new Error('abil_cv riled no se limpia');
 console.log('abil_cv ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cw: Agent of Discord, Reign of Confusion, Ancient Tactician, Disintegration Beams, Cut Off Their Escape, Secutor of Olympus
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const specs=[['CYPHER','Agent of Discord'],['CALLIDUS ASSASSIN','Reign of Confusion'],['BJORN THE FELL-HANDED','Ancient Tactician'],['SAGITTARUM CUSTODIANS SODALITY','Disintegration Beams'],['SAMMAEL','Cut Off Their Escape'],['THULIA GHULD','Secutor of Olympus']];
+const us=specs.map(([n,ab])=>R.makeUnit(db,find(n,ab),{owner:0})),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[...us,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[...us,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*2;m.y=10+i;m.onBattlefield=true;});});UA.install(g);
+for(const [n,ab] of specs)if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cw no instalada '+ab);
+if((g.cpTaxes||[]).length<2)throw new Error('abil_cw cpTaxes');if((g.cpReducers||[]).length<1)throw new Error('abil_cw cpReducers');
+g.active=0;await g.trigger('startOfShooting',0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Disintegration Beams'))throw new Error('abil_cw Beams sin efecto');
+console.log('abil_cw ok');})().catch(e=>{console.error(e);process.exit(1)});

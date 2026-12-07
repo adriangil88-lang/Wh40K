@@ -3980,6 +3980,58 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        {
+          const y9 = /^once per turn, when your opponent targets a unit from their army within (\d+)" of this model with a stratagem, (?:you|this model) can use this ability\. if you do,? increase the cp cost of (?:that|tht) use of that stratagem by 1 ?cp\.?$/i.exec(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim());
+          if (y9) {
+            (game.cpTaxes ||= []).push({ owner: u.owner, unit: u, dist: +y9[1], n: 1, name: a.name, oncePerTurn: true });
+            return true;
+          }
+        }
+        if (/^when you target this unit with a stratagem, that use is -1 ?cp\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim().replace(/[‐‑‒–]/g, "-"))) {
+          (game.cpReducers ||= []).push(async (def, target, player, c) => {
+            if (player !== u.owner || c <= 0 || !target || !U.alive(u).length) return 0;
+            if (target !== u && target !== s.unit) return 0;
+            await game.notify(`${a.name}: ${def.name} sobre ${target.name} cuesta \u22121PC.`, player);
+            return 1;
+          });
+          return true;
+        }
+        if (/^in your shooting phase, you can use this ability\. if you do, this unit's ranged attacks have \[devastating wounds\]\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfShooting", async (g) => {
+            if (g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Los ataques a distancia de la unidad tienen [DEVASTATING WOUNDS] hasta el final de la fase" }, () => true)) return;
+            const eff = { ops: [{ k: "atk.abil", scope: "ranged", abil: "DEVASTATING WOUNDS" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: los ataques a distancia de ${u.name} tienen [DEVASTATING WOUNDS] esta fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^when an enemy unit engaged with this unit \(excluding monster\/vehicle units\) makes a fall-back move, that enemy unit must use the desperate escape mode\. if that enemy unit is battle-shocked, -1 from those hazard rolls\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const eff = { ops: [{ k: "unit.forceDesperate", hazMinus: true, excl: ["MONSTER", "VEHICLE"] }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^at the start of your shooting phase, select one enemy vehicle unit within 12" of this model and roll one d6: on a 2\+, that enemy unit suffers d3\+1 mortal wounds\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfShooting", async (g) => {
+            if (g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const G9 = require_geom();
+            const src = s.models.filter((x) => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
+            const foes = g.enemies(u.owner).filter((f) => f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("VEHICLE") && src.some((sm) => U.alive(f).some((t2) => G9.hdist(sm, t2) <= 12 + 1e-9)));
+            if (!foes.length) return;
+            const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const r = g.dice.d6();
+            const mw = r >= 2 ? g.dice.d3() + 1 : 0;
+            await g.notify(`${a.name}: D6 = ${r}: ${t.name} sufre ${mw} heridas mortales.`, u.owner);
+            if (mw) {
+              A0.mortalWounds(g.ctx(), t, mw);
+              await g.flushDestroyed();
+            }
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
