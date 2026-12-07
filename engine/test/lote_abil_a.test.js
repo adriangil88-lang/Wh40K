@@ -442,3 +442,7 @@ tv.location='battlefield';tv.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefiel
 g.phase='movement';await g.trigger('startOfMovement',0);const e=(g.activeEffects||[]).find(x=>x.stratagem==='Moment Shackle'&&x.ops[0].k==='wep.A');assert(e&&e.ops[0].n===3,'abil_bf +3A');
 const kh=R.makeUnit(db,'KHÂRN THE BETRAYER',{owner:0});const g2=new Game({units:[kh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();kh.location='battlefield';kh.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g2);
 g2.phase='charge';g2.active=0;await g2.trigger('endOfPhase');console.log('abil_bf ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bg: Fiery Conviction y Workshop se instalan
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+for(const [n,ab] of [['JUNITH ERUITA','Fiery Conviction'],['MEKBOY WORKSHOP','Workshop']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bg no instalada '+ab);}
+console.log('abil_bg ok');})().catch(e=>{console.error(e);process.exit(1)});

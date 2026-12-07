@@ -2639,6 +2639,24 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/at the end of the movement phase, each friendly orks vehicle within 6" of this unit heals d3 wounds\. each friendly orks vehicle unit can only be affected by this ability once per turn/i.test(tn.replace(/[”“]/g, '"'))) {
+          game.on("endOfMovement", async (g) => {
+            if (u.location !== "battlefield" || !U.alive(u).length) return;
+            const seen = g._abilUsed = g._abilUsed || /* @__PURE__ */ new Set();
+            for (const f of g.units) {
+              if (f.owner !== u.owner || f.location !== "battlefield" || !/vehicle/i.test((f.keywords || []).join(" ")) || !/orks/i.test((f.keywords || []).concat(f.factionKeywords || []).join(" ")) || g.unitDist(u, f) > 6 + 1e-9) continue;
+              const key = g.turn + ":workshop:" + f.id;
+              if (seen.has(key)) continue;
+              const ms = U.alive(f).filter((m2) => m2.wounds < m2.prof.W);
+              if (!ms.length) continue;
+              seen.add(key);
+              const n = g.dice.expr("D3");
+              await g.notify(`${a.name}: ${f.name} recupera hasta ${n} herida(s) (autom\xE1tico).`, u.owner);
+              ms[0].wounds = Math.min(ms[0].prof.W, ms[0].wounds + n);
+            }
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
@@ -3307,7 +3325,7 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
-        if (/^if this model is on the battlefield at the start of your command phase, you can choose one of the following: \* discard 1 miracle dice and gain 1cp\. \* take a leadership test for this model; if that test is passed, gain 1cp\.?$/i.test(tn.replace(/\s+/g, " ").replace(/ ?\* ?/g, " * "))) {
+        if (/^if this model is on the battlefield at the start of your command phase, you can choose one of the following: \* discard 1 miracle dice and gain 1cp\. \* take a leadership test for this model; if that test is passed, gain 1cp\.?$/i.test(tn.replace(/\s+/g, " ").replace(/ ?[*•] ?/g, " * ").replace(/model, if that test/i, "model; if that test"))) {
           game.on("startOfCommand", async (g, who) => {
             if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
             const pl = g.players[u.owner];

@@ -499,6 +499,11 @@ function installEventAbil(game, u, s, a, tn) {
       if (!r.success) { const v = bodyguards[0]; v.wounds = 0; v.destroyed = true; (g.destroyedNow ||= []).push({ m: v }); await g.flushDestroyed(); } });
     return true;
   }
+  if (/at the end of the movement phase, each friendly orks vehicle within 6" of this unit heals d3 wounds\. each friendly orks vehicle unit can only be affected by this ability once per turn/i.test(tn.replace(/[”“]/g, '"'))) {   // Workshop (Mekboy Workshop)
+    game.on('endOfMovement', async (g) => { if (u.location !== 'battlefield' || !U.alive(u).length) return; const seen = (g._abilUsed = g._abilUsed || new Set());
+      for (const f of g.units) { if (f.owner !== u.owner || f.location !== 'battlefield' || !/vehicle/i.test((f.keywords || []).join(' ')) || !/orks/i.test((f.keywords || []).concat(f.factionKeywords || []).join(' ')) || g.unitDist(u, f) > 6 + 1e-9) continue; const key = g.turn + ':workshop:' + f.id; if (seen.has(key)) continue; const ms = U.alive(f).filter(m => m.wounds < m.prof.W); if (!ms.length) continue; seen.add(key); const n = g.dice.expr('D3'); await g.notify(`${a.name}: ${f.name} recupera hasta ${n} herida(s) (automático).`, u.owner); ms[0].wounds = Math.min(ms[0].prof.W, ms[0].wounds + n); } });
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
@@ -796,7 +801,7 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: descartado el dado de milagro ${v}; los ataques cuerpo a cuerpo de ${u.name} causan 1 herida mortal extra por herida hasta el final de la fase. Reserva: ${pl.miracle.join(', ') || '—'}.`, u.owner); });
     return true;
   }
-  if (/^if this model is on the battlefield at the start of your command phase, you can choose one of the following: \* discard 1 miracle dice and gain 1cp\. \* take a leadership test for this model; if that test is passed, gain 1cp\.?$/i.test(tn.replace(/\s+/g, ' ').replace(/ ?\* ?/g, ' * '))) {   // Fiery Conviction
+  if (/^if this model is on the battlefield at the start of your command phase, you can choose one of the following: \* discard 1 miracle dice and gain 1cp\. \* take a leadership test for this model; if that test is passed, gain 1cp\.?$/i.test(tn.replace(/\s+/g, ' ').replace(/ ?[*•] ?/g, ' * ').replace(/model, if that test/i, 'model; if that test'))) {   // Fiery Conviction
     game.on('startOfCommand', async (g, who) => { if (who !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return; const pl = g.players[u.owner]; const hasDice = pl.miracle && pl.miracle.length;
       const opts = [hasDice ? 'Descartar 1 dado de milagro y ganar 1PC' : null, 'Test de Liderazgo del modelo: si lo pasa, ganar 1PC', 'Ninguna'].filter(Boolean);
       const c = await g.ask('selectAbilityMode', u.owner, { unit: u, reason: a.name, options: opts }, () => opts[0]); const pick = opts.includes(c) ? c : opts[0];

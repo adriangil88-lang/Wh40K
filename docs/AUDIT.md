@@ -322,3 +322,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Moment Shackle (Trajann Valoris): elección por fase (hacha +3 A / salvación invulnerable 3+) con popup; Hacha del Vigilante limitada por nombre de arma.
 - The Betrayer (Khârn): al final de la fase de carga, si está sin trabar, tirada de Battle-shock y destrucción de un bodyguard si falla.
 - Test abil_bf; suite completa sin fallos.
+
+## Lote BG
+- Fiery Conviction (Junith Eruita): el manejador existía pero su regex no admitía `•` ni la coma; corregido, ahora se instala.
+- Workshop (Mekboy Workshop): al final de la fase de Movimiento, cada vehículo ORKS amigo a 6" recupera D3 heridas, una vez por turno.
+- Test abil_bg (instalación); suite completa sin fallos.
