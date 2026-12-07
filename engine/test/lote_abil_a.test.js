@@ -367,3 +367,11 @@ await g.trigger('unitSelectedToShoot',el,0);assert(en.models[0].mods.detectionRa
 await g.trigger('afterShooting',el);assert(en.models[0].mods.detectionRange===undefined||en.models[0].mods.detectionRange===15,'abil_aw restaurada '+en.models[0].mods.detectionRange);
 pick=0;await g.trigger('unitSelectedToShoot',el,0);assert((g.activeEffects||[]).some(e=>e.stratagem==='Special-issue Optics and Ammunition'),'abil_aw ignores cover');
 console.log('abil_aw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ax: Unyielding Ancient (Venerable Contemptor Dreadnought) — revive 2+ con 3 heridas, cada vez
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'VENERABLE CONTEMPTOR DREADNOUGHT',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+assert(g.unitAbilReport.installed.some(x=>/Unyielding Ancient/.test(x[1])),'abil_ax instalada');
+const m=u.models[0];await g.trigger('modelDestroyed',m);await g.trigger('modelDestroyed',m);
+const e=(g.endPhaseGains||[]).filter(x=>x.name==='Unyielding Ancient');assert(e.length===1&&e[0].th===2&&e[0].wounds===3,'abil_ax revive 2+ con 3 heridas (una vez por fase)');
+console.log('abil_ax ok');})().catch(e=>{console.error(e);process.exit(1)});

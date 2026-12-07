@@ -276,3 +276,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AW — Special-issue Optics and Ammunition (Eliminator Squad)
 - Al ser seleccionada para disparar, popup de elección: ataques a distancia con [Ignores Cover] esa fase, o una unidad enemiga a 24" gana +6" de alcance de detección (`mods.detectionRange`) hasta que la unidad haya disparado (se restaura en `afterShooting`), o ninguna.
 - Test abil_aw cubre ambas ramas. El efecto sobre la detección depende de que el motor lea `mods.detectionRange` al decidir visibilidad.
+
+## Lote AX — Unyielding Ancient (Venerable Contemptor Dreadnought)
+- No se instalaba porque EV_REVIVE no admitía «unengaged and with 3 wounds remaining». Ahora acepta «and with». Con ello se reconoce: al final de una fase en la que el modelo es destruido, D6 con 2+ → vuelve a colocarse lo más cerca posible, sin trabar y con 3 heridas.
+- Una sola comprobación por fase aunque el modelo se destruya más veces en esa misma fase. Test abil_ax comprueba el registro de la revivición (`endPhaseGains`), no la recolocación real.
+- Covert Stealth Team (Gaunt's Ghosts) ya se instalaba como evento tras el aplanado de viñetas; sin test específico de su movimiento.
