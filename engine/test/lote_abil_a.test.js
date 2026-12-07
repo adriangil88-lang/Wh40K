@@ -1187,3 +1187,10 @@ const ok=x=>x.models.every(m=>m.mods&&m.mods.deepStrike&&m.mods.teleportAssault)
 if(!ok(sv)||!tm.models.every(m=>m.mods&&m.mods.deepStrike))throw new Error('abil_ei con lider no tiene DS/TA');
 if(sv2.models.some(m=>m.mods&&m.mods.deepStrike))throw new Error('abil_ei otra unidad con DS');
 console.log('abil_ei ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ej: Kill Team (Aquila) -> Gravis Veteran ocupan 2 huecos de transporte; T mayoritaria
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const kt=R.makeUnit(db,'AQUILA KILL TEAM',{owner:0,count:5});const g=new Game({units:[kt],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+kt.location='battlefield';kt.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);
+const gv=kt.models.filter(m=>/gravis/i.test(m.label)).length;const sl=kt.flags.transportSlotsFn;if(!sl||gv<1)throw new Error('abil_ej sin fn/gravis '+gv);
+if(sl(kt,5)!==5+gv)throw new Error('abil_ej slots '+sl(kt,5));
+if(g.targetToughness(kt)!==5)throw new Error('abil_ej T '+g.targetToughness(kt));console.log('abil_ej ok');})().catch(e=>{console.error(e);process.exit(1)});

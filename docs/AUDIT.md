@@ -714,3 +714,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EI — Retinue (Servitors)
 - "Mientras un modelo BROTHERHOOD TECHMARINE lidere esta unidad, sus modelos tienen Deep Strike y Teleport Assault": sincronizado por eventos sobre la unidad anfitriona (el guardaespaldas es el host). Test `abil_ei` (sin líder: nada; con líder: `mods.deepStrike` y `mods.teleportAssault` en todos los modelos; otra unidad intacta).
 - Limitación: el motor no tiene aún una mecánica propia de Teleport Assault; se marca `mods.teleportAssault` (lo leen +3 de carga de otras habilidades) y Deep Strike sí es operativo. El efecto se recalcula en eventos, no de forma continua.
+
+## Lote EJ — Kill Team (Aquila)
+- T mayoritaria (empate → la más alta) ya vivía en `targetToughness`; la habilidad queda registrada como instalada. Gravis Veteran ocupan 2 huecos de transporte (`transportSlotsFn`, identificados por la etiqueta del modelo). Test `abil_ej`.
+- Pendiente: Torture Device / Pain Engine (fichas de Dolor), Rearm Reload Fire (Órdenes), Webway Strike, Taktikal Know-wotz.

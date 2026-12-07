@@ -1219,6 +1219,9 @@ function installEventAbil(game, u, s, a, tn) {
       const ocv = +/is (\d+)\.?$/i.exec(TJ)[1];
       for (const mo of s.models) { mo.mods = mo.mods || {}; mo.mods.ocBonusFn = m => { const hu = game.units.find(y => y.models && y.models.includes(m)) || u; const led = (hu.components || []).some(c => c.role === 'leader' && c.unit !== u && U.unitKeywords(c.unit).has('INQUISITOR')); return led ? (ocv - m.prof.OC) : 0; }; }
       return true; } }
+  { const KT = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();   // Kill Team (Aquila): T mayoritaria (ya en targetToughness) + Gravis Veteran ocupan 2 huecos
+    if (/^each time an attack targets this unit, if it contains models with different t characteristics.*use the highest value\. for the purpose of determining which models in this unit can embark within a transport, gravis veteran models take up the space of 2 models/i.test(KT)) {
+      u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => base + U.alive(un).filter(m => /gravis veteran/i.test(m.label || '')).length; return true; } }
   if (/^for the purposes of transport capacity, each (\d+) ([a-z' -]+?) models \(rounding up\) take up the space of 1 model\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Downtrodden (Gretchin)
     const per = +/each (\d+)/i.exec(tn)[1]; u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => Math.ceil(base / per); return true; }
   { const TW = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim();
