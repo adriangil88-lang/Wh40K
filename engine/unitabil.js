@@ -1228,6 +1228,13 @@ function installEventAbil(game, u, s, a, tn) {
       game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return;
         for (const e of g.engagedWith(u)) { await g.notify(`${a.name}: ${e.name} debe hacer una tirada de battle-shock.`, u.owner); const r = U.battleShockRoll(e, g.dice); if (!r.success) { e.battleShocked = true; await g.trigger('battleShockFailed', e); }
           await g.notify(`${a.name}: ${e.name} → ${r.roll} ${r.success ? 'superado' : 'fallado: queda en battle-shock'}.`, e.owner); } }); return true; } }
+  { const TF = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); let qf;
+    if ((qf = /^this unit's ([a-z' -]+?) weapon has \+(\d+) a for each model embarked within this unit \(to a maximum of \+(\d+) a\)\.?$/i.exec(TF))) {   // Fully Loaded Butchery (Hunta Rig)
+      const wn = qf[1], per = +qf[2], mx = +qf[3], nEmb = h => (h.embarked || []).reduce((n, e) => n + U.alive(e).length, 0);
+      const eff = { ops: [{ k: 'wep.A', scope: 'melee', wname: wn, nFn: (g2, un) => Math.min(mx, per * nEmb(un)) }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' };
+      game.on('startOfBattle', async () => { game.activeEffects = game.activeEffects || []; if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff); }); game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); return true; }
+    if (/^while this model is within range of your home objective, add the oc of models embarked within this model to this model's oc\.?$/i.test(TF)) {   // Raucous Occupants (Big'ed Bossbunka)
+      for (const mo of s.models) { mo.mods = mo.mods || {}; const prev = mo.mods.ocBonusFn; mo.mods.ocBonusFn = m => { const b = prev ? prev(m) : 0; const sc = game.scenario || {}; const home = (sc.objectives || []).filter(o => o.role === 'home' + u.owner); if (!home.some(o => require('./terrain').inRange(m, o, sc))) return b; return b + (u.embarked || []).reduce((n, e) => n + U.alive(e).reduce((s2, em) => s2 + (U.ocOf(em) || 0), 0), 0); }; } return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

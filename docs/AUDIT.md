@@ -702,3 +702,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EF (habilidades 'unparsed')
 - unitabil.js: Fuel-mixa Grot (+1 a tiradas de avance vía `flags.advRollBonus`), Never Too Busy to Fight (`flags.actionWhileEngaged`), Speednob Support (Wartrakks: Lone Operative si cada modelo está a ≤3" de una unidad SPEED FREEKS que no sea WARTRAKK), Terminatus Assault de Assigned Agents (battle-shock sin modificador a enemigos enganchados tras la carga).
 - Test abil_ef: flags de Fuel-mixa y Never Too Busy; Speednob se activa/desactiva con la distancia. Limitaciones: Never Too Busy y Fuel-mixa solo verificados por flag; Assigned Agents sin test de efecto; Speednob se recalcula en eventos (no continuo).
+
+## Lote EG (habilidades 'unparsed')
+- unitabil.js: Fully Loaded Butchery (Hunta Rig: +2 A al arma Butcha Boyz por modelo embarcado, máx. +22; `wep.A` con `nFn`) y Raucous Occupants (Big'ed Bossbunka: suma el OC de los modelos embarcados al suyo cuando está en rango del objetivo propio, vía `m.mods.ocBonusFn`).
+- Test abil_eg (10 embarcados → +20 A; OC con 5 Boyz embarcados dentro del objetivo propio y sin bonus fuera). Limitaciones: el OC de los embarcados se toma con `ocOf` de cada uno (respeta battle-shock); no se probó con un objetivo real definido por misión.

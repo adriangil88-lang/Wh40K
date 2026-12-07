@@ -1150,3 +1150,16 @@ if(wk.models.some(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abi
 sf.models.forEach((m,j)=>{m.x=41+j*0.01;m.y=10;});await g.trigger('unitMoved',sf);
 if(!wk.models.every(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_ef Lone Operative con SPEED FREEKS cerca');
 console.log('abil_ef ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_eg: Fully Loaded Butchery (+2 A por modelo embarcado, máx +22) y Raucous Occupants (OC embarcados si está en el objetivo propio)
+(async()=>{const R=require('../roster'),E=require('../effects'),U=require('../unit'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const hr=R.makeUnit(db,'HUNTA RIG',{owner:0}),by=R.makeUnit(db,'BOYZ',{owner:0,count:10}),bb=R.makeUnit(db,"BIG’ED BOSSBUNKA",{owner:0}),by2=R.makeUnit(db,'BOYZ',{owner:0,count:5});
+const us=[hr,by,bb,by2];const g=new Game({units:us,scenario:{areas:[],objectives:[{x:30,y:30,id:'h0',role:'home0'}],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+us.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*3;m.y=10+j*0.01;m.onBattlefield=true;});});
+UA.install(g);await g.trigger('startOfBattle');
+const w=hr.models[0].weapons.find(x=>/butcha/i.test(x.name))||(hr.sheet.melee||[]).find(x=>/butcha/i.test(x.name));if(!w)throw new Error('abil_eg arma');
+const b0=E.attacksBonus(g,hr,w,hr.models[0],null);hr.embarked=[by];by.location='embarked';const b1=E.attacksBonus(g,hr,w,hr.models[0],null);
+if(b0!==0||b1!==20)throw new Error('abil_eg A bonus '+b0+'/'+b1);
+bb.models.forEach(m=>{m.x=30;m.y=30;});bb.embarked=[by2];by2.location='embarked';
+const base=bb.models[0].prof.OC,oc=U.ocOf(bb.models[0]);if(oc!==(base||0)+5*(U.ocOf(by2.models[0])||0))throw new Error('abil_eg OC '+oc+' base '+base);
+bb.models.forEach(m=>{m.x=5;m.y=50;});const oc2=U.ocOf(bb.models[0]);if(oc2!==(base||0))throw new Error('abil_eg OC fuera '+oc2);
+console.log('abil_eg ok');})().catch(e=>{console.error(e);process.exit(1)});
