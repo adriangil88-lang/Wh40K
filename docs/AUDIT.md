@@ -764,3 +764,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EU — Armoured Defender (Malcador Defender), Tracking Target (Colossus)
 - Armoured Defender: se amplía el handler de Sentinel Construct (unit/model, orden de la frase) → `snapMinHit` 5 al ser objetivo de Fire Overwatch. Tracking Target: el Colossus siege mortar obtiene [ANTI-MONSTER 5+] y [ANTI-VEHICLE 5+] solo si el Colossus se quedó quieto (`tf.stationary`). Test `abil_eu`.
 - Limitación: Tracking Target comprobado a nivel de condición del efecto, no con una tirada completa.
+
+## Lote EV — Defence Line (Aegis Defence Line)
+- Motor: la salvación 4+ por cobertura de barrera ahora reconoce «terrain feature» además de «fortification» y exige la palabra clave de la frase (ASTRA MILITARUM INFANTRY) en attack.js; combat.js y unitabil.js con el mismo patrón. Test `abil_ev` con ataque real (S8 AP-3; con barrera el Cadian salva con el 4 forzado, sin ella pierde la herida).
+- Variante «AEGIS DEFENCE LINE WITH WEAPON EMPLACEMENT» (INFANTRY genérico, «this Fortification»): ya cubierta por el patrón anterior.

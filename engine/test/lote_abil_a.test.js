@@ -1320,3 +1320,17 @@ g.tf(co).stationary=false;if(fn(g,co,co.models[0],md,mortar))throw new Error('ab
 g.tf(co).stationary=true;if(!fn(g,co,co.models[0],md,mortar))throw new Error('abil_eu quieto');if(fn(g,co,co.models[0],md,tracks))throw new Error('abil_eu otra arma');
 if(e.ops.map(o=>o.abil).join()!=='ANTI-MONSTER 5+,ANTI-VEHICLE 5+')throw new Error('abil_eu abils '+e.ops.map(o=>o.abil));
 console.log('abil_eu ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ev: Defence Line (Aegis Defence Line): ASTRA MILITARUM INFANTRY con cobertura de la barrera -> 4+ invulnerable
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),A=require('../attack'),U=require('../unit'),{Dice}=require('../dice'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const run=async(withFort)=>{const ag=R.makeUnit(db,list.find(x=>x.name==='AEGIS DEFENCE LINE'&&(x.rules.abilities||[]).some(a=>/terrain feature/.test(a.text||''))),{owner:1}),cd=R.makeUnit(db,'CADIAN SHOCK TROOPS',{owner:1,count:10}),at=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});
+const us=withFort?[ag,cd,at]:[cd,at];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+us.forEach(x=>{x.location='battlefield';});at.models.forEach((m,j)=>{m.x=2;m.y=10+j*.01;m.z=0;m.onBattlefield=true;});cd.models.forEach((m,j)=>{m.x=30;m.y=10+j*.01;m.z=0;m.onBattlefield=true;});
+const fm=ag.models[0];fm.x=16;fm.y=10;fm.z=0;fm.r=Math.max(fm.r||0,8);fm.h=Math.max(fm.h||0,6);fm.onBattlefield=true;if(!withFort)fm.onBattlefield=false;
+UA.install(g);const c=g.ctx();c.dice=new Dice();c.dice.force(6,6,4);
+const n0=U.alive(cd).length,tw=cd.models.reduce((s,m)=>s+m.wounds,0);
+await A.resolveAttackDice(c,[{skill:3,S:8,AP:-3,D:1,melee:false,attModel:at.models[0],attackerUnit:at}],cd);
+return tw-U.alive(cd).reduce((s,m)=>s+m.wounds,0);};
+const lostWith=await run(true),lostNo=await run(false);
+if(lostNo<1)throw new Error('abil_ev sin barrera debería perder una herida '+lostNo);
+if(lostWith!==0)throw new Error('abil_ev con barrera 4+ debería salvar '+lostWith);
+console.log('abil_ev ok');})().catch(e=>{console.error(e);process.exit(1)});
