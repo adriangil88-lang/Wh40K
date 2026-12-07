@@ -748,3 +748,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EQ — Rites of Thermal Appeasement (Hellblaster Squad)
 - Nueva mecánica de motor: `u.flags.hazardWeaponMod = {n, re}`; en `combat.js` las tiradas de Hazard de las armas que casan con `re` (Plasma Incinerator / Plasma Pistol) se hacen con +N, el resto sin modificador (dos lotes de tiradas). Test `abil_eq` con disparo real (hazardAll) y `hazardRollsA` espiado.
 - Limitación: las armas con modificador y sin él tiran en lotes separados; los mortales se aplican por lote.
+
+## Lote ER — Crushing Charge (Mutilators)
+- Repetición de carga (`flags.rrCharge`) y, al terminar la carga, tirada de un D6 por modelo enganchado con la unidad enemiga elegida: por cada 4+ sufre D3 heridas mortales (mismo patrón que Monstrous Charge). Test `abil_er` (rrCharge + heridas mortales reales).
+- Limitación: el test no fija los dados; comprueba que en varias cargas simuladas se producen heridas.

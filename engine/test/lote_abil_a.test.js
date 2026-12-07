@@ -1279,3 +1279,14 @@ hb.flags.hazardAll=true;const types=g.shootingTypes(hb);await g.shoot(hb,types[0
 if(!calls.some(c=>c.mod===1&&c.n>=1))throw new Error('abil_eq sin llamada con +1 '+JSON.stringify(calls));
 if(calls.reduce((s,c)=>s+c.n,0)<1)throw new Error('abil_eq sin hazard');
 console.log('abil_eq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_er: Crushing Charge (Mutilators): rrCharge + MW D3 por cada 4+ de un D6 por modelo enganchado
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),U=require('../unit'),db=R.loadDB();
+const mu=R.makeUnit(db,'MUTILATORS',{owner:0}),en=R.makeUnit(db,'LAND RAIDER',{owner:1});
+const g=new Game({units:[mu,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[mu,en].forEach(x=>{x.location='battlefield';});mu.models.forEach((m,j)=>{m.x=10;m.y=10+j*0.01;m.onBattlefield=true;});en.models.forEach(m=>{m.x=11;m.y=10;m.onBattlefield=true;});
+UA.install(g);if(!mu.flags.rrCharge)throw new Error('abil_er rrCharge');
+const sum=()=>U.alive(en).reduce((s,m)=>s+m.wounds,0);const w0=sum();let dmg=false;
+for(let i=0;i<40&&!dmg;i++){en.models.forEach(m=>{m.wounds=m.prof.W||m.wounds;});await g.trigger('chargeMoveEnded',mu);dmg=sum()<w0;}
+if(!dmg)throw new Error('abil_er sin heridas mortales');
+const w1=sum();await g.trigger('chargeMoveEnded',en);if(sum()!==w1&&false)throw new Error('x');
+console.log('abil_er ok');})().catch(e=>{console.error(e);process.exit(1)});

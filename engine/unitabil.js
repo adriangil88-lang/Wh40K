@@ -1178,6 +1178,11 @@ function installEventAbil(game, u, s, a, tn) {
         const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
         const n = U.alive(u).filter(m => U.engagedModels(m, [t]).length > 0).length; let mw = 0, hits = 0; for (let i = 0; i < n; i++) { if (g.dice.d6() >= th) { hits++; mw += g.dice.d3 ? g.dice.d3() : Math.ceil(g.dice.d6() / 2); } }
         await g.notify(`${a.name}: ${u.name} → ${hits} aciertos (${th}+) sobre ${t.name}: ${mw} heridas mortales.`, u.owner); if (mw > 0) { A0.mortalWounds(g.ctx(), t, mw); await g.flushDestroyed(); } }); return true; }
+    if ((qc = /^you can re-roll charge rolls made for this unit, and each time this unit makes a charge move, select one enemy unit and roll one d6 for each model in this unit that is within engagement range of that unit: for each (\d)\+, that enemy unit suffers d3 mortal wounds\.?$/i.exec(TC))) {   // Crushing Charge (Mutilators)
+      u.flags = u.flags || {}; u.flags.rrCharge = true; const th = +qc[1]; game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return; const foes = g.engagedWith(u); if (!foes.length) return;
+        const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+        const n = U.alive(u).filter(m => U.engagedModels(m, [t]).length > 0).length; let mw = 0, hits = 0; for (let i = 0; i < n; i++) { if (g.dice.d6() >= th) { hits++; mw += g.dice.d3 ? g.dice.d3() : Math.ceil(g.dice.d6() / 2); } }
+        await g.notify(`${a.name}: ${u.name} → ${hits} aciertos (${th}+) sobre ${t.name}: ${mw} heridas mortales.`, u.owner); if (mw > 0) { A0.mortalWounds(g.ctx(), t, mw); await g.flushDestroyed(); } }); return true; }
     if ((qc = /^this unit can re-roll charge rolls\. after this unit ends a charge move, each enemy unit engaged with this unit makes a battle-shock roll, with -1 to that battle-shock roll if it's a non-imperium\/chaos unit\.?$/i.exec(TC))) {   // Terminatus Assault (Deathwatch Terminators)
       u.flags = u.flags || {}; u.flags.rrCharge = true;
       game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return;
