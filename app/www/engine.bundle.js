@@ -18482,6 +18482,7 @@ ${rows.join("\n")}`, player);
       add(/^improve the save characteristic of models in (?:this|your) unit by (\d)\.?$/i, (m) => [{ k: "unit.stat", stat: "Sv", n: -+m[1] }]);
       add(/^your unit['’]s ranged attacks that target that enemy unit have ignores cover\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);
       add(/^until the end of the phase, models in those units from your army have an? (\d)\+ invulnerable save\.?$/i, (m) => [{ k: "unit.inv", x: +m[1] }]);
+      add(/^until the end of the turn, double the objective control characteristic of models in your unit, but it must remain stationary this turn\.?$/i, () => [{ k: "unit.stat", stat: "OC", mul: 2 }, { k: "unit.flag", flag: "mustRemainStationary", val: true }]);
       add(/^your unit has \+(\d) OC(?: until .*)?\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
       add(/^(?:until the end of the (?:phase|turn),? )?your unit has \+(\d) OC\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
       add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge|shoot and declare a charge) in a turn in which it (Advanced|Fell Back|Fell back|advanced)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase(), after: m[2].toLowerCase().replace("fell back", "fellback") }]);
@@ -19513,7 +19514,7 @@ ${rows.join("\n")}`, player);
             if (old != null && typeof old === "number") {
               const raw = m.rawProf ||= {};
               const base = raw[op.stat] != null && clampChar(op.stat, raw[op.stat]) === old ? raw[op.stat] : old;
-              const nv = op.half ? Math.ceil(base / 2) : op.set != null ? op.set : op.min != null ? Math.max(Math.min(base, op.min), base + op.n) : base + op.n;
+              const nv = op.half ? Math.ceil(base / 2) : op.mul != null ? base * op.mul : op.set != null ? op.set : op.min != null ? Math.max(Math.min(base, op.min), base + op.n) : base + op.n;
               raw[op.stat] = nv;
               m.prof[op.stat] = op.set != null || op.half ? nv : clampChar(op.stat, nv);
               eff.undo.push(() => {
@@ -47817,6 +47818,7 @@ Change first paragraph to:
       };
       P.eligibleMoveTypes = function(u, p) {
         const t = ["stationary"];
+        if (u.flags && u.flags.mustRemainStationary) return t;
         if (U.unitHas(u, "AIRCRAFT")) {
           if (u.location === "reserves") t.push("ingress");
           return t;

@@ -47,6 +47,7 @@ add(/^improve the ballistic skill characteristic of ranged weapons equipped by m
 add(/^improve the save characteristic of models in (?:this|your) unit by (\d)\.?$/i, m => [{ k: 'unit.stat', stat: 'Sv', n: -(+m[1]) }]);   // Hardened Killers (opción)
 add(/^your unit['’]s ranged attacks that target that enemy unit have ignores cover\.?$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER' }]);   // Defect Scrutiny
 add(/^until the end of the phase, models in those units from your army have an? (\d)\+ invulnerable save\.?$/i, m => [{ k: 'unit.inv', x: +m[1] }]);   // Bulwark Imperative
+add(/^until the end of the turn, double the objective control characteristic of models in your unit, but it must remain stationary this turn\.?$/i, () => [{ k: 'unit.stat', stat: 'OC', mul: 2 }, { k: 'unit.flag', flag: 'mustRemainStationary', val: true }]);   // Not One Backwards Step
 add(/^your unit has \+(\d) OC(?: until .*)?\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
 add(/^(?:until the end of the (?:phase|turn),? )?your unit has \+(\d) OC\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);
 // --- elegibilidad ---
@@ -738,7 +739,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.stat') for (const m of u.models) { const old = m.prof[op.stat]; if (old != null && typeof old === 'number') {
         // «When Modifying Characteristics» (Rules Appendix 2): se acumula el valor sin límites y se limita al leerlo: M ≥ 1, T ≥ 1, Sv ≥ 2+, InSv ≥ 2+, Ld 5+..8+, OC ≥ 0
         const raw = (m.rawProf ||= {}); const base = raw[op.stat] != null && clampChar(op.stat, raw[op.stat]) === old ? raw[op.stat] : old;
-        const nv = op.half ? Math.ceil(base / 2) : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(base, op.min), base + op.n) : base + op.n);
+        const nv = op.half ? Math.ceil(base / 2) : op.mul != null ? base * op.mul : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(base, op.min), base + op.n) : base + op.n);
         raw[op.stat] = nv; m.prof[op.stat] = op.set != null || op.half ? nv : clampChar(op.stat, nv);
         eff.undo.push(() => { raw[op.stat] = base; m.prof[op.stat] = old; }); } else if (old != null) { m.prof[op.stat] = op.half ? Math.ceil(old / 2) : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(old, op.min), old + op.n) : old + op.n); eff.undo.push(() => { m.prof[op.stat] = old; }); } }
     if (op.k === 'unit.abil') {

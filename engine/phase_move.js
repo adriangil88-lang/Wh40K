@@ -25,6 +25,7 @@ P.phase_movement = async function (p) {
 };
 P.eligibleMoveTypes = function (u, p) {
   const t = ['stationary'];
+  if (u.flags && u.flags.mustRemainStationary) return t;   // «must Remain Stationary this turn» (Not One Backwards Step)
   if (U.unitHas(u, 'AIRCRAFT')) { if (u.location === 'reserves') t.push('ingress'); return t; } // 23.02
   if (u.location === 'battlefield') {
     const engNoAir = this.engagedNoAir(u).length > 0;

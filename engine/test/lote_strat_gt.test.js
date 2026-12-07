@@ -34,5 +34,8 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
     const d = ap('Sv', -9); ok(un.models[0].prof.Sv === 2, 'Sv no mejor que 2+'); d.undo.slice().reverse().forEach(f => f()); ok(un.models[0].prof.Sv === Sv0, 'Sv restaurado');
     const atk = { S: 1, AP: 0, D: 1, skill: 3 }; const eff2 = { ops: [{ k: 'atk.mod', scope: 'all', stat: 's', n: -5 }, { k: 'atk.mod', scope: 'all', stat: 'ap', n: -2 }], target: un, player: 0, stratagem: 'T', undo: [], duration: 'phase', turn: 1 }; (g.activeEffects ||= []).push(eff2); E.applyOps(g, eff2);
     E.modifyAttack(g, un, en, { name: 'x', abilities: [] }, atk, false, un.models[0]); ok(atk.S >= 1 && atk.AP <= 0 && atk.D >= 1, 'S≥1, AP≤0, D≥1: ' + JSON.stringify(atk)); }
+  { const un = mk(0, 'INTERCESSOR SQUAD', 10, 10), en = mk(1, 'INTERCESSOR SQUAD', 50, 40); const g = new Game({ units: [un, en], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {};
+    const oc0 = un.models[0].prof.OC; const eff = { ops: E.parseEffect('Until the end of the turn, double the Objective Control characteristic of models in your unit, but it must Remain Stationary this turn.').ops, target: un, player: 0, stratagem: 'T', undo: [], duration: 'turn', turn: 1 }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+    ok(un.models[0].prof.OC === oc0 * 2, 'OC doblado'); ok(g.eligibleMoveTypes(un, 0).join() === 'stationary', 'solo Remain Stationary'); eff.undo.slice().reverse().forEach(f => f()); ok(un.models[0].prof.OC === oc0 && g.eligibleMoveTypes(un, 0).length > 1, 'se restaura'); }
   console.log('strat_gt ok');
 } catch (e) { console.log('Error:', e.stack); process.exitCode = 1; } })();

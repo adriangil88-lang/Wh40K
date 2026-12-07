@@ -1015,3 +1015,7 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 ## Lote GW — Estratagemas (cola larga, 2)
 - Parseadas: Hardened Killers (+1 Sv), Defect Scrutiny (IGNORES COVER a distancia), Bulwark Imperative (invulnerable 4+).
 - Heridas mortales (06.02): el motor ya asigna primero a modelos no personaje y heridos; la elección explícita del jugador sigue siendo limitación documentada (función síncrona, >120 llamadas).
+
+## Lote GX — Estratagemas (cola larga, 3)
+- Not One Backwards Step: OC ×2 (`unit.stat mul`) + flag `mustRemainStationary` que reduce `eligibleMoveTypes` a «stationary». Test añadido.
+- Cola restante: dependen de mecánicas aún sin modelar (Hallowed Ground, tokens/pledges, suppressed/auspex, focus of hatred, Contract, etc.).
