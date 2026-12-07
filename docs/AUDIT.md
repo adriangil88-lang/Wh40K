@@ -662,3 +662,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DW (habilidades 'unparsed')
 - unitabil.js: Monstrous Charge (Grotesques: al terminar la carga elige enemigo en contacto, D6 por modelo en Engagement Range de ese enemigo, 4+ = D3 heridas mortales) y Terminatus Assault (Deathwatch Terminators: repetir cargas vía `flags.rrCharge` + battle-shock a enemigos en contacto, -1 si no son IMPERIUM/CHAOS).
 - Test abil_dw (heridas mortales reales sobre un Rhino; rrCharge instalado). Limitación: el battle-shock de Terminatus no tiene aserción de efecto; la variante 'Assigned Agents' del mismo nombre (sin -1) sigue sin parsear.
+
+## Lote DX (habilidades 'unparsed')
+- unitabil.js: Hunter Unseen (Illic Nightspear): efecto `def.rangeLimit` 12" (ya aplicado en `targetError` de combat.js) sobre la unidad que contiene al modelo.
+- Test abil_dx (targetError a 30" bloquea con mensaje de 12"; a 8" permite). Limitación: si el modelo se une a otra unidad como líder, se usa `ledBy` solo cuando la unidad anfitriona difiere de la propia; no se probó la fusión real.

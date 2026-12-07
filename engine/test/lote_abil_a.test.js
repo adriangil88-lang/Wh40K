@@ -1062,3 +1062,13 @@ UA.install(g);if(!tm.flags.rrCharge)throw new Error('abil_dw rrCharge');
 const w0=U=require('../unit').alive(en).reduce((s,m)=>s+m.wounds,0);let tries=0,dmg=false;
 for(tries=0;tries<40&&!dmg;tries++){en.models.forEach(m=>{m.wounds=m.prof.W||m.wounds;});await g.trigger('chargeMoveEnded',gr);const w1=require('../unit').alive(en).reduce((s,m)=>s+m.wounds,0);dmg=w1<w0||require('../unit').alive(en).length<en.models.length;}
 if(!dmg)throw new Error('abil_dw Monstrous Charge sin heridas mortales');console.log('abil_dw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dx: Hunter Unseen (Illic) solo objetivo de ataques a distancia a 12" o menos
+(async()=>{const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const il=R.makeUnit(db,list.find(x=>x.name==='ILLIC NIGHTSPEAR'),{owner:0});
+const gun={name:'Gun',range:48,A:1,skill:3,S:4,AP:0,D:1,abilities:[]};
+const at=U.mkUnit({owner:1,name:'At',keywords:['INFANTRY'],models:[U.mkModel({prof:{M:6,T:4,Sv:3,W:1,Ld:6,OC:1},x:10,y:10,r:.6,keywords:['INFANTRY'],weapons:[gun]})]});
+const g=new Game({units:[il,at],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:2,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});g.phase='shooting';g.turn=1;g.round=1;
+il.location='battlefield';at.location='battlefield';il.models.forEach(m=>{m.x=40;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfBattle');
+const far=g.targetError(at,at.models[0],gun,il,{kind:'normal'});if(!far||!/12/.test(far))throw new Error('abil_dx lejos: '+far);
+il.models.forEach(m=>{m.x=18;});const near=g.targetError(at,at.models[0],gun,il,{kind:'normal'});if(near&&/12/.test(near))throw new Error('abil_dx cerca: '+near);
+console.log('abil_dx ok');})().catch(e=>{console.error(e);process.exit(1)});

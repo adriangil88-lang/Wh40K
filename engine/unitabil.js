@@ -1183,6 +1183,11 @@ function installEventAbil(game, u, s, a, tn) {
           await g.notify(`${a.name}: ${e.name} hace una tirada de battle-shock${sub ? ' con -1' : ''}.`, u.owner);
           const r = U.battleShockRoll(e, g.dice, -sub); if (!r.success) { e.battleShocked = true; await g.trigger('battleShockFailed', e); }
           await g.notify(`${a.name}: ${e.name} → ${r.roll} ${r.success ? 'superado' : 'fallado: queda en battle-shock'}.`, e.owner); } }); return true; } }
+  { const TH = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(), qh = /^(?:this model's unit|this unit) can only be selected as the target of a ranged attack if the attacking model is within (\d+)"\.?$/i.exec(TH);
+    if (qh) {   // Hunter Unseen (Illic Nightspear)
+      const hu = game.units.find(x => x.models && s.models.some(m => x.models.includes(m))) || u;
+      const eff = { ops: [{ k: 'def.rangeLimit', dist: +qh[1], ledBy: hu === u ? undefined : u }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' };
+      game.on('startOfBattle', async () => { game.activeEffects = game.activeEffects || []; if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff); }); game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); return true; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
