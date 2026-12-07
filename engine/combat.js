@@ -211,6 +211,9 @@ P.shoot = async function (u, kind, opts = {}) {
     const lockT = u.flags.singleTargetAll && used.size ? [...used][0] : null;   // Target Elimination: un único objetivo para todos los ataques
     const poss = this.enemies(p).filter(t => (!opts.onlyTarget || t === opts.onlyTarget) && (!lockT || t === lockT) && !this.targetError(u, s.model, s.weapon, t, { kind }));
     if (!poss.length) continue;
+    if (u.flags.allEligibleTargets) {   // Droneport: el arma apunta y resuelve ataques contra todas las unidades enemigas que sean objetivo elegible
+      for (const t of poss) { entries.push({ model: s.model, weapon: s.weapon, targets: [{ unit: t }] }); used.add(t); startCount.set(t, U.alive(t).length); }
+      continue; }
     const t = await this.ask('selectTarget', p, { unit: u, model: s.model, weapon: s.weapon, options: poss, kind }, () => poss[0]);
     if (!t || !poss.includes(t)) continue;
     entries.push({ model: s.model, weapon: s.weapon, targets: [{ unit: t }] }); used.add(t); startCount.set(t, U.alive(t).length);

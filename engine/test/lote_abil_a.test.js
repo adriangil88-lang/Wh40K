@@ -1644,3 +1644,15 @@ const A=require('../attack'); const ctx={game:g,ask:async()=>true}; const cands=
 const r1=await (A.sixChanger||(()=>null))(ctx,'hit',0,cands); const r2=await (A.sixChanger||(()=>null))(ctx,'hit',0,cands);
 if(A.sixChanger&&(r1!==0||r2!==0)) throw new Error('abil_gb no reutilizable: '+r1+','+r2);
 console.log('abil_gb ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gc: Droneport dispara contra todas las unidades enemigas elegibles
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const d=R.makeUnit(db,'TIDEWALL DRONEPORT',{owner:0}), e1=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}), e2=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[d,e1,e2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()});
+g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+d.models.forEach((m,i)=>{m.x=10;m.y=20;}); e1.models.forEach((m,i)=>{m.x=18;m.y=20+i*1.2;}); e2.models.forEach((m,i)=>{m.x=14;m.y=26+i*1.2;});
+const seen=new Set(); const orig=g.resolveEntries.bind(g); g.resolveEntries=async(u,entries,o)=>{ entries.forEach(e=>e.targets.forEach(t=>seen.add(t.unit))); return orig(u,entries,o); };
+g.phase='shooting'; g.active=0; await g.shoot(d,'normal',{});
+if(!(seen.has(e1)&&seen.has(e2))) throw new Error('abil_gc no apunta a ambas unidades: '+seen.size);
+console.log('abil_gc ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
