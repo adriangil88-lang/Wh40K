@@ -804,3 +804,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Assault Ramp: variante Chaos Land Raider (assault disembark forzado tras Normal move) y variantes Proteus/Spartan/Prometheus (flag chargeAfterNormalDisembarkAny: elegibles para cargar tras desembarcar de un Normal move; phase_adv.js). Test abil_ff comprueba flags (no el desembarco completo).
 - Librarian / Chief Librarian / Wurrboy: texto «psychic abilities listed in the Psychic Abilities section» registrado (las habilidades las instala psychic.js).
 - Pendiente: Ram Jets (Knight Destrier, +D3" Move al seleccionar Normal/Advance).
+
+## Lote FE
+- Ram Jets (Knight Destrier): nuevo evento 'unitNormalMoving' (phase_move.js) además de 'unitAdvancing'; D3 → +D3" al Move hasta el final de la fase. Test abil_fg.
+- Lethal Ichor (Chaos Spawn): attack.js cuenta cada ataque cuerpo a cuerpo asignado a la unidad (por unidad atacante); al terminar de luchar (afterFight) se tiran hasta 6D6, 4+ = 1 herida mortal al atacante. Test abil_fh. Limitación: se cuenta en la asignación de salvaciones (ataques con [NO SAVE]/devastating-mortal no entran en ese recuento).

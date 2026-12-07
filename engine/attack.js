@@ -205,6 +205,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
         if (bg.length) { const r = dice.d6(); if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner); if (r >= 2) g = bg[0]; } }
       const pick = await ctx.ask('selectModel', target.owner, { group: g }, () => pickModel(g));
       const m = (pick && !pick.destroyed) ? pick : pickModel(g);
+      if (a.melee && m.unit.flags && m.unit.flags.lethalIchor && a.attackerUnit && a.attackerUnit.flags) { const li = (m.unit.flags.ichorHits ||= new Map()); li.set(a.attackerUnit, (li.get(a.attackerUnit) || 0) + 1); }   // Lethal Ichor: ataque cuerpo a cuerpo asignado a esta unidad
       if (!a.melee && s.roll === 6 && m.unit.flags && m.unit.flags.repulsorGrid && a.attackerUnit && a.attackerUnit.flags) a.attackerUnit.flags._rgMW = (a.attackerUnit.flags._rgMW || 0) + 1;   // Repulsor Grid: salvación sin modificar de 6 → 1 mortal al atacante tras disparar
       let fails, swPox = null;
       { const sw = m.unit.flags && m.unit.flags.shamblingWall; if (sw && sw.unit && U.alive(sw.unit).length && a.attModel && ctx.game && ctx.game.env) { const T = require('./terrain'), env = ctx.game.env(); if (U.alive(sw.unit).some(o => T.visible(a.attModel, o, env))) swPox = sw.unit; } }

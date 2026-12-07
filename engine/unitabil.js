@@ -4869,6 +4869,16 @@ function installEventAbil(game, u, s, a, tn) {
       for (const c of host.components || [{ models: host.models, keywords: host.keywords }]) { const off = (c.keywords || []).includes('OFFICER'); for (const mm of c.models || []) { if (mm === undefined) continue; if (off && alive && !mm.destroyed && !mm._ogFnp) { mm._ogFnp = true; mm._ogPrev = mm.mods.fnp || null; mm.mods.fnp = mm.mods.fnp ? Math.min(mm.mods.fnp, x) : x; } else if (mm._ogFnp && !alive) { mm.mods.fnp = mm._ogPrev; mm._ogFnp = false; } } } };
     game.on('startOfBattle', async () => refresh()); game.on('modelDestroyed', async () => refresh()); refresh();
     return true; }
+  if (/^each time this unit is selected to make a normal or advance move, until the end of the phase, add d3" to the move characteristic of this model\.?$/i.test(tn.replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim())) {   // Ram Jets (Knight Destrier)
+    for (const ev of ['unitNormalMoving', 'unitAdvancing']) game.on(ev, async (g, mu) => { if (mu !== u || !U.alive(u).length) return; const r = g.dice.d3 ? g.dice.d3() : Math.ceil(g.dice.d6() / 2);
+      const eff = { ops: [{ k: 'unit.moveBonus', n: r }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+      await g.notify(`${a.name}: D3 = ${r} → +${r}" al atributo Move de ${u.name} hasta el final de la fase.`, u.owner); }); return true; }
+  if (/^each time a melee attack is allocated to a model in this unit, after the attacking unit has finished making its attacks, roll one d6 \(to a maximum of six d6 per attacking unit\): for each 4\+, the attacking unit suffers 1 mortal wound\.?$/i.test(tn.replace(/\s+/g, ' ').trim())) {   // Lethal Ichor (Chaos Spawn)
+    u.flags.lethalIchor = true; u.flags.ichorHits = new Map();
+    game.on('afterFight', async (g, au) => { const n = u.flags.ichorHits.get(au); if (!n) return; u.flags.ichorHits.delete(au); if (!U.alive(au).length || au.location !== 'battlefield') return;
+      const rolls = Array.from({ length: Math.min(6, n) }, () => g.dice.d6()); const mw = rolls.filter(r => r >= 4).length;
+      await g.notify(`${a.name}: ${n} ataque(s) cuerpo a cuerpo asignados a ${u.name}; ${rolls.length}D6 = [${rolls.join(', ')}] → ${au.name} sufre ${mw} herida(s) mortal(es).`, u.owner);
+      if (mw) { A0.mortalWounds(g.ctx(), au, mw); await g.flushDestroyed(); } }); return true; }
   { const tq = tn.replace(/[’‘]/g, "'").replace(/®@?|®/g, '').replace(/\s+/g, ' ').trim();
     if (/^this model has the psychic abilities listed in the psychic abilities section\.?$/i.test(tq)) return true;   // Librarian / Chief Librarian / Wurrboy: habilidades psíquicas registradas por psychic.js
     if (/^each time a unit disembarks from this (?:model|transport) after it has made a normal move, that unit makes an assault disembark move \(core rules, 18\.06\) for that disembarkation\.?$/i.test(tq)) { (u.flags.disembarkAs ||= []).push({ mode: 'assault', kw: null, after: 'normal', forced: true }); return true; }   // Assault Ramp (Chaos Land Raider)

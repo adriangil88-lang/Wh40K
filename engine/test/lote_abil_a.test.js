@@ -1427,3 +1427,21 @@ const [clr]=mk('CHAOS LAND RAIDER');if(!(clr.flags.disembarkAs||[]).some(r=>r.mo
 for(const n of ['LAND RAIDER PROTEUS','SPARTAN']){const [u]=mk(n);if(!u.flags.chargeAfterNormalDisembarkAny)throw new Error('abil_ff '+n+' sin flag de carga');}
 for(const n of ['LIBRARIAN','KILL RIG']){const [u,g]=mk(n);P.install(g);if(!g.psychicReport.abilities.length)throw new Error('abil_ff sin habilidades psíquicas '+n);if(g.unitAbilReport.skipped.some(x=>/Librarian|Wurrboy/.test(x[1])))throw new Error('abil_ff sigue unparsed '+n);}
 console.log('abil_ff ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fg: Ram Jets (Knight Destrier): +D3" al Move al ser elegida para mover Normal / Avanzar
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'KNIGHT DESTRIER',{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j*3;m.y=10;m.onBattlefield=true;});UA.install(g);g.phase='movement';
+for(const ev of ['unitNormalMoving','unitAdvancing']){const b=u.flags.moveBonus||0;g.dice.d3=()=>2;await g.trigger(ev,u,0);if((u.flags.moveBonus||0)!==b+2)throw new Error('abil_fg '+ev+' bono '+u.flags.moveBonus);}
+console.log('abil_fg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fh: Lethal Ichor (Chaos Spawn): al acabar de luchar, D6 por ataque cuerpo a cuerpo asignado (máx. 6): 4+ = 1 herida mortal al atacante
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),A=require('../attack'),db=R.loadDB();
+const dsl=Array.isArray(db.units||db)?(db.units||db):[];const sp=R.makeUnit(db,dsl.find(x=>x.name==='CHAOS SPAWN'&&(x.rules.abilities||[]).some(a=>a.name==='Lethal Ichor')),{owner:0}),at=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[sp,at],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+[sp,at].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*1.2;m.y=10+j*1.5;m.onBattlefield=true;});});UA.install(g);
+const hp=()=>at.models.filter(m=>!m.destroyed).reduce((s,m)=>s+m.wounds,0);const h0=hp();
+sp.flags.ichorHits.set(at,3);let seq=[4,6,1];g.dice.d6=()=>seq.shift();
+await g.trigger('afterFight',at);const lost=h0-hp();if(lost<2)throw new Error('abil_fh heridas mortales '+lost);if(sp.flags.ichorHits.has(at))throw new Error('abil_fh contador no limpiado');
+// attack.js incrementa el contador al asignar ataques melee
+const D=require('../dice');const c=g.ctx();c.dice=new (D.Dice||D)();c.dice.force(6,6,6,6,1,1);const a={skill:2,S:8,AP:-3,D:1,melee:true,attModel:at.models[0],attackerUnit:at,attackerOwner:1};const before=sp.flags.ichorHits.get(at)||0;
+await A.resolveAttackDice(c,[a,{...a}],sp);const after=sp.flags.ichorHits.get(at)||0;if(after-before<1)throw new Error('abil_fh attack.js no cuenta asignaciones '+after);
+console.log('abil_fh ok');})().catch(e=>{console.error(e);process.exit(1)});

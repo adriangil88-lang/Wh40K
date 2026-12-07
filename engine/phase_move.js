@@ -61,6 +61,7 @@ P.takeToSkies = async function (u, p) {
 };
 // 09.05
 P.moveNormal = async function (u, p) {
+  await this.trigger('unitNormalMoving', u, p);
   const skies = await this.takeToSkies(u, p); const flying = skies;
   const spec = { maxFor: m => Math.max(0, mvOf(m) + (u.flags.normalMoveBonus || 0) - (skies && !U.unitHas(u, 'HOVER') ? 2 : 0)), fly: () => flying, passMVEnemies: true,
     after: () => this.engagedNoAir(u).length ? 'Tras mover, la unidad debe estar sin enganchar' : null };
