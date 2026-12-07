@@ -1194,3 +1194,18 @@ kt.location='battlefield';kt.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefi
 const gv=kt.models.filter(m=>/gravis/i.test(m.label)).length;const sl=kt.flags.transportSlotsFn;if(!sl||gv<1)throw new Error('abil_ej sin fn/gravis '+gv);
 if(sl(kt,5)!==5+gv)throw new Error('abil_ej slots '+sl(kt,5));
 if(g.targetToughness(kt)!==5)throw new Error('abil_ej T '+g.targetToughness(kt));console.log('abil_ej ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ek: Rearm, Reload, Fire (Sustained Hits 1 solo con Orden activa y sin moverse)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),W=require('../weapons'),db=R.loadDB();
+for(const [nm,heavyOnly] of [['FIELD ORDNANCE BATTERY',true],['HEAVY MORTAR TEAM',false]]){
+const u=R.makeUnit(db,nm,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfBattle');
+const e=g.activeEffects.find(x=>x.stratagem==='Rearm, Reload, Fire');if(!e)throw new Error('abil_ek sin efecto '+nm);const fn=e.ops[0].cond.fn;
+const heavy=u.models.flatMap(m=>m.weapons).find(w=>W.has(w,'HEAVY').length>0&&w.type!=='melee')||null;const other={name:'x',abilities:[],kws:[]};
+const wH=heavy||{name:'h',keywords:['HEAVY'],abilities:[{name:'HEAVY'}]};
+if(fn(g,u,null,null,wH))throw new Error('abil_ek sin orden/estacionario '+nm);
+g.tf(u).stationary=true;if(fn(g,u,null,null,wH))throw new Error('abil_ek sin orden '+nm);
+g.activeEffects.push({target:u,stratagem:'Order – Test',duration:'turn',ended:false});
+if(!heavy&&heavyOnly){console.log('abil_ek nota: sin arma Heavy real en '+nm);}
+else if(!fn(g,u,null,null,wH))throw new Error('abil_ek con orden+estacionario no activa '+nm);
+g.tf(u).stationary=false;if(fn(g,u,null,null,wH))throw new Error('abil_ek movida activa '+nm);}
+console.log('abil_ek ok');})().catch(e=>{console.error(e);process.exit(1)});

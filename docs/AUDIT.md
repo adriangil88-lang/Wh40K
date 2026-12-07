@@ -718,3 +718,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EJ — Kill Team (Aquila)
 - T mayoritaria (empate → la más alta) ya vivía en `targetToughness`; la habilidad queda registrada como instalada. Gravis Veteran ocupan 2 huecos de transporte (`transportSlotsFn`, identificados por la etiqueta del modelo). Test `abil_ej`.
 - Pendiente: Torture Device / Pain Engine (fichas de Dolor), Rearm Reload Fire (Órdenes), Webway Strike, Taktikal Know-wotz.
+
+## Lote EK — Rearm, Reload, Fire (Field Ordnance Battery, Heavy Mortar Team)
+- Efecto de batalla `atk.abil` SUSTAINED HITS 1 (ranged) con condición: la unidad bajo una Orden (efecto «Order – …»), con `tf(u).stationary` y, en la Batería, arma [HEAVY]. Test `abil_ek` sobre la condición (sin orden / sin quieta / con ambas / movida).
+- Limitación: comprobado a nivel de condición, no con una tirada completa de ataque.
