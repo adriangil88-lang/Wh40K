@@ -736,3 +736,14 @@ const g=new Game({units:[e,r,t],scenario:{areas:[],objectives:[],board:{w:60,h:4
 for(const ab of ['Dominate Will','Aeronautica'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_co no instalada '+ab);
 let eff=false;for(let k=0;k<20&&!eff;k++){g.active=1;await g.trigger('startOfShooting',1);eff=(g.activeEffects||[]).some(x=>x.stratagem==='Dominate Will')||(g.tf(t).noShoot);}
 console.log('abil_co ok',eff?'(efecto)':'(sin visibilidad en test)');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cp: One With the Warp + efecto directo de Dominate Will con visibilidad stub
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),T=require('../terrain'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+T.unitVisible=()=>true;
+const dr=R.makeUnit(db,find('KALDOR DRAIGO','One With the Warp'),{owner:0}),e=R.makeUnit(db,find('INQUISITOR EISENHORN','Dominate Will'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[dr,e,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();[dr,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const ab of ['One With the Warp','Dominate Will'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cp no instalada '+ab);
+const du=(dr.attachedTo||dr);g.tf(du).movedKind='ingress';const c0=du.flags.chargeMod||0;await g.trigger('beforeChargeRoll',du);if((du.flags.chargeMod||0)!==c0+3)throw new Error('abil_cp sin +3 carga');await g.trigger('endOfCharge',0);if((du.flags.chargeMod||0)!==c0)throw new Error('abil_cp +3 no se limpia');
+await g.trigger('beforeChargeRoll',du);if((du.flags.chargeMod||0)!==c0)throw new Error('abil_cp usada dos veces');
+let eff=false;for(let k=0;k<30&&!eff;k++){g.active=1;await g.trigger('startOfShooting',1);eff=(g.activeEffects||[]).some(x=>x.stratagem==='Dominate Will')||g.tf(t).noShoot;}if(!eff)throw new Error('abil_cp Dominate Will sin efecto');
+console.log('abil_cp ok');})().catch(e=>{console.error(e);process.exit(1)});

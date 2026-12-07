@@ -3809,6 +3809,30 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^once per battle, when this model's unit declares a charge in the same turn it was set up on the battlefield using the deep strike or teleport assault ability, add 3 to the charge roll\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let used = false, cc = 0;
+          const clear = () => {
+            if (cc) {
+              s.unit.flags.chargeMod = (s.unit.flags.chargeMod || 0) - cc;
+              cc = 0;
+            }
+          };
+          game.on("beforeChargeRoll", async (g, cu) => {
+            clear();
+            const tu = s.unit || u;
+            if (cu !== tu || used || !U.alive(tu).length) return;
+            const f = g.tf(tu);
+            if (!(f.movedKind === "ingress" || f.setUp || f.ingressDone)) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Una vez por batalla: +3 a la tirada de carga (unidad colocada este turno por Deep Strike / Teleport Assault)" }, () => true)) return;
+            used = true;
+            cc = 3;
+            tu.flags.chargeMod = (tu.flags.chargeMod || 0) + 3;
+            await g.notify(`${a.name}: ${tu.name} suma +3 a la tirada de carga (una vez por batalla).`, u.owner);
+          });
+          game.on("chargeMoveEnded", async () => clear());
+          game.on("endOfCharge", async () => clear());
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

@@ -868,6 +868,12 @@ function installEventAbil(game, u, s, a, tn) {
       for (const f of g.units) { if (f.owner !== u.owner || f.location !== 'battlefield' || !U.alive(f).length) continue; const kw = U.unitKeywords(f); if (!(kw.has('ASTRA MILITARUM') && kw.has('AIRCRAFT'))) continue;
         const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { fn: (g2, att, model, tgt) => tgt === t } }], target: f, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); }
       await g.notify(`${a.name}: los AIRCRAFT de ASTRA MILITARUM suman +1 a impactar contra ${t.name} hasta el final de la fase.`, u.owner); }); return true; }
+  if (/^once per battle, when this model's unit declares a charge in the same turn it was set up on the battlefield using the deep strike or teleport assault ability, add 3 to the charge roll\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // One With the Warp (Kaldor Draigo)
+    let used = false, cc = 0; const clear = () => { if (cc) { s.unit.flags.chargeMod = (s.unit.flags.chargeMod || 0) - cc; cc = 0; } };
+    game.on('beforeChargeRoll', async (g, cu) => { clear(); const tu = s.unit || u; if (cu !== tu || used || !U.alive(tu).length) return; const f = g.tf(tu); if (!(f.movedKind === 'ingress' || f.setUp || f.ingressDone)) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Una vez por batalla: +3 a la tirada de carga (unidad colocada este turno por Deep Strike / Teleport Assault)' }, () => true))) return; used = true; cc = 3; tu.flags.chargeMod = (tu.flags.chargeMod || 0) + 3;
+      await g.notify(`${a.name}: ${tu.name} suma +3 a la tirada de carga (una vez por batalla).`, u.owner); });
+    game.on('chargeMoveEnded', async () => clear()); game.on('endOfCharge', async () => clear()); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
