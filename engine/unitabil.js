@@ -355,6 +355,14 @@ function installEventAbil(game, u, s, a, tn) {
     game.on('beforeChargeRoll', async (g, cu) => { if (cu.owner !== u.owner || !U.unitHas(cu, 'SPACE WOLVES') || !near(cu)) return; give(cu, 'chg'); await g.notify(`${a.name}: ${cu.name} suma +1 a la tirada de carga (a 6" de ${u.name}).`, u.owner); });
     game.on('endOfMovement', async () => clear()); game.on('endOfCharge', async () => clear()); return true;
   }
+  if (/^this unit's attacks have \[sustained hits 1: non-monster\/vehicle\] if any of the following apply: this unit is within range of an objective\. the target of those attacks is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Impenetrable Defence (Custodian Guard Sodality)
+    const eff = { ops: [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { objEither: true, notKw: ['MONSTER', 'VEHICLE'] } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
+  }
+  if (/^if this unit made a charge move this turn, this unit's melee attacks have: \+1 s and d\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // High-speed Carnage (Warbikers)
+    const eff = { ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, cond: { charged: true } }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, cond: { charged: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
+    (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
@@ -542,7 +550,7 @@ function installEventAbil(game, u, s, a, tn) {
       if (/^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/.test(p)) { u.flags.rrCharge = (u.flags.rrCharge || 0) + 1; return true; }
       if (/^this unit has \+1 to advance rolls and charge rolls$/.test(p)) { u.flags.advBonus = (u.flags.advBonus || 0) + 1; u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; return true; }
       return false; };
-    const isHead = p => /^(this unit:?|this unit has:?)$/.test(p), hasHead = parts.some(isHead), norm = p => { p = p.replace(/^this unit: ?/, 'this unit '); return hasHead && /^(stealth|mobile|\+1 t|-3" detection range)$/.test(p) ? 'this unit has ' + p : p; };
+    const isHead = p => /^(this unit:?|this unit has:?|this unit can:?)$/.test(p), hasHead = parts.some(isHead), hasCan = parts.some(p => /^this unit can:?$/.test(p)), norm = p => { p = p.replace(/^this unit: ?/, 'this unit '); if (hasCan && /^re-roll (?:advance|charge) rolls$/.test(p)) return 'can ' + p; return hasHead && /^(stealth|mobile|\+1 t|-3" detection range)$/.test(p) ? 'this unit has ' + p : p; };
     const ok1 = p => [/^this unit has -3" detection range$/, /^this unit has stealth$/, /^this unit has mobile$/, /^this unit has \+1 t$/, /^(?:this unit )?can re-roll advance rolls$/, /^(?:this unit )?can re-roll charge rolls$|^you can re-roll charge rolls for this unit$/, /^this unit has \+1 to advance rolls and charge rolls$/].some(r => r.test(norm(p)));
     const body = parts.filter(p => !isHead(p));
     if (body.length && body.every(ok1)) { body.forEach(p => apply1(norm(p))); return true; } }

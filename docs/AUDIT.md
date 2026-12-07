@@ -245,3 +245,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Armoured Spearhead (Sicaran): se reconoce la variante «can re-roll one: hit/wound/damage roll» y reutiliza `freeRr` (una repetición gratuita de impactar/herir/daño por fase de disparo).
 - Fervour of the Ancients (Venerable Dreadnought): las unidades SPACE WOLVES amigas a 6" suman +1 a la tirada de avance y +1 a la de carga; se calcula al tirar y se retira al final de la fase (`advRollBonus`/`chargeMod`).
 - Test abil_ap: flags y limpieza, no el cálculo de distancias en un tablero real.
+
+## Lote AQ — Swift Onslaught, Impenetrable Defence y High-speed Carnage
+- Swift Onslaught (Blade Champion): «This unit can: re-roll advance rolls / charge rolls» → el manejador de viñetas estáticas acepta la cabecera «this unit can:» (flags advReroll y rrCharge).
+- Impenetrable Defence (Custodian Guard Sodality): [Sustained Hits 1] contra no-MONSTER/VEHICLE si la unidad o el objetivo están a alcance de un objetivo (`objEither`).
+- High-speed Carnage (Warbikers): tras cargar, melé +1 S y +1 D.
+- Test abil_aq: instalación y condiciones. Mobile Hunter (Pallas) ya se instalaba por el patrón de Purgation Run.

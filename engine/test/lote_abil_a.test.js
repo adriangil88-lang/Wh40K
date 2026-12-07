@@ -312,3 +312,10 @@ await g.trigger('unitSelectedToMove',gh,'advance',0);assert(gh.flags.advRollBonu
 await g.trigger('beforeChargeRoll',gh);assert(gh.flags.chargeMod===1,'abil_ap chg');await g.trigger('endOfCharge',0);assert(!gh.flags.chargeMod,'abil_ap chg limpio');
 function U_has(u,k){return require('../unit').unitHas(u,k);}
 console.log('abil_ap ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_aq: Swift Onslaught (Blade Champion), Impenetrable Defence (Custodian Guard Sodality), High-speed Carnage (Warbikers)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=n=>{const u=R.makeUnit(db,n,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);return [u,g];};
+let [u,g]=mk('BLADE CHAMPION');assert(u.flags.advReroll&&u.flags.rrCharge,'abil_aq Swift Onslaught');
+[u,g]=mk('CUSTODIAN GUARD SODALITY');let e=(g.activeEffects||[]).find(x=>x.stratagem==='Impenetrable Defence');assert(e&&e.ops[0].cond.objEither,'abil_aq Impenetrable');
+[u,g]=mk('WARBIKERS');e=(g.activeEffects||[]).find(x=>x.stratagem==='High-speed Carnage');assert(e&&e.ops.length===2&&e.ops.every(o=>o.cond.charged),'abil_aq Warbikers');
+console.log('abil_aq ok');})().catch(e=>{console.error(e);process.exit(1)});
