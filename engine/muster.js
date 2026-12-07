@@ -96,13 +96,16 @@ function validateDetachmentTags(names) { const seen = {}, errors = []; for (cons
 // pairs: [{ leader: ficha, bodyguard: ficha, id: idGuardia }]; cada unidad de apoyo del ejército debe estar adjunta (24.34).
 function validateAttach(pairs, army = []) {
   const errors = [], per = {};
+  // Captain of the Honour Guard (Cato Sicarius): «If your army includes a MARNEUS CALGAR unit, replace this unit's Leader ability with the Support ability»
+  const hasCalgar = army.some(x => /^MARNEUS CALGAR$/i.test(String(x.name || ''))) || pairs.some(p => /^MARNEUS CALGAR$/i.test(String(p.leader.name || '')));
+  const effRole = l => (hasCalgar && /^CATO SICARIUS$/i.test(String(l.name || ''))) ? 'SUPPORT' : (l.role || '');
   for (const { leader, bodyguard, id } of pairs) {
-    const role = /SUPPORT/i.test(leader.role || '') ? 'support' : 'leader';
+    const role = /SUPPORT/i.test(effRole(leader)) ? 'support' : 'leader';
     if (!(leader.leads || []).some(n => String(n).toUpperCase() === String(bodyguard.name).toUpperCase())) errors.push(`${leader.name} no puede liderar ${bodyguard.name}.`);
     const k = id ?? bodyguard.name; per[k] = per[k] || { leader: 0, support: 0 }; if (++per[k][role] > 1) errors.push(`${bodyguard.name}: solo puede tener un ${role === 'support' ? 'apoyo' : 'líder'} adjunto.`);
   }
   const att = new Set(pairs.map(p => p.leader));
-  for (const s of army) if (/SUPPORT/i.test(s.role || '') && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
+  for (const s of army) if (/SUPPORT/i.test(effRole(s)) && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
   return { ok: !errors.length, errors };
 }
 module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };

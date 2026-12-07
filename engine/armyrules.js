@@ -633,7 +633,7 @@ function install(game) {
     if (allHave(game, p, 'ASTRA MILITARUM')) {
       const ALL = ['Move! Move! Move!', 'Fix Bayonets!', 'Take Aim!', 'First Rank, Fire! Second Rank, Fire!', 'Take Cover!', 'Duty and Honour!'];
       const OFF = { 'CADIAN CASTELLAN': [2, ['REGIMENT']], 'URSULA CREED': [3, ['REGIMENT']], 'LORD MARSHAL DREIR': [3, ['REGIMENT']], 'LORD SOLAR LEONTUS': [3, ['REGIMENT', 'SQUADRON', 'TITANIC']],
-        'COMMISSAR YARRICK': [2, ['REGIMENT', 'SQUADRON', 'TITANIC']], 'COMMISSAR GRAVES': [1, ['REGIMENT', 'SQUADRON']],
+        'COMMISSAR YARRICK': [2, ['REGIMENT', 'SQUADRON', 'TITANIC']], 'COMMISSAR GRAVES': [1, ['REGIMENT', 'SQUADRON'], ['Move! Move! Move!', 'Duty and Honour!', 'Fix Bayonets!']], 'COMMISSAR GRAVES ON FOOT': [1, ['REGIMENT'], ['Move! Move! Move!', 'Duty and Honour!', 'Fix Bayonets!']],
         'COMMISSAR': [1, ['REGIMENT'], ['Duty and Honour!', 'Fix Bayonets!']], 'DEATH RIDER COMMISSAR': [1, ['REGIMENT'], ['Duty and Honour!', 'Fix Bayonets!']],
         'CADIAN COMMAND SQUAD': [1, ['REGIMENT'], null, 24], 'CATACHAN COMMAND SQUAD': [1, ['REGIMENT'], null, 24], 'KRIEG COMMAND SQUAD': [1, ['REGIMENT'], null, 24], 'MILITARUM TEMPESTUS COMMAND SQUAD': [1, ['REGIMENT'], null, 24],
         'LEMAN RUSS COMMANDER': [2, ['SQUADRON'], null, 12], 'ROGAL DORN COMMANDER': [2, ['SQUADRON'], null, 12], "GAUNT'S GHOSTS": [2, ['REGIMENT', "GAUNT'S GHOSTS"]] };

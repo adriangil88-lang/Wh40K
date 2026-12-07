@@ -380,7 +380,20 @@ var WH40K = (() => {
         }
         return null;
       }
-      module.exports = { perchError, fortBlocked, pip, areaOf, inArea, samples, terrainBlocks, visible, modelFullyVisible, unitVisible, unitFullyVisible, hasCover, plunging, controlLevels, updateControl, inRange, isHidden };
+      function perchedOn(m, units) {
+        if ((m.z || 0) <= 0.05) return null;
+        for (const f of units) {
+          if (f.location !== "battlefield" || !U.unitHas(f, "FORTIFICATION")) continue;
+          for (const fm of U.alive(f)) {
+            if (G.hdist(m, fm) > 0) continue;
+            const top = (fm.z || 0) + (fm.h || 0);
+            if ((m.z || 0) < (fm.z || 0) + 0.05 || (m.z || 0) > top + 0.5) continue;
+            return f;
+          }
+        }
+        return null;
+      }
+      module.exports = { perchedOn, perchError, fortBlocked, pip, areaOf, inArea, samples, terrainBlocks, visible, modelFullyVisible, unitVisible, unitFullyVisible, hasCover, plunging, controlLevels, updateControl, inRange, isHidden };
     }
   });
 
@@ -827,6 +840,10 @@ ${rows.join("\n")}`, player);
                 return !!mm && (!mm[1].trim() || mm[1].trim().toUpperCase().split(/ (?=[A-Z])/).every((k) => U.unitKeywords(m.unit).has(k)) || U.unitKeywords(m.unit).has(mm[1].trim().toUpperCase()));
               })).flatMap((f) => U.alive(f));
               if (dl.length && require_terrain().fortBlocked(a.attModel, m, dl)) invS = invS == null ? 4 : Math.min(invS, 4);
+            }
+            if (!a.melee && ctx.game && (m.z || 0) > 0.05) {
+              const pf = require_terrain().perchedOn(m, ctx.game.units);
+              if (pf && pf.owner === m.unit.owner && pf.flags.skyshieldInv && (invS == null || pf.flags.skyshieldInv < invS)) invS = pf.flags.skyshieldInv;
             }
             if (m.mods && m.mods.invCond) {
               for (const c of m.mods.invCond) if (c.fn(a, m) && (invS == null || c.x < invS)) invS = c.x;
@@ -6915,11 +6932,12 @@ ${rows.join("\n")}`, player);
               used.clear();
               g._svTurn = g.turn;
             }
-            const opts = g.units.filter((f) => f.owner === u.owner && f !== u && f.location === "battlefield" && U.alive(f).length && !used.has(f) && U.unitHas(f, "ASTRA MILITARUM") && U.unitHas(f, "VEHICLE") && U.alive(f).some((fm) => U.alive(u).some((um) => G0.hdist(um, fm) <= 3 + 1e-9)));
+            const opts = g.units.filter((f) => f.owner === u.owner && f !== u && f.location === "battlefield" && U.alive(f).length && !used.has(f) && U.unitHas(f, "ASTRA MILITARUM") && U.unitHas(f, "VEHICLE") && !U.alive(f).some((x) => (g._abilUsed || /* @__PURE__ */ new Set()).has(g.turn + ":heal:" + x.id)) && U.alive(f).some((fm) => U.alive(u).some((um) => G0.hdist(um, fm) <= 3 + 1e-9)));
             if (!opts.length) return;
             const c = await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name + ': elegir un VEHICLE a 3"', optional: true }, () => opts[0]);
             if (!c || !opts.includes(c)) return;
             used.add(c);
+            U.alive(c).forEach((x) => onceTurn(g, "heal:" + x.id));
             const hurt = U.alive(c).find((x) => x.wounds < x.prof.W);
             const n = g.dice.expr("D3");
             if (hurt) hurt.wounds = Math.min(hurt.prof.W, hurt.wounds + n);
@@ -16958,7 +16976,7 @@ ${rows.join("\n")}`, player);
           return true;
         }
         if (/^after making a hit roll, wound roll or save roll for this model, you can change the result to an unmodified 6\.?$/i.test(tn.replace(/\s+/g, " ").trim())) {
-          (game.sixChangers ||= []).push({ id: u.id + ":" + a.name, name: a.name, owner: u.owner, unit: u, per: "none", yp: 0, kinds: ["hit", "wound", "save"], models: () => u.models });
+          (game.sixChangers ||= []).push({ id: u.id + ":" + a.name, name: a.name, owner: u.owner, unit: u, per: "battle", yp: 0, kinds: ["hit", "wound", "save"], models: () => u.models });
           return true;
         }
         if (/^each time this fortification is selected to shoot, its drone defender's weapon will target and resolve attacks against every enemy unit that is an eligible target to this fortification\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim())) {
@@ -16983,8 +17001,14 @@ ${rows.join("\n")}`, player);
             u.flags.floorPlacement = true;
             return true;
           }
+          if (/^when this fortification is set up, all parts of it must be set up in contact with another part\./i.test(tz)) {
+            u.flags.fortressContiguous = true;
+            return true;
+          }
           if (/^friendly infantry models and friendly units that can fly can be set up or end any type of move on top of the platform section of this fortification\./i.test(tz)) {
             u.flags.floorPlacement = true;
+            const sk = /while such a model is on the platform section of this fortification, that model has a (\d)\+ invulnerable save against ranged attacks/i.exec(tz);
+            if (sk) u.flags.skyshieldInv = +sk[1];
             return true;
           }
         }
@@ -18210,6 +18234,7 @@ ${rows.join("\n")}`, player);
         });
         return true;
       }
+      var OCR_DAMAGED = { "VORTEX MISSILE STRONGPOINT": true };
       function install(game, only) {
         const report = game.unitAbilReport = game.unitAbilReport && only ? game.unitAbilReport : { installed: [], skipped: [] };
         if (!only) game.on("startOfTurn", async (g, who) => {
@@ -18217,8 +18242,9 @@ ${rows.join("\n")}`, player);
         });
         for (const du of only || game.units) {
           const seen = /* @__PURE__ */ new Set();
+          let mf;
           for (const ab of du.sheet && du.sheet.rules && du.sheet.rules.abilities || []) {
-            const mm = /while this model has (\d+)-(\d+) wounds remaining, (?:subtract (\d+) from this model['’]s objective control characteristic and )?each time this model makes an attack, subtract 1 from the (?:hit roll|\.)/i.exec(String(ab.text || "").replace(/\s+/g, " "));
+            const mm = /while this model has (\d+)-(\d+) wounds remaining, (?:subtract (\d+) from this model['’]s objective control characteristic and )?each time this model makes an attack, subtract 1 from the (?:hit roll|\.)/i.exec(String(ab.text || "").replace(/\s+/g, " ")) || (OCR_DAMAGED[du.name] && (mf = /° damaged: (\d+)-(\d+) wounds remaining/i.exec(String(ab.text || "").replace(/\s+/g, " "))) ? [null, mf[1], mf[2]] : null);
             if (!mm) continue;
             const key = mm[1] + "-" + mm[2];
             if (seen.has(key)) continue;
@@ -40562,15 +40588,17 @@ Change first paragraph to:
       }
       function validateAttach(pairs, army = []) {
         const errors = [], per = {};
+        const hasCalgar = army.some((x) => /^MARNEUS CALGAR$/i.test(String(x.name || ""))) || pairs.some((p) => /^MARNEUS CALGAR$/i.test(String(p.leader.name || "")));
+        const effRole = (l) => hasCalgar && /^CATO SICARIUS$/i.test(String(l.name || "")) ? "SUPPORT" : l.role || "";
         for (const { leader, bodyguard, id } of pairs) {
-          const role = /SUPPORT/i.test(leader.role || "") ? "support" : "leader";
+          const role = /SUPPORT/i.test(effRole(leader)) ? "support" : "leader";
           if (!(leader.leads || []).some((n) => String(n).toUpperCase() === String(bodyguard.name).toUpperCase())) errors.push(`${leader.name} no puede liderar ${bodyguard.name}.`);
           const k = id ?? bodyguard.name;
           per[k] = per[k] || { leader: 0, support: 0 };
           if (++per[k][role] > 1) errors.push(`${bodyguard.name}: solo puede tener un ${role === "support" ? "apoyo" : "l\xEDder"} adjunto.`);
         }
         const att = new Set(pairs.map((p) => p.leader));
-        for (const s of army) if (/SUPPORT/i.test(s.role || "") && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
+        for (const s of army) if (/SUPPORT/i.test(effRole(s)) && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
         return { ok: !errors.length, errors };
       }
       module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
@@ -46241,7 +46269,8 @@ Change first paragraph to:
               "LORD MARSHAL DREIR": [3, ["REGIMENT"]],
               "LORD SOLAR LEONTUS": [3, ["REGIMENT", "SQUADRON", "TITANIC"]],
               "COMMISSAR YARRICK": [2, ["REGIMENT", "SQUADRON", "TITANIC"]],
-              "COMMISSAR GRAVES": [1, ["REGIMENT", "SQUADRON"]],
+              "COMMISSAR GRAVES": [1, ["REGIMENT", "SQUADRON"], ["Move! Move! Move!", "Duty and Honour!", "Fix Bayonets!"]],
+              "COMMISSAR GRAVES ON FOOT": [1, ["REGIMENT"], ["Move! Move! Move!", "Duty and Honour!", "Fix Bayonets!"]],
               "COMMISSAR": [1, ["REGIMENT"], ["Duty and Honour!", "Fix Bayonets!"]],
               "DEATH RIDER COMMISSAR": [1, ["REGIMENT"], ["Duty and Honour!", "Fix Bayonets!"]],
               "CADIAN COMMAND SQUAD": [1, ["REGIMENT"], null, 24],

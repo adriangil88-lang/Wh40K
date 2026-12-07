@@ -66,5 +66,23 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
     g.turn = 1; await g.trigger('startOfMovement', 1); await g.trigger('unitMoved', en, 'normal'); await g.trigger('endOfMovement', 1);
     ok(calls.length === 1 && calls[0].every(Boolean), 'counterstrategist dispara con hitOnly6 al objetivo elegido ' + JSON.stringify(calls)); ok(!am.flags.hitOnly6, 'hitOnly6 se retira');
     calls.length = 0; await g.trigger('startOfMovement', 1); await g.trigger('unitMoved', en, 'normal'); await g.trigger('unitMoved', am, 'normal'); await g.trigger('endOfMovement', 1); ok(!calls.length, 'una unidad que movió no puede ser elegida'); }
+  // Skyshield Landing Pad: invulnerable 5+ (flag) y detección de modelo sobre la plataforma; Fortress de Imperial Fortress Walls reconocida
+  { const T2 = require('../terrain'); const pad = mk(0, 'SKYSHIELD LANDING PAD', 20, 20), inf = mk(0, 'INTERCESSOR SQUAD', 20, 20), fw = mk(0, 'IMPERIAL FORTRESS WALLS', 40, 20), en = mk(1, 'INTERCESSOR SQUAD', 50, 40);
+    const g = mkGame([pad, inf, fw, en]); UA.install(g); ok(pad.flags.skyshieldInv === 5, 'skyshield flag 5+'); ok(fw.flags.fortressContiguous, 'fortress reconocida');
+    const pm = pad.models[0]; pm.z = 0; pm.h = 3; const im = inf.models[0]; im.x = pm.x; im.y = pm.y; im.z = 3; ok(T2.perchedOn(im, g.units) === pad, 'modelo sobre la plataforma'); im.z = 0; ok(T2.perchedOn(im, g.units) === null, 'a ras de suelo no cuenta'); }
+  // Graves / Graves on Foot: solo Move! Move! Move!, Duty and Honour! y Fix Bayonets!
+  for (const nm of ['COMMISSAR GRAVES', 'COMMISSAR GRAVES ON FOOT']) { const gv = mk(0, nm, 10, 10), am = mk(0, 'CADIAN SHOCK TROOPS', 13, 10), en = mk(1, 'INTERCESSOR SQUAD', 50, 40); let offered = null;
+    const g = mkGame([gv, am, en]); delete g.ask; g.players[0].detachment = 'Combined Regiment'; g.askFn = async (k, p, pl, d) => { if (k === 'issueOrder') { offered = pl.options.slice(); return pl.options[0]; } return d(); };
+    require('../detrules').install(g); require('../armyrules').install(g); UA.install(g); await g.trigger('startOfBattle'); await g.trigger('startOfCommand', 0);
+    ok(offered && offered.includes('Move! Move! Move!') && offered.includes('Duty and Honour!') && offered.includes('Fix Bayonets!') && !offered.includes('Take Aim!'), nm + ' órdenes ' + JSON.stringify(offered)); }
+  // Vortex Missile Strongpoint: DAMAGED 1-10 instalado pese al texto corrupto por OCR
+  { const vm = mk(0, 'VORTEX MISSILE STRONGPOINT', 10, 10), g = mkGame([vm, mk(1, 'INTERCESSOR SQUAD', 50, 40)]); UA.install(g); ok(g.unitAbilReport.installed.some(x => x[0] === 'VORTEX MISSILE STRONGPOINT' && /Damaged 1-10/.test(x[1])), 'vortex damaged'); }
+  // Cato Sicarius pasa a Support si hay Marneus Calgar: la validación de muster lo exige adjunto
+  { const M = require('../muster'), g1 = n => db.find(x => x.name === n), cato = g1('CATO SICARIUS'), cal = g1('MARNEUS CALGAR'), bg = g1('VICTRIX HONOUR GUARD');
+    ok(M.validateAttach([], [cato]).ok, 'cato solo: Leader no obligatorio'); ok(!M.validateAttach([], [cato, cal]).ok, 'cato con calgar: Support debe adjuntarse');
+    ok(M.validateAttach([{ leader: cato, bodyguard: bg, id: 1 }, { leader: cal, bodyguard: bg, id: 1 }], [cato, cal, bg]).ok, 'cato (Support) + calgar (Leader) en la misma unidad'); }
+  // Support Vehicle (Trojan) y Omnissiah's Blessing: el mismo VEHICLE no puede elegirse por ambas en el mismo turno
+  { const tr = mk(0, 'TROJAN SUPPORT VEHICLE', 10, 10), ve = mk(0, 'LEMAN RUSS BATTLE TANK', 12, 10), en = mk(1, 'INTERCESSOR SQUAD', 50, 40); const g = mkGame([tr, ve, en], { selectFriendlyUnit: pl => pl.units[0] }); UA.install(g);
+    ve.models[0].wounds = 3; g.turn = 0; await g.trigger('startOfCommand', 0); ok(g._abilUsed && g._abilUsed.has('0:heal:' + ve.models[0].id), 'support vehicle marca el modelo como elegido'); }
   console.log('abil_sec ok');
 } catch (e) { console.log('Error:', e.stack); process.exitCode = 1; } })();

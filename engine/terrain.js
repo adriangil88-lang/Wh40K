@@ -140,4 +140,11 @@ function perchError(m, units) {
       if (!(tx && okOwner && (okInf || okFly || okAny))) return `${m.unit.name}: no puede estar sobre ${f.name} (solo ${tx ? 'los modelos que su habilidad permite' : 'ninguno'} pueden colocarse o terminar un movimiento encima).`; } }
   return null;
 }
-module.exports = { perchError, fortBlocked, pip, areaOf, inArea, samples, terrainBlocks, visible, modelFullyVisible, unitVisible, unitFullyVisible, hasCover, plunging, controlLevels, updateControl, inRange, isHidden };
+// Fortificación sobre cuya plataforma/techo está el modelo (z > 0 dentro de su huella), o null
+function perchedOn(m, units) {
+  if ((m.z || 0) <= 0.05) return null;
+  for (const f of units) { if (f.location !== 'battlefield' || !U.unitHas(f, 'FORTIFICATION')) continue;
+    for (const fm of U.alive(f)) { if (G.hdist(m, fm) > 0) continue; const top = (fm.z || 0) + (fm.h || 0); if ((m.z || 0) < (fm.z || 0) + 0.05 || (m.z || 0) > top + 0.5) continue; return f; } }
+  return null;
+}
+module.exports = { perchedOn, perchError, fortBlocked, pip, areaOf, inArea, samples, terrainBlocks, visible, modelFullyVisible, unitVisible, unitFullyVisible, hasCover, plunging, controlLevels, updateControl, inRange, isHidden };
