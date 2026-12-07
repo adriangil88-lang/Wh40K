@@ -240,3 +240,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Cunning Hunters (Grey Hunters): en la fase de lucha, si la unidad está a alcance de un objetivo, melé +1 S y +1 AP (condición evaluada en cada ataque con `inObjectiveRange`).
 - Haywire Mine (Incursor Squad): al inicio de tu fase de disparo, popup opcional; elige unidad enemiga visible a 6", D6 con 2+ → D3 heridas mortales (2D3 si VEHICLE).
 - Tests abil_ao: efecto instalado y tirada de Haywire contra un Rhino (repite hasta obtener 2+); no comprueba el cálculo real de alcance de objetivo.
+
+## Lote AP — Armoured Spearhead y Fervour of the Ancients
+- Armoured Spearhead (Sicaran): se reconoce la variante «can re-roll one: hit/wound/damage roll» y reutiliza `freeRr` (una repetición gratuita de impactar/herir/daño por fase de disparo).
+- Fervour of the Ancients (Venerable Dreadnought): las unidades SPACE WOLVES amigas a 6" suman +1 a la tirada de avance y +1 a la de carga; se calcula al tirar y se retira al final de la fase (`advRollBonus`/`chargeMod`).
+- Test abil_ap: flags y limpieza, no el cálculo de distancias en un tablero real.

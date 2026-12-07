@@ -301,3 +301,14 @@ const e=(g.activeEffects||[]).find(x=>x.stratagem==='Cunning Hunters');assert(e&
 const w0=rh.models.reduce((s,m)=>s+m.wounds,0);let n=0;for(let i=0;i<30&&!msgs.some(t=>/Haywire Mine: D6 = [2-6]/.test(t));i++){await g.trigger('startOfShooting',0);n++;}
 assert(msgs.some(t=>/Haywire Mine: D6 = [2-6].*2D3|Haywire Mine: D6 = [2-6].*VEHICLE/.test(t)),'abil_ao Haywire vehículo 2D3');
 console.log('abil_ao ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ap: Armoured Spearhead (Sicaran) y Fervour of the Ancients (Venerable Dreadnought)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sic=R.makeUnit(db,'SICARAN',{owner:0}),vd=R.makeUnit(db,'VENERABLE DREADNOUGHT',{owner:0}),gh=R.makeUnit(db,'GREY HUNTERS',{owner:0});
+const g=new Game({units:[sic,vd,gh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[sic,vd,gh].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*3;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';await g.trigger('startOfShooting',0);assert(sic.flags.freeRr&&sic.flags.freeRr.dmg===1&&sic.flags.freeRr.hit===1,'abil_ap Spearhead');
+assert(U_has(gh,'SPACE WOLVES'),'abil_ap kw');
+await g.trigger('unitSelectedToMove',gh,'advance',0);assert(gh.flags.advRollBonus===1,'abil_ap adv');await g.trigger('endOfMovement',0);assert(!gh.flags.advRollBonus,'abil_ap adv limpio');
+await g.trigger('beforeChargeRoll',gh);assert(gh.flags.chargeMod===1,'abil_ap chg');await g.trigger('endOfCharge',0);assert(!gh.flags.chargeMod,'abil_ap chg limpio');
+function U_has(u,k){return require('../unit').unitHas(u,k);}
+console.log('abil_ap ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -346,6 +346,15 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: D6 = ${r}; ${t.name} sufre ${mw} herida(s) mortal(es)${veh ? ' (2D3, VEHICLE)' : ' (D3)'}.`, u.owner); A0.mortalWounds(g.ctx(), t, mw); await g.flushDestroyed(); });
     return true;
   }
+  if (/^friendly space wolves units within 6" of this unit: have \+1 to advance rolls\. have \+1 to charge rolls\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Fervour of the Ancients (Venerable Dreadnought)
+    const near = h => U.alive(u).length && u.location === 'battlefield' && h.location === 'battlefield' && U.alive(h).length && U.alive(u).some(um => U.alive(h).some(hm => G0.hdist(um, hm) <= 6 + 1e-9));
+    const given = new Map();   // host → {adv, chg}
+    const give = (h, k) => { const gv = given.get(h) || { adv: 0, chg: 0 }; if (k === 'adv') { gv.adv = 1; h.flags.advRollBonus = (h.flags.advRollBonus || 0) + 1; } else { gv.chg = 1; h.flags.chargeMod = (h.flags.chargeMod || 0) + 1; } given.set(h, gv); };
+    const clear = () => { for (const [h, gv] of given) { h.flags.advRollBonus = (h.flags.advRollBonus || 0) - gv.adv; h.flags.chargeMod = (h.flags.chargeMod || 0) - gv.chg; } given.clear(); };
+    game.on('unitSelectedToMove', async (g, su, type, who) => { if (type !== 'advance' || su.owner !== u.owner || !U.unitHas(su, 'SPACE WOLVES') || !near(su)) return; give(su, 'adv'); await g.notify(`${a.name}: ${su.name} suma +1 a la tirada de avance (a 6" de ${u.name}).`, u.owner); });
+    game.on('beforeChargeRoll', async (g, cu) => { if (cu.owner !== u.owner || !U.unitHas(cu, 'SPACE WOLVES') || !near(cu)) return; give(cu, 'chg'); await g.notify(`${a.name}: ${cu.name} suma +1 a la tirada de carga (a 6" de ${u.name}).`, u.owner); });
+    game.on('endOfMovement', async () => clear()); game.on('endOfCharge', async () => clear()); return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
@@ -558,7 +567,7 @@ function installEventAbil(game, u, s, a, tn) {
     if (/^if this unit made a charge move this turn, this unit's melee attacks have \[lethal hits\]$/.test(t2)) return pushC([{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', cond: { charged: true } }]);   // Vanguard Assault
     if (/^if this unit made a charge move this turn, this unit's melee attacks have:?\|\+1 s\|\+1 d$/.test(t2)) return pushC([{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, cond: { charged: true } }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, cond: { charged: true } }]); }   // Thunderous Charge
   { const tz = tn.replace(/\s+/g, ' ').replace(/’/g, "'").replace(/\s*•\s*/g, '|').trim();   // «Re-roll one hit/wound/damage roll» (Power of the Machine Spirit, Aquilon Optics): una por fase de disparo
-    const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz);
+    const yr = /^this unit's ranged attacks(?: that target an? (monster\/vehicle) unit)? can:\|re-roll one hit roll\.\|re-roll one wound roll\.(\|re-roll one damage roll\.)?$/i.exec(tz) || (m0 => m0 && [m0[0], null, m0[1]])(/^this unit's ranged attacks can re-roll one:\|hit roll\.\|wound roll\.(\|damage roll\.)?$/i.exec(tz));   // Armoured Spearhead (Sicaran)
     if (yr) { const kw = yr[1] ? ['MONSTER', 'VEHICLE'] : null, dmg = yr[2] ? 1 : 0;
       game.on('startOfShooting', async (g, who) => { if (who !== u.owner || u.location !== 'battlefield') return; u.flags.freeRr = { hit: 1, wound: 1, dmg, kw }; });
       game.on('startOfCharge', async (g, who) => { if (who === u.owner && u.flags.freeRr && u.flags.freeRr.kw === kw) u.flags.freeRr = null; });
