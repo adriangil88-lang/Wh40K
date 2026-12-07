@@ -730,6 +730,7 @@ ${rows.join("\n")}`, player);
           toSave.push({ a, crit: r.result === "crit" });
         }
         for (const t of toSave) if (t.crit && t.a.apOnCrit != null) t.a = { ...t.a, AP: -t.a.apOnCrit };
+        for (const t of toSave) if (t.crit && t.a.apBonusOnCrit) t.a = { ...t.a, AP: t.a.AP - t.a.apBonusOnCrit };
         for (const t of toSave) if (t.crit && t.a.precisionOnCrit) t.a.precision = true;
         const mortalQueue = [], saves = [];
         for (const t of toSave) {
@@ -3931,6 +3932,23 @@ ${rows.join("\n")}`, player);
             (g.activeEffects ||= []).push(eff);
             E2.applyOps(g, eff);
             await g.notify(`${a.name}: ${t.name} tiene +3" de rango de detecci\xF3n hasta el final del turno.`, u.owner);
+          });
+          return true;
+        }
+        if (/^in your shooting phase, after this unit has shot, select one enemy unit hit by one or more of those attacks\. until the end of the phase, each time a friendly necrons model makes an attack that targets that unit, on a critical wound, improve the armour penetration characteristic of that attack by 1\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.active !== u.owner || !U.alive(u).length) return;
+            const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== u.owner && U.alive(t2).length);
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            for (const f of g.units) {
+              if (f.owner !== u.owner || f.location !== "battlefield" || !U.alive(f).length || !U.unitKeywords(f).has("NECRONS")) continue;
+              const eff = { ops: [{ k: "atk.apCrit", scope: "all", n: 1, cond: { fn: (g2, att, model, tgt) => tgt === t } }], target: f, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+              (g.activeEffects ||= []).push(eff);
+              E2.applyOps(g, eff);
+            }
+            await g.notify(`${a.name}: los NECRONS de tu ej\xE9rcito mejoran 1 el AP de sus Critical Wound contra ${t.name} hasta el final de la fase.`, u.owner);
           });
           return true;
         }
@@ -17562,6 +17580,7 @@ ${rows.join("\n")}`, player);
               else if (op.stat === "d") atk.D = typeof atk.D === "number" ? atk.D + nn : (String(atk.D) + "+" + nn).replace(/\+\+|\+-/g, "+");
             }
           }
+          if (op.k === "atk.apCrit") atk.apBonusOnCrit = (atk.apBonusOnCrit || 0) + (op.n || 1);
           if (op.k === "atk.crit") {
             const cn = op.n === "skill" ? Math.max(2, atk.skill || 6) : op.n;
             if (op.what === "hit") atk.critHit = Math.min(atk.critHit || 6, cn);

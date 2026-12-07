@@ -173,6 +173,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   }
   // [DEVASTATING WOUNDS]: la secuencia de ese ataque termina; mortales = D (tras el daño normal)
   for (const t of toSave) if (t.crit && t.a.apOnCrit != null) t.a = { ...t.a, AP: -t.a.apOnCrit };   // «on a Critical Wound, that attack has an AP of -N»
+  for (const t of toSave) if (t.crit && t.a.apBonusOnCrit) t.a = { ...t.a, AP: t.a.AP - t.a.apBonusOnCrit };   // «on a Critical Wound, improve the AP of that attack by N»
   for (const t of toSave) if (t.crit && t.a.precisionOnCrit) t.a.precision = true;       // «on a Critical Wound, that attack has the [PRECISION] ability»
   const mortalQueue = [], saves = [];
   for (const t of toSave) { if (t.crit && t.a.devastating) mortalQueue.push(t.a); else saves.push(t); }

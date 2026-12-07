@@ -780,3 +780,11 @@ const g=new Game({units:[k,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}
 if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Found')))throw new Error('abil_ct no instalada');
 g.active=0;await g.trigger('startOfMovement',0);if(!(g.activeEffects||[]).some(e=>e.stratagem.startsWith('Found')&&e.target===t))throw new Error('abil_ct sin efecto');
 console.log('abil_ct ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cu: Damaged Armour + op atk.apCrit
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const ac=R.makeUnit(db,list.filter(x=>x.name==='CANOPTEK ACANTHRITES').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Damaged Armour')),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const g=new Game({units:[ac,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[ac,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Damaged Armour')))throw new Error('abil_cu no instalada');
+g.active=0;ac.flags.hitUnits=new Set([t]);await g.trigger('afterShooting',ac);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Damaged Armour'))throw new Error('abil_cu sin efecto');
+const atk={AP:-1,D:1,S:5};const w={name:'x',range:24};E.modifyAttack(g,ac,t,w,atk,false,ac.models[0]);if(atk.apBonusOnCrit!==1)throw new Error('abil_cu apBonusOnCrit '+atk.apBonusOnCrit);
+console.log('abil_cu ok');})().catch(e=>{console.error(e);process.exit(1)});

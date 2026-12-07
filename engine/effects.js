@@ -832,6 +832,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
       else if (op.stat === 'bs' || op.stat === 'ws') atk.skill = Math.max(2, atk.skill - op.n);
       else { const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n; if (op.stat === 's') atk.S += nn; else if (op.stat === 'ap') atk.AP -= nn; else if (op.stat === 'dset') atk.D = nn; else if (op.stat === 'd') atk.D = typeof atk.D === 'number' ? atk.D + nn : (String(atk.D) + '+' + nn).replace(/\+\+|\+-/g, '+'); }
     }
+    if (op.k === 'atk.apCrit') atk.apBonusOnCrit = (atk.apBonusOnCrit || 0) + (op.n || 1);   // «on a Critical Wound, improve the AP of that attack by N»
     if (op.k === 'atk.crit') { const cn = op.n === 'skill' ? Math.max(2, atk.skill || 6) : op.n; if (op.what === 'hit') atk.critHit = Math.min(atk.critHit || 6, cn); else atk.critWound = Math.min(atk.critWound || 6, cn); }
     if (op.k === 'atk.abil') {
       const a = op.abil;

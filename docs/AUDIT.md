@@ -526,3 +526,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Found 'Em! (Kommandos): en tu fase de movimiento, una unidad enemiga a 12" tiene +3" de rango de detección hasta fin de turno (op unit.detection); ficha Kommando Grot modelada como un uso por batalla de la unidad.
 - Test abil_ct; suite limpia.
 - Pendientes detectados: Nova Shielding (necesita evento «objetivo de un ataque a distancia»), Idol of Belligerence (necesita saber en qué transporte estaba la unidad al desembarcar), Reign of Confusion (necesita gancho de coste de estratagema).
+
+## Lote CU (habilidades 'timing' + mecánica de motor)
+- Nueva mecánica de motor: op `atk.apCrit` (effects.js) + `apBonusOnCrit` en attack.js: «on a Critical Wound, improve the Armour Penetration of that attack by N» (suma a las heridas críticas ya resueltas, antes de las salvaciones).
+- Damaged Armour (Canoptek Acanthrites): tras disparar, enemigo impactado; NECRONS del ejército mejoran 1 el AP en Critical Wound contra él hasta fin de fase.
+- Test abil_cu (op verificada vía modifyAttack; la aplicación en attack.js no tiene test de combate directo).
