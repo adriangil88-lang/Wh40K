@@ -268,7 +268,7 @@ console.log('abil_ak ok');})().catch(e=>{console.error(e);process.exit(1)});
 // abil_al: Rokkit Charge (Stormboyz) y Purgation Run (Land Speeder)
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
 const sb=R.makeUnit(db,'STORMBOYZ',{owner:0}),ls=R.makeUnit(db,'LAND SPEEDER',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
-const g=new Game({units:[sb,ls,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.surgeMove=async()=>{g._surged=true;};
+const g=new Game({units:[sb,ls,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.runMove=async()=>{g._surged=true;return true;};
 [sb,ls,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*12+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
 g.tf(sb).charged=true;g.phase='fight';g.active=0;await g.trigger('unitSelectedToFight',sb,0);
 const e=(g.activeEffects||[]).find(x=>x.stratagem==='Rokkit Charge');assert(e&&e.ops.length===3,'abil_al Rokkit');
@@ -392,3 +392,11 @@ const e=(g.activeEffects||[]).find(x=>x.stratagem==='Sword of the Throne');asser
 await g.trigger('startOfBattle');assert(fn(g,bc,bc.models[0],e1)&&!fn(g,bc,bc.models[0],e2),'abil_az marca e1');
 idx=0;e1.models.forEach(m=>{m.destroyed=true;m.wounds=0;});await g.trigger('unitDestroyed',e1);assert(fn(g,bc,bc.models[0],e2),'abil_az nueva marca e2');
 console.log('abil_az ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ba: Tactical Fluidity (Captain in Phobos Armour) — movimiento normal tras disparar y retirada al final de la lucha rival
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const cp=R.makeUnit(db,'CAPTAIN IN PHOBOS ARMOUR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[cp,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const mv=[];g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();g.runMove=async(u,p,type,spec)=>{mv.push([type,spec.maxFor()]);return true;};
+[cp,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*20;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.active=0;await g.trigger('afterShooting',cp);assert(mv.length===1&&mv[0][0]==='normal'&&mv[0][1]>=1&&mv[0][1]<=6,'abil_ba normal D6');
+en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;});g.phase='fight';g.active=1;await g.trigger('endOfFight');assert(mv.length===2&&mv[1][0]==='fallback'&&mv[1][1]===6,'abil_ba fallback 6');
+console.log('abil_ba ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -303,7 +303,7 @@ function installEventAbil(game, u, s, a, tn) {
     game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return;
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Movimiento normal de hasta D6"; no podrá declarar una carga este turno' }, () => true))) return;
       const d = g.dice.d6(); await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}" y no podrá declarar una carga este turno.`, u.owner);
-      g.tf(u).noCharge = true; if (g.surgeMove) await g.surgeMove(u, u.owner, d); });
+      g.tf(u).noCharge = true; try { await g.runMove(u, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } });
     return true;
   }
   if (/^in the fight phase, you can use this ability\. if you do, this unit's melee attacks have \+1 s, and when this unit has fought: this model heals d3 wounds\. or: if this model destroyed an enemy model this phase, this model heals 2d3 wounds\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Righteous Fury (Captain Titus)
@@ -425,6 +425,15 @@ function installEventAbil(game, u, s, a, tn) {
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff);
     game.on('startOfBattle', async g => { await pick(g); });
     game.on('unitDestroyed', async (g, du) => { if (mark && du === mark) await pick(g); });
+    return true;
+  }
+  if (/^in your shooting phase, when this unit has shot, if this unit is unengaged, this unit can make a normal move of up to d6"\. or: at the end of your opponent's fight phase if this unit is engaged, this unit can make a fall-back move of up to 6"\.?$/i.test(tn.replace(/’/g, "'").replace(/”/g, '"').replace(/\s*•\s*/g, ' '))) {   // Tactical Fluidity (Captain in Phobos Armour)
+    game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length || g.engagedWith(u).length) return;
+      const d = g.dice.d6(); if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `Movimiento normal de hasta ${d}" tras disparar (D6 = ${d})` }, () => true))) return;
+      await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}".`, u.owner); try { await g.runMove(u, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } });
+    game.on('endOfFight', async g => { if (g.active === u.owner || u.location !== 'battlefield' || !U.alive(u).length || !g.engagedWith(u).length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Movimiento de retirada de hasta 6" al final de la fase de lucha del oponente' }, () => true))) return;
+      await g.notify(`${a.name}: ${u.name} hace un movimiento de retirada de hasta 6".`, u.owner); try { await g.runMove(u, u.owner, 'fallback', { maxFor: () => 6, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } });
     return true;
   }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)

@@ -2226,7 +2226,10 @@ ${rows.join("\n")}`, player);
             const d = g.dice.d6();
             await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}" y no podr\xE1 declarar una carga este turno.`, u.owner);
             g.tf(u).noCharge = true;
-            if (g.surgeMove) await g.surgeMove(u, u.owner, d);
+            try {
+              await g.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: false }, {});
+            } catch (e) {
+            }
           });
           return true;
         }
@@ -2497,6 +2500,28 @@ ${rows.join("\n")}`, player);
           });
           game.on("unitDestroyed", async (g, du) => {
             if (mark && du === mark) await pick(g);
+          });
+          return true;
+        }
+        if (/^in your shooting phase, when this unit has shot, if this unit is unengaged, this unit can make a normal move of up to d6"\. or: at the end of your opponent's fight phase if this unit is engaged, this unit can make a fall-back move of up to 6"\.?$/i.test(tn.replace(/’/g, "'").replace(/”/g, '"').replace(/\s*•\s*/g, " "))) {
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.phase !== "shooting" || g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length || g.engagedWith(u).length) return;
+            const d = g.dice.d6();
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `Movimiento normal de hasta ${d}" tras disparar (D6 = ${d})` }, () => true)) return;
+            await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}".`, u.owner);
+            try {
+              await g.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: false }, {});
+            } catch (e) {
+            }
+          });
+          game.on("endOfFight", async (g) => {
+            if (g.active === u.owner || u.location !== "battlefield" || !U.alive(u).length || !g.engagedWith(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Movimiento de retirada de hasta 6" al final de la fase de lucha del oponente' }, () => true)) return;
+            await g.notify(`${a.name}: ${u.name} hace un movimiento de retirada de hasta 6".`, u.owner);
+            try {
+              await g.runMove(u, u.owner, "fallback", { maxFor: () => 6, passMVEnemies: false }, {});
+            } catch (e) {
+            }
           });
           return true;
         }

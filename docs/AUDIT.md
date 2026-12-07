@@ -291,3 +291,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AZ — Sword of the Throne (Blade Champion)
 - Al inicio de la batalla (primera ronda) se elige una unidad enemiga como marca (popup si hay varias); los ataques de los modelos de esta fuente contra la marca tienen +1 a herir. Si la marca es destruida (`unitDestroyed`), se elige una nueva.
 - Test abil_az cubre la marca y el cambio de marca. Aproximación: se elige al disparar `startOfBattle`; si el evento ya pasó (partida iniciada), no se elige hasta que muera la primera marca.
+
+## Lote BA — Tactical Fluidity y corrección de Purgation Run
+- Tactical Fluidity (Captain in Phobos Armour): tras disparar, si está sin trabar, popup opcional con movimiento Normal de hasta D6"; al final de la fase de lucha del oponente, si está trabado, popup opcional con movimiento de retirada de hasta 6" (ambos con `runMove`).
+- CORRECCIÓN: Purgation Run (lote AL) usaba `surgeMove` (que avanza hacia el enemigo más cercano); ahora usa un movimiento Normal real (`runMove 'normal'`), como pide la ficha. Test abil_al actualizado.
+- Test abil_ba con `runMove` simulado (comprueba tipo y distancia máxima).
