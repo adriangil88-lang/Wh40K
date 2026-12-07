@@ -1968,3 +1968,26 @@ let r=await run({}); if(!(r.loc.length===1&&r.loc[0]==='reserves')) throw new Er
 r=await run({moved:true}); if(r.loc.length) throw new Error('abil_hb tras ser seleccionada para mover');
 r=await run({engaged:true}); if(r.loc.length) throw new Error('abil_hb enganchada');
 console.log('abil_hb ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_hc: Vortex (Vortex Missile Strongpoint): 4+ por unidad objetivo y enemigas a ≤3"; D3 mortales tras disparar
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const vm=mk(0,'VORTEX MISSILE STRONGPOINT',10,10), t1=mk(1,'INTERCESSOR SQUAD',30,10), t2=mk(1,'INTERCESSOR SQUAD',33,10), ally=mk(0,'INTERCESSOR SQUAD',31,13), far=mk(1,'INTERCESSOR SQUAD',50,30);
+const g=new Game({units:[vm,t1,t2,ally,far],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>d(); UA.install(g);
+g.dice.d6=()=>4; g.dice.expr=()=>2; g.phase='shooting'; g.active=0; const d=u=>u.models.reduce((s,m)=>s+m.wounds,0); const b=[t1,t2,ally,far].map(d);
+await g.trigger('targetsSelected',vm,[t1],{kind:'ranged'},[{model:vm.models[0],weapon:{name:'Vortex missile battery'},targets:[{unit:t1}]}]); await g.trigger('afterShooting',vm);
+const a=[t1,t2,ally,far].map(d); if(!(a[0]<b[0]&&a[1]<b[1]&&a[2]===b[2]&&a[3]===b[3])) throw new Error('abil_hc '+JSON.stringify([b,a]));
+console.log('abil_hc ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_hd: Luck Has. Need Keeps. Toil Earns (Hearthkyn): el objetivo controlado sigue siendo tuyo hasta que el rival tenga mayor Nivel de Control
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const hw=mk(0,'HEARTHKYN WARRIORS',10,10); const en=mk(1,'INTERCESSOR SQUAD',50,35);
+const g=new Game({units:[hw,en],scenario:{areas:[],objectives:[{id:'A',x:11,y:11,secured:null}],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>d(); UA.install(g);
+g.updateObjectives(); const ob=g.scenario.objectives[0]; if(ob.controller!==0) throw new Error('abil_hd no controla de partida '+ob.controller);
+await g.trigger('endOfCommand',0); if(ob.secured!==0) throw new Error('abil_hd no asegurado');
+hw.models.forEach(m=>{m.x=40;m.y=5;}); g.updateObjectives(); if(ob.controller!==0) throw new Error('abil_hd pierde el objetivo al irse');
+en.models.forEach((m,i)=>{m.x=11+i*0.3;m.y=11;}); g.updateObjectives(); if(ob.controller!==1||ob.secured!==null) throw new Error('abil_hd no lo pierde con mayor control rival '+ob.controller);
+console.log('abil_hd ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
