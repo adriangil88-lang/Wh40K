@@ -400,3 +400,10 @@ const g=new Game({units:[cp,en],scenario:{areas:[],objectives:[],board:{w:60,h:4
 g.phase='shooting';g.active=0;await g.trigger('afterShooting',cp);assert(mv.length===1&&mv[0][0]==='normal'&&mv[0][1]>=1&&mv[0][1]<=6,'abil_ba normal D6');
 en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;});g.phase='fight';g.active=1;await g.trigger('endOfFight');assert(mv.length===2&&mv[1][0]==='fallback'&&mv[1][1]===6,'abil_ba fallback 6');
 console.log('abil_ba ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bb: Saturation Volleys (variante «non-MONSTER/VEHICLE») instalada; Implacable Vanguard / Righteous Awareness usan movimiento Normal
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const sg=R.makeUnit(db,'SAGITTARUM CUSTODIANS SODALITY',{owner:0});const g=new Game({units:[sg],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+sg.location='battlefield';sg.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);assert(g.unitAbilReport.installed.some(x=>/Saturation Volleys/.test(x[1])),'abil_bb Saturation');
+const src=require('fs').readFileSync(require('path').join(__dirname,'..','unitabil.js'),'utf8');
+assert(!/surgeMove\(u, u\.owner, 6\)/.test(src)&&!/Righteous Awareness[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*surgeMove/.test(src),'abil_bb sin surgeMove como normal');
+console.log('abil_bb ok');})().catch(e=>{console.error(e);process.exit(1)});

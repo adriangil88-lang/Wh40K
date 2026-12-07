@@ -296,3 +296,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Tactical Fluidity (Captain in Phobos Armour): tras disparar, si está sin trabar, popup opcional con movimiento Normal de hasta D6"; al final de la fase de lucha del oponente, si está trabado, popup opcional con movimiento de retirada de hasta 6" (ambos con `runMove`).
 - CORRECCIÓN: Purgation Run (lote AL) usaba `surgeMove` (que avanza hacia el enemigo más cercano); ahora usa un movimiento Normal real (`runMove 'normal'`), como pide la ficha. Test abil_al actualizado.
 - Test abil_ba con `runMove` simulado (comprueba tipo y distancia máxima).
+
+## Lote BB — Saturation Volleys (variante) y revisión de surgeMove
+- Saturation Volleys (Sagittarum Custodians Sodality): el patrón existente solo reconocía «select one enemy unit (excluding monsters and vehicles)»; ahora acepta también «you can select one enemy non-MONSTER/VEHICLE unit … suppressed until the start of your next turn» (con viñeta aplanada).
+- Revisión de `surgeMove` usado como «movimiento normal»: corregidos Implacable Vanguard (normal 6") y Righteous Awareness (normal D6") para usar `runMove 'normal'`. El resto de usos de `surgeMove` en unitabil.js corresponden a fichas que dicen «surge move» (comprobado por el texto del popup adyacente; sin revisar ficha por ficha).
+- Tests: abil_bb; lote403 actualizado a `runMove`.

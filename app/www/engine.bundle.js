@@ -7603,7 +7603,7 @@ ${rows.join("\n")}`, player);
                 try {
                   const d = g.dice.d6();
                   await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}".`, u.owner);
-                  await g.surgeMove(u, u.owner, d);
+                  await g.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: false }, {});
                 } finally {
                   busy = false;
                 }
@@ -7797,7 +7797,10 @@ ${rows.join("\n")}`, player);
                 if (used || su !== u || g.phase !== "shooting" || !U.alive(u).length || u.location !== "battlefield" || g.engaged(u)) return;
                 if (!await g.ask("useOncePerBattle", u.owner, { unit: u, ability: a.name, text: 'Movimiento normal de hasta 6"; no podr\xE1 declarar carga este turno' }, () => true)) return;
                 used = true;
-                await g.surgeMove(u, u.owner, 6);
+                try {
+                  await g.runMove(u, u.owner, "normal", { maxFor: () => 6, passMVEnemies: false }, {});
+                } catch (e) {
+                }
                 const eff = { ops: [{ k: "unit.noCharge" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn, phase: g.phase, round: g.round };
                 (g.activeEffects ||= []).push(eff);
                 E2.applyOps(g, eff);
@@ -7805,7 +7808,7 @@ ${rows.join("\n")}`, player);
               });
               return true;
             }
-            if (/^in your shooting phase, after this unit has shot, select one enemy unit \(excluding monsters and vehicles\) hit by one or more of those attacks\. until the start of your next turn, while this unit is on the battlefield, that enemy unit is suppressed\./i.test(txR)) {
+            if (/^in your shooting phase, after this unit has shot, (?:you can )?select one enemy (?:unit \(excluding monsters and vehicles\)|non-monster\/vehicle unit) hit by (?:one or more of )?those attacks\. (?:until the start of your next turn, while this unit is on the battlefield, that enemy unit is suppressed\.|that unit is suppressed until the start of your next turn:? ?(?:•\s*)?while a unit is suppressed, that unit's attacks have -1 to hit rolls\.?)/i.test(txR.replace(/\s*•\s*/g, " "))) {
               let cur = null;
               const end = () => {
                 if (!cur) return;
