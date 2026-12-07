@@ -638,3 +638,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DQ (habilidades 'unparsed')
 - unitabil.js: Science Guild Support y Brôkhyr Guild Support (Lone Operative dinámico según unidades amigas de Votann cercanas; Brôkhyr solo si no es unidad adjunta) y Prophet of Destruction (tras destruir un enemigo, una unidad DESTROYER CULT amiga a 9" repite herir 1 hasta fin de fase; elección vía `selectFriendlyUnit` si hay varias).
 - Test abil_dq con efectos reales (Lone Operative aparece/desaparece al mover; efecto de Prophet). Limitación: Brôkhyr no probado (solo instalación); Prophet depende de `game.curAttacker` en el momento de `unitDestroyed`.
+
+## Lote DR (habilidades 'unparsed')
+- unitabil.js: Lone Operative dinámico de Orks (Da Grand Warlord's Ladz, Beast Snagga Following, Support Shokka, Boss of da Hunt; exclusiones por nombre o palabras clave), Brutal Impact (+1 D tras carga), Spiteful Power Trip (+1 impactar si ningún modelo objetivo tiene T 7+), Alpha Warrior (SUSTAINED HITS 1 al ejército de la unidad), Way of the Blade (Fights First al líder), Sustained Assault (Karandras: 4+ sin modificar es crítico tras carga).
+- Test abil_dr con efectos reales (carga vía `tf(u).charged`, T objetivo, sustained, crítico). Limitaciones: la parte Lone Operative de Orks solo con instalación (misma lógica probada en abil_dq); Wartrakks (por modelo), Aun'va, Encephalic Diffusion, Hunter Unseen y similares pendientes.

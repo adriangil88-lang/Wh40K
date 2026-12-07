@@ -1000,3 +1000,14 @@ if(!ar.models.every(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('a
 inf.models.forEach(m=>{m.x=50;m.y=40;});await g.trigger('unitMoved',inf);if(ar.models.some(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_dq Lone Operative persiste lejos');
 g.curAttacker=nk;await g.trigger('unitDestroyed',en);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Prophet of Destruction'&&e.target===hx&&e.ops[0].what==='wound'))throw new Error('abil_dq Prophet sin efecto');
 console.log('abil_dq ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dr: Brutal Impact, Spiteful Power Trip, Alpha Warrior, Sustained Assault, Orks Lone Operative (efectos reales)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const sq=R.makeUnit(db,find('SQUIGHOG BOYZ',/Brutal/),{owner:0}),kk=R.makeUnit(db,find('KILLA KANS',/Spiteful/),{owner:0}),tp=R.makeUnit(db,find('TYRANID PRIME WITH LASH WHIP',/Alpha/),{owner:0}),ka=R.makeUnit(db,find('KARANDRAS',/Sustained Assault/),{owner:0}),mz=R.makeUnit(db,find('MOZROG SKRAGBAD',/Beast Snagga/),{owner:0}),bs=R.makeUnit(db,list.find(x=>x.name==='BEASTBOSS'||x.name==='NOBZ'),{owner:0}),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1}),inf=R.makeUnit(db,list.find(x=>x.name==='BOYZ'),{owner:1});
+const us=[sq,kk,tp,ka,mz,en,inf];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*0.5;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const mk=(att,tgt,melee)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,att,tgt,{range:melee?'Melee':24,name:'x'},atk,!!melee,att.models[0]);return atk;};
+if(mk(sq,inf,true).D!==1)throw new Error('abil_dr Brutal sin carga');g.tf(sq).charged=true;if(mk(sq,inf,true).D!==2)throw new Error('abil_dr Brutal tras carga '+mk(sq,inf,true).D);
+const t7=en.models.some(m=>m.prof.T>=7);if(mk(kk,en,false).hitMod!==(t7?0:1))throw new Error('abil_dr Spiteful vs T7+');if(mk(kk,inf,false).hitMod!==1)throw new Error('abil_dr Spiteful vs T bajo');
+if(!(mk(tp,inf,true).sustained>=1))throw new Error('abil_dr Alpha sin sustained');
+if(mk(ka,inf,true).critHit)throw new Error('abil_dr Sustained Assault sin carga');g.tf(ka).charged=true;if(mk(ka,inf,true).critHit!==4)throw new Error('abil_dr Sustained Assault tras carga '+mk(ka,inf,true).critHit);
+console.log('abil_dr ok');})().catch(e=>{console.error(e);process.exit(1)});

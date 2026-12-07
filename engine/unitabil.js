@@ -1116,6 +1116,24 @@ function installEventAbil(game, u, s, a, tn) {
         const pick = c.length === 1 ? c[0] : await g.ask('selectFriendlyUnit', u.owner, { units: c, reason: a.name }, () => c[0]); const t = c.includes(pick) ? pick : c[0];
         const eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }], target: t, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
         await g.notify(`${a.name}: ${t.name} puede repetir tiradas de herir de 1 hasta el final de la fase.`, u.owner); }); return true; } }
+  { const TA = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(); let qa; const msA = new Set(s.models); const GA = require('./geom');
+    const mkA = ops => { const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true; };
+    const coversA = (f, phrase) => { let rem = ' ' + phrase.toUpperCase() + ' '; for (const k of [...U.unitKeywords(f)].sort((p1, p2) => p2.length - p1.length)) rem = rem.split(' ' + k + ' ').join('  '); return rem.trim() === ''; };
+    if ((qa = /^while this (?:unit|model) is within (\d)" of (?:another|a) friendly ([a-z' -]+?) unit(?: \(excluding ([a-z' -]+?)(?: units)?\))?, this (?:unit|model) has lone operative\.?$/i.exec(TA))) {   // Orks: Da Grand Warlord's Ladz, Beast Snagga Following, Support Shokka, Boss of da Hunt
+      const d = +qa[1], want = qa[2], ex = qa[3];
+      const refreshA = async () => { const inR = u.location === 'battlefield' && U.alive(u).length && game.units.some(o => o !== u && o.owner === u.owner && o.location === 'battlefield' && U.alive(o).length && coversA(o, want) && !(ex && (String(o.name).toUpperCase() === ex.toUpperCase() || coversA(o, ex))) && U.alive(o).some(om => U.alive(u).some(um => GA.hdist(um, om) <= d + 1e-9)));
+        for (const m of u.models) { const has = m.keywords.includes('LONE OPERATIVE'); if (inR && !has) { m.keywords.push('LONE OPERATIVE'); m._loneAura = true; } else if (!inR && m._loneAura) { m.keywords = m.keywords.filter(k => k !== 'LONE OPERATIVE'); m._loneAura = false; } } };
+      for (const ev of ['startOfBattle', 'unitMoved', 'modelDestroyed', 'unitDestroyed', 'unitSetUp', 'startOfTurn', 'endOfMovement']) game.on(ev, refreshA); return true; }
+    if (/^if this unit made a charge move this turn, this unit's attacks have \+1 d\.?$/i.test(TA))   // Brutal Impact
+      return mkA([{ k: 'atk.mod', scope: 'all', stat: 'd', n: 1, cond: { fn: (g2, att, model) => msA.has(model) && !!g2.tf(u).charged } }]);
+    if (/^this unit's attacks that target a unit that has no models with a t of 7\+ have \+1 to hit rolls\.?$/i.test(TA))   // Spiteful Power Trip
+      return mkA([{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g2, att, model, tgt) => msA.has(model) && !!tgt && U.alive(tgt).every(m => ((m.prof && m.prof.T) || 0) < 7) } }]);
+    if (/^weapons equipped by models in this model's unit have the \[sustained hits 1\] ability\.?$/i.test(TA))   // Alpha Warrior
+      return mkA([{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }]);
+    if (/^(?:while this model is leading[a-z ]*unit, )?models in (?:that|your) unit have the fights first ability\.?$/i.test(TA))   // Way of the Blade
+      return mkA([{ k: 'unit.abil', abil: 'FIGHTS FIRST' }]);
+    if (/^each time this model makes a melee attack, if it made a charge move this turn, a successful unmodified hit roll of 4\+ scores a critical hit\.?$/i.test(TA))   // Sustained Assault (Karandras)
+      return mkA([{ k: 'atk.crit', scope: 'melee', what: 'hit', n: 4, cond: { fn: (g2, att, model) => msA.has(model) && !!g2.tf(u).charged } }]); }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;
