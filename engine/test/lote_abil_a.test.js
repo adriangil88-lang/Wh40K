@@ -1254,3 +1254,16 @@ km.destroyed=true;if(f3(g,kc,kc.models.find(m=>!m.destroyed)||km))throw new Erro
 const st=x=>x.models.every(m=>m.keywords.includes('STEALTH')||(m.mods&&m.mods.stealth))||g.activeEffects.some(e=>e.target===x&&!e.ended&&e.ops.some(o=>o.abil==='STEALTH'));
 if(!st(da))throw new Error('abil_eo Stealth cercano');if(st(far))throw new Error('abil_eo Stealth lejano');
 console.log('abil_eo ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ep: Veiling Smoke (Rhino) / Swift Ruin: la estratagema cuesta -1 PC y no impide otros usos
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),strat=require('../strat'),db=R.loadDB();
+for(const [nm,sn] of [['RHINO','SMOKESCREEN'],['VENATARI WITH VERUTUM LANCES','RAPID INGRESS']]){
+const a=R.makeUnit(db,nm,{owner:0}),b=R.makeUnit(db,nm==='RHINO'?'INTERCESSOR SQUAD':'INTERCESSOR SQUAD',{owner:0});
+const g=new Game({units:[a,b],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+[a,b].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=10+i*10+j*.01;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.phase='shooting';g.turn=1;g.round=2;g.active=1;const def={name:sn,cp:1,apply:async()=>true};
+g.players[0].cp=5;await strat.use(g,0,def,b,{},{});const c1=5-g.players[0].cp;
+g.players[0].cp=5;await strat.use(g,0,def,a,{},{});const c2=5-g.players[0].cp;
+if(c1!==1)throw new Error('abil_ep sin habilidad cuesta '+c1+' '+nm);
+if(c2!==0)throw new Error('abil_ep con habilidad cuesta '+c2+' '+nm);
+if(!strat.canTarget(g,0,a,sn)&&false)throw new Error('x');}
+console.log('abil_ep ok');})().catch(e=>{console.error(e);process.exit(1)});

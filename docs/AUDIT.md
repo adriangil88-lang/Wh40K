@@ -740,3 +740,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Bladeguard Ancient: +1 A cuerpo a cuerpo mientras esté en alcance de objetivo (cond con `inObjectiveRange`). Ancient in Terminator Armour: -1 a herir si S>T con `objRange`. Kill Team Cassius: [DEVASTATING WOUNDS] en melé solo mientras viva el modelo Cassius. Ravenwing Darkshroud: Stealth a unidades DARK ANGELS aliadas a ≤6" (auraSync). Test `abil_eo`.
 - Limitación: los tres primeros se comprueban sobre la condición del efecto, no con una tirada completa; el Stealth se recalcula en eventos.
 - Pendientes vistos en el tramo 1-60: Marneus Calgar/Guilliman (Codex Adept: doctrinas), Thunderhawk Insertion, Old Greymanes (split), Veiling Smoke/Swift Ruin (-1 CP estratagema), Hero of Lion's Gate, Master of Ka'tahs, Gift of Chaos, Aspire to Glory/Unholy Power (Dark Pact), Crushing Charge, Rituals de Magnus, Scryer of Fates.
+
+## Lote EP — Veiling Smoke (Rhino), Swift Ruin (Venatari)
+- «Puedes apuntar a esta unidad con Smokescreen / Rapid Ingress sin importar otros usos esta fase; ese uso cuesta -1 PC y no impide otros usos»: la mecánica ya existía en strat.js (coste y repetición); se amplía el reconocimiento del texto (con viñetas) en unitabil.js. Test `abil_ep` (coste 1 sin habilidad, 0 con ella).
+- Limitación: el test cubre el coste; la repetición en la misma fase ya la cubre `freeRepeatAbil`.
