@@ -730,3 +730,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EM — Validación de WARLORD por habilidad (muster)
 - `validateRoster` rechaza como WARLORD a cualquier unidad cuya habilidad diga «cannot be selected to be your WARLORD» (Jokaero Weaponsmith). Cierra el pendiente de EH/ED. Test `abil_em`. Los modelos Unaligned Forces ya estaban cubiertos.
 - Las entradas del barrido «Strike Force: Up to 500 pts / Onslaught» (Aegis Defence Line, Drones, Archivist…) son texto de reglas Unaligned Forces ya implementadas en muster; fortificaciones tipo Tectonic Fragdrill/Castellum/Skyshield (colocarse sobre secciones) requieren geometría de terreno y siguen pendientes.
+
+## Lote EN — Defence Line (Wall of Martyrs)
+- Ya implementada en el motor (attack.js: salvación 4+ para INFANTRY con cobertura de la fortificación; combat.js: cobertura por fortificación interpuesta); solo faltaba registrarla como instalada. Test `abil_en` (registro) + lote84 (geometría).
+- Vengeance Weapon Battery «Automated Defences»: texto fuente corrupto por OCR (cláusula del quad-lascannon ilegible) → NO se implementa hasta disponer del texto limpio (curl del Munitorum/Wahapedia).
+- Siguen pendientes por requerir geometría de secciones de fortificación: Tectonic Fragdrill, Castellum Stronghold, Skyshield Landing Pad.

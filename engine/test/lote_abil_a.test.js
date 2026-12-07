@@ -1231,3 +1231,9 @@ if(!r.errors.some(e=>/no puede ser seleccionado como tu WARLORD/.test(e)))throw 
 const r2=M.validateRoster([{name:'INQUISITOR',warlord:true,keywords:['CHARACTER']}],'STRIKE FORCE',db,{});
 if(r2.errors.some(e=>/no puede ser seleccionado/.test(e)))throw new Error('abil_em Inquisitor rechazado sin motivo');
 console.log('abil_em ok');})();
+// abil_en: Defence Line (Wall of Martyrs) registrada; la mecánica (4+ inv con cobertura de fortificación) está en attack.js/combat.js y cubierta por lote84
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const w=R.makeUnit(db,'WALL OF MARTYRS DEFENCE EMPLACEMENT',{owner:0});const g=new Game({units:[w],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+w.location='battlefield';w.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>/Defence Line/.test(x[1])))throw new Error('abil_en no instalada');
+if(g.unitAbilReport.skipped.some(x=>/Defence Line/.test(x[1])))throw new Error('abil_en skipped');console.log('abil_en ok');})().catch(e=>{console.error(e);process.exit(1)});
