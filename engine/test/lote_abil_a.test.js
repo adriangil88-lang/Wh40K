@@ -597,3 +597,13 @@ const pv=R.makeUnit(db,find('DEATH GUARD SORCERER IN TERMINATOR ARMOUR','Putresc
 g2.dice.d6=()=>4;g2.active=0;await g2.trigger('startOfFight');if(!(g2.activeEffects||[]).some(e=>e.stratagem==='Putrescent Vitality'&&e.ops[0].k==='def.dmg'))throw new Error('abil_by sin def.dmg');
 const fb=R.makeUnit(db,find('FOUL BLIGHTSPAWN','Blinding Spray'),{owner:0});const g3=mkg([fb]);g3.turn=2;await g3.trigger('startOfFight');if(fb.flags.fightsFirstUntil!=='2:fight')throw new Error('abil_by Blinding');g3.turn=4;fb.flags.fightsFirstUntil=null;await g3.trigger('startOfFight');if(fb.flags.fightsFirstUntil)throw new Error('abil_by Blinding usada dos veces');
 console.log('abil_by ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bz: Eater Plague y Rebind Rubricae
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const mkg=(us)=>{const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();us.forEach((u,i)=>{u.location='battlefield';u.models.forEach(m=>{m.x=10+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);g.visibleToAnyFriendly=()=>true;return g;};
+const ty=R.makeUnit(db,find('TYPHUS','Eater Plague'),{owner:0}),tk=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});const g=mkg([ty,tk]);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Eater')))throw new Error('abil_bz Eater no instalada');
+const w0=tk.models[0].wounds;let k=0;g.dice.d6=()=>4;g.dice.expr=e=>e==='D6'?3:2;g.active=0;await g.trigger('startOfShooting',0);if(tk.models[0].wounds!==w0-3)throw new Error('abil_bz heridas '+tk.models[0].wounds+' vs '+w0);
+await g.trigger('startOfShooting',0);if(tk.models[0].wounds!==w0-3)throw new Error('abil_bz Eater usada dos veces en el mismo turno');
+const ex=R.makeUnit(db,find('EXALTED SORCERER','Rebind Rubricae'),{owner:0});const g2=mkg([ex]);if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Rebind')))throw new Error('abil_bz Rebind no instalada');
+console.log('abil_bz ok');})().catch(e=>{console.error(e);process.exit(1)});

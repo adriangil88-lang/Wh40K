@@ -3262,6 +3262,63 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, you can select one enemy unit within 18" of and visible to this psyker \(excluding units with the lone operative ability that are not part of an attached unit and are not within 12" of this psyker\) and roll one d6: on a 1, this psyker's unit suffers d3 mortal wounds; on a 2-5, that enemy unit suffers d6 mortal wounds; on a 6, that enemy unit suffers d3\+3 mortal wounds\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let usedKey = null;
+          game.on("startOfShooting", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !g.visibleToAnyFriendly) return;
+            const key = g.round + ":" + g.turn;
+            if (usedKey === key) return;
+            const cands = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && g.unitDist(u, e) <= 18 + 1e-9 && g.visibleToAnyFriendly(e, u.owner) && !(U.unitHas(e, "LONE OPERATIVE") && !e.attached && g.unitDist(u, e) > 12 + 1e-9));
+            if (!cands.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Elegir una unidad enemiga a 18" y visible: tirar D6 (1: tu unidad sufre D3 heridas mortales; 2-5: el enemigo D6; 6: el enemigo D3+3)' }, () => true)) return;
+            usedKey = key;
+            const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
+            const t = cands.includes(c) ? c : cands[0];
+            const r = g.dice.d6();
+            if (r === 1) {
+              const n = g.dice.expr("D3");
+              await g.notify(`${a.name}: D6 = 1 \u2192 ${u.name} sufre ${n} herida(s) mortal(es).`, u.owner);
+              A0.mortalWounds(g.ctx(), u, n);
+            } else {
+              const n = r === 6 ? g.dice.expr("D3") + 3 : g.dice.expr("D6");
+              await g.notify(`${a.name}: D6 = ${r} \u2192 ${t.name} sufre ${n} herida(s) mortal(es).`, u.owner);
+              A0.mortalWounds(g.ctx(), t, n);
+            }
+            await g.flushDestroyed();
+          });
+          return true;
+        }
+        if (/^in your command phase, if this model is leading a unit, you can roll one d6: on a 1, that unit suffers d3 mortal wounds; on a 2-5, you can return 1 destroyed bodyguard model to that unit; on a 6, you can return up to 2 destroyed bodyguard models to that unit\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const host = g.units.find((h) => h.owner === u.owner && h !== u && (h.components || []).some((c) => c.unit === u && c.role !== "bodyguard")) || (u.components && u.components.some((c) => c.role === "bodyguard") ? u : null);
+            if (!host) return;
+            const bg = (host.components || []).find((c) => c.role === "bodyguard");
+            if (!bg) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Tirar D6: 1 = D3 heridas mortales a la unidad; 2-5 = devuelves 1 modelo de escolta destruido; 6 = hasta 2" }, () => true)) return;
+            const r = g.dice.d6();
+            if (r === 1) {
+              const n = g.dice.expr("D3");
+              await g.notify(`${a.name}: D6 = 1 \u2192 ${host.name} sufre ${n} herida(s) mortal(es).`, u.owner);
+              A0.mortalWounds(g.ctx(), host, n);
+              await g.flushDestroyed();
+              return;
+            }
+            const want = r === 6 ? 2 : 1;
+            const dead = bg.models.filter((m2) => m2.destroyed).slice(0, want);
+            if (!dead.length) {
+              await g.notify(`${a.name}: D6 = ${r}, pero no hay modelos de escolta destruidos que devolver.`, u.owner);
+              return;
+            }
+            for (const m2 of dead) {
+              const pending = g.endPhaseGains ||= [];
+              pending.push({ revive: m2, unit: host, player: u.owner, name: a.name });
+            }
+            await g.notify(`${a.name}: D6 = ${r} \u2192 ${dead.length} modelo(s) de escolta vuelven a la unidad.`, u.owner);
+            await require_effects().processEndGains(g);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

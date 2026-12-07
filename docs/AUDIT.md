@@ -429,3 +429,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Putrescent Vitality (Death Guard Sorcerer in Terminator Armour): al inicio de la fase de Combate puedes tirar D6: con 1 la unidad sufre D3 heridas mortales; con 2+ resta 1 al Daño de los ataques asignados hasta el final de la fase.
 - Blinding Spray (Foul Blightspawn): una vez por batalla, al inicio de la fase de Combate, la unidad tiene Fights First hasta el final de la fase.
 - Test abil_by: efecto real de las tres (incluido el límite de una vez por batalla de Blinding Spray). Suite completa sin fallos.
+
+## Lote BZ (habilidades 'timing')
+- Eater Plague (Typhus): una vez por turno, al inicio de tu fase de Disparo, eliges (popup) una unidad enemiga a 18" y visible (excluye Lone Operative no unido a más de 12"): D6 — 1: tu unidad sufre D3 heridas mortales; 2-5: el enemigo D6; 6: D3+3.
+- Rebind Rubricae (Exalted Sorcerer): en tu fase de Mando, si lidera una unidad, D6 — 1: D3 heridas mortales a la unidad; 2-5: devuelve 1 modelo de escolta destruido; 6: hasta 2 (usa el sistema de revive de effects.js).
+- Test abil_bz: Eater Plague con efecto real (3 heridas mortales con D6=4 y D6 forzado a 3; no se repite en el mismo turno); Rebind Rubricae solo se comprueba que se instala, sin probar el revive ni el caso de 1 por falta de fixture de unidad unida. Suite completa sin fallos.
