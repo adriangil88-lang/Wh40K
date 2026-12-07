@@ -772,3 +772,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote EW — Divination (Regimental Attachés)
 - Los refuerzos enemigos no pueden colocarse a ≤12" del modelo Astropath (sí cerca del resto de la unidad). Motor: las prohibiciones de colocación (`game.setupBans`) admiten `models()` para limitarlas a modelos concretos (phase_adv.js). Test `abil_ew` con `ingressMove` real (rechazado a 11,5" del Astropath; aceptado cerca de otro modelo de la unidad).
 - Limitación: solo afecta a ingresos desde Reservas (Deep Strike/Rapid Ingress/etc. vía ingressMove), no a otras formas de «set up as reinforcements» fuera de ese flujo.
+
+## Lote EX — Targeting Coordinates (Praetor)
+- Motor: `u.flags.indirectNoPenaltyFn(w)` (combat.js) permite anular la penalización de Indirect Fire por arma. Praetor: con una Orden activa, el Praetor launcher (ambos perfiles) ignora la penalización al impacto por objetivo no visible. Test `abil_ex` con disparo real (minHit ≥4 sin Orden; 0 con Orden).
+- Pendiente de este tramo: Hero of Lion's Gate (Valerian: cambiar a 6 una tirada de impacto/herida/salvación; requiere popup por tirada y es posiblemente una vez por batalla — texto fuente sin límite explícito, revisar FAQ), Master of Ka'tahs (Shield-Captain: estado «readied», sin mecánica en el motor), Independent Operatives (Cadian Recon: duración de Órdenes hasta nueva Orden/battle-shock; revisar detrules.js).

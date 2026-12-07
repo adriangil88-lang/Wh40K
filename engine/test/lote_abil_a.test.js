@@ -1204,7 +1204,7 @@ const heavy=u.models.flatMap(m=>m.weapons).find(w=>W.has(w,'HEAVY').length>0&&w.
 const wH=heavy||{name:'h',keywords:['HEAVY'],abilities:[{name:'HEAVY'}]};
 if(fn(g,u,null,null,wH))throw new Error('abil_ek sin orden/estacionario '+nm);
 g.tf(u).stationary=true;if(fn(g,u,null,null,wH))throw new Error('abil_ek sin orden '+nm);
-g.activeEffects.push({target:u,stratagem:'Order – Test',duration:'turn',ended:false});
+g.activeEffects.push({target:u,stratagem:'Order – Test',ops:[],undo:[],duration:'turn',ended:false});
 if(!heavy&&heavyOnly){console.log('abil_ek nota: sin arma Heavy real en '+nm);}
 else if(!fn(g,u,null,null,wH))throw new Error('abil_ek con orden+estacionario no activa '+nm);
 g.tf(u).stationary=false;if(fn(g,u,null,null,wH))throw new Error('abil_ek movida activa '+nm);}
@@ -1344,3 +1344,15 @@ plan={models:[{id:re.models[0].id,x,y,z:0,rot:0}]};return await g.ingressMove(re
 if(await run(30,31.5))throw new Error('abil_ew cerca del Astropath debería prohibirse');
 if(!(await run(45,22)))throw new Error('abil_ew lejos del Astropath (cerca del resto) debería poder');
 console.log('abil_ew ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ex: Targeting Coordinates (Praetor): con Orden activa, el Praetor launcher no sufre la penalización de fuego indirecto
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),A=require('../attack'),db=R.loadDB();
+const run=async(ordered)=>{const pr=R.makeUnit(db,'PRAETOR',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[pr,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[pr,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*25;m.y=10+j*.5;m.z=0;m.onBattlefield=true;});});UA.install(g);
+if(ordered)(g.activeEffects||(g.activeEffects=[])).push({target:pr,stratagem:'Order – Test',ops:[],undo:[],duration:'turn',ended:false});
+let mins=[];const orig=A.resolveAttackDice;A.resolveAttackDice=async(c,atks,t)=>{atks.forEach(a=>{if(/praetor launcher/i.test(a.wName||''))mins.push(a.minHit||0);});return orig(c,atks,t);};
+g.phase='shooting';g.active=0;g.round=2;try{const ty=g.shootingTypes(pr);await g.shoot(pr,ty.find(x=>/indirect/.test(JSON.stringify(x)))||ty[0],{});}finally{A.resolveAttackDice=orig;}return mins;};
+const m0=await run(false),m1=await run(true);
+if(!m0.length||!m0.every(x=>x>=4))throw new Error('abil_ex sin orden debe penalizar '+JSON.stringify(m0));
+if(!m1.length||!m1.every(x=>x===0))throw new Error('abil_ex con orden sin penalización '+JSON.stringify(m1));
+console.log('abil_ex ok');})().catch(e=>{console.error(e);process.exit(1)});

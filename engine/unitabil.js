@@ -1255,6 +1255,8 @@ function installEventAbil(game, u, s, a, tn) {
   { const TD = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim(), dm = /^enemy units that are set up on the battlefield as reinforcements cannot be set up within (\d+)" of this unit's astropath model\.?$/i.exec(TD);
     if (dm) {   // Divination (Regimental Attachés)
       const mods = () => U.alive(u).filter(m => /astropath/i.test(m.compName || m.label || '') && m.onBattlefield !== false); (game.setupBans ||= []).push({ owner: u.owner, unit: u, dist: +dm[1], when: () => u.location === 'battlefield' && mods().length > 0, models: mods }); return true; } }
+  if (/^while this model is being affected by an order, each time it makes an attack with its praetor launcher, it does not suffer the penalty to the hit roll for attacking a unit that is not visible to it\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Targeting Coordinates (Praetor)
+    u.flags = u.flags || {}; u.flags.indirectNoPenaltyFn = w => !!w && /praetor launcher/i.test(String(w.name || '')) && (game.activeEffects || []).some(e => e.target === u && !e.ended && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || '')); return true; }
   if (/^for the purposes of transport capacity, each (\d+) ([a-z' -]+?) models \(rounding up\) take up the space of 1 model\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Downtrodden (Gretchin)
     const per = +/each (\d+)/i.exec(tn)[1]; u.flags = u.flags || {}; u.flags.transportSlotsFn = (un, base) => Math.ceil(base / per); return true; }
   { const TW = tn.replace(/[’‘]/g, "'").replace(/\s*[••]\s*/g, ' ').replace(/\s+/g, ' ').trim();
