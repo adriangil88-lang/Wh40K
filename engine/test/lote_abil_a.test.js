@@ -332,3 +332,12 @@ const d=R.makeUnit(db,'CYBERNETICA DATASMITH',{owner:0});const g=new Game({units
 assert(!UU.unitHas(d,'VEHICLE')&&UU.unitHas(d,'INFANTRY'),'abil_as sin Kastelan: INFANTRY');
 d.components=[{unit:{name:'KASTELAN ROBOTS',models:[{wounds:1,destroyed:false,prof:{W:1}}]}}];await g.trigger('startOfCommand',0);
 console.log('abil_as ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_at: Thunderhawk Cluster Bombs (6D6, 3+) y Bomb Squig (una ficha) de Kommandos
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(names)=>{const us=names.map((n,j)=>R.makeUnit(db,n,{owner:j===names.length-1?1:0}));const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+us.forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*8;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='movement';g.active=0;return [us,g,msgs];};
+let [us,g,msgs]=mk(['THUNDERHAWK GUNSHIP','INTERCESSOR SQUAD']);us[0].flags.movedOver=[us[1]];await g.trigger('unitMoved',us[0],'advance');
+assert(msgs.some(t=>/Thunderhawk Cluster Bombs: 6D6 = \[(\d, ){5}\d\]/.test(t)),'abil_at 6D6');
+[us,g,msgs]=mk(['KOMMANDOS','INTERCESSOR SQUAD']);for(let i=0;i<4;i++)await g.trigger('unitMoved',us[0],'normal');
+assert(msgs.filter(t=>/Bomb Squig: D6/.test(t)).length===1,'abil_at una sola ficha '+msgs.join('/'));
+console.log('abil_at ok');})().catch(e=>{console.error(e);process.exit(1)});

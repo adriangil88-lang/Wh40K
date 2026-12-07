@@ -2136,8 +2136,8 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
-        if (/^in your movement phase, when this unit ends a normal move, you can select one visible enemy unit within 12" of this unit and roll one d6: on a 3\+, that enemy unit suffers d3 mortal wounds\. place two bomb squig tokens next to the unit, removing one each time this ability is used\.?$/i.test(tn.replace(/”/g, '"'))) {
-          let tokens = 2;
+        if (/^in your movement phase, when this unit ends a normal move, you can select one visible enemy unit within 12" of this unit and roll one d6: on a 3\+, that enemy unit suffers d3 mortal wounds\. (?:place two bomb squig tokens next to the unit, removing one each time this ability is used|place one bomb squig token next to the unit, removing it after this ability is used)\.?$/i.test(tn.replace(/”/g, '"').replace(/\s*•\s*/g, " "))) {
+          let tokens = /two bomb squig/i.test(tn) ? 2 : 1;
           game.on("unitMoved", async (g, mu, type) => {
             if (mu !== u || type !== "normal" || tokens <= 0 || g.phase !== "movement") return;
             const foes = g.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && g.unitDist(u, e) <= 12 && g.visibleToAnyFriendly(e, u.owner));
@@ -2373,6 +2373,29 @@ ${rows.join("\n")}`, player);
             sync();
           });
           sync();
+          return true;
+        }
+        if (/^in your movement phase, when this unit ends a normal\/advance move, you can select one enemy unit this unit moved over during that move and roll six d6: for each 3\+, that enemy unit suffers 1 mortal wound\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("unitMoved", async (g, mu, type) => {
+            if (mu !== u || !["normal", "advance"].includes(type) || g.phase !== "movement" || g.active !== u.owner || !U.alive(u).length) return;
+            const cands = (u.flags.movedOver || []).filter((x) => x.location === "battlefield" && U.alive(x).length && x.owner !== u.owner);
+            if (!cands.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Elige una unidad enemiga sobrevolada y tira 6D6: cada 3+ = 1 herida mortal" }, () => true)) return;
+            const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
+            const t = cands.includes(c) ? c : cands[0];
+            let mw = 0;
+            const rolls = [];
+            for (let i = 0; i < 6; i++) {
+              const r = g.dice.d6();
+              rolls.push(r);
+              if (r >= 3) mw++;
+            }
+            await g.notify(`${a.name}: 6D6 = [${rolls.join(", ")}] \u2192 ${t.name} sufre ${mw} herida(s) mortal(es).`, u.owner);
+            if (mw) {
+              await A0.mortalWounds(g.ctx(), t, mw);
+              await g.flushDestroyed();
+            }
+          });
           return true;
         }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {

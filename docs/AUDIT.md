@@ -259,3 +259,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AS — Data-severed (Cybernetica Datasmith)
 - Si no hay modelos KASTELAN ROBOT en la unidad (ni en la unidad adjunta), pierde VEHICLE y gana INFANTRY; se reevalúa en cada inicio de fase/turno, movimiento y destrucción.
 - Test abil_as solo cubre el caso sin Kastelan (queda INFANTRY, sin VEHICLE). La reversión al adjuntar Kastelan Robots no está probada con una unidad real: la detección usa el nombre de la unidad adjunta.
+
+## Lote AT — Thunderhawk Cluster Bombs y Bomb Squig (una ficha)
+- Thunderhawk Cluster Bombs: al terminar un movimiento normal/avance en tu fase de movimiento, popup opcional; elige una unidad enemiga sobrevolada (`flags.movedOver`) y tira 6D6: cada 3+ = 1 herida mortal.
+- Bomb Squig (Kommandos / Squighog Boyz): reutiliza el instalador de Bomb Squigs con una sola ficha (la anterior tenía dos); D6 3+ → D3 heridas mortales a una unidad visible a 12".
+- Test abil_at: cubre ambos con unidades simuladas; la selección real de sobrevolados depende de phase_move.
