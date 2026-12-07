@@ -1011,3 +1011,7 @@ Texto literal (Wahapedia 11e): '-', '*' y 'N/A' nunca se modifican; tras aplicar
 
 ## Lote GV — Estratagemas (cola larga)
 - Hardened Killers (CSM): opciones «+1 BS armas a distancia» y «+1 A armas Rapid Fire» parseadas. Resto del backlog (~390) son mecánicas a medida (fichas, pactos, selección múltiple); se abordan por lotes.
+
+## Lote GW — Estratagemas (cola larga, 2)
+- Parseadas: Hardened Killers (+1 Sv), Defect Scrutiny (IGNORES COVER a distancia), Bulwark Imperative (invulnerable 4+).
+- Heridas mortales (06.02): el motor ya asigna primero a modelos no personaje y heridos; la elección explícita del jugador sigue siendo limitación documentada (función síncrona, >120 llamadas).
