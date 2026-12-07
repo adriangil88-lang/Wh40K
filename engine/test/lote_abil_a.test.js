@@ -210,3 +210,12 @@ const n0=(g.activeEffects||[]).length;await g.trigger('startOfFight',0);
 const ef=(g.activeEffects||[]).slice(n0).find(e=>e.target===en&&e.stratagem==='Virulent Blessing');
 assert(ef&&ef.ops[0].k==='def.dmg'&&ef.ops[0].n===1,'Virulent Blessing: efecto +1 Daño sobre el enemigo elegido');
 assert(ef.ops[0].cond.fn(g,u,u.models[0]),'cond: ROTIGUS (PLAGUE LEGIONS) cuenta');assert(!ef.ops[0].cond.fn(g,en,en.models[0]),'cond: otros no cuentan');console.log('abil_ac ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AD: Sacrificial Dagger
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const u=R.makeUnit(db,'MASTER OF POSSESSION',{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();
+u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefield=true;});UA.install(g);g.turn=1;g.phase='shooting';
+const w0=u.models.reduce((s,m)=>s+m.wounds,0);const n0=(g.activeEffects||[]).length;await g.trigger('unitSelectedToShoot',u,0);
+assert(u.models.reduce((s,m)=>s+m.wounds,0)===w0-1,'Sacrificial Dagger: 1 herida mortal a la propia unidad');
+assert((g.activeEffects||[]).length>n0,'Sacrificial Dagger: efecto +1 impactar/herir psíquico');
+const n1=(g.activeEffects||[]).length;await g.trigger('unitSelectedToFight',u,0);assert((g.activeEffects||[]).length===n1,'Sacrificial Dagger: una vez por fase');console.log('abil_ad ok');})().catch(e=>{console.error(e.stack);process.exit(1);});

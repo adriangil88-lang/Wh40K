@@ -977,6 +977,13 @@ function installEventAbil(game, u, s, a, tn) {
       const eff = { ops: [{ k: 'def.dmg', n: 1, cond: { fn: (gg, at, md) => pl(at, md) } }], target: c, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
       await g.notify(`${a.name}: los ataques de PLAGUE LEGIONS contra ${c.name} tienen +1 al Daño esta fase.`, u.owner); });
     return true; }
+  if (/^once per phase, when this model is selected to shoot or fight, it can use this ability\. if it does, this model['’]s unit suffers 1 mortal wound and, until the end of the phase, each time this model makes a psychic attack, add 1 to the hit roll and add 1 to the wound roll\.?$/i.test(tn.replace(/\s+/g, ' '))) {   // Sacrificial Dagger
+    const W9 = require('./weapons'); const run = async (g, su) => { if (su !== u || !U.alive(u).length) return; const key = 'sacdag:' + u.id + ':' + g.turn + ':' + g.phase; if ((g._abilUsed ||= new Set()).has(key)) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: a.text }, () => false))) return; g._abilUsed.add(key);
+      await g.notify(`${a.name}: ${u.name} sufre 1 herida mortal; sus ataques psíquicos tienen +1 a impactar y +1 a herir hasta el final de la fase.`, u.owner); A0.mortalWounds(g.ctx(), u, 1); await g.flushDestroyed(); if (!U.alive(u).length) return;
+      const cond = { fn: (gg, at, md, tg, w) => s.models.includes(md) && !!(w && W9.has(w, 'PSYCHIC').length) };
+      const eff = { ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); };
+    game.on('unitSelectedToShoot', run); game.on('unitSelectedToFight', run); return true; }
   { const t8 = tn.replace(/[’‘]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, ' ');
     if (/^at the end of your opponent's movement phase, if there are no models currently embarked within this transport, you can select one friendly astra militarum infantry unit \(excluding artillery units\) that is wholly within 6" of this transport\. unless that unit is within engagement range of one or more enemy units, it can embark within this transport\.?$/i.test(t8)) {   // Mount Up!
       game.on('endOfMovement', async (g, who) => { if (who === u.owner || !U.alive(u).length || u.location !== 'battlefield' || (u.embarked || []).length) return;

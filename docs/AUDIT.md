@@ -194,3 +194,6 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AC
 - Virulent Blessing (ROTIGUS): al inicio de la fase de Combate se puede elegir un enemigo a ≤24" y visible; hasta el final de la fase los ataques de modelos PLAGUE LEGIONS asignados a esa unidad tienen +1 al Daño (def.dmg con condición por atacante). Test abil_ac comprueba el efecto y la condición; no hace el combate completo.
+
+### Habilidades lote AD
+- Sacrificial Dagger (MASTER OF POSSESSION): una vez por fase, al ser elegido para disparar o combatir, puede usarla (popup, por defecto no): su unidad sufre 1 herida mortal y hasta el final de la fase sus ataques psíquicos (armas con [PSYCHIC]) tienen +1 a impactar y +1 a herir. Test abil_ad (herida mortal, efecto, una vez por fase); no tira ataques psíquicos reales.
