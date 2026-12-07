@@ -209,3 +209,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ### Habilidades lote AH
 - Bloody Fury (CHAOS TERMINATORS): parte 1 permanente: ataques a distancia contra el objetivo más cercano elegible repiten tiradas de impacto (atk.rr con cond.closest). Parte 2: al declarar carga (evento beforeChargeRoll) se puede usar (popup, por defecto no): repite la tirada de carga (flags.rrCharge) y el movimiento de carga debe terminar enganchado con el objetivo de carga más cercano (nueva comprobación en phase_fight.resolveCharge, flags.chargeMustClosest; se limpia al fin de fase). Test abil_ah (instalación y flags); la comprobación del objetivo más cercano en un movimiento de carga real no tiene test dedicado.
+
+### Habilidades lote AI
+- Death Befitting An Officer (LEMAN RUSS COMMANDER): el patrón existía pero no casaba con el texto actual (viñeta tras «roll one D6:»), por lo que NO estaba instalada; normalizada. Ahora flags.sofOnDeath=2 y sofOnlyAttacker (dispara tras ser destruido solo contra el atacante, usando combat.shootOnDeath).
+- Explosive Death (MALCADOR INFERNUS): al ser destruido, 3+ para no retirarlo y disparar con su inferno gun tras los ataques del atacante, como si tuviera todas sus heridas, y luego retirarlo. Nuevo en combat.shootOnDeath: flags.sofWeaponRe (filtro de arma) y flags.sofFullWounds (heridas completas durante el disparo). Test abil_ai comprueba solo la instalación de flags; el disparo tras la muerte no tiene test de flujo completo.

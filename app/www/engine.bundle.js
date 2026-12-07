@@ -5762,7 +5762,13 @@ ${rows.join("\n")}`, player);
               u.flags.sofOnDeathFn = (m2) => /heavy weapons gunner/i.test(nm(m2)) && U.alive(u).some((f) => f !== m2 && /fire coordinator/i.test(nm(f)) && f.onBattlefield !== false) ? 3 : null;
               return true;
             }
-            if (/^in your opponent's shooting phase, when X is destroyed, before X's deadly demise roll, roll one d6: on a 2\+, do not remove X from the battlefield\. after the attacking unit has shot, X can shoot using normal shooting, but while doing so X can only target that enemy unit\. when X has shot, or at the end of the phase \(whichever comes first\), resolve X's deadly demise roll, then X is removed from the battlefield\.?$/i.test(tX)) {
+            if (/^when X is destroyed, roll one d6: ?[•\-\s]*on a 3\+, do not remove it from play [–-] it can, after the attacking model's unit has finished making its attacks, shoot with its inferno gun as if it were your shooting phase and as if it had its full wounds remaining\. X is then removed from play\.?$/i.test(tX.replace(/’/g, "'").replace(/\s+/g, " "))) {
+              u.flags.sofOnDeath = 3;
+              u.flags.sofWeaponRe = /inferno gun/i;
+              u.flags.sofFullWounds = true;
+              return true;
+            }
+            if (/^in your opponent's shooting phase, when X is destroyed, before X's deadly demise roll, roll one d6: on a 2\+, do not remove X from the battlefield\. after the attacking unit has shot, X can shoot using normal shooting, but while doing so X can only target that enemy unit\. when X has shot, or at the end of the phase \(whichever comes first\), resolve X's deadly demise roll, then X is removed from the battlefield\.?$/i.test(tX.replace(/:\s*•\s*/g, ": ").replace(/\s+/g, " "))) {
               u.flags.sofOnDeath = 2;
               u.flags.sofOnlyAttacker = true;
               return true;
@@ -44634,11 +44640,11 @@ Change first paragraph to:
           if (!ok) continue;
           m.destroyed = false;
           const wasW = m.wounds;
-          m.wounds = Math.max(1, m.wounds);
+          m.wounds = m.unit.flags.sofFullWounds && m.prof && m.prof.W ? m.prof.W : Math.max(1, m.wounds);
           this.destroyedNow = this.destroyedNow.filter((y) => y !== x);
           const types = this.shootingTypes(m.unit);
           const type = types.length ? await this.ask("selectShootingType", m.unit.owner, { unit: m.unit, types }, () => types[0]) : null;
-          if (type && types.includes(type)) await this.shoot(m.unit, type, m.unit.flags.sofOnlyAttacker ? { only: [m], onlyTarget: attacker } : { only: [m] });
+          if (type && types.includes(type)) await this.shoot(m.unit, type, { only: [m], ...m.unit.flags.sofOnlyAttacker ? { onlyTarget: attacker } : {}, ...m.unit.flags.sofWeaponRe ? { onlyWeapon: (w) => m.unit.flags.sofWeaponRe.test(String(w.name || "")) } : {} });
           m.shot = key;
           m.destroyed = true;
           m.wounds = wasW;

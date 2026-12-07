@@ -293,9 +293,9 @@ P.shootOnDeath = async function (attacker) {
   for (const x of cand) {
     const m = x.m, fn = m.unit.flags.sofOnDeathFn, need = fn ? fn(m) : m.unit.flags.sofOnDeath; if (need == null || (m.unit.flags.sofOnlyAttacker && this.phase !== 'shooting')) continue; m.fodDone = true; const raw = this.dice.d6(); const ok = raw >= need;
     await this.notify(`${m.unit.name}: tirada ${raw} (necesita ${need}+) para que el modelo destruido dispare antes de ser retirado.`, m.unit.owner); if (!ok) continue;
-    m.destroyed = false; const wasW = m.wounds; m.wounds = Math.max(1, m.wounds); this.destroyedNow = this.destroyedNow.filter(y => y !== x);
+    m.destroyed = false; const wasW = m.wounds; m.wounds = m.unit.flags.sofFullWounds && m.prof && m.prof.W ? m.prof.W : Math.max(1, m.wounds); this.destroyedNow = this.destroyedNow.filter(y => y !== x);
     const types = this.shootingTypes(m.unit); const type = types.length ? await this.ask('selectShootingType', m.unit.owner, { unit: m.unit, types }, () => types[0]) : null;
-    if (type && types.includes(type)) await this.shoot(m.unit, type, m.unit.flags.sofOnlyAttacker ? { only: [m], onlyTarget: attacker } : { only: [m] });
+    if (type && types.includes(type)) await this.shoot(m.unit, type, { only: [m], ...(m.unit.flags.sofOnlyAttacker ? { onlyTarget: attacker } : {}), ...(m.unit.flags.sofWeaponRe ? { onlyWeapon: w => m.unit.flags.sofWeaponRe.test(String(w.name || '')) } : {}) });
     m.shot = key; m.destroyed = true; m.wounds = wasW; this.destroyedNow.push(x);
   }
 };

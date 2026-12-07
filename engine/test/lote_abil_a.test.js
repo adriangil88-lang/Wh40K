@@ -248,3 +248,9 @@ u.location='battlefield';u.models.forEach((m,j)=>{m.x=10+j;m.y=10;m.onBattlefiel
 assert((g.activeEffects||[]).some(e=>e.stratagem==='Bloody Fury'&&e.ops[0].what==='hit'&&e.ops[0].cond.closest),'Bloody Fury: re-roll de impactos a distancia contra el objetivo más cercano');
 await g.trigger('beforeChargeRoll',u,0);assert(u.flags.rrCharge&&u.flags.chargeMustClosest,'Bloody Fury: re-roll de carga y objetivo más cercano obligatorio');
 await g.trigger('endOfPhase');assert(!u.flags.chargeMustClosest,'se limpia al final de la fase');console.log('abil_ah ok');})().catch(e=>{console.error(e.stack);process.exit(1);});
+// lote AI: Death Befitting An Officer + Explosive Death
+(()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const lr=R.makeUnit(db,'LEMAN RUSS COMMANDER',{owner:0}),ma=R.makeUnit(db,'MALCADOR INFERNUS',{owner:0});
+const g=new Game({units:[lr,ma],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();UA.install(g);
+assert(lr.flags.sofOnDeath===2&&lr.flags.sofOnlyAttacker===true,'Death Befitting An Officer: 2+, solo contra el atacante');
+assert(ma.flags.sofOnDeath===3&&ma.flags.sofFullWounds===true&&ma.flags.sofWeaponRe.test('Inferno gun'),'Explosive Death: 3+, solo inferno gun, heridas completas');console.log('abil_ai ok');})();
