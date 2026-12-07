@@ -641,3 +641,14 @@ for(const ab of ['Ammo Runts','Technomancer'])if(!g.unitAbilReport.installed.som
 g.active=0;await g.trigger('unitSelectedToShoot',b,0);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Ammo Runts'))throw new Error('abil_cd sin efecto');
 const m=t.models[0];m.wounds=Math.max(1,m.prof.W-2);const w0=m.wounds;g.active=1;await g.trigger('endOfMovement',1);if(m.wounds<=w0)throw new Error('abil_cd sin cura');
 console.log('abil_cd ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ce: Living Lightning, Geomantic Hunters
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('PLASMANCER','Living Lightning'),{owner:0}),e=R.makeUnit(db,find('CTHONIAN EARTHSHAKERS','Geomantic Hunters'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[p,e,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();[p,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*4;m.y=10;m.onBattlefield=true;});});g.visibleToAnyFriendly=()=>true;UA.install(g);
+for(const ab of ['Living Lightning','Geomantic Hunters'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_ce no instalada '+ab);
+g.active=0;
+for(let k=0;k<3;k++){await g.trigger('unitSelectedToShoot',e,0);}
+const n=(g.activeEffects||[]).filter(x=>x.stratagem==='Geomantic Hunters').length;if(n!==2)throw new Error('abil_ce usos '+n);
+const w0=t.models.reduce((s,m)=>s+m.wounds,0);for(let k=0;k<6;k++)await g.trigger('startOfShooting',0);if(t.models.reduce((s,m)=>s+m.wounds,0)>=w0)throw new Error('abil_ce sin mortales');
+console.log('abil_ce ok');})().catch(e=>{console.error(e);process.exit(1)});

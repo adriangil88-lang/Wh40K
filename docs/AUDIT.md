@@ -448,3 +448,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote CD (habilidades 'timing')
 - Ammo Runts (Boyz/Nobz) y Boss' Ammo Runt (Warboss): +1 a impactar a distancia hasta fin de fase; modelado como un solo uso (ficha) por unidad. Technomancer: fin de fase de movimiento, un modelo NECRONS a 6" recupera D3 heridas, una vez por modelo y turno (se elige el primero elegible, sin popup de selección de modelo).
 - Test abil_cd; suite limpia.
+
+## Lote CE (habilidades 'timing')
+- Living Lightning (Plasmancer): al inicio de la fase de disparo, enemigo a ≤18" y visible (Lone Operative solo a ≤12" salvo unidad adjunta), 4D6, heridas mortales por 4+. Visibilidad aproximada con visibleToAnyFriendly (no específica del modelo).
+- Geomantic Hunters (Cthonian Earthshakers): hasta 2 veces por batalla, repetir tirada de herir con breacher ordnance durante la fase (popup).
+- Pendiente: Damaged Armour (AP+1 en Critical Wound de NECRONS contra unidad marcada) requiere una operación de AP condicionada a crítico que el motor aún no tiene.
+- Test abil_ce; suite limpia.
