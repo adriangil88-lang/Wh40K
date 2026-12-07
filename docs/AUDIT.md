@@ -909,3 +909,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GC — 'timing'
 - Khorne Lord of Skulls · Idol of Blessed Blood: flag blessingsExtraD6; armyrules suma +1D6 a la tirada de Blessings of Khorne por cada modelo con la habilidad en el campo. Test abil_gl (cuenta los dados lanzados con y sin el Lord of Skulls).
 - Tempestus Aquilons · Servo-sentry: corchetes opcionales en [DEEP STRIKE]; la habilidad ya se instala (disparo con el arma centinela tras Deep Strike). Sin test de efecto nuevo (handler preexistente).
+
+## Lote GD — 'timing'
+- Chaos Rhino · Sorcerous Support: tras disparar elige una unidad enemiga impactada; hasta fin de fase las unidades amigas desembarcadas de ese transporte este turno suman +1 impactar y +1 herir en ataques psíquicos (arma PSYCHIC) contra ella. Test abil_gm (condiciones: objetivo correcto, solo psíquico).
+- Kairos Fateweaver · One Head Looks Back: regex acepta «the use of the stratagem» (variante Legiones Daemonica / Scintillating Legions); registra cpTaxes (+1PC, una vez por turno, a 12"). Test abil_gn.

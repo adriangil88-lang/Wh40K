@@ -1754,3 +1754,24 @@ const mkG=(withIdol)=>{ const us=[]; const wb=dsl.find(x=>x.name==='KHORNE BERZE
 const count=async(withIdol)=>{ const g=mkG(withIdol); let n=0; const orig=g.dice.d6.bind(g.dice); g.dice.d6=()=>{n++; return 1;}; await g.trigger('startOfRound'); return n; };
 const a=await count(false), b=await count(true); if(!(b===a+1)) throw new Error(`abil_gl dados sin ídolo ${a}, con ídolo ${b}`);
 console.log('abil_gl ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gm: Chaos Rhino · Sorcerous Support: +1 impactar/herir en ataques psíquicos de unidades desembarcadas contra la unidad impactada
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),E=require('../effects'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const rh=R.makeUnit(db,dsl.find(x=>x.name==='CHAOS RHINO'&&(x.rules.abilities||[]).some(a=>a.name==='Sorcerous Support')),{owner:0}), inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}), oth=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rh,inf,en,oth],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+g.tf(inf).disembarkedFrom=rh; rh.flags.hitUnits=new Set([en]); g.phase='shooting'; g.active=0; const n0=(g.activeEffects||[]).length;
+await g.trigger('afterShooting',rh,'ranged'); const e=(g.activeEffects||[]).slice(n0).find(x=>x.target===inf); if(!e) throw new Error('abil_gm sin efecto en la unidad desembarcada');
+const cond=e.ops[0].cond, psy={name:'Psychic X',abilities:['PSYCHIC']}, norm={name:'Bolter',abilities:[]};
+if(!cond.fn(g,inf,inf.models[0],en,psy)) throw new Error('abil_gm no aplica a psíquico contra el objetivo');
+if(cond.fn(g,inf,inf.models[0],oth,psy)) throw new Error('abil_gm aplica a otro objetivo');
+if(cond.fn(g,inf,inf.models[0],en,norm)) throw new Error('abil_gm aplica a ataque no psíquico');
+console.log('abil_gm ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gn: Kairos Fateweaver · One Head Looks Back (+1PC a la estratagema enemiga; una vez por turno)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+for(const d of dsl.filter(x=>x.name==='KAIROS FATEWEAVER')){ const k=R.makeUnit(db,d,{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+  const g=new Game({units:[k,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(kk,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+  if(!(g.cpTaxes||[]).some(t=>t.unit===k&&t.n===1&&t.oncePerTurn)) throw new Error('abil_gn sin impuesto de PC en variante '+d.rules.abilities.find(a=>/One Head/.test(a.name)).text.slice(0,80)); }
+console.log('abil_gn ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
