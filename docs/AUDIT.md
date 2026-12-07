@@ -859,3 +859,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote FQ
 - Heldrake · Airborne Predator (3.ª variante): tras un movimiento Normal elige una unidad enemiga sobrevolada (movedOver); 2D6 (+1 a cada resultado si puede FLY); por cada 4+ D3 heridas mortales. Popup de uso. Test abil_fy.
 - Unaligned Forces: líneas «Up to N pts» (WStrike Force / Onslaught: ruido de tabla OCR) registradas; el tope de puntos y la prohibición de WARLORD ya se validan en muster.js.
+
+## Lote FR
+- Ahriman · Scryer of Fates: regex de redespliegue (Precognisant/Master of Deceit) ampliada a THOUSAND SONS y a «you can select». Reutiliza el popup de destino (reservas / volver a desplegar).
+- Ciaphas Cain · Trapped by Excuses: flag noRedeploy; las habilidades de redespliegue lo ignoran a él y al transporte donde va embarcado.
+- Shield-Captain · Master of Ka'tahs: registrada; el efecto (readied una vez por ronda) ya lo da armyrules (Martial Ka'tah).
+- Test abil_fz comprueba instalación y flag, no el flujo completo de redespliegue.

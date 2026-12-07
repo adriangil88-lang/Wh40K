@@ -1616,3 +1616,12 @@ const hp=()=>en.models.filter(m=>!m.destroyed).reduce((s,m)=>s+m.wounds,0);const
 let seq=[4,3];g.dice.d6=()=>seq.shift();g.dice.d3=()=>2;await g.trigger('unitMoved',hd,'advance');if(hp()!==h0)throw new Error('abil_fy actúa tras Advance');
 seq=[4,3];await g.trigger('unitMoved',hd,'normal');const lost=h0-hp();if(lost!==2)throw new Error('abil_fy heridas mortales '+lost+' (esperado 2: un 4+, un 3 falla)');
 console.log('abil_fy ok');})().catch(e=>{console.error(e);process.exit(1)});
+
+// abil_fz: Scryer of Fates (Ahriman) redespliega Thousand Sons; Trapped by Excuses marca noRedeploy
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();const dsl=Array.isArray(db.units||db)?(db.units||db):[];
+const cc=R.makeUnit(db,'CIAPHAS CAIN',{owner:0}); const g=new Game({units:[cc],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+UA.install(g); if(!cc.flags.noRedeploy) throw new Error('abil_fz Trapped by Excuses no marca noRedeploy');
+const ah=R.makeUnit(db,'AHRIMAN',{owner:0}); const g2=new Game({units:[ah],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+UA.install(g2); if(!(g2.unitAbilReport.installed||[]).some(x=>/Scryer/.test(JSON.stringify(x)))) throw new Error('abil_fz Scryer no instalada');
+console.log('abil_fz ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
