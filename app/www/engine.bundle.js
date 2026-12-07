@@ -2872,6 +2872,52 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^each time this model is selected to fight, select one of the following abilities to be active while resolving those attacks: direct grace: fidelity has the \[precision\] ability\. forceful strike: fidelity has the \[devastating wounds\] ability\. whirling stance: fidelity has the \[sustained hits 2\] ability instead of \[sustained hits 1\]\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("unitSelectedToFight", async (g, fu) => {
+            if (fu !== u && !(fu.components || []).some((c2) => c2.unit === u)) return;
+            if (!U.alive(u).length) return;
+            const opts = ["Direct Grace", "Forceful Strike", "Whirling Stance"];
+            const c = await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]);
+            const pick = opts.includes(c) ? c : opts[0];
+            const ab = pick === "Direct Grace" ? "PRECISION" : pick === "Forceful Strike" ? "DEVASTATING WOUNDS" : "SUSTAINED HITS 2";
+            const ms = new Set(u.models);
+            const eff = { ops: [{ k: "atk.abil", scope: "melee", abil: ab, cond: { fn: (g2, att, model, tgt, w) => ms.has(model) && /fidelity/i.test(w && w.name || "") } }], target: u, player: u.owner, stratagem: a.name + " (" + pick + ")", undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${pick} activa: Fidelity tiene [${ab}] en esta fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the end of your fight phase, if this unit is not battle-shocked, you can use this ability\. if you do, roll one d6: on a 1, this unit is battle-shocked\. select one visible enemy monster\/vehicle unit \(excluding titanic units\) within 18" of this unit\. that enemy unit is ensnared until the start of your next turn: while a unit is ensnared, that unit has -2" m and cannot be pinned\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          game.on("endOfFight", async (g) => {
+            if (g.active !== u.owner || u.battleShocked || u.location !== "battlefield" || !U.alive(u).length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Tirar D6: con 1 la unidad queda en battle-shock; elegir una unidad enemiga MONSTER/VEHICLE visible a 18" que queda ensnared (-2" M) hasta el inicio de tu pr\xF3ximo turno' }, () => true)) return;
+            const r = g.dice.d6();
+            await g.notify(`${a.name}: D6 = ${r}${r === 1 ? " \u2192 " + u.name + " queda en battle-shock" : ""}.`, u.owner);
+            if (r === 1) {
+              u.battleShocked = true;
+              await g.trigger("battleShockFailed", u);
+            }
+            const cands = g.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && (U.unitKeywords(e).has("MONSTER") || U.unitKeywords(e).has("VEHICLE")) && !U.unitKeywords(e).has("TITANIC") && g.unitDist(u, e) <= 18 + 1e-9 && g.visibleToAnyFriendly(e, u.owner));
+            if (!cands.length) return;
+            const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
+            const t = cands.includes(c) ? c : cands[0];
+            t.flags.ensnared = true;
+            const eff = { ops: [{ k: "unit.stat", stat: "M", n: -2 }], target: t, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${t.name} queda ensnared (-2" M, no puede quedar pinned) hasta el inicio de tu pr\xF3ximo turno.`, u.owner);
+            let done = false;
+            game.on("startOfTurn", async (g2, who) => {
+              if (done || who !== u.owner) return;
+              done = true;
+              t.flags.ensnared = false;
+              for (const f of eff.undo.splice(0).reverse()) f();
+              g2.activeEffects = (g2.activeEffects || []).filter((x) => x !== eff);
+            });
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

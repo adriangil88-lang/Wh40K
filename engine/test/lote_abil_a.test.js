@@ -489,3 +489,12 @@ for(const [n,ab] of [['GHAZGHKULL THRAKA','Prophet'],['MEK','Clever']]){const u=
 const gh=mk('GHAZGHKULL THRAKA',0),bz=mk('BOYZ',0);const g=new Game({units:[gh,bz],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};gh.location=bz.location='battlefield';gh.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});bz.models.forEach(m=>{m.x=14;m.y=10;m.onBattlefield=true;});UA.install(g);await g.trigger('startOfTurn',0);
 if(!(g.activeEffects||[]).some(e=>e.target===bz&&e.stratagem.startsWith('Prophet')))throw new Error('abil_bm aura no aplicada a Boyz');
 console.log('abil_bm ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bn: Martial Warrior (Aun'Shi) y Elemental Ensnarement (Stonesinger)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const au=mk('AUN’SHI',0);const g=new Game({units:[au],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='chooseAbilityOption'?'Forceful Strike':d();au.location='battlefield';au.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Martial')))throw new Error('abil_bn Martial no instalada');
+g.active=0;g.phase='fight';await g.trigger('unitSelectedToFight',au);if(!(g.activeEffects||[]).some(e=>/Forceful Strike/.test(e.stratagem)&&e.ops[0].abil==='DEVASTATING WOUNDS'))throw new Error('abil_bn sin efecto');
+const st=mk('STONESINGER',0),tk=mk('LAND RAIDER',1);const g2=new Game({units:[st,tk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();st.location=tk.location='battlefield';st.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});tk.models.forEach(m=>{m.x=20;m.y=10;m.onBattlefield=true;});UA.install(g2);
+if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Elemental')))throw new Error('abil_bn Elemental no instalada');
+console.log('abil_bn ok');})().catch(e=>{console.error(e);process.exit(1)});

@@ -360,3 +360,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Clever Know-wotz (Mek): al inicio o final de su movimiento, un modelo VEHICLE ORKS (no AIRCRAFT/TITANIC) a 3" recupera D3 heridas y sus ataques tienen +1 a impactar hasta el inicio de tu próxima fase de Movimiento.
 - Decisión de ambigüedad: Prophet se aplica también a la propia unidad de Ghazghkull ("friendly ORKS unit within 6" of this unit" incluye a la propia).
 - Test abil_bm: instalación y aura sobre una unidad de Boyz; Clever Know-wotz solo se comprueba su instalación. Suite completa sin fallos.
+
+## Lote BN
+- Martial Warrior (Aun'Shi): al ser seleccionado para luchar elige Direct Grace [PRECISION], Forceful Strike [DEVASTATING WOUNDS] o Whirling Stance [SUSTAINED HITS 2] para Fidelity durante esa fase (popup chooseAbilityOption).
+- Elemental Ensnarement (Stonesinger): al final de tu fase de Combate, si no está en battle-shock, D6 (1 = battle-shock); elige una unidad enemiga MONSTER/VEHICLE no TITANIC visible a 18" que queda ensnared (-2" M) hasta el inicio de tu próximo turno. Lectura literal del texto: la selección ocurre tanto con 1 como con otro resultado (el texto no condiciona la segunda viñeta). "No puede quedar pinned": solo flag u.flags.ensnared; el motor no tiene estado pinned genérico.
+- Pendiente: Adaptive Instincts (la opción "cuando una unidad enemiga ataca" requiere elegir por ataque) y Drakolithe (fichas por equipo).
+- Test abil_bn: Martial Warrior comprueba el efecto elegido; Elemental Ensnarement solo su instalación. Suite completa sin fallos.
