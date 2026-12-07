@@ -321,6 +321,15 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: ${u.name} recupera ${t.wounds - before} herida(s) (${killed ? '2D3, destruyó un modelo enemigo' : 'D3'} = ${n}).`, u.owner); });
     return true;
   }
+  if (/^when this unit ends a charge move, each enemy monster\/vehicle unit engaged with this unit makes a battle-shock roll: with -1 to that battle-shock roll\. or: with -2 to that battle-shock roll if this unit has 13\+ models\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Mobbed (Beast Snagga Boyz)
+    game.on('chargeMoveEnded', async (g, cu) => { if (cu !== u || !U.alive(u).length) return;
+      const sub = U.alive(u).length >= 13 ? 2 : 1;
+      for (const e of g.engagedWith(u).filter(x => U.unitHas(x, 'MONSTER') || U.unitHas(x, 'VEHICLE'))) {
+        await g.notify(`${a.name}: ${e.name} (MONSTER/VEHICLE en contacto con ${u.name}) hace una tirada de battle-shock con -${sub} (${U.alive(u).length} modelos).`, u.owner);
+        const r = U.battleShockRoll(e, g.dice, -sub); if (!r.success) await g.trigger('battleShockFailed', e);
+        await g.notify(`${a.name}: ${e.name} → ${r.roll} ${r.success ? 'superado' : 'fallado: queda en battle-shock'}.`, e.owner); } });
+    return true;
+  }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bolter Discipline (Intercessor Squad)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

@@ -284,3 +284,11 @@ await g.trigger('unitSelectedToFight',ti,0);assert((g.activeEffects||[]).some(e=
 g.curAttacker=ti;await g.trigger('modelDestroyed',en.models[0]);await g.trigger('afterFight',ti);
 assert(m.wounds>w0+1,'abil_am cura 2D3 '+w0+'→'+m.wounds);
 console.log('abil_am ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_an: Mobbed (Beast Snagga Boyz) — battle-shock -1/-2 a MONSTER/VEHICLE en contacto
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const bs=R.makeUnit(db,'BEAST SNAGGA BOYZ',{owner:0}),ra=R.makeUnit(db,'RHINO',{owner:1}),inf=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[bs,ra,inf],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+bs.location=ra.location=inf.location='battlefield';bs.models.forEach((m,i)=>{m.x=10+i*0.1;m.y=10;m.onBattlefield=true;});ra.models.forEach((m,i)=>{m.x=11;m.y=10;m.onBattlefield=true;});inf.models.forEach((m,i)=>{m.x=11;m.y=11+i;m.onBattlefield=true;});UA.install(g);
+g.engagedWith=()=>[ra,inf];await g.trigger('chargeMoveEnded',bs,0);
+assert(msgs.some(t=>/Mobbed.*Rhino|Mobbed.*RHINO/i.test(t)),'abil_an RHINO tira');assert(!msgs.some(t=>/Mobbed.*INTERCESSOR/i.test(t)),'abil_an infantería no tira');
+console.log('abil_an ok');})().catch(e=>{console.error(e);process.exit(1)});

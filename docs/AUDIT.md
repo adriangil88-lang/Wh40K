@@ -231,3 +231,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AM — Righteous Fury (Captain Titus)
 - Popup opcional al ser seleccionado para luchar: +1 S en melé hasta fin de fase; al terminar de luchar cura D3 heridas, o 2D3 si el modelo destruyó un modelo enemigo esa fase (se detecta con `modelDestroyed` + `curAttacker`).
 - La herida curada se aplica al primer modelo herido de la unidad (Titus es un solo modelo). Test abil_am con destrucción simulada.
+
+## Lote AN — Mobbed (Beast Snagga Boyz)
+- Al terminar un movimiento de carga, cada unidad enemiga MONSTER/VEHICLE en contacto hace una tirada de battle-shock con -1 (-2 si la unidad tiene 13+ modelos). Automático, anunciado por popup; si falla se dispara `battleShockFailed`.
+- Test abil_an: solo tira el Rhino, no la infantería (el engagedWith del test es simulado).
