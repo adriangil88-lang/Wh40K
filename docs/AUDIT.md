@@ -521,3 +521,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Teleportation Matrix (Sentry Pylon): el handler existente solo aceptaba 9" (Sentry Pylon dice 8"); ahora la distancia se lee del texto y se guarda en ingressAway. Corrige un fallo de exactitud (la habilidad no se instalaba para Sentry Pylon).
 - Aggressive Leader-beast (Tyranid Prime with Lash Whip): surge move D6" tras ser destruido un modelo por disparos del rival (misma mecánica que Glory of Ultramar, sin límite por batalla).
 - Test abil_cs (Matrix con dist 8; Aggressive Leader-beast solo instalación).
+
+## Lote CT (habilidades 'timing')
+- Found 'Em! (Kommandos): en tu fase de movimiento, una unidad enemiga a 12" tiene +3" de rango de detección hasta fin de turno (op unit.detection); ficha Kommando Grot modelada como un uso por batalla de la unidad.
+- Test abil_ct; suite limpia.
+- Pendientes detectados: Nova Shielding (necesita evento «objetivo de un ataque a distancia»), Idol of Belligerence (necesita saber en qué transporte estaba la unidad al desembarcar), Reign of Confusion (necesita gancho de coste de estratagema).

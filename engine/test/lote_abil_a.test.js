@@ -773,3 +773,10 @@ const g=new Game({units:[sp,tp],scenario:{areas:[],objectives:[],board:{w:60,h:4
 for(const ab of ['Teleportation Matrix','Aggressive Leader'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_cs no instalada '+ab);
 g.active=1;await g.trigger('endOfTurn',1);if(sp.location!=='reserves'||!sp.flags.ingressAway||sp.flags.ingressAway.dist!==8)throw new Error('abil_cs Matrix 8"');
 console.log('abil_cs ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ct: Found 'Em!
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const k=R.makeUnit(db,list.filter(x=>x.name==='KOMMANDOS').find(x=>(x.rules.abilities||[]).some(a=>/^Found/.test(a.name))),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[k,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(kk,p,pl,d)=>kk==='useUnitAbility'?true:d();[k,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*5;m.y=10;m.onBattlefield=true;});});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Found')))throw new Error('abil_ct no instalada');
+g.active=0;await g.trigger('startOfMovement',0);if(!(g.activeEffects||[]).some(e=>e.stratagem.startsWith('Found')&&e.target===t))throw new Error('abil_ct sin efecto');
+console.log('abil_ct ok');})().catch(e=>{console.error(e);process.exit(1)});

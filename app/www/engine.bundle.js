@@ -3916,6 +3916,24 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your movement phase, you can select one enemy unit within 12" of this unit\. that unit has \+3" detection range until the end of the turn\. place one kommando grot token next to that enemy unit to remind you\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const G9 = require_geom();
+          let used = false;
+          game.on("startOfMovement", async (g, who) => {
+            if (used || g.active !== u.owner || who !== void 0 && who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
+            const foes = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && g.unitDist(u, e) <= 12 + 1e-9);
+            if (!foes.length) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Una unidad enemiga a 12" tiene +3" de rango de detecci\xF3n hasta el final del turno (ficha Kommando Grot, un solo uso por ficha)' }, () => true)) return;
+            used = true;
+            const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const eff = { ops: [{ k: "unit.detection", n: 3 }], target: t, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${t.name} tiene +3" de rango de detecci\xF3n hasta el final del turno.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
