@@ -1896,3 +1896,31 @@ g2.visibleToAnyFriendly=()=>true; g2.active=1; g2.phase='charge'; await g2.trigg
 const e=(g2.activeEffects||[]).find(x=>x.target===foe&&x.stratagem==='Neocapacitor Shields'); if(!e) throw new Error('abil_gw Neocapacitor sin efecto');
 if((g2.activeEffects||[]).some(x=>x.target===veh&&x.stratagem==='Neocapacitor Shields')) throw new Error('abil_gw afectó a un VEHICLE');
 console.log('abil_gw ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gx: Duality Shield (Aun'va): una vez por batalla, invulnerable 2+ al ser objetivo de un ataque
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const au=mk(0,'AUN’VA',10,10), en=mk(1,'INTERCESSOR SQUAD',20,10);
+const g=new Game({units:[au,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); let asks=0; g.askFn=async(k,p,pl,d)=>{ if(k==='useUnitAbility'&&pl.ability==='Duality Shield') asks++; return d(); }; UA.install(g);
+g.phase='shooting'; g.active=1; const ent=[{model:en.models[0],weapon:{name:'x'},targets:[{unit:au}]}];
+const inv0=U.alive(au)[0].prof.inv||U.alive(au)[0].inv;
+await g.trigger('targetsSelected',en,[au],{kind:'ranged'},ent);
+const eff=(g.activeEffects||[]).find(x=>x.target===au&&x.stratagem==='Duality Shield'); if(!eff||asks!==1) throw new Error('abil_gx no se activó '+asks);
+if(!eff.ops.some(o=>o.k==='unit.inv'&&o.x===2)) throw new Error('abil_gx sin invulnerable 2+');
+await g.trigger('targetsSelected',en,[au],{kind:'ranged'},ent); if(asks!==1) throw new Error('abil_gx se ofreció dos veces por batalla');
+console.log('abil_gx ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gy: Aerial Disengagement (Remora) y Jet Pack Insertion (Orca)
+(async()=>{ try{
+const R=require('../roster'),{Game,U}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const mk=(o,n,x,y)=>{const u=R.makeUnit(db,n,{owner:o});u.location='battlefield';U.alive(u).forEach((m,i)=>{m.x=x+(i%5)*1.3;m.y=y+Math.floor(i/5)*1.3;m.onBattlefield=true;});return u;};
+const run=async(dist,type)=>{ const rm=mk(0,'REMORA STEALTH DRONES',10,10), en=mk(1,'INTERCESSOR SQUAD',10+dist,10);
+  const g=new Game({units:[rm,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); g.askFn=async(k,p,pl,d)=>d(); UA.install(g);
+  const calls=[]; g.runMove=async(u,p,t,sp)=>{calls.push([u===rm,t,sp.maxFor()]);}; g.phase='movement'; g.active=1; await g.trigger('unitMoved',en,type); return calls; };
+let c=await run(6,'advance'); if(!(c.length===1&&c[0][0]&&c[0][1]==='normal'&&c[0][2]===6)) throw new Error('abil_gy Remora '+JSON.stringify(c));
+c=await run(15,'normal'); if(c.length) throw new Error('abil_gy Remora a >8"');
+c=await run(6,'surge'); if(c.length) throw new Error('abil_gy Remora con tipo no válido');
+const orca=R.makeUnit(db,'ORCA DROPSHIP',{owner:0}); const rep=(()=>{const g=new Game({units:[orca],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]}); UA.install(g); return JSON.stringify((g.unitAbilReport||{}).skipped||[]);})();
+if(/Jet Pack Insertion/.test(rep)) throw new Error('abil_gy Jet Pack no instalada');
+console.log('abil_gy ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

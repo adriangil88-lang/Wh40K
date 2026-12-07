@@ -945,3 +945,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Hunta Rig · Tramplasquig Charge: Crushing Impact −1PC al apuntar a la unidad (strat.js, patrón «when you target this unit with the X stratagem, that use is -1 CP»).
 - Lifta Wagon · Da Bigger Dey Are, Da Better Dey Drop: Deadly Demise a 3+ si el modelo MONSTER/VEHICLE cae por la Lifta-droppa en tu fase de Disparo (phase_misc ddThr, flag ddLifta).
 - The Twin Lance · Neocapacitor Shields: al inicio de la fase de Carga rival, popup para elegir unidad enemiga visible a 12" (no MONSTER/VEHICLE): test de Battle-shock y −1 a cargas hasta el final del turno. Test abil_gw (visibilidad simulada).
+
+## Lote GM — 'timing'
+- Aun'va · Duality Shield: una vez por batalla, al ser objetivo de un ataque (disparo vía targetsSelected, o combate al ser seleccionado para luchar una unidad enemiga enganchada) popup; si se acepta, invulnerable 2+ hasta el final de la fase. Test abil_gx (disparo). Límite: en combate se ofrece al seleccionar la unidad enemiga para luchar, no ataque a ataque; cargas/Overwatch cubiertas sólo por el disparo.
+- Remora Stealth Drones · Aerial Disengagement: en el Movimiento rival, cuando una unidad enemiga termina un movimiento normal/advance/fall back a ≤8" y la unidad no está enganchada, popup para hacer un movimiento normal de hasta 6". Test abil_gy (runMove simulado).
+- Orca Dropship · Jet Pack Insertion: ya estaba implementada; el regex no admitía el texto sin corchetes. Ahora se instala.
