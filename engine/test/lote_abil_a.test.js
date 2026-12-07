@@ -1824,3 +1824,27 @@ if(!g.identifiedTerrain||g.identifiedTerrain.areas[0]!==area) throw new Error('a
 if(!T.visible(lt.models[0],en.models[0],g.env())) throw new Error('abil_gr tras identificar debería ser visible (+3")');
 g.turn=2; if(T.visible(lt.models[0],en.models[0],g.env())) throw new Error('abil_gr la identificación no caduca al final del turno');
 console.log('abil_gr ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gs: Regimental Attachés · Artillery Commander (+Sustained Hits 1 a armas BLAST de ARTILLERY AM contra la unidad elegida)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),E=require('../effects'),{Game}=require('../index');const db=R.loadDB();
+const at=R.makeUnit(db,'REGIMENTAL ATTACHÉS',{owner:0}), bs=R.makeUnit(db,'BASILISK',{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1}), oth=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[at,bs,en,oth],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield');
+at.models.forEach((m,i)=>{m.x=10;m.y=20+i;}); bs.models.forEach(m=>{m.x=8;m.y=30;}); en.models.forEach((m,i)=>{m.x=25;m.y=20+i*0.4;}); oth.models.forEach((m,i)=>{m.x=50;m.y=20+i*0.4;}); UA.install(g);
+g.phase='shooting'; g.active=0; g.turn=1; const n0=(g.activeEffects||[]).length; await g.trigger('startOfShooting',0);
+const e=(g.activeEffects||[]).slice(n0).find(x=>x.target===bs); if(!e) throw new Error('abil_gs sin efecto en el Basilisk');
+const c=e.ops[0].cond, bl={name:'Earthshaker',abilities:['BLAST']}, nb={name:'Bolter',abilities:[]};
+if(!E.condOk(g,c,en,bs.models[0],bl,bs)) throw new Error('abil_gs no aplica a BLAST contra el objetivo elegido');
+if(E.condOk(g,c,oth,bs.models[0],bl,bs)) throw new Error('abil_gs aplica a otro objetivo');
+if(E.condOk(g,c,en,bs.models[0],nb,bs)) throw new Error('abil_gs aplica a arma no BLAST');
+console.log('abil_gs ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gt: R'varna Battlesuit · Nova Shielding (una vez por batalla: −1 a herir si F > R)
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const rv=R.makeUnit(db,'R’VARNA BATTLESUIT',{owner:0}), en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[rv,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{},ask:async(k,p,pl,x)=>x()}); g.units.forEach(x=>x.location='battlefield'); UA.install(g);
+g.phase='shooting'; g.active=1; const n0=(g.activeEffects||[]).length; await g.trigger('targetsSelected',en,[rv],{kind:'normal'},[]);
+const e=(g.activeEffects||[]).slice(n0).find(x=>x.target===rv&&x.ops[0].k==='def.mod'&&x.ops[0].cond==='S>T'&&x.ops[0].n===-1); if(!e) throw new Error('abil_gt sin efecto');
+const n1=(g.activeEffects||[]).length; await g.trigger('targetsSelected',en,[rv],{kind:'normal'},[]); if((g.activeEffects||[]).length!==n1) throw new Error('abil_gt se usó dos veces en la batalla');
+console.log('abil_gt ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();

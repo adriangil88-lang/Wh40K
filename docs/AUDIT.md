@@ -927,3 +927,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote GH — 'timing' (cambio de motor)
 - Lieutenant with Combi-weapon · Priority Target Identified: en tu fase de Mando eliges (popup) un elemento de terreno visible (algún vértice/centroide sin bloqueo de LOS); queda identificado hasta fin de turno (game.identifiedTerrain). Motor: game.env().turnInfo.identified + terrain.idBonus → +3" de rango de detección a unidades enemigas del identificador dentro del área. Test abil_gr (visibilidad real de infantería oculta a 16,8" antes/después/al caducar). Nota: «terrain feature» se modela como área de terreno del escenario.
 - Nota de test: lote_abil_a.test.js reemplaza T.unitVisible globalmente en la línea ~742; los tests posteriores usan T.visible.
+
+## Lote GI — 'timing'
+- Regimental Attachés · Artillery Commander: al inicio de tu fase de disparo (popup) eliges unidad enemiga a 30" y visible para el modelo Master of Ordnance, no elegida antes esta fase; las armas BLAST de unidades ASTRA MILITARUM ARTILLERY amigas tienen [SUSTAINED HITS 1] contra ella hasta fin de fase. Test abil_gs (condición del efecto; el test usa el T.unitVisible falso de la línea ~742, así que la visibilidad real no se cubre aquí).
+- R'varna Battlesuit · Nova Shielding: una vez por batalla (popup) al ser objetivo de un ataque a distancia: hasta fin de fase, −1 a herir si F > R (cond S>T existente). Test abil_gt.
