@@ -606,3 +606,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - armyrules.js (Bondsman de Imperial Knights): añadido Mentor (KNIGHT PRECEPTOR): el ARMIGER afectado repite la tirada de herir contra la presa (`quarry`) del Preceptor.
 - Aclaración: las habilidades «(Bondsman)» de cada ficha figuran como «unparsed» en el barrido de unitabil.js porque se resuelven en armyrules.js (tabla BD: Acheron, Atrapos, Castigator, Lancer, Crusader, Defender, Errant, Gallant, Paladin, Warden, Magaera, Styrix y ahora Preceptor). No son un fallo.
 - Test abil_dj: DÉBIL (solo comprueba la presencia de la entrada en el código); falta test de combate con selección de Bondsman.
+
+## Lote DK (habilidades 'unparsed')
+- unitabil.js: Daemonforge (tras Dark Pact, repetir herir 1 hasta fin de fase; efecto real comprobado) y Dark Ascension (Helbrute: unidad HERETIC ASTARTES a 6° que hace Dark Pact gana ambas habilidades del pacto).
+- armyrules.js: Dark Pact con `darkPactBothAll` concede las dos habilidades a TODAS las armas (antes «Ruination's Bounty» solo a distancia; ese caso sigue siendo solo a distancia).
+- Test abil_dk (efectos reales vía evento darkPactMade). Limitación: sin test de la tirada completa del Dark Pact en la fase de disparo.

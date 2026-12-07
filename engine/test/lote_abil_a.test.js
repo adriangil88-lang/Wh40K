@@ -920,3 +920,11 @@ console.log('abil_di ok');})().catch(e=>{console.error(e);process.exit(1)});
 // abil_dj: Mentor (Bondsman) del Preceptor: entrada en la tabla de Bondsman con condición de presa
 (async()=>{const src=require('fs').readFileSync(__dirname+'/../armyrules.js','utf8');if(!/'KNIGHT PRECEPTOR': \{ name: 'Mentor'/.test(src)||!/x\.quarry === tgt/.test(src))throw new Error('abil_dj sin Mentor');
 console.log('abil_dj ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dk: Daemonforge (re-tirar herir 1 tras Dark Pact) y Dark Ascension (ambas habilidades del pacto), con efecto real al dispararse darkPactMade
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const df=R.makeUnit(db,find('DEFILER',/Daemonforge/),{owner:0}),hb=R.makeUnit(db,find('HELBRUTE',/Dark Ascension/),{owner:0}),near=R.makeUnit(db,list.find(x=>x.name==='CHAOS SPACE MARINES'||x.name==='LEGIONARIES'||(x.faction_keywords||[]).includes('Heretic Astartes')&&x.name!=='DEFILER'&&x.name!=='HELBRUTE'),{owner:0});
+const us=[df,hb,near];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});let msgs=[];g.notify=async(m)=>{msgs.push(m);};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);
+await g.trigger('darkPactMade',df);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Daemonforge'&&e.target===df&&e.ops.some(o=>o.k==='atk.rr'&&o.what==='wound'&&o.v===1)))throw new Error('abil_dk Daemonforge sin efecto');
+near.flags.pactMade='1:shooting';await g.trigger('darkPactMade',near);if(near.flags.darkPactBoth!=='1:shooting'||near.flags.darkPactBothAll!=='1:shooting')throw new Error('abil_dk Dark Ascension sin flag');
+console.log('abil_dk ok');})().catch(e=>{console.error(e);process.exit(1)});
