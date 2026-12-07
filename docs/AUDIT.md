@@ -348,3 +348,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Inner Circle (Deathwing Knights): ataques contra la unidad -1 D (def.dmg). La exclusión del ardid Tactical Dreadnought Fortitude solo deja la marca u.flags.noTacDreadFortitude; ese ardid no existe en strat.js, así que no se aplica nada más.
 - Corrección de patrón: cond.kw de condOk debe ser un array.
 - Test abil_bk: instalación y ops; no simula combates. Suite completa sin fallos.
+
+## Lote BL
+- Stand Vigil (Sentinel Guard Sodality): [Lethal Hits: non-Monster/Vehicle] si la unidad o el objetivo están en rango de un objetivo (cond objEither + notKw).
+- Indomitor Doctrines (Indomitor Kill Team): ataques a distancia contra la unidad elegible más cercana +1 S; cuerpo a cuerpo +1 S si cargó este turno.
+- Fortis Doctrines (Fortis Kill Team): +1 al impacto contra unidades por debajo de su fuerza inicial; +1 a herir además si están a la mitad o menos.
+- Test abil_bl: instalación y creación del efecto; no simula combates. Suite completa sin fallos.

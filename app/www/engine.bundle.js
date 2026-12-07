@@ -2810,6 +2810,27 @@ ${rows.join("\n")}`, player);
           u.flags.noTacDreadFortitude = true;
           return true;
         }
+        if (/^this unit's attacks have \[lethal hits: non-monster\/vehicle\] if any of the following apply: this unit is within range of an objective\. the target of those attacks is within range of an objective\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/’/g, "'").trim())) {
+          const eff = { ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { objEither: true, notKw: ["MONSTER", "VEHICLE"] } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^this unit's ranged attacks that target the closest eligible enemy unit, have \+1 s\. if this unit made a charge move this turn, this unit's melee attacks have \+1 s\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/’/g, "'").trim())) {
+          const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { closest: 9999 } }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, cond: { charged: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
+        if (/^this unit's attacks that target a unit: below starting strength, have \+1 to hit rolls\. or: at or below half-strength have \+1 to hit rolls and wound rolls\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/’/g, "'").trim())) {
+          const eff = { ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { start: true } }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (g, att, m2, t) => {
+            const s2 = U.strengthState(t);
+            return !!(s2.atHalf || s2.belowHalf);
+          } } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+          (game.activeEffects ||= []).push(eff);
+          E2.applyOps(game, eff);
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

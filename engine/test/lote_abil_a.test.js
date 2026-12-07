@@ -478,3 +478,7 @@ for(const [n,ab] of [['DEATHWATCH TERMINATOR SQUAD','Terminatus'],['AQUILON TERM
 if(ab==='Reap'&&!(g.activeEffects||[]).some(e=>e.ops.some(o=>o.k==='atk.rr'&&Array.isArray(o.cond.kw))))throw new Error('abil_bk reap cond');
 if(ab==='Inner Circle'&&!(g.activeEffects||[]).some(e=>e.ops.some(o=>o.k==='def.dmg'&&o.n===-1)))throw new Error('abil_bk sin def.dmg');}
 console.log('abil_bk ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bl: Stand Vigil / Indomitor / Fortis Doctrines
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+for(const [n,ab] of [['SENTINEL GUARD SODALITY','Stand Vigil'],['INDOMITOR KILL TEAM','Indomitor'],['FORTIS KILL TEAM','Fortis']]){const u=R.makeUnit(db,list.find(x=>x.name===n),{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_bl no instalada '+n);if(!(g.activeEffects||[]).some(e=>e.stratagem.startsWith(ab)))throw new Error('abil_bl sin efecto '+n);}
+console.log('abil_bl ok');})().catch(e=>{console.error(e);process.exit(1)});
