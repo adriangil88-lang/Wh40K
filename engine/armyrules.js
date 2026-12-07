@@ -483,19 +483,19 @@ function install(game) {
       function loneOk(m, e) { const lone = U.unitHas(e, 'LONE OPERATIVE') && !e.attached; return !(lone && !near(m, e, 12)); }
       async function pickT(opts, why) { if (!opts.length) return null; if (opts.length === 1) return opts[0]; const t = await game.ask('selectRitualTarget', p, { options: opts, reason: why }, () => opts[0]); return opts.includes(t) ? t : opts[0]; }
       game.on('startOfShooting', async (g, who) => { if (who !== p) return;
-        const done = new Set(), used = new Set();
+        const done = new Set(), used = new Set(), cnt = new Map();
         for (;;) {
           const cs = casters().filter(m => !done.has(m.id)), rs = Object.keys(RIT).filter(r => !used.has(r) && cs.some(m => RIT[r].ok(m))); if (!cs.length || !rs.length) break;
           const m = await game.ask('selectRitualCaster', p, { options: cs, rituals: rs, reason: 'Cabal of Sorcerers' }, () => null); if (!m || !cs.includes(m)) break;
           const okR = rs.filter(r => RIT[r].ok(m)); const r = await game.ask('selectRitual', p, { model: m, options: okR.concat(['(ninguno)']), reason: 'Cabal of Sorcerers' }, () => '(ninguno)'); if (!okR.includes(r)) break;
-          done.add(m.id); used.add(r);
+          { const mx = (m.unit && m.unit.flags && m.unit.flags.ritualMax) || 1, c1 = (cnt.get(m.id) || 0) + 1; cnt.set(m.id, c1); if (c1 >= mx) done.add(m.id); } used.add(r);
           let dice = game.dice.rollN(2), ch = false;
           if (await game.ask('channelWarp', p, { model: m, ritual: r, rolls: dice.slice(), warpCharge: RIT[r].wc }, () => false)) { ch = true; dice = dice.concat(game.dice.d6()); }
           const dup = new Set(dice).size < dice.length;
           await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(', ')}${ch ? ' (Channel the Warp)' : ''}.`, p);
           if (ch && dup) { const n = game.dice.expr('D3'); await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p); A2.mortalWounds(game.ctx(), m.unit, n); await game.flushDestroyed(); }
           if (m.destroyed) { await game.notify(`${r}: el modelo ha sido destruido; el Ritual no se manifiesta.`, p); continue; }
-          const total = dice.reduce((a, b) => a + b, 0) + Math.max((game.psyTestBonusFns || []).some(f => f(m, ch)) ? 1 : 0, Math.min(2, m.snareBonus || 0));   // Immaterial Flare: +1 no acumulable con otros modificadores   // Spirit Snare: +1 (máx. +2) al resultado del test psíquico
+          const total = dice.reduce((a, b) => a + b, 0) + ((m.unit && m.unit.flags && m.unit.flags.ritualBonus) || 0) + Math.max((game.psyTestBonusFns || []).some(f => f(m, ch)) ? 1 : 0, Math.min(2, m.snareBonus || 0));   // Immaterial Flare: +1 no acumulable con otros modificadores   // Spirit Snare: +1 (máx. +2) al resultado del test psíquico
           if (total >= RIT[r].wc) { await game.notify(`${r}: resultado ${total} ≥ ${RIT[r].wc}: ¡se manifiesta!`, p); await RIT[r].run(m, total); await game.trigger('ritualManifested', m, r, p); } else await game.notify(`${r}: resultado ${total} < ${RIT[r].wc}: falla.`, p);
         } });
     }

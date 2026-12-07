@@ -1598,3 +1598,12 @@ console.log('abil_fv ok');})().catch(e=>{console.error(e);process.exit(1)});
 const mk=eq=>{const u=R.makeUnit(db,'TIDEWALL SHIELDLINE',{owner:0});if(eq)u.flags.defencePlatform=true;const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);return u;};
 const a=mk(false),b=mk(true);if(a.models[0].prof.W!==10)throw new Error('abil_fw sin plataforma W='+a.models[0].prof.W);if(b.models[0].prof.W!==15||b.models[0].wounds!==15)throw new Error('abil_fw con plataforma W='+b.models[0].prof.W+'/'+b.models[0].wounds);
 console.log('abil_fw ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fx: Arch-Sorcerer (+1 Ritual), Lord of the Planet of the Sorcerers (2 Rituales, +2), Airborne Predator (+1 impactar a FLY)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),U=require('../unit'),db=R.loadDB();
+const ah=R.makeUnit(db,'AHRIMAN',{owner:0}),mg=R.makeUnit(db,'MAGNUS THE RED',{owner:0}),hc=R.makeUnit(db,'HIVE CRONE',{owner:0}),fl=R.makeUnit(db,'CRIMSON HUNTER',{owner:1}),gr=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[ah,mg,hc,fl,gr],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()});
+g.units.forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=5+i*5;m.y=10+j*1.2;m.onBattlefield=true;});});UA.install(g);
+if(ah.flags.ritualBonus!==1)throw new Error('abil_fx Arch-Sorcerer '+ah.flags.ritualBonus);if(mg.flags.ritualMax!==2||mg.flags.ritualBonus!==2)throw new Error('abil_fx Magnus');
+const ef=g.activeEffects.find(e=>e.target===hc&&e.stratagem==='Airborne Predator');if(!ef)throw new Error('abil_fx sin efecto Airborne');const c=ef.ops[0].cond;
+if(!U.unitKeywords(fl).has('FLY'))console.log('abil_fx nota: Crimson Hunter sin keyword FLY');else if(!E.condOk(g,c,fl,hc.models[0],null,hc))throw new Error('abil_fx no aplica a FLY');if(E.condOk(g,c,gr,hc.models[0],null,hc))throw new Error('abil_fx aplica a no FLY');
+console.log('abil_fx ok');})().catch(e=>{console.error(e);process.exit(1)});

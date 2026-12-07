@@ -851,3 +851,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Tidewall Defence Platform (Tidewall Shieldline): si la unidad está equipada (flags.defencePlatform o «equipped» de la hoja) sus Wounds pasan a 15. Test abil_fw. Limitación: aún no hay interfaz de selección de equipo para activar el flag (queda en el pendiente «setup.js attach UI»).
 - Designer's Note de Armorium Cherub y Squig Mine: fichas físicas; registradas (el uso único lo controla la propia habilidad). Big Gunz (Grot Crew) sigue en 'timing'.
 - Pendiente: Tectonic Fragdrill / Consecrated Ground (estar encima de las secciones de suelo de fortificaciones: el motor no modela suelos), Droneport (el arma del drone defender dispara a todos los objetivos elegibles).
+
+## Lote FP
+- Arch-Sorcerer of Tzeentch (Ahriman): +1 al resultado del test psíquico de sus Rituales (flags.ritualBonus). Lord of the Planet of the Sorcerers (Magnus): hasta 2 Rituales por turno y +2 al resultado (flags.ritualMax=2). armyrules.js (Cabal of Sorcerers) cuenta intentos por modelo y suma el bono. Test abil_fx comprueba flags (no la tirada completa del Ritual).
+- Airborne Predator (Hive Crone, Heldrake variante 1): +1 a impactar contra unidades con FLY. Heldrake sigue 'unparsed' por la variante de heridas mortales al sobrevolar.
