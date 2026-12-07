@@ -785,3 +785,9 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - ~102 entradas del barrido (83 nombres de unidad, 122 datasheets) eran el texto de capacidad de transporte, que ya interpreta `roster.parseCapacity` (u.capacity: n + allow) y aplica `canEmbark` (phase_adv.js); solo faltaba registrarlas en unitabil.js. Verificado: las 122 datasheets afectadas obtienen `u.capacity.n > 0`. Test `abil_ez` (Ynnari Raider: lista por nombre; Manta: Strike Team/Hammerhead/Broadside sí, Riptide W14 e Intercessors no).
 - Limitación: los límites de categoría del Manta (máx. 4 vehículos / 8 battlesuits dentro de la capacidad total) no se contabilizan por separado; solo el filtro de tipo y Heridas por unidad.
 - Tras este lote 'unparsed' queda en 70 (el resto son fichas de Unaligned/fortificaciones con secciones, Orders, Bondsman-like, Pain tokens, etc.).
+
+## Lote FA
+- Codex Adept (Calgar, Guilliman): las tres doctrinas (assault/devastator/tactical) activas desde el inicio de la batalla para esa unidad (efecto 'battle' + u.flags.doctrines). Test abil_fa.
+- Sentry Programming (Tarantula): registrada; coste 0 PC y repetición resueltos en strat.js (freeRepeatAbil). Test abil_fb.
+- Authority of the Inquisition: registrada; resuelta en canEmbark.
+- 'unparsed' 70 → 66; 'timing' 44. Fallos previos lote58/63/64/69/70 sin cambios.

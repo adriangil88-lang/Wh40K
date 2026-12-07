@@ -1375,3 +1375,23 @@ const chk=(n,t,exp)=>{const cu=mk(n);cu.location='battlefield';cu.models.forEach
 chk('YNNARI WYCHES',rd,true);chk('INTERCESSOR SQUAD',rd,false);
 chk('STRIKE TEAM',mt,true);chk('HAMMERHEAD GUNSHIP',mt,true);chk('BROADSIDE BATTLESUITS',mt,true);chk('RIPTIDE BATTLESUIT',mt,false);chk('INTERCESSOR SQUAD',mt,false);
 console.log('abil_ez ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fa: Codex Adept (Calgar/Guilliman): las tres doctrinas activas para la unidad desde el inicio de la batalla
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+for(const nm of ['MARNEUS CALGAR','ROBOUTE GUILLIMAN']){const u=R.makeUnit(db,nm,{owner:0}),o=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0});
+const g=new Game({units:[u,o],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+g.combatDoctrineOps={assault:[{k:'unit.flag',flag:'tAssault',val:true}],devastator:[{k:'unit.flag',flag:'tDev',val:true}],tactical:[{k:'unit.flag',flag:'tTac',val:true}]};
+[u,o].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=5+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+if(!u.flags.tAssault||!u.flags.tDev||!u.flags.tTac)throw new Error('abil_fa doctrinas no activas '+nm);
+if(['assault','devastator','tactical'].some(d=>!(u.flags.doctrines||[]).includes(d)))throw new Error('abil_fa flags.doctrines '+nm);
+if(o.flags.tAssault||o.flags.tDev)throw new Error('abil_fa otra unidad recibe doctrinas');}
+console.log('abil_fa ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_fb: Sentry Programming (Tarantula): Fire Overwatch por 0 PC; Authority of the Inquisition registrada
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),strat=require('../strat'),db=R.loadDB();
+const tb=R.makeUnit(db,'TARANTULA BATTERY',{owner:0}),oth=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:0}),iq=R.makeUnit(db,'INQUISITOR OSTROMANDEUS',{owner:0});
+const g=new Game({units:[tb,oth,iq],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();
+[tb,oth,iq].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=5+i*8;m.y=10;m.onBattlefield=true;});});UA.install(g);
+g.phase='movement';g.turn=1;g.round=2;g.active=1;const def={name:'FIRE OVERWATCH',cp:1,apply:async()=>true};
+g.players[0].cp=5;await strat.use(g,0,def,oth,{},{});const c1=5-g.players[0].cp;g.players[0].cp=5;await strat.use(g,0,def,tb,{},{});const c2=5-g.players[0].cp;
+if(c1!==1||c2!==0)throw new Error(`abil_fb costes ${c1}/${c2}`);
+if(!g.unitAbilReport.installed.some(x=>/Authority of the Inquisition/.test(x[1])))throw new Error('abil_fb Authority no registrada');
+console.log('abil_fb ok');})().catch(e=>{console.error(e);process.exit(1)});
