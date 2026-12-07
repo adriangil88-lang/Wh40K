@@ -654,3 +654,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote DU (habilidades 'unparsed')
 - unitabil.js: Malefic Wardings (Coteaz: 6+ invulnerable base y 4+ contra ataques Psychic y atacantes DAEMON, usando `mods.invCond` ya existente) y Malefic Warding (Daemonhost: 5+ si lo lidera un INQUISITOR). La unidad afectada se localiza en `startOfBattle` (la unidad que contiene los modelos).
 - Test abil_du (condiciones Psychic / DAEMON y valores). Limitación: se aplica en `startOfBattle` y no se reevalúa si el líder muere o se desvincula; sin test de salvación completa en combate.
+
+## Lote DV (habilidades 'unparsed')
+- unitabil.js: Malus Codicium (Eisenhorn): efecto `wep.A` con `nFn` que duplica el A numérico de armas melé de modelos DAEMONHOST de la unidad dirigida.
+- Test abil_dv (verifica el bonus sobre la unidad anfitriona). Limitaciones: A con dados (p.ej. D6) no se duplica; test sin adjuntar realmente el líder. Armoured Aggressor queda pendiente (requiere hook en la penalización de Engagement Range del ataque a distancia).

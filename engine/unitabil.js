@@ -1164,6 +1164,12 @@ function installEventAbil(game, u, s, a, tn) {
       const x1 = +qd[1], x2 = +qd[2], kw = qd[3].toUpperCase(); game.on('startOfBattle', async () => { const hu = hostUnit(); setInv(hu, x1); setInv(hu, x2, { psy: true }); setInv(hu, x2, { kw }); }); return true; }
     if ((qd = /^while an inquisitor model is leading a unit that includes one or more daemonhost models, models in that unit have a (\d)\+ invulnerable save\.?$/i.exec(TD))) {   // Malefic Warding (Daemonhost)
       const x1 = +qd[1]; game.on('startOfBattle', async () => { const hu = hostUnit(); if (hu.models.some(m => (m.keywords || []).includes('INQUISITOR'))) setInv(hu, x1); }); return true; } }
+  { const TM = tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+    if (/^(?:while this model is leading a unit, )?double the attacks characteristic of melee weapons equipped by daemonhost models in that unit\.?$/i.test(TM)) {   // Malus Codicium (Eisenhorn)
+      const hu = game.units.find(x => x.models && s.models.some(m => x.models.includes(m))) || u;
+      const eff = { ops: [{ k: 'wep.A', scope: 'melee', nFn: (g2, un, model, w) => (model && (model.keywords || []).includes('DAEMONHOST') && /^\d+$/.test(String(w.A))) ? +w.A : 0 }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' };
+      game.on('startOfBattle', async () => { game.activeEffects = game.activeEffects || []; if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff); }); return true; }
+    if (/^each time this model makes a ranged attack, it does not suffer the penalty to the hit roll for being within engagement range of one or more enemy units\.?$/i.test(TM)) { return false; } }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

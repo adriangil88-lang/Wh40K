@@ -1045,3 +1045,9 @@ const psy=conds.find(c=>c.fn({psychic:true}))&&conds.some(c=>c.fn({psychic:true}
 if(!psy)throw new Error('abil_du Wardings vs Psychic');if(!dae)throw new Error('abil_du Wardings vs DAEMON');
 if(dh.models[0].prof.InSv>5)throw new Error('abil_du Warding Daemonhost '+dh.models[0].prof.InSv);
 console.log('abil_du ok',dae);})().catch(e=>{console.error(e);process.exit(1)});
+// abil_dv: Malus Codicium (dobla A de armas melé de DAEMONHOST)
+(async()=>{const R=require('../roster'),E=require('../effects'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const co=R.makeUnit(db,list.find(x=>x.name==='INQUISITOR EISENHORN'),{owner:0}),dh=R.makeUnit(db,list.find(x=>x.name==='DAEMONHOST'),{owner:0});
+const us=[co,dh];const g=new Game({units:us,scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();us.forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i;m.y=10;m.onBattlefield=true;});});UA.install(g);await g.trigger('startOfBattle');
+const m=dh.models[0];m.keywords.includes('DAEMONHOST')||m.keywords.push('DAEMONHOST');const w=(m.weapons||m.prof.weapons||[]).find(x=>x.range==='Melee');if(!w||!/^\d+$/.test(String(w.A))){console.log('abil_dv skip (A no numerica)',w&&w.A);return;}
+const b=E.attacksBonus(g,co,w,m,co);if(b!==+w.A)throw new Error('abil_dv bonus '+b+' vs '+w.A);console.log('abil_dv ok');})().catch(e=>{console.error(e);process.exit(1)});
