@@ -868,3 +868,15 @@ for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))
 if(!us[1].models.every(m=>m.mods&&m.mods.fnpMortal===4&&m.mods.fnpPsy===4))throw new Error('abil_dd Swallow Energy sin FNP');
 await g.trigger('startOfBattle');const bel=us[3];if(!bel.models.every(m=>m.keywords.includes('LONE OPERATIVE')))throw new Error('abil_dd Mechanicus Bodyguard sin Lone Operative');
 console.log('abil_dd ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_de: Revel in Desecration, Glutton for Punishment, Savage Exaltation, Harker's Hellraisers (+ distancia mínima del atacante)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),E=require('../effects'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,re)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>re.test(a.name)));
+const specs=[['DEFILER',/Revel/],['MAULERFIEND',/Glutton/],['MAULERFIEND',/Savage/],['SERGEANT HARKER',/Harker/]];
+const us=specs.map(([n,re])=>R.makeUnit(db,find(n,re),{owner:0})),en=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[...us,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();[...us,en].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*2;m.y=10;m.onBattlefield=true;});});UA.install(g);
+for(const [n,re] of specs)if(!g.unitAbilReport.installed.some(x=>re.test(x[1])))throw new Error('abil_de no instalada '+re);
+// Harker: atacante lejano (30") penaliza, cercano no
+const hk=us[3];const em=en.models[0];const far={...em,x:40,y:10},near={...em,x:hk.models[0].x+3,y:10};
+const mk=(m)=>{const atk={S:4,AP:0,D:1,skill:3,hitMod:0,woundMod:0};E.modifyAttack(g,en,hk,{range:24,name:'x'},atk,false,m);return atk.hitMod;};
+if(mk(far)!==-1)throw new Error('abil_de Harker lejos '+mk(far));if(mk(near)!==0)throw new Error('abil_de Harker cerca '+mk(near));
+console.log('abil_de ok');})().catch(e=>{console.error(e);process.exit(1)});
