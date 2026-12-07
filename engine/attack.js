@@ -49,9 +49,9 @@ function defaultOrder(groups) {
 }
 async function sixChanger(ctx, kind, owner, cands) {   // "change the result of that roll to an unmodified 6" (Altered Reality, Hero Of Lion's Gate…): game.sixChangers = [{id, owner, unit, per:'round'|'battle', kinds, models()}]
   const g = ctx.game; if (!g || !g.sixChangers || !cands.length) return null;
-  for (const ch of g.sixChangers) { if (ch.owner !== owner || !ch.kinds.includes(kind) || !U.alive(ch.unit).length) continue; const key = 'six:' + ch.id + (ch.per === 'round' ? ':' + g.round : ch.per === 'turn' ? ':' + g.turn : ''); if ((g._abilUsed || new Set()).has(key)) continue; if (ch.yp && !(((g.players[owner].res || {}).YP || 0) >= ch.yp)) continue;
+  for (const ch of g.sixChangers) { if (ch.owner !== owner || !ch.kinds.includes(kind) || !U.alive(ch.unit).length) continue; const key = 'six:' + ch.id + (ch.per === 'round' ? ':' + g.round : ch.per === 'turn' ? ':' + g.turn : ''); if (ch.per !== 'none' && (g._abilUsed || new Set()).has(key)) continue; if (ch.yp && !(((g.players[owner].res || {}).YP || 0) >= ch.yp)) continue;
     const ms = ch.models(); const c = cands.find(x => x.model && ms.includes(x.model) && !x.model.destroyed); if (!c) continue;
-    if (!(await ctx.ask('changeRollSix', owner, { kind, roll: c.roll, unit: ch.unit }, () => true))) continue; (g._abilUsed ||= new Set()).add(key); if (ch.yp) g.players[owner].res.YP -= ch.yp;
+    if (!(await ctx.ask('changeRollSix', owner, { kind, roll: c.roll, unit: ch.unit }, () => true))) continue; if (ch.per !== 'none') (g._abilUsed ||= new Set()).add(key); if (ch.yp) g.players[owner].res.YP -= ch.yp;
     if (g.notify) await g.notify(`${ch.name}: cambia una tirada de ${kind === 'hit' ? 'impactar' : kind === 'wound' ? 'herir' : 'salvación'} (${c.roll}) a un 6 sin modificar.`, owner); return c.i; }
   return null; }
 function destroyModel(ctx, m, byAttack) { m.destroyed = true; m.killedByAtk = byAttack ? (ctx.lastAtk || null) : null; const e = { m, byAttack: !!byAttack }; (ctx.destroyedNow ||= []).push(e); if (byAttack && ctx.game && ctx.game.shootDestroyed) ctx.game.shootDestroyed.push(e); }

@@ -4968,6 +4968,8 @@ function installEventAbil(game, u, s, a, tn) {
   if (/^if your army includes a marneus calgar unit, replace this unit's leader ability with the support ability \(this unit can still be attached to the same units\)\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) {   // Captain of the Honour Guard (Cato Sicarius)
     if (game.units.some(x => x.owner === u.owner && x !== u && /^MARNEUS CALGAR$/i.test(x.name))) { u.sheet = Object.assign({}, u.sheet, { role: 'SUPPORT' }); u.flags.supportRole = true; }
     return true; }
+  if (/^after making a hit roll, wound roll or save roll for this model, you can change the result to an unmodified 6\.?$/i.test(tn.replace(/\s+/g, ' ').trim())) {   // Hero of Lion's Gate (Valerian): sin límite por texto fuente
+    (game.sixChangers ||= []).push({ id: u.id + ':' + a.name, name: a.name, owner: u.owner, unit: u, per: 'none', yp: 0, kinds: ['hit', 'wound', 'save'], models: () => u.models }); return true; }
   { const tq = tn.replace(/[’‘]/g, "'").replace(/®@?|®/g, '').replace(/\s+/g, ' ').trim();
     if (/^this model has the psychic abilities listed in the psychic abilities section\.?$/i.test(tq)) return true;   // Librarian / Chief Librarian / Wurrboy: habilidades psíquicas registradas por psychic.js
     if (/^each time a unit disembarks from this (?:model|transport) after it has made a normal move, that unit makes an assault disembark move \(core rules, 18\.06\) for that disembarkation\.?$/i.test(tq)) { (u.flags.disembarkAs ||= []).push({ mode: 'assault', kw: null, after: 'normal', forced: true }); return true; }   // Assault Ramp (Chaos Land Raider)

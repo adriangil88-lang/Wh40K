@@ -1634,3 +1634,13 @@ const a=mk(true), b=mk(false);
 if(!/SUPPORT/i.test(a.sheet.role||'')) throw new Error('abil_ga Cato no es Support con Calgar: '+a.sheet.role);
 if(/SUPPORT/i.test(b.sheet.role||'')) throw new Error('abil_ga Cato es Support sin Calgar');
 console.log('abil_ga ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+
+// abil_gb: Hero of Lion's Gate (Valerian) registra sixChanger ilimitado
+(async()=>{ try{
+const R=require('../roster'),UA=require('../unitabil'),{Game}=require('../index');const db=R.loadDB();
+const v=R.makeUnit(db,'VALERIAN',{owner:0}); const g=new Game({units:[v],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[],notify:async()=>{},ask:async(k,p,pl,d)=>d()}); UA.install(g);
+const ch=(g.sixChangers||[]).find(c=>c.unit===v); if(!ch||ch.per!=='none'||ch.kinds.length!==3) throw new Error('abil_gb sixChanger mal registrado');
+const A=require('../attack'); const ctx={game:g,ask:async()=>true}; const cands=[{model:v.models[0],roll:2,i:0}];
+const r1=await (A.sixChanger||(()=>null))(ctx,'hit',0,cands); const r2=await (A.sixChanger||(()=>null))(ctx,'hit',0,cands);
+if(A.sixChanger&&(r1!==0||r2!==0)) throw new Error('abil_gb no reutilizable: '+r1+','+r2);
+console.log('abil_gb ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
