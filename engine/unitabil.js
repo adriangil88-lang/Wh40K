@@ -593,6 +593,13 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: ${t.name} queda ensnared (-2" M, no puede quedar pinned) hasta el inicio de tu próximo turno.`, u.owner);
       let done = false; game.on('startOfTurn', async (g2, who) => { if (done || who !== u.owner) return; done = true; t.flags.ensnared = false; for (const f of eff.undo.splice(0).reverse()) f(); g2.activeEffects = (g2.activeEffects || []).filter(x => x !== eff); }); });
     return true; }
+  if (/^when an enemy unit ends a move within 8" of this unit, if this unit is unengaged or if that enemy unit ended that move engaged with this unit, you can use this ability\. if you do, roll one d6: on a 3\+, that enemy unit suffers 1 mortal wound\. place one drakolithe token next to the unit for each drakolithe the unit is equipped with, removing one each time this ability is used\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Drakolithe (Leystalker / Dragon Knights)
+    const eq = String((u.sheet && u.sheet.equipped) || ''); const mq = /(\d+)\s*drakolithe/i.exec(eq); let tokens = u.flags.drakolithe != null ? u.flags.drakolithe : (mq ? +mq[1] : 0); u.flags.drakolithe = tokens;
+    game.on('unitMoved', async (g, mu) => { if (!mu || mu.owner === u.owner || mu.location !== 'battlefield' || !U.alive(mu).length || u.location !== 'battlefield' || !U.alive(u).length || u.flags.drakolithe <= 0) return;
+      if (g.unitDist(u, mu) > 8 + 1e-9) return; const eng = g.engagedWith(u); if (eng.length && !eng.includes(mu)) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `${mu.name} ha terminado un movimiento a 8": tirar D6, con 3+ sufre 1 herida mortal (${u.flags.drakolithe} ficha(s) Drakolithe)` }, () => true))) return;
+      u.flags.drakolithe--; const r = g.dice.d6(); await g.notify(`${a.name}: D6 = ${r}${r >= 3 ? ' → ' + mu.name + ' sufre 1 herida mortal' : ' → sin efecto'}. Fichas restantes: ${u.flags.drakolithe}.`, u.owner);
+      if (r >= 3) { A0.mortalWounds(g.ctx(), mu, 1); await g.flushDestroyed(); } }); return true; }
   if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Finderz Keeperz (Flash Gitz)
     const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return true;

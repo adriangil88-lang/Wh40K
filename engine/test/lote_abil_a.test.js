@@ -498,3 +498,11 @@ g.active=0;g.phase='fight';await g.trigger('unitSelectedToFight',au);if(!(g.acti
 const st=mk('STONESINGER',0),tk=mk('LAND RAIDER',1);const g2=new Game({units:[st,tk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();st.location=tk.location='battlefield';st.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});tk.models.forEach(m=>{m.x=20;m.y=10;m.onBattlefield=true;});UA.install(g2);
 if(!g2.unitAbilReport.installed.some(x=>x[1].startsWith('Elemental')))throw new Error('abil_bn Elemental no instalada');
 console.log('abil_bn ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bo: Drakolithe (Leystalker, 2 fichas; herida mortal con 3+)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const mk=(n,o)=>R.makeUnit(db,list.find(x=>x.name===n),{owner:o});
+const ls=mk('LEYSTALKER',0),en=mk('LAND RAIDER',1);const g=new Game({units:[ls,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>d();ls.location=en.location='battlefield';ls.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});en.models.forEach(m=>{m.x=16;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Drakolithe')))throw new Error('abil_bo no instalada');
+if(ls.flags.drakolithe!==2)throw new Error('abil_bo fichas '+ls.flags.drakolithe);
+let w0=en.models[0].wounds;g.dice.d6=()=>6;await g.trigger('unitMoved',en);if(ls.flags.drakolithe!==1)throw new Error('abil_bo ficha no gastada');if(en.models[0].wounds!==w0-1)throw new Error('abil_bo sin herida mortal '+en.models[0].wounds+' vs '+w0);
+console.log('abil_bo ok');})().catch(e=>{console.error(e);process.exit(1)});

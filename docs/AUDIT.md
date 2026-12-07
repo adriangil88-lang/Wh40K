@@ -366,3 +366,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Elemental Ensnarement (Stonesinger): al final de tu fase de Combate, si no está en battle-shock, D6 (1 = battle-shock); elige una unidad enemiga MONSTER/VEHICLE no TITANIC visible a 18" que queda ensnared (-2" M) hasta el inicio de tu próximo turno. Lectura literal del texto: la selección ocurre tanto con 1 como con otro resultado (el texto no condiciona la segunda viñeta). "No puede quedar pinned": solo flag u.flags.ensnared; el motor no tiene estado pinned genérico.
 - Pendiente: Adaptive Instincts (la opción "cuando una unidad enemiga ataca" requiere elegir por ataque) y Drakolithe (fichas por equipo).
 - Test abil_bn: Martial Warrior comprueba el efecto elegido; Elemental Ensnarement solo su instalación. Suite completa sin fallos.
+
+## Lote BO
+- Drakolithe (Leystalker, Dragon Knights): cuando una unidad enemiga termina un movimiento a 8" (la unidad sin trabar, o el enemigo terminó trabado con ella), puedes usarla: D6, con 3+ sufre 1 herida mortal; gasta una ficha Drakolithe. Fichas iniciales: las de "N Drakolithe" del equipo de la hoja (Leystalker = 2).
+- Limitación: Dragon Knights equipa Drakolithe solo por opción de ejército ("por cada 3 modelos, 2 Drakolithe") y el motor no tiene selección de esa opción, así que empiezan con 0 fichas salvo que se fije u.flags.drakolithe.
+- Test abil_bo: Leystalker, 2 fichas, ficha gastada y herida mortal con D6=6. Suite completa sin fallos.
