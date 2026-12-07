@@ -675,6 +675,7 @@ function install(game) {
           if (dc) { off.flags._dcAt = dcKey; if (first) for (const x of eligAllKw(kws).filter(x => x !== tg && U.alive(x).some(m => U.alive(tg).some(tm => G2.hdist(m, tm) <= 6 + 1e-9)))) { clear(x, o); giveOrder(x, o); await game.notify(`Decisive Command: ${x.name} (a 6" de ${tg.name}) también recibe la Orden «${o}».`, p); } }
           game._cmdOrders.n++; } };
       const eligAllKw = kws => game.units.filter(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && !t.battleShocked && kws.some(k => U.unitKeywords(t).has(k)));
+      game.issueOrderNow = async (off, n = 1) => { const s = specOf(off); if (!s || off.owner !== p) return false; await issue(off, { ...s, spec: [Math.max(0, n - (ext().extraN || 0)), ...s.spec.slice(1)] }, U.alive(s.src)); return true; };   // «can issue one Order as if it were your Command phase» (Inspired Command / Snap To It)
       const onField = u => u.owner === p && u.location === 'battlefield' && U.alive(u).length;
       game.on('startOfCommand', async (g, who) => { if (who !== p) return; await game.trigger('beforeOrders', p); game._cmdOrders = { key: game.round + ':' + game.turn, n: 0 };
         for (const off of game.units.filter(onField)) { const s = specOf(off); if (!s) continue; await issue(off, s, U.alive(s.src)); }

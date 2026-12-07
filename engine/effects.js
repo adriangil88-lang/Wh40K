@@ -725,6 +725,7 @@ function gateStates(game, eff) { if (eff.ops.some(o => o.needObj)) { const inr =
 function applyOps(game, eff) {
   const u = eff.target; if (!u) return; gateStates(game, eff);
   for (const op of eff.ops) {
+    if (op.k === 'imp.both' && game._IMP) { const sub = { ops: [].concat(game._IMP['Conqueror Imperative'], game._IMP['Protector Imperative']).map(o => ({ ...o })), target: u, player: eff.player, stratagem: eff.stratagem, undo: [], duration: eff.duration, turn: eff.turn, phase: eff.phase, round: eff.round }; (game.activeEffects ||= []).push(sub); applyOps(game, sub); eff.undo.push(() => { sub.undo.slice().reverse().forEach(f => f()); sub.undo = []; sub.ended = true; game.activeEffects = (game.activeEffects || []).filter(z => z !== sub); }); }
     if (op.k === 'unit.fnp') for (const m of u.models) { if (op.mkw && !mHas(u, m, op.mkw)) continue; if (op.models && !op.models.includes(m)) continue; const key = op.vs === 'bs' ? 'fnpBS' : op.vs === 'psychic' ? 'fnpPsy' : op.vs === 'mortal' ? 'fnpMortal' : op.vs === 'd1' ? 'fnpD1' : 'fnp'; const old = m.mods[key]; if (!old || op.x < old) { m.mods[key] = op.x; eff.undo.push(() => { if (old) m.mods[key] = old; else delete m.mods[key]; }); } }
     if (op.k === 'unit.inv') for (const m of u.models) { if (op.mkw && !mHas(u, m, op.mkw)) continue; if (op.ranged) { const oR = m.prof.InSvR; if (oR == null || op.x < oR) { m.prof.InSvR = op.x; eff.undo.push(() => { if (oR == null) delete m.prof.InSvR; else m.prof.InSvR = oR; }); } continue; } if (op.models && !op.models.includes(m)) continue; const old = m.prof.InSv; if (old == null || op.x < old) { m.prof.InSv = op.x; eff.undo.push(() => { m.prof.InSv = old; }); } }
     if (op.k === 'unit.stat') for (const m of u.models) { const old = m.prof[op.stat]; if (old != null) { m.prof[op.stat] = op.half ? Math.ceil(old / 2) : op.set != null ? op.set : (op.min != null ? Math.max(Math.min(old, op.min), old + op.n) : old + op.n); eff.undo.push(() => { m.prof[op.stat] = old; }); } }
@@ -1495,6 +1496,7 @@ async function applyAsync(game, eff) {
       else { const ok = await game.ingressMove(u, p, { awayDist: op.dist, altDist: op.altDist, altKw: op.altKw, noCharge: nc }); await game.notify(ok ? `${u.name} llega desde reservas por estratagema.` : `${u.name}: no se pudo colocar.`, p); }
     }
 
+    if (op.k === 'issueOrderNow') { if (game.issueOrderNow && (await game.issueOrderNow(u, op.n || 1))) {} else await game.notify(`${u.name}: no hay ningún OFFICER que pueda emitir una Orden.`, p); }
     if (op.k === 'chargeNow') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && game.unitDist(u, x) <= op.within && (!op.onlyFellBack || (game.tf(x) && game.tf(x).fellBack)));
       if (!foes.length) await game.notify(`${u.name}: no hay enemigos a ${op.within}" para cargar.`, p);
@@ -1774,6 +1776,19 @@ add(new RegExp(`^until the end of the (?:phase|turn),? (ranged|melee) weapons eq
 
 add(/^[Uu]ntil the end of the (?:phase|turn), ([A-Z][A-Z\- ]*?) models in your unit have the \[?Feel No Pain (\d)\+\]? ability\.?$/, m => [{ k: 'unit.fnp', x: +m[2], vs: 'all', mkw: m[1] }]);
 add(/^[Uu]ntil the end of the (?:phase|turn), ([A-Z][A-Z\- ]*?) models in your unit have an? (\d)\+ invulnerable save\.?$/, m => [{ k: 'unit.inv', x: +m[2], mkw: m[1] }]);
+// ── Lote GT: variantes con palabra clave de unidad / «that unit» ──
+add(/^until the end of the (?:phase|turn), models in your (?:[a-z’'\- ]+ )?unit have an? (\d)\+ invulnerable save\.?$/i, m => [{ k: 'unit.inv', x: +m[1] }]);   // Blessing Of Burning Blood
+add(/^until the end of the (?:phase|turn), (?:your|that) (?:[a-z’'\- ]+ )?unit is eligible to (shoot|declare a charge|shoot and declare a charge) in (?:a )?turn in which it (advanced|fell back)\.?$/i, m => [{ k: 'unit.elig', do: m[1].toLowerCase(), after: m[2].toLowerCase() === 'fell back' ? 'fellback' : 'advanced' }]);   // Feigned Weakness / Multipotentiality
+add(/^until the end of your turn, (?:your|that) (?:[a-z’'\- ]+ )?unit is eligible to (shoot|declare a charge|shoot and declare a charge) in (?:a )?turn in which it (advanced|fell back)\.?$/i, m => [{ k: 'unit.elig', do: m[1].toLowerCase(), after: m[2].toLowerCase() === 'fell back' ? 'fellback' : 'advanced' }]);
+add(/^until the end of the (?:phase|turn), add (\d) to the (attacks|strength) characteristic of (melee|ranged) weapons equipped by models in (?:your|that) unit\.?$/i, m => [m[2].toLowerCase() === 'attacks' ? { k: 'wep.A', scope: m[3].toLowerCase(), n: +m[1] } : { k: 'atk.mod', scope: m[3].toLowerCase(), stat: 's', n: +m[1] }]);   // Avenge The Fallen / Protocol Of The Hungry Void
+add(/^until the end of the (?:phase|turn), improve the strength characteristic of (melee|ranged) weapons equipped by models in your unit by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: m[1].toLowerCase(), stat: 's', n: +m[2] }]);   // Fury Of The Hearth
+add(/^until the end of the (?:phase|turn), (melee|ranged) weapons equipped by models in your (?:[a-z’'\- ]+ )?unit have the \[?([A-Z][A-Z\- ]*?)\]? ability\.?$/i, m => [{ k: 'atk.abil', scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);   // Daemonic Fury (LANCE)
+add(/^until the end of the (?:phase|turn), torrent weapons equipped by models in your unit have the \[?devastating wounds\]? ability\.?$/i, () => [{ k: 'atk.abil', scope: 'all', abil: 'DEVASTATING WOUNDS', cond: { wAbil: 'TORRENT' } }]);   // Cleansing Flames
+add(/^until the end of the (?:phase|turn):? your unit['’]s (ranged|melee) attacks have \[?([A-Z][A-Z\- ]*?)\]?\.?$/i, m => [{ k: 'atk.abil', scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);   // Unlimited Endurance
+add(/^until the (?:start of your next turn|end of the turn):? attacks that target your unit have -(\d) to hit rolls\.?$/i, m => [{ k: 'def.mod', stat: 'to hit', n: -m[1] }]);   // Golden Light Of The Moiraides
+add(/^until the end of the phase, \[?([A-Z][A-Z\- ]+?)\]? models in your unit have the \[?feel no pain (\d)\+\]? ability against \[?mortal wounds\]?\.?$/i, m => [{ k: 'unit.fnp', x: +m[2], vs: 'mortal', mkw: m[1].toUpperCase() }]);   // Incantation Of The Iron Soul
+add(/^(?:your|your unit['’]s) \[?officer\]?(?: model)? can issue (?:one|1) \[?order\]? as if it were your \[?command phase\]?\.?$/i, () => [{ k: 'issueOrderNow', n: 1 }]);   // Inspired Command / Snap To It
+add(/^until the start of your next command phase, the \[?conqueror imperative\]? and \[?protector imperative\]? are both active for your unit\.?$/i, () => [{ k: 'imp.both' }]);   // Transcendent Cogitation
 
 add(/^your unit has \+(\d) Sv\.?$/i, m => [{ k: 'unit.stat', stat: 'Sv', n: -(+m[1]) }]);
 

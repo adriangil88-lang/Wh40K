@@ -19437,6 +19437,17 @@ ${rows.join("\n")}`, player);
         if (!u) return;
         gateStates(game, eff);
         for (const op of eff.ops) {
+          if (op.k === "imp.both" && game._IMP) {
+            const sub = { ops: [].concat(game._IMP["Conqueror Imperative"], game._IMP["Protector Imperative"]).map((o) => ({ ...o })), target: u, player: eff.player, stratagem: eff.stratagem, undo: [], duration: eff.duration, turn: eff.turn, phase: eff.phase, round: eff.round };
+            (game.activeEffects ||= []).push(sub);
+            applyOps(game, sub);
+            eff.undo.push(() => {
+              sub.undo.slice().reverse().forEach((f) => f());
+              sub.undo = [];
+              sub.ended = true;
+              game.activeEffects = (game.activeEffects || []).filter((z) => z !== sub);
+            });
+          }
           if (op.k === "unit.fnp") for (const m of u.models) {
             if (op.mkw && !mHas(u, m, op.mkw)) continue;
             if (op.models && !op.models.includes(m)) continue;
@@ -21466,6 +21477,10 @@ ${rows.join("\n")}`, player);
               await game.notify(ok ? `${u.name} llega desde reservas por estratagema.` : `${u.name}: no se pudo colocar.`, p);
             }
           }
+          if (op.k === "issueOrderNow") {
+            if (game.issueOrderNow && await game.issueOrderNow(u, op.n || 1)) {
+            } else await game.notify(`${u.name}: no hay ning\xFAn OFFICER que pueda emitir una Orden.`, p);
+          }
           if (op.k === "chargeNow") {
             const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && game.unitDist(u, x) <= op.within && (!op.onlyFellBack || game.tf(x) && game.tf(x).fellBack));
             if (!foes.length) await game.notify(`${u.name}: no hay enemigos a ${op.within}" para cargar.`, p);
@@ -21926,6 +21941,18 @@ ${rows.join("\n")}`, player);
       add(new RegExp(`^until the end of the (?:phase|turn),? (ranged|melee) weapons equipped by (?:your models|models in your unit) have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);
       add(/^[Uu]ntil the end of the (?:phase|turn), ([A-Z][A-Z\- ]*?) models in your unit have the \[?Feel No Pain (\d)\+\]? ability\.?$/, (m) => [{ k: "unit.fnp", x: +m[2], vs: "all", mkw: m[1] }]);
       add(/^[Uu]ntil the end of the (?:phase|turn), ([A-Z][A-Z\- ]*?) models in your unit have an? (\d)\+ invulnerable save\.?$/, (m) => [{ k: "unit.inv", x: +m[2], mkw: m[1] }]);
+      add(/^until the end of the (?:phase|turn), models in your (?:[a-z’'\- ]+ )?unit have an? (\d)\+ invulnerable save\.?$/i, (m) => [{ k: "unit.inv", x: +m[1] }]);
+      add(/^until the end of the (?:phase|turn), (?:your|that) (?:[a-z’'\- ]+ )?unit is eligible to (shoot|declare a charge|shoot and declare a charge) in (?:a )?turn in which it (advanced|fell back)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase(), after: m[2].toLowerCase() === "fell back" ? "fellback" : "advanced" }]);
+      add(/^until the end of your turn, (?:your|that) (?:[a-z’'\- ]+ )?unit is eligible to (shoot|declare a charge|shoot and declare a charge) in (?:a )?turn in which it (advanced|fell back)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase(), after: m[2].toLowerCase() === "fell back" ? "fellback" : "advanced" }]);
+      add(/^until the end of the (?:phase|turn), add (\d) to the (attacks|strength) characteristic of (melee|ranged) weapons equipped by models in (?:your|that) unit\.?$/i, (m) => [m[2].toLowerCase() === "attacks" ? { k: "wep.A", scope: m[3].toLowerCase(), n: +m[1] } : { k: "atk.mod", scope: m[3].toLowerCase(), stat: "s", n: +m[1] }]);
+      add(/^until the end of the (?:phase|turn), improve the strength characteristic of (melee|ranged) weapons equipped by models in your unit by (\d)\.?$/i, (m) => [{ k: "atk.mod", scope: m[1].toLowerCase(), stat: "s", n: +m[2] }]);
+      add(/^until the end of the (?:phase|turn), (melee|ranged) weapons equipped by models in your (?:[a-z’'\- ]+ )?unit have the \[?([A-Z][A-Z\- ]*?)\]? ability\.?$/i, (m) => [{ k: "atk.abil", scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);
+      add(/^until the end of the (?:phase|turn), torrent weapons equipped by models in your unit have the \[?devastating wounds\]? ability\.?$/i, () => [{ k: "atk.abil", scope: "all", abil: "DEVASTATING WOUNDS", cond: { wAbil: "TORRENT" } }]);
+      add(/^until the end of the (?:phase|turn):? your unit['’]s (ranged|melee) attacks have \[?([A-Z][A-Z\- ]*?)\]?\.?$/i, (m) => [{ k: "atk.abil", scope: m[1].toLowerCase(), abil: m[2].toUpperCase() }]);
+      add(/^until the (?:start of your next turn|end of the turn):? attacks that target your unit have -(\d) to hit rolls\.?$/i, (m) => [{ k: "def.mod", stat: "to hit", n: -m[1] }]);
+      add(/^until the end of the phase, \[?([A-Z][A-Z\- ]+?)\]? models in your unit have the \[?feel no pain (\d)\+\]? ability against \[?mortal wounds\]?\.?$/i, (m) => [{ k: "unit.fnp", x: +m[2], vs: "mortal", mkw: m[1].toUpperCase() }]);
+      add(/^(?:your|your unit['’]s) \[?officer\]?(?: model)? can issue (?:one|1) \[?order\]? as if it were your \[?command phase\]?\.?$/i, () => [{ k: "issueOrderNow", n: 1 }]);
+      add(/^until the start of your next command phase, the \[?conqueror imperative\]? and \[?protector imperative\]? are both active for your unit\.?$/i, () => [{ k: "imp.both" }]);
       add(/^your unit has \+(\d) Sv\.?$/i, (m) => [{ k: "unit.stat", stat: "Sv", n: -+m[1] }]);
       add(/^until the end of the battle, that enemy unit is Afflicted\.?$/i, () => [{ k: "state", name: "afflicted", dur: "battle", onSel: true, ops: [{ k: "unit.flag", flag: "afflictedForced" }] }]);
       add(/^that enemy unit is Afflicted until your unit has attacked\.?$/i, () => [{ k: "state", name: "afflicted", dur: "attacker", onSel: true, ops: [{ k: "unit.flag", flag: "afflictedForced" }] }]);
@@ -46402,6 +46429,12 @@ Change first paragraph to:
               }
             };
             const eligAllKw = (kws) => game.units.filter((t) => t.owner === p && t.location === "battlefield" && U.alive(t).length && !t.battleShocked && kws.some((k) => U.unitKeywords(t).has(k)));
+            game.issueOrderNow = async (off, n = 1) => {
+              const s = specOf(off);
+              if (!s || off.owner !== p) return false;
+              await issue(off, { ...s, spec: [Math.max(0, n - (ext().extraN || 0)), ...s.spec.slice(1)] }, U.alive(s.src));
+              return true;
+            };
             const onField = (u) => u.owner === p && u.location === "battlefield" && U.alive(u).length;
             game.on("startOfCommand", async (g, who) => {
               if (who !== p) return;
