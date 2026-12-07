@@ -2417,6 +2417,31 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, when this unit has shot, select one enemy unit hit by those attacks\. that unit is busted until the end of the turn: friendly speed freeks units' attacks that target a busted unit have \[lethal hits\]\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          const busted = /* @__PURE__ */ new Set();
+          for (const h of game.units) {
+            if (h.owner !== u.owner || !U.unitHas(h, "SPEED FREEKS")) continue;
+            const eff = { ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { fn: (g, att, model, tgt) => busted.has(tgt) } }], target: h, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+          }
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || g.phase !== "shooting" || u.location !== "battlefield" || !g.lastShotTargets) return;
+            const hit = [...g.lastShotTargets].filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && (g.lastShotHits ? g.lastShotHits.has(e) : true));
+            if (!hit.length) return;
+            const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: a.name }, () => hit[0]);
+            const t = hit.includes(c) ? c : hit[0];
+            busted.add(t);
+            await g.notify(`${a.name}: ${t.name} queda busted hasta el final del turno (los ataques de SPEED FREEKS amigos contra ella tienen [LETHAL HITS]).`, u.owner);
+            const turn = g.turn;
+            const clear = async (g2) => {
+              if (g2.turn === turn) return;
+              busted.delete(t);
+            };
+            g.on("startOfTurn", clear);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 to hit rolls: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

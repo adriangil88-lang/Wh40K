@@ -268,3 +268,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote AU — Bladeguard (Bladeguard Veteran Squad)
 - En la fase de lucha, al ser seleccionada para luchar o cuando una unidad enemiga trabada con ella es seleccionada para luchar, popup de elección (`chooseAbilityOption`): +1 a impactar en melé, -1 a impactar a los ataques contra la unidad, o ninguna; dura hasta el final de la fase.
 - Aproximación: «when an enemy unit targets this unit» se detecta al ser seleccionada para luchar una unidad enemiga trabada con ella (el motor no tiene un evento por cada declaración de objetivo en melé). Test abil_au cubre la opción -1.
+
+## Lote AV — Bust 'Em (Wartrakks)
+- Tras disparar, la unidad enemiga alcanzada (elegida con popup si hay varias) queda «busted» hasta el final del turno; los ataques de unidades SPEED FREEKS amigas contra ella tienen [Lethal Hits] (efecto condicional sobre las unidades SPEED FREEKS presentes al instalar).
+- Test abil_av comprueba la condición antes/después de disparar; no cubre unidades SPEED FREEKS que lleguen después de la instalación.

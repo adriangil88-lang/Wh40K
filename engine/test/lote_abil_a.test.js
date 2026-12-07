@@ -348,3 +348,13 @@ const g=new Game({units:[bg,en],scenario:{areas:[],objectives:[],board:{w:60,h:4
 [bg,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*1.2;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='fight';g.active=0;
 await g.trigger('unitSelectedToFight',bg,0);const e=(g.activeEffects||[]).filter(x=>x.stratagem==='Bladeguard');assert(e.length===1&&e[0].ops[0].k==='def.mod','abil_au -1 contra ella');
 console.log('abil_au ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_av: Bust 'Em (Wartrakks) — unidad busted: ataques de SPEED FREEKS amigos con [Lethal Hits]
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const wt=R.makeUnit(db,'WARTRAKKS',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[wt,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>d();
+[wt,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*6;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);
+const e=(g.activeEffects||[]).find(x=>x.stratagem==="Bust 'Em"||x.stratagem==='Bust ’Em');assert(e&&e.ops[0].abil==='LETHAL HITS','abil_av efecto');
+const fn=e.ops[0].cond.fn;assert(!fn(g,wt,wt.models[0],en),'abil_av antes: no busted');
+g.phase='shooting';g.active=0;g.lastShotTargets=new Set([en]);await g.trigger('afterShooting',wt);
+assert(fn(g,wt,wt.models[0],en),'abil_av busted tras disparar');
+console.log('abil_av ok');})().catch(e=>{console.error(e);process.exit(1)});
