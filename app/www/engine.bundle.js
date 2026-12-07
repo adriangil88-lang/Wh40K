@@ -3018,6 +3018,37 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^while this model is attached to a mounted unit, this model: does not have infantry\. has mobile and mounted\. has \+4" m\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const saved = /* @__PURE__ */ new Map();
+          const mine = () => (s.models || []).filter((m2) => !m2.destroyed);
+          const sync = async (g) => {
+            const att = (u.components || []).some((c) => c.role === "bodyguard" && c.unit && c.unit !== s.unit && U.unitKeywords(c.unit).has("MOUNTED") && U.alive(c.unit).length);
+            for (const m2 of mine()) {
+              const has = saved.has(m2);
+              if (att && !has) {
+                saved.set(m2, { kw: (m2.keywords || []).slice(), M: m2.prof.M, ukw: (s.unit.keywords || []).slice() });
+                m2.keywords = (m2.keywords || []).filter((k) => k !== "INFANTRY");
+                for (const k of ["MOBILE", "MOUNTED"]) if (!m2.keywords.includes(k)) m2.keywords.push(k);
+                if (s.unit.keywords) {
+                  s.unit.keywords = s.unit.keywords.filter((k) => String(k).toUpperCase() !== "INFANTRY");
+                  for (const k of ["Mobile", "Mounted"]) if (!s.unit.keywords.some((x) => String(x).toUpperCase() === k.toUpperCase())) s.unit.keywords.push(k);
+                }
+                m2.prof.M = (m2.prof.M || 0) + 4;
+                if (g) await g.notify(`${a.name}: ${s.unit.name} deja de ser INFANTRY, gana MOBILE y MOUNTED y +4" M mientras acompa\xF1a a una unidad MOUNTED.`, u.owner);
+              } else if (!att && has) {
+                const sv = saved.get(m2);
+                m2.keywords = sv.kw;
+                if (s.unit.keywords) s.unit.keywords = sv.ukw;
+                m2.prof.M = sv.M;
+                saved.delete(m2);
+              }
+            }
+          };
+          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement"]) game.on(ev, async (g) => {
+            await sync(g);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

@@ -390,3 +390,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Unleash Wrath (Defiler, World Eaters): al final de la fase de Movimiento del oponente, si una unidad enemiga se colocó en el campo ese turno a 12" o menos, el Defiler puede disparar contra ella (E.runShootNow con onlyTarget) o declarar una carga contra ella sin bonificación (resolveCharge con onlyTargets, noBonus). El motor marca el turno de colocación (flags.setUpTurn) con el evento unitSetUp.
 - Limitación: el texto exige terminar el movimiento de carga trabado con la unidad elegida; resolveCharge con onlyTargets lo cubre como en el resto de cargas fuera de fase del motor.
 - Test abil_bs: el Defiler declara la carga (resolveCharge sustituido) contra la unidad puesta en mesa con noBonus; la rama de disparo no se prueba. Suite completa sin fallos.
+
+## Lote BT
+- Runnin' wiv da Herd (Painboss): mientras acompaña a una unidad MOUNTED (Squighog Boyz), el modelo pierde INFANTRY, gana MOBILE y MOUNTED y +4" M; al separarse o morir la escolta se restaura. Se sincroniza al inicio de batalla/ronda/turno/Mando/Movimiento.
+- Limitación: la palabra clave se cambia en la ficha de la unidad del Painboss (s.unit.keywords) y en sus modelos; si el motor combina las palabras clave de otra forma al formar la unidad unida, solo el cálculo por modelo/unidad del Painboss refleja el cambio.
+- Test abil_bt: sin unir no cambia M; unido a Squighog Boyz gana +4 M, pierde INFANTRY y gana MOUNTED; separado se restaura. Suite completa sin fallos.

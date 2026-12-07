@@ -539,3 +539,14 @@ if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Unleash')))throw new Err
 g.resolveCharge=async(u,p,o)=>{did=o;};g.active=1;g.turn=5;await g.trigger('unitSetUp',en,1);await g.trigger('endOfMovement');
 if(!did||!did.noBonus||did.onlyTargets[0]!==en)throw new Error('abil_bs sin carga '+JSON.stringify(did&&did.noBonus));
 console.log('abil_bs ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bt: Runnin' wiv da Herd se instala
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='PAINBOSS').find(x=>(x.rules.abilities||[]).some(a=>/Runnin/.test(a.name)));
+const u=R.makeUnit(db,d,{owner:0});const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>/Runnin/.test(x[1])))throw new Error('abil_bt no instalada');
+const M0=u.models[0].prof.M;await g.trigger('startOfTurn',0);if(u.models[0].prof.M!==M0)throw new Error('abil_bt cambia M sin estar unido');
+const mt=list.find(x=>x.name==='SQUIGHOG BOYZ');
+if(mt){const bg=R.makeUnit(db,mt,{owner:0});bg.location='battlefield';bg.models.forEach(m=>{m.x=11;m.y=10;m.onBattlefield=true;});u.components=[{role:'bodyguard',unit:bg,models:bg.models},{role:'leader',unit:u,models:u.models}];await g.trigger('startOfTurn',0);
+if(u.models[0].prof.M!==M0+4)throw new Error('abil_bt sin +4 M '+u.models[0].prof.M);if(require('../unit').unitKeywords(u).has('INFANTRY'))throw new Error('abil_bt sigue INFANTRY');if(!require('../unit').unitKeywords(u).has('MOUNTED'))throw new Error('abil_bt sin MOUNTED');
+u.components=[];await g.trigger('startOfTurn',0);if(u.models[0].prof.M!==M0)throw new Error('abil_bt no restaura M');}else console.log('abil_bt: sin unidad MOUNTED ORKS en la base');
+console.log('abil_bt ok');})().catch(e=>{console.error(e);process.exit(1)});
