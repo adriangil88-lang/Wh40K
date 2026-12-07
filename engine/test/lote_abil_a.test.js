@@ -435,3 +435,10 @@ assert(g.unitAbilReport.installed.some(x=>x[0]==='SUBODEN KHAN'&&/Spear of Chogo
 const l=(g.activeEffects||[]).find(x=>x.stratagem==="Dat's Our Loot"||x.stratagem==='Dat’s Our Loot');assert(l&&l.ops.length===2&&l.ops[1].cond.obj,'abil_be Loot');
 const gm=(g.activeEffects||[]).filter(x=>x.stratagem==='Primarch of the XIII');assert(gm.length>=1&&gm.some(e=>e.target===is&&e.ops[0].cond.fn(g,is)),'abil_be Guilliman aura cerca');
 console.log('abil_be ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_bf: Moment Shackle (Trajann, cualquier fase) y The Betrayer (Khârn)
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const tv=R.makeUnit(db,'TRAJANN VALORIS',{owner:0});const g=new Game({units:[tv],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};g.ask=async(k,p,pl,d)=>k==='pickMomentShackle'?'axe':d();
+tv.location='battlefield';tv.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+g.phase='movement';await g.trigger('startOfMovement',0);const e=(g.activeEffects||[]).find(x=>x.stratagem==='Moment Shackle'&&x.ops[0].k==='wep.A');assert(e&&e.ops[0].n===3,'abil_bf +3A');
+const kh=R.makeUnit(db,'KHÂRN THE BETRAYER',{owner:0});const g2=new Game({units:[kh],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g2.notify=async()=>{};g2.ask=async(k,p,pl,d)=>d();kh.location='battlefield';kh.models.forEach((m,i)=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g2);
+g2.phase='charge';g2.active=0;await g2.trigger('endOfPhase');console.log('abil_bf ok');})().catch(e=>{console.error(e);process.exit(1)});

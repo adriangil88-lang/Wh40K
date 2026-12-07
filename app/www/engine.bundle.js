@@ -2610,6 +2610,35 @@ ${rows.join("\n")}`, player);
           }
           return true;
         }
+        if (/^at the start of any phase, you can select one of the following to take effect until the end of the phase: this model's watcher's axe weapon has \+3 a\. this model has 3\+ insv\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
+            if (u.location !== "battlefield" || !s.models.some((x) => !x.destroyed && x.wounds > 0)) return;
+            const opt = await g.ask("pickMomentShackle", u.owner, { unit: u, ability: a.name, options: ["no", "axe", "inv"] }, () => "no");
+            if (opt !== "axe" && opt !== "inv") return;
+            const eff = { ops: opt === "axe" ? [{ k: "wep.A", scope: "melee", n: 3, wname: "watcher.s axe" }] : [{ k: "unit.inv", x: 3, models: s.models }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round, source: "datasheet" };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${opt === "axe" ? "el Watcher's Axe tiene +3 Ataques" : "este modelo tiene salvaci\xF3n invulnerable 3+"} hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
+        if (/^at the end of your charge phase, if this unit is on the battlefield, is unengaged, and contains a bodyguard model, this unit makes a leadership roll: if that leadership roll is failed, one bodyguard model in this unit is destroyed\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
+          game.on("endOfPhase", async (g) => {
+            if (g.phase !== "charge" || g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length || g.engagedWith(u).length) return;
+            const bodyguards = U.alive(u).filter((m2) => !s.models.includes(m2));
+            if (!bodyguards.length) return;
+            const r = U.battleShockRoll(Object.assign(/* @__PURE__ */ Object.create(null), { flags: {}, models: U.alive(u), keywords: u.keywords, owner: u.owner, name: u.name, battleShocked: false }), g.dice);
+            await g.notify(`${a.name}: tirada de mando de ${u.name} = ${r.roll} \u2192 ${r.success ? "superada" : "fallada: se destruye un modelo de la unidad guardaespaldas"}.`, u.owner);
+            if (!r.success) {
+              const v = bodyguards[0];
+              v.wounds = 0;
+              v.destroyed = true;
+              (g.destroyedNow ||= []).push({ m: v });
+              await g.flushDestroyed();
+            }
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

@@ -317,3 +317,8 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Dat's Our Loot (Lootas): ataques a distancia repiten tiradas de impacto de 1; si el objetivo está a alcance de un objetivo, repiten cualquier tirada de impacto.
 - Primarch of the XIII (Roboute Guilliman): unidades ADEPTUS ASTARTES amigas a 6" repiten tiradas de impacto y de herir de 1 (condición dinámica por distancia).
 - Barrido de viñetas: 199/240 instaladas antes de este lote (ver sweep_after6 para el nuevo recuento). Test abil_be.
+
+## Lote BF
+- Moment Shackle (Trajann Valoris): elección por fase (hacha +3 A / salvación invulnerable 3+) con popup; Hacha del Vigilante limitada por nombre de arma.
+- The Betrayer (Khârn): al final de la fase de carga, si está sin trabar, tirada de Battle-shock y destrucción de un bodyguard si falla.
+- Test abil_bf; suite completa sin fallos.
