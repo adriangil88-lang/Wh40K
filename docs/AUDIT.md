@@ -463,3 +463,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Makari, Hoist Dat Banner! (Ghazghkull): al inicio de la fase de movimiento, hasta N unidades ORKS (N = ronda de batalla) quedan riled up hasta el inicio del siguiente turno; ficha Makari = un solo uso por batalla; selección con popups.
 - On My Signal, Fire! (Inquisitor Kroyle): tras disparar, una unidad enemiga impactada; unidades AGENTS OF THE IMPERIUM / IMPERIUM INFANTRY BATTLELINE del ejército repiten la tirada de impactar contra ella hasta fin de fase.
 - Test abil_cg (Makari con efecto verificado; On My Signal solo instalación, efecto sin test directo).
+
+## Lote CH (habilidades 'timing')
+- Unsubtle Crusader (Inquisitor Karamazov): en Declare Battle Formations, hasta tres unidades AGENTS OF THE IMPERIUM INFANTRY o una IMPERIUM BATTLELINE ganan Scouts 6" (popups de modo y selección).
+- Test abil_ch; suite limpia.

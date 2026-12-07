@@ -670,3 +670,10 @@ for(const ab of ['Makari','On My Signal'])if(!g.unitAbilReport.installed.some(x=
 g.active=0;g.round=1;await g.trigger('startOfMovement',0);if(!(gh.flags.riledUp||by.flags.riledUp))throw new Error('abil_cg Makari sin efecto');
 g.active=0;g.turn=g.turn+1;await g.trigger('startOfTurn',0);if(gh.flags.riledUp||by.flags.riledUp)throw new Error('abil_cg riled no se limpia');
 console.log('abil_cg ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ch: Unsubtle Crusader
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='INQUISITOR KARAMAZOV').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Unsubtle Crusader'));const u=R.makeUnit(db,d,{owner:0});const bl=R.makeUnit(db,list.find(x=>x.name==='INTERCESSOR SQUAD'||x.name==='BOYZ'),{owner:0});
+const g=new Game({units:[u,bl],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,dd)=>k==='useUnitAbility'?!(pl.text||'').startsWith('¿'):dd();u.location=bl.location='setup';UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Unsubtle')))throw new Error('abil_ch no instalada');
+await g.trigger('declareFormations');if(!u.models.some(m=>m.mods.scouts===6)&&!bl.models.some(m=>m.mods.scouts===6))throw new Error('abil_ch sin scouts');
+console.log('abil_ch ok');})().catch(e=>{console.error(e);process.exit(1)});

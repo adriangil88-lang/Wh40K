@@ -3573,6 +3573,30 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^at the start of the declare battle formations step, you can select up to three agents of the imperium infantry units from your army, or one imperium battleline unit from your army - those units gain the scouts 6" ability\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim().replace(/[‐‑‒–]/g, "-"))) {
+          game.on("declareFormations", async (g) => {
+            if (u.location !== "setup" && u.location !== "reserves" && u.location !== "battlefield") return;
+            const pool = (x) => x.owner === u.owner && (x.location === "setup" || x.location === "battlefield") && U.alive(x).length;
+            const ag = g.units.filter((x) => pool(x) && U.unitKeywords(x).has("AGENTS OF THE IMPERIUM") && U.unitKeywords(x).has("INFANTRY"));
+            const bl = g.units.filter((x) => pool(x) && U.unitKeywords(x).has("IMPERIUM") && U.unitKeywords(x).has("BATTLELINE"));
+            if (!ag.length && !bl.length) return;
+            let mode = ag.length ? "ag" : "bl";
+            if (ag.length && bl.length) mode = await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'S\xED: hasta tres unidades AGENTS OF THE IMPERIUM INFANTRY con Scouts 6". No: una unidad IMPERIUM BATTLELINE con Scouts 6"' }, () => true) ? "ag" : "bl";
+            let opts = mode === "ag" ? ag : bl;
+            const max = mode === "ag" ? 3 : 1;
+            const got = [];
+            for (let k = 0; k < max && opts.length; k++) {
+              if (k > 0 && !await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "\xBFElegir otra unidad?" }, () => false)) break;
+              const c = opts.length === 1 ? opts[0] : await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: a.name }, () => opts[0]);
+              const t = opts.includes(c) ? c : opts[0];
+              opts = opts.filter((x) => x !== t);
+              for (const m2 of U.alive(t)) m2.mods.scouts = Math.max(m2.mods.scouts || 0, 6);
+              got.push(t.name);
+            }
+            await g.notify(`${a.name}: Scouts 6" para ${got.join(", ")}.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);
