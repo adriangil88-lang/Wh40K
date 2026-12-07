@@ -652,3 +652,11 @@ for(let k=0;k<3;k++){await g.trigger('unitSelectedToShoot',e,0);}
 const n=(g.activeEffects||[]).filter(x=>x.stratagem==='Geomantic Hunters').length;if(n!==2)throw new Error('abil_ce usos '+n);
 const w0=t.models.reduce((s,m)=>s+m.wounds,0);for(let k=0;k<6;k++)await g.trigger('startOfShooting',0);if(t.models.reduce((s,m)=>s+m.wounds,0)>=w0)throw new Error('abil_ce sin mortales');
 console.log('abil_ce ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_cf: Tox-cycler
+(async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const d=list.filter(x=>x.name==='INQUISITOR KROYLE').find(x=>(x.rules.abilities||[]).some(a=>a.name==='Tox-cycler'));const u=R.makeUnit(db,d,{owner:0});
+const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
+if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Tox-cycler')))throw new Error('abil_cf no instalada');
+g.active=0;u.flags.hitWeps=new Map();await g.trigger('afterShooting',u);if((g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin impacto no debe activarse');
+u.flags.hitWeps=new Map([[{},new Set(['Jindarii tox-cycler'])]]);await g.trigger('afterShooting',u);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin efecto');
+console.log('abil_cf ok');})().catch(e=>{console.error(e);process.exit(1)});

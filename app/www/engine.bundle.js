@@ -3507,6 +3507,24 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^in your shooting phase, after this unit has shot, if this model scored a hit with its jindarii tox-cycler, until the end of the battle, add 2 to the strength and damage characteristics of that weapon \(to a maximum damage characteristic of 6\)\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          let on = false;
+          const isTox = (w) => /jindarii tox-cycler/i.test(String(w && w.name || ""));
+          const dv = (w) => typeof w.D === "number" ? w.D : parseInt(w.D, 10);
+          game.on("afterShooting", async (g, su) => {
+            if (su !== u || on || !U.alive(u).length) return;
+            const hw = u.flags.hitWeps;
+            if (!hw || ![...hw.values()].some((set) => [...set].some((n) => /jindarii tox-cycler/i.test(n)))) return;
+            on = true;
+            const ms = new Set(s.models);
+            const mine = (g2, att, model, tgt, w) => ms.has(model) && isTox(w);
+            const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "s", n: 2, cond: { fn: mine } }, { k: "atk.mod", scope: "ranged", stat: "d", n: 2, cond: { fn: (g2, att, model, tgt, w) => mine(g2, att, model, tgt, w) && dv(w) <= 4 } }, { k: "atk.mod", scope: "ranged", stat: "d", n: 1, cond: { fn: (g2, att, model, tgt, w) => mine(g2, att, model, tgt, w) && dv(w) === 5 } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: g.turn };
+            (g.activeEffects ||= []).push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: el Jindarii tox-cycler de ${u.name} gana +2 Fuerza y +2 Da\xF1o (m\xE1x. 6) hasta el final de la batalla.`, u.owner);
+          });
+          return true;
+        }
         if (/^in your shooting phase, if any of the following apply, this unit's ranged attacks have \+1 ap: this unit is within range of an objective\. the target of that attack is within range of an objective\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { objEither: true } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
           (game.activeEffects ||= []).push(eff);

@@ -454,3 +454,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Geomantic Hunters (Cthonian Earthshakers): hasta 2 veces por batalla, repetir tirada de herir con breacher ordnance durante la fase (popup).
 - Pendiente: Damaged Armour (AP+1 en Critical Wound de NECRONS contra unidad marcada) requiere una operación de AP condicionada a crítico que el motor aún no tiene.
 - Test abil_ce; suite limpia.
+
+## Lote CF (habilidades 'timing')
+- Tox-cycler (Inquisitor Kroyle): tras disparar, si se impactó con el Jindarii tox-cycler, +2 Fuerza y +2 Daño (tope 6) hasta fin de batalla, solo para ese arma de los modelos de la fuente. Limitación: hitWeps se registra por unidad, no por modelo, así que «this model scored a hit» se aproxima por nombre de arma.
+- Test abil_cf; suite limpia.
