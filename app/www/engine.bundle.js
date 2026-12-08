@@ -21934,6 +21934,9 @@ ${rows.join("\n")}`, player);
         return [{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE 2", cond }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond }];
       });
       add(/^until the end of the phase, each time a model in any of those selected units makes an attack, an unmodified \[?hit roll\]? of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", what: "hit", n: 5 }]);
+      add(/^until the end of the phase, each time an enemy model within \[?engagement range\]? of your unit selects its targets, it must select your unit as the target of all of its attacks\.?$/i, () => [{ k: "unit.taunt", mode: "must" }]);
+      add(/^until the end of the phase, each time your model makes a \[?normal\]? or \[?advance move\]?, it can move horizontally through \[?terrain features\]?\.?$/i, () => [{ k: "unit.mtm", types: ["normal", "advance"], models: false, enemyOnly: false, excl: [], terrain: true }]);
+      add(/^until the end of the phase, models in your unit can move horizontally through models and \[?terrain features\]?\.?$/i, () => [{ k: "unit.moveThrough" }, { k: "unit.mtm", types: ["normal", "advance", "fallback", "charge"], models: true, enemyOnly: false, excl: [], terrain: true }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }

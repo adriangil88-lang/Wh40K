@@ -1505,3 +1505,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Synchronised Inferno (Silent Hunters, BLAST 1 en armas TORRENT), Umbral Prosecution (Silent Hunters, boltguns RAPID FIRE 2 y +1 AP), Adrenal Surge (Invasion Fleet, Impacto Crítico con 5+).
 - Candidatas siguientes (texto corto, requieren mecánica): Enfilading Emergence (Sustained Hits 1 + Ignores Cover hasta el final de la próxima Fight), Spreading Madness (+2 a la carga si el objetivo está enganchado con amigos), Dimensional Tunnel y Gauntlet Of The God-Emperor (mover a través de terreno/modelos), Your Time Is Nigh (-1 a Battle-shock/Leadership enemigos), Angel's Sacrifice (obligar a elegir tu unidad como objetivo), Blind Screen, Electroexorcist Saturation (A D3+3).
 - Extensión de las estratagemas Armiger a unidades con Bondsman: pendiente.
+
+## Lote KU
+- Automatizadas: Angel's Sacrifice (The Angelic Host, `unit.taunt` modo must), Gauntlet Of The God-Emperor (Godhammer Assault Force, mover a través de terreno en Normal/Advance) y Dimensional Tunnel (Starshatter Arsenal, mover a través de modelos y terreno).
+- Spreading Madness (Cursed Legion): NO automatizada; la tirada de carga se calcula antes de elegir objetivos en resolveCharge, así que el +2 condicionado al objetivo requeriría reordenar ese flujo.
+- Pendientes: Enfilading Emergence, Your Time Is Nigh, Blind Screen, Electroexorcist Saturation, Glut Of Souls, extensión Armiger/Bondsman.
