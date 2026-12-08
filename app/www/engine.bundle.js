@@ -21928,6 +21928,12 @@ ${rows.join("\n")}`, player);
       } }]);
       add(/^until the end of the phase, ranged weapons equipped by your \[?armiger\]? models have the \[?rapid fire 1\]? ability\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE 1", selfKw: "ARMIGER" }]);
       add(/^until the end of the phase, your \[?armiger\]? models are eligible to shoot in a turn in which they \[?fell back\]?\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }]);
+      add(/^your unit['’]s \[?torrent ranged attacks\]? have \[?blast 1\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "BLAST 1", cond: { fn: (g, att, model, tgt, w) => !!(w && require_weapons().has(w, "TORRENT").length) } }]);
+      add(/^your unit['’]s boltgun weapons have: \[?rapid fire 2\]?\. \+1 ap\.?$/i, () => {
+        const cond = { fn: (g, att, model, tgt, w) => /^boltgun$/i.test(String(w && w.name || "")) };
+        return [{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE 2", cond }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond }];
+      });
+      add(/^until the end of the phase, each time a model in any of those selected units makes an attack, an unmodified \[?hit roll\]? of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", what: "hit", n: 5 }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }

@@ -1500,3 +1500,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Furious Fusillade (Siege Regiment, +1 Ataques a distancia con objetivo a ≤ mitad del alcance, evaluado por modelo), Thin Their Ranks (Spearhead-At-Arms, RAPID FIRE 1 solo a modelos ARMIGER) y Mantle Of The Mentor (elegibilidad de disparo tras Fall Back).
 - Limitación: las estratagemas Armiger se aplican a la unidad objetivo; no se extienden aún a las demás unidades afectadas por la Bondsman del modelo elegido.
 - Glut Of Souls sigue pendiente.
+
+## Lote KT
+- Automatizadas: Synchronised Inferno (Silent Hunters, BLAST 1 en armas TORRENT), Umbral Prosecution (Silent Hunters, boltguns RAPID FIRE 2 y +1 AP), Adrenal Surge (Invasion Fleet, Impacto Crítico con 5+).
+- Candidatas siguientes (texto corto, requieren mecánica): Enfilading Emergence (Sustained Hits 1 + Ignores Cover hasta el final de la próxima Fight), Spreading Madness (+2 a la carga si el objetivo está enganchado con amigos), Dimensional Tunnel y Gauntlet Of The God-Emperor (mover a través de terreno/modelos), Your Time Is Nigh (-1 a Battle-shock/Leadership enemigos), Angel's Sacrifice (obligar a elegir tu unidad como objetivo), Blind Screen, Electroexorcist Saturation (A D3+3).
+- Extensión de las estratagemas Armiger a unidades con Bondsman: pendiente.
