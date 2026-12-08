@@ -19940,6 +19940,29 @@ ${rows.join("\n")}`, player);
               });
             }
           }
+          if (op.k === "unit.killHeal") {
+            let healed = 0;
+            const hook = async (g, m) => {
+              const a = m.killedByAtk;
+              if (!a || a.attackerUnit !== u || m.unit.owner === u.owner || healed >= op.cap) return;
+              if (op.contract && u.flags.contractInv !== g.round + ":" + g.turn + ":" + g.phase) return;
+              const r = g.dice.d6();
+              if (r < op.need) {
+                await g.notify(`${eff.stratagem || "Efecto"}: ${u.name} tira ${r} \u2014 sin curaci\xF3n.`, u.owner);
+                return;
+              }
+              const wnd = U.alive(u).filter((x) => x.wounds < x.prof.W);
+              if (!wnd.length) return;
+              wnd[0].wounds += 1;
+              healed++;
+              await g.notify(`${eff.stratagem || "Efecto"}: ${u.name} tira ${r} y recupera 1 herida (${healed}/${op.cap}).`, u.owner);
+            };
+            (game.hooks.modelDestroyed ||= []).push(hook);
+            eff.undo.push(() => {
+              const i = game.hooks.modelDestroyed.indexOf(hook);
+              if (i >= 0) game.hooks.modelDestroyed.splice(i, 1);
+            });
+          }
           if (op.k === "unit.flag") {
             const had = u.flags[op.flag];
             u.flags[op.flag] = op.val ?? true;
@@ -22169,6 +22192,8 @@ ${rows.join("\n")}`, player);
       var _FRR = { hit: "hit", wound: "wound", damage: "dmg" };
       add(/^your unit['’]s (?:ranged )?attacks can(?: re-roll)?:\s*(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
       add(/^(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
+      add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, (m) => [{ k: "unit.killHeal", need: +m[1], cap: +m[2], contract: true }]);
+      add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }

@@ -791,6 +791,14 @@ function applyOps(game, eff) {
     if (op.k === 'unit.disembarkRetro') { const tf = game.tf(u); if (tf.disembarked === 'rapid') { tf.disembarked = 'assault'; tf.noCharge = false; tf.disembarkedRetro = true; } }
     if (op.k === 'model.ddAuto') { const m = (eff.ctx && eff.ctx.model) || U.alive(u)[0] || u.models[0]; if (m) { m.mods.ddAuto = true; eff.undo.push(() => { delete m.mods.ddAuto; }); } }
     if (op.k === 'model.failSafe') { const m = (eff.ctx && eff.ctx.model) || U.alive(u)[0] || u.models[0]; if (m) { m.mods.failSafe = true; eff.undo.push(() => { delete m.mods.failSafe; }); } }
+    if (op.k === 'unit.killHeal') {   // Glut Of Souls: cada ataque de la unidad que destruye un modelo enemigo → D6, con op.need+ recupera 1 herida (máx. op.cap por efecto); requiere haber invocado el contrato
+      let healed = 0;
+      const hook = async (g, m) => { const a = m.killedByAtk; if (!a || a.attackerUnit !== u || m.unit.owner === u.owner || healed >= op.cap) return;
+        if (op.contract && u.flags.contractInv !== g.round + ':' + g.turn + ':' + g.phase) return;
+        const r = g.dice.d6(); if (r < op.need) { await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} tira ${r} — sin curación.`, u.owner); return; }
+        const wnd = U.alive(u).filter(x => x.wounds < x.prof.W); if (!wnd.length) return; wnd[0].wounds += 1; healed++;
+        await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} tira ${r} y recupera 1 herida (${healed}/${op.cap}).`, u.owner); };
+      (game.hooks.modelDestroyed ||= []).push(hook); eff.undo.push(() => { const i = game.hooks.modelDestroyed.indexOf(hook); if (i >= 0) game.hooks.modelDestroyed.splice(i, 1); }); }
     if (op.k === 'unit.flag') { const had = u.flags[op.flag]; u.flags[op.flag] = op.val ?? true; eff.undo.push(() => { if (!had) delete u.flags[op.flag]; }); }
     if (op.k === 'unit.flag' && op.flag === 'riledUp' && !op.child) {   // Waaagh!: "While a unit is riled up: 5+ InSv; ranged attacks have [ASSAULT]; advance move doesn't prevent declaring a charge."
       const ch = { ops: [{ k: 'unit.inv', x: 5 }, { k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], target: eff.target, player: eff.player, stratagem: (eff.stratagem || '') + ' (riled up)', undo: [], duration: 'manual', turn: game.turn };
@@ -1712,6 +1720,8 @@ add(/^roll one d6 for each enemy unit within (\d+)["”] of one or more \[?cult 
 const _FRR = { hit: 'hit', wound: 'wound', damage: 'dmg' };
 add(/^your unit['’]s (?:ranged )?attacks can(?: re-roll)?:\s*(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, m => [{ k: 'freeRr', [_FRR[m[1].toLowerCase()]]: 1 }]);   // Soulsight / Prime Target (Custodes), 1.ª frase
 add(/^(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, m => [{ k: 'freeRr', [_FRR[m[1].toLowerCase()]]: 1 }]);   // 2.ª y 3.ª frases
+add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, m => [{ k: 'unit.killHeal', need: +m[1], cap: +m[2], contract: true }]);   // Glut Of Souls (Soulforged Warpack)
+add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: 'unit.abil', abil: 'STEALTH' }, { k: 'unit.flag', flag: 'benefitCover' }]);   // Blind Screen (Orbital Assault Force)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
   { k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ':' + g.turn + ':' + g.phase) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);
