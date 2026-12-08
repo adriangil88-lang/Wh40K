@@ -275,6 +275,17 @@ var WH40K = (() => {
         const it = env && env.turnInfo && env.turnInfo.identified;
         return it && B.unit && B.unit.owner !== it.owner && it.areas.some((ar) => inArea(B, ar)) ? 3 : 0;
       };
+      var condBonus = (B, env) => {
+        const cs = env && env.condDet;
+        if (!cs || !cs.length || !B.unit) return 0;
+        const env2 = Object.assign({}, env, { condDet: null });
+        let n = 0;
+        for (const c of cs) {
+          if (B.unit.owner === c.player || !U.alive(c.src).length) continue;
+          if (U.alive(B.unit).some((b) => U.alive(c.src).some((a) => G.hdist(a, b) <= c.d + 1e-9 && visible(a, b, env2)))) n += c.n;
+        }
+        return n;
+      };
       function goneToGround(A, B, sc) {
         const nonDense = /* @__PURE__ */ new Set();
         for (const ar of sc.areas) for (const f of ar.features) if (f.category !== "dense") nonDense.add(f.id);
@@ -287,7 +298,7 @@ var WH40K = (() => {
           const d = B.unit.loneRange ?? 12;
           if (G.hdist(A, B) > d) return false;
         }
-        if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B) + idBonus(B, env) - (goneToGround(A, B, sc) ? 3 : 0)) return false;
+        if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B) + idBonus(B, env) + condBonus(B, env) - (goneToGround(A, B, sc) ? 3 : 0)) return false;
         const rays = clearRays(A, B, sc, env.allModels);
         if (!rays.length) return false;
         return rays.some(([p, q]) => !crossesObscuring(p, q, sc, A, B));
@@ -256617,7 +256628,7 @@ ${rows.join("\n")}`, player);
             const t18 = t12.replace(/\s*[®@]\s*$/, "").replace(/”/g, '"').replace(/\[\s+/g, "[").replace(/\s+\]/g, "]").replace(/\]\s*ability/g, "] ability").replace(/the\[/g, "the [");
             let y;
             const srcOn = () => u.location === "battlefield" && s.models.some((x) => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
-            const near = (ms, d) => ms.some((fm) => s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));
+            const near = (ms, d) => ms.some((fm) => fm.unit && srcOn() && leashed(game, u, fm.unit) || s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));
             const friends = (kwf) => game.units.filter((f) => f.owner === u.owner && f !== u && kwf(f));
             const kws = (...ks) => (f) => ks.every((k) => U.unitKeywords(f).has(k));
             const applyAura = (kwf, ops) => {
@@ -267937,8 +267948,8 @@ ${rows.join("\n")}`, player);
       add(/^your unit shoots using: snap shooting\.?$/i, () => [{ k: "shootChoice" }]);
       add(/^while doing so your unit can only target that enemy unit\.?$/i, () => []);
       var engKw = (g, att, kw) => g.engagedWith(att).some((x) => x.owner !== att.owner && U.unitHas(x, kw));
-      add(/^if that enemy unit is within engagement range of one or more ravenw\/?ing units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the hit roll\.?$/i, () => [{ k: "state", name: "Strength In Unity (RAVENWING)", dur: "phase", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1, cond: { fn: (g, att) => engKw(g, att, "RAVENWING") } }] }]);
-      add(/^if that enemy unit is within engagement range of one or more deathwing units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, if the strength characteristic of that attack is greater than the toughness characteristic of the target, subtract 1 from the wound roll\.?$/i, () => [{ k: "state", name: "Strength In Unity (DEATHWING)", dur: "phase", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: -1, cond: { fn: (g, att, m, t, w) => engKw(g, att, "DEATHWING") && Number(w && w.S) > (g.targetToughness ? g.targetToughness(t) : 99) } }] }]);
+      add(/^if that enemy unit is within engagement range of one or more \[?ravenw\/?ing\]? units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the hit roll\.?$/i, () => [{ k: "state", name: "Strength In Unity (RAVENWING)", dur: "phase", onSel: true, gateKw: "RAVENWING", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
+      add(/^if that enemy unit is within engagement range of one or more \[?deathwing\]? units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, if the strength characteristic of that attack is greater than the toughness characteristic of the target, subtract 1 from the wound roll\.?$/i, () => [{ k: "state", name: "Strength In Unity (DEATHWING)", dur: "phase", onSel: true, gateKw: "DEATHWING", ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: -1, cond: { fn: (g, att, m, t, w) => Number(w && w.S) > (g.targetToughness ? g.targetToughness(t) : 99) } }] }]);
       add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if your unit is within 12" of one or more friendly chaplain models; on a 4\+, do not remove it from play\.?$/i, () => [{ k: "fodMod", n: 1, fn: (g, u2) => g.units.some((x) => x.owner === u2.owner && x.location === "battlefield" && U.unitHas(x, "CHAPLAIN") && g.unitDist(u2, x) <= 12 + 1e-9) }, { k: "fightOnDeath", roll: 4 }]);
       add(/^the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => []);
       add(/^if one or more enemy models are destroyed as the result of any of those attacks, select one of those destroyed models; that destroyed model.s unit must take a battle-shock test\.?$/i, () => [{ k: "unit.flag", flag: "onslaughtFire", val: true }]);
@@ -268301,6 +268312,12 @@ ${rows.join("\n")}`, player);
         return (m.keywords || []).includes(kw) || (!(m.keywords || []).length ? U.unitKeywords(u).has(kw) && !U.alive(u).some((x) => (x.keywords || []).includes(kw)) || U.unitKeywords(u).has(kw) && !U.alive(u).some((x) => (x.keywords || []).length) : false);
       }
       function parseEffect(text) {
+        const r1 = parseEffect0(text);
+        if (!r1.unparsed.length || typeof text !== "string" || !/[\[\]]/.test(text)) return r1;
+        const r2 = parseEffect0(text.replace(/\[|\]/g, ""));
+        return r2.unparsed.length < r1.unparsed.length ? r2 : r1;
+      }
+      function parseEffect0(text) {
         text = fixOcr(text);
         if (typeof text === "string") text = text.replace(/(:)\s*\n\s*•\s*/g, "$1 ").replace(/\n\s*•\s*/g, "\n");
         if (typeof text === "string") text = text.replace(/weapons equipped by your unit\b/gi, "weapons equipped by models in your unit");
@@ -271023,7 +271040,7 @@ ${rows.join("\n")}`, player);
             }
           } else if (op.k === "state") {
             const tg = op.onSel ? sel : u;
-            if (tg && (op.gate !== "bsFailed" || eff.bsFailed)) {
+            if (tg && (op.gate !== "bsFailed" || eff.bsFailed) && (!op.gateKw || engKw(game, tg, op.gateKw))) {
               const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (" + op.name + ")", ops: op.ops.map((o) => ({ ...o })), duration: op.dur || "phase", undo: [], text: op.name };
               (game.activeEffects ||= []).push(child);
               applyOps(game, child);
@@ -272737,11 +272754,6 @@ ${rows.join("\n")}`, player);
                 const near8 = pl2.ambushMarkers.filter((k) => U.alive(u).some((m) => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9));
                 if (near8.length && g.offerStratagemWindow) await g.offerStratagemWindow("cultAmbush.enemyMoved", p, { active: u.owner, mover: u, markers: near8 });
               }
-              pl2.ambushMarkers.forEach((k) => {
-                if (k.exempt === u) {
-                  k._keep = true;
-                }
-              });
               const before = pl2.ambushMarkers.length;
               const hit = pl2.ambushMarkers.filter((k) => !k._keep && U.alive(u).some((m) => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 9 + 1e-9));
               pl2.ambushMarkers.forEach((k) => {
@@ -299355,7 +299367,7 @@ Change first paragraph to:
           return this.notifyFn(msg, player);
         }
         env() {
-          return { scenario: this.scenario, allModels: this.units.filter((u) => u.location === "battlefield").flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } };
+          return { condDet: (this.activeEffects || []).filter((e) => e.condDet && !e.ended).map((e) => e.condDet), scenario: this.scenario, allModels: this.units.filter((u) => u.location === "battlefield").flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } };
         }
         on(name, fn) {
           (this.hooks[name] ||= []).push(fn);
@@ -305802,15 +305814,19 @@ Change first paragraph to:
               const k0 = ms.length === 1 ? ms[0] : await game.ask("selectAmbushMarker", player, { options: ms, reason: this.name }, () => ms[0]);
               const k = ms.includes(k0) ? k0 : ms[0];
               const foes = game.units.filter((x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive), Bd = game.scenario && game.scenario.board || { w: 60, h: 44 };
-              const okPt = (x, y) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9) && (!iron || U.alive(target).every((m) => G.hdist(m, { x, y, r: 0 }) <= 6 + 1e-9));
+              const okPt = (x, y, dist = 8) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= dist + 1e-9) && (!iron || U.alive(target).every((m) => G.hdist(m, { x, y, r: 0 }) <= 6 + 1e-9));
               let pt = await game.ask("placeAmbushMarker", player, { radius: iron ? 6 : 12, reason: this.name }, () => null);
               if (!pt || !okPt(pt.x, pt.y)) {
                 pt = null;
                 const c0 = iron ? U.alive(target)[0] : k;
                 for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
                   const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
-                  if (okPt(x, y)) pt = { x, y };
+                  if (okPt(x, y, 9)) pt = { x, y };
                 }
+              }
+              if (!pt) for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
+                const ang = q * Math.PI / 12, x = (iron ? U.alive(target)[0] : k).x + Math.cos(ang) * rad, y = (iron ? U.alive(target)[0] : k).y + Math.sin(ang) * rad;
+                if (okPt(x, y)) pt = { x, y };
               }
               if (!pt) {
                 await game.notify(`${this.name}: no hay posici\xF3n v\xE1lida para el marcador.`, player);
@@ -305818,8 +305834,8 @@ Change first paragraph to:
               }
               k.x = pt.x;
               k.y = pt.y;
-              k.exempt = ctx.mover;
-              await game.notify(`${this.name}: un marcador de Cult Ambush se recoloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) y no se retira.`, player);
+              const dm = Math.min(...U.alive(ctx.mover).map((m) => G.hdist(m, { x: pt.x, y: pt.y, r: 0 })));
+              await game.notify(`${this.name}: un marcador de Cult Ambush se recoloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})${dm <= 9 + 1e-9 ? ' pero queda a 9" o menos de la unidad que se movi\xF3, as\xED que se retirar\xE1 igualmente' : " y sobrevive a la retirada"}.`, player);
               return true;
             }
             if (String(this.name).toUpperCase() === "REGIMENTAL REINFORCEMENTS") {
@@ -305880,8 +305896,11 @@ Change first paragraph to:
                 const G = require_geom(), T = require_terrain(), env = game.env(), live = (x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length;
                 const near = (x, d, vis) => U.alive(x).some((m) => U.alive(target).some((t) => G.hdist(m, t) <= d + 1e-9 && (!vis || T.visible(t, m, env))));
                 let foes = [], n = 3, label = this.name, until = null;
-                if (NM === "CLOSE-RANGE DETECTION") foes = game.units.filter((x) => live(x) && near(x, 6, true));
-                else if (NM === "SKYBORNE SURVEILLANCE") foes = game.units.filter((x) => live(x) && near(x, 6, true));
+                if (NM === "CLOSE-RANGE DETECTION") {
+                  (game.activeEffects ||= []).push({ ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: "phase", undo: [], condDet: { player, src: target, d: 6, n: 3 } });
+                  await game.notify(`${this.name}: mientras una unidad enemiga visible est\xE9 a 6" de ${target.name}, tiene +3" de detection range hasta el final de la fase.`, player);
+                  return true;
+                } else if (NM === "SKYBORNE SURVEILLANCE") foes = game.units.filter((x) => live(x) && near(x, 6, true));
                 else if (NM === "EYES OF THE CULT") {
                   n = 6;
                   const ars = require_terrain().areaOf(U.alive(target)[0], game.scenario);

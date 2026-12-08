@@ -385,7 +385,6 @@ function install(game) {
         await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (errata: tirada de 5+)${pt ? ' y se coloca un marcador' : '; no hay sitio para el marcador'}.`, p); });
       game.on('unitMoved', async (g, u) => { if (u.owner === p || U.unitKeywords(u).has('AIRCRAFT')) return;
         { const near8 = pl.ambushMarkers.filter(k => U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9)); if (near8.length && g.offerStratagemWindow) await g.offerStratagemWindow('cultAmbush.enemyMoved', p, { active: u.owner, mover: u, markers: near8 }); }   // «just after an enemy unit ends a move within 8" of one or more of your Cult Ambush markers»
-        pl.ambushMarkers.forEach(k => { if (k.exempt === u) { k._keep = true; } });
         const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => !k._keep && U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 9 + 1e-9)); pl.ambushMarkers.forEach(k => { delete k._keep; delete k.exempt; }); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
         for (const k of hit) {   // Underground Egress (TECTONIC FRAGDRILL): en vez de retirarlo, se mueve a 9" o menos de la fortificación y a más de 9" horizontales de todos los enemigos
           const fd = game.units.find(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.undergroundEgress); if (!fd) continue;

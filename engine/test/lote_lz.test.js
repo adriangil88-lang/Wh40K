@@ -152,7 +152,7 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   const mk1 = { x: 36, y: 10 }; g.players[0].ambushMarkers = [mk1];
   const d = D('Along Shadowed Trails'); ok(d.windows.includes('cultAmbush.enemyMoved') && d.windows.length === 1, 'ventana propia'); ok(d.targets(g, 0, { active: 1, markers: [mk1], mover: foe }).length === 1, 'objetivo ficticio');
   ok(await d.apply(g, 0, gsc, { markers: [mk1], mover: foe }), 'apply Along'); const G0 = require('../geom');
-  ok(U.alive(foe).every(m => G0.hdist(m, { x: mk1.x, y: mk1.y, r: 0 }) > 8), 'marcador a >8" de todos los enemigos'); ok(mk1.exempt === foe, 'exento de la retirada');
+  ok(U.alive(foe).every(m => G0.hdist(m, { x: mk1.x, y: mk1.y, r: 0 }) > 8), 'marcador a >8" de todos los enemigos'); ok(!mk1.exempt && U.alive(foe).every(m => G0.hdist(m, { x: mk1.x, y: mk1.y, r: 0 }) > 9), 'sin exención: la colocación automática sobrevive porque queda a >9"');
   const rr = D('Regimental Reinforcements'); ok(rr.windows[0] === 'mine.destroyedByEnemy', 'ventana Regimental');
   let added = 0; g.addAmbushUnit = async () => { added++; return { nu: { name: 'X' }, pt: { x: 1, y: 1 } }; }; g.dice.d6 = () => 4; ok(await rr.apply(g, 0, gsc, {}), 'apply Regimental'); ok(added === 1, 'unidad nueva con 3+'); g.dice.d6 = () => 2; await rr.apply(g, 0, gsc, {}); ok(added === 1, 'sin unidad con 2');
   console.log('cult ambush strats OK');
@@ -220,4 +220,37 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   g.turn = 2; await g.trigger('endOfTurn', 0); ok(obj.securedTurn == null && obj.controller === 1, 'al final del turno el rival lo controla y se pierde');
   const m1 = my.models[0]; m1.prof.M = 4; my.flags.ignoreMoveMods = true; const mv = require('../phase_move'); ok(m1.M0 === 10, 'M0 de la hoja de datos');
   console.log('sin aproximaciones OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Lote MK: Close-Range Detection dinámico («while …»)
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), T = require('../terrain'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 1) => U.mkUnit({ owner: o, name: 'K' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const me = mk(0, 10, 10, ['ASTRA MILITARUM', 'INFANTRY']), foe = mk(1, 15, 10, ['INFANTRY']);
+  const area = { id: 'a1', name: 'R', polys: [[[12, 6], [20, 6], [20, 14], [12, 14]]], features: [{ id: 'f1', category: 'light', poly: [[12, 6], [20, 6], [20, 14], [12, 14]] }] };
+  const D = n => C.toDef(S.find(s => s.name === n));
+  const g = new Game({ units: [me, foe], scenario: { areas: [area], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, D('Close-Range Detection')], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 5; g.phase = 'shooting'; g.active = 0; g.turn = 1;
+  foe.models[0].mods.detectionRange = 3;   // oculto en terreno ligero y a 5" > 3": no es visible
+  ok(!T.visible(me.models[0], foe.models[0], g.env()), 'sin estratagema, enemigo oculto no visible');
+  ok(await D('Close-Range Detection').apply(g, 0, me, {}), 'apply Close-Range');
+  ok(g.env().condDet.length === 1, 'efecto condicional registrado');
+  ok(!T.visible(me.models[0], foe.models[0], g.env()), 'no se cumple «visible» a priori → no hay bono (evaluación dinámica sin recursión)');
+  foe.models[0].x = 10 + 8; ok(!T.visible(me.models[0], foe.models[0], g.env()), 'fuera de 6": sin bono');
+  g.activeEffects.forEach(e => { if (e.condDet) { e.undo.slice().forEach(f => f()); e.ended = true; } }); ok(g.env().condDet.length === 0, 'caduca');
+  console.log('close-range dinámico OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Strength In Unity: la condición de Engagement Range se evalúa al usar el estratagema
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw) => U.mkUnit({ owner: o, name: 'S' + o + x + y, keywords: kw, models: [0, 1].map(i => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const tgt = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'INFANTRY']), rv = mk(0, 10, 12.5, ['ADEPTUS ASTARTES', 'RAVENWING']), att = mk(1, 10, 11.3, ['INFANTRY']);
+  const D = C.toDef(S.find(s => s.name === 'Strength In Unity'));
+  const g = new Game({ units: [tgt, rv, att], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [...strat.core, D], notify: async () => {}, ask: async (k, p, pl, d) => d() }); g.players[0].cp = 3; g.phase = 'fight'; g.active = 1; g.turn = 1;
+  ok(g.engagedWith(att).includes(rv), 'el atacante está en Engagement Range de la unidad RAVENWING');
+  ok(await D.apply(g, 0, tgt, { attacker: att, active: 1 }), 'apply Strength In Unity');
+  ok(g.activeEffects.some(e => e.target === att && /RAVENWING/.test(e.text || e.stratagem)), 'penalizador aplicado al atacante (condición cumplida al usarlo)');
+  const n1 = g.activeEffects.filter(e => e.target === att).length; rv.models.forEach(m => { m.y = 40; });
+  const g2n = g.activeEffects.filter(e => e.target === att && !e.ended).length; ok(g2n === n1, 'la condición no se reevalúa después: el efecto sigue hasta fin de fase');
+  console.log('strength in unity OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

@@ -72,3 +72,18 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   if (g.engagedWith(d1).includes(foe)) { ok(await def.apply(g, 0, d1, {}), 'apply Hungry'); ok(d1.flags.onlyEnemy && d1.flags.onlyEnemy.unit === foe, 'limitado al enemigo elegido'); }
   console.log('hungry OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// A Long Leash en auras con código propio (Taskmaster)
+(async () => { try {
+  const assert = require('assert'), R = require('../roster'), UA = require('../unitabil'), E = require('../effects'); const db = R.loadDB();
+  const mk2 = (n, o = 0) => R.makeUnit(db, n, { owner: o });
+  const kd = mk2('WAR DOG EXECUTIONER'), kr = mk2('KNIGHT DESECRATOR'), en = mk2('BATTLE SISTERS SQUAD', 1);
+  const g = new Game({ units: [kd, kr, en], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.ask = async (k, p, pl, d) => d(); UA.install(g);
+  const place = (u, x, y) => { u.location = 'battlefield'; u.models.forEach((m, i) => { m.x = x + (i % 5) * 0.5; m.y = y; m.onBattlefield = true; }); };
+  place(kr, 16, 20); place(kd, 40, 20); place(en, 40, 30);
+  const rw = kd.models[0].weapons.find(x => x.range !== 'Melee'), run = () => { const a = { S: 5, D: 1, AP: 0, skill: 4, hitMod: 0 }; E.modifyAttack(g, kd, en, rw, a, false, kd.models[0]); return a; };
+  assert(!run().rrHit, 'lejos y sin correa: no hay aura');
+  (g.leashes ||= []).push({ src: kr, dogs: new Set([kd]) });
+  assert.strictEqual(run().rrHit, 1, 'con A Long Leash la WAR DOG lejana recibe Taskmaster');
+  g.leashes.length = 0; assert(!run().rrHit, 'sin correa vuelve a no tener aura');
+  console.log('long leash aura propia OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

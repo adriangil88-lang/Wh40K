@@ -2234,7 +2234,7 @@ function installEventAbil(game, u, s, a, tn) {
     }
     { const t18 = t12.replace(/\s*[®@]\s*$/, '').replace(/”/g, '"').replace(/\[\s+/g, '[').replace(/\s+\]/g, ']').replace(/\]\s*ability/g, '] ability').replace(/the\[/g, 'the ['); let y;
       const srcOn = () => u.location === 'battlefield' && s.models.some(x => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
-      const near = (ms, d) => ms.some(fm => s.models.some(sm => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));
+      const near = (ms, d) => ms.some(fm => (fm.unit && srcOn() && leashed(game, u, fm.unit)) || s.models.some(sm => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));   // A Long Leash: las WAR DOG elegidas cuentan como dentro del alcance de cualquier Aura
       const friends = kwf => game.units.filter(f => f.owner === u.owner && f !== u && kwf(f));
       const kws = (...ks) => f => ks.every(k => U.unitKeywords(f).has(k));
       const applyAura = (kwf, ops) => { if (/^while a friendly war dog model is within \d+" of this model/i.test(t18) && U.unitKeywords(u).has('TITANIC') && U.unitKeywords(u).has('CHAOS KNIGHTS') && !kwf(u)) {   // Helhunt Lance: Masters of the Pack
