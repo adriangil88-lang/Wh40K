@@ -867,6 +867,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod' && op.cond === 'blNear' && !blNear(game, target)) continue;
     if (op.k === 'def.mod' && op.defLed && !(target.components || []).some(c => c.role === 'leader' && op.defLed.every(k => (c.keywords || []).includes(k)) && U.alive(c.unit || c).length)) continue;
     if (op.k === 'def.mod' && op.cond === 'psyker' && !U.unitKeywords(target).has('PSYKER')) continue;
+    if (op.k === 'def.mod' && op.cond === 'attackerWeak' && !(attacker && (attacker.battleShocked || U.strengthState(attacker).belowHalf))) continue;   // Murdertalon Raiders: el atacante está en battle-shock o a la mitad o menos de fuerza
     if (op.k === 'def.mod' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
     if (op.k === 'def.mod' && op.exclKw && op.exclKw.some(k => U.unitKeywords(target).has(k))) continue;
     if (op.k === 'def.mod' && op.cond === 'S>T' && !(atk.S > (game.targetToughness ? game.targetToughness(target) : 0))) continue;

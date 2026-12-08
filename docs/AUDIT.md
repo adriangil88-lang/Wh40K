@@ -1152,3 +1152,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - «Your army can include X units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter»: reconocido como restricción de construcción de lista (sin efecto en partida) → desaparece de pendientes en todos los destacamentos de capítulo (Darkflight Pursuit, Wrath of the Rock, Legends of Saga and Song, Legacy of Grace, Marshals Household, Encarmine Speartip, Wrathful Procession…).
 - Wrathful Procession: CHAPLAIN con InSv 5+ contra ataques a distancia.
 - Pendiente: Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance, Shadowmark Talon, Subversion Assets/Chorus of Condemnation, Gauntlet Task Force, Murdertalon Raiders… Suite en verde.
+
+## Lote HZ — Murdertalon Raiders
+- HERETIC ASTARTES INFANTRY FLY: re-roll de impactos de 1 contra unidades en battle-shock o a la mitad o menos de fuerza; y los enemigos en battle-shock o a la mitad o menos aplican −1 al impactar contra ellas (nueva condición `def.mod cond 'attackerWeak'` en effects.js).
+- Pendiente (~72): Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance, Shadowmark Talon, Subversion Assets/Chorus of Condemnation, Gauntlet Task Force, Marshals Household, Encarmine Speartip… Suite en verde.

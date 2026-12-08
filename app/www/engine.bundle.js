@@ -20095,6 +20095,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "def.mod" && op.cond === "blNear" && !blNear(game, target)) continue;
           if (op.k === "def.mod" && op.defLed && !(target.components || []).some((c) => c.role === "leader" && op.defLed.every((k) => (c.keywords || []).includes(k)) && U.alive(c.unit || c).length)) continue;
           if (op.k === "def.mod" && op.cond === "psyker" && !U.unitKeywords(target).has("PSYKER")) continue;
+          if (op.k === "def.mod" && op.cond === "attackerWeak" && !(attacker && (attacker.battleShocked || U.strengthState(attacker).belowHalf))) continue;
           if (op.k === "def.mod" && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
           if (op.k === "def.mod" && op.exclKw && op.exclKw.some((k) => U.unitKeywords(target).has(k))) continue;
           if (op.k === "def.mod" && op.cond === "S>T" && !(atk.S > (game.targetToughness ? game.targetToughness(target) : 0))) continue;
@@ -40796,6 +40797,8 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit or a unit at or below half-strength can re-roll hit rolls of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att, mod, tg) => !!(tg && (tg.battleShocked || U.strengthState(tg).belowHalf)) } }] })],
+        [/^when an enemy unit['’]s attacks target a friendly (\[[^\]]+\]) unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "def.mod", stat: "to hit", n: -1, cond: "attackerWeak" }] })],
         [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include any \[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: "Restricci\xF3n de composici\xF3n de ej\xE9rcito (la valida la construcci\xF3n de lista, no la partida)" })],
         [/^friendly (\[[^\]]+\]) units have (\d)\+ \[?insv\]? against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2], ranged: true }] })],
         [/^(?:skirmish fighters )?(\[[^\]]+\]) models from your army have a (\d)\+ invulnerable save against melee attacks and a (\d)\+ invulnerable save against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2] }, { k: "unit.inv", x: +m[3], ranged: true }] })],

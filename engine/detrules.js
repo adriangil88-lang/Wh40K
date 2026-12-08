@@ -34,6 +34,9 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit or a unit at or below half-strength can re-roll hit rolls of 1\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { fn: (g, att, mod, tg) => !!(tg && (tg.battleShocked || U.strengthState(tg).belowHalf)) } }] })],
+  [/^when an enemy unit['’]s attacks target a friendly (\[[^\]]+\]) unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'def.mod', stat: 'to hit', n: -1, cond: 'attackerWeak' }] })],
+
   [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include any \[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: 'Restricción de composición de ejército (la valida la construcción de lista, no la partida)' })],
   [/^friendly (\[[^\]]+\]) units have (\d)\+ \[?insv\]? against ranged attacks\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.inv', x: +m[2], ranged: true }] })],
 
