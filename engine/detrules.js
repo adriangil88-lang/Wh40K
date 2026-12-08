@@ -34,6 +34,9 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit have \+1 to the hit roll\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g, att, mod, tg) => !!tg.battleShocked } }] })],   // Bastions of Tyranny
+  [/^in a turn a friendly (\[[^\]]+\]) unit made an? \[?ingress\]? ?\/ ?\[?charge move\]?, that unit['’]s attacks can re-roll \[?hit rolls?\]? of 1\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { fn: (g, att) => { const f = g.tf(att); return !!(f.charged || f.movedKind === 'ingress' || f.ingressDone); } } }] })],   // Vengeful Hosts
+
   // --- reglas de destacamento (texto literal Wahapedia 11e): patrones añadidos tras quitar el título de la regla ---
   [/^(?:friendly (.+?) units can re-roll \[?advance rolls?\]?|you can re-roll \[?advance rolls?\]? made for (.+?) units from your army)\.?$/i, m => ({ kws: KW(m[1] || m[2]), ops: [{ k: 'unit.advReroll' }] })],
   [/^friendly (.+?) units have \+1 to \[?charge rolls?\]?\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.chargeMod', n: 1 }] })],
@@ -90,7 +93,7 @@ const RULE_PATTERNS = [
   [/^while an? (\[[^\]]+\]) unit from your army is \[?below half-strength\]?, each time a model in that unit makes an attack, re-roll a \[?hit roll\]? of 1 and re-roll a \[?wound roll\]? of 1\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, self: 'half' }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, self: 'half' }] })],
 ];
 function parseArmyRule(sentence) { let t = sentence.replace(/\s+/g, ' ').trim(); t = t.replace(/^.*?(?=Friendly |Each time )/, ''); for (const [re, f] of RULE_PATTERNS) { const m = re.exec(t); if (m) return f(m); } return null; }
-function sentencesOf(text) { return String(text || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-Z\[])/).map(x => x.trim()).filter(Boolean); }
+function sentencesOf(text) { return String(text || '').replace(/\s+/g, ' ').split(/(?<=[.!?:])\s+(?=[A-Z\[•])|\s+(?=•\s)/).map(x => x.trim().replace(/^•\s*/, '')).filter(Boolean); }   // las viñetas («• …») son frases independientes
 const LIT_SKIP = new Set(['CP', 'OC', 'AP', 'D3', 'D6', 'A', 'S', 'T', 'W', 'BS', 'WS', 'SV', 'DP', 'II']);
 // Texto literal de Wahapedia: las palabras clave van en MAYÚSCULAS sin corchetes; los patrones esperan [KEYWORD]. También normaliza comillas de pulgadas.
 function litNorm(t) {
@@ -106,6 +109,8 @@ function addDataRule(name, ruleText) {
   ruleText = litNorm(ruleText);
   // el título de la regla va en su propio párrafo («Wrath of the Chapter\n\nFriendly …»): sin quitarlo se pegaba a la primera frase y no se reconocía
   { const m = /^([^\n.!?:•\[]{3,70})\n\s*\n([\s\S]+)$/.exec(ruleText.trim()); if (m && !/^(?:friendly|each|when|while|if|at|in|your|units?|models?)\b/i.test(m[1].trim())) ruleText = m[2]; }
+  // título en la misma línea que la primera frase («Imperator Unleashed In a turn a friendly …»): 1-6 palabras en mayúscula inicial seguidas de un comienzo de frase conocido
+  { const m = /^((?:[A-Z][\w’'\-]*(?: (?:of|the|and|to|for|in|a|on|from))? ){1,6}?)(?=(?:In a turn |When |While |If |Each |Friendly |At the |Ranged |Melee |Attacks |You can |Your |Units |Models |Once |After |Before |Keywords ))/.exec(ruleText.trim()); if (m && m[1].trim().split(' ').length <= 6 && !/^(?:Friendly|Each|When|While|If|At|In|Your|Units?|Models?)\b/.test(ruleText.trim())) ruleText = ruleText.trim().slice(m[1].length); }
   const parsed = [], pending = [];
   const sig = r => JSON.stringify([r.kws, r.ops.map(o => [o.k, o.what, o.scope, o.abil])]);
   let subj = null, lastAtk = null;   // sujeto de una lista «Friendly [X] units: / Have …» que continúa en las frases siguientes

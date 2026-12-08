@@ -1079,3 +1079,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Patrones nuevos (texto literal): repetir tiradas de Advance, +1 a cargas, repetir impactos de 1 (units), +1 Ld y OC (excl. MONSTER), −1 a herir con S>T (a distancia / en objetivo). Instaladas: Tacticus Attack Force, Terminator Storm Force, Ironclad Champions, Lords of the Warp, Gravis Siege Force, Fellhammer Siege-host, Mercurial Host.
 - Estado: parsed>0: 52 / 278  con pending: 101. Quedan ~100 detachments con alguna frase pendiente; se abordan por lotes.
 - Test: lote_detrules_title.test.js. Suite verde.
+
+## Lote HK — reglas de destacamento: viñetas y títulos en línea
+- `sentencesOf` separa viñetas («•») y frases tras «:» como reglas independientes; título pegado a la primera frase («Imperator Unleashed In a turn…») se recorta.
+- Nuevos patrones: Bastions of Tyranny (+1 a impactar vs battle-shocked), Vengeful Hosts (re-roll 1 al impactar tras ingress/carga). Green Tide y Blitz Brigade instalan ambas viñetas.
+- Detachments con frases pendientes: 101 → 99. Suite completa en verde.

@@ -40796,6 +40796,13 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit have \+1 to the hit roll\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (g, att, mod, tg) => !!tg.battleShocked } }] })],
+        // Bastions of Tyranny
+        [/^in a turn a friendly (\[[^\]]+\]) unit made an? \[?ingress\]? ?\/ ?\[?charge move\]?, that unit['’]s attacks can re-roll \[?hit rolls?\]? of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att) => {
+          const f = g.tf(att);
+          return !!(f.charged || f.movedKind === "ingress" || f.ingressDone);
+        } } }] })],
+        // Vengeful Hosts
         // --- reglas de destacamento (texto literal Wahapedia 11e): patrones añadidos tras quitar el título de la regla ---
         [/^(?:friendly (.+?) units can re-roll \[?advance rolls?\]?|you can re-roll \[?advance rolls?\]? made for (.+?) units from your army)\.?$/i, (m) => ({ kws: KW(m[1] || m[2]), ops: [{ k: "unit.advReroll" }] })],
         [/^friendly (.+?) units have \+1 to \[?charge rolls?\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.chargeMod", n: 1 }] })],
@@ -40860,7 +40867,7 @@ Change first paragraph to:
         return null;
       }
       function sentencesOf(text) {
-        return String(text || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-Z\[])/).map((x) => x.trim()).filter(Boolean);
+        return String(text || "").replace(/\s+/g, " ").split(/(?<=[.!?:])\s+(?=[A-Z\[•])|\s+(?=•\s)/).map((x) => x.trim().replace(/^•\s*/, "")).filter(Boolean);
       }
       var LIT_SKIP = /* @__PURE__ */ new Set(["CP", "OC", "AP", "D3", "D6", "A", "S", "T", "W", "BS", "WS", "SV", "DP", "II"]);
       function litNorm(t) {
@@ -40890,6 +40897,10 @@ Change first paragraph to:
         {
           const m = /^([^\n.!?:•\[]{3,70})\n\s*\n([\s\S]+)$/.exec(ruleText.trim());
           if (m && !/^(?:friendly|each|when|while|if|at|in|your|units?|models?)\b/i.test(m[1].trim())) ruleText = m[2];
+        }
+        {
+          const m = /^((?:[A-Z][\w’'\-]*(?: (?:of|the|and|to|for|in|a|on|from))? ){1,6}?)(?=(?:In a turn |When |While |If |Each |Friendly |At the |Ranged |Melee |Attacks |You can |Your |Units |Models |Once |After |Before |Keywords ))/.exec(ruleText.trim());
+          if (m && m[1].trim().split(" ").length <= 6 && !/^(?:Friendly|Each|When|While|If|At|In|Your|Units?|Models?)\b/.test(ruleText.trim())) ruleText = ruleText.trim().slice(m[1].length);
         }
         const parsed = [], pending = [];
         const sig = (r) => JSON.stringify([r.kws, r.ops.map((o) => [o.k, o.what, o.scope, o.abil])]);

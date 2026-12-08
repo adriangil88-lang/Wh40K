@@ -15,5 +15,13 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
     E.modifyAttack(g, at, cs, { name: 'x', abilities: [] }, a, false, at.models[0]); E.modifyAttack(g, at, cs, { name: 'x', abilities: [] }, b, false, at.models[0]);
     ok(a.woundMod === -1 && !b.woundMod, 'Iron Fortitude: −1 a herir solo si S>T (a=' + a.woundMod + ', b=' + b.woundMod + ')');
     const am = { S: T + 2, AP: 0, D: 1, skill: 3 }; E.modifyAttack(g, at, cs, { name: 'x', abilities: [] }, am, true, at.models[0]); ok(!am.woundMod, 'solo ataques a distancia'); }
+  // viñetas separadas y título en la misma línea
+  for (const n of ['Green Tide', 'Blitz Brigade', 'Vengeful Hosts', 'Bastions of Tyranny']) { const r = D.RULES[D.norm(n)]; ok(r && r.parsed.length >= 1 && !r.pending.filter(s => !/^\[?FAQ|^Q:|^A:|^Show/.test(s) && !/can:$/.test(s)).length, 'regla instalada: ' + n); }
+  ok(D.RULES[D.norm('Green Tide')].parsed.length === 2 && D.RULES[D.norm('Blitz Brigade')].parsed.length === 2, 'las dos viñetas de Green Tide / Blitz Brigade');
+  // Bastions of Tyranny: +1 a impactar contra unidades en battle-shock
+  { const kt = mk(0, 'INTERCESSOR SQUAD', 10, 10), en = mk(1, 'INTERCESSOR SQUAD', 30, 10); kt.keywords = [...(kt.keywords || []), 'KNIGHT TYRANT']; U.alive(kt).forEach(m => { m.keywords = [...(m.keywords || []), 'KNIGHT TYRANT']; });
+    const g = new Game({ units: [kt, en], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.players[0].detachment = 'Bastions of Tyranny'; D.install(g); await g.trigger('startOfBattle');
+    const a = { S: 4, AP: 0, D: 1, skill: 3 }, b = { S: 4, AP: 0, D: 1, skill: 3 }; en.battleShocked = true; E.modifyAttack(g, kt, en, { name: 'x', abilities: [] }, a, false, kt.models[0]); en.battleShocked = false; E.modifyAttack(g, kt, en, { name: 'x', abilities: [] }, b, false, kt.models[0]);
+    ok(a.hitMod === 1 && !b.hitMod, '+1 a impactar solo contra battle-shocked: ' + a.hitMod + '/' + b.hitMod); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();
