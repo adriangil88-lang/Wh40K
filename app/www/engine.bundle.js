@@ -757,6 +757,7 @@ ${rows.join("\n")}`, player);
           let res;
           if (roll === 1 && !a.autoHit && !a.melee && a.weapon && a.attackerUnit && a.attackerUnit.flags.blastEngagedMW && ctx.game && require_weapons().has(a.weapon, "BLAST").length && ctx.game.engagedWith(a.attackerUnit).includes(target)) a.attackerUnit.flags._blastMW = (a.attackerUnit.flags._blastMW || 0) + 1;
           if (a.autoHit) res = { result: "hit" };
+          else if (target.flags && target.flags.hitStop && target.flags.hitStop.key === (ctx.game ? ctx.game.turn + ":" + ctx.game.phase : null) && roll === target.flags.hitStop.v) res = { result: "fail" };
           else if (a.failHitMax && roll <= a.failHitMax) res = { result: "fail" };
           else if (a.minHit && roll < a.minHit) res = { result: "fail" };
           else res = hitRoll(roll, a.skill, a.hitMod || 0, a.critHit || 6, false);
@@ -267586,6 +267587,13 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^roll one d6, then you can spend one \[?flux token\]? to re-roll the result: until the end of the phase, each time an attack targets your unit, on an unmodified \[?hit roll\]? \(after any re-roll\) of that result, the attack sequence ends, even if the original hit roll would have been a \[?critical hit\]?\.?$/i, () => [{ k: "fr.run" }]);
+      add(/^example: if you roll a 2 and choose to spend one flux token to re-roll the result.*$/i, () => []);
+      add(/^lethal hits \)? ?are resolved\.?$/i, () => []);
+      add(/^your unit must make an \[?ingress move\]? in your next \[?movement phase\]? \(including in your first turn\)\.?$/i, () => []);
+      add(/^restriction: you cannot target units that are within \[?engagement range\]? of one or more enemy units with this \[?stratagem\]?\.?$/i, () => []);
+      add(/^roll one d6 for each enemy unit that is within \[?engagement range\]? of the last model in your unit, adding 2 to the result if your unit has the \[?slaanesh\]? keyword: on a 4-5, that enemy unit suffers d3 \[?mortal wounds\]?; on a 6\+, that enemy unit suffers 3 mortal wounds\.?$/i, () => [{ k: "sd.run" }]);
+      add(/^remove those selected units from the battlefield and place them into \[?strategic reserves\]?\.?$/i, () => []);
       add(/^increase your \[?pledge to slaanesh\]? by 1\.?$/i, () => [{ k: "ua.run" }]);
       add(/^if it arrives back on the battlefield in the \[?reinforcements step\]? of your next \[?movement phase\]? using the \[?deep strike\]? ability, it can be set up anywhere that is more than 6["”] horizontally away from all enemy units \(instead of more than 8["”]\), provided it is also set up wholly within 8["”] of one or more friendly \[?emperor['’]s children\]? units\.?$/i, () => [{ k: "da.arm" }]);
       add(/^for each of those \[?transports\]? wholly within 9["”] of one or more battlefield edges, remove it from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => []);
@@ -271784,6 +271792,48 @@ ${rows.join("\n")}`, player);
               if (u.flags.surgeElig && u.flags.surgeElig.a === a) delete u.flags.surgeElig;
             });
             await game.notify(`${eff.stratagem}: ${u.name} puede declarar una carga tras Advance o Fall Back si al menos un objetivo est\xE1 en Engagement Range de una unidad EMPEROR'S CHILDREN.`, p);
+            continue;
+          }
+          if (op.k === "fr.run") {
+            let r = game.dice.d6();
+            await game.notify(`${eff.stratagem}: tirada de D6 = ${r}.`, p);
+            const pl = game.players[p];
+            pl.res ||= {};
+            if ((pl.res.FLUX || 0) > 0 && await game.ask("useUnitAbility", p, { unit: u, ability: "Flux token", text: `Gastar una ficha de Flux para repetir la tirada (${r}); el rival recibe esa ficha.` }, () => false)) {
+              pl.res.FLUX--;
+              const oq = game.players[1 - p];
+              oq.res ||= {};
+              oq.res.FLUX = (oq.res.FLUX || 0) + 1;
+              r = game.dice.d6();
+              await game.notify(`${eff.stratagem}: ficha de Flux gastada; nueva tirada = ${r}.`, p);
+            }
+            const key = game.turn + ":" + game.phase;
+            u.flags.hitStop = { key, v: r };
+            eff.undo.push(() => {
+              if (u.flags.hitStop && u.flags.hitStop.key === key) delete u.flags.hitStop;
+            });
+            await game.notify(`${eff.stratagem}: hasta el final de la fase, cada ataque contra ${u.name} con tirada de impactar sin modificar de ${r} termina la secuencia de ataque (sin impacto ni efectos de Critical Hit).`, p);
+            continue;
+          }
+          if (op.k === "sd.run") {
+            const m = eff.ctx && eff.ctx.model;
+            if (!m) continue;
+            const G9 = require_geom();
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).some((o) => G9.within(m, o, 2, 5)));
+            if (!foes.length) {
+              await game.notify(`${eff.stratagem}: ninguna unidad enemiga en Engagement Range del \xFAltimo modelo.`, p);
+              continue;
+            }
+            const sl = U.unitKeywords(u).has("SLAANESH") ? 2 : 0;
+            for (const f of foes) {
+              const d = game.dice.d6(), t = d + sl;
+              const n = t >= 6 ? 3 : t >= 4 ? game.dice.expr("D3") : 0;
+              await game.notify(`${eff.stratagem}: ${f.name}: D6 = ${d}${sl ? " +2 (SLAANESH)" : ""} = ${t} \u2192 ${n ? n + " herida(s) mortal(es)" : "sin efecto"}.`, p);
+              if (n) {
+                await require_attack().mortalWoundsA(game.ctx(), f, n);
+              }
+            }
+            await game.flushDestroyed();
             continue;
           }
           if (op.k === "bastion.select") {
@@ -308648,6 +308698,8 @@ Change first paragraph to:
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
         if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
+        if (/^\s*end of your opponent['’]s turn\.?\s*$/i.test(t)) return ["fight.end"];
+        if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ["model.destroyed"];
         if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
@@ -308919,6 +308971,12 @@ Change first paragraph to:
                 }
                 if (NMo === "DARK APPARITIONS") return pool.filter((x) => U.unitKeywords(x).has("DAEMONETTES") && !game.engaged(x));
                 if (NMo === "DEVOTED DUELLISTS") return pool.filter((x) => !game.tf(x).fought && !(game.pf && game.pf(x).fought));
+                if (NMo === "SPITEFUL DEMISE" && /shadow legion/i.test(String(c.target || ""))) {
+                  const cu = ctx.unit;
+                  return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has("SHADOW LEGION") ? [cu] : [];
+                }
+                if (NMo === "THE REALM OF CHAOS") return pool.filter((x) => U.unitKeywords(x).has("LEGIONES DAEMONICA") && !game.engaged(x));
+                if (NMo === "BINDING SHADOW") return pool.filter((x) => U.unitKeywords(x).has("SHADOW LEGION") && (U.unitKeywords(x).has("HERETIC ASTARTES") || U.unitKeywords(x).has("LEGIONES DAEMONICA")) && !game.engaged(x));
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];
@@ -309473,6 +309531,39 @@ Change first paragraph to:
                 await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
               }
               return n > 0;
+            }
+            if (String(this.name).toUpperCase() === "BINDING SHADOW") {
+              const kwOf = (x) => U.unitKeywords(x).has("LEGIONES DAEMONICA") ? "LEGIONES DAEMONICA" : "HERETIC ASTARTES";
+              const us = [target], k0 = kwOf(target);
+              const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("SHADOW LEGION") && U.unitKeywords(x).has(k0 === "LEGIONES DAEMONICA" ? "HERETIC ASTARTES" : "LEGIONES DAEMONICA") && !U.unitKeywords(x).has(k0) && !game.engaged(x));
+              if (rest.length) {
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Binding Shadow: segunda unidad (opcional)", optional: true }, () => null);
+                if (pk && rest.includes(pk)) us.push(pk);
+              }
+              for (const u of us) {
+                u.location = "reserves";
+                U.alive(u).forEach((m) => {
+                  m.onBattlefield = false;
+                });
+                await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
+              }
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "THE REALM OF CHAOS") {
+              const sh = game.shadowOfChaos && game.shadowOfChaos[player], inSh = (x) => !!(sh && sh.within(x));
+              const us = [target];
+              if (inSh(target)) {
+                const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("LEGIONES DAEMONICA") && inSh(x) && !game.engaged(x));
+                if (rest.length) {
+                  const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "The Realm Of Chaos: segunda unidad dentro de la Shadow of Chaos (opcional)", optional: true }, () => null);
+                  if (pk && rest.includes(pk)) us.push(pk);
+                }
+              }
+              for (const u of us) {
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "reserves" }, { k: "reserves.arrive", must: true }], duration: "phase", undo: [] };
+                await E2.applyAsync(game, eff2);
+              }
+              return true;
             }
             if (String(this.name).toUpperCase() === "HUNGRY FOR COMBAT") {
               const foes = game.engagedWith(target).filter((e) => U.alive(e).length);

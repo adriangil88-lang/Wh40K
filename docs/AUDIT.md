@@ -1852,3 +1852,8 @@ Con código dedicado previo (verificadas, no reimplementadas): A Long Leash, Hun
 
 ## Lote NH — Emperor's Children (6 estratagemas)
 Unbound Arrogance (nueva ventana `unit.ownKill`; API `players[p].pledgeApi` de Coterie of the Conceited), Dark Apparitions (Reservas + bandera `ingressDark` válida solo en tu siguiente fase de movimiento: >6" horizontales y totalmente a ≤8" de unidad EMPEROR'S CHILDREN), Outflanking Strike (hasta dos DEDICATED TRANSPORT totalmente a ≤9" de un borde), Sustained By Agony (curar 3 heridas a un modelo o devolver D3+3 Daemonettes), Devoted Duellists (varias unidades CHARACTER, SUSTAINED HITS 1 en melee contra el enemigo elegido), Sycophantic Surge (elegibilidad de carga tras Advance/Fall Back condicionada a objetivos en ER de EMPEROR'S CHILDREN). Test: test/lote_ec.test.js. Suite: fails=0.
+
+## Lote NI — Chaos Daemons (4)
+- Flickering Reality, Spiteful Demise (Shadow Legion), Realm Of Chaos, Binding Shadow: parseo exacto y ventanas propias.
+- Spiteful Demise de Daemons se ofrece en `model.destroyed` (antes de retirar el último modelo y del Deadly Demise); el de Chaos Knights conserva `unit.destroyed`.
+- Suite: fails=0.

@@ -36,6 +36,8 @@ function windowsOf(when, target) {
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
   if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ['necrons.monsterKill'];   // Mass Transmogrification
   if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ['movement.ingressSelected'];
+  if (/^\s*end of your opponent['’]s turn\.?\s*$/i.test(t)) return ['fight.end'];   // The Realm Of Chaos
+  if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ['model.destroyed'];   // Spiteful Demise
   if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ['model.destroyed'];   // Animalistic Rage (antes de Deadly Demise)
   if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ['unit.ownKill'];   // Unbound Arrogance / Sustained By Agony
   if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ['mine.destroyedByEnemy'];   // Vaul's Vengeance
@@ -171,6 +173,9 @@ function toDef(c, factionKw) {
           if (NMo === 'UNBOUND ARROGANCE' || NMo === 'SUSTAINED BY AGONY') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && (U.unitKeywords(cu).has('EMPEROR’S CHILDREN') || U.unitKeywords(cu).has("EMPEROR'S CHILDREN")) ? [cu] : []; }
           if (NMo === 'DARK APPARITIONS') return pool.filter(x => U.unitKeywords(x).has('DAEMONETTES') && !game.engaged(x));
           if (NMo === 'DEVOTED DUELLISTS') return pool.filter(x => !game.tf(x).fought && !(game.pf && game.pf(x).fought));
+          if (NMo === 'SPITEFUL DEMISE' && /shadow legion/i.test(String(c.target || ''))) { const cu = ctx.unit; return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has('SHADOW LEGION') ? [cu] : []; }
+          if (NMo === 'THE REALM OF CHAOS') return pool.filter(x => U.unitKeywords(x).has('LEGIONES DAEMONICA') && !game.engaged(x));
+          if (NMo === 'BINDING SHADOW') return pool.filter(x => U.unitKeywords(x).has('SHADOW LEGION') && (U.unitKeywords(x).has('HERETIC ASTARTES') || U.unitKeywords(x).has('LEGIONES DAEMONICA')) && !game.engaged(x));
           if (NMo === "FLYIN' HEADBUTT") { if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has('ORKS') || !U.unitKeywords(ctx.unit).has('AIRCRAFT')) return []; return [ctx.unit]; }
           if (NMo === "WHERE D'YA FINK YOU'RE GOING?") { const mv = ctx.mover; if (!mv || mv.owner === player) return []; return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('BEAST SNAGGA') && game.engagedWith(x).includes(mv)); }
           if (NMo === 'GROT SHIELDS') { if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return []; const orks = ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY') && !U.unitKeywords(x).has('GRETCHIN')); if (!orks.length) return []; return game.units.filter(g2 => g2.owner === player && g2.location === 'battlefield' && U.alive(g2).length && U.unitKeywords(g2).has('GRETCHIN') && orks.some(o => game.unitDist(g2, o) <= 3 + 1e-9)); }
@@ -371,6 +376,16 @@ function toDef(c, factionKw) {
         const B = game.scenario.board || { w: 60, h: 44 }, edge = m => Math.min(m.x - m.r, B.w - m.x - m.r, m.y - m.r, B.h - m.y - m.r); let n = 0;
         for (const u of us) { if (!U.alive(u).every(m => edge(m) <= 9 + 1e-9)) { await game.notify(`Outflanking Strike: ${u.name} no está totalmente a 9" o menos de un borde; no pasa a Reservas.`, player); continue; } u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); n++; await game.notify(`${u.name} pasa a Reservas Estratégicas.`, player); }
         return n > 0; }
+      if (String(this.name).toUpperCase() === 'BINDING SHADOW') {   // hasta una unidad SHADOW LEGION HERETIC ASTARTES y hasta una SHADOW LEGION LEGIONES DAEMONICA, no enganchadas → Reservas
+        const kwOf = x => U.unitKeywords(x).has('LEGIONES DAEMONICA') ? 'LEGIONES DAEMONICA' : 'HERETIC ASTARTES'; const us = [target], k0 = kwOf(target);
+        const rest = game.units.filter(x => x.owner === player && x !== target && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('SHADOW LEGION') && U.unitKeywords(x).has(k0 === 'LEGIONES DAEMONICA' ? 'HERETIC ASTARTES' : 'LEGIONES DAEMONICA') && !U.unitKeywords(x).has(k0) && !game.engaged(x));
+        if (rest.length) { const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: 'Binding Shadow: segunda unidad (opcional)', optional: true }, () => null); if (pk && rest.includes(pk)) us.push(pk); }
+        for (const u of us) { u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); await game.notify(`${u.name} pasa a Reservas Estratégicas.`, player); } return true; }
+      if (String(this.name).toUpperCase() === 'THE REALM OF CHAOS') {   // hasta dos LEGIONES DAEMONICA dentro de la Shadow of Chaos, o una más; Reservas + ingress obligatorio
+        const sh = game.shadowOfChaos && game.shadowOfChaos[player], inSh = x => !!(sh && sh.within(x)); const us = [target];
+        if (inSh(target)) { const rest = game.units.filter(x => x.owner === player && x !== target && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('LEGIONES DAEMONICA') && inSh(x) && !game.engaged(x)); if (rest.length) { const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: 'The Realm Of Chaos: segunda unidad dentro de la Shadow of Chaos (opcional)', optional: true }, () => null); if (pk && rest.includes(pk)) us.push(pk); } }
+        for (const u of us) { const eff = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: 'reserves' }, { k: 'reserves.arrive', must: true }], duration: 'phase', undo: [] }; await E.applyAsync(game, eff); }
+        return true; }
       if (String(this.name).toUpperCase() === 'HUNGRY FOR COMBAT') {   // Houndpack Lance: los WAR DOG engañados solo pueden atacar a un enemigo elegido; golpe crítico con 5+
         const foes = game.engagedWith(target).filter(e => U.alive(e).length); if (!foes.length) return false;
         const foe = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', player, { units: foes, reason: 'Hungry For Combat: enemigo al que se limitan los WAR DOG', optional: false }, () => foes[0]);

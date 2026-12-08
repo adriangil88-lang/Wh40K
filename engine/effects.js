@@ -22,6 +22,13 @@ const add = (re, f) => P.push([re, f]);
 const sc = w => /ranged/i.test(w) ? 'ranged' : /melee/i.test(w) ? 'melee' : 'all';
 // --- habilidades concedidas a armas ---
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1] || ''), abil: m[2].toUpperCase() }]);
+add(/^roll one d6, then you can spend one \[?flux token\]? to re-roll the result: until the end of the phase, each time an attack targets your unit, on an unmodified \[?hit roll\]? \(after any re-roll\) of that result, the attack sequence ends, even if the original hit roll would have been a \[?critical hit\]?\.?$/i, () => [{ k: 'fr.run' }]);   // Flickering Reality
+add(/^example: if you roll a 2 and choose to spend one flux token to re-roll the result.*$/i, () => []);
+add(/^lethal hits \)? ?are resolved\.?$/i, () => []);
+add(/^your unit must make an \[?ingress move\]? in your next \[?movement phase\]? \(including in your first turn\)\.?$/i, () => []);   // The Realm Of Chaos (la ejecuta strat_catalog)
+add(/^restriction: you cannot target units that are within \[?engagement range\]? of one or more enemy units with this \[?stratagem\]?\.?$/i, () => []);
+add(/^roll one d6 for each enemy unit that is within \[?engagement range\]? of the last model in your unit, adding 2 to the result if your unit has the \[?slaanesh\]? keyword: on a 4-5, that enemy unit suffers d3 \[?mortal wounds\]?; on a 6\+, that enemy unit suffers 3 mortal wounds\.?$/i, () => [{ k: 'sd.run' }]);   // Spiteful Demise
+add(/^remove those selected units from the battlefield and place them into \[?strategic reserves\]?\.?$/i, () => []);   // Binding Shadow (la ejecuta strat_catalog)
 add(/^increase your \[?pledge to slaanesh\]? by 1\.?$/i, () => [{ k: 'ua.run' }]);   // Unbound Arrogance
 add(/^if it arrives back on the battlefield in the \[?reinforcements step\]? of your next \[?movement phase\]? using the \[?deep strike\]? ability, it can be set up anywhere that is more than 6["”] horizontally away from all enemy units \(instead of more than 8["”]\), provided it is also set up wholly within 8["”] of one or more friendly \[?emperor['’]s children\]? units\.?$/i, () => [{ k: 'da.arm' }]);   // Dark Apparitions
 add(/^for each of those \[?transports\]? wholly within 9["”] of one or more battlefield edges, remove it from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => []);   // Outflanking Strike (la ejecuta strat_catalog)
@@ -1831,6 +1838,15 @@ async function applyAsync(game, eff) {
       await game.notify(`${eff.stratagem}: un modelo de ${t.name} recupera ${h} herida(s).`, p); continue; }
     if (op.k === 'ss.arm') { const a = { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }, b = { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }; u.flags.elig = u.flags.elig || []; u.flags.elig.push(a, b); u.flags.surgeElig = { turn: game.turn, a, b };
       eff.undo.push(() => { u.flags.elig = (u.flags.elig || []).filter(o => o !== a && o !== b); if (u.flags.surgeElig && u.flags.surgeElig.a === a) delete u.flags.surgeElig; }); await game.notify(`${eff.stratagem}: ${u.name} puede declarar una carga tras Advance o Fall Back si al menos un objetivo está en Engagement Range de una unidad EMPEROR'S CHILDREN.`, p); continue; }
+    if (op.k === 'fr.run') { let r = game.dice.d6(); await game.notify(`${eff.stratagem}: tirada de D6 = ${r}.`, p); const pl = game.players[p]; pl.res ||= {};
+      if ((pl.res.FLUX || 0) > 0 && await game.ask('useUnitAbility', p, { unit: u, ability: 'Flux token', text: `Gastar una ficha de Flux para repetir la tirada (${r}); el rival recibe esa ficha.` }, () => false)) { pl.res.FLUX--; const oq = game.players[1 - p]; oq.res ||= {}; oq.res.FLUX = (oq.res.FLUX || 0) + 1; r = game.dice.d6(); await game.notify(`${eff.stratagem}: ficha de Flux gastada; nueva tirada = ${r}.`, p); }
+      const key = game.turn + ':' + game.phase; u.flags.hitStop = { key, v: r }; eff.undo.push(() => { if (u.flags.hitStop && u.flags.hitStop.key === key) delete u.flags.hitStop; });
+      await game.notify(`${eff.stratagem}: hasta el final de la fase, cada ataque contra ${u.name} con tirada de impactar sin modificar de ${r} termina la secuencia de ataque (sin impacto ni efectos de Critical Hit).`, p); continue; }
+    if (op.k === 'sd.run') { const m = eff.ctx && eff.ctx.model; if (!m) continue; const G9 = require('./geom'); const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).some(o => G9.within(m, o, 2, 5)));
+      if (!foes.length) { await game.notify(`${eff.stratagem}: ninguna unidad enemiga en Engagement Range del último modelo.`, p); continue; }
+      const sl = U.unitKeywords(u).has('SLAANESH') ? 2 : 0;
+      for (const f of foes) { const d = game.dice.d6(), t = d + sl; const n = t >= 6 ? 3 : t >= 4 ? game.dice.expr('D3') : 0; await game.notify(`${eff.stratagem}: ${f.name}: D6 = ${d}${sl ? ' +2 (SLAANESH)' : ''} = ${t} → ${n ? n + ' herida(s) mortal(es)' : 'sin efecto'}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), f, n); } }
+      await game.flushDestroyed(); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
