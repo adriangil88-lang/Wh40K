@@ -1798,3 +1798,6 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Nota de ventana: Imposing Arrival se ofrece al inicio/fin de la fase de Movimiento (el motor no separa el paso de Reinforcements; el efecto no depende del momento exacto dentro de la fase).
 - Test: lote_am. Suite completa 0 fallos. Astra Militarum: 0 sin parsear (Close-Range Detection tiene código dedicado).
 - Pendientes globales: (i) Faction Pack SM 30-09/14-10 sin localizar; (ii) textos literales de destacamentos solo-Codex; (iii) Taloned Pincer y Martial Philosopher literales; (iv) puntos Titanicus (Munitorum Field Manual).
+
+## Lote MT — Leagues of Votann (16 estratagemas sin parsear → 0)
+Cogitated Need (move.toObjective con comprobación por modelo), Adaptable Avarice (YP variable + Hostile Acquisition si ≤6 YP), Exposed Flaws, Ranger Tactics, Vengeance Flare (selección KAPRICUS/SAGITAUR/HEKATON y disparo solo contra el atacante), Dispersed Formation, Fury Of The Hearth (ambas versiones), Secure Positions (desembarco a 6" y sin carga), Unstoppable Force, Materialisation Matrices (ambas), Illuminated Priority, Tectonic Fracture, Reactive Reprisal, Preventative Purge, Outflanking Armour. «Normal move» sin distancia = característica M. Suite 0 fallos.

@@ -112,6 +112,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   await this.trigger('beforeIngress', u, p, opts);
   if (this.offerStratagemWindow) await this.offerStratagemWindow('movement.ingressSelected', p, { unit: u });   // «when a friendly unit is selected to make an ingress move» (Relic Teleportarium)
   if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || (this.phase === 'movement' && this.active === p)) && opts.awayDist == null && deep && await this.ask('useUnitAbility', p, { unit: u, ability: 'Meteoric Descent', text: 'Descenso meteórico: colocarse a más de 6" (horizontal) de todas las unidades enemigas, pero no podrá declarar carga este turno' }, () => false)) { opts = { ...opts, awayDist: 6, noCharge: true }; }   // Meteoric Descent
+  if (u.flags.ingressAway6) { opts = { ...opts, awayDist: 6, noCharge: true }; delete u.flags.ingressAway6; }   // Materialisation Matrices (Hearthguard Covenant)
   const enemy = this.enemies(p), ow = id => G.hdist;
   const wholly = m => { const d = Math.min(m.x, m.y, B.w - m.x, B.h - m.y) - m.r; return deep || d + 2 * m.r <= 6 + 1e-9 && true; };
   const awayD = opts.awayDist == null ? null : (opts.altDist && U.unitHas(u, opts.altKw || 'MONSTER') ? opts.altDist : opts.awayDist);

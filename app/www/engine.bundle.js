@@ -267474,6 +267474,34 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
+      add(/^each time you use this stratagem, you can spend any number of yp\.?$/i, () => [{ k: "res.spend", name: "YP", n: 999, upTo: true }]);
+      add(/^once you have done so, if you have 6 or fewer yp, until the start of your next turn, units from your army have \[?hostile acquisition\]? instead\.?$/i, () => [{ k: "votann.hostile", max: 6 }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack, if you spent yp during this use of this stratagem and\/or if that attack targets an \[?assailed unit\]?, you can re-roll the \[?wound roll\]?\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", gate: "spent" }, { k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g, att, mod, tg) => !!(tg && tg._assailed) } }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack, if that attack targets an \[?assailed unit\]? and\/or if your unit has the \[?hernkyn\]? keyword, you can re-roll the \[?hit roll\]?\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g, att, mod, tg) => !!(att && U.unitKeywords(att).has("HERNKYN")) || !!(tg && tg._assailed) } }]);
+      add(/^select one friendly \[?kapricus\]? or \[?sagitaur\]? unit within 6["”] of your \[?infantry\]? unit\.?$/i, () => [{ k: "vf.select", kws: ["KAPRICUS", "SAGITAUR"] }]);
+      add(/^if you spent yp during this use of this stratagem, you can select one friendly \[?hekaton land fortress\]? unit within 6["”] of your \[?infantry\]? unit instead\.?$/i, () => [{ k: "vf.select", kws: ["HEKATON LAND FORTRESS"], gate: "spent" }]);
+      add(/^the selected unit can shoot as if it were your shooting phase\.? ?(?:when doing so, )?models in the selected unit can only target that enemy unit \(and only if it is an eligible target\)\.?$/i, () => [{ k: "vf.shoot" }]);
+      add(/^the selected unit can shoot as if it were your shooting phase\.?$/i, () => [{ k: "vf.shoot" }]);
+      add(/^when doing so, models in the selected unit can only target that enemy unit \(and only if it is an eligible target\)\.?$/i, () => []);
+      add(/^until the end of the phase, your unit has the \[?stealth\]? ability and each time a ranged attack targets your unit, models in your unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
+      add(/^if you spend \[?1 ?yp\]?, \[?sustained hits 1\]?\.?$/i, () => [{ k: "res.spend", name: "YP", n: 1 }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", gate: "spent" }]);
+      add(/^if you spend 1 ?yp, until the end of the phase, ranged weapons equipped by models in that unit have the \[?sustained hits 1\]? ability as well\.?$/i, () => [{ k: "res.spend", name: "YP", n: 1 }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", gate: "spent" }]);
+      add(/^when doing so, models in that unit can be set up anywhere on the battlefield wholly within (\d+)["”] of your \[?transport\]?\.?$/i, (m) => [{ k: "disembark.set", dist: +m[1], engaged: false }]);
+      add(/^that unit cannot \[?declare a charge\]? in the same turn, but can otherwise act normally in the remainder of the turn\.?$/i, () => [{ k: "disembark.noCharge" }]);
+      add(/^until the end of the phase, each time your unit \[?piles in\]? or \[?consolidates\]?, each model in that unit can move up to 6["”] instead of up to 3["”]\.?$/i, () => [{ k: "unit.consolDist", n: 6 }, { k: "unit.flag", flag: "pileDist", val: 6 }]);
+      add(/^until the end of the phase, when your unit is set up on the battlefield using the deep strike ability, it can be set up anywhere on the battlefield that is more than 6["”] horizontally away from all enemy units\.?$/i, () => [{ k: "unit.flag", flag: "ingressMinDist", val: 6 }]);
+      add(/^your unit can be set up anywhere on the battlefield that is more than 6["”] horizontally from all enemy units, even if that is within your opponent['’]s deployment zone\.?$/i, () => [{ k: "unit.flag", flag: "ingressAway6", val: true }]);
+      add(/^your unit is not \[?eligible to declare a charge\]? until the end of the turn\.?$/i, () => [{ k: "unit.flag", flag: "ingressNoCharge", val: true }, { k: "unit.noChargeTurn" }]);
+      add(/^select one enemy unit hit by one or more of your unit['’]s attacks this phase\.?$/i, () => [{ k: "select", who: "enemy", hitBy: true }]);
+      add(/^until the start of your next shooting phase, subtract 2 from that unit['’]s move characteristic and, if you spent yp during this use of this stratagem, subtract 2 from \[?charge rolls\]? made for that unit\.?$/i, () => [{ k: "state", onSel: true, name: "\u22122 Movimiento", dur: "nextShoot", ops: [{ k: "unit.stat", stat: "M", n: -2 }] }, { k: "state", onSel: true, gate: "spent", name: "\u22122 a las tiradas de carga", dur: "nextShoot", ops: [{ k: "unit.chargeMod", n: -2 }] }]);
+      add(/^select one enemy unit hit by one or more of those attacks\. until the end of the phase, each time a \[?leagues of votann infantry\]? model from your army makes an attack that targets that enemy unit, re-roll a \[?hit roll\]? of 1\.?$/i, () => []);
+      add(/^until the end of the phase, each time a \[?leagues of votann infantry\]? model from your army makes an attack that targets that enemy unit, re-roll a \[?hit roll\]? of 1\.?$/i, () => [{ k: "sel.aura", kw: "LEAGUES OF VOTANN", range: null, ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att, mod) => !!mod && (mod.keywords || []).includes("INFANTRY") } }] }]);
+      add(/^your unit can shoot as if it were your shooting phase, can only target that enemy unit when doing so, and can only do so if that enemy unit is an eligible target\.?$/i, () => [{ k: "shootNow", onlyAttacker: true }]);
+      add(/^your unit can shoot as if it were your \[?shooting phase\]?\. when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, subtract 1 from the \[?hit roll\]?\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: -1 }, { k: "shootNow", onlyAttacker: true }]);
+      add(/^your unit can shoot as if it were your \[?shooting phase\]?\.$/i, () => [{ k: "shootNow", onlyAttacker: true }]);
+      add(/^when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and each time a model in your unit makes an attack, subtract 1 from the \[?hit roll\]?\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: -1 }]);
+      add(/^your units each make an \[?ingress move\]?\.?$/i, () => [{ k: "setUpAway", dist: null }]);
       add(/^until the end of the phase, your unit has the \[?feel no pain 6\+\]? ability, and each time an enemy model makes an attack, if your unit is the closest eligible target, subtract 1 from the \[?hit roll\]?\.?$/i, () => [{ k: "unit.fnp", x: 6, vs: "all" }, { k: "def.mod", stat: "to hit", n: -1, closestElig: true }]);
       add(/^your unit['’]s hot-shot lascarbines, hot-shot lasguns, hot-shot laspistols, hot-shot marksman rifles, hot-shot volley guns and sentry hot-shot volley guns weapons that targeted an enemy unit within 12["”] have \+1 s and ap\.?$/i, () => {
         const cond = { fn: (g, att, mod, tg, w) => !!mod && !!w && /^(?:sentry )?hot-shot (?:lascarbines?|lasguns?|laspistols?|marksman rifles?|volley guns?)\b/i.test(String(w.name || "")) && U.alive(tg).some((t) => require_geom().hdist(mod, t) <= 12 + 1e-9) };
@@ -267647,7 +267675,7 @@ ${rows.join("\n")}`, player);
         }
         let m = /^(?:your (?:unit|model|\[?[A-Z ]+\]? unit) )?can make an? (normal|surge) move(?: of up to|: up to| up to)? ?(D6|D3|\d+)?"?(\+\d)?(?:,? (?:or|ora) (?:a normal move of )?up to (D6|\d+)"? instead if it is an? \[?([A-Z ]+)\]?(?: or \[?([A-Z ]+)\]?)? unit)?(?:, but must end that move as close as possible to that enemy unit)?(?:,? and must end that move within range of an objective)?\.?$/i.exec(t);
         if (!m) return null;
-        const op = { k: "move", type: m[1].toLowerCase(), dist: (m[2] || "6") + (m[3] || ""), unengaged };
+        const op = { k: "move", type: m[1].toLowerCase(), dist: m[2] ? m[2] + (m[3] || "") : m[1].toLowerCase() === "normal" ? "M" : "6", unengaged };
         if (m[4] && m[5]) op.alt = { kw: [m[5].toUpperCase(), m[6] && m[6].toUpperCase()].filter(Boolean), dist: m[4] };
         if (/as close as possible to that enemy unit/i.test(t)) op.towardSel = true;
         if (/within range of an objective/i.test(t)) op.endOnObjective = true;
@@ -269652,6 +269680,24 @@ ${rows.join("\n")}`, player);
         const type = await game.ask("selectShootingType", p, { unit: u, types }, () => types[0]);
         await game.shoot(u, types.includes(type) ? type : types[0], { ...job.onlyTarget ? { onlyTarget: job.onlyTarget } : {}, ...job.only ? { only: job.only } : {}, ...job.onlyWeapon ? { onlyWeapon: job.onlyWeapon } : {} });
       }
+      function objWhile(game, u, dist) {
+        const al = U.alive(u);
+        if (!al.length) return void 0;
+        const cx = al.reduce((s, m) => s + m.x, 0) / al.length, cy = al.reduce((s, m) => s + m.y, 0) / al.length;
+        const objs = (game.scenario && game.scenario.objectives || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+        const ob = objs[0];
+        if (!ob) return void 0;
+        return (saved) => {
+          for (const m of U.alive(u)) {
+            const s0 = saved.get(m.id);
+            if (!s0) continue;
+            const maxD = dist == null ? m.prof.M : dist;
+            const d0 = Math.max(0, Math.hypot(s0.x - ob.x, s0.y - ob.y) - m.r), d1 = Math.max(0, Math.hypot(m.x - ob.x, m.y - ob.y) - m.r);
+            if (d1 > d0 - Math.min(maxD, d0) + 1 + 1e-9) return "Cada modelo debe terminar el movimiento lo m\xE1s cerca posible del objetivo m\xE1s cercano";
+          }
+          return null;
+        };
+      }
       async function applyAsync(game, eff) {
         const u = eff.target, p = eff.player;
         if (!u) return;
@@ -270013,6 +270059,39 @@ ${rows.join("\n")}`, player);
             else await game.notify(`${eff.stratagem}: tu ej\xE9rcito no emite \xD3rdenes.`, p);
             continue;
           }
+          if (op.k === "unit.noChargeTurn") {
+            game.tf(u).noCharge = true;
+            continue;
+          }
+          if (op.k === "votann.hostile") {
+            const st = game.players[p].votann;
+            if (!st) continue;
+            const yp = (game.players[p].res || {}).YP || 0;
+            if (yp <= op.max) {
+              await st.setMode("Hostile Acquisition");
+              await game.notify(`${eff.stratagem}: te quedan ${yp} YP (\u2264${op.max}); tus unidades tienen Hostile Acquisition hasta el inicio de tu siguiente turno.`, p);
+            } else await game.notify(`${eff.stratagem}: te quedan ${yp} YP (>${op.max}); sigues con Fortify Takeover.`, p);
+            continue;
+          }
+          if (op.k === "vf.select") {
+            const spentOk = !op.gate || eff.spent > 0;
+            if (!spentOk) continue;
+            const near = (x) => U.alive(x).some((m) => U.alive(u).some((um) => require_geom().hdist(m, um) <= 6 + 1e-9));
+            const pool = game.units.filter((x) => x.owner === p && x !== u && x.location === "battlefield" && U.alive(x).length && op.kws.some((k) => U.unitKeywords(x).has(k)) && near(x));
+            eff.pal = null;
+            if (!pool.length) await game.notify(`${eff.stratagem}: no hay ninguna unidad ${op.kws.join("/")} a 6" de ${u.name}.`, p);
+            else {
+              const c = pool.length > 1 ? await game.ask("selectFriendlyUnit", p, { units: pool, reason: eff.stratagem }, () => pool[0]) : pool[0];
+              eff.pal = pool.includes(c) ? c : pool[0];
+            }
+            continue;
+          }
+          if (op.k === "vf.shoot") {
+            const q = eff.pal, at = eff.ctx && eff.ctx.attacker;
+            if (!q || !at || !U.alive(at).length) continue;
+            await runShootNow(game, { unit: q, player: p, onlyTarget: at, name: eff.stratagem });
+            continue;
+          }
           if (op.k === "opb.extra") {
             const o = eff.ctx && eff.ctx.opb;
             if (o) {
@@ -270087,7 +270166,7 @@ ${rows.join("\n")}`, player);
             if (op.type === "surge") await game.surgeMove(u, p, dist2);
             else if (op.type === "fallback" && dist == null) await game.moveFallback(u, p);
             else if (op.type === "fallback") await game.runMove(u, p, "fallback", { maxFor: (m) => dist, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
-            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, after: () => {
+            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist) : void 0, after: () => {
               if (game.engagedNoAir && game.engagedNoAir(u).length) return "Tras mover, la unidad debe estar sin enganchar";
               if (op.endNear) {
                 const G0 = require_geom(), fr = game.units.filter((f2) => f2 !== u && f2.owner === p && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has(op.endNear.kw));
@@ -271482,6 +271561,10 @@ ${rows.join("\n")}`, player);
               game.tf(u).advanced = false;
               game.tf(u).fellBack = false;
               const ok = await game.disembarkMove(du, p, ds ? { dist: ds.dist, allowEngaged: ds.engaged } : {});
+              if (ok && eff.ops.some((o2) => o2.k === "disembark.noCharge")) {
+                game.tf(du).noCharge = true;
+                await game.notify(`${du.name}: no puede declarar una carga este turno.`, p);
+              }
               if (ok && op.thenSurge) {
                 await game.notify(`${du.name}: tras desembarcar hace un movimiento de oleada (surge) de hasta ${op.thenSurge}".`, p);
                 await game.surgeMove(du, p, game.dice.expr(op.thenSurge));
@@ -271651,7 +271734,7 @@ ${rows.join("\n")}`, player);
             }
           } else if (op.k === "state") {
             const tg = op.onSel ? sel : u;
-            if (tg && (op.gate !== "bsFailed" || eff.bsFailed) && (!op.gateKw || engKw(game, tg, op.gateKw))) {
+            if (tg && (op.gate !== "bsFailed" || eff.bsFailed) && (op.gate !== "spent" || eff.spent > 0) && (!op.gateKw || engKw(game, tg, op.gateKw))) {
               const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (" + op.name + ")", ops: op.ops.map((o) => ({ ...o })), duration: op.dur || "phase", undo: [], text: op.name };
               (game.activeEffects ||= []).push(child);
               applyOps(game, child);
@@ -300951,6 +301034,10 @@ Change first paragraph to:
         if (this.offerStratagemWindow) await this.offerStratagemWindow("movement.ingressSelected", p, { unit: u });
         if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || this.phase === "movement" && this.active === p) && opts.awayDist == null && deep && await this.ask("useUnitAbility", p, { unit: u, ability: "Meteoric Descent", text: 'Descenso mete\xF3rico: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas, pero no podr\xE1 declarar carga este turno' }, () => false)) {
           opts = { ...opts, awayDist: 6, noCharge: true };
+        }
+        if (u.flags.ingressAway6) {
+          opts = { ...opts, awayDist: 6, noCharge: true };
+          delete u.flags.ingressAway6;
         }
         const enemy = this.enemies(p), ow = (id) => G.hdist;
         const wholly = (m) => {
