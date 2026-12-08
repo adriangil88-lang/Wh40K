@@ -1348,6 +1348,9 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
   RULES[norm('Solar Watch')] = battleEff('Talon Sortie', isC, [{ k: 'unit.elig', do: 'declare a charge', after: 'fellback' }]);
   RULES[norm('Grav-Assault Force')] = battleEff('Flare Shields', u => [...U.unitKeywords(u)].some(k => /GRAV-/.test(k)), [{ k: 'unit.inv', x: 4, ranged: true }]);
   RULES[norm('Honoured Companions')] = battleEff('Companion’s Watch', u => kwHas(u, 'TRUSTED SENTINEL'), [{ k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn: (g, a) => !!(g.inObjectiveRange && g.inObjectiveRange(a)) } }]);
+  RULES[norm('Ironstorm Spearhead')] = { install(game, p) {   // Ironstorm Auto-targeters: ADEPTUS ASTARTES VEHICLE (excl. WALKER): re-roll one hit roll y one wound roll
+    game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p || !kwHas(u, 'ADEPTUS ASTARTES') || !kwHas(u, 'VEHICLE') || kwHas(u, 'WALKER') || !U.alive(u).length) return; u.flags.freeRr = { hit: 1, wound: 1 }; await g.notify(`Ironstorm Auto-targeters: ${u.name} puede repetir una tirada de impacto y una de herida.`, p); });
+    game.on('afterShooting', async (g, su) => { if (su.owner === p && su.flags.freeRr && su.flags.freeRr.hit === 1 && !su.flags.freeRr.dmg) su.flags.freeRr = null; }); } };
   RULES[norm('Emperor’s Chosen')] = { install(game, p) {
     const set = async (g, u, who) => { if (who !== p || u.owner !== p || !isC(u) || !U.alive(u).length) return; u.flags.freeRr = { hit: 1, wound: 1 }; await g.notify(`Magna Imperator: ${u.name} puede repetir una tirada de impacto y una de herida en cada ataque este fase.`, p); };
     game.on('unitSelectedToShoot', set); game.on('unitSelectedToFight', set);

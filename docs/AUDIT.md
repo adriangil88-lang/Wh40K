@@ -1104,3 +1104,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Tacticus Firestorm Force: flag `rapidFireMaxRange`; combat.js trata el objetivo como a medio alcance para armas [RAPID FIRE] (hasta el alcance máximo del arma).
 - Gravis Linebreaker Force: «sin [Heavy]» no cambia nada en el motor (Heavy exige unidad inmóvil y el bonus solo aplica tras movimiento normal) → completa con el +1 a impactar.
 - Pendiente: Ironstorm Spearhead (re-roll de una tirada por ataque) y ~95 detachments con frases sin instalar. Suite en verde.
+
+## Lote HP — Ironstorm Spearhead
+- Ironstorm Auto-targeters: al seleccionar para disparar una unidad ADEPTUS ASTARTES VEHICLE (excl. WALKER), `flags.freeRr = {hit:1, wound:1}` (re-roll de una tirada de impacto y una de herida); se retira en afterShooting. Anuncio con popup.
+- Pendiente: ~94 detachments con frases sin instalar. Suite en verde.
