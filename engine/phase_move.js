@@ -8,6 +8,7 @@ const mvOf = m => { if (m.unit && m.unit.flags && m.unit.flags.ignoreMoveMods &&
 const isFly = (u, m) => m.keywords.includes('FLY') || false;
 // ---- 09 Fase de movimiento -----
 P.phase_movement = async function (p) {
+  for (const x of this.units.filter(z => z.location === 'battlefield' && U.alive(z).length)) this.tf(x).engagedAtMoveStart = new Set(this.engagedWith(x));   // «within Engagement Range at the start of the phase» (Lethal Ruse)
   await this.trigger('startOfMovement', p);                                          // 09.01
   const pending = () => this.mine(p).filter(u => !this.tf(u).selectedToMove && u.location !== 'gone');
   // 09.02: hasta que todas las unidades hayan sido seleccionadas (incluidas reservas y embarcadas)

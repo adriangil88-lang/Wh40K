@@ -428,7 +428,7 @@ function install(game) {
     // AELDARI — Battle Focus (Agile Manoeuvres) y Strands of Fate
     if (game.units.some(u => u.owner === p && U.unitKeywords(u).has('ASURYANI')) && game.units.filter(u => u.owner === p).every(u => U.unitKeywords(u).has('AELDARI'))) {
       const G3 = require('./geom'), pl = game.players[p]; pl.res = pl.res || {}; const pk = () => game.turn + ':' + game.phase; const usedAM = {};
-      const holds = u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && (factionAb(u, 'Battle Focus') || factionAb(u, ':Battle Focus'));
+      const holds = u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && (factionAb(u, 'Battle Focus') || factionAb(u, ':Battle Focus') || !!u.flags.bfGranted);
       game.on('startOfRound', async () => { const lim = (game.pointsLimit && game.pointsLimit[p]) || 2000; pl.res.BF = (lim <= 1000 ? 2 : lim <= 2000 ? 4 : 6) + (pl.bfExtra || 0); await game.notify(`Battle Focus: recibes ${pl.res.BF} tokens de Battle Focus.`, p); });
       game.on('endOfRound', async () => { pl.res.BF = 0; });
       const fof = (u, name) => name === 'Fade Back' && u.flags.fleetOfFoot;   // Fleet Of Foot: sin token y sin límite por fase

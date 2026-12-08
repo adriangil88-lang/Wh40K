@@ -54,7 +54,7 @@ P.oneProfilePerWeapon = async function (p, m, sel) {
 // ---- Recolección de dados y resolución (04.03) -----
 // entries: [{model, weapon, targets:[{unit, attacks?}], kindCtx}]
 P.resolveEntries = async function (u, entries, o) {
-  const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map(); u.flags.hitModelWeps = new Map(); u.flags.woundedUnits = new Set();
+  const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map(); u.flags.hitModelWeps = new Map(); u.flags.woundedUnits = new Set(); u.flags.killedUnits = new Set();
   let byTarget = new Map(); const fillBy = () => { byTarget = new Map(); for (const e of entries) for (const t of e.targets) { if (!byTarget.has(t.unit)) byTarget.set(t.unit, []); byTarget.get(t.unit).push({ ...e, tgt: t }); } };
   fillBy();
   let targets = [...byTarget.keys()]; const pending = new Set(targets); this.noteTargeted(u, targets);
@@ -89,8 +89,9 @@ P.resolveEntries = async function (u, entries, o) {
       g.forEach(a => { a.attackerUnit = u; a.attackerOwner = p; });
       (tgt.flags.attackedBy ||= new Map()).set(u, this.turn + ':' + this.phase);
       const T0 = this.targetToughness(tgt);
-      const wBefore = tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0);
+      const wBefore = tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0), dBefore = tgt.models.filter(m => m.destroyed).length;
       const res = await A.resolveAttackDice(ctx, g, tgt, { T: T0 }); anyAttack = anyAttack || g.length > 0;
+      if (tgt.models.filter(m => m.destroyed).length > dBefore) u.flags.killedUnits.add(tgt);   // «un modelo fue destruido por esos ataques»
       if (tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0) < wBefore) u.flags.woundedUnits.add(tgt);   // «lost a wound as a result of those attacks»
       if (res && res.hits > 0) { u.flags.hitUnits.add(tgt); const hs = u.flags.hitWeps.get(tgt) || new Set(); g.forEach(a => hs.add(String(a.wName || ''))); u.flags.hitWeps.set(tgt, hs); }   // «unidad impactada por esos ataques»
       await this.trigger('attacksResolved', u, tgt, res);
@@ -256,7 +257,7 @@ P.shoot = async function (u, kind, opts = {}) {
   this.lastShotTargets = new Set(entries.flatMap(e => (e.targets || []).map(t => t.unit)));
   this.lastShotEntries = entries;
   await this.trigger('afterShooting', u, kind);
-  if (!opts.only && u.flags.afterShootMove && U.alive(u).length) { const a = u.flags.afterShootMove; delete u.flags.afterShootMove; const go = await this.ask('confirmAfterShootMove', p, { unit: u, stratagem: a.stratagem, dist: a.op.dist }, () => true); if (go) await require('./effects').applyAsync(this, { target: u, player: p, ops: [a.op], stratagem: a.stratagem, undo: [] }); }
+  if (!opts.only && u.flags.afterShootMove && U.alive(u).length) { const a = u.flags.afterShootMove; delete u.flags.afterShootMove; const go = !(a.op.ifUnengaged && this.engaged(u)) && await this.ask('confirmAfterShootMove', p, { unit: u, stratagem: a.stratagem, dist: a.op.dist }, () => true); if (go) await require('./effects').applyAsync(this, { target: u, player: p, ops: [a.op], stratagem: a.stratagem, undo: [] }); }
   return res;
 };
 // 15.09 Snap shooting (Fire Overwatch)

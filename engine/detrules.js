@@ -664,6 +664,8 @@ RULES[norm('Spirit Conclave')] = {
   install(game, p) {
     game.on('modelDestroyed', async (g, m) => { const u = m.unit; if (!u || u.owner !== p || !(U.unitKeywords(u).has('ASURYANI') && U.unitKeywords(u).has('PSYKER'))) return; const killer = u.lastAttackerUnit; if (!killer || killer.owner === p) return;
       killer.flags.vengefulDead = (killer.flags.vengefulDead || 0) + 1; await g.notify(`${killer.name} recibe un Vengeful Dead token (${killer.flags.vengefulDead}).`, p); });
+    game.on('startOfBattle', async g => { const G4 = require('./geom');   // Spirit Guides (Aura): «While a WRAITHBLADES, WRAITHGUARD or WRAITHLORD unit from your army is within 12" of this [ASURYANI PSYKER] model, that unit has the Battle Focus ability.»
+      for (const u of g.units.filter(x => x.owner === p && ['WRAITHBLADES', 'WRAITHGUARD', 'WRAITHLORD'].some(k => U.unitKeywords(x).has(k)))) Object.defineProperty(u.flags, 'bfGranted', { configurable: true, enumerable: true, get: () => u.location === 'battlefield' && U.alive(u).length > 0 && (!!u.flags.soulBridge || g.units.some(f => f !== u && f.owner === p && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('ASURYANI') && U.unitKeywords(f).has('PSYKER') && U.alive(f).some(fm => U.alive(u).some(um => G4.hdist(um, fm) <= 12 + 1e-9)))) }); });
     game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('WRAITH CONSTRUCT')))
       mkEff(g, p, 'Shepherds of the Dead', u, [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (gg, a, m, t) => !!(t && t.flags.vengefulDead > 0) } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (gg, a, m, t) => !!(t && t.flags.vengefulDead > 0) } }], 'battle'); });
   },

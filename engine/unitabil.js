@@ -2819,6 +2819,9 @@ function installEventAbil(game, u, s, a, tn) {
           const c = cands.length === 1 ? cands[0] : await g.ask('selectEnemyUnit', u.owner, { units: cands, reason: a.name }, () => cands[0]); const t = cands.includes(c) ? c : cands[0];
           const opts = ['devastator', 'tactical', 'assault'].filter(d => !(t.flags.doctrines || []).includes(d)); if (!opts.length) return; const d0 = await g.ask('selectDoctrine', u.owner, { unit: t, options: opts, reason: a.name }, () => opts[0]); const d = opts.includes(d0) ? d0 : opts[0];
           const eff = { ops: [{ k: 'doctrine.on', d, extra: true }], target: t, player: u.owner, stratagem: a.name, undo: [], duration: 'nextCommand', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: la doctrina ${d} está activa para ${t.name} hasta el inicio de tu próxima fase de Mando.`, u.owner); }); return true; }
+      if (/^once per battle for each aspect shrine token this unit has, you can change the result of one hit roll or one wound roll made for a model in this unit \(excluding character models\) to an unmodified 6\./i.test(txQ)) {   // Aspect Shrine Token (opción de wargear «por cada 5 modelos, 1 ficha»; el roster no guarda opciones: se asume el máximo permitido)
+        const pool = (u.flags.shrinePool ||= { n: Math.floor((u.startingStrength || U.alive(u).length) / 5) });
+        (game.sixChangers ||= []).push({ id: u.id + ':' + a.name, name: a.name, owner: u.owner, unit: u, per: 'none', pool, kinds: ['hit', 'wound'], models: () => u.models.filter(m => !(m.keywords || []).includes('CHARACTER') && !(m.isCharacter)) }); return true; }
       if (/^once per battle, after making a hit roll for a model in this unit, you can change that roll to an unmodified 6\.?$/i.test(txQ)) {   // Armorium Cherub
         (game.sixChangers ||= []).push({ id: u.id + ':' + a.name, name: a.name, owner: u.owner, unit: u, per: 'battle', kinds: ['hit'], models: () => u.models }); return true; }
       if (/^once per turn, in your opponent's shooting phase, when a friendly adeptus astartes phobos infantry unit within 6" of this model is selected as the target of an attack, this model can use this ability\. if it does, after that enemy model's unit has finished making its attacks, this model can shoot as if it were your shooting phase, but when resolving those attacks it can only target that enemy unit \(and only if it is an eligible target\)\.?$/i.test(txQ)) {   // Vanguard Support
@@ -3855,9 +3858,19 @@ function installEventAbil(game, u, s, a, tn) {
       else if (w === 2) { t.location = 'setup'; U.alive(t).forEach(mm => mm.onBattlefield = false); let placed = false; for (let tr = 0; tr < 8 && !placed; tr++) { const plan = await g.ask('setUpUnit', p, { unit: t, kind: 'deploy' }, () => null); if (!plan) break; const r = g.validateSetUp(t, plan, { each: mm => (g.inOwnZone ? g.inOwnZone(mm, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue' }); if (r.ok) { t.location = 'battlefield'; placed = true; } else await g.notify('Despliegue no válido: ' + r.errors.join('; '), p); } if (!placed) { t.location = 'reserves'; } }
       await g.notify(`${a.name}: ${t.name} ${t.location === 'reserves' ? 'pasa a Reservas estratégicas' : w === 0 ? 'se mantiene' : 'se redespliega'}.`, p); });
     return true; }
+  if (/^while this unit is within 12["”]\s?of one or more friendly aeldari psyker models, models in this unit have a leadership characteristic of 6\+ and each time a model in this unit makes an attack, add 1 to the hit roll\.?$/i.test(tn)) {   // Psychic Guidance (unidad: Wraithblades / Wraithguard)
+    let cur = null; const G3 = require('./geom');
+    const refresh = g => { const want = u.location === 'battlefield' && U.alive(u).length && (!!u.flags.soulBridge || g.units.some(f => f !== u && f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('AELDARI') && U.unitKeywords(f).has('PSYKER') && U.alive(f).some(fm => U.alive(u).some(um => G3.hdist(um, fm) <= 12 + 1e-9))));
+      u.flags._psyRefresh = () => refresh(game);
+      if (want && !cur) { const ops = [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1 }]; if (U.alive(u).some(m => m.prof.Ld != null && m.prof.Ld > 6)) ops.push({ k: 'unit.stat', stat: 'Ld', set: 6 });
+        cur = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(cur); E.applyOps(g, cur); }
+      else if (!want && cur) { cur.undo.slice().reverse().forEach(fn => fn()); cur.undo = []; cur.ended = true; g.activeEffects = (g.activeEffects || []).filter(z => z !== cur); cur = null; } };
+    for (const ev of ['startOfBattle', 'startOfRound', 'startOfCommand', 'endOfCommand', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'chargeMoveEnded']) game.on(ev, async g => { try { refresh(g); } catch (e) { /* sin estado */ } });
+    return true; }
   if (/^while this model is within 12["”]\s?of one or more friendly aeldari psyker models, improve the ballistic skill and weapon skill characteristics of weapons equipped by this model by 1 and it has a leadership characteristic of 6\+\.?/i.test(tn)) {   // Psychic Guidance
     let cur = null; const G3 = require('./geom');
-    const refresh = g => { const want = u.location === 'battlefield' && U.alive(u).length && g.units.some(f => f !== u && f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('AELDARI') && U.unitKeywords(f).has('PSYKER') && U.alive(f).some(fm => U.alive(u).some(um => G3.hdist(um, fm) <= 12 + 1e-9)));
+    const refresh = g => { const want = u.location === 'battlefield' && U.alive(u).length && g.units.some(f => f !== u && f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('AELDARI') && U.unitKeywords(f).has('PSYKER') && U.alive(f).some(fm => U.alive(u).some(um => G3.hdist(um, fm) <= 12 + 1e-9))) || (u.location === 'battlefield' && U.alive(u).length && !!u.flags.soulBridge);   // Soul Bridge: «considered to be within 12" of your PSYKER model»
+      u.flags._psyRefresh = () => refresh(game);
       if (want && !cur) { const ops = [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1 }]; if (U.alive(u).some(m => m.prof.Ld != null && m.prof.Ld > 6)) ops.push({ k: 'unit.stat', stat: 'Ld', set: 6 });
         cur = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(cur); E.applyOps(g, cur); }
       else if (!want && cur) { cur.undo.slice().reverse().forEach(fn => fn()); cur.undo = []; cur.ended = true; g.activeEffects = (g.activeEffects || []).filter(z => z !== cur); cur = null; } };
@@ -5470,7 +5483,7 @@ function install(game, only) {
   for (const u of (only || game.units)) {
     for (const s of srcs(u)) {
       CUR_S = s;
-      const abs = (s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.abilities) || [];
+      const abs = ((s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.abilities) || []).concat(((s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.wargear) || []).filter(w => /^aspect shrine token$/i.test(String(w.name))));   // la ficha Aspect Shrine es wargear con regla propia
       abilLoop: for (const a of abs) {
         const text = String((ABIL_OVR[(s.unit.name || '') + '|' + a.name] ?? a.text) || '').trim(); if (!text || a.name === 'CORE') continue;
         const leader = /^while this model is leading a unit,/i.test(text) || (s.role === 'leader' && /^(?:this unit\b|if this unit is attached to a unit at the start of the battle|the first time this unit['’]s|at the start of the battle, if this model is leading)/i.test(text));   // 11ª ed.: en un CHARACTER, "This unit" = la unidad combinada mientras él viva

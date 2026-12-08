@@ -52,7 +52,14 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
-  await this.offerStratagemWindow('charge.targetsSelected', 1 - p, { attacker: u, targets, active: p }); max = calcMax(roll);   // Photon Grenades: «just after an enemy unit has selected its charge target»
+  await this.offerStratagemWindow('charge.targetsSelected', 1 - p, { attacker: u, targets, active: p }); max = calcMax(roll);
+  if (u.flags.reselectTargets) {   // Combat Embarkation: «your opponent can select new targets for that charge»
+    delete u.flags.reselectTargets;
+    const poss2 = this.enemies(p).filter(e => U.alive(e).length && e.location === 'battlefield' && canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, 'charge'));
+    if (!poss2.length) { await this.notify('Carga fallida: sin objetivos posibles tras el embarque.', p); return false; }
+    const ts2 = await this.ask('selectChargeTargets', p, { unit: u, options: poss2, max, reselect: true }, () => [poss2[0]]);
+    targets.length = 0; (ts2 || []).filter(t => poss2.includes(t)).forEach(t => targets.push(t)); if (!targets.length) return false;
+  }   // Photon Grenades: «just after an enemy unit has selected its charge target»
   if (!rerolled && targets.some(t => t.flags && t.flags.chargeRR && t.flags.chargeRR.owner === p && t.flags.chargeRR.turn === this.turn && U.unitKeywords(u).has(t.flags.chargeRR.kw))) {   // Suppress And Overwhelm
     const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; max = calcMax(roll); rerolled = true; await this.notify(`${u.name} repite la tirada de carga (Suppress And Overwhelm): ${roll.join('+')} = ${max}".`, p); } }
   // Divine Imperative (GSC Final Day, texto oficial): «each time your unit declares a charge, if that enemy unit is one of the targets of that charge, add 1 to Charge rolls made for your unit and you can re-roll the Charge roll». Primero se tira y se eligen objetivos (orden del motor); si la unidad elegida es objetivo, +1 y repetición opcional (una tirada no se repite más de una vez).
