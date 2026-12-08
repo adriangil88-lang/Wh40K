@@ -353,6 +353,8 @@ add(/^until the end of the phase, weapons equipped by models in your unit have t
 add(/^if your unit is within range of your vowed objective marker, you can re-roll the wound roll instead\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (g, att) => { const ob = g.vowedObj && g.vowedObj[att.owner]; return !!ob && U.alive(att).some(m => require('./terrain').inRange(m, ob, g.scenario)); } } }]);   // Martial Mastery (Inner Circle Task Force)
 add(/^declare a charge with your unit: when making the charge roll, if the result is greater than 6 \(after modifiers\), change it to 6\.?$/i, () => [{ k: 'chargeNow', within: 6, cap6: true }]);   // Selfless Service (Emissaries Imperatus)
 add(/^when selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance\.?$/i, () => []);
+add(/^it will arrive back on the battlefield in the reinforcements step of your next movement phase using the deep strike ability\.?$/i, () => [{ k: 'reserves.arrive', must: true, ds: true }]);   // Orbital Teleportarium (1st Company Task Force)
+add(/^if your unit has kill team, your unit has deep strike until the end of your next movement phase\.?$/i, () => [{ k: 'reserves.arrive', must: false, ds: true, needKw: 'KILL TEAM' }]);   // Site-to-Site Teleportation (Black Spear Task Force)
 add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, m => [{ k: 'selectAbil', options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
 add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, m => [{ k: 'atk.abil', scope: m[1] ? m[1].trim().toLowerCase() : 'all', abil: '$SEL' }]);
 
@@ -1333,6 +1335,9 @@ async function applyAsync(game, eff) {
       continue;
     }
     if (op.k === 'reserves' && op.unengaged && game.engaged(u)) { await game.notify(`${u.name}: está enganchada; no puede pasar a Reservas Estratégicas.`, p); continue; }
+    if (op.k === 'reserves.arrive') {   // llegada desde Reservas en tu próxima fase de Movimiento (+ Deep Strike hasta su final)
+      if (u.location === 'reserves' && (!op.needKw || U.unitKeywords(u).has(op.needKw))) { u.flags.ingressRound1 = true; if (op.must) u.flags.mustIngress = true; if (op.ds) { u.flags.dsUntilMove = game.turn; for (const m of u.models) { (m.mods ||= {}).deepStrike = true; } } await game.notify(`${u.name}: ${op.must ? 'llegará' : 'puede llegar'} en tu próxima fase de Movimiento${op.ds ? ' usando Deep Strike' : ''}.`, p); }
+      continue; }
     if (op.k === 'reserves') { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); await game.notify(`${u.name} pasa a Reservas Estratégicas.`, p); }
     if (op.k === 'shadowBS') {   // Sensory Excruciation
       const sh = game.shadowOfChaos && game.shadowOfChaos[p]; if (!sh) continue;

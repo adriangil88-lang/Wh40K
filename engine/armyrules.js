@@ -17,6 +17,7 @@ async function reanimate(game, u, p, o = {}) {
   for (let i = 0; i < n; i++) {
     const hurt = U.alive(u).filter(m => m.wounds < m.prof.W), dead = u.models.filter(m => m.destroyed);
     if (hurt.length) { const m = hurt[0]; m.wounds++; healed++; }
+    else if (dead.length && u.location !== 'battlefield') { const m = dead[0]; m.destroyed = false; m.wounds = 1; m.pendingRemoval = false; m.onBattlefield = false; back++; }   // en Reservas: sin colocar
     else if (dead.length) { const m = dead[0]; const pos = require('./effects').returnSlot(game, u, m); if (!pos) break; m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = 1; m.onBattlefield = true; m.pendingRemoval = false; back++; }
     else break;
   }
@@ -30,6 +31,8 @@ function install(game) {
     await g.offerStratagemWindow('necrons.monsterKill', k.owner, { unit: k, dead, wasUnravelling: !!(g._unravelSnap && g._unravelSnap.has(dead.id)) }); });
   game.on('unitDestroyed', async (g, dead) => { if (!dead || !g.offerStratagemWindow || !['shooting', 'fight'].includes(g.phase)) return; const mm = dead.models.find(m => m.killedByAtk && m.killedByAtk.attackerUnit); const k = mm && mm.killedByAtk.attackerUnit; if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length) return;
     await g.offerStratagemWindow('mine.destroyedByEnemy', dead.owner, { dead, attacker: k, active: k.owner, destroyedKw: [...(dead.keywords || []), ...dead.models.flatMap(m => m.keywords || [])] }); });   // «just after an enemy unit destroys a … unit from your army» (Vaul's Vengeance)
+  game.on('startOfMovement', async (g, who) => { for (const u of g.units.filter(x => x.owner === g.active && x.flags && x.flags.mustIngress && x.location === 'reserves' && U.alive(x).length)) { if (!g.canIngress(u)) continue; u.flags.mustIngress = false; await g.notify(`${u.name} debe hacer ahora su ingress move.`, u.owner); await g.ingressMove(u, u.owner); } });   // llegada forzada (Orbital Teleportarium)
+  game.on('endOfPhase', async (g, ph, who) => { if (ph !== 'movement') return; for (const u of g.units) if (u.flags && u.flags.dsUntilMove != null && u.owner === who && g.turn > u.flags.dsUntilMove) { delete u.flags.dsUntilMove; for (const m of u.models) if (m.mods) delete m.mods.deepStrike; } });   // Deep Strike concedido hasta el final de tu próxima fase de Movimiento
   game.on('battleShockFailed', async (g, u) => { if (u && g.offerStratagemWindow) await g.offerStratagemWindow('battleshock.failed', 1 - u.owner, { unit: u, mover: u }); });   // «just after an enemy unit fails a Battle-shock test» (Pterrorshades)
   game.players.forEach((pl, p) => {
     // ORKS — Waaagh! «War Cry (Once per battle, per army): At the start of the Command phase, you can use this ability. If you do, friendly ORKS units with the Waaagh! ability are riled up until the end of the next turn.»

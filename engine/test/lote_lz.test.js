@@ -106,3 +106,38 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   const t = d.targets(g, 0, { active: 1 }); ok(t.includes(cu) && !t.includes(cuFar), 'solo la unidad a ≤6" de un enemigo: ' + t.map(x => x.name));
   console.log('selfless OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Reanimation Crypts, Orbital Teleportarium / Site-to-Site, Duty Is Never Done
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), E = require('../effects'), { strat } = require('../index');
+  for (const n of ['Orbital Teleportarium', 'Site-To-Site Teleportation', 'Reanimation Crypts', 'Duty Is Never Done']) { const r = E.parseEffect(S.find(y => y.name === n).effect.replace(/\[|\]/g, '')); if (n !== 'Reanimation Crypts' && n !== 'Duty Is Never Done') ok(r.unparsed.length === 0, n + ' sin frases sin parsear: ' + JSON.stringify(r.unparsed)); }
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'R' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const w = mk(0, 10, 10, ['NECRONS', 'CHARACTER'], 1), res = mk(0, 0, 0, ['NECRONS', 'INFANTRY'], 4); res.location = 'reserves'; res.models.forEach(m => { m.onBattlefield = false; }); res.models[0].destroyed = true; res.models[1].destroyed = true; res.models[2].wounds = 1;
+  const d = C.toDef(S.find(s => s.name === 'Reanimation Crypts')); const g = new Game({ units: [w, res], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, d], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 3; g.players[0].warlordUnit = w; g.phase = 'command'; g.active = 0; g.turn = 1;
+  require('../armyrules').install(g); ok(d.targets(g, 0, { active: 0 }).includes(w), 'objetivo = WARLORD NECRONS');
+  const before = U.alive(res).length; ok(await d.apply(g, 0, w, {}), 'apply Crypts'); ok(U.alive(res).length > before || res.models[2].wounds > 1, 'reanimó en Reservas'); ok(res.location === 'reserves' && res.models.every(m => !m.onBattlefield), 'sigue en Reservas sin colocarse');
+  console.log('crypts/teleportarium OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'T' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const t = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'TERMINATOR', 'INFANTRY']); const d = C.toDef(S.find(s => s.name === 'Orbital Teleportarium'));
+  const g = new Game({ units: [t], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, d], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 3; g.phase = 'fight'; g.active = 1; g.turn = 2; require('../armyrules').install(g);
+  ok(await d.apply(g, 0, t, {}), 'apply Orbital'); ok(t.location === 'reserves' && t.flags.mustIngress && U.alive(t).every(m => m.mods.deepStrike), 'en reservas, llegada forzada y Deep Strike');
+  g.turn = 3; await g.trigger('endOfPhase', 'movement', 0); ok(!t.models[0].mods.deepStrike, 'Deep Strike caduca tras la fase de Movimiento');
+  console.log('orbital OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'N' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const t = mk(0, 10, 10, ['TYRANIDS', 'INFANTRY']), foe = mk(1, 50, 40, ['INFANTRY']); const d = C.toDef(S.find(s => s.name === 'Tunnel Network'));
+  const g = new Game({ units: [t, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, d], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 3; g.phase = 'movement'; g.active = 0; g.turn = 1; require('../armyrules').install(g);
+  g.players[0].tunnels = [{ x: 12, y: 12 }, { x: 35, y: 12 }];
+  ok(d.targets(g, 0, { active: 0 }).includes(t), 'objetivo válido junto a un marcador');
+  const r = await d.apply(g, 0, t, {}); const cx = U.alive(t).reduce((a, m) => a + m.x, 0) / U.alive(t).length;
+  console.log('tunnel network: apply=' + r + ' x=' + cx.toFixed(1) + ' loc=' + t.location);
+  ok(r === false ? t.location === 'battlefield' && U.alive(t)[0].x === 10 : cx > 20, 'reubicada junto al otro marcador, o intacta si no hay plan');
+  console.log('tunnel OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

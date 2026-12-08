@@ -267919,6 +267919,8 @@ ${rows.join("\n")}`, player);
       } } }]);
       add(/^declare a charge with your unit: when making the charge roll, if the result is greater than 6 \(after modifiers\), change it to 6\.?$/i, () => [{ k: "chargeNow", within: 6, cap6: true }]);
       add(/^when selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance\.?$/i, () => []);
+      add(/^it will arrive back on the battlefield in the reinforcements step of your next movement phase using the deep strike ability\.?$/i, () => [{ k: "reserves.arrive", must: true, ds: true }]);
+      add(/^if your unit has kill team, your unit has deep strike until the end of your next movement phase\.?$/i, () => [{ k: "reserves.arrive", must: false, ds: true, needKw: "KILL TEAM" }]);
       add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, (m) => [{ k: "selectAbil", options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
       add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, (m) => [{ k: "atk.abil", scope: m[1] ? m[1].trim().toLowerCase() : "all", abil: "$SEL" }]);
       add(/^select one objective(?: marker)? your unit is controlling\.?$/i, (m) => [{ k: "selectObj", mine: true, near: true }]);
@@ -270195,6 +270197,20 @@ ${rows.join("\n")}`, player);
             await game.notify(`${u.name}: est\xE1 enganchada; no puede pasar a Reservas Estrat\xE9gicas.`, p);
             continue;
           }
+          if (op.k === "reserves.arrive") {
+            if (u.location === "reserves" && (!op.needKw || U.unitKeywords(u).has(op.needKw))) {
+              u.flags.ingressRound1 = true;
+              if (op.must) u.flags.mustIngress = true;
+              if (op.ds) {
+                u.flags.dsUntilMove = game.turn;
+                for (const m of u.models) {
+                  (m.mods ||= {}).deepStrike = true;
+                }
+              }
+              await game.notify(`${u.name}: ${op.must ? "llegar\xE1" : "puede llegar"} en tu pr\xF3xima fase de Movimiento${op.ds ? " usando Deep Strike" : ""}.`, p);
+            }
+            continue;
+          }
           if (op.k === "reserves") {
             u.location = "reserves";
             U.alive(u).forEach((m) => m.onBattlefield = false);
@@ -271723,6 +271739,13 @@ ${rows.join("\n")}`, player);
             const m = hurt[0];
             m.wounds++;
             healed++;
+          } else if (dead.length && u.location !== "battlefield") {
+            const m = dead[0];
+            m.destroyed = false;
+            m.wounds = 1;
+            m.pendingRemoval = false;
+            m.onBattlefield = false;
+            back++;
           } else if (dead.length) {
             const m = dead[0];
             const pos = require_effects().returnSlot(game, u, m);
@@ -271758,6 +271781,21 @@ ${rows.join("\n")}`, player);
           const k = mm && mm.killedByAtk.attackerUnit;
           if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length) return;
           await g.offerStratagemWindow("mine.destroyedByEnemy", dead.owner, { dead, attacker: k, active: k.owner, destroyedKw: [...dead.keywords || [], ...dead.models.flatMap((m) => m.keywords || [])] });
+        });
+        game.on("startOfMovement", async (g, who) => {
+          for (const u of g.units.filter((x) => x.owner === g.active && x.flags && x.flags.mustIngress && x.location === "reserves" && U.alive(x).length)) {
+            if (!g.canIngress(u)) continue;
+            u.flags.mustIngress = false;
+            await g.notify(`${u.name} debe hacer ahora su ingress move.`, u.owner);
+            await g.ingressMove(u, u.owner);
+          }
+        });
+        game.on("endOfPhase", async (g, ph, who) => {
+          if (ph !== "movement") return;
+          for (const u of g.units) if (u.flags && u.flags.dsUntilMove != null && u.owner === who && g.turn > u.flags.dsUntilMove) {
+            delete u.flags.dsUntilMove;
+            for (const m of u.models) if (m.mods) delete m.mods.deepStrike;
+          }
         });
         game.on("battleShockFailed", async (g, u) => {
           if (u && g.offerStratagemWindow) await g.offerStratagemWindow("battleshock.failed", 1 - u.owner, { unit: u, mover: u });
@@ -305457,6 +305495,19 @@ Change first paragraph to:
             const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ""));
             const pool = game.units.filter((u) => (fromReserves ? u.location === "reserves" && game.canIngress(u) : u.location === "battlefield") && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
             if (String(this.name).toUpperCase() === "SELFLESS SERVICE") return pool.filter((u) => !game.engaged(u) && game.enemies(player).some((e) => U.alive(e).length && e.location === "battlefield" && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER"))));
+            if (String(this.name).toUpperCase() === "REANIMATION CRYPTS") {
+              const w = game.players[player].warlordUnit;
+              return w && U.alive(w).length && w.location === "battlefield" && U.unitKeywords(w).has("NECRONS") ? [w] : [];
+            }
+            if (String(this.name).toUpperCase() === "DUTY IS NEVER DONE") {
+              const G = require_geom();
+              return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && U.unitKeywords(u).has("INFANTRY") && !game.engaged(u) && game.tf(u).eligibleToFightThisPhase && game.units.some((t) => t !== u && t.owner === player && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && U.alive(u).every((m) => U.alive(t).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(u, t)));
+            }
+            if (String(this.name).toUpperCase() === "TUNNEL NETWORK") {
+              const G = require_geom(), st = game.players[player] && game.players[player].tunnels || [];
+              const whollyNear = (u, t) => U.alive(u).every((m) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9);
+              return st.length >= 2 ? pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && !game.engaged(u) && st.some((t) => whollyNear(u, t))) : [];
+            }
             if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
             if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
             if (!f.kws.length) return pool;
@@ -305506,6 +305557,53 @@ Change first paragraph to:
                 E2.applyOps(game, eff2);
               }
               await game.notify(`Marked For Destruction: ${target.name} y ${u2.name} solo pueden disparar a ${foe.name} y repiten las tiradas de herir de 1 hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "REANIMATION CRYPTS") {
+              const rs = game.units.filter((u) => u.owner === player && u.location === "reserves" && U.alive(u).length + u.models.filter((m) => m.destroyed).length > 0 && U.unitKeywords(u).has("NECRONS"));
+              if (!rs.length) {
+                await game.notify("Reanimation Crypts: no hay unidades NECRONS en Reservas.", player);
+                return false;
+              }
+              for (const u of rs) await game.reanimate(u, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "DUTY IS NEVER DONE") {
+              const G = require_geom();
+              const ts = game.units.filter((t2) => t2 !== target && t2.owner === player && t2.location === "battlefield" && U.alive(t2).length && t2.capacity && U.unitKeywords(t2).has("TRANSPORT") && U.alive(target).every((m) => U.alive(t2).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(target, t2));
+              if (!ts.length) return false;
+              const pk = ts.length === 1 ? ts[0] : await game.ask("selectFriendlyUnit", player, { units: ts, reason: "Duty Is Never Done: TRANSPORT donde embarcar", optional: false }, () => ts[0]);
+              const t = ts.includes(pk) ? pk : ts[0];
+              await game.embark(target, t);
+              await game.notify(`Duty Is Never Done: ${target.name} embarca en ${t.name}.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "TUNNEL NETWORK") {
+              const G = require_geom(), st2 = game.players[player].tunnels || [];
+              const near = (m, t) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9;
+              const src = st2.filter((t) => U.alive(target).every((m) => near(m, t))), dst = st2.filter((t) => !src.includes(t));
+              if (!dst.length) {
+                await game.notify("Tunnel Network: no hay otro Tunnel Marker.", player);
+                return false;
+              }
+              const saved = U.alive(target).map((m) => [m, m.x, m.y]);
+              const enemies = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield");
+              target.location = "reserves";
+              U.alive(target).forEach((m) => {
+                m.onBattlefield = false;
+              });
+              const ok = await game.ingressMove(target, player, { each: (m) => !dst.some((t) => near(m, t)) ? 'Debe quedar entera a 9" o menos de otro Tunnel Marker' : enemies.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a m\xE1s de 6" de todos los enemigos' : null });
+              if (target.location !== "battlefield") {
+                target.location = "battlefield";
+                for (const [m, x, y] of saved) {
+                  m.x = x;
+                  m.y = y;
+                  m.onBattlefield = true;
+                }
+                await game.notify("Tunnel Network: no se pudo recolocar; la unidad permanece donde estaba.", player);
+                return false;
+              }
+              await game.notify(`Tunnel Network: ${target.name} reaparece junto a otro Tunnel Marker.`, player);
               return true;
             }
             if (String(this.name).toUpperCase() === "A LONG LEASH") {

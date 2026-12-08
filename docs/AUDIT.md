@@ -1705,3 +1705,10 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Illuminating Fire: nueva ventana `shooting.ownTargetsSelected` (tras elegir objetivos una unidad propia); el jugador elige un enemigo objetivo a ≤12" y los DEATHWING tienen +1 a herir contra él hasta fin de fase.
 - Marked For Destruction: segunda unidad + enemigo visible para ambas; `flags.shootOnly` (solo disparan a él) y repetición de herir de 1; se libera al acabar la fase.
 - Selfless Service: filtro de objetivo (sin enganchar, a ≤6" de un enemigo, VEHICLE solo si CHARACTER/WALKER) y carga con tope 6 y objetivos a ≤6" (chargeNow). FIX: targetFilter marcaba como «enemigo» los objetivos «One friendly … of an enemy unit».
+
+## Lote MF — Reanimation Crypts, Duty Is Never Done, Orbital Teleportarium, Site-To-Site, Tunnel Network
+- Reanimation Crypts (Hypercrypt Legion): objetivo = tu WARLORD NECRONS; reanimate() sobre cada unidad NECRONS en Reservas (los modelos devueltos no se colocan; siguen en Reservas).
+- Duty Is Never Done (Gauntlet): ADEPTUS ASTARTES INFANTRY sin enganchar, elegible para luchar, entera a ≤6" de un TRANSPORT donde puede embarcar → embarca.
+- Orbital Teleportarium / Site-To-Site: op `reserves.arrive` (flags ingressRound1, mustIngress, Deep Strike en los modelos hasta el final de tu próxima fase de Movimiento; Site-To-Site solo con KILL TEAM). Hooks globales en armyrules (startOfMovement fuerza el ingress; endOfPhase caduca Deep Strike).
+- Tunnel Network (Subterranean Assault): ingressMove con restricción (entera a ≤9" de OTRO Tunnel Marker, >6" de enemigos); si no hay colocación válida, la unidad vuelve a su sitio.
+- Pendiente: Hyperphasic Recall, Regimental Reinforcements, y los Cult Ambush (In The Shadow Of Iron, The Downtrodden Rise, Along Shadowed Trails, Evasive Vanguard, Lying In Wait).

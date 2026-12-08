@@ -90,6 +90,9 @@ function toDef(c, factionKw) {
       const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ''));
       const pool = game.units.filter(u => (fromReserves ? (u.location === 'reserves' && game.canIngress(u)) : u.location === 'battlefield') && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
       if (String(this.name).toUpperCase() === 'SELFLESS SERVICE') return pool.filter(u => !game.engaged(u) && game.enemies(player).some(e => U.alive(e).length && e.location === 'battlefield' && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, 'VEHICLE') || (U.unitHas(u, 'CHARACTER') || U.unitHas(u, 'WALKER'))));   // unidad sin enganchar a ≤6" de un enemigo; VEHICLE solo si CHARACTER/WALKER
+      if (String(this.name).toUpperCase() === 'REANIMATION CRYPTS') { const w = game.players[player].warlordUnit; return w && U.alive(w).length && w.location === 'battlefield' && U.unitKeywords(w).has('NECRONS') ? [w] : []; }   // «Your NECRONS WARLORD»
+      if (String(this.name).toUpperCase() === 'DUTY IS NEVER DONE') { const G = require('./geom'); return pool.filter(u => U.unitKeywords(u).has('ADEPTUS ASTARTES') && U.unitKeywords(u).has('INFANTRY') && !game.engaged(u) && game.tf(u).eligibleToFightThisPhase && game.units.some(t => t !== u && t.owner === player && t.location === 'battlefield' && U.alive(t).length && t.capacity && U.unitKeywords(t).has('TRANSPORT') && U.alive(u).every(m => U.alive(t).some(tm => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(u, t))); }
+      if (String(this.name).toUpperCase() === 'TUNNEL NETWORK') { const G = require('./geom'), st = (game.players[player] && game.players[player].tunnels) || []; const whollyNear = (u, t) => U.alive(u).every(m => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9); return st.length >= 2 ? pool.filter(u => U.unitKeywords(u).has('TYRANIDS') && !game.engaged(u) && st.some(t => whollyNear(u, t))) : []; }   // wholly within 9" de un Tunnel Marker y sin enganchar
       if (String(this.name).toUpperCase() === 'A LONG LEASH') return pool.filter(u => U.unitKeywords(u).has('ABHORRENT'));   // un ABHORRENT + hasta dos WAR DOG
       if (/favoured champions/i.test(String(c.target || ''))) return pool.filter(u => game.isFavoured && game.isFavoured(u));   // «Your army's Favoured Champions unit»
       if (!f.kws.length) return pool;
@@ -114,6 +117,24 @@ function toDef(c, factionKw) {
           const eff = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }], duration: 'phase', undo: [() => { if (prev === undefined) delete u.flags.shootOnly; else u.flags.shootOnly = prev; }] };
           (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); }
         await game.notify(`Marked For Destruction: ${target.name} y ${u2.name} solo pueden disparar a ${foe.name} y repiten las tiradas de herir de 1 hasta el final de la fase.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'REANIMATION CRYPTS') {   // Hypercrypt Legion: Reanimation Protocols de tus unidades NECRONS en Reservas
+        const rs = game.units.filter(u => u.owner === player && u.location === 'reserves' && U.alive(u).length + u.models.filter(m => m.destroyed).length > 0 && U.unitKeywords(u).has('NECRONS')); if (!rs.length) { await game.notify('Reanimation Crypts: no hay unidades NECRONS en Reservas.', player); return false; }
+        for (const u of rs) await game.reanimate(u, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'DUTY IS NEVER DONE') {   // Gauntlet Task Force: la unidad embarca en un TRANSPORT amigo a ≤6"
+        const G = require('./geom'); const ts = game.units.filter(t => t !== target && t.owner === player && t.location === 'battlefield' && U.alive(t).length && t.capacity && U.unitKeywords(t).has('TRANSPORT') && U.alive(target).every(m => U.alive(t).some(tm => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(target, t)); if (!ts.length) return false;
+        const pk = ts.length === 1 ? ts[0] : await game.ask('selectFriendlyUnit', player, { units: ts, reason: 'Duty Is Never Done: TRANSPORT donde embarcar', optional: false }, () => ts[0]); const t = ts.includes(pk) ? pk : ts[0];
+        await game.embark(target, t); await game.notify(`Duty Is Never Done: ${target.name} embarca en ${t.name}.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'TUNNEL NETWORK') {   // Subterranean Assault: reubica la unidad entera a ≤9" de otro Tunnel Marker y a >6" de los enemigos
+        const G = require('./geom'), st = game.players[player].tunnels || []; const near = (m, t) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9;
+        const src = st.filter(t => U.alive(target).every(m => near(m, t))), dst = st.filter(t => !src.includes(t)); if (!dst.length) { await game.notify('Tunnel Network: no hay otro Tunnel Marker.', player); return false; }
+        const saved = U.alive(target).map(m => [m, m.x, m.y]); const enemies = game.enemies(player).filter(e => U.alive(e).length && e.location === 'battlefield');
+        target.location = 'reserves'; U.alive(target).forEach(m => { m.onBattlefield = false; });
+        const ok = await game.ingressMove(target, player, { each: m => !dst.some(t => near(m, t)) ? 'Debe quedar entera a 9" o menos de otro Tunnel Marker' : (enemies.some(e => U.alive(e).some(o => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a más de 6" de todos los enemigos' : null) });
+        if (target.location !== 'battlefield') { target.location = 'battlefield'; for (const [m, x, y] of saved) { m.x = x; m.y = y; m.onBattlefield = true; } await game.notify('Tunnel Network: no se pudo recolocar; la unidad permanece donde estaba.', player); return false; }
+        await game.notify(`Tunnel Network: ${target.name} reaparece junto a otro Tunnel Marker.`, player); return true;
       }
       if (String(this.name).toUpperCase() === 'A LONG LEASH') {   // Traitoris Lance: hasta dos WAR DOG amigas se tratan como dentro del alcance de las Aura del ABHORRENT hasta tu próxima fase de Mando
         const pool = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && u !== target && U.unitKeywords(u).has('WAR DOG')); const dogs = [];
