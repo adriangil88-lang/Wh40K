@@ -1394,3 +1394,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Conforme: Enraged Behemoths, Untrammelled Ferocity, Reinforced Hive Node, Synaptic Goading, Hypersensory Scillia 8", Feed the Swarm, Instinctive Defence, Insurmountable Odds, Chameleonic, Neuronode, Broodlord/Neurolictor SYNAPSE, VANGUARD INVADER (Mawloc/Raveners/Trygon), Norn Assimilator HARVESTER, Carnifex Blistering Assault, Exocrine S9, Hive Tyrant Onslaught/Will of the Hive Mind, Harpy Spore Mine Cysts, Hive Crone, Psychophage, Sporocyst, Termagants, Trygon, Warriors, Tyrannocyte, Tyrannofex, Venomthropes, Von Ryan's.
 - Corregido: The Swarmlord, Malign Presence → «Once per turn…» (sin requisito de WARLORD; usa el handler genérico oncePerTurn). NOTA: el motor carga units_db.json (no units_db_11e.json): los cambios de datos de Eldrad/Farseer (JT) y Swarmlord se aplicaron a ambos ficheros.
 - Siguiente: Death Guard, Necrons, Astra Militarum, Chaos Daemons, T'au, Imperial Knights, Chaos Knights.
+
+## Lote JV — Updates Death Guard (30-09)
+- Contrastado: Contagion Range ≤12", Skullsquirm Blight, Stinking Mire, Beckoning Blight, Worldblight, bolt S5/-1, plague knives, autocannon S9, FRAME, Death Approaches, Eater Plague, Inflamed Reprisal: conformes.
+- Corregido: Mortarion Diseased Influence, distancia al enemigo 9" → 8" (unitabil.js).

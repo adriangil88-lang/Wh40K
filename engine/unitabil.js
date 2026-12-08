@@ -4315,10 +4315,10 @@ function installEventAbil(game, u, s, a, tn) {
     const G9 = require('./geom'); const DG = f => U.unitKeywords(f).has('DEATH GUARD'); const key = g => 'lotdg:' + u.id + ':' + g.turn;
     const used = g => (g._abilUsed ||= new Set()).has(key(g)), mark = g => g._abilUsed.add(key(g));
     const near6 = f => U.alive(u).length && u.location === 'battlefield' && f.location === 'battlefield' && U.alive(f).length && U.alive(f).some(fm => U.alive(u).some(um => G9.hdist(fm, um) <= 6 + 1e-9));
-    // Diseased Influence (9" según la hoja de datos)
+    // Diseased Influence (8" según Updates DG 30-09)
     game.on('unitMoved', async (g, mu, type) => { if (!mu || mu.owner === u.owner || !['normal', 'advance', 'fallback'].includes(type) || used(g) || !U.alive(u).length || u.location !== 'battlefield' || !U.alive(mu).length) return;
-      const opts = g.units.filter(f => f.owner === u.owner && DG(f) && near6(f) && !g.engagedWith(f).length && g.unitDist(f, mu) <= 9 + 1e-9); if (!opts.length) return;
-      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: 'Lord Of The Death Guard — Diseased Influence', text: `${mu.name} terminó un movimiento a 9" de una unidad DEATH GUARD cercana a Mortarion: esa unidad puede hacer un movimiento Normal de hasta 5" (una vez por turno)` }, () => true))) return;
+      const opts = g.units.filter(f => f.owner === u.owner && DG(f) && near6(f) && !g.engagedWith(f).length && g.unitDist(f, mu) <= 8 + 1e-9); if (!opts.length) return;
+      if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: 'Lord Of The Death Guard — Diseased Influence', text: `${mu.name} terminó un movimiento a 8" de una unidad DEATH GUARD cercana a Mortarion: esa unidad puede hacer un movimiento Normal de hasta 5" (una vez por turno)` }, () => true))) return;
       const c = opts.length === 1 ? opts[0] : await g.ask('selectFriendlyUnit', u.owner, { units: opts, reason: 'Diseased Influence' }, () => opts[0]); const f = opts.includes(c) ? c : opts[0]; mark(g);
       await g.notify(`Diseased Influence: ${f.name} hace un movimiento Normal de hasta 5".`, u.owner); await E.applyAsync(g, { ctx: null, stratagem: 'Diseased Influence', player: u.owner, target: f, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'move', type: 'normal', dist: '5' }], duration: 'turn', undo: [], source: 'datasheet' }); });
     // Boon Of Death (fase de Lucha) e Inflamed Reprisal (fase de Disparo rival)

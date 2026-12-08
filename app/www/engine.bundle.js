@@ -15027,9 +15027,9 @@ ${rows.join("\n")}`, player);
           const near6 = (f) => U.alive(u).length && u.location === "battlefield" && f.location === "battlefield" && U.alive(f).length && U.alive(f).some((fm) => U.alive(u).some((um) => G9.hdist(fm, um) <= 6 + 1e-9));
           game.on("unitMoved", async (g, mu, type) => {
             if (!mu || mu.owner === u.owner || !["normal", "advance", "fallback"].includes(type) || used(g) || !U.alive(u).length || u.location !== "battlefield" || !U.alive(mu).length) return;
-            const opts = g.units.filter((f2) => f2.owner === u.owner && DG(f2) && near6(f2) && !g.engagedWith(f2).length && g.unitDist(f2, mu) <= 9 + 1e-9);
+            const opts = g.units.filter((f2) => f2.owner === u.owner && DG(f2) && near6(f2) && !g.engagedWith(f2).length && g.unitDist(f2, mu) <= 8 + 1e-9);
             if (!opts.length) return;
-            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: "Lord Of The Death Guard \u2014 Diseased Influence", text: `${mu.name} termin\xF3 un movimiento a 9" de una unidad DEATH GUARD cercana a Mortarion: esa unidad puede hacer un movimiento Normal de hasta 5" (una vez por turno)` }, () => true)) return;
+            if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: "Lord Of The Death Guard \u2014 Diseased Influence", text: `${mu.name} termin\xF3 un movimiento a 8" de una unidad DEATH GUARD cercana a Mortarion: esa unidad puede hacer un movimiento Normal de hasta 5" (una vez por turno)` }, () => true)) return;
             const c = opts.length === 1 ? opts[0] : await g.ask("selectFriendlyUnit", u.owner, { units: opts, reason: "Diseased Influence" }, () => opts[0]);
             const f = opts.includes(c) ? c : opts[0];
             mark(g);
