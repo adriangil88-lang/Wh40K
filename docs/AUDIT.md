@@ -1547,3 +1547,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Kraken Rounds (Deathwatch Support; +6" de alcance y +1 Fuerza a distancia), Dread Crusaders (Vow-sworn Crusaders; el enemigo hace un test de Battle-shock con -1) y Pious Enmity (Vow-sworn Crusaders; popup con las dos alternativas: relanzar impactos de 1 en melee, o relanzar impactos y heridas de 1 contra MONSTER/VEHICLE).
 - Devout Push (Vow-sworn Crusaders; pile-in/consolidación de D3+3"): no automatizada porque `unit.pileDist` solo admite un número fijo; hace falta soportar expresiones de dados en pile-in.
 - Inexorable Advance e Infernal Fusillade: siguen pendientes (ver Lote LB).
+
+## Lote LD
+- Automatizadas: Devout Push (Vow-sworn Crusaders; `unit.pileDist` ya admitía expresiones: D3+3"), Hypersensory Scillia (Vanguard Onslaught; movimiento Normal de hasta 6" por unidad seleccionada) y Swarming Masses (Unending Swarm; SUSTAINED HITS 1 y, con 15+ modelos, Crítico con 5+ condicionado por `cond.fn`).
+- Corrección a LC: Devout Push sí era automatizable (el motor ya soportaba la expresión).
+- Pendientes Tyranids: Predatory Imperative (Hyper-adaptation), Tunnel Network, Rapacious Hunger / Reclaim Biomass (Regenerate), Endless Swarm, Replenishing Swarms (recuperar modelos/heridas), Swarming Assault (aura de relanzar cargas), Seeded Broods, Invisible Hunter, Synaptic Channelling, Preservation Imperative, Broodguard Impulse.
+- Inexorable Advance e Infernal Fusillade: pendientes.

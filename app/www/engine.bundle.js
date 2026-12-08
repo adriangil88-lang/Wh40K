@@ -22001,6 +22001,9 @@ ${rows.join("\n")}`, player);
       add(/^your unit['’]s ranged attacks have: have \+(\d+)["”]r\.?$/i, (m) => [{ k: "wep.R", scope: "ranged", n: +m[1] }]);
       add(/^(?:your unit['’]s ranged attacks have: )?have \+(\d) s\.?$/i, (m) => [{ k: "atk.mod", scope: "ranged", stat: "s", n: +m[1] }]);
       add(/^that enemy unit must make a battle-shock roll, with -(\d) to that battle-shock roll\.?$/i, (m) => [{ k: "sel.battleshock", mod: -m[1] }]);
+      add(/^when making that pile-in\/consolidation move, your unit can move up to d3\+3["”]\.?$/i, () => [{ k: "unit.pileDist", expr: "D3+3" }]);
+      add(/^those selected units can each make a \[?normal move\]? of up to (\d+)["”]\.?$/i, (m) => [{ k: "move", type: "normal", dist: +m[1], unengaged: false }]);
+      add(/^until the end of the phase, weapons equipped by models in your unit have the \[?sustained hits 1\]? ability, and if your unit contains (\d+) or more models, each time a model in your unit makes an attack, an unmodified \[?hit roll\]? of 5\+ scores a critical hit\.?$/i, (m) => [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }, { k: "atk.crit", what: "hit", n: 5, cond: { fn: (g, att) => !!att && U.alive(att).length >= +m[1] } }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
