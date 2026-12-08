@@ -1304,3 +1304,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Houndpack Lance: al inicio de tu fase de mando se marca una unidad enemiga; los WAR DOG que la vean y la ataquen tienen [SUSTAINED HITS 1]; los WAR DOG ganan BATTLELINE. NO implementado: «tres unidades WAR DOG ganan CHARACTER al reunir el ejército» (paso de muster, hay que elegirlas en el armado).
 - Helhunt Lance (aura de TITANIC afecta a la propia unidad con ≥2 WAR DOG en rango): pendiente, requiere tocar el motor de auras.
 - Traitoris Lance sigue bloqueado (falta Harbingers of Dread).
+
+## Lote JB — Carnival of Excess y Coterie of the Conceited (Emperor's Children)
+- Carnival of Excess — Daemonic Empowerment: EMPEROR'S CHILDREN y LEGIONS OF EXCESS a ≤6" entre sí están Empowered: armas con [SUSTAINED HITS 1]; si el arma ya lo tenía, Crítico en impacto sin modificar de 5+ (ops atk.abil/atk.crit con cond wAbil/noWAbil y self.near). Restricciones de puntos/Warlord no se validan (el motor no valida composición de ejército).
+- Coterie of the Conceited — Pact points: al inicio de cada ronda (con Warlord en el campo) popup de promesa (número de unidades enemigas); al final de la ronda, si se cumple ganas ese número de Pact points, si no tu Warlord (modelo) sufre D3 heridas mortales. Bonos acumulativos 1+/3+/5+/7+ vía flags pact1/3/5/7 en las unidades EMPEROR'S CHILDREN.

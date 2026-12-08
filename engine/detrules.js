@@ -1305,6 +1305,26 @@ COMBINE[norm('Houndpack Lance')] = ({ covers: /^at the start of your command pha
       const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Houndpack Lance' }, () => foes[0]); mark = foes.includes(c) ? c : foes[0];
       for (const u of g.units.filter(wd)) { const e = mkEff(g, p, 'Houndpack Lance', u, [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (gg, att, mod, tg) => tg === mark && (!mod || !gg.env || U.alive(mark).some(tm => T.visible(mod, tm, gg.env()))) } }], 'battle'); (g._hpEffs ||= []).push(e); }
       await g.notify(`Houndpack Lance: ${mark.name} queda marcada; los WAR DOG que la vean y la ataquen tienen [SUSTAINED HITS 1] hasta tu siguiente fase de mando.`, p); }); } });
+COMBINE[norm('Carnival of Excess')] = ({ covers: /empowered|^if such a weapon already has that ability|^the combined points cost of such units|^incursion:?$|^strike force:?$|^onslaught:?$|^\[?legions of excess\]? you can include|^up to (500|1000|1500) pts|^no \[?legions of excess\]? models from your army can be your/i,
+  install(game, p) {
+    // Daemonic Empowerment: EMPEROR'S CHILDREN y LEGIONS OF EXCESS a ≤6" entre sí están Empowered → [SUSTAINED HITS 1]; si el arma ya lo tiene, Crítico en Hit roll sin modificar de 5+
+    game.on('startOfBattle', async (g) => { for (const u of g.units.filter(x => x.owner === p)) { const ec = kwHas(u, 'EMPEROR’S CHILDREN'), loe = kwHas(u, 'LEGIONS OF EXCESS'); if (!ec && !loe) continue;
+      const self = { near: [{ kw: [ec ? 'LEGIONS OF EXCESS' : 'EMPEROR’S CHILDREN'], d: 6 }] };
+      mkEff(g, p, 'Daemonic Empowerment', u, [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { noWAbil: 'SUSTAINED HITS' }, self }, { k: 'atk.crit', what: 'hit', n: 5, cond: { wAbil: 'SUSTAINED HITS' }, self }], 'battle'); } }); } });
+COMBINE[norm('Coterie of the Conceited')] = ({ covers: /^at the start of the battle round, if your \[?warlord\]? is on the battlefield, you must pledge|^at the end of the battle round, if the number of enemy units destroyed|^otherwise, you do not gain any pact points|^\[?emperor.s children\]? units from your army gain a bonus depending on how many pact points|^\[?pact points ?bonus\]?/i,
+  install(game, p) { const A2 = require('./attack'); let pledge = null, killed = 0, pts = 0;
+    for (const u of game.units.filter(x => x.owner === p && kwHas(x, 'EMPEROR’S CHILDREN'))) mkEff(game, p, 'Pact Points', u, [
+      { k: 'atk.rr', scope: 'all', what: 'hit', v: 1, self: { flag: 'pact1' } }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, self: { flag: 'pact3' } },
+      { k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', self: { flag: 'pact5' } }, { k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1', self: { flag: 'pact5' } }, { k: 'atk.crit', what: 'hit', n: 5, self: { flag: 'pact7' } }], 'battle');
+    const flags = () => { for (const u of game.units.filter(x => x.owner === p)) { u.flags.pact1 = pts >= 1; u.flags.pact3 = pts >= 3; u.flags.pact5 = pts >= 5; u.flags.pact7 = pts >= 7; } };
+    game.on('unitDestroyed', async (g, u) => { if (u.owner !== p) killed++; });
+    game.on('startOfRound', async (g) => { killed = 0; pledge = null; const w = g.players[p].warlord; if (!w || w.destroyed || !w.unit || w.unit.location !== 'battlefield') return;
+      const en = g.units.filter(e => e.owner !== p && U.alive(e).length && e.location !== 'destroyed').length; const c = await g.ask('pledgeNumber', p, { max: en, reason: 'Coterie of the Conceited (promesa a Slaanesh: unidades enemigas destruidas esta ronda)' }, () => 1);
+      pledge = Math.max(0, Math.min(en, +c || 0)); await g.notify(`Coterie of the Conceited: prometes a Slaanesh destruir ${pledge} unidad(es) enemiga(s) esta ronda.`, p); });
+    game.on('endOfRound', async (g) => { if (pledge == null) return; const w = g.players[p].warlord;
+      if (killed >= pledge) { pts += pledge; flags(); await g.notify(`Coterie of the Conceited: promesa cumplida (${killed}/${pledge}); ganas ${pledge} Pact points (total ${pts}).`, p); }
+      else { await g.notify(`Coterie of the Conceited: promesa incumplida (${killed}/${pledge}); no ganas Pact points y tu Warlord sufre D3 heridas mortales.`, p); if (w && !w.destroyed) { const n = g.dice.expr('D3'); A2.loseWounds(g.ctx(), w, n, false, true); await g.flushDestroyed(); } }
+      pledge = null; }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
