@@ -1212,3 +1212,10 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Dread Talons / Nightmare Hunt: en el paso Battle-shock del Command del rival, las unidades enemigas por debajo de su Starting Strength a 12" de HERETIC ASTARTES hacen test (bsExtraFns) con −1 al resultado (bsModFns). Nightmare Hunt añade +1 a impactar vs. unidades bajo la mitad, +1 a herir vs. unidades en battle-shock y −1 a impactar si el atacante está en battle-shock (def.mod cond 'attackerShocked').
 - Pendiente: el texto «no necesitan hacer otros tests de battle-shock en la misma fase» no está modelado aparte (el test forzado ya sustituye al normal salvo doble test).
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IK
+- Gravis Linebreaker Force: viñetas «Do not have [Heavy]» / «+1 to hit» cubiertas (la regla de +1 ya existía; Heavy no aplica tras mover por heavyOk, 24.16).
+- Angelic Inheritors: BLOOD ANGELS CHARACTER repiten impactos y heridas de 1 (atk.rr, toda la batalla).
+- Bridgehead Strike: si el WARLORD es un OFFICER MILITARUM TEMPESTUS, los TEMPESTUS SCIONS ganan BATTLELINE y +1 OC; fusionado con la regla existente de +1 a impactar (había dos COMBINE con la misma clave).
+- Pendiente: Medusa's Wrath (re-roll de un solo dado, requiere elegir ataque), Saga of the Beastslayer, Black Spear, Warpmeld Pact.
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

@@ -43052,6 +43052,26 @@ Change first paragraph to:
       });
       COMBINE[norm("Dread Talons")] = terrorBS("Dread Talons", "Terror Descends");
       COMBINE[norm("Nightmare Hunt")] = terrorBS("Nightmare Hunt", "Terror Made Manifest");
+      COMBINE[norm("Gravis Linebreaker Force")] = { covers: /do not have \[?heavy|have \+1 to hit rolls/i, install() {
+      } };
+      COMBINE[norm("Angelic Inheritors")] = {
+        covers: /can re-roll hit rolls of 1|can re-roll wound rolls of 1/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "BLOOD ANGELS") && kwHas(x, "CHARACTER")))
+              mkEff(g, p, "Legacy of the Angel", u, [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 }], "battle");
+          });
+        }
+      };
+      var BRIDGE_A = {
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            const w = g.players[p].warlord;
+            if (!w || !kwHas(w, "MILITARUM TEMPESTUS") || !kwHas(w, "OFFICER")) return;
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "TEMPESTUS SCIONS"))) mkEff(g, p, "Fire Zone Purge", u, [{ k: "unit.addKw", kw: "BATTLELINE" }, { k: "unit.stat", stat: "OC", n: 1 }], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -43063,8 +43083,9 @@ Change first paragraph to:
         }
       };
       COMBINE[norm("Bridgehead Strike")] = {
-        covers: /selected to shoot/i,
+        covers: /selected to shoot|^\[?battleline\]?\.?$|^\+1 oc\.?$/i,
         install(game, p) {
+          BRIDGE_A.install(game, p);
           game.on("unitSelectedToShoot", async (g, u, who) => {
             if (u.owner !== p || !U.unitKeywords(u).has("MILITARUM TEMPESTUS") || !g.tf(u).setUp) return;
             await g.notify(`Bridgehead Strike: ${u.name} fue puesta en juego este turno; sus ataques a distancia tienen +1 a impactar hasta el final de la fase.`, p);

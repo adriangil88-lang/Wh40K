@@ -1146,12 +1146,20 @@ const terrorBS = (name, label, modOnly) => ({ covers: /battle-shock step of your
       mkEff(g, p, 'Terror Made Manifest', u, [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && U.strengthState(tg).belowHalf } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (gg, att, mod, tg) => !!(tg && tg.battleShocked) } }, { k: 'def.mod', stat: 'to hit', n: -1, cond: 'attackerShocked' }], 'battle'); }); } });
 COMBINE[norm('Dread Talons')] = terrorBS('Dread Talons', 'Terror Descends');
 COMBINE[norm('Nightmare Hunt')] = terrorBS('Nightmare Hunt', 'Terror Made Manifest');
+COMBINE[norm('Gravis Linebreaker Force')] = ({ covers: /do not have \[?heavy|have \+1 to hit rolls/i, install() {} });   // +1 impactar (regla ya parseada); Heavy no aplica tras mover (heavyOk, 24.16)
+COMBINE[norm('Angelic Inheritors')] = ({ covers: /can re-roll hit rolls of 1|can re-roll wound rolls of 1/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'BLOOD ANGELS') && kwHas(x, 'CHARACTER')))
+    mkEff(g, p, 'Legacy of the Angel', u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }], 'battle'); }); } });
+const BRIDGE_A = ({
+  install(game, p) { game.on('startOfBattle', async g => { const w = g.players[p].warlord; if (!w || !kwHas(w, 'MILITARUM TEMPESTUS') || !kwHas(w, 'OFFICER')) return;
+    for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'TEMPESTUS SCIONS'))) mkEff(g, p, 'Fire Zone Purge', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }, { k: 'unit.stat', stat: 'OC', n: 1 }], 'battle'); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
       mkEff(g, p, 'Elegant Brutes', u, [{ k: 'unit.chargeMod', n: 1 }], 'turn'); await g.notify(`Elegant Brutes: ${u.name} fue colocada; +1 a las tiradas de carga hasta el final del turno.`, p); }); } });
-COMBINE[norm('Bridgehead Strike')] = ({ covers: /selected to shoot/i,
+COMBINE[norm('Bridgehead Strike')] = ({ covers: /selected to shoot|^\[?battleline\]?\.?$|^\+1 oc\.?$/i,
   install(game, p) {
+    BRIDGE_A.install(game, p);
     game.on('unitSelectedToShoot', async (g, u, who) => { if (u.owner !== p || !U.unitKeywords(u).has('MILITARUM TEMPESTUS') || !g.tf(u).setUp) return;
       await g.notify(`Bridgehead Strike: ${u.name} fue puesta en juego este turno; sus ataques a distancia tienen +1 a impactar hasta el final de la fase.`, p);
       mkEff(g, p, 'Bridgehead Strike', u, [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1 }]); });
