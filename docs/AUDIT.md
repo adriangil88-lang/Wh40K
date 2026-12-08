@@ -1365,3 +1365,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JN — Helhunt Lance
 - Helhunt Lance (Masters of the Pack): `game.helhunt[p]`; en unitabil `applyAura` las auras «while a friendly WAR DOG model is within X"» de un TITANIC CHAOS KNIGHTS sin WAR DOG se aplican también a sí mismo cuando ≥2 modelos WAR DOG amigos están a ≤X" (evaluado en la tirada).
 - Pendiente: Veterans of the Fang (split + acciones), Veiled Blade (Extremis), Traitoris Lance (bloqueado: falta Harbingers of Dread); ardides «entrenched».
+
+## Lote JO — Veterans of the Fang
+- Veterans of the Fang (Old Greymanes): GREY HUNTERS con `flags.shootAfterAction` (la acción no impide disparar); en declareFormations popup por unidad para dividirla en dos (`splitUnit`, mitades lo más iguales posible).
+- Pendiente: Veiled Blade (Extremis: coste en puntos y usos dobles), Traitoris Lance (bloqueado); ardides «entrenched».

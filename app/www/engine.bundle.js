@@ -46248,6 +46248,23 @@ Change first paragraph to:
           (game.helhunt ||= {})[p] = true;
         }
       };
+      COMBINE[norm("Veterans of the Fang")] = {
+        covers: /^when a friendly \[?grey hunters?\]? unit \[?starts an action\]?|^in the declare battle formations step, you can split a friendly \[?grey hunters\]? unit|^errata show veterans of the fang|^old greymanes|^\]? ?when a friendly/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTERS"))) u.flags.shootAfterAction = true;
+          });
+          game.on("declareFormations", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTERS") && U.alive(x).length >= 2 && !x.embarkedIn)) {
+              const yes = await g.ask("useUnitAbility", p, { ability: "Old Greymanes: dividir en dos unidades", unit: u }, () => false);
+              if (!yes) continue;
+              const nu = g.splitUnit(u);
+              nu.flags.shootAfterAction = true;
+              await g.notify(`Old Greymanes: ${u.name} se divide en dos unidades (${U.alive(u).length} y ${U.alive(nu).length} modelos).`, p);
+            }
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
