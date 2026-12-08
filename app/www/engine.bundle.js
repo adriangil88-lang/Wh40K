@@ -21964,6 +21964,11 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time an attack targets one of those units from your army, subtract 1 from the wound roll\.?$/i, () => [{ k: "def.mod", stat: "to wound", n: -1 }]);
       add(/^until the end of the phase, both of those units have the \[?stealth\]? ability and the \[?benefit of cover\]?\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^each \[?visible\]? friendly \[?battle-shocked ([A-Z ]+?)\]? unit within (\d+)["”] of your unit is no longer battle-shocked\.?$/i, (m) => [{ k: "unit.unshockNear", kw: m[1].trim(), range: +m[2] }]);
+      add(/^until the end of the turn, attacks that target your unit with a s greater than your unit['’]s t have -(\d) to wound rolls\.?$/i, (m) => [{ k: "def.mod", stat: "to wound", n: -m[1], cond: "S>T" }]);
+      add(/^your unit['’]s \[?character\]? models['’] \[?melee attacks\]? have: \+1 a\. \+2 s\.?$/i, () => {
+        const ch = (m) => !!(m && (m.keywords || []).includes("CHARACTER"));
+        return [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model) => ch(model) ? 1 : 0 }, { k: "atk.mod", scope: "melee", stat: "s", n: 2, cond: { fn: (g, att, model) => ch(model) } }];
+      });
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }

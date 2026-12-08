@@ -1523,3 +1523,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KX
 - Automatizada: Living Up To Legend (Heroes of the Uprising): las unidades GENESTEALER CULTS amigas visibles en battle-shock a ≤12" dejan de estarlo (op `unit.unshockNear`, con aviso).
 - No automatizadas (requieren mecánica): Courageous Diversion (-1 a impactar si tu unidad es el objetivo elegible más cercano), Cloak And Shadow (restricción de objetivo a ≤18"), Emp Grenades (empeorar WS/BS de armas de una unidad enemiga), Order The Advance (relanzar Advance de varias unidades), Pre-Calibrated Purge Solution (zona de despliegue enemiga).
+
+## Lote KY
+- Automatizadas: Unwavering Phalanx (Rubricae Phalanx; -1 a herir si S > T hasta el final del turno) y Aspire To Infamy (Vessels of Wrath; +1 Ataques y +2 Fuerza a los CHARACTER en melee).
+- Revisión del backlog Chaos (Daemons, World Eaters, Death Guard, EC, CSM, TS): quedan manuales por requerir mecánica propia: Implacable Guardians (el -1 a Daño excluye modelos PSYKER; el motor aplica `def.dmg` a nivel de ataque, no por modelo), Siegecraft (-2 a la carga enemiga, sin tope acumulativo), From All Sides, Scrambled Coordinates, Diabolic Regeneration, Eye Of The Gods, Psychic Dominion, Inexorable Advance, Infernal Fusillade (sustituir S por 5 y PSYCHIC en armas inferno), Binding Shadow/Outflanking Strike (Reservas Estratégicas), Summoned By Slaughter, A Worthy Skull (BTP).
