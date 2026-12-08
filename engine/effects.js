@@ -22,6 +22,22 @@ const add = (re, f) => P.push([re, f]);
 const sc = w => /ranged/i.test(w) ? 'ranged' : /melee/i.test(w) ? 'melee' : 'all';
 // --- habilidades concedidas a armas ---
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1] || ''), abil: m[2].toUpperCase() }]);
+add(/^until the end of the phase, while your \[?damned\]? unit is on the battlefield, each time your opponent would make a \[?wound roll\]? for an attack that targets your \[?heretic astartes\]? unit, if your \[?damned\]? ?(?:unit is visible\]? )?(?:unit )?(?:is visible )?to the attacking model and is an eligible target for that attack, no roll is made; instead, your \[?damned\]? unit suffers a number of \[?mortal wounds\]? equal to the damage characteristic of that attack\.?$/i, () => [{ k: 'mt.arm' }]);   // Mortal Thralls
+add(/^then select one augmentation \(see \[?experimental augmentations\]? ?\)\.?$/i, () => [{ k: 'aug.select' }]);   // Delayed Mutations
+add(/^until the start of your next command phase, models in your unit have the selected augmentation in addition to any other augmentations they have\.?$/i, () => []);
+add(/^until the end of the phase, if your unit is selected to make a \[?dark pact\]?, you can select both abilities for that unit['’]s weapons to gain\.?$/i, () => [{ k: 'darkPactBoth', all: true }]);   // Touch Of The Arkifane
+add(/^after your unit has fought, if one or more enemy \[?character\]? models were destroyed as a result of those attacks, select one enemy unit within 6["”] of your unit\.?$/i, () => [{ k: 'sp.arm' }]);   // Specimens For The Spider
+add(/^if the enemy \[?warlord\]? was destroyed as a result of those attacks, each enemy unit within 6["”] of your unit must take a battle-shock test instead\.?$/i, () => []);
+add(/^until the end of the phase, each time a melee attack is allocated to your unit, after the attacking unit has finished making its attacks, roll one d6 \(to maximum of six d6 per attacking unit\): for each 4\+, the attacking unit suffers 1 \[?mortal wound\]?\.?$/i, () => [{ k: 'ba.arm' }]);   // Brutal Attrition
+add(/^select one of the following effects: improve the ballistic skill characteristic of ranged weapons equipped by models in this unit by 1\.?$/i, () => [{ k: 'choose.mark' }, { k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }]);   // Hardened Killers
+add(/^until the start of your next turn, your unit has the benefit of that effect\.?$/i, () => []);
+add(/^one destroyed model \(excluding \[?character\]? models\) is returned to your unit\.?$/i, () => [{ k: 'returnModels', n: 1, excl: 'CHARACTER', alt: { n: 'D3', kw: 'BATTLELINE' } }]);   // Diabolic Regeneration
+add(/^if your unit is an? \[?battleline\]? unit, d3 destroyed models \(excluding \[?character\]? models\) are returned to your unit instead\.?$/i, () => []);
+add(/^select one \[?visible\]? enemy unit \(excluding \[?monster\/vehicle\]? units\) within (\d+)["”] of your unit\.?$/i, m => [{ k: 'select', who: 'enemy', within: +m[1], vis: true, exclKw: ['MONSTER', 'VEHICLE'] }]);   // Warp-Twisted Terrors
+add(/^your opponent does not roll to determine whether mortal wounds are inflicted by their model['’]s deadly demise ability\.?$/i, () => [{ k: 'dd.auto' }]);   // Detonator
+add(/^instead, mortal wounds are automatically inflicted \(if that ability inflicts a random number of mortal wounds, your opponent rolls to determine that number as normal\)\.?$/i, () => []);
+add(/^if the target is \[?below half-strength\]?, you can re-roll the \[?wound roll\]? as well\.?$/i, () => [{ k: 'atk.rr', what: 'wound', v: 'all', scope: 'all', cond: { half: true } }]);   // Pick Them Off
+add(/^until the end of the phase, enemy units that are set up on the battlefield from \[?reserves\]? cannot be set up within (\d+)["”] horizontally of your unit\.?$/i, m => [{ k: 'unit.noEnemySetup', dist: +m[1] }]);   // Scrambled Coordinates
 add(/^if that enemy unit is an? \[?monster\]? ?\/ ?\[?vehicle\]? unit, that enemy unit makes three additional \[?hazard rolls\]? for each \[?beast snagga\]? unit it is engaged with, with -1 from those hazard rolls if that enemy unit is \[?battle-shocked\]?\.?$/i, () => [{ k: 'unit.extraHazard', n: 3, kws: ['MONSTER', 'VEHICLE'], forKw: 'BEAST SNAGGA', minusShocked: true }]);   // Where D'Ya Fink You're Going?
 add(/^your \[?infantry\]? unit embarks within that \[?transport\]? unit\.?$/i, () => [{ k: 'embark', dist: 6 }]);   // Keep It Runnin'
 add(/^your unit['’]s ranged attacks with weapons selected for the \[?firing deck\]? ability have \+1 to \[?hit rolls?\]?\.?$/i, () => [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { wAbil: 'FIRING DECK' } }]);   // Drive-By Bustin'
@@ -988,6 +1004,8 @@ function parseEffect0(text) {
   if (!duration) { const d = ops.find(o => o.dur); if (d) duration = d.dur; }
   { const bi = ops.findIndex(o => o.k === 'bs.minusNext'); if (bi > 0) { const bj = ops.slice(0, bi).map(o => o.k).lastIndexOf('sel.battleshock'); if (bj >= 0) ops[bj] = { ...ops[bj], mod: (ops[bj].mod || 0) - 1 }; ops.splice(bi, 1); } }
   if (ops.some(o => o.k === 'mover.mustDesperate')) for (let i = 0; i < ops.length; i++) if (ops[i].k === 'unit.forceDesperate' && ops[i].hazMinus) ops[i] = { k: 'mover.hazMinus' };   // «When doing so, if that enemy unit is Battle-shocked, subtract 1…» tras «All models in that enemy unit must take a Desperate Escape test» (Khaine's Vengeance)
+  { const ci = ops.findIndex(o => o.k === 'choose.mark'); if (ci >= 0) { const lab = o => o.k === 'atk.mod' ? 'Ballistic Skill +1 (armas a distancia)' : o.k === 'wep.A' ? 'Attacks +1 en armas RAPID FIRE' : o.k === 'unit.stat' && o.stat === 'Sv' ? 'Save +1' : o.k; const rest = ops.slice(ci + 1); ops.splice(ci, ops.length - ci, { k: 'choose', opts: rest.map(o => ({ label: lab(o), ops: [o] })) }); } }   // «Select one of the following effects»
+  if (ops.some(o => o.k === 'sp.arm')) for (let i = ops.length - 1; i >= 0; i--) if (ops[i].k === 'sel.battleshock') ops.splice(i, 1);   // Specimens For The Spider: el test lo hace el gancho posterior a la lucha
   return { ops, unparsed, duration, auto: unparsed.length === 0 && ops.length > 0 };
 }
 // ---- aplicación ----
@@ -1545,6 +1563,30 @@ async function applyAsync(game, eff) {
       eff.mmSel = null; if (!pool.length) { await game.notify(`${eff.stratagem}: no hay unidad ORKS visible a ≤12".`, p); continue; }
       const c = pool.length === 1 ? pool[0] : await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.mmSel = pool.includes(c) ? c : pool[0]; continue; }
     if (op.k === 'mm.flag') { const x = eff.mmSel; if (!x) continue; x.flags.autoBS = true; eff.undo.push(() => { delete x.flags.autoBS; }); await game.notify(`${eff.stratagem}: los tests de battle-shock de ${x.name} se superan automáticamente.`, p); continue; }
+    if (op.k === 'mt.arm') { const at = eff.ctx && eff.ctx.attacker; if (!at) continue; const T = require('./terrain'), env = game.env();
+      const dp = game.units.filter(x => x.owner === p && x !== u && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('DAMNED') && game.unitDist(u, x) <= 3 + 1e-9 && U.alive(u).some(m => U.alive(x).some(o => T.visible(m, o, env))) && U.alive(at).some(m => U.alive(x).some(o => T.visible(m, o, env))));
+      if (!dp.length) { await game.notify(`${eff.stratagem}: no hay unidad DAMNED a ≤3" visible para ambas unidades.`, p); continue; }
+      const c = dp.length === 1 ? dp[0] : await game.ask('selectFriendlyUnit', p, { units: dp, reason: eff.stratagem }, () => dp[0]); const dm = dp.includes(c) ? c : dp[0];
+      const sh = { name: eff.stratagem, owner: p, target: u, damned: dm, attacker: at, ended: false }; (game.woundShields ||= []).push(sh); eff.undo.push(() => { sh.ended = true; game.woundShields = (game.woundShields || []).filter(z => z !== sh); });
+      await game.notify(`${eff.stratagem}: los ataques de ${at.name} contra ${u.name} que cumplan la condición no tirarán para herir; ${dm.name} sufrirá heridas mortales.`, p); continue; }
+    if (op.k === 'aug.select') { const AUG = module.exports.AUGMENTATIONS, names = AUG.map(a2 => a2[0]); const c = await game.ask('chooseAbilityOption', p, { ability: 'Experimental Augmentations', options: names }, () => 0); let ix = typeof c === 'number' ? c : names.indexOf(c); if (ix < 0 || ix >= names.length) ix = 0;
+      if (u.flags.augs && u.flags.augs.has(names[ix])) { await game.notify(`${u.name}: ${names[ix]} ya está activa; las augmentations duplicadas no tienen efecto adicional.`, p); continue; }
+      const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, ops: AUG[ix][1], duration: eff.duration || 'nextCommand', undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef);
+      (u.flags.augs ||= new Set()).add(names[ix]); eff.undo.push(() => { u.flags.augs.delete(names[ix]); }); await game.notify(`${u.name}: ${names[ix]} hasta el inicio de tu próxima fase de mando.`, p); continue; }
+    if (op.k === 'choose') { const labels = op.opts.map(o2 => o2.label); const c = await game.ask('chooseAbilityOption', p, { ability: eff.stratagem, options: labels }, () => 0); let ix = typeof c === 'number' ? c : labels.indexOf(c); if (ix < 0 || ix >= labels.length) ix = 0;
+      const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, ops: op.opts[ix].ops, duration: eff.duration || 'turn', undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef); await game.notify(`${u.name}: ${labels[ix]}.`, p); continue; }
+    if (op.k === 'dd.auto') { const dm = eff.ctx && eff.ctx.model; if (!dm) continue; dm.mods.ddAuto = true; await game.notify(`${eff.stratagem}: Deadly Demise de ${dm.unit.name} inflige las heridas mortales automáticamente (sin tirada para determinarlo).`, p); continue; }
+    if (op.k === 'sp.arm') { const rec = { player: p }; u.flags.spider = rec; eff.undo.push(() => { if (u.flags.spider === rec) delete u.flags.spider; });
+      if (!game._spiderHook) { game._spiderHook = true; game.on('afterFight', async (g, f) => { if (!f.flags.spider) return; const key = g.turn + ':' + g.phase, killed = [];
+        for (const x of g.units) if (x.owner !== f.owner) for (const m of x.models) if (m.destroyed && m.killedAt === key && m.killedByAtk && m.killedByAtk.attackerUnit === f && !m._spCnt && (m.keywords || []).includes('CHARACTER')) { m._spCnt = true; killed.push(m); }
+        if (!killed.length) return; const wl = killed.some(m => g.players[m.unit.owner].warlord === m); const near = g.enemies(f.owner).filter(x => x.location === 'battlefield' && U.alive(x).length && g.unitDist(f, x) <= 6 + 1e-9); if (!near.length) return;
+        let vs; if (wl) vs = near; else { const c2 = near.length === 1 ? near[0] : await g.ask('selectEnemyUnit', f.owner, { units: near, reason: 'Specimens For The Spider' }, () => near[0]); vs = [near.includes(c2) ? c2 : near[0]]; }
+        for (const v of vs) { const roll = g.dice.twoD6(); const lds = U.alive(v).map(m => m.prof.Ld).filter(y => y != null); const ok = lds.some(l => roll >= l); if (!ok) { v.battleShocked = true; await g.trigger('battleShockFailed', v); } await g.notify(`Specimens For The Spider: ${v.name} test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, f.owner); } }); }
+      continue; }
+    if (op.k === 'ba.arm') { const rec = { counts: new Map() }; u.flags.brutalAttr = rec; eff.undo.push(() => { if (u.flags.brutalAttr === rec) delete u.flags.brutalAttr; });
+      if (!game._brutalHook) { game._brutalHook = true; game.on('afterFight', async (g, f) => { for (const x of g.units) { const b = x.flags.brutalAttr; if (!b || !b.counts.has(f)) continue; const n = Math.min(b.counts.get(f), 6); b.counts.delete(f); if (!U.alive(f).length) continue;
+          const rolls = g.dice.rollN(n); const k = rolls.filter(r => r >= 4).length; await g.notify(`Brutal Attrition: ${x.name} tira ${n} D6 (${rolls.join(',')}) → ${f.name} sufre ${k} herida(s) mortal(es).`, x.owner); if (k) { await require('./attack').mortalWoundsA(g.ctx(), f, k); await g.flushDestroyed(); } } }); }
+      continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -1708,8 +1750,8 @@ async function applyAsync(game, eff) {
     }
     if (op.k === 'darkPactBoth') {
       const key = game.turn + ':' + game.phase;
-      if (u.flags.pactMade === key) { const e2 = { ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1' }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn }; game.activeEffects.push(e2); applyOps(game, e2); await game.notify(`${eff.stratagem}: ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1] en sus ataques a distancia.`, p); }
-      else { u.flags.darkPactBoth = key; eff.undo.push(() => { delete u.flags.darkPactBoth; }); }
+      if (u.flags.pactMade === key) { const e2 = { ops: [{ k: 'atk.abil', scope: op.all ? 'all' : 'ranged', abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: op.all ? 'all' : 'ranged', abil: 'SUSTAINED HITS 1' }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn }; game.activeEffects.push(e2); applyOps(game, e2); await game.notify(`${eff.stratagem}: ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1] en sus ataques a distancia.`, p); }
+      else { u.flags.darkPactBoth = key; if (op.all) u.flags.darkPactBothAll = key; eff.undo.push(() => { delete u.flags.darkPactBoth; delete u.flags.darkPactBothAll; }); }
       continue;
     }
     if (op.k === 'shamblingWall') {
@@ -2598,7 +2640,8 @@ addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () =>
 addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: 'sel.chargeMod', n: -1 }]);
 addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: 'shieldHonour' }]);
 
-module.exports = { regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+const AUGMENTATIONS = [['Cholinergic Accelerants', [{ k: 'wep.A', scope: 'melee', n: 1 }]], ['Hyperadrenal Infusion', [{ k: 'unit.stat', stat: 'M', n: 2 }]], ['Paraneural Reactions', [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1 }]], ['Supracutaneous Chitination', [{ k: 'unit.stat', stat: 'T', n: 1 }]], ['Macrotensile Sinews', [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }]], ['Ophthalmic Enhancement', [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }]]];
+module.exports = { AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
 add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: 'atk.ignoreMods', scope: 'ranged', hit: true }]);

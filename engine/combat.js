@@ -127,7 +127,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   for (const a of require('./effects').grantedAbilities(this, u, melee, m, w, tgt)) { if (a.plus) { abil['RAPID FIRE'] = abil['RAPID FIRE'] ? [{ ...abil['RAPID FIRE'][0], x: (abil['RAPID FIRE'][0].x === 'A' ? 'A' : abil['RAPID FIRE'][0].x + 1) }] : [{ name: 'RAPID FIRE', x: 1 }]; } else if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a]; }   // habilidades concedidas por efectos
   for (const k of Object.keys(abil)) if (abil[k].length > 1) { const pick = await this.ask('chooseAbilityInstance', u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]); abil[k] = [pick]; } // 24.02
   const skNum = v => { const q = /(\d+)/.exec(String(v ?? '')); return q ? +q[1] : 7; };   // «3+» -> 3 (BS/WS 'N/A' o '-' -> 7: solo impacta con crítico; las armas TORRENT impactan automáticamente)
-  let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : (w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S), AP: w.AP || 0, D: w.D, wName: w.name, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };
+  let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : (w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S), AP: w.AP || 0, D: w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };
   const mv = m.keywords.includes('MONSTER') || m.keywords.includes('VEHICLE');
   let halfRange = false, coverBenefit = false;
   if (!melee) {

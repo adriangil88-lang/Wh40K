@@ -44,7 +44,7 @@ function windowsOf(when, target) {
   if (/movement phase/i.test(t) && /(?:just after an enemy unit ends an? |when an enemy unit ends a move)/i.test(t)) return ['movement.afterEnemyMove'];
   if (/charge phase/i.test(t) && /just after an enemy unit ends a \[?charge move/i.test(t)) return ['charge.afterEnemyCharge'];
   if (/movement phase/i.test(t) && /friendly .*unit is selected to make an? .*(?:advance|fall)/i.test(t) && !/enemy/i.test(t)) return ['movement.ownMoveSelected'];
-  if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall)/i.test(t) && !/enemy/i.test(t)) return ['movement.afterOwnMove'];
+  if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall|move)/i.test(t) && !/enemy/i.test(t)) return ['movement.afterOwnMove'];
   if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ['action.started'];
   if (/when an enemy unit targets a friendly/i.test(t)) { const ws = []; if (/shooting phase|any phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase|any phase/i.test(t)) ws.push('fight.targetsSelected'); if (ws.length) return ws; }
   if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ['shooting.afterShot', 'fight.afterEnemyResolved'];   // Hyperphasic Recall
@@ -53,7 +53,7 @@ function windowsOf(when, target) {
   if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ['shooting.enemySelect', 'fight.enemySelect'];   // Emp Grenades
   if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ['charge.targetsSelected'];   // Photon Grenades
   if (/^\s*\[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ['mine.destroyedByEnemy'];   // Firing Line
-  if (/just after an enemy unit has selected its targets/i.test(t)) {          // ventana fina: antes de resolver los ataques
+  if (/just after an enemy unit has selected (?:its|ts) targets/i.test(t)) {          // ventana fina: antes de resolver los ataques
     const ws = []; if (/shooting phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase/i.test(t)) ws.push('fight.targetsSelected');
     if (ws.length) return ws;
   }
@@ -126,6 +126,10 @@ function toDef(c, factionKw) {
         if (NM === 'SOLAR PULSE' || NM === 'SYNERGISTIC EMPOWERMENT') return pool.filter(x => U.unitKeywords(x).has('CRYPTEK'));
         if (NM === 'CURSE OF THE CRYPTEK') { const at = ctx.attacker, m = ctx.model; if (!at || at.owner === player) return []; const dead = game.units.filter(x => x.owner === player && x.models.some(mm => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && (mm.keywords || []).includes('CRYPTEK') && mm.killedAt === game.turn + ':' + game.phase && !(mm.flags && mm.flags.curseCrypt))); return dead; }
         { const NMo = String(this.name).toUpperCase().replace(/’/g, "'");
+          if (NMo === 'MORTAL THRALLS') { if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return []; const T3 = require('./terrain'), env3 = game.env(); return ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('HERETIC ASTARTES') && game.units.some(d => d.owner === player && d !== x && d.location === 'battlefield' && U.alive(d).length && U.unitKeywords(d).has('DAMNED') && game.unitDist(x, d) <= 3 + 1e-9 && U.alive(x).some(m => U.alive(d).some(o => T3.visible(m, o, env3))) && U.alive(ctx.attacker).some(m => U.alive(d).some(o => T3.visible(m, o, env3))))); }
+          if (NMo === 'DETONATOR') { const dm = ctx.model; if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || (dm.keywords || []).includes('TITANIC') || U.unitKeywords(dm.unit).has('TITANIC')) return []; const G3 = require('./geom'); return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('HERETIC ASTARTES') && U.unitKeywords(x).has('CHARACTER') && U.alive(x).some(o => G3.hdist(dm, o) <= 18 + 1e-9)); }
+          if (NMo === 'WARP-TWISTED TERRORS') { const mu = ctx.unit; return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has('WARP TALONS') ? [mu] : []; }
+          if (NMo === 'DIABOLIC REGENERATION') return pool.filter(x => x.models.some(m => m.destroyed && !(m.keywords || []).includes('CHARACTER')));
           if (NMo === "FLYIN' HEADBUTT") { if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has('ORKS') || !U.unitKeywords(ctx.unit).has('AIRCRAFT')) return []; return [ctx.unit]; }
           if (NMo === "WHERE D'YA FINK YOU'RE GOING?") { const mv = ctx.mover; if (!mv || mv.owner === player) return []; return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('BEAST SNAGGA') && game.engagedWith(x).includes(mv)); }
           if (NMo === 'GROT SHIELDS') { if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return []; const orks = ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY') && !U.unitKeywords(x).has('GRETCHIN')); if (!orks.length) return []; return game.units.filter(g2 => g2.owner === player && g2.location === 'battlefield' && U.alive(g2).length && U.unitKeywords(g2).has('GRETCHIN') && orks.some(o => game.unitDist(g2, o) <= 3 + 1e-9)); }

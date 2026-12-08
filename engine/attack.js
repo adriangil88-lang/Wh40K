@@ -171,6 +171,15 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     woundsPending.push({ a, crit: res.result === 'crit' });
   }
   // 2. WOUND ROLLS
+  { const ws = ctx.game && (ctx.game.woundShields || []).filter(s => !s.ended && s.target === target && s.damned.location === 'battlefield' && U.alive(s.damned).length);   // Mortal Thralls: «no roll is made; instead your DAMNED unit suffers a number of mortal wounds equal to the Damage characteristic»
+    if (ws && ws.length) { const T2 = require('./terrain');
+      for (let i = woundsPending.length - 1; i >= 0; i--) { const pw = woundsPending[i]; if (pw.auto) continue; const aa = pw.a; if (!aa.attackerUnit || !aa.attModel || !aa.weapon) continue;
+        const sh = ws.find(s => s.attacker === aa.attackerUnit && U.alive(s.damned).length); if (!sh) continue;
+        if (!U.alive(sh.damned).some(o => T2.visible(aa.attModel, o, ctx.game.env()))) continue;
+        let err; try { err = ctx.game.targetError(aa.attackerUnit, aa.attModel, aa.weapon, sh.damned, { kind: aa.indirectWeapon ? 'indirect' : 'normal' }); } catch (e) { err = 'x'; } if (err) continue;
+        woundsPending.splice(i, 1); const nMW = typeof aa.D === 'number' ? aa.D : dice.expr(aa.D);
+        if (ctx.notify) await ctx.notify(`${sh.name}: no se tira para herir; ${sh.damned.name} sufre ${nMW} herida(s) mortal(es) (Daño del ataque).`, sh.owner);
+        await mortalWoundsA(ctx, sh.damned, nMW); } } }
   const need = woundsPending.filter(p => !p.auto);
   { const by = new Map(); for (const p of need) { const a = p.a, Tm = a.targetT ?? Tdef; const k = `${a.S}|${Tm}|${clampMod(a.woundMod)}|${a.critWound || 6}`; const r = by.get(k) || { n: 0, a, Tm }; r.n++; by.set(k, r); }
     await showTable(ctx, `TIRADA PARA HERIR (${need.length} dado${need.length === 1 ? '' : 's'})`, [...by.values()].map(({ n, a, Tm }) => `${n} impacto(s): Fuerza ${a.S} contra Resistencia ${Tm} → ${reqStr(woundNeeded(a.S, Tm) - clampMod(a.woundMod))}${clampMod(a.woundMod) ? ' (con modificador ' + (clampMod(a.woundMod) > 0 ? '+1' : '−1') + ')' : ''}. 1 natural siempre falla; ${a.critWound || 6}+ natural es crítico.`), attOwner); }
@@ -234,6 +243,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
         if (bg.length) { const r = dice.d6(); if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner); if (r >= 2) g = bg[0]; } }
       const pick = await ctx.ask('selectModel', target.owner, { group: g }, () => pickModel(g));
       const m = (pick && !pick.destroyed) ? pick : pickModel(g);
+      if (a.melee && a.attackerUnit && m.unit.flags && m.unit.flags.brutalAttr) { const bc = m.unit.flags.brutalAttr.counts; bc.set(a.attackerUnit, (bc.get(a.attackerUnit) || 0) + 1); }   // Brutal Attrition: cuenta cada ataque cuerpo a cuerpo asignado
       if (a.melee && m.unit.flags && m.unit.flags.lethalIchor && a.attackerUnit && a.attackerUnit.flags) { const li = (m.unit.flags.ichorHits ||= new Map()); li.set(a.attackerUnit, (li.get(a.attackerUnit) || 0) + 1); }   // Lethal Ichor: ataque cuerpo a cuerpo asignado a esta unidad
       if (!a.melee && s.roll === 6 && m.unit.flags && m.unit.flags.repulsorGrid && a.attackerUnit && a.attackerUnit.flags) a.attackerUnit.flags._rgMW = (a.attackerUnit.flags._rgMW || 0) + 1;   // Repulsor Grid: salvación sin modificar de 6 → 1 mortal al atacante tras disparar
       let fails, swPox = null;
