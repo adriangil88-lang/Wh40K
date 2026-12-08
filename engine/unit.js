@@ -65,11 +65,12 @@ function inCoherency(u) {
 }
 // 03.04 Engagement: 2" horizontal, 5" vertical
 const engagedModels = (m, enemyUnits) => enemyUnits.flatMap(e => alive(e)).filter(o => o.onBattlefield && G.within(m, o, 2, 5));
+const U_B = { sc: null };   // escenario activo (Boarding Actions: Walls/Hatchways)
 function enemiesEngagedWith(u, allUnits) {
   const out = new Set();
   for (const e of allUnits) {
     if (e.owner === u.owner || e.location !== 'battlefield') continue;
-    if (alive(u).some(m => alive(e).some(o => G.within(m, o, 2, 5)))) out.add(e);
+    if (alive(u).some(m => alive(e).some(o => G.within(m, o, 2, 5) && !(U_B.sc && U_B.sc.boarding && require('./boarding').blocks([m.x, m.y], [o.x, o.y], U_B.sc)) || (U_B.sc && U_B.sc.boarding && require('./boarding').engagedThrough(m, o, U_B.sc))))) out.add(e);
   }
   return [...out];
 }
@@ -83,4 +84,4 @@ function regainCoherency(u, choose) {
   }
   return removed;
 }
-module.exports = { cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
+module.exports = { setBoardingScenario: s => { U_B.sc = s; }, cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };

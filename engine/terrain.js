@@ -23,6 +23,7 @@ function cylBlock(p, q, c) { // rayo 3D p->q contra cilindro vertical de modelo 
 }
 // ¿Bloquea el terreno el rayo? Dense = Solid (13.11): el nivel del suelo hasta 3" bloquea aun con huecos cerrados; por encima, solo bloquea la parte que existe (altura) salvo aperturas.
 function terrainBlocks(p, q, sc, ignoreFeatures = new Set()) {
+  if (sc && (sc.walls || sc.hatchways) && require('./boarding').blocks(p, q, sc)) return true;   // Boarding Actions: Walls y Hatchways cerrados bloquean la visibilidad
   for (const ar of sc.areas) for (const f of ar.features) {
     if (ignoreFeatures.has(f.id) || f.category === 'exposed') continue; // exposed: sin efecto en visibilidad por LOS (solo cover)
     const ts = polyCross([p[0], p[1]], [q[0], q[1]], f.poly); if (!ts.length) continue;

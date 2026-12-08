@@ -36,6 +36,7 @@ function tryMove(game, unit, plan, spec) {
         if (pass || air) continue;
         if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo enemigo`);
       }
+      if (sc.boarding) { const be = require('./boarding').moveError(m, p, q, sc); if (be) errs.push(be); }   // Boarding Actions: Walls y Hatchways
       // 13.06 terreno denso
       for (const ar of sc.areas) for (const f of ar.features) if (f.category === 'dense') {
         const crosses = T.pip(p, f.poly) || T.pip(q, f.poly) || (f.poly.some((v, i) => { const w = f.poly[(i + 1) % f.poly.length]; return segInter(p, q, v, w); }));

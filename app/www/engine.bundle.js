@@ -53,6 +53,142 @@ var WH40K = (() => {
     }
   });
 
+  // boarding.js
+  var require_boarding = __commonJS({
+    "boarding.js"(exports, module) {
+      "use strict";
+      var G = require_geom();
+      var U = require_unit();
+      var segInter = (a, b, c, d) => {
+        const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+        const d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b);
+        return d1 * d2 < 0 && d3 * d4 < 0;
+      };
+      var hs = (sc) => sc && sc.hatchways || [];
+      var ptSeg = (p, a, b) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+      };
+      var A = (h) => [h.x1, h.y1];
+      var B = (h) => [h.x2, h.y2];
+      function blocks(p, q, sc) {
+        if (!sc || !(sc.walls || sc.hatchways)) return false;
+        for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
+        for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) return true;
+        return false;
+      }
+      function moveError(m, p, q, sc) {
+        if (!sc || !sc.boarding) return null;
+        if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
+        for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
+        for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
+        return null;
+      }
+      var side = (m, h) => Math.sign((h.x2 - h.x1) * (m.y - h.y1) - (h.y2 - h.y1) * (m.x - h.x1));
+      var opposite = (m, o, h) => segInter([m.x, m.y], [o.x, o.y], A(h), B(h));
+      var unitsWhollyOpposite = (u, v, h) => U.alive(u).length && U.alive(v).length && U.alive(u).every((m) => U.alive(v).every((o) => opposite(m, o, h)));
+      var dist = (m, h) => Math.max(0, ptSeg([m.x, m.y], A(h), B(h)) - m.r);
+      function engagedThrough(m, o, sc) {
+        for (const h of hs(sc)) if (h.open && opposite(m, o, h) && G.hdist(m, o) <= 2 + 1e-9) return true;
+        return false;
+      }
+      function hatchVisibleTo(u, h, sc) {
+        const mid = [(h.x1 + h.x2) / 2, (h.y1 + h.y2) / 2];
+        return U.alive(u).some((m) => !blocks([m.x, m.y], mid, { ...sc, hatchways: hs(sc).filter((x) => x !== h) }));
+      }
+      var toughness = (u) => {
+        const m = U.alive(u)[0];
+        return m ? m.prof.T || 0 : 0;
+      };
+      function install(P, T) {
+        P.hatchways = function() {
+          return hs(this.scenario);
+        };
+        P.boardingGuard = function(u, spec, kind) {
+          const sc = this.scenario;
+          if (!sc || !sc.boarding) return;
+          const enemies = this.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length);
+          const env = this.env();
+          const visibleTo = (e) => U.alive(u).some((m) => U.alive(e).some((o) => T.visible(m, o, env)));
+          const vis = new Set(enemies.filter(visibleTo));
+          let sweep = null;
+          if (kind === "consolidate" && u.flags.sweepAmbush) {
+            const cl = enemies.slice().sort((a, b) => this.unitDist(u, a) - this.unitDist(u, b))[0];
+            if (cl && !vis.has(cl)) sweep = cl;
+          }
+          const prev = spec.after;
+          spec.after = () => {
+            const e = prev ? prev() : null;
+            if (e) return e;
+            const bad = this.engagedWith(u).find((x) => !vis.has(x) && x !== sweep);
+            return bad ? `Boarding Actions: no puede terminar el movimiento en Engagement Range de ${bad.name}, que no era visible para la unidad al empezar` : null;
+          };
+        };
+        P.operateHatchways = async function(p) {
+          const sc = this.scenario;
+          if (!sc || !sc.boarding || !hs(sc).length) return;
+          const used = /* @__PURE__ */ new Set();
+          for (; ; ) {
+            const opts = [];
+            for (const u of this.mine(p)) {
+              if (used.has(u) || u.location !== "battlefield" || !U.alive(u).length || this.engaged(u)) continue;
+              for (const h of hs(sc)) if (U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
+            }
+            if (!opts.length) return;
+            const c = await this.ask("operateHatchway", p, { options: opts }, () => null);
+            if (!c || !opts.includes(c)) return;
+            used.add(c.unit);
+            await this.operateHatchway(c.unit, p, c.hatch);
+          }
+        };
+        P.operateHatchway = async function(u, p, h, opts = {}) {
+          const sc = this.scenario, opp = 1 - p;
+          const blockers = opts.explicit ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
+          let prevented = false;
+          if (blockers.length) {
+            const c = await this.ask("preventHatchway", opp, { hatch: h, units: blockers }, () => blockers[0]);
+            if (c && blockers.includes(c)) {
+              let a, b;
+              do {
+                a = this.dice.d6() + toughness(u);
+                b = this.dice.d6() + toughness(c);
+              } while (a === b);
+              await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
+              prevented = b > a;
+            }
+          }
+          if (prevented) {
+            await this.notify(`Hatchway ${h.id || ""}: ${u.name} no consigue operarlo.`, p);
+            return false;
+          }
+          return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
+        };
+        P.closeHatch = async function(h, p) {
+          for (const x of this.units) if (x.location === "battlefield" && U.alive(x).some((m) => U.alive(x).some((o) => opposite(m, o, h)))) {
+            await this.notify(`Hatchway ${h.id || ""}: no puede cerrarse, hay modelos de la misma unidad a ambos lados.`, p);
+            return false;
+          }
+          h.open = false;
+          await this.notify(`Hatchway ${h.id || ""}: cerrado.`, p);
+          return true;
+        };
+        P.openHatch = async function(h, p, u) {
+          h.open = true;
+          await this.notify(`Hatchway ${h.id || ""}: abierto.`, p);
+          if (u) {
+            this.tf(u).hatchOpenedNoCharge = true;
+            await this.trigger("hatchwayOpened", u, h, p);
+            await this.offerStratagemWindow("hatchway.opened", p, { unit: u, hatchway: h, active: p });
+          }
+          return true;
+        };
+      }
+      module.exports = { blocks, moveError, side, opposite, unitsWhollyOpposite, dist, engagedThrough, hatchVisibleTo, install, segInter };
+    }
+  });
+
   // unit.js
   var require_unit = __commonJS({
     "unit.js"(exports, module) {
@@ -152,11 +288,12 @@ var WH40K = (() => {
         return seen.size === a.length;
       }
       var engagedModels = (m, enemyUnits) => enemyUnits.flatMap((e) => alive(e)).filter((o) => o.onBattlefield && G.within(m, o, 2, 5));
+      var U_B = { sc: null };
       function enemiesEngagedWith(u, allUnits) {
         const out = /* @__PURE__ */ new Set();
         for (const e of allUnits) {
           if (e.owner === u.owner || e.location !== "battlefield") continue;
-          if (alive(u).some((m) => alive(e).some((o) => G.within(m, o, 2, 5)))) out.add(e);
+          if (alive(u).some((m) => alive(e).some((o) => G.within(m, o, 2, 5) && !(U_B.sc && U_B.sc.boarding && require_boarding().blocks([m.x, m.y], [o.x, o.y], U_B.sc)) || U_B.sc && U_B.sc.boarding && require_boarding().engagedThrough(m, o, U_B.sc)))) out.add(e);
         }
         return [...out];
       }
@@ -171,7 +308,9 @@ var WH40K = (() => {
         }
         return removed;
       }
-      module.exports = { cstat, ocHalvers, resetIds: (n) => {
+      module.exports = { setBoardingScenario: (s) => {
+        U_B.sc = s;
+      }, cstat, ocHalvers, resetIds: (n) => {
         _id = n || 1;
       }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
     }
@@ -260,6 +399,7 @@ var WH40K = (() => {
         return false;
       }
       function terrainBlocks(p, q, sc, ignoreFeatures = /* @__PURE__ */ new Set()) {
+        if (sc && (sc.walls || sc.hatchways) && require_boarding().blocks(p, q, sc)) return true;
         for (const ar of sc.areas) for (const f of ar.features) {
           if (ignoreFeatures.has(f.id) || f.category === "exposed") continue;
           const ts = polyCross([p[0], p[1]], [q[0], q[1]], f.poly);
@@ -1236,6 +1376,10 @@ ${rows.join("\n")}`, player);
               const air = U.unitHas(em.unit, "AIRCRAFT");
               if (pass || air) continue;
               if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo enemigo`);
+            }
+            if (sc.boarding) {
+              const be = require_boarding().moveError(m, p, q, sc);
+              if (be) errs.push(be);
             }
             for (const ar of sc.areas) for (const f of ar.features) if (f.category === "dense") {
               const crosses = T.pip(p, f.poly) || T.pip(q, f.poly) || f.poly.some((v, i) => {
@@ -267747,7 +267891,7 @@ ${rows.join("\n")}`, player);
       add(/^your unit can \[?embark\]? within that \[?transport\]?\.?$/i, () => [{ k: "embark", dist: 3 }]);
       add(/^if it does, your opponent can select new targets for that charge\.?$/i, () => [{ k: "charge.reselect" }]);
       add(/^until the end of the phase, each time a model in your unit makes a \[?pile-in\]? or \[?consolidation move\]?, it can move up to (\d)" instead of up to (\d)"\.?$/i, (m) => [{ k: "unit.pileDist", n: +m[1] }]);
-      add(/^in addition, when making a \[?consolidation move\]?, that model can end that move within \[?engagement range\]? of the closest enemy unit that was not \[?visible\]? to its unit when it started that move\.?$/i, () => []);
+      add(/^in addition, when making a \[?consolidation move\]?, that model can end that move within \[?engagement range\]? of the closest enemy unit that was not \[?visible\]? to its unit when it started that move\.?$/i, () => [{ k: "unit.flag", flag: "sweepAmbush" }]);
       add(/^all models in that enemy unit must take a \[?desperate escape test\]?\.?$/i, () => [{ k: "mover.mustDesperate" }]);
       add(/^select one enemy unit hit by those ranged attacks\.?$/i, () => [{ k: "select", who: "enemy", hitBy: true }]);
       add(/^that enemy unit makes a battle-shock roll, with -1 to that battle-shock roll if a model in that enemy unit was destroyed by those attacks\.?$/i, () => [{ k: "sel.battleshock", mod: 0, killedMod: -1 }]);
@@ -271907,6 +272051,30 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ${u.name} puede colocarse a (no necesariamente totalmente dentro de) la distancia de despliegue del TRANSPORTE.`, p);
             continue;
           }
+          if (op.k === "hatch.mortal") {
+            const hw = eff.ctx && eff.ctx.hatchway, B = require_boarding();
+            if (!hw) continue;
+            const ts = game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length && U.alive(x).some((m) => B.dist(m, hw) <= 3 + 1e-9) && B.hatchVisibleTo(x, hw, game.scenario) && B.unitsWhollyOpposite(x, u, hw));
+            for (const t of ts) {
+              const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0;
+              await game.notify(`${eff.stratagem}: ${t.name} tira D6 = ${r} \u2192 ${n} herida(s) mortal(es).`, p);
+              if (n) {
+                await require_attack().mortalWoundsA(game.ctx(), t, n);
+                await game.flushDestroyed();
+              }
+            }
+            if (!ts.length) await game.notify(`${eff.stratagem}: ninguna unidad enemiga cumple las condiciones.`, p);
+            continue;
+          }
+          if (op.k === "hatch.crit") {
+            const hw = eff.ctx && eff.ctx.hatchway, B = require_boarding();
+            if (!hw) continue;
+            const e2 = { ops: [{ k: "atk.crit", what: "hit", n: 5, scope: "ranged", cond: { fn: (g, a, m, t) => !!t && !!m && U.alive(t).length > 0 && U.alive(t).every((o) => B.opposite(m, o, hw)) } }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: "turn", turn: game.turn, round: game.round, phase: game.phase };
+            (game.activeEffects ||= []).push(e2);
+            applyOps(game, e2);
+            await game.notify(`${eff.stratagem}: los ataques a distancia de ${u.name} contra unidades enemigas totalmente al otro lado del Hatchway causan Impacto Cr\xEDtico con 5+ sin modificar.`, p);
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -274338,6 +274506,8 @@ ${rows.join("\n")}`, player);
       addB(/^while making that move, each model in your unit can be set up within the set-up distance of that transport\.?$/i, () => [{ k: "disembark.near" }]);
       addB(/^this allows you to set up your unit within the set-up distance of your transport, instead of wholly within that distance\.?$/i, () => []);
       addB(/^this means your unit can move out of engagement range with enemy units, provided it meets the conditions of the objective consolidation mode\.?$/i, () => []);
+      addB(/^roll one d6 for each unit that is within 3["”] of that hatchway, if that hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.?$/i, () => [{ k: "hatch.mortal" }]);
+      addB(/^until the end of the turn, each time a model in your unit makes a ranged attack that targets an enemy unit wholly on the opposite side of that hatchway from them, a critical hit is scored on an unmodified hit roll of 5\+, instead of only a 6\.?$/i, () => [{ k: "hatch.crit" }]);
       addB(/^until the end of the phase, each agents of the imperium unit from your army that is arriving from strategic reserves this turn can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: "mastersVoid" }]);
       addB(/^until the end of the phase, each time an attack with the precision ability is allocated to a character model in your unit, if there are one or more bodyguard models in your unit, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice in your unit instead\.?$/i, () => [{ k: "unit.flag", flag: "selflessBodyguard" }]);
       addB(/^until the end of the phase, models in your unit have a 4\+ invulnerable save and, after the attacking unit has resolved its attacks, unless your unit is within engagement range of one or more enemy units, it can make a normal move of up to 6["”] \(when doing so, models in this unit move as if they have the fly keyword\)\.?$/i, () => [{ k: "unit.inv", x: 4 }, { k: "postShootMove", dist: 6, fly: true }]);
@@ -302262,6 +302432,7 @@ Change first paragraph to:
         constructor(o) {
           this.units = o.units;
           this.scenario = o.scenario || { areas: [], objectives: [], board: { w: 60, h: 44 } };
+          require_unit().setBoardingScenario(this.scenario);
           this.dice = o.dice || new Dice(o.seed || 1);
           this.askFn = o.ask || (async (k, p, pl, d) => d());
           this.notifyFn = o.notify || (async () => {
@@ -302611,6 +302782,7 @@ Change first paragraph to:
           const type = await this.ask("selectMoveType", p, { unit: u, types }, () => "stationary");
           await this.doMove(u, types.includes(type) ? type : "stationary", p);
         }
+        if (this.operateHatchways) await this.operateHatchways(p);
         await this.offerStratagemWindow("movement.endOppCheck", p, {});
         const opp = 1 - p;
         await this.offerStratagemWindow("movement.endOpp", opp, {});
@@ -304339,6 +304511,7 @@ Change first paragraph to:
             return null;
           }
         };
+        if (this.boardingGuard) this.boardingGuard(u, spec, "pilein");
         return this.runMove(u, p, "pilein", spec, { targets });
       };
       P.fightFirst = function(u) {
@@ -304565,6 +304738,10 @@ Change first paragraph to:
           obj = await this.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]);
           if (!objs.includes(obj)) obj = objs[0];
         } else return false;
+        if (mode === "objective" && this.scenario.boarding) {
+          await this.notify(`${u.name}: Boarding Actions \u2014 si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo m\xE1s cercano.`, p);
+          return false;
+        }
         const allEnemy = this.enemies(p);
         const startEng = new Map(U.alive(u).map((m) => [m.id, new Set((targets || []).filter((t) => U.alive(t).some((o) => G.within(m, o, 2, 5))).map((t) => t.id))]));
         const lc = (mv) => {
@@ -304622,6 +304799,7 @@ Change first paragraph to:
             return null;
           }
         };
+        if (this.boardingGuard) this.boardingGuard(u, spec, "consolidate");
         const ok = await this.runMove(u, p, "consolidate", spec, { mode, targets, obj });
         if (ok && (mode === "engaging" || mode === "ongoing")) for (const e of this.engagedWith(u).filter((e2) => !this.pf(e2).fought)) {
           this.pf(e).engagedAtStart = true;
@@ -305314,6 +305492,8 @@ Change first paragraph to:
         useTunnelIngress: { type: "yesno", title: 'TUNNEL: \xBFllegar de Reservas a 9" o menos de un Tunnel Marker?' },
         useYpSwitch: { type: "yesno", title: "RUTHLESS REINVESTMENT: \xBFgastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?" },
         useBaffling: { type: "yesno", title: 'BAFFLING DATA SCREED: \xBFusas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
+        operateHatchway: { type: "one", from: "options", optional: true, title: 'Boarding Actions: \xBFoperar un Hatchway (abrirlo o cerrarlo) con una unidad a 1"? (fin de Move Units)' },
+        preventHatchway: { type: "one", from: "units", optional: true, title: 'Boarding Actions: \xBFintentas impedir que operen el Hatchway con una unidad al otro lado a 1"? (tirada enfrentada + Resistencia)' },
         selectEnemyUnit: { type: "one", from: "units", title: "Elige una unidad enemiga" },
         selectFriendlyUnit: { type: "one", from: "units", optional: true, title: "Elige una unidad amiga" },
         selectBaffleTarget: { type: "one", from: "options", title: 'BAFFLING DATA SCREED: elige el VEHICLE enemigo a 12"' },
@@ -305549,6 +305729,10 @@ Change first paragraph to:
                 return self.pick("formless", [true, false], (x) => x ? "y" : "n", (x) => x ? 0.1 : 0);
               case "pickAbilityOption":
                 return self.pick("abilOpt:" + String(pl.ability || "").slice(0, 20), pl.options, (x) => String(x), (x) => 0);
+              case "operateHatchway":
+                return self.pick("operateHatch", [null, ...pl.options], (x) => x ? "h" + (x.hatch.open ? "c" : "o") : "none", (x) => x ? 0.05 : 0.1);
+              case "preventHatchway":
+                return self.pick("preventHatch", [null, ...pl.units], (x) => x ? "p" : "none", (x) => x ? 0.1 : 0);
               case "selectEnemyUnit":
                 return self.pick("selEnemyUnit", pl.units, (o) => String(pl.reason || "e").slice(0, 24), (o) => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
               case "selectFriendlyUnit":
@@ -308824,6 +309008,7 @@ Change first paragraph to:
         if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
+        if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
         if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
@@ -309001,6 +309186,14 @@ Change first paragraph to:
                   if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || (dm.keywords || []).includes("TITANIC") || U.unitKeywords(dm.unit).has("TITANIC")) return [];
                   const G3 = require_geom();
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && U.unitKeywords(x).has("CHARACTER") && U.alive(x).some((o) => G3.hdist(dm, o) <= 18 + 1e-9));
+                }
+                if (NMo === "BRUTE FORCE") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("KROOTOX RIDERS") ? [cu] : [];
+                }
+                if (NMo === "RESPONSIVE VOLLEY") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && (U.unitKeywords(cu).has("FIRE WARRIOR") || U.unitKeywords(cu).has("PATHFINDER TEAM")) ? [cu] : [];
                 }
                 if (NMo === "WARP-TWISTED TERRORS") {
                   const mu = ctx.unit;
@@ -332971,6 +333164,7 @@ Change first paragraph to:
       require_combat();
       require_phase_fight();
       require_phase_misc();
+      require_boarding().install(require_game().Game.prototype, require_terrain());
       var strat = require_strat();
       var U = require_unit();
       var { Dice } = require_dice();

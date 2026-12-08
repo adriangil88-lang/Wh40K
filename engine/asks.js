@@ -19,6 +19,8 @@ const ASKS = {
   useTunnelIngress:     { type: 'yesno', title: 'TUNNEL: ¿llegar de Reservas a 9" o menos de un Tunnel Marker?' },
   useYpSwitch:          { type: 'yesno', title: 'RUTHLESS REINVESTMENT: ¿gastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?' },
   useBaffling:          { type: 'yesno', title: 'BAFFLING DATA SCREED: ¿usas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
+  operateHatchway:      { type: 'one', from: 'options', optional: true, title: 'Boarding Actions: ¿operar un Hatchway (abrirlo o cerrarlo) con una unidad a 1"? (fin de Move Units)' },
+  preventHatchway:      { type: 'one', from: 'units', optional: true, title: 'Boarding Actions: ¿intentas impedir que operen el Hatchway con una unidad al otro lado a 1"? (tirada enfrentada + Resistencia)' },
   selectEnemyUnit:      { type: 'one', from: 'units', title: 'Elige una unidad enemiga' },
   selectFriendlyUnit:   { type: 'one', from: 'units', optional: true, title: 'Elige una unidad amiga' },
   selectBaffleTarget:   { type: 'one', from: 'options', title: 'BAFFLING DATA SCREED: elige el VEHICLE enemigo a 12"' },

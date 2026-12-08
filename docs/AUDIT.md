@@ -1866,3 +1866,11 @@ Unbound Arrogance (nueva ventana `unit.ownKill`; API `players[p].pledgeApi` de C
 - Suite: fails=0.
 - Aggressive Disembarkation (Space Marines, Gauntlet Task Force): nueva ventana `disembark.selected` al elegir la unidad embarcada para mover; op `disembark.near` (colocación "within" en vez de "wholly within" la distancia de despliegue). Emperor's Domain: frase aclaratoria sin efecto parseada.
 - Pendientes sin código: T'au Brute Force y Responsive Volley (requieren Hatchway/Boarding Actions, mecánica inexistente).
+
+## Lote NL — Boarding Actions (Hatchways) — T'au Brute Force, Responsive Volley, Sweeping Ambush
+- Texto literal: Wahapedia 11e «Boarding Action Rules» (Hatchways, Operating Hatchways, Opposite Sides, Engagement Range 2" a través de Hatchway abierto, Visibilidad, Pile-in y Consolidation).
+- Nuevo módulo `boarding.js` (scenario.boarding, walls, hatchways): Walls y Hatchways cerrados bloquean visibilidad y movimiento; no se termina un movimiento en medio de un Hatchway abierto; Operate Hatchway al final de Move Units (1", sin enganchar, tirada enfrentada +Resistencia del rival al otro lado a 1", no se cierra con modelos de la misma unidad a ambos lados); ventana `hatchway.opened`.
+- Pile-in/Consolidation en Boarding: no terminar en Engagement Range de una unidad no visible al empezar; la Consolidation hacia objetivo no es posible si no puede engancharse. Sweeping Ambush exime a la unidad enemiga más cercana no visible.
+- Brute Force (heridas mortales D6 2-4=1, 5+=2 a unidades a 3" visibles y totalmente al otro lado) y Responsive Volley (crítico 5+ contra unidades totalmente al otro lado) exactos.
+- Combat Embarkation ya estaba implementado (re-selección de objetivos de carga) — verificado.
+- Suite: fails=0.

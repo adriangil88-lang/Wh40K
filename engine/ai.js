@@ -66,6 +66,8 @@ class AI {
         case 'explodingHorrors': { const n = pl.max || 0; const opts = []; for (let i = 0; i <= n; i++) opts.push(i); return self.pick('explodeN', opts, x => 'n' + x, x => (x === 0 ? 0 : 0.05 * x)); }
         case 'formlessHorror': return self.pick('formless', [true, false], x => x ? 'y' : 'n', x => (x ? 0.1 : 0));
         case 'pickAbilityOption': return self.pick('abilOpt:' + String(pl.ability || '').slice(0, 20), pl.options, x => String(x), x => 0);
+        case 'operateHatchway': return self.pick('operateHatch', [null, ...pl.options], x => x ? 'h' + (x.hatch.open ? 'c' : 'o') : 'none', x => x ? 0.05 : 0.1);
+        case 'preventHatchway': return self.pick('preventHatch', [null, ...pl.units], x => x ? 'p' : 'none', x => x ? 0.1 : 0);
         case 'selectEnemyUnit': return self.pick('selEnemyUnit', pl.units, o => String(pl.reason || 'e').slice(0, 24), o => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
         case 'selectFriendlyUnit': return self.pick('selFriendlyUnit', pl.units, o => String(pl.reason || 'f').slice(0, 24), o => 0.05);
         case 'selectUnitToCharge': { const c = pl.units.filter(u => enemies().some(e => game.unitDist(u, e) <= 9)); return self.pick('charge', c.concat([null]), o => o ? 'go' : 'no', o => o ? 0.1 : 0); }

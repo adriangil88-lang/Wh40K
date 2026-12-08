@@ -5,6 +5,7 @@ const { Dice } = require('./dice');
 class Game {
   constructor(o) {
     this.units = o.units; this.scenario = o.scenario || { areas: [], objectives: [], board: { w: 60, h: 44 } };
+    require('./unit').setBoardingScenario(this.scenario);
     this.dice = o.dice || new Dice(o.seed || 1);
     this.askFn = o.ask || (async (k, p, pl, d) => d()); this.notifyFn = o.notify || (async () => {});
     this.players = o.players || [{ cp: 0, name: 'J1' }, { cp: 0, name: 'J2' }];

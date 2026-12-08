@@ -147,6 +147,7 @@ P.pileIn = async function (u, p, overrun) {
     while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); if (s.x === m.x && s.y === m.y) continue; const cl = targets.reduce((b, t) => { const d = nearestTarget(m, [t]); return !b || d < b.d ? { t, d } : b; }, null).t; const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, [cl]), after = nearestTarget(m, [cl]); if (!(after < before - 1e-9) && !(lc('pilein') && (!lc('pilein').strict || after <= before + 1e-9))) return 'Cada modelo movido debe terminar más cerca del objetivo de pile-in más cercano'; } return null; },
     after: () => { if (!this.engaged(u)) return 'La unidad debe quedar enganchada';
       if (u.flags.pileFO && U.alive(u).some(m => { const s0 = startPosP.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; }) && !this.engaged(u)) return 'Furious Onslaught: para mover más de 3" debe terminar enganchada con alguna unidad enemiga'; for (const m of U.alive(u)) for (const id of startEng.get(m.id)) { const t = targets.find(x => x.id === id); if (t && !U.alive(t).some(o => G.within(m, o, 2, 5))) return 'Cada modelo que empezó enganchado debe seguir enganchado con esa unidad'; } return null; } };
+  if (this.boardingGuard) this.boardingGuard(u, spec, 'pilein');
   return this.runMove(u, p, 'pilein', spec, { targets });
 };
 // 12.04 Secuencia de lucha
@@ -258,6 +259,7 @@ P.consolidate = async function (u, p) {
   else if (near.length) { mode = 'engaging'; const s = await this.ask('selectConsolidateTargets', p, { unit: u, options: near }, () => near.slice(0, 1)); targets = (s || []).filter(x => near.includes(x)); if (!targets.length) return false; }
   else if (objs.length) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
   else return false;
+  if (mode === 'objective' && this.scenario.boarding) { await this.notify(`${u.name}: Boarding Actions — si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo más cercano.`, p); return false; }
   const allEnemy = this.enemies(p);
   const startEng = new Map(U.alive(u).map(m => [m.id, new Set((targets || []).filter(t => U.alive(t).some(o => G.within(m, o, 2, 5))).map(t => t.id))]));
   const lc = mv => { const l = u.flags.looseCloser; return l && l.moves.includes(mv) ? l : null; };
@@ -271,6 +273,7 @@ P.consolidate = async function (u, p) {
       if (mode === 'objective' && !U.alive(u).some(m => T.inRange(m, obj, this.scenario))) return 'La unidad debe quedar al alcance del objetivo';
       if (u.flags.consolEngage && U.alive(u).some(m => { const s0 = startPos.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; }) && !this.engagedWith(u).length) return 'Para mover más de 3" la unidad debe terminar enganchada con alguna unidad enemiga';
       return null; } };
+  if (this.boardingGuard) this.boardingGuard(u, spec, 'consolidate');
   const ok = await this.runMove(u, p, 'consolidate', spec, { mode, targets, obj });
   if (ok && (mode === 'engaging' || mode === 'ongoing')) for (const e of this.engagedWith(u).filter(e => !this.pf(e).fought)) { // el oponente debe seleccionarlas: pasan a ser elegibles y luchan
     this.pf(e).engagedAtStart = true; await this.fightUnit(e, e.owner); }

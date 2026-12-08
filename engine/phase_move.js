@@ -21,6 +21,7 @@ P.phase_movement = async function (p) {
     const type = await this.ask('selectMoveType', p, { unit: u, types }, () => 'stationary');
     await this.doMove(u, types.includes(type) ? type : 'stationary', p);
   }
+  if (this.operateHatchways) await this.operateHatchways(p);                           // Boarding Actions: Operating Hatchways (final de Move Units)
   await this.offerStratagemWindow('movement.endOppCheck', p, {});
   const opp = 1 - p; await this.offerStratagemWindow('movement.endOpp', opp, {});    // Rapid Ingress / Fire Overwatch (fin del mov. del oponente)
   await this.trigger('endOfMovement', p);                                            // 09.03
