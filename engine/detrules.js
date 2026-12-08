@@ -1138,6 +1138,21 @@ COMBINE[norm('1st Company Task Force')] = ({ covers: /extremis-level threat|once
       g._extremisGo = g._extremisGo || {}; g._extremisGo[p] = go; });
     game.on('oathTargetChosen', async (g, who) => { if (who === p && g._extremisGo && g._extremisGo[p]) await g._extremisGo[p](); });
   } });
+COMBINE[norm('Saga of the Hunter')] = ({ covers: /pack.s quarry|quarry tally|saga is completed/i,
+  install(game, p) {   // Pack's Quarry + Saga of the Hunter (Codex SM, New Recruit 11e)
+    const st = { tally: 0, done: false }; game.sagaHunter = game.sagaHunter || {}; game.sagaHunter[p] = st;
+    const need = g => ({ INCURSION: 2, 'STRIKE FORCE': 3, ONSLAUGHT: 4 })[bsize(g)] || 3;
+    game.on('startOfBattle', async g => { st.tally = 0; st.done = false;
+      for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'SPACE WOLVES'))) {
+        const okT = (gg, att, tg) => { if (!tg || tg.owner === p) return false; const aU = att && att.unit ? att.unit : att; const nA = U.alive(aU).length, nT = U.alive(tg).length;
+          const others = (gg.engagedWith(tg) || []).filter(x => x !== aU && x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && U.alive(x).length); return others.length > 0 || nA > nT; };
+        mkEff(g, p, 'Pack’s Quarry', u, [{ k: 'atk.mod', scope: 'melee', stat: 'to hit', n: 1, cond: { fn: (gg, att, mod, tg) => okT(gg, att, tg) } }, { k: 'atk.mod', scope: 'melee', stat: 'to wound', n: 1, cond: { fn: (gg, att, mod, tg) => st.done && okT(gg, att, tg) } }], 'battle'); } });
+    let foes = new Map();
+    game.on('unitSelectedToFight', async (g, u) => { if (u.owner !== p || !kwHas(u, 'ADEPTUS ASTARTES')) return; foes.set(u, (g.engagedWith(u) || []).filter(x => x.owner !== p && U.alive(x).length)); });
+    game.on('afterFight', async (g, u) => { if (u.owner !== p || !foes.has(u)) return; const killed = foes.get(u).filter(x => !U.alive(x).length).length; foes.delete(u); if (!killed || st.done) return;
+      st.tally += killed; await g.notify(`Saga of the Hunter: tu Quarry tally sube a ${st.tally} de ${need(g)}.`, p);
+      if (st.tally >= need(g)) { st.done = true; await g.notify('Saga of the Hunter completada: Pack’s Quarry añade también +1 a la tirada de herir.', p); } });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

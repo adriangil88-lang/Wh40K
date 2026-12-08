@@ -30,5 +30,12 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     g.oathTarget = { 0: e }; await g.trigger('startOfCommand', 0); await g.trigger('oathTargetChosen', 0);
     assert(notes.some(x => /Extremis-level Threat/.test(x)), 'activada'); const n = notes.length;
     await g.trigger('startOfCommand', 0); await g.trigger('oathTargetChosen', 0); assert.strictEqual(notes.filter(x => /Extremis-level Threat/.test(x)).length, 1, 'solo una vez por batalla'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany OK');
+  { // Saga of the Hunter: tally y Saga completada
+    const { g, a, e, notes } = mk('Saga of the Hunter'); g.battleSize = 'INCURSION'; await g.trigger('startOfBattle');
+    g.engagedWith = () => [e]; await g.trigger('unitSelectedToFight', a, 0); e.models.forEach(m => { m.destroyed = true; }); assert.strictEqual(U.alive(e).length, 0);
+    await g.trigger('afterFight', a); assert(notes.some(x => /tally sube a 1 de 2/.test(x)), 'tally 1/2');
+    const e2 = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 1, count: 5 }); e2.location = 'battlefield'; g.units.push(e2); g.engagedWith = () => [e2]; await g.trigger('unitSelectedToFight', a, 0); e2.models.forEach(m => { m.destroyed = true; });
+    await g.trigger('afterFight', a); assert(notes.some(x => /Saga of the Hunter completada/.test(x)), 'Saga completada con 2 en Incursion');
+    assert((g.activeEffects || []).filter(x => x.stratagem === 'Pack’s Quarry').length === 0, 'sin SPACE WOLVES no hay efecto'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter OK');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -46691,6 +46691,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Saga of the Hunter",
+          rule: "Pack\u2019s Quarry\n\nEach time a model in a SPACE WOLVES unit from your army makes a melee attack that targets an enemy unit, if that enemy unit is within Engagement Range of one or more other ADEPTUS ASTARTES units from your army, or if the attacking unit contains more models than that enemy unit:\n\u2022 Add 1 to the Hit roll.\n\u2022 If your Saga is completed (see below), add 1 to the Wound roll as well.\nSaga of the Hunter\nAt the start of the first battle round your Quarry tally is 0. Each time an ADEPTUS ASTARTES unit from your army fights, after all those attacks have been resolved, add 1 to your Quarry tally for each enemy unit destroyed by those attacks. Once your Quarry tally is equal to or greater than the number shown in the table below (depending on the battle size), your Saga is completed. Incursion \u2013 2, Strike Force \u2013 3, Onslaught \u2013 4.",
+          errata: null,
+          enh_raw: "",
+          enhancements: []
         }
       ];
     }
@@ -49205,6 +49214,46 @@ Change first paragraph to:
           });
           game.on("oathTargetChosen", async (g, who) => {
             if (who === p && g._extremisGo && g._extremisGo[p]) await g._extremisGo[p]();
+          });
+        }
+      };
+      COMBINE[norm("Saga of the Hunter")] = {
+        covers: /pack.s quarry|quarry tally|saga is completed/i,
+        install(game, p) {
+          const st = { tally: 0, done: false };
+          game.sagaHunter = game.sagaHunter || {};
+          game.sagaHunter[p] = st;
+          const need = (g) => ({ INCURSION: 2, "STRIKE FORCE": 3, ONSLAUGHT: 4 })[bsize(g)] || 3;
+          game.on("startOfBattle", async (g) => {
+            st.tally = 0;
+            st.done = false;
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "SPACE WOLVES"))) {
+              const okT = (gg, att, tg) => {
+                if (!tg || tg.owner === p) return false;
+                const aU = att && att.unit ? att.unit : att;
+                const nA = U.alive(aU).length, nT = U.alive(tg).length;
+                const others = (gg.engagedWith(tg) || []).filter((x) => x !== aU && x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && U.alive(x).length);
+                return others.length > 0 || nA > nT;
+              };
+              mkEff(g, p, "Pack\u2019s Quarry", u, [{ k: "atk.mod", scope: "melee", stat: "to hit", n: 1, cond: { fn: (gg, att, mod, tg) => okT(gg, att, tg) } }, { k: "atk.mod", scope: "melee", stat: "to wound", n: 1, cond: { fn: (gg, att, mod, tg) => st.done && okT(gg, att, tg) } }], "battle");
+            }
+          });
+          let foes = /* @__PURE__ */ new Map();
+          game.on("unitSelectedToFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "ADEPTUS ASTARTES")) return;
+            foes.set(u, (g.engagedWith(u) || []).filter((x) => x.owner !== p && U.alive(x).length));
+          });
+          game.on("afterFight", async (g, u) => {
+            if (u.owner !== p || !foes.has(u)) return;
+            const killed = foes.get(u).filter((x) => !U.alive(x).length).length;
+            foes.delete(u);
+            if (!killed || st.done) return;
+            st.tally += killed;
+            await g.notify(`Saga of the Hunter: tu Quarry tally sube a ${st.tally} de ${need(g)}.`, p);
+            if (st.tally >= need(g)) {
+              st.done = true;
+              await g.notify("Saga of the Hunter completada: Pack\u2019s Quarry a\xF1ade tambi\xE9n +1 a la tirada de herir.", p);
+            }
           });
         }
       };
