@@ -1240,3 +1240,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Test test/lote_warpmeld.test.js: BATTLELINE, popup de sacrificio, una vez por fase y D3 heridas mortales al final. (Corregido: la keyword real es TZAANGORS.)
 - Pendiente: Changehost of Deceit (auras), Medusa's Wrath.
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IP
+- Medusa's Wrath (Armoured Wrath): al seleccionar para disparar/combatir una unidad ADEPTUS ASTARTES: a ≤6" de CANNOK VAR / IRON FATHER FEIRROS puede repetir un impacto, una herida y un daño (freeRr {hit,wound,dmg}); si no, elige UNO de los tres (selectAbilityMode). Se limpia en afterShooting/afterFight.
+- Pendiente (41 con alguna frase pendiente): Legacy of Grace (+1 advance/charge), Phobos Shadow Force, Fires of Purgation, Talons of the Norn Queen, Fulguris Task Force (ingress), Traitoris Lance, Interrogation Conclave (−1 Ld: confirmar sentido), Changehost of Deceit (auras).
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

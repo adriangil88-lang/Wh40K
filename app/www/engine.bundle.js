@@ -43108,6 +43108,30 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Medusas Wrath")] = {
+        covers: /^re-roll one (hit|wound|damage) roll\.?$|apply one of the following when resolving|within 6.{0,2} of a friendly \[?cannok var|^otherwise you can|^or:?$/i,
+        install(game, p) {
+          const G0 = require_geom();
+          const set = async (g, u, who) => {
+            if (who !== p || u.owner !== p || !kwHas(u, "ADEPTUS ASTARTES") || !U.alive(u).length) return;
+            const close = g.units.some((c) => c.owner === p && c.location === "battlefield" && U.alive(c).length && /^(CANNOK VAR|IRON FATHER FEIRROS)$/i.test(c.name) && U.alive(c).some((cm) => U.alive(u).some((um) => G0.hdist(cm, um) <= 6 + 1e-9)));
+            if (close) {
+              u.flags.freeRr = { hit: 1, wound: 1, dmg: 1 };
+              await g.notify(`Armoured Wrath: ${u.name} est\xE1 a 6" de Cannok Var / Iron Father Feirros y puede repetir una tirada de impacto, una de herida y una de da\xF1o.`, p);
+              return;
+            }
+            const opt = await g.ask("selectAbilityMode", p, { unit: u, ability: "Armoured Wrath", options: ["hit", "wound", "damage"] }, () => "hit");
+            const k = opt === "wound" ? "wound" : opt === "damage" ? "dmg" : "hit";
+            u.flags.freeRr = { [k]: 1 };
+            await g.notify(`Armoured Wrath: ${u.name} puede repetir una tirada de ${opt === "damage" ? "da\xF1o" : opt === "wound" ? "herida" : "impacto"}.`, p);
+          };
+          game.on("unitSelectedToShoot", set);
+          game.on("unitSelectedToFight", set);
+          for (const ev of ["afterShooting", "afterFight"]) game.on(ev, async (g, su) => {
+            if (su.owner === p && su.flags.freeRr && (su.flags.freeRr.hit || su.flags.freeRr.wound || su.flags.freeRr.dmg)) su.flags.freeRr = null;
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

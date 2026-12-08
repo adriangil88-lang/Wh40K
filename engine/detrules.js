@@ -1166,6 +1166,15 @@ COMBINE[norm('Black Spear Task Force')] = ({ covers: /^\[?restrictions\]?:?$|wit
         { k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { fn: (gg, att) => act(att.unit || att, 'tactical') } },          // Malleus Tactics
         { k: 'atk.abil', scope: 'all', abil: 'PRECISION', cond: { fn: (gg, att, mod, tg) => { const au = att.unit || att; return act(au, 'assault') && !!tg && U.alive(au).some(am => U.alive(tg).some(tm => G0.hdist(am, tm) <= 9 + 1e-9)); } } },   // Purgatus Tactics
       ], 'battle'); }); } });   // las restricciones de ejército son de construcción
+COMBINE[norm('Medusas Wrath')] = ({ covers: /^re-roll one (hit|wound|damage) roll\.?$|apply one of the following when resolving|within 6.{0,2} of a friendly \[?cannok var|^otherwise you can|^or:?$/i,
+  install(game, p) { const G0 = require('./geom');
+    const set = async (g, u, who) => { if (who !== p || u.owner !== p || !kwHas(u, 'ADEPTUS ASTARTES') || !U.alive(u).length) return;
+      const close = g.units.some(c => c.owner === p && c.location === 'battlefield' && U.alive(c).length && /^(CANNOK VAR|IRON FATHER FEIRROS)$/i.test(c.name) && U.alive(c).some(cm => U.alive(u).some(um => G0.hdist(cm, um) <= 6 + 1e-9)));
+      if (close) { u.flags.freeRr = { hit: 1, wound: 1, dmg: 1 }; await g.notify(`Armoured Wrath: ${u.name} está a 6" de Cannok Var / Iron Father Feirros y puede repetir una tirada de impacto, una de herida y una de daño.`, p); return; }
+      const opt = await g.ask('selectAbilityMode', p, { unit: u, ability: 'Armoured Wrath', options: ['hit', 'wound', 'damage'] }, () => 'hit'); const k = opt === 'wound' ? 'wound' : opt === 'damage' ? 'dmg' : 'hit';
+      u.flags.freeRr = { [k]: 1 }; await g.notify(`Armoured Wrath: ${u.name} puede repetir una tirada de ${opt === 'damage' ? 'daño' : opt === 'wound' ? 'herida' : 'impacto'}.`, p); };
+    game.on('unitSelectedToShoot', set); game.on('unitSelectedToFight', set);
+    for (const ev of ['afterShooting', 'afterFight']) game.on(ev, async (g, su) => { if (su.owner === p && su.flags.freeRr && (su.flags.freeRr.hit || su.flags.freeRr.wound || su.flags.freeRr.dmg)) su.flags.freeRr = null; }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
