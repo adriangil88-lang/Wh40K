@@ -795,6 +795,18 @@ ${rows.join("\n")}`, player);
         for (const t of toSave) if (t.crit && t.a.precisionOnCrit) t.a.precision = true;
         const mortalQueue = [], saves = [];
         for (const t of toSave) {
+          if (t.crit && t.a.devastating && t.a.devCap && t.a.attackerUnit && t.a.attackerUnit.flags) {
+            const f = t.a.attackerUnit.flags, key = ctx.game ? ctx.game.round + ":" + ctx.game.turn : "0";
+            if (f._devCapKey !== key) {
+              f._devCapKey = key;
+              f._devCapN = 0;
+            }
+            if (f._devCapN >= t.a.devCap) {
+              saves.push(t);
+              continue;
+            }
+            f._devCapN++;
+          }
           if (t.crit && t.a.devastating) mortalQueue.push(t.a);
           else saves.push(t);
         }
@@ -20122,6 +20134,10 @@ ${rows.join("\n")}`, player);
               else if (op.stat === "d") atk.D = typeof atk.D === "number" ? atk.D + nn : (String(atk.D) + "+" + nn).replace(/\+\+|\+-/g, "+");
             }
           }
+          if (op.k === "atk.devCap") {
+            atk.devastating = true;
+            atk.devCap = op.n;
+          }
           if (op.k === "atk.apCrit") atk.apBonusOnCrit = (atk.apBonusOnCrit || 0) + (op.n || 1);
           if (op.k === "atk.crit") {
             const cn = op.n === "skill" ? Math.max(2, atk.skill || 6) : op.n;
@@ -21897,6 +21913,12 @@ ${rows.join("\n")}`, player);
         { k: "wep.setA", scope: "melee", wname: "^armoured feet$", n: +m[1] },
         { k: "wep.setA", scope: "melee", wname: "^titanic feet$", n: +m[2] },
         { k: "atk.mod", scope: "melee", stat: "ap", n: +m[3], cond: { fn: (g, att, model, tgt, w) => /^(armoured|titanic) feet$/i.test(String(w && w.name || "")) } }
+      ]);
+      add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it advanced or fell back, and bolt pistols, boltguns and combi-bolters equipped by models in your unit have the \[?devastating wounds\]? ability while your unit has not already inflicted (\d+) wounds this turn using that ability\.?$/i, (m) => [
+        // Black Crusade (Veterans of the Long War)
+        { k: "unit.elig", do: "shoot", after: "advanced" },
+        { k: "unit.elig", do: "shoot", after: "fellback" },
+        { k: "atk.devCap", n: +m[1], scope: "ranged", cond: { fn: (g, att, model, tgt, w) => /^(bolt pistol|boltgun|combi-bolter)$/i.test(String(w && w.name || "")) } }
       ]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)

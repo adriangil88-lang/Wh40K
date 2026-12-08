@@ -848,6 +848,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
       else if (op.stat === 'bs' || op.stat === 'ws') atk.skill = Math.max(2, atk.skill - op.n);
       else { const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n; if (op.stat === 's') atk.S += nn; else if (op.stat === 'ap') atk.AP -= nn; else if (op.stat === 'dset') atk.D = nn; else if (op.stat === 'd') atk.D = typeof atk.D === 'number' ? atk.D + nn : (String(atk.D) + '+' + nn).replace(/\+\+|\+-/g, '+'); }
     }
+    if (op.k === 'atk.devCap') { atk.devastating = true; atk.devCap = op.n; }   // DEVASTATING WOUNDS limitado a N heridas por turno y unidad (Black Crusade)
     if (op.k === 'atk.apCrit') atk.apBonusOnCrit = (atk.apBonusOnCrit || 0) + (op.n || 1);   // «on a Critical Wound, improve the AP of that attack by N»
     if (op.k === 'atk.crit') { const cn = op.n === 'skill' ? Math.max(2, atk.skill || 6) : op.n; if (op.what === 'hit') atk.critHit = Math.min(atk.critHit || 6, cn); else atk.critWound = Math.min(atk.critWound || 6, cn); }
     if (op.k === 'atk.abil') {
@@ -1605,6 +1606,9 @@ add(/^until the end of the phase, each time a model in your unit makes an attack
 add(/^until the end of the phase, the attacks characteristic of any armoured feet melee weapons equipped by your model is (\d+), the attacks characteristic of any titanic feet melee weapons equipped by your model is (\d+), and improve the armour penetration characteristic of those weapons by (\d)\.?$/i, m => [   // Thunderstomp (Valourstrike Lance)
   { k: 'wep.setA', scope: 'melee', wname: '^armoured feet$', n: +m[1] }, { k: 'wep.setA', scope: 'melee', wname: '^titanic feet$', n: +m[2] },
   { k: 'atk.mod', scope: 'melee', stat: 'ap', n: +m[3], cond: { fn: (g, att, model, tgt, w) => /^(armoured|titanic) feet$/i.test(String((w && w.name) || '')) } }]);
+add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it advanced or fell back, and bolt pistols, boltguns and combi-bolters equipped by models in your unit have the \[?devastating wounds\]? ability while your unit has not already inflicted (\d+) wounds this turn using that ability\.?$/i, m => [   // Black Crusade (Veterans of the Long War)
+  { k: 'unit.elig', do: 'shoot', after: 'advanced' }, { k: 'unit.elig', do: 'shoot', after: 'fellback' },
+  { k: 'atk.devCap', n: +m[1], scope: 'ranged', cond: { fn: (g, att, model, tgt, w) => /^(bolt pistol|boltgun|combi-bolter)$/i.test(String((w && w.name) || '')) } }]);
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
   { k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ':' + g.turn + ':' + g.phase) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);

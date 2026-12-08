@@ -197,7 +197,11 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   for (const t of toSave) if (t.crit && t.a.apBonusOnCrit) t.a = { ...t.a, AP: t.a.AP - t.a.apBonusOnCrit };   // «on a Critical Wound, improve the AP of that attack by N»
   for (const t of toSave) if (t.crit && t.a.precisionOnCrit) t.a.precision = true;       // «on a Critical Wound, that attack has the [PRECISION] ability»
   const mortalQueue = [], saves = [];
-  for (const t of toSave) { if (t.crit && t.a.devastating) mortalQueue.push(t.a); else saves.push(t); }
+  for (const t of toSave) {
+    if (t.crit && t.a.devastating && t.a.devCap && t.a.attackerUnit && t.a.attackerUnit.flags) {   // límite de heridas por turno con DEVASTATING WOUNDS (Black Crusade)
+      const f = t.a.attackerUnit.flags, key = ctx.game ? ctx.game.round + ':' + ctx.game.turn : '0'; if (f._devCapKey !== key) { f._devCapKey = key; f._devCapN = 0; }
+      if (f._devCapN >= t.a.devCap) { saves.push(t); continue; } f._devCapN++; }
+    if (t.crit && t.a.devastating) mortalQueue.push(t.a); else saves.push(t); }
   for (const t of toSave) if (t.a.mwWound) for (let i = 0; i < t.a.mwWound; i++) mortalQueue.push({ ...t.a, D: 1, devastating: false });   // Rapturous Blows: 1 mortal por herida, además del daño normal
   const normal = [];
   if (saves.length && !saves.every(s => s.a.noSave)) {

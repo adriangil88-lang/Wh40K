@@ -1482,3 +1482,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Trophy Hunter (Lords of Dread, Chaos Knights): automática; las consolidaciones de la unidad suben a 6" (3"+3") si terminan en Engagement Range de un enemigo (op `unit.consolDist` con `needEngage`).
 - Black Crusade: sigue manual. Se podría dar elegibilidad tras Advance/Fall Back y DEVASTATING WOUNDS a bolt pistols/boltguns/combi-bolters, pero el límite de 6 heridas por turno requiere contar heridas infligidas con esa habilidad (no hay hook); sin él sería inexacto.
 - Hungry For Combat: sigue manual (restringir objetivos de melee en la fase de combate requiere hook nuevo en phase_fight). Feeding Frenzy y Glut Of Souls: pendientes.
+
+## Lote KP
+- Black Crusade (Veterans of the Long War): automática. Elegibilidad para disparar tras Advance/Fall Back y DEVASTATING WOUNDS en bolt pistol/boltgun/combi-bolter con el límite de 6 heridas por turno y unidad (nuevo op `atk.devCap`; el contador `_devCapN` en attack.js; superado el límite, la herida crítica se resuelve como normal).
+- Hungry For Combat (restringir objetivos de melee), Feeding Frenzy y Glut Of Souls: pendientes.
