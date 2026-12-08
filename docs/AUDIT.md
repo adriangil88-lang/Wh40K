@@ -1335,3 +1335,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Inner Circle (Vowed Target): popup de objetivo jurado en fase de mando; DEATHWING INFANTRY +1 a herir contra enemigos a alcance del objetivo.
 - Saga of the Great Wolf (Master of Wolves): según doctrina activa: assault +1 avance/carga, devastator repetir impactos de 1 a distancia, tactical Sustained Hits 1 contra unidades a ≤9" (el texto dice «with 9"», interpretado como within). MONSTER/VEHICLE excluidos salvo Howling Onslaught (Logan Grimnar, una vez por batalla, popup).
 - Pendiente: Phobos Shadow Force (hidden), Fulguris (SPEEDER/ingress), Veterans of the Fang (split), Deceptors.
+
+## Lote JH — Deathwatch Support, Ceramite Sentinels, Phobos Shadow Force (parcial)
+- Deathwatch Support (Mission Tactics): KILL TEAM con doctrinas: devastator Sustained Hits 1, tactical Lethal Hits, assault Precision contra objetivos a ≤9".
+- Ceramite Sentinels (Adaptive Defence): repetir 1 a herir dentro de área de terreno; `game.isEntrenched(u)` nuevo (en terreno, no desplegada este turno, ningún modelo movió >3"; Lysander/Garadon siempre). Los ardides del detachment que consultan «entrenched» aún no lo usan (stratagems sin parsear).
+- Phobos Shadow Force (Shadow Masters): popup keepHidden tras seleccionar para disparar; la alternativa «movimiento normal D6" y sin cargar» NO implementada.
+- Pendiente: Fulguris (SPEEDER/ingress), Veterans of the Fang (split), Deceptors, Spearhead at Arms, Augurium (Gate of Infinity), Steel Hammer (Ceaseless Cannonade), Veiled Blade (Extremis), Helhunt/Traitoris Lance.

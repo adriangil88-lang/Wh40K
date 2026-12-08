@@ -46111,6 +46111,48 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Deathwatch Support")] = {
+        covers: /^friendly \[?kill team\]? units with this ability|^(?:furor|malleus|purgatus) tactics|^if the (?:devastator|tactical|assault) doctrine is active for your unit, your unit.s attacks|^\[?deathwatch allies\]?|^you can include \[?deathwatch\]? units|^the combined points value|^when mustering your army, unless otherwise stated|^this an exception|^in addition \[?kill team|^errata/i,
+        install(game, p) {
+          const has = (a, d) => !!a && (a.flags.doctrines || []).includes(d);
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "KILL TEAM"))) mkEff(g, p, "Mission Tactics", u, [
+              { k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (gg, a) => has(a, "devastator") } },
+              { k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { fn: (gg, a) => has(a, "tactical") } },
+              { k: "atk.abil", scope: "all", abil: "PRECISION", cond: { fn: (gg, a, m, t) => has(a, "assault") && !!t && gg.unitDist(a, t) <= 9 + 1e-9 } }
+            ], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Ceramite Sentinels")] = {
+        covers: /^while a friendly \[?adeptus astartes\]? unit is within a terrain area|^friendly \[?adeptus astartes\]? units are entrenched|^that unit is within a terrain area|^that unit was not set up this turn|^no model in that unit moved more than 3|^friendly \[?darnath lysander\]?\/\[?tor garadon\]? units have|^defensive mastery|^at the start of each phase, this unit is entrenched|^\[?darnath lysander|^restrictions:?$/i,
+        install(game, p) {
+          const T = require_terrain();
+          const inTerr = (u) => U.alive(u).length > 0 && U.alive(u).every((m) => T.areaOf(m, game.scenario).length > 0);
+          const ent = (u) => {
+            if (u.owner !== p || !U.alive(u).length) return false;
+            if (kwHas(u, "DARNATH LYSANDER") || kwHas(u, "TOR GARADON") || (u.components || []).some((c) => c.unit && (kwHas(c.unit, "DARNATH LYSANDER") || kwHas(c.unit, "TOR GARADON")))) return true;
+            return kwHas(u, "ADEPTUS ASTARTES") && inTerr(u) && !game.tf(u).setUp && !U.alive(u).some((m) => m.movedTurn === game.turn && m.movedDist > 3);
+          };
+          const prev = game.isEntrenched;
+          game.isEntrenched = (u) => (prev ? prev(u) : false) || ent(u);
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) mkEff(g, p, "Adaptive Defence", u, [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (gg, a) => !!a && inTerr(a) } }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Phobos Shadow Force")] = {
+        covers: /^those attacks do not prevent that unit from being hidden/i,
+        install(game, p) {
+          game.on("unitSelectedToShoot", async (g, u, who) => {
+            if (who !== p || u.owner !== p || !(kwHas(u, "PHOBOS") || kwHas(u, "SCOUT SQUAD"))) return;
+            const yes = await g.ask("useUnitAbility", p, { ability: "Shadow Masters: sus ataques no le impiden estar hidden", unit: u }, () => true);
+            if (!yes) return;
+            mkEff(g, p, "Shadow Masters", u, [{ k: "unit.flag", flag: "keepHidden", val: true }], "phase");
+            await g.notify(`Shadow Masters: los ataques de ${u.name} no le impiden estar hidden.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
