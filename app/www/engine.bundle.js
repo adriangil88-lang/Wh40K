@@ -43006,6 +43006,36 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Spearpoint Task Force")] = {
+        covers: /assault doctrine or tactical doctrine one additional time|\+1 to advance rolls|wrath of the first khan|if this unit is unengaged|if this unit is engaged|^or:|units have the following ability|eligible to fight this phase|^if you do:?$/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && (kwHas(x, "MOUNTED") || kwHas(x, "SPEEDER")))) mkEff(g, p, "Storm-swift Onslaught", u, [{ k: "unit.flag", flag: "advRollBonus", val: 1 }], "battle");
+          });
+          game.on("endOfFight", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "SUBODEN KHAN") && g.tf(x).eligibleToFightThisPhase)) {
+              const eng = g.engaged(u);
+              const m0 = U.alive(u)[0];
+              const mv = Math.max(1, +String(m0.prof.M).replace(/[^0-9.]/g, "") || 6);
+              if (!await g.ask("useUnitAbility", p, { unit: u, ability: "Wrath of the First Khan", text: eng ? `${u.name} est\xE1 enganchada: puede hacer un movimiento de retirada (fall-back).` : `${u.name} est\xE1 libre: puede hacer un movimiento normal.` }, () => true)) continue;
+              await g.notify(`Wrath of the First Khan: ${u.name} hace un movimiento ${eng ? "de retirada (fall-back)" : "normal"} al final de la fase de Combate.`, p);
+              if (eng) await g.runMove(u, p, "fallback", { maxFor: () => mv, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => g.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
+              else await g.runMove(u, p, "normal", { maxFor: () => mv, passMVEnemies: false }, {});
+            }
+          });
+        }
+      };
+      COMBINE[norm("Forgefathers Seekers")] = {
+        covers: /devastator doctrine one additional time|ranged attacks that target a unit within 12|infernus squad|does not prevent this unit from being eligible|starts an action, that action does not prevent/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            const mine = g.units.filter((x) => x.owner === p);
+            for (const u of mine.filter((x) => kwHas(x, "ADEPTUS ASTARTES"))) mkEff(g, p, "Vulkan\u2019s Quest", u, [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { within: 12 } }], "battle");
+            if (mine.some((x) => /VULKAN HE.?STAN/i.test(x.name || "")))
+              for (const u of mine.filter((x) => kwHas(x, "INFERNUS SQUAD"))) mkEff(g, p, "Vulkan\u2019s Quest", u, [{ k: "unit.flag", flag: "actionAfterAdvance", val: true }, { k: "unit.flag", flag: "actionAfterMove", val: true }, { k: "unit.flag", flag: "shootAfterAction", val: true }], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -47072,20 +47102,21 @@ Change first paragraph to:
             const extraSpecific = (d) => {
               const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
               let n = 0;
-              if (dn.includes(d + " brethren")) n++;
+              if (dn.includes(d + " brethren") || d === "devastator" && dn.includes("forgefathers seekers")) n++;
               if (dn.includes("blade of ultramar") && game.units.some((x) => x.owner === p && /MARNEUS CALGAR/i.test(x.name || ""))) n++;
               return n;
             };
             const extraAny = () => {
               if (anyExtra == null) {
                 const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
-                anyExtra = dn.includes("gladius task force") ? 1 : 0;
+                anyExtra = dn.includes("gladius task force") || dn.includes("spearpoint task force") ? 1 : 0;
               }
               return anyExtra;
             };
+            const anyOk = (d) => !/spearpoint task force/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) || /gladius task force/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) || d === "assault" || d === "tactical";
             const allowed = (d) => {
               const n = usedN.get(d) || 0;
-              return n < 1 + extraSpecific(d) || n < 2 + extraSpecific(d) && extraAny() > 0 && n >= 1 + extraSpecific(d);
+              return n < 1 + extraSpecific(d) || n < 2 + extraSpecific(d) && extraAny() > 0 && n >= 1 + extraSpecific(d) && anyOk(d);
             };
             game.on("startOfCommand", async (g, who) => {
               if (who !== p) return;

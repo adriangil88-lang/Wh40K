@@ -1122,6 +1122,21 @@ COMBINE[norm('Brazen Engines')] = ({ covers: /select one enemy unit engaged with
       const foes = g.engagedWith(u).filter(f => !used.has(f.id) && U.alive(f).length); if (!foes.length) continue;
       const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Terror of Khorne: battle-shock con -1 (opcional)' }, () => foes[0]); if (!foes.includes(c)) continue; used.add(c.id);
       const r = U.battleShockRoll(c, { twoD6: () => g.dice.twoD6() - 1 }); await g.notify(`Terror of Khorne: ${c.name} hace battle-shock con -1 (enganchada con ${u.name}): ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); } }); } });
+COMBINE[norm('Spearpoint Task Force')] = ({ covers: /assault doctrine or tactical doctrine one additional time|\+1 to advance rolls|wrath of the first khan|if this unit is unengaged|if this unit is engaged|^or:|units have the following ability|eligible to fight this phase|^if you do:?$/i,
+  install(game, p) {   // doctrina adicional: armyrules.js (extraAny limitado a assault/tactical)
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && (kwHas(x, 'MOUNTED') || kwHas(x, 'SPEEDER')))) mkEff(g, p, 'Storm-swift Onslaught', u, [{ k: 'unit.flag', flag: 'advRollBonus', val: 1 }], 'battle'); });
+    game.on('endOfFight', async (g) => { for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'SUBODEN KHAN') && g.tf(x).eligibleToFightThisPhase)) {
+      const eng = g.engaged(u); const m0 = U.alive(u)[0]; const mv = Math.max(1, +String(m0.prof.M).replace(/[^0-9.]/g, '') || 6);
+      if (!(await g.ask('useUnitAbility', p, { unit: u, ability: 'Wrath of the First Khan', text: eng ? `${u.name} está enganchada: puede hacer un movimiento de retirada (fall-back).` : `${u.name} está libre: puede hacer un movimiento normal.` }, () => true))) continue;
+      await g.notify(`Wrath of the First Khan: ${u.name} hace un movimiento ${eng ? 'de retirada (fall-back)' : 'normal'} al final de la fase de Combate.`, p);
+      if (eng) await g.runMove(u, p, 'fallback', { maxFor: () => mv, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => g.engagedNoAir(u).length ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false });
+      else await g.runMove(u, p, 'normal', { maxFor: () => mv, passMVEnemies: false }, {}); } }); } });
+COMBINE[norm('Forgefathers Seekers')] = ({ covers: /devastator doctrine one additional time|ranged attacks that target a unit within 12|infernus squad|does not prevent this unit from being eligible|starts an action, that action does not prevent/i,
+  install(game, p) {   // devastator adicional: armyrules.js (extraSpecific)
+    game.on('startOfBattle', async g => { const mine = g.units.filter(x => x.owner === p);
+      for (const u of mine.filter(x => kwHas(x, 'ADEPTUS ASTARTES'))) mkEff(g, p, 'Vulkan’s Quest', u, [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: 12 } }], 'battle');
+      if (mine.some(x => /VULKAN HE.?STAN/i.test(x.name || '')))
+        for (const u of mine.filter(x => kwHas(x, 'INFERNUS SQUAD'))) mkEff(g, p, 'Vulkan’s Quest', u, [{ k: 'unit.flag', flag: 'actionAfterAdvance', val: true }, { k: 'unit.flag', flag: 'actionAfterMove', val: true }, { k: 'unit.flag', flag: 'shootAfterAction', val: true }], 'battle'); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

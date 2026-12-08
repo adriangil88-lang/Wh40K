@@ -18,5 +18,7 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
   assert(!base[2] || !base[2].includes('tactical'), 'Gladius: solo una vez adicional');
   const tb = await run('Tactical Brethren'); assert(tb[1] && tb[1].includes('tactical'), 'Tactical Brethren');
   const ab = await run('Assault Brethren'); assert(!ab[1] || !ab[1].includes('tactical'), 'Assault Brethren no da tactical extra');
+  const sp = await run('Spearpoint Task Force'); assert(sp[1] && sp[1].includes('tactical'), 'Spearpoint: tactical una vez más');
+  const ff = await run('Forgefathers Seekers'); assert(!ff[1] || !ff[1].includes('tactical'), 'Forgefathers: solo devastator extra, no tactical');
   console.log('doctrine_extra ok');
 })().catch(e => { console.error(e); process.exit(1); });

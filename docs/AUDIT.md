@@ -1202,3 +1202,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Wrath of the Doomed: DEATH COMPANY siempre con la doctrina assault (`flags.doctrineLock`): Combat Doctrines y los operadores `doctrine.on` ignoran otras doctrinas para ellas; las operaciones de assault se aplican de forma permanente.
 - Brazen Engines (Terror of Khorne): al inicio del Combate cada DAEMON VEHICLE puede elegir un enemigo enganchado (uno distinto por fase) que hace battle-shock con −1.
 - Tests: lote_doctrine_lock + lote_detrules_title. Suite en verde (~49 pendientes).
+
+## Lote II — Spearpoint Task Force / Forgefathers Seekers
+- Spearpoint Task Force (Storm-swift Onslaught): una doctrina adicional por batalla a elegir entre assault y tactical (armyrules.js, `anyOk`); ADEPTUS ASTARTES MOUNTED/SPEEDER con +1 a la tirada de avance; Wrath of the First Khan (SUBODEN KHAN): al final del Combate, si pudo combatir, movimiento normal (libre) o de retirada (enganchada) a elección del jugador.
+- Forgefathers Seekers (Vulkan’s Quest): devastator una vez más; ADEPTUS ASTARTES con +1 S a distancia contra unidades a 12"; con VULKAN HE’STAN en el ejército, INFERNUS SQUAD puede empezar acciones tras avanzar/retirarse y disparar tras iniciar una acción.
+- Tests: lote_doctrine_extra (Spearpoint/Forgefathers) + lote_detrules_title. Suite en verde (~47 pendientes).
