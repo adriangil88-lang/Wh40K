@@ -349,6 +349,10 @@ add(/^that objective (?:marker )?is secured\.?$/i, m => [{ k: 'obj.secure' }]);
 
 
 // ===== familia 5: elección de habilidad =====
+add(/^until the end of the phase, weapons equipped by models in your unit have this ability in a turn in which they disembarked from an? \[?([A-Z ]+?)\]? or while targeting an enemy unit within (\d+)"\.?$/i, m => { const kw = m[1].toUpperCase(), d = +m[2]; return [{ k: 'atk.abil', scope: 'all', abil: '$SEL', cond: { fn: (g, att, model, tg) => { const f = g.tf(att); return (f.disembarked && (f.disembarkedKw || []).includes(kw)) || (!!model && !!tg && U.alive(tg).some(tm => require('./geom').hdist(model, tm) <= d + 1e-9)); } } }]; });   // Auto-sense Coordination (Orbital Assault Force)
+add(/^if your unit is within range of your vowed objective marker, you can re-roll the wound roll instead\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (g, att) => { const ob = g.vowedObj && g.vowedObj[att.owner]; return !!ob && U.alive(att).some(m => require('./terrain').inRange(m, ob, g.scenario)); } } }]);   // Martial Mastery (Inner Circle Task Force)
+add(/^declare a charge with your unit: when making the charge roll, if the result is greater than 6 \(after modifiers\), change it to 6\.?$/i, () => [{ k: 'chargeNow', within: 6, cap6: true }]);   // Selfless Service (Emissaries Imperatus)
+add(/^when selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance\.?$/i, () => []);
 add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, m => [{ k: 'selectAbil', options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
 add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, m => [{ k: 'atk.abil', scope: m[1] ? m[1].trim().toLowerCase() : 'all', abil: '$SEL' }]);
 

@@ -75,3 +75,34 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   }
   console.log('vaul OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Auto-sense Coordination y Martial Mastery: frases completas parseadas
+(() => { const E = require('../effects'), S = require('../stratagems_11e.json');
+  for (const n of ['Auto_Sense Coordination', 'Martial Mastery']) { const r = E.parseEffect(S.find(y => y.name === n).effect.replace(/\[|\]/g, '')); ok(r.unparsed.length === 0, n + ' sin frases sin parsear: ' + JSON.stringify(r.unparsed)); }
+  console.log('autosense/martial OK'); })();
+// Illuminating Fire y Marked For Destruction
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw) => U.mkUnit({ owner: o, name: 'U' + o + x, keywords: kw, models: [0, 1].map(i => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const rv = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'RAVENWING']), foe = mk(1, 18, 10, ['INFANTRY']), far = mk(1, 40, 10, ['INFANTRY']);
+  const di = C.toDef(S.find(s => s.name === 'Illuminating Fire'));
+  const g = new Game({ units: [rv, foe, far], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [...strat.core, di], notify: async () => {}, ask: async (k, p, pl, d) => d() }); g.players[0].cp = 3; g.phase = 'shooting'; g.active = 0; g.turn = 1;
+  ok(await di.apply(g, 0, rv, { enemyTargets: [foe, far] }), 'apply Illuminating'); ok(g.activeEffects.some(e => e.target === foe && e.ops.some(o => o.k === 'def.atk')), 'marca solo al enemigo a ≤12"'); ok(!g.activeEffects.some(e => e.target === far), 'el lejano no');
+  const a = mk(0, 10, 20, ['ADEPTUS ASTARTES']), b = mk(0, 10, 24, ['ADEPTUS ASTARTES']), e1 = mk(1, 20, 22, ['INFANTRY']);
+  const dm = C.toDef(S.find(s => s.name === 'Marked For Destruction'));
+  const g2 = new Game({ units: [a, b, e1], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [...strat.core, dm], notify: async () => {}, ask: async (k, p, pl, d) => d() }); g2.players[0].cp = 3; g2.phase = 'shooting'; g2.active = 0; g2.turn = 1;
+  ok(await dm.apply(g2, 0, a, {}), 'apply Marked'); ok(a.flags.shootOnly === e1 && b.flags.shootOnly === e1, 'limitadas al enemigo marcado');
+  require('../effects').expire(g2, 'phase'); ok(!a.flags.shootOnly && !b.flags.shootOnly, 'se libera al acabar la fase');
+  console.log('illuminating/marked OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Selfless Service: filtro de objetivo y carga limitada a 6"
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw) => U.mkUnit({ owner: o, name: 'S' + o + x, keywords: kw, models: [0, 1].map(i => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const cu = mk(0, 10, 10, ['ADEPTUS CUSTODES', 'INFANTRY']), cuFar = mk(0, 10, 35, ['ADEPTUS CUSTODES', 'INFANTRY']), foe = mk(1, 17, 10, ['INFANTRY']);
+  const d = C.toDef(S.find(s => s.name === 'Selfless Service'));
+  const g = new Game({ units: [cu, cuFar, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [...strat.core, d], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 3; g.phase = 'charge'; g.active = 1; g.turn = 2;
+  const t = d.targets(g, 0, { active: 1 }); ok(t.includes(cu) && !t.includes(cuFar), 'solo la unidad a ≤6" de un enemigo: ' + t.map(x => x.name));
+  console.log('selfless OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

@@ -1698,3 +1698,10 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - A Long Leash: `game.leashes`; auraGrant/auraSync tratan a las WAR DOG elegidas (hasta 2) como dentro del alcance de las Aura amigas del ABHORRENT hasta tu próxima fase de Mando. Las auras de enemigos (Deathly Terror) no se ven afectadas (solo benefician a amigas).
 - FIX: `this.name` del catálogo está en mayúsculas; las ramas de Hungry For Combat nunca se ejecutaban. Corregido (comparación sin distinguir mayúsculas) + test.
 - Aproximación declarada: las auras implementadas por código propio (no por auraGrant/auraSync) no reconocen A Long Leash.
+
+## Lote ME — estratagemas manuales: Auto-sense Coordination, Martial Mastery, Illuminating Fire, Marked For Destruction, Selfless Service
+- Auto-sense Coordination: la habilidad elegida se aplica solo en un turno en que la unidad desembarcó de un DROP POD o contra un enemigo a ≤12" (por modelo).
+- Martial Mastery: si la unidad está al alcance del objetivo jurado (Vowed Target, `game.vowedObj[p]`), repite la tirada de herir completa en vez de solo los 1.
+- Illuminating Fire: nueva ventana `shooting.ownTargetsSelected` (tras elegir objetivos una unidad propia); el jugador elige un enemigo objetivo a ≤12" y los DEATHWING tienen +1 a herir contra él hasta fin de fase.
+- Marked For Destruction: segunda unidad + enemigo visible para ambas; `flags.shootOnly` (solo disparan a él) y repetición de herir de 1; se libera al acabar la fase.
+- Selfless Service: filtro de objetivo (sin enganchar, a ≤6" de un enemigo, VEHICLE solo si CHARACTER/WALKER) y carga con tope 6 y objetivos a ≤6" (chargeNow). FIX: targetFilter marcaba como «enemigo» los objetivos «One friendly … of an enemy unit».

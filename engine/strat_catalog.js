@@ -28,6 +28,7 @@ function windowsOf(when, target) {
   if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ['action.started'];
   if (/when an enemy unit targets a friendly/i.test(t)) { const ws = []; if (/shooting phase|any phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase|any phase/i.test(t)) ws.push('fight.targetsSelected'); if (ws.length) return ws; }
   if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ['fight.afterEnemyResolved'];
+  if (/shooting phase\]?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return ['shooting.ownTargetsSelected'];   // Illuminating Fire
   if (/just after an enemy unit has selected its targets/i.test(t)) {          // ventana fina: antes de resolver los ataques
     const ws = []; if (/shooting phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase/i.test(t)) ws.push('fight.targetsSelected');
     if (ws.length) return ws;
@@ -47,7 +48,7 @@ const opponentsTurn = when => /your opponent[’']s/i.test(when || '');
 function targetFilter(target, detKeywordsHint) {
   const t = String(target || '').split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];   // el 2º objetivo (transporte) se elige al aplicar el efecto
   const k = kws(t).filter(x => !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
-  const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t);
+  const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t) && !/^\s*(?:one |up to \w+ |any number of )?friendly\b/i.test(t);
   return { kws: k, enemy };
 }
 // Estratagemas con alternativas (Ceramite Sentinels): cada opción con sus ops; `entrenched` solo si game.isEntrenched(objetivo)
@@ -88,12 +89,32 @@ function toDef(c, factionKw) {
       if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
       const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ''));
       const pool = game.units.filter(u => (fromReserves ? (u.location === 'reserves' && game.canIngress(u)) : u.location === 'battlefield') && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
+      if (String(this.name).toUpperCase() === 'SELFLESS SERVICE') return pool.filter(u => !game.engaged(u) && game.enemies(player).some(e => U.alive(e).length && e.location === 'battlefield' && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, 'VEHICLE') || (U.unitHas(u, 'CHARACTER') || U.unitHas(u, 'WALKER'))));   // unidad sin enganchar a ≤6" de un enemigo; VEHICLE solo si CHARACTER/WALKER
       if (String(this.name).toUpperCase() === 'A LONG LEASH') return pool.filter(u => U.unitKeywords(u).has('ABHORRENT'));   // un ABHORRENT + hasta dos WAR DOG
       if (/favoured champions/i.test(String(c.target || ''))) return pool.filter(u => game.isFavoured && game.isFavoured(u));   // «Your army's Favoured Champions unit»
       if (!f.kws.length) return pool;
       return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))); });
     },
     async apply(game, player, target, ctx) {
+      if (String(this.name).toUpperCase() === 'ILLUMINATING FIRE') {   // Lions Blade: +1 a herir de los DEATHWING contra un enemigo objetivo del RAVENWING a ≤12"
+        const G = require('./geom'); const foes = (ctx.enemyTargets || []).filter(e => U.alive(e).length && U.alive(e).some(em => U.alive(target).some(m => G.hdist(m, em) <= 12 + 1e-9))); if (!foes.length) return false;
+        const foe = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', player, { units: foes, reason: 'Illuminating Fire: enemigo marcado', optional: false }, () => foes[0]); const sel = foes.includes(foe) ? foe : foes[0];
+        const eff = { ctx, stratagem: this.name, player, target: sel, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: 'def.atk', byKw: 'DEATHWING', mod: { stat: 'to wound', n: 1 } }], duration: 'phase', undo: [] };
+        (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); await game.notify(`Illuminating Fire: ${sel.name} recibe +1 a herir de las unidades DEATHWING hasta el final de la fase.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'MARKED FOR DESTRUCTION') {   // Saga of the Hunter: dos unidades ADEPTUS ASTARTES solo pueden disparar a un enemigo visible para ambas; repiten 1 al herir
+        const G = require('./geom'), T = require('./terrain'), env = game.env();
+        const pool = game.units.filter(u => u !== target && u.owner === player && u.location === 'battlefield' && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS ASTARTES') && !U.unitKeywords(u).has('BEASTS') && !game.tf(u).shot && !(game.tf(u).selectedToShoot));
+        if (!pool.length) { await game.notify('Marked For Destruction: no hay una segunda unidad válida.', player); return false; }
+        const sees = (u, e) => U.alive(e).some(t => U.alive(u).some(m => T.visible(m, t, env)));
+        const second = pool.length === 1 ? pool[0] : await game.ask('selectFriendlyUnit', player, { units: pool, reason: 'Marked For Destruction: segunda unidad', optional: false }, () => pool[0]); const u2 = pool.includes(second) ? second : pool[0];
+        const foes = game.enemies(player).filter(e => U.alive(e).length && sees(target, e) && sees(u2, e)); if (!foes.length) { await game.notify('Marked For Destruction: ningún enemigo es visible para ambas unidades.', player); return false; }
+        const f0 = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', player, { units: foes, reason: 'Marked For Destruction: enemigo marcado', optional: false }, () => foes[0]); const foe = foes.includes(f0) ? f0 : foes[0];
+        for (const u of [target, u2]) { const prev = u.flags.shootOnly; u.flags.shootOnly = foe;
+          const eff = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }], duration: 'phase', undo: [() => { if (prev === undefined) delete u.flags.shootOnly; else u.flags.shootOnly = prev; }] };
+          (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); }
+        await game.notify(`Marked For Destruction: ${target.name} y ${u2.name} solo pueden disparar a ${foe.name} y repiten las tiradas de herir de 1 hasta el final de la fase.`, player); return true;
+      }
       if (String(this.name).toUpperCase() === 'A LONG LEASH') {   // Traitoris Lance: hasta dos WAR DOG amigas se tratan como dentro del alcance de las Aura del ABHORRENT hasta tu próxima fase de Mando
         const pool = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && u !== target && U.unitKeywords(u).has('WAR DOG')); const dogs = [];
         for (let i = 0; i < 2 && pool.length; i++) { const rest = pool.filter(x => !dogs.includes(x)); if (!rest.length) break; const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: 'A Long Leash: unidad WAR DOG (' + (i + 1) + '/2)', optional: i > 0 }, () => rest[0]); if (!pk || !rest.includes(pk)) break; dogs.push(pk); }

@@ -61,6 +61,7 @@ P.resolveEntries = async function (u, entries, o) {
     const win = (o.kind === 'fight' ? 'fight' : 'shooting') + '.targetsSelected';
     for (const pl of new Set(targets.map(t => t.owner))) await this.offerStratagemWindow(win, pl, { active: this.active, attacker: u, targets: targets.filter(t => t.owner === pl) });
   }
+  if (o && ['normal', 'assault', 'closequarters'].includes(o.kind) && this.phase === 'shooting') await this.offerStratagemWindow('shooting.ownTargetsSelected', p, { active: this.active, unit: u, enemyTargets: targets });   // «just after a friendly unit has selected its targets»
   await this.trigger('targetsSelected', u, targets, o, entries);                                  // reglas «cuando todos los ataques de la unidad tienen como objetivo…»
   while (pending.size) {
     const tu = await this.ask('selectEnemyUnit', p, { units: [...pending] }, () => [...pending][0]); const tgt = pending.has(tu) ? tu : [...pending][0]; pending.delete(tgt);

@@ -267906,6 +267906,19 @@ ${rows.join("\n")}`, player);
       add(/^while an objective marker is mutated and under your control, each time an enemy unit ends a \[?normal\]?, \[?advance\]?, \[?fall back\]? or \[?charge move\]? within range of that objective marker, roll one d6: on a 4\+, that enemy unit suffers d3 \[?mortal wounds\]?\.?$/i, () => [{ k: "noop" }]);
       add(/^(?:that objective marker (?:is mutated, and )?)?remains under your control until your opponent['’]s level of control over that objective marker is greater than yours at the end of a phase\.?$/i, (m) => [{ k: "obj.secure" }]);
       add(/^that objective (?:marker )?is secured\.?$/i, (m) => [{ k: "obj.secure" }]);
+      add(/^until the end of the phase, weapons equipped by models in your unit have this ability in a turn in which they disembarked from an? \[?([A-Z ]+?)\]? or while targeting an enemy unit within (\d+)"\.?$/i, (m) => {
+        const kw = m[1].toUpperCase(), d = +m[2];
+        return [{ k: "atk.abil", scope: "all", abil: "$SEL", cond: { fn: (g, att, model, tg) => {
+          const f = g.tf(att);
+          return f.disembarked && (f.disembarkedKw || []).includes(kw) || !!model && !!tg && U.alive(tg).some((tm) => require_geom().hdist(model, tm) <= d + 1e-9);
+        } } }];
+      });
+      add(/^if your unit is within range of your vowed objective marker, you can re-roll the wound roll instead\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g, att) => {
+        const ob = g.vowedObj && g.vowedObj[att.owner];
+        return !!ob && U.alive(att).some((m) => require_terrain().inRange(m, ob, g.scenario));
+      } } }]);
+      add(/^declare a charge with your unit: when making the charge roll, if the result is greater than 6 \(after modifiers\), change it to 6\.?$/i, () => [{ k: "chargeNow", within: 6, cap6: true }]);
+      add(/^when selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance\.?$/i, () => []);
       add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, (m) => [{ k: "selectAbil", options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
       add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, (m) => [{ k: "atk.abil", scope: m[1] ? m[1].trim().toLowerCase() : "all", abil: "$SEL" }]);
       add(/^select one objective(?: marker)? your unit is controlling\.?$/i, (m) => [{ k: "selectObj", mine: true, near: true }]);
@@ -295607,6 +295620,7 @@ Change first paragraph to:
             if (!all.length) return;
             const c = await g.ask("selectObjective", p, { options: all, reason: "Vowed Target: elige tu objetivo jurado" }, () => all[0]);
             st.obj = all.includes(c) ? c : all[0];
+            (g.vowedObj ||= {})[p] = st.obj;
             await g.notify(`Vowed Target: el objetivo ${st.obj.id ?? ""} es tu objetivo jurado hasta tu siguiente fase de mando (+1 a herir de DEATHWING INFANTRY contra enemigos a su alcance).`, p);
           });
         }
@@ -300164,6 +300178,7 @@ Change first paragraph to:
           const win = (o.kind === "fight" ? "fight" : "shooting") + ".targetsSelected";
           for (const pl of new Set(targets.map((t) => t.owner))) await this.offerStratagemWindow(win, pl, { active: this.active, attacker: u, targets: targets.filter((t) => t.owner === pl) });
         }
+        if (o && ["normal", "assault", "closequarters"].includes(o.kind) && this.phase === "shooting") await this.offerStratagemWindow("shooting.ownTargetsSelected", p, { active: this.active, unit: u, enemyTargets: targets });
         await this.trigger("targetsSelected", u, targets, o, entries);
         while (pending.size) {
           const tu = await this.ask("selectEnemyUnit", p, { units: [...pending] }, () => [...pending][0]);
@@ -305340,6 +305355,7 @@ Change first paragraph to:
           if (ws.length) return ws;
         }
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
+        if (/shooting phase\]?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return ["shooting.ownTargetsSelected"];
         if (/just after an enemy unit has selected its targets/i.test(t)) {
           const ws = [];
           if (/shooting phase/i.test(t)) ws.push("shooting.targetsSelected");
@@ -305367,7 +305383,7 @@ Change first paragraph to:
       function targetFilter(target, detKeywordsHint) {
         const t = String(target || "").split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];
         const k = kws(t).filter((x) => !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
-        const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t);
+        const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t) && !/^\s*(?:one |up to \w+ |any number of )?friendly\b/i.test(t);
         return { kws: k, enemy };
       }
       var ALTS = {
@@ -305440,6 +305456,7 @@ Change first paragraph to:
             if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
             const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ""));
             const pool = game.units.filter((u) => (fromReserves ? u.location === "reserves" && game.canIngress(u) : u.location === "battlefield") && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
+            if (String(this.name).toUpperCase() === "SELFLESS SERVICE") return pool.filter((u) => !game.engaged(u) && game.enemies(player).some((e) => U.alive(e).length && e.location === "battlefield" && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER"))));
             if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
             if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
             if (!f.kws.length) return pool;
@@ -305449,6 +305466,48 @@ Change first paragraph to:
             });
           },
           async apply(game, player, target, ctx) {
+            if (String(this.name).toUpperCase() === "ILLUMINATING FIRE") {
+              const G = require_geom();
+              const foes = (ctx.enemyTargets || []).filter((e) => U.alive(e).length && U.alive(e).some((em) => U.alive(target).some((m) => G.hdist(m, em) <= 12 + 1e-9)));
+              if (!foes.length) return false;
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Illuminating Fire: enemigo marcado", optional: false }, () => foes[0]);
+              const sel = foes.includes(foe) ? foe : foes[0];
+              const eff2 = { ctx, stratagem: this.name, player, target: sel, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "def.atk", byKw: "DEATHWING", mod: { stat: "to wound", n: 1 } }], duration: "phase", undo: [] };
+              (game.activeEffects ||= []).push(eff2);
+              E2.applyOps(game, eff2);
+              await game.notify(`Illuminating Fire: ${sel.name} recibe +1 a herir de las unidades DEATHWING hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "MARKED FOR DESTRUCTION") {
+              const G = require_geom(), T = require_terrain(), env = game.env();
+              const pool = game.units.filter((u) => u !== target && u.owner === player && u.location === "battlefield" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES") && !U.unitKeywords(u).has("BEASTS") && !game.tf(u).shot && !game.tf(u).selectedToShoot);
+              if (!pool.length) {
+                await game.notify("Marked For Destruction: no hay una segunda unidad v\xE1lida.", player);
+                return false;
+              }
+              const sees = (u, e) => U.alive(e).some((t) => U.alive(u).some((m) => T.visible(m, t, env)));
+              const second = pool.length === 1 ? pool[0] : await game.ask("selectFriendlyUnit", player, { units: pool, reason: "Marked For Destruction: segunda unidad", optional: false }, () => pool[0]);
+              const u2 = pool.includes(second) ? second : pool[0];
+              const foes = game.enemies(player).filter((e) => U.alive(e).length && sees(target, e) && sees(u2, e));
+              if (!foes.length) {
+                await game.notify("Marked For Destruction: ning\xFAn enemigo es visible para ambas unidades.", player);
+                return false;
+              }
+              const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Marked For Destruction: enemigo marcado", optional: false }, () => foes[0]);
+              const foe = foes.includes(f0) ? f0 : foes[0];
+              for (const u of [target, u2]) {
+                const prev = u.flags.shootOnly;
+                u.flags.shootOnly = foe;
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }], duration: "phase", undo: [() => {
+                  if (prev === void 0) delete u.flags.shootOnly;
+                  else u.flags.shootOnly = prev;
+                }] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+              await game.notify(`Marked For Destruction: ${target.name} y ${u2.name} solo pueden disparar a ${foe.name} y repiten las tiradas de herir de 1 hasta el final de la fase.`, player);
+              return true;
+            }
             if (String(this.name).toUpperCase() === "A LONG LEASH") {
               const pool = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && u !== target && U.unitKeywords(u).has("WAR DOG"));
               const dogs = [];
