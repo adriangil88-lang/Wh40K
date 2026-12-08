@@ -1424,7 +1424,8 @@ function installEventAbil(game, u, s, a, tn) {
     return true;
   }
   if (/^at the start of the first battle round, select one of the following: select one enemy unit\. until the end of the battle, each time this model makes an attack that targets that unit, you can re-roll the hit roll and you can re-roll the wound roll\. select one objective marker\. until the end of the battle, while this model is within range of that objective marker, it has the feel no pain 5\+ ability and an objective control characteristic of 15\.?$/i.test(tn)) {   // Singular Purpose
-    game.on('startOfRound', async g => { if (g.round !== 1 || u.owner !== g.firstPlayer && false) return; if (u.location !== 'battlefield' && u.location !== 'reserves' && u.location !== 'setup') return;
+    const spChoose = async g => { const prev = u.flags._spPrev; if (prev) { if (prev.eff) { (prev.eff.undo || []).forEach(f => f()); g.activeEffects = (g.activeEffects || []).filter(x => x !== prev.eff); } if (prev.oc !== undefined) { u.flags.ocBonusFn = prev.oc; u.flags.fnpDyn = prev.fnp; } u.flags._spPrev = null; }
+      const _oc0 = u.flags.ocBonusFn, _fnp0 = u.flags.fnpDyn;
       const enemies = g.units.filter(x => x.owner !== u.owner && U.alive(x).length && x.location !== 'destroyed'), objs = g.scenario.objectives || [];
       const mode = await g.ask('selectAbilityMode', u.owner, { unit: u, reason: a.name, options: ['Unidad enemiga (repetir impactar y herir)', 'Marcador de objetivo (FNP 5+, OC 15)'] }, () => (enemies.length ? 'Unidad enemiga (repetir impactar y herir)' : 'Marcador de objetivo (FNP 5+, OC 15)'));
       const useEnemy = (typeof mode === 'number' ? mode === 0 : /enemiga/i.test(String(mode))) && enemies.length;
@@ -1435,7 +1436,10 @@ function installEventAbil(game, u, s, a, tn) {
         const inR = m => u.location === 'battlefield' && m.onBattlefield && TT.inRange(m, o, g.scenario);
         const prevOc = u.flags.ocBonusFn; u.flags.ocBonusFn = m => (prevOc ? prevOc(m) : 0) + (inR(m) ? Math.max(0, 15 - m.prof.OC - (prevOc ? prevOc(m) : 0)) : 0);
         u.flags.fnpDyn = m => (inR(m) ? 5 : null);
-        await g.notify(`${a.name}: ${u.name} tiene FNP 5+ y OC 15 mientras esté a alcance del marcador elegido (hasta el final de la batalla).`, u.owner); } });
+        await g.notify(`${a.name}: ${u.name} tiene FNP 5+ y OC 15 mientras esté a alcance del marcador elegido (hasta el final de la batalla).`, u.owner); }
+      const last = (g.activeEffects || [])[g.activeEffects.length - 1]; u.flags._spPrev = u.flags.ocBonusFn !== _oc0 ? { oc: _oc0, fnp: _fnp0 } : { eff: last }; };
+    u.flags.singularPurposeSelect = spChoose;   // Protean Purpose (Talons of the Norn Queen) la reutiliza
+    game.on('startOfRound', async g => { if (g.round !== 1) return; if (u.location !== 'battlefield' && u.location !== 'reserves' && u.location !== 'setup') return; await spChoose(g); });
     return true;
   }
   if (/^at the end of your movement phase, you can select one enemy unit that is battle-shocked and within 12["”] of this model\. until the end of the turn, each time a slaanesh legiones daemonica model from your army makes an attack that targets that enemy unit, you can re-roll the hit roll and you can re-roll the wound roll\.?$/i.test(tn.replace(/”/g, '"'))) {   // Symphony Of Pain

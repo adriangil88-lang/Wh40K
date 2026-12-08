@@ -5532,9 +5532,20 @@ ${rows.join("\n")}`, player);
           return true;
         }
         if (/^at the start of the first battle round, select one of the following: select one enemy unit\. until the end of the battle, each time this model makes an attack that targets that unit, you can re-roll the hit roll and you can re-roll the wound roll\. select one objective marker\. until the end of the battle, while this model is within range of that objective marker, it has the feel no pain 5\+ ability and an objective control characteristic of 15\.?$/i.test(tn)) {
-          game.on("startOfRound", async (g) => {
-            if (g.round !== 1 || u.owner !== g.firstPlayer && false) return;
-            if (u.location !== "battlefield" && u.location !== "reserves" && u.location !== "setup") return;
+          const spChoose = async (g) => {
+            const prev = u.flags._spPrev;
+            if (prev) {
+              if (prev.eff) {
+                (prev.eff.undo || []).forEach((f) => f());
+                g.activeEffects = (g.activeEffects || []).filter((x) => x !== prev.eff);
+              }
+              if (prev.oc !== void 0) {
+                u.flags.ocBonusFn = prev.oc;
+                u.flags.fnpDyn = prev.fnp;
+              }
+              u.flags._spPrev = null;
+            }
+            const _oc0 = u.flags.ocBonusFn, _fnp0 = u.flags.fnpDyn;
             const enemies = g.units.filter((x) => x.owner !== u.owner && U.alive(x).length && x.location !== "destroyed"), objs = g.scenario.objectives || [];
             const mode = await g.ask("selectAbilityMode", u.owner, { unit: u, reason: a.name, options: ["Unidad enemiga (repetir impactar y herir)", "Marcador de objetivo (FNP 5+, OC 15)"] }, () => enemies.length ? "Unidad enemiga (repetir impactar y herir)" : "Marcador de objetivo (FNP 5+, OC 15)");
             const useEnemy = (typeof mode === "number" ? mode === 0 : /enemiga/i.test(String(mode))) && enemies.length;
@@ -5555,6 +5566,14 @@ ${rows.join("\n")}`, player);
               u.flags.fnpDyn = (m2) => inR(m2) ? 5 : null;
               await g.notify(`${a.name}: ${u.name} tiene FNP 5+ y OC 15 mientras est\xE9 a alcance del marcador elegido (hasta el final de la batalla).`, u.owner);
             }
+            const last = (g.activeEffects || [])[g.activeEffects.length - 1];
+            u.flags._spPrev = u.flags.ocBonusFn !== _oc0 ? { oc: _oc0, fnp: _fnp0 } : { eff: last };
+          };
+          u.flags.singularPurposeSelect = spChoose;
+          game.on("startOfRound", async (g) => {
+            if (g.round !== 1) return;
+            if (u.location !== "battlefield" && u.location !== "reserves" && u.location !== "setup") return;
+            await spChoose(g);
           });
           return true;
         }
@@ -43299,6 +43318,22 @@ Change first paragraph to:
               await g.trigger("battleShockFailed", tg);
             }
             await g.notify(`${tg.name}: battle-shock ${roll} \u2192 ${ok ? "superada" : "fallada; queda en battle-shock"}.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Talons of the Norn Queen")] = {
+        covers: /^friendly \[?norn emissary\]?\/\[?norn assimilator\]? units have the following ability|^protean purpose|this unit can make a selection for its singular purpose/i,
+        install(game, p) {
+          const used = /* @__PURE__ */ new Set();
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && !used.has(x) && x.flags.singularPurposeSelect && (kwHas(x, "NORN EMISSARY") || kwHas(x, "NORN ASSIMILATOR")))) {
+              const yes = await g.ask("useUnitAbility", p, { unit: u, ability: "Protean Purpose", text: "Una vez por batalla: elegir de nuevo el Singular Purpose de esta unidad (sustituye la selecci\xF3n anterior)" }, () => false);
+              if (!yes) continue;
+              used.add(u);
+              await g.notify(`Protean Purpose: ${u.name} cambia la selecci\xF3n de su Singular Purpose.`, p);
+              await u.flags.singularPurposeSelect(g);
+            }
           });
         }
       };

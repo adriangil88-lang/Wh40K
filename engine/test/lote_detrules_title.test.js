@@ -56,5 +56,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   for (const n of ['Hammer of Avernii', 'Emperors Shield']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.length, n + ' sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Interrogation Conclave')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Interrogation sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Fires of Purgation')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Fires of Purgation sin pendientes: ' + JSON.stringify(r.pending)); }
+  { const r = D.RULES[D.norm('Talons of the Norn Queen')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Talons sin pendientes: ' + JSON.stringify(r.pending)); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

@@ -1214,6 +1214,14 @@ COMBINE[norm('Fires of Purgation')] = ({ covers: /righteous persecution ability,
       const roll = g.dice.twoD6() - 1; const ok = lds.some(l => roll >= l);
       if (!ok) { tg.battleShocked = true; await g.trigger('battleShockFailed', tg); }
       await g.notify(`${tg.name}: battle-shock ${roll} → ${ok ? 'superada' : 'fallada; queda en battle-shock'}.`, p); }); } });
+COMBINE[norm('Talons of the Norn Queen')] = ({ covers: /^friendly \[?norn emissary\]?\/\[?norn assimilator\]? units have the following ability|^protean purpose|this unit can make a selection for its singular purpose/i,
+  install(game, p) {
+    // Higher Imperatives — Protean Purpose (una vez por batalla y unidad): en tu fase de mando, la unidad vuelve a elegir su Singular Purpose (sustituye la anterior)
+    const used = new Set();
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return;
+      for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && !used.has(x) && x.flags.singularPurposeSelect && (kwHas(x, 'NORN EMISSARY') || kwHas(x, 'NORN ASSIMILATOR')))) {
+        const yes = await g.ask('useUnitAbility', p, { unit: u, ability: 'Protean Purpose', text: 'Una vez por batalla: elegir de nuevo el Singular Purpose de esta unidad (sustituye la selección anterior)' }, () => false); if (!yes) continue;
+        used.add(u); await g.notify(`Protean Purpose: ${u.name} cambia la selección de su Singular Purpose.`, p); await u.flags.singularPurposeSelect(g); } }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
