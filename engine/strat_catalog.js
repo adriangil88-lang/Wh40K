@@ -47,6 +47,8 @@ function targetFilter(target, detKeywordsHint) {
 }
 // Estratagemas con alternativas (Ceramite Sentinels): cada opción con sus ops; `entrenched` solo si game.isEntrenched(objetivo)
 const ALTS = {
+  'Archeotech Munitions': [{ label: '[LETHAL HITS]', ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'LETHAL HITS' }] }, { label: '[SUSTAINED HITS 1]', ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1' }] }],
+  'Grizzled Killers': [{ label: '[SUSTAINED HITS 1]', ops: [{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1' }] }, { label: '[LETHAL HITS]', ops: [{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS' }] }],
   'Anathema Blademastery': [{ label: '[SUSTAINED HITS 1]', ops: [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }] }, { label: '[LETHAL HITS]', ops: [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }] }],
   'Purgation Sweep': [{ label: 'Ataques [TORRENT]: +1 Ataques', ops: [{ k: 'wep.A', scope: 'ranged', n: 1, has: 'TORRENT' }] }, { label: 'Contra PSYKER / battle-shock: +2 Ataques', ops: [{ k: 'wep.A', scope: 'ranged', n: 1, has: 'TORRENT', nFn: (g, u, model, w, tgt) => !!(tgt && (U.unitKeywords(tgt).has('PSYKER') || tgt.battleShocked)) ? 2 : 1 }] }],
   'Pious Enmity': [{ label: 'Ataques cuerpo a cuerpo: repetir impactos de 1', ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1 }] }, { label: 'Contra MONSTER/VEHICLE: repetir impactos y heridas de 1', ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has('MONSTER') || U.unitKeywords(tgt).has('VEHICLE')) } }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has('MONSTER') || U.unitKeywords(tgt).has('VEHICLE')) } }] }],
@@ -94,7 +96,7 @@ function toDef(c, factionKw) {
           (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); }
         await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Críticos con 5+ hasta el final de la fase.`, player); return true;
       }
-      const ALT = ALTS[this.name];   // estratagemas con «Or:» / «If your unit is [entrenched]» (Ceramite Sentinels)
+      const ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find(k => k.toUpperCase() === String(this.name).toUpperCase())];   // estratagemas con «Or:» / «If your unit is [entrenched]» (Ceramite Sentinels)
       if (ALT) {
         const ent = !!(game.isEntrenched && target && game.isEntrenched(target)); const av = ALT.filter(o => !o.entrenched || ent);
         let ch = av[0]; if (av.length > 1) { const r = await game.ask('chooseAbilityOption', player, { unit: target, ability: this.name, options: av.map(o => o.label) }, () => 0); const k = typeof r === 'number' ? r : av.findIndex(o => o.label === r); ch = av[k >= 0 ? k : 0]; }

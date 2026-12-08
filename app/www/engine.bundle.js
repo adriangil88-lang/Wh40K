@@ -22221,6 +22221,11 @@ ${rows.join("\n")}`, player);
       add(/^your unit['’]s \[?melee attacks\]? have \[?lance\]?\.?$/i, () => [{ k: "atk.abil", scope: "melee", abil: "LANCE" }]);
       add(/^your unit['’]s melee attacks that target a \[?psyker\]? unit have \+1 a\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model, w, tgt) => !!(tgt && U.unitKeywords(tgt).has("PSYKER")) }]);
       add(/^if your unit has the \[?cryptek\]? keyword, you can also ignore any or all modifiers to the \[?wound roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", wound: true, cond: { fn: (g, att) => !!(att && U.unitKeywords(att).has("CRYPTEK")) } }]);
+      add(/^if your unit remained stationary this turn, then until the end of the phase, each time a model in your unit makes a ranged attack, a successful unmodified \[?hit roll\]? of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", what: "hit", n: 5, cond: { fn: (g, att, m, tgt, w) => !!(att && g.tf(att).stationary && w && !/melee/i.test(String(w.range || ""))) } }]);
+      add(/^if your unit is below half-strength, until the end of the phase, add 2 to the attacks characteristic of those melee weapons instead\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u) => !!(u && U.strengthState(u).belowHalf) }]);
+      add(/^if one or more friendly \[?tyranids\]? units are within 6["”] of that enemy unit, you can re-roll the wound roll instead\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g, att, m, tgt) => !!(tgt && att && g.units.some((f) => f.owner === att.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("TYRANIDS") && g.unitDist(f, tgt) <= 6 + 1e-9)) } }]);
+      add(/^if the target of that attack is unravelling, re-roll a wound roll of 1 as well\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (g, att, m, tgt) => !!(tgt && tgt.flags && tgt.flags.unravelling) } }]);
+      add(/^secondary effect: if your unit is a \[?vehicle\]? unit, have \+1 to wound rolls\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (g, att) => !!(att && U.unitKeywords(att).has("VEHICLE")) } }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, (m) => [{ k: "unit.killHeal", need: +m[1], cap: +m[2], contract: true }]);
       add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
@@ -56154,6 +56159,8 @@ Change first paragraph to:
         return { kws: k, enemy };
       }
       var ALTS = {
+        "Archeotech Munitions": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "ranged", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }] }],
+        "Grizzled Killers": [{ label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }] }, { label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }] }],
         "Anathema Blademastery": [{ label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }],
         "Purgation Sweep": [{ label: "Ataques [TORRENT]: +1 Ataques", ops: [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT" }] }, { label: "Contra PSYKER / battle-shock: +2 Ataques", ops: [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT", nFn: (g, u, model, w, tgt) => !!(tgt && (U.unitKeywords(tgt).has("PSYKER") || tgt.battleShocked)) ? 2 : 1 }] }],
         "Pious Enmity": [{ label: "Ataques cuerpo a cuerpo: repetir impactos de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1 }] }, { label: "Contra MONSTER/VEHICLE: repetir impactos y heridas de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }, { k: "atk.rr", scope: "melee", what: "wound", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }] }],
@@ -56241,7 +56248,7 @@ Change first paragraph to:
               await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Cr\xEDticos con 5+ hasta el final de la fase.`, player);
               return true;
             }
-            const ALT = ALTS[this.name];
+            const ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find((k) => k.toUpperCase() === String(this.name).toUpperCase())];
             if (ALT) {
               const ent = !!(game.isEntrenched && target && game.isEntrenched(target));
               const av = ALT.filter((o) => !o.entrenched || ent);
