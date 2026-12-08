@@ -1129,3 +1129,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Délve Assault Shift: el patrón de BATTLELINE acepta «[KEYWORDS]» entre corchetes; Deep Strike y BATTLELINE instalados.
 - Heroes of the Uprising: la cabecera «attacks can:» queda como pendiente inocua (las dos viñetas ya están instaladas).
 - Suite en verde. Pendiente: ~83 detachments con frases sin instalar.
+
+## Lote HU — Army of Faith / Freeblade Company
+- Army of Faith: segundo Acto de Fe por fase para cualquier unidad ADEPTA SORORITAS (armyrules.js, junto a Consecrated Ground).
+- Freeblade Company: al inicio de tu fase de Mando cada modelo IMPERIAL KNIGHTS recupera 1 herida perdida (popup).
+- Pendiente (~79): Fires of Purgation, Kroot Hunting Pack, Hunting Warpack, Sekhetar Cohort, Champions of Fenris, etc. Suite en verde.

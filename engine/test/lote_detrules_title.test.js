@@ -30,5 +30,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const r = D.RULES[D.norm('Sacred Champions')]; ok(r.parsed.some(x => x.ops.some(o => o.stat === 'bs')) && !r.pending.length, 'Sacred Champions instalada'); }
   for (const n of ['Servants of Change', 'Phobos Shock Force']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, n + ' instalada'); }
   ok(D.RULES[D.norm('Délve Assault Shift')].parsed.length === 2 && !D.RULES[D.norm('Délve Assault Shift')].pending.length, 'Délve Assault Shift: Deep Strike y BATTLELINE');
+  for (const n of ['Army of Faith', 'Freeblade Company']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, n + ' instalada'); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

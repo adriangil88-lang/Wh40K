@@ -1020,6 +1020,11 @@ COMBINE[norm('Servants of Change')] = ({ covers: /while a friendly \[?mutant\]? 
       effs = g.units.filter(x => x.owner !== p && x.location === 'battlefield').map(e => mkEff(g, p, 'All-Seeing Mutant Hordes', e, [{ k: 'unit.detection', n: 6 }], 'phase'));
       await g.notify(`All-Seeing Mutant Hordes: mientras ${u.name} dispara, las unidades enemigas tienen +6" de alcance de detección.`, p); });
     game.on('afterShooting', async (g, su) => { if (su.owner !== p) return; for (const e of effs) { if (e && e.duration !== 'expired') { e.duration = 'expired'; (e.undo || []).forEach(f => f()); e.undo = []; } } effs = []; }); } });
+COMBINE[norm('Army of Faith')] = ({ covers: /up to two acts of faith per phase/i, install() {} });   // implementado en armyrules.js (Acts of Faith: segundo Acto de Fe por fase)
+COMBINE[norm('Freeblade Company')] = ({ covers: /regains 1 lost wound/i,
+  install(game, p) { game.on('startOfCommand', async (g, who) => { if (who !== p) return; let n = 0;
+    for (const u of g.units.filter(x => x.owner === p && x.location !== 'gone' && kwHas(x, 'IMPERIAL KNIGHTS'))) for (const m of U.alive(u)) if (m.wounds > 0 && m.wounds < m.prof.W) { m.wounds += 1; n++; }
+    if (n) await g.notify(`Freeblade Company: ${n} modelo(s) IMPERIAL KNIGHTS recuperan 1 herida perdida.`, p); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

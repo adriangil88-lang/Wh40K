@@ -42733,6 +42733,22 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Army of Faith")] = { covers: /up to two acts of faith per phase/i, install() {
+      } };
+      COMBINE[norm("Freeblade Company")] = {
+        covers: /regains 1 lost wound/i,
+        install(game, p) {
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            let n = 0;
+            for (const u of g.units.filter((x) => x.owner === p && x.location !== "gone" && kwHas(x, "IMPERIAL KNIGHTS"))) for (const m of U.alive(u)) if (m.wounds > 0 && m.wounds < m.prof.W) {
+              m.wounds += 1;
+              n++;
+            }
+            if (n) await g.notify(`Freeblade Company: ${n} modelo(s) IMPERIAL KNIGHTS recuperan 1 herida perdida.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -45348,7 +45364,7 @@ Change first paragraph to:
               if (!u || u.owner !== p || !factionAb(u, "Acts of Faith")) return null;
               const pf = game.pf(u);
               if (pf.aof) {
-                const near = !pf.aofExtra && U.unitKeywords(u).has("ADEPTA SORORITAS") && (game.units.some((f) => f.owner === p && f.flags && f.flags.consecratedGround && f.location === "battlefield" && U.alive(f).length && game.unitDist(u, f) <= 1 + 1e-9) || game.units.some((f) => f.owner === p && f.flags && f.flags.ebonChaliceFn && U.alive(f).length && f.flags.ebonChaliceFn(u)));
+                const near = !pf.aofExtra && U.unitKeywords(u).has("ADEPTA SORORITAS") && ((game.players[p].detachments || [game.players[p].detachment || ""]).some((dn) => /army of faith/i.test(dn)) || game.units.some((f) => f.owner === p && f.flags && f.flags.consecratedGround && f.location === "battlefield" && U.alive(f).length && game.unitDist(u, f) <= 1 + 1e-9) || game.units.some((f) => f.owner === p && f.flags && f.flags.ebonChaliceFn && U.alive(f).length && f.flags.ebonChaliceFn(u)));
                 if (!near) return null;
                 pf.aofExtra = true;
               }
