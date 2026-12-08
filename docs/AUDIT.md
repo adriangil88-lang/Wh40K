@@ -1537,3 +1537,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Corrección a KU/KZ: `resolveCharge` ya aplicaba modificadores dependientes del objetivo tras elegirlo (chargeBelowHalfBonus, chargeObjBonus, `chargePenalty`), así que no hizo falta reordenar la carga.
 - Automatizadas: Siegecraft (Fellhammer Siege-host; op `unit.chargePenalty`, no acumulativa: se toma la mayor) y Spreading Madness (Cursed Legion; op `unit.chargeFriendEng`, +2 si algún objetivo está enganchado con unidades amigas).
 - Pendientes: Inexorable Advance, Infernal Fusillade, Glut Of Souls, Blind Screen, Electroexorcist Saturation (falta el arma en units_db), extensión Armiger/Bondsman.
+
+## Lote LB
+- Recuento global: 1456 estratagemas con texto; 236 sin ops automáticas (antes 264). Por facción: Space Marines 22, Tyranids 21, Custodes 19, GSC 16, Astra Militarum 14, Necrons 14, Aeldari 14, AdMech 12, T'au 11, Drukhari 11.
+- Infernal Fusillade (Rubricae Phalanx): las armas inferno bolt ya tienen Fuerza 5 en units_db; solo falta añadirles PSYCHIC y el motor solo reconoce PSYCHIC como habilidad de arma (`weapons.has`), no como propiedad concedida al ataque. Requiere que `grantedAbilities` se refleje en las comprobaciones psíquicas; queda manual.
+- Inexorable Advance (ignorar modificadores a Move/Advance + ASSAULT en armas a distancia): pendiente de op para ignorar modificadores de movimiento.
