@@ -21674,7 +21674,14 @@ ${rows.join("\n")}`, player);
               sel.flags.noCover -= 1;
             });
           }
-          if (op.k === "state") {
+          if (op.k === "state" && op.scannedBy) {
+            for (const tg of game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length && x.flags && x.flags.auspexBy && x.flags.auspexBy.unit === u && x.flags.auspexBy.turn === game.turn && !(op.notKw && op.notKw.some((k) => U.unitKeywords(x).has(k))))) {
+              const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (" + op.name + ")", ops: op.ops.map((o) => ({ ...o })), duration: op.dur || "phase", undo: [], text: op.name };
+              (game.activeEffects ||= []).push(child);
+              applyOps(game, child);
+              await game.notify(`${tg.name} est\xE1 ${op.name}.`, p);
+            }
+          } else if (op.k === "state") {
             const tg = op.onSel ? sel : u;
             if (tg && (op.gate !== "bsFailed" || eff.bsFailed)) {
               const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (" + op.name + ")", ops: op.ops.map((o) => ({ ...o })), duration: op.dur || "phase", undo: [], text: op.name };
@@ -21875,6 +21882,12 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, ranged weapons equipped by models in your unit have the sustained hits 1 ability while targeting an enemy unit within (\d+)"\.?$/i, (m) => [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { within: +m[1] } }]);
       add(/^[il]f such a weapon already has that ability, until the end of the phase, each time an attack is made with that weapon, an unmodified hit roll of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", what: "hit", n: 5, scope: "ranged", cond: { within: 12, wAbil: "SUSTAINED" } }]);
       add(/^roll (one|two|three|four|five|six) d6: for each (\d)\+, that enemy unit suffers 1 \[?mortal wound\]? and one model in your unit regains up to (\d) lost wounds?\.?$/i, (m) => [{ k: "rollMW", count: NUMW[m[1].toLowerCase()], need: +m[2], cap: null, alt: null, healPer: +m[3] }]);
+      var isScanned = (g, t) => !!(t && t.flags && (t.flags.auspexScanned || []).includes(g.turn));
+      add(/^if it does, every target of that charge and every target of those attacks must be an auspex scanned unit\.?$/i, () => [{ k: "unit.flag", flag: "scannedOnlyAfterMove", val: true }]);
+      add(/^if that target is auspex scanned, re-roll a wound roll of 1 as well\.?$/i, () => [{ k: "atk.rr", what: "wound", v: 1, scope: "all", cond: { fn: (g, att, mod, tg) => isScanned(g, tg) } }]);
+      add(/^until the end of the phase, weapons equipped by models in your unit have that ability while targeting an auspex scanned unit or if the bearer has the \[?battleline\]? keyword\.?$/i, () => [{ k: "atk.abil", scope: "all", abil: "$SEL", cond: { fn: (g, att, mod, tg) => isScanned(g, tg) || U.unitHas(att, "BATTLELINE") } }]);
+      add(/^when an enemy unit is auspex scanned as a result of those attacks this turn, until the start of your next turn, it is suppressed\.?$/i, () => [{ k: "state", name: "suppressed (\u22121 a impactar)", dur: "nextCommand", scannedBy: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
+      add(/^when an enemy unit is auspex scanned as a result of those attacks this turn, if that enemy unit does not have the \[?monster\]? or \[?vehicle\]? keywords, until the start of your next turn, it is pinned\.?$/i, () => [{ k: "state", name: 'pinned (\u22122" M, \u22122 a la carga)', dur: "nextCommand", scannedBy: true, notKw: ["MONSTER", "VEHICLE"], ops: [{ k: "unit.moveBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }] }]);
       add(/^until the start of your next (?:turn|command phase), that enemy unit is suppressed\.?$/i, () => [{ k: "state", name: "suppressed (\u22121 a impactar)", dur: "nextCommand", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
       add(/^until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the hit roll\.?$/i, () => [{ k: "state", name: "\u22121 a impactar", dur: "phase", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
       add(/^until the end of the phase, each time one of your \[?([A-Z][A-Z ]+?)\]? models makes an attack that targets that enemy unit, add 1 to the hit roll\.?$/i, (m) => [{ k: "state", name: "objetivo marcado", dur: "phase", onSel: true, ops: [{ k: "def.atk", byKw: m[1].toUpperCase(), mod: { stat: "to hit", n: 1 } }] }]);
@@ -42755,7 +42768,12 @@ Change first paragraph to:
       RULES[norm("Bastion Task Force")] = { install(game, p) {
         const isBL = (u) => kwHas(u, "ADEPTUS ASTARTES") && kwHas(u, "BATTLELINE");
         game.on("startOfBattle", async (g) => {
-          for (const u of g.units.filter((x) => x.owner === p && isBL(x))) mkEff(g, p, "Interlocking Tactics", u, [{ k: "unit.elig", do: "shoot", after: "advanced" }, { k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }], "battle");
+          for (const u of g.units.filter((x) => x.owner === p && isBL(x))) mkEff(g, p, "Interlocking Tactics", u, [{ k: "unit.elig", do: "shoot", after: "advanced" }, { k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }, { k: "unit.flag", flag: "actionAfterMove", val: true }], "battle");
+        });
+        (game.targetBans ||= []).push((u, t, kind) => {
+          if (!u.flags.scannedOnlyAfterMove) return false;
+          const f = game.tf(u);
+          return (f.advanced || f.fellBack) && !(t.flags.auspexScanned || []).includes(game.turn);
         });
         const scan = async (g, u) => {
           if (u.owner !== p || !isBL(u) || !u.flags.hitUnits) return;
@@ -42766,6 +42784,7 @@ Change first paragraph to:
           await g.notify(`Interlocking Tactics: ${tg.name} queda auspex scanned hasta el final del turno (tus modelos ADEPTUS ASTARTES repiten las tiradas de impactar de 1 contra ella).`, p);
           mkEff(g, p, "Interlocking Tactics (auspex scanned)", tg, [{ k: "def.atk", byKw: "ADEPTUS ASTARTES", rr: { what: "hit", v: "ones" } }], "turn");
           (tg.flags.auspexScanned ||= []).push(g.turn);
+          tg.flags.auspexBy = { unit: u, turn: g.turn };
         };
         game.on("unitAttacksDone", scan);
       } };

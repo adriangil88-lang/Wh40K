@@ -1056,3 +1056,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Implementado: entrada en detachments_raw.json + RULES['bastion task force'] en detrules.js (elig + estado auspex scanned vía `u.flags.hitUnits` y `unitAttacksDone`; el jugador elige la unidad si hay varias). Test: lote_bastion.test.js.
 - Pendiente: «start to perform an Action tras Advance/Fall Back» (sin restricción modelada en startAction → ya permitido), Enhancements (Hero of the Chapter 20 pts, Bombast Omnivox 15 pts, Castellum Omnivox 20 pts: solo nombres/puntos, sin texto literal) y estratagemas dependientes de auspex scanned (Shock Bombardment, Guided Disruption, Light Of Vengeance, Heresy Undone, Codex Discipline).
 - Siguen sin datos los otros 27 detachments de Lote HE.
+
+## Lote HG — Bastion Task Force: estratagemas dependientes de «auspex scanned»
+- Shock Bombardment (suppressed −1 impactar) y Guided Disruption (pinned: −2 M, −2 cargas; excluye MONSTER/VEHICLE) se aplican a las unidades escaneadas ESTE turno por la unidad objetivo (`flags.auspexBy`); op `state` con `scannedBy`.
+- Light Of Vengeance (habilidad elegida si el objetivo está escaneado o el portador es BATTLELINE) y Codex Discipline (repetir herir 1 si el objetivo está escaneado) con `cond.fn`; Heresy Undone: tras Advance/Fall Back todos los objetivos de disparo y carga deben estar escaneados (`targetBans`).
+- CORRECCIÓN al Lote HF: las Acciones tras Advance/Fall Back NO estaban permitidas (phase_misc.js exige `actionAfterAdvance/actionAfterMove`); Interlocking Tactics ahora concede `actionAfterMove`.
+- Angels Defiant ya estaba parseada. Tests ampliados en lote_bastion.test.js. Pendiente: Enhancements de Bastion (sin texto literal) y los otros 27 detachments sin datos.
