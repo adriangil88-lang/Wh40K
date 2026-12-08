@@ -1117,3 +1117,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote HR — Sacred Champions
 - Corrección a Lote HQ: el motor ya tenía `atk.mod` con stat `bs`/`ws` (mejora la característica de habilidad, tope 2+). Sacred Champions («+1 BS y WS» CELESTIAN) instalada con ese op, solo para armas con BS/WS numérico (no N/A ni auto-impacto).
 - Pendiente: Phobos Shock Force, Brethren/Gladius (doctrina adicional), Délve Assault Shift, Servants of Change y el resto (~92). Suite en verde.
+
+## Lote HS — Doctrinas adicionales por batalla
+- armyrules.js (Combat Doctrines): contador `usedN` en lugar de un Set; usos extra: Gladius Task Force (una doctrina a elegir, una vez más), Assault/Devastator/Tactical Brethren (la suya), Blade of Ultramar (cada una, si el ejército incluye a MARNEUS CALGAR).
+- La pendiente se marca cubierta con COMBINE (covers «additional time per battle»).
+- Test: lote_doctrine_extra. Pendiente: Phobos Shock Force, Délve Assault Shift, Servants of Change y el resto (~86). Suite en verde.

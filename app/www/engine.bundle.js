@@ -42695,6 +42695,8 @@ Change first paragraph to:
           });
         }
       };
+      for (const n of ["Gladius Task Force", "Assault Brethren", "Devastator Brethren", "Tactical Brethren", "Blade of Ultramar"]) COMBINE[norm(n)] = { covers: /additional time per battle/i, install() {
+      } };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -46756,12 +46758,37 @@ Change first paragraph to:
               }
               await g.notify(`Oath of Moment: ${t.name} es tu objetivo de Oath of Moment hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
             });
+            const usedN = /* @__PURE__ */ new Map();
+            let anyExtra = null;
+            const extraSpecific = (d) => {
+              const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
+              let n = 0;
+              if (dn.includes(d + " brethren")) n++;
+              if (dn.includes("blade of ultramar") && game.units.some((x) => x.owner === p && /MARNEUS CALGAR/i.test(x.name || ""))) n++;
+              return n;
+            };
+            const extraAny = () => {
+              if (anyExtra == null) {
+                const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
+                anyExtra = dn.includes("gladius task force") ? 1 : 0;
+              }
+              return anyExtra;
+            };
+            const allowed = (d) => {
+              const n = usedN.get(d) || 0;
+              return n < 1 + extraSpecific(d) || n < 2 + extraSpecific(d) && extraAny() > 0 && n >= 1 + extraSpecific(d);
+            };
             game.on("startOfCommand", async (g, who) => {
               if (who !== p) return;
-              const opts = Object.keys(DOC).filter((d) => !used.has(d));
+              const opts = Object.keys(DOC).filter(allowed);
               if (!opts.length || !holders().length) return;
               const c = await game.ask("selectDoctrine", p, { options: opts.concat(["(ninguna)"]), reason: "Combat Doctrines" }, () => opts[0]);
               if (!opts.includes(c)) return;
+              {
+                const n = usedN.get(c) || 0;
+                if (n >= 1 + extraSpecific(c)) anyExtra = 0;
+                usedN.set(c, n + 1);
+              }
               used.add(c);
               for (const u of holders()) {
                 const prev = (game.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Combat Doctrines");

@@ -1006,6 +1006,7 @@ COMBINE[norm('Kult of Speed')] = ({ covers: /advance\]? \/ \[?fall-back|eligible
   },
 });
 // ---- Bridgehead Strike: unidad MILITARUM TEMPESTUS puesta en juego este turno ----
+for (const n of ['Gladius Task Force', 'Assault Brethren', 'Devastator Brethren', 'Tactical Brethren', 'Blade of Ultramar']) COMBINE[norm(n)] = ({ covers: /additional time per battle/i, install() {} });   // implementado en armyrules.js (Combat Doctrines: usedN / extraSpecific / extraAny)
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
