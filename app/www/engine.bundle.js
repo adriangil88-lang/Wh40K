@@ -40469,6 +40469,21 @@ Change first paragraph to:
           ],
           wahapedia_name: "Crusher Stampede",
           name: "Crusher Stampede"
+        },
+        {
+          file: "wahapedia 11e literal (WebSearch, dic-2026: p\xE1ginas Stalker / Imperial Space Marine)",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Bastion Task Force",
+          rule: "Interlocking Tactics\n\nEmploying the full breadth of combined arms tactics taught by the Codex Astartes, mainstay squads hit and fade, blunting enemy attacks while acquiring auspex data to guide the targeting of their more heavily armed comrades.\n\nADEPTUS ASTARTES BATTLELINE units from your army:\n\u2022 Are eligible to shoot and declare a charge in a turn in which they Advanced or Fell Back.\n\u2022 Are eligible to start to perform an Action in a turn in which they Advanced or Fell Back.\n\nEach time an ADEPTUS ASTARTES BATTLELINE unit from your army is selected to attack, after resolving those attacks, select one enemy unit hit by one or more of those attacks. Until the end of the turn, that enemy unit is auspex scanned. Each time an ADEPTUS ASTARTES model from your army makes an attack that targets an auspex scanned unit, re-roll a Hit roll of 1.",
+          errata: null,
+          enh_raw: "",
+          parsed: true,
+          enhancements: [],
+          dp: 2,
+          fd: [
+            "Take and Hold"
+          ],
+          stratagems: []
         }
       ];
     }
@@ -42737,6 +42752,23 @@ Change first paragraph to:
         }
       };
       var MERGE_NAMES = ["Invasion Fleet", "Flyboyz", "Hearthfyre Arsenal", "Biosanctic Broodsurge", "Kabalite Agonysts", "Lions of the Emperor", "Dominus Foebreakers", "Hallowed Conclave", "Taktikal Brigade", "Eldritch Raiders", "Path of the Outcast", "Brotherhood Strike", "Montka", "Kauyon", "Eradication Cohort", "Covenite Coterie", "Argent Assault", "Awakened Dynasty", "Cryptek Conclave", "Grizzled Company", "Throne Bonded Outriders", "Warhost", "Talons of the Emperor", "Crusher Stampede", "Final Day", "Brandfast Oathband", "Corsair Coterie", "Unending Swarm", "Guardian Battlehost", "Host of Ascension", "Hammer of the Emperor", "Sanctic Spearhead", "Hearthband", "Fateful Performance", "Runt Swarm", "Hand of the Dynasty", "Lords of the Forge", "Cursed Legion", "Advanced Acquisition Cadre", "Dread Mob"];
+      RULES[norm("Bastion Task Force")] = { install(game, p) {
+        const isBL = (u) => kwHas(u, "ADEPTUS ASTARTES") && kwHas(u, "BATTLELINE");
+        game.on("startOfBattle", async (g) => {
+          for (const u of g.units.filter((x) => x.owner === p && isBL(x))) mkEff(g, p, "Interlocking Tactics", u, [{ k: "unit.elig", do: "shoot", after: "advanced" }, { k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }], "battle");
+        });
+        const scan = async (g, u) => {
+          if (u.owner !== p || !isBL(u) || !u.flags.hitUnits) return;
+          const hit = [...u.flags.hitUnits].filter((t2) => t2.owner !== p && t2.location === "battlefield" && U.alive(t2).length);
+          if (!hit.length) return;
+          const t = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", p, { units: hit }, () => hit[0]);
+          const tg = hit.includes(t) ? t : hit[0];
+          await g.notify(`Interlocking Tactics: ${tg.name} queda auspex scanned hasta el final del turno (tus modelos ADEPTUS ASTARTES repiten las tiradas de impactar de 1 contra ella).`, p);
+          mkEff(g, p, "Interlocking Tactics (auspex scanned)", tg, [{ k: "def.atk", byKw: "ADEPTUS ASTARTES", rr: { what: "hit", v: "ones" } }], "turn");
+          (tg.flags.auspexScanned ||= []).push(g.turn);
+        };
+        game.on("unitAttacksDone", scan);
+      } };
       var BESPOKE = {};
       for (const n of MERGE_NAMES) {
         const k = norm(n);

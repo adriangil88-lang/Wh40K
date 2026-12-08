@@ -1050,3 +1050,9 @@ Space Marines: Saga of the Hunter, Firestorm Assault Force, Vindication Task For
 Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo Malleus Daemon Hunters. T’au: Kroot Raiding Party, Starfire Cadre. Leagues of Votann: Needgaârd Oathband.
 - Lectura de la página wahapedia.ru/wh40k11ed/factions/space-marines/ (632 k caracteres, offsets 0–632 k): no contiene la sección «Bastion Task Force»; las páginas de datasheet solo muestran nombres/puntos de Enhancements y el apartado FAQ con la parte «auspex scanned» de Interlocking Tactics.
 - Siguiente intento: localizar la página «Faction Pack» de Wahapedia (11e v1.2) con el texto literal de estos detachments; hasta tenerlo no se instala nada por reseñas de terceros.
+
+## Lote HF — Bastion Task Force · Interlocking Tactics instalado
+- Texto literal completo (Wahapedia 11e, FAQ de datasheets Stalker/Imperial Space Marine): BATTLELINE ADEPTUS ASTARTES elegibles para disparar y declarar carga tras Advance/Fall Back; elegibles para iniciar Action tras Advance/Fall Back; tras atacar se elige una unidad enemiga impactada → «auspex scanned» hasta fin de turno; repetir impactos de 1 contra ella.
+- Implementado: entrada en detachments_raw.json + RULES['bastion task force'] en detrules.js (elig + estado auspex scanned vía `u.flags.hitUnits` y `unitAttacksDone`; el jugador elige la unidad si hay varias). Test: lote_bastion.test.js.
+- Pendiente: «start to perform an Action tras Advance/Fall Back» (sin restricción modelada en startAction → ya permitido), Enhancements (Hero of the Chapter 20 pts, Bombast Omnivox 15 pts, Castellum Omnivox 20 pts: solo nombres/puntos, sin texto literal) y estratagemas dependientes de auspex scanned (Shock Bombardment, Guided Disruption, Light Of Vengeance, Heresy Undone, Codex Discipline).
+- Siguen sin datos los otros 27 detachments de Lote HE.

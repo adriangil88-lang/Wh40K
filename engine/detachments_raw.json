@@ -17846,5 +17846,20 @@
   ],
   "wahapedia_name": "Crusher Stampede",
   "name": "Crusher Stampede"
+ },
+ {
+  "file": "wahapedia 11e literal (WebSearch, dic-2026: páginas Stalker / Imperial Space Marine)",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Bastion Task Force",
+  "rule": "Interlocking Tactics\n\nEmploying the full breadth of combined arms tactics taught by the Codex Astartes, mainstay squads hit and fade, blunting enemy attacks while acquiring auspex data to guide the targeting of their more heavily armed comrades.\n\nADEPTUS ASTARTES BATTLELINE units from your army:\n• Are eligible to shoot and declare a charge in a turn in which they Advanced or Fell Back.\n• Are eligible to start to perform an Action in a turn in which they Advanced or Fell Back.\n\nEach time an ADEPTUS ASTARTES BATTLELINE unit from your army is selected to attack, after resolving those attacks, select one enemy unit hit by one or more of those attacks. Until the end of the turn, that enemy unit is auspex scanned. Each time an ADEPTUS ASTARTES model from your army makes an attack that targets an auspex scanned unit, re-roll a Hit roll of 1.",
+  "errata": null,
+  "enh_raw": "",
+  "parsed": true,
+  "enhancements": [],
+  "dp": 2,
+  "fd": [
+   "Take and Hold"
+  ],
+  "stratagems": []
  }
 ]
