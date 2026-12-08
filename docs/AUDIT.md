@@ -1874,3 +1874,11 @@ Unbound Arrogance (nueva ventana `unit.ownKill`; API `players[p].pledgeApi` de C
 - Brute Force (heridas mortales D6 2-4=1, 5+=2 a unidades a 3" visibles y totalmente al otro lado) y Responsive Volley (crítico 5+ contra unidades totalmente al otro lado) exactos.
 - Combat Embarkation ya estaba implementado (re-selección de objetivos de carga) — verificado.
 - Suite: fails=0.
+
+## Lote NM — Puntos Titanicus + fuentes de detachments Codex-only
+- Titanicus (MFM v1.6, mfm.warhammer-community.com «Titan Legions» y «Chaos Titan Legions»): Reaver 2200, Warbringer Nemesis 2600, Warhound 1100, Warlord 3500 (+ variantes Traitoris) instalados en units_db.json y units_db_11e.json.
+- Taloned Pincer y Martial Philosopher: texto literal (Wahapedia 11e, versión 1.1, ya con 8" por errata):
+  · TALONED PINCER (1CP, Talons Of The Emperor – Battle Tactic): WHEN Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move. TARGET Up to two ADEPTUS CUSTODES units from your army that are within 8" of that enemy unit. EFFECT Your units can make a Normal move of up to 6". RESTRICTIONS You cannot select units that are within Engagement Range of one or more enemy units. You can only select two units if one (and only one) of them is an ANATHEMA PSYKANA unit and both are within 6" of each other.
+  · MARTIAL PHILOSOPHER (30 pts, Auric Champions): ADEPTUS CUSTODES model only. The bearer’s unit is eligible to shoot and/or declare a charge in a turn in which it Fell Back. Once per battle, in your opponent's Movement phase, when an enemy unit ends a Normal, Advance or Fall Back move within 8" of the bearer, if the bearer’s unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6".
+- Textos de reglas de destacamento Codex-only (New Recruit/BSData, tercera fuente): docs/sources/detachments_sm_newrecruit.md (Saga of the Hunter, Company of Hunters, 1st Company TF, Unforgiven TF, Liberator Assault Group, Firestorm Assault Force, Saga of the Beastslayer, Gauntlet TF). Faltan por localizar: resto de los 27 de Lote HE.
+- Faction Pack Space Marines 30-09/14-10 (PDF): no indexado por los buscadores; el índice de assets.warhammer-community.com solo devuelve los de otras facciones (CSM, AdMech, AM, WE, Votann…).
