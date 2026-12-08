@@ -1291,12 +1291,14 @@ COMBINE[norm('Slaanesh’s Chosen')] = slaChosen; COMBINE[norm("Slaanesh's Chose
 COMBINE[norm('Infernal Lance')] = ({ covers: /malefic surge|^each one that does must first take a leadership|^then, until the start of your next command phase, that unit is empowered|^while a unit is empowered|^once that unit has used|^unholy hunger|^when a model in this unit makes a normal, advance or fall back move, until the end of the phase, add 3|^diabolic power|^when this unit is selected to shoot or fight, select either|^until the end of the phase, weapons equipped by models in this unit have the selected|^unnatural fortitude|^when this unit is selected as the target of an attack, select one of the following|^models in this unit have a 5\+ invulnerable|^models in this unit have the feel no pain 6\+|^designer.s note|^we recommend placing a token|^errata|^show infernal lance|^change unnatural fortitude/i,
   install(game, p) { const kn = u => u.owner === p && kwHas(u, 'CHAOS KNIGHTS'); const A2 = require('./attack');
     // Malefic Surge: en tu fase de mando, test de Liderazgo; si falla D3 heridas mortales; luego queda Empowered hasta tu siguiente fase de mando
+    const surge = async (g, u) => { const r = U.leadershipRoll(u, g.dice); await g.notify(`Malefic Surge: ${u.name} — test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
+      if (!r.success) { const n = g.dice.expr('D3'); await g.notify(`${u.name} sufre ${n} heridas mortales.`, p); await A2.mortalWoundsA(g.ctx(), u, n); await g.flushDestroyed(); if (!U.alive(u).length) return false; }
+      u.flags.empowered = true; await g.notify(`${u.name} queda Empowered hasta tu siguiente fase de mando.`, p); return true; };
+    game.players[p].malefic = { surge };   // Profane Symbiosis
     game.on('startOfCommand', async (g, who) => { if (who !== p) return; for (const u of g.units.filter(kn)) u.flags.empowered = false;
       for (const u of g.units.filter(x => kn(x) && x.location === 'battlefield' && U.alive(x).length)) {
         const yes = await g.ask('useUnitAbility', p, { unit: u, ability: 'Malefic Surge', text: 'Test de Liderazgo (si falla, D3 heridas mortales); después la unidad queda Empowered y puede usar una habilidad de Malefic Surge' }, () => false); if (!yes) continue;
-        const r = U.leadershipRoll(u, g.dice); await g.notify(`Malefic Surge: ${u.name} — test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
-        if (!r.success) { const n = g.dice.expr('D3'); await g.notify(`${u.name} sufre ${n} heridas mortales.`, p); await A2.mortalWoundsA(g.ctx(), u, n); await g.flushDestroyed(); if (!U.alive(u).length) continue; }
-        u.flags.empowered = true; await g.notify(`${u.name} queda Empowered hasta tu siguiente fase de mando.`, p); } });
+        await surge(g, u); } });
     const spend = async (g, u, label, text) => { if (!u.flags.empowered) return false; const yes = await g.ask('useUnitAbility', p, { unit: u, ability: label, text }, () => true); if (!yes) return false; u.flags.empowered = false; return true; };
     game.on('unitSelectedToMove', async (g, u, type) => { if (!kn(u) || !['normal', 'advance', 'fallback'].includes(type)) return;
       if (await spend(g, u, 'Unholy Hunger', '+3" al Movimiento de sus modelos hasta el final de la fase')) { mkEff(g, p, 'Unholy Hunger', u, [{ k: 'unit.moveBonus', n: 3 }], 'phase'); await g.notify(`Unholy Hunger: ${u.name} suma 3" a su Movimiento hasta el final de la fase.`, p); } });

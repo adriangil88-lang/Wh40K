@@ -22,6 +22,12 @@ const add = (re, f) => P.push([re, f]);
 const sc = w => /ranged/i.test(w) ? 'ranged' : /melee/i.test(w) ? 'melee' : 'all';
 // --- habilidades concedidas a armas ---
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1] || ''), abil: m[2].toUpperCase() }]);
+add(/^select one of those objective markers\.?$/i, () => [{ k: 'obj.pickUnit' }]);   // Claimed For The Dark Gods (solo objetivos bajo tu control al alcance de la unidad)
+add(/^your unit makes a malefic surge\.?$/i, () => [{ k: 'ps.run' }]);   // Profane Symbiosis
+add(/^that objective marker remains under your control, with a level of control of 5 \(unless it would otherwise be higher\), until your opponent['’]s level of control over that objective marker is greater than yours at the end of a phase\.?$/i, () => [{ k: 'cfdg.arm' }]);   // Claimed For The Dark Gods
+add(/^before resolving your unit['’]s deadly demise ability, it can either shoot or fight\.?$/i, () => [{ k: 'ar.run' }]);   // Animalistic Rage
+add(/^when doing so, it must target only the enemy unit that just destroyed it, and can only do so if that enemy unit is an eligible target\.?$/i, () => []);
+add(/^after it has done so and after any \[?consolidation moves\]? have been made, resolve your unit['’]s deadly demise ability as normal\.?$/i, () => []);
 add(/^select the imbued manifestation, psychic maelstrom or wrath of the immaterium ability\.?$/i, () => [{ k: 'ego.run' }]);   // Egotistical Power
 add(/^until the start of your next command phase, that ability applies to your unit instead of any other kindred sorcery ability, even if you have already selected that ability this battle\.?$/i, () => []);
 add(/^if it is a \[?rubric marines\]? unit, until the end of the phase, it has the deep strike ability\.?$/i, () => [{ k: 'tv.rubric' }]);   // Through The Veil
@@ -1794,6 +1800,16 @@ async function applyAsync(game, eff) {
           if (!ok) { g.units.splice(g.units.indexOf(nu), 1); await g.notify(`${r.name}: no hay hueco válido para el Tzeentch Chaos Spawn.`, r.owner); continue; }
           nu.location = 'battlefield'; await g.notify(`${r.name}: se añade ${nu.name} (1 modelo) a tu ejército lo más cerca posible de donde fue destruido el modelo.`, r.owner); } }); }
       await game.notify(`${eff.stratagem}: al final de la fase se añadirá un Tzeentch Chaos Spawn donde fue destruido ${m.name || 'el modelo'}.`, p); continue; }
+    if (op.k === 'ps.run') { const mf = game.players[p].malefic; if (!mf) { await game.notify(`${eff.stratagem}: tu ejército no usa Malefic Surge.`, p); continue; } await mf.surge(game, u); continue; }
+    if (op.k === 'cfdg.arm') { const o = eff.selObj; if (!o) continue; o.locBoost = { owner: p, n: 5 }; await game.notify(`${eff.stratagem}: ese objetivo permanece bajo tu control con Level of Control 5 (salvo que sea mayor) hasta que el rival te supere al final de una fase.`, p); continue; }
+    if (op.k === 'ar.run') { const en = eff.ctx && eff.ctx.attacker; if (!en || !U.alive(en).length || en.location !== 'battlefield') { await game.notify(`${eff.stratagem}: la unidad enemiga ya no está en el campo.`, p); continue; }
+      const ms = u.models.filter(m => m.destroyed && m.pendingRemoval); ms.forEach(m => { m.destroyed = false; });
+      try { const opts = []; if (game.shootingTypes(u).length) opts.push('Disparar'); if (game.engagedWith(u).includes(en)) opts.push('Luchar'); if (!opts.length) { await game.notify(`${eff.stratagem}: ${u.name} no puede disparar ni luchar contra ${en.name}.`, p); continue; }
+        const r = opts.length === 1 ? 0 : await game.ask('chooseAbilityOption', p, { ability: eff.stratagem, options: opts }, () => 0); const ix = typeof r === 'number' ? r : Math.max(0, opts.indexOf(r));
+        if (opts[ix] === 'Disparar') await runShootNow(game, { unit: u, player: p, onlyTarget: en, name: eff.stratagem });
+        else { u.flags.fightOnly = en; try { await game.fightUnit(u, p); } finally { delete u.flags.fightOnly; } if (U.alive(u).length && await game.ask('consolidate?', p, { unit: u }, () => false)) await game.consolidate(u, p); }
+      } finally { ms.forEach(m => { m.destroyed = true; }); }
+      await game.notify(`${eff.stratagem}: ahora se resuelve el Deadly Demise de ${u.name}.`, p); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }

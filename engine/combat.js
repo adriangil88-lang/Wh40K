@@ -225,6 +225,7 @@ P.shoot = async function (u, kind, opts = {}) {
     if (sel.length) m.shot = this.phaseKey();
     for (const w of sel) selected.push({ model: m, weapon: w });
   }
+  { const oe = u.flags.onlyEnemy; if (oe && oe.key === this.round + ':' + this.turn + ':' + this.phase && !opts.onlyTarget && U.alive(oe.unit).length && selected.some(s => !this.targetError(u, s.model, s.weapon, oe.unit, { kind }))) opts = Object.assign({}, opts, { onlyTarget: oe.unit }); }   // Hungry For Combat / Merciless Fusillade: si ese enemigo es objetivo elegible, solo puede seleccionarse ese
   // 04.02 seleccionar objetivos
   let singleTarget = true; const used = new Set();
   for (const s of selected) {

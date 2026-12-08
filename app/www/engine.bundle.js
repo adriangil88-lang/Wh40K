@@ -267586,6 +267586,12 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^select one of those objective markers\.?$/i, () => [{ k: "obj.pickUnit" }]);
+      add(/^your unit makes a malefic surge\.?$/i, () => [{ k: "ps.run" }]);
+      add(/^that objective marker remains under your control, with a level of control of 5 \(unless it would otherwise be higher\), until your opponent['’]s level of control over that objective marker is greater than yours at the end of a phase\.?$/i, () => [{ k: "cfdg.arm" }]);
+      add(/^before resolving your unit['’]s deadly demise ability, it can either shoot or fight\.?$/i, () => [{ k: "ar.run" }]);
+      add(/^when doing so, it must target only the enemy unit that just destroyed it, and can only do so if that enemy unit is an eligible target\.?$/i, () => []);
+      add(/^after it has done so and after any \[?consolidation moves\]? have been made, resolve your unit['’]s deadly demise ability as normal\.?$/i, () => []);
       add(/^select the imbued manifestation, psychic maelstrom or wrath of the immaterium ability\.?$/i, () => [{ k: "ego.run" }]);
       add(/^until the start of your next command phase, that ability applies to your unit instead of any other kindred sorcery ability, even if you have already selected that ability this battle\.?$/i, () => []);
       add(/^if it is a \[?rubric marines\]? unit, until the end of the phase, it has the deep strike ability\.?$/i, () => [{ k: "tv.rubric" }]);
@@ -271647,6 +271653,60 @@ ${rows.join("\n")}`, player);
               });
             }
             await game.notify(`${eff.stratagem}: al final de la fase se a\xF1adir\xE1 un Tzeentch Chaos Spawn donde fue destruido ${m.name || "el modelo"}.`, p);
+            continue;
+          }
+          if (op.k === "ps.run") {
+            const mf = game.players[p].malefic;
+            if (!mf) {
+              await game.notify(`${eff.stratagem}: tu ej\xE9rcito no usa Malefic Surge.`, p);
+              continue;
+            }
+            await mf.surge(game, u);
+            continue;
+          }
+          if (op.k === "cfdg.arm") {
+            const o = eff.selObj;
+            if (!o) continue;
+            o.locBoost = { owner: p, n: 5 };
+            await game.notify(`${eff.stratagem}: ese objetivo permanece bajo tu control con Level of Control 5 (salvo que sea mayor) hasta que el rival te supere al final de una fase.`, p);
+            continue;
+          }
+          if (op.k === "ar.run") {
+            const en = eff.ctx && eff.ctx.attacker;
+            if (!en || !U.alive(en).length || en.location !== "battlefield") {
+              await game.notify(`${eff.stratagem}: la unidad enemiga ya no est\xE1 en el campo.`, p);
+              continue;
+            }
+            const ms = u.models.filter((m) => m.destroyed && m.pendingRemoval);
+            ms.forEach((m) => {
+              m.destroyed = false;
+            });
+            try {
+              const opts = [];
+              if (game.shootingTypes(u).length) opts.push("Disparar");
+              if (game.engagedWith(u).includes(en)) opts.push("Luchar");
+              if (!opts.length) {
+                await game.notify(`${eff.stratagem}: ${u.name} no puede disparar ni luchar contra ${en.name}.`, p);
+                continue;
+              }
+              const r = opts.length === 1 ? 0 : await game.ask("chooseAbilityOption", p, { ability: eff.stratagem, options: opts }, () => 0);
+              const ix = typeof r === "number" ? r : Math.max(0, opts.indexOf(r));
+              if (opts[ix] === "Disparar") await runShootNow(game, { unit: u, player: p, onlyTarget: en, name: eff.stratagem });
+              else {
+                u.flags.fightOnly = en;
+                try {
+                  await game.fightUnit(u, p);
+                } finally {
+                  delete u.flags.fightOnly;
+                }
+                if (U.alive(u).length && await game.ask("consolidate?", p, { unit: u }, () => false)) await game.consolidate(u, p);
+              }
+            } finally {
+              ms.forEach((m) => {
+                m.destroyed = true;
+              });
+            }
+            await game.notify(`${eff.stratagem}: ahora se resuelve el Deadly Demise de ${u.name}.`, p);
             continue;
           }
           if (op.k === "bastion.select") {
@@ -297931,23 +297991,28 @@ Change first paragraph to:
         install(game, p) {
           const kn = (u) => u.owner === p && kwHas(u, "CHAOS KNIGHTS");
           const A2 = require_attack();
+          const surge = async (g, u) => {
+            const r = U.leadershipRoll(u, g.dice);
+            await g.notify(`Malefic Surge: ${u.name} \u2014 test de Liderazgo ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
+            if (!r.success) {
+              const n = g.dice.expr("D3");
+              await g.notify(`${u.name} sufre ${n} heridas mortales.`, p);
+              await A2.mortalWoundsA(g.ctx(), u, n);
+              await g.flushDestroyed();
+              if (!U.alive(u).length) return false;
+            }
+            u.flags.empowered = true;
+            await g.notify(`${u.name} queda Empowered hasta tu siguiente fase de mando.`, p);
+            return true;
+          };
+          game.players[p].malefic = { surge };
           game.on("startOfCommand", async (g, who) => {
             if (who !== p) return;
             for (const u of g.units.filter(kn)) u.flags.empowered = false;
             for (const u of g.units.filter((x) => kn(x) && x.location === "battlefield" && U.alive(x).length)) {
               const yes = await g.ask("useUnitAbility", p, { unit: u, ability: "Malefic Surge", text: "Test de Liderazgo (si falla, D3 heridas mortales); despu\xE9s la unidad queda Empowered y puede usar una habilidad de Malefic Surge" }, () => false);
               if (!yes) continue;
-              const r = U.leadershipRoll(u, g.dice);
-              await g.notify(`Malefic Surge: ${u.name} \u2014 test de Liderazgo ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
-              if (!r.success) {
-                const n = g.dice.expr("D3");
-                await g.notify(`${u.name} sufre ${n} heridas mortales.`, p);
-                await A2.mortalWoundsA(g.ctx(), u, n);
-                await g.flushDestroyed();
-                if (!U.alive(u).length) continue;
-              }
-              u.flags.empowered = true;
-              await g.notify(`${u.name} queda Empowered hasta tu siguiente fase de mando.`, p);
+              await surge(g, u);
             }
           });
           const spend = async (g, u, label, text) => {
@@ -303455,6 +303520,10 @@ Change first paragraph to:
           if (sel.length) m.shot = this.phaseKey();
           for (const w of sel) selected.push({ model: m, weapon: w });
         }
+        {
+          const oe = u.flags.onlyEnemy;
+          if (oe && oe.key === this.round + ":" + this.turn + ":" + this.phase && !opts.onlyTarget && U.alive(oe.unit).length && selected.some((s) => !this.targetError(u, s.model, s.weapon, oe.unit, { kind }))) opts = Object.assign({}, opts, { onlyTarget: oe.unit });
+        }
         let singleTarget = true;
         const used = /* @__PURE__ */ new Set();
         for (const s of selected) {
@@ -308472,6 +308541,7 @@ Change first paragraph to:
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
         if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
+        if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
@@ -308729,6 +308799,12 @@ Change first paragraph to:
                 }
                 if (NMo === "INFERNAL FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("PSYKER") && !game.tf(x).shot && !game.tf(x).shootSelected);
                 if (NMo === "MALEVOLENT ANIMUS") return pool.filter((x) => U.unitKeywords(x).has("VEHICLE") && game.units.some((y) => y !== x && y.owner === player && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has("THOUSAND SONS") && U.unitKeywords(y).has("PSYKER") && game.unitDist(x, y) <= 6 + 1e-9));
+                if (NMo === "ANIMALISTIC RAGE") {
+                  const cu = ctx.unit;
+                  return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has("WAR DOG") && ctx.attacker && ["shooting", "fight"].includes(game.phase) && (game.phase === "fight" || game.active !== player) && !game.tf(cu).shot && !game.tf(cu).fought && !game.tf(cu).shootSelected ? [cu] : [];
+                }
+                if (NMo === "PROFANE SYMBIOSIS") return pool.filter((x) => !x.flags.empowered);
+                if (NMo === "MERCILESS FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("TITANIC") && !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected);
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];
@@ -309197,6 +309273,46 @@ Change first paragraph to:
               }
               await game.trigger("unitMoved", dogs[0]);
               await game.notify(`A Long Leash: ${dogs.map((d) => d.name).join(" y ")} se tratan como dentro del alcance de las Aura de ${target.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, player);
+              return true;
+            }
+            if (["FLUSH THE QUARRY", "MERCILESS FUSILLADE"].includes(String(this.name).toUpperCase())) {
+              const isF = String(this.name).toUpperCase() === "FLUSH THE QUARRY", maxD = isF ? 3 : 2, key = game.round + ":" + game.turn + ":" + game.phase;
+              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("WAR DOG") && (isF ? game.unitDist(x, target) <= 6 + 1e-9 : !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected));
+              const dogs = [];
+              for (let i = 0; i < maxD && cand.length; i++) {
+                const rest = cand.filter((x) => !dogs.includes(x));
+                if (!rest.length) break;
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: this.name + ": unidad WAR DOG (" + (i + 1) + "/" + maxD + ")", optional: true }, () => rest[0]);
+                if (!pk || !rest.includes(pk)) break;
+                dogs.push(pk);
+              }
+              const mk = (u, ops, undo) => {
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: undo || [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              };
+              if (isF) {
+                if (!dogs.length) return false;
+                for (const u of dogs) mk(u, [{ k: "unit.mtm", types: ["normal", "advance", "fallback"], models: true, enemyOnly: false, excl: [], terrain: true, autoDesp: true }]);
+                await game.notify(`Flush The Quarry: ${dogs.map((d) => d.name).join(", ")} pueden mover a trav\xE9s de modelos y elementos de terreno (sin terminar en Engagement Range) y superan autom\xE1ticamente los Desperate Escape hasta el final de la fase.`, player);
+                return true;
+              }
+              const kn = [target, ...dogs];
+              const types = (u) => game.shootingTypes ? game.shootingTypes(u) : [];
+              const elig = (u, e) => game.phase === "fight" ? game.engagedWith(u).includes(e) : types(u).length > 0 && U.alive(u).some((m) => game.shootableWeapons(u, m, types(u)[0]).some((w) => !game.targetError(u, m, w, e, { kind: types(u)[0] })));
+              const foes = game.enemies(player).filter((e) => e.location === "battlefield" && U.alive(e).length && kn.every((k) => elig(k, e)));
+              if (!foes.length) {
+                await game.notify("Merciless Fusillade: ninguna unidad enemiga es objetivo elegible para todas esas unidades.", player);
+                return false;
+              }
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Merciless Fusillade: unidad enemiga elegida", optional: false }, () => foes[0]);
+              for (const u of kn) {
+                (u.flags ||= {}).onlyEnemy = { unit: foe, key };
+                mk(u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }], [() => {
+                  if (u.flags.onlyEnemy && u.flags.onlyEnemy.key === key) delete u.flags.onlyEnemy;
+                }]);
+              }
+              await game.notify(`Merciless Fusillade: ${kn.map((k) => k.name).join(", ")} solo pueden seleccionar como objetivo a ${foe.name} (si es objetivo elegible) y sus ataques tienen [SUSTAINED HITS 1] hasta el final de la fase.`, player);
               return true;
             }
             if (String(this.name).toUpperCase() === "HUNGRY FOR COMBAT") {
