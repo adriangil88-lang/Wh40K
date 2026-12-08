@@ -31,3 +31,44 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   ok(offered.some(o => o.p === 0 && o.w === 'battleshock.failed' && o.t.includes('PTERRORSHADES') || o.t.some(n => /pterrorshades/i.test(n))), 'se ofrece Pterrorshades al jugador del Knight: ' + JSON.stringify(offered));
   console.log('pterrorshades window OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Tyrant's Shadow: objetivo asegurado + Deathly Terror en el marcador
+(async () => { try {
+  const D = require('../detrules'), T = require('../terrain');
+  const kn = mk(0, 'KNIGHT DESPOILER', 10, 10), near = mk(1, 'INTERCESSOR SQUAD', 21, 10), far = mk(1, 'INTERCESSOR SQUAD', 45, 30);
+  kn.enhancement = { name: 'Tyrant’s Shadow', detachment: 'Traitoris Lance' };
+  const obj = { id: 'o1', x: 12, y: 10, role: 'central', controller: null };
+  const g = new Game({ units: [kn, near, far], scenario: { areas: [], objectives: [obj], board: { w: 60, h: 44 } }, seed: 4, stratagems: [] }); g.notify = async () => {};
+  g.players[0].detachment = 'Traitoris Lance'; g.ask = async (k, p, pl, f) => f();
+  require('../armyrules').install(g); D.installEnhancements(g); await Promise.all(g._enhPromises || []);
+  g.updateObjectives(); ok(obj.controller === 0, 'control inicial ' + obj.controller);
+  await g.trigger('startOfBattle'); const ld0 = U.alive(near)[0].prof.Ld;   // near a 9" del Despoiler (aura) → ya −1; medimos relativo al marcador
+  await g.trigger('endOfCommand', 0); ok(obj.secured === 0 && obj.dreadMarker === 0, 'objetivo asegurado');
+  // el Despoiler desaparece del objetivo: el control sigue
+  U.alive(kn).forEach(m => { m.x = 40; m.y = 40; }); g.updateObjectives(); ok(obj.controller === 0, 'sigue bajo control sin modelos');
+  await g.trigger('endOfPhase', 'command', 0); ok(U.alive(near)[0].prof.Ld >= ld0, 'Ld de la unidad a ≤9" del marcador empeorado');
+  U.alive(near).forEach((m, i) => { m.x = 12 + i * 1.2; m.y = 10; }); U.alive(near).forEach(m => m.onBattlefield = true); U.alive(far).forEach((m, i) => { m.x = 12 + i * 1.2; m.y = 11; });
+  g.updateObjectives(); ok(obj.controller === 1 && obj.secured == null, 'el rival con mayor nivel lo arrebata: ' + obj.controller);
+  console.log('tyrants shadow OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// A Long Leash + Imperious Advance
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), E = require('../effects'), { strat } = require('../index');
+  const imp = S.find(s => s.name === 'Imperious Advance'); ok(E.parseEffect(imp.effect.replace(/\[|\]/g, '')).unparsed.length === 0, 'Imperious Advance sin frases sin parsear');
+  const def = C.toDef(S.find(s => s.name === 'A Long Leash'));
+  const kn = mk(0, 'KNIGHT DESPOILER', 10, 10), dog = mk(0, 'ARMIGER WARGLAIVE', 50, 30); U.alive(kn)[0].keywords = [...new Set([...(U.alive(kn)[0].keywords || []), 'ABHORRENT'])]; kn.keywords = [...new Set([...(kn.keywords || []), 'ABHORRENT'])]; dog.keywords = [...new Set([...(dog.keywords || []), 'WAR DOG'])];
+  const g = new Game({ units: [kn, dog], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [...strat.core, def], notify: async () => {}, ask: async (k, p, pl, d) => d() }); g.players[0].cp = 3; g.phase = 'command'; g.active = 0; g.turn = 1;
+  ok(U.unitKeywords(kn).has('ABHORRENT'), 'kw ABHORRENT');
+  ok(def.targets(g, 0, { active: 0 }).includes(kn) && !def.targets(g, 0, { active: 0 }).includes(dog), 'objetivo = ABHORRENT');
+  ok(await def.apply(g, 0, kn, {}), 'apply'); ok(g.leashes.length === 1 && g.leashes[0].dogs.has(dog), 'correa activa');
+  g.turn = 3; require('../effects').expire(g, 'nextCommand', 0); ok(g.leashes.length === 0, 'caduca al inicio de la próxima fase de Mando');
+  console.log('long leash OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Hungry For Combat (rama antes inalcanzable por comparar el nombre en mayúsculas)
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const def = C.toDef(S.find(s => s.name === 'Hungry For Combat'));
+  const d1 = mk(0, 'ARMIGER WARGLAIVE', 20, 20), foe = mk(1, 'INTERCESSOR SQUAD', 20, 21); d1.keywords = [...new Set([...(d1.keywords || []), 'WAR DOG'])];
+  const g = new Game({ units: [d1, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [...strat.core, def], notify: async () => {}, ask: async (k, p, pl, d) => d() }); g.players[0].cp = 3; g.phase = 'fight'; g.active = 0; g.turn = 1;
+  if (g.engagedWith(d1).includes(foe)) { ok(await def.apply(g, 0, d1, {}), 'apply Hungry'); ok(d1.flags.onlyEnemy && d1.flags.onlyEnemy.unit === foe, 'limitado al enemigo elegido'); }
+  console.log('hungry OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

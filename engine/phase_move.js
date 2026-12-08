@@ -150,6 +150,7 @@ P.superHeavyPrep = async function (u, p, spec) {
   const sh = (u.sheet && u.sheet.rules) || {}, core = (sh.core || []).some(a => /^super-heavy walker/i.test(a)), ab = (sh.abilities || []).some(a => /^super-heavy walker/i.test(String(a.name)));
   const ts = (sh.abilities || []).some(a => /^titanic strides$/i.test(String(a.name)));   // Titanic Strides (Wraithknight…): misma regla que Super-Heavy Walker, incluido terreno de más de 4" con D6
   if (!core && !ab && !ts) return () => {};
+  if (u.flags.imperiousAdvance) return () => {};   // Imperious Advance: la habilidad Super-heavy Walker no se aplica mientras dure el Estratagema
   // 24.35: antes de mover se puede elegir que todos los modelos tengan MOBILE hasta el fin del movimiento (atraviesan terreno denso); al acabar, D6: 1 = battle-shocked
   const mobile = (core || ts) ? !!(await this.ask('superHeavyMobile', p, { unit: u }, () => false)) : false;
   U.alive(u).forEach(m => { m.mods.superHeavy = true; if (mobile) m.mods.shTall = true; });

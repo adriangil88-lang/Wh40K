@@ -250579,6 +250579,7 @@ ${rows.join("\n")}`, player);
       ];
       var G0 = require_geom();
       var A0 = require_attack();
+      var leashed = (game, u, x) => (game.leashes || []).some((l) => l.src === u && l.dogs.has(x));
       function auraGrant(game, u, range, pred, mkOps, label, incSelf) {
         const map = /* @__PURE__ */ new Map();
         const evs = ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"];
@@ -250586,7 +250587,7 @@ ${rows.join("\n")}`, player);
           if (!game.unitDist) return;
           const alive = U.alive(u).length > 0 && u.location === "battlefield";
           for (const x of game.units) {
-            const want = alive && (x !== u || incSelf) && x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && pred(x) && game.unitDist(u, x) <= (typeof range === "function" ? range() : range) + 1e-9;
+            const want = alive && (x !== u || incSelf) && x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && pred(x) && (game.unitDist(u, x) <= (typeof range === "function" ? range() : range) + 1e-9 || leashed(game, u, x));
             const has = map.get(x);
             if (want && !has) {
               const eff = { ops: mkOps(x), target: x, player: u.owner, stratagem: label, undo: [], duration: "battle", turn: game.turn, source: "datasheet" };
@@ -250674,7 +250675,7 @@ ${rows.join("\n")}`, player);
           const alive = U.alive(u).length && u.location === "battlefield" && ms.length && (!o.when || o.when(g));
           for (const f of g.units) {
             const side = o.side === "enemy" ? f.owner !== u.owner : f.owner === u.owner;
-            const inR = alive && side && f.location === "battlefield" && U.alive(f).length && !(o.skipSelf !== false && f === u) && (!o.cond || o.cond(g, f)) && U.alive(f).some((fm) => ms.some((sm) => G0.hdist(sm, fm) <= o.range + 1e-9));
+            const inR = alive && side && f.location === "battlefield" && U.alive(f).length && !(o.skipSelf !== false && f === u) && (!o.cond || o.cond(g, f)) && (U.alive(f).some((fm) => ms.some((sm) => G0.hdist(sm, fm) <= o.range + 1e-9)) || o.side !== "enemy" && leashed(game, u, f));
             if (inR && !cur.has(f)) {
               const eff = { ops: o.ops.map((x) => ({ ...x })), target: f, player: u.owner, stratagem: o.name, undo: [], duration: "battle", turn: g.turn };
               (g.activeEffects ||= []).push(eff);
@@ -268114,6 +268115,7 @@ ${rows.join("\n")}`, player);
       add(new RegExp("^" + UPX + String.raw`your unit cannot have the benefit of cover\.?$`, "i"), () => [{ k: "unit.flag", flag: "noCover" }]);
       add(new RegExp("^" + UPX + String.raw`you can re-roll advance and charge rolls made for your unit\.?$`, "i"), () => [{ k: "unit.advReroll" }, { k: "unit.flag", flag: "rrCharge" }]);
       add(/^until the end of the phase, models in your unit have the feel no pain (\d)\+ ability, and the feel no pain (\d)\+ ability against attacks made by battle-shocked models\.?$/i, (m) => [{ k: "unit.fnp", x: +m[1], vs: "all" }, { k: "unit.fnp", x: +m[2], vs: "bs" }]);
+      add(/^when doing so, it can move within engagement range of such models but, unless it made a charge move, cannot end that move within engagement range of them, and any desperate escape test is automatically passed \(the super-heavy walker ability does not apply while using this stratagem\)\.?$/i, () => [{ k: "unit.imperious" }]);
       add(/^until the end of the phase, each time a model in one of your units makes a normal, advance, fall back or charge move, it can move through models and terrain features\.?$/i, () => [{ k: "unit.mtm", types: null, models: true, enemyOnly: false, excl: [], terrain: true }]);
       add(/^until the attacking unit has finished making its attacks, each time an attack targets a model in your unit, worsen the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [{ k: "def.ap", n: +m[1] }]);
       add(/^until the end of the phase, each time an attack made by a model in your unit is allocated to an enemy model, if your unit has the \[?eightbound\]? keyword and that enemy model is not a \[?monster\]? or \[?vehicle\]?, add 1 to the damage characteristic of that attack; if your unit has the \[?exalted eightbound\]? keyword and that enemy model is an? \[?monster\]? or \[?vehicle\]?, add 1 to the damage characteristic of that attack instead\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "d", n: 1, cond: { selfKw: ["EIGHTBOUND"], notKw: ["MONSTER", "VEHICLE"] } }, { k: "atk.mod", scope: "all", stat: "d", n: 1, cond: { selfKw: ["EXALTED EIGHTBOUND"], kw: ["MONSTER", "VEHICLE"] } }]);
@@ -269008,6 +269010,15 @@ ${rows.join("\n")}`, player);
             u.flags.noAdvRoll = true;
             eff.undo.push(() => {
               u.flags.noAdvRoll = false;
+            });
+          }
+          if (op.k === "unit.imperious") {
+            const o1 = u.flags.imperiousAdvance, o2 = u.flags.desperateAuto;
+            u.flags.imperiousAdvance = true;
+            u.flags.desperateAuto = true;
+            eff.undo.push(() => {
+              u.flags.imperiousAdvance = o1;
+              u.flags.desperateAuto = o2;
             });
           }
           if (op.k === "unit.moveThrough") {
@@ -272443,6 +272454,7 @@ ${rows.join("\n")}`, player);
               for (const e of g.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length)) {
                 let k = 0;
                 for (const su of mine()) if (U.alive(su).some((sm) => U.alive(e).some((em) => G.hdist(sm, em) <= rng() + 1e-9))) k += n;
+                for (const ob of g.scenario.objectives || []) if (ob.dreadMarker === p && ob.secured === p && ob.controller === p && U.alive(e).some((em) => G.hdist({ x: ob.x, y: ob.y, r: 0 }, em) <= rng() + 1e-9)) k += n;
                 if (k) want.set(e, k);
               }
               for (const [e, cur] of live) if (want.get(e) !== cur.k) {
@@ -272457,7 +272469,7 @@ ${rows.join("\n")}`, player);
                 live.set(e, { k, eff });
               }
             };
-            for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+            for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "startOfPhase", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
               try {
                 refresh(g);
               } catch (e) {
@@ -296958,6 +296970,7 @@ Change first paragraph to:
         });
         {
           const TL = norm("Traitoris Lance");
+          const T = require_terrain();
           add(/^veil of medrengard$/i, TL, () => ({ ops: [{ k: "unit.inv", x: 5 }, { k: "unit.inv", x: 4, ranged: true }] }));
           add(/^nightmare's master$/i, TL, (g, u) => {
             g.on("startOfFight", async (gg) => {
@@ -296971,6 +296984,19 @@ Change first paragraph to:
                 }
                 await gg.notify(`Nightmare\u2019s Master: ${x.name} (en Engagement Range de ${u.name}) hace un test de Battle-shock ${roll} \u2192 ${ok ? "superado" : "fallado"}.`, u.owner);
               }
+            });
+            return { ops: [] };
+          });
+          add(/^tyrant's shadow$/i, TL, (g, u) => {
+            g.on("endOfCommand", async (gg, who) => {
+              if (who !== u.owner || !alive(gg, u)) return;
+              const opts = (gg.scenario.objectives || []).filter((o2) => o2.controller === u.owner && U.alive(u).some((m) => T.inRange(m, o2, gg.scenario)));
+              if (!opts.length) return;
+              const o = opts.length === 1 ? opts[0] : await gg.ask("selectObjective", u.owner, { options: opts, reason: "Tyrant's Shadow: objetivo que permanece bajo tu control" }, () => opts[0]);
+              const ob = opts.includes(o) ? o : opts[0];
+              ob.secured = u.owner;
+              ob.dreadMarker = u.owner;
+              await gg.notify(`Tyrant\u2019s Shadow: el objetivo ${ob.id} permanece bajo tu control hasta que el rival tenga mayor Nivel de Control al final de una fase, y tiene Deathly Terror.`, u.owner);
             });
             return { ops: [] };
           });
@@ -299595,6 +299621,8 @@ Change first paragraph to:
         const sh = u.sheet && u.sheet.rules || {}, core = (sh.core || []).some((a) => /^super-heavy walker/i.test(a)), ab = (sh.abilities || []).some((a) => /^super-heavy walker/i.test(String(a.name)));
         const ts = (sh.abilities || []).some((a) => /^titanic strides$/i.test(String(a.name)));
         if (!core && !ab && !ts) return () => {
+        };
+        if (u.flags.imperiousAdvance) return () => {
         };
         const mobile = core || ts ? !!await this.ask("superHeavyMobile", p, { unit: u }, () => false) : false;
         U.alive(u).forEach((m) => {
@@ -305412,6 +305440,7 @@ Change first paragraph to:
             if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
             const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ""));
             const pool = game.units.filter((u) => (fromReserves ? u.location === "reserves" && game.canIngress(u) : u.location === "battlefield") && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
+            if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
             if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
             if (!f.kws.length) return pool;
             return pool.filter((u) => {
@@ -305420,7 +305449,31 @@ Change first paragraph to:
             });
           },
           async apply(game, player, target, ctx) {
-            if (this.name === "Hungry For Combat") {
+            if (String(this.name).toUpperCase() === "A LONG LEASH") {
+              const pool = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && u !== target && U.unitKeywords(u).has("WAR DOG"));
+              const dogs = [];
+              for (let i = 0; i < 2 && pool.length; i++) {
+                const rest = pool.filter((x) => !dogs.includes(x));
+                if (!rest.length) break;
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "A Long Leash: unidad WAR DOG (" + (i + 1) + "/2)", optional: i > 0 }, () => rest[0]);
+                if (!pk || !rest.includes(pk)) break;
+                dogs.push(pk);
+              }
+              if (!dogs.length) return false;
+              const lk = { src: target, dogs: new Set(dogs) };
+              (game.leashes ||= []).push(lk);
+              const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: "nextCommand", undo: [() => {
+                const i = (game.leashes || []).indexOf(lk);
+                if (i >= 0) game.leashes.splice(i, 1);
+              }] };
+              (game.activeEffects ||= []).push(eff2);
+              for (const ev of ["unitMoved"]) {
+              }
+              await game.trigger("unitMoved", dogs[0]);
+              await game.notify(`A Long Leash: ${dogs.map((d) => d.name).join(" y ")} se tratan como dentro del alcance de las Aura de ${target.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "HUNGRY FOR COMBAT") {
               const foes = game.engagedWith(target).filter((e) => U.alive(e).length);
               if (!foes.length) return false;
               const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Hungry For Combat: enemigo al que se limitan los WAR DOG", optional: false }, () => foes[0]);

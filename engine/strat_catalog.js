@@ -88,12 +88,22 @@ function toDef(c, factionKw) {
       if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
       const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ''));
       const pool = game.units.filter(u => (fromReserves ? (u.location === 'reserves' && game.canIngress(u)) : u.location === 'battlefield') && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
+      if (String(this.name).toUpperCase() === 'A LONG LEASH') return pool.filter(u => U.unitKeywords(u).has('ABHORRENT'));   // un ABHORRENT + hasta dos WAR DOG
       if (/favoured champions/i.test(String(c.target || ''))) return pool.filter(u => game.isFavoured && game.isFavoured(u));   // «Your army's Favoured Champions unit»
       if (!f.kws.length) return pool;
       return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))); });
     },
     async apply(game, player, target, ctx) {
-      if (this.name === 'Hungry For Combat') {   // Houndpack Lance: los WAR DOG engañados solo pueden atacar a un enemigo elegido; golpe crítico con 5+
+      if (String(this.name).toUpperCase() === 'A LONG LEASH') {   // Traitoris Lance: hasta dos WAR DOG amigas se tratan como dentro del alcance de las Aura del ABHORRENT hasta tu próxima fase de Mando
+        const pool = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && u !== target && U.unitKeywords(u).has('WAR DOG')); const dogs = [];
+        for (let i = 0; i < 2 && pool.length; i++) { const rest = pool.filter(x => !dogs.includes(x)); if (!rest.length) break; const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: 'A Long Leash: unidad WAR DOG (' + (i + 1) + '/2)', optional: i > 0 }, () => rest[0]); if (!pk || !rest.includes(pk)) break; dogs.push(pk); }
+        if (!dogs.length) return false;
+        const lk = { src: target, dogs: new Set(dogs) }; (game.leashes ||= []).push(lk);
+        const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: 'nextCommand', undo: [() => { const i = (game.leashes || []).indexOf(lk); if (i >= 0) game.leashes.splice(i, 1); }] };
+        (game.activeEffects ||= []).push(eff); for (const ev of ['unitMoved']) { /* las auras se resincronizan en sus propios eventos */ }
+        await game.trigger('unitMoved', dogs[0]); await game.notify(`A Long Leash: ${dogs.map(d => d.name).join(' y ')} se tratan como dentro del alcance de las Aura de ${target.name} hasta el inicio de tu próxima fase de Mando.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'HUNGRY FOR COMBAT') {   // Houndpack Lance: los WAR DOG engañados solo pueden atacar a un enemigo elegido; golpe crítico con 5+
         const foes = game.engagedWith(target).filter(e => U.alive(e).length); if (!foes.length) return false;
         const foe = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', player, { units: foes, reason: 'Hungry For Combat: enemigo al que se limitan los WAR DOG', optional: false }, () => foes[0]);
         const dogs = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && U.unitKeywords(u).has('WAR DOG') && game.engagedWith(u).includes(foe));
