@@ -1227,7 +1227,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.elig') { u.flags.elig = u.flags.elig || []; Object.defineProperty(op, '_e', { value: eff, enumerable: false, configurable: true }); u.flags.elig.push(op); eff.undo.push(() => { u.flags.elig = u.flags.elig.filter(x => x !== op); }); }
   }
 }
-const gateOk = (e, o) => !o.gate || (typeof o.gate === 'string' && o.gate.startsWith('doctrine:') ? !!(e.target && e.target.flags.doctrines && e.target.flags.doctrines.includes(o.gate.slice(9))) : o.gate === 'pact' ? !!(e.pact && e.pact.made) : o.gate === 'noRedThirst' ? !e.rt : o.gate === 'redThirst' ? !!e.rt : o.gate === 'spent' ? !!(e.spent > 0) : o.gate === 'notSpent' ? !(e.spent > 0) : o.gate === 'pactOk' ? !!(e.pact && e.pact.made && !e.pact.failed) : true);
+const gateOk = (e, o) => (!o.needFn || !!o.needFn()) && (!o.gate || (typeof o.gate === 'string' && o.gate.startsWith('doctrine:') ? !!(e.target && e.target.flags.doctrines && e.target.flags.doctrines.includes(o.gate.slice(9))) : o.gate === 'pact' ? !!(e.pact && e.pact.made) : o.gate === 'noRedThirst' ? !e.rt : o.gate === 'redThirst' ? !!e.rt : o.gate === 'spent' ? !!(e.spent > 0) : o.gate === 'notSpent' ? !(e.spent > 0) : o.gate === 'pactOk' ? !!(e.pact && e.pact.made && !e.pact.failed) : true));
 const viaLeader = (e, unit) => !!(e.target && e.target !== unit && e.target._proxyHost === unit);   // efecto de una habilidad propia de un líder adjuntado: actúa sobre la unidad combinada, pero solo con los modelos del líder
 const effectsOn = (game, unit, kind) => (game.activeEffects || []).filter(e => (e.target === unit || viaLeader(e, unit)) && !e.ended && (!e.alive || e.alive())).flatMap(e => e.ops.filter(o => o.k.startsWith(kind) && gateOk(e, o)).map(o => { if (viaLeader(e, unit)) { const lm = e.target.models; const c = Object.create(o); c._eff = e; c._leaderModels = lm; if (!o.onlyModel && lm.length === 1 && /^(atk|wep)\./.test(o.k)) c.onlyModel = lm[0]; return c; } o._eff = e; return o; }));
 function grantedAbilities(game, unit, melee, model, w, tgt) { const W = require('./weapons'), out = []; for (const op of effectsOn(game, unit, 'atk.abil')) { if (op.nonChar && model && (model.keywords || []).includes('CHARACTER')) continue; if ((op.onlyModel && op.onlyModel !== model) || (op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1])) || (op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit))) || (op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag])) || (op.selfKw && !(model && [].concat(op.selfKw).some(k => (model.keywords || []).includes(k)))) || (op.onlySel && !(op._eff && op._eff.selected === tgt)) || op.abil === '$SEL' || !(op.scope === 'all' || (op.scope === 'melee') === melee)) continue; out.push(op.abil === 'RAPID FIRE +1' ? { name: 'RAPID FIRE', x: 1, plus: true, kw: null } : W.parseAbility(op.abil)); } return out; }
@@ -2546,6 +2546,7 @@ async function applyAsync(game, eff) {
 
 const eligible = (u, action, after) => (u.flags.elig || []).some(o => {
   if (o._e && !gateOk(o._e, o)) return false;
+  if (o.needFn && !o.needFn()) return false;   // condición dinámica (p. ej. Celerity: disciplina activa)
   if (!(o.after === after || o.after === 'any')) return false;
   const acts = o.do === 'shoot and declare a charge' ? ['shoot', 'declare a charge'] : o.do.split('+');
   if (!acts.includes(action)) return false;

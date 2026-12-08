@@ -9,7 +9,7 @@
 .red{color:#ff7b6b}.blu{color:#78a6ff}
 #mbtn{white-space:nowrap;border:1px solid var(--line);background:#14161a;color:var(--text);border-radius:8px;padding:6px 10px;font:inherit}
 #net{color:var(--accent);padding:4px 12px;min-height:22px;font-size:13px}
-#stage{position:relative;width:100%}canvas{display:block;width:100%;touch-action:manipulation}#c3{display:none;height:62vh;touch-action:none}
+#stage{position:relative;width:100%}canvas{display:block;width:100%;touch-action:manipulation}#c3{display:block;height:62vh;touch-action:none}#c{display:none!important}
 .tools{display:flex;gap:8px;padding:8px 12px}.tools button{flex:1;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
 #log{margin:4px 12px 90px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:34vh;overflow:auto;font-size:13px;color:var(--muted)}#log div{padding:3px 0;border-bottom:1px solid #262a32}#log div:last-child{color:var(--text);border:0}
 .scr{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px 30px}
@@ -22,7 +22,7 @@
 <div id="hud"><div class="r1"><span class="ph" id="ph">Cargando…</span><button id="mbtn">☰ Menú</button></div><div class="r2" id="chips"></div></div>
 <div id="net"></div>
 <div id="stage"><canvas id="c"></canvas><canvas id="c3"></canvas></div>
-<div class="tools"><button id="t3">Vista 3D</button><button id="help">Cómo se juega</button></div>
+<div class="tools"><button id="help">Cómo se juega</button></div>
 <div id="log" aria-live="polite"></div>
 <script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554060"></script>
 <script>
@@ -60,7 +60,11 @@ async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math
 if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,dets:S.dets,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
 else await online(mode==='host'?'host':'join');
 // ---------- tablero ----------
-let B3=null;window.__force2d=()=>{if($('c3').style.display==='block')$('t3').click()};$('t3').onclick=()=>{const c3=$('c3'),on=c3.style.display!=='block';c3.style.display=on?'block':'none';c.style.display=on?'none':'block';$('t3').textContent=on?'Vista 2D':'Vista 3D';if(on&&!B3){B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1})}if(on&&window.game)B3.setUnits(window.game.units.filter(onMap))};
+const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;
+// toque en la vista 3D -> coordenadas del tablero (rayo desde la cámara hasta el plano del suelo)
+window.__pick3d=e=>{const r=c3.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=-((e.clientY-r.top)/r.height*2-1),cam=B3.camera;cam.updateMatrixWorld();const P=cam.projectionMatrixInverse.elements,Mw=cam.matrixWorld.elements;
+ const un=z=>{const v=[nx,ny,z,1],a=[0,0,0,0];for(let i=0;i<4;i++)a[i]=P[i]*v[0]+P[4+i]*v[1]+P[8+i]*v[2]+P[12+i]*v[3];const q=[a[0]/a[3],a[1]/a[3],a[2]/a[3],1],o=[0,0,0];for(let i=0;i<3;i++)o[i]=Mw[i]*q[0]+Mw[4+i]*q[1]+Mw[8+i]*q[2]+Mw[12+i];return o};
+ const a=un(-1),b=un(1),dy=b[1]-a[1];if(Math.abs(dy)<1e-9)return null;const t=-a[1]/dy;if(t<0)return null;const x=a[0]+t*(b[0]-a[0]),y=a[2]+t*(b[2]-a[2]);return[Math.max(0,Math.min(60,x)),Math.max(0,Math.min(44,y))]};
 $('help').onclick=()=>WHPopups.notify('Cómo se juega: el motor te avisa de cada paso. Cuando te toque decidir, saldrá un panel inferior con las opciones (elige unidad, objetivo, estratagema…). Para desplegar o mover, toca el tablero donde quieras colocar la unidad. La IA juega con las miniaturas azules; tú con las rojas.');
 $('mbtn').onclick=()=>{if(confirm('¿Salir de la partida y volver al inicio?'))location.href='index.html'};
 const L=D[init.layout];const onMap=u=>u.location==='battlefield';

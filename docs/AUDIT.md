@@ -1977,3 +1977,9 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 
 ## Lote OJ — Interfaz para elegir un punto en el tablero (local, sin push)
 - app/www/ui.js: nuevos manejadores `placeFleetMarker` (Fleet Commander; el segundo marcador se ajusta a 12" del primero) y `placeTunnelMarker` (Tunnel Marker). Usan `pickPoint` (toque sobre el tablero, vista 2D forzada, botón «No mover») y devuelven `{x, y}`. Sustituye la limitación anotada en el Lote OH: el jugador humano ya elige el punto.
+
+## Lote OK — enhancements pendientes (Wahapedia 10ed = New Recruit 10e; sin contrastar con Faction Pack 11e) + vista solo 3D
+- Instalados con test (`test/lote_ok_enh.test.js`): Artisan of War (AP+1 del portador, Sv 2+), Ghostweave Cloak (Stealth y Lone Operative del portador), Gunnery Honours (una repetición de impacto, herida y daño por fase), Sanguinius' Grace (una vez por batalla, ≥3 modelos enemigos enganchados, lucha otra vez al final de la fase de Combate), Vengeful Onslaught (+1 al impacto de DEATH COMPANY hasta el final de tu próximo turno), Execute and Redeploy (movimiento normal de 6" tras disparar, sin carga), Shadow War Veteran (+1PC a estratagemas rivales a 12" del portador, `cpTaxes`), Librarius Conclave ×5 (Prescience, Celerity, Obfuscation, Temporal… ver nota, Fusillade) dependientes de la Disciplina activa.
+- Motor: `needFn` (condición dinámica) en `gateOk`/`eligible` (effects.js); enhancements de Librarius Conclave añadidos a detachments_raw.json (antes solo en enh_raw).
+- Nota: Temporal Corridor no figura en el texto extraído de Wahapedia (solo 4 enhancements en esa página); pendiente de buscar.
+- UI: el juego solo tiene vista 3D (play.html); el toque en el tablero 3D se convierte a coordenadas del suelo por rayo de cámara (`__pick3d`), con umbral de arrastre de 10 px para no confundirlo con orbitar. El resaltado de unidades elegidas (anillo 2D) ya no se ve; pendiente en board3d.

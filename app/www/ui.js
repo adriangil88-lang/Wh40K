@@ -4,13 +4,14 @@
   const sel = (title, units, optional) => WHPopups.decide({ type: 'one', title, optional, options: units.map(u => ({ label: uname(u), value: u })) });
   function pickPoint(canvas, K, hint, hud) {
     return new Promise(res => {
-      try { if (window.__force2d) window.__force2d(); } catch (e) { }
+      const cv = window.__c3 || canvas; let dn = null;   // solo vista 3D: un toque (sin arrastrar) elige el punto del suelo
       const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:0;right:0;top:0;padding-top:calc(env(safe-area-inset-top) + 10px)!important;box-shadow:0 2px 10px #0008;background:#1d2026;color:#e8e6df;padding:10px;text-align:center;z-index:40';
       bar.textContent = hint + ' '; const b = document.createElement('button'); b.textContent = 'No mover'; b.style.cssText = 'padding:8px 14px;margin-left:8px';
       bar.appendChild(b); document.body.appendChild(bar);
-      const done = v => { canvas.removeEventListener('pointerdown', h); bar.remove(); res(v); };
-      const h = e => { const r = canvas.getBoundingClientRect(); done([(e.clientX - r.left) / r.width * 60, (e.clientY - r.top) / r.height * 44]); };
-      canvas.addEventListener('pointerdown', h); b.onclick = () => done(null);
+      const done = v => { cv.removeEventListener('pointerdown', hd); cv.removeEventListener('pointerup', h); bar.remove(); res(v); };
+      const hd = e => { dn = { x: e.clientX, y: e.clientY }; };
+      const h = e => { if (!dn || Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 10) return; dn = null; if (window.__pick3d) { const p = window.__pick3d(e); if (p) done(p); return; } const r = cv.getBoundingClientRect(); done([(e.clientX - r.left) / r.width * 60, (e.clientY - r.top) / r.height * 44]); };
+      cv.addEventListener('pointerdown', hd); cv.addEventListener('pointerup', h); b.onclick = () => done(null);
     });
   }
   // Roof Access / Trench Line / Skyshield: si el modelo queda dentro de la huella de una fortificación que le permite estar encima, se coloca a su altura (z = parte alta); si no, a ras de suelo

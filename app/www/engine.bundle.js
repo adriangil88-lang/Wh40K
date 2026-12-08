@@ -21088,7 +21088,7 @@ ${rows.join("\n")}`, player);
           }
         }
       }
-      var gateOk = (e, o) => !o.gate || (typeof o.gate === "string" && o.gate.startsWith("doctrine:") ? !!(e.target && e.target.flags.doctrines && e.target.flags.doctrines.includes(o.gate.slice(9))) : o.gate === "pact" ? !!(e.pact && e.pact.made) : o.gate === "noRedThirst" ? !e.rt : o.gate === "redThirst" ? !!e.rt : o.gate === "spent" ? !!(e.spent > 0) : o.gate === "notSpent" ? !(e.spent > 0) : o.gate === "pactOk" ? !!(e.pact && e.pact.made && !e.pact.failed) : true);
+      var gateOk = (e, o) => (!o.needFn || !!o.needFn()) && (!o.gate || (typeof o.gate === "string" && o.gate.startsWith("doctrine:") ? !!(e.target && e.target.flags.doctrines && e.target.flags.doctrines.includes(o.gate.slice(9))) : o.gate === "pact" ? !!(e.pact && e.pact.made) : o.gate === "noRedThirst" ? !e.rt : o.gate === "redThirst" ? !!e.rt : o.gate === "spent" ? !!(e.spent > 0) : o.gate === "notSpent" ? !(e.spent > 0) : o.gate === "pactOk" ? !!(e.pact && e.pact.made && !e.pact.failed) : true));
       var viaLeader = (e, unit) => !!(e.target && e.target !== unit && e.target._proxyHost === unit);
       var effectsOn = (game, unit, kind) => (game.activeEffects || []).filter((e) => (e.target === unit || viaLeader(e, unit)) && !e.ended && (!e.alive || e.alive())).flatMap((e) => e.ops.filter((o) => o.k.startsWith(kind) && gateOk(e, o)).map((o) => {
         if (viaLeader(e, unit)) {
@@ -25214,6 +25214,7 @@ ${rows.join("\n")}`, player);
       }
       var eligible = (u, action, after) => (u.flags.elig || []).some((o) => {
         if (o._e && !gateOk(o._e, o)) return false;
+        if (o.needFn && !o.needFn()) return false;
         if (!(o.after === after || o.after === "any")) return false;
         const acts = o.do === "shoot and declare a charge" ? ["shoot", "declare a charge"] : o.do.split("+");
         if (!acts.includes(action)) return false;
@@ -46758,7 +46759,36 @@ Change first paragraph to:
           rule: 'Psychic Disciplines\n\nAt the start of the battle round, select one of the following Psychic Disciplines. Until the end of the battle round, that Psychic Discipline is active and its effects apply to all ADEPTUS ASTARTES PSYKER units from your army.\nBiomancy Discipline: Add 2" to the Move characteristic of models in this unit.\nDivination Discipline: Each time a model in this unit makes an attack, re-roll a Hit roll of 1 and re-roll a Wound roll of 1.\nPyromancy Discipline: Each time a ranged attack made by a model in this unit targets an enemy unit within 12", improve the Armour Penetration characteristic of that attack by 1.\nTelekinesis Discipline: Each time a ranged attack targets this unit, subtract 1 from the Strength characteristic of that attack.\nTelepathy Discipline: Each time a model in this unit makes an attack, you can ignore any or all modifiers to that attack\u2019s Weapon Skill or Ballistic Skill characteristics and/or any or all modifiers to the Hit roll.',
           errata: null,
           enh_raw: 'Prescience 25 pts\nADEPTUS ASTARTES PSYKER model only (excluding TERMINATOR models). Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9" of the bearer\u2019s unit, the bearer\u2019s unit can make a Normal move of up to D6", or up to 6" instead if the Divination Discipline is active for your army.\nCelerity 30 pts\nADEPTUS ASTARTES PSYKER model only. The bearer\u2019s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.\nObfuscation 20 pts\nADEPTUS ASTARTES PSYKER model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer\u2019s unit, and if the Telepathy Discipline is active for your army, the bearer\u2019s unit cannot be targeted by ranged attacks unless the attacking model is within 18".\nFusillade 35 pts\nADEPTUS ASTARTES PSYKER model only. Ranged weapons equipped by models in the bearer\u2019s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abil\u2026 (texto truncado)',
-          enhancements: []
+          enhancements: [
+            {
+              name: "Prescience",
+              pts: 25,
+              restriction: "Adeptus Astartes Psyker model only (excluding Terminator models).",
+              text: 'Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9" of the bearer\u2019s unit, the bearer\u2019s unit can make a Normal move of up to D6", or up to 6" instead if the Divination Discipline is active for your army.',
+              upgrade: false
+            },
+            {
+              name: "Celerity",
+              pts: 30,
+              restriction: "Adeptus Astartes Psyker model only.",
+              text: "The bearer\u2019s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.",
+              upgrade: false
+            },
+            {
+              name: "Obfuscation",
+              pts: 20,
+              restriction: "Adeptus Astartes Psyker model only.",
+              text: 'Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer\u2019s unit, and if the Telepathy Discipline is active for your army, the bearer\u2019s unit cannot be targeted by ranged attacks unless the attacking model is within 18".',
+              upgrade: false
+            },
+            {
+              name: "Fusillade",
+              pts: 35,
+              restriction: "Adeptus Astartes Psyker model only.",
+              text: 'Ranged weapons equipped by models in the bearer\u2019s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abilities, and: The [SUSTAINED HITS 1] ability if the Pyromancy Discipline is active for your army. Add 6" to the Range characteristic of those weapons if the Telekinesis Discipline is active for your army.',
+              upgrade: false
+            }
+          ]
         },
         {
           file: "Wahapedia 10ed (mismo texto) \u2013 11e pendiente de contrastar con Faction Pack",
@@ -51966,6 +51996,108 @@ Change first paragraph to:
           });
           return { ops: [] };
         });
+        add(/^artisan of war$/i, "THE ANGELIC HOST", (g, u, en, bm) => {
+          bm.prof.Sv = 2;
+          if (bm.rawProf) bm.rawProf.Sv = 2;
+          return { ops: [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, onlyModel: bm }] };
+        });
+        add(/^ghostweave cloak$/i, "VANGUARD SPEARHEAD", (g, u, en, bm) => {
+          for (const k of ["STEALTH", "LONE OPERATIVE"]) if (!bm.keywords.includes(k)) bm.keywords.push(k);
+          return { ops: [] };
+        });
+        add(/^gunnery honours$/i, "HEADHUNTER TASK FORCE", (g, u, en, bm) => {
+          const set = async (gg, su, who) => {
+            if (su !== u || bm.destroyed || !U.alive(u).includes(bm) || su.flags.freeRr) return;
+            su.flags.freeRr = { hit: 1, wound: 1, dmg: 1, _gh: true };
+            await gg.notify(`Gunnery Honours: ${u.name} puede repetir una tirada de impacto, una de herida y una de da\xF1o en esta fase.`, u.owner);
+          };
+          g.on("unitSelectedToShoot", set);
+          g.on("unitSelectedToFight", set);
+          for (const ev of ["afterShooting", "afterFight"]) g.on(ev, async (gg, su) => {
+            if (su === u && su.flags.freeRr && su.flags.freeRr._gh) su.flags.freeRr = null;
+          });
+          return { ops: [] };
+        });
+        add(/^sanguinius.? grace$/i, "THE LOST BRETHREN", (g, u, en, bm) => {
+          const G0 = require_geom();
+          let used = false;
+          g.on("endOfFight", async (gg) => {
+            if (used || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+            let n = 0;
+            for (const e of gg.units) if (e.owner !== u.owner && e.location === "battlefield") {
+              for (const em of U.alive(e)) if (G0.within(bm, em, 2, 5)) n++;
+            }
+            if (n < 3) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Sanguinius' Grace", text: `Una vez por batalla: el portador est\xE1 enganchado con ${n} modelos enemigos; ${u.name} puede luchar una vez m\xE1s.` }, () => true)) return;
+            used = true;
+            await gg.notify(`Sanguinius' Grace: ${u.name} lucha una vez adicional.`, u.owner);
+            await gg.fightUnit(u, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^vengeful onslaught$/i, "THE LOST BRETHREN", (g, u, en, bm) => {
+          let from = null, to = null, done = false;
+          g.on("modelDestroyed", async (gg, m) => {
+            if (m !== bm || done) return;
+            done = true;
+            from = gg.turn;
+            to = gg.turn + (gg.active === u.owner ? 2 : 1);
+            await gg.notify(`Vengeful Onslaught: el portador ha sido destruido; hasta el final de tu pr\xF3ximo turno, los modelos DEATH COMPANY amigos suman 1 a la tirada de impacto.`, u.owner);
+          });
+          g.on("startOfBattle", async (gg) => {
+            for (const f of gg.units.filter((x) => x.owner === u.owner && kwHas(x, "DEATH COMPANY"))) mkEff(gg, u.owner, "Vengeful Onslaught", f, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (g2) => from != null && g2.turn >= from && g2.turn <= to } }], "battle");
+          });
+          return { ops: [] };
+        });
+        add(/^execute and redeploy$/i, "VANGUARD SPEARHEAD", (g, u, en, bm) => {
+          let last = null;
+          g.on("afterShooting", async (gg, su) => {
+            if (su !== u || gg.active !== u.owner || gg.phase !== "shooting" || bm.destroyed || u.location !== "battlefield" || !U.alive(u).length || gg.engagedWith(u).length || last === gg.turn || gg.tf(u).moved) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Execute and Redeploy", text: `${u.name} ha disparado y no est\xE1 enganchada: puede hacer un movimiento normal de hasta 6" (no ser\xE1 elegible para declarar carga este turno).` }, () => true)) return;
+            last = gg.turn;
+            gg.tf(u).noCharge = true;
+            await gg.notify(`Execute and Redeploy: ${u.name} hace un movimiento normal de hasta 6".`, u.owner);
+            try {
+              await gg.runMove(u, u.owner, "normal", { maxFor: () => 6, passMVEnemies: false, after: () => gg.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, {});
+            } catch (e) {
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^shadow war veteran$/i, "VANGUARD SPEARHEAD", (g, u, en, bm) => {
+          (g.cpTaxes ||= []).push({ owner: u.owner, unit: u, models: [bm], dist: 12, n: 1, name: "Lord of Deceit" });
+          return { ops: [] };
+        });
+        const disc = (g, p, n) => !!(g.librarius && g.librarius[p] === n + " Discipline");
+        add(/^prescience$/i, "LIBRARIUS CONCLAVE", (g, u, en, bm) => {
+          const G0 = require_geom();
+          let last = null;
+          g.on("unitMoved", async (gg, e, type) => {
+            if (!e || e.owner === u.owner || !["normal", "advance", "fallback"].includes(type) || last === gg.turn || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm) || e.location !== "battlefield" || !U.alive(e).length) return;
+            if (!U.alive(e).some((em) => U.alive(u).some((um) => G0.hdist(em, um) <= 9 + 1e-9)) || gg.engagedWith(u).length) return;
+            const six = disc(gg, u.owner, "Divination");
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Prescience", text: `${e.name} ha terminado un movimiento a 9" o menos de ${u.name}: una vez por turno, ${u.name} puede hacer un movimiento normal de hasta ${six ? "6" : "D6"}".` }, () => true)) return;
+            last = gg.turn;
+            const d = six ? 6 : gg.dice.d6();
+            await gg.notify(`Prescience: ${u.name} hace un movimiento normal de hasta ${d}"${six ? " (Divination Discipline activa)" : ""}.`, u.owner);
+            try {
+              await gg.runMove(u, u.owner, "normal", { maxFor: () => d, passMVEnemies: false, after: () => gg.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, {});
+            } catch (x) {
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^celerity$/i, "LIBRARIUS CONCLAVE", (g, u) => ({ ops: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback", needFn: () => disc(g, u.owner, "Biomancy") }] }));
+        add(/^obfuscation$/i, "LIBRARIUS CONCLAVE", (g, u) => {
+          (g.targetBans ||= []).push((fu, tt, kind, ctx) => kind === "shoot" && tt === u && !!ctx && ctx.kind === "snap" && U.alive(u).length > 0);
+          return { ops: [{ k: "def.rangeLimit", dist: 18, kw: null, needFn: () => disc(g, u.owner, "Telepathy") }] };
+        });
+        add(/^fusillade$/i, "LIBRARIUS CONCLAVE", (g, u) => ({ ops: [
+          { k: "atk.abil", scope: "ranged", abil: "ANTI-MONSTER 5+" },
+          { k: "atk.abil", scope: "ranged", abil: "ANTI-VEHICLE 5+" },
+          { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", needFn: () => disc(g, u.owner, "Pyromancy") },
+          { k: "wep.R", scope: "ranged", n: 6, needFn: () => disc(g, u.owner, "Telekinesis") }
+        ] }));
         add(/^scroll of proclamation$/i, "RECLAMATION FORCE", (g, u) => {
           u.flags.rrChargeTgtFn = (gg, cu, targets) => targets.some((t) => gg.inObjectiveRange && gg.inObjectiveRange(t));
           return { ops: [] };
