@@ -45887,6 +45887,115 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Grand Coven")] = {
+        covers: /^in your command phase, you can select one of the abilities listed below to take effect|^you can only select each of these abilities once per battle|^imbued manifestation|^psychic maelstrom|^wrath of the immaterium/i,
+        install(game, p) {
+          const used = /* @__PURE__ */ new Set(), N = ["Imbued Manifestation", "Psychic Maelstrom", "Wrath of the Immaterium"];
+          let effs = [];
+          const OPS = { [N[0]]: [{ k: "wep.R", scope: "ranged", n: 6, cond: { wAbil: "PSYCHIC" } }], [N[1]]: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { wAbil: "PSYCHIC" } }], [N[2]]: [{ k: "atk.abil", scope: "all", abil: "DEVASTATING WOUNDS", cond: { wAbil: "PSYCHIC" } }] };
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            for (const e of effs) {
+              endEff(e);
+              g.activeEffects = (g.activeEffects || []).filter((x) => x !== e);
+            }
+            effs = [];
+            const opts = N.filter((n2) => !used.has(n2));
+            if (!opts.length) return;
+            const lbl = ["No elegir", ...opts];
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Kindred Sorcery", options: lbl }, () => 0);
+            const k = typeof c === "number" ? c : lbl.indexOf(c);
+            if (!(k > 0)) return;
+            const n = opts[k - 1];
+            used.add(n);
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "THOUSAND SONS"))) effs.push(mkEff(g, p, n, u, OPS[n], "nextCommand"));
+            await g.notify(`Kindred Sorcery: ${n} activo hasta el inicio de tu siguiente fase de mando.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Vow-sworn Crusaders")] = {
+        covers: /^at the start of the first battle round, you can select one vow listed below|^that vow is active for friendly \[?adeptus astartes\]? units|^abhor the witch|^have \[?precision\]?|^have \[?lance\]?|^accept any challenge|^friendly melee attacks that target a unit with a t greater|^uphold the honour|^friendly \[?infantry\]? units have|^at the end of your movement phase, if this unit is controlling an objective, that objective is secured|^when this unit is selected to make an advance move, that advance move does not prevent|^this unit.s melee attacks that target a \[?psyker\]? unit/i,
+        install(game, p) {
+          const T = require_terrain();
+          const V = ["Abhor the Witch, Destroy the Witch", "Accept Any Challenge, No Matter the Odds", "Uphold the Honour of the Emperor"];
+          let vow = null;
+          game.on("startOfRound", async (g) => {
+            if (g.round !== 1 || vow) return;
+            const lbl = ["Ninguno", ...V];
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Templar Vows", options: lbl }, () => 1);
+            const k = typeof c === "number" ? c : lbl.indexOf(c);
+            if (!(k > 0)) return;
+            vow = V[k - 1];
+            const mine = g.units.filter((u) => u.owner === p && kwHas(u, "ADEPTUS ASTARTES"));
+            if (k === 1) for (const u of mine) mkEff(g, p, vow, u, [{ k: "atk.abil", scope: "melee", abil: "PRECISION", cond: { kw: ["PSYKER"] } }, { k: "atk.abil", scope: "melee", abil: "LANCE", cond: { kw: ["PSYKER"] } }], "battle");
+            if (k === 2) for (const u of mine) mkEff(g, p, vow, u, [{ k: "atk.mod", scope: "melee", stat: "to wound", n: 1, cond: { fn: (gg, att, mod, tg, w) => {
+              const S = parseInt(w && w.S, 10);
+              return !!S && Math.max(0, ...U.alive(tg).map((m) => m.prof.T || 0)) > S;
+            } } }], "battle");
+            if (k === 3) {
+              for (const u of mine.filter((x) => kwHas(x, "INFANTRY"))) mkEff(g, p, vow, u, [{ k: "unit.flag", flag: "actionAfterAdvance", val: true }], "battle");
+              g.on("endOfPhase", async (gg, ph, who) => {
+                if (ph !== "movement" || who !== p) return;
+                if (gg.updateObjectives) gg.updateObjectives();
+                for (const o of gg.scenario.objectives || []) {
+                  if (o.controller !== p || o.secured === p) continue;
+                  if (gg.units.some((u) => u.owner === p && u.location === "battlefield" && kwHas(u, "ADEPTUS ASTARTES", "INFANTRY") && U.alive(u).some((m) => T.inRange(m, o, gg.scenario)))) {
+                    o.secured = p;
+                    await gg.notify(`Uphold the Honour of the Emperor: el objetivo ${o.id ?? ""} queda asegurado.`, p);
+                  }
+                }
+              });
+            }
+            await g.notify(`Templar Vows: ${vow} activo hasta el final de la batalla.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Huron\u2019s Marauders")] = {
+        covers: /^in your command phase, select one of the following abilities|^until the start of your next command phase, each heretic astartes infantry|^at the start of each phase, if such a unit is visible|^huron.s elite|^mobile marauders|^each time a model in this unit makes an attack, add 1 to the hit roll|^this unit is eligible to shoot and declare a charge in a turn in which it fell back|^designer.s note|^if a unit is gaining eligibility to shoot and declare a charge/i,
+        install(game, p) {
+          const T = require_terrain();
+          let chosen = null;
+          const inf = (u) => u.owner === p && kwHas(u, "HERETIC ASTARTES", "INFANTRY") && u.location === "battlefield" && U.alive(u).length;
+          const seen = (u) => game.units.some((h) => h.owner === p && h.location === "battlefield" && U.alive(h).length && ((h.name || "").toUpperCase().includes("HURON") || kwHas(h, "HURON BLACKHEART")) && U.alive(h).some((hm) => U.alive(u).some((um) => T.visible(um, hm, game.env()))));
+          for (const u of game.units.filter((x) => x.owner === p && kwHas(x, "HERETIC ASTARTES", "INFANTRY"))) mkEff(game, p, "Huron\u2019s Elite", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, self: { flag: "huronElite" } }], "battle");
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            const lbl = ["Huron\u2019s Elite", "Mobile Marauders"];
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Tyrannical Motivation", options: lbl }, () => 0);
+            chosen = typeof c === "number" ? lbl[c] || lbl[0] : lbl.includes(c) ? c : lbl[0];
+            await g.notify(`Tyrannical Motivation: ${chosen} para tus unidades HERETIC ASTARTES INFANTRY hasta tu siguiente fase de mando (ambas si est\xE1n a la vista de Huron Blackheart al inicio de la fase).`, p);
+          });
+          const phaseStart = async (g) => {
+            for (const u of g.units.filter(inf)) {
+              const both = seen(u);
+              u.flags.huronElite = both || chosen === "Huron\u2019s Elite";
+              if ((both || chosen === "Mobile Marauders") && g.tf(u).fellBack) mkEff(g, p, "Mobile Marauders", u, [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }], "phase");
+            }
+          };
+          for (const ev of ["startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "startOfCommand"]) game.on(ev, async (g) => phaseStart(g));
+        }
+      };
+      COMBINE[norm("Warpstrike Champions")] = {
+        covers: /^at the end of your opponent.s turn, you can select a number of|^\[?battle size ?number of units\]?|^once you have made your selections, remove those units/i,
+        install(game, p) {
+          game.on("endOfTurn", async (g, who) => {
+            if (who === p) return;
+            const max = { INCURSION: 1, "STRIKE FORCE": 2, ONSLAUGHT: 3 }[String(g.battleSize || "STRIKE FORCE").toUpperCase()] || 2;
+            const el = g.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && (kwHas(u, "HERETIC ASTARTES", "TERMINATOR") || kwHas(u, "OBLITERATORS") || kwHas(u, "MUTILATORS")) && !g.engaged(u));
+            if (!el.length) return;
+            const c = await g.ask("selectUnitsToReserves", p, { options: el, max, reason: "Warp Portals" }, () => []);
+            const pick = (Array.isArray(c) ? c : []).filter((u) => el.includes(u)).slice(0, max);
+            if (!pick.length) return;
+            for (const u of pick) {
+              u.location = "reserves";
+              U.alive(u).forEach((m) => {
+                m.onBattlefield = false;
+              });
+            }
+            await g.notify(`Warp Portals: ${pick.map((u) => u.name).join(", ")} pasan a Reservas Estrat\xE9gicas.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
