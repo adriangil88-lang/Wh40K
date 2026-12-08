@@ -1138,3 +1138,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote HV — Kroot Hunting Pack
 - Skirmish Fighters: KROOT con InSv 6+ (cuerpo a cuerpo) y 5+ a distancia (op `unit.inv` + `ranged`), y BATTLELINE a KROOT CARNIVORE («If you select this Detachment…»).
 - Pendiente (~78): Hunting Warpack, Sekhetar Cohort, Champions of Fenris, Fires of Purgation, Talons of the Norn Queen, Butchers of Khorne… Suite en verde.
+
+## Lote HW — Sekhetar Cohort (Infusion Aura)
+- Los SEKHETAR ROBOTS a 12" de una unidad THOUSAND SONS PSYKER amiga tienen +1 WS en sus ataques cuerpo a cuerpo (efecto de batalla con condición de distancia; el motor no concede habilidades a unidades, así que la condición se evalúa en el ataque).
+- Pendiente (~77): Hunting Warpack, Champions of Fenris, Fires of Purgation, Talons of the Norn Queen, Butchers of Khorne… Suite en verde.

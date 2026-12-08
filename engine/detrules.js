@@ -1028,6 +1028,10 @@ COMBINE[norm('Freeblade Company')] = ({ covers: /regains 1 lost wound/i,
   install(game, p) { game.on('startOfCommand', async (g, who) => { if (who !== p) return; let n = 0;
     for (const u of g.units.filter(x => x.owner === p && x.location !== 'gone' && kwHas(x, 'IMPERIAL KNIGHTS'))) for (const m of U.alive(u)) if (m.wounds > 0 && m.wounds < m.prof.W) { m.wounds += 1; n++; }
     if (n) await g.notify(`Freeblade Company: ${n} modelo(s) IMPERIAL KNIGHTS recuperan 1 herida perdida.`, p); }); } });
+COMBINE[norm('Sekhetar Cohort')] = ({ covers: /while a friendly \[?sekhetar robots\]? unit is within 12|following ability|^infusion \(aura\):?$/i,
+  install(game, p) {   // Infusion (Aura) concedida a las unidades THOUSAND SONS PSYKER: SEKHETAR ROBOTS a 12" de una de ellas → ataques cuerpo a cuerpo con +1 WS
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'SEKHETAR ROBOTS')))
+      mkEff(g, p, 'Infusion (Aura)', u, [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1, cond: { fn: (gg, att) => gg.units.some(f => f !== att && f.owner === p && f.location === 'battlefield' && U.alive(f).length && kwHas(f, 'THOUSAND SONS') && kwHas(f, 'PSYKER') && gg.unitDist(att, f) <= 12 + 1e-9) } }], 'battle'); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

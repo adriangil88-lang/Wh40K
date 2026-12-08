@@ -42751,6 +42751,15 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Sekhetar Cohort")] = {
+        covers: /while a friendly \[?sekhetar robots\]? unit is within 12|following ability|^infusion \(aura\):?$/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "SEKHETAR ROBOTS")))
+              mkEff(g, p, "Infusion (Aura)", u, [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1, cond: { fn: (gg, att) => gg.units.some((f) => f !== att && f.owner === p && f.location === "battlefield" && U.alive(f).length && kwHas(f, "THOUSAND SONS") && kwHas(f, "PSYKER") && gg.unitDist(att, f) <= 12 + 1e-9) } }], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
