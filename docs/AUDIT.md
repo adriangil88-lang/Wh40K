@@ -1667,3 +1667,12 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 ## Lote LY — Titanicus Traitoris
 - 4 fichas «… (TITANICUS TRAITORIS)» generadas desde las de Adeptus Titanicus sustituyendo Imperium→Chaos y la facción por Titanicus Traitoris (según la tarjeta de reglas del Faction Pack). Puntos: los de las equivalentes Adeptus Titanicus (aún sin publicar en nuestras fuentes → null). muster.validateArmy exige CHAOS para Titanic Support de Traitoris.
 - Test: lote_titanicus.test.js ampliado. Pendientes de Chaos Knights: Tyrant's Shadow, Imperious Advance completo, A Long Leash.
+
+## Lote LZ — Cloak And Shadow, Skyward Lunge, Doom Inescapable, Mass Transmogrification, Relic Teleportarium
+- Cloak And Shadow (Aeldari): Stealth + «solo puede ser objetivo de ataques a distancia a ≤18"» (regla combinada nueva).
+- Skyward Lunge (Harlequins): «you can remove it … Strategic Reserves» → op reserves (si no está en Engagement Range).
+- Doom Inescapable (Aeldari): nueva op `wep.setStat` (rango 18" y Daño 8 del arma a distancia The Wailing Doom hasta fin de fase; se restaura).
+- Mass Transmogrification (Necrons): nueva ventana `necrons.monsterKill` (tras destruir un NECRONS MONSTER propio una unidad enemiga en tu Disparo/Lucha), snapshot «unravelling al inicio de la fase» (game._unravelSnap en startOfPhase), filtro de objetivo «a ≤6" de ese MONSTER» (def.targetText) y op `reanimateIfUnravelled` (activa Reanimation Protocols).
+- Relic Teleportarium (Space Marines): nueva ventana `movement.ingressSelected` al iniciar un ingress move; ops `unit.ingressMinDist` (6" en vez de 8") y `unit.noChargeTurn`.
+- Siguen manuales: Staged Death, Fangs Of The Brood, Auto-Oracular Retrieval, Priority Reclamation, A Tempting Trap (necesitan marcadores Acquisition/Trap por jugador), Vaul's Vengeance; Chaos Knights: Tyrant's Shadow, Imperious Advance (completo), A Long Leash.
+- Test: lote_lz.test.js. Suite completa: 0 fallos.

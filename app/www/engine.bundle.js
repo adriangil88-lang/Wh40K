@@ -267448,6 +267448,12 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge|shoot and declare a charge) in a turn in which it (Advanced|Fell Back|Fell back|advanced)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase(), after: m[2].toLowerCase().replace("fell back", "fellback") }]);
       add(/^until the end of the (?:phase|turn), your unit is eligible to (shoot|declare a charge) and (shoot|declare a charge) in a turn in which it (Advanced|Fell Back|Fell back)\.?$/i, (m) => [{ k: "unit.elig", do: m[1].toLowerCase() + "+" + m[2].toLowerCase(), after: m[3].toLowerCase().replace("fell back", "fellback") }]);
       add(/^your unit can make an? (normal|surge) move of(?: up to|:)?\s*(?:up to )?(D6\+\d|D6|D3\+\d|D3|\d+)"?\.?$/i, (m) => [{ k: "move", type: m[1].toLowerCase(), dist: m[2].toUpperCase() }]);
+      add(/^until the end of the phase, models in your unit have the \[?stealth\]? ability and your unit can only be selected as the target of a ranged attack if the attacking model is within (\d+)"\.?$/i, (m) => [{ k: "unit.abil", abil: "STEALTH" }, { k: "def.rangeLimit", dist: +m[1], kw: null }]);
+      add(/^if your unit is not within \[?engagement range\]? of one or more enemy units, you can remove it from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => [{ k: "reserves", unengaged: true }]);
+      add(/^until the end of the phase, your model['’]s ([a-z' \-]+?) ranged weapon has a range characteristic of (\d+)" and a damage characteristic of (\d+)\.?$/i, (m) => [{ k: "wep.setStat", wname: m[1], range: +m[2], D: +m[3] }]);
+      add(/^your unit can be set up more than (\d+)" horizontally from all enemy units \(instead of more than (\d+)"\)\.?$/i, (m) => [{ k: "unit.ingressMinDist", n: +m[1] }]);
+      add(/^your unit is not eligible to declare a charge until the end of this turn\.?$/i, () => [{ k: "unit.noChargeTurn" }]);
+      add(/^if that enemy unit was \[?unravelling\]? at the start of the phase, your friendly unit['’]s \[?reanimation protocols\]? activate\.?$/i, () => [{ k: "reanimateIfUnravelled" }]);
       add(/^(?:place your unit in|remove your unit from the battlefield and place it into) strategic reserves\.?$/i, (m) => [{ k: "reserves" }]);
       add(/^(?:until the end of the (?:phase|turn),? )?(?:your unit has|models in your unit have) (?:the )?\[?(Stealth|Fights First|Lone Operative|Deep Strike|Infiltrators|Scouts \d+"?|Hover|Fire Overwatch|Lethal Hits|Sustained Hits \d|Devastating Wounds|Precision)\]?(?: ability)?\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
       add(/^until the end of the (?:phase|turn), (?:your unit has|models in your unit have) the \[?(Stealth|Fights First|Lone Operative|Hover)\]? ability\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
@@ -268698,6 +268704,26 @@ ${rows.join("\n")}`, player);
             }
             st.refresh && st.refresh();
             continue;
+          }
+          if (op.k === "unit.ingressMinDist") {
+            u.flags.ingressMinDist = op.n;
+          }
+          if (op.k === "unit.noChargeTurn") {
+            game.tf(u).noCharge = true;
+          }
+          if (op.k === "wep.setStat") {
+            const seen = /* @__PURE__ */ new Set();
+            for (const m of u.models) for (const w of m.weapons || []) {
+              if (seen.has(w) || w.range === "Melee" || !new RegExp("^(?:the )?" + String(op.wname).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i").test(String(w.name || "").trim())) continue;
+              seen.add(w);
+              const o = { range: w.range, D: w.D };
+              if (op.range != null) w.range = op.range;
+              if (op.D != null) w.D = op.D;
+              eff.undo.push(() => {
+                w.range = o.range;
+                w.D = o.D;
+              });
+            }
           }
           if (op.k === "wep.edit") {
             const Wp = require_weapons(), seen = /* @__PURE__ */ new Set();
@@ -270608,6 +270634,12 @@ ${rows.join("\n")}`, player);
               await game.notify(`Divine Imperative: ${u.name} cargar\xE1 con +1 y repetici\xF3n si ${e.name} es objetivo de la carga (hasta el final de la fase).`, p);
             }
           }
+          if (op.k === "reanimateIfUnravelled") {
+            if (eff.ctx && eff.ctx.wasUnravelling && game.reanimate) {
+              await game.notify(`${eff.stratagem}: la unidad enemiga estaba unravelling al inicio de la fase; Reanimation Protocols de ${u.name} se activa.`, p);
+              await game.reanimate(u, p, {});
+            } else await game.notify(`${eff.stratagem}: la unidad enemiga no estaba unravelling al inicio de la fase; sin efecto.`, p);
+          }
           if (op.k === "enemyBS") {
             const env = game.env ? game.env() : null;
             const mod = op.kw && U.unitHas(u, op.kw) ? -1 : 0;
@@ -271615,6 +271647,16 @@ ${rows.join("\n")}`, player);
         game.reanimate = (u, p, o) => reanimate(game, u, p, o);
         if (game._armyInstalled) return;
         game._armyInstalled = true;
+        game.on("startOfPhase", async (g) => {
+          g._unravelSnap = new Set(g.units.filter((u) => u.flags && u.flags.unravelling).map((u) => u.id));
+        });
+        game.on("unitDestroyed", async (g, dead) => {
+          if (!dead || !g.offerStratagemWindow || !["shooting", "fight"].includes(g.phase)) return;
+          const mm = dead.models.find((m) => m.killedByAtk && m.killedByAtk.attackerUnit);
+          const k = mm && mm.killedByAtk.attackerUnit;
+          if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length || !U.unitKeywords(k).has("MONSTER") || !U.unitKeywords(k).has("NECRONS")) return;
+          await g.offerStratagemWindow("necrons.monsterKill", k.owner, { unit: k, dead, wasUnravelling: !!(g._unravelSnap && g._unravelSnap.has(dead.id)) });
+        });
         game.on("battleShockFailed", async (g, u) => {
           if (u && g.offerStratagemWindow) await g.offerStratagemWindow("battleshock.failed", 1 - u.owner, { unit: u, mover: u });
         });
@@ -298779,7 +298821,8 @@ Change first paragraph to:
           if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
           if (def.notRound1 && game.round === 1) continue;
           if (/unravelling/i.test(String(def.when || def.text || "")) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;
-          const ts = (def.targets ? def.targets(game, player, ctx) : []).filter((t) => canTarget(game, player, t, def.name));
+          const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || ""));
+          const ts = (def.targets ? def.targets(game, player, ctx) : []).filter((t) => canTarget(game, player, t, def.name)).filter((t) => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));
           if (ts.length) options.push({ def, targets: ts });
         }
         if (!options.length) return null;
@@ -299781,6 +299824,7 @@ Change first paragraph to:
         const sc = this.scenario, B = sc.board || M.BF;
         const deep = U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods.deepStrike);
         await this.trigger("beforeIngress", u, p, opts);
+        if (this.offerStratagemWindow) await this.offerStratagemWindow("movement.ingressSelected", p, { unit: u });
         if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || this.phase === "movement" && this.active === p) && opts.awayDist == null && deep && await this.ask("useUnitAbility", p, { unit: u, ability: "Meteoric Descent", text: 'Descenso mete\xF3rico: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas, pero no podr\xE1 declarar carga este turno' }, () => false)) {
           opts = { ...opts, awayDist: 6, noCharge: true };
         }
@@ -305153,6 +305197,8 @@ Change first paragraph to:
         const t = String(when || "");
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
+        if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
+        if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
@@ -305216,6 +305262,7 @@ Change first paragraph to:
         return {
           name: c.name.toUpperCase(),
           cp: c.cp ?? 1,
+          targetText: c.target,
           windows: windowsOf(c.when),
           detachment: c.detachment,
           faction: c.faction,

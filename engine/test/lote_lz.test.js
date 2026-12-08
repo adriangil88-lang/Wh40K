@@ -1,0 +1,26 @@
+// Doom Inescapable (wep.setStat), Cloak And Shadow, Skyward Lunge
+const R = require('../roster'), { Game, U } = require('../index'), E = require('../effects'), db = R.loadDB();
+const ok = (c, m) => { if (!c) throw new Error(m); };
+(async () => { try {
+  const av = R.makeUnit(db, 'AVATAR OF KHAINE', { owner: 0 }); av.location = 'battlefield'; U.alive(av).forEach(m => { m.x = 10; m.y = 10; m.onBattlefield = true; });
+  const g = new Game({ units: [av], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.ask = async (k, p, pl, f) => f();
+  const w = av.models[0].weapons.find(x => /wailing doom/i.test(x.name)); ok(w, 'Wailing Doom existe'); const r0 = w.range, d0 = w.D;
+  const p = E.parseEffect('Until the end of the phase, your model’s Wailing Doom ranged weapon has a Range characteristic of 18" and a Damage characteristic of 8.');
+  const eff = { stratagem: 'Doom Inescapable', player: 0, target: av, round: 1, turn: 1, phase: 'shooting', ops: p.ops.map(o => ({ ...o })), duration: 'phase', undo: [] };
+  E.applyOps(g, eff); ok(w.range === 18 && w.D === 8, 'rango 18 y daño 8: ' + w.range + '/' + w.D);
+  eff.undo.slice().reverse().forEach(f => f()); ok(w.range === r0 && w.D === d0, 'se restaura al terminar');
+  console.log('lote_lz OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Mass Transmogrification + Relic Teleportarium
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 7, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, n, kw) => U.mkUnit({ owner: o, name: 'U' + o + kw[0], keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x, y: 10 + i * 1.2, r: 0.6, keywords: kw, weapons: [] })) });
+  const mon = mk(0, 10, 1, ['NECRONS', 'MONSTER']), frd = mk(0, 14, 3, ['NECRONS', 'INFANTRY']), far = mk(0, 50, 3, ['NECRONS', 'INFANTRY']), foe = mk(1, 20, 2, ['INFANTRY']);
+  foe.flags.unravelling = true; const def = C.toDef(S.find(y => y.name === 'Mass Transmogrification')); const offered = []; let reanim = 0;
+  const g = new Game({ units: [mon, frd, far, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 2, stratagems: [...strat.core, def], notify: async () => {}, ask: async (k, p, pl, d) => { if (k === 'useStratagem') { offered.push({ w: pl.window, t: pl.options.map(o => o.targets.map(x => x.name)) }); return { name: pl.options[0].name, target: pl.options[0].targets[0] }; } return d(); } });
+  require('../armyrules').install(g); g.reanimate = async () => { reanim++; }; g.players[0].cp = 3; g.phase = 'movement'; g.active = 0; g.turn = 1; await g.trigger('startOfPhase', 'shooting'); g.phase = 'shooting';
+  foe.models.forEach(m => { m.destroyed = true; m.killedByAtk = { attackerUnit: mon }; }); await g.trigger('unitDestroyed', foe);
+  ok(offered.some(o => o.w === 'necrons.monsterKill' && o.t[0].length === 1 && o.t[0][0] === frd.name), 'ofrece Mass Transmogrification solo a la unidad a ≤6": ' + JSON.stringify(offered));
+  console.log('mass transmogrification OK (reanim=' + reanim + ')');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

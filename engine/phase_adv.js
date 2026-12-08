@@ -110,6 +110,7 @@ P.canIngress = function (u) { if (u.embarkedIn) return false; if (u.location !==
 P.ingressMove = async function (u, p, opts = {}) {
   const sc = this.scenario, B = sc.board || M.BF; const deep = U.alive(u).every(m => m.keywords.includes('DEEP STRIKE') || m.mods.deepStrike);
   await this.trigger('beforeIngress', u, p, opts);
+  if (this.offerStratagemWindow) await this.offerStratagemWindow('movement.ingressSelected', p, { unit: u });   // «when a friendly unit is selected to make an ingress move» (Relic Teleportarium)
   if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || (this.phase === 'movement' && this.active === p)) && opts.awayDist == null && deep && await this.ask('useUnitAbility', p, { unit: u, ability: 'Meteoric Descent', text: 'Descenso meteórico: colocarse a más de 6" (horizontal) de todas las unidades enemigas, pero no podrá declarar carga este turno' }, () => false)) { opts = { ...opts, awayDist: 6, noCharge: true }; }   // Meteoric Descent
   const enemy = this.enemies(p), ow = id => G.hdist;
   const wholly = m => { const d = Math.min(m.x, m.y, B.w - m.x, B.h - m.y) - m.r; return deep || d + 2 * m.r <= 6 + 1e-9 && true; };

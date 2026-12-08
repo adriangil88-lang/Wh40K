@@ -91,7 +91,8 @@ async function offerWindow(game, window, player, ctx) {
     if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
     if (def.notRound1 && game.round === 1) continue;
     if (/unravelling/i.test(String(def.when || def.text || '')) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;   // sólo contra enemigos «unravelling»
-    const ts = (def.targets ? def.targets(game, player, ctx) : []).filter(t => canTarget(game, player, t, def.name));
+    const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || '')); 
+    const ts = (def.targets ? def.targets(game, player, ctx) : []).filter(t => canTarget(game, player, t, def.name)).filter(t => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));   // «within N" of that … unit» (p.ej. Mass Transmogrification)
     if (ts.length) options.push({ def, targets: ts });
   }
   if (!options.length) return null;
