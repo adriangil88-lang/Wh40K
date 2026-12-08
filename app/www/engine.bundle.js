@@ -42859,7 +42859,8 @@ Change first paragraph to:
           const L = { INCURSION: [1, 1, 1], "STRIKE FORCE": [2, 2, 1], ONSLAUGHT: [3, 3, 2] }[String(size).toUpperCase()] || null;
           if (L) {
             const nonT = ag.filter((i) => !i.has("DEDICATED TRANSPORT")), c = (k) => nonT.filter((i) => i.has(k)).length;
-            const r = c("RETINUE"), ch = c("CHARACTER"), rq = c("REQUISITIONED");
+            const exAg = Math.min(nonT.filter((i) => i.has("INQUISITORIAL AGENTS")).length, nonT.filter((i) => i.has("INQUISITOR")).length);
+            const r = c("RETINUE") - exAg, ch = c("CHARACTER"), rq = c("REQUISITIONED");
             if (r > L[0]) errors.push(`Assigned Agents: ${r} unidades RETINUE; el m\xE1ximo es ${L[0]}.`);
             if (ch > L[1]) errors.push(`Assigned Agents: ${ch} unidades CHARACTER; el m\xE1ximo es ${L[1]}.`);
             if (rq > L[2]) errors.push(`Assigned Agents: ${rq} unidades REQUISITIONED; el m\xE1ximo es ${L[2]}.`);

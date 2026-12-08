@@ -1373,3 +1373,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JP — Veiled Blade Elimination Force
 - Extremis Sanction: Overkill, Soulless Horror y Shieldbreaker pasan a 2 usos por batalla (nunca 2 en la misma ronda) con `game.extremis[p]` (helpers extOk/extUse en unitabil). NO implementado: coste en puntos extra al mustear ni la regla de exceso de límite.
 - Detachments con pending: solo Traitoris Lance (bloqueado: falta Harbingers of Dread). Siguiente: ardides «entrenched» y contraste de Updates por pack.
+
+## Lote JQ — Contraste de Updates: Imperial Agents 14-10, Space Marines printed v1.1, Custodes printed v1.0
+- Ya conformes en datos: AoC/RTR 8"/Truesilver/Gift 6", GK Terminator T6 + Storm Bolter S5 AP-1, Rhino FRAME/transporte, Corvus M14 sin AIRCRAFT, Callidus (Neural Shredder, Acrobatic Escape, Reign), Culexus Etheric Emergence, Vindicare Deadshot, Inquisitor/Draxus sin DEATHWATCH KILL TEAM, Titus, Feirros, Techmarine, Shrike, Librarian Terminator, Superior Creation, Shield-Captain Jetbike Leader.
+- Corregido: muster.js Assigned Agents: por cada INQUISITOR, una unidad INQUISITORIAL AGENTS no cuenta para el límite RETINUE (si la facción no es AGENTS OF THE IMPERIUM).
+- Siguiente: AdMech, Sororitas, Aeldari, Votann (ya), Tyranids, Death Guard, Necrons, AM, Daemons, T'au, IK, Chaos Knights.
