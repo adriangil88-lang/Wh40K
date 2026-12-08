@@ -1468,3 +1468,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Recuento actual: 1456 estratagemas con texto; 264 sin ops automáticas (solo aviso manual).
 - Categorías que requieren mecánica nueva (no se resuelven con un parseo): «contract» de Soulforged Warpack (Glut Of Souls, Desperate Pledge), fijar Ataques a un valor (Thunderstomp: Feet 8/12), Blessings of Khorne / Flux / pledge / Malefic Surge / Dark Pact, Desperate Escape forzado (Feeding Frenzy), Críticos 5+ (Hungry For Combat), consolidación +3" (Trophy Hunter), reservas/redespliegue (Binding Shadow, Outflanking Strike).
 - Sin cambios de motor en este lote; suite sin tocar (0 fallos en KJ).
+
+## Lote KM
+- Thunderstomp (Valourstrike Lance): ahora automática; fija Ataques de «Armoured feet» a 8 y «Titanic feet» a 12 (op existente `wep.setA`) y mejora su AP en 1.
+- Corrección del KL: el motor ya tenía `wep.setA`, críticos 5+ (`atk.crit`) y Contracts de Drukhari; las estratagemas «contract» de Soulforged Warpack (Chaos Knights) siguen sin enlazar.
+- Pendientes de mecánica: Hungry For Combat (restringir objetivo + crítico 5+), Trophy Hunter (consolidación +3"), Black Crusade, Feeding Frenzy, Binding Shadow/Outflanking Strike.

@@ -1601,6 +1601,9 @@ add(/^until the end of the phase, each time a model in your unit makes an attack
 add(/^until the end of the phase, each time a model in your unit makes an attack, re-roll a Wound roll of 1, and, if it ?is an? \[?([A-Z ]+?)\]? unit, re-roll a Hit roll of 1\.?$/i, m => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'hit', v: 1, self: { unitKw: [m[1].toUpperCase()] } }]);
 
 
+add(/^until the end of the phase, the attacks characteristic of any armoured feet melee weapons equipped by your model is (\d+), the attacks characteristic of any titanic feet melee weapons equipped by your model is (\d+), and improve the armour penetration characteristic of those weapons by (\d)\.?$/i, m => [   // Thunderstomp (Valourstrike Lance)
+  { k: 'wep.setA', scope: 'melee', wname: '^armoured feet$', n: +m[1] }, { k: 'wep.setA', scope: 'melee', wname: '^titanic feet$', n: +m[2] },
+  { k: 'atk.mod', scope: 'melee', stat: 'ap', n: +m[3], cond: { fn: (g, att, model, tgt, w) => /^(armoured|titanic) feet$/i.test(String((w && w.name) || '')) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in your unit by (\d) and improve the Range characteristic of those weapons by (\d+)"\.?$/i, m => [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: +m[1] }, { k: 'wep.R', scope: 'ranged', n: +m[2] }]);
 add(/^re-roll wound rolls of 1\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }]);
