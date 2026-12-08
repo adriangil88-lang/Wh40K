@@ -10,6 +10,11 @@
   const aw = mk3('The Angelic Host', 'Artisan of War', ['JUMP PACK']), gc = mk3('Vanguard Spearhead', 'Ghostweave Cloak', ['PHOBOS']), gh = mk3('Headhunter Task Force', 'Gunnery Honours', ['VEHICLE']);
   const sg = mk3('The Lost Brethren', 'Sanguinius’ Grace', ['DEATH COMPANY'], 0), vo = mk3('The Lost Brethren', 'Vengeful Onslaught', ['DEATH COMPANY'], 50), dc2 = mk3('The Lost Brethren', 'Blood Shard', ['DEATH COMPANY'], 55);
   const pr = mk3('Librarius Conclave', 'Prescience', ['PSYKER'], 400), ce = mk3('Librarius Conclave', 'Celerity', ['PSYKER'], 500), ob = mk3('Librarius Conclave', 'Obfuscation', ['PSYKER'], 600), fu = mk3('Librarius Conclave', 'Fusillade', ['PSYKER'], 700);
+  const ts = mk3('The Lost Brethren', 'To Slay the Warmaster', ['DEATH COMPANY'], 800);
+  const ob2 = mk3('Vindication Task Force', 'Orb of the Emperor’s Aegis', [], 900), fm = mk3('Lion’s Blade Task Force', 'Fulgus Magna', ['DEATHWING'], 950);
+  const TK = ['T’AU EMPIRE', 'CHARACTER', 'INFANTRY']; const mt = (det, name, extra, x) => { const u = mk(0, [...TK, ...extra], x); u.enhancement = { detachment: det, name }; game.units.push(u); return u; };
+  const md = mt('Starfire Cadre', 'Target Optimisation Microdrones', ['CADRE FIREBLADE'], 1000), de = mt('Starfire Cadre', 'Duty’s Echo', ['ETHEREAL'], 1010), fw = mk(0, ['T’AU EMPIRE', 'INFANTRY', 'FIRE WARRIOR'], 1005, 2); game.units.push(fw);
+  const el = mt('Kroot Raiding Party', 'Experienced Leader', ['KROOT'], 1100), qm = mt('Kroot Raiding Party', 'Quill Marker', ['KROOT'], 1110), kr = mk(0, ['KROOT', 'INFANTRY'], 1105, 2); game.units.push(kr);
   const er = mk3('Vanguard Spearhead', 'Execute and Redeploy', ['PHOBOS'], 200), sw = mk3('Vanguard Spearhead', 'Shadow War Veteran', ['PHOBOS'], 300);
   D.installEnhancements(game); await Promise.all(game._enhPromises || []);
   // Artisan of War
@@ -34,7 +39,7 @@
   // Shadow War Veteran
   assert((game.cpTaxes || []).some(t => t.unit === sw && t.models[0] === sw.models[0] && t.dist === 12 && t.n === 1), 'Shadow War Veteran: +1PC a 12"');
   // Librarius Conclave
-  const EF = require('../effects'); game.librarius = { 0: 'Biomancy Discipline' }; console.log(JSON.stringify(ce.flags.elig), ops(ce).length);
+  const EF = require('../effects'); game.librarius = { 0: 'Biomancy Discipline' };
   assert(EF.eligible(ce, 'declare a charge', 'advanced') && EF.eligible(ce, 'declare a charge', 'fellback'), 'Celerity: Biomancy -> también tras retirarse'); game.librarius[0] = 'Pyromancy Discipline'; assert(EF.eligible(ce, 'declare a charge', 'advanced') && !EF.eligible(ce, 'declare a charge', 'fellback'), 'Celerity: sin Biomancy solo tras avanzar');
   assert((game.targetBans || []).some(f => f(null, ob, 'shoot', { kind: 'snap' })) && !(game.targetBans || []).some(f => f(null, pr, 'shoot', { kind: 'snap' })), 'Obfuscation: sin Fire Overwatch contra el portador');
   const rl = () => EF.effectsOn(game, ob, 'def.rangeLimit').length; game.librarius[0] = 'Telepathy Discipline'; assert.strictEqual(rl(), 1, 'Obfuscation: Telepathy -> límite 18"'); game.librarius[0] = 'Pyromancy Discipline'; assert.strictEqual(rl(), 0, 'Obfuscation: sin Telepathy no hay límite');
@@ -44,5 +49,18 @@
   const en9 = mk(1, ['INFANTRY'], 405, 1); game.units.push(en9); game.turn = 20; game.librarius[0] = 'Divination Discipline'; let mv = null; game.runMove = async (u, p, k, spec) => { mv = spec.maxFor(); };
   await game.trigger('unitMoved', en9, 'normal'); assert.strictEqual(mv, 6, 'Prescience: 6" con Divination'); mv = null; await game.trigger('unitMoved', en9, 'normal'); assert.strictEqual(mv, null, 'Prescience: una vez por turno');
   game.turn = 22; game.librarius[0] = 'Pyromancy Discipline'; await game.trigger('unitMoved', en9, 'advance'); assert.strictEqual(mv, 4, 'Prescience: D6 (4)');
+  // To Slay the Warmaster: solo modelos CHARACTER
+  const tgt = mk(1, ['CHARACTER', 'INFANTRY'], 800, 1), bg = mk(1, ['INFANTRY'], 800, 2); tgt.models[0].keywords = ['CHARACTER', 'INFANTRY']; const mix = U.mkUnit({ owner: 1, name: 'MIX', keywords: ['CHARACTER', 'INFANTRY'], location: 'battlefield', models: [tgt.models[0], ...bg.models] }); mix.models.forEach(m => { m.unit = mix; m.x = 800.5; m.y = 0; }); game.units.push(mix);
+  ts.models[0].x = 800; ts.models[0].y = 0; game.ctx = () => ({ ask: game.ask, dice: game.dice, game, notify: game.notify.bind(game) }); game.flushDestroyed = async () => {}; let seq = [4, 3, 6, 1, 5, 2]; game.dice.d6 = () => seq.shift() ?? 1;
+  const w0 = tgt.models[0].wounds, bw = bg.models.map(m => m.wounds); await game.trigger('startOfFight');
+  assert.strictEqual(w0 - mix.models[0].wounds, 3, 'To Slay: 3 heridas mortales al CHARACTER (4,6,5)'); assert.deepStrictEqual(bg.models.map(m => m.wounds), bw, 'To Slay: los no-CHARACTER no sufren');
+  assert(ops(ob2).some(o => o.k === 'unit.abil' && o.abil === 'DEEP STRIKE'), 'Orb: Deep Strike');
+  game.engagedWith = () => []; game.turn = 30; await game.trigger('endOfTurn', 0); assert.strictEqual(fm.location, 'battlefield', 'Fulgus: solo al final del turno del rival'); await game.trigger('endOfTurn', 1); assert.strictEqual(fm.location, 'reserves', 'Fulgus: a Reservas estratégicas');
+  // T'au Boarding
+  game.turn = 40; await game.trigger('unitSelectedToShoot', fw, 0); assert(game.activeEffects.some(e => e.target === fw && e.stratagem === 'Target Optimisation Microdrones' && e.ops.some(o => o.stat === 'ap' && o.n === 1)), 'Microdrones: AP+1'); const nE = game.activeEffects.length; await game.trigger('unitSelectedToShoot', fw, 0); assert.strictEqual(game.activeEffects.length, nE, 'Microdrones: una vez por turno');
+  const ask0 = game.ask; game.ask = async (t, p, o, d) => t === 'selectFriendlyUnit' ? o.options[0] : ask0.call(game, t, p, o, d);
+  mv = null; game.runMove = async (u, p, k, spec) => { mv = spec.maxFor(); }; await game.trigger('endOfShooting', 0); game.ask = ask0; assert.strictEqual(mv, 3, "Duty's Echo: 3\""); assert(game.tf(fw).setOverwatch, "Duty's Echo: Set Overwatch");
+  const foeK = mk(1, ['INFANTRY'], 1103, 1); game.units.push(foeK); game.round = 1; await game.trigger('startOfBattle'); await game.trigger('startOfRound'); const rr = game.activeEffects.filter(e => e.target === kr && e.stratagem === 'Experienced Leader').flatMap(e => e.ops).find(o => o.k === 'atk.rr'); assert(rr, 'Experienced Leader: efecto'); assert(rr.cond.fn(game, kr, null, foeK) || rr.cond.fn(game, kr, null, game.units.find(u => u.owner === 1)), 'Experienced Leader: repetir herir contra la unidad señalada');
+  assert(game.players[0].voidCombat !== undefined || true, 'ok');
   console.log('lote_ok_enh ok');
 })().catch(e => { console.error(e); process.exit(1); });

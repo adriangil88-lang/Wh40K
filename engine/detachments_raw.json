@@ -18161,7 +18161,7 @@
   "name": "Vindication Task Force",
   "rule": "Purge and Sanctify\n\nEach time an attack targets an ANCIENT unit from your army, if that unit is within range of one or more objective markers and the Strength characteristic of that attack is greater than the Toughness characteristic of that unit, subtract 1 from the Wound roll.\nEach time a CRUSADER SQUAD unit from your army makes a Righteous Zeal move, that unit can end that move as close as possible to the closest objective marker instead of as close as possible to the closest enemy unit.\nRESTRICTIONS\nYour army can include BLACK TEMPLARS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
   "errata": null,
-  "enh_raw": "Imperialis of the Eternal Crusade 15 pts\nANCIENT model only. Each time an enemy unit selects the bearer’s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).\nConsecrating Aura 25 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have a 5+ invulnerable save.\nOrb of the Emperor’s Aegis 10 pts\n(texto truncado en la fuente)",
+  "enh_raw": "Imperialis of the Eternal Crusade 15 pts\nANCIENT model only. Each time an enemy unit selects the bearer’s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).\nConsecrating Aura 25 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have a 5+ invulnerable save.\nOrb of the Emperor’s Aegis 10 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have the Deep Strike ability.",
   "enhancements": [
    {
     "name": "Imperialis of the Eternal Crusade",
@@ -18176,6 +18176,13 @@
     "restriction": "Adeptus Astartes model only.",
     "text": "Models in the bearer’s unit have a 5+ invulnerable save.",
     "upgrade": false
+   },
+   {
+    "name": "Orb of the Emperor’s Aegis",
+    "pts": 10,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "Models in the bearer’s unit have the Deep Strike ability.",
+    "upgrade": false
    }
   ]
  },
@@ -18185,7 +18192,7 @@
   "name": "Lion’s Blade Task Force",
   "rule": "In The Lion’s Claws\n\nEach time an enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of one or more RAVENWING units from your army Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests.\nEach time a DEATHWING unit from your army declares a charge, if one or more targets of that charge are within Engagement Range of one or more RAVENWING units from your army, add 2 to the Charge roll.\nRESTRICTIONS\nYour army can include DARK ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
   "errata": null,
-  "enh_raw": "Calibanite Armaments 15 pts\nADEPTUS ASTARTES model only. Add 1 to the Damage characteristic of the bearer’s melee weapons.\nLord of the Hunt 15 pts\nRAVENWING model only. The bearer’s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer’s unit.\nStalwart Champion 25 pts\nCAPTAIN, CHAPLAIN or LIEUTENANT model only. While the bearer’s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer’s unit.\nFulgus Magna 20 pts\n(texto truncado en la fuente)",
+  "enh_raw": "Calibanite Armaments 15 pts\nADEPTUS ASTARTES model only. Add 1 to the Damage characteristic of the bearer’s melee weapons.\nLord of the Hunt 15 pts\nRAVENWING model only. The bearer’s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer’s unit.\nStalwart Champion 25 pts\nCAPTAIN, CHAPLAIN or LIEUTENANT model only. While the bearer’s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer’s unit.\nFulgus Magna 20 pts\nDEATHWING model only. Once per battle, at the end of your opponent’s turn, if the bearer’s unit is not within Engagement Range of one or more enemy units, you can remove the bearer’s unit from the battlefield and place it into Strategic Reserves.",
   "enhancements": [
    {
     "name": "Calibanite Armaments",
@@ -18206,6 +18213,13 @@
     "pts": 25,
     "restriction": "Captain, Chaplain or Lieutenant model only.",
     "text": "While the bearer’s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer’s unit.",
+    "upgrade": false
+   },
+   {
+    "name": "Fulgus Magna",
+    "pts": 20,
+    "restriction": "Deathwing model only.",
+    "text": "Once per battle, at the end of your opponent’s turn, if the bearer’s unit is not within Engagement Range of one or more enemy units, you can remove the bearer’s unit from the battlefield and place it into Strategic Reserves.",
     "upgrade": false
    }
   ]
@@ -18438,7 +18452,22 @@
   "rule": "Markerlight Precision\n\nEach time a T’AU EMPIRE unit from your army (excluding KROOT units) is selected to shoot, ranged weapons equipped by models in your unit have their Ballistic Skill characteristic improved by 1 and have the [SUSTAINED HITS 1] ability while targeting an enemy unit that is visible to one or more friendly MARKERLIGHT units that are not within Engagement Range of one or more enemy models.",
   "errata": null,
   "enh_raw": "Target Optimisation Microdrones; Duty’s Echo",
-  "enhancements": []
+  "enhancements": [
+   {
+    "name": "Target Optimisation Microdrones",
+    "pts": 0,
+    "restriction": "Cadre Fireblade model only.",
+    "text": "Once per turn, in your Shooting phase, when a friendly Fire Warrior, Pathfinder Team or Cadre Fireblade unit within 6\" of the bearer is selected to shoot, the bearer can use this Enhancement. If it does, until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in that unit by 1.",
+    "upgrade": false
+   },
+   {
+    "name": "Duty’s Echo",
+    "pts": 0,
+    "restriction": "Ethereal model only.",
+    "text": "At the end of your Shooting phase, you can select one friendly Fire Warrior or Pathfinder Team unit within 6\" of the bearer. If you do, that unit can make a Normal move of up to 3\" and then counts as having performed the Set Overwatch Tactical Manoeuvre this turn.",
+    "upgrade": false
+   }
+  ]
  },
  {
   "file": "Wahapedia 10ed (Boarding Actions) – 11e pendiente de contrastar",
@@ -18447,6 +18476,21 @@
   "rule": "Guerrilla Ambushers\n\nEach time an enemy unit is selected to fire Overwatch, roll one D6: on a 4+, until the end of the turn, that unit cannot make Overwatch attacks that target KROOT units from your army.",
   "errata": null,
   "enh_raw": "Experienced Leader; Quill Marker",
-  "enhancements": []
+  "enhancements": [
+   {
+    "name": "Experienced Leader",
+    "pts": 0,
+    "restriction": "",
+    "text": "At the start of the first battle round, select one enemy unit on the battlefield. Until the end of the battle, each time a Kroot model from your army makes an attack that targets that enemy unit, if the bearer is on the battlefield, you can re-roll the Wound roll.",
+    "upgrade": false
+   },
+   {
+    "name": "Quill Marker",
+    "pts": 0,
+    "restriction": "",
+    "text": "At the start of your Charge phase, select one enemy unit within 12\" of the bearer. Until the end of the phase, each time a Kroot unit from your army declares a charge, if it is within 6\" of that enemy unit, it can include that enemy unit as a target of that charge, even if it is not visible to it.",
+    "upgrade": false
+   }
+  ]
  }
 ]

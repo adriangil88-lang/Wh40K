@@ -724,13 +724,26 @@ var WH40K = (() => {
         }
         return done;
       }
-      async function mortalWoundsA(ctx, unit, n, psy = false) {
+      async function mortalWoundsA(ctx, unit, n, psy = false, opts = null) {
         if (!ctx.ask || !(n > 0)) return mortalWounds(ctx, unit, n, psy);
         let done = 0;
         if (unit && unit.flags && unit.flags.watcherInDark) unit.flags.watcherInDark(ctx);
         for (let i = 0; i < n; i++) {
           const a = U.alive(unit);
           if (!a.length) break;
+          if (opts && opts.charOnly) {
+            const cs = a.filter((m2) => U.isChar(m2));
+            if (!cs.length) break;
+            const hc0 = cs.filter((m2) => m2.wounds < m2.prof.W), pl0 = hc0.length ? hc0 : cs;
+            let mc = pl0[0];
+            if (pl0.length > 1) {
+              const pk = await ctx.ask("selectMwModel", unit.owner, { unit, options: pl0, wounds: n - i }, () => pl0[0]);
+              if (pk && pl0.includes(pk)) mc = pk;
+            }
+            loseWounds(ctx, mc, 1, false, true, false, psy);
+            done++;
+            continue;
+          }
           const nonc = a.filter((m2) => !U.isChar(m2));
           let pool;
           const hurtNC = nonc.filter((m2) => m2.wounds < m2.prof.W);
@@ -25677,7 +25690,7 @@ ${rows.join("\n")}`, player);
       }
       var objNear = (m, ob, d) => Math.hypot(m.x - ob.x, m.y - ob.y) - m.r - 0.79 <= d + 1e-9;
       var AUGMENTATIONS = [["Cholinergic Accelerants", [{ k: "wep.A", scope: "melee", n: 1 }]], ["Hyperadrenal Infusion", [{ k: "unit.stat", stat: "M", n: 2 }]], ["Paraneural Reactions", [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1 }]], ["Supracutaneous Chitination", [{ k: "unit.stat", stat: "T", n: 1 }]], ["Macrotensile Sinews", [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }]], ["Ophthalmic Enhancement", [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }]]];
-      module.exports = { OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+      module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
       add(/^your unit['’]s ranged attacks have:? \[?ignores cover\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);
@@ -26173,7 +26186,7 @@ ${rows.join("\n")}`, player);
           }
           if (allHave(game, p, "TAU EMPIRE")) {
             game.on("startOfShooting", async (g, who) => {
-              if (who !== p) return;
+              if (who !== p || game.players[p].voidCombat) return;
               const T = require_terrain(), env = game.env();
               const cands = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !u.battleShocked && !U.unitKeywords(u).has("FORTIFICATION") && factionAb(u, "For the Greater Good"));
               if (!cands.length) return;
@@ -46872,7 +46885,7 @@ Change first paragraph to:
           name: "Vindication Task Force",
           rule: "Purge and Sanctify\n\nEach time an attack targets an ANCIENT unit from your army, if that unit is within range of one or more objective markers and the Strength characteristic of that attack is greater than the Toughness characteristic of that unit, subtract 1 from the Wound roll.\nEach time a CRUSADER SQUAD unit from your army makes a Righteous Zeal move, that unit can end that move as close as possible to the closest objective marker instead of as close as possible to the closest enemy unit.\nRESTRICTIONS\nYour army can include BLACK TEMPLARS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
           errata: null,
-          enh_raw: "Imperialis of the Eternal Crusade 15 pts\nANCIENT model only. Each time an enemy unit selects the bearer\u2019s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).\nConsecrating Aura 25 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have a 5+ invulnerable save.\nOrb of the Emperor\u2019s Aegis 10 pts\n(texto truncado en la fuente)",
+          enh_raw: "Imperialis of the Eternal Crusade 15 pts\nANCIENT model only. Each time an enemy unit selects the bearer\u2019s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).\nConsecrating Aura 25 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have a 5+ invulnerable save.\nOrb of the Emperor\u2019s Aegis 10 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have the Deep Strike ability.",
           enhancements: [
             {
               name: "Imperialis of the Eternal Crusade",
@@ -46887,6 +46900,13 @@ Change first paragraph to:
               restriction: "Adeptus Astartes model only.",
               text: "Models in the bearer\u2019s unit have a 5+ invulnerable save.",
               upgrade: false
+            },
+            {
+              name: "Orb of the Emperor\u2019s Aegis",
+              pts: 10,
+              restriction: "Adeptus Astartes model only.",
+              text: "Models in the bearer\u2019s unit have the Deep Strike ability.",
+              upgrade: false
             }
           ]
         },
@@ -46896,7 +46916,7 @@ Change first paragraph to:
           name: "Lion\u2019s Blade Task Force",
           rule: "In The Lion\u2019s Claws\n\nEach time an enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of one or more RAVENWING units from your army Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests.\nEach time a DEATHWING unit from your army declares a charge, if one or more targets of that charge are within Engagement Range of one or more RAVENWING units from your army, add 2 to the Charge roll.\nRESTRICTIONS\nYour army can include DARK ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
           errata: null,
-          enh_raw: "Calibanite Armaments 15 pts\nADEPTUS ASTARTES model only. Add 1 to the Damage characteristic of the bearer\u2019s melee weapons.\nLord of the Hunt 15 pts\nRAVENWING model only. The bearer\u2019s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer\u2019s unit.\nStalwart Champion 25 pts\nCAPTAIN, CHAPLAIN or LIEUTENANT model only. While the bearer\u2019s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer\u2019s unit.\nFulgus Magna 20 pts\n(texto truncado en la fuente)",
+          enh_raw: "Calibanite Armaments 15 pts\nADEPTUS ASTARTES model only. Add 1 to the Damage characteristic of the bearer\u2019s melee weapons.\nLord of the Hunt 15 pts\nRAVENWING model only. The bearer\u2019s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer\u2019s unit.\nStalwart Champion 25 pts\nCAPTAIN, CHAPLAIN or LIEUTENANT model only. While the bearer\u2019s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer\u2019s unit.\nFulgus Magna 20 pts\nDEATHWING model only. Once per battle, at the end of your opponent\u2019s turn, if the bearer\u2019s unit is not within Engagement Range of one or more enemy units, you can remove the bearer\u2019s unit from the battlefield and place it into Strategic Reserves.",
           enhancements: [
             {
               name: "Calibanite Armaments",
@@ -46917,6 +46937,13 @@ Change first paragraph to:
               pts: 25,
               restriction: "Captain, Chaplain or Lieutenant model only.",
               text: "While the bearer\u2019s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer\u2019s unit.",
+              upgrade: false
+            },
+            {
+              name: "Fulgus Magna",
+              pts: 20,
+              restriction: "Deathwing model only.",
+              text: "Once per battle, at the end of your opponent\u2019s turn, if the bearer\u2019s unit is not within Engagement Range of one or more enemy units, you can remove the bearer\u2019s unit from the battlefield and place it into Strategic Reserves.",
               upgrade: false
             }
           ]
@@ -47149,7 +47176,22 @@ Change first paragraph to:
           rule: "Markerlight Precision\n\nEach time a T\u2019AU EMPIRE unit from your army (excluding KROOT units) is selected to shoot, ranged weapons equipped by models in your unit have their Ballistic Skill characteristic improved by 1 and have the [SUSTAINED HITS 1] ability while targeting an enemy unit that is visible to one or more friendly MARKERLIGHT units that are not within Engagement Range of one or more enemy models.",
           errata: null,
           enh_raw: "Target Optimisation Microdrones; Duty\u2019s Echo",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Target Optimisation Microdrones",
+              pts: 0,
+              restriction: "Cadre Fireblade model only.",
+              text: 'Once per turn, in your Shooting phase, when a friendly Fire Warrior, Pathfinder Team or Cadre Fireblade unit within 6" of the bearer is selected to shoot, the bearer can use this Enhancement. If it does, until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in that unit by 1.',
+              upgrade: false
+            },
+            {
+              name: "Duty\u2019s Echo",
+              pts: 0,
+              restriction: "Ethereal model only.",
+              text: 'At the end of your Shooting phase, you can select one friendly Fire Warrior or Pathfinder Team unit within 6" of the bearer. If you do, that unit can make a Normal move of up to 3" and then counts as having performed the Set Overwatch Tactical Manoeuvre this turn.',
+              upgrade: false
+            }
+          ]
         },
         {
           file: "Wahapedia 10ed (Boarding Actions) \u2013 11e pendiente de contrastar",
@@ -47158,7 +47200,22 @@ Change first paragraph to:
           rule: "Guerrilla Ambushers\n\nEach time an enemy unit is selected to fire Overwatch, roll one D6: on a 4+, until the end of the turn, that unit cannot make Overwatch attacks that target KROOT units from your army.",
           errata: null,
           enh_raw: "Experienced Leader; Quill Marker",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Experienced Leader",
+              pts: 0,
+              restriction: "",
+              text: "At the start of the first battle round, select one enemy unit on the battlefield. Until the end of the battle, each time a Kroot model from your army makes an attack that targets that enemy unit, if the bearer is on the battlefield, you can re-roll the Wound roll.",
+              upgrade: false
+            },
+            {
+              name: "Quill Marker",
+              pts: 0,
+              restriction: "",
+              text: 'At the start of your Charge phase, select one enemy unit within 12" of the bearer. Until the end of the phase, each time a Kroot unit from your army declares a charge, if it is within 6" of that enemy unit, it can include that enemy unit as a target of that charge, even if it is not visible to it.',
+              upgrade: false
+            }
+          ]
         }
       ];
     }
@@ -49950,6 +50007,7 @@ Change first paragraph to:
       COMBINE[norm("Kroot Raiding Party")] = {
         covers: /guerrilla ambushers|fire overwatch|cannot make overwatch attacks/i,
         install(game, p) {
+          game.players[p].voidCombat = true;
           const ban = /* @__PURE__ */ new Map();
           (game.targetBans ||= []).push((u, t, kind) => kind === "snap" && ban.get(u) === game.turn && t.owner === p && kwHas(t, "KROOT"));
           game.on("snapSelected", async (g, u, who) => {
@@ -49963,6 +50021,7 @@ Change first paragraph to:
       COMBINE[norm("Starfire Cadre")] = {
         covers: /markerlight precision|sustained hits 1\]? ability while targeting an enemy unit that is visible/i,
         install(game, p) {
+          game.players[p].voidCombat = true;
           const T = require_terrain();
           const seen = (g, tg) => g.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && kwHas(f, "MARKERLIGHT") && !g.engagedWith(f).length && U.alive(f).some((fm) => U.alive(tg).some((tm) => T.visible(fm, tm, g.env()))));
           game.on("startOfBattle", async (g) => {
@@ -52098,6 +52157,97 @@ Change first paragraph to:
           { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", needFn: () => disc(g, u.owner, "Pyromancy") },
           { k: "wep.R", scope: "ranged", n: 6, needFn: () => disc(g, u.owner, "Telekinesis") }
         ] }));
+        add(/^to slay the warmaster$/i, "THE LOST BRETHREN", (g, u, en, bm) => {
+          const A0 = require_attack();
+          let used = false;
+          g.on("startOfFight", async (gg) => {
+            if (used || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+            const G0 = require_geom();
+            const els = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.unitHas(e, "CHARACTER") && U.alive(e).some((em) => G0.within(bm, em, 2, 5)));
+            if (!els.length) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "To Slay the Warmaster", text: "Una vez por batalla: elige una unidad enemiga CHARACTER enganchada con el portador y tira seis D6; cada 4+ inflige 1 herida mortal a un modelo CHARACTER de esa unidad." }, () => true)) return;
+            const c = els.length === 1 ? els[0] : await gg.ask("selectEnemyUnit", u.owner, { options: els, reason: "To Slay the Warmaster: elige la unidad CHARACTER" }, () => els[0]);
+            const t = els.includes(c) ? c : els[0];
+            used = true;
+            const rolls = Array.from({ length: 6 }, () => gg.dice.d6()), n = rolls.filter((r) => r >= 4).length;
+            await gg.notify(`To Slay the Warmaster: ${t.name} \u2014 tiradas ${rolls.join(", ")} \u2192 ${n} herida(s) mortal(es).`, u.owner);
+            if (n) await A0.mortalWoundsA(gg.ctx(), t, n, false, { charOnly: true });
+            await gg.flushDestroyed();
+          });
+          return { ops: [] };
+        });
+        add(/^orb of the emperor.s aegis$/i, "VINDICATION TASK FORCE", () => ({ ops: [{ k: "unit.abil", abil: "DEEP STRIKE" }] }));
+        add(/^fulgus magna$/i, "LIONS BLADE TASK FORCE", (g, u, en, bm) => {
+          let used = false;
+          g.on("endOfTurn", async (gg, who) => {
+            if (used || who === u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm) || gg.engagedWith(u).length) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Fulgus Magna", text: "Una vez por batalla: retira la unidad del portador del campo y col\xF3cala en Reservas estrat\xE9gicas." }, () => true)) return;
+            used = true;
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            await gg.notify(`Fulgus Magna: ${u.name} pasa a Reservas estrat\xE9gicas.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^target optimisation microdrones$/i, "STARFIRE CADRE", (g, u, en, bm) => {
+          const G0 = require_geom();
+          let last = null;
+          g.on("unitSelectedToShoot", async (gg, su, who) => {
+            if (who !== u.owner || su.owner !== u.owner || last === gg.turn || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm) || !(kwHas(su, "FIRE WARRIOR") || kwHas(su, "PATHFINDER TEAM") || kwHas(su, "CADRE FIREBLADE")) || !U.alive(su).some((m) => G0.hdist(m, bm) <= 6 + 1e-9)) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Target Optimisation Microdrones", text: `${su.name} ha sido elegida para disparar a 6" o menos del portador: hasta el final de la fase, sus armas a distancia mejoran 1 la Penetraci\xF3n de Armadura (una vez por turno).` }, () => true)) return;
+            last = gg.turn;
+            mkEff(gg, u.owner, "Target Optimisation Microdrones", su, [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1 }], "phase");
+            await gg.notify(`Target Optimisation Microdrones: ${su.name} mejora 1 la AP de sus armas a distancia hasta el final de la fase.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^duty.s echo$/i, "STARFIRE CADRE", (g, u, en, bm) => {
+          const G0 = require_geom();
+          g.on("endOfShooting", async (gg, who) => {
+            if (who !== u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+            const els = gg.units.filter((x) => x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && (kwHas(x, "FIRE WARRIOR") || kwHas(x, "PATHFINDER TEAM")) && U.alive(x).some((m) => G0.hdist(m, bm) <= 6 + 1e-9) && !gg.engagedWith(x).length);
+            if (!els.length) return;
+            const c = await gg.ask("selectFriendlyUnit", u.owner, { options: els, reason: `Duty's Echo: elige una unidad FIRE WARRIOR o PATHFINDER TEAM a 6" del portador (movimiento normal de hasta 3")`, optional: true }, () => null);
+            if (!c || !els.includes(c)) return;
+            gg.tf(c).setOverwatch = true;
+            await gg.notify(`Duty's Echo: ${c.name} hace un movimiento normal de hasta 3" y cuenta como si hubiera realizado la maniobra Set Overwatch este turno.`, u.owner);
+            try {
+              await gg.runMove(c, u.owner, "normal", { maxFor: () => 3, passMVEnemies: false, after: () => gg.engagedNoAir(c).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, {});
+            } catch (x) {
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^experienced leader$/i, "KROOT RAIDING PARTY", (g, u, en, bm) => {
+          let foe = null, done = false;
+          g.on("startOfRound", async (gg) => {
+            if (done || gg.round !== 1) return;
+            done = true;
+            const els = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length);
+            if (!els.length) return;
+            const c = els.length === 1 ? els[0] : await gg.ask("selectEnemyUnit", u.owner, { options: els, units: els, reason: "Experienced Leader: elige la unidad enemiga" }, () => els[0]);
+            foe = els.includes(c) ? c : els[0];
+            await gg.notify(`Experienced Leader: ${foe.name} es la unidad se\xF1alada; los KROOT repiten la tirada de herir contra ella mientras el portador est\xE9 en el campo.`, u.owner);
+          });
+          g.on("startOfBattle", async (gg) => {
+            for (const f of gg.units.filter((x) => x.owner === u.owner && kwHas(x, "KROOT"))) mkEff(gg, u.owner, "Experienced Leader", f, [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g2, att, mod, tg) => !!foe && tg === foe && !bm.destroyed && u.location === "battlefield" && U.alive(u).includes(bm) } }], "battle");
+          });
+          return { ops: [] };
+        });
+        add(/^quill marker$/i, "KROOT RAIDING PARTY", (g, u, en, bm) => {
+          g.on("startOfCharge", async (gg, who) => {
+            if (who !== u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+            const G0 = require_geom();
+            const els = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => G0.hdist(em, bm) <= 12 + 1e-9));
+            if (!els.length) return;
+            const c = els.length === 1 ? els[0] : await gg.ask("selectEnemyUnit", u.owner, { options: els, units: els, reason: 'Quill Marker: elige la unidad enemiga a 12" del portador' }, () => els[0]);
+            const t = els.includes(c) ? c : els[0];
+            await gg.notify(`Quill Marker: ${t.name} queda marcada; las unidades KROOT a 6" de ella pueden incluirla como objetivo de carga aunque no la vean (en este motor la visibilidad no se exige para declarar cargas).`, u.owner);
+          });
+          return { ops: [] };
+        });
         add(/^scroll of proclamation$/i, "RECLAMATION FORCE", (g, u) => {
           u.flags.rrChargeTgtFn = (gg, cu, targets) => targets.some((t) => gg.inObjectiveRange && gg.inObjectiveRange(t));
           return { ops: [] };
@@ -62015,6 +62165,12 @@ Change first paragraph to:
               const at = ctx.attacker;
               return at ? pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
             }
+            if (this.detachment === "Librarius Conclave" && ["FIERY SHIELD", "IRON ARM"].includes(String(this.name).toUpperCase())) {
+              const G = require_geom();
+              const ps = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("PSYKER")).flatMap((x) => U.alive(x).filter((m) => (m.keywords || []).includes("PSYKER") || U.unitKeywords(x).has("PSYKER")));
+              const iron = String(this.name).toUpperCase() === "IRON ARM";
+              return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && (iron ? U.unitKeywords(u).has("INFANTRY") && !game.pf(u).fought && !game.tf(u).selectedToFight : U.unitKeywords(u).has("INFANTRY") || U.unitKeywords(u).has("MOUNTED")) && U.alive(u).some((m) => ps.some((pm) => G.hdist(m, pm) <= 18 + 1e-9)));
+            }
             if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
             if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
             if (!f.kws.length) return pool;
@@ -62024,6 +62180,80 @@ Change first paragraph to:
             });
           },
           async apply(game, player, target, ctx, choice) {
+            if (this.detachment === "Librarius Conclave") {
+              const NM = String(this.name).toUpperCase(), dis = (n) => !!(game.librarius && game.librarius[player] === n + " Discipline"), G = require_geom(), T = require_terrain(), env = game.env();
+              const psy = U.alive(target).filter((m) => (m.keywords || []).includes("PSYKER") || U.unitKeywords(target).has("PSYKER")), seen = (e) => U.alive(e).some((t) => psy.some((m) => T.visible(m, t, env)));
+              const near = (e) => U.alive(e).some((em) => psy.some((m) => G.hdist(m, em) <= 18 + 1e-9));
+              const push = (ops) => {
+                const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+                return eff2;
+              };
+              if (NM === "PRESCIENT PRECISION") {
+                const ops = [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }];
+                if (dis("Divination")) ops.push({ k: "atk.abil", scope: "all", abil: "IGNORES COVER" });
+                push(ops);
+                await game.notify(`Prescient Precision: los ataques de ${target.name} tienen LETHAL HITS${dis("Divination") ? " e IGNORES COVER (Divination activa)" : ""} hasta el final de la fase.`, player);
+                return true;
+              }
+              if (NM === "IRON ARM") {
+                const n = dis("Biomancy") ? 2 : 1;
+                push([{ k: "atk.mod", scope: "melee", stat: "s", n }]);
+                await game.notify(`Iron Arm: las armas cuerpo a cuerpo de ${target.name} suman ${n} a la Fuerza hasta el final de la fase${n === 2 ? " (Biomancy activa)" : ""}.`, player);
+                return true;
+              }
+              if (NM === "FIERY SHIELD") {
+                const ops = [{ k: "def.mod", stat: "to hit", n: -1 }];
+                const at = ctx.attacker;
+                let hz = false;
+                if (dis("Pyromancy") && at) {
+                  hz = true;
+                  const o = at.flags.hazardMelee;
+                  at.flags.hazardMelee = true;
+                  const eff2 = push(ops);
+                  eff2.undo.push(() => {
+                    if (o === void 0) delete at.flags.hazardMelee;
+                    else at.flags.hazardMelee = o;
+                  });
+                } else push(ops);
+                await game.notify(`Fiery Shield: los ataques contra ${target.name} restan 1 a la tirada de impacto${hz ? " y las armas que la apuntan tienen HAZARDOUS (Pyromancy activa)" : ""} hasta el final de la fase.`, player);
+                return true;
+              }
+              if (NM === "ASSAIL") {
+                const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield" && !U.unitKeywords(e).has("LONE OPERATIVE") && near(e) && seen(e));
+                if (!foes.length) {
+                  await game.notify('Assail: no hay unidad enemiga a \u226418" y visible.', player);
+                  return false;
+                }
+                const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Assail: unidad enemiga", optional: false }, () => foes[0]);
+                const foe = foes.includes(f0) ? f0 : foes[0];
+                const bonus = dis("Telekinesis") ? 1 : 0;
+                const rolls = Array.from({ length: 6 }, () => game.dice.d6()), n = rolls.filter((r) => r + bonus >= 4).length;
+                await game.notify(`Assail: ${foe.name} \u2014 tiradas ${rolls.join(", ")}${bonus ? " (+1 por Telekinesis)" : ""} \u2192 ${n} herida(s) mortal(es).`, player);
+                if (n) await require_attack().mortalWoundsA(game.ctx(), foe, n);
+                await game.flushDestroyed();
+                return true;
+              }
+              if (NM === "SENSORY ASSAULT") {
+                const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield" && near(e) && seen(e));
+                if (!foes.length) {
+                  await game.notify('Sensory Assault: no hay unidad enemiga a \u226418" y visible.', player);
+                  return false;
+                }
+                const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Sensory Assault: unidad enemiga", optional: false }, () => foes[0]);
+                const foe = foes.includes(f0) ? f0 : foes[0];
+                const eff2 = { ctx, stratagem: this.name, player, target: foe, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "unit.moveBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }], duration: "nextCommand", undo: [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+                await game.notify(`Sensory Assault: ${foe.name} queda inmovilizada (pinned): \u22122" de Movimiento y \u22122 a las cargas hasta el inicio de tu pr\xF3ximo turno.`, player);
+                if (dis("Telepathy")) {
+                  await game.notify(`Sensory Assault (Telepathy activa): ${foe.name} debe hacer una prueba de battle-shock con \u22121.`, player);
+                  await E2.bsTest(game, foe, "Sensory Assault", -1);
+                }
+                return true;
+              }
+            }
             if (String(this.name).toUpperCase() === "ILLUMINATING FIRE") {
               const G = require_geom();
               const foes = (ctx.enemyTargets || []).filter((e) => U.alive(e).length && U.alive(e).some((em) => U.alive(target).some((m) => G.hdist(m, em) <= 12 + 1e-9)));
@@ -85434,6 +85664,78 @@ Change first paragraph to:
           restrictions: "You cannot use this Stratagem more than once per battle.",
           file: "httpssteamusercontentaakamaihdnetugc179318365464502644166405C1A336C086410EDBB398F2BEC847E57ACC1A.png",
           detachment_full: "Adeptus Custodes Auric Champions"
+        },
+        {
+          detachment: "Librarius Conclave",
+          faction: "Space Marines",
+          restrictions: null,
+          detachment_full: "Space Marines Librarius Conclave",
+          cp: 1,
+          type: "Strategic Ploy",
+          name: "Sensory Assault",
+          when: "[Command phase].",
+          target: "One [ADEPTUS ASTARTES PSYKER] unit from your army.",
+          effect: 'Select one enemy unit that is within 18" of and visible to one PSYKER model in your unit. Until the start of your next turn, that enemy unit is pinned. While a unit is pinned, subtract 2 from that unit\u2019s Move characteristic and subtract 2 from Charge rolls made for it. In addition, if the Telepathy Discipline is active for your army, that enemy unit must take a [Battle-shock test], subtracting 1 from the result.'
+        },
+        {
+          detachment: "Librarius Conclave",
+          faction: "Space Marines",
+          restrictions: null,
+          detachment_full: "Space Marines Librarius Conclave",
+          cp: 1,
+          type: "Strategic Ploy",
+          name: "Armour Of Contempt",
+          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
+          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
+        },
+        {
+          detachment: "Librarius Conclave",
+          faction: "Space Marines",
+          restrictions: null,
+          detachment_full: "Space Marines Librarius Conclave",
+          cp: 1,
+          type: "Strategic Ploy",
+          name: "Fiery Shield",
+          when: "[Fight phase], just after an enemy unit has selected its targets.",
+          target: 'One [ADEPTUS ASTARTES INFANTRY] or [ADEPTUS ASTARTES MOUNTED] unit from your army that is within 18" of one or more friendly [ADEPTUS ASTARTES PSYKER] models, and that was selected as the target of one or more of the attacking unit\u2019s attacks.',
+          effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll, and if the Pyromancy Discipline is active for your army, weapons that target your unit have the [HAZARDOUS] ability."
+        },
+        {
+          detachment: "Librarius Conclave",
+          faction: "Space Marines",
+          restrictions: null,
+          detachment_full: "Space Marines Librarius Conclave",
+          cp: 1,
+          type: "Strategic Ploy",
+          name: "Iron Arm",
+          when: "[Fight phase].",
+          target: 'One [ADEPTUS ASTARTES INFANTRY] unit from your army that is within 18" of one or more [ADEPTUS ASTARTES PSYKER] models from your army and has not been selected to Fight this phase.',
+          effect: "Until the end of the phase, add 1 to the Strength characteristic of melee weapons equipped by models in your unit, or add 2 if the Biomancy Discipline is active for your army."
+        },
+        {
+          detachment: "Librarius Conclave",
+          faction: "Space Marines",
+          restrictions: null,
+          detachment_full: "Space Marines Librarius Conclave",
+          cp: 1,
+          type: "Strategic Ploy",
+          name: "Assail",
+          when: "Your [Shooting phase].",
+          target: "One [ADEPTUS ASTARTES PSYKER] unit from your army that is eligible to shoot.",
+          effect: 'Select one enemy unit within 18" of and visible to one or more PSYKER models in your unit (excluding units with the [Lone Operative] ability), and roll six D6, adding 1 to each result if the Telekinesis Discipline is active for your army: for each 4+, that enemy unit suffers 1 [mortal wound].'
+        },
+        {
+          detachment: "Librarius Conclave",
+          faction: "Space Marines",
+          restrictions: null,
+          detachment_full: "Space Marines Librarius Conclave",
+          cp: 1,
+          type: "Strategic Ploy",
+          name: "Prescient Precision",
+          when: "Your [Shooting phase].",
+          target: "One [ADEPTUS ASTARTES PSYKER] unit from your army that has not been selected to shoot this phase.",
+          effect: "Until the end of the phase, each time a model in your unit makes an attack, that attack has the [LETHAL HITS] ability, and the [IGNORES COVER] ability as well if the Divination Discipline is active for your army."
         }
       ];
     }

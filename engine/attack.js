@@ -75,12 +75,13 @@ function mortalWounds(ctx, unit, n, psy = false) {
   return done;
 }
 // 06.02 con elección del jugador: «the player controlling the unit chooses» entre modelos no equivalentes del mismo nivel (asíncrona; si todos son equivalentes no se pregunta)
-async function mortalWoundsA(ctx, unit, n, psy = false) {
-  if (!ctx.ask || !(n > 0)) return mortalWounds(ctx, unit, n, psy);
+async function mortalWoundsA(ctx, unit, n, psy = false, opts = null) {
+  if (!ctx.ask || !(n > 0)) return mortalWounds(ctx, unit, n, psy);   // opts.charOnly: «1 mortal wound on a CHARACTER model in that unit» (To Slay the Warmaster)
   let done = 0;
   if (unit && unit.flags && unit.flags.watcherInDark) unit.flags.watcherInDark(ctx);
   for (let i = 0; i < n; i++) {
     const a = U.alive(unit); if (!a.length) break;
+    if (opts && opts.charOnly) { const cs = a.filter(m => U.isChar(m)); if (!cs.length) break; const hc0 = cs.filter(m => m.wounds < m.prof.W), pl0 = hc0.length ? hc0 : cs; let mc = pl0[0]; if (pl0.length > 1) { const pk = await ctx.ask('selectMwModel', unit.owner, { unit, options: pl0, wounds: n - i }, () => pl0[0]); if (pk && pl0.includes(pk)) mc = pk; } loseWounds(ctx, mc, 1, false, true, false, psy); done++; continue; }
     const nonc = a.filter(m => !U.isChar(m)); let pool;
     const hurtNC = nonc.filter(m => m.wounds < m.prof.W);
     if (hurtNC.length) pool = hurtNC; else if (nonc.length) pool = nonc;

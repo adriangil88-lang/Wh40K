@@ -106,7 +106,7 @@ function install(game) {
 
     // T’AU EMPIRE — For the Greater Good: Observer / Spotted / Guided (texto en armyrules/army_rules_11e.json)
     if (allHave(game, p, 'TAU EMPIRE')) {
-      game.on('startOfShooting', async (g, who) => { if (who !== p) return;
+      game.on('startOfShooting', async (g, who) => { if (who !== p || game.players[p].voidCombat) return;   // Void Combat Discipline (Boarding): sin For the Greater Good
         const T = require('./terrain'), env = game.env();
         const cands = game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && !u.battleShocked && !U.unitKeywords(u).has('FORTIFICATION') && factionAb(u, 'For the Greater Good'));
         if (!cands.length) return;

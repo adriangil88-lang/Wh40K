@@ -1983,3 +1983,9 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Motor: `needFn` (condición dinámica) en `gateOk`/`eligible` (effects.js); enhancements de Librarius Conclave añadidos a detachments_raw.json (antes solo en enh_raw).
 - Nota: Temporal Corridor no figura en el texto extraído de Wahapedia (solo 4 enhancements en esa página); pendiente de buscar.
 - UI: el juego solo tiene vista 3D (play.html); el toque en el tablero 3D se convierte a coordenadas del suelo por rayo de cámara (`__pick3d`), con umbral de arrastre de 10 px para no confundirlo con orbitar. El resaltado de unidades elegidas (anillo 2D) ya no se ve; pendiente en board3d.
+
+## Lote OL (local, sin push)
+- Faction Packs: SM v1.8 (6 may 2026) y DA v1.0 (Lion's Blade) contrastados; confirmados 4 potenciadores y 6 estratagemas de Librarius Conclave. Temporal Corridor: sin confirmar en el texto del pack.
+- Nuevos: To Slay the Warmaster (mortalWoundsA con charOnly), Orb of the Emperor's Aegis, Fulgus Magna, estratagemas de Librarius Conclave (+ bsTest exportado).
+- T'au Boarding (Wahapedia 10ed): Target Optimisation Microdrones, Duty's Echo, Experienced Leader, Quill Marker; Void Combat Discipline (flag voidCombat → sin For the Greater Good).
+- Limitaciones: Quill Marker sin efecto mecánico (el motor no exige visibilidad para cargar); Set Overwatch no existe como maniobra (se marca tf.setOverwatch); puntos de los potenciadores Boarding = 0 (desconocidos); restricciones de muster de Boarding Patrol pendientes.

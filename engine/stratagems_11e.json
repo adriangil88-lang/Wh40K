@@ -22934,5 +22934,77 @@
   "restrictions": "You cannot use this Stratagem more than once per battle.",
   "file": "httpssteamusercontentaakamaihdnetugc179318365464502644166405C1A336C086410EDBB398F2BEC847E57ACC1A.png",
   "detachment_full": "Adeptus Custodes Auric Champions"
+ },
+ {
+  "detachment": "Librarius Conclave",
+  "faction": "Space Marines",
+  "restrictions": null,
+  "detachment_full": "Space Marines Librarius Conclave",
+  "cp": 1,
+  "type": "Strategic Ploy",
+  "name": "Sensory Assault",
+  "when": "[Command phase].",
+  "target": "One [ADEPTUS ASTARTES PSYKER] unit from your army.",
+  "effect": "Select one enemy unit that is within 18\" of and visible to one PSYKER model in your unit. Until the start of your next turn, that enemy unit is pinned. While a unit is pinned, subtract 2 from that unit’s Move characteristic and subtract 2 from Charge rolls made for it. In addition, if the Telepathy Discipline is active for your army, that enemy unit must take a [Battle-shock test], subtracting 1 from the result."
+ },
+ {
+  "detachment": "Librarius Conclave",
+  "faction": "Space Marines",
+  "restrictions": null,
+  "detachment_full": "Space Marines Librarius Conclave",
+  "cp": 1,
+  "type": "Strategic Ploy",
+  "name": "Armour Of Contempt",
+  "when": "Your opponent’s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
+  "target": "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit’s attacks.",
+  "effect": "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1."
+ },
+ {
+  "detachment": "Librarius Conclave",
+  "faction": "Space Marines",
+  "restrictions": null,
+  "detachment_full": "Space Marines Librarius Conclave",
+  "cp": 1,
+  "type": "Strategic Ploy",
+  "name": "Fiery Shield",
+  "when": "[Fight phase], just after an enemy unit has selected its targets.",
+  "target": "One [ADEPTUS ASTARTES INFANTRY] or [ADEPTUS ASTARTES MOUNTED] unit from your army that is within 18\" of one or more friendly [ADEPTUS ASTARTES PSYKER] models, and that was selected as the target of one or more of the attacking unit’s attacks.",
+  "effect": "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll, and if the Pyromancy Discipline is active for your army, weapons that target your unit have the [HAZARDOUS] ability."
+ },
+ {
+  "detachment": "Librarius Conclave",
+  "faction": "Space Marines",
+  "restrictions": null,
+  "detachment_full": "Space Marines Librarius Conclave",
+  "cp": 1,
+  "type": "Strategic Ploy",
+  "name": "Iron Arm",
+  "when": "[Fight phase].",
+  "target": "One [ADEPTUS ASTARTES INFANTRY] unit from your army that is within 18\" of one or more [ADEPTUS ASTARTES PSYKER] models from your army and has not been selected to Fight this phase.",
+  "effect": "Until the end of the phase, add 1 to the Strength characteristic of melee weapons equipped by models in your unit, or add 2 if the Biomancy Discipline is active for your army."
+ },
+ {
+  "detachment": "Librarius Conclave",
+  "faction": "Space Marines",
+  "restrictions": null,
+  "detachment_full": "Space Marines Librarius Conclave",
+  "cp": 1,
+  "type": "Strategic Ploy",
+  "name": "Assail",
+  "when": "Your [Shooting phase].",
+  "target": "One [ADEPTUS ASTARTES PSYKER] unit from your army that is eligible to shoot.",
+  "effect": "Select one enemy unit within 18\" of and visible to one or more PSYKER models in your unit (excluding units with the [Lone Operative] ability), and roll six D6, adding 1 to each result if the Telekinesis Discipline is active for your army: for each 4+, that enemy unit suffers 1 [mortal wound]."
+ },
+ {
+  "detachment": "Librarius Conclave",
+  "faction": "Space Marines",
+  "restrictions": null,
+  "detachment_full": "Space Marines Librarius Conclave",
+  "cp": 1,
+  "type": "Strategic Ploy",
+  "name": "Prescient Precision",
+  "when": "Your [Shooting phase].",
+  "target": "One [ADEPTUS ASTARTES PSYKER] unit from your army that has not been selected to shoot this phase.",
+  "effect": "Until the end of the phase, each time a model in your unit makes an attack, that attack has the [LETHAL HITS] ability, and the [IGNORES COVER] ability as well if the Divination Discipline is active for your army."
  }
 ]
