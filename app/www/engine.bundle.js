@@ -40796,6 +40796,8 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }] })],
+        [/^that move does not prevent that unit from being eligible to declare a charge\.?$/i, (m) => ({ kws: ["LEGIONES DAEMONICA BATTLELINE"], ops: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], note: "Warptide" })],
         [/^when a friendly (\[[^\]]+\]) unit is selected to make an advance\/fall-back move, that unit['’]s \[?battleline\]? models['’] attacks have \[?sustained hits 1\]? until the end of the turn\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g, att, mod) => {
           const f = g.tf(att);
           return !!(f.advanced || f.fellBack) && /BATTLELINE/.test([...mod && mod.keywords || [], ...att.keywords || []].join(" ").toUpperCase());

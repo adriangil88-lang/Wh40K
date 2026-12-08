@@ -1094,3 +1094,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Frenzied Host: SUSTAINED HITS 1 para modelos BATTLELINE tras Advance/Fall Back.
 - Renegade Raiders: ASSAULT a distancia + AP+1 contra unidades en alcance de objetivo.
 - Pendiente: Cavalcade of Chaos, Tacticus Firestorm Force, Ironstorm Spearhead, mitades de Warptide/Gravis. Suite en verde.
+
+## Lote HN — Cavalcade of Chaos / Warptide (completa)
+- Cavalcade of Chaos: fall-back no impide disparar ni declarar carga (LEGIONES DAEMONICA MOUNTED).
+- Warptide: el avance no impide declarar carga (BATTLELINE LEGIONES DAEMONICA).
+- Pendiente: Tacticus Firestorm Force, Ironstorm Spearhead, Gravis (sin Heavy). Suite en verde.

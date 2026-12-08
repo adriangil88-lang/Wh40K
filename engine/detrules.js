@@ -34,6 +34,9 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }] })],
+  [/^that move does not prevent that unit from being eligible to declare a charge\.?$/i, m => ({ kws: ['LEGIONES DAEMONICA BATTLELINE'], ops: [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], note: 'Warptide' })],
+
   [/^when a friendly (\[[^\]]+\]) unit is selected to make an advance\/fall-back move, that unit['’]s \[?battleline\]? models['’] attacks have \[?sustained hits 1\]? until the end of the turn\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (g, att, mod) => { const f = g.tf(att); return !!(f.advanced || f.fellBack) && /BATTLELINE/.test([...(mod && mod.keywords || []), ...(att.keywords || [])].join(' ').toUpperCase()); } } }] })],
   [/^ranged weapons equipped by (\[[^\]]+\]) models from your army have the \[?assault\]? ability, and each time an? \[[^\]]+\] model from your army makes an attack that targets a unit within range of an objective marker, improve the armour penetration characteristic of that attack by 1\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'atk.mod', scope: 'all', stat: 'ap', n: 1, cond: { fn: (g, att, mod, tg) => !!(g.inObjectiveRange && g.inObjectiveRange(tg)) } }] })],
 
