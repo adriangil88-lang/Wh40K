@@ -1408,3 +1408,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Conformes: FRAME, Cadia Stands!, Earthshaker Rounds, Catachan/Krieg/DKoK pistolas y boltguns, Death Riders, Remote Mine, Final Duty, Death Befitting an Officer, Tempestus (Scions/Aquilons/Voice of Command), Valkyrie, Covert Stealth Team, detachments (8", Masters of Camouflage, Creeping Barrage).
 - Corregido: Kasrkin sin «power weapon»; Ogryn Bodyguard «Loyal Protector» (no puede ser WARLORD ni recibir mejoras; muster.js lo valida).
 - Sin verificar: Lord Solar Leontus (Orders: REGIMENT/SQUADRON/TITANIC) y límites FAQ de Orders repetidas.
+
+## Lote JY — Updates Chaos Daemons (30-09)
+- La sección de Updates solo contiene FAQ (sin cambios de texto/datos). Verificado: Warp Rifts no usa las extensiones de Shadow of Chaos de Greater Daemon/Dark Master (withinModels), Shadow of Chaos sin objetivos en NML/zona rival no se activa, Split de Pink/Blue Horrors (puede superar la fuerza inicial).
+- Sin verificar: tope de Blue Horrors devueltos al SS del Pink original y que Insane Bravery cuente como tirada de battle-shock superada.
