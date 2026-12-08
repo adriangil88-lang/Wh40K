@@ -61,6 +61,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   this.noteTargeted(u, targets);
   if (u.flags.chargeBelowHalfBonus && targets.some(t => U.strengthState(t).belowHalf)) { max += u.flags.chargeBelowHalfBonus; await this.notify(`${u.name}: +${u.flags.chargeBelowHalfBonus} a la tirada de carga (algún objetivo está por debajo de la mitad de efectivos): ${max}".`, p); }
   if (u.flags.chargeObjBonus) { const T = require('./terrain'); if (targets.some(t => (this.scenario.objectives || []).some(ob => U.alive(t).some(m => T.inRange(m, ob, this.scenario))))) { max += u.flags.chargeObjBonus; await this.notify(`${u.name}: +${u.flags.chargeObjBonus} a la tirada de carga (objetivo a su alcance).`, p); } }
+  if (u.flags.chargeFriendEngBonus && targets.some(t => this.engagedWith(t).some(f => f.owner === u.owner && f !== u))) { max += u.flags.chargeFriendEngBonus; await this.notify(`${u.name}: +${u.flags.chargeFriendEngBonus} a la tirada de carga (un objetivo está enganchado con unidades amigas): ${max}".`, p); }   // Spreading Madness
   { const pen = targets.reduce((a, t) => Math.max(a, (t.flags && t.flags.chargePenalty) || 0), 0); if (pen) { max = Math.max(0, max - pen); await this.notify(`${targets.find(t => t.flags && t.flags.chargePenalty === pen).name}: −${pen} a la tirada de carga de ${u.name} (se aplica una sola vez aunque haya varias unidades con la habilidad).`, p); } }   // Runes Of Fortune
   const all = this.units.filter(x => x.location === 'battlefield' && U.alive(x).length);
   const spec = { moveType: 'charge', maxFor: () => max, fly: m => false,

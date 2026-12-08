@@ -19961,6 +19961,19 @@ ${rows.join("\n")}`, player);
               if (u.flags.chargeDyn === f) delete u.flags.chargeDyn;
             });
           }
+          if (op.k === "unit.chargePenalty") {
+            const old = u.flags.chargePenalty || 0;
+            u.flags.chargePenalty = Math.max(old, op.n);
+            eff.undo.push(() => {
+              u.flags.chargePenalty = old;
+            });
+          }
+          if (op.k === "unit.chargeFriendEng") {
+            u.flags.chargeFriendEngBonus = (u.flags.chargeFriendEngBonus || 0) + op.n;
+            eff.undo.push(() => {
+              u.flags.chargeFriendEngBonus -= op.n;
+            });
+          }
           if (op.k === "unit.taunt") {
             u.flags.taunt = op;
             eff.undo.push(() => {
@@ -21983,6 +21996,8 @@ ${rows.join("\n")}`, player);
       });
       add(/^until the end of the phase, each time an attack is allocated to a model in your unit \(excluding \[?psyker\]? models\), subtract (\d) from the damage characteristic of that attack\.?$/i, (m) => [{ k: "def.dmg", n: -m[1], excl: "PSYKER" }]);
       add(/^until the end of the phase, add 1 to charge rolls made for your unit for each other \[?([A-Z ]+?)\]? unit from your army that made a charge move this phase \(to a maximum of \+(\d)\)\.?$/i, (m) => [{ k: "unit.chargeDyn", kw: m[1].trim(), max: +m[2] }]);
+      add(/^until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract (\d) from the \[?charge roll\]? \(this is not cumulative with any other negative modifiers to that charge roll\)\.?$/i, (m) => [{ k: "unit.chargePenalty", n: +m[1] }]);
+      add(/^until the end of the phase, each time your unit declares a charge, if one or more targets of that charge are within \[?engagement range\]? of one or more friendly units, add (\d) to the \[?charge roll\]?\.?$/i, (m) => [{ k: "unit.chargeFriendEng", n: +m[1] }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
@@ -51355,6 +51370,10 @@ Change first paragraph to:
             max += u.flags.chargeObjBonus;
             await this.notify(`${u.name}: +${u.flags.chargeObjBonus} a la tirada de carga (objetivo a su alcance).`, p);
           }
+        }
+        if (u.flags.chargeFriendEngBonus && targets.some((t) => this.engagedWith(t).some((f2) => f2.owner === u.owner && f2 !== u))) {
+          max += u.flags.chargeFriendEngBonus;
+          await this.notify(`${u.name}: +${u.flags.chargeFriendEngBonus} a la tirada de carga (un objetivo est\xE1 enganchado con unidades amigas): ${max}".`, p);
         }
         {
           const pen = targets.reduce((a, t) => Math.max(a, t.flags && t.flags.chargePenalty || 0), 0);

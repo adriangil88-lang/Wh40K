@@ -1532,3 +1532,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Implacable Guardians (Rubricae Phalanx; -1 a Daño por modelo asignado, excepto PSYKER: `def.dmg` con `excl`, aplicado en attack.js sobre el modelo que recibe el ataque) y From All Sides (Deceptors; +1 a la carga por cada otra unidad HERETIC ASTARTES que haya cargado este turno, máx. +3, vía `flags.chargeDyn` en phase_fight.js).
 - Siegecraft: sigue manual (la penalización a la carga enemiga se decide al elegir objetivo, posterior a la tirada; mismo problema que Spreading Madness).
 - Inexorable Advance, Infernal Fusillade (sustituir Fuerza y añadir PSYCHIC a armas «inferno»): pendientes.
+
+## Lote LA
+- Corrección a KU/KZ: `resolveCharge` ya aplicaba modificadores dependientes del objetivo tras elegirlo (chargeBelowHalfBonus, chargeObjBonus, `chargePenalty`), así que no hizo falta reordenar la carga.
+- Automatizadas: Siegecraft (Fellhammer Siege-host; op `unit.chargePenalty`, no acumulativa: se toma la mayor) y Spreading Madness (Cursed Legion; op `unit.chargeFriendEng`, +2 si algún objetivo está enganchado con unidades amigas).
+- Pendientes: Inexorable Advance, Infernal Fusillade, Glut Of Souls, Blind Screen, Electroexorcist Saturation (falta el arma en units_db), extensión Armiger/Bondsman.
