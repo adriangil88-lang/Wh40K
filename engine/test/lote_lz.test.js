@@ -172,3 +172,21 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   await g.trigger('afterShooting', sp); ok(true, 'caduca al disparar');
   console.log('detection OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Lote MI: Chilling Howl / Overpowering Exaction / Suppression Strafing / Unforgiven Fury / Might / trampas de objetivo
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), E = require('../effects'), { strat } = require('../index');
+  for (const n of ['Chilling Howl', 'Overpowering Exaction', 'Suppression Strafing', 'Unforgiven Fury', 'Might Of The Machine Spirit']) { const r = E.parseEffect(S.find(y => y.name === n).effect.replace(/\[|\]/g, '')); ok(r.unparsed.length === 0, n + ' sin frases sin parsear: ' + JSON.stringify(r.unparsed)); }
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'M' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const my = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'INFANTRY', 'PHOBOS']), foe = mk(1, 12, 10, ['INFANTRY']);
+  const obj = { id: 'o1', x: 11, y: 10, role: 'central', controller: null };
+  const D = n => C.toDef(S.find(s => s.name === n));
+  const g = new Game({ units: [my, foe], scenario: { areas: [], objectives: [obj], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, D('Mortis Snares'), D('Dominator Beacon')], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 5; g.phase = 'movement'; g.active = 0; g.turn = 1; require('../armyrules').install(g);
+  g.units = g.units.filter(u => u !== foe); g.updateObjectives(); ok(obj.controller === 0, 'control inicial');
+  ok(await D('Dominator Beacon').apply(g, 0, my, {}), 'apply Dominator Beacon'); ok(obj.secured === 0, 'objetivo asegurado');
+  ok(await D('Mortis Snares').apply(g, 0, my, {}), 'apply Mortis Snares'); ok(obj.traps.length === 1, 'trampa colocada');
+  g.units.push(foe); foe.owner = 1; let wl = 0; const orig = require('../attack').mortalWoundsA; g.dice.d6 = () => 5; g.dice.expr = () => 4;
+  const w0 = U.alive(foe).reduce((a, m) => a + m.wounds, 0); g.active = 1; await g.trigger('unitMoved', foe, 'normal'); const w1 = U.alive(foe).reduce((a, m) => a + m.wounds, 0);
+  ok(w1 < w0 && obj.traps.length === 0, 'la trampa causa heridas mortales y se consume: ' + w0 + '→' + w1);
+  console.log('lote MI OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

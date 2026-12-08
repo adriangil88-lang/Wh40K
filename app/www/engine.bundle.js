@@ -267922,6 +267922,12 @@ ${rows.join("\n")}`, player);
       add(/^it will arrive back on the battlefield in the reinforcements step of your next movement phase using the deep strike ability\.?$/i, () => [{ k: "reserves.arrive", must: true, ds: true }]);
       add(/^if your unit has kill team, your unit has deep strike until the end of your next movement phase\.?$/i, () => [{ k: "reserves.arrive", must: false, ds: true, needKw: "KILL TEAM" }]);
       add(/^if your unit is wholly within your army.s flow of magic, your unit has -(\d)"? detection range\.?$/i, (m) => [{ k: "unit.detection", n: -m[1], needFlow: true }]);
+      add(/^that enemy unit makes a battle-shock roll, with -1 to that battle-shock roll if that enemy unit is at or below half-strength\.?$/i, () => [{ k: "sel.battleshock", mod: 0, halfMod: -1 }]);
+      add(/^when doing so, if your unit has the ([a-z ]+?) or ([a-z ]+?) keyword, subtract 1 from the result\.?$/i, (m) => [{ k: "bs.modKw", kw: [m[1].toUpperCase(), m[2].toUpperCase()], n: -1 }]);
+      add(/^when doing so, subtract 1 from that test and, if that test is failed, until the start of your next turn, that enemy unit is suppressed\.?$/i, () => [{ k: "bs.modKw", kw: null, n: -1 }, { k: "state", name: "suprimida (\u22121 a impactar)", dur: "nextCommand", onSel: true, gate: "bsFailed", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
+      add(/^while a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the hit roll\.?$/i, () => []);
+      add(/^in addition, if one or more adeptus astartes units from your army are currently battle-shocked, until the end of the phase, each time a model in your unit makes an attack, a successful unmodified hit roll of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", what: "hit", n: 5, cond: { fn: (g, att) => g.units.some((x) => x.owner === att.owner && U.unitHas(x, "ADEPTUS ASTARTES") && x.battleShocked && U.alive(x).length) } }]);
+      add(/^until the start of your next command phase, your unit can ignore modifiers to your unit.s: m\.?$/i, () => [{ k: "unit.flag", flag: "ignoreMoveMods", val: true }]);
       add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, (m) => [{ k: "selectAbil", options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
       add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, (m) => [{ k: "atk.abil", scope: m[1] ? m[1].trim().toLowerCase() : "all", abil: "$SEL" }]);
       add(/^select one objective(?: marker)? your unit is controlling\.?$/i, (m) => [{ k: "selectObj", mine: true, near: true }]);
@@ -271036,7 +271042,8 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "sel.battleshock" && sel) {
             const dice = game.dice;
-            const roll = dice.twoD6() + op.mod;
+            const extra = eff.ops.filter((o2) => o2.k === "bs.modKw" && (!o2.kw || o2.kw.some((k) => U.unitHas(u, k)))).reduce((a2, o2) => a2 + o2.n, 0) + (op.halfMod && U.atOrBelowHalf(sel) ? op.halfMod : 0);
+            const roll = dice.twoD6() + op.mod + extra;
             const lds = U.alive(sel).map((m) => m.prof.Ld).filter((x) => x != null);
             const ok = lds.some((l) => roll >= l);
             if (!ok) {
@@ -271799,6 +271806,32 @@ ${rows.join("\n")}`, player);
             for (const m of u.models) if (m.mods) delete m.mods.deepStrike;
           }
         });
+        const trapMove = async (g, u, type) => {
+          if (!u || u.location !== "battlefield" || !U.alive(u).length) return;
+          const T0 = require_terrain();
+          for (const o of g.scenario.objectives || []) {
+            if (!o.traps || !o.traps.length) continue;
+            for (const tr of o.traps.slice()) {
+              if (tr.needCtl && o.controller !== tr.owner) {
+                o.traps.splice(o.traps.indexOf(tr), 1);
+                continue;
+              }
+              if (u.owner === tr.owner) continue;
+              if (tr.types && !tr.types.includes(type === "fall back" ? "fallback" : type)) continue;
+              if (!U.alive(u).some((m) => T0.inRange(m, o, g.scenario))) continue;
+              const r = g.dice.d6();
+              const n = g.dice.expr(tr.mw);
+              await g.notify(`${tr.name}: ${u.name} acaba un movimiento a alcance del objetivo; D6 = ${r} \u2192 ${r >= 2 ? n + " heridas mortales" : "sin efecto"}.`, tr.owner);
+              if (r >= 2 && n) {
+                await require_attack().mortalWoundsA(g.ctx(), u, n);
+                await g.flushDestroyed();
+              }
+              if (tr.once) o.traps.splice(o.traps.indexOf(tr), 1);
+            }
+          }
+        };
+        game.on("unitMoved", trapMove);
+        game.on("chargeMoveEnded", async (g, u) => trapMove(g, u, "charge"));
         game.on("battleShockFailed", async (g, u) => {
           if (u && g.offerStratagemWindow) await g.offerStratagemWindow("battleshock.failed", 1 - u.owner, { unit: u, mover: u });
         });
@@ -299479,7 +299512,7 @@ Change first paragraph to:
       };
       var mvOf = (m) => {
         let b = m.unit && m.unit.flags && m.unit.flags.moveBonus || 0;
-        if (b < 0 && m.unit.flags.ignoreNegMods) b = 0;
+        if (b < 0 && m.unit.flags.ignoreNegMods || m.unit.flags.ignoreMoveMods) b = 0;
         if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet;
         return m.prof.M + b;
       };
@@ -305575,6 +305608,10 @@ Change first paragraph to:
               const hasMono = game.units.some((t) => t.owner === player && t.location === "battlefield" && U.alive(t).length && U.unitHas(t, "MONOLITH"));
               return hasMono ? pool.filter((u) => U.unitKeywords(u).has("NECRONS") && U.unitKeywords(u).has("INFANTRY") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
             }
+            if (["DOMINATOR BEACON", "A DEADLY PRIZE", "MORTIS SNARES"].includes(String(this.name).toUpperCase())) {
+              const T = require_terrain();
+              return pool.filter((u) => (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(u).some((m) => T.inRange(m, o, game.scenario))));
+            }
             if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
             if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
             if (!f.kws.length) return pool;
@@ -305800,6 +305837,18 @@ Change first paragraph to:
                 await game.notify(`${this.name}: ${foes.map((f2) => f2.name).join(", ")} ${foes.length > 1 ? "tienen" : "tiene"} +${n}" de detection range${until ? " hasta que tu unidad dispare" : " hasta el final de la fase"}.`, player);
                 return true;
               }
+            }
+            if (["DOMINATOR BEACON", "A DEADLY PRIZE", "MORTIS SNARES"].includes(String(this.name).toUpperCase())) {
+              const NM = String(this.name).toUpperCase(), T = require_terrain();
+              const obs = (game.scenario.objectives || []).filter((o) => o.controller === player && U.alive(target).some((m) => T.inRange(m, o, game.scenario)));
+              if (!obs.length) return false;
+              const o0 = obs.length === 1 ? obs[0] : await game.ask("selectObjective", player, { options: obs, reason: this.name }, () => obs[0]);
+              const ob = obs.includes(o0) ? o0 : obs[0];
+              if (NM !== "MORTIS SNARES") ob.secured = player;
+              if (NM === "A DEADLY PRIZE") (ob.traps ||= []).push({ owner: player, name: "A Deadly Prize", mw: "D3", once: false, needCtl: true, types: ["normal", "advance", "fallback", "charge"] });
+              if (NM === "MORTIS SNARES") (ob.traps ||= []).push({ owner: player, name: "Mortis Snares", mw: "D6", once: true, needCtl: false, types: null });
+              await game.notify(`${this.name}: el objetivo ${ob.id ?? ""} ${NM === "MORTIS SNARES" ? "queda trampeado (D6 heridas mortales con 2+ al primer enemigo que acabe un movimiento a su alcance)" : "permanece bajo tu control hasta que el rival lo controle"}${NM === "A DEADLY PRIZE" ? " y es saboteado (D3 heridas mortales con 2+ a enemigos que acaben un movimiento a su alcance)" : ""}.`, player);
+              return true;
             }
             if (String(this.name).toUpperCase() === "A LONG LEASH") {
               const pool = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && u !== target && U.unitKeywords(u).has("WAR DOG"));

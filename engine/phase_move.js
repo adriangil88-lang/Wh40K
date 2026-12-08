@@ -3,7 +3,7 @@ const U = require('./unit'), G = require('./geom'), A = require('./attack'), M =
 const { Game } = require('./game');
 const P = Game.prototype;
 P.unitDist = function (a, b) { let d = Infinity; for (const m of U.alive(a)) for (const o of U.alive(b)) if (m.onBattlefield && o.onBattlefield) d = Math.min(d, G.hdist(m, o)); return d; };
-const mvOf = m => { let b = (m.unit && m.unit.flags && m.unit.flags.moveBonus) || 0; if (b < 0 && m.unit.flags.ignoreNegMods) b = 0; if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet; return m.prof.M + b; };   // Siege Crawler: se pueden ignorar modificadores (ignorar los negativos nunca perjudica)
+const mvOf = m => { let b = (m.unit && m.unit.flags && m.unit.flags.moveBonus) || 0; if ((b < 0 && m.unit.flags.ignoreNegMods) || m.unit.flags.ignoreMoveMods) b = 0; if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet; return m.prof.M + b; };   // Siege Crawler: se pueden ignorar modificadores (ignorar los negativos nunca perjudica)
 const isFly = (u, m) => m.keywords.includes('FLY') || false;
 // ---- 09 Fase de movimiento -----
 P.phase_movement = async function (p) {
