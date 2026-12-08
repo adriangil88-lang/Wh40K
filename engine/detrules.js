@@ -1032,6 +1032,15 @@ COMBINE[norm('Sekhetar Cohort')] = ({ covers: /while a friendly \[?sekhetar robo
   install(game, p) {   // Infusion (Aura) concedida a las unidades THOUSAND SONS PSYKER: SEKHETAR ROBOTS a 12" de una de ellas → ataques cuerpo a cuerpo con +1 WS
     game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'SEKHETAR ROBOTS')))
       mkEff(g, p, 'Infusion (Aura)', u, [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1, cond: { fn: (gg, att) => gg.units.some(f => f !== att && f.owner === p && f.location === 'battlefield' && U.alive(f).length && kwHas(f, 'THOUSAND SONS') && kwHas(f, 'PSYKER') && gg.unitDist(att, f) <= 12 + 1e-9) } }], 'battle'); }); } });
+COMBINE[norm('Champions of Fenris')] = ({ covers: /countercharge|following ability/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && kwHas(x, 'CHARACTER'))) stratRule(g, u, { names: ['HEROIC INTERVENTION'], per: 'round', delta: 1, label: 'Countercharge' }); }); } });   // (una vez por ronda, por unidad) Heroic Intervention sobre esta unidad: -1 PC
+COMBINE[norm('Hunting Warpack')] = ({ covers: /once per battle round, per army\) in your shooting phase|enemy unit has \+6/i,
+  install(game, p) { let last = -1, effs = [];
+    game.on('startOfShooting', async (g, who) => { if (who !== p || last === g.round) return; const G0 = require('./geom'), T = require('./terrain'), env = g.env();
+      const wd = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'WAR DOG')); if (!wd.length) return;
+      const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && U.alive(f).length && wd.some(w => U.alive(w).some(sm => U.alive(f).some(t => G0.hdist(sm, t) <= 12 + 1e-9 && T.unitVisible(sm, f, env))))); if (!foes.length) return;
+      const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Scenting Fear: +6" de alcance de detección' }, () => foes[0]); if (!foes.includes(c)) return; last = g.round;
+      effs.push(mkEff(g, p, 'Scenting Fear', c, [{ k: 'unit.detection', n: 6 }], 'phase')); await g.notify(`Scenting Fear: ${c.name} tiene +6" de alcance de detección durante esta fase de Disparo.`, p); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

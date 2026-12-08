@@ -33,5 +33,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   for (const n of ['Army of Faith', 'Freeblade Company']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, n + ' instalada'); }
   { const r = D.RULES[D.norm('Kroot Hunting Pack')]; ok(r.parsed.length === 3 && !r.pending.length, 'Kroot Hunting Pack: invulnerables y BATTLELINE'); ok(r.parsed.some(x => x.ops.some(o => o.k === 'unit.inv' && o.ranged && o.x === 5)) && r.parsed.some(x => x.ops.some(o => o.k === 'unit.inv' && !o.ranged && o.x === 6)), 'Kroot: 6+ general (melee) y 5+ a distancia'); }
   { const r = D.RULES[D.norm('Sekhetar Cohort')]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, 'Sekhetar Cohort instalada'); }
+  for (const n of ['Champions of Fenris', 'Hunting Warpack']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, n + ' instalada'); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

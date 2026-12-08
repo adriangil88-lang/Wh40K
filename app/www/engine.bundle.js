@@ -42760,6 +42760,33 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Champions of Fenris")] = {
+        covers: /countercharge|following ability/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && kwHas(x, "CHARACTER"))) stratRule(g, u, { names: ["HEROIC INTERVENTION"], per: "round", delta: 1, label: "Countercharge" });
+          });
+        }
+      };
+      COMBINE[norm("Hunting Warpack")] = {
+        covers: /once per battle round, per army\) in your shooting phase|enemy unit has \+6/i,
+        install(game, p) {
+          let last = -1, effs = [];
+          game.on("startOfShooting", async (g, who) => {
+            if (who !== p || last === g.round) return;
+            const G0 = require_geom(), T = require_terrain(), env = g.env();
+            const wd = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "WAR DOG"));
+            if (!wd.length) return;
+            const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && U.alive(f).length && wd.some((w) => U.alive(w).some((sm) => U.alive(f).some((t) => G0.hdist(sm, t) <= 12 + 1e-9 && T.unitVisible(sm, f, env)))));
+            if (!foes.length) return;
+            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: 'Scenting Fear: +6" de alcance de detecci\xF3n' }, () => foes[0]);
+            if (!foes.includes(c)) return;
+            last = g.round;
+            effs.push(mkEff(g, p, "Scenting Fear", c, [{ k: "unit.detection", n: 6 }], "phase"));
+            await g.notify(`Scenting Fear: ${c.name} tiene +6" de alcance de detecci\xF3n durante esta fase de Disparo.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

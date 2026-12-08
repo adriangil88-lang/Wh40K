@@ -1142,3 +1142,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote HW — Sekhetar Cohort (Infusion Aura)
 - Los SEKHETAR ROBOTS a 12" de una unidad THOUSAND SONS PSYKER amiga tienen +1 WS en sus ataques cuerpo a cuerpo (efecto de batalla con condición de distancia; el motor no concede habilidades a unidades, así que la condición se evalúa en el ataque).
 - Pendiente (~77): Hunting Warpack, Champions of Fenris, Fires of Purgation, Talons of the Norn Queen, Butchers of Khorne… Suite en verde.
+
+## Lote HX — Champions of Fenris / Hunting Warpack
+- Champions of Fenris (Countercharge): ADEPTUS ASTARTES CHARACTER — una vez por ronda y unidad, Heroic Intervention sobre ella cuesta −1 PC (stratRule, pregunta opcional al jugador).
+- Hunting Warpack (Scenting Fear): una vez por ronda, al inicio de tu Disparo eliges un enemigo visible a 12" de una unidad WAR DOG; +6" de detection range durante la fase (popup).
+- Pendiente (~75): Fires of Purgation, Talons of the Norn Queen, Butchers of Khorne… Suite en verde.
