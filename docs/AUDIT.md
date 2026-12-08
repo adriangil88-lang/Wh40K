@@ -1398,3 +1398,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JV — Updates Death Guard (30-09)
 - Contrastado: Contagion Range ≤12", Skullsquirm Blight, Stinking Mire, Beckoning Blight, Worldblight, bolt S5/-1, plague knives, autocannon S9, FRAME, Death Approaches, Eater Plague, Inflamed Reprisal: conformes.
 - Corregido: Mortarion Diseased Influence, distancia al enemigo 9" → 8" (unitabil.js).
+
+## Lote JW — Updates Necrons (30-09)
+- Contrastado: Resurrection Orb (Overlord/Lokhust/Catacomb), Reanimator, Living Lightning, Timesplinter Mantle, Night/Doom Scythe, Eternity Gate, Tunnelling Horrors, Transdimensional Displacement, FRAME, Support, Relentless March: conformes.
+- Corregido: The Silent King, palabras clave por modelo (Szarekh: CHARACTER, THE SILENT KING).
+- Pendiente de revisar en detalle: detachments Canoptek Court/Hypercrypt/Annihilation/Obeisance (textos de Updates ya cubiertos por detrules en lotes previos salvo verificación fina).
