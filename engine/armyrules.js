@@ -634,6 +634,7 @@ function install(game) {
       game.on('endOfFight', async (g, who) => { if (who === p) return; const lim = (game.pointsLimit && game.pointsLimit[p]) || 2000, max = lim <= 1000 ? 2 : lim <= 2000 ? 3 : 4;
         let chosen = []; for (let i = 0; i < max; i++) { const opts = game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && !u.embarkedIn && !chosen.includes(u) && !game.engagedWith(u).length && U.alive(u).every(m => m.unit === u) && factionAb(u, 'Gate Of Infinity')); if (!opts.length) break;
           const c = await game.ask('selectGateUnit', p, { options: opts, left: max - i }, () => null); if (!c || !opts.includes(c)) break; chosen.push(c); }
+        (game.gateLast ||= {})[p] = { n: chosen.length, max, round: game.round };
         for (const u of chosen) { u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; }
         if (chosen.length) await game.notify(`Gate of Infinity: ${chosen.map(u => u.name).join(', ')} pasan a Strategic Reserves y podrán hacer un ingress move en tu próxima fase de Movimiento (incluso en tu primer turno).`, p); });
     }

@@ -23885,6 +23885,7 @@ ${rows.join("\n")}`, player);
                 if (!c || !opts.includes(c)) break;
                 chosen.push(c);
               }
+              (game.gateLast ||= {})[p] = { n: chosen.length, max, round: game.round };
               for (const u of chosen) {
                 u.location = "reserves";
                 U.alive(u).forEach((m) => {
@@ -46150,6 +46151,25 @@ Change first paragraph to:
             if (!yes) return;
             mkEff(g, p, "Shadow Masters", u, [{ k: "unit.flag", flag: "keepHidden", val: true }], "phase");
             await g.notify(`Shadow Masters: los ataques de ${u.name} no le impiden estar hidden.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Augurium Task Force")] = {
+        covers: /^from the second battle round onwards, at the start of your movement phase|^remove that unit from the battlefield and place it into strategic reserves|^designer.s note:?$|^this means that your unit can retain/i,
+        install(game, p) {
+          game.on("startOfMovement", async (g, who) => {
+            if (who !== p || g.round < 2) return;
+            const gl = g.gateLast && g.gateLast[p];
+            if (!gl || gl.n >= gl.max) return;
+            const opts = g.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && kwHas(u, "GREY KNIGHTS") && !u.embarkedIn && !g.engagedWith(u).length && U.alive(u).every((m) => m.unit === u));
+            if (!opts.length) return;
+            const c = await g.ask("selectGateUnit", p, { options: opts, left: 1, reason: "Prescient Redeployment" }, () => null);
+            if (!c || !opts.includes(c)) return;
+            c.location = "reserves";
+            U.alive(c).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            await g.notify(`Prescient Redeployment: ${c.name} pasa a Strategic Reserves y podr\xE1 hacer un ingress move en esta fase.`, p);
           });
         }
       };

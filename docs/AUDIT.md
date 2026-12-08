@@ -1341,3 +1341,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Ceramite Sentinels (Adaptive Defence): repetir 1 a herir dentro de área de terreno; `game.isEntrenched(u)` nuevo (en terreno, no desplegada este turno, ningún modelo movió >3"; Lysander/Garadon siempre). Los ardides del detachment que consultan «entrenched» aún no lo usan (stratagems sin parsear).
 - Phobos Shadow Force (Shadow Masters): popup keepHidden tras seleccionar para disparar; la alternativa «movimiento normal D6" y sin cargar» NO implementada.
 - Pendiente: Fulguris (SPEEDER/ingress), Veterans of the Fang (split), Deceptors, Spearhead at Arms, Augurium (Gate of Infinity), Steel Hammer (Ceaseless Cannonade), Veiled Blade (Extremis), Helhunt/Traitoris Lance.
+
+## Lote JI — Augurium Task Force
+- Augurium (Prescient Redeployment): `game.gateLast[p]` (n elegidas / máx) guardado por Gate of Infinity; desde ronda 2, al inicio de tu movimiento, si no elegiste el máximo, popup para pasar una unidad GREY KNIGHTS elegible a Strategic Reserves (puede hacer ingress en esa misma fase).
+- Pendiente: Steel Hammer (disparar en Engagement Range), Fulguris, Veterans of the Fang (split), Deceptors, Spearhead at Arms, Veiled Blade, Helhunt/Traitoris Lance; ardides «entrenched» de Ceramite Sentinels.
