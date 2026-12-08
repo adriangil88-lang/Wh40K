@@ -1099,3 +1099,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Cavalcade of Chaos: fall-back no impide disparar ni declarar carga (LEGIONES DAEMONICA MOUNTED).
 - Warptide: el avance no impide declarar carga (BATTLELINE LEGIONES DAEMONICA).
 - Pendiente: Tacticus Firestorm Force, Ironstorm Spearhead, Gravis (sin Heavy). Suite en verde.
+
+## Lote HO — Tacticus Firestorm Force / Gravis
+- Tacticus Firestorm Force: flag `rapidFireMaxRange`; combat.js trata el objetivo como a medio alcance para armas [RAPID FIRE] (hasta el alcance máximo del arma).
+- Gravis Linebreaker Force: «sin [Heavy]» no cambia nada en el motor (Heavy exige unidad inmóvil y el bonus solo aplica tras movimiento normal) → completa con el +1 a impactar.
+- Pendiente: Ironstorm Spearhead (re-roll de una tirada por ataque) y ~95 detachments con frases sin instalar. Suite en verde.

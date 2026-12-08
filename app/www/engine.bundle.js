@@ -40796,6 +40796,7 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^friendly (\[[^\]]+\]) units['’] \[?rapid fire\]? attacks benefit from \[?rapid fire\]? when targeting units up to that attack['’]s maximum range\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.flag", flag: "rapidFireMaxRange", val: true }] })],
         [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }] })],
         [/^that move does not prevent that unit from being eligible to declare a charge\.?$/i, (m) => ({ kws: ["LEGIONES DAEMONICA BATTLELINE"], ops: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], note: "Warptide" })],
         [/^when a friendly (\[[^\]]+\]) unit is selected to make an advance\/fall-back move, that unit['’]s \[?battleline\]? models['’] attacks have \[?sustained hits 1\]? until the end of the turn\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g, att, mod) => {
@@ -48840,6 +48841,7 @@ Change first paragraph to:
         let halfRange = false, coverBenefit = false;
         if (!melee) {
           halfRange = U.alive(tgt).some((t) => G.hdist(m, t) <= w.range / 2 + 1e-9);
+          if (m.unit && m.unit.flags && m.unit.flags.rapidFireMaxRange && abil["RAPID FIRE"]) halfRange = true;
           {
             const ah = m.unit && m.unit.flags && m.unit.flags.alwaysHalfRange;
             if (ah && ah.re.test(String(w.name || "")) && ah.kws.some((k) => U.unitHas(tgt, k))) halfRange = true;

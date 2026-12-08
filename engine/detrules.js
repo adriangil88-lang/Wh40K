@@ -34,6 +34,8 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  [/^friendly (\[[^\]]+\]) units['’] \[?rapid fire\]? attacks benefit from \[?rapid fire\]? when targeting units up to that attack['’]s maximum range\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.flag', flag: 'rapidFireMaxRange', val: true }] })],
+
   [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }] })],
   [/^that move does not prevent that unit from being eligible to declare a charge\.?$/i, m => ({ kws: ['LEGIONES DAEMONICA BATTLELINE'], ops: [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], note: 'Warptide' })],
 

@@ -117,6 +117,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   let halfRange = false, coverBenefit = false;
   if (!melee) {
     halfRange = U.alive(tgt).some(t => G.hdist(m, t) <= w.range / 2 + 1e-9);                           // evaluado en Select Targets
+    if (m.unit && m.unit.flags && m.unit.flags.rapidFireMaxRange && abil['RAPID FIRE']) halfRange = true;   // Tacticus Firestorm Force: Rapid Fire se aplica hasta el alcance máximo
     { const ah = m.unit && m.unit.flags && m.unit.flags.alwaysHalfRange; if (ah && ah.re.test(String(w.name || '')) && ah.kws.some(k => U.unitHas(tgt, k))) halfRange = true; }   // Close-Range Titan Killer
     // cobertura 13.08 / plunging 22.05
     const fortModels = this.units.filter(f => f.owner === tgt.owner && f.location === 'battlefield' && U.alive(f).length && ((f.sheet && f.sheet.rules && f.sheet.rules.abilities) || []).some(a => { const tx = String(a.text || ''); if (/while an? (?:[a-z]+ )*?infantry model has the benefit of cover as a result of this (?:fortification|terrain feature)/i.test(tx)) return true; if (!/not fully visible to (?:every model in the attacking unit|the attacking model) because of this (?:fortification|unit|[^.,]*? model)/i.test(tx)) return false; const kw = /allocated to an? ([A-Za-z ]+?) model from your army/i.exec(tx) || /targets a friendly ([A-Za-z ]+?) unit/i.exec(tx); return !kw || U.unitKeywords(tgt).has(kw[1].trim().toUpperCase()); })).flatMap(f => U.alive(f));
