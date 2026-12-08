@@ -1422,3 +1422,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KB — Updates Chaos Knights (fp_chaos_knights.txt, PDF completo)
 - Conformes: Volkite Combustor, Warp Storms, Desecrator Laser Destructor, Obsessive Ruthlessness, Darkflame Lance, Terrorpulse Missiles, Unnatural Fortitude, Mirror of Fates, Storm of Darkness, Animalistic Rage, Harrying Hounds 8", Hellforged Construction, Claimed for the Dark Gods, Imperious Advance.
 - Sin verificar: Harbingers of Dread «Darkness» (texto del destacamento Traitoris Lance solo en Codex).
+
+## Lote KC — Updates Grey Knights (30-09)
+- Corregido: «Close combat weapon» de Purifier Squad y Strike Squad S4 → S5 (ambos units_db).
+- Conformes: Toughness (T5/T6/T9), storm bolter S5 AP-1, combi-weapon, Hurricane Bolter, FRAME, Stormtalon/Stormhawk (sin Hover, M/OC '-'), Stormraven (M14, sin AIRCRAFT), Chaplain Leader, Guardians of the Machine, Sanctuary, One Foot in the Future, Eye of the Augurium, Sigil of Exigence, Aggressive Anticipation, Shadow of Anarch/Precognitive Strategies 8", Combat Manifestation 6", Gate of Infinity.
+- Nota: la Update lista «Inceptor Squad» (T5); la unidad GK equivalente es Interceptor Squad (ya T5); la de Adeptus Astartes no se toca.
