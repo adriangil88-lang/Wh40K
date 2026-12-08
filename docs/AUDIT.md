@@ -1562,3 +1562,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 
 ## Lote LF
 - Nuevo test `test/lote_regen_tyranids.test.js` (partida real con HORMAGAUNTS): `returnDead` devuelve modelos reales con `returnSlot` (3 y luego los restantes), `regenHeal` no supera el máximo de heridas y `regenerate` sin objetivos no cambia nada. Cubre la verificación pendiente de LE.
+
+## Lote LG
+- Automatizadas (Custodes): Avenge The Fallen (Honoured Companions; +2 Ataques en melee salvo CHARACTER), Slayers Of Nightmares (Emissaries Imperatus; +1 a herir si T del objetivo > T de la unidad), Lightning Wrath (Dread Host; pile-in D3+3"), Anathema Blademastery (Null Maiden Vigil; popup Sustained Hits 1 / Lethal Hits) y Purgation Sweep (Null Maiden Vigil; popup +1 A TORRENT / +2 A contra PSYKER o battle-shock).
+- Pendientes Custodes: Shield Of Honour (condicional a que el enemigo no te elija en todos sus ataques), Prime Target (relanzar un único tiro), Inexorable (ignorar modificadores de M/Advance/carga), Honoured Interred (aura), Gilded Champion, Unleash The Lions (dividir unidad), Electroexorcist Saturation (arma ausente), Vigilance Eternal.
+- Pendientes GSC: Frenzied Devotion (A+1, WS+1 y HAZARDOUS a no-CHARACTER), Avenge The Star Children, Psi Surge, y las de Cult Ambush (setup).
