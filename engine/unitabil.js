@@ -3974,11 +3974,11 @@ function installEventAbil(game, u, s, a, tn) {
       game.on('endOfMovement', async g => { for (const e of g.units) if (e.flags && e.flags.slowedBy != null && e.owner === g.active) delete e.flags.slowedBy; }); }
     return true; }
   if (/^each time a poxwalker model in this unit makes an attack that destroys an enemy model \(excluding monster and vehicle models\), after this unit has resolved its attacks, you can return one destroyed poxwalker model to this unit\./i.test(tn)) {   // Curse Of The Walking Pox
-    let n = 0; game.on('modelDestroyed', async (g, m) => { const k = m.killedByAtk; if (!k || k.attackerUnit !== u || !k.attModel || !/poxwalker/i.test(String(k.attModel.label || k.attModel.name || ''))) return; if (m.unit && ['MONSTER', 'VEHICLE'].some(x => U.unitKeywords(m.unit).has(x))) return; if (m.unit && m.unit.owner === u.owner) return; n++; });
+    let n = 0; game.on('modelDestroyed', async (g, m) => { const k = m.killedByAtk || (g._gripKill && g._gripKill.unit === u ? { attackerUnit: u, attModel: g._gripKill.model } : null); if (!k || k.attackerUnit !== u || !k.attModel || !/poxwalker/i.test(String(k.attModel.label || k.attModel.name || ''))) return; if (m.unit && ['MONSTER', 'VEHICLE'].some(x => U.unitKeywords(m.unit).has(x))) return; if (m.unit && m.unit.owner === u.owner) return; n++; });
     const fin = async g => { const c = n; n = 0; if (!c || !U.alive(u).length || !u.models.some(x => x.destroyed)) return;
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Devolver 1 modelo POXWALKER destruido a la unidad' }, () => true))) return;
       const eff = { ops: [{ k: 'returnModels', n: '1' }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'instant', turn: g.turn, phase: g.phase, round: g.round }; await E.applyAsync(g, eff); };
-    game.on('afterShooting', async (g, su) => { if (su === u) await fin(g); }); game.on('afterFight', async (g, su) => { if (su === u) await fin(g); }); return true; }
+    u.flags.poxFin = fin; game.on('afterShooting', async (g, su) => { if (su === u) await fin(g); }); game.on('afterFight', async (g, su) => { if (su === u) await fin(g); }); return true; }
   if (/^while this unit contains an ogryn pack master model, you can re-roll charge rolls made for this unit, and each time a chaos mauler hound model in this unit makes an attack, re-roll a hit roll of 1\.?/i.test(tn)) {   // Beastmaster
     let cur = null; const refresh = () => { const isMaster = m => /pack master/i.test(String(m.label || m.name || '')); const isHound = m => /mauler hound/i.test(String(m.label || m.name || ''));
       const want = U.alive(u).some(isMaster) && U.alive(u).length;

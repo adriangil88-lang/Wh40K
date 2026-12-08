@@ -1446,6 +1446,14 @@ function returnSlot(game, u, m) {
   }
   return null;
 }
+async function runPostMove(game, j) {
+  const u = j.unit, p = j.player; if (!U.alive(u).length || u.location !== 'battlefield') return;
+  if (game.engaged(u)) { await game.notify(`${j.name}: ${u.name} está dentro del Engagement Range de una unidad enemiga; no puede hacer el movimiento.`, p); return; }
+  const yes = await game.ask('useUnitAbility', p, { unit: u, ability: j.name, text: `Hacer un movimiento Normal de hasta ${j.dist}" (como si tuvieran FLY)` }, () => true); if (!yes) return;
+  const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+  await game.runMove(u, p, 'normal', { maxFor: () => j.dist, fly: () => true, passMVEnemies: true, after: () => (game.engagedNoAir && game.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, {});
+  Object.assign(game.tf(u), keep); await game.notify(`${j.name}: ${u.name} resuelve su movimiento Normal de hasta ${j.dist}".`, p);
+}
 async function runShootNow(game, job) {
   const { unit: u, player: p } = job; if (!U.alive(u).length || u.location !== 'battlefield') return;
   if (job.onlyTarget && !(U.alive(job.onlyTarget).length)) return;
@@ -1847,6 +1855,23 @@ async function applyAsync(game, eff) {
       const sl = U.unitKeywords(u).has('SLAANESH') ? 2 : 0;
       for (const f of foes) { const d = game.dice.d6(), t = d + sl; const n = t >= 6 ? 3 : t >= 4 ? game.dice.expr('D3') : 0; await game.notify(`${eff.stratagem}: ${f.name}: D6 = ${d}${sl ? ' +2 (SLAANESH)' : ''} = ${t} → ${n ? n + ' herida(s) mortal(es)' : 'sin efecto'}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), f, n); } }
       await game.flushDestroyed(); continue; }
+    if (op.k === 'dd.afflict') { const dm = eff.ctx && eff.ctx.model; if (dm) { dm.mods.ddAfflict = { player: p, stratagem: eff.stratagem }; eff.undo.push(() => { delete dm.mods.ddAfflict; }); } continue; }
+    if (op.k === 'gripPox.count') { eff.gripCount = true; continue; }
+    if (op.k === 'gripPox') {
+      const gp = { on: true, n: 0, att: eff.attacker || (eff.ctx && eff.ctx.attacker) || game.curAttacker || null };
+      game.on('modelDestroyed', async (g, m) => { if (gp.on && m.unit && m.unit === u) gp.n++; });
+      game.on('unitAttacksDone', async (g, a) => {
+        if (!gp.on || (gp.att && a !== gp.att)) return; gp.on = false;
+        const rolls = Array.from({ length: gp.n }, () => g.dice.d6()), mw = rolls.filter(r => r === 6).length;
+        await g.notify(`${eff.stratagem}: ${gp.n} modelo(s) de ${u.name} destruido(s); D6 = ${rolls.join(',') || '—'} → ${mw} herida(s) mortal(es) a ${a.name}.`, p);
+        if (!mw || !U.alive(a).length) return;
+        const m0 = U.alive(u)[0] || null; g._gripKill = (eff.gripCount && U.alive(u).length) ? { unit: u, model: U.alive(u).find(x => /poxwalker/i.test(String(x.label || x.name || ''))) || m0 } : null;
+        try { await require('./attack').mortalWoundsA(g.ctx(), a, mw); await g.flushDestroyed(); } finally { g._gripKill = null; }
+        if (eff.gripCount && U.alive(u).length && u.flags.poxFin) await u.flags.poxFin(g);
+      });
+      eff.undo.push(() => { gp.on = false; }); continue;
+    }
+    if (op.k === 'postShootMove') { (game.pendingPostMoves ||= []).push({ unit: u, player: p, dist: op.dist, att: eff.attacker || (eff.ctx && eff.ctx.attacker) || game.curAttacker || null, name: eff.stratagem, turn: game.turn, phase: game.phase }); await game.notify(`${u.name}: podrá hacer un movimiento Normal de hasta ${op.dist}" (como si tuviera FLY) tras resolver el atacante sus ataques, si no está enganchada.`, p); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -2906,7 +2931,7 @@ const OVERRIDES = { 'Electromotive Energisation': [{ k: 'unit.stat', stat: 'M', 
 async function bsTest(game, v, label, mod = 0) { const roll = game.dice.twoD6() + mod; const lds = U.alive(v).map(m => m.prof.Ld).filter(y => y != null); const ok = lds.some(l => roll >= l); if (!ok) { v.battleShocked = true; await game.trigger('battleShockFailed', v); } await game.notify(`${label}: ${v.name} test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, v.owner); return ok; }
 const objNear = (m, ob, d) => Math.hypot(m.x - ob.x, m.y - ob.y) - m.r - 0.79 <= d + 1e-9;   // marcador de objetivo de 40 mm
 const AUGMENTATIONS = [['Cholinergic Accelerants', [{ k: 'wep.A', scope: 'melee', n: 1 }]], ['Hyperadrenal Infusion', [{ k: 'unit.stat', stat: 'M', n: 2 }]], ['Paraneural Reactions', [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1 }]], ['Supracutaneous Chitination', [{ k: 'unit.stat', stat: 'T', n: 1 }]], ['Macrotensile Sinews', [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }]], ['Ophthalmic Enhancement', [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }]]];
-module.exports = { OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+module.exports = { OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
 add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: 'atk.ignoreMods', scope: 'ranged', hit: true }]);
@@ -2965,5 +2990,11 @@ addB(/^that objective marker is said to be warded and remains under your control
 addB(/^while an objective marker is warded and under your control, enemy \[?daemon\]? units cannot be set up on the battlefield within (\d+)" of it\.?$/i, m => [{ k: 'objWard', kw: 'DAEMON', dist: +m[1] }]);
 addB(/^until the end of the phase, each time an? \[?agents of the imperium\]? unit from your army arrives from strategic reserves this turn, it can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: 'mastersVoid' }]);
 addB(/^until the end of the phase, each time a \[?precision\]? attack is allocated to a \[?character\]? model in your unit, if your unit contains one or more bodyguard models, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice instead\.?$/i, () => [{ k: 'unit.flag', flag: 'selflessBodyguard' }]);
+addB(/^until the end of the phase, each agents of the imperium unit from your army that is arriving from strategic reserves this turn can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: 'mastersVoid' }]);   // Masters of the Void
+addB(/^until the end of the phase, each time an attack with the precision ability is allocated to a character model in your unit, if there are one or more bodyguard models in your unit, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice in your unit instead\.?$/i, () => [{ k: 'unit.flag', flag: 'selflessBodyguard' }]);   // Selfless Bodyguard
+addB(/^until the end of the phase, models in your unit have a 4\+ invulnerable save and, after the attacking unit has resolved its attacks, unless your unit is within engagement range of one or more enemy units, it can make a normal move of up to 6["”] \(when doing so, models in this unit move as if they have the fly keyword\)\.?$/i, () => [{ k: 'unit.inv', x: 4 }, { k: 'postShootMove', dist: 6, fly: true }]);   // Displacer Field
+addB(/^after the attacking unit has fought, roll one d6 for each model from your unit that was destroyed as a result of those attacks: on a 6, the attacking unit suffers 1 mortal wound\.?$/i, () => [{ k: 'gripPox' }]);   // Grip Of The Walking Pox
+addB(/^if your unit is not destroyed after the attacking unit has fought, enemy models destroyed as a result of this stratagem count as enemy models destroyed by an attack made by a model in your unit for the purposes of the curse of the walking pox ability\.?$/i, () => [{ k: 'gripPox.count' }]);
+addB(/^in addition, any enemy units that suffer mortal wounds as a result of this stratagem are afflicted until the start of your next turn\.?$/i, () => [{ k: 'dd.afflict' }]);   // Putrid Detonation
 addB(/^after the attacking unit has finished making its attacks, if your unit is not within engagement range of one or more enemy units, it can make a normal move of up to (\d+)" as if it had the \[?fly\]? keyword\.?$/i, m => [{ k: 'displacerMove', n: +m[1] }]);
 addB(/^your model can use that ['‘’]once per battle['‘’] ability one additional time during the battle \(but not in the same phase\)\.?$/i, () => [{ k: 'gildedChampion' }]);

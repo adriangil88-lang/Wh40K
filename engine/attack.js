@@ -249,7 +249,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
       let g = order[0]; const a = s.a;
       if (a.precision && target.flags && target.flags.selflessBodyguard && g.models.some(x => !x.destroyed && (x.keywords || []).includes('CHARACTER'))) {   // Selfless Bodyguard
         const bg = order.filter(o => o !== g && o.models.some(x => !x.destroyed && !(x.keywords || []).includes('CHARACTER')));
-        if (bg.length) { const r = dice.d6(); if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner); if (r >= 2) g = bg[0]; } }
+        if (bg.length) { const r = dice.d6(); if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner); if (r >= 2) { const cg = bg.length > 1 ? await ctx.ask('precisionGroup', target.owner, { groups: bg }, () => bg[0]) : bg[0]; g = bg.includes(cg) ? cg : bg[0]; } } }
       const pick = await ctx.ask('selectModel', target.owner, { group: g }, () => pickModel(g));
       const m = (pick && !pick.destroyed) ? pick : pickModel(g);
       if (a.melee && a.attackerUnit && m.unit.flags && m.unit.flags.brutalAttr) { const bc = m.unit.flags.brutalAttr.counts; bc.set(a.attackerUnit, (bc.get(a.attackerUnit) || 0) + 1); }   // Brutal Attrition: cuenta cada ataque cuerpo a cuerpo asignado

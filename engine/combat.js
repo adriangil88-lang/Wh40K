@@ -307,6 +307,7 @@ module.exports = {};
   P.shoot = async function (u, kind, opts = {}) {
     this.shootDestroyed = [];
     const r = await _shoot.call(this, u, kind, opts);
+    if (!opts.only && this.pendingPostMoves && this.pendingPostMoves.length) { const jobs = this.pendingPostMoves.splice(0); for (const j of jobs) { if (j.turn !== this.turn || j.phase !== this.phase) continue; if (j.att && j.att !== u) { this.pendingPostMoves.push(j); continue; } await require('./effects').runPostMove(this, j); } }
     if (!opts.only && this.pendingShoots && this.pendingShoots.length) { const jobs = this.pendingShoots.splice(0); for (const j of jobs) { if (j.onlyTarget === null && j.unit === u) continue; await require('./effects').runShootNow(this, { ...j, onlyTarget: j.onlyTarget === null ? u : j.onlyTarget }); } }
     const list = (this.shootDestroyed || []).filter(x => x.m.unit && x.m.unit.owner !== u.owner); this.shootDestroyed = null;
     if (u.flags.bsOnKill && list.length) {

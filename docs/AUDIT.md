@@ -1857,3 +1857,10 @@ Unbound Arrogance (nueva ventana `unit.ownKill`; API `players[p].pledgeApi` de C
 - Flickering Reality, Spiteful Demise (Shadow Legion), Realm Of Chaos, Binding Shadow: parseo exacto y ventanas propias.
 - Spiteful Demise de Daemons se ofrece en `model.destroyed` (antes de retirar el último modelo y del Deadly Demise); el de Chaos Knights conserva `unit.destroyed`.
 - Suite: fails=0.
+
+## Lote NJ — Imperial Agents (3) y Death Guard (2)
+- Masters of the Void y Selfless Bodyguard: ya tenían código; se ajustaron las reglas al texto literal (11e). Selfless: el jugador elige el grupo Bodyguard.
+- Displacer Field: invulnerable 4+ y movimiento Normal de 6" con FLY tras resolver el atacante sus disparos (nuevo `postShootMove`, solo si no está enganchada; opcional vía popup).
+- Grip Of The Walking Pox: D6 por modelo destruido tras el combate (6 = 1 herida mortal al atacante); si la unidad sobrevive, los modelos enemigos muertos por esas heridas cuentan para Curse Of The Walking Pox (se resuelve el retorno de modelo en el momento).
+- Putrid Detonation: ventana `model.destroyed` (antes de la tirada de Deadly Demise), heridas automáticas y unidades enemigas que las sufren quedan Afflicted hasta el inicio de tu próximo turno.
+- Suite: fails=0.

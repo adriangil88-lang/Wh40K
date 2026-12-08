@@ -986,7 +986,10 @@ ${rows.join("\n")}`, player);
               if (bg.length) {
                 const r = dice.d6();
                 if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner);
-                if (r >= 2) g = bg[0];
+                if (r >= 2) {
+                  const cg = bg.length > 1 ? await ctx.ask("precisionGroup", target.owner, { groups: bg }, () => bg[0]) : bg[0];
+                  g = bg.includes(cg) ? cg : bg[0];
+                }
               }
             }
             const pick = await ctx.ask("selectModel", target.owner, { group: g }, () => pickModel(g));
@@ -262785,7 +262788,7 @@ ${rows.join("\n")}`, player);
         if (/^each time a poxwalker model in this unit makes an attack that destroys an enemy model \(excluding monster and vehicle models\), after this unit has resolved its attacks, you can return one destroyed poxwalker model to this unit\./i.test(tn)) {
           let n = 0;
           game.on("modelDestroyed", async (g, m2) => {
-            const k = m2.killedByAtk;
+            const k = m2.killedByAtk || (g._gripKill && g._gripKill.unit === u ? { attackerUnit: u, attModel: g._gripKill.model } : null);
             if (!k || k.attackerUnit !== u || !k.attModel || !/poxwalker/i.test(String(k.attModel.label || k.attModel.name || ""))) return;
             if (m2.unit && ["MONSTER", "VEHICLE"].some((x) => U.unitKeywords(m2.unit).has(x))) return;
             if (m2.unit && m2.unit.owner === u.owner) return;
@@ -262799,6 +262802,7 @@ ${rows.join("\n")}`, player);
             const eff = { ops: [{ k: "returnModels", n: "1" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "instant", turn: g.turn, phase: g.phase, round: g.round };
             await E2.applyAsync(g, eff);
           };
+          u.flags.poxFin = fin;
           game.on("afterShooting", async (g, su) => {
             if (su === u) await fin(g);
           });
@@ -270108,6 +270112,20 @@ ${rows.join("\n")}`, player);
         }
         return null;
       }
+      async function runPostMove(game, j) {
+        const u = j.unit, p = j.player;
+        if (!U.alive(u).length || u.location !== "battlefield") return;
+        if (game.engaged(u)) {
+          await game.notify(`${j.name}: ${u.name} est\xE1 dentro del Engagement Range de una unidad enemiga; no puede hacer el movimiento.`, p);
+          return;
+        }
+        const yes = await game.ask("useUnitAbility", p, { unit: u, ability: j.name, text: `Hacer un movimiento Normal de hasta ${j.dist}" (como si tuvieran FLY)` }, () => true);
+        if (!yes) return;
+        const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+        await game.runMove(u, p, "normal", { maxFor: () => j.dist, fly: () => true, passMVEnemies: true, after: () => game.engagedNoAir && game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, {});
+        Object.assign(game.tf(u), keep);
+        await game.notify(`${j.name}: ${u.name} resuelve su movimiento Normal de hasta ${j.dist}".`, p);
+      }
       async function runShootNow(game, job) {
         const { unit: u, player: p } = job;
         if (!U.alive(u).length || u.location !== "battlefield") return;
@@ -271834,6 +271852,51 @@ ${rows.join("\n")}`, player);
               }
             }
             await game.flushDestroyed();
+            continue;
+          }
+          if (op.k === "dd.afflict") {
+            const dm = eff.ctx && eff.ctx.model;
+            if (dm) {
+              dm.mods.ddAfflict = { player: p, stratagem: eff.stratagem };
+              eff.undo.push(() => {
+                delete dm.mods.ddAfflict;
+              });
+            }
+            continue;
+          }
+          if (op.k === "gripPox.count") {
+            eff.gripCount = true;
+            continue;
+          }
+          if (op.k === "gripPox") {
+            const gp = { on: true, n: 0, att: eff.attacker || eff.ctx && eff.ctx.attacker || game.curAttacker || null };
+            game.on("modelDestroyed", async (g, m) => {
+              if (gp.on && m.unit && m.unit === u) gp.n++;
+            });
+            game.on("unitAttacksDone", async (g, a) => {
+              if (!gp.on || gp.att && a !== gp.att) return;
+              gp.on = false;
+              const rolls = Array.from({ length: gp.n }, () => g.dice.d6()), mw = rolls.filter((r) => r === 6).length;
+              await g.notify(`${eff.stratagem}: ${gp.n} modelo(s) de ${u.name} destruido(s); D6 = ${rolls.join(",") || "\u2014"} \u2192 ${mw} herida(s) mortal(es) a ${a.name}.`, p);
+              if (!mw || !U.alive(a).length) return;
+              const m0 = U.alive(u)[0] || null;
+              g._gripKill = eff.gripCount && U.alive(u).length ? { unit: u, model: U.alive(u).find((x) => /poxwalker/i.test(String(x.label || x.name || ""))) || m0 } : null;
+              try {
+                await require_attack().mortalWoundsA(g.ctx(), a, mw);
+                await g.flushDestroyed();
+              } finally {
+                g._gripKill = null;
+              }
+              if (eff.gripCount && U.alive(u).length && u.flags.poxFin) await u.flags.poxFin(g);
+            });
+            eff.undo.push(() => {
+              gp.on = false;
+            });
+            continue;
+          }
+          if (op.k === "postShootMove") {
+            (game.pendingPostMoves ||= []).push({ unit: u, player: p, dist: op.dist, att: eff.attacker || eff.ctx && eff.ctx.attacker || game.curAttacker || null, name: eff.stratagem, turn: game.turn, phase: game.phase });
+            await game.notify(`${u.name}: podr\xE1 hacer un movimiento Normal de hasta ${op.dist}" (como si tuviera FLY) tras resolver el atacante sus ataques, si no est\xE1 enganchada.`, p);
             continue;
           }
           if (op.k === "bastion.select") {
@@ -274216,7 +274279,7 @@ ${rows.join("\n")}`, player);
       }
       var objNear = (m, ob, d) => Math.hypot(m.x - ob.x, m.y - ob.y) - m.r - 0.79 <= d + 1e-9;
       var AUGMENTATIONS = [["Cholinergic Accelerants", [{ k: "wep.A", scope: "melee", n: 1 }]], ["Hyperadrenal Infusion", [{ k: "unit.stat", stat: "M", n: 2 }]], ["Paraneural Reactions", [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1 }]], ["Supracutaneous Chitination", [{ k: "unit.stat", stat: "T", n: 1 }]], ["Macrotensile Sinews", [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }]], ["Ophthalmic Enhancement", [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }]]];
-      module.exports = { OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+      module.exports = { OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
       add(/^your unit['’]s ranged attacks have:? \[?ignores cover\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);
@@ -274264,6 +274327,12 @@ ${rows.join("\n")}`, player);
       addB(/^while an objective marker is warded and under your control, enemy \[?daemon\]? units cannot be set up on the battlefield within (\d+)" of it\.?$/i, (m) => [{ k: "objWard", kw: "DAEMON", dist: +m[1] }]);
       addB(/^until the end of the phase, each time an? \[?agents of the imperium\]? unit from your army arrives from strategic reserves this turn, it can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: "mastersVoid" }]);
       addB(/^until the end of the phase, each time a \[?precision\]? attack is allocated to a \[?character\]? model in your unit, if your unit contains one or more bodyguard models, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice instead\.?$/i, () => [{ k: "unit.flag", flag: "selflessBodyguard" }]);
+      addB(/^until the end of the phase, each agents of the imperium unit from your army that is arriving from strategic reserves this turn can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: "mastersVoid" }]);
+      addB(/^until the end of the phase, each time an attack with the precision ability is allocated to a character model in your unit, if there are one or more bodyguard models in your unit, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice in your unit instead\.?$/i, () => [{ k: "unit.flag", flag: "selflessBodyguard" }]);
+      addB(/^until the end of the phase, models in your unit have a 4\+ invulnerable save and, after the attacking unit has resolved its attacks, unless your unit is within engagement range of one or more enemy units, it can make a normal move of up to 6["”] \(when doing so, models in this unit move as if they have the fly keyword\)\.?$/i, () => [{ k: "unit.inv", x: 4 }, { k: "postShootMove", dist: 6, fly: true }]);
+      addB(/^after the attacking unit has fought, roll one d6 for each model from your unit that was destroyed as a result of those attacks: on a 6, the attacking unit suffers 1 mortal wound\.?$/i, () => [{ k: "gripPox" }]);
+      addB(/^if your unit is not destroyed after the attacking unit has fought, enemy models destroyed as a result of this stratagem count as enemy models destroyed by an attack made by a model in your unit for the purposes of the curse of the walking pox ability\.?$/i, () => [{ k: "gripPox.count" }]);
+      addB(/^in addition, any enemy units that suffer mortal wounds as a result of this stratagem are afflicted until the start of your next turn\.?$/i, () => [{ k: "dd.afflict" }]);
       addB(/^after the attacking unit has finished making its attacks, if your unit is not within engagement range of one or more enemy units, it can make a normal move of up to (\d+)" as if it had the \[?fly\]? keyword\.?$/i, (m) => [{ k: "displacerMove", n: +m[1] }]);
       addB(/^your model can use that ['‘’]once per battle['‘’] ability one additional time during the battle \(but not in the same phase\)\.?$/i, () => [{ k: "gildedChampion" }]);
     }
@@ -303812,6 +303881,17 @@ Change first paragraph to:
         P.shoot = async function(u, kind, opts = {}) {
           this.shootDestroyed = [];
           const r = await _shoot.call(this, u, kind, opts);
+          if (!opts.only && this.pendingPostMoves && this.pendingPostMoves.length) {
+            const jobs = this.pendingPostMoves.splice(0);
+            for (const j of jobs) {
+              if (j.turn !== this.turn || j.phase !== this.phase) continue;
+              if (j.att && j.att !== u) {
+                this.pendingPostMoves.push(j);
+                continue;
+              }
+              await require_effects().runPostMove(this, j);
+            }
+          }
           if (!opts.only && this.pendingShoots && this.pendingShoots.length) {
             const jobs = this.pendingShoots.splice(0);
             for (const j of jobs) {
@@ -304671,7 +304751,29 @@ Change first paragraph to:
                 const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6) || x === m.unit && false);
                 for (const x of near) {
                   const n = this.dice.expr(dd);
-                  await A.mortalWoundsA(this.ctx(), x, n);
+                  const done = await A.mortalWoundsA(this.ctx(), x, n);
+                  if (m.mods.ddAfflict && done > 0 && x.owner !== m.unit.owner) {
+                    const pa = m.mods.ddAfflict.player, st = this.players[pa] && this.players[pa].nurgle;
+                    if (st) {
+                      const set = st._ddAff ||= /* @__PURE__ */ new Set();
+                      if (!set.size) {
+                        const ent = { pred: (t) => set.has(t) };
+                        st.extra.push(ent);
+                        const t0 = this.turn;
+                        const off = async (g) => {
+                          if (g.active === pa && g.turn > t0) {
+                            st.extra = st.extra.filter((z) => z !== ent);
+                            set.clear();
+                            st.refresh && st.refresh();
+                          }
+                        };
+                        this.on("startOfTurn", off);
+                      }
+                      set.add(x);
+                      st.refresh && st.refresh();
+                      await this.notify(`${m.mods.ddAfflict.stratagem}: ${x.name} sufre heridas mortales y est\xE1 Afflicted hasta el inicio de tu pr\xF3ximo turno.`, pa);
+                    }
+                  }
                 }
               }
             }
@@ -308709,6 +308811,7 @@ Change first paragraph to:
         if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
         if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ["movement.fallBackSelected"];
