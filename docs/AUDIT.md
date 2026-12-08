@@ -1559,3 +1559,6 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Rapacious Hunger (Regenerate; si es HARVESTER y se elige curar, 3 heridas), Reclaim Biomass (elige una unidad TYRANIDS a ≤6" del HARVESTER), Endless Swarm (devuelve D3+3 modelos por unidad seleccionada) y Replenishing Swarms (D3+1 heridas o D3+1 modelos de 1 herida).
 - Verificación: sintaxis y suite correctas; la devolución de modelos reutiliza `returnSlot` como el código existente, pero no tiene prueba automática propia (necesita un tablero completo).
 - Pendientes Tyranids: Predatory Imperative, Tunnel Network, Swarming Assault, Seeded Broods, Invisible Hunter, Synaptic Channelling, Preservation Imperative, Broodguard Impulse.
+
+## Lote LF
+- Nuevo test `test/lote_regen_tyranids.test.js` (partida real con HORMAGAUNTS): `returnDead` devuelve modelos reales con `returnSlot` (3 y luego los restantes), `regenHeal` no supera el máximo de heridas y `regenerate` sin objetivos no cambia nada. Cubre la verificación pendiente de LE.
