@@ -57,6 +57,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const r = D.RULES[D.norm('Interrogation Conclave')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Interrogation sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Fires of Purgation')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Fires of Purgation sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Talons of the Norn Queen')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Talons sin pendientes: ' + JSON.stringify(r.pending)); }
-  { for (const n of ['Warpforged Cabal', 'Changehost of Deceit', 'Soulforged Warpack', 'Chaos Cult']) { const r = D.RULES[D.norm(n)]; ok(!r.pending.filter(x => !/:$/.test(x)).length, n + ' sin pendientes: ' + JSON.stringify(r.pending)); } }
+  { for (const n of ['Warpforged Cabal', 'Changehost of Deceit', 'Soulforged Warpack', 'Chaos Cult', 'Court of the Phoenician', 'Slaanesh’s Chosen']) { const r = D.RULES[D.norm(n)]; ok(!r.pending.filter(x => !/:$/.test(x)).length, n + ' sin pendientes: ' + JSON.stringify(r.pending)); } }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

@@ -1255,6 +1255,26 @@ COMBINE[norm('Chaos Cult')] = ({ covers: /^each time a \[?damned\]? unit from yo
       mkEff(game, p, 'Desperate Pact (Chaos Cult)', u, [{ k: 'unit.moveBonus', n: 2 }, { k: 'unit.chargeMod', n: 2 }], 'phase'); await game.notify(`${u.name}: +2 al Movimiento y +2 a las tiradas de carga hasta el final de la fase.`, p); };
     game.on('unitSelectedToMove', async (g, u, type) => { if (type === 'normal' || type === 'advance') await pact(u, 'move'); });
     game.on('beforeChargeRoll', async (g, u) => pact(u, 'charge')); } });
+COMBINE[norm('Court of the Phoenician')] = ({ covers: /^\[?emperor.s children\]? units from your army have the following ability|^sensational performance|^each time this unit is selected to fight, if this unit made a charge move|^if it does, until the end of the phase:?$|^this unit cannot target a unit|^improve the strength and armour penetration characteristics of this unit.s melee weapons by 1|^master of the pageant/i,
+  install(game, p) { const ec = u => u.owner === p && kwHas(u, 'EMPEROR’S CHILDREN');
+    game.on('startOfTurn', async () => { for (const u of game.units.filter(ec)) u.flags.erStartOfTurn = new Set(game.engagedWith(u)); });
+    game.on('unitSelectedToFight', async (g, u, who) => { if (!ec(u) || who !== p || !g.tf(u).charged) return;
+      const yes = await g.ask('useUnitAbility', p, { unit: u, ability: 'Sensational Performance', text: 'Hasta el final de la fase: +1 Fuerza y +1 PA a las armas cuerpo a cuerpo; no puede apuntar a una unidad con la que estuviera en alcance de enganche al inicio del turno ni a una que haya sido objetivo de otro ataque esta fase' }, () => true); if (!yes) return;
+      u.flags.spPerf = g.turn + ':' + g.phase; { const ban = (g.pf(u).formlessBan ||= new Set()); for (const e of g.enemies(p)) if ((u.flags.erStartOfTurn && u.flags.erStartOfTurn.has(e)) || g.targetedByOthers(u, e)) ban.add(e); } mkEff(g, p, 'Sensational Performance', u, [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 1 }], 'phase');
+      await g.notify(`Sensational Performance: ${u.name} mejora Fuerza y PA de sus armas cuerpo a cuerpo en 1 hasta el final de la fase.`, p); });
+    // Master of the Pageant: una vez por ronda, al elegir como objetivo de Sinuous Breach / Prideful Superiority a una unidad FULGRIM, −1PC
+    let lastRound = -1;
+    (game.stratDiscountFns ||= []).push(async (pl, def, target) => { if (pl !== p || !target || !/^(sinuous breach|prideful superiority)$/i.test(def.name) || !kwHas(target, 'FULGRIM') || lastRound === game.round) return 0; lastRound = game.round; await game.notify(`Master of the Pageant: ${def.name} cuesta 1PC menos.`, p); return -1; }); } });
+const slaChosen = ({ covers: /^\[?emperor.s children character\]? units from your army can ignore any or all modifiers|^at the start of the battle, your \[?warlord.?\]?.s unit is your army.s favoured champions|^the first time in each player.s turn that an \[?emperor.s children character\]? unit|^each time a model in your army.s favoured champions unit makes an attack/i,
+  install(game, p) { const ch = u => u.owner === p && kwHas(u, 'EMPEROR’S CHILDREN', 'CHARACTER'); let champ = null; const done = {};
+    // Ignorar modificadores a Move/Advance/Charge: el jugador solo querría ignorar los negativos
+    const apply = () => { for (const u of game.units.filter(ch)) u.flags.ignoreNegMods = true; };
+    game.on('startOfBattle', async () => { apply(); champ = game.players[p].warlordUnit || null; if (champ) await game.notify(`Slaanesh’s Chosen: ${champ.name} es el Favoured Champions de tu ejército.`, p); });
+    for (const u of game.units.filter(ch)) mkEff(game, p, "Slaanesh’s Chosen (Favoured Champions)", u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: () => champ === u && U.alive(u).length > 0 } }], 'battle');
+    const after = async (g, u) => { if (!ch(u) || !U.alive(u).length) return; const k = g.turn; if (done[k]) return; const killed = [...(u.flags.hitUnits || [])].some(t => t.owner !== p && !U.alive(t).length); if (!killed) return;
+      done[k] = true; if (champ !== u) { champ = u; await g.notify(`Slaanesh’s Chosen: ${u.name} destruye una unidad enemiga y pasa a ser el nuevo Favoured Champions (repite tiradas de herir).`, p); } };
+    game.on('afterShooting', after); game.on('afterFight', after); } });
+COMBINE[norm('Slaanesh’s Chosen')] = slaChosen; COMBINE[norm("Slaanesh's Chosen")] = slaChosen;
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
