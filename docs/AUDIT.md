@@ -1946,3 +1946,9 @@ Texto: Wahapedia 10ed = New Recruit 10e (11e/Faction Pack sin contrastar). Solo 
 - Tests nuevos: rama MOUNTED de Company of Hunters (cargar tras avanzar o retirarse) y bonos de Pack's Quarry (+1 impactar con más modelos o aliado ADEPTUS ASTARTES enganchado; +1 herir al completar la Saga).
 - 1st Company TF «limitar a Oath of Moment»: no hace falta; el motor da Oath of Moment a todas las unidades ADEPTUS ASTARTES (armyrules.js `holders()`), igual que el efecto de Extremis-level Threat.
 - Kroot Raiding Party y Starfire Cadre: no hay regla ni texto en el motor; falta localizar su texto (T'au).
+
+## Lote OE — Kroot Raiding Party y Starfire Cadre (Boarding Actions T'au) (local, sin push)
+Texto: Wahapedia 10ed (Boarding Actions, no contrastado con 11e). Solo regla de detachment:
+- Kroot Raiding Party (Guerrilla Ambushers): nuevo evento `snapSelected` (combat.js); al elegir una unidad enemiga para Overwatch tira D6; con 4+ no puede apuntar a unidades KROOT este turno.
+- Starfire Cadre (Markerlight Precision): T'AU EMPIRE (salvo KROOT) +1 BS y SUSTAINED HITS 1 contra objetivos visibles por una unidad MARKERLIGHT no enganchada.
+- No instalados: Void Combat Discipline (regla de ejército de Boarding), reglas de muster de Boarding Patrol, enhancements (Target Optimisation Microdrones, Duty's Echo, Experienced Leader, Quill Marker) y estratagemas.

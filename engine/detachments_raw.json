@@ -18314,5 +18314,23 @@
     "upgrade": false
    }
   ]
+ },
+ {
+  "file": "Wahapedia 10ed (Boarding Actions) – 11e pendiente de contrastar",
+  "header": "T’AU EMPIRE — BOARDING ACTIONS DETACHMENT",
+  "name": "Starfire Cadre",
+  "rule": "Markerlight Precision\n\nEach time a T’AU EMPIRE unit from your army (excluding KROOT units) is selected to shoot, ranged weapons equipped by models in your unit have their Ballistic Skill characteristic improved by 1 and have the [SUSTAINED HITS 1] ability while targeting an enemy unit that is visible to one or more friendly MARKERLIGHT units that are not within Engagement Range of one or more enemy models.",
+  "errata": null,
+  "enh_raw": "Target Optimisation Microdrones; Duty’s Echo",
+  "enhancements": []
+ },
+ {
+  "file": "Wahapedia 10ed (Boarding Actions) – 11e pendiente de contrastar",
+  "header": "T’AU EMPIRE — BOARDING ACTIONS DETACHMENT",
+  "name": "Kroot Raiding Party",
+  "rule": "Guerrilla Ambushers\n\nEach time an enemy unit is selected to fire Overwatch, roll one D6: on a 4+, until the end of the turn, that unit cannot make Overwatch attacks that target KROOT units from your army.",
+  "errata": null,
+  "enh_raw": "Experienced Leader; Quill Marker",
+  "enhancements": []
  }
 ]

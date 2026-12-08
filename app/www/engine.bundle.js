@@ -47023,6 +47023,24 @@ Change first paragraph to:
               upgrade: false
             }
           ]
+        },
+        {
+          file: "Wahapedia 10ed (Boarding Actions) \u2013 11e pendiente de contrastar",
+          header: "T\u2019AU EMPIRE \u2014 BOARDING ACTIONS DETACHMENT",
+          name: "Starfire Cadre",
+          rule: "Markerlight Precision\n\nEach time a T\u2019AU EMPIRE unit from your army (excluding KROOT units) is selected to shoot, ranged weapons equipped by models in your unit have their Ballistic Skill characteristic improved by 1 and have the [SUSTAINED HITS 1] ability while targeting an enemy unit that is visible to one or more friendly MARKERLIGHT units that are not within Engagement Range of one or more enemy models.",
+          errata: null,
+          enh_raw: "Target Optimisation Microdrones; Duty\u2019s Echo",
+          enhancements: []
+        },
+        {
+          file: "Wahapedia 10ed (Boarding Actions) \u2013 11e pendiente de contrastar",
+          header: "T\u2019AU EMPIRE \u2014 BOARDING ACTIONS DETACHMENT",
+          name: "Kroot Raiding Party",
+          rule: "Guerrilla Ambushers\n\nEach time an enemy unit is selected to fire Overwatch, roll one D6: on a 4+, until the end of the turn, that unit cannot make Overwatch attacks that target KROOT units from your army.",
+          errata: null,
+          enh_raw: "Experienced Leader; Quill Marker",
+          enhancements: []
         }
       ];
     }
@@ -49808,6 +49826,30 @@ Change first paragraph to:
                 return !!s.belowStart && !s.belowHalf;
               } } }], "battle");
             }
+          });
+        }
+      };
+      COMBINE[norm("Kroot Raiding Party")] = {
+        covers: /guerrilla ambushers|fire overwatch|cannot make overwatch attacks/i,
+        install(game, p) {
+          const ban = /* @__PURE__ */ new Map();
+          (game.targetBans ||= []).push((u, t, kind) => kind === "snap" && ban.get(u) === game.turn && t.owner === p && kwHas(t, "KROOT"));
+          game.on("snapSelected", async (g, u, who) => {
+            if (u.owner === p) return;
+            const r = g.dice.d6();
+            await g.notify(`Guerrilla Ambushers: ${u.name} va a disparar Overwatch; tirada D6 = ${r}${r >= 4 ? ": no puede hacer ataques de Overwatch contra unidades KROOT este turno" : ""}.`, p);
+            if (r >= 4) ban.set(u, g.turn);
+          });
+        }
+      };
+      COMBINE[norm("Starfire Cadre")] = {
+        covers: /markerlight precision|sustained hits 1\]? ability while targeting an enemy unit that is visible/i,
+        install(game, p) {
+          const T = require_terrain();
+          const seen = (g, tg) => g.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && kwHas(f, "MARKERLIGHT") && !g.engagedWith(f).length && U.alive(f).some((fm) => U.alive(tg).some((tm) => T.visible(fm, tm, g.env()))));
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "T\u2019AU EMPIRE") && !kwHas(x, "KROOT")))
+              mkEff(g, p, "Markerlight Precision", u, [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && seen(gg, tg) } }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { fn: (gg, att, mod, tg) => !!tg && seen(gg, tg) } }], "battle");
           });
         }
       };
@@ -55995,6 +56037,7 @@ Change first paragraph to:
           await this.notify(`${u.name} no puede hacer Snap shooting (efecto ps\xEDquico).`, p);
           return true;
         }
+        await this.trigger("snapSelected", u, p);
         const eligible = this.enemies(p).filter((t) => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, "snap"));
         const entries = [];
         const startCount = /* @__PURE__ */ new Map();

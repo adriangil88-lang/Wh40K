@@ -1263,6 +1263,19 @@ COMBINE[norm('The Lost Brethren')] = ({ covers: /a noble death in combat|death c
         if ((U.unitKeywords(u).has('DEATH COMPANY MARINES') || /^DEATH COMPANY MARINES( WITH BOLT RIFLES)?$/.test(String(u.name || '').toUpperCase())) && !U.unitKeywords(u).has('BATTLELINE')) mkEff(g, p, 'A Noble Death in Combat', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle');
         if (kwHas(u, 'DEATH COMPANY')) mkEff(g, p, 'A Noble Death in Combat', u, [{ k: 'atk.rr', scope: 'melee', what: 'wound', v: 'all', cond: { fn: (gg, att) => U.strengthState(att).belowHalf } }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1, cond: { fn: (gg, att) => { const s = U.strengthState(att); return !!s.belowStart && !s.belowHalf; } } }], 'battle'); } });
   } });
+COMBINE[norm('Kroot Raiding Party')] = ({ covers: /guerrilla ambushers|fire overwatch|cannot make overwatch attacks/i,
+  install(game, p) {   // Guerrilla Ambushers (Wahapedia 10ed, Boarding Actions)
+    const ban = new Map();   // unidad enemiga → turno en que no puede hacer ataques de Overwatch contra KROOT
+    (game.targetBans ||= []).push((u, t, kind) => kind === 'snap' && ban.get(u) === game.turn && t.owner === p && kwHas(t, 'KROOT'));
+    game.on('snapSelected', async (g, u, who) => { if (u.owner === p) return; const r = g.dice.d6(); await g.notify(`Guerrilla Ambushers: ${u.name} va a disparar Overwatch; tirada D6 = ${r}${r >= 4 ? ': no puede hacer ataques de Overwatch contra unidades KROOT este turno' : ''}.`, p); if (r >= 4) ban.set(u, g.turn); });
+  } });
+COMBINE[norm('Starfire Cadre')] = ({ covers: /markerlight precision|sustained hits 1\]? ability while targeting an enemy unit that is visible/i,
+  install(game, p) {   // Markerlight Precision (Wahapedia 10ed, Boarding Actions)
+    const T = require('./terrain');
+    const seen = (g, tg) => g.units.some(f => f.owner === p && f.location === 'battlefield' && U.alive(f).length && kwHas(f, 'MARKERLIGHT') && !g.engagedWith(f).length && U.alive(f).some(fm => U.alive(tg).some(tm => T.visible(fm, tm, g.env()))));
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'T’AU EMPIRE') && !kwHas(x, 'KROOT')))
+      mkEff(g, p, 'Markerlight Precision', u, [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && seen(gg, tg) } }, { k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { fn: (gg, att, mod, tg) => !!tg && seen(gg, tg) } }], 'battle'); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

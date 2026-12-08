@@ -266,6 +266,7 @@ P.shoot = async function (u, kind, opts = {}) {
 P.snapShoot = async function (u, p, opts) {
   u.flags.overwatchedTurn = this.turn;   // Firing Line: «has not fired Overwatch this turn»
   if (u.flags.noSnap) { await this.notify(`${u.name} no puede hacer Snap shooting (efecto psíquico).`, p); return true; }
+  await this.trigger('snapSelected', u, p);   // «each time an enemy unit is selected to fire Overwatch» (Guerrilla Ambushers)
   const eligible = this.enemies(p).filter(t => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
   if (opts && opts.onlyTarget) { const k = eligible.indexOf(opts.onlyTarget); if (k < 0) { await this.notify(`${u.name}: ${opts.onlyTarget.name} no es un objetivo válido para snap shooting.`, p); return true; } eligible.splice(0, eligible.length, opts.onlyTarget); }
   if (!eligible.length) return true;
