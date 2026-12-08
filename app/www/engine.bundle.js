@@ -19582,6 +19582,47 @@ ${rows.join("\n")}`, player);
             return v;
         }
       }
+      async function regenHeal(game, p, q, n) {
+        const wnd = U.alive(q).filter((m2) => m2.wounds < m2.prof.W);
+        if (!wnd.length) return 0;
+        const m = wnd[0];
+        const g = Math.min(m.prof.W - m.wounds, n);
+        m.wounds += g;
+        await game.notify(`${q.name}: un modelo recupera ${g} herida(s).`, p);
+        return g;
+      }
+      async function returnDead(game, p, q, n, opts = {}) {
+        const dead = q.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER") && (!opts.w1 || m.prof && m.prof.W === 1) && (opts.anyKw || U.unitKeywords(q).has("INFANTRY")));
+        let back = 0;
+        for (const m of dead) {
+          if (back >= n) break;
+          const pos = returnSlot(game, q, m);
+          if (!pos) break;
+          m.x = pos.x;
+          m.y = pos.y;
+          m.destroyed = false;
+          m.wounds = m.prof.W;
+          m.onBattlefield = true;
+          m.pendingRemoval = false;
+          back++;
+        }
+        await game.notify(back ? `${q.name}: ${back} modelo(s) destruido(s) vuelven con todas sus heridas.` : `${q.name}: no hay modelos destruidos que devolver.`, p);
+        return back;
+      }
+      async function regenerate(game, p, q, o = {}) {
+        const wnd = U.alive(q).filter((m) => m.wounds < m.prof.W), dead = q.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER") && U.unitKeywords(q).has("INFANTRY"));
+        const opts = [];
+        if (wnd.length) opts.push("Un modelo recupera heridas");
+        if (dead.length) opts.push(U.unitKeywords(q).has("ENDLESS MULTITUDE") ? "Devolver hasta 3 modelos destruidos" : "Devolver 1 modelo destruido");
+        if (!opts.length) {
+          await game.notify(`${q.name}: nada que regenerar.`, p);
+          return;
+        }
+        const c = opts.length === 1 ? opts[0] : await game.ask("chooseAbilityOption", p, { unit: q, ability: "Regenerate", options: opts }, () => opts[0]);
+        const pick = opts.includes(c) ? c : opts[0];
+        if (/recupera/.test(pick)) await regenHeal(game, p, q, o.fixed != null ? o.fixed : game.dice.expr("D3") + 1);
+        else await returnDead(game, p, q, U.unitKeywords(q).has("ENDLESS MULTITUDE") ? 3 : 1);
+      }
       function applyOps(game, eff) {
         const u = eff.target;
         if (!u) return;
@@ -20531,6 +20572,37 @@ ${rows.join("\n")}`, player);
             }));
             for (const x of hit) x.battleShocked = false;
             await game.notify(hit.length ? `Unidades que dejan de estar en battle-shock: ${hit.map((x) => x.name).join(", ")}.` : "Ninguna unidad visible en battle-shock dentro del alcance.", p);
+            continue;
+          }
+          if (op.k === "noop") continue;
+          if (op.k === "unit.regen") {
+            await regenerate(game, p, u, { fixed: op.harvFixed != null && U.unitKeywords(u).has("HARVESTER") ? op.harvFixed : void 0 });
+            continue;
+          }
+          if (op.k === "unit.regenNear") {
+            const pool = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS") && game.unitDist(u, x) <= op.range + 1e-9);
+            if (!pool.length) continue;
+            const q = pool.length === 1 ? pool[0] : await game.ask("selectFriendlyUnit", p, { units: pool, reason: "Elige la unidad TYRANIDS que Regenera", optional: false }, () => pool[0]);
+            await regenerate(game, p, q || pool[0]);
+            continue;
+          }
+          if (op.k === "unit.returnDead") {
+            await returnDead(game, p, u, game.dice.expr(op.expr), { w1: !!op.w1 });
+            continue;
+          }
+          if (op.k === "unit.healOrReturn") {
+            const n = game.dice.expr(op.expr);
+            const wnd = U.alive(u).some((m) => m.wounds < m.prof.W), dead = u.models.some((m) => m.destroyed && m.prof && m.prof.W === 1);
+            const opts = [];
+            if (wnd) opts.push(`Un modelo recupera hasta ${n} heridas`);
+            if (dead) opts.push(`Devolver hasta ${n} modelos destruidos de 1 herida`);
+            if (!opts.length) {
+              await game.notify(`${u.name}: nada que recuperar.`, p);
+              continue;
+            }
+            const c = opts.length === 1 ? opts[0] : await game.ask("chooseAbilityOption", p, { unit: u, ability: "Replenishing Swarms", options: opts }, () => opts[0]);
+            if (/recupera/.test(c || opts[0])) await regenHeal(game, p, u, n);
+            else await returnDead(game, p, u, n, { w1: true, anyKw: true });
             continue;
           }
           if (op.k === "self.unshock") {
@@ -22004,6 +22076,11 @@ ${rows.join("\n")}`, player);
       add(/^when making that pile-in\/consolidation move, your unit can move up to d3\+3["”]\.?$/i, () => [{ k: "unit.pileDist", expr: "D3+3" }]);
       add(/^those selected units can each make a \[?normal move\]? of up to (\d+)["”]\.?$/i, (m) => [{ k: "move", type: "normal", dist: +m[1], unengaged: false }]);
       add(/^until the end of the phase, weapons equipped by models in your unit have the \[?sustained hits 1\]? ability, and if your unit contains (\d+) or more models, each time a model in your unit makes an attack, an unmodified \[?hit roll\]? of 5\+ scores a critical hit\.?$/i, (m) => [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }, { k: "atk.crit", what: "hit", n: 5, cond: { fn: (g, att) => !!att && U.alive(att).length >= +m[1] } }]);
+      add(/^your unit immediately regenerates \(see \[?feed the swarm\]? ?\)\.?$/i, () => [{ k: "unit.regen", harvFixed: 3 }]);
+      add(/^when doing so, if your unit is a \[?harvester\]? unit and you choose for one model to regain up to d3 lost wounds, that model regains up to 3 lost wounds instead\.?$/i, () => [{ k: "noop" }]);
+      add(/^regenerate one friendly \[?tyranids\]? unit within (\d+)["”] of your \[?harvester\]? unit \(see \[?feed the swarm\]? \)\.?$/i, (m) => [{ k: "unit.regenNear", range: +m[1] }]);
+      add(/^you can return up to (d3\+3) \[?destroyed\]? models to each of the selected units\.?$/i, (m) => [{ k: "unit.returnDead", expr: m[1].toUpperCase() }]);
+      add(/^one model in your unit regains up to (d3\+1) lost wounds, or you can return up to d3\+1 destroyed models with a wounds characteristic of 1 to your unit, with their full wounds remaining, instead\.?$/i, (m) => [{ k: "unit.healOrReturn", expr: m[1].toUpperCase() }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
@@ -22273,7 +22350,7 @@ ${rows.join("\n")}`, player);
       addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () => [{ k: "selVisible", kws: [], dist: 12 }]);
       addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: "sel.chargeMod", n: -1 }]);
       addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: "shieldHonour" }]);
-      module.exports = { clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+      module.exports = { regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
       add(/^your unit['’]s ranged attacks have:? \[?ignores cover\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);

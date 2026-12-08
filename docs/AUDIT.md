@@ -1553,3 +1553,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Corrección a LC: Devout Push sí era automatizable (el motor ya soportaba la expresión).
 - Pendientes Tyranids: Predatory Imperative (Hyper-adaptation), Tunnel Network, Rapacious Hunger / Reclaim Biomass (Regenerate), Endless Swarm, Replenishing Swarms (recuperar modelos/heridas), Swarming Assault (aura de relanzar cargas), Seeded Broods, Invisible Hunter, Synaptic Channelling, Preservation Imperative, Broodguard Impulse.
 - Inexorable Advance e Infernal Fusillade: pendientes.
+
+## Lote LE
+- Nuevas ayudas en effects.js (`regenerate`, `regenHeal`, `returnDead`), con el mismo comportamiento que Feed the Swarm de Assimilation Swarm: elegir entre recuperar heridas (D3+1) o devolver modelos destruidos (3 si ENDLESS MULTITUDE).
+- Automatizadas: Rapacious Hunger (Regenerate; si es HARVESTER y se elige curar, 3 heridas), Reclaim Biomass (elige una unidad TYRANIDS a ≤6" del HARVESTER), Endless Swarm (devuelve D3+3 modelos por unidad seleccionada) y Replenishing Swarms (D3+1 heridas o D3+1 modelos de 1 herida).
+- Verificación: sintaxis y suite correctas; la devolución de modelos reutiliza `returnSlot` como el código existente, pero no tiene prueba automática propia (necesita un tablero completo).
+- Pendientes Tyranids: Predatory Imperative, Tunnel Network, Swarming Assault, Seeded Broods, Invisible Hunter, Synaptic Channelling, Preservation Imperative, Broodguard Impulse.
