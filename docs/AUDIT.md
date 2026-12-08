@@ -1900,3 +1900,6 @@ The Red Thirst: unidad ADEPTUS ASTARTES seleccionada para luchar tras cargar →
 
 ## Lote NS — Company of Hunters (Masters of Manoeuvre)
 Instalada (COMBINE): ASTARTES con ASSAULT a distancia y elegibilidad de disparo tras fall back; MOUNTED además puede declarar carga tras advance/fall back; OUTRIDER SQUAD gana BATTLELINE. Test de comportamiento en test/godhammer.test.js (rama no MOUNTED); falta cubrir la rama MOUNTED con una unidad real. Fuente New Recruit 11e (sin contrastar). Faltan enhancements.
+
+## Lote NT — Unforgiven Task Force (Grim Resolve)
+Nuevo flag u.flags.bsOC en unit.js (ocOf): una unidad en battle-shock con bsOC tiene OC = bsOC + bonos positivos en lugar de 0. Unforgiven: ASTARTES con bsOC 1 al empezar la batalla; en cada Command phase propia se elige una unidad ADEPTUS ASTARTES con +1 OC hasta la siguiente Command phase (anunciado). Test de comportamiento en test/godhammer.test.js. Fuente New Recruit 11e (sin contrastar). Faltan enhancements (Pennant of Remembrance, Shroud of Heroes). La rama MOUNTED de Company of Hunters sigue sin test.

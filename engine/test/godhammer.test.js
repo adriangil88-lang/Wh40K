@@ -20,5 +20,10 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Masters of Manoeuvre' && x.target === a);
     assert(ef.some(x => x.ops.some(o => o.k === 'atk.abil' && o.abil === 'ASSAULT')) && ef.some(x => x.ops.some(o => o.k === 'unit.elig' && o.do === 'shoot' && o.after === 'fellback')), 'ASSAULT + disparar tras fall back');
     assert(!ef.some(x => x.ops.some(o => o.k === 'unit.elig' && o.do === 'declare a charge')), 'no MOUNTED: sin carga tras fall back'); }
-  console.log('godhammer+redthirst+hunters OK');
+  { // Unforgiven: OC 1 en battle-shock y +1 OC elegido en Command
+    const { g, a, notes } = mk('Unforgiven Task Force'); await g.trigger('startOfBattle'); const m = a.models[0];
+    const oc0 = U.ocOf ? U.ocOf(m) : null; a.battleShocked = true; const ocBS = U.ocOf ? U.ocOf(m) : null; a.battleShocked = false;
+    assert.strictEqual(ocBS, 1, 'battle-shocked → OC 1'); await g.trigger('startOfCommand', 0); assert(notes.some(x => /Grim Resolve/.test(x)));
+    assert.strictEqual(U.ocOf(m), oc0 + 1, '+1 OC hasta la siguiente Command'); a.battleShocked = true; assert.strictEqual(U.ocOf(m), 2, 'en battle-shock: 1 + 1'); a.battleShocked = false; }
+  console.log('godhammer+redthirst+hunters+unforgiven OK');
 })().catch(e => { console.error(e); process.exit(1); });

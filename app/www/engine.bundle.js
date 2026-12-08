@@ -268,7 +268,13 @@ var WH40K = (() => {
       }
       var ocHalvers = [];
       var ocOf = (m) => {
-        if (m.unit.battleShocked) return null;
+        if (m.unit.battleShocked) {
+          const bs = m.unit.flags && m.unit.flags.bsOC;
+          if (bs == null) return null;
+          const live = cstat(m, "OC"), b0 = m.base0 && typeof m.base0.OC === "number" ? m.base0.OC : null;
+          const bonus = b0 == null || typeof live !== "number" ? 0 : Math.max(0, live - b0);
+          return bs + bonus;
+        }
         if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0;
         const v = cstat(m, "OC") + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0);
         return Math.max(0, ocHalvers.some((f) => f(m.unit)) ? Math.ceil(v / 2) : v);
@@ -46666,6 +46672,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Unforgiven Task Force",
+          rule: "Grim Resolve\n\nWhile an ADEPTUS ASTARTES unit from your army is Battle-shocked, change the Objective Control characteristic of models in that unit to 1, instead of 0.\nIn your Command phase, select one ADEPTUS ASTARTES unit from your army; until the start of your next Command phase, add 1 to the Objective Control characteristic of models in that unit.",
+          errata: null,
+          enh_raw: "",
+          enhancements: []
         }
       ];
     }
@@ -49125,6 +49140,32 @@ Change first paragraph to:
               mkEff(g, p, "Masters of Manoeuvre", u, ops, "battle");
               if (/OUTRIDER SQUAD/i.test(u.name || "") || kwHas(u, "OUTRIDER SQUAD")) mkEff(g, p, "Masters of Manoeuvre", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
             }
+          });
+        }
+      };
+      COMBINE[norm("Unforgiven Task Force")] = {
+        covers: /grim resolve|battle-shocked, change the objective control/i,
+        install(game, p) {
+          let cur = null;
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) {
+              u.flags = u.flags || {};
+              u.flags.bsOC = 1;
+            }
+          });
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            if (cur) {
+              endEff(cur);
+              cur = null;
+              g.activeEffects = (g.activeEffects || []).filter((e) => !e.ended);
+            }
+            const mine = g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && U.alive(x).length && x.location === "battlefield");
+            if (!mine.length) return;
+            const c = await g.ask("selectFriendlyUnit", p, { units: mine, reason: "Grim Resolve: +1 OC hasta tu siguiente Command phase" }, () => mine[0]);
+            const u = mine.includes(c) ? c : mine[0];
+            await g.notify(`Grim Resolve: ${u.name} tiene +1 al Objective Control hasta tu siguiente Command phase (y OC 1 en lugar de 0 mientras est\xE9 en battle-shock).`, p);
+            cur = mkEff(g, p, "Grim Resolve", u, [{ k: "unit.stat", stat: "OC", n: 1 }], "nextCommand");
           });
         }
       };

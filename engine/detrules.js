@@ -1114,6 +1114,16 @@ COMBINE[norm('Company of Hunters')] = ({ covers: /masters of manoeuvre|outrider 
       mkEff(g, p, 'Masters of Manoeuvre', u, ops, 'battle');
       if (/OUTRIDER SQUAD/i.test(u.name || '') || kwHas(u, 'OUTRIDER SQUAD')) mkEff(g, p, 'Masters of Manoeuvre', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle'); } });
   } });
+COMBINE[norm('Unforgiven Task Force')] = ({ covers: /grim resolve|battle-shocked, change the objective control/i,
+  install(game, p) {   // Grim Resolve (Codex SM, New Recruit 11e)
+    let cur = null;
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) { u.flags = u.flags || {}; u.flags.bsOC = 1; } });
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return; if (cur) { endEff(cur); cur = null; g.activeEffects = (g.activeEffects || []).filter(e => !e.ended); }
+      const mine = g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && U.alive(x).length && x.location === 'battlefield'); if (!mine.length) return;
+      const c = await g.ask('selectFriendlyUnit', p, { units: mine, reason: 'Grim Resolve: +1 OC hasta tu siguiente Command phase' }, () => mine[0]); const u = mine.includes(c) ? c : mine[0];
+      await g.notify(`Grim Resolve: ${u.name} tiene +1 al Objective Control hasta tu siguiente Command phase (y OC 1 en lugar de 0 mientras esté en battle-shock).`, p);
+      cur = mkEff(g, p, 'Grim Resolve', u, [{ k: 'unit.stat', stat: 'OC', n: 1 }], 'nextCommand'); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC
