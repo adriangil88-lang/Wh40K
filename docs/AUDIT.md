@@ -1909,3 +1909,6 @@ Una vez por batalla, tras fijarse el objetivo de Oath of Moment en la Command ph
 
 ## Lote NV — Saga of the Hunter
 Pack's Quarry: +1 Hit en melé a unidades SPACE WOLVES si el objetivo está en Engagement Range de otra unidad ADEPTUS ASTARTES propia o la unidad atacante tiene más modelos; +1 herir con Saga completada. Quarry tally: cuenta enemigos destruidos tras cada lucha de una unidad ADEPTUS ASTARTES (2/3/4 según Incursion/Strike Force/Onslaught), con aviso del tally y de la Saga completada. Test: tally y finalización verificados; los bonos +1 Hit/+1 herir NO tienen test (falta una unidad SPACE WOLVES y atacar). Fuente New Recruit 11e (sin contrastar). Sin enhancements aún (Fenrisian Grit, Feral Rage, Swift Hunter, Wolf Master).
+
+## Lote NW — Firestorm Assault Force (Close-range Eradication)
+Regla confirmada en dos fuentes (New Recruit 11e y Wahapedia): armas a distancia de ADEPTUS ASTARTES con [ASSAULT] y +1 Fuerza contra unidades a 12". Instalada (COMBINE). Test comprueba los efectos (ASSAULT y +1 S con within 12). Wahapedia (página 10ed) lista también los textos de enhancements/estratagemas de estos destacamentos: usar como fuente para el siguiente paso, contrastando con 11e. Faltan enhancements.

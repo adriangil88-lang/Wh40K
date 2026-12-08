@@ -17993,5 +17993,14 @@
   "errata": null,
   "enh_raw": "",
   "enhancements": []
+ },
+ {
+  "file": "New Recruit 11e (BSData) + Wahapedia 10e (coinciden) – pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Firestorm Assault Force",
+  "rule": "Close-range Eradication\n\nRanged weapons equipped by ADEPTUS ASTARTES models from your army have the [ASSAULT] ability, and each time an attack made with such a weapon targets a unit within 12\", add 1 to the Strength characteristic of that attack.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": []
  }
 ]

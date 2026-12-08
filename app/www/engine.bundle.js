@@ -46700,6 +46700,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "New Recruit 11e (BSData) + Wahapedia 10e (coinciden) \u2013 pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Firestorm Assault Force",
+          rule: 'Close-range Eradication\n\nRanged weapons equipped by ADEPTUS ASTARTES models from your army have the [ASSAULT] ability, and each time an attack made with such a weapon targets a unit within 12", add 1 to the Strength characteristic of that attack.',
+          errata: null,
+          enh_raw: "",
+          enhancements: []
         }
       ];
     }
@@ -49254,6 +49263,15 @@ Change first paragraph to:
               st.done = true;
               await g.notify("Saga of the Hunter completada: Pack\u2019s Quarry a\xF1ade tambi\xE9n +1 a la tirada de herir.", p);
             }
+          });
+        }
+      };
+      COMBINE[norm("Firestorm Assault Force")] = {
+        covers: /close-range eradication|ranged weapons equipped by \[?adeptus astartes\]? models from your army have the \[?assault\]? ability/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES")))
+              mkEff(g, p, "Close-range Eradication", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { within: 12 } }], "battle");
           });
         }
       };

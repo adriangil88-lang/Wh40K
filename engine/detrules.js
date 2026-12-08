@@ -1153,6 +1153,11 @@ COMBINE[norm('Saga of the Hunter')] = ({ covers: /pack.s quarry|quarry tally|sag
       st.tally += killed; await g.notify(`Saga of the Hunter: tu Quarry tally sube a ${st.tally} de ${need(g)}.`, p);
       if (st.tally >= need(g)) { st.done = true; await g.notify('Saga of the Hunter completada: Pack’s Quarry añade también +1 a la tirada de herir.', p); } });
   } });
+COMBINE[norm('Firestorm Assault Force')] = ({ covers: /close-range eradication|ranged weapons equipped by \[?adeptus astartes\]? models from your army have the \[?assault\]? ability/i,
+  install(game, p) {   // Close-range Eradication (Wahapedia 10e = New Recruit 11e: 12")
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES')))
+      mkEff(g, p, 'Close-range Eradication', u, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: 12 } }], 'battle'); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

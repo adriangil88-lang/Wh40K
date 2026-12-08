@@ -37,5 +37,8 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     const e2 = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 1, count: 5 }); e2.location = 'battlefield'; g.units.push(e2); g.engagedWith = () => [e2]; await g.trigger('unitSelectedToFight', a, 0); e2.models.forEach(m => { m.destroyed = true; });
     await g.trigger('afterFight', a); assert(notes.some(x => /Saga of the Hunter completada/.test(x)), 'Saga completada con 2 en Incursion');
     assert((g.activeEffects || []).filter(x => x.stratagem === 'Pack’s Quarry').length === 0, 'sin SPACE WOLVES no hay efecto'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter OK');
+  { const { g, a } = mk('Firestorm Assault Force'); await g.trigger('startOfBattle');
+    const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Close-range Eradication' && x.target === a);
+    assert(ef.some(x => x.ops.some(o => o.k === 'atk.abil' && o.abil === 'ASSAULT')) && ef.some(x => x.ops.some(o => o.k === 'atk.mod' && o.stat === 's' && o.n === 1 && o.cond && o.cond.within === 12)), 'Firestorm: ASSAULT y +1 S a 12"'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm OK');
 })().catch(e => { console.error(e); process.exit(1); });
