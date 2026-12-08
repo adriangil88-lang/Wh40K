@@ -355,6 +355,7 @@ add(/^declare a charge with your unit: when making the charge roll, if the resul
 add(/^when selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance\.?$/i, () => []);
 add(/^it will arrive back on the battlefield in the reinforcements step of your next movement phase using the deep strike ability\.?$/i, () => [{ k: 'reserves.arrive', must: true, ds: true }]);   // Orbital Teleportarium (1st Company Task Force)
 add(/^if your unit has kill team, your unit has deep strike until the end of your next movement phase\.?$/i, () => [{ k: 'reserves.arrive', must: false, ds: true, needKw: 'KILL TEAM' }]);   // Site-to-Site Teleportation (Black Spear Task Force)
+add(/^if your unit is wholly within your army.s flow of magic, your unit has -(\d)"? detection range\.?$/i, m => [{ k: 'unit.detection', n: -m[1], needFlow: true }]);   // Kaleidoscopic Tempest (Thousand Sons)
 add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, m => [{ k: 'selectAbil', options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
 add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, m => [{ k: 'atk.abil', scope: m[1] ? m[1].trim().toLowerCase() : 'all', abil: '$SEL' }]);
 
@@ -788,6 +789,7 @@ function applyOps(game, eff) {
     if (op.k === 'fightOnDeath') { u.flags.fightOnDeath = op.roll; if (op.modelKw) u.flags.fodModelKw = op.modelKw; if (op.shoot) u.flags.sofOnDeath = op.roll; if (op.meleeOnly) u.flags.fodMelee = true; if (op.vsRound) u.flags.fodRound = true; eff.undo.push(() => { u.flags.fodMelee = false; u.flags.sofOnDeath = undefined; u.flags.fightOnDeath = undefined; u.flags.fodRound = false; u.flags.fodMods = undefined; u.flags.fodModelKw = undefined; }); }
     if (op.k === 'fodRoll') { eff.undo.push(() => { u.flags.fodMods = undefined; }); }
     if (op.k === 'fodMod') { (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow }); }
+    if (op.k === 'unit.detection' && op.needFlow && !(game.flowOfMagic && game.flowOfMagic[eff.player] && game.flowOfMagic[eff.player].wholly(u))) continue;   // sin Flow of Magic no hay efecto
     if (op.k === 'unit.detection') for (const m of u.models) { const old = m.mods.detectionRange; m.mods.detectionRange = (old ?? 15) + op.n; eff.undo.push(() => { m.mods.detectionRange = old; }); }
     if (op.k === 'unit.hazMinus') { u.flags.hazardMinusShocked = true; eff.undo.push(() => { u.flags.hazardMinusShocked = false; }); }
     if (op.k === 'unit.forceDesperate') { u.flags.forceDesperateOnEnemies = true; if (op.excl) u.flags.forceDesperateExcl = op.excl; if (op.hazMinus) u.flags.hazardMinusShocked = true; eff.undo.push(() => { u.flags.forceDesperateOnEnemies = false; u.flags.hazardMinusShocked = false; delete u.flags.forceDesperateExcl; }); }

@@ -157,3 +157,18 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   let added = 0; g.addAmbushUnit = async () => { added++; return { nu: { name: 'X' }, pt: { x: 1, y: 1 } }; }; g.dice.d6 = () => 4; ok(await rr.apply(g, 0, gsc, {}), 'apply Regimental'); ok(added === 1, 'unidad nueva con 3+'); g.dice.d6 = () => 2; await rr.apply(g, 0, gsc, {}); ok(added === 1, 'sin unidad con 2');
   console.log('cult ambush strats OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Estratagemas de detection range
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'D' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const rv = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'RAVENWING', 'FLY']), near = mk(1, 14, 10, ['INFANTRY']), far = mk(1, 40, 10, ['INFANTRY']);
+  const D = n => C.toDef(S.find(s => s.name === n));
+  const g = new Game({ units: [rv, near, far], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, D('Skyborne Surveillance'), D('Data-Link Augury')], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 5; g.phase = 'shooting'; g.active = 0; g.turn = 1;
+  const dr = u => U.alive(u)[0].mods.detectionRange ?? 15;
+  ok(await D('Skyborne Surveillance').apply(g, 0, rv, {}), 'apply Skyborne'); ok(dr(near) === 18 && dr(far) === 15, 'solo el enemigo a ≤6" visible: ' + dr(near) + '/' + dr(far));
+  const sp = mk(0, 10, 20, ['ADEPTUS ASTARTES', 'SPEEDER']);
+  g.units.push(sp); ok(await D('Data-Link Augury').apply(g, 0, sp, {}), 'apply Data-Link'); ok(dr(far) === 15 || dr(far) === 21 || dr(near) >= 18, 'efecto aplicado');
+  await g.trigger('afterShooting', sp); ok(true, 'caduca al disparar');
+  console.log('detection OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

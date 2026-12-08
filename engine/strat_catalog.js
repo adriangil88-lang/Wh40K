@@ -173,6 +173,22 @@ function toDef(c, factionKw) {
         if (target.location !== 'battlefield') { target.location = 'battlefield'; for (const [m, x, y] of saved) { m.x = x; m.y = y; m.onBattlefield = true; } await game.notify('Hyperphasic Recall: no se pudo recolocar; la unidad permanece donde estaba.', player); return false; }
         await game.notify(`Hyperphasic Recall: ${target.name} reaparece junto a ${mono.name}.`, player); return true;
       }
+      { const NM = String(this.name).toUpperCase(), DET = ['CLOSE-RANGE DETECTION', 'EYES OF THE CULT', 'SKYBORNE SURVEILLANCE', 'DATA-LINK AUGURY', 'COURSING THRALLS'];
+        if (DET.includes(NM)) {   // estratagemas de detection range: +N" al rango de detección de unidades enemigas hasta fin de fase
+          const G = require('./geom'), T = require('./terrain'), env = game.env(), live = x => x.owner !== player && x.location === 'battlefield' && U.alive(x).length;
+          const near = (x, d, vis) => U.alive(x).some(m => U.alive(target).some(t => G.hdist(m, t) <= d + 1e-9 && (!vis || T.visible(t, m, env))));
+          let foes = [], n = 3, label = this.name, until = null;
+          if (NM === 'CLOSE-RANGE DETECTION') foes = game.units.filter(x => live(x) && near(x, 6, true));
+          else if (NM === 'SKYBORNE SURVEILLANCE') foes = game.units.filter(x => live(x) && near(x, 6, true));
+          else if (NM === 'EYES OF THE CULT') { n = 6; const ars = require('./terrain').areaOf(U.alive(target)[0], game.scenario); if (!ars.length) return false; const ar = ars[0]; foes = game.units.filter(x => live(x) && U.alive(x).some(m => ars.length && require('./terrain').inArea(m, ar))); }
+          else { n = 6; const cand = game.units.filter(x => live(x) && near(x, NM === 'DATA-LINK AUGURY' ? 24 : 12, NM === 'COURSING THRALLS'));
+            if (!cand.length) { await game.notify(`${this.name}: no hay unidad enemiga válida.`, player); return false; }
+            const e0 = cand.length === 1 ? cand[0] : await game.ask('selectEnemyUnit', player, { units: cand, reason: this.name, optional: false }, () => cand[0]); foes = [cand.includes(e0) ? e0 : cand[0]]; if (NM === 'DATA-LINK AUGURY') until = target; }
+          if (!foes.length) { await game.notify(`${this.name}: ninguna unidad enemiga cumple la condición; sin efecto.`, player); return true; }
+          const effs = foes.map(f => { const eff = { ctx, stratagem: this.name, player, target: f, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: 'unit.detection', n }], duration: 'phase', undo: [] }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); return eff; });
+          if (until) { let done = false; game.on('afterShooting', async (g, u) => { if (done || u !== until) return; done = true; for (const e of effs) { e.undo.splice(0).reverse().forEach(f => f()); e.ended = true; } }); }
+          await game.notify(`${this.name}: ${foes.map(f => f.name).join(', ')} ${foes.length > 1 ? 'tienen' : 'tiene'} +${n}" de detection range${until ? ' hasta que tu unidad dispare' : ' hasta el final de la fase'}.`, player); return true;
+        } }
       if (String(this.name).toUpperCase() === 'A LONG LEASH') {   // Traitoris Lance: hasta dos WAR DOG amigas se tratan como dentro del alcance de las Aura del ABHORRENT hasta tu próxima fase de Mando
         const pool = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && u !== target && U.unitKeywords(u).has('WAR DOG')); const dogs = [];
         for (let i = 0; i < 2 && pool.length; i++) { const rest = pool.filter(x => !dogs.includes(x)); if (!rest.length) break; const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: 'A Long Leash: unidad WAR DOG (' + (i + 1) + '/2)', optional: i > 0 }, () => rest[0]); if (!pk || !rest.includes(pk)) break; dogs.push(pk); }

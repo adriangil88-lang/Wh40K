@@ -267921,6 +267921,7 @@ ${rows.join("\n")}`, player);
       add(/^when selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance\.?$/i, () => []);
       add(/^it will arrive back on the battlefield in the reinforcements step of your next movement phase using the deep strike ability\.?$/i, () => [{ k: "reserves.arrive", must: true, ds: true }]);
       add(/^if your unit has kill team, your unit has deep strike until the end of your next movement phase\.?$/i, () => [{ k: "reserves.arrive", must: false, ds: true, needKw: "KILL TEAM" }]);
+      add(/^if your unit is wholly within your army.s flow of magic, your unit has -(\d)"? detection range\.?$/i, (m) => [{ k: "unit.detection", n: -m[1], needFlow: true }]);
       add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, (m) => [{ k: "selectAbil", options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
       add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, (m) => [{ k: "atk.abil", scope: m[1] ? m[1].trim().toLowerCase() : "all", abil: "$SEL" }]);
       add(/^select one objective(?: marker)? your unit is controlling\.?$/i, (m) => [{ k: "selectObj", mine: true, near: true }]);
@@ -268657,6 +268658,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "fodMod") {
             (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow });
           }
+          if (op.k === "unit.detection" && op.needFlow && !(game.flowOfMagic && game.flowOfMagic[eff.player] && game.flowOfMagic[eff.player].wholly(u))) continue;
           if (op.k === "unit.detection") for (const m of u.models) {
             const old = m.mods.detectionRange;
             m.mods.detectionRange = (old ?? 15) + op.n;
@@ -305748,6 +305750,56 @@ Change first paragraph to:
               }
               await game.notify(`Hyperphasic Recall: ${target.name} reaparece junto a ${mono.name}.`, player);
               return true;
+            }
+            {
+              const NM = String(this.name).toUpperCase(), DET = ["CLOSE-RANGE DETECTION", "EYES OF THE CULT", "SKYBORNE SURVEILLANCE", "DATA-LINK AUGURY", "COURSING THRALLS"];
+              if (DET.includes(NM)) {
+                const G = require_geom(), T = require_terrain(), env = game.env(), live = (x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length;
+                const near = (x, d, vis) => U.alive(x).some((m) => U.alive(target).some((t) => G.hdist(m, t) <= d + 1e-9 && (!vis || T.visible(t, m, env))));
+                let foes = [], n = 3, label = this.name, until = null;
+                if (NM === "CLOSE-RANGE DETECTION") foes = game.units.filter((x) => live(x) && near(x, 6, true));
+                else if (NM === "SKYBORNE SURVEILLANCE") foes = game.units.filter((x) => live(x) && near(x, 6, true));
+                else if (NM === "EYES OF THE CULT") {
+                  n = 6;
+                  const ars = require_terrain().areaOf(U.alive(target)[0], game.scenario);
+                  if (!ars.length) return false;
+                  const ar = ars[0];
+                  foes = game.units.filter((x) => live(x) && U.alive(x).some((m) => ars.length && require_terrain().inArea(m, ar)));
+                } else {
+                  n = 6;
+                  const cand = game.units.filter((x) => live(x) && near(x, NM === "DATA-LINK AUGURY" ? 24 : 12, NM === "COURSING THRALLS"));
+                  if (!cand.length) {
+                    await game.notify(`${this.name}: no hay unidad enemiga v\xE1lida.`, player);
+                    return false;
+                  }
+                  const e0 = cand.length === 1 ? cand[0] : await game.ask("selectEnemyUnit", player, { units: cand, reason: this.name, optional: false }, () => cand[0]);
+                  foes = [cand.includes(e0) ? e0 : cand[0]];
+                  if (NM === "DATA-LINK AUGURY") until = target;
+                }
+                if (!foes.length) {
+                  await game.notify(`${this.name}: ninguna unidad enemiga cumple la condici\xF3n; sin efecto.`, player);
+                  return true;
+                }
+                const effs = foes.map((f2) => {
+                  const eff2 = { ctx, stratagem: this.name, player, target: f2, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "unit.detection", n }], duration: "phase", undo: [] };
+                  (game.activeEffects ||= []).push(eff2);
+                  E2.applyOps(game, eff2);
+                  return eff2;
+                });
+                if (until) {
+                  let done = false;
+                  game.on("afterShooting", async (g, u) => {
+                    if (done || u !== until) return;
+                    done = true;
+                    for (const e of effs) {
+                      e.undo.splice(0).reverse().forEach((f2) => f2());
+                      e.ended = true;
+                    }
+                  });
+                }
+                await game.notify(`${this.name}: ${foes.map((f2) => f2.name).join(", ")} ${foes.length > 1 ? "tienen" : "tiene"} +${n}" de detection range${until ? " hasta que tu unidad dispare" : " hasta el final de la fase"}.`, player);
+                return true;
+              }
             }
             if (String(this.name).toUpperCase() === "A LONG LEASH") {
               const pool = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && u !== target && U.unitKeywords(u).has("WAR DOG"));

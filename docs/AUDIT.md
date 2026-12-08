@@ -1719,3 +1719,9 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Regimental Reinforcements: ventana `mine.destroyedByEnemy` (filtro por palabras clave de la unidad destruida, excluye ARTILLERY/CHARACTER); D6 3+ → `game.addAmbushUnit` (nueva unidad idéntica en Cult Ambush y marcador a >9"; si no cabe el marcador, la unidad se añade igualmente).
 - Hyperphasic Recall: ventanas shooting.afterShot y fight.afterEnemyResolved (ahora con `attacker`); unidad NECRONS INFANTRY con bajas causadas por el atacante + MONOLITH; recolocación entera a ≤6" del MONOLITH y fuera de Engagement Range (restaura la posición si no hay colocación válida).
 - Aproximación declarada: en Cult Ambush el marcador se retira a ≤9" (errata) mientras los estratagemas actúan a ≤8"; un marcador recolocado queda exento aunque quede entre 8" y 9".
+
+## Lote MH — estratagemas de detection range
+- Close-Range Detection, Skyborne Surveillance (enemigos visibles a ≤6" de tu unidad: +3"), Eyes Of The Cult (+6" a enemigos en el área de terreno de tu unidad), Data-Link Augury (enemigo a ≤24": +6" hasta que tu unidad dispare; se retira en `afterShooting`), Coursing Thralls (enemigo visible a ≤12": +6", «hunted»): se aplican como efectos `unit.detection` hasta el final de la fase.
+- Kaleidoscopic Tempest: −3" de detection range solo si la unidad está entera en tu Flow of Magic (op `unit.detection` con `needFlow`).
+- Aproximación declarada: «while a visible enemy unit is within 6"» se evalúa al usar el estratagema (no dinámicamente); duración = hasta el final de la fase (el texto no la acota).
+- Tras este lote quedan ~270 estratagemas con alguna frase sin parsear (cola larga de mecánicas únicas; varias se resuelven por ramas propias en strat_catalog.apply).
