@@ -1654,3 +1654,12 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Titanic Support: validación en muster.validateArmy (todos IMPERIUM, o CHAOS si Traitoris; máximo 1 modelo).
 - Titanicus Traitoris: PENDIENTE (sustituir IMPERIUM→CHAOS y la facción→Titanicus Traitoris en tiempo de ejército; la validación ya reconoce el keyword TITANICUS TRAITORIS).
 - Tests: lote_titanicus.test.js. Suite completa: 0 fallos.
+
+## Lote LX — Chaos Knights: Harbingers of Dread y Traitoris Lance (Wahapedia 11e, texto literal descargado)
+- Harbingers of Dread (regla de ejército, nueva): Deathly Terror activa desde el inicio; al inicio de las rondas 1, 3 y 5 popup para elegir otra habilidad Dread o tirar 2D6 (tabla 1–6: Despair, Doom, Darkness, Dismay, Delirium, Dominion; duplicadas sin efecto). Deathly Terror/Despair: Ld +1/+2 (peor) a enemigas a ≤9" (aura); Dominion: +3" al alcance de las auras Dread; Doom: +1 a herir contra objetivos en Battle-shock; Darkness: Stealth (errata); Dismay: paso de Battle-shock del Mando rival (bsExtraFns); Delirium: D3 heridas mortales a enemigas Below Half-strength que fallan Battle-shock a ≤9". Texto en docs/sources/chaos_knights_dread_wahapedia11e.txt.
+- APROXIMACIONES DECLARADAS: Dominion solo amplía el alcance de las auras Dread (no las de otras habilidades de datasheet); el aura de Ld se aplica por unidad fuente (varias unidades con Dread acumulan, igual que el resto de auras enemigas del motor); «unidad con la habilidad» = unidad cuya ficha lista Harbingers of Dread.
+- Paragons of Terror (Traitoris Lance): en la ronda 1, tras elegir, una habilidad Dread adicional no aleatoria.
+- Enhancements: Malevolent Heraldry (repetir uno o ambos dados), Veil of Medrengard (5+ invulnerable melé / 4+ a distancia) y Nightmare's Master (Battle-shock a enemigas en Engagement Range al inicio de la Lucha) automáticos. Tyrant's Shadow PENDIENTE (objetivo que permanece bajo control + Deathly Terror en el marcador).
+- Estratagemas: Pterrorshades ahora tiene ventana propia («just after an enemy unit fails a Battle-shock test», evento battleshock.failed); Conquerors Without Mercy, Disdain For The Weak y Storm Of Darkness ya parseaban correctamente. Imperious Advance parcial (atravesar modelos y terreno; faltan «no terminar en Engagement Range salvo carga» y Desperate Escape automático). A Long Leash manual (auras de ABHORRENT a WAR DOG).
+- Los textos de Imperious Advance y Storm Of Darkness podrían tener errata (la página no la reproduce).
+- Tests: lote_dread.test.js. Suite completa: 0 fallos.

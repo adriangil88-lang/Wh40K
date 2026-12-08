@@ -11,6 +11,7 @@ function windowsOf(when) {
   const w = []; const t = String(when || '');
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
+  if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ['battleshock.failed'];   // Pterrorshades (Traitoris Lance)
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
   if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ['movement.afterOwnFallBack'];
   if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ['movement.fallBackSelected'];

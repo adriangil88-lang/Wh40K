@@ -270868,6 +270868,9 @@ ${rows.join("\n")}`, player);
         game.reanimate = (u, p, o) => reanimate(game, u, p, o);
         if (game._armyInstalled) return;
         game._armyInstalled = true;
+        game.on("battleShockFailed", async (g, u) => {
+          if (u && g.offerStratagemWindow) await g.offerStratagemWindow("battleshock.failed", 1 - u.owner, { unit: u, mover: u });
+        });
         game.players.forEach((pl, p) => {
           if (allHave(game, p, "ORKS")) {
             let used = false;
@@ -271517,6 +271520,115 @@ ${rows.join("\n")}`, player);
             game.on("startOfCharge", async (g, who) => {
               if (who !== p) return;
               for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "startCharge");
+            });
+          }
+          if (game.units.some((u) => u.owner === p && [...U.unitKeywords(u)].some((k) => nk(k) === nk("CHAOS KNIGHTS")))) {
+            const G = require_geom(), E3 = require_effects();
+            const pl2 = game.players[p];
+            const DREAD = ["Deathly Terror", "Despair", "Doom", "Darkness", "Dismay", "Delirium", "Dominion"], TABLE = { 1: "Despair", 2: "Doom", 3: "Darkness", 4: "Dismay", 5: "Delirium", 6: "Dominion" };
+            const act = pl2.dread = /* @__PURE__ */ new Set(["Deathly Terror"]);
+            const hasH = (u) => u.location === "battlefield" && U.alive(u).length && (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((f) => /^harbingers of dread$/i.test(String(f)));
+            const mine = () => game.units.filter((u) => u.owner === p && hasH(u));
+            const rng = () => 9 + (act.has("Dominion") ? 3 : 0);
+            const heraldry = () => mine().some((u) => u.enhancement && /^malevolent heraldry$/i.test(u.enhancement.name));
+            game.on("startOfRound", async (g, r) => {
+              if (![1, 3, 5].includes(g.round)) return;
+              const left = () => DREAD.filter((d) => !act.has(d));
+              if (!left().length) return;
+              const opts = left().concat(["(2D6 aleatorias)"]);
+              const c = await g.ask("chooseAbilityOption", p, { unit: null, ability: "Harbingers of Dread: elige una habilidad Dread o tira 2D6 para dos al azar", options: opts }, () => opts[opts.length - 1]);
+              if (c && c !== "(2D6 aleatorias)" && left().includes(c)) {
+                act.add(c);
+                await g.notify(`Harbingers of Dread: queda activa ${c} hasta el final de la batalla.`, p);
+              } else {
+                let rolls = [g.dice.d6(), g.dice.d6()];
+                if (heraldry()) {
+                  const ds = rolls.map((x, i) => i).filter((i) => act.has(TABLE[rolls[i]]) || !TABLE[rolls[i]]);
+                  const yes = await g.ask("useUnitAbility", p, { unit: mine()[0], ability: "Malevolent Heraldry", text: `Tiradas ${rolls.join(" y ")}: \xBFrepetir uno o ambos resultados?` }, () => ds.length > 0);
+                  if (yes) {
+                    const old = rolls.slice();
+                    rolls = rolls.map((x, i) => ds.includes(i) || ds.length === 0 ? g.dice.d6() : x);
+                    await g.notify(`Malevolent Heraldry: tiradas ${old.join("+")} repetidas \u2192 ${rolls.join("+")}.`, p);
+                  }
+                }
+                const got = [];
+                for (const x of rolls) {
+                  const d = TABLE[x];
+                  if (d && !act.has(d)) {
+                    act.add(d);
+                    got.push(d);
+                  }
+                }
+                await g.notify(`Harbingers of Dread: tiradas ${rolls.join(" y ")} \u2192 ${got.length ? got.join(" y ") + " activa(s) hasta el final de la batalla" : "sin efecto (duplicadas)"}.`, p);
+              }
+              if (g.round === 1 && /^traitoris lance$/i.test(String(pl2.detachment || "").trim()) && left().length) {
+                const o2 = left();
+                const c2 = await g.ask("chooseAbilityOption", p, { unit: null, ability: "Paragons of Terror: elige una habilidad Dread adicional", options: o2 }, () => o2[0]);
+                const d2 = o2.includes(c2) ? c2 : o2[0];
+                act.add(d2);
+                await g.notify(`Paragons of Terror: queda activa ${d2} hasta el final de la batalla.`, p);
+              }
+            });
+            const live = /* @__PURE__ */ new Map();
+            const refresh = (g) => {
+              const want = /* @__PURE__ */ new Map();
+              const n = 1 + (act.has("Despair") ? 1 : 0);
+              for (const e of g.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length)) {
+                let k = 0;
+                for (const su of mine()) if (U.alive(su).some((sm) => U.alive(e).some((em) => G.hdist(sm, em) <= rng() + 1e-9))) k += n;
+                if (k) want.set(e, k);
+              }
+              for (const [e, cur] of live) if (want.get(e) !== cur.k) {
+                cur.eff.undo.slice().reverse().forEach((f) => f());
+                cur.eff.ended = true;
+                live.delete(e);
+              }
+              for (const [e, k] of want) if (!live.has(e)) {
+                const eff = { ctx: null, stratagem: "Harbingers of Dread (Deathly Terror/Despair)", player: p, target: e, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: "unit.stat", stat: "Ld", n: +k }], duration: "battle", undo: [], source: "datasheet" };
+                (g.activeEffects ||= []).push(eff);
+                E3.applyOps(g, eff);
+                live.set(e, { k, eff });
+              }
+            };
+            for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+              try {
+                refresh(g);
+              } catch (e) {
+              }
+            });
+            game.on("startOfBattle", async (g) => {
+              const eff = { ctx: null, stratagem: "Harbingers of Dread (Doom)", player: p, target: null, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (gg, att, mm, tg) => act.has("Doom") && !!att && att.owner === p && hasH(att) && !!tg && tg.battleShocked } }], undo: [], duration: "battle" };
+              for (const u of g.units.filter((x) => x.owner === p && (x.sheet && x.sheet.rules && x.sheet.rules.faction || []).some((f) => /^harbingers of dread$/i.test(String(f))))) {
+                const e2 = { ...eff, target: u, ops: eff.ops.map((o) => ({ ...o })), undo: [] };
+                (g.activeEffects ||= []).push(e2);
+                E3.applyOps(g, e2);
+              }
+            });
+            const stealth = /* @__PURE__ */ new Set();
+            const syncDark = (g) => {
+              const on = act.has("Darkness");
+              for (const u of mine()) {
+                if (on && !stealth.has(u)) {
+                  stealth.add(u);
+                  const eff = { ctx: null, stratagem: "Harbingers of Dread (Darkness)", player: p, target: u, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: "unit.abil", abil: "STEALTH" }], duration: "battle", undo: [], source: "datasheet" };
+                  (g.activeEffects ||= []).push(eff);
+                  E3.applyOps(g, eff);
+                }
+              }
+            };
+            for (const ev of ["startOfRound", "startOfCommand", "startOfBattle"]) game.on(ev, async (g) => {
+              syncDark(g);
+            });
+            (game.bsExtraFns ||= []).push((actP) => actP === p || !act.has("Dismay") ? [] : game.units.filter((u) => u.owner === actP && u.location === "battlefield" && U.alive(u).length && U.strengthState(u).belowStart && mine().some((su) => U.alive(su).some((sm) => U.alive(u).some((um) => G.hdist(sm, um) <= rng() + 1e-9)))));
+            game.on("battleShockFailed", async (g, u) => {
+              if (!act.has("Delirium") || !u || u.owner === p || !U.alive(u).length || false) return;
+              const half = U.strengthState(u).belowHalf;
+              if (!half) return;
+              if (!mine().some((su) => U.alive(su).some((sm) => U.alive(u).some((um) => G.hdist(sm, um) <= rng() + 1e-9)))) return;
+              const n = Math.ceil(g.dice.d6() / 2);
+              await g.notify(`Delirium: ${u.name} (por debajo de la mitad) falla el test de Battle-shock y sufre ${n} heridas mortales.`, p);
+              await require_attack().mortalWoundsA(g.ctx(), u, n);
+              await g.flushDestroyed();
             });
           }
           if (allHave(game, p, "GENESTEALER CULTS")) {
@@ -295977,6 +296089,25 @@ Change first paragraph to:
           });
           return { ops: [] };
         });
+        {
+          const TL = norm("Traitoris Lance");
+          add(/^veil of medrengard$/i, TL, () => ({ ops: [{ k: "unit.inv", x: 5 }, { k: "unit.inv", x: 4, ranged: true }] }));
+          add(/^nightmare's master$/i, TL, (g, u) => {
+            g.on("startOfFight", async (gg) => {
+              if (!alive(gg, u)) return;
+              for (const x of gg.engagedWith(u).filter((y) => y.owner !== u.owner && U.alive(y).length)) {
+                const roll = gg.dice.twoD6();
+                const ok = U.alive(x).map((m) => m.prof.Ld).filter((l) => l != null).some((l) => roll >= l);
+                if (!ok) {
+                  x.battleShocked = true;
+                  await gg.trigger("battleShockFailed", x);
+                }
+                await gg.notify(`Nightmare\u2019s Master: ${x.name} (en Engagement Range de ${u.name}) hace un test de Battle-shock ${roll} \u2192 ${ok ? "superado" : "fallado"}.`, u.owner);
+              }
+            });
+            return { ops: [] };
+          });
+        }
       })();
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
@@ -304275,6 +304406,7 @@ Change first paragraph to:
         const t = String(when || "");
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
+        if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
         if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ["movement.fallBackSelected"];

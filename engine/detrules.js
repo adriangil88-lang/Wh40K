@@ -1916,6 +1916,16 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
   add(/^piledriver$/i, DET, (g, u, en, bm) => { g.on('unitSelectedToFight', async (gg, fu, who) => { if (fu !== u || !alive(gg, u)) return; const pl = gg.players[u.owner]; pl.res = pl.res || {}; const max = Math.min(2, pl.res.YP || 0); if (max < 1) return;
     const opts = ['No usar']; for (let n = 1; n <= max; n++) opts.push(n + ' YP'); const c = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Piledriver', options: opts }, () => 0); const k = typeof c === 'number' ? c : opts.indexOf(c); if (!(k > 0)) return;
     pl.res.YP -= k; mkEff(gg, u.owner, 'Piledriver', u, [{ k: 'atk.mod', scope: 'melee', stat: 'd', n: k, onlyModel: bm }], 'phase'); await gg.notify(`Piledriver: ${u.name} gasta ${k} YP; las armas cuerpo a cuerpo del portador suman +${k} al Daño hasta el final de la fase.`, u.owner); }); return { ops: [] }; });
+  // ---- Traitoris Lance (Chaos Knights; Wahapedia 11e literal) ----
+  { const TL = norm('Traitoris Lance');
+    // Veil of Medrengard: 4+ invulnerable contra ataques a distancia y 5+ contra cuerpo a cuerpo
+    add(/^veil of medrengard$/i, TL, () => ({ ops: [{ k: 'unit.inv', x: 5 }, { k: 'unit.inv', x: 4, ranged: true }] }));
+    // Nightmare's Master: al inicio de la fase de Lucha, cada unidad enemiga en Engagement Range del portador hace un test de Battle-shock
+    add(/^nightmare's master$/i, TL, (g, u) => { g.on('startOfFight', async gg => { if (!alive(gg, u)) return; for (const x of gg.engagedWith(u).filter(y => y.owner !== u.owner && U.alive(y).length)) {
+      const roll = gg.dice.twoD6(); const ok = U.alive(x).map(m => m.prof.Ld).filter(l => l != null).some(l => roll >= l); if (!ok) { x.battleShocked = true; await gg.trigger('battleShockFailed', x); }
+      await gg.notify(`Nightmare’s Master: ${x.name} (en Engagement Range de ${u.name}) hace un test de Battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, u.owner); } }); return { ops: [] }; });
+    // Malevolent Heraldry: se aplica en armyrules (Harbingers of Dread). Tyrant's Shadow: pendiente (objetivo que permanece bajo control + Deathly Terror en el marcador).
+  }
 })();
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
