@@ -21276,6 +21276,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "def.mod") {
             if (op.stat === "to hit") atk.hitMod = (atk.hitMod || 0) + op.n;
             else if (op.stat === "ap") atk.AP = (atk.AP || 0) - op.n;
+            else if (op.stat === "s") atk.S += op.n;
             else atk.woundMod = (atk.woundMod || 0) + op.n;
           }
           if (op.k === "def.ap" && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
@@ -46718,6 +46719,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: 'Liberator 15 pts\nADEPTUS ASTARTES model only. If you control an objective marker at the end of your Command phase, and the bearer\u2019s unit (or any HEAVY TRANSPORT it is embarked within) is within range of that objective marker, that objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase.\nTip of the Spear 40 pts\nADEPTUS ASTARTES model only. If the bearer starts the battle embarked within a TRANSPORT, that TRANSPORT has the Scouts 6" ability.',
           enhancements: []
+        },
+        {
+          file: "Wahapedia 10e + New Recruit 11e (coinciden en los efectos) \u2013 pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Librarius Conclave",
+          rule: 'Psychic Disciplines\n\nAt the start of the battle round, select one of the following Psychic Disciplines. Until the end of the battle round, that Psychic Discipline is active and its effects apply to all ADEPTUS ASTARTES PSYKER units from your army.\nBiomancy Discipline: Add 2" to the Move characteristic of models in this unit.\nDivination Discipline: Each time a model in this unit makes an attack, re-roll a Hit roll of 1 and re-roll a Wound roll of 1.\nPyromancy Discipline: Each time a ranged attack made by a model in this unit targets an enemy unit within 12", improve the Armour Penetration characteristic of that attack by 1.\nTelekinesis Discipline: Each time a ranged attack targets this unit, subtract 1 from the Strength characteristic of that attack.\nTelepathy Discipline: Each time a model in this unit makes an attack, you can ignore any or all modifiers to that attack\u2019s Weapon Skill or Ballistic Skill characteristics and/or any or all modifiers to the Hit roll.',
+          errata: null,
+          enh_raw: 'Prescience 25 pts\nADEPTUS ASTARTES PSYKER model only (excluding TERMINATOR models). Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9" of the bearer\u2019s unit, the bearer\u2019s unit can make a Normal move of up to D6", or up to 6" instead if the Divination Discipline is active for your army.\nCelerity 30 pts\nADEPTUS ASTARTES PSYKER model only. The bearer\u2019s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.\nObfuscation 20 pts\nADEPTUS ASTARTES PSYKER model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer\u2019s unit, and if the Telepathy Discipline is active for your army, the bearer\u2019s unit cannot be targeted by ranged attacks unless the attacking model is within 18".\nFusillade 35 pts\nADEPTUS ASTARTES PSYKER model only. Ranged weapons equipped by models in the bearer\u2019s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abil\u2026 (texto truncado)',
+          enhancements: []
         }
       ];
     }
@@ -49301,6 +49311,32 @@ Change first paragraph to:
             const heavy = isHeavy(t), dist = heavy ? g.dice.d3() + 3 : g.dice.d6();
             await g.notify(`Rapid Deployment: ${u.name} desembarca de ${t.name}${heavy ? " (HEAVY TRANSPORT)" : ""}, que movi\xF3 este turno; puede hacer un movimiento Normal de hasta ${dist}"${heavy ? " (D3+3)" : " (D6)"}.`, p);
             await require_effects().runPostMove(g, { unit: u, player: p, name: "Rapid Deployment", dist, noFly: true });
+          });
+        }
+      };
+      COMBINE[norm("Librarius Conclave")] = {
+        covers: /psychic disciplines?|biomancy|divination|pyromancy|telekinesis|telepathy/i,
+        install(game, p) {
+          const D = {
+            "Biomancy Discipline": [{ k: "unit.stat", stat: "M", n: 2 }],
+            "Divination Discipline": [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 }],
+            "Pyromancy Discipline": [{ k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { within: 12 } }],
+            "Telekinesis Discipline": [{ k: "def.mod", stat: "s", n: -1, scope: "ranged" }],
+            "Telepathy Discipline": [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true }]
+          };
+          game.librarius = game.librarius || {};
+          let effs = [];
+          game.on("startOfRound", async (g) => {
+            for (const e of effs) endEff(e);
+            effs = [];
+            g.activeEffects = (g.activeEffects || []).filter((e) => !e.ended);
+            const names = Object.keys(D);
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Psychic Disciplines", options: names }, () => names[0]);
+            const n = names.includes(c) ? c : typeof c === "number" && names[c] || names[0];
+            game.librarius[p] = n;
+            const ps = g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && kwHas(x, "PSYKER") && U.alive(x).length);
+            await g.notify(`Psychic Disciplines: ${n} activa hasta el final de la ronda para ${ps.length} unidad(es) ADEPTUS ASTARTES PSYKER.`, p);
+            for (const u of ps) effs.push(mkEff(g, p, n, u, D[n].map((o) => ({ ...o })), "battle"));
           });
         }
       };

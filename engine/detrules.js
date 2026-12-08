@@ -1169,6 +1169,22 @@ COMBINE[norm('Armoured Speartip')] = ({ covers: /rapid deployment|heavy transpor
       await g.notify(`Rapid Deployment: ${u.name} desembarca de ${t.name}${heavy ? ' (HEAVY TRANSPORT)' : ''}, que movió este turno; puede hacer un movimiento Normal de hasta ${dist}"${heavy ? ' (D3+3)' : ' (D6)'}.`, p);
       await require('./effects').runPostMove(g, { unit: u, player: p, name: 'Rapid Deployment', dist, noFly: true }); });
   } });
+COMBINE[norm('Librarius Conclave')] = ({ covers: /psychic disciplines?|biomancy|divination|pyromancy|telekinesis|telepathy/i,
+  install(game, p) {   // Psychic Disciplines (Wahapedia 10ed = New Recruit 11e)
+    const D = {
+      'Biomancy Discipline': [{ k: 'unit.stat', stat: 'M', n: 2 }],
+      'Divination Discipline': [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }],
+      'Pyromancy Discipline': [{ k: 'atk.mod', scope: 'ranged', stat: 'ap', n: 1, cond: { within: 12 } }],
+      'Telekinesis Discipline': [{ k: 'def.mod', stat: 's', n: -1, scope: 'ranged' }],
+      'Telepathy Discipline': [{ k: 'atk.ignoreMods', scope: 'all', skill: true, hit: true }],
+    };
+    game.librarius = game.librarius || {}; let effs = [];
+    game.on('startOfRound', async g => { for (const e of effs) endEff(e); effs = []; g.activeEffects = (g.activeEffects || []).filter(e => !e.ended);
+      const names = Object.keys(D); const c = await g.ask('chooseAbilityOption', p, { ability: 'Psychic Disciplines', options: names }, () => names[0]); const n = names.includes(c) ? c : (typeof c === 'number' && names[c]) || names[0];
+      game.librarius[p] = n; const ps = g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && kwHas(x, 'PSYKER') && U.alive(x).length);
+      await g.notify(`Psychic Disciplines: ${n} activa hasta el final de la ronda para ${ps.length} unidad(es) ADEPTUS ASTARTES PSYKER.`, p);
+      for (const u of ps) effs.push(mkEff(g, p, n, u, D[n].map(o => ({ ...o })), 'battle')); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

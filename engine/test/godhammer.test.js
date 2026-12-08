@@ -47,5 +47,10 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     g.tf(rh).movedKind = 'normal'; await g.trigger('unitDisembarked', a, 0); assert.strictEqual(calls.length, 1); assert(calls[0].dist >= 1 && calls[0].dist <= 6 && calls[0].noFly, 'D6 sin FLY');
     g.tf(a).disembarkedFrom = lr; g.tf(lr).movedKind = 'advance'; await g.trigger('unitDisembarked', a, 0); assert.strictEqual(calls.length, 2); assert(calls[1].dist >= 4 && calls[1].dist <= 6, 'Heavy: D3+3');
     E.runPostMove = orig; }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip OK');
+  { const { g, a, notes } = mk('Librarius Conclave'); a.keywords = [...(a.keywords || []), 'PSYKER']; const pk = R.makeUnit(db, 'LIBRARIAN', { owner: 0, count: 1 }); pk.location = 'battlefield'; g.units.push(pk);
+    g.askFn = async (k, p, pl, d) => k === 'chooseAbilityOption' ? 'Divination Discipline' : d(); g.round = 1; await g.trigger('startOfRound');
+    if (U.unitKeywords(pk).has('PSYKER')) { assert((g.activeEffects || []).some(x => x.stratagem === 'Divination Discipline' && x.target === pk), 'efecto aplicado al PSYKER'); assert(notes.some(x => /Psychic Disciplines: Divination Discipline/.test(x))); 
+      g.askFn = async (k, p, pl, d) => k === 'chooseAbilityOption' ? 'Biomancy Discipline' : d(); await g.trigger('startOfRound'); assert(!(g.activeEffects || []).some(x => x.stratagem === 'Divination Discipline' && !x.ended), 'la disciplina anterior termina'); assert((g.activeEffects || []).some(x => x.stratagem === 'Biomancy Discipline' && x.target === pk)); }
+    else console.log('(aviso: LIBRARIAN sin PSYKER en la DB)'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius OK');
 })().catch(e => { console.error(e); process.exit(1); });
