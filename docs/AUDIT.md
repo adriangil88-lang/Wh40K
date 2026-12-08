@@ -1219,3 +1219,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Bridgehead Strike: si el WARLORD es un OFFICER MILITARUM TEMPESTUS, los TEMPESTUS SCIONS ganan BATTLELINE y +1 OC; fusionado con la regla existente de +1 a impactar (había dos COMBINE con la misma clave).
 - Pendiente: Medusa's Wrath (re-roll de un solo dado, requiere elegir ataque), Saga of the Beastslayer, Black Spear, Warpmeld Pact.
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IL
+- Saga of the Beastslayer: BLOOD CLAWS / THUNDERWOLF CAVALRY / WULFEN tienen [Lethal Hits] contra objetivos CHARACTER, MONSTER o VEHICLE (atk.abil condicionado al objetivo).
+- Pendiente (necesita mecánica nueva): Iconoclast Fiefdom (repetir tiradas de Ld de DAMNED: falta hook de re-roll en el test de battle-shock), Changehost of Deceit (auras de invulnerable/Cabal of Sorcerers), Black Spear (habilidades por doctrina), Warpmeld Pact (sacrificio manual), Medusa's Wrath.
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

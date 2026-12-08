@@ -43072,6 +43072,15 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Saga of the Beastslayer")] = {
+        covers: /lethal hits:?$|^character\/monster\/vehicle\]/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && ["BLOOD CLAWS", "THUNDERWOLF CAVALRY", "WULFEN"].some((k) => kwHas(x, k))))
+              mkEff(g, p, "Legendary Slayers", u, [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { fn: (gg, att, mod, tg) => !!tg && ["CHARACTER", "MONSTER", "VEHICLE"].some((k) => kwHas(tg, k)) } }], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

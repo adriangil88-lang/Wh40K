@@ -1153,6 +1153,9 @@ COMBINE[norm('Angelic Inheritors')] = ({ covers: /can re-roll hit rolls of 1|can
 const BRIDGE_A = ({
   install(game, p) { game.on('startOfBattle', async g => { const w = g.players[p].warlord; if (!w || !kwHas(w, 'MILITARUM TEMPESTUS') || !kwHas(w, 'OFFICER')) return;
     for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'TEMPESTUS SCIONS'))) mkEff(g, p, 'Fire Zone Purge', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }, { k: 'unit.stat', stat: 'OC', n: 1 }], 'battle'); }); } });
+COMBINE[norm('Saga of the Beastslayer')] = ({ covers: /lethal hits:?$|^character\/monster\/vehicle\]/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && ['BLOOD CLAWS', 'THUNDERWOLF CAVALRY', 'WULFEN'].some(k => kwHas(x, k))))
+    mkEff(g, p, 'Legendary Slayers', u, [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { fn: (gg, att, mod, tg) => !!tg && ['CHARACTER', 'MONSTER', 'VEHICLE'].some(k => kwHas(tg, k)) } }], 'battle'); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
