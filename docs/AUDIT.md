@@ -1494,3 +1494,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KR
 - Feeding Frenzy (Soulforged Warpack): automática reutilizando `unit.forceDesperate`; los enemigos (no MONSTER/VEHICLE) enganchados con la unidad deben usar Escape desesperado al retirarse y, si están en battle-shock, restan 1 a las tiradas de peligro.
 - Glut Of Souls (curar 1 herida con 5+ por cada ataque que destruya un modelo, tras resolver todos los ataques, si invoca su contrato): pendiente; necesita contar bajas por ataque y un hook posterior a los ataques.
+
+## Lote KS
+- Backlog por facción (sin ops automáticas): Space Marines 24, Tyranids 23, Custodes 21, Necrons 17, GSC 17, Astra Militarum 16, AdMech 14, Aeldari 14, Thousand Sons 12, Drukhari 12, Imperial Knights 11, T'au 11.
+- Automatizadas: Furious Fusillade (Siege Regiment, +1 Ataques a distancia con objetivo a ≤ mitad del alcance, evaluado por modelo), Thin Their Ranks (Spearhead-At-Arms, RAPID FIRE 1 solo a modelos ARMIGER) y Mantle Of The Mentor (elegibilidad de disparo tras Fall Back).
+- Limitación: las estratagemas Armiger se aplican a la unidad objetivo; no se extienden aún a las demás unidades afectadas por la Bondsman del modelo elegido.
+- Glut Of Souls sigue pendiente.
