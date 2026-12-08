@@ -4,7 +4,7 @@ const G = require('./geom');
 let _id = 1;
 function mkModel(o) {
   return Object.assign({ id: _id++, x: 0, y: 0, z: 0, r: 0.5, len: 0, rot: 0, h: 1, keywords: [], weapons: [], destroyed: false, onBattlefield: true, mods: {} }, o,
-    { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M });   // M0: movimiento de la hoja de datos (para «ignorar modificadores a M»)
+    { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M, base0: Object.assign({}, o.prof) });   // M0: movimiento de la hoja de datos (para «ignorar modificadores a M»)
 }
 function mkUnit(o) {
   const u = Object.assign({ id: _id++, owner: 0, name: '', models: [], keywords: [], battleShocked: false, flags: {}, location: 'battlefield' }, o);
@@ -31,8 +31,10 @@ function strengthState(u) {
 }
 const atOrBelowHalf = u => { const s = strengthState(u); return s.atHalf || s.belowHalf; };
 // 01.06 / 01.07
+// Característica efectiva de un modelo: si su unidad puede «ignorar modificadores a sus características» (flags.ignoreAllMods), se descartan los modificadores que la empeoran (Ld sube = peor; el resto, baja = peor) y se usa el valor de la hoja de datos
+const cstat = (m, stat) => { const live = m.prof[stat]; const f = m.unit && m.unit.flags; if (f && f.ignoreAllMods && m.base0 && m.base0[stat] != null && live != null && typeof live === 'number') { const b = m.base0[stat]; if (stat === 'Ld' ? live > b : live < b) return b; } return live; };
 function leadershipRoll(u, dice) {
-  const hs = bsHooks.filter(h => h.ld && h.game.units.includes(u)); const roll = dice.twoD6() + hs.reduce((s, h) => s + (h.ld(u) || 0), 0), lds = alive(u).map(m => m.prof.Ld).filter(x => x != null);
+  const hs = bsHooks.filter(h => h.ld && h.game.units.includes(u)); const roll = dice.twoD6() + hs.reduce((s, h) => s + (h.ld(u) || 0), 0), lds = alive(u).map(m => cstat(m, 'Ld')).filter(x => x != null);
   let r = { roll, success: lds.some(l => roll >= l) };
   if (!r.success && u.flags && u.flags.rrLeadership) { const hs2 = hs.reduce((s, h) => s + (h.ld(u) || 0), 0), r2 = dice.twoD6() + hs2; r = { roll: r2, success: lds.some(l => r2 >= l), rerolled: roll }; }   // Fiery Faith: repetir la tirada de Liderazgo fallida
   return r;
@@ -41,16 +43,17 @@ const bsHooks = [];   // reglas de ejército: { game, mod(u) → número, after(
 function battleShockRoll(u, dice, extra = 0) {
   if (u.flags && u.flags.bsAuto) return { roll: 12, success: true, auto: true };   // Hagiomnifex: Sermon of Intolerance
   const hs = bsHooks.filter(h => h.game.units.includes(u));
-  let roll = dice.twoD6() + extra; roll += hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0);
-  const lds = alive(u).map(m => m.prof.Ld).filter(x => x != null); let r = { roll, success: lds.some(l => roll >= l) };
-  if (!r.success && u.flags && u.flags.rrLeadership) { const roll2 = dice.twoD6() + extra + hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0); r = { roll: roll2, success: lds.some(l => roll2 >= l), rerolled: roll }; }   // Fiery Faith
+  const ign = !!(u.flags && u.flags.ignoreAllMods), adj = v => ign && v < 0 ? 0 : v;   // Machine Superiority: se ignoran los modificadores que perjudican a la tirada
+  let roll = dice.twoD6() + adj(extra); roll += adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
+  const lds = alive(u).map(m => cstat(m, 'Ld')).filter(x => x != null); let r = { roll, success: lds.some(l => roll >= l) };
+  if (!r.success && u.flags && u.flags.rrLeadership) { const roll2 = dice.twoD6() + adj(extra) + adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0)); r = { roll: roll2, success: lds.some(l => roll2 >= l), rerolled: roll }; }   // Fiery Faith
   if (!r.success) { u.battleShocked = true; } // 01.07: la unidad y cada modelo quedan en battle-shock
   for (const h of hs) if (h.after) h.after(u, r);
   return r;
 }
 // Característica OC: battle-shock la modifica a '-'
 const ocHalvers = [];   // Chitinous Horrors: fn(unit) → true si el Objective Control de sus modelos se reduce a la mitad (se redondea hacia arriba)
-const ocOf = m => { if (m.unit.battleShocked) return null; if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0; const v = m.prof.OC + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0); return Math.max(0, ocHalvers.some(f => f(m.unit)) ? Math.ceil(v / 2) : v); };
+const ocOf = m => { if (m.unit.battleShocked) return null; if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0; const v = cstat(m, 'OC') + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0); return Math.max(0, ocHalvers.some(f => f(m.unit)) ? Math.ceil(v / 2) : v); };
 // 03.03 Coherencia: unidad de >1 modelo en campo.
 function inCoherency(u) {
   const a = alive(u).filter(m => m.onBattlefield);
@@ -80,4 +83,4 @@ function regainCoherency(u, choose) {
   }
   return removed;
 }
-module.exports = { ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
+module.exports = { cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };

@@ -63,7 +63,7 @@ var WH40K = (() => {
         return Object.assign(
           { id: _id++, x: 0, y: 0, z: 0, r: 0.5, len: 0, rot: 0, h: 1, keywords: [], weapons: [], destroyed: false, onBattlefield: true, mods: {} },
           o,
-          { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M }
+          { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M, base0: Object.assign({}, o.prof) }
         );
       }
       function mkUnit(o) {
@@ -92,9 +92,18 @@ var WH40K = (() => {
         const s = strengthState(u);
         return s.atHalf || s.belowHalf;
       };
+      var cstat = (m, stat) => {
+        const live = m.prof[stat];
+        const f = m.unit && m.unit.flags;
+        if (f && f.ignoreAllMods && m.base0 && m.base0[stat] != null && live != null && typeof live === "number") {
+          const b = m.base0[stat];
+          if (stat === "Ld" ? live > b : live < b) return b;
+        }
+        return live;
+      };
       function leadershipRoll(u, dice) {
         const hs = bsHooks.filter((h) => h.ld && h.game.units.includes(u));
-        const roll = dice.twoD6() + hs.reduce((s, h) => s + (h.ld(u) || 0), 0), lds = alive(u).map((m) => m.prof.Ld).filter((x) => x != null);
+        const roll = dice.twoD6() + hs.reduce((s, h) => s + (h.ld(u) || 0), 0), lds = alive(u).map((m) => cstat(m, "Ld")).filter((x) => x != null);
         let r = { roll, success: lds.some((l) => roll >= l) };
         if (!r.success && u.flags && u.flags.rrLeadership) {
           const hs2 = hs.reduce((s, h) => s + (h.ld(u) || 0), 0), r2 = dice.twoD6() + hs2;
@@ -106,12 +115,13 @@ var WH40K = (() => {
       function battleShockRoll(u, dice, extra = 0) {
         if (u.flags && u.flags.bsAuto) return { roll: 12, success: true, auto: true };
         const hs = bsHooks.filter((h) => h.game.units.includes(u));
-        let roll = dice.twoD6() + extra;
-        roll += hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0);
-        const lds = alive(u).map((m) => m.prof.Ld).filter((x) => x != null);
+        const ign = !!(u.flags && u.flags.ignoreAllMods), adj = (v) => ign && v < 0 ? 0 : v;
+        let roll = dice.twoD6() + adj(extra);
+        roll += adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
+        const lds = alive(u).map((m) => cstat(m, "Ld")).filter((x) => x != null);
         let r = { roll, success: lds.some((l) => roll >= l) };
         if (!r.success && u.flags && u.flags.rrLeadership) {
-          const roll2 = dice.twoD6() + extra + hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0);
+          const roll2 = dice.twoD6() + adj(extra) + adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
           r = { roll: roll2, success: lds.some((l) => roll2 >= l), rerolled: roll };
         }
         if (!r.success) {
@@ -124,7 +134,7 @@ var WH40K = (() => {
       var ocOf = (m) => {
         if (m.unit.battleShocked) return null;
         if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0;
-        const v = m.prof.OC + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0);
+        const v = cstat(m, "OC") + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0);
         return Math.max(0, ocHalvers.some((f) => f(m.unit)) ? Math.ceil(v / 2) : v);
       };
       function inCoherency(u) {
@@ -161,7 +171,7 @@ var WH40K = (() => {
         }
         return removed;
       }
-      module.exports = { ocHalvers, resetIds: (n) => {
+      module.exports = { cstat, ocHalvers, resetIds: (n) => {
         _id = n || 1;
       }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
     }
@@ -631,7 +641,7 @@ ${rows.join("\n")}`, player);
           const bm = bg ? al.filter((m) => bg.models.includes(m)) : [];
           return bm.length ? bm : al;
         })();
-        const Tdef = opts.T ?? Math.max(...tPool.map((m) => m.mods && m.mods.supportWeapon && U.alive(target).length > 1 ? m.mods.supportWeapon : ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T) + (m.unit && m.unit.flags && m.unit.flags.tBonusFn && typeof ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T) === "number" ? m.unit.flags.tBonusFn(m) : 0)));
+        const Tdef = opts.T ?? Math.max(...tPool.map((m) => m.mods && m.mods.supportWeapon && U.alive(target).length > 1 ? m.mods.supportWeapon : ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? U.cstat(m, "T")) + (m.unit && m.unit.flags && m.unit.flags.tBonusFn && typeof ((m.mods && m.mods.tOverride && m.mods.tOverride(target)) ?? m.prof.T) === "number" ? m.unit.flags.tBonusFn(m) : 0)));
         const out = { hits: 0, wounds: 0, saved: 0, damaged: 0, mortal: 0, devMortal: 0 };
         {
           const by = /* @__PURE__ */ new Map();
@@ -704,6 +714,15 @@ ${rows.join("\n")}`, player);
           if (a.snapNoCrit && res.result === "crit") res = { result: "hit" };
           if (res.result === "fail") continue;
           out.hits++;
+          {
+            const hu = a.attackerUnit || a.attModel && a.attModel.unit;
+            if (a.attModel && hu && hu.flags) {
+              const mm = hu.flags.hitModelWeps ||= /* @__PURE__ */ new Map();
+              const st = mm.get(a.attModel) || /* @__PURE__ */ new Set();
+              st.add(String(a.wName || ""));
+              mm.set(a.attModel, st);
+            }
+          }
           if (a.psychic && a.attModel && ctx.game && target.flags) (target.flags.psyHits ||= []).push({ k: ctx.game.turn + ":" + ctx.game.phase, model: a.attModel, unit: a.attackerUnit || a.attModel.unit });
           if (res.result === "crit" && !a.autoHit && a.precisionOnCritHit) a.precision = true;
           if (res.result === "crit" && !a.autoHit) {
@@ -250595,6 +250614,10 @@ ${rows.join("\n")}`, player);
       ];
       var G0 = require_geom();
       var A0 = require_attack();
+      var modelSees = (g, src, e, d, noVis) => {
+        const ms = (src.models || src).filter((m) => !m.destroyed && m.wounds > 0 && m.onBattlefield !== false), env = g.env();
+        return ms.some((m) => U.alive(e).some((em) => G0.hdist(m, em) <= d + 1e-9 && (noVis || T.visible(m, em, env))));
+      };
       var auraBonus = (game, u) => game.auraBonus ? game.auraBonus(u) : 0;
       var leashed = (game, u, x) => (game.leashes || []).some((l) => l.src === u && l.dogs.has(x));
       function auraGrant(game, u, range, pred, mkOps, label, incSelf) {
@@ -251344,7 +251367,9 @@ ${rows.join("\n")}`, player);
           };
           game.on("unitSelectedToFight", async (g, su) => {
             if (su === u) await offer(g, "self");
-            else if (su.owner !== u.owner && g.engagedWith(su).includes(u)) await offer(g, "targeted:" + su.id);
+          });
+          game.on("meleeTargeted", async (g, att, tu) => {
+            if (tu === u && att.owner !== u.owner) await offer(g, "targeted:" + att.id);
           });
           return true;
         }
@@ -251474,12 +251499,13 @@ ${rows.join("\n")}`, player);
         if (/^at the start of the first battle round, you can select one enemy unit to be this unit's mark: this unit's attacks that target this unit's mark can re-roll wound rolls of 1\. each time this unit's mark is destroyed, select one enemy unit to be this unit's mark\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, " "))) {
           let mark = null;
           const mine = new Set(s.models);
-          const pick = async (g) => {
+          const pick = async (g, optional) => {
             const foes = g.units.filter((e) => e.owner !== u.owner && e.location !== "gone" && U.alive(e).length);
             if (!foes.length || !U.alive(u).length) {
               mark = null;
               return;
             }
+            if (optional && !await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "\xBFElegir una unidad enemiga como marca? (puedes no elegir ninguna)" }, () => true)) return;
             const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name + ": elige la marca" }, () => foes[0]);
             mark = foes.includes(c) ? c : foes[0];
             await g.notify(`${a.name}: ${mark.name} es la marca de ${u.name} (repetir tiradas de herir de 1 contra ella).`, u.owner);
@@ -251488,10 +251514,10 @@ ${rows.join("\n")}`, player);
           (game.activeEffects ||= []).push(eff);
           E2.applyOps(game, eff);
           game.on("startOfBattle", async (g) => {
-            await pick(g);
+            await pick(g, true);
           });
           game.on("unitDestroyed", async (g, du) => {
-            if (mark && du === mark) await pick(g);
+            if (mark && du === mark) await pick(g, false);
           });
           return true;
         }
@@ -252418,7 +252444,7 @@ ${rows.join("\n")}`, player);
         if (/^in your shooting phase, select one enemy unit within 18" of and visible to this model \(excluding units with the lone operative ability that are not part of an attached unit and are not within 12" of this model\) and roll four d6: for each 4\+, that enemy unit suffers 1 mortal wound\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
           game.on("startOfShooting", async (g, who) => {
             if (g.active !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
-            const foes = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && g.unitDist(u, e) <= 18 + 1e-9 && g.visibleToAnyFriendly(e, u.owner) && !(U.unitHas(e, "LONE OPERATIVE") && !e.attached && g.unitDist(u, e) > 12 + 1e-9));
+            const foes = g.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length && modelSees(g, s, e, 18) && !(U.unitHas(e, "LONE OPERATIVE") && !e.attached && !modelSees(g, s, e, 12, true)));
             if (!foes.length) return;
             const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
             const t = foes.includes(c) ? c : foes[0];
@@ -252451,13 +252477,14 @@ ${rows.join("\n")}`, player);
           return true;
         }
         if (/^in your shooting phase, after this unit has shot, if this model scored a hit with its jindarii tox-cycler, until the end of the battle, add 2 to the strength and damage characteristics of that weapon \(to a maximum damage characteristic of 6\)\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
+          const mine0 = new Set(s.models);
           let on = false;
           const isTox = (w) => /jindarii tox-cycler/i.test(String(w && w.name || ""));
           const dv = (w) => typeof w.D === "number" ? w.D : parseInt(w.D, 10);
           game.on("afterShooting", async (g, su) => {
             if (su !== u || on || !U.alive(u).length) return;
-            const hw = u.flags.hitWeps;
-            if (!hw || ![...hw.values()].some((set) => [...set].some((n) => /jindarii tox-cycler/i.test(n)))) return;
+            const hm = u.flags.hitModelWeps;
+            if (!hm || ![...hm].some(([mo, set]) => mine0.has(mo) && [...set].some((n) => /jindarii tox-cycler/i.test(n)))) return;
             on = true;
             const ms = new Set(s.models);
             const mine = (g2, att, model, tgt, w) => ms.has(model) && isTox(w);
@@ -268891,26 +268918,41 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "unit.killHeal") {
-            let healed = 0;
+            let healed = 0, pending = 0;
             const hook = async (g, m) => {
               const a = m.killedByAtk;
-              if (!a || a.attackerUnit !== u || m.unit.owner === u.owner || healed >= op.cap) return;
+              if (!a || a.attackerUnit !== u || m.unit.owner === u.owner || healed + pending >= op.cap) return;
               if (op.contract && u.flags.contractInv !== g.round + ":" + g.turn + ":" + g.phase) return;
               const r = g.dice.d6();
               if (r < op.need) {
                 await g.notify(`${eff.stratagem || "Efecto"}: ${u.name} tira ${r} \u2014 sin curaci\xF3n.`, u.owner);
                 return;
               }
-              const wnd = U.alive(u).filter((x) => x.wounds < x.prof.W);
-              if (!wnd.length) return;
-              wnd[0].wounds += 1;
-              healed++;
-              await g.notify(`${eff.stratagem || "Efecto"}: ${u.name} tira ${r} y recupera 1 herida (${healed}/${op.cap}).`, u.owner);
+              pending++;
+              await g.notify(`${eff.stratagem || "Efecto"}: ${u.name} tira ${r}: recuperar\xE1 1 herida cuando resuelva todos sus ataques (${healed + pending}/${op.cap}).`, u.owner);
+            };
+            const flush = async (g, su) => {
+              if (su !== u || !pending) return;
+              while (pending > 0) {
+                pending--;
+                const wnd = U.alive(u).filter((x) => x.wounds < x.prof.W);
+                if (!wnd.length) {
+                  pending = 0;
+                  break;
+                }
+                wnd[0].wounds += 1;
+                healed++;
+              }
+              await g.notify(`${eff.stratagem || "Efecto"}: ${u.name} recupera heridas tras resolver sus ataques (${healed}/${op.cap}).`, u.owner);
             };
             (game.hooks.modelDestroyed ||= []).push(hook);
+            game.on("unitAttacksDone", flush);
+            game.on("afterFight", flush);
             eff.undo.push(() => {
-              const i = game.hooks.modelDestroyed.indexOf(hook);
-              if (i >= 0) game.hooks.modelDestroyed.splice(i, 1);
+              for (const [ev, f] of [["modelDestroyed", hook], ["unitAttacksDone", flush], ["afterFight", flush]]) {
+                const arr = game.hooks[ev] || [], i = arr.indexOf(f);
+                if (i >= 0) arr.splice(i, 1);
+              }
             });
           }
           if (op.k === "unit.shieldAll") {
@@ -269144,12 +269186,16 @@ ${rows.join("\n")}`, player);
         if (!unit) return 0;
         const melee = w.range === "Melee";
         let n = 0;
-        for (const op of effectsOn(game, unit, "wep.A")) if (!(op.onlyModel && op.onlyModel !== model) && !(op.excl && model && op.excl.includes(model)) && ((op.scope === "all" || op.scope === "melee" === melee) && (!op.wname || new RegExp(op.wname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(String(w.name || ""))) && (!op.has || require_weapons().has(w, op.has).length))) n += op.nFn ? op.nFn(game, unit, model, w, tgt) : op.n;
+        for (const op of effectsOn(game, unit, "wep.A")) if (!(op.onlyModel && op.onlyModel !== model) && !(op.excl && model && op.excl.includes(model)) && ((op.scope === "all" || op.scope === "melee" === melee) && (!op.wname || new RegExp(op.wname.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(String(w.name || ""))) && (!op.has || require_weapons().has(w, op.has).length))) {
+          const v = op.nFn ? op.nFn(game, unit, model, w, tgt) : op.n;
+          n += v < 0 && unit.flags && unit.flags.ignoreAllMods ? 0 : v;
+        }
         return n;
       }
       function modifyAttack(game, attacker, target, w, atk, melee, model) {
         if (atk.baseAP === void 0) atk.baseAP = atk.AP;
         if (atk.baseD === void 0) atk.baseD = atk.D;
+        if (atk.baseS === void 0) atk.baseS = atk.S;
         const inScope = (op) => op.scope === "all" || op.scope === "melee" === melee;
         for (const op of effectsOn(game, attacker, "atk.")) {
           if (!inScope(op)) continue;
@@ -269284,6 +269330,10 @@ ${rows.join("\n")}`, player);
           if (op.wound && (atk.woundMod || 0) < 0) atk.woundMod = 0;
           if (op.skill && atk.baseSkill != null && atk.skill > atk.baseSkill) atk.skill = atk.baseSkill;
           if (op.ap && atk.AP < atk.baseAP) atk.AP = atk.baseAP;
+          if (op.chars) {
+            if (typeof atk.S === "number" && atk.baseS != null && atk.S < atk.baseS) atk.S = atk.baseS;
+            if (typeof atk.D === "number" && typeof atk.baseD === "number" && atk.D < atk.baseD) atk.D = atk.baseD;
+          }
         }
         if (typeof atk.S === "number" && atk.S < 1) atk.S = 1;
         if (typeof atk.AP === "number" && atk.AP > 0) atk.AP = 0;
@@ -270825,10 +270875,15 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "enemyD6MW") {
-            if (U.unitKeywords(u).has(op.kw)) {
+            {
               const G = require_geom();
-              const bonus = op.bonusKw && U.unitKeywords(u).has(op.bonusKw) ? 1 : 0;
-              for (const x of game.units.filter((y) => y.owner !== p && y.location === "battlefield" && U.alive(y).length && U.alive(u).some((m) => U.alive(y).some((o) => G.within(m, o, op.range, 5))))) {
+              const kwOf = (m) => {
+                const c = (u.components || []).find((cc) => (cc.models || []).includes(m));
+                return U.unitKeywords(c && c.unit ? c.unit : u);
+              };
+              const srcMs = U.alive(u).filter((m) => kwOf(m).has(op.kw));
+              for (const x of game.units.filter((y) => y.owner !== p && y.location === "battlefield" && U.alive(y).length && srcMs.some((m) => U.alive(y).some((o) => G.within(m, o, op.range, 5))))) {
+                const bonus = op.bonusKw && srcMs.some((m) => (kwOf(m).has(op.bonusKw) || kwOf(m).has(op.bonusKw + "S")) && U.alive(x).some((o) => G.within(m, o, op.range, 5))) ? 1 : 0;
                 const d = game.dice.d6();
                 const tot = d + bonus;
                 let n = 0;
@@ -271254,7 +271309,7 @@ ${rows.join("\n")}`, player);
       add(/^(?:your unit['’]s attacks that target a \[?character\]? unit can:\s*)?re-roll wound rolls of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: _chk } }]);
       add(/^until the end of the phase, each time a model in your unit makes an attack while firing overwatch, an unmodified \[?hit roll\]? of (\d)\+ is required to score a hit, instead of an unmodified 6\.?$/i, (m) => [{ k: "unit.flag", flag: "snapMinHit", val: +m[1] }]);
       add(/^until the end of the turn, enemy units cannot use the \[?fire overwatch\]? stratagem to shoot at your unit\.?$/i, () => [{ k: "unit.flag", flag: "noOverwatch", val: true }]);
-      add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }]);
+      add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true, ap: true, chars: true }, { k: "unit.flag", flag: "ignoreAllMods" }, { k: "unit.flag", flag: "ignoreNegMods" }]);
       add(/^select one enemy unit within \[?engagement range\]? of one or more \[?tyranids\]? units from your army\.?$/i, () => [{ k: "divineImperative" }]);
       add(/^until the end of the phase, each time your \[?genestealer cults\]? unit declares a charge, if that enemy unit is one of the targets of that charge, add 1 to \[?charge rolls\]? made for your unit and you can re-roll the \[?charge roll\]?\.?$/i, () => [{ k: "noop" }]);
       add(/^each enemy unit within (\d+)["”] of and \[?visible\]? to your unit must take a \[?battle-shock test\]?, subtracting 1 from that test if your unit is a \[?haemonculus covens\]? unit\.?$/i, (m) => [{ k: "enemyBS", range: +m[1], kw: "HAEMONCULUS COVENS" }]);
@@ -299611,7 +299666,7 @@ Change first paragraph to:
         let b = m.unit && m.unit.flags && m.unit.flags.moveBonus || 0;
         if (b < 0 && m.unit.flags.ignoreNegMods) b = 0;
         if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet;
-        return m.prof.M + b;
+        return require_unit().cstat(m, "M") + b;
       };
       P.phase_movement = async function(p) {
         await this.trigger("startOfMovement", p);
@@ -300377,6 +300432,7 @@ Change first paragraph to:
         this.curAttacker = u;
         u.flags.hitUnits = /* @__PURE__ */ new Set();
         u.flags.hitWeps = /* @__PURE__ */ new Map();
+        u.flags.hitModelWeps = /* @__PURE__ */ new Map();
         const byTarget = /* @__PURE__ */ new Map();
         for (const e of entries) for (const t of e.targets) {
           if (!byTarget.has(t.unit)) byTarget.set(t.unit, []);
@@ -301271,6 +301327,7 @@ Change first paragraph to:
           }
           for (const w of chosen) sel.push({ model: m, weapon: w });
         }
+        const meleeTargeted = /* @__PURE__ */ new Set();
         for (const s of sel) {
           const engagedEnemies = this.enemies(p).filter((e) => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some((o) => G.within(s.model, o, (u.flags.crushAll === this.turn + ":" + this.phase || u.flags.crushAll === true) && U.alive(u).some((um) => U.alive(e).some((eo) => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, "AIRCRAFT") || s.model.keywords.includes("FLY")) && (!U.unitHas(u, "AIRCRAFT") || U.unitHas(e, "FLY") || U.alive(e).some((x) => x.keywords.includes("FLY"))));
           {
@@ -301293,6 +301350,10 @@ Change first paragraph to:
           let tg = (picks || []).filter((x) => engagedEnemies.includes(x.unit));
           if (A0 !== null && tg.length > A0) tg = tg.slice(0, A0);
           if (!tg.length) continue;
+          for (const x of tg) if (!meleeTargeted.has(x.unit)) {
+            meleeTargeted.add(x.unit);
+            await this.trigger("meleeTargeted", u, x.unit, p);
+          }
           if (tg.length > 1) {
             const total = this.dice.expr(s.weapon.A);
             let left = total;

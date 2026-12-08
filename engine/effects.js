@@ -840,14 +840,15 @@ function applyOps(game, eff) {
     if (op.k === 'unit.disembarkRetro') { const tf = game.tf(u); if (tf.disembarked === 'rapid') { tf.disembarked = 'assault'; tf.noCharge = false; tf.disembarkedRetro = true; } }
     if (op.k === 'model.ddAuto') { const m = (eff.ctx && eff.ctx.model) || U.alive(u)[0] || u.models[0]; if (m) { m.mods.ddAuto = true; eff.undo.push(() => { delete m.mods.ddAuto; }); } }
     if (op.k === 'model.failSafe') { const m = (eff.ctx && eff.ctx.model) || U.alive(u)[0] || u.models[0]; if (m) { m.mods.failSafe = true; eff.undo.push(() => { delete m.mods.failSafe; }); } }
-    if (op.k === 'unit.killHeal') {   // Glut Of Souls: cada ataque de la unidad que destruye un modelo enemigo → D6, con op.need+ recupera 1 herida (máx. op.cap por efecto); requiere haber invocado el contrato
-      let healed = 0;
-      const hook = async (g, m) => { const a = m.killedByAtk; if (!a || a.attackerUnit !== u || m.unit.owner === u.owner || healed >= op.cap) return;
+    if (op.k === 'unit.killHeal') {   // Glut Of Souls: cada ataque de la unidad que destruye un modelo enemigo → D6; con op.need+ recupera 1 herida DESPUÉS de resolver todos sus ataques (máx. op.cap por efecto); requiere haber invocado el contrato
+      let healed = 0, pending = 0;
+      const hook = async (g, m) => { const a = m.killedByAtk; if (!a || a.attackerUnit !== u || m.unit.owner === u.owner || healed + pending >= op.cap) return;
         if (op.contract && u.flags.contractInv !== g.round + ':' + g.turn + ':' + g.phase) return;
         const r = g.dice.d6(); if (r < op.need) { await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} tira ${r} — sin curación.`, u.owner); return; }
-        const wnd = U.alive(u).filter(x => x.wounds < x.prof.W); if (!wnd.length) return; wnd[0].wounds += 1; healed++;
-        await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} tira ${r} y recupera 1 herida (${healed}/${op.cap}).`, u.owner); };
-      (game.hooks.modelDestroyed ||= []).push(hook); eff.undo.push(() => { const i = game.hooks.modelDestroyed.indexOf(hook); if (i >= 0) game.hooks.modelDestroyed.splice(i, 1); }); }
+        pending++; await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} tira ${r}: recuperará 1 herida cuando resuelva todos sus ataques (${healed + pending}/${op.cap}).`, u.owner); };
+      const flush = async (g, su) => { if (su !== u || !pending) return; while (pending > 0) { pending--; const wnd = U.alive(u).filter(x => x.wounds < x.prof.W); if (!wnd.length) { pending = 0; break; } wnd[0].wounds += 1; healed++; } await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} recupera heridas tras resolver sus ataques (${healed}/${op.cap}).`, u.owner); };
+      (game.hooks.modelDestroyed ||= []).push(hook); game.on('unitAttacksDone', flush); game.on('afterFight', flush);
+      eff.undo.push(() => { for (const [ev, f] of [['modelDestroyed', hook], ['unitAttacksDone', flush], ['afterFight', flush]]) { const arr = game.hooks[ev] || [], i = arr.indexOf(f); if (i >= 0) arr.splice(i, 1); } }); }
     if (op.k === 'unit.shieldAll') { const key = game.round + ':' + game.turn + ':' + game.phase; const had = u.flags.shieldAll; u.flags.shieldAll = key; eff.undo.push(() => { u.flags.shieldAll = had; }); }
     if (op.k === 'unit.chargeOk') { game.tf(u).noCharge = false; }
     if (op.k === 'unit.flag') { const had = u.flags[op.flag]; u.flags[op.flag] = op.val ?? true; eff.undo.push(() => { if (!had) delete u.flags[op.flag]; }); }
@@ -889,13 +890,14 @@ function rangeBonus(game, unit, w) { let n = 0; for (const op of effectsOn(game,
 function attacksSet(game, unit, w, model) { const W = require('./weapons'); let v = null; for (const op of effectsOn(game, unit, 'wep.setA')) { if (op.onlyModel && op.onlyModel !== model) continue; if (op.abil && !W.has(w, op.abil).length) continue; if (op.wname && !new RegExp(op.wname, 'i').test(w.name || '')) continue; if (op.scope && op.scope !== 'all' && (op.scope === 'melee') !== (w.range === 'Melee')) continue; if (op.nonChar && model && (model.keywords || []).includes('CHARACTER')) continue; v = op.n; } return v; }
 function attacksBonus(game, unit, w, model, tgt) {
   if (!unit) return 0; const melee = w.range === 'Melee'; let n = 0;
-  for (const op of effectsOn(game, unit, 'wep.A')) if (!(op.onlyModel && op.onlyModel !== model) && !(op.excl && model && op.excl.includes(model)) && ((op.scope === 'all' || (op.scope === 'melee') === melee) && (!op.wname || new RegExp(op.wname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(String(w.name || ''))) && (!op.has || require('./weapons').has(w, op.has).length))) n += op.nFn ? op.nFn(game, unit, model, w, tgt) : op.n;
+  for (const op of effectsOn(game, unit, 'wep.A')) if (!(op.onlyModel && op.onlyModel !== model) && !(op.excl && model && op.excl.includes(model)) && ((op.scope === 'all' || (op.scope === 'melee') === melee) && (!op.wname || new RegExp(op.wname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(String(w.name || ''))) && (!op.has || require('./weapons').has(w, op.has).length))) { const v = op.nFn ? op.nFn(game, unit, model, w, tgt) : op.n; n += (v < 0 && unit.flags && unit.flags.ignoreAllMods) ? 0 : v; }   // Machine Superiority: se ignoran los modificadores que reducen A
   return n;
 }
 // Ajusta el ataque (attackParams): ataques de la unidad atacante + ataques contra la unidad objetivo.
 function modifyAttack(game, attacker, target, w, atk, melee, model) {
   if (atk.baseAP === undefined) atk.baseAP = atk.AP;
   if (atk.baseD === undefined) atk.baseD = atk.D;
+  if (atk.baseS === undefined) atk.baseS = atk.S;
   const inScope = op => op.scope === 'all' || (op.scope === 'melee') === melee;
   for (const op of effectsOn(game, attacker, 'atk.')) {
     if (!inScope(op)) continue;
@@ -963,7 +965,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
   for (const op of effectsOn(game, attacker, 'atk.ignoreMods')) {   // el jugador puede ignorar cualquier modificador: se ignoran los que perjudican
     if (!inScope(op)) continue;
     if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
-    if (op.hit && (atk.hitMod || 0) < 0) atk.hitMod = 0; if (op.wound && (atk.woundMod || 0) < 0) atk.woundMod = 0; if (op.skill && atk.baseSkill != null && atk.skill > atk.baseSkill) atk.skill = atk.baseSkill; if (op.ap && atk.AP < atk.baseAP) atk.AP = atk.baseAP;
+    if (op.hit && (atk.hitMod || 0) < 0) atk.hitMod = 0; if (op.wound && (atk.woundMod || 0) < 0) atk.woundMod = 0; if (op.skill && atk.baseSkill != null && atk.skill > atk.baseSkill) atk.skill = atk.baseSkill; if (op.ap && atk.AP < atk.baseAP) atk.AP = atk.baseAP; if (op.chars) { if (typeof atk.S === 'number' && atk.baseS != null && atk.S < atk.baseS) atk.S = atk.baseS; if (typeof atk.D === 'number' && typeof atk.baseD === 'number' && atk.D < atk.baseD) atk.D = atk.baseD; }
   }
   // Rules Appendix 2 «When Modifying Characteristics» (tras aplicar todos los modificadores): S ≥ 1, AP no peor que 0, D ≥ 1
   if (typeof atk.S === 'number' && atk.S < 1) atk.S = 1; if (typeof atk.AP === 'number' && atk.AP > 0) atk.AP = 0; if (typeof atk.D === 'number' && atk.D < 1) atk.D = 1;
@@ -1591,8 +1593,11 @@ async function applyAsync(game, eff) {
         await game.notify(`${eff.stratagem || 'Estratagema'}: ${x.name} — test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, p);
       } }
     if (op.k === 'enemyD6MW') {   // Litany Of The Electromancer: D6 por cada unidad enemiga a ≤6" de modelos op.kw de tu unidad (+1 si es ELECTRO-PRIEST); con op.need+ sufre op.dmg MW
-      if (U.unitKeywords(u).has(op.kw)) { const G = require('./geom'); const bonus = op.bonusKw && U.unitKeywords(u).has(op.bonusKw) ? 1 : 0;
-        for (const x of game.units.filter(y => y.owner !== p && y.location === 'battlefield' && U.alive(y).length && U.alive(u).some(m => U.alive(y).some(o => G.within(m, o, op.range, 5))))) {
+      { const G = require('./geom');
+        const kwOf = m => { const c = (u.components || []).find(cc => (cc.models || []).includes(m)); return U.unitKeywords(c && c.unit ? c.unit : u); };   // palabras clave del modelo = las de su ficha (en una unidad adjunta, la del componente al que pertenece)
+        const srcMs = U.alive(u).filter(m => kwOf(m).has(op.kw));
+        for (const x of game.units.filter(y => y.owner !== p && y.location === 'battlefield' && U.alive(y).length && srcMs.some(m => U.alive(y).some(o => G.within(m, o, op.range, 5))))) {
+          const bonus = op.bonusKw && srcMs.some(m => (kwOf(m).has(op.bonusKw) || kwOf(m).has(op.bonusKw + 'S')) && U.alive(x).some(o => G.within(m, o, op.range, 5))) ? 1 : 0;   // «adding 1 if that model is an ELECTRO-PRIEST»: el modelo CULT MECHANICUS a ≤ alcance de esa unidad
           const d = game.dice.d6(); const tot = d + bonus; let n = 0; if (tot >= op.need) n = op.dmg === 'D3' ? Math.ceil(game.dice.d6() / 2) : +op.dmg;
           await game.notify(`${eff.stratagem || 'Estratagema'}: ${x.name} — D6 ${d}${bonus ? '+1' : ''} → ${n ? n + ' heridas mortales' : 'sin efecto'}.`, p);
           if (n) { await require('./attack').mortalWoundsA(game.ctx(), x, n); await game.flushDestroyed(); } } } }
@@ -1787,7 +1792,7 @@ add(/^your unit['’]s attacks that target a \[?character\]? unit can: re-roll h
 add(/^(?:your unit['’]s attacks that target a \[?character\]? unit can:\s*)?re-roll wound rolls of 1\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: _chk } }]);   // Prioritised Victim, 2.ª frase
 add(/^until the end of the phase, each time a model in your unit makes an attack while firing overwatch, an unmodified \[?hit roll\]? of (\d)\+ is required to score a hit, instead of an unmodified 6\.?$/i, m => [{ k: 'unit.flag', flag: 'snapMinHit', val: +m[1] }]);   // Pulse Barrage (Aeldari)
 add(/^until the end of the turn, enemy units cannot use the \[?fire overwatch\]? stratagem to shoot at your unit\.?$/i, () => [{ k: 'unit.flag', flag: 'noOverwatch', val: true }]);   // Scintillating Tempo (Drukhari/Harlequins)
-add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'atk.ignoreMods', scope: 'all', skill: true, hit: true, wound: true }]);   // Machine Superiority (AdMech; aproximación: mods a BS/WS, impacto y herida)
+add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'atk.ignoreMods', scope: 'all', skill: true, hit: true, wound: true, ap: true, chars: true }, { k: 'unit.flag', flag: 'ignoreAllMods' }, { k: 'unit.flag', flag: 'ignoreNegMods' }]);   // Machine Superiority (AdMech): mods a características (M, T, Ld, OC, S, AP, D, A) y a tiradas/tests (impacto, herida, avance, carga, Battle-shock); salvaciones excluidas
 add(/^select one enemy unit within \[?engagement range\]? of one or more \[?tyranids\]? units from your army\.?$/i, () => [{ k: 'divineImperative' }]);   // Divine Imperative (GSC Final Day; Faction Pack 22-10): selección
 add(/^until the end of the phase, each time your \[?genestealer cults\]? unit declares a charge, if that enemy unit is one of the targets of that charge, add 1 to \[?charge rolls\]? made for your unit and you can re-roll the \[?charge roll\]?\.?$/i, () => [{ k: 'noop' }]);   // (la bonificación la aplica phase_fight.resolveCharge)
 add(/^each enemy unit within (\d+)["”] of and \[?visible\]? to your unit must take a \[?battle-shock test\]?, subtracting 1 from that test if your unit is a \[?haemonculus covens\]? unit\.?$/i, m => [{ k: 'enemyBS', range: +m[1], kw: 'HAEMONCULUS COVENS' }]);   // Symphony Of Suffering (Drukhari)

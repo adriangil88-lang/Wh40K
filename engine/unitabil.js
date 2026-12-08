@@ -83,6 +83,8 @@ const TIMED = [
 const G0 = require('./geom'), A0 = require('./attack');
 // Aura genérica: mantiene un efecto sobre cada unidad aliada que cumple pred y está a <= range de u.
 // A Long Leash: la unidad amiga `x` se trata como dentro del alcance de las Aura de `u`
+// ¿algún modelo vivo de `src` (unidad con .models o lista de modelos) está a ≤d" de algún modelo de la unidad e y lo ve (o solo distancia si noVis)?
+const modelSees = (g, src, e, d, noVis) => { const ms = (src.models || src).filter(m => !m.destroyed && m.wounds > 0 && m.onBattlefield !== false), env = g.env(); return ms.some(m => U.alive(e).some(em => G0.hdist(m, em) <= d + 1e-9 && (noVis || T.visible(m, em, env)))); };
 const auraBonus = (game, u) => (game.auraBonus ? game.auraBonus(u) : 0);   // Dominion (Harbingers of Dread): +3" al alcance de las Aura del modelo
 const leashed = (game, u, x) => (game.leashes || []).some(l => l.src === u && l.dogs.has(x));
 function auraGrant(game, u, range, pred, mkOps, label, incSelf) {
@@ -402,7 +404,8 @@ function installEventAbil(game, u, s, a, tn) {
       const ops = c === opts[0] ? [{ k: 'atk.mod', scope: 'melee', stat: 'to hit', n: 1, cond: { fn: (gg, att) => att === u } }] : [{ k: 'def.mod', stat: 'to hit', n: -1 }];
       const eff = { ops, target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
       await g.notify(`${a.name}: ${u.name} — ${c} hasta el final de la fase.`, u.owner); };
-    game.on('unitSelectedToFight', async (g, su) => { if (su === u) await offer(g, 'self'); else if (su.owner !== u.owner && g.engagedWith(su).includes(u)) await offer(g, 'targeted:' + su.id); });
+    game.on('unitSelectedToFight', async (g, su) => { if (su === u) await offer(g, 'self'); });
+    game.on('meleeTargeted', async (g, att, tu) => { if (tu === u && att.owner !== u.owner) await offer(g, 'targeted:' + att.id); });
     return true;
   }
   if (/^in your shooting phase, when this unit has shot, select one enemy unit hit by those attacks\. that unit is busted until the end of the turn: friendly speed freeks units' attacks that target a busted unit have \[lethal hits\]\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Bust 'Em (Wartrakks)
@@ -460,13 +463,14 @@ function installEventAbil(game, u, s, a, tn) {
   }
   if (/^at the start of the first battle round, you can select one enemy unit to be this unit's mark: this unit's attacks that target this unit's mark can re-roll wound rolls of 1\. each time this unit's mark is destroyed, select one enemy unit to be this unit's mark\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Forward Assault Warsuit (Invictor Tactical Warsuit)
     let mark = null; const mine = new Set(s.models);
-    const pick = async g => { const foes = g.units.filter(e => e.owner !== u.owner && e.location !== 'gone' && U.alive(e).length); if (!foes.length || !U.alive(u).length) { mark = null; return; }
+    const pick = async (g, optional) => { const foes = g.units.filter(e => e.owner !== u.owner && e.location !== 'gone' && U.alive(e).length); if (!foes.length || !U.alive(u).length) { mark = null; return; }
+      if (optional && !(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: '¿Elegir una unidad enemiga como marca? (puedes no elegir ninguna)' }, () => true))) return;   // «you can select»
       const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name + ': elige la marca' }, () => foes[0]); mark = foes.includes(c) ? c : foes[0];
       await g.notify(`${a.name}: ${mark.name} es la marca de ${u.name} (repetir tiradas de herir de 1 contra ella).`, u.owner); };
     const eff = { ops: [{ k: 'atk.rr', what: 'wound', v: 1, scope: 'all', cond: { fn: (g, att, model, tgt) => !!mark && tgt === mark && mine.has(model) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: game.turn };
     (game.activeEffects ||= []).push(eff); E.applyOps(game, eff);
-    game.on('startOfBattle', async g => { await pick(g); });
-    game.on('unitDestroyed', async (g, du) => { if (mark && du === mark) await pick(g); });
+    game.on('startOfBattle', async g => { await pick(g, true); });
+    game.on('unitDestroyed', async (g, du) => { if (mark && du === mark) await pick(g, false); });
     return true;
   }
   if (/^this unit's ranged attacks have \[ ?assault ?\]\.? this unit's melee attacks have \[ ?lance ?\]\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // For the Khan! (Kor'sarro Khan)
@@ -781,7 +785,7 @@ function installEventAbil(game, u, s, a, tn) {
       const [f, m] = c[0]; g._techUsed.add(m); const d = Math.min(g.dice.d3(), m.prof.W - m.wounds); m.wounds += d; await g.notify(`${a.name}: ${f.name} recupera ${d} herida(s).`, u.owner);
       game.on('startOfTurn', async () => { g._techUsed = new Set(); }); }); return true; }
   if (/^in your shooting phase, select one enemy unit within 18" of and visible to this model \(excluding units with the lone operative ability that are not part of an attached unit and are not within 12" of this model\) and roll four d6: for each 4\+, that enemy unit suffers 1 mortal wound\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Living Lightning (Plasmancer)
-    game.on('startOfShooting', async (g, who) => { if (g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return; const foes = g.enemies(u.owner).filter(e => e.location === 'battlefield' && U.alive(e).length && g.unitDist(u, e) <= 18 + 1e-9 && g.visibleToAnyFriendly(e, u.owner) && !(U.unitHas(e, 'LONE OPERATIVE') && !e.attached && g.unitDist(u, e) > 12 + 1e-9)); if (!foes.length) return;
+    game.on('startOfShooting', async (g, who) => { if (g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return; const foes = g.enemies(u.owner).filter(e => e.location === 'battlefield' && U.alive(e).length && modelSees(g, s, e, 18) && !(U.unitHas(e, 'LONE OPERATIVE') && !e.attached && !modelSees(g, s, e, 12, true))); if (!foes.length) return;   // «within 18" of and visible to this model»: se mide y se comprueba la visibilidad desde el propio modelo
       const c = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: a.name }, () => foes[0]); const t = foes.includes(c) ? c : foes[0]; let n = 0; const rs = []; for (let k = 0; k < 4; k++) { const r = g.dice.d6(); rs.push(r); if (r >= 4) n++; }
       await g.notify(`${a.name}: 4D6 contra ${t.name} → [${rs.join(', ')}]: ${n} heridas mortales.`, u.owner); if (n > 0) { await A0.mortalWoundsA(g.ctx(), t, n); await g.flushDestroyed(); } }); return true; }
   if (/^up to twice per battle, in your shooting phase, when this unit is selected to shoot, it can use this ability\. if it does, until the end of the phase, each time a model in this unit makes an attack with its breacher ordnance, you can re-roll the wound roll\.?(?: designer's note:.*)?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Geomantic Hunters
@@ -790,8 +794,8 @@ function installEventAbil(game, u, s, a, tn) {
       const eff = { ops: [{ k: 'atk.rr', scope: 'ranged', what: 'wound', v: 'all', cond: { fn: (g2, att, model, tgt, w) => /breacher ordnance/i.test(String((w && w.name) || '')) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
       await g.notify(`${a.name}: ${u.name} repite la tirada de herir con breacher ordnance (usos restantes: ${left}).`, u.owner); }); return true; }
   if (/^in your shooting phase, after this unit has shot, if this model scored a hit with its jindarii tox-cycler, until the end of the battle, add 2 to the strength and damage characteristics of that weapon \(to a maximum damage characteristic of 6\)\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Tox-cycler (Inquisitor Kroyle)
-    let on = false; const isTox = w => /jindarii tox-cycler/i.test(String((w && w.name) || '')); const dv = w => (typeof w.D === 'number' ? w.D : parseInt(w.D, 10));
-    game.on('afterShooting', async (g, su) => { if (su !== u || on || !U.alive(u).length) return; const hw = u.flags.hitWeps; if (!hw || ![...hw.values()].some(set => [...set].some(n => /jindarii tox-cycler/i.test(n)))) return; on = true;
+    const mine0 = new Set(s.models); let on = false; const isTox = w => /jindarii tox-cycler/i.test(String((w && w.name) || '')); const dv = w => (typeof w.D === 'number' ? w.D : parseInt(w.D, 10));
+    game.on('afterShooting', async (g, su) => { if (su !== u || on || !U.alive(u).length) return; const hm = u.flags.hitModelWeps; if (!hm || ![...hm].some(([mo, set]) => mine0.has(mo) && [...set].some(n => /jindarii tox-cycler/i.test(n)))) return; on = true;   // «this model scored a hit with its Jindarii tox-cycler»
       const ms = new Set(s.models); const mine = (g2, att, model, tgt, w) => ms.has(model) && isTox(w);
       const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 2, cond: { fn: mine } }, { k: 'atk.mod', scope: 'ranged', stat: 'd', n: 2, cond: { fn: (g2, att, model, tgt, w) => mine(g2, att, model, tgt, w) && dv(w) <= 4 } }, { k: 'atk.mod', scope: 'ranged', stat: 'd', n: 1, cond: { fn: (g2, att, model, tgt, w) => mine(g2, att, model, tgt, w) && dv(w) === 5 } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
       await g.notify(`${a.name}: el Jindarii tox-cycler de ${u.name} gana +2 Fuerza y +2 Daño (máx. 6) hasta el final de la batalla.`, u.owner); }); return true; }

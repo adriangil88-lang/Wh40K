@@ -267,7 +267,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote AU — Bladeguard (Bladeguard Veteran Squad)
 - En la fase de lucha, al ser seleccionada para luchar o cuando una unidad enemiga trabada con ella es seleccionada para luchar, popup de elección (`chooseAbilityOption`): +1 a impactar en melé, -1 a impactar a los ataques contra la unidad, o ninguna; dura hasta el final de la fase.
-- Aproximación: «when an enemy unit targets this unit» se detecta al ser seleccionada para luchar una unidad enemiga trabada con ella (el motor no tiene un evento por cada declaración de objetivo en melé). Test abil_au cubre la opción -1.
+- CORREGIDO (Lote MM, sin aproximación): nuevo evento `meleeTargeted` (attacker, unidad objetivo), disparado la primera vez que una unidad elige a otra como objetivo de ataques cuerpo a cuerpo en su activación, antes de resolverlos; Bladeguard ofrece la opción en ese momento. Test abil_au.
 
 ## Lote AV — Bust 'Em (Wartrakks)
 - Tras disparar, la unidad enemiga alcanzada (elegida con popup si hay varias) queda «busted» hasta el final del turno; los ataques de unidades SPEED FREEKS amigas contra ella tienen [Lethal Hits] (efecto condicional sobre las unidades SPEED FREEKS presentes al instalar).
@@ -290,7 +290,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 
 ## Lote AZ — Sword of the Throne (Blade Champion)
 - Al inicio de la batalla (primera ronda) se elige una unidad enemiga como marca (popup si hay varias); los ataques de los modelos de esta fuente contra la marca tienen +1 a herir. Si la marca es destruida (`unitDestroyed`), se elige una nueva.
-- Test abil_az cubre la marca y el cambio de marca. Aproximación: se elige al disparar `startOfBattle`; si el evento ya pasó (partida iniciada), no se elige hasta que muera la primera marca.
+- Test abil_az cubre la marca y el cambio de marca. Sin aproximación: el texto dice «at the start of the first battle round»; si la unidad aparece cuando ese momento ya pasó, no elige marca hasta que muera la primera (literal).
 
 ## Lote BA — Tactical Fluidity y corrección de Purgation Run
 - Tactical Fluidity (Captain in Phobos Armour): tras disparar, si está sin trabar, popup opcional con movimiento Normal de hasta D6"; al final de la fase de lucha del oponente, si está trabado, popup opcional con movimiento de retirada de hasta 6" (ambos con `runMove`).
@@ -305,7 +305,7 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 ## Lote BC — High Marshal (Helbrecht) y Forward Assault Warsuit (Invictor)
 - High Marshal: al inicio de la fase de lucha, popup opcional; elige una unidad enemiga trabada y tira D6: 2-3 → D3 heridas mortales, 4-5 → 3, 6+ → D3+3 (1 no hace nada).
 - Forward Assault Warsuit: al inicio de la batalla se elige (opcional según ficha; aquí se elige siempre una marca) una unidad enemiga; los ataques de la unidad contra la marca repiten tiradas de herir de 1; si la marca muere se elige otra.
-- Test abil_bc cubre ambas. Aproximación: la ficha dice «you can select» y se elige siempre una marca (sin opción de no elegir).
+- Test abil_bc cubre ambas. CORREGIDO (Lote MM): la elección de la marca de Forward Assault Warsuit es opcional (popup; test abil_bc2); la marca de reemplazo es obligatoria, como dice el texto.
 
 ## Lote BD — For the Khan! y Divinator-class Auspexes
 - For the Khan! (Kor'sarro Khan): ataques a distancia con [Assault] y de melé con [Lance] (la ficha no lleva punto tras la primera viñeta, por eso no se instalaba).
@@ -450,13 +450,13 @@ Estado por sección (OK = comprobado contra motor; FIX = corregido; GAP = pendie
 - Test abil_cd; suite limpia.
 
 ## Lote CE (habilidades 'timing')
-- Living Lightning (Plasmancer): al inicio de la fase de disparo, enemigo a ≤18" y visible (Lone Operative solo a ≤12" salvo unidad adjunta), 4D6, heridas mortales por 4+. Visibilidad aproximada con visibleToAnyFriendly (no específica del modelo).
+- Living Lightning (Plasmancer): al inicio de la fase de disparo, enemigo a ≤18" y visible (Lone Operative solo a ≤12" salvo unidad adjunta), 4D6, heridas mortales por 4+. CORREGIDO (Lote MM): la distancia y la visibilidad se miden desde el propio modelo (`modelSees`), no desde cualquier unidad amiga; test abil_ce2.
 - Geomantic Hunters (Cthonian Earthshakers): hasta 2 veces por batalla, repetir tirada de herir con breacher ordnance durante la fase (popup).
 - Pendiente: Damaged Armour (AP+1 en Critical Wound de NECRONS contra unidad marcada) requiere una operación de AP condicionada a crítico que el motor aún no tiene.
 - Test abil_ce; suite limpia.
 
 ## Lote CF (habilidades 'timing')
-- Tox-cycler (Inquisitor Kroyle): tras disparar, si se impactó con el Jindarii tox-cycler, +2 Fuerza y +2 Daño (tope 6) hasta fin de batalla, solo para ese arma de los modelos de la fuente. Limitación: hitWeps se registra por unidad, no por modelo, así que «this model scored a hit» se aproxima por nombre de arma.
+- Tox-cycler (Inquisitor Kroyle): tras disparar, si se impactó con el Jindarii tox-cycler, +2 Fuerza y +2 Daño (tope 6) hasta fin de batalla, solo para ese arma de los modelos de la fuente. CORREGIDO (Lote MM): `flags.hitModelWeps` registra los impactos por modelo y arma (attack.js); Tox-cycler solo se activa si ese modelo impactó con el arma; test abil_cf.
 - Test abil_cf; suite limpia.
 
 ## Lote CG (habilidades 'timing')
@@ -1591,12 +1591,12 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 
 ## Lote LL
 - Automatizadas: Pulse Barrage (flag `snapMinHit` 5 en Overwatch, reutiliza el mecanismo existente), Scintillating Tempo (flag `noOverwatch` hasta fin de turno; `strat.js` ya filtra objetivos), Machine Superiority (elegibilidad de disparo tras Fall Back + `atk.ignoreMods`).
-- Aproximación declarada en Machine Superiority: se ignoran modificadores a BS/WS, impacto y herida; no se modelan los modificadores a otras características ni a otras tiradas/tests (salvo salvaciones, excluidas por regla). Revisar cuando exista un op genérico.
+- Machine Superiority: CORREGIDO (Lote MM, sin aproximación). `flags.ignoreAllMods` + `unit.cstat`: se descartan los modificadores que perjudican a M, T, Ld y OC (valor de la hoja de datos, `base0`), a S, AP, D, A, BS/WS, impactar y herir, a avance/carga y a los tests de Battle-shock; los beneficiosos se conservan y las salvaciones quedan excluidas. Test lote_machsup.
 - Pendientes (necesitan op nuevo): Symphony Of Suffering (Battle-shock a enemigos visibles a 9", −1 si HAEMONCULUS COVENS), Litany Of The Electromancer (D6 por unidad enemiga a 6", +1 si ELECTRO-PRIEST, 5+ → D3 MW), Soulsight/Prime Target (un único relanzamiento por tipo, «one hit roll/one wound roll/one damage roll»).
 
 ## Lote LM
 - Ops nuevos en `effects.js`: `enemyBS` (Symphony Of Suffering: test de Battle-shock a cada unidad enemiga a ≤9" y visible para la unidad; −1 si es HAEMONCULUS COVENS) y `enemyD6MW` (Litany Of The Electromancer: D6 por unidad enemiga a ≤6" de modelos CULT MECHANICUS; 5+ → D3 heridas mortales). Test: `lote_enemy_ops.test.js` (parseo + Symphony en partida real).
-- Aproximación declarada: el «+1 si ese modelo es ELECTRO-PRIEST» se aplica por palabra clave de la unidad, no por modelo concreto (no hay palabras clave por modelo en el motor); el D3 de MW de Litany no tiene test de ejecución, solo de parseo.
+- CORREGIDO (Lote MM): Litany Of The Electromancer usa las palabras clave de la ficha de cada modelo (en unidades adjuntas, la del componente) y el +1 solo cuenta si el modelo CULT MECHANICUS a ≤6" de esa unidad es ELECTRO-PRIEST. También se corrige un fallo: el bonus buscaba «ELECTRO-PRIEST» y la palabra clave es «ELECTRO-PRIESTS», por lo que nunca se aplicaba. Test de ejecución en lote_enemy_ops.
 - Pendiente: relanzamiento único (Soulsight / Prime Target: «one hit roll / one wound roll / one damage roll»).
 
 ## Lote LN
@@ -1605,7 +1605,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Pendiente: Glut Of Souls, Blind Screen, Shield Of Honour.
 
 ## Lote LO
-- Automatizada: Glut Of Souls (Soulforged Warpack) con op nuevo `unit.killHeal`: hook `modelDestroyed` que usa `m.killedByAtk.attackerUnit`; por cada modelo enemigo destruido por un ataque de la unidad, con el contrato invocado, D6 y con 5+ recupera 1 herida (máx. 6 por efecto). Aproximación: la herida se recupera al vaciarse la cola de destruidos de ese ataque (`flushDestroyed`), no estrictamente «tras resolver todos los ataques de la unidad».
+- Automatizada: Glut Of Souls (Soulforged Warpack) con op nuevo `unit.killHeal`: hook `modelDestroyed` que usa `m.killedByAtk.attackerUnit`; por cada modelo enemigo destruido por un ataque de la unidad, con el contrato invocado, D6 y con 5+ recupera 1 herida (máx. 6 por efecto). CORREGIDO (Lote MM, sin aproximación): las tiradas se hacen al destruir cada modelo y las heridas se recuperan al terminar todos los ataques de la unidad (`unitAttacksDone` / `afterFight`); test lote_glut.
 - Parcial: Blind Screen (Orbital Assault Force) parsea (Stealth + Benefit of Cover), pero el motor solo aplica el efecto a la unidad ADEPTUS ASTARTES objetivo de los disparos; el 2.º objetivo (SMOKE VEHICLE / DROP POD a ≤9") no se elige todavía (el selector de segundo objetivo de `strat_catalog.js` solo contempla TRANSPORT). Pendiente: ampliar ese selector (también beneficia a Incense Exhausts).
 - No automatizada: Shield Of Honour (Custodes) — requiere conocer, por modelo enemigo, si todos sus ataques apuntan a la unidad protegida al seleccionar objetivos; no hay aún un registro de selección de objetivos por modelo en el ataque cuerpo a cuerpo.
 
@@ -1723,7 +1723,7 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 ## Lote MH — estratagemas de detection range
 - Close-Range Detection, Skyborne Surveillance (enemigos visibles a ≤6" de tu unidad: +3"), Eyes Of The Cult (+6" a enemigos en el área de terreno de tu unidad), Data-Link Augury (enemigo a ≤24": +6" hasta que tu unidad dispare; se retira en `afterShooting`), Coursing Thralls (enemigo visible a ≤12": +6", «hunted»): se aplican como efectos `unit.detection` hasta el final de la fase.
 - Kaleidoscopic Tempest: −3" de detection range solo si la unidad está entera en tu Flow of Magic (op `unit.detection` con `needFlow`).
-- Aproximación declarada: «while a visible enemy unit is within 6"» se evalúa al usar el estratagema (no dinámicamente); duración = hasta el final de la fase (el texto no la acota).
+- Close-Range Detection: CORREGIDO (Lote MK, sin aproximación). Efecto condicional `condDet` evaluado dinámicamente por `terrain.visible`: +3" solo mientras la unidad enemiga sea visible y esté a ≤6" de tu unidad, hasta el final de la fase. Skyborne Surveillance no lleva «while» y se resuelve sobre las unidades visibles a ≤6" en ese momento, según el texto.
 - Tras este lote quedan ~270 estratagemas con alguna frase sin parsear (cola larga de mecánicas únicas; varias se resuelven por ramas propias en strat_catalog.apply).
 
 ## Lote MI — Space Marines (cola larga, primera tanda)
@@ -1736,7 +1736,7 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 ## Lote MJ — Space Marines (2ª tanda) y eliminación de aproximaciones
 - Grim Retribution (disparo de reacción solo contra el atacante, unidad con bajas causadas por él), Power Of The Machine Spirit (snap shooting o, a la mitad de efectivos o menos, disparo normal a elegir).
 - Strength In Unity (−1 impactar si el atacante está enganchado con RAVENWING; −1 herir con S>T si lo está con DEATHWING; se evalúa al atacar), Final Retribution (fightOnDeath 4+, +1 si hay CHAPLAIN a ≤12"; `fodMod.fn`), Onslaught Of Fire (tras disparar, una unidad enemiga con bajas hace Battle-shock) y Pinning Fire (tras disparar, un CHARACTER/MONSTER/VEHICLE alcanzado queda −2" M y −2 a la carga hasta tu próximo Disparo).
-- Por orden del usuario («no quiero aproximaciones»): corregidas Might Of The Machine Spirit y A Deadly Prize (ver Lote MI). Siguen declaradas y se irán eliminando: detection range «mientras» evaluado al usar el estratagema (Lote MH); marcador Cult Ambush exento entre 8" y 9" (Lote MG); A Long Leash no afecta a auras con código propio (Lote MD); Strength In Unity evalúa el Engagement Range al atacar.
+- Por orden del usuario («no quiero aproximaciones»): corregidas Might Of The Machine Spirit y A Deadly Prize (ver Lote MI). Las demás se eliminaron en los Lotes MK, ML y MM.
 
 ## Lote MK — eliminación de aproximaciones (2ª tanda) y FIX de parseo con corchetes
 - Close-Range Detection (dinámico), Cult Ambush (sin exención), A Long Leash (auras con código propio) y Strength In Unity (la condición de Engagement Range se evalúa al usar el estratagema; antes se evaluaba al atacar): ver las líneas CORREGIDO de los lotes MD, MG y MH.
@@ -1745,3 +1745,8 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 ## Lote ML — Divine Imperative y Dominion sin aproximaciones
 - Divine Imperative: orden literal del texto (tirada → objetivos → +1 y repetición si la unidad elegida es objetivo). Test lote_lv con carga real.
 - Dominion: +3" a todas las Aura del modelo (hook `game.auraBonus`). Test lote_dread.
+
+## Lote MM — últimas aproximaciones antiguas eliminadas
+- `meleeTargeted` (Bladeguard), Forward Assault Warsuit opcional, Living Lightning con visibilidad por modelo, Tox-cycler por modelo, Machine Superiority completo (`ignoreAllMods`, `unit.cstat`), Litany Of The Electromancer por modelo (+ fix del bonus que nunca se aplicaba).
+- Glut Of Souls: curación tras resolver todos los ataques de la unidad.
+- Ya no queda ninguna aproximación declarada en este AUDIT.

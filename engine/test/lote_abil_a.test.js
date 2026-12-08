@@ -347,6 +347,8 @@ const bg=R.makeUnit(db,'BLADEGUARD VETERAN SQUAD',{owner:0}),en=R.makeUnit(db,'I
 const g=new Game({units:[bg,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});const msgs=[];g.notify=async(t)=>{msgs.push(t)};let pick=1;g.ask=async(k,p,pl,d)=>{if(k==='chooseAbilityOption')return pl.options[pick];return d();};
 [bg,en].forEach((u,j)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=10+j*1.2;m.y=10+i*0.5;m.onBattlefield=true;});});UA.install(g);g.phase='fight';g.active=0;
 await g.trigger('unitSelectedToFight',bg,0);const e=(g.activeEffects||[]).filter(x=>x.stratagem==='Bladeguard');assert(e.length===1&&e[0].ops[0].k==='def.mod','abil_au -1 contra ella');
+g.activeEffects.length=0;bg.flags._bgPhase=null;await g.trigger('unitSelectedToFight',en,1);assert(!(g.activeEffects||[]).some(x=>x.stratagem==='Bladeguard'),'abil_au: no al seleccionar a la enemiga, solo al elegirla como objetivo');
+await g.trigger('meleeTargeted',en,bg,1);assert((g.activeEffects||[]).filter(x=>x.stratagem==='Bladeguard').length===1,'abil_au: al ser objetivo de la unidad enemiga');
 console.log('abil_au ok');})().catch(e=>{console.error(e);process.exit(1)});
 // abil_av: Bust 'Em (Wartrakks) — unidad busted: ataques de SPEED FREEKS amigos con [Lethal Hits]
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
@@ -645,7 +647,7 @@ console.log('abil_cd ok');})().catch(e=>{console.error(e);process.exit(1)});
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
 const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
 const p=R.makeUnit(db,find('PLASMANCER','Living Lightning'),{owner:0}),e=R.makeUnit(db,find('CTHONIAN EARTHSHAKERS','Geomantic Hunters'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
-const g=new Game({units:[p,e,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();[p,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*4;m.y=10;m.onBattlefield=true;});});g.visibleToAnyFriendly=()=>true;UA.install(g);
+const g=new Game({units:[p,e,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();[p,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*4;m.y=i===1?30:10;m.onBattlefield=true;});});g.visibleToAnyFriendly=()=>true;UA.install(g);
 for(const ab of ['Living Lightning','Geomantic Hunters'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_ce no instalada '+ab);
 g.active=0;
 for(let k=0;k<3;k++){await g.trigger('unitSelectedToShoot',e,0);}
@@ -658,7 +660,8 @@ const d=list.filter(x=>x.name==='INQUISITOR KROYLE').find(x=>(x.rules.abilities|
 const g=new Game({units:[u],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};u.location='battlefield';u.models.forEach(m=>{m.x=10;m.y=10;m.onBattlefield=true;});UA.install(g);
 if(!g.unitAbilReport.installed.some(x=>x[1].startsWith('Tox-cycler')))throw new Error('abil_cf no instalada');
 g.active=0;u.flags.hitWeps=new Map();await g.trigger('afterShooting',u);if((g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin impacto no debe activarse');
-u.flags.hitWeps=new Map([[{},new Set(['Jindarii tox-cycler'])]]);await g.trigger('afterShooting',u);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin efecto');
+u.flags.hitModelWeps=new Map([[{},new Set(['Jindarii tox-cycler'])]]);await g.trigger('afterShooting',u);if((g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf otro modelo no cuenta');
+u.flags.hitModelWeps=new Map([[u.models[0],new Set(['Jindarii tox-cycler'])]]);await g.trigger('afterShooting',u);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Tox-cycler'))throw new Error('abil_cf sin efecto');
 console.log('abil_cf ok');})().catch(e=>{console.error(e);process.exit(1)});
 // abil_cg: Makari Hoist Dat Banner, On My Signal Fire
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
@@ -2002,3 +2005,18 @@ g.phase='shooting'; await g.trigger('unitSelectedToShoot',tv,0); const n=names()
 await g.trigger('endOfPhase','shooting',0); if(names().some(x=>/cosmic|arrow/i.test(x))) throw new Error('abil_he no se retiran');
 const dk=mk(0,'DRAGON KNIGHTS',10,10); const g2=new Game({units:[dk],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[],notify:async()=>{}}); UA.install(g2); if(dk.flags.fightReach!==3) throw new Error('abil_he sin fightReach '+dk.flags.fightReach);
 console.log('abil_he ok'); }catch(e){console.log('Error:',e.message);process.exitCode=1;} })();
+// abil_bc2: Forward Assault Warsuit — la marca es opcional («you can select»)
+(async()=>{const assert=require('assert'),R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();
+const iv=R.makeUnit(db,'INVICTOR TACTICAL WARSUIT',{owner:0}),en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1});
+const g=new Game({units:[iv,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?false:d();
+iv.location=en.location='battlefield';iv.models.forEach((m,i)=>{m.x=30;m.y=30+i;m.onBattlefield=true;});en.models.forEach((m,i)=>{m.x=11;m.y=10+i*0.5;m.onBattlefield=true;});UA.install(g);
+await g.trigger('startOfBattle');const ee=(g.activeEffects||[]).find(x=>x.stratagem==='Forward Assault Warsuit');assert(ee&&!ee.ops[0].cond.fn(g,iv,iv.models[0],en),'sin marca si el jugador decide no elegirla');
+console.log('abil_bc2 ok');})().catch(e=>{console.error(e);process.exit(1)});
+// abil_ce2: Living Lightning — visibilidad desde el propio modelo (un amigo que sí lo ve no basta)
+(async()=>{const assert=require('assert'),R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);
+const find=(n,ab)=>list.filter(x=>x.name===n).find(x=>(x.rules.abilities||[]).some(a=>a.name===ab));
+const p=R.makeUnit(db,find('PLASMANCER','Living Lightning'),{owner:0}),e=R.makeUnit(db,find('CTHONIAN EARTHSHAKERS','Geomantic Hunters'),{owner:0}),t=R.makeUnit(db,list.find(x=>x.name==='LAND RAIDER'),{owner:1});
+const g=new Game({units:[p,e,t],scenario:{areas:[{id:'w',name:'W',polys:[[[13,2],[15,2],[15,18],[13,18]]],features:[{id:'f',category:'dense',poly:[[13,2],[15,2],[15,18],[13,18]]}]}],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});g.notify=async()=>{};g.ask=async(k,pp,pl,d)=>k==='useUnitAbility'?true:d();
+[p,e,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach((m,j)=>{m.x=i===0?10:i===1?20:18;m.y=i===1?10+j*2:10;m.onBattlefield=true;});});UA.install(g);
+g.active=0;const w0=t.models.reduce((s,m)=>s+m.wounds,0);for(let k=0;k<6;k++)await g.trigger('startOfShooting',0);assert.strictEqual(t.models.reduce((s,m)=>s+m.wounds,0),w0,'terreno denso entre el Plasmancer y el objetivo: no puede elegirlo aunque otro amigo lo vea');
+console.log('abil_ce2 ok');})().catch(e=>{console.error(e);process.exit(1)});

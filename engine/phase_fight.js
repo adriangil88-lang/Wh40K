@@ -184,6 +184,7 @@ P.fight = async function (u, p, opts = {}) {
     if (norm.length) { const w = await this.ask('selectMeleeWeapon', p, { model: m, options: norm }, () => norm[0]); chosen.push(norm.includes(w) ? w : norm[0]); } // 24.11
     for (const w of chosen) sel.push({ model: m, weapon: w });
   }
+  const meleeTargeted = new Set();   // unidades enemigas que esta unidad ya ha elegido como objetivo en esta activación
   for (const s of sel) {
     const engagedEnemies = this.enemies(p).filter(e => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some(o => G.within(s.model, o, (u.flags.crushAll === this.turn + ':' + this.phase || u.flags.crushAll === true) && U.alive(u).some(um => U.alive(e).some(eo => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, 'AIRCRAFT') || s.model.keywords.includes('FLY')) && (!U.unitHas(u, 'AIRCRAFT') || U.unitHas(e, 'FLY') || U.alive(e).some(x => x.keywords.includes('FLY'))));
     { const tn = engagedEnemies.filter(e => e.flags && e.flags.taunt);                       // efecto: debe elegir a la unidad provocadora / solo si no hay otros objetivos elegibles
@@ -197,6 +198,7 @@ P.fight = async function (u, p, opts = {}) {
     let tg = (picks || []).filter(x => engagedEnemies.includes(x.unit));
     if (A0 !== null && tg.length > A0) tg = tg.slice(0, A0);                           // no más objetivos que su A
     if (!tg.length) continue;
+    for (const x of tg) if (!meleeTargeted.has(x.unit)) { meleeTargeted.add(x.unit); await this.trigger('meleeTargeted', u, x.unit, p); }   // «when an enemy unit targets this unit» (antes de resolver esos ataques)
     // 04.03 dividir ataques: al menos 1 por unidad; si hay uno solo, n = null (se tira normal)
     if (tg.length > 1) { const total = this.dice.expr(s.weapon.A); let left = total; tg = tg.map((t, i) => { const n = i === tg.length - 1 ? left : Math.max(1, Math.min(left - (tg.length - 1 - i), t.n || 1)); left -= n; return { unit: t.unit, n }; }); }
     entries.push({ model: s.model, weapon: s.weapon, targets: tg }); tg.forEach(t => { used.add(t.unit); startCount.set(t.unit, U.alive(t.unit).length); });

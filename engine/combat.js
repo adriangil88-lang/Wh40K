@@ -53,7 +53,7 @@ P.oneProfilePerWeapon = async function (p, m, sel) {
 // ---- Recolección de dados y resolución (04.03) -----
 // entries: [{model, weapon, targets:[{unit, attacks?}], kindCtx}]
 P.resolveEntries = async function (u, entries, o) {
-  const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map();
+  const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map(); u.flags.hitModelWeps = new Map();
   const byTarget = new Map();
   for (const e of entries) for (const t of e.targets) { if (!byTarget.has(t.unit)) byTarget.set(t.unit, []); byTarget.get(t.unit).push({ ...e, tgt: t }); }
   const targets = [...byTarget.keys()]; const pending = new Set(targets); this.noteTargeted(u, targets);

@@ -15,5 +15,12 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   const mwBefore = U.alive(near).length;
   const eks = E.parseEffect('Roll one D6 for each enemy unit within 6" of one or more [CULT MECHANICUS] models in your unit, adding 1 to the result if that model is an [ELECTRO-PRIEST]. On a 5+, that enemy unit suffers D3 [mortal wounds].');
   ok(eks.ops[0].k === 'enemyD6MW' && !eks.unparsed.length, 'parseo enemyD6MW');
+  // ejecución de Litany: +1 solo si el modelo cercano es ELECTRO-PRIEST
+  const ex = o => ({ stratagem: 'Litany Of The Electromancer', player: 0, target: o, round: 1, turn: 1, phase: 'shooting', ops: eks.ops.map(x => ({ ...x })), duration: 'phase', undo: [] });
+  const ep = mk(0, 'CORPUSCARII ELECTRO-PRIESTS', 10, 10), dom = mk(0, 'TECH-PRIEST DOMINUS', 10, 30), t1 = mk(1, 'INTERCESSOR SQUAD', 16, 10), t2 = mk(1, 'INTERCESSOR SQUAD', 16, 30);
+  const g2 = new Game({ units: [ep, dom, t1, t2], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [] }); const msgs = []; g2.notify = async m => { msgs.push(m); }; g2.ask = async (k, p, pl, f) => f(); g2.dice.d6 = () => 4;
+  const w1 = U.alive(t1).reduce((n, m) => n + m.wounds, 0), w2 = U.alive(t2).reduce((n, m) => n + m.wounds, 0);
+  await E.applyAsync(g2, ex(ep)); ok(U.alive(t1).reduce((n, m) => n + m.wounds, 0) < w1, 'con ELECTRO-PRIEST: 4+1=5 → heridas mortales');
+  await E.applyAsync(g2, ex(dom)); ok(U.alive(t2).reduce((n, m) => n + m.wounds, 0) === w2, 'sin ELECTRO-PRIEST: 4 → sin efecto');
   console.log('lote_enemy_ops OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
