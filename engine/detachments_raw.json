@@ -17957,5 +17957,14 @@
   "errata": null,
   "enh_raw": "",
   "enhancements": []
+ },
+ {
+  "file": "New Recruit 11e (BSData) – Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Company of Hunters",
+  "rule": "Masters of Manoeuvre\n\nFriendly ADEPTUS ASTARTES units have:\n• This unit’s ranged attacks have [ASSAULT].\n• When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot.\nFriendly ADEPTUS ASTARTES MOUNTED units have:\n• This unit’s ranged attacks have [ASSAULT].\n• When this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge.\n• When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot and eligible to declare a charge.\nOUTRIDER SQUAD units from your army gain the BATTLELINE keyword.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": []
  }
 ]

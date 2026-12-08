@@ -1897,3 +1897,6 @@ Ya presentes (Wahapedia, antes): Assault Brethren, Encarmine Speartip, Inner Cir
 
 ## Lote NR — Liberator Assault Group (The Red Thirst) + test de comportamiento de Godhammer
 The Red Thirst: unidad ADEPTUS ASTARTES seleccionada para luchar tras cargar → +2 Fuerza y +1 Ataques en melé hasta el final de la fase (anunciado). test/godhammer.test.js ahora ejecuta ambas reglas (Godhammer: efecto +1 Hit y test de battle-shock solo si desembarcó; Red Thirst solo si cargó). Fuente: New Recruit 11e (sin contrastar). Faltan enhancements.
+
+## Lote NS — Company of Hunters (Masters of Manoeuvre)
+Instalada (COMBINE): ASTARTES con ASSAULT a distancia y elegibilidad de disparo tras fall back; MOUNTED además puede declarar carga tras advance/fall back; OUTRIDER SQUAD gana BATTLELINE. Test de comportamiento en test/godhammer.test.js (rama no MOUNTED); falta cubrir la rama MOUNTED con una unidad real. Fuente New Recruit 11e (sin contrastar). Faltan enhancements.

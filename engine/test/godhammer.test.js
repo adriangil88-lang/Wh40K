@@ -15,5 +15,10 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     await g.trigger('unitSelectedToFight', a, 0); assert(!notes.some(m => /Red Thirst/.test(m)), 'sin carga no se activa');
     g.tf(a).charged = true; await g.trigger('unitSelectedToFight', a, 0);
     assert(notes.some(m => /Red Thirst/.test(m)), 'tras cargar se anuncia'); assert((g.activeEffects || []).some(x => x.stratagem === 'The Red Thirst' && x.target === a && x.ops.some(o => o.k === 'wep.A' && o.n === 1) && x.ops.some(o => o.k === 'atk.mod' && o.n === 2))); }
-  console.log('godhammer+redthirst OK');
+  { // Company of Hunters: ASSAULT + elig tras fall back; BATTLELINE a Outrider Squad
+    const { g, a } = mk('Company of Hunters'); await g.trigger('startOfBattle');
+    const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Masters of Manoeuvre' && x.target === a);
+    assert(ef.some(x => x.ops.some(o => o.k === 'atk.abil' && o.abil === 'ASSAULT')) && ef.some(x => x.ops.some(o => o.k === 'unit.elig' && o.do === 'shoot' && o.after === 'fellback')), 'ASSAULT + disparar tras fall back');
+    assert(!ef.some(x => x.ops.some(o => o.k === 'unit.elig' && o.do === 'declare a charge')), 'no MOUNTED: sin carga tras fall back'); }
+  console.log('godhammer+redthirst+hunters OK');
 })().catch(e => { console.error(e); process.exit(1); });

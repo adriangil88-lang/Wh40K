@@ -46657,6 +46657,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Company of Hunters",
+          rule: "Masters of Manoeuvre\n\nFriendly ADEPTUS ASTARTES units have:\n\u2022 This unit\u2019s ranged attacks have [ASSAULT].\n\u2022 When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot.\nFriendly ADEPTUS ASTARTES MOUNTED units have:\n\u2022 This unit\u2019s ranged attacks have [ASSAULT].\n\u2022 When this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge.\n\u2022 When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot and eligible to declare a charge.\nOUTRIDER SQUAD units from your army gain the BATTLELINE keyword.",
+          errata: null,
+          enh_raw: "",
+          enhancements: []
         }
       ];
     }
@@ -49102,6 +49111,20 @@ Change first paragraph to:
             if (u.owner !== p || !kwHas(u, "ADEPTUS ASTARTES") || !g.tf(u).charged || !U.alive(u).length) return;
             await g.notify(`The Red Thirst: ${u.name} carg\xF3 este turno; hasta el final de la fase sus armas cuerpo a cuerpo tienen +2 Fuerza y +1 Ataques.`, p);
             mkEff(g, p, "The Red Thirst", u, [{ k: "atk.mod", scope: "melee", stat: "s", n: 2 }, { k: "wep.A", scope: "melee", n: 1 }]);
+          });
+        }
+      };
+      COMBINE[norm("Company of Hunters")] = {
+        covers: /masters of manoeuvre|outrider squad/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) {
+              const mounted = kwHas(u, "MOUNTED");
+              const ops = [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "unit.elig", do: "shoot", after: "fellback" }];
+              if (mounted) ops.push({ k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" });
+              mkEff(g, p, "Masters of Manoeuvre", u, ops, "battle");
+              if (/OUTRIDER SQUAD/i.test(u.name || "") || kwHas(u, "OUTRIDER SQUAD")) mkEff(g, p, "Masters of Manoeuvre", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
+            }
           });
         }
       };

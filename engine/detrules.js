@@ -1105,6 +1105,15 @@ COMBINE[norm('Liberator Assault Group')] = ({ covers: /the red thirst|made a cha
       await g.notify(`The Red Thirst: ${u.name} cargó este turno; hasta el final de la fase sus armas cuerpo a cuerpo tienen +2 Fuerza y +1 Ataques.`, p);
       mkEff(g, p, 'The Red Thirst', u, [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 2 }, { k: 'wep.A', scope: 'melee', n: 1 }]); });
   } });
+COMBINE[norm('Company of Hunters')] = ({ covers: /masters of manoeuvre|outrider squad/i,
+  install(game, p) {   // Masters of Manoeuvre (Codex SM, New Recruit 11e)
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) {
+      const mounted = kwHas(u, 'MOUNTED');
+      const ops = [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.elig', do: 'shoot', after: 'fellback' }];
+      if (mounted) ops.push({ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' });
+      mkEff(g, p, 'Masters of Manoeuvre', u, ops, 'battle');
+      if (/OUTRIDER SQUAD/i.test(u.name || '') || kwHas(u, 'OUTRIDER SQUAD')) mkEff(g, p, 'Masters of Manoeuvre', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle'); } });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC
