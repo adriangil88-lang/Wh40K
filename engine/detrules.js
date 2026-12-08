@@ -1207,6 +1207,20 @@ COMBINE[norm('Orbital Assault Force')] = ({ covers: /rapid-drop deployment|deep 
         { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, att) => !!gg.tf(att).setUp } },
         { k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { fn: (gg, att) => !!gg.tf(att).setUp && (gg.tf(att).disembarkedKw || []).includes('DROP POD') } }], 'battle'); });
   } });
+COMBINE[norm('Vindication Task Force')] = ({ covers: /purge and sanctify|ancient unit from your army|righteous zeal move|black templars units, but it cannot include/i,
+  install(game, p) {   // Purge and Sanctify (Wahapedia 10ed = New Recruit 10e)
+    game.on('startOfBattle', async g => {
+      for (const u of g.units.filter(x => x.owner === p)) {
+        if (kwHas(u, 'ANCIENT')) mkEff(g, p, 'Purge and Sanctify', u, [{ k: 'def.mod', stat: 'to wound', n: -1, fn: (gg, att, atk, tg) => tg === u && gg.inObjectiveRange(tg) && atk.S > (gg.targetToughness ? gg.targetToughness(tg) : 0) }], 'battle');
+        if (kwHas(u, 'CRUSADER SQUAD')) mkEff(g, p, 'Purge and Sanctify', u, [{ k: 'unit.flag', flag: 'surgeObjective', val: true }], 'battle'); } });   // surgeMove (phase_misc.js) pregunta si termina lo más cerca posible del objetivo más cercano
+  } });
+COMBINE[norm('Lion\u2019s Blade Task Force')] = ({ covers: /in the lion.s claws|desperate escape test|ravenwing units from your army|deathwing unit from your army declares a charge|dark angels units, but it cannot include/i,
+  install(game, p) {   // In The Lion's Claws (Wahapedia 10ed = New Recruit 10e)
+    game.on('startOfBattle', async g => {
+      for (const u of g.units.filter(x => x.owner === p)) {
+        if (kwHas(u, 'RAVENWING')) { u.flags.forceDesperateOnEnemies = true; u.flags.forceDesperateExcl = ['MONSTER', 'VEHICLE']; u.flags.hazardMinusShocked = true; }
+        if (kwHas(u, 'DEATHWING')) u.flags.chargeTgtMod = (gg, cu, targets) => targets.some(t => g.units.some(r => r.owner === p && r.location === 'battlefield' && U.alive(r).length && kwHas(r, 'RAVENWING') && gg.engagedWith(r).includes(t))) ? 2 : 0; } });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC
@@ -1878,6 +1892,11 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
       if (!big && await g.ask('useUnitAbility', u.owner, { unit: u, ability: 'Medusan Roar', text: 'Una vez por batalla: en vez de 1 modelo, se destruyen D3 modelos de esa unidad' }, () => false)) { big = true; n = g.dice.expr('D3'); }
       for (let i = 0; i < n && U.alive(t).length; i++) { const opts = U.alive(t); const c = await g.ask('selectModelToDestroy', t.owner, { unit: t, options: opts, reason: 'Medusan Roar' }, () => opts[0]); const m = opts.includes(c) ? c : opts[0]; m.wounds = 0; A2e.destroyModel(g.ctx(), m, false); }
       await g.notify(`Medusan Roar: ${n} modelo(s) de ${t.name} destruido(s) por fallar la prueba de battle-shock cerca del portador.`, u.owner); await g.flushDestroyed(); }); return { ops: [] }; });
+  add(/^imperialis of the eternal crusade$/i, 'VINDICATION TASK FORCE', (g, u) => { u.flags.chargeAura = 2; return { ops: [] }; });   // -2 a la tirada de carga (no acumulativo), phase_fight.js
+  add(/^consecrating aura$/i, 'VINDICATION TASK FORCE', () => ({ ops: [{ k: 'unit.inv', x: 5 }] }));
+  add(/^calibanite armaments$/i, 'LIONS BLADE TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, onlyModel: bm }] }));
+  add(/^lord of the hunt$/i, 'LIONS BLADE TASK FORCE', () => ({ ops: [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }, { k: 'unit.flag', flag: 'rrDesperate' }] }));
+  add(/^stalwart champion$/i, 'LIONS BLADE TASK FORCE', () => ({ ops: [{ k: 'unit.stat', stat: 'OC', n: 1 }] }));
   add(/^indomitable champion$/i, 'EMPERORS SHIELD', (g, u, en, bm) => { let spent = false, pend = null;
     g.on('modelDestroyed', async (gg, m) => { if (m === bm && !spent) { spent = true; pend = { x: m.x, y: m.y }; } });
     g.on('endOfPhase', async () => { if (!pend) return; const at = pend; pend = null; const r = g.dice.d6(); await g.notify(`Indomitable Champion: ${u.name} tira D6 = ${r}.`, u.owner);

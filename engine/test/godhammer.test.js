@@ -62,5 +62,13 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     await g.trigger('declareFormations'); assert(notes.some(x => /Rapid-drop Deployment: .* tiene Deep Strike/.test(x)), 'Deep Strike concedido'); await g.trigger('startOfBattle');
     const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Rapid-drop Deployment' && x.target === a); const rw = ef.flatMap(x => x.ops).find(o => o.what === 'wound'), rh = ef.flatMap(x => x.ops).find(o => o.what === 'hit');
     assert(!rw.cond.fn(g, a), 'sin setUp: no repite'); g.tf(a).setUp = true; assert(rw.cond.fn(g, a) && !rh.cond.fn(g, a), 'puesta en el campo: wound 1; sin Drop Pod no Hit'); g.tf(a).disembarkedKw = ['DROP POD']; assert(rh.cond.fn(g, a), 'Drop Pod: también Hit 1'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation+orbital OK');
+  { const { g, a, e } = mk('Vindication Task Force'); a.keywords = [...(a.keywords || []), 'ANCIENT', 'CRUSADER SQUAD']; g.scenario.objectives = [{ id: 'o1', x: 10, y: 10, controller: 0, role: 'central' }]; a.models.forEach(m => { m.x = 10; m.y = 10; }); const TT = require('../terrain');
+    g.inObjectiveRange = u => (g.scenario.objectives || []).some(o => U.alive(u).some(m => TT.inRange(m, o, g.scenario))); await g.trigger('startOfBattle');
+    const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Purge and Sanctify' && x.target === a); const dm = ef.flatMap(x => x.ops).find(o => o.k === 'def.mod');
+    assert(dm && dm.fn(g, null, { S: 12 }, a), 'ANCIENT en objetivo y S>T: -1 a herir'); assert(!dm.fn(g, null, { S: 1 }, a), 'S<=T: no'); a.models.forEach(m => { m.x = 50; m.y = 40; }); assert(!dm.fn(g, null, { S: 12 }, a), 'fuera de rango de objetivo: no');
+    assert(ef.flatMap(x => x.ops).some(o => o.k === 'unit.flag' && o.flag === 'surgeObjective'), 'CRUSADER SQUAD: Righteous Zeal hacia el objetivo'); }
+  { const { g, a, e } = mk("Lion\u2019s Blade Task Force"); a.keywords = [...(a.keywords || []), 'RAVENWING']; const dw = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 0, count: 5 }); dw.location = 'battlefield'; dw.keywords = [...(dw.keywords || []), 'DEATHWING']; g.units.push(dw); await g.trigger('startOfBattle');
+    assert(a.flags.forceDesperateOnEnemies && a.flags.hazardMinusShocked && a.flags.forceDesperateExcl.includes('VEHICLE'), 'RAVENWING fuerza Desperate Escape');
+    g.engagedWith = u => u === a ? [e] : []; assert.strictEqual(dw.flags.chargeTgtMod(g, dw, [e]), 2, '+2 a la carga si el objetivo está enganchado con RAVENWING'); assert.strictEqual(dw.flags.chargeTgtMod(g, dw, []), 0); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation+orbital+vindication+lionsblade OK');
 })().catch(e => { console.error(e); process.exit(1); });

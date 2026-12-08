@@ -1924,3 +1924,9 @@ Texto literal de Wahapedia (versión 10ed; el 11e no está accesible). Melé de 
 
 ## Lote OA — Orbital Assault Force (Rapid-drop Deployment)
 Texto literal de Wahapedia (10ed) = New Recruit 10e; 11e sin contrastar. Al declarar formaciones el jugador elige 2/3/4 (Incursion/Strike Force/Onslaught) unidades ADEPTUS ASTARTES no TITANIC con Deep Strike (popup, repetible/cancelable); atacantes ASTARTES puestos en el campo este turno repiten herida de 1 y, si desembarcaron de DROP POD, también Hit de 1. Test cubre concesión de Deep Strike y condiciones. Enhancements Laurels of Thunder, Veteran of the Vanguard, Orbital Uplink Reliquary, Dedicated Gunship: sin instalar (último truncado/ sin texto).
+
+## Lote OB — Vindication Task Force y Lion's Blade Task Force (local, sin push)
+- Vindication TF (Purge and Sanctify): ANCIENT en rango de objetivo y S>T → −1 a herir; CRUSADER SQUAD usa el flag `surgeObjective` (Righteous Zeal termina lo más cerca del objetivo más cercano). Enhancements: Imperialis of the Eternal Crusade (−2 carga, no acumulativo, `chargeAura`), Consecrating Aura (5+ invulnerable). Orb of the Emperor's Aegis sin texto completo. Texto: Wahapedia 10ed = New Recruit 10e; 11e no contrastado.
+- Lion's Blade TF (In The Lion's Claws): RAVENWING fuerza Desperate Escape (flags de No Escape, −1 si battle-shocked); DEATHWING +2 a la carga si algún objetivo está enganchado con RAVENWING (nuevo hook `u.flags.chargeTgtMod` en phase_fight.js). Limitación: el alcance de carga se calcula antes de aplicar el +2. Enhancements: Calibanite Armaments, Lord of the Hunt, Stalwart Champion; Fulgus Magna sin texto completo.
+- Ya existían: Hammer of Avernii y Emperor's Shield (Faction Pack). Siguen sin regla: Companions of Vehemence, Headhunter TF, Anvil Siege Force, Vanguard Spearhead, The Lost Brethren, The Angelic Host (revisar existencia/texto).
+- Tests: godhammer.test.js (+Vindication, +Lion's Blade), lote_vind_lion_enh.test.js. Suite fails=0.

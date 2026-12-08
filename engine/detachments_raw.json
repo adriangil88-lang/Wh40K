@@ -18038,5 +18038,60 @@
   "errata": null,
   "enh_raw": "Laurels of Thunder 15 pts\nADEPTUS ASTARTES model only. You can re-roll Charge rolls made for the bearer’s unit in a turn in which it was set up on the battlefield.\nVeteran of the Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have the Scouts 6\" ability.\nOrbital Uplink Reliquary 25 pts… (texto truncado)",
   "enhancements": []
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Vindication Task Force",
+  "rule": "Purge and Sanctify\n\nEach time an attack targets an ANCIENT unit from your army, if that unit is within range of one or more objective markers and the Strength characteristic of that attack is greater than the Toughness characteristic of that unit, subtract 1 from the Wound roll.\nEach time a CRUSADER SQUAD unit from your army makes a Righteous Zeal move, that unit can end that move as close as possible to the closest objective marker instead of as close as possible to the closest enemy unit.\nRESTRICTIONS\nYour army can include BLACK TEMPLARS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+  "errata": null,
+  "enh_raw": "Imperialis of the Eternal Crusade 15 pts\nANCIENT model only. Each time an enemy unit selects the bearer’s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).\nConsecrating Aura 25 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have a 5+ invulnerable save.\nOrb of the Emperor’s Aegis 10 pts\n(texto truncado en la fuente)",
+  "enhancements": [
+   {
+    "name": "Imperialis of the Eternal Crusade",
+    "pts": 15,
+    "restriction": "Ancient model only.",
+    "text": "Each time an enemy unit selects the bearer’s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).",
+    "upgrade": false
+   },
+   {
+    "name": "Consecrating Aura",
+    "pts": 25,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "Models in the bearer’s unit have a 5+ invulnerable save.",
+    "upgrade": false
+   }
+  ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Lion’s Blade Task Force",
+  "rule": "In The Lion’s Claws\n\nEach time an enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of one or more RAVENWING units from your army Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests.\nEach time a DEATHWING unit from your army declares a charge, if one or more targets of that charge are within Engagement Range of one or more RAVENWING units from your army, add 2 to the Charge roll.\nRESTRICTIONS\nYour army can include DARK ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+  "errata": null,
+  "enh_raw": "Calibanite Armaments 15 pts\nADEPTUS ASTARTES model only. Add 1 to the Damage characteristic of the bearer’s melee weapons.\nLord of the Hunt 15 pts\nRAVENWING model only. The bearer’s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer’s unit.\nStalwart Champion 25 pts\nCAPTAIN, CHAPLAIN or LIEUTENANT model only. While the bearer’s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer’s unit.\nFulgus Magna 20 pts\n(texto truncado en la fuente)",
+  "enhancements": [
+   {
+    "name": "Calibanite Armaments",
+    "pts": 15,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "Add 1 to the Damage characteristic of the bearer’s melee weapons.",
+    "upgrade": false
+   },
+   {
+    "name": "Lord of the Hunt",
+    "pts": 15,
+    "restriction": "Ravenwing model only.",
+    "text": "The bearer’s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer’s unit.",
+    "upgrade": false
+   },
+   {
+    "name": "Stalwart Champion",
+    "pts": 25,
+    "restriction": "Captain, Chaplain or Lieutenant model only.",
+    "text": "While the bearer’s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer’s unit.",
+    "upgrade": false
+   }
+  ]
  }
 ]

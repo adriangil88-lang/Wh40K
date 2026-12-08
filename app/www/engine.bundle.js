@@ -46747,6 +46747,61 @@ Change first paragraph to:
           errata: null,
           enh_raw: 'Laurels of Thunder 15 pts\nADEPTUS ASTARTES model only. You can re-roll Charge rolls made for the bearer\u2019s unit in a turn in which it was set up on the battlefield.\nVeteran of the Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have the Scouts 6" ability.\nOrbital Uplink Reliquary 25 pts\u2026 (texto truncado)',
           enhancements: []
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Vindication Task Force",
+          rule: "Purge and Sanctify\n\nEach time an attack targets an ANCIENT unit from your army, if that unit is within range of one or more objective markers and the Strength characteristic of that attack is greater than the Toughness characteristic of that unit, subtract 1 from the Wound roll.\nEach time a CRUSADER SQUAD unit from your army makes a Righteous Zeal move, that unit can end that move as close as possible to the closest objective marker instead of as close as possible to the closest enemy unit.\nRESTRICTIONS\nYour army can include BLACK TEMPLARS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: "Imperialis of the Eternal Crusade 15 pts\nANCIENT model only. Each time an enemy unit selects the bearer\u2019s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).\nConsecrating Aura 25 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have a 5+ invulnerable save.\nOrb of the Emperor\u2019s Aegis 10 pts\n(texto truncado en la fuente)",
+          enhancements: [
+            {
+              name: "Imperialis of the Eternal Crusade",
+              pts: 15,
+              restriction: "Ancient model only.",
+              text: "Each time an enemy unit selects the bearer\u2019s unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).",
+              upgrade: false
+            },
+            {
+              name: "Consecrating Aura",
+              pts: 25,
+              restriction: "Adeptus Astartes model only.",
+              text: "Models in the bearer\u2019s unit have a 5+ invulnerable save.",
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Lion\u2019s Blade Task Force",
+          rule: "In The Lion\u2019s Claws\n\nEach time an enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of one or more RAVENWING units from your army Falls Back, all models in that enemy unit must take a Desperate Escape test. When doing so, if that enemy unit is Battle-shocked, subtract 1 from each of those tests.\nEach time a DEATHWING unit from your army declares a charge, if one or more targets of that charge are within Engagement Range of one or more RAVENWING units from your army, add 2 to the Charge roll.\nRESTRICTIONS\nYour army can include DARK ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: "Calibanite Armaments 15 pts\nADEPTUS ASTARTES model only. Add 1 to the Damage characteristic of the bearer\u2019s melee weapons.\nLord of the Hunt 15 pts\nRAVENWING model only. The bearer\u2019s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer\u2019s unit.\nStalwart Champion 25 pts\nCAPTAIN, CHAPLAIN or LIEUTENANT model only. While the bearer\u2019s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer\u2019s unit.\nFulgus Magna 20 pts\n(texto truncado en la fuente)",
+          enhancements: [
+            {
+              name: "Calibanite Armaments",
+              pts: 15,
+              restriction: "Adeptus Astartes model only.",
+              text: "Add 1 to the Damage characteristic of the bearer\u2019s melee weapons.",
+              upgrade: false
+            },
+            {
+              name: "Lord of the Hunt",
+              pts: 15,
+              restriction: "Ravenwing model only.",
+              text: "The bearer\u2019s unit is eligible to shoot and declare a charge in a turn in which it Fell Back and you can re-roll Desperate Escape tests taken for models in the bearer\u2019s unit.",
+              upgrade: false
+            },
+            {
+              name: "Stalwart Champion",
+              pts: 25,
+              restriction: "Captain, Chaplain or Lieutenant model only.",
+              text: "While the bearer\u2019s unit is not Battle-shocked, add 1 to the Objective Control characteristic of models in the bearer\u2019s unit.",
+              upgrade: false
+            }
+          ]
         }
       ];
     }
@@ -49410,6 +49465,32 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Vindication Task Force")] = {
+        covers: /purge and sanctify|ancient unit from your army|righteous zeal move|black templars units, but it cannot include/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p)) {
+              if (kwHas(u, "ANCIENT")) mkEff(g, p, "Purge and Sanctify", u, [{ k: "def.mod", stat: "to wound", n: -1, fn: (gg, att, atk, tg) => tg === u && gg.inObjectiveRange(tg) && atk.S > (gg.targetToughness ? gg.targetToughness(tg) : 0) }], "battle");
+              if (kwHas(u, "CRUSADER SQUAD")) mkEff(g, p, "Purge and Sanctify", u, [{ k: "unit.flag", flag: "surgeObjective", val: true }], "battle");
+            }
+          });
+        }
+      };
+      COMBINE[norm("Lion\u2019s Blade Task Force")] = {
+        covers: /in the lion.s claws|desperate escape test|ravenwing units from your army|deathwing unit from your army declares a charge|dark angels units, but it cannot include/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p)) {
+              if (kwHas(u, "RAVENWING")) {
+                u.flags.forceDesperateOnEnemies = true;
+                u.flags.forceDesperateExcl = ["MONSTER", "VEHICLE"];
+                u.flags.hazardMinusShocked = true;
+              }
+              if (kwHas(u, "DEATHWING")) u.flags.chargeTgtMod = (gg, cu, targets) => targets.some((t) => g.units.some((r) => r.owner === p && r.location === "battlefield" && U.alive(r).length && kwHas(r, "RAVENWING") && gg.engagedWith(r).includes(t))) ? 2 : 0;
+            }
+          });
+        }
+      };
       COMBINE[norm("Lords of Dread")] = {
         covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
         install(game, p) {
@@ -51280,6 +51361,14 @@ Change first paragraph to:
           });
           return { ops: [] };
         });
+        add(/^imperialis of the eternal crusade$/i, "VINDICATION TASK FORCE", (g, u) => {
+          u.flags.chargeAura = 2;
+          return { ops: [] };
+        });
+        add(/^consecrating aura$/i, "VINDICATION TASK FORCE", () => ({ ops: [{ k: "unit.inv", x: 5 }] }));
+        add(/^calibanite armaments$/i, "LIONS BLADE TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "d", n: 1, onlyModel: bm }] }));
+        add(/^lord of the hunt$/i, "LIONS BLADE TASK FORCE", () => ({ ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }, { k: "unit.flag", flag: "rrDesperate" }] }));
+        add(/^stalwart champion$/i, "LIONS BLADE TASK FORCE", () => ({ ops: [{ k: "unit.stat", stat: "OC", n: 1 }] }));
         add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
           let spent = false, pend = null;
           g.on("modelDestroyed", async (gg, m) => {
@@ -55896,6 +55985,28 @@ Change first paragraph to:
             max = calcMax(roll);
             await this.notify(`Repelling Sphere: \u2212${rs} a la tirada de carga de ${u.name} (${max}").`, p);
             u.flags.chargeMod += rs;
+          }
+        }
+        {
+          const ca = targets.map((t) => t.flags && t.flags.chargeAura || 0).reduce((x, y) => Math.max(x, y), 0);
+          if (ca) {
+            const extra = Math.max(0, ca + Math.min(0, u.flags.chargeMod || 0));
+            if (extra) {
+              u.flags.chargeMod = (u.flags.chargeMod || 0) - extra;
+              max = calcMax(roll);
+              await this.notify(`Imperialis of the Eternal Crusade: \u2212${extra} a la tirada de carga de ${u.name} (${max}").`, p);
+              u.flags.chargeMod += extra;
+            }
+          }
+        }
+        {
+          const tm = u.flags.chargeTgtMod;
+          const n = tm ? tm(this, u, targets) : 0;
+          if (n) {
+            u.flags.chargeMod = (u.flags.chargeMod || 0) + n;
+            max = calcMax(roll);
+            await this.notify(`${u.name}: ${n > 0 ? "+" : ""}${n} a la tirada de carga por los objetivos elegidos (${max}").`, p);
+            u.flags.chargeMod -= n;
           }
         }
         await this.trigger("chargeTargetsSelected", u, targets, p);

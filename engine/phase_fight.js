@@ -73,6 +73,10 @@ P.resolveCharge = async function (u, p, o = {}) {
       u.flags.chargeMod -= 1; } }
   { const rs = targets.map(t => t.flags && t.flags.repellingSphere && t.flags.repellingSphere.turn === this.turn ? t.flags.repellingSphere.fn(t) : 0).reduce((x, y) => Math.max(x, y), 0);   // Repelling Sphere
     if (rs) { u.flags.chargeMod = (u.flags.chargeMod || 0) - rs; max = calcMax(roll); await this.notify(`Repelling Sphere: −${rs} a la tirada de carga de ${u.name} (${max}").`, p); u.flags.chargeMod += rs; } }
+  { const ca = targets.map(t => (t.flags && t.flags.chargeAura) || 0).reduce((x, y) => Math.max(x, y), 0);   // Imperialis of the Eternal Crusade: -2, no acumulativo con otros modificadores negativos
+    if (ca) { const extra = Math.max(0, ca + Math.min(0, u.flags.chargeMod || 0)); if (extra) { u.flags.chargeMod = (u.flags.chargeMod || 0) - extra; max = calcMax(roll); await this.notify(`Imperialis of the Eternal Crusade: −${extra} a la tirada de carga de ${u.name} (${max}").`, p); u.flags.chargeMod += extra; } } }
+  { const tm = u.flags.chargeTgtMod; const n = tm ? tm(this, u, targets) : 0;   // modificador a la tirada de carga que depende de los objetivos elegidos (Lion's Blade: In The Lion's Claws)
+    if (n) { u.flags.chargeMod = (u.flags.chargeMod || 0) + n; max = calcMax(roll); await this.notify(`${u.name}: ${n > 0 ? '+' : ''}${n} a la tirada de carga por los objetivos elegidos (${max}").`, p); u.flags.chargeMod -= n; } }
   await this.trigger('chargeTargetsSelected', u, targets, p);   // tras seleccionar objetivos y antes del Charge move (Emergency Combat Embarkation)
   if (this._chargeReselect) {   // Combat Embarkation: «esa unidad enemiga puede entonces seleccionar nuevos objetivos de carga para ese movimiento de carga»
     this._chargeReselect = false;
