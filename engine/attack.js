@@ -114,6 +114,7 @@ function loseWounds(ctx, m, n, byAttack, mortal = false, d1 = false, psy = false
   if (fnp) { lost = 0; for (let i = 0; i < n; i++) if (ctx.dice.d6() < fnp) lost++; }
   if (lost && m.unit.flags && m.unit.flags.woundRedirect) { const ru = m.unit.flags.woundRedirect; if (ru !== m.unit && ru.location === 'battlefield' && U.alive(ru).length) { const n2 = lost; lost = 0; mortalWounds(ctx, ru, n2); } }   // Thieves Of Pain
   m.wounds -= lost;
+  if (mortal && lost && ctx.game && ctx.game.turn != null) { const g0 = ctx.game, u0 = m.unit, src = ctx.mwSrc || (byAttack && ctx.lastAtk && ctx.lastAtk.attackerUnit) || g0._actor || null; ((u0.flags ||= {}).mwLog ||= []).push({ k: g0.turn + ':' + g0.phase, n: lost, src }); }   // registro de heridas mortales sufridas (Hexwrought Reprisal)
   const gm = ctx.game; if (gm && gm.retalLog && lost) for (const R of gm.units) { if (!R.flags || !R.flags.retaliate || !R.flags.retaliate.length || R.owner === m.unit.owner || R.location !== 'battlefield') continue; if (gm.engagedWith(R).includes(m.unit)) gm.retalLog.push({ R, wounds: lost, destroyed: m.wounds <= 0 }); }
   if (m.wounds <= 0) destroyModel(ctx, m, byAttack); return lost;
 }

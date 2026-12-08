@@ -113,6 +113,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   if (this.offerStratagemWindow) await this.offerStratagemWindow('movement.ingressSelected', p, { unit: u });   // «when a friendly unit is selected to make an ingress move» (Relic Teleportarium)
   if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || (this.phase === 'movement' && this.active === p)) && opts.awayDist == null && deep && await this.ask('useUnitAbility', p, { unit: u, ability: 'Meteoric Descent', text: 'Descenso meteórico: colocarse a más de 6" (horizontal) de todas las unidades enemigas, pero no podrá declarar carga este turno' }, () => false)) { opts = { ...opts, awayDist: 6, noCharge: true }; }   // Meteoric Descent
   if (u.flags.ingressAway6If8) { opts = { ...opts, awayDist: 6, noChargeIfWithin: 8 }; delete u.flags.ingressAway6If8; }   // Daring Riders (Windrider Host)
+  if (u.flags.ingressHallowed) { const hm = this.players[p].areaWhollyM; opts = { ...opts, awayDist: 6, whollyFn: hm ? (m => hm(m)) : (() => false) }; delete u.flags.ingressHallowed; }   // Hallowed Beacon
   if (u.flags.ingressAway6) { opts = { ...opts, awayDist: 6, noCharge: true }; delete u.flags.ingressAway6; }   // Materialisation Matrices (Hearthguard Covenant)
   const enemy = this.enemies(p), ow = id => G.hdist;
   const wholly = m => { const d = Math.min(m.x, m.y, B.w - m.x, B.h - m.y) - m.r; return deep || d + 2 * m.r <= 6 + 1e-9 && true; };
@@ -126,7 +127,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   };
   const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.kw || U.unitHas(u, b.kw)) && (!b.when || b.when()) && (b.models ? b.models() : U.alive(b.unit)).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
   const each0 = each; const each2 = m => banned(m) || each0(m);
-  const ok = await setUp(this, u, p, 'ingress', { wholly: (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
+  const ok = await setUp(this, u, p, 'ingress', { wholly: opts.whollyFn ? opts.whollyFn : (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
   if (!ok) return false;
   u.location = 'battlefield'; this.tf(u).setUp = true; this.tf(u).movedKind = 'ingress'; this.tf(u).ingressDone = true;
   this.tf(u).noOtherMoveUntilCharge = true; u.arrivedRound = this.round; if (opts.noCharge) this.tf(u).noCharge = true; if (opts.noChargeIfWithin && enemy.some(e => U.alive(e).some(o => U.alive(u).some(m => G.hdist(m, o) <= opts.noChargeIfWithin + 1e-9)))) this.tf(u).noCharge = true;                                    // AFTER MOVING

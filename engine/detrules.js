@@ -327,6 +327,7 @@ function areaRule(name, kws, auraKw) {
         return pur(g).some(u => U.alive(u).some(m => Math.hypot(m.x - x, m.y - y) <= m.r + 6 + 1e-9)); };
       const wholly = (g, u) => !!g.areaPred && U.alive(u).length > 0 && U.alive(u).every(m => { const pts = [[m.x, m.y]]; for (let a = 0; a < 8; a++) pts.push([m.x + m.r * Math.cos(a * Math.PI / 4), m.y + m.r * Math.sin(a * Math.PI / 4)]); return pts.every(([x, y]) => inRegion(g, x, y)); });
       game.players[p].areaWholly = u => wholly(game, u);
+      game.players[p].areaWhollyM = m => !!game.areaPred && [[m.x, m.y], ...Array.from({ length: 8 }, (_, a) => [m.x + m.r * Math.cos(a * Math.PI / 4), m.y + m.r * Math.sin(a * Math.PI / 4)])].every(([x, y]) => inRegion(game, x, y));
       game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p)) { const uk = U.unitKeywords(u); if (!kws.some(k => uk.has(k))) continue;
         mkEff(g, p, name, u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (gg, a) => (auraKw && U.unitKeywords(a).has(auraKw)) || wholly(gg, a) } }], 'battle'); } });
     },

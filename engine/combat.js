@@ -345,3 +345,4 @@ P.processRetaliation = async function (log) {
 };
 { const _shoot2 = P.shoot;
   P.shoot = async function (u, kind, opts = {}) { const prev = this.retalLog; this.retalLog = []; const r = await _shoot2.call(this, u, kind, opts); const log = this.retalLog; this.retalLog = prev; if (log.length) await this.processRetaliation(log); return r; }; }
+{ const _o = P.shoot; P.shoot = async function (...a) { const prev = this._actor, u = a[0]; if (u && u.models) this._actor = u; try { return await _o.apply(this, a); } finally { this._actor = prev; } }; }   // unidad que actúa (origen de heridas mortales)

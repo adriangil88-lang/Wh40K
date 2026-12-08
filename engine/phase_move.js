@@ -195,4 +195,6 @@ P._runMove = async function (u, p, type, spec, extra = {}) {
   }
   return false;
 };
+
+{ const _o = P.runMove; P.runMove = async function (...a) { const prev = this._actor, u = a[0]; if (u && u.models) this._actor = u; try { return await _o.apply(this, a); } finally { this._actor = prev; } }; }   // unidad que actúa (origen de heridas mortales)
 module.exports = {};

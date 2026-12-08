@@ -658,6 +658,10 @@ var WH40K = (() => {
           }
         }
         m.wounds -= lost;
+        if (mortal && lost && ctx.game && ctx.game.turn != null) {
+          const g0 = ctx.game, u0 = m.unit, src = ctx.mwSrc || byAttack && ctx.lastAtk && ctx.lastAtk.attackerUnit || g0._actor || null;
+          ((u0.flags ||= {}).mwLog ||= []).push({ k: g0.turn + ":" + g0.phase, n: lost, src });
+        }
         const gm = ctx.game;
         if (gm && gm.retalLog && lost) for (const R of gm.units) {
           if (!R.flags || !R.flags.retaliate || !R.flags.retaliate.length || R.owner === m.unit.owner || R.location !== "battlefield") continue;
@@ -267571,6 +267575,17 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^your unit can make a normal move of up to 6["”] or, if it has the \[?deep strike\]? ability, it can be placed into \[?strategic reserves\]?\.?$/i, () => [{ k: "sa.run" }]);
+      add(/^if every model in your unit has the \[?deep strike\]? ability, remove your unit from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => [{ k: "reserves.allDS" }]);
+      add(/^set up your unit wholly within your army['’]s \[?hallowed ground\]? and more than 6["”] horizontally away from all enemy units\.?$/i, () => [{ k: "unit.flag", flag: "ingressHallowed", val: true }]);
+      add(/^select one \[?battle-shocked\]? enemy unit hit by those attacks\.?$/i, () => [{ k: "spi.select" }]);
+      add(/^until the end of the phase, each time an enemy unit is set up or ends a \[?normal\]?, \[?advance\]? or \[?fall back move\]? within 6["”] of your unit, roll one d6, adding 2 to the result if your unit is wholly within your army['’]s \[?hallowed ground\]?: on a 4\+, that enemy unit suffers d3 \[?mortal wounds\]?\.?$/i, () => [{ k: "foc.arm" }]);
+      add(/^that enemy unit['’]s \[?melee attacks\]? have \[?hazardous\]?\.?$/i, () => [{ k: "av.arm" }]);
+      add(/^until the end of the phase, enemy units that are set up on the battlefield as \[?reinforcements\]? cannot be set up within 12["”] horizontally of your model\.?$/i, () => [{ k: "unit.noEnemySetup", dist: 12, charModels: true }]);
+      add(/^until the end of the phase, models in your unit that are wholly within your \[?hallowed ground\]? have a 4\+ invulnerable save\.?$/i, () => [{ k: "gk.inv" }]);
+      add(/^until the end of the phase, each time an enemy unit declares a charge and your unit is one of the targets of that charge, subtract 1 from the \[?charge roll\]?, or subtract 2 instead if your unit is wholly within your army['’]s \[?hallowed ground\]?\.?$/i, () => [{ k: "rs.arm" }]);
+      add(/^select one enemy unit which inflicted one or more mortal wounds on your unit this phase, then roll a number of dice equal to the number of mortal wounds your unit suffered this phase: for each 2\+, that enemy unit suffers one mortal wound \(to a maximum of 6 mortal wounds\)\.?$/i, () => [{ k: "hx.run" }]);
+      add(/^these mortal wounds are \[?psychic attacks\]?\.?$/i, () => []);
       add(/^until the end of the phase, when making ranged attacks with \[?blast\]? weapons, models in your unit can target enemy units within \[?engagement range\]? of your unit \(provided no other friendly units are also within \[?engagement range\]? of that enemy unit\)\.?$/i, () => [{ k: "unit.flag", flag: "blastEngaged" }]);
       add(/^in addition, until the end of the phase, your unit does not suffer the penalty to its \[?hit rolls\]? for being within \[?engagement range\]? of one or more enemy units, but each time a model in your unit makes an attack with a blast weapon that targets a unit within \[?engagement range\]? of your unit, on an unmodified \[?hit roll\]? of 1, your unit suffers 1 \[?mortal wound\]? after all of its attacks have been resolved\.?$/i, () => [{ k: "unit.flag", flag: "noEngHitPenalty" }, { k: "unit.flag", flag: "blastEngagedMW" }, { k: "pbb.hook" }]);
       add(/^until the end of the phase, each time one of your \[?armiger\]? models makes an attack that targets that enemy unit, improve the armour penetration characteristic of that attack by 1\.?$/i, () => [{ k: "ew.arm" }]);
@@ -269556,6 +269571,10 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "unit.noEnemySetup") {
             const ban = { owner: eff.player != null ? eff.player : u.owner, unit: u, dist: op.dist };
+            if (op.charModels) ban.models = () => {
+              const al = U.alive(u), cm = al.filter((m) => U.isChar(m));
+              return cm.length ? cm : al;
+            };
             (game.setupBans ||= []).push(ban);
             eff.undo.push(() => {
               game.setupBans = (game.setupBans || []).filter((b) => b !== ban);
@@ -271344,6 +271363,134 @@ ${rows.join("\n")}`, player);
               await game.notify(`${x.name} pasa a Reservas Estrat\xE9gicas.`, p);
             }
             if (!n) await game.notify(`${eff.stratagem}: ning\xFAn ARMIGER cumple las condiciones.`, p);
+            continue;
+          }
+          if (op.k === "sa.run") {
+            const ds = U.unitHas(u, "DEEP STRIKE");
+            let c = 0;
+            if (ds) {
+              const o = ['Movimiento normal de hasta 6"', "Reservas Estrat\xE9gicas"];
+              const r = await game.ask("chooseAbilityOption", p, { ability: eff.stratagem, options: o }, () => 0);
+              c = typeof r === "number" ? r : Math.max(0, o.indexOf(r));
+            }
+            if (c === 1) {
+              u.location = "reserves";
+              U.alive(u).forEach((m) => {
+                m.onBattlefield = false;
+              });
+              await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, p);
+            } else await applyAsync(game, { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "move", type: "normal", dist: "6" }], duration: eff.duration || "phase", undo: [] });
+            continue;
+          }
+          if (op.k === "reserves.allDS") {
+            if (!U.alive(u).every((m) => (m.keywords || []).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike)) {
+              await game.notify(`${eff.stratagem}: no todos los modelos de ${u.name} tienen Deep Strike; no pasa a Reservas.`, p);
+              continue;
+            }
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, p);
+            continue;
+          }
+          if (op.k === "spi.select") {
+            const hs = [...u.flags.hitUnits || []].filter((x) => x.owner !== p && U.alive(x).length && x.battleShocked);
+            if (!hs.length) {
+              await game.notify(`${eff.stratagem}: ninguna unidad enemiga en battle-shock fue impactada.`, p);
+              sel = null;
+              eff.selected = null;
+              eff.abort = true;
+              continue;
+            }
+            const c = hs.length > 1 ? await game.ask("selectEnemyUnit", p, { units: hs, reason: eff.stratagem }, () => hs[0]) : hs[0];
+            sel = hs.includes(c) ? c : hs[0];
+            eff.selected = sel;
+            continue;
+          }
+          if (op.k === "foc.arm") {
+            const rec = { unit: u, player: p, turn: game.turn, phase: game.phase };
+            (game._fires ||= []).push(rec);
+            eff.undo.push(() => {
+              game._fires = (game._fires || []).filter((r) => r !== rec);
+            });
+            if (!game._focHook) {
+              game._focHook = true;
+              const react = async (g, e) => {
+                for (const r of (g._fires || []).slice()) {
+                  if (r.turn !== g.turn || r.phase !== g.phase || e.owner === r.player || !U.alive(e).length || e.location !== "battlefield" || !U.alive(r.unit).length || r.unit.location !== "battlefield" || g.unitDist(e, r.unit) > 6 + 1e-9) continue;
+                  const hg = g.players[r.player].areaWholly && g.players[r.player].areaWholly(r.unit);
+                  const d = g.dice.d6(), tot = d + (hg ? 2 : 0);
+                  const ok = tot >= 4;
+                  await g.notify(`Fires Of Covenant: ${e.name} a \u22646" de ${r.unit.name}: D6 = ${d}${hg ? " +2 (Hallowed Ground)" : ""} = ${tot} \u2192 ${ok ? "sufre D3 heridas mortales" : "sin efecto"}.`, r.player);
+                  if (ok) {
+                    const n = g.dice.expr("D3");
+                    await g.notify(`${e.name} sufre ${n} herida(s) mortal(es).`, r.player);
+                    await require_attack().mortalWoundsA(g.ctx(), e, n);
+                    await g.flushDestroyed();
+                  }
+                }
+              };
+              game.on("unitSetUp", async (g, e) => react(g, e));
+              game.on("unitMoved", async (g, e, type) => {
+                if (["normal", "advance", "fallback"].includes(type)) await react(g, e);
+              });
+            }
+            continue;
+          }
+          if (op.k === "av.arm") {
+            const at = eff.ctx && eff.ctx.attacker;
+            if (!at) continue;
+            at.flags.hazardMelee = true;
+            eff.undo.push(() => {
+              delete at.flags.hazardMelee;
+            });
+            await game.notify(`${eff.stratagem}: los ataques cuerpo a cuerpo de ${at.name} tienen [HAZARDOUS] hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "gk.inv") {
+            const f0 = game.players[p].areaWhollyM;
+            const ms = f0 ? U.alive(u).filter((m) => f0(m)) : [];
+            await game.notify(`${eff.stratagem}: ${ms.length} modelo(s) de ${u.name} dentro de tu Hallowed Ground tienen invulnerable 4+.`, p);
+            for (const m of ms) {
+              const old = m.prof.InSv;
+              if (old == null || 4 < old) {
+                m.prof.InSv = 4;
+                eff.undo.push(() => {
+                  if (old == null) delete m.prof.InSv;
+                  else m.prof.InSv = old;
+                });
+              }
+            }
+            continue;
+          }
+          if (op.k === "rs.arm") {
+            const rec = { turn: game.turn, fn: (t) => {
+              const w = game.players[p].areaWholly && game.players[p].areaWholly(t);
+              return w ? 2 : 1;
+            } };
+            u.flags.repellingSphere = rec;
+            eff.undo.push(() => {
+              if (u.flags.repellingSphere === rec) delete u.flags.repellingSphere;
+            });
+            continue;
+          }
+          if (op.k === "hx.run") {
+            const tag = game.turn + ":" + game.phase, log = (u.flags.mwLog || []).filter((r) => r.k === tag), tot = log.reduce((x, r) => x + r.n, 0);
+            const srcs = [...new Set(log.map((r) => r.src).filter((s) => s && s.owner !== p && s.location === "battlefield" && U.alive(s).length))];
+            if (!srcs.length) {
+              await game.notify(`${eff.stratagem}: ninguna unidad enemiga viva infligi\xF3 heridas mortales a ${u.name} en esta fase.`, p);
+              continue;
+            }
+            const c = srcs.length > 1 ? await game.ask("selectEnemyUnit", p, { units: srcs, reason: eff.stratagem }, () => srcs[0]) : srcs[0];
+            const t = srcs.includes(c) ? c : srcs[0];
+            const rolls = game.dice.rollN(tot);
+            const k = Math.min(6, rolls.filter((r) => r >= 2).length);
+            await game.notify(`${eff.stratagem}: ${u.name} sufri\xF3 ${tot} herida(s) mortal(es) en esta fase; ${tot} dado(s): ${rolls.join(", ")} \u2192 ${k} herida(s) mortal(es) (Psychic Attacks) para ${t.name}.`, p);
+            if (k) {
+              await require_attack().mortalWoundsA(game.ctx(), t, k, true);
+              await game.flushDestroyed();
+            }
             continue;
           }
           if (op.k === "bastion.select") {
@@ -295493,6 +295640,7 @@ Change first paragraph to:
               return pts.every(([x, y]) => inRegion(g, x, y));
             });
             game.players[p].areaWholly = (u) => wholly(game, u);
+            game.players[p].areaWhollyM = (m) => !!game.areaPred && [[m.x, m.y], ...Array.from({ length: 8 }, (_, a) => [m.x + m.r * Math.cos(a * Math.PI / 4), m.y + m.r * Math.sin(a * Math.PI / 4)])].every(([x, y]) => inRegion(game, x, y));
             game.on("startOfBattle", async (g) => {
               for (const u of g.units.filter((x) => x.owner === p)) {
                 const uk = U.unitKeywords(u);
@@ -302311,6 +302459,18 @@ Change first paragraph to:
         }
         return false;
       };
+      {
+        const _o = P.runMove;
+        P.runMove = async function(...a) {
+          const prev = this._actor, u = a[0];
+          if (u && u.models) this._actor = u;
+          try {
+            return await _o.apply(this, a);
+          } finally {
+            this._actor = prev;
+          }
+        };
+      }
       module.exports = {};
     }
   });
@@ -302566,6 +302726,11 @@ Change first paragraph to:
           opts = { ...opts, awayDist: 6, noChargeIfWithin: 8 };
           delete u.flags.ingressAway6If8;
         }
+        if (u.flags.ingressHallowed) {
+          const hm = this.players[p].areaWhollyM;
+          opts = { ...opts, awayDist: 6, whollyFn: hm ? ((m) => hm(m)) : (() => false) };
+          delete u.flags.ingressHallowed;
+        }
         if (u.flags.ingressAway6) {
           opts = { ...opts, awayDist: 6, noCharge: true };
           delete u.flags.ingressAway6;
@@ -302599,7 +302764,7 @@ Change first paragraph to:
         };
         const each0 = each;
         const each2 = (m) => banned(m) || each0(m);
-        const ok = await setUp(this, u, p, "ingress", { wholly: opts.each || awayD != null ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
+        const ok = await setUp(this, u, p, "ingress", { wholly: opts.whollyFn ? opts.whollyFn : opts.each || awayD != null ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
         if (!ok) return false;
         u.location = "battlefield";
         this.tf(u).setUp = true;
@@ -303339,6 +303504,18 @@ Change first paragraph to:
           return r;
         };
       }
+      {
+        const _o = P.shoot;
+        P.shoot = async function(...a) {
+          const prev = this._actor, u = a[0];
+          if (u && u.models) this._actor = u;
+          try {
+            return await _o.apply(this, a);
+          } finally {
+            this._actor = prev;
+          }
+        };
+      }
     }
   });
 
@@ -303469,6 +303646,15 @@ Change first paragraph to:
               await this.notify(`Divine Imperative: ${u.name} repite la tirada de carga: ${roll.join("+")} = ${max}".`, p);
             }
             u.flags.chargeMod -= 1;
+          }
+        }
+        {
+          const rs = targets.map((t) => t.flags && t.flags.repellingSphere && t.flags.repellingSphere.turn === this.turn ? t.flags.repellingSphere.fn(t) : 0).reduce((x, y) => Math.max(x, y), 0);
+          if (rs) {
+            u.flags.chargeMod = (u.flags.chargeMod || 0) - rs;
+            max = calcMax(roll);
+            await this.notify(`Repelling Sphere: \u2212${rs} a la tirada de carga de ${u.name} (${max}").`, p);
+            u.flags.chargeMod += rs;
           }
         }
         await this.trigger("chargeTargetsSelected", u, targets, p);
@@ -303825,7 +304011,7 @@ Change first paragraph to:
             }
           }
         }
-        const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length).length;
+        const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length || u.flags.hazardMelee).length;
         await this.resolveEntries(u, entries, { kind: "fight" });
         if (hazardous) {
           const h = await A.hazardRollsA(this.ctx(), u, hazardous);
@@ -303981,6 +304167,30 @@ Change first paragraph to:
           this.retalLog = prev;
           if (log.length && this.processRetaliation) await this.processRetaliation(log);
           return r;
+        };
+      }
+      {
+        const _o = P.resolveCharge;
+        P.resolveCharge = async function(...a) {
+          const prev = this._actor, u = a[0];
+          if (u && u.models) this._actor = u;
+          try {
+            return await _o.apply(this, a);
+          } finally {
+            this._actor = prev;
+          }
+        };
+      }
+      {
+        const _o = P.fightUnit;
+        P.fightUnit = async function(...a) {
+          const prev = this._actor, u = a[0];
+          if (u && u.models) this._actor = u;
+          try {
+            return await _o.apply(this, a);
+          } finally {
+            this._actor = prev;
+          }
         };
       }
     }
@@ -308307,6 +308517,12 @@ Change first paragraph to:
                   return pool.filter((x) => U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC") && (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(x).some((m) => T4.inRange(m, o, game.scenario))));
                 }
                 if (NMo === "SQUIRES OFTHE HUNT") return pool.filter((x) => (U.unitKeywords(x).has("ARMIGER") || U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC")) && game.units.some((a) => a.owner === player && U.alive(a).length && U.unitKeywords(a).has("ARMIGER") && a.flags.bondsman));
+                if (NMo === "SHADOW OF ANARCH") return pool.filter((x) => ctx.mover && U.alive(x).length && game.unitDist(x, ctx.mover) <= 8 + 1e-9 && !game.engaged(x));
+                if (NMo === "HEXWROUGHT REPRISAL") {
+                  const tag = game.turn + ":" + game.phase;
+                  return pool.filter((x) => x.location === "battlefield" && (x.flags.mwLog || []).some((r) => r.k === tag) && (x.flags.mwLog || []).some((r) => r.k === tag && r.src && r.src.owner !== x.owner && r.src.location === "battlefield" && U.alive(r.src).length));
+                }
+                if (NMo === "HALLOWED BEACON") return pool.filter((x) => x.location === "reserves" && U.unitKeywords(x).has("GREY KNIGHTS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("TERMINATOR") && U.alive(x).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods.deepStrike) && game.canIngress(x));
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];

@@ -68,6 +68,8 @@ P.resolveCharge = async function (u, p, o = {}) {
       u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; max = calcMax(roll); await this.notify(`Divine Imperative: ${di.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p);
       if (!rerolled && await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => max < 7)) { roll = [this.dice.d6(), this.dice.d6()]; max = calcMax(roll); rerolled = true; await this.notify(`Divine Imperative: ${u.name} repite la tirada de carga: ${roll.join('+')} = ${max}".`, p); }
       u.flags.chargeMod -= 1; } }
+  { const rs = targets.map(t => t.flags && t.flags.repellingSphere && t.flags.repellingSphere.turn === this.turn ? t.flags.repellingSphere.fn(t) : 0).reduce((x, y) => Math.max(x, y), 0);   // Repelling Sphere
+    if (rs) { u.flags.chargeMod = (u.flags.chargeMod || 0) - rs; max = calcMax(roll); await this.notify(`Repelling Sphere: −${rs} a la tirada de carga de ${u.name} (${max}").`, p); u.flags.chargeMod += rs; } }
   await this.trigger('chargeTargetsSelected', u, targets, p);   // tras seleccionar objetivos y antes del Charge move (Emergency Combat Embarkation)
   if (this._chargeReselect) {   // Combat Embarkation: «esa unidad enemiga puede entonces seleccionar nuevos objetivos de carga para ese movimiento de carga»
     this._chargeReselect = false;
@@ -228,7 +230,7 @@ P.fight = async function (u, p, opts = {}) {
       for (const [m, es] of byModel) { if (!U.alive(P).some(o => G.within(m, o, 1, 5))) continue;
         if (es.every(e => e.targets.every(t => t.unit === P))) continue;
         es.forEach(e => { e.shieldPen = true; }); await this.notify(`Shield Of Honour: los ataques de ${m.name || 'un modelo'} de ${u.name} no apuntan todos a ${P.name} → −1 a impactar y −1 a herir.`, P.owner); } } }
-  const hazardous = entries.filter(e => W.has(e.weapon, 'HAZARDOUS').length).length;
+  const hazardous = entries.filter(e => W.has(e.weapon, 'HAZARDOUS').length || u.flags.hazardMelee).length;
   await this.resolveEntries(u, entries, { kind: 'fight' });
   if (hazardous) { const h = await A.hazardRollsA(this.ctx(), u, hazardous); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.fightOnDeath(u, p);
@@ -296,3 +298,5 @@ P.fightOnDeath = async function (attacker, p) {
 
 { const _fight = P.fight;
   P.fight = async function (u, p, opts = {}) { const prev = this.retalLog; this.retalLog = []; const r = await _fight.call(this, u, p, opts); const log = this.retalLog; this.retalLog = prev; if (log.length && this.processRetaliation) await this.processRetaliation(log); return r; }; }
+{ const _o = P.resolveCharge; P.resolveCharge = async function (...a) { const prev = this._actor, u = a[0]; if (u && u.models) this._actor = u; try { return await _o.apply(this, a); } finally { this._actor = prev; } }; }   // unidad que actúa (origen de heridas mortales)
+{ const _o = P.fightUnit; P.fightUnit = async function (...a) { const prev = this._actor, u = a[0]; if (u && u.models) this._actor = u; try { return await _o.apply(this, a); } finally { this._actor = prev; } }; }   // unidad que actúa (origen de heridas mortales)
