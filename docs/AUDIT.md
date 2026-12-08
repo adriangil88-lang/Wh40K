@@ -1245,3 +1245,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Medusa's Wrath (Armoured Wrath): al seleccionar para disparar/combatir una unidad ADEPTUS ASTARTES: a ≤6" de CANNOK VAR / IRON FATHER FEIRROS puede repetir un impacto, una herida y un daño (freeRr {hit,wound,dmg}); si no, elige UNO de los tres (selectAbilityMode). Se limpia en afterShooting/afterFight.
 - Pendiente (41 con alguna frase pendiente): Legacy of Grace (+1 advance/charge), Phobos Shadow Force, Fires of Purgation, Talons of the Norn Queen, Fulguris Task Force (ingress), Traitoris Lance, Interrogation Conclave (−1 Ld: confirmar sentido), Changehost of Deceit (auras).
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IQ
+- Legacy of Grace: BLOOD ANGELS INFANTRY CHARACTER (salvo COMMANDER DANTE) con +1 a tiradas de avance (advRollBonus) y de carga (unit.chargeMod).
+- Descargados los Faction Pack 11e de la web de Warhammer Community en /home/claude/fp (SM 1.2/1.3, DA 1.1, BA 1.2, SW 1.1, IA 1.1, T'au 1.0). La web muestra versiones más recientes (T'au 26/08, Imperial Agents / Votann / Space Marines 14/10): pendiente obtener esos enlaces.
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

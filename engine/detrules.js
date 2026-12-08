@@ -1175,6 +1175,9 @@ COMBINE[norm('Medusas Wrath')] = ({ covers: /^re-roll one (hit|wound|damage) rol
       u.flags.freeRr = { [k]: 1 }; await g.notify(`Armoured Wrath: ${u.name} puede repetir una tirada de ${opt === 'damage' ? 'daño' : opt === 'wound' ? 'herida' : 'impacto'}.`, p); };
     game.on('unitSelectedToShoot', set); game.on('unitSelectedToFight', set);
     for (const ev of ['afterShooting', 'afterFight']) game.on(ev, async (g, su) => { if (su.owner === p && su.flags.freeRr && (su.flags.freeRr.hit || su.flags.freeRr.wound || su.flags.freeRr.dmg)) su.flags.freeRr = null; }); } });
+COMBINE[norm('Legacy of Grace')] = ({ covers: /have \+1 to \[?advance rolls?\]? and \[?charge rolls?\]?|legacy of the angel \[/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'BLOOD ANGELS') && kwHas(x, 'INFANTRY') && kwHas(x, 'CHARACTER') && !/COMMANDER DANTE/i.test(x.name) && !kwHas(x, 'COMMANDER DANTE')))
+    mkEff(g, p, 'Legacy of the Angel', u, [{ k: 'unit.flag', flag: 'advRollBonus', val: 1 }, { k: 'unit.chargeMod', n: 1 }], 'battle'); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
