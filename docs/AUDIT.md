@@ -1993,3 +1993,8 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 ## Lote OM (local, sin push)
 - muster.validateBoardingPatrol: límites de unidades y tamaños de Boarding Patrol de Starfire Cadre y Kroot Raiding Party (texto Wahapedia 10ed).
 - Puntos de potenciadores Boarding: ni Wahapedia (fetch truncado) ni Goonhammer los publican en las fuentes accesibles; siguen en 0. Quill Marker (Goonhammer): objetivo de carga a 12" sin línea de visión si la unidad cargadora está a 6"; el motor no exige visibilidad, por lo que ya es efectivo de facto.
+
+## Verificación OM2 (local)
+- Puntos de potenciadores de Boarding Actions: Wahapedia 10ed (T'au) los muestra a 0 pts (p. ej. Target Optimisation Microdrones); el valor 0 del motor es el oficial, no un hueco.
+- Titanicus: Warhound 1100, Reaver 2200, Warbringer Nemesis 2600, Warlord 3500 (MFM + Wahapedia 11e); coinciden con units_db.json.
+- Claude in Chrome no estaba conectado; lectura por WebSearch/WebFetch.
