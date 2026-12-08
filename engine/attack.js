@@ -91,6 +91,7 @@ async function mortalWoundsA(ctx, unit, n, psy = false) {
     if (reps.length > 1) { const pick = await ctx.ask('selectMwModel', unit.owner, { unit, options: reps, wounds: n - i }, () => reps[0]); if (pick && pool.includes(pick)) m = pick; }
     loseWounds(ctx, m, 1, false, true, false, psy); done++;
   }
+  if (done && ctx.game && ctx.game.offerStratagemWindow && unit && unit.owner != null) await ctx.game.offerStratagemWindow('unit.mortalSuffered', unit.owner, { unit, active: ctx.game.active });   // Shield Of Faith
   return done;
 }
 // 06.03 tirada de peligro: 1-2 falla -> 1 mortal, o 3 si todos los modelos son MONSTER/VEHICLE

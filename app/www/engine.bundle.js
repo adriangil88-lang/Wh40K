@@ -569,6 +569,7 @@ var WH40K = (() => {
           loseWounds(ctx, m, 1, false, true, false, psy);
           done++;
         }
+        if (done && ctx.game && ctx.game.offerStratagemWindow && unit && unit.owner != null) await ctx.game.offerStratagemWindow("unit.mortalSuffered", unit.owner, { unit, active: ctx.game.active });
         return done;
       }
       function hazardRolls(ctx, unit, n, mod = 0, rr = false, pre = null) {
@@ -267474,6 +267475,30 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^\[restriction\]: you cannot select \[?saint celestine\]? as the target of this stratagem\.?$/i, () => []);
+      add(/^you cannot select the same \[?character\]? as the target of this stratagem more than once per battle\.?$/i, () => []);
+      add(/^until the end of the turn, your unit is blessed\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }, { k: "unit.flag", flag: "ignoreAllMods" }, { k: "unit.flag", flag: "ignoreNegMods" }]);
+      add(/^while a unit is blessed, it can ignore any or all modifiers to the following: .*excluding modifiers to \[?saving throws\]? ?\)\.?$/i, () => []);
+      add(/^if your unit has the \[?jump pack\]? keyword, until the end of the turn, while a friendly \[?adepta sororitas\]? unit is within 3["”] of your unit, that friendly unit is also blessed\.?$/i, () => [{ k: "blessed.aura", needKw: "JUMP PACK" }]);
+      add(/^if you targeted an \[?adepta sororitas jump pack\]? unit from your army with this stratagem, then until the end of the phase, while a friendly \[?adepta sororitas\]? unit is unit is within 3["”] of your unit, models in that unit have the \[?feel no pain 5\+\]? ability against mortal wounds\.?$/i, () => [{ k: "fnp.aura", needKw: "JUMP PACK" }]);
+      add(/^if you targeted an \[?adepta sororitas jump pack\]? unit from your army with this stratagem, then until the end of the phase, while a friendly \[?adepta sororitas infantry\]? unit is unit is within 3["”] of your unit, each time an attack targets that unit, subtract 1 from the \[?hit roll\]?\.?$/i, () => [{ k: "hit.aura", needKw: "JUMP PACK" }]);
+      add(/^when doing so, if your unit is \[?righteous\]?, it does not need to end that move closer to the closest enemy model, provided it ends that move as close as possible to the closest enemy unit\.?$/i, () => [{ k: "unit.looseCloser", moves: ["pilein", "consolidate"], strict: true, needState: "righteous" }]);
+      add(/^in addition, if your unit is \[?righteous\]?, you can select one other \[?celestian sacresants\]? unit from your army that is not \[?battle-shocked\]? and is within 6["”] of your unit\.?$/i, () => [{ k: "bastion.select", needState: "righteous" }]);
+      add(/^until the end of the phase, each time an attack targets that \[?celestian sacresants\]? unit, subtract 1 from the hit roll as well\.?$/i, () => [{ k: "bastion.apply" }]);
+      add(/^if one or more enemy models are \[?destroyed\]? as the result of attacks made by those weapons this phase, select one of those destroyed models; that destroyed model['’]s unit must take a \[?battle-shock test\]?\.?$/i, () => [{ k: "rb.watch" }]);
+      add(/^select one friendly battle-shocked adepta sororitas unit within 6["”] of your unit\.?$/i, () => [{ k: "canticles.select" }]);
+      add(/^select one unit \[?visible\]? to and within 9["”] of a friendly \[?adepta sororitas infantry fly\]? unit\.?$/i, () => [{ k: "he.select" }]);
+      add(/^you can discard 1-3 miracle dice\.?$/i, () => [{ k: "divine.int" }]);
+      add(/^at the end of the phase, set up that model on the battlefield, unengaged and as close as possible to where it was destroyed\.?$/i, () => []);
+      add(/^that model is not part of an attached unit and its unit has a starting strength of 1\.?$/i, () => []);
+      add(/^roll one d3, adding 1 to the result for each miracle dice you discarded\.?$/i, () => []);
+      add(/^that model has that number of wounds remaining \(up to its starting number of wounds\)\.?$/i, () => []);
+      add(/^until the end of the phase, each time an enemy model within \[?engagement range\]? of your unit selects its targets, it must select your unit as the target of its attacks\.?$/i, () => [{ k: "unit.taunt", mode: "must" }]);
+      add(/^your unit can shoot as if it were your shooting phase, but it must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target\.?$/i, () => [{ k: "shootNow", onlyAttacker: true }]);
+      add(/^until the end of the phase, each time a \[?penitent\]? model in your unit makes a melee attack, a successful unmodified hit roll of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", scope: "melee", what: "hit", n: 5 }]);
+      add(/^if your unit has the \[?penitent engines\]? keyword, do not make an advance roll for it; instead, until the end of the phase, add 6["”] to the move characteristic of models in your unit\.?$/i, () => [{ k: "unit.noAdvRoll", needKw: "PENITENT ENGINES" }, { k: "unit.moveBonus", n: 6, needKw: "PENITENT ENGINES" }]);
+      add(/^if your unit has the \[?penitent\]? keyword, it is eligible to shoot and declare a charge in a turn in which it fell back instead\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback", needKw: "PENITENT" }, { k: "unit.elig", do: "declare a charge", after: "fellback", needKw: "PENITENT" }]);
+      add(/^your unit can make a surge move of up to d6["”]{1,2}\.?$/i, () => [{ k: "move", type: "surge", dist: "D6" }]);
       add(/^when a \[?killer\]? model in your unit is \[?destroyed\]?, if your unit has not been \[?selected to fight\]? this phase, roll one d6: on a 1, that enemy unit suffers 1 \[?mortal wounds?\]?\.?\s*on a 2\+, do not remove that model from the battlefield\.?$/i, () => [{ k: "unit.lingerKiller" }]);
       add(/^when your unit has \[?fought\]?, or at the end of the phase \(whichever comes first\), that model is removed from the battlefield\.?$/i, () => []);
       add(/^in addition, it does not need to end that move closer to the closest enemy model, provided it ends it as close as possible to the closest enemy unit\.?$/i, () => [{ k: "unit.looseCloser", moves: ["pilein", "consolidate"], strict: true }]);
@@ -270267,6 +270292,159 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "blessed.aura") {
+            const src = u;
+            const within = (x) => U.alive(src).length && game.unitDist(src, x) <= 3 + 1e-9;
+            for (const x of game.units.filter((y) => y !== src && y.owner === p && U.unitKeywords(y).has("ADEPTA SORORITAS"))) {
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true, cond: { fn: (g2, att) => within(att) } }], duration: eff.duration || "turn", undo: [] };
+              (game.activeEffects ||= []).push(ef);
+              applyOps(game, ef);
+              for (const fl of ["ignoreAllMods", "ignoreNegMods"]) {
+                const old = Object.getOwnPropertyDescriptor(x.flags, fl);
+                Object.defineProperty(x.flags, fl, { configurable: true, enumerable: true, get: () => old && (old.get ? old.get() : old.value) || within(x), set: (v) => {
+                  if (old && !old.get) old.value = v;
+                } });
+                ef.undo.push(() => {
+                  if (old) Object.defineProperty(x.flags, fl, old);
+                  else delete x.flags[fl];
+                });
+              }
+            }
+            await game.notify(`${eff.stratagem}: las unidades ADEPTA SORORITAS a \u22643" de ${u.name} tambi\xE9n est\xE1n blessed mientras sigan a esa distancia.`, p);
+            continue;
+          }
+          if (op.k === "fnp.aura") {
+            const src = u;
+            const within = (x) => U.alive(src).length && game.unitDist(src, x) <= 3 + 1e-9;
+            for (const x of game.units.filter((y) => y !== src && y.owner === p && U.unitKeywords(y).has("ADEPTA SORORITAS"))) for (const m of x.models) {
+              const old = Object.getOwnPropertyDescriptor(m.mods, "fnpMortal");
+              const base = () => old ? old.get ? old.get() : old.value : void 0;
+              Object.defineProperty(m.mods, "fnpMortal", { configurable: true, enumerable: true, get: () => {
+                const b = base();
+                return within(x) ? b ? Math.min(b, 5) : 5 : b;
+              }, set: (v) => {
+                if (old && !old.get) old.value = v;
+              } });
+              eff.undo.push(() => {
+                if (old) Object.defineProperty(m.mods, "fnpMortal", old);
+                else delete m.mods.fnpMortal;
+              });
+            }
+            await game.notify(`${eff.stratagem}: las unidades ADEPTA SORORITAS a \u22643" de ${u.name} tienen Feel No Pain 5+ contra heridas mortales mientras sigan a esa distancia.`, p);
+            continue;
+          }
+          if (op.k === "hit.aura") {
+            const src = u;
+            const within = (x) => U.alive(src).length && game.unitDist(src, x) <= 3 + 1e-9;
+            for (const x of game.units.filter((y) => y !== src && y.owner === p && U.unitKeywords(y).has("ADEPTA SORORITAS") && U.unitKeywords(y).has("INFANTRY"))) {
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "def.mod", stat: "to hit", n: -1, cond: { fn: (g2, att, m2, tg) => within(tg) } }], duration: eff.duration || "phase", undo: [] };
+              (game.activeEffects ||= []).push(ef);
+              applyOps(game, ef);
+            }
+            await game.notify(`${eff.stratagem}: las unidades ADEPTA SORORITAS INFANTRY a \u22643" de ${u.name} restan 1 a los impactos que reciben mientras sigan a esa distancia.`, p);
+            continue;
+          }
+          if (op.k === "bastion.select") {
+            const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
+            eff.bastion = null;
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a \u22646".`, p);
+              continue;
+            }
+            const c = await game.ask("selectFriendlyUnit", p, { units: pool, reason: eff.stratagem }, () => pool[0]);
+            eff.bastion = pool.includes(c) ? c : pool[0];
+            continue;
+          }
+          if (op.k === "bastion.apply") {
+            const x = eff.bastion;
+            if (!x) continue;
+            const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "def.mod", stat: "to hit", n: -1 }], duration: eff.duration || "phase", undo: [] };
+            (game.activeEffects ||= []).push(ef);
+            applyOps(game, ef);
+            await game.notify(`${eff.stratagem}: ${x.name} tambi\xE9n resta 1 a los impactos que recibe hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "rb.watch") {
+            u.flags.rbWatch = { phase: game.turn + ":" + game.phase, ef: eff.stratagem };
+            eff.undo.push(() => {
+              delete u.flags.rbWatch;
+            });
+            if (!game._rbHook) {
+              game._rbHook = true;
+              game.on("unitAttacksDone", async (g, su) => {
+                const w = su.flags.rbWatch;
+                if (!w || w.phase !== g.turn + ":" + g.phase) return;
+                const dead = g.enemies(su.owner).flatMap((e) => e.models.filter((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === su && m.killedByAtk.melee && !m.rbDone && U.alive(e).length).map((m) => ({ m, e })));
+                if (!dead.length) return;
+                dead.forEach((d) => {
+                  d.m.rbDone = true;
+                });
+                const units = [...new Set(dead.map((d) => d.e))];
+                let tgt = units[0];
+                if (units.length > 1) {
+                  const c = await g.ask("selectEnemyUnit", su.owner, { units, reason: w.ef }, () => units[0]);
+                  tgt = units.includes(c) ? c : units[0];
+                }
+                const r = U.battleShockRoll(tgt, { twoD6: () => g.dice.twoD6() });
+                await g.notify(`${w.ef}: ${tgt.name} hace un test de battle-shock: ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, su.owner);
+                if (!r.success) {
+                  tgt.battleShocked = true;
+                  await g.trigger("battleShockFailed", tgt);
+                }
+              });
+            }
+            await game.notify(`${eff.stratagem}: si las armas cuerpo a cuerpo de ${u.name} destruyen modelos esta fase, una de esas unidades har\xE1 un test de battle-shock.`, p);
+            continue;
+          }
+          if (op.k === "canticles.select") {
+            const pool = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.battleShocked && U.unitKeywords(x).has("ADEPTA SORORITAS") && game.unitDist(u, x) <= 6 + 1e-9);
+            eff.canticle = null;
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: no hay ninguna unidad ADEPTA SORORITAS en battle-shock a \u22646".`, p);
+              eff.noUnshock = true;
+              continue;
+            }
+            const c = pool.length > 1 ? await game.ask("selectFriendlyUnit", p, { units: pool, reason: eff.stratagem }, () => pool[0]) : pool[0];
+            eff.canticle = pool.includes(c) ? c : pool[0];
+            continue;
+          }
+          if (op.k === "he.select") {
+            const G2 = require_geom();
+            const src = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("INFANTRY") && U.unitKeywords(x).has("FLY"));
+            const foes = game.enemies(p).filter((e) => e.location === "battlefield" && U.alive(e).length && src.some((x) => U.alive(x).some((m) => U.alive(e).some((o) => G2.hdist(m, o) <= 9 + 1e-9 && require_terrain().visible(m, o, game.env())))));
+            if (!foes.length) {
+              await game.notify(`${eff.stratagem}: no hay unidad enemiga visible y a \u22649" de una unidad ADEPTA SORORITAS INFANTRY FLY.`, p);
+              continue;
+            }
+            const c = await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]);
+            sel = foes.includes(c) ? c : foes[0];
+            eff.selected = sel;
+            continue;
+          }
+          if (op.k === "divine.int") {
+            const mdl = eff.ctx && eff.ctx.model;
+            const pl = game.players[p];
+            const pool = pl.miracle || [];
+            if (!mdl || !pool.length || /saint celestine/i.test(String(mdl.name || mdl.unit && mdl.unit.name || "")) || mdl.flags && mdl.flags.divineInt) {
+              await game.notify(`${eff.stratagem}: no se puede usar (sin dados de milagro, Saint Celestine o ya usada con ese personaje).`, p);
+              eff.undo.slice().reverse().forEach((f) => f());
+              eff.ended = true;
+              return;
+            }
+            let n = await game.ask("spendResource", p, { name: "Miracle dice", min: 1, max: Math.min(3, pool.length), stratagem: eff.stratagem }, () => 1);
+            n = Math.max(1, Math.min(+n || 1, Math.min(3, pool.length)));
+            for (let k = 0; k < n; k++) {
+              const idx = await game.ask("actOfFaith", p, { kind: "discard", unit: u, pool: pool.slice(), options: pool.map((v, i) => i), groupSize: 1 }, () => pool.indexOf(Math.min(...pool)));
+              const j = idx !== null && idx !== void 0 && pool[idx] !== void 0 ? idx : pool.indexOf(Math.min(...pool));
+              pool.splice(j, 1);
+            }
+            const d3 = game.dice.d3();
+            const w = d3 + n;
+            (mdl.flags ||= {}).divineInt = true;
+            await game.notify(`${eff.stratagem}: descartas ${n} dado(s) de milagro; D3 = ${d3} + ${n} \u2192 volver\xE1 con ${Math.min(w, mdl.prof.W)} herida(s) al final de la fase.`, p);
+            (game.endPhaseGains ||= []).push({ revive: mdl, unit: mdl.unit || u, player: p, name: eff.stratagem, wounds: w });
+            continue;
+          }
           if (op.k === "opb.extra") {
             const o = eff.ctx && eff.ctx.opb;
             if (o) {
@@ -270435,8 +270613,9 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "self.unshock") {
-            u.battleShocked = false;
-            await game.notify(`${u.name} ya no est\xE1 en battle-shock.`, p);
+            const tg0 = eff.canticle || u;
+            tg0.battleShocked = false;
+            await game.notify(`${tg0.name} ya no est\xE1 en battle-shock.`, p);
             continue;
           }
           if (op.k === "rollMWKw") {
@@ -306702,6 +306881,8 @@ Change first paragraph to:
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit ends a move within \d+" of one or more of your \[?cult ambush\]? markers/i.test(t)) return ["cultAmbush.enemyMoved"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
+        if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
@@ -306819,6 +307000,24 @@ Change first paragraph to:
             }
             {
               const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && ((m.keywords || []).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
+              if (NM === "SHIELD OF FAITH") {
+                const b = ctx.unit;
+                if (!b || b.owner !== player || !U.unitKeywords(b).has("ADEPTA SORORITAS") || !U.alive(b).length) return [];
+                return [b].concat(game.units.filter((x) => x !== b && x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("JUMP PACK") && game.unitDist(b, x) <= 3 + 1e-9));
+              }
+              if (NM === "BLINDING RADIANCE" && ctx.targets) {
+                const inf = ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("INFANTRY"));
+                if (!inf.length) return [];
+                const jp = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("JUMP PACK") && inf.some((i) => i !== x && game.unitDist(i, x) <= 3 + 1e-9));
+                return [...new Set(inf.concat(jp))];
+              }
+              if (NM === "DIVINE INTERVENTION") {
+                const m = ctx.model;
+                if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
+                const ks = /* @__PURE__ */ new Set([...m.keywords || [], ...U.unitKeywords(m.unit || ctx.unit)]);
+                if (!ks.has("ADEPTA SORORITAS") || !ks.has("CHARACTER") || /saint celestine/i.test(String(m.name || m.unit && m.unit.name || "")) || m.flags && m.flags.divineInt || !(game.players[player].miracle || []).length) return [];
+                return [ctx.unit];
+              }
               if (NM === "SAINTLY PAROXYSM") {
                 if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || game.phase !== "fight" || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
                 return [ctx.unit];
