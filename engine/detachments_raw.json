@@ -17948,5 +17948,14 @@
   "errata": null,
   "enh_raw": "",
   "enhancements": []
+ },
+ {
+  "file": "New Recruit 11e (BSData) – Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Liberator Assault Group",
+  "rule": "The Red Thirst\n\nEach time an ADEPTUS ASTARTES unit from your army is selected to fight, if that unit made a Charge move this turn, until the end of the phase, add 2 to the Strength characteristic and add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": []
  }
 ]

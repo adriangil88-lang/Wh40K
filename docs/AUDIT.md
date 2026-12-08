@@ -1894,3 +1894,6 @@ Instalada la regla (COMBINE en detrules.js): +1 al Hit en melé para ADEPTUS AST
 
 ## Lote NQ — auditoría de cobertura de detachments Codex-only
 Ya presentes (Wahapedia, antes): Assault Brethren, Encarmine Speartip, Inner Circle TF, Forgefather's Seekers, Fulguris TF, Medusa's Wrath, Saga of the Beastslayer, Hammer of Avernii. Godhammer instalado (Lote NP). Sin regla aún (hay texto o falta): Armoured Speartip, Librarius Conclave, Saga of the Hunter, Company of Hunters, 1st Company TF, Unforgiven TF, Liberator Assault Group, Firestorm Assault Force, Saga of the Bold, Reclamation Force, Orbital Assault Force, Lion's Blade TF, Vindication TF, Kroot Raiding Party, Starfire Cadre.
+
+## Lote NR — Liberator Assault Group (The Red Thirst) + test de comportamiento de Godhammer
+The Red Thirst: unidad ADEPTUS ASTARTES seleccionada para luchar tras cargar → +2 Fuerza y +1 Ataques en melé hasta el final de la fase (anunciado). test/godhammer.test.js ahora ejecuta ambas reglas (Godhammer: efecto +1 Hit y test de battle-shock solo si desembarcó; Red Thirst solo si cargó). Fuente: New Recruit 11e (sin contrastar). Faltan enhancements.

@@ -1099,6 +1099,12 @@ COMBINE[norm('Godhammer Assault Force')] = ({ covers: /disembarked from a \[?tra
       if (!ok) { v.battleShocked = true; await g.trigger('battleShockFailed', v); }
       await g.notify(`Shock and Awe: ${cu.name} ha desembarcado y declara carga; ${v.name} hace test de battle-shock (${roll}) → ${ok ? 'superado' : 'fallado'}.`, p); });
   } });
+COMBINE[norm('Liberator Assault Group')] = ({ covers: /the red thirst|made a charge move this turn, until the end of the phase, add 2 to the strength/i,
+  install(game, p) {   // The Red Thirst (Codex SM, New Recruit 11e)
+    game.on('unitSelectedToFight', async (g, u) => { if (u.owner !== p || !kwHas(u, 'ADEPTUS ASTARTES') || !g.tf(u).charged || !U.alive(u).length) return;
+      await g.notify(`The Red Thirst: ${u.name} cargó este turno; hasta el final de la fase sus armas cuerpo a cuerpo tienen +2 Fuerza y +1 Ataques.`, p);
+      mkEff(g, p, 'The Red Thirst', u, [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 2 }, { k: 'wep.A', scope: 'melee', n: 1 }]); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

@@ -46648,6 +46648,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Liberator Assault Group",
+          rule: "The Red Thirst\n\nEach time an ADEPTUS ASTARTES unit from your army is selected to fight, if that unit made a Charge move this turn, until the end of the phase, add 2 to the Strength characteristic and add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.",
+          errata: null,
+          enh_raw: "",
+          enhancements: []
         }
       ];
     }
@@ -49083,6 +49092,16 @@ Change first paragraph to:
               await g.trigger("battleShockFailed", v);
             }
             await g.notify(`Shock and Awe: ${cu.name} ha desembarcado y declara carga; ${v.name} hace test de battle-shock (${roll}) \u2192 ${ok ? "superado" : "fallado"}.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Liberator Assault Group")] = {
+        covers: /the red thirst|made a charge move this turn, until the end of the phase, add 2 to the strength/i,
+        install(game, p) {
+          game.on("unitSelectedToFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "ADEPTUS ASTARTES") || !g.tf(u).charged || !U.alive(u).length) return;
+            await g.notify(`The Red Thirst: ${u.name} carg\xF3 este turno; hasta el final de la fase sus armas cuerpo a cuerpo tienen +2 Fuerza y +1 Ataques.`, p);
+            mkEff(g, p, "The Red Thirst", u, [{ k: "atk.mod", scope: "melee", stat: "s", n: 2 }, { k: "wep.A", scope: "melee", n: 1 }]);
           });
         }
       };
