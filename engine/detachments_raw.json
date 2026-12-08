@@ -15008,7 +15008,7 @@
     "name": "INFERNAL FUSILLADE",
     "cp": "1CP",
     "type": "Rubricae Phalanx – Wargear Stratagem",
-    "text": "WHEN: Your Shooting phase.\nTARGET: One THOUSAND SONS PSYKER unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, all inferno bolt pistols, inferno boltguns, inferno combi-bolters and inferno combi-weapons equipped by models in your unit have the [PSYCHIC] ability."
+    "text": "WHEN: Your Shooting phase.\nTARGET: One THOUSAND SONS PSYKER unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, all inferno bolt pistols, inferno boltguns, inferno combi-bolters and inferno combi-weapons equipped by models in your unit have the [PSYCHIC] ability and a Strength characteristic of 5."
    },
    {
     "name": "REVENGE OF THE RUBRICAE",
