@@ -1891,3 +1891,6 @@ Añadidas a docs/sources/detachments_sm_newrecruit.md las reglas de Armoured Spe
 
 ## Lote NP — Godhammer Assault Force (Shock and Awe)
 Instalada la regla (COMBINE en detrules.js): +1 al Hit en melé para ADEPTUS ASTARTES que desembarcaron este turno; al declarar carga tras desembarcar, un objetivo elegido hace test de battle-shock. Fuente: New Recruit 11e (tercera, sin contrastar). Faltan los 4 enhancements (solo nombres) y sus estratagemas. Test: solo estructural; falta test de comportamiento.
+
+## Lote NQ — auditoría de cobertura de detachments Codex-only
+Ya presentes (Wahapedia, antes): Assault Brethren, Encarmine Speartip, Inner Circle TF, Forgefather's Seekers, Fulguris TF, Medusa's Wrath, Saga of the Beastslayer, Hammer of Avernii. Godhammer instalado (Lote NP). Sin regla aún (hay texto o falta): Armoured Speartip, Librarius Conclave, Saga of the Hunter, Company of Hunters, 1st Company TF, Unforgiven TF, Liberator Assault Group, Firestorm Assault Force, Saga of the Bold, Reclamation Force, Orbital Assault Force, Lion's Blade TF, Vindication TF, Kroot Raiding Party, Starfire Cadre.
