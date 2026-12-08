@@ -1776,3 +1776,9 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Unceasing Onslaught (Assault a distancia), Earning Of A Name (condición por modelo CHARACTER, `modelKw`), Duty Unto Death (Auric Champions, +1 si el modelo es CHARACTER), Electroexorcist Saturation (D3+3 A), Honoured Interred (aura 6" de re-roll de impactos de 1), Unleash The Lions (dividir en unidades de un modelo), Victory Before Death (filtros de objetivo), Psy-Chaff Volley (prosecuted: +1 AP hasta fin de turno) y Slayer Of Champions (ventana al destruir el objetivo de Assemblage of Might, +1 a herir a un enemigo elegido y 1 CP si era CHARACTER).
 - Filtro genérico de palabras clave compuestas y prefijo «unengaged» (Lote MN).
 - Tests: lote_custodes; suite completa 0 fallos.
+
+## Lote MQ — World Eaters (sin aproximaciones)
+- Skulls For The Skull Throne! (`game.blessingsRoll`, una tirada extra con una sola Bendición activa hasta fin de ronda), Brazen Idol (override de Idol por unidad: `idolOf`/`nearI`/`game.idolOverride`, limpio en cada fase de Mando), Fury Unleashed (desembarcar + surge D6+2" + exclusión mutua con Unrelenting Advance en la misma fase, `def.mutex`), Summoned By Slaughter (ventana `model.destroyed` con `ctx.last`; colocación a ≤9" del modelo destruido y >6" de enemigos, `setup.summon`).
+- Khorne Daemonkin: API `game.khorne` (active/gain/spend) para Daemonic Fury, A Worthy Skull (D3 BTP + gasto), Blessing Of Burning Blood (5+/4+ con Boon of Blood), Daemontide (MOUNTED 1 / BEAST D3 / INFANTRY D6, sin CHARACTER).
+- Test: lote_worldeaters. Suite completa 0 fallos. World Eaters: 0 sin parsear.
+- Pendientes globales: (i) Faction Pack SM 30-09/14-10 sin localizar; (ii) textos literales de destacamentos solo-Codex; (iii) Taloned Pincer y Martial Philosopher literales; (iv) puntos Titanicus (Munitorum Field Manual).

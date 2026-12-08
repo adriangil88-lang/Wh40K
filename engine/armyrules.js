@@ -644,8 +644,8 @@ function install(game) {
         if (!opts.length) { await game.notify(`${label}: ningún resultado activa una Blessing.`, p); return; } const c = await game.ask('selectBlessing', p, { options: opts, dice }, () => opts[0]); if (!c || !opts.includes(c)) return;
         for (const u of targets) { const eff = { ops: BL.find(b => b[0] === c.name)[3].map(o => ({ ...o })), target: u, player: p, stratagem: label + ' – ' + c.name, undo: [], duration: 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); }
         await game.notify(`${label}: Blessing of Khorne activa hasta el final de la fase: ${c.name}.`, p); };
-      game.on('startOfRound', async () => { const hold = game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && (factionAb(u, 'Blessings Of Khorne') || u.flags.grantedBlessings)); if (!hold.length) return;
-        if (!(await game.ask('blessingsRoll', p, {}, () => true))) return; await game.trigger('beforeBlessingsRoll', p); const bs = game.players[p].bloodshed || 0; game.players[p].bloodshed = 0; const extraD6 = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0); let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());   // Idol of Blessed Blood: +1D6 por modelo en el campo
+      const runBlessings = async (maxN, label) => { const hold = game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && (factionAb(u, 'Blessings Of Khorne') || u.flags.grantedBlessings)); if (!hold.length) return;
+        await game.trigger('beforeBlessingsRoll', p); const bs = game.players[p].bloodshed || 0; game.players[p].bloodshed = 0; const extraD6 = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0); let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());   // Idol of Blessed Blood: +1D6 por modelo en el campo
         await game.notify(`Blessings of Khorne: tirada de ${dice.length}D6${bs ? ` (incluye ${bs} por puntos de Bloodshed de Icon Of Khorne)` : ''} = ${dice.join(', ')}.`, p);
         // Angron — The Blood God’s Favour: «Each time you make a Blessings of Khorne roll, if this model is on the battlefield, you can re-roll up to six of the D6 rolled.»
         { const an = game.units.find(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.mode && x.flags.mode['Wrathful Presence'] === 'The Blood God’s Favour');
@@ -661,12 +661,14 @@ function install(game) {
             an.location = 'reserves'; an.flags.ingressRound1 = true; an.flags.rebornExempt = true; if (!game.units.includes(an)) game.units.push(an);
             await game.notify(`Reborn In Blood: ${an.name} resurge con 8 heridas y entrará con Deep Strike en tu próximo paso de Refuerzos. No se activa ninguna Blessing of Khorne esta ronda.`, p); return; } }
         const used = new Set(); const act = [];
-        for (let n = 0; n < 2; n++) { const opts = [];
+        for (let n = 0; n < maxN; n++) { const opts = [];
           for (const [name, d2, d3] of BL) { if (used.has(name)) continue; for (let v = 1; v <= 6; v++) { const c = dice.filter(x => x === v).length; if (v >= d2 && c >= 2) opts.push({ name, use: [v, v], label: `${name} (doble ${v})` }); if (d3 && v >= d3 && c >= 3) opts.push({ name, use: [v, v, v], label: `${name} (triple ${v})` }); } }
           if (!opts.length) break; const c = await game.ask('selectBlessing', p, { options: opts, dice }, () => null); if (!c || !opts.includes(c)) break;
           used.add(c.name); act.push(c.name); for (const v of c.use) dice.splice(dice.indexOf(v), 1); }
-        for (const name of act) for (const u of hold) { const eff = { ops: BL.find(b => b[0] === name)[3].map(o => ({ ...o })), target: u, player: p, stratagem: 'Blessing of Khorne – ' + name, undo: [], duration: 'round', turn: game.turn, round: game.round }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); }
-        await game.notify(act.length ? `Blessings de Khorne activadas hasta el final de la ronda: ${act.join(', ')}.` : 'No activas ninguna Blessing of Khorne; los dados se descartan.', p); });
+        for (const name of act) for (const u of hold) { if ((game.activeEffects || []).some(e => !e.ended && e.target === u && e.stratagem === 'Blessing of Khorne – ' + name)) continue; const eff = { ops: BL.find(b => b[0] === name)[3].map(o => ({ ...o })), target: u, player: p, stratagem: 'Blessing of Khorne – ' + name, undo: [], duration: 'round', turn: game.turn, round: game.round }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); }
+        await game.notify(act.length ? `${label || 'Blessings de Khorne'} activadas hasta el final de la ronda: ${act.join(', ')}.` : 'No activas ninguna Blessing of Khorne; los dados se descartan.', p); };
+      game.blessingsRoll = runBlessings;   // Skulls For The Skull Throne!: una tirada extra de Blessings que activa solo una
+      game.on('startOfRound', async () => { if (!game.units.some(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && (factionAb(u, 'Blessings Of Khorne') || u.flags.grantedBlessings))) return; if (!(await game.ask('blessingsRoll', p, {}, () => true))) return; await runBlessings(2); });
     }
     // HERETIC ASTARTES — Dark Pacts
     if (allHave(game, p, 'HERETIC ASTARTES')) { const A2 = require('./attack');

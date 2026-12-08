@@ -22,6 +22,14 @@ const add = (re, f) => P.push([re, f]);
 const sc = w => /ranged/i.test(w) ? 'ranged' : /melee/i.test(w) ? 'melee' : 'all';
 // --- habilidades concedidas a armas ---
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1] || ''), abil: m[2].toUpperCase() }]);
+add(/^select one friendly \[?(world eaters|blood legions)\]? unit within 6["”] of your unit\.?$/i, m => [{ k: 'pal.select', kw: m[1].toUpperCase(), within: 6 }]);   // Daemonic Fury, Daemontide
+add(/^until the end of the turn, melee weapons equipped by models in your \[?world eaters\]? unit have the \[?lance\]? ability\.?$/i, () => [{ k: 'pal.apply', dur: 'turn', ops: [{ k: 'atk.abil', scope: 'melee', abil: 'LANCE' }] }]);
+add(/^if the daemonic rage ability is active for your army, then until the end of the phase those melee weapons also have the \[?twin-linked\]? ability\.?$/i, () => [{ k: 'pal.apply', dur: 'phase', needs: 'Daemonic Rage', ops: [{ k: 'atk.abil', scope: 'melee', abil: 'TWIN-LINKED' }] }]);
+add(/^until the end of the phase, models in your \[?world eaters\]? unit have a 5\+ invulnerable save\.?$/i, () => [{ k: 'pal.select', kw: 'WORLD EATERS', within: 6, fromTargets: true }, { k: 'pal.apply', dur: 'phase', ops: [{ k: 'unit.inv', x: 5 }] }]);   // Blessing Of Burning Blood
+add(/^if the boon of blood ability is active for your army, then until the end of the phase, models in your \[?world eaters\]? unit have a 4\+ invulnerable save\.?$/i, () => [{ k: 'pal.apply', dur: 'phase', needs: 'Boon of Blood', ops: [{ k: 'unit.inv', x: 4 }] }]);
+add(/^one destroyed \[?mounted\]? model, up to d3 destroyed \[?beast\]? models, or up to d6 destroyed \[?infantry\]? models are returned to that \[?blood legions\]? unit with their full wounds remaining\.?$/i, () => [{ k: 'pal.return' }]);   // Daemontide
+add(/^this stratagem cannot be used to return destroyed \[?character\]? models to attached units\.?$/i, () => []);
+add(/^you gain d3 ?\[?btp\]? and you can then spend one or more \[?btp\]? you have to activate one of the blood tithe abilities\.?$/i, () => [{ k: 'khorne.worthy' }]);   // A Worthy Skull
 add(/^your unit['’]s ranged attacks \(excluding \[?devastating wounds\]? attacks\) have \[?(anti-[a-z\- ]+ \d\+)\]?\.?$/i, m => [{ k: 'atk.abil', scope: 'ranged', abil: m[1].toUpperCase(), cond: { noWAbil: 'DEVASTATING' } }]);
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?your unit's (ranged|melee) (?:attacks|weapons) have \\[?(${ABIL})\\]?\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1]), abil: m[2].toUpperCase() }]);
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(?:melee|ranged) weapons? .*?have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => null);
@@ -484,6 +492,13 @@ add(/^select one objective that: your unit was \[?controlling\]? when it was des
 add(/^has no enemy units \(excluding \[?aircraft\]? units\) within range of it\.?$/i, () => [{ k: 'objFilter', noEnemy: true, exclKw: 'AIRCRAFT' }]);
 add(/^that unit is prosecuted until the end of the turn: attacks that target a prosecuted unit have \+1 ap\.?$/i, () => [{ k: 'sel.prosecuted', n: 1 }]);   // Psy-Chaff Volley
 add(/^select one enemy unit on the battlefield,? until the start of your next command phase, each time an? \[?adeptus custodes character\]? model from your army makes an attack that targets? that enemy unit, add 1 to the \[?wound roll\]?\.? in addition, if the destroyed unit was a \[?character\]? unit, gain 1 ?cp\.?$/i, () => [{ k: 'select', who: 'enemy' }, { k: 'army.units', kw: ['ADEPTUS CUSTODES', 'CHARACTER'], ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, onlySel: true, cond: { modelKw: ['ADEPTUS CUSTODES', 'CHARACTER'] } }] }, { k: 'cp.gainIfDestroyedKw', kw: 'CHARACTER', n: 1 }]);   // Slayer Of Champions
+add(/^make a \[?blessings of khorne roll\]? and use the results to activate one blessing of khorne\.?$/i, () => [{ k: 'blessings.roll', max: 1 }]);   // Skulls For The Skull Throne!
+add(/^until the end of the \[?battle round\]?, that blessing of khorne is active in addition to any other blessings of khorne that are currently active\.?$/i, () => []);
+add(/^select the idol of infinite rage, idol of burning wrath or idol of blessed blood\.?$/i, () => [{ k: 'idol.select' }]);   // Brazen Idol
+add(/^until the start of your next command phase, that \[?idols of khorne\]? ability is active for your unit instead of any other idols of khorne ability that is active for your army, even if you have already selected that ability this battle\.?$/i, () => [{ k: 'idol.apply' }]);
+add(/^one \[?([A-Z ]+?)\]? unit embarked within your model can make a \[?disembark move\]? and then make a \[?surge move\]? of up to (D6\+2)["”]\.?$/i, m => [{ k: 'disembark', kw: m[1].trim().toUpperCase(), thenSurge: m[2].toUpperCase() }]);   // Fury Unleashed
+add(/^restriction: a unit cannot be targeted by this stratagem and the [a-z' ]+ stratagem in the same phase\.?$/i, () => []);   // (la exclusión mutua la aplica strat.js)
+add(/^set your unit up anywhere on the battlefield wholly within 9["”] of that destroyed model and more than 6["”] horizontally away from all enemy units, then remove the destroyed model from play\.?$/i, () => [{ k: 'setup.summon', dist: 9, away: 6 }]);   // Summoned By Slaughter
 add(/^your \[?adeptus astartes\]? unit can: make a \[?disembark move\]?\.?$/i, () => [{ k: 'disembark.self' }]);   // Burning Vengeance (Forgefathers Seekers) parte 1
 add(/^shoot using \[?normal shooting\]?, but when doing so your unit can only target that enemy unit\.?$/i, () => [{ k: 'disembark.shoot' }]);   // parte 2
 add(/^one unit embarked within (?:your|that) \[?TRANSPORT\]? can \[?disembark\]? as if it were your \[?movement phase\]?,? and can then shoot as if it were your shooting phase, but must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target\.?$/i, m => [{ k: 'disembark', thenShoot: true }]);
@@ -1148,6 +1163,27 @@ async function applyAsync(game, eff) {
       const t = eff.selected; if (!t) { await game.notify(`${eff.stratagem}: no hay unidad enemiga seleccionada.`, p); continue; }
       const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: t, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: 'def.ap', n: -op.n }], duration: 'turn', undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef);
       await game.notify(`${eff.stratagem}: ${t.name} está prosecuted hasta el final del turno (los ataques contra ella tienen +1 AP).`, p); continue; }
+    if (op.k === 'blessings.roll') { if (game.blessingsRoll) await game.blessingsRoll(op.max, eff.stratagem); else await game.notify(`${eff.stratagem}: tu ejército no tiene Blessings of Khorne.`, p); continue; }
+    if (op.k === 'idol.select') { const IDOLS = ['Idol of Infinite Rage', 'Idol of Burning Wrath', 'Idol of Blessed Blood']; const c = await game.ask('chooseAbilityOption', p, { ability: eff.stratagem, options: IDOLS }, () => IDOLS[0]); eff.idol = IDOLS.includes(c) ? c : (typeof c === 'number' ? IDOLS[c] || IDOLS[0] : IDOLS[0]); continue; }
+    if (op.k === 'idol.apply') { if (game.idolOverride && eff.idol) { game.idolOverride(u, eff.idol); await game.notify(`${eff.stratagem}: ${eff.idol} está activo para ${u.name} hasta el inicio de tu próxima fase de Mando (en lugar de cualquier otro Idol activo).`, p); } else await game.notify(`${eff.stratagem}: tu ejército no tiene Idols of Khorne.`, p); continue; }
+    if (op.k === 'setup.summon') {   // colocar la unidad (en Reservas) a ≤N" del modelo destruido y a más de M" de todo enemigo
+      const dm = eff.ctx && eff.ctx.model; if (!dm) { await game.notify(`${eff.stratagem}: no se pudo determinar el modelo destruido; colócala manualmente.`, p); continue; }
+      const G0 = require('./geom'), foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length), prev = u.location; u.location = 'battlefield'; let ok = false;
+      const o2 = { wholly: m => G0.hdist(m, dm) + 2 * m.r <= op.dist + 1e-9, each: m => foes.some(f => U.alive(f).some(fm => G0.hdist(m, fm) <= op.away + 1e-9)) ? `Un modelo está a ${op.away}" o menos de una unidad enemiga` : null, allowEngaged: false, info: { mode: 'summon', dist: op.dist, from: dm, away: op.away } };
+      for (let i = 0; i < 5 && !ok; i++) { const plan = await game.ask('setUpUnit', p, { unit: u, kind: 'summon', ...o2.info }, () => null); if (!plan) break; const r = game.validateSetUp(u, plan, o2); if (r.ok) ok = true; else await game.notify('Colocación no válida: ' + r.errors.join('; '), p); }
+      if (!ok) { u.location = prev; U.alive(u).forEach(m => { m.onBattlefield = false; }); await game.notify(`${eff.stratagem}: no se pudo colocar la unidad; sigue en Reservas.`, p); } else { u.location = 'battlefield'; await game.notify(`${eff.stratagem}: ${u.name} aparece a ${op.dist}" de ${dm.unit ? dm.unit.name : 'la unidad destruida'}.`, p); }
+      continue; }
+    if (op.k === 'pal.select') {   // unidad amiga asociada (Daemonic Fury / Daemontide / Blessing Of Burning Blood)
+      const pool = (op.fromTargets && eff.ctx && eff.ctx.targets ? eff.ctx.targets.filter(x => x.owner === p) : game.units.filter(x => x.owner === p)).filter(x => x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has(op.kw) && game.unitDist(u, x) <= op.within + 1e-9);
+      eff.pal = null; if (!pool.length) await game.notify(`${eff.stratagem}: no hay ninguna unidad ${op.kw} amiga a ${op.within}" de ${u.name}.`, p);
+      else { const c = pool.length > 1 ? await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]) : pool[0]; eff.pal = pool.includes(c) ? c : pool[0]; }
+      continue; }
+    if (op.k === 'pal.apply') { if (!eff.pal) continue; if (op.needs && !(game.khorne && game.khorne.active(op.needs))) { await game.notify(`${eff.stratagem}: ${op.needs} no está activa para tu ejército; no se aplica.`, p); continue; }
+      const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: eff.pal, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(o2 => ({ ...o2 })), duration: op.dur, undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef);
+      await game.notify(`${eff.stratagem}: ${eff.pal.name} recibe el efecto hasta el final de ${op.dur === 'turn' ? 'el turno' : 'la fase'}.`, p); continue; }
+    if (op.k === 'pal.return') { const q = eff.pal; if (!q) continue; const kws = U.unitKeywords(q); const n = kws.has('MOUNTED') ? 1 : kws.has('BEAST') ? game.dice.expr('D3') : kws.has('INFANTRY') ? game.dice.expr('D6') : 0;
+      if (!n) await game.notify(`${q.name}: no es MOUNTED, BEAST ni INFANTRY.`, p); else await returnDead(game, p, q, n, { anyKw: true }); continue; }
+    if (op.k === 'khorne.worthy') { if (!game.khorne) { await game.notify(`${eff.stratagem}: tu ejército no usa Blood Tithe.`, p); continue; } await game.khorne.gain(game.dice.expr('D3'), eff.stratagem); await game.khorne.spend(); continue; }
     if (op.k === 'opb.extra') { const o = eff.ctx && eff.ctx.opb; if (o) { game.opbGrantExtra(o.key); await game.notify(`${eff.stratagem}: ${u.name} podrá usar «${o.name}» una vez más (no en esta fase).`, p); } else await game.notify(`${eff.stratagem}: no se pudo determinar la habilidad; aplícalo manualmente.`, p); continue; }
     if (op.k === 'move' && op.revive) {   // Machine Wrath: Normal o Fall Back de la unidad recién destruida (sus modelos siguen en el campo hasta resolver Deadly Demise)
       const opts = ['Normal', 'Fall Back']; const c = await game.ask('chooseAbilityOption', p, { ability: 'Machine Wrath', options: opts }, () => opts[0]); const fb = c === 'Fall Back';
@@ -1684,6 +1720,7 @@ async function applyAsync(game, eff) {
         const c = await game.ask('selectEmbarkedUnit', p, { transport: u, options: cands, reason: eff.stratagem }, () => cands[0]); const du = cands.includes(c) ? c : cands[0];
         game.tf(u).advanced = false; game.tf(u).fellBack = false;                          // "como si fuera tu fase de Movimiento"
         const ok = await game.disembarkMove(du, p, ds ? { dist: ds.dist, allowEngaged: ds.engaged } : {});
+        if (ok && op.thenSurge) { await game.notify(`${du.name}: tras desembarcar hace un movimiento de oleada (surge) de hasta ${op.thenSurge}".`, p); await game.surgeMove(du, p, game.dice.expr(op.thenSurge)); }
         if (ok && op.thenShoot) {
           const at = eff.ctx && eff.ctx.attacker;
           if (at && U.alive(at).length) { const types = game.shootingTypes(du); const t = types.length ? await game.ask('selectShootingType', p, { unit: du, types }, () => types[0]) : null; const type = types.includes(t) ? t : types[0];

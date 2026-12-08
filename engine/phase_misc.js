@@ -17,7 +17,7 @@ P.flushDestroyed = async function () {
         m.ddPre = this.dice.d6(); if (m.ddPre >= this.ddThr(m)) await this.offerStratagemWindow('transport.ddSix', u.owner, { unit: u, model: m, allowDead: true, active: this.active, ddSix: true }); }
       // TRANSPORT destruido: emergency disembark ANTES de retirarlo (18.03)
       if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
-      if (u && !m.silent) await this.offerStratagemWindow('model.destroyed', u.owner, { unit: u, model: m, allowDead: true, active: this.active });
+      if (u && !m.silent) await this.offerStratagemWindow('model.destroyed', u.owner, { unit: u, model: m, allowDead: true, active: this.active, last: !U.alive(u).length && list.filter(x => x.m.unit === u).slice(-1)[0].m === m });   // «last»: último modelo de la unidad en destruirse
       // 24.08: tras los desembarcos de emergencia
       const dd = m.noDeadlyDemise ? undefined : (m.mods.deadlyDemise ?? m.deadlyDemise);
       if (m.mods.failSafe) {
