@@ -799,6 +799,7 @@ function applyOps(game, eff) {
         const wnd = U.alive(u).filter(x => x.wounds < x.prof.W); if (!wnd.length) return; wnd[0].wounds += 1; healed++;
         await g.notify(`${eff.stratagem || 'Efecto'}: ${u.name} tira ${r} y recupera 1 herida (${healed}/${op.cap}).`, u.owner); };
       (game.hooks.modelDestroyed ||= []).push(hook); eff.undo.push(() => { const i = game.hooks.modelDestroyed.indexOf(hook); if (i >= 0) game.hooks.modelDestroyed.splice(i, 1); }); }
+    if (op.k === 'unit.shieldAll') { const key = game.round + ':' + game.turn + ':' + game.phase; const had = u.flags.shieldAll; u.flags.shieldAll = key; eff.undo.push(() => { u.flags.shieldAll = had; }); }
     if (op.k === 'unit.flag') { const had = u.flags[op.flag]; u.flags[op.flag] = op.val ?? true; eff.undo.push(() => { if (!had) delete u.flags[op.flag]; }); }
     if (op.k === 'unit.flag' && op.flag === 'riledUp' && !op.child) {   // Waaagh!: "While a unit is riled up: 5+ InSv; ranged attacks have [ASSAULT]; advance move doesn't prevent declaring a charge."
       const ch = { ops: [{ k: 'unit.inv', x: 5 }, { k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], target: eff.target, player: eff.player, stratagem: (eff.stratagem || '') + ' (riled up)', undo: [], duration: 'manual', turn: game.turn };
@@ -1720,6 +1721,7 @@ add(/^roll one d6 for each enemy unit within (\d+)["”] of one or more \[?cult 
 const _FRR = { hit: 'hit', wound: 'wound', damage: 'dmg' };
 add(/^your unit['’]s (?:ranged )?attacks can(?: re-roll)?:\s*(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, m => [{ k: 'freeRr', [_FRR[m[1].toLowerCase()]]: 1 }]);   // Soulsight / Prime Target (Custodes), 1.ª frase
 add(/^(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, m => [{ k: 'freeRr', [_FRR[m[1].toLowerCase()]]: 1 }]);   // 2.ª y 3.ª frases
+add(/^when an enemy model engaged with your unit selects targets, if that enemy model does not select your unit as the target of all of its attacks, that enemy model['’]s attacks have: -1 to hit rolls\. -1 to wound rolls\.?$/i, () => [{ k: 'unit.shieldAll' }]);   // Shield Of Honour (Custodes)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, m => [{ k: 'unit.killHeal', need: +m[1], cap: +m[2], contract: true }]);   // Glut Of Souls (Soulforged Warpack)
 add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: 'unit.abil', abil: 'STEALTH' }, { k: 'unit.flag', flag: 'benefitCover' }]);   // Blind Screen (Orbital Assault Force)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)

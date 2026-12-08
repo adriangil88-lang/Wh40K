@@ -149,6 +149,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   if (abil.ANTI) atk.critWound = Math.min(...abil.ANTI.map(a => a.y));
   const critW = abil.ANTI ? abil.ANTI.filter(a => /^NON-/.test(a.x) ? !a.x.slice(4).split('/').some(k => kws.has(k.trim())) : a.x.split('/').some(k => kws.has(k.trim()))).map(a => a.y) : [];
   if (critW.length) atk.critWound = Math.min(...critW); else delete atk.critWound;
+  if (it.shieldPen) { hitMod -= 1; atk.woundMod = (atk.woundMod || 0) - 1; }   // Shield Of Honour: el modelo no eligió la unidad protegida como objetivo de TODOS sus ataques
   Object.assign(atk, { skill, baseSkill: skill, hitMod, noSave: false });
   require('./effects').modifyAttack(this, u, tgt, w, atk, melee, it.model);
   if (coverBenefit && tgt.flags && tgt.flags.urbanWarfare) atk.damageMod = (atk.damageMod || 0) - 1;   // Urban Warfare: −1 al Daño de ataques a distancia si el objetivo tiene Benefit of Cover                                      // efectos activos (estratagemas/habilidades)

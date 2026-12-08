@@ -196,6 +196,12 @@ P.fight = async function (u, p, opts = {}) {
     entries.push({ model: s.model, weapon: s.weapon, targets: tg }); tg.forEach(t => { used.add(t.unit); startCount.set(t.unit, U.alive(t.unit).length); });
   }
   entries.forEach(e => { e.startCount = startCount; e.singleTarget = used.size === 1 && e.targets.length === 1; });
+  { const key = this.round + ':' + this.turn + ':' + this.phase;   // Shield Of Honour: -1 a impactar y a herir a los ataques de un modelo enganchado con la unidad protegida que no apunten TODOS a ella
+    for (const P of this.enemies(p).filter(x => x.flags && x.flags.shieldAll === key && U.alive(x).length)) {
+      const byModel = new Map(); for (const e of entries) (byModel.get(e.model) || byModel.set(e.model, []).get(e.model)).push(e);
+      for (const [m, es] of byModel) { if (!U.alive(P).some(o => G.within(m, o, 1, 5))) continue;
+        if (es.every(e => e.targets.every(t => t.unit === P))) continue;
+        es.forEach(e => { e.shieldPen = true; }); await this.notify(`Shield Of Honour: los ataques de ${m.name || 'un modelo'} de ${u.name} no apuntan todos a ${P.name} → −1 a impactar y −1 a herir.`, P.owner); } } }
   const hazardous = entries.filter(e => W.has(e.weapon, 'HAZARDOUS').length).length;
   await this.resolveEntries(u, entries, { kind: 'fight' });
   if (hazardous) { const h = await A.hazardRollsA(this.ctx(), u, hazardous); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }

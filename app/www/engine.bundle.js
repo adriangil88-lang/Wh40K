@@ -19963,6 +19963,14 @@ ${rows.join("\n")}`, player);
               if (i >= 0) game.hooks.modelDestroyed.splice(i, 1);
             });
           }
+          if (op.k === "unit.shieldAll") {
+            const key = game.round + ":" + game.turn + ":" + game.phase;
+            const had = u.flags.shieldAll;
+            u.flags.shieldAll = key;
+            eff.undo.push(() => {
+              u.flags.shieldAll = had;
+            });
+          }
           if (op.k === "unit.flag") {
             const had = u.flags[op.flag];
             u.flags[op.flag] = op.val ?? true;
@@ -22192,6 +22200,7 @@ ${rows.join("\n")}`, player);
       var _FRR = { hit: "hit", wound: "wound", damage: "dmg" };
       add(/^your unit['’]s (?:ranged )?attacks can(?: re-roll)?:\s*(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
       add(/^(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
+      add(/^when an enemy model engaged with your unit selects targets, if that enemy model does not select your unit as the target of all of its attacks, that enemy model['’]s attacks have: -1 to hit rolls\. -1 to wound rolls\.?$/i, () => [{ k: "unit.shieldAll" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, (m) => [{ k: "unit.killHeal", need: +m[1], cap: +m[2], contract: true }]);
       add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
@@ -51148,6 +51157,10 @@ Change first paragraph to:
         const critW = abil.ANTI ? abil.ANTI.filter((a) => /^NON-/.test(a.x) ? !a.x.slice(4).split("/").some((k) => kws.has(k.trim())) : a.x.split("/").some((k) => kws.has(k.trim()))).map((a) => a.y) : [];
         if (critW.length) atk.critWound = Math.min(...critW);
         else delete atk.critWound;
+        if (it.shieldPen) {
+          hitMod -= 1;
+          atk.woundMod = (atk.woundMod || 0) - 1;
+        }
         Object.assign(atk, { skill, baseSkill: skill, hitMod, noSave: false });
         require_effects().modifyAttack(this, u, tgt, w, atk, melee, it.model);
         if (coverBenefit && tgt.flags && tgt.flags.urbanWarfare) atk.damageMod = (atk.damageMod || 0) - 1;
@@ -51853,6 +51866,21 @@ Change first paragraph to:
           e.startCount = startCount;
           e.singleTarget = used.size === 1 && e.targets.length === 1;
         });
+        {
+          const key = this.round + ":" + this.turn + ":" + this.phase;
+          for (const P2 of this.enemies(p).filter((x) => x.flags && x.flags.shieldAll === key && U.alive(x).length)) {
+            const byModel = /* @__PURE__ */ new Map();
+            for (const e of entries) (byModel.get(e.model) || byModel.set(e.model, []).get(e.model)).push(e);
+            for (const [m, es] of byModel) {
+              if (!U.alive(P2).some((o) => G.within(m, o, 1, 5))) continue;
+              if (es.every((e) => e.targets.every((t) => t.unit === P2))) continue;
+              es.forEach((e) => {
+                e.shieldPen = true;
+              });
+              await this.notify(`Shield Of Honour: los ataques de ${m.name || "un modelo"} de ${u.name} no apuntan todos a ${P2.name} \u2192 \u22121 a impactar y \u22121 a herir.`, P2.owner);
+            }
+          }
+        }
         const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length).length;
         await this.resolveEntries(u, entries, { kind: "fight" });
         if (hazardous) {

@@ -1612,3 +1612,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote LP
 - `strat_catalog.js`: selector genérico de 2.º objetivo «and one friendly X unit within N" of it» (Blind Screen: SMOKE VEHICLE / DROP POD a ≤9"; Incense Exhausts: SMOKE a ≤6"): tras aplicar el efecto al objetivo principal, el jugador elige (popup `selectFriendlyUnit`, con «ninguna») entre las unidades amigas elegibles y el efecto se aplica también a ella. El filtro del objetivo principal ya no incluye las palabras clave de la cláusula del 2.º objetivo. Test: `lote_second_target.test.js` (Blind Screen → objetivo + DROP POD cercano, no el lejano). Blind Screen queda completo.
 - Shield Of Honour sigue pendiente (registro de selección de objetivos por modelo en melé); se aborda en el siguiente lote.
+
+## Lote LQ
+- Shield Of Honour (Custodes) automatizada literal: op `unit.shieldAll` marca la unidad protegida (fase actual); en `P.fight` (`phase_fight.js`), tras elegir objetivos, para cada modelo enemigo enganchado (≤1") con la unidad protegida cuyos ataques NO apunten todos a ella, todas sus entradas llevan `shieldPen` y `combat.js` aplica −1 a impactar y −1 a herir. Anuncia con popup informativo. Test: `lote_shield_honour.test.js`. (La estratagema previa «shieldHonour» por ataque, distinta, se mantiene.)
+- Pendiente: backlog restante (SM, Tyranids, Custodes, GSC, Necrons).
