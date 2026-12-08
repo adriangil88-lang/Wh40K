@@ -1353,3 +1353,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JK — Steel Hammer
 - Steel Hammer (Ceaseless Cannonade): ASTRA MILITARUM TITANIC/SQUADRON pueden disparar enganchados (tipo closequarters vía `u.flags.cannonade` en combat.js shootingTypes) sin penalización a impactar (`noEngHitPenalty`). NO implementado: Blast contra enganchados, la comprobación «ningún otro amigo en Engagement Range del objetivo», ni dar CHARACTER a TITANIC en el muster.
 - Pendiente: Veterans of the Fang (split), Deceptors, Spearhead at Arms, Veiled Blade, Helhunt/Traitoris Lance; ardides «entrenched».
+
+## Lote JL — Deceptors
+- Deceptors (Masters of Misdirection): en declareFormations popup repetido para elegir hasta 2/3/4 (Incursion/Strike Force/Onslaught) unidades LEGIONARIES y otras tantas CULTIST MOB con Infiltrators hasta fin de batalla (los personajes agregados comparten la unidad).
+- Pendiente: Veterans of the Fang (split), Spearhead at Arms, Veiled Blade (Extremis), Helhunt/Traitoris Lance; ardides «entrenched».

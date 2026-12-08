@@ -46197,6 +46197,28 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Deceptors")] = {
+        covers: /^in the declare battle formations step, you can select a number of|^until the end of the battle, those units, and any|^battle size|^number of units|^legionaries|^cultist mobs?|^(?:incursion|strike force|onslaught) up to|^the maximum number of units you can select|^\[?battle size|^\[?legionaries/i,
+        install(game, p) {
+          game.on("declareFormations", async (g) => {
+            const max = { INCURSION: 2, "STRIKE FORCE": 3, ONSLAUGHT: 4 }[String(g.battleSize || "STRIKE FORCE").toUpperCase()] || 3;
+            for (const [kw, label] of [["LEGIONARIES", "LEGIONARIES"], ["CULTIST MOB", "CULTIST MOB"]]) {
+              let left = max;
+              const done = /* @__PURE__ */ new Set();
+              while (left > 0) {
+                const opts = g.units.filter((u) => u.owner === p && !done.has(u) && (kwHas(u, kw) || kwHas(u, kw + "S")) && !u.flags.infiltrators);
+                if (!opts.length) break;
+                const c = await g.ask("selectFriendlyUnit", p, { options: opts, reason: `Masters of Misdirection (${label}): elige una unidad para Infiltrators (${left} restantes), o cancela`, optional: true }, () => null);
+                if (!c || !opts.includes(c)) break;
+                done.add(c);
+                left--;
+                mkEff(g, p, "Masters of Misdirection", c, [{ k: "unit.abil", abil: "INFILTRATORS" }], "battle");
+                await g.notify(`Masters of Misdirection: ${c.name} (y personajes agregados) tiene Infiltrators hasta el final de la batalla.`, p);
+              }
+            }
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
