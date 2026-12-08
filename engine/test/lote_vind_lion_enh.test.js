@@ -21,6 +21,14 @@
   assert(ops(k2).some(o => o.abil === 'IGNORES COVER') && ops(l2).some(o => o.abil === 'SUSTAINED HITS 1' && o.onlyModel === l2.models[0]), 'Architect of War / Firestorm Coordinators');
   const m2 = mk(0, K, 55); m2.enhancement = { detachment: 'Vanguard Spearhead', name: 'The Blade Driven Deep' }; const n2 = mk(0, [...K, 'JUMP PACK'], 60); n2.enhancement = { detachment: 'The Angelic Host', name: 'Archangel’s Shard' }; game.units.push(m2, n2); D.installEnhancements(game); await Promise.all(game._enhPromises || []);
   assert(ops(m2).some(o => o.abil === 'INFILTRATORS') && ops(n2).filter(o => o.onlyModel === n2.models[0]).map(o => o.abil).sort().join() === 'ANTI-CHAOS 5+,LANCE', 'Blade Driven Deep / Archangel’s Shard');
+  game.tf = u => (u._tf ||= {}); game.inObjectiveRange = () => true; game.phase = 'shooting';
+  const mk3 = (det, name, extra = []) => { const x = mk(0, [...K, ...extra], 70 + game.units.length * 3); x.enhancement = { detachment: det, name }; game.units.push(x); return x; };
+  const s1 = mk3('Reclamation Force', 'Seals of Reconquest'), s2 = mk3('Reclamation Force', 'Liberatum'), s3 = mk3('Orbital Assault Force', 'Laurels of Thunder'), s4 = mk3('Orbital Assault Force', 'Veteran of the Vanguard'), s5 = mk3('Armoured Speartip', 'Shock Deployment', ['TERMINATOR']);
+  D.installEnhancements(game); await Promise.all(game._enhPromises || []);
+  assert(ops(s1).some(o => o.k === 'unit.inv' && o.x === 5) && ops(s4).some(o => o.abil === 'SCOUTS 6"'), 'Seals / Veteran of the Vanguard');
+  const lb = ops(s2).filter(o => o.k === 'atk.rr'); assert(lb.length === 2 && lb.every(o => o.onlyModel === s2.models[0] && o.cond.fn(game, s2, null, s1)), 'Liberatum: repetir impactar y herir en objetivo');
+  assert((game.rrChargeFns || []).some(f => f(s3) === false) && !(game.rrChargeFns || []).some(f => f(s3)), 'Laurels: sin setUp no repite'); game.tf(s3).setUp = true; assert((game.rrChargeFns || []).some(f => f(s3)), 'Laurels: con setUp repite carga');
+  const sd = ops(s5).find(o => o.abil === 'SUSTAINED HITS 1'); assert(!sd.cond.fn(game, s5), 'Shock Deployment: sin desembarcar no'); game.tf(s5).disembarked = 'normal'; assert(sd.cond.fn(game, s5), 'tras desembarcar sí');
   assert(!game.units.filter(u => u.enhancement && u.enhancement.pending).length, 'sin mejoras pendientes');
   console.log('lote_vind_lion_enh ok');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -46719,7 +46719,15 @@ Change first paragraph to:
           rule: 'Rapid Deployment\n\nEach time an ADEPTUS ASTARTES unit from your army disembarks from a TRANSPORT (excluding FLY) that made a Normal or Advance move this phase (excluding those that arrived from Strategic Reserves), that disembarked unit can make a Normal move of up to D6", or a Normal move of up to D3+3" instead if that TRANSPORT is a HEAVY TRANSPORT (see below).\nKeywords\nADEPTUS ASTARTES TRANSPORT units from your army (excluding FLY) that have a Wounds characteristic of 14+ have the HEAVY TRANSPORT keyword.',
           errata: null,
           enh_raw: 'Liberator 15 pts\nADEPTUS ASTARTES model only. If you control an objective marker at the end of your Command phase, and the bearer\u2019s unit (or any HEAVY TRANSPORT it is embarked within) is within range of that objective marker, that objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase.\nTip of the Spear 40 pts\nADEPTUS ASTARTES model only. If the bearer starts the battle embarked within a TRANSPORT, that TRANSPORT has the Scouts 6" ability.',
-          enhancements: []
+          enhancements: [
+            {
+              name: "Shock Deployment",
+              pts: 20,
+              restriction: "Adeptus Astartes Terminator or Gravis model only.",
+              text: "In your Shooting phase, each time the bearer\u2019s unit is selected to shoot, if it disembarked from a TRANSPORT this turn, until the end of the phase, ranged weapons equipped by models in that unit have the [SUSTAINED HITS 1] ability.",
+              upgrade: false
+            }
+          ]
         },
         {
           file: "Wahapedia 10e + New Recruit 11e (coinciden en los efectos) \u2013 pendiente de contrastar con Faction Pack",
@@ -46737,7 +46745,29 @@ Change first paragraph to:
           rule: "Oath of Reclamation\n\nEach time an ADEPTUS ASTARTES model from your army makes a melee attack that targets a unit within range of an objective marker, improve the Armour Penetration characteristic of that attack by 1.\nEach time an attack targets an ADEPTUS ASTARTES unit from your army, if your unit is within range of an objective marker that you controlled at the start of the phase and if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit or your unit has the TITUS keyword, subtract 1 from the Wound roll.\nRESTRICTIONS\nYour army can include ULTRAMARINES units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
           errata: null,
           enh_raw: "Seals of Reconquest 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have a 5+ invulnerable save.\nAvenging Avatar (Aura) 10 pts\nADEPTUS ASTARTES model only. In the Battle-shock step of your opponent\u2019s Command phase, i\u2026 (truncado)",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Seals of Reconquest",
+              pts: 20,
+              restriction: "Adeptus Astartes model only.",
+              text: "Models in the bearer\u2019s unit have a 5+ invulnerable save.",
+              upgrade: false
+            },
+            {
+              name: "Scroll of Proclamation",
+              pts: 15,
+              restriction: "Adeptus Astartes model only.",
+              text: "Each time the bearer\u2019s unit declares a charge, if one or more targets of that charge are within range of an objective marker, you can re-roll the Charge roll.",
+              upgrade: false
+            },
+            {
+              name: "Liberatum",
+              pts: 25,
+              restriction: "Adeptus Astartes model only.",
+              text: "Each time the bearer makes an attack that targets an enemy unit, if the target is within range of an objective marker, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+              upgrade: false
+            }
+          ]
         },
         {
           file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
@@ -46746,7 +46776,22 @@ Change first paragraph to:
           rule: "Rapid-drop Deployment\n\nAt the start of the Declare Battle Formations step, select a number of ADEPTUS ASTARTES units (excluding TITANIC units) from your army based on the battle size, as shown below. Models in those units have the Deep Strike ability.\nBattle size: Incursion 2, Strike Force 3, Onslaught 4.\nEach time an ADEPTUS ASTARTES model from your army makes an attack, if it was set up on the battlefield this turn, re-roll a Wound roll of 1. If it disembarked from a DROP POD this turn, re-roll a Hit roll of 1 as well.",
           errata: null,
           enh_raw: 'Laurels of Thunder 15 pts\nADEPTUS ASTARTES model only. You can re-roll Charge rolls made for the bearer\u2019s unit in a turn in which it was set up on the battlefield.\nVeteran of the Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have the Scouts 6" ability.\nOrbital Uplink Reliquary 25 pts\u2026 (texto truncado)',
-          enhancements: []
+          enhancements: [
+            {
+              name: "Laurels of Thunder",
+              pts: 15,
+              restriction: "Adeptus Astartes model only.",
+              text: "You can re-roll Charge rolls made for the bearer\u2019s unit in a turn in which it was set up on the battlefield.",
+              upgrade: false
+            },
+            {
+              name: "Veteran of the Vanguard",
+              pts: 20,
+              restriction: "Adeptus Astartes model only.",
+              text: 'Models in the bearer\u2019s unit have the Scouts 6" ability.',
+              upgrade: false
+            }
+          ]
         },
         {
           file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
@@ -51758,6 +51803,17 @@ Change first paragraph to:
         add(/^architect of war$/i, "ANVIL SIEGE FORCE", () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }] }));
         add(/^the blade driven deep$/i, "VANGUARD SPEARHEAD", () => ({ ops: [{ k: "unit.abil", abil: "INFILTRATORS" }] }));
         add(/^archangel.s shard$/i, "THE ANGELIC HOST", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "ANTI-CHAOS 5+", onlyModel: bm }, { k: "atk.abil", scope: "melee", abil: "LANCE", onlyModel: bm }] }));
+        add(/^seals of reconquest$/i, "RECLAMATION FORCE", () => ({ ops: [{ k: "unit.inv", x: 5 }] }));
+        add(/^liberatum$/i, "RECLAMATION FORCE", (g, u, en, bm) => {
+          const c = { fn: (gg, att, mod, tg) => !!tg && !!gg.inObjectiveRange && gg.inObjectiveRange(tg) };
+          return { ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: c, onlyModel: bm }, { k: "atk.rr", scope: "all", what: "wound", v: "all", cond: c, onlyModel: bm }] };
+        });
+        add(/^laurels of thunder$/i, "ORBITAL ASSAULT FORCE", (g, u) => {
+          (g.rrChargeFns ||= []).push((x) => x === u && !!g.tf(u).setUp);
+          return { ops: [] };
+        });
+        add(/^veteran of the vanguard$/i, "ORBITAL ASSAULT FORCE", () => ({ ops: [{ k: "unit.abil", abil: 'SCOUTS 6"' }] }));
+        add(/^shock deployment$/i, "ARMOURED SPEARTIP", (g, u) => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { fn: (gg, att) => att === u && !!gg.tf(u).disembarked && gg.phase === "shooting" } }] }));
         add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
           let spent = false, pend = null;
           g.on("modelDestroyed", async (gg, m) => {

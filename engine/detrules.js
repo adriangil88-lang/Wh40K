@@ -1963,6 +1963,11 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
   add(/^architect of war$/i, 'ANVIL SIEGE FORCE', () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER' }] }));
   add(/^the blade driven deep$/i, 'VANGUARD SPEARHEAD', () => ({ ops: [{ k: 'unit.abil', abil: 'INFILTRATORS' }] }));
   add(/^archangel.s shard$/i, 'THE ANGELIC HOST', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'ANTI-CHAOS 5+', onlyModel: bm }, { k: 'atk.abil', scope: 'melee', abil: 'LANCE', onlyModel: bm }] }));
+  add(/^seals of reconquest$/i, 'RECLAMATION FORCE', () => ({ ops: [{ k: 'unit.inv', x: 5 }] }));
+  add(/^liberatum$/i, 'RECLAMATION FORCE', (g, u, en, bm) => { const c = { fn: (gg, att, mod, tg) => !!tg && !!gg.inObjectiveRange && gg.inObjectiveRange(tg) }; return { ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: c, onlyModel: bm }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: c, onlyModel: bm }] }; });
+  add(/^laurels of thunder$/i, 'ORBITAL ASSAULT FORCE', (g, u) => { (g.rrChargeFns ||= []).push(x => x === u && !!g.tf(u).setUp); return { ops: [] }; });
+  add(/^veteran of the vanguard$/i, 'ORBITAL ASSAULT FORCE', () => ({ ops: [{ k: 'unit.abil', abil: 'SCOUTS 6"' }] }));
+  add(/^shock deployment$/i, 'ARMOURED SPEARTIP', (g, u) => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { fn: (gg, att) => att === u && !!gg.tf(u).disembarked && gg.phase === 'shooting' } }] }));
   add(/^indomitable champion$/i, 'EMPERORS SHIELD', (g, u, en, bm) => { let spent = false, pend = null;
     g.on('modelDestroyed', async (gg, m) => { if (m === bm && !spent) { spent = true; pend = { x: m.x, y: m.y }; } });
     g.on('endOfPhase', async () => { if (!pend) return; const at = pend; pend = null; const r = g.dice.d6(); await g.notify(`Indomitable Champion: ${u.name} tira D6 = ${r}.`, u.owner);
