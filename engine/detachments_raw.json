@@ -18093,5 +18093,226 @@
     "upgrade": false
    }
   ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Companions of Vehemence",
+  "rule": "Righteous Fervour\n\nYou can re-roll Advance and Charge rolls made for ADEPTUS ASTARTES units from your army.\nRESTRICTIONS\nYour army can include BLACK TEMPLARS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+  "errata": null,
+  "enh_raw": "Incendiary Animus 25 pts\nCHAPLAIN or JUDICIAR model only. Improve the Armour Penetration characteristic of melee weapons equipped by models in the bearer’s unit by 1.\nOathbound Exemplar 15 pts\nADEPTUS ASTARTES INFANTRY model only. Add 1 to Advance rolls made for the bearer’s unit.\nMerciless Denunciation 25 pts\nCHAPLAIN or JUDICIAR model only. Each time a model in the bearer’s unit makes a melee attack, you can re-roll the Hit roll.\nZealous Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have the Scouts 6\" ability.",
+  "enhancements": [
+   {
+    "name": "Incendiary Animus",
+    "pts": 25,
+    "restriction": "Chaplain or Judiciar model only.",
+    "text": "Improve the Armour Penetration characteristic of melee weapons equipped by models in the bearer’s unit by 1.",
+    "upgrade": false
+   },
+   {
+    "name": "Oathbound Exemplar",
+    "pts": 15,
+    "restriction": "Adeptus Astartes Infantry model only.",
+    "text": "Add 1 to Advance rolls made for the bearer’s unit. If the mission pack you are playing features Actions, the bearer’s unit is eligible to start to perform an Action in a turn in which it Advanced.",
+    "upgrade": false
+   },
+   {
+    "name": "Merciless Denunciation",
+    "pts": 25,
+    "restriction": "Chaplain or Judiciar model only.",
+    "text": "Each time a model in the bearer’s unit makes a melee attack, you can re-roll the Hit roll.",
+    "upgrade": false
+   },
+   {
+    "name": "Zealous Vanguard",
+    "pts": 20,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "Models in the bearer’s unit have the Scouts 6\" ability.",
+    "upgrade": false
+   }
+  ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Headhunter Task Force",
+  "rule": "Target Sighted\n\nEach time a TANK ACE unit from your army (see below) Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6\" to the Move characteristic of models in that unit.\nEach time a TANK ACE unit from your army shoots in your Shooting phase, if that unit did not Advance this turn, you can re-roll the Damage roll.\nKEYWORDS\nADEPTUS ASTARTES VEHICLE units from your army (excluding FORTIFICATIONS, DROP PODS, WALKERS and units that can FLY) have the TANK ACE keyword.\nIn the Muster Armies step, you can select up to three TANK ACE units from your army to gain the CHARACTER keyword.\nDesigner’s Note: This means that the selected units can be given Enhancements, and one of them can be selected as your WARLORD.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": [
+   {
+    "name": "Redoubtable Machine Spirit",
+    "pts": 25,
+    "restriction": "Adeptus Astartes Vehicle model only.",
+    "text": "The bearer has a 5+ invulnerable save and, at the end of your Command phase, the bearer regains 1 lost wound.",
+    "upgrade": false
+   },
+   {
+    "name": "Gunnery Honours",
+    "pts": 20,
+    "restriction": "Adeptus Astartes Vehicle model only.",
+    "text": "Once per phase, you can re-roll one Hit roll, one Wound roll and one Damage roll for the bearer.",
+    "upgrade": false
+   },
+   {
+    "name": "Firestorm Coordinators",
+    "pts": 20,
+    "restriction": "Adeptus Astartes Vehicle model only.",
+    "text": "Ranged weapons equipped by the bearer have the [SUSTAINED HITS 1] ability.",
+    "upgrade": false
+   },
+   {
+    "name": "Astartes Tank Ace",
+    "pts": 40,
+    "restriction": "Adeptus Astartes Vehicle model only.",
+    "text": "(Aura) In your Shooting phase, while a friendly Adeptus Astartes Vehicle unit is within 6\" of the bearer, ranged weapons equipped by models in that unit have the [ASSAULT] ability.",
+    "upgrade": false
+   }
+  ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Anvil Siege Force",
+  "rule": "Shield of the Imperium\n\nRanged weapons equipped by ADEPTUS ASTARTES models from your army have the [HEAVY] ability. If such a weapon already has this ability, each time an attack is made with that weapon, if the attacking model’s unit Remained Stationary this turn, add 1 to the Wound roll.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": [
+   {
+    "name": "Indomitable Fury",
+    "pts": 20,
+    "restriction": "Gravis model only.",
+    "text": "The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with its full wounds remaining.",
+    "upgrade": false
+   },
+   {
+    "name": "Fleet Commander",
+    "pts": 15,
+    "restriction": "Captain model only.",
+    "text": "Once per battle, at the start of your Shooting phase, you can select one point on the battlefield and place a marker on that point. At the start of your next Shooting phase, place another marker on the battlefield within 12\" of the centre of the first marker, then draw a straight line between the centre of each of these markers. Roll one D6 for each unit that line passes over or through: on a 3+, that unit suffers D3 mortal wounds. Both markers are then removed.",
+    "upgrade": false
+   },
+   {
+    "name": "Stoic Defender",
+    "pts": 15,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "While the bearer is leading a unit, models in that unit have the Feel No Pain 6+ ability while they are within range of an objective marker you control and, while that unit is Battle-shocked, halve the Objective Control characteristic of models in that unit instead of changing it to 0.",
+    "upgrade": false
+   },
+   {
+    "name": "Architect of War",
+    "pts": 25,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "While the bearer is leading a unit, ranged weapons equipped by models in that unit have the [IGNORES COVER] ability.",
+    "upgrade": false
+   }
+  ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Vanguard Spearhead",
+  "rule": "Shadow Masters\n\nEach time a ranged attack targets an ADEPTUS ASTARTES unit from your army, unless the attacking model is within 12\", subtract 1 from the Hit roll and the target has the Benefit of Cover against that attack.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": [
+   {
+    "name": "The Blade Driven Deep",
+    "pts": 25,
+    "restriction": "Adeptus Astartes Infantry model only.",
+    "text": "While the bearer is leading a unit, models in that unit have the Infiltrators ability.",
+    "upgrade": false
+   },
+   {
+    "name": "Ghostweave Cloak",
+    "pts": 15,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "The bearer has the Stealth and Lone Operative abilities.",
+    "upgrade": false
+   },
+   {
+    "name": "Execute and Redeploy",
+    "pts": 20,
+    "restriction": "Phobos model only.",
+    "text": "In your Shooting phase, after the bearer’s unit has shot, if that unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\". If it does, until the end of the turn, that unit is not eligible to declare a charge. This cannot allow the bearer’s unit to move more than once in your Shooting phase.",
+    "upgrade": false
+   },
+   {
+    "name": "Shadow War Veteran",
+    "pts": 30,
+    "restriction": "Phobos model only.",
+    "text": "Gain following ability: Lord of Deceit (Aura): Each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP.",
+    "upgrade": false
+   }
+  ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "The Lost Brethren",
+  "rule": "A Noble Death in Combat\n\nEach time a DEATH COMPANY model from your army makes a melee attack, re-roll a Wound roll of 1 if that model’s unit is below its Starting Strength; if that model’s unit is Below Half-strength, you can re-roll the Wound roll instead.\nKEYWORDS\nIf you select this Detachment, DEATH COMPANY MARINES and DEATH COMPANY MARINES WITH BOLT RIFLES units from your army have the BATTLELINE keyword.\nRESTRICTIONS\nYour army can include BLOOD ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": [
+   {
+    "name": "Sanguinius’ Grace",
+    "pts": 20,
+    "restriction": "Death Company model only.",
+    "text": "Once per battle, at the end of the Fight phase, if the bearer is within Engagement Range of three or more enemy models, the bearer can fight one additional time.",
+    "upgrade": false
+   },
+   {
+    "name": "Blood Shard",
+    "pts": 25,
+    "restriction": "Death Company model only.",
+    "text": "The first time the bearer is destroyed, at the end of the phase, roll one D6: on a 2+, set the bearer back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with 3 wounds remaining.",
+    "upgrade": false
+   },
+   {
+    "name": "To Slay the Warmaster",
+    "pts": 15,
+    "restriction": "Death Company model only.",
+    "text": "Once per battle, at the start of the Fight phase, if the bearer is within Engagement Range of one or more enemy CHARACTER units, you can select one of those CHARACTER units and roll six D6: for each 4+, one CHARACTER model in that unit suffers 1 mortal wound.",
+    "upgrade": false
+   },
+   {
+    "name": "Vengeful Onslaught",
+    "pts": 10,
+    "restriction": "Death Company model only.",
+    "text": "If the bearer is destroyed, until the end of your next turn, each time a friendly DEATH COMPANY model makes an attack, add 1 to the Hit roll.",
+    "upgrade": false
+   }
+  ]
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "The Angelic Host",
+  "rule": "Upon Wings of Fire\n\nAt the end of your opponent’s turn, you can select a number of ADEPTUS ASTARTES JUMP PACK units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size: Incursion up to 1 unit; Strike Force up to 2 units; Onslaught up to 3 units. Once you have made your selections, remove those units from the battlefield and place them into Strategic Reserves. In the Reinforcements step of your next Movement phase, set each of those units up using their Deep Strike ability.\nRESTRICTIONS\nYour army can include BLOOD ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": [
+   {
+    "name": "Artisan of War",
+    "pts": 20,
+    "restriction": "Adeptus Astartes Jump Pack model only.",
+    "text": "Improve the Armour Penetration characteristic of the bearer’s weapons by 1, and the bearer has a Save characteristic of 2+.",
+    "upgrade": false
+   },
+   {
+    "name": "Visage of Death",
+    "pts": 15,
+    "restriction": "Adeptus Astartes Jump Pack model only.",
+    "text": "In the Battle-shock step of your opponent’s Command phase, each enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of the bearer must take a Battle-shock test.",
+    "upgrade": false
+   },
+   {
+    "name": "Archangel’s Shard",
+    "pts": 15,
+    "restriction": "Adeptus Astartes Jump Pack model only.",
+    "text": "The bearer’s melee weapons have the [ANTI-CHAOS 5+] and [LANCE] abilities.",
+    "upgrade": false
+   }
+  ]
  }
 ]

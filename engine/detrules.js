@@ -1221,6 +1221,48 @@ COMBINE[norm('Lion\u2019s Blade Task Force')] = ({ covers: /in the lion.s claws|
         if (kwHas(u, 'RAVENWING')) { u.flags.forceDesperateOnEnemies = true; u.flags.forceDesperateExcl = ['MONSTER', 'VEHICLE']; u.flags.hazardMinusShocked = true; }
         if (kwHas(u, 'DEATHWING')) u.flags.chargeTgtMod = (gg, cu, targets) => targets.some(t => g.units.some(r => r.owner === p && r.location === 'battlefield' && U.alive(r).length && kwHas(r, 'RAVENWING') && gg.engagedWith(r).includes(t))) ? 2 : 0; } });
   } });
+COMBINE[norm('Companions of Vehemence')] = ({ covers: /righteous fervour|re-roll advance and charge rolls|black templars units, but it cannot include/i,
+  install(game, p) {   // Righteous Fervour (Wahapedia 10ed = New Recruit 10e)
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) mkEff(g, p, 'Righteous Fervour', u, [{ k: 'unit.flag', flag: 'advReroll', val: true }, { k: 'unit.rrCharge' }], 'battle'); });
+  } });
+COMBINE[norm('Headhunter Task Force')] = ({ covers: /target sighted|tank ace|do not make an advance roll|re-roll the damage roll|gain the character keyword/i,
+  install(game, p) {   // Target Sighted (Wahapedia 10ed = New Recruit 10e)
+    const ace = u => kwHas(u, 'ADEPTUS ASTARTES', 'VEHICLE') && !['FORTIFICATION', 'DROP PODS', 'DROP POD', 'WALKER', 'FLY'].some(k => kwHas(u, k));
+    game.on('startOfBattle', async g => { const pl = g.players[p]; for (const u of g.units.filter(x => x.owner === p && ace(x))) {
+        mkEff(g, p, 'Target Sighted', u, [{ k: 'unit.addKw', kw: 'TANK ACE' }, { k: 'unit.flag', flag: 'noAdvRoll', val: true }, { k: 'unit.flag', flag: 'advBonus', val: 6 },
+          { k: 'atk.rr', scope: 'ranged', what: 'damage', v: 'all', cond: { fn: (gg, att) => !gg.tf(att).advanced && gg.phase === 'shooting' && gg.active === p } }], 'battle');
+        if ((u.enhancement || pl.warlord === u) && !kwHas(u, 'CHARACTER')) mkEff(g, p, 'Target Sighted', u, [{ k: 'unit.addKw', kw: 'CHARACTER' }], 'battle'); } });
+  } });
+COMBINE[norm('Anvil Siege Force')] = ({ covers: /shield of the imperium|\[?heavy\]? ability|remained stationary this turn, add 1 to the wound roll/i,
+  install(game, p) {   // Shield of the Imperium (Wahapedia 10ed = New Recruit 10e)
+    const Wp = require('./weapons');
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) {
+        for (const m of u.models) for (const w of (m.weapons || [])) if (w.range !== 'Melee' && Wp.has(w, 'HEAVY').length) w._origHeavy = true;   // ya tenía HEAVY antes del detachment
+        mkEff(g, p, 'Shield of the Imperium', u, [{ k: 'wep.edit', rangedOnly: true, notHas: 'HEAVY', add: 'HEAVY' },
+          { k: 'atk.mod', scope: 'ranged', stat: 'to wound', n: 1, cond: { fn: (gg, att, mod, tg, w) => !!w && !!w._origHeavy && !!gg.tf(att).stationary } }], 'battle'); } });
+  } });
+COMBINE[norm('The Angelic Host')] = ({ covers: /upon wings of fire|jump pack units from your army|blood angels units, but it cannot include/i,
+  install(game, p) {   // Upon Wings of Fire (Wahapedia 10ed = New Recruit 10e)
+    game.on('endOfTurn', async (g, who) => { if (who === p) return; const max = { INCURSION: 1, 'STRIKE FORCE': 2, ONSLAUGHT: 3 }[String(g.battleSize || 'STRIKE FORCE').toUpperCase()] || 2; let left = max; const done = new Set();
+      while (left > 0) { const opts = g.units.filter(u => u.owner === p && !done.has(u) && u.location === 'battlefield' && U.alive(u).length && kwHas(u, 'ADEPTUS ASTARTES', 'JUMP PACK') && !g.engagedWith(u).length); if (!opts.length) break;
+        const c = await g.ask('selectFriendlyUnit', p, { options: opts, reason: `Upon Wings of Fire: elige una unidad JUMP PACK para Reservas estratégicas (${left} restantes), o cancela`, optional: true }, () => null); if (!c || !opts.includes(c)) break; done.add(c); left--;
+        const eff = mkEff(g, p, 'Upon Wings of Fire', c, [{ k: 'unit.abil', abil: 'DEEP STRIKE' }], 'battle'); c.location = 'reserves'; U.alive(c).forEach(m => { m.onBattlefield = false; });
+        const fin = async (gg, su) => { if (su !== c) return; endEff(eff); }; g.on('unitSetUp', fin);   // Deep Strike solo para esa llegada
+        await g.notify(`Upon Wings of Fire: ${c.name} pasa a Reservas estratégicas y llegará con Deep Strike en la fase de Movimiento siguiente.`, p); } });
+  } });
+COMBINE[norm('Vanguard Spearhead')] = ({ covers: /shadow masters|benefit of cover against that attack|subtract 1 from the hit roll and the target/i,
+  install(game, p) {   // Shadow Masters (Wahapedia 10ed = New Recruit 10e)
+    const G0 = require('./geom');
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) {
+        u.flags.coverFn = (gg, att, m) => !!m && !(U.alive(u).some(t => G0.hdist(m, t) <= 12 + 1e-9));
+        mkEff(g, p, 'Shadow Masters', u, [{ k: 'def.mod', stat: 'to hit', n: -1, fn: (gg, att, atk, tg) => !atk.melee && !!atk.attModel && !U.alive(tg).some(t => G0.hdist(atk.attModel, t) <= 12 + 1e-9) }], 'battle'); } });
+  } });
+COMBINE[norm('The Lost Brethren')] = ({ covers: /a noble death in combat|death company model from your army makes a melee attack|battleline keyword|death company marines/i,
+  install(game, p) {   // A Noble Death in Combat (Wahapedia 10ed = New Recruit 10e)
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p)) {
+        if ((U.unitKeywords(u).has('DEATH COMPANY MARINES') || /^DEATH COMPANY MARINES( WITH BOLT RIFLES)?$/.test(String(u.name || '').toUpperCase())) && !U.unitKeywords(u).has('BATTLELINE')) mkEff(g, p, 'A Noble Death in Combat', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle');
+        if (kwHas(u, 'DEATH COMPANY')) mkEff(g, p, 'A Noble Death in Combat', u, [{ k: 'atk.rr', scope: 'melee', what: 'wound', v: 'all', cond: { fn: (gg, att) => U.strengthState(att).belowHalf } }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1, cond: { fn: (gg, att) => { const s = U.strengthState(att); return !!s.belowStart && !s.belowHalf; } } }], 'battle'); } });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC
@@ -1897,6 +1939,15 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
   add(/^calibanite armaments$/i, 'LIONS BLADE TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, onlyModel: bm }] }));
   add(/^lord of the hunt$/i, 'LIONS BLADE TASK FORCE', () => ({ ops: [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }, { k: 'unit.flag', flag: 'rrDesperate' }] }));
   add(/^stalwart champion$/i, 'LIONS BLADE TASK FORCE', () => ({ ops: [{ k: 'unit.stat', stat: 'OC', n: 1 }] }));
+  add(/^incendiary animus$/i, 'COMPANIONS OF VEHEMENCE', () => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 'ap', n: 1 }] }));
+  add(/^oathbound exemplar$/i, 'COMPANIONS OF VEHEMENCE', () => ({ ops: [{ k: 'unit.flag', flag: 'advRollBonus', val: 1 }] }));
+  add(/^merciless denunciation$/i, 'COMPANIONS OF VEHEMENCE', () => ({ ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 'all' }] }));
+  add(/^zealous vanguard$/i, 'COMPANIONS OF VEHEMENCE', () => ({ ops: [{ k: 'unit.abil', abil: 'SCOUTS 6"' }] }));
+  add(/^redoubtable machine spirit$/i, 'HEADHUNTER TASK FORCE', (g, u, en, bm) => { g.on('endOfPhase', async gg => { if (gg.phase !== 'command' || gg.active !== u.owner || bm.destroyed || u.location !== 'battlefield') return; const W = bm.prof.W; if (bm.wounds < W) { bm.wounds = Math.min(W, bm.wounds + 1); await gg.notify(`Redoubtable Machine Spirit: ${u.name} recupera 1 herida perdida.`, u.owner); } }); return { ops: [{ k: 'unit.inv', x: 5 }] }; });
+  add(/^firestorm coordinators$/i, 'HEADHUNTER TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', onlyModel: bm }] }));
+  add(/^astartes tank ace$/i, 'HEADHUNTER TASK FORCE', (g, u, en, bm) => { const G0 = require('./geom'); g.on('startOfBattle', async gg => { for (const f of gg.units.filter(x => x.owner === u.owner && kwHas(x, 'ADEPTUS ASTARTES', 'VEHICLE')))
+      mkEff(gg, u.owner, 'Astartes Tank Ace', f, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT', cond: { fn: (g2, att) => g2.phase === 'shooting' && !bm.destroyed && u.location === 'battlefield' && U.alive(f).some(m => G0.hdist(m, bm) <= 6 + 1e-9) } }], 'battle'); }); return { ops: [] }; });
+  add(/^architect of war$/i, 'ANVIL SIEGE FORCE', () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER' }] }));
   add(/^indomitable champion$/i, 'EMPERORS SHIELD', (g, u, en, bm) => { let spent = false, pend = null;
     g.on('modelDestroyed', async (gg, m) => { if (m === bm && !spent) { spent = true; pend = { x: m.x, y: m.y }; } });
     g.on('endOfPhase', async () => { if (!pend) return; const at = pend; pend = null; const r = g.dice.d6(); await g.notify(`Indomitable Champion: ${u.name} tira D6 = ${r}.`, u.owner);

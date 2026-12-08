@@ -46802,6 +46802,227 @@ Change first paragraph to:
               upgrade: false
             }
           ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Companions of Vehemence",
+          rule: "Righteous Fervour\n\nYou can re-roll Advance and Charge rolls made for ADEPTUS ASTARTES units from your army.\nRESTRICTIONS\nYour army can include BLACK TEMPLARS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: 'Incendiary Animus 25 pts\nCHAPLAIN or JUDICIAR model only. Improve the Armour Penetration characteristic of melee weapons equipped by models in the bearer\u2019s unit by 1.\nOathbound Exemplar 15 pts\nADEPTUS ASTARTES INFANTRY model only. Add 1 to Advance rolls made for the bearer\u2019s unit.\nMerciless Denunciation 25 pts\nCHAPLAIN or JUDICIAR model only. Each time a model in the bearer\u2019s unit makes a melee attack, you can re-roll the Hit roll.\nZealous Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have the Scouts 6" ability.',
+          enhancements: [
+            {
+              name: "Incendiary Animus",
+              pts: 25,
+              restriction: "Chaplain or Judiciar model only.",
+              text: "Improve the Armour Penetration characteristic of melee weapons equipped by models in the bearer\u2019s unit by 1.",
+              upgrade: false
+            },
+            {
+              name: "Oathbound Exemplar",
+              pts: 15,
+              restriction: "Adeptus Astartes Infantry model only.",
+              text: "Add 1 to Advance rolls made for the bearer\u2019s unit. If the mission pack you are playing features Actions, the bearer\u2019s unit is eligible to start to perform an Action in a turn in which it Advanced.",
+              upgrade: false
+            },
+            {
+              name: "Merciless Denunciation",
+              pts: 25,
+              restriction: "Chaplain or Judiciar model only.",
+              text: "Each time a model in the bearer\u2019s unit makes a melee attack, you can re-roll the Hit roll.",
+              upgrade: false
+            },
+            {
+              name: "Zealous Vanguard",
+              pts: 20,
+              restriction: "Adeptus Astartes model only.",
+              text: 'Models in the bearer\u2019s unit have the Scouts 6" ability.',
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Headhunter Task Force",
+          rule: 'Target Sighted\n\nEach time a TANK ACE unit from your army (see below) Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 6" to the Move characteristic of models in that unit.\nEach time a TANK ACE unit from your army shoots in your Shooting phase, if that unit did not Advance this turn, you can re-roll the Damage roll.\nKEYWORDS\nADEPTUS ASTARTES VEHICLE units from your army (excluding FORTIFICATIONS, DROP PODS, WALKERS and units that can FLY) have the TANK ACE keyword.\nIn the Muster Armies step, you can select up to three TANK ACE units from your army to gain the CHARACTER keyword.\nDesigner\u2019s Note: This means that the selected units can be given Enhancements, and one of them can be selected as your WARLORD.',
+          errata: null,
+          enh_raw: "",
+          enhancements: [
+            {
+              name: "Redoubtable Machine Spirit",
+              pts: 25,
+              restriction: "Adeptus Astartes Vehicle model only.",
+              text: "The bearer has a 5+ invulnerable save and, at the end of your Command phase, the bearer regains 1 lost wound.",
+              upgrade: false
+            },
+            {
+              name: "Gunnery Honours",
+              pts: 20,
+              restriction: "Adeptus Astartes Vehicle model only.",
+              text: "Once per phase, you can re-roll one Hit roll, one Wound roll and one Damage roll for the bearer.",
+              upgrade: false
+            },
+            {
+              name: "Firestorm Coordinators",
+              pts: 20,
+              restriction: "Adeptus Astartes Vehicle model only.",
+              text: "Ranged weapons equipped by the bearer have the [SUSTAINED HITS 1] ability.",
+              upgrade: false
+            },
+            {
+              name: "Astartes Tank Ace",
+              pts: 40,
+              restriction: "Adeptus Astartes Vehicle model only.",
+              text: '(Aura) In your Shooting phase, while a friendly Adeptus Astartes Vehicle unit is within 6" of the bearer, ranged weapons equipped by models in that unit have the [ASSAULT] ability.',
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Anvil Siege Force",
+          rule: "Shield of the Imperium\n\nRanged weapons equipped by ADEPTUS ASTARTES models from your army have the [HEAVY] ability. If such a weapon already has this ability, each time an attack is made with that weapon, if the attacking model\u2019s unit Remained Stationary this turn, add 1 to the Wound roll.",
+          errata: null,
+          enh_raw: "",
+          enhancements: [
+            {
+              name: "Indomitable Fury",
+              pts: 20,
+              restriction: "Gravis model only.",
+              text: "The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with its full wounds remaining.",
+              upgrade: false
+            },
+            {
+              name: "Fleet Commander",
+              pts: 15,
+              restriction: "Captain model only.",
+              text: 'Once per battle, at the start of your Shooting phase, you can select one point on the battlefield and place a marker on that point. At the start of your next Shooting phase, place another marker on the battlefield within 12" of the centre of the first marker, then draw a straight line between the centre of each of these markers. Roll one D6 for each unit that line passes over or through: on a 3+, that unit suffers D3 mortal wounds. Both markers are then removed.',
+              upgrade: false
+            },
+            {
+              name: "Stoic Defender",
+              pts: 15,
+              restriction: "Adeptus Astartes model only.",
+              text: "While the bearer is leading a unit, models in that unit have the Feel No Pain 6+ ability while they are within range of an objective marker you control and, while that unit is Battle-shocked, halve the Objective Control characteristic of models in that unit instead of changing it to 0.",
+              upgrade: false
+            },
+            {
+              name: "Architect of War",
+              pts: 25,
+              restriction: "Adeptus Astartes model only.",
+              text: "While the bearer is leading a unit, ranged weapons equipped by models in that unit have the [IGNORES COVER] ability.",
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Vanguard Spearhead",
+          rule: 'Shadow Masters\n\nEach time a ranged attack targets an ADEPTUS ASTARTES unit from your army, unless the attacking model is within 12", subtract 1 from the Hit roll and the target has the Benefit of Cover against that attack.',
+          errata: null,
+          enh_raw: "",
+          enhancements: [
+            {
+              name: "The Blade Driven Deep",
+              pts: 25,
+              restriction: "Adeptus Astartes Infantry model only.",
+              text: "While the bearer is leading a unit, models in that unit have the Infiltrators ability.",
+              upgrade: false
+            },
+            {
+              name: "Ghostweave Cloak",
+              pts: 15,
+              restriction: "Adeptus Astartes model only.",
+              text: "The bearer has the Stealth and Lone Operative abilities.",
+              upgrade: false
+            },
+            {
+              name: "Execute and Redeploy",
+              pts: 20,
+              restriction: "Phobos model only.",
+              text: 'In your Shooting phase, after the bearer\u2019s unit has shot, if that unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6". If it does, until the end of the turn, that unit is not eligible to declare a charge. This cannot allow the bearer\u2019s unit to move more than once in your Shooting phase.',
+              upgrade: false
+            },
+            {
+              name: "Shadow War Veteran",
+              pts: 30,
+              restriction: "Phobos model only.",
+              text: 'Gain following ability: Lord of Deceit (Aura): Each time your opponent targets a unit from their army with a Stratagem, if that unit is within 12" of this model, increase the cost of that use of that Stratagem by 1CP.',
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "The Lost Brethren",
+          rule: "A Noble Death in Combat\n\nEach time a DEATH COMPANY model from your army makes a melee attack, re-roll a Wound roll of 1 if that model\u2019s unit is below its Starting Strength; if that model\u2019s unit is Below Half-strength, you can re-roll the Wound roll instead.\nKEYWORDS\nIf you select this Detachment, DEATH COMPANY MARINES and DEATH COMPANY MARINES WITH BOLT RIFLES units from your army have the BATTLELINE keyword.\nRESTRICTIONS\nYour army can include BLOOD ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: "",
+          enhancements: [
+            {
+              name: "Sanguinius\u2019 Grace",
+              pts: 20,
+              restriction: "Death Company model only.",
+              text: "Once per battle, at the end of the Fight phase, if the bearer is within Engagement Range of three or more enemy models, the bearer can fight one additional time.",
+              upgrade: false
+            },
+            {
+              name: "Blood Shard",
+              pts: 25,
+              restriction: "Death Company model only.",
+              text: "The first time the bearer is destroyed, at the end of the phase, roll one D6: on a 2+, set the bearer back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with 3 wounds remaining.",
+              upgrade: false
+            },
+            {
+              name: "To Slay the Warmaster",
+              pts: 15,
+              restriction: "Death Company model only.",
+              text: "Once per battle, at the start of the Fight phase, if the bearer is within Engagement Range of one or more enemy CHARACTER units, you can select one of those CHARACTER units and roll six D6: for each 4+, one CHARACTER model in that unit suffers 1 mortal wound.",
+              upgrade: false
+            },
+            {
+              name: "Vengeful Onslaught",
+              pts: 10,
+              restriction: "Death Company model only.",
+              text: "If the bearer is destroyed, until the end of your next turn, each time a friendly DEATH COMPANY model makes an attack, add 1 to the Hit roll.",
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "The Angelic Host",
+          rule: "Upon Wings of Fire\n\nAt the end of your opponent\u2019s turn, you can select a number of ADEPTUS ASTARTES JUMP PACK units from your army (excluding units that are within Engagement Range of one or more enemy units). The maximum number of units you can select depends on the battle size: Incursion up to 1 unit; Strike Force up to 2 units; Onslaught up to 3 units. Once you have made your selections, remove those units from the battlefield and place them into Strategic Reserves. In the Reinforcements step of your next Movement phase, set each of those units up using their Deep Strike ability.\nRESTRICTIONS\nYour army can include BLOOD ANGELS units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: "",
+          enhancements: [
+            {
+              name: "Artisan of War",
+              pts: 20,
+              restriction: "Adeptus Astartes Jump Pack model only.",
+              text: "Improve the Armour Penetration characteristic of the bearer\u2019s weapons by 1, and the bearer has a Save characteristic of 2+.",
+              upgrade: false
+            },
+            {
+              name: "Visage of Death",
+              pts: 15,
+              restriction: "Adeptus Astartes Jump Pack model only.",
+              text: "In the Battle-shock step of your opponent\u2019s Command phase, each enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of the bearer must take a Battle-shock test.",
+              upgrade: false
+            },
+            {
+              name: "Archangel\u2019s Shard",
+              pts: 15,
+              restriction: "Adeptus Astartes Jump Pack model only.",
+              text: "The bearer\u2019s melee weapons have the [ANTI-CHAOS 5+] and [LANCE] abilities.",
+              upgrade: false
+            }
+          ]
         }
       ];
     }
@@ -46988,6 +47209,8 @@ Change first paragraph to:
         const enh = roster.filter((e) => e.enhancement), names = {};
         const counted = enh.filter((e) => !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
         if (counted.length > B.enhancements) errors.push(`${counted.length} mejoras; el l\xEDmite de ${size} es ${B.enhancements}.`);
+        const headhunter = /^HEADHUNTER TASK FORCE$/i.test(String(ctx.detachment || "").trim()), isAce = (e) => kw(e).includes("VEHICLE") && (fk(e).includes("ADEPTUS ASTARTES") || kw(e).includes("ADEPTUS ASTARTES")) && !["FORTIFICATION", "DROP POD", "WALKER", "FLY"].some((k) => kw(e).includes(k));
+        const aceN = headhunter ? roster.filter((e) => (e.enhancement || e.warlord) && !kw(e).includes("CHARACTER") && isAce(e)).length : 0;
         const seen = {};
         for (const e of enh) {
           const n = e.enhancement.name, up2 = !!e.enhancement.upgrade;
@@ -46996,7 +47219,7 @@ Change first paragraph to:
           if (up2 && seen[n] > 3) errors.push(`La Upgrade \xAB${n}\xBB no puede incluirse m\xE1s de 3 veces.`);
           if (((sh(e).rules || {}).abilities || []).some((a) => /cannot be given enhancements/i.test(String(a.text || "")))) errors.push(`${e.name}: no puede recibir mejoras (habilidad de la unidad).`);
           else if (kw(e).includes("EPIC HERO")) errors.push(`${e.name}: un EPIC HERO no puede recibir mejoras.`);
-          else if (!up2 && !kw(e).includes("CHARACTER")) errors.push(`${e.name}: solo una unidad CHARACTER puede recibir mejoras (salvo Upgrade).`);
+          else if (!up2 && !kw(e).includes("CHARACTER") && !(headhunter && isAce(e) && aceN <= 3)) errors.push(`${e.name}: solo una unidad CHARACTER puede recibir mejoras (salvo Upgrade).`);
         }
         {
           const lim = {};
@@ -47015,7 +47238,7 @@ Change first paragraph to:
         if (w.length !== 1) errors.push("Debe haber exactamente una unidad como tu WARLORD.");
         for (const e of w) {
           if (((sh(e).rules || {}).abilities || []).some((a) => /cannot be selected (?:to be|as) your warlord/i.test(String(a.text || "").replace(/[\u2019\u2018]/g, "'")))) errors.push(`${e.name}: no puede ser seleccionado como tu WARLORD (habilidad de la unidad).`);
-          if (!kw(e).includes("CHARACTER") && !(fk(e).includes("ADEPTUS TITANICUS") || fk(e).includes("TITANICUS TRAITORIS"))) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`);
+          if (!kw(e).includes("CHARACTER") && !(headhunter && isAce(e) && aceN <= 3) && !(fk(e).includes("ADEPTUS TITANICUS") || fk(e).includes("TITANICUS TRAITORIS"))) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`);
           if (F && !fk(e).includes(F) && !(F === "ADEPTUS ASTARTES" && fk(e).includes("ADEPTUS ASTARTES"))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facci\xF3n (${F}).`);
         }
         return { ok: !errors.length, errors };
@@ -49491,6 +49714,103 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Companions of Vehemence")] = {
+        covers: /righteous fervour|re-roll advance and charge rolls|black templars units, but it cannot include/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) mkEff(g, p, "Righteous Fervour", u, [{ k: "unit.flag", flag: "advReroll", val: true }, { k: "unit.rrCharge" }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Headhunter Task Force")] = {
+        covers: /target sighted|tank ace|do not make an advance roll|re-roll the damage roll|gain the character keyword/i,
+        install(game, p) {
+          const ace = (u) => kwHas(u, "ADEPTUS ASTARTES", "VEHICLE") && !["FORTIFICATION", "DROP PODS", "DROP POD", "WALKER", "FLY"].some((k) => kwHas(u, k));
+          game.on("startOfBattle", async (g) => {
+            const pl = g.players[p];
+            for (const u of g.units.filter((x) => x.owner === p && ace(x))) {
+              mkEff(g, p, "Target Sighted", u, [
+                { k: "unit.addKw", kw: "TANK ACE" },
+                { k: "unit.flag", flag: "noAdvRoll", val: true },
+                { k: "unit.flag", flag: "advBonus", val: 6 },
+                { k: "atk.rr", scope: "ranged", what: "damage", v: "all", cond: { fn: (gg, att) => !gg.tf(att).advanced && gg.phase === "shooting" && gg.active === p } }
+              ], "battle");
+              if ((u.enhancement || pl.warlord === u) && !kwHas(u, "CHARACTER")) mkEff(g, p, "Target Sighted", u, [{ k: "unit.addKw", kw: "CHARACTER" }], "battle");
+            }
+          });
+        }
+      };
+      COMBINE[norm("Anvil Siege Force")] = {
+        covers: /shield of the imperium|\[?heavy\]? ability|remained stationary this turn, add 1 to the wound roll/i,
+        install(game, p) {
+          const Wp = require_weapons();
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) {
+              for (const m of u.models) for (const w of m.weapons || []) if (w.range !== "Melee" && Wp.has(w, "HEAVY").length) w._origHeavy = true;
+              mkEff(g, p, "Shield of the Imperium", u, [
+                { k: "wep.edit", rangedOnly: true, notHas: "HEAVY", add: "HEAVY" },
+                { k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (gg, att, mod, tg, w) => !!w && !!w._origHeavy && !!gg.tf(att).stationary } }
+              ], "battle");
+            }
+          });
+        }
+      };
+      COMBINE[norm("The Angelic Host")] = {
+        covers: /upon wings of fire|jump pack units from your army|blood angels units, but it cannot include/i,
+        install(game, p) {
+          game.on("endOfTurn", async (g, who) => {
+            if (who === p) return;
+            const max = { INCURSION: 1, "STRIKE FORCE": 2, ONSLAUGHT: 3 }[String(g.battleSize || "STRIKE FORCE").toUpperCase()] || 2;
+            let left = max;
+            const done = /* @__PURE__ */ new Set();
+            while (left > 0) {
+              const opts = g.units.filter((u) => u.owner === p && !done.has(u) && u.location === "battlefield" && U.alive(u).length && kwHas(u, "ADEPTUS ASTARTES", "JUMP PACK") && !g.engagedWith(u).length);
+              if (!opts.length) break;
+              const c = await g.ask("selectFriendlyUnit", p, { options: opts, reason: `Upon Wings of Fire: elige una unidad JUMP PACK para Reservas estrat\xE9gicas (${left} restantes), o cancela`, optional: true }, () => null);
+              if (!c || !opts.includes(c)) break;
+              done.add(c);
+              left--;
+              const eff = mkEff(g, p, "Upon Wings of Fire", c, [{ k: "unit.abil", abil: "DEEP STRIKE" }], "battle");
+              c.location = "reserves";
+              U.alive(c).forEach((m) => {
+                m.onBattlefield = false;
+              });
+              const fin = async (gg, su) => {
+                if (su !== c) return;
+                endEff(eff);
+              };
+              g.on("unitSetUp", fin);
+              await g.notify(`Upon Wings of Fire: ${c.name} pasa a Reservas estrat\xE9gicas y llegar\xE1 con Deep Strike en la fase de Movimiento siguiente.`, p);
+            }
+          });
+        }
+      };
+      COMBINE[norm("Vanguard Spearhead")] = {
+        covers: /shadow masters|benefit of cover against that attack|subtract 1 from the hit roll and the target/i,
+        install(game, p) {
+          const G0 = require_geom();
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) {
+              u.flags.coverFn = (gg, att, m) => !!m && !U.alive(u).some((t) => G0.hdist(m, t) <= 12 + 1e-9);
+              mkEff(g, p, "Shadow Masters", u, [{ k: "def.mod", stat: "to hit", n: -1, fn: (gg, att, atk, tg) => !atk.melee && !!atk.attModel && !U.alive(tg).some((t) => G0.hdist(atk.attModel, t) <= 12 + 1e-9) }], "battle");
+            }
+          });
+        }
+      };
+      COMBINE[norm("The Lost Brethren")] = {
+        covers: /a noble death in combat|death company model from your army makes a melee attack|battleline keyword|death company marines/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p)) {
+              if ((U.unitKeywords(u).has("DEATH COMPANY MARINES") || /^DEATH COMPANY MARINES( WITH BOLT RIFLES)?$/.test(String(u.name || "").toUpperCase())) && !U.unitKeywords(u).has("BATTLELINE")) mkEff(g, p, "A Noble Death in Combat", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
+              if (kwHas(u, "DEATH COMPANY")) mkEff(g, p, "A Noble Death in Combat", u, [{ k: "atk.rr", scope: "melee", what: "wound", v: "all", cond: { fn: (gg, att) => U.strengthState(att).belowHalf } }, { k: "atk.rr", scope: "melee", what: "wound", v: 1, cond: { fn: (gg, att) => {
+                const s = U.strengthState(att);
+                return !!s.belowStart && !s.belowHalf;
+              } } }], "battle");
+            }
+          });
+        }
+      };
       COMBINE[norm("Lords of Dread")] = {
         covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
         install(game, p) {
@@ -51369,6 +51689,31 @@ Change first paragraph to:
         add(/^calibanite armaments$/i, "LIONS BLADE TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "d", n: 1, onlyModel: bm }] }));
         add(/^lord of the hunt$/i, "LIONS BLADE TASK FORCE", () => ({ ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }, { k: "unit.flag", flag: "rrDesperate" }] }));
         add(/^stalwart champion$/i, "LIONS BLADE TASK FORCE", () => ({ ops: [{ k: "unit.stat", stat: "OC", n: 1 }] }));
+        add(/^incendiary animus$/i, "COMPANIONS OF VEHEMENCE", () => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "ap", n: 1 }] }));
+        add(/^oathbound exemplar$/i, "COMPANIONS OF VEHEMENCE", () => ({ ops: [{ k: "unit.flag", flag: "advRollBonus", val: 1 }] }));
+        add(/^merciless denunciation$/i, "COMPANIONS OF VEHEMENCE", () => ({ ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: "all" }] }));
+        add(/^zealous vanguard$/i, "COMPANIONS OF VEHEMENCE", () => ({ ops: [{ k: "unit.abil", abil: 'SCOUTS 6"' }] }));
+        add(/^redoubtable machine spirit$/i, "HEADHUNTER TASK FORCE", (g, u, en, bm) => {
+          g.on("endOfPhase", async (gg) => {
+            if (gg.phase !== "command" || gg.active !== u.owner || bm.destroyed || u.location !== "battlefield") return;
+            const W = bm.prof.W;
+            if (bm.wounds < W) {
+              bm.wounds = Math.min(W, bm.wounds + 1);
+              await gg.notify(`Redoubtable Machine Spirit: ${u.name} recupera 1 herida perdida.`, u.owner);
+            }
+          });
+          return { ops: [{ k: "unit.inv", x: 5 }] };
+        });
+        add(/^firestorm coordinators$/i, "HEADHUNTER TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", onlyModel: bm }] }));
+        add(/^astartes tank ace$/i, "HEADHUNTER TASK FORCE", (g, u, en, bm) => {
+          const G0 = require_geom();
+          g.on("startOfBattle", async (gg) => {
+            for (const f of gg.units.filter((x) => x.owner === u.owner && kwHas(x, "ADEPTUS ASTARTES", "VEHICLE")))
+              mkEff(gg, u.owner, "Astartes Tank Ace", f, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT", cond: { fn: (g2, att) => g2.phase === "shooting" && !bm.destroyed && u.location === "battlefield" && U.alive(f).some((m) => G0.hdist(m, bm) <= 6 + 1e-9) } }], "battle");
+          });
+          return { ops: [] };
+        });
+        add(/^architect of war$/i, "ANVIL SIEGE FORCE", () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }] }));
         add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
           let spent = false, pend = null;
           g.on("modelDestroyed", async (gg, m) => {
@@ -55435,7 +55780,7 @@ Change first paragraph to:
             if (!sm.length) return false;
             const ms = new Set(sm.flatMap((f) => f.models));
             return !T.unitFullyVisible(m, tgt, env) && T.unitFullyVisible(m, tgt, { ...env, allModels: (env.allModels || []).filter((x) => !ms.has(x)) });
-          })() || !!tgt.flags.benefitCover || false) });
+          })() || !!tgt.flags.benefitCover || !!(tgt.flags.coverFn && tgt.flags.coverFn(this, u, m)) || false) });
           if (cover) {
             skill += 1;
             coverBenefit = true;
