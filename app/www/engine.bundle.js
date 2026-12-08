@@ -20574,6 +20574,21 @@ ${rows.join("\n")}`, player);
             await game.notify(hit.length ? `Unidades que dejan de estar en battle-shock: ${hit.map((x) => x.name).join(", ")}.` : "Ninguna unidad visible en battle-shock dentro del alcance.", p);
             continue;
           }
+          if (op.k === "army.revenge") {
+            const foe = eff.ctx && eff.ctx.attacker;
+            if (!foe) {
+              await game.notify("No se pudo determinar la unidad enemiga; aplica el efecto manualmente.", p);
+              continue;
+            }
+            const only = (x) => ({ ...x, cond: { ...x.cond || {}, fn: (g, att, model, tgt) => tgt === foe } });
+            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has(op.kw))) {
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(only), duration: "battle", undo: [] };
+              (game.activeEffects ||= []).push(ef);
+              applyOps(game, ef);
+            }
+            await game.notify(`${eff.stratagem}: las unidades ${op.kw} atacan con ventaja a ${foe.name} hasta el final de la batalla.`, p);
+            continue;
+          }
           if (op.k === "noop") continue;
           if (op.k === "unit.regen") {
             await regenerate(game, p, u, { fixed: op.harvFixed != null && U.unitKeywords(u).has("HARVESTER") ? op.harvFixed : void 0 });
@@ -22093,6 +22108,10 @@ ${rows.join("\n")}`, player);
         const nc = (m) => !(m && (m.keywords || []).includes("CHARACTER"));
         return [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model) => nc(model) ? 1 : 0 }, { k: "atk.mod", scope: "melee", stat: "ws", n: 1, cond: { fn: (g, att, model) => nc(model) } }, { k: "atk.abil", scope: "melee", abil: "HAZARDOUS", cond: { fn: (g, att, model) => nc(model) } }];
       });
+      add(/^until the end of the battle, each time a \[?genestealer cults\]? model from your army makes an attack that targets that enemy unit, add 1 to the \[?hit roll\]? and add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "GENESTEALER CULTS", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1 }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1 }] }]);
+      add(/^until the end of the battle, each time a friendly \[?sanguinary guard\]? unit makes an attack that targets the enemy unit that just destroyed your unit, you can re-roll the \[?hit roll\]? and you can re-roll the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "SANGUINARY GUARD", ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }, { k: "atk.rr", scope: "all", what: "wound", v: "all" }] }]);
+      add(/^until the end of the battle, each time a friendly \[?necrons\]? model makes an attack that targets the attacking unit, you can re-roll the \[?hit roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "NECRONS", ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }] }]);
+      add(/^until the end of the battle, each time a friendly \[?tyranids\]? model makes an attack that targets the enemy unit that just destroyed your \[?harvester\]? unit, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "TYRANIDS", ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1 }] }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }

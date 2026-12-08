@@ -1572,3 +1572,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Inexorable (Custodes, Solar Watch) e Inexorable Advance (Thousand Sons, Rubricae Phalanx; ASSAULT a distancia) reutilizando `ignoreNegMods` (ignorar modificadores negativos de M, Advance y carga) y Frenzied Devotion (GSC, Xenocreed Congregation; +1 A, WS mejorado y HAZARDOUS en melee de modelos no CHARACTER).
 - Nota: el flag `ignoreNegMods` solo descarta modificadores negativos (ignorar los positivos nunca beneficia al jugador).
 - Pendientes: Psi Surge (alcance de Catalyst +3"), Avenge The Star Children, Prime Target, Shield Of Honour, Infernal Fusillade.
+
+## Lote LI
+- Nueva op `army.revenge` (effects.js): aplica hasta el final de la batalla ventajas a los modelos [KW] del ejército cuando atacan a la unidad enemiga indicada por el contexto (`ctx.attacker`), con aviso al jugador.
+- Automatizadas con ella: Avenge The Star Children (Final Day, GSC: +1 impactar y +1 herir), Unbridled Ardour (Angelic Host, Sanguinary Guard: relanzar impactos y heridas), Animus Curse (Cryptek Conclave, NECRONS: relanzar impactos contra la unidad atacante) y Broodguard Impulse (Assimilation Swarm, TYRANIDS: +1 a herir).
+- Limitación: dependen de que el contexto de la estratagema incluya `ctx.attacker`; si no, el motor avisa y deja el efecto en manual.
+- Pendientes: Psi Surge (rango de Catalyst; no hay la habilidad modelada), Prime Target, Shield Of Honour, Bloody Vengeance (Cult of Blood, JAKHALS/GOREMONGERS), Infernal Fusillade.
