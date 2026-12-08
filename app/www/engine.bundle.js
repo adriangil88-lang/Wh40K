@@ -1518,7 +1518,7 @@ ${rows.join("\n")}`, player);
       function makeUnit(db, name, opts = {}) {
         const d = typeof name === "string" ? findSheet(db, name) : name;
         if (!d) throw new Error("Ficha no encontrada: " + name);
-        const keywords = [...d.keywords, ...d.faction_keywords].map((k) => k.toUpperCase());
+        const keywords = [...d.keywords, ...d.faction_keywords].flatMap((k) => String(k).split(",")).map((k) => k.trim().toUpperCase()).filter(Boolean);
         const prof0 = d.profiles;
         const mkProf = (p) => ({ M: num(p.M), T: num(p.T), Sv: num(p.Sv), InSv: num(d.invuln), W: num(p.W), Ld: num(p.Ld), OC: p.OC === "-" ? null : num(p.OC) });
         const plan = compPlan(d);
@@ -40796,6 +40796,13 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        // --- reglas de destacamento (texto literal Wahapedia 11e): patrones añadidos tras quitar el título de la regla ---
+        [/^(?:friendly (.+?) units can re-roll \[?advance rolls?\]?|you can re-roll \[?advance rolls?\]? made for (.+?) units from your army)\.?$/i, (m) => ({ kws: KW(m[1] || m[2]), ops: [{ k: "unit.advReroll" }] })],
+        [/^friendly (.+?) units have \+1 to \[?charge rolls?\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.chargeMod", n: 1 }] })],
+        [/^friendly (.+?) units can re-roll \[?hit rolls?\]? of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }] })],
+        [/^friendly (\[[^\]]+\]) models \(excluding (\[[^\]]+\]) models\) have \+1 ld and oc\.?$/i, (m) => ({ kws: KW(m[1]), excl: KW(m[2]), ops: [{ k: "unit.stat", stat: "Ld", n: -1 }, { k: "unit.stat", stat: "OC", n: 1 }] })],
+        [/^while a friendly (\[[^\]]+\]) unit is within range of an objective(?: marker)?, attacks that target that unit with an? (?:s|strength(?: characteristic)?) greater than that unit['’]s (?:t|toughness(?: characteristic)?) have -1 to wound rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T", objRange: true }] })],
+        [/^each time a ranged attack targets an? (\[[^\]]+\]) unit from your army \(excluding (\[[^\]]+\]) units\), if the strength characteristic of that attack is greater than the toughness characteristic of that unit, subtract 1 from the wound roll\.?$/i, (m) => ({ kws: KW(m[1]), excl: KW(m[2]), ops: [{ k: "def.mod", scope: "ranged", stat: "to wound", n: -1, cond: "S>T" }] })],
         [/^keywords\s+((?:\[[^\]]+\]\s*(?:,|and|\/)?\s*)+) units?(?: from your army)? gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (.+?) units have \[?battleline\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (\[[^\]]+\]) units (?:have )?\[?battleline\]?\.?\s*\+1 oc\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }, { k: "unit.stat", stat: "OC", n: 1 }] })],
@@ -40865,8 +40872,25 @@ Change first paragraph to:
           return "[" + up + "]";
         });
       }
+      function kwPhrase(uk, phrase) {
+        if (uk.has(phrase)) return true;
+        const w = String(phrase).split(" ").filter(Boolean), memo = /* @__PURE__ */ new Map();
+        const go = (i) => {
+          if (i === w.length) return true;
+          if (memo.has(i)) return memo.get(i);
+          let ok = false;
+          for (let j = i + 1; j <= w.length && !ok; j++) if (uk.has(w.slice(i, j).join(" ")) && go(j)) ok = true;
+          memo.set(i, ok);
+          return ok;
+        };
+        return go(0);
+      }
       function addDataRule(name, ruleText) {
         ruleText = litNorm(ruleText);
+        {
+          const m = /^([^\n.!?:•\[]{3,70})\n\s*\n([\s\S]+)$/.exec(ruleText.trim());
+          if (m && !/^(?:friendly|each|when|while|if|at|in|your|units?|models?)\b/i.test(m[1].trim())) ruleText = m[2];
+        }
         const parsed = [], pending = [];
         const sig = (r) => JSON.stringify([r.kws, r.ops.map((o) => [o.k, o.what, o.scope, o.abil])]);
         let subj = null, lastAtk = null;
@@ -40906,7 +40930,7 @@ Change first paragraph to:
               effs = [];
               for (const u of game.units.filter((x) => x.owner === p && U.alive(x).length)) {
                 const uk = U.unitKeywords(u);
-                for (const r of parsed) if (r.kws.some((k) => uk.has(k) || k.split(" ").every((w) => uk.has(w))) && !(r.excl || []).some((k) => uk.has(k))) {
+                for (const r of parsed) if (r.kws.some((k) => kwPhrase(uk, k)) && !(r.excl || []).some((k) => uk.has(k))) {
                   const eff = { ops: r.ops.map((o) => ({ ...o })), target: u, player: p, stratagem: name, undo: [], duration: "battle" };
                   game.activeEffects.push(eff);
                   E2.applyOps(game, eff);

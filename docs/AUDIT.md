@@ -1071,3 +1071,11 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - La regla de destacamento estaba en datos (texto literal Wahapedia 11e) pero sin instalar (todo «pending»). Ahora: al inicio de tu Mando eliges una unidad rival (popup; IA por autoaprendizaje) → hasta tu próximo Mando tus modelos HERETIC ASTARTES (salvo DAMNED) pueden repetir la tirada de impactar contra ella. FAQ: si una unidad Attached elegida se divide, cada resultante sigue siéndolo (los efectos se asocian a la unidad; a revisar en la división).
 - def.atk admite `byNotKw` (exclusión por palabra clave). Endless Ire: segunda unidad «considered to be your focus of hatred» hasta tu siguiente Mando. Test: lote_focushatred.test.js.
 - Comprobado: Hallowed Ground (Warpbane Task Force) y Contracts (Kabalite Cartel / Agonysts / Soulforged Warpack) ya estaban modelados en el motor.
+
+## Lote HJ — Reglas de destacamento sin instalar: título pegado y palabras clave sin separar
+- **Bug 1 (roster.js):** 115 fichas traían palabras clave con coma sin separar (p. ej. «Terminator, Deathwing», «Tacticus, Deathwing», «Imperium, Ravenwing»): esas unidades no eran TERMINATOR / TACTICUS / DEATHWING / RAVENWING / SMOKE… para ninguna regla o estratagema. Ahora se separan por comas.
+- **Bug 2 (detrules.js):** el título de la regla («Wrath of the Chapter») iba en su propio párrafo pero se pegaba a la primera frase y esta no se reconocía → la regla quedaba «pending» sin instalar. Ahora se quita el título antes de analizar.
+- **Bug 3 (detrules.js):** una frase de palabras clave como «ADEPTUS ASTARTES TERMINATOR» no casaba con unidades cuya clave de facción es «ADEPTUS ASTARTES» (comparaba palabra a palabra); ahora se parte en palabras clave reales (`kwPhrase`).
+- Patrones nuevos (texto literal): repetir tiradas de Advance, +1 a cargas, repetir impactos de 1 (units), +1 Ld y OC (excl. MONSTER), −1 a herir con S>T (a distancia / en objetivo). Instaladas: Tacticus Attack Force, Terminator Storm Force, Ironclad Champions, Lords of the Warp, Gravis Siege Force, Fellhammer Siege-host, Mercurial Host.
+- Estado: parsed>0: 52 / 278  con pending: 101. Quedan ~100 detachments con alguna frase pendiente; se abordan por lotes.
+- Test: lote_detrules_title.test.js. Suite verde.

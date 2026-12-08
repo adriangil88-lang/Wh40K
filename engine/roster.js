@@ -145,7 +145,7 @@ function applyCoreAbilities(unit, d) {
 function makeUnit(db, name, opts = {}) {
   const d = typeof name === 'string' ? findSheet(db, name) : name;
   if (!d) throw new Error('Ficha no encontrada: ' + name);
-  const keywords = [...d.keywords, ...d.faction_keywords].map(k => k.toUpperCase());
+  const keywords = [...d.keywords, ...d.faction_keywords].flatMap(k => String(k).split(',')).map(k => k.trim().toUpperCase()).filter(Boolean);   // «Terminator, Deathwing» son DOS palabras clave (115 fichas las traían sin separar)
   const prof0 = d.profiles;
   const mkProf = p => ({ M: num(p.M), T: num(p.T), Sv: num(p.Sv), InSv: num(d.invuln), W: num(p.W), Ld: num(p.Ld), OC: p.OC === '-' ? null : num(p.OC) });
   const plan = compPlan(d); const total = opts.count ?? plan.min;

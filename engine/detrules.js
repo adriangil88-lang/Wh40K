@@ -34,6 +34,14 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  // --- reglas de destacamento (texto literal Wahapedia 11e): patrones añadidos tras quitar el título de la regla ---
+  [/^(?:friendly (.+?) units can re-roll \[?advance rolls?\]?|you can re-roll \[?advance rolls?\]? made for (.+?) units from your army)\.?$/i, m => ({ kws: KW(m[1] || m[2]), ops: [{ k: 'unit.advReroll' }] })],
+  [/^friendly (.+?) units have \+1 to \[?charge rolls?\]?\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.chargeMod', n: 1 }] })],
+  [/^friendly (.+?) units can re-roll \[?hit rolls?\]? of 1\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }] })],
+  [/^friendly (\[[^\]]+\]) models \(excluding (\[[^\]]+\]) models\) have \+1 ld and oc\.?$/i, m => ({ kws: KW(m[1]), excl: KW(m[2]), ops: [{ k: 'unit.stat', stat: 'Ld', n: -1 }, { k: 'unit.stat', stat: 'OC', n: 1 }] })],
+  [/^while a friendly (\[[^\]]+\]) unit is within range of an objective(?: marker)?, attacks that target that unit with an? (?:s|strength(?: characteristic)?) greater than that unit['’]s (?:t|toughness(?: characteristic)?) have -1 to wound rolls\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T', objRange: true }] })],
+  [/^each time a ranged attack targets an? (\[[^\]]+\]) unit from your army \(excluding (\[[^\]]+\]) units\), if the strength characteristic of that attack is greater than the toughness characteristic of that unit, subtract 1 from the wound roll\.?$/i, m => ({ kws: KW(m[1]), excl: KW(m[2]), ops: [{ k: 'def.mod', scope: 'ranged', stat: 'to wound', n: -1, cond: 'S>T' }] })],
+
   [/^keywords\s+((?:\[[^\]]+\]\s*(?:,|and|\/)?\s*)+) units?(?: from your army)? gain the \[?battleline\]? keyword\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.addKw', kw: 'BATTLELINE' }] })],
   [/^friendly (.+?) units have \[?battleline\]?\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.addKw', kw: 'BATTLELINE' }] })],
   [/^friendly (\[[^\]]+\]) units (?:have )?\[?battleline\]?\.?\s*\+1 oc\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.addKw', kw: 'BATTLELINE' }, { k: 'unit.stat', stat: 'OC', n: 1 }] })],
@@ -92,8 +100,12 @@ function litNorm(t) {
     if (w.length === 1 && (LIT_SKIP.has(up) || up.length < 2 || /^D\d/.test(up))) return up;
     return '[' + up + ']'; });
 }
+// «ADEPTUS ASTARTES TERMINATOR» = varias palabras clave seguidas (ADEPTUS ASTARTES + TERMINATOR): se parte la frase en palabras clave que la unidad tenga
+function kwPhrase(uk, phrase) { if (uk.has(phrase)) return true; const w = String(phrase).split(' ').filter(Boolean), memo = new Map(); const go = i => { if (i === w.length) return true; if (memo.has(i)) return memo.get(i); let ok = false; for (let j = i + 1; j <= w.length && !ok; j++) if (uk.has(w.slice(i, j).join(' ')) && go(j)) ok = true; memo.set(i, ok); return ok; }; return go(0); }
 function addDataRule(name, ruleText) {
   ruleText = litNorm(ruleText);
+  // el título de la regla va en su propio párrafo («Wrath of the Chapter\n\nFriendly …»): sin quitarlo se pegaba a la primera frase y no se reconocía
+  { const m = /^([^\n.!?:•\[]{3,70})\n\s*\n([\s\S]+)$/.exec(ruleText.trim()); if (m && !/^(?:friendly|each|when|while|if|at|in|your|units?|models?)\b/i.test(m[1].trim())) ruleText = m[2]; }
   const parsed = [], pending = [];
   const sig = r => JSON.stringify([r.kws, r.ops.map(o => [o.k, o.what, o.scope, o.abil])]);
   let subj = null, lastAtk = null;   // sujeto de una lista «Friendly [X] units: / Have …» que continúa en las frases siguientes
@@ -110,7 +122,7 @@ function addDataRule(name, ruleText) {
       const refresh = () => {
         for (const e of effs) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } game.activeEffects = (game.activeEffects || []).filter(e => !e.ended); effs = [];
         for (const u of game.units.filter(x => x.owner === p && U.alive(x).length)) { const uk = U.unitKeywords(u);
-          for (const r of parsed) if (r.kws.some(k => uk.has(k) || k.split(' ').every(w => uk.has(w))) && !(r.excl || []).some(k => uk.has(k))) { const eff = { ops: r.ops.map(o => ({ ...o })), target: u, player: p, stratagem: name, undo: [], duration: 'battle' }; game.activeEffects.push(eff); E.applyOps(game, eff); effs.push(eff); } }
+          for (const r of parsed) if (r.kws.some(k => kwPhrase(uk, k)) && !(r.excl || []).some(k => uk.has(k))) { const eff = { ops: r.ops.map(o => ({ ...o })), target: u, player: p, stratagem: name, undo: [], duration: 'battle' }; game.activeEffects.push(eff); E.applyOps(game, eff); effs.push(eff); } }
       };
       game.on('startOfBattle', async () => refresh()); game.on('startOfTurn', async () => refresh());
     },
