@@ -19,7 +19,6 @@ const ASKS = {
   useTunnelIngress:     { type: 'yesno', title: 'TUNNEL: ¿llegar de Reservas a 9" o menos de un Tunnel Marker?' },
   useYpSwitch:          { type: 'yesno', title: 'RUTHLESS REINVESTMENT: ¿gastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?' },
   useBaffling:          { type: 'yesno', title: 'BAFFLING DATA SCREED: ¿usas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
-  divineImperativeCharge: { type: 'yesno', title: 'DIVINE IMPERATIVE: ¿esta carga tendrá como objetivo la unidad enemiga elegida? (+1 a la tirada de carga y repetición; debe ser objetivo)' },
   selectEnemyUnit:      { type: 'one', from: 'units', title: 'Elige una unidad enemiga' },
   selectFriendlyUnit:   { type: 'one', from: 'units', optional: true, title: 'Elige una unidad amiga' },
   selectBaffleTarget:   { type: 'one', from: 'options', title: 'BAFFLING DATA SCREED: elige el VEHICLE enemigo a 12"' },

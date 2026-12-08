@@ -83,11 +83,12 @@ const TIMED = [
 const G0 = require('./geom'), A0 = require('./attack');
 // Aura genérica: mantiene un efecto sobre cada unidad aliada que cumple pred y está a <= range de u.
 // A Long Leash: la unidad amiga `x` se trata como dentro del alcance de las Aura de `u`
+const auraBonus = (game, u) => (game.auraBonus ? game.auraBonus(u) : 0);   // Dominion (Harbingers of Dread): +3" al alcance de las Aura del modelo
 const leashed = (game, u, x) => (game.leashes || []).some(l => l.src === u && l.dogs.has(x));
 function auraGrant(game, u, range, pred, mkOps, label, incSelf) {
   const map = new Map(); const evs = ['startOfBattle', 'startOfRound', 'startOfTurn', 'startOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'endOfPhase'];
   const sync = () => { if (!game.unitDist) return; const alive = U.alive(u).length > 0 && u.location === 'battlefield';
-    for (const x of game.units) { const want = alive && (x !== u || incSelf) && x.owner === u.owner && x.location === 'battlefield' && U.alive(x).length && pred(x) && (game.unitDist(u, x) <= (typeof range === 'function' ? range() : range) + 1e-9 || leashed(game, u, x)); const has = map.get(x);
+    for (const x of game.units) { const want = alive && (x !== u || incSelf) && x.owner === u.owner && x.location === 'battlefield' && U.alive(x).length && pred(x) && (game.unitDist(u, x) <= (typeof range === 'function' ? range() : range) + auraBonus(game, u) + 1e-9 || leashed(game, u, x)); const has = map.get(x);
       if (want && !has) { const eff = { ops: mkOps(x), target: x, player: u.owner, stratagem: label, undo: [], duration: 'battle', turn: game.turn, source: 'datasheet' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); map.set(x, eff); }
       else if (!want && has) { has.undo.splice(0).reverse().forEach(f => f()); has.ended = true; const i = (game.activeEffects || []).indexOf(has); if (i >= 0) game.activeEffects.splice(i, 1); map.delete(x); } } };
   for (const ev of evs) game.on(ev, async () => { sync(); }); sync(); }
@@ -117,7 +118,7 @@ function auraSync(game, u, o) {
   const cur = new Map(); const srcM = () => (o.srcModels ? o.srcModels() : u.models).filter(m => !m.destroyed && m.onBattlefield !== false);
   const off = (g, f) => { const e = cur.get(f); if (!e) return; e.undo.slice().reverse().forEach(fn => fn()); e.undo = []; e.ended = true; g.activeEffects = (g.activeEffects || []).filter(z => z !== e); cur.delete(f); };
   const refresh = g => { const ms = srcM(); const alive = U.alive(u).length && u.location === 'battlefield' && ms.length && (!o.when || o.when(g));
-    for (const f of g.units) { const side = o.side === 'enemy' ? f.owner !== u.owner : f.owner === u.owner; const inR = alive && side && f.location === 'battlefield' && U.alive(f).length && !(o.skipSelf !== false && f === u) && (!o.cond || o.cond(g, f)) && (U.alive(f).some(fm => ms.some(sm => G0.hdist(sm, fm) <= o.range + 1e-9)) || (o.side !== 'enemy' && leashed(game, u, f)));
+    for (const f of g.units) { const side = o.side === 'enemy' ? f.owner !== u.owner : f.owner === u.owner; const inR = alive && side && f.location === 'battlefield' && U.alive(f).length && !(o.skipSelf !== false && f === u) && (!o.cond || o.cond(g, f)) && (U.alive(f).some(fm => ms.some(sm => G0.hdist(sm, fm) <= o.range + auraBonus(game, u) + 1e-9)) || (o.side !== 'enemy' && leashed(game, u, f)));
       if (inR && !cur.has(f)) { const eff = { ops: o.ops.map(x => ({ ...x })), target: f, player: u.owner, stratagem: o.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); cur.set(f, eff); }
       else if (!inR && cur.has(f)) off(g, f); } };
   for (const ev of ['startOfBattle', 'startOfRound', 'startOfTurn', 'startOfCommand', 'endOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight', 'unitMoved', 'unitSetUp', 'modelDestroyed', 'unitDestroyed', 'endOfPhase', 'endOfMovement', 'endOfFight', 'chargeMoveEnded', 'battleShockFailed']) game.on(ev, async g => { try { refresh(g); } catch (e) { /* sin efecto */ } });
@@ -2234,7 +2235,7 @@ function installEventAbil(game, u, s, a, tn) {
     }
     { const t18 = t12.replace(/\s*[®@]\s*$/, '').replace(/”/g, '"').replace(/\[\s+/g, '[').replace(/\s+\]/g, ']').replace(/\]\s*ability/g, '] ability').replace(/the\[/g, 'the ['); let y;
       const srcOn = () => u.location === 'battlefield' && s.models.some(x => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
-      const near = (ms, d) => ms.some(fm => (fm.unit && srcOn() && leashed(game, u, fm.unit)) || s.models.some(sm => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));   // A Long Leash: las WAR DOG elegidas cuentan como dentro del alcance de cualquier Aura
+      const near = (ms, d) => ms.some(fm => (fm.unit && srcOn() && leashed(game, u, fm.unit)) || s.models.some(sm => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + auraBonus(game, u) + 1e-9));   // A Long Leash: las WAR DOG elegidas cuentan como dentro del alcance de cualquier Aura
       const friends = kwf => game.units.filter(f => f.owner === u.owner && f !== u && kwf(f));
       const kws = (...ks) => f => ks.every(k => U.unitKeywords(f).has(k));
       const applyAura = (kwf, ops) => { if (/^while a friendly war dog model is within \d+" of this model/i.test(t18) && U.unitKeywords(u).has('TITANIC') && U.unitKeywords(u).has('CHAOS KNIGHTS') && !kwf(u)) {   // Helhunt Lance: Masters of the Pack

@@ -250595,6 +250595,7 @@ ${rows.join("\n")}`, player);
       ];
       var G0 = require_geom();
       var A0 = require_attack();
+      var auraBonus = (game, u) => game.auraBonus ? game.auraBonus(u) : 0;
       var leashed = (game, u, x) => (game.leashes || []).some((l) => l.src === u && l.dogs.has(x));
       function auraGrant(game, u, range, pred, mkOps, label, incSelf) {
         const map = /* @__PURE__ */ new Map();
@@ -250603,7 +250604,7 @@ ${rows.join("\n")}`, player);
           if (!game.unitDist) return;
           const alive = U.alive(u).length > 0 && u.location === "battlefield";
           for (const x of game.units) {
-            const want = alive && (x !== u || incSelf) && x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && pred(x) && (game.unitDist(u, x) <= (typeof range === "function" ? range() : range) + 1e-9 || leashed(game, u, x));
+            const want = alive && (x !== u || incSelf) && x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && pred(x) && (game.unitDist(u, x) <= (typeof range === "function" ? range() : range) + auraBonus(game, u) + 1e-9 || leashed(game, u, x));
             const has = map.get(x);
             if (want && !has) {
               const eff = { ops: mkOps(x), target: x, player: u.owner, stratagem: label, undo: [], duration: "battle", turn: game.turn, source: "datasheet" };
@@ -250691,7 +250692,7 @@ ${rows.join("\n")}`, player);
           const alive = U.alive(u).length && u.location === "battlefield" && ms.length && (!o.when || o.when(g));
           for (const f of g.units) {
             const side = o.side === "enemy" ? f.owner !== u.owner : f.owner === u.owner;
-            const inR = alive && side && f.location === "battlefield" && U.alive(f).length && !(o.skipSelf !== false && f === u) && (!o.cond || o.cond(g, f)) && (U.alive(f).some((fm) => ms.some((sm) => G0.hdist(sm, fm) <= o.range + 1e-9)) || o.side !== "enemy" && leashed(game, u, f));
+            const inR = alive && side && f.location === "battlefield" && U.alive(f).length && !(o.skipSelf !== false && f === u) && (!o.cond || o.cond(g, f)) && (U.alive(f).some((fm) => ms.some((sm) => G0.hdist(sm, fm) <= o.range + auraBonus(game, u) + 1e-9)) || o.side !== "enemy" && leashed(game, u, f));
             if (inR && !cur.has(f)) {
               const eff = { ops: o.ops.map((x) => ({ ...x })), target: f, player: u.owner, stratagem: o.name, undo: [], duration: "battle", turn: g.turn };
               (g.activeEffects ||= []).push(eff);
@@ -256628,7 +256629,7 @@ ${rows.join("\n")}`, player);
             const t18 = t12.replace(/\s*[®@]\s*$/, "").replace(/”/g, '"').replace(/\[\s+/g, "[").replace(/\s+\]/g, "]").replace(/\]\s*ability/g, "] ability").replace(/the\[/g, "the [");
             let y;
             const srcOn = () => u.location === "battlefield" && s.models.some((x) => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false);
-            const near = (ms, d) => ms.some((fm) => fm.unit && srcOn() && leashed(game, u, fm.unit) || s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + 1e-9));
+            const near = (ms, d) => ms.some((fm) => fm.unit && srcOn() && leashed(game, u, fm.unit) || s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, fm) <= d + auraBonus(game, u) + 1e-9));
             const friends = (kwf) => game.units.filter((f) => f.owner === u.owner && f !== u && kwf(f));
             const kws = (...ks) => (f) => ks.every((k) => U.unitKeywords(f).has(k));
             const applyAura = (kwf, ops) => {
@@ -272592,6 +272593,8 @@ ${rows.join("\n")}`, player);
             const hasH = (u) => u.location === "battlefield" && U.alive(u).length && (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((f) => /^harbingers of dread$/i.test(String(f)));
             const mine = () => game.units.filter((u) => u.owner === p && hasH(u));
             const rng = () => 9 + (act.has("Dominion") ? 3 : 0);
+            const prevAB = game.auraBonus;
+            game.auraBonus = (u) => (prevAB ? prevAB(u) : 0) + (u.owner === p && act.has("Dominion") && hasH(u) ? 3 : 0);
             const heraldry = () => mine().some((u) => u.enhancement && /^malevolent heraldry$/i.test(u.enhancement.name));
             game.on("startOfRound", async (g, r) => {
               if (![1, 3, 5].includes(g.round)) return;
@@ -300933,17 +300936,6 @@ Change first paragraph to:
       P.resolveCharge = async function(u, p, o = {}) {
         this.tf(u).declaredCharge = true;
         await this.trigger("beforeChargeRoll", u, p);
-        let divMust = null;
-        {
-          const di = u.flags.divImp;
-          if (di && di.tag === this.turn + ":" + this.phase && di.enemy.location === "battlefield" && U.alive(di.enemy).length && this.unitDist(u, di.enemy) <= 12 && await this.ask("divineImperativeCharge", p, { unit: u, enemy: di.enemy }, () => true)) {
-            divMust = di.enemy;
-            u.flags.chargeMod = (u.flags.chargeMod || 0) + 1;
-            u._divImpMod = true;
-            u.flags.rrCharge = true;
-            u._divImpRR = true;
-          }
-        }
         let roll = [this.dice.d6(), this.dice.d6()];
         if (this.actOfFaith) {
           const ch = await this.actOfFaith("charge", p, { rolls: roll, unit: u });
@@ -300967,12 +300959,16 @@ Change first paragraph to:
             roll = [this.dice.d6(), this.dice.d6()];
           }
         }
-        let max = roll[0] + roll[1];
-        if (u.flags.halveRolls) max = Math.ceil(max / 2);
-        if (o.cap6) max = Math.min(6, max);
-        if (o.modifier) max += o.modifier;
-        if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) max += u.flags.chargeMod;
-        if (u.flags.chargeDyn) max += u.flags.chargeDyn(this, u);
+        const calcMax = (r) => {
+          let m = r[0] + r[1];
+          if (u.flags.halveRolls) m = Math.ceil(m / 2);
+          if (o.cap6) m = Math.min(6, m);
+          if (o.modifier) m += o.modifier;
+          if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
+          if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u);
+          return m;
+        };
+        let max = calcMax(roll), rerolled = freeRR || !!want;
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
@@ -300985,17 +300981,20 @@ Change first paragraph to:
         const ts = await this.ask("selectChargeTargets", p, { unit: u, options: poss, max }, () => [poss[0]]);
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
-        if (u._divImpMod) {
-          u.flags.chargeMod -= 1;
-          u._divImpMod = false;
-        }
-        if (u._divImpRR) {
-          u.flags.rrCharge = false;
-          u._divImpRR = false;
-        }
-        if (divMust && !targets.includes(divMust)) {
-          if (poss.includes(divMust)) targets.push(divMust);
-          await this.notify(`Divine Imperative: ${divMust.name} debe ser objetivo de la carga; se a\xF1ade.`, p);
+        {
+          const di = u.flags.divImp;
+          if (di && di.tag === this.turn + ":" + this.phase && targets.includes(di.enemy)) {
+            u.flags.chargeMod = (u.flags.chargeMod || 0) + 1;
+            max = calcMax(roll);
+            await this.notify(`Divine Imperative: ${di.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p);
+            if (!rerolled && await this.ask("rerollCharge", p, { unit: u, rolls: roll }, () => max < 7)) {
+              roll = [this.dice.d6(), this.dice.d6()];
+              max = calcMax(roll);
+              rerolled = true;
+              await this.notify(`Divine Imperative: ${u.name} repite la tirada de carga: ${roll.join("+")} = ${max}".`, p);
+            }
+            u.flags.chargeMod -= 1;
+          }
         }
         await this.trigger("chargeTargetsSelected", u, targets, p);
         if (this._chargeReselect) {
@@ -302067,7 +302066,6 @@ Change first paragraph to:
         useTunnelIngress: { type: "yesno", title: 'TUNNEL: \xBFllegar de Reservas a 9" o menos de un Tunnel Marker?' },
         useYpSwitch: { type: "yesno", title: "RUTHLESS REINVESTMENT: \xBFgastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?" },
         useBaffling: { type: "yesno", title: 'BAFFLING DATA SCREED: \xBFusas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
-        divineImperativeCharge: { type: "yesno", title: "DIVINE IMPERATIVE: \xBFesta carga tendr\xE1 como objetivo la unidad enemiga elegida? (+1 a la tirada de carga y repetici\xF3n; debe ser objetivo)" },
         selectEnemyUnit: { type: "one", from: "units", title: "Elige una unidad enemiga" },
         selectFriendlyUnit: { type: "one", from: "units", optional: true, title: "Elige una unidad amiga" },
         selectBaffleTarget: { type: "one", from: "options", title: 'BAFFLING DATA SCREED: elige el VEHICLE enemigo a 12"' },

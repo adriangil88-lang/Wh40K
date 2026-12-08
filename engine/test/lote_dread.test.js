@@ -87,3 +87,16 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   g.leashes.length = 0; assert(!run().rrHit, 'sin correa vuelve a no tener aura');
   console.log('long leash aura propia OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Dominion: +3" a TODAS las Aura del modelo (no solo las Dread)
+(async () => { try {
+  const assert = require('assert'), UA = require('../unitabil'), E = require('../effects');
+  const kr = mk(0, 'KNIGHT DESECRATOR', 10, 10), kd = mk(0, 'WAR DOG EXECUTIONER', 24.4, 10), en = mk(1, 'BATTLE SISTERS SQUAD', 40, 30);
+  const g = new Game({ units: [kr, kd, en], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 4, stratagems: [] }); g.notify = async () => {}; g.ask = async (k, p, pl, f) => f();
+  UA.install(g); require('../armyrules').install(g);
+  const rw = kd.models[0].weapons.find(x => x.range !== 'Melee'), run = () => { const a = { S: 5, D: 1, AP: 0, skill: 4, hitMod: 0 }; E.modifyAttack(g, kd, en, rw, a, false, kd.models[0]); return a; };
+  const gap = (() => { const m = kr.models[0], d = kd.models[0]; return Math.hypot(m.x - d.x, m.y - d.y) - m.r - d.r; })();
+  assert(gap > 9 && gap <= 12, 'WAR DOG entre 9" y 12" de la Knight: ' + gap);
+  assert(!run().rrHit, 'sin Dominion, fuera de 9": sin Taskmaster/Frenzied Rampage');
+  g.players[0].dread.add('Dominion'); assert.strictEqual(run().rrHit, 1, 'con Dominion el alcance de la Aura es 12"');
+  console.log('dominion auras OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

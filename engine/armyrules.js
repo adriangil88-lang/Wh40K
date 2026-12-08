@@ -327,7 +327,8 @@ function install(game) {
       const act = pl.dread = new Set(['Deathly Terror']);
       const hasH = u => u.location === 'battlefield' && U.alive(u).length && (((u.sheet && u.sheet.rules && u.sheet.rules.faction) || []).some(f => /^harbingers of dread$/i.test(String(f))));
       const mine = () => game.units.filter(u => u.owner === p && hasH(u));
-      const rng = () => 9 + (act.has('Dominion') ? 3 : 0);   // Dominion: +3" al alcance de las habilidades de Aura del modelo
+      const rng = () => 9 + (act.has('Dominion') ? 3 : 0);
+      const prevAB = game.auraBonus; game.auraBonus = u => (prevAB ? prevAB(u) : 0) + (u.owner === p && act.has('Dominion') && hasH(u) ? 3 : 0);   // «Add 3" to the range of this model's Aura abilities»: vale para todas las Aura de la unidad con Harbingers   // Dominion: +3" al alcance de las habilidades de Aura del modelo
       const heraldry = () => mine().some(u => u.enhancement && /^malevolent heraldry$/i.test(u.enhancement.name));
       game.on('startOfRound', async (g, r) => { if (![1, 3, 5].includes(g.round)) return;
         const left = () => DREAD.filter(d => !act.has(d)); if (!left().length) return;

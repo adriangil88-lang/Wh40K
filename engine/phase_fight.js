@@ -29,9 +29,6 @@ P.canDeclareCharge = function (u, o = {}) {
 P.resolveCharge = async function (u, p, o = {}) {
   this.tf(u).declaredCharge = true;
   await this.trigger('beforeChargeRoll', u, p);
-  // Divine Imperative (GSC Final Day): +1 y repetición si la unidad enemiga elegida es objetivo de la carga (el motor tira antes de elegir objetivos: se pregunta antes de tirar)
-  let divMust = null;
-  { const di = u.flags.divImp; if (di && di.tag === this.turn + ':' + this.phase && di.enemy.location === 'battlefield' && U.alive(di.enemy).length && this.unitDist(u, di.enemy) <= 12 && await this.ask('divineImperativeCharge', p, { unit: u, enemy: di.enemy }, () => true)) { divMust = di.enemy; u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; u._divImpMod = true; u.flags.rrCharge = true; u._divImpRR = true; } }
   let roll = [this.dice.d6(), this.dice.d6()];
   if (this.actOfFaith) { const ch = await this.actOfFaith('charge', p, { rolls: roll, unit: u }); if (ch) roll = ch; }   // Acts of Faith: sustituye un dado
   // Efectos que permiten repetir la tirada de carga (sin coste): una tirada nunca se repite más de una vez
@@ -40,10 +37,11 @@ P.resolveCharge = async function (u, p, o = {}) {
   // Command Re-roll: la tirada de carga se repite entera
   const want = !freeRR && await this.ask('commandRerollCharge', p, { unit: u, rolls: roll }, () => false);
   if (want) { const def = this.stratagems.find(s => s.name === 'COMMAND RE-ROLL'); const strat = require('./strat'); if (def && this.players[p].cp >= def.cp && strat.canTarget(this, p, u, def.name)) { await strat.use(this, p, def, u, null, {}); roll = [this.dice.d6(), this.dice.d6()]; } }
-  let max = roll[0] + roll[1]; if (u.flags.halveRolls) max = Math.ceil(max / 2); if (o.cap6) max = Math.min(6, max);                      // Into the Fray
-  if (o.modifier) max += o.modifier;
-  if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) max += u.flags.chargeMod;
-  if (u.flags.chargeDyn) max += u.flags.chargeDyn(this, u);   // bonificadores dinámicos (From All Sides)                                       // efectos activos (-N a las tiradas de carga)
+  const calcMax = r => { let m = r[0] + r[1]; if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
+    if (o.modifier) m += o.modifier;
+    if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
+    if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u); return m; };
+  let max = calcMax(roll), rerolled = freeRR || !!want;   // bonificadores dinámicos (From All Sides)                                       // efectos activos (-N a las tiradas de carga)
   await this.notify(`${u.name} declara una carga: tirada ${roll.join('+')} = ${max}".`, p);
   // 11.04 BEFORE MOVING: seleccionar objetivos de carga
   const radius = o.targetRange ?? 12;
@@ -53,8 +51,11 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
-  if (u._divImpMod) { u.flags.chargeMod -= 1; u._divImpMod = false; } if (u._divImpRR) { u.flags.rrCharge = false; u._divImpRR = false; }
-  if (divMust && !targets.includes(divMust)) { if (poss.includes(divMust)) targets.push(divMust); await this.notify(`Divine Imperative: ${divMust.name} debe ser objetivo de la carga; se añade.`, p); }
+  // Divine Imperative (GSC Final Day, texto oficial): «each time your unit declares a charge, if that enemy unit is one of the targets of that charge, add 1 to Charge rolls made for your unit and you can re-roll the Charge roll». Primero se tira y se eligen objetivos (orden del motor); si la unidad elegida es objetivo, +1 y repetición opcional (una tirada no se repite más de una vez).
+  { const di = u.flags.divImp; if (di && di.tag === this.turn + ':' + this.phase && targets.includes(di.enemy)) {
+      u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; max = calcMax(roll); await this.notify(`Divine Imperative: ${di.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p);
+      if (!rerolled && await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => max < 7)) { roll = [this.dice.d6(), this.dice.d6()]; max = calcMax(roll); rerolled = true; await this.notify(`Divine Imperative: ${u.name} repite la tirada de carga: ${roll.join('+')} = ${max}".`, p); }
+      u.flags.chargeMod -= 1; } }
   await this.trigger('chargeTargetsSelected', u, targets, p);   // tras seleccionar objetivos y antes del Charge move (Emergency Combat Embarkation)
   if (this._chargeReselect) {   // Combat Embarkation: «esa unidad enemiga puede entonces seleccionar nuevos objetivos de carga para ese movimiento de carga»
     this._chargeReselect = false;
