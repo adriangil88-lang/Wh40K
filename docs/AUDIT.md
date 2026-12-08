@@ -1759,3 +1759,12 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Filtro genérico `attackedFilter` (herida perdida / modelo destruido / impactada / objetivo de los ataques) para todas las ventanas «has shot».
 - Corregido: prefijo «unengaged» en objetivos y palabras clave compuestas («ADEPTUS ASTARTES INFANTRY») no coincidían.
 - Test: lote_aftershot.test.js; suite completa 0 fallos.
+
+## Lote MO — Ceramite Sledgehammer, Machine Wrath, Focused Hatred, Burning Vengeance (Forgefathers), Duty Unto Death
+- Ceramite Sledgehammer: terreno en Normal/Advance + (si HEAVY TRANSPORT) atravesar modelos enemigos no MONSTER/VEHICLE, sin terminar en Engagement Range y Desperate Escape automático (op `unit.mtm` con `reqKw`, fusionada con la del terreno).
+- Focused Hatred: carga atravesando modelos (la carga ya solo termina en Engagement Range de las unidades declaradas).
+- Machine Wrath: nueva ventana `transport.ddSix`; la tirada de Deadly Demise se hace ANTES del desembarco de emergencia (misma tirada, solo adelantada) y con un 6 el HEAVY TRANSPORT destruido hace un movimiento Normal o Fall Back (sus modelos cuentan como presentes durante el movimiento) antes de resolver Deadly Demise.
+- Burning Vengeance (Forgefathers Seekers): la unidad embarcada en el TRANSPORT que fue objetivo desembarca y dispara con disparo normal solo contra el atacante (`disembark.self`/`disembark.shoot`).
+- Duty Unto Death: linger 4+ con +1 si está enganchada con un enemigo al alcance del objetivo jurado; el modelo destruido cuenta como presente para ese cálculo.
+- Nota de datos: ninguna ficha de Space Marines de la base lleva la palabra clave HEAVY TRANSPORT (Land Raider tampoco en Wahapedia 11e); la mecánica está implementada y probada con la palabra clave añadida.
+- Tests: lote_machwrath, lote_burnveng; suite completa 0 fallos.

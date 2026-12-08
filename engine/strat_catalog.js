@@ -10,6 +10,7 @@ const kws = s => [...String(s || '').matchAll(/\[([^\]]+)\]/g)].map(m => m[1].to
 function windowsOf(when, target) {
   const w = []; const t = String(when || '');
   if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ['fight.consolidateSelected'];   // Establish Supremacy
+  if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ['transport.ddSix'];   // Machine Wrath
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
   if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ['necrons.monsterKill'];   // Mass Transmogrification
@@ -91,6 +92,8 @@ function toDef(c, factionKw) {
       return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
     },
     targetsBase(game, player, ctx) {
+      if (String(this.name).toUpperCase() === 'MACHINE WRATH') return ctx.ddSix && ctx.unit && ctx.unit.owner === player ? [ctx.unit] : [];   // solo si se sacó el 6 de Deadly Demise
+      if (String(this.name).toUpperCase() === 'BURNING VENGEANCE' && /embarked/i.test(String(c.target || ''))) { const at = ctx.attacker; if (!at) return []; const key = game.turn + ':' + game.phase; return game.units.filter(u => u.owner === player && u.embarkedIn && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS ASTARTES') && U.unitKeywords(u.embarkedIn).has('ADEPTUS ASTARTES') && U.unitKeywords(u.embarkedIn).has('TRANSPORT') && u.embarkedIn.flags && u.embarkedIn.flags.attackedBy && u.embarkedIn.flags.attackedBy.get(at) === key); }   // unidad embarcada en el TRANSPORT al que disparó el enemigo
       if (String(this.name).toUpperCase() === 'ESTABLISH SUPREMACY') return ctx.unit && ctx.unit.owner === player && ctx.unit.location === 'battlefield' && U.alive(ctx.unit).length ? [ctx.unit] : [];
       if (['ALONG SHADOWED TRAILS', 'EVASIVE VANGUARD'].includes(String(this.name).toUpperCase())) { const m = (ctx.markers || []); const first = game.units.find(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length); return m.length && first ? [first] : []; }   // sin objetivo unidad: se elige el marcador
       if (String(this.name).toUpperCase() === 'IN THE SHADOW OF IRON' && !(ctx.markers && ctx.markers.length)) return [];

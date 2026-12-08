@@ -12,6 +12,9 @@ P.flushDestroyed = async function () {
       // efecto "no retires ese modelo del campo": si su unidad aún no ha sido elegida para luchar, tirada de dado
       const lAura = (u && !this.tf(u).fought && this.phase === 'fight') ? (this.lingerAuras || []).find(x => x.test(m)) : null;   // Murder-Maker: aura que permite al modelo seguir en el campo
       if (u && u.flags && ((u.flags.lingerOnDeath !== undefined && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || (this.phase === 'fight' && !!m.killedByAtk && !!m.killedByAtk.melee))) || lAura) && !this.tf(u).fought) { const lOn = (u.flags.lingerOnDeath !== undefined && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || (this.phase === 'fight' && !!m.killedByAtk && !!m.killedByAtk.melee))) ? u.flags.lingerOnDeath : lAura.th; const raw = this.dice.d6(); const lb = u.flags.lingerBonus; const r = raw + (lb && (u.flags.doctrines || []).includes(lb.doctrine) ? lb.n : 0) + (u.flags.lingerBonusFn ? u.flags.lingerBonusFn(m) : 0); await this.notify(`${u.name}: tirada ${raw}${r !== raw ? ' (+' + (r - raw) + ')' : ''} (necesita ${lOn}+) para no retirar el modelo destruido.`, u.owner); if (r >= lOn) { m.lingering = true; } }
+      // Machine Wrath: la tirada de Deadly Demise se hace ANTES del desembarco de emergencia para poder usar el estratagema («if you rolled a 6 for its Deadly Demise ability»)
+      if (u && !m.silent && U.unitHas(u, 'HEAVY TRANSPORT') && !m.noDeadlyDemise && (m.mods.deadlyDemise ?? m.deadlyDemise) != null && !m.mods.failSafe && !m.mods.ddAuto && !(u.flags && u.flags.ddSix) && this.stratagems.some(d => (d.windows || []).includes('transport.ddSix'))) {
+        m.ddPre = this.dice.d6(); if (m.ddPre >= this.ddThr(m)) await this.offerStratagemWindow('transport.ddSix', u.owner, { unit: u, model: m, allowDead: true, active: this.active, ddSix: true }); }
       // TRANSPORT destruido: emergency disembark ANTES de retirarlo (18.03)
       if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
       if (u && !m.silent) await this.offerStratagemWindow('model.destroyed', u.owner, { unit: u, model: m, allowDead: true, active: this.active });
@@ -22,7 +25,7 @@ P.flushDestroyed = async function () {
           if (r >= this.ddThr(m)) { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) await A.mortalWoundsA(this.ctx(), x, this.dice.expr(dd)); } }
         else { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) { const r = this.dice.d6(); await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner); if (r >= 4) await A.mortalWoundsA(this.ctx(), x, this.dice.expr('D3')); } }
       } else
-      if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : this.dice.d6(); if (r >= this.ddThr(m)) {
+      if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : (m.ddPre != null ? m.ddPre : this.dice.d6()); if (r >= this.ddThr(m)) {
         await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
         const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6) || (x === m.unit && false));
         for (const x of near) { const n = this.dice.expr(dd); await A.mortalWoundsA(this.ctx(), x, n); } } }

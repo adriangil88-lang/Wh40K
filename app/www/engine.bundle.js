@@ -267530,6 +267530,10 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the (?:phase|turn), if your unit advances, do not make an advance roll for it\.?$/i, (m) => [{ k: "unit.noAdvRoll" }]);
       add(/^instead, until the end of the (?:phase|turn), add (\d)" to the move characteristic of models in your unit, or (\d)" instead if your unit is an? \[?([A-Z]+)\]? or \[?([A-Z]+)\]? unit\.?$/i, (m) => [{ k: "unit.advBonus", n: +m[1], alt: { kw: [m[3].toUpperCase(), m[4].toUpperCase()], n: +m[2] } }]);
       add(/^until the end of the (?:phase|turn), each time a model in your unit makes a move, it can move through terrain features\.?$/i, (m) => [{ k: "unit.moveThrough" }]);
+      add(/^in addition, if your unit is an? \[?heavy transport\]?, when making this move, your unit can move through enemy models \(excluding \[?monsters?\]? and \[?vehicles?\]? ?\) and can move within \[?engagement range\]? of such models, but cannot end that move within \[?engagement range\]? of them, and any \[?desperate escape test\]? is automatically passed\.?$/i, () => [{ k: "unit.mtm", types: ["normal", "advance"], models: true, enemyOnly: true, excl: ["MONSTER", "VEHICLE"], terrain: null, reqKw: "HEAVY TRANSPORT", autoDesp: true, merge: true }]);
+      add(/^your unit can make a normal or fall back move before its deadly demise ability is resolved, and before any embarked units perform an emergency disembarkation\.?$/i, () => []);
+      add(/^when making this move, your unit can move through enemy models \(excluding \[?monsters?\]? and \[?vehicles?\]? ?\) and can move within \[?engagement range\]? of such models, but cannot end that move within \[?engagement range\]? of them, and any \[?desperate escape test\]? is automatically passed\.?$/i, () => [{ k: "unit.mtm", types: ["normal", "fallback"], models: true, enemyOnly: true, excl: ["MONSTER", "VEHICLE"], terrain: null, autoDesp: true }, { k: "move", type: "normal", dist: "M", revive: true }]);
+      add(/^until the end of the phase, each time your unit makes a charge move, models in your unit can move through models \(when doing so, its models can move within \[?engagement range\]? of enemy models, but they can only end that move within \[?engagement range\]? of enemy models if those enemy models belong to a unit that your unit \[?declared a charge\]? against this turn\)\.?$/i, () => [{ k: "unit.mtm", types: ["charge"], models: true, enemyOnly: true, excl: [], terrain: null }]);
       add(/^until the end of the (?:phase|turn), each time your unit makes a (?:normal|advance|charge)(?:, advance)?(?: or charge)? move, it can move horizontally through terrain features\.?$/i, (m) => [{ k: "unit.moveThrough" }]);
       add(/^one model in your unit regains up to (D3) lost wounds\.?$/i, (m) => [{ k: "heal", nExpr: m[1].toUpperCase() }]);
       add(/^add (\d) to the objective control characteristic\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
@@ -268074,6 +268078,8 @@ ${rows.join("\n")}`, player);
       add(/^if your \[?([A-Z' ]+?)\]? unit is wholly within (\d+)["”] of that \[?(?:HEAVY )?TRANSPORT\]?, it can \[?embark\]? within it\.?$/i, (m) => [{ k: "embark", dist: +m[2] }]);
       add(/^your (?:\[?INFANTRY\]? )?unit can embark within that \[?TRANSPORT\]? in a turn (?:it|in which it) disembarked from (?:a|that) \[?TRANSPORT\]?\.?$/i, (m) => [{ k: "embark.afterDisembark" }]);
       add(/^your \[?INFANTRY\]? unit can embark within that \[?TRANSPORT\]?\.?$/i, (m) => [{ k: "embark", dist: 3 }]);
+      add(/^your \[?adeptus astartes\]? unit can: make a \[?disembark move\]?\.?$/i, () => [{ k: "disembark.self" }]);
+      add(/^shoot using \[?normal shooting\]?, but when doing so your unit can only target that enemy unit\.?$/i, () => [{ k: "disembark.shoot" }]);
       add(/^one unit embarked within (?:your|that) \[?TRANSPORT\]? can \[?disembark\]? as if it were your \[?movement phase\]?,? and can then shoot as if it were your shooting phase, but must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target\.?$/i, (m) => [{ k: "disembark", thenShoot: true }]);
       add(/^one (?:\[?([A-Z' ’]+?)\]? )?unit embarked within (?:your|that) \[?([A-Z ]+?)\]?(?: model)? can \[?disembark\]?\.?$/i, (m) => [{ k: "disembark", thenShoot: false, kw: m[1] ? m[1].toUpperCase().replace(/’/g, "'") : null }]);
       add(/^when doing so, models in that unit can be set up anywhere on the battlefield wholly within (\d+)" of (?:that|your) \[?[A-Z ]+?\]?(?: and (not )?(?:can be set up )?within \[?engagement range\]? of one or more enemy units)\.?$/i, (m) => [{ k: "disembark.set", dist: +m[1], engaged: !m[2] && /can be set up within/i.test(m[0]) }]);
@@ -268233,6 +268239,8 @@ ${rows.join("\n")}`, player);
       add(/^ranged attacks that target your unit fail on an unmodified \[?hit roll\]? of 1-(\d)\.?$/i, (m) => [{ k: "def.failHit", max: +m[1], scope: "ranged" }]);
       add(/^until the end of the turn, your unit is eligible to shoot and \[?declare a charge\]?\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }]);
       add(/^your unit has:? \[?stealth\]?\. -(\d)"? \[?detection range\]?\.?$/i, (m) => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.detection", n: -m[1] }]);
+      add(/^when a model in your unit is \[?destroyed\]?, if your unit has not been \[?selected to fight\]? this phase, roll one d6, with \+1 to that roll if your unit is \[?engaged\]? with an enemy unit within range of your vowed objective: on an? (\d)\+, do not remove that model from the battlefield\.?$/i, (m) => [{ k: "unit.lingerOnDeath", need: +m[1], vowed: true }]);
+      add(/^when your unit has fought, or at the end of the phase \(whichever comes first\), that model is removed from the battlefield\.?$/i, () => []);
       add(/^when a model in your unit is \[?destroyed\]?, if your unit has not been \[?selected to fight\]? this phase, roll one d6: on an? (\d)\+, do not remove that model from the battlefield\.?$/i, (m) => [{ k: "unit.lingerOnDeath", need: +m[1] }]);
       add(/^when your unit has fought, or at the end of the phase \(whichever comes first\), that model is removed from the battlefield\.?$/i, (m) => [{ k: "note" }]);
       add(/^until the end of the phase, each time an enemy model within \[?engagement range\]? of your unit selects targets(?: for its attacks)?, it must select your unit as the target of its attacks\.?$/i, (m) => [{ k: "unit.taunt", mode: "must" }]);
@@ -269012,6 +269020,23 @@ ${rows.join("\n")}`, player);
           if (op.k === "unit.lingerOnDeath") {
             u.flags.lingerOnDeath = op.need;
             u.flags.lingerBonus = op.bonus ? { n: op.bonus, doctrine: op.doctrine } : null;
+            if (op.vowed) {
+              const T2 = require_terrain();
+              u.flags.lingerBonusFn = (m) => {
+                const vo = (game.vowedObj || {})[u.owner];
+                if (!vo) return 0;
+                const was = m && m.destroyed;
+                if (m) m.destroyed = false;
+                try {
+                  return game.engagedWith(u).some((e) => U.alive(e).some((em) => T2.inRange(em, vo, game.scenario))) ? 1 : 0;
+                } finally {
+                  if (m) m.destroyed = was;
+                }
+              };
+              eff.undo.push(() => {
+                u.flags.lingerBonusFn = null;
+              });
+            }
             eff.undo.push(() => {
               u.flags.lingerOnDeath = void 0;
               u.flags.lingerBonus = null;
@@ -269067,8 +269092,10 @@ ${rows.join("\n")}`, player);
               u.flags.pileD3 = void 0;
             });
           }
-          if (op.k === "unit.mtm") {
-            u.flags.mtm = Object.assign({}, op);
+          if (op.k === "unit.mtm" && op.reqKw && !U.unitKeywords(u).has(op.reqKw)) {
+          } else if (op.k === "unit.mtm") {
+            const prev = op.merge ? u.flags.mtm : null;
+            u.flags.mtm = Object.assign({}, prev || {}, op, prev && prev.terrain != null && op.terrain == null ? { terrain: prev.terrain } : {});
             eff.undo.push(() => {
               u.flags.mtm = null;
             });
@@ -269531,6 +269558,27 @@ ${rows.join("\n")}`, player);
           if (!sel && (op.k.startsWith("sel.") || op.k === "state" && op.onSel) && ctxEnemy && ctxEnemy.owner !== p && U.alive(ctxEnemy).length) {
             sel = ctxEnemy;
             eff.selected = sel;
+          }
+          if (op.k === "move" && op.revive) {
+            const opts = ["Normal", "Fall Back"];
+            const c = await game.ask("chooseAbilityOption", p, { ability: "Machine Wrath", options: opts }, () => opts[0]);
+            const fb = c === "Fall Back";
+            const ms = u.models.filter((m) => m.destroyed && m.pendingRemoval);
+            ms.forEach((m) => {
+              m.destroyed = false;
+            });
+            const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+            try {
+              if (fb) await game.moveFallback(u, p);
+              else await game.runMove(u, p, "normal", { maxFor: (m) => m.prof.M, passMVEnemies: true, after: () => game.engagedNoAir && game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null });
+            } finally {
+              ms.forEach((m) => {
+                m.destroyed = true;
+              });
+              Object.assign(f, keep);
+            }
+            await game.notify(`${u.name}: Machine Wrath \u2014 movimiento ${fb ? "Fall Back" : "Normal"} antes de resolver Deadly Demise.`, p);
+            continue;
           }
           if (op.k === "move" && op.deferShoot) {
             u.flags.afterShootMove = { op: { ...op, deferShoot: false }, stratagem: eff.stratagem, turn: game.turn };
@@ -270935,6 +270983,32 @@ ${rows.join("\n")}`, player);
               await game.embark(u, t);
               await game.notify(`${u.name} embarca en ${t.name}.`, p);
             }
+          }
+          if (op.k === "disembark.self") {
+            game.tf(u.embarkedIn || u).advanced = false;
+            const ok = await game.disembarkMove(u, p, {});
+            eff.disembarked = ok;
+            if (!ok) await game.notify(`${u.name}: no pudo desembarcar.`, p);
+            continue;
+          }
+          if (op.k === "disembark.shoot") {
+            const at = eff.ctx && eff.ctx.attacker;
+            if (!eff.disembarked) {
+              await game.notify(`${u.name}: sin desembarco no puede disparar.`, p);
+              continue;
+            }
+            if (!at || !U.alive(at).length) {
+              await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);
+              continue;
+            }
+            const types = game.shootingTypes(u);
+            const t = types.length ? await game.ask("selectShootingType", p, { unit: u, types }, () => types[0]) : null;
+            const type = types.includes(t) ? t : types[0];
+            if (type) {
+              await game.notify(`${u.name} dispara con disparo normal, solo contra ${at.name}.`, p);
+              await game.shoot(u, type, { onlyTarget: at });
+            } else await game.notify(`${u.name}: no puede disparar.`, p);
+            continue;
           }
           if (op.k === "disembark") {
             const ds = eff.ops.find((o2) => o2.k === "disembark.set");
@@ -301593,6 +301667,10 @@ Change first paragraph to:
                 m.lingering = true;
               }
             }
+            if (u && !m.silent && U.unitHas(u, "HEAVY TRANSPORT") && !m.noDeadlyDemise && (m.mods.deadlyDemise ?? m.deadlyDemise) != null && !m.mods.failSafe && !m.mods.ddAuto && !(u.flags && u.flags.ddSix) && this.stratagems.some((d) => (d.windows || []).includes("transport.ddSix"))) {
+              m.ddPre = this.dice.d6();
+              if (m.ddPre >= this.ddThr(m)) await this.offerStratagemWindow("transport.ddSix", u.owner, { unit: u, model: m, allowDead: true, active: this.active, ddSix: true });
+            }
             if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
             if (u && !m.silent) await this.offerStratagemWindow("model.destroyed", u.owner, { unit: u, model: m, allowDead: true, active: this.active });
             const dd = m.noDeadlyDemise ? void 0 : m.mods.deadlyDemise ?? m.deadlyDemise;
@@ -301614,7 +301692,7 @@ Change first paragraph to:
                 }
               }
             } else if (dd !== void 0 && dd !== null) {
-              const r = m.mods.ddAuto || m.unit && m.unit.flags && m.unit.flags.ddSix ? 6 : this.dice.d6();
+              const r = m.mods.ddAuto || m.unit && m.unit.flags && m.unit.flags.ddSix ? 6 : m.ddPre != null ? m.ddPre : this.dice.d6();
               if (r >= this.ddThr(m)) {
                 await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
                 const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6) || x === m.unit && false);
@@ -305621,6 +305699,7 @@ Change first paragraph to:
         const w = [];
         const t = String(when || "");
         if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ["fight.consolidateSelected"];
+        if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ["transport.ddSix"];
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
@@ -305731,6 +305810,13 @@ Change first paragraph to:
             return objNeeded(c) && game.inObjectiveRange ? base.filter((u) => game.inObjectiveRange(u)) : base;
           },
           targetsBase(game, player, ctx) {
+            if (String(this.name).toUpperCase() === "MACHINE WRATH") return ctx.ddSix && ctx.unit && ctx.unit.owner === player ? [ctx.unit] : [];
+            if (String(this.name).toUpperCase() === "BURNING VENGEANCE" && /embarked/i.test(String(c.target || ""))) {
+              const at = ctx.attacker;
+              if (!at) return [];
+              const key = game.turn + ":" + game.phase;
+              return game.units.filter((u) => u.owner === player && u.embarkedIn && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES") && U.unitKeywords(u.embarkedIn).has("ADEPTUS ASTARTES") && U.unitKeywords(u.embarkedIn).has("TRANSPORT") && u.embarkedIn.flags && u.embarkedIn.flags.attackedBy && u.embarkedIn.flags.attackedBy.get(at) === key);
+            }
             if (String(this.name).toUpperCase() === "ESTABLISH SUPREMACY") return ctx.unit && ctx.unit.owner === player && ctx.unit.location === "battlefield" && U.alive(ctx.unit).length ? [ctx.unit] : [];
             if (["ALONG SHADOWED TRAILS", "EVASIVE VANGUARD"].includes(String(this.name).toUpperCase())) {
               const m = ctx.markers || [];
