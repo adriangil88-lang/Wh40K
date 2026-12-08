@@ -1864,3 +1864,5 @@ Unbound Arrogance (nueva ventana `unit.ownKill`; API `players[p].pledgeApi` de C
 - Grip Of The Walking Pox: D6 por modelo destruido tras el combate (6 = 1 herida mortal al atacante); si la unidad sobrevive, los modelos enemigos muertos por esas heridas cuentan para Curse Of The Walking Pox (se resuelve el retorno de modelo en el momento).
 - Putrid Detonation: ventana `model.destroyed` (antes de la tirada de Deadly Demise), heridas automáticas y unidades enemigas que las sufren quedan Afflicted hasta el inicio de tu próximo turno.
 - Suite: fails=0.
+- Aggressive Disembarkation (Space Marines, Gauntlet Task Force): nueva ventana `disembark.selected` al elegir la unidad embarcada para mover; op `disembark.near` (colocación "within" en vez de "wholly within" la distancia de despliegue). Emperor's Domain: frase aclaratoria sin efecto parseada.
+- Pendientes sin código: T'au Brute Force y Responsive Volley (requieren Hatchway/Boarding Actions, mecánica inexistente).

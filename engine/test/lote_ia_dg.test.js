@@ -11,3 +11,7 @@ assert(ks('Putrid Detonation').includes('dd.afflict') && ks('Putrid Detonation')
 assert(ks('Masters of the Void').includes('mastersVoid'));
 assert(ks('Selfless Bodyguard').includes('unit.flag'));
 console.log('ia_dg ok');
+{ const C = require('./../strat_catalog.js'); const s = S.find(x => x.name === 'Aggressive Disembarkation' && /Gauntlet/.test(x.detachment));
+  assert.deepStrictEqual(C.windowsOf(s.when, s.target), ['disembark.selected']);
+  const r = E.parseEffect(s.effect); assert.deepStrictEqual(r.unparsed, []); assert(r.ops.some(o => o.k === 'disembark.near'));
+  const ed = S.find(x => x.name === 'Emperor’s Domain'); assert.deepStrictEqual(E.parseEffect(ed.effect).unparsed, []); console.log('disembark ok'); }

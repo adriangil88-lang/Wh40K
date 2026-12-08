@@ -47,6 +47,7 @@ function windowsOf(when, target) {
   if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ''))) return ['model.destroyed'];   // Divine Intervention
   if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ['unit.mortalSuffered'];   // Shield Of Faith
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
+  if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ['disembark.selected'];   // Aggressive Disembarkation (Gauntlet Task Force)
   if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ''))) return ['model.destroyed'];   // Putrid Detonation: antes de la tirada de Deadly Demise
   if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ''))) return ['unit.destroyed'];   // Staged Death
   if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ['movement.afterOwnFallBack'];

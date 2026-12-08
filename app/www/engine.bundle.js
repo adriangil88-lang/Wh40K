@@ -271899,6 +271899,14 @@ ${rows.join("\n")}`, player);
             await game.notify(`${u.name}: podr\xE1 hacer un movimiento Normal de hasta ${op.dist}" (como si tuviera FLY) tras resolver el atacante sus ataques, si no est\xE1 enganchada.`, p);
             continue;
           }
+          if (op.k === "disembark.near") {
+            u.flags.disembarkNear = true;
+            eff.undo.push(() => {
+              delete u.flags.disembarkNear;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} puede colocarse a (no necesariamente totalmente dentro de) la distancia de despliegue del TRANSPORTE.`, p);
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -274327,6 +274335,9 @@ ${rows.join("\n")}`, player);
       addB(/^while an objective marker is warded and under your control, enemy \[?daemon\]? units cannot be set up on the battlefield within (\d+)" of it\.?$/i, (m) => [{ k: "objWard", kw: "DAEMON", dist: +m[1] }]);
       addB(/^until the end of the phase, each time an? \[?agents of the imperium\]? unit from your army arrives from strategic reserves this turn, it can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: "mastersVoid" }]);
       addB(/^until the end of the phase, each time a \[?precision\]? attack is allocated to a \[?character\]? model in your unit, if your unit contains one or more bodyguard models, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice instead\.?$/i, () => [{ k: "unit.flag", flag: "selflessBodyguard" }]);
+      addB(/^while making that move, each model in your unit can be set up within the set-up distance of that transport\.?$/i, () => [{ k: "disembark.near" }]);
+      addB(/^this allows you to set up your unit within the set-up distance of your transport, instead of wholly within that distance\.?$/i, () => []);
+      addB(/^this means your unit can move out of engagement range with enemy units, provided it meets the conditions of the objective consolidation mode\.?$/i, () => []);
       addB(/^until the end of the phase, each agents of the imperium unit from your army that is arriving from strategic reserves this turn can be set up within your opponent['’]s deployment zone \(all other restrictions still apply\)\.?$/i, () => [{ k: "mastersVoid" }]);
       addB(/^until the end of the phase, each time an attack with the precision ability is allocated to a character model in your unit, if there are one or more bodyguard models in your unit, roll one d6: on a 2\+, that attack is allocated to a bodyguard model of your choice in your unit instead\.?$/i, () => [{ k: "unit.flag", flag: "selflessBodyguard" }]);
       addB(/^until the end of the phase, models in your unit have a 4\+ invulnerable save and, after the attacking unit has resolved its attacks, unless your unit is within engagement range of one or more enemy units, it can make a normal move of up to 6["”] \(when doing so, models in this unit move as if they have the fly keyword\)\.?$/i, () => [{ k: "unit.inv", x: 4 }, { k: "postShootMove", dist: 6, fly: true }]);
@@ -303056,6 +303067,7 @@ Change first paragraph to:
       };
       P.disembarkMove = async function(u, p, opts = {}) {
         await this.trigger("unitSelectedToDisembark", u, p);
+        if (this.offerStratagemWindow && this.stratagems) await this.offerStratagemWindow("disembark.selected", p, { unit: u, active: this.active });
         const t = u.embarkedIn, tf = this.tf(t), moved = tf.movedKind;
         if (t.enhancement && /^boarding ramps$/i.test(t.enhancement.name)) {
           const E8 = require_effects(), eff = { ops: [{ k: "unit.chargeMod", n: 1 }], target: u, player: u.owner, stratagem: "Mejora: Boarding Ramps", undo: [], duration: "turn", turn: this.turn };
@@ -303089,7 +303101,7 @@ Change first paragraph to:
           if (!U.alive(u).length) return false;
         }
         const o = {
-          wholly: near(dist),
+          wholly: u.flags.disembarkNear ? /* @__PURE__ */ ((d) => ((m) => U.alive(t).some((x) => G.hdist(m, x) <= d + 1e-9)))(dist) : near(dist),
           allowEngaged: opts.allowEngaged ?? mode === "combat",
           info: { mode, dist, transport: t },
           each: mode === "combat" ? (m) => this.units.some((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).some((o2) => G.within(m, o2, 2, 5)) && !this.engagedWith(t).includes(e)) ? "Solo se puede enganchar con unidades con las que el TRANSPORTE est\xE1 enganchado" : null : void 0
@@ -303113,6 +303125,7 @@ Change first paragraph to:
           };
         }
         const ok = await setUp(this, u, p, "disembark", o);
+        delete u.flags.disembarkNear;
         if (!ok) {
           return false;
         }
@@ -308811,6 +308824,7 @@ Change first paragraph to:
         if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
+        if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];

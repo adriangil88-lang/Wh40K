@@ -65,6 +65,7 @@ P.canDisembark = function (u) {
 P.disembarkRule = function (u, after) { const t = u.embarkedIn; if (!t) return null; const uk = U.unitKeywords(u); return ((t.flags && t.flags.disembarkAs) || []).find(r => r.after === after && (!r.kw || r.kw.split(' ').every(k => uk.has(k)))) || null; };
 P.disembarkMove = async function (u, p, opts = {}) {
   await this.trigger('unitSelectedToDisembark', u, p);
+  if (this.offerStratagemWindow && this.stratagems) await this.offerStratagemWindow('disembark.selected', p, { unit: u, active: this.active });   // Aggressive Disembarkation
   const t = u.embarkedIn, tf = this.tf(t), moved = tf.movedKind;
   if (t.enhancement && /^boarding ramps$/i.test(t.enhancement.name)) { const E8 = require('./effects'), eff = { ops: [{ k: 'unit.chargeMod', n: 1 }], target: u, player: u.owner, stratagem: 'Mejora: Boarding Ramps', undo: [], duration: 'turn', turn: this.turn }; (this.activeEffects ||= []).push(eff); E8.applyOps(this, eff); await this.notify(`Boarding Ramps: ${u.name} suma +1 a las tiradas de carga hasta el final del turno.`, u.owner); }
   let mode;
@@ -81,12 +82,12 @@ P.disembarkMove = async function (u, p, opts = {}) {
   }
   let dist = opts.dist ?? (mode === 'combat' ? 6 : 3); if (opts.dist == null && mode !== 'combat' && t.flags && t.flags.disembarkWhollyFn) { const dd = t.flags.disembarkWhollyFn(u); if (dd) dist = dd; }   // Speed Of The Kill (Raider)
   if (mode === 'combat') { const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length); await this.notify(`${u.name}: desembarco de combate, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); await this.flushDestroyed(); if (!U.alive(u).length) return false; }
-  const o = { wholly: near(dist), allowEngaged: opts.allowEngaged ?? (mode === 'combat'), info: { mode, dist, transport: t },
+  const o = { wholly: u.flags.disembarkNear ? (d => (m => U.alive(t).some(x => G.hdist(m, x) <= d + 1e-9)))(dist) : near(dist), allowEngaged: opts.allowEngaged ?? (mode === 'combat'), info: { mode, dist, transport: t },
     each: mode === 'combat' ? m => (this.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).some(o => G.within(m, o, 2, 5)) && !this.engagedWith(t).includes(e)) ? 'Solo se puede enganchar con unidades con las que el TRANSPORTE está enganchado' : null) : undefined };
   if (mode === 'rapid') { const prior = tf.ingressConstraint; if (prior) o.each = prior; }                  // mismas restricciones que el transporte
   if (t.flags && t.flags.dropPodAway && tf.movedKind === 'ingress') { const prev = o.each; o.each = m => { const bad = this.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).some(x => G.hdist(m, x) <= t.flags.dropPodAway + 1e-9)); return bad ? `Drop Pod Assault: debe colocarse a más de ${t.flags.dropPodAway}" de todas las unidades enemigas` : (prev ? prev(m) : null); }; }
   if (t.flags && t.flags.termiteAssault && tf.movedKind === 'ingress') { const prev = o.each; o.each = m => { const bad = this.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).some(x => G.hdist(m, x) <= (t.flags.termiteDist || 9) + 1e-9)); return bad ? `Termite Assault: debe colocarse a más de ${t.flags.termiteDist || 9}" de todos los modelos enemigos` : (prev ? prev(m) : null); }; }   // Termite Assault
-  const ok = await setUp(this, u, p, 'disembark', o); if (!ok) { return false; }
+  const ok = await setUp(this, u, p, 'disembark', o); delete u.flags.disembarkNear; if (!ok) { return false; }
   t.embarked = t.embarked.filter(x => x !== u); u.embarkedIn = null; u.location = 'battlefield'; this.tf(u).setUp = true; this.tf(u).disembarked = mode; this.tf(u).disembarkedKw = [...U.unitKeywords(t)]; this.tf(u).disembarkedFrom = t;
   await this.trigger('unitDisembarked', u, p); if ((mode === 'rapid' || mode === 'shock') && !(t.flags && t.flags.chargeAfterAnyDisembark) && !(t.flags && t.flags.chargeAfterNormalDisembark && tf.movedKind === 'normal' && U.unitKeywords(u).has('ADEPTUS MECHANICUS')) && !(t.flags && t.flags.chargeAfterNormalDisembarkAny && tf.movedKind === 'normal') && !(t.flags && t.flags.chargeAfterDisembark && U.alive(u).every(m => m.keywords.includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike)))) this.tf(u).noCharge = true;                                   // 18.07: no elegible para declarar una carga hasta fin de turno
   if (mode === 'combat') { u.battleShocked = true; this.tf(u).noCharge = true; }
