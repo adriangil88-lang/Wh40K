@@ -23802,6 +23802,7 @@ ${rows.join("\n")}`, player);
                 game.activeEffects.push(eff2);
                 E2.applyOps(game, eff2);
                 await game.notify(`Dark Pact: las armas ${scB === "all" ? "" : "a distancia "}de ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1].`, p);
+                if (u.flags.pactOk) await game.trigger("pactAbilityGained", u, ["LETHAL HITS", "SUSTAINED HITS 1"]);
                 return;
               }
               const ab = await game.ask("selectPactAbility", p, { unit: u, options: ["LETHAL HITS", "SUSTAINED HITS 1"] }, () => "LETHAL HITS");
@@ -23811,6 +23812,7 @@ ${rows.join("\n")}`, player);
               game.activeEffects.push(eff);
               E2.applyOps(game, eff);
               await game.notify(`Dark Pact: las armas de ${u.name} ganan [${abil}] hasta el final de la fase.`, p);
+              if (r.success) await game.trigger("pactAbilityGained", u, [abil]);
             };
             game.on("unitSelectedToShoot", async (g, u, who) => darkPact(u, who));
             game.on("unitSelectedToFight", async (g, u, who) => darkPact(u, who));
@@ -45993,6 +45995,70 @@ Change first paragraph to:
               });
             }
             await g.notify(`Warp Portals: ${pick.map((u) => u.name).join(", ")} pasan a Reservas Estrat\xE9gicas.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Pactbound Zealots")] = {
+        covers: /^\[?(?:khorne|tzeentch|nurgle|slaanesh|chaos undivided)\]?[.,]|^each time a unit with one of these keywords gains a weapon ability|^\[?units that gained\]?|^each time a model in this unit makes (?:a |an )?(?:melee |ranged )?attack, (?:an unmodified hit roll of 5\+ scores|re-roll a hit roll of 1)|^\[?restrictions\]?$|^you cannot select the \[?khorne\]? keyword|^\[?a character\]?\/\[?epic hero\]? unit can only|^a unit can only embark|^errata/i,
+        install(game, p) {
+          const M = ["KHORNE", "TZEENTCH", "NURGLE", "SLAANESH", "CHAOS UNDIVIDED"];
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "HERETIC ASTARTES") && !kwHas(x, "EPIC HERO"))) {
+              let m = M.find((k) => kwHas(u, k));
+              if (!m) {
+                const opts = M.filter((k) => k !== "KHORNE" || !kwHas(u, "PSYKER"));
+                const c = await g.ask("chooseAbilityOption", p, { ability: "Marks of Chaos: " + u.name, options: opts }, () => opts.length - 1);
+                m = typeof c === "number" ? opts[c] || "CHAOS UNDIVIDED" : opts.includes(c) ? c : "CHAOS UNDIVIDED";
+                (u.addedKeywords ||= []).push(m);
+                try {
+                  U.unitKeywords(u).add(m);
+                } catch (e) {
+                }
+              }
+              u.flags.mark = m;
+            }
+          });
+          game.on("pactAbilityGained", async (g, u, abils) => {
+            if (u.owner !== p || !u.flags.mark) return;
+            const m = u.flags.mark, ops = [];
+            for (const ab of abils) {
+              const L = ab === "LETHAL HITS";
+              if (m === "KHORNE" || m === "SLAANESH") {
+                if (m === "KHORNE" === L) ops.push({ k: "atk.crit", what: "hit", n: 5, scope: "melee" });
+              } else if (m === "TZEENTCH" || m === "NURGLE") {
+                if (m === "TZEENTCH" === L) ops.push({ k: "atk.crit", what: "hit", n: 5, scope: "ranged" });
+              } else if (m === "CHAOS UNDIVIDED") ops.push({ k: "atk.rr", what: "hit", v: 1 });
+            }
+            if (!ops.length) return;
+            mkEff(g, p, "Marks of Chaos", u, ops, "phase");
+            await g.notify(`Marks of Chaos (${m}): ${u.name} obtiene su bonificaci\xF3n de marca hasta el final de la fase.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Creations of Bile")] = {
+        covers: /^at the start of the battle, select which augmentations are active|^to do so, either select one from the list below|^if \[?fabius bile\]? is your \[?warlord\]?|^duplicated augmentations|^add 1 to the attacks characteristic of melee|^add 2.{0,2} to the move characteristic of this model|^improve the (?:weapon skill|toughness|ballistic skill)|^add 1 to the strength characteristic of melee/i,
+        install(game, p) {
+          const AUG = [["Cholinergic Accelerants", [{ k: "wep.A", scope: "melee", n: 1 }]], ["Hyperadrenal Infusion", [{ k: "unit.stat", stat: "M", n: 2 }]], ["Paraneural Reactions", [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1 }]], ["Supracutaneous Chitination", [{ k: "unit.stat", stat: "T", n: 1 }]], ["Macrotensile Sinews", [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }]], ["Ophthalmic Enhancement", [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }]]];
+          game.on("startOfBattle", async (g) => {
+            const lbl = ["Tirar 2D6 al azar", ...AUG.map((a) => a[0])];
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Experimental Augmentations", options: lbl }, () => 0);
+            const k = typeof c === "number" ? c : lbl.indexOf(c);
+            let pick = [];
+            if (k > 0) pick = [k - 1];
+            else {
+              const bile = g.units.some((u) => u.owner === p && kwHas(u, "FABIUS BILE") && (u.warlord || g.players[p].warlordUnit === u));
+              const d = [g.dice.d6(), g.dice.d6()];
+              if (bile) {
+                const re = await g.ask("chooseAbilityOption", p, { ability: "Fabius Bile: repetir dados (" + d.join(",") + ")", options: ["No repetir", "Repetir el primero", "Repetir el segundo", "Repetir ambos"] }, () => 0);
+                const q = typeof re === "number" ? re : 0;
+                if (q === 1 || q === 3) d[0] = g.dice.d6();
+                if (q === 2 || q === 3) d[1] = g.dice.d6();
+              }
+              pick = [...new Set(d.map((x) => x - 1))];
+            }
+            const names = pick.map((i) => AUG[i][0]);
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "HERETIC ASTARTES", "INFANTRY") && !kwHas(x, "DAMNED"))) for (const i of pick) mkEff(g, p, AUG[i][0], u, AUG[i][1], "battle");
+            await g.notify(`Experimental Augmentations activas hasta el final de la batalla: ${names.join(", ")}.`, p);
           });
         }
       };

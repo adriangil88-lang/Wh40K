@@ -1325,3 +1325,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Huron's Marauders (Tyrannical Motivation): popup en fase de mando (Huron's Elite / Mobile Marauders); ambas para unidades HERETIC ASTARTES INFANTRY a la vista de Huron Blackheart al inicio de cada fase (visibilidad evaluada al inicio de la fase, según la Designer's Note).
 - Warpstrike Champions (Warp Portals): al final del turno rival popup para pasar a Reservas Estratégicas hasta 1/2/3 unidades TERMINATOR/OBLITERATORS/MUTILATORS no enganchadas.
 - Deceptors (Infiltrators a LEGIONARIES/CULTIST MOB al declarar formaciones): NO implementado todavía (depende del paso de despliegue).
+
+## Lote JF — Pactbound Zealots, Creations of Bile
+- Nuevo evento `pactAbilityGained (g,u,abils)` en armyrules (tras elegir la habilidad del Dark Pact superado).
+- Pactbound Zealots (Marks of Chaos): marca por unidad HERETIC ASTARTES no EPIC HERO (popup al inicio de batalla si no tiene; KHORNE vetado a PSYKER); crítico a 5+ (melé/distancia según marca y habilidad ganada) o repetir impactos de 1 (Undivided) hasta fin de fase. Restricciones de agregación/transporte no validadas por el motor.
+- Creations of Bile: popup de 1 aumento o 2D6 (Fabius Bile Warlord: repetir dados); +A, +2" M, +1 WS, +1 T, +1 S, +1 BS a HERETIC ASTARTES INFANTRY no DAMNED hasta fin de batalla.
