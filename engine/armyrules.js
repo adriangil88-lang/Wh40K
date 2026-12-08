@@ -624,7 +624,9 @@ function install(game) {
       const affected = u => !!u.flags.bondsman;
       game.on('startOfCommand', async (g, who) => { if (who !== p) return;
         let first = true; for (const b of bonds()) { const ex = (game.bondsmanFn && first) ? (game.bondsmanFn(p) || {}) : {}; const maxN = ex.n || 1, rng = ex.range || 12, picked = [];
-          for (let k = 0; k < maxN; k++) { const cand = game.units.filter(a => a.owner === p && a.location === 'battlefield' && U.alive(a).length && U.unitKeywords(a).has('ARMIGER') && !affected(a) && U.alive(a).some(am => U.alive(b).some(bm => G.hdist(am, bm) <= rng + 1e-9)));
+          if (game.units.some(a => a.owner === p && a.location === 'battlefield' && U.alive(a).length && U.unitKeywords(a).has('ARMIGER') && !affected(a) && U.alive(a).some(am => U.alive(b).some(bm => G.hdist(am, bm) <= 18 + 1e-9)))) await game.offerStratagemWindow('command.bondsmanUsed', p, { unit: b, active: p });   // Helm Conditioning
+          const rng2 = Math.max(rng, b.flags.bondsmanRange || 0);
+          for (let k = 0; k < maxN; k++) { const cand = game.units.filter(a => a.owner === p && a.location === 'battlefield' && U.alive(a).length && U.unitKeywords(a).has('ARMIGER') && !affected(a) && U.alive(a).some(am => U.alive(b).some(bm => G.hdist(am, bm) <= rng2 + 1e-9)));
             if (!cand.length) break; const a = await game.ask('selectBondsman', p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null); if (!a || !cand.includes(a)) break; picked.push(a);
             const D = BD[key(b)], eff = { ops: D.ops.map(o => ({ ...o })), target: a, player: p, stratagem: D.name + ' (Bondsman)', undo: [], duration: 'nextCommand', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
             a.flags.bondsman = key(b); eff.undo.push(() => { if (a.flags.bondsman === key(b)) delete a.flags.bondsman; });

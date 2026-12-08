@@ -117,11 +117,13 @@ function inRange(m, o, sc) { // terreno: dentro del área; marcador: 3" horiz y 
 function controlLevels(o, units, sc) {
   const lv = [0, 0]; const ctl = [new Set(), new Set()];
   for (const u of units) { if (u.location !== 'battlefield') continue; for (const m of U.alive(u)) { if (!m.onBattlefield || !inRange(m, o, sc)) continue; const oc = U.ocOf(m); if (oc != null && oc >= 1) { lv[u.owner] += oc; ctl[u.owner].add(u); } } }
+  if (o.locBoost && o.locBoost.n > lv[o.locBoost.owner]) lv[o.locBoost.owner] = o.locBoost.n;   // Hero's Tread: Level of Control 5 (salvo que sea mayor)
   return { lv, ctl };
 }
 // 14.02/14.03: a final de cada fase y turno
 function updateControl(o, units, sc) {
-  const { lv, ctl } = controlLevels(o, units, sc);
+  let { lv, ctl } = controlLevels(o, units, sc);
+  if (o.locBoost && lv[1 - o.locBoost.owner] > lv[o.locBoost.owner]) { delete o.locBoost; ({ lv, ctl } = controlLevels(o, units, sc)); }   // Hero's Tread: termina cuando el nivel del rival es mayor al final de una fase
   if (o.securedTurn != null) { o.controller = o.securedTurn; o.controlling = [...ctl[o.securedTurn]]; return o; }   // A Deadly Prize: bajo tu control hasta que el rival lo controle al inicio o al final de un turno (lo comprueba armyrules)
   if (o.corrupted != null) {   // Corrupt Realspace: sigue bajo control salvo que el rival lo controle al inicio/final de un turno (solo se comprueba entonces)
     const opp = 1 - o.corrupted;

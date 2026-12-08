@@ -152,6 +152,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   const woundsPending = [];
   for (let i = 0; i < attacks.length; i++) {
     const a = attacks[i], roll = hitRolls[i]; let res;
+    if (roll === 1 && !a.autoHit && !a.melee && a.weapon && a.attackerUnit && a.attackerUnit.flags.blastEngagedMW && ctx.game && require('./weapons').has(a.weapon, 'BLAST').length && ctx.game.engagedWith(a.attackerUnit).includes(target)) a.attackerUnit.flags._blastMW = (a.attackerUnit.flags._blastMW || 0) + 1;   // Point Blank Barrage: Hit roll sin modificar de 1 con arma BLAST contra unidad enganchada
     if (a.autoHit) res = { result: 'hit' };
     else if (a.failHitMax && roll <= a.failHitMax) res = { result: 'fail' };           // 'fail on an unmodified hit roll of 1-N'
     else if (a.minHit && roll < a.minHit) res = { result: 'fail' }; // p.ej. fuego indirecto / snap shooting: solo 6 impacta
