@@ -27,5 +27,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const D2 = D; const r = D2.RULES[D2.norm('Tacticus Firestorm Force')]; ok(r.parsed.length === 1 && r.parsed[0].ops[0].flag === 'rapidFireMaxRange', 'Tacticus Firestorm Force instalada'); }
   { const r = D.RULES[D.norm('Ironstorm Spearhead')]; ok(r && typeof r.install === 'function', 'Ironstorm Spearhead instalada'); }
   { const r = D.RULES[D.norm('Elegant Brutes')]; ok(r && typeof r.install === 'function' && !r.pending.length, 'Elegant Brutes instalada'); }
+  { const r = D.RULES[D.norm('Sacred Champions')]; ok(r.parsed.some(x => x.ops.some(o => o.stat === 'bs')) && !r.pending.length, 'Sacred Champions instalada'); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

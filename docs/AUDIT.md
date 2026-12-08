@@ -1113,3 +1113,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Elegant Brutes: al ser colocada (unitSetUp) una unidad EMPEROR’S CHILDREN TERMINATOR recibe +1 a las tiradas de carga hasta el final del turno (mkEff 'turn', popup).
 - Sacred Champions («+1 BS y WS») sigue pendiente: el motor no tiene operación para mejorar BS/WS (característica del arma), requiere nueva mecánica.
 - Pendiente: ~93 detachments con frases sin instalar. Suite en verde.
+
+## Lote HR — Sacred Champions
+- Corrección a Lote HQ: el motor ya tenía `atk.mod` con stat `bs`/`ws` (mejora la característica de habilidad, tope 2+). Sacred Champions («+1 BS y WS» CELESTIAN) instalada con ese op, solo para armas con BS/WS numérico (no N/A ni auto-impacto).
+- Pendiente: Phobos Shock Force, Brethren/Gladius (doctrina adicional), Délve Assault Shift, Servants of Change y el resto (~92). Suite en verde.
