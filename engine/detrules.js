@@ -1087,6 +1087,18 @@ COMBINE[norm('Gauntlet Task Force')] = ({ covers: /transport\]? unit has shot|as
       const hit = [...((su.flags && su.flags.hitUnits) || [])].filter(f => f.owner !== p && U.alive(f).length && f.location === 'battlefield'); if (!hit.length) return;
       const c = await g.ask('selectEnemyUnit', p, { units: hit, reason: 'Combined Deployment: asaltada hasta el final del turno' }, () => hit[0]); if (!hit.includes(c)) return;
       c.flags.assailedTurn = g.turn; await g.notify(`Combined Deployment: ${c.name} queda asaltada hasta el final del turno; los ADEPTUS ASTARTES que desembarcaron este turno tienen Sustained Hits 1 contra ella.`, p); }); } });
+COMBINE[norm('Godhammer Assault Force')] = ({ covers: /disembarked from a \[?transport\]? this turn|shock and awe/i,
+  install(game, p) {
+    // Shock and Awe (Codex SM, New Recruit 11e): ADEPTUS ASTARTES que desembarcó este turno → +1 al Hit en melé; al declarar carga, un objetivo elegido hace test de battle-shock.
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES')))
+      mkEff(g, p, 'Shock and Awe', u, [{ k: 'atk.mod', scope: 'melee', stat: 'to hit', n: 1, cond: { fn: (gg, att) => !!gg.tf(att).disembarked } }], 'battle'); });
+    game.on('chargeTargetsSelected', async (g, cu, targets, who) => { if (cu.owner !== p || !kwHas(cu, 'ADEPTUS ASTARTES') || !g.tf(cu).disembarked || !U.alive(cu).length) return;
+      const ts = (targets || []).filter(t => U.alive(t).length); if (!ts.length) return;
+      const c = ts.length === 1 ? ts[0] : await g.ask('selectEnemyUnit', p, { units: ts, reason: 'Shock and Awe: objetivo de la carga que hace test de battle-shock' }, () => ts[0]); const v = ts.includes(c) ? c : ts[0];
+      const roll = g.dice.twoD6(), lds = U.alive(v).map(m => m.prof.Ld).filter(y => y != null), ok = lds.some(l => roll >= l);
+      if (!ok) { v.battleShocked = true; await g.trigger('battleShockFailed', v); }
+      await g.notify(`Shock and Awe: ${cu.name} ha desembarcado y declara carga; ${v.name} hace test de battle-shock (${roll}) → ${ok ? 'superado' : 'fallado'}.`, p); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

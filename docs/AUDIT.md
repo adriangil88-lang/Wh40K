@@ -1888,3 +1888,6 @@ Añadidos a docs/sources/detachments_sm_newrecruit.md: Godhammer Assault Force (
 
 ## Lote NO
 Añadidas a docs/sources/detachments_sm_newrecruit.md las reglas de Armoured Speartip, Encarmine Speartip, Inner Circle TF, Assault Brethren, Forgefather's Seekers, Fulguris TF, Librarius Conclave y Medusa's Wrath. Sin implementar aún en el motor; pendientes Reclamation 11e, Orbital Assault 11e, Hammer of Avernii, Lion's Blade, Vindication, Kroot Raiding Party y Starfire Cadre.
+
+## Lote NP — Godhammer Assault Force (Shock and Awe)
+Instalada la regla (COMBINE en detrules.js): +1 al Hit en melé para ADEPTUS ASTARTES que desembarcaron este turno; al declarar carga tras desembarcar, un objetivo elegido hace test de battle-shock. Fuente: New Recruit 11e (tercera, sin contrastar). Faltan los 4 enhancements (solo nombres) y sus estratagemas. Test: solo estructural; falta test de comportamiento.

@@ -17939,5 +17939,14 @@
     "upgrade": false
    }
   ]
+ },
+ {
+  "file": "New Recruit 11e (BSData) – Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Godhammer Assault Force",
+  "rule": "Shock and Awe\n\nEach time an ADEPTUS ASTARTES unit from your army declares a charge, if it disembarked from a TRANSPORT this turn, after selecting the targets of that charge, select one of those targets; that enemy unit must take a Battle-shock test.\nEach time an ADEPTUS ASTARTES unit from your army makes a melee attack, if it disembarked from a TRANSPORT this turn, add 1 to the Hit roll.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": []
  }
 ]
