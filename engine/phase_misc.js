@@ -96,6 +96,13 @@ P.splitUnit = function (u) {
   const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; this.units.push(nu); return nu;
 };
 P.immolatorSplit = async function (decl) {
+  // Ynnari Venom (Updates Aeldari 14-10): al inicio de Declare Battle Formations, dividir una unidad YNNARI KABALITE WARRIORS / YNNARI WYCHES que no haya sido dividida
+  for (const t of this.units.filter(x => x.location === 'setup' && /^YNNARI VENOM$/i.test(x.name))) {
+    const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && U.alive(x).length >= 2); if (!cands.length) continue;
+    const c = await this.ask('selectFriendlyUnit', t.owner, { units: cands, reason: 'Ynnari Venom: dividir unidad' }, () => null); if (!c || !cands.includes(c)) continue;
+    const nu = this.splitUnit(c); c.flags.split = nu.flags.split = true; await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
+    require('./unitabil').install(this, [nu]); (decl.embark ||= []).push([c.id, t.id]);
+  }
   const NM = /^(BATTLE SISTERS SQUAD|DOMINION SQUAD|SISTERS NOVITIATE SQUAD)$/i;
   for (const t of this.units.filter(x => x.location === 'setup' && ((x.sheet && x.sheet.equipped) || '').includes('At the start of the Declare Battle Formations step, you can select one BATTLE SISTERS SQUAD'))) {
     const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && NM.test(x.name) && U.alive(x).length >= 2); if (!cands.length) continue;

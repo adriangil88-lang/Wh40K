@@ -1384,3 +1384,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 
 ## Lote JS — Contraste de Updates: Adepta Sororitas 14-10
 - Conforme: Acts of Faith (ganar Miracle dice), Light of the Emperor 2CP, Blinding Radiance, Shield of Aversion, Blazing Ire/Cleansing Flames 2CP, Devout Fanaticism, Rites of Fire, Fervent Purgation, Suffering and Sacrifice, Divine Intervention, Desperate for Redemption, Catechism, Celestian Sacresants (CELESTIAN), Support (Dialogus/Dogmata/Hospitaller/Imagifier), Mysterious Saviours, Righteous Awareness, Immolator split (immolatorSplit), Junith Eruita, Storm of Retribution, Healing Tears, Solemn Procession, FRAME. Sin cambios.
+
+## Lote JT — Contraste de Updates: Aeldari 14-10
+- Conforme: Agile Manoeuvres (Sudden Strike/Star Engines), Skyborne Sanctuary, Tricksters' Retort 8", Fire and Fade, Overflight 7", Daring Riders 8", Strength from Death, Travelling Players, Higher Duty, Breath of Vaul, FRAME en transportes, Aspect Shrine Token, Asurmen, Baharroth, Corsair Battle Focus, Crimson Hunter/Hemlock M/OC '-', Falcon/Wave Serpent transporte, Warlock/Skyrunners/Visarch Support, Runes of Battle, Yvraine, Yncarne, Demiklaives -2, Rangers, Skyweavers, Starweaver/Venom embarque.
+- Corregido: Eldrad Ulthran y Farseer pueden liderar WARLOCK CONCLAVE (units_db_11e leads + leads_text); typo «ASURYANII» en Skyborne Sanctuary (Aspect Host); Unshrouded Truth «(including in your first turn)»; NUEVO: Ynnari Venom split (phase_misc.immolatorSplit) de YNNARI KABALITE WARRIORS/WYCHES al declarar formaciones.
+- No verificado en el motor: Eldrad «aunque ya haya un WARLOCKS unit agregado» (reglas de agregación).

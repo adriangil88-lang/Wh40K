@@ -20520,7 +20520,7 @@
 "cp": 1,
 "when": "End of the [Fight phase].",
 "target": "One [unengaged ASURYANI] unit from your army that was [eligible to fight] this phase and one friendly [TRANSPORT] it is [able to embark] within.",
-"effect": "If your [ASURYANII] unit is wholly within 6” of that [TRANSPORT], it can embark within it.",
+"effect": "If your [ASURYANI] unit is wholly within 6” of that [TRANSPORT], it can embark within it.",
 "restrictions": null,
 "file": "httpssteamusercontentaakamaihdnetugc15901677658674600297FC6BD2309EAB87F64C8F10E589F3D0C918701F30.png",
 "group": [
@@ -21603,7 +21603,7 @@
 "cp": 1,
 "when": "End of the [Fight phase].",
 "target": "One [unengaged ASURYANI] unit from your army that was [eligible to fight] this phase and one friendly [TRANSPORT] it is [able to embark] within.",
-"effect": "If your [ASURYANII] unit is wholly within 6” of that [TRANSPORT], it can embark within it.",
+"effect": "If your [ASURYANI] unit is wholly within 6” of that [TRANSPORT], it can embark within it.",
 "restrictions": null,
 "file": "httpssteamusercontentaakamaihdnetugc94667669890150866701F08891704376191C4AF6CB08AA632AA2A418F5D.png",
 "group": [
