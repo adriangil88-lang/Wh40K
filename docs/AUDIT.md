@@ -1578,3 +1578,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas con ella: Avenge The Star Children (Final Day, GSC: +1 impactar y +1 herir), Unbridled Ardour (Angelic Host, Sanguinary Guard: relanzar impactos y heridas), Animus Curse (Cryptek Conclave, NECRONS: relanzar impactos contra la unidad atacante) y Broodguard Impulse (Assimilation Swarm, TYRANIDS: +1 a herir).
 - Limitación: dependen de que el contexto de la estratagema incluya `ctx.attacker`; si no, el motor avisa y deja el efecto en manual.
 - Pendientes: Psi Surge (rango de Catalyst; no hay la habilidad modelada), Prime Target, Shield Of Honour, Bloody Vengeance (Cult of Blood, JAKHALS/GOREMONGERS), Infernal Fusillade.
+
+## Lote LJ
+- Verificado: `ctx.attacker` se pasa en las ventanas de estratagemas tras disparar/luchar (`offerStratagemWindow` en combat.js) con la unidad atacante, por lo que `army.revenge` recibe la unidad enemiga correcta.
+- Nuevo test `test/lote_army_revenge.test.js`: parseo, aplicación a todas las unidades TYRANIDS y ventaja solo contra la unidad indicada (no contra otra).
+- `army.revenge` admite varias palabras clave (`kw` como lista): Bloody Vengeance (Cult of Blood, JAKHALS/GOREMONGERS: relanzar impactos) automatizada.
+- Pendientes: Prime Target, Shield Of Honour, Psi Surge, Infernal Fusillade; backlog de Aeldari/AdMech/T'au/Drukhari.
