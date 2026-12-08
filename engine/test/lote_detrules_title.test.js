@@ -26,5 +26,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   for (const n of ['Frenzied Host', 'Renegade Raiders', 'Warptide', 'Gravis Linebreaker Force', 'Cavalcade of Chaos']) ok(D.RULES[D.norm(n)].parsed.length >= 1, 'regla instalada: ' + n);
   { const D2 = D; const r = D2.RULES[D2.norm('Tacticus Firestorm Force')]; ok(r.parsed.length === 1 && r.parsed[0].ops[0].flag === 'rapidFireMaxRange', 'Tacticus Firestorm Force instalada'); }
   { const r = D.RULES[D.norm('Ironstorm Spearhead')]; ok(r && typeof r.install === 'function', 'Ironstorm Spearhead instalada'); }
+  { const r = D.RULES[D.norm('Elegant Brutes')]; ok(r && typeof r.install === 'function' && !r.pending.length, 'Elegant Brutes instalada'); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

@@ -42694,6 +42694,16 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Elegant Brutes")] = {
+        covers: /is set up, that unit has \+1 to charge rolls/i,
+        install(game, p) {
+          game.on("unitSetUp", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "EMPEROR\u2019S CHILDREN") || !kwHas(u, "TERMINATOR")) return;
+            mkEff(g, p, "Elegant Brutes", u, [{ k: "unit.chargeMod", n: 1 }], "turn");
+            await g.notify(`Elegant Brutes: ${u.name} fue colocada; +1 a las tiradas de carga hasta el final del turno.`, p);
+          });
+        }
+      };
       COMBINE[norm("Bridgehead Strike")] = {
         covers: /selected to shoot/i,
         install(game, p) {

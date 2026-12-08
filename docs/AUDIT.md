@@ -1108,3 +1108,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote HP — Ironstorm Spearhead
 - Ironstorm Auto-targeters: al seleccionar para disparar una unidad ADEPTUS ASTARTES VEHICLE (excl. WALKER), `flags.freeRr = {hit:1, wound:1}` (re-roll de una tirada de impacto y una de herida); se retira en afterShooting. Anuncio con popup.
 - Pendiente: ~94 detachments con frases sin instalar. Suite en verde.
+
+## Lote HQ — Elegant Brutes
+- Elegant Brutes: al ser colocada (unitSetUp) una unidad EMPEROR’S CHILDREN TERMINATOR recibe +1 a las tiradas de carga hasta el final del turno (mkEff 'turn', popup).
+- Sacred Champions («+1 BS y WS») sigue pendiente: el motor no tiene operación para mejorar BS/WS (característica del arma), requiere nueva mecánica.
+- Pendiente: ~93 detachments con frases sin instalar. Suite en verde.
