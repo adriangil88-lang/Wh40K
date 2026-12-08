@@ -40801,7 +40801,7 @@ Change first paragraph to:
         [/^ranged weapons equipped by (\[[^\]]+\]) models from your army have the \[?assault\]? ability, and each time an attack made with such a weapon targets a unit within 6["”], add 1 to the strength characteristic of that attack\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { within: 6 } }] })],
         [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit or a unit at or below half-strength can re-roll hit rolls of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att, mod, tg) => !!(tg && (tg.battleShocked || U.strengthState(tg).belowHalf)) } }] })],
         [/^when an enemy unit['’]s attacks target a friendly (\[[^\]]+\]) unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "def.mod", stat: "to hit", n: -1, cond: "attackerWeak" }] })],
-        [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include any \[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: "Restricci\xF3n de composici\xF3n de ej\xE9rcito (la valida la construcci\xF3n de lista, no la partida)" })],
+        [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include (?:any )?\[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: "Restricci\xF3n de composici\xF3n de ej\xE9rcito (la valida la construcci\xF3n de lista, no la partida)" })],
         [/^friendly (\[[^\]]+\]) units have (\d)\+ \[?insv\]? against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2], ranged: true }] })],
         [/^(?:skirmish fighters )?(\[[^\]]+\]) models from your army have a (\d)\+ invulnerable save against melee attacks and a (\d)\+ invulnerable save against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2] }, { k: "unit.inv", x: +m[3], ranged: true }] })],
         [/^(?:\[?keywords\]? )?if you select this detachment, (\[[^\]]+\]) units from your army have the battleline keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
@@ -42914,6 +42914,43 @@ Change first paragraph to:
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTER")))
               mkEff(g, p, "Old Greymanes", u, [{ k: "unit.flag", flag: "shootAfterAction", val: true }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Rage-cursed Onslaught")] = {
+        covers: /re-roll a \[?wound roll\]? of 1|selected to fight, if that unit made a \[?charge move\]?|battle-shocked\]?, add 2/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) mkEff(g, p, "Maddened Ferocity", u, [{ k: "atk.rr", scope: "melee", what: "wound", v: 1 }], "battle");
+          });
+          game.on("unitSelectedToFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "ADEPTUS ASTARTES") || !g.tf(u).charged || !U.alive(u).length) return;
+            const n = u.battleShocked ? 2 : 1;
+            mkEff(g, p, "Maddened Ferocity", u, [{ k: "wep.A", scope: "melee", n }], "phase");
+            await g.notify(`Maddened Ferocity: ${u.name} hizo una carga; sus armas cuerpo a cuerpo tienen +${n} A hasta el final de la fase.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Cult of the Arkifane")] = {
+        covers: /gain the \[?daemon\]? keyword|gain the \[?soul forge\]? keyword|soul forge\]? units from your army have a 5\+/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            const mine = g.units.filter((x) => x.owner === p);
+            for (const u of mine.filter((x) => kwHas(x, "HERETIC ASTARTES") && kwHas(x, "VEHICLE"))) mkEff(g, p, "Soul Forge Boons", u, [{ k: "unit.addKw", kw: "DAEMON" }], "battle");
+            for (const u of mine.filter((x) => kwHas(x, "HERETIC ASTARTES") && kwHas(x, "VEHICLE") || /LORD DISCORDANT|VASHTORR THE ARKIFANE/i.test(x.name || ""))) mkEff(g, p, "Soul Forge Boons", u, [{ k: "unit.addKw", kw: "SOUL FORGE" }, { k: "unit.inv", x: 5 }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Peerless Bladesmen")] = {
+        covers: /selected to fight, if it made a \[?charge move\]? this turn, select one of the abilities|^\[?(?:lethal hits|sustained hits 1)\]?\.?$/i,
+        install(game, p) {
+          game.on("unitSelectedToFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "EMPEROR\u2019S CHILDREN") || !g.tf(u).charged || !U.alive(u).length) return;
+            const opts = ["[LETHAL HITS]", "[SUSTAINED HITS 1]"];
+            const c = await g.ask("selectAbilityMode", p, { unit: u, options: opts, reason: "Exquisite Swordsmanship" }, () => opts[0]);
+            const a = opts.includes(c) ? c : opts[0];
+            mkEff(g, p, "Exquisite Swordsmanship", u, [{ k: "atk.abil", scope: "melee", abil: a.replace(/[\[\]]/g, "") }], "phase");
+            await g.notify(`Exquisite Swordsmanship: las armas cuerpo a cuerpo de ${u.name} tienen ${a} esta fase.`, p);
           });
         }
       };

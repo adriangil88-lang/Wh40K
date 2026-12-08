@@ -1184,3 +1184,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Dark Age Arsenal: armas a distancia con «plasma» en el nombre de unidades ADEPTUS ASTARTES tienen +1 S (perfil de arma, condición sobre el nombre).
 - Veterans of the Fang: las unidades GREY HUNTER tienen `shootAfterAction` (iniciar una acción no impide disparar). Pendiente: dividir una unidad GREY HUNTERS en dos en Declare Battle Formations.
 - Interrogation Conclave queda pendiente: «−1 Ld» necesita confirmar el sentido del modificador (Ld es un umbral 6+/7+; el motor lo trata con unit.stat Ld) antes de aplicarlo como aura dinámica. Suite en verde (~56 pendientes).
+
+## Lote IF — Rage-cursed Onslaught / Cult of the Arkifane / Peerless Bladesmen
+- Rage-cursed Onslaught (Maddened Ferocity): ADEPTUS ASTARTES repiten heridas de 1 en melee; al ser seleccionados para combatir tras una carga, +1 A (+2 A si están battle-shocked) en sus armas cuerpo a cuerpo hasta el final de la fase. El patrón de restricción de capítulo admite «cannot include» sin «any».
+- Cult of the Arkifane: HERETIC ASTARTES VEHICLE ganan DAEMON; VEHICLE, LORD DISCORDANT y VASHTORR THE ARKIFANE ganan SOUL FORGE e invulnerable 5+.
+- Peerless Bladesmen (Exquisite Swordsmanship): EMPEROR’S CHILDREN tras una carga: el jugador elige [LETHAL HITS] o [SUSTAINED HITS 1] para sus armas cuerpo a cuerpo esa fase.
+- HALLAZGO del motor: `surgeMove` (phase_misc.js) no impone «terminar lo más cerca posible del objetivo del surge» (el hook `while` es un marcador sin lógica) y siempre elige el enemigo más cercano; implementarlo correctamente es prerrequisito de Fist of the God-Emperor (objetivo más cercano en lugar de unidad). Queda como mecánica pendiente. Suite en verde (~53 pendientes).
