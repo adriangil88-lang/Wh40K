@@ -1345,3 +1345,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JI — Augurium Task Force
 - Augurium (Prescient Redeployment): `game.gateLast[p]` (n elegidas / máx) guardado por Gate of Infinity; desde ronda 2, al inicio de tu movimiento, si no elegiste el máximo, popup para pasar una unidad GREY KNIGHTS elegible a Strategic Reserves (puede hacer ingress en esa misma fase).
 - Pendiente: Steel Hammer (disparar en Engagement Range), Fulguris, Veterans of the Fang (split), Deceptors, Spearhead at Arms, Veiled Blade, Helhunt/Traitoris Lance; ardides «entrenched» de Ceramite Sentinels.
+
+## Lote JJ — Fulguris Task Force
+- Fulguris (Skystrike): LAND SPEEDER / STORM SPEEDER HAILSTRIKE/HAMMERSTRIKE/THUNDERSTRIKE ganan SPEEDER y pueden hacer ingress move en el primer movimiento si empiezan en reservas (`ingressRound1`).
+- Pendiente: Steel Hammer, Veterans of the Fang (split), Deceptors, Spearhead at Arms, Veiled Blade, Helhunt/Traitoris Lance; ardides «entrenched».

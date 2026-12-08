@@ -46173,6 +46173,17 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Fulguris Task Force")] = {
+        covers: /^skystrike 1\]? friendly|^in your first \[?movement phase\]?, friendly \[?speeder\]? units can make an \[?ingress move\]?/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && (kwHas(x, "LAND SPEEDER") || kwHas(x, "STORM SPEEDER HAILSTRIKE") || kwHas(x, "STORM SPEEDER HAMMERSTRIKE") || kwHas(x, "STORM SPEEDER THUNDERSTRIKE")))) {
+              mkEff(g, p, "Skystrike", u, [{ k: "unit.addKw", kw: "SPEEDER" }], "battle");
+              u.flags.ingressRound1 = true;
+            }
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

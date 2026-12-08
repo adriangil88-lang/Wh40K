@@ -1456,6 +1456,8 @@ COMBINE[norm('Augurium Task Force')] = ({ covers: /^from the second battle round
       const opts = g.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && kwHas(u, 'GREY KNIGHTS') && !u.embarkedIn && !g.engagedWith(u).length && U.alive(u).every(m => m.unit === u)); if (!opts.length) return;
       const c = await g.ask('selectGateUnit', p, { options: opts, left: 1, reason: 'Prescient Redeployment' }, () => null); if (!c || !opts.includes(c)) return;
       c.location = 'reserves'; U.alive(c).forEach(m => { m.onBattlefield = false; }); await g.notify(`Prescient Redeployment: ${c.name} pasa a Strategic Reserves y podrá hacer un ingress move en esta fase.`, p); }); } });
+COMBINE[norm('Fulguris Task Force')] = ({ covers: /^skystrike 1\]? friendly|^in your first \[?movement phase\]?, friendly \[?speeder\]? units can make an \[?ingress move\]?/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && (kwHas(x, 'LAND SPEEDER') || kwHas(x, 'STORM SPEEDER HAILSTRIKE') || kwHas(x, 'STORM SPEEDER HAMMERSTRIKE') || kwHas(x, 'STORM SPEEDER THUNDERSTRIKE')))) { mkEff(g, p, 'Skystrike', u, [{ k: 'unit.addKw', kw: 'SPEEDER' }], 'battle'); u.flags.ingressRound1 = true; } }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
