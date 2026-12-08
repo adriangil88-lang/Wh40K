@@ -1477,3 +1477,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KN
 - Desperate Pledge (Soulforged Warpack): automática. La invocación del contrato (Dark Pact) marca `u.flags.contractInv` (ronda:turno:fase); la estratagema mejora el AP en 1 solo si la unidad lo ha invocado en esa fase.
 - Glut Of Souls (curación 5+ por modelo destruido tras los ataques), Hungry For Combat, Trophy Hunter, Black Crusade, Feeding Frenzy: siguen pendientes (requieren hooks nuevos).
+
+## Lote KO
+- Trophy Hunter (Lords of Dread, Chaos Knights): automática; las consolidaciones de la unidad suben a 6" (3"+3") si terminan en Engagement Range de un enemigo (op `unit.consolDist` con `needEngage`).
+- Black Crusade: sigue manual. Se podría dar elegibilidad tras Advance/Fall Back y DEVASTATING WOUNDS a bolt pistols/boltguns/combi-bolters, pero el límite de 6 heridas por turno requiere contar heridas infligidas con esa habilidad (no hay hook); sin él sería inexacto.
+- Hungry For Combat: sigue manual (restringir objetivos de melee en la fase de combate requiere hook nuevo en phase_fight). Feeding Frenzy y Glut Of Souls: pendientes.
