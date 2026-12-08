@@ -28,5 +28,7 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const r = D.RULES[D.norm('Ironstorm Spearhead')]; ok(r && typeof r.install === 'function', 'Ironstorm Spearhead instalada'); }
   { const r = D.RULES[D.norm('Elegant Brutes')]; ok(r && typeof r.install === 'function' && !r.pending.length, 'Elegant Brutes instalada'); }
   { const r = D.RULES[D.norm('Sacred Champions')]; ok(r.parsed.some(x => x.ops.some(o => o.stat === 'bs')) && !r.pending.length, 'Sacred Champions instalada'); }
+  for (const n of ['Servants of Change', 'Phobos Shock Force']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, n + ' instalada'); }
+  ok(D.RULES[D.norm('Délve Assault Shift')].parsed.length === 2 && !D.RULES[D.norm('Délve Assault Shift')].pending.length, 'Délve Assault Shift: Deep Strike y BATTLELINE');
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

@@ -1122,3 +1122,10 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - armyrules.js (Combat Doctrines): contador `usedN` en lugar de un Set; usos extra: Gladius Task Force (una doctrina a elegir, una vez más), Assault/Devastator/Tactical Brethren (la suya), Blade of Ultramar (cada una, si el ejército incluye a MARNEUS CALGAR).
 - La pendiente se marca cubierta con COMBINE (covers «additional time per battle»).
 - Test: lote_doctrine_extra. Pendiente: Phobos Shock Force, Délve Assault Shift, Servants of Change y el resto (~86). Suite en verde.
+
+## Lote HT — Phobos Shock Force / Servants of Change / Délve Assault Shift
+- Phobos Shock Force: al final de la fase de Movimiento, las unidades PHOBOS ocultas (todos sus modelos hidden) pueden repetir tiradas de herida de 1 hasta el final del turno.
+- Servants of Change: mientras una unidad MUTANT amiga dispara, las unidades enemigas tienen +6" de detection range (efecto retirado en afterShooting).
+- Délve Assault Shift: el patrón de BATTLELINE acepta «[KEYWORDS]» entre corchetes; Deep Strike y BATTLELINE instalados.
+- Heroes of the Uprising: la cabecera «attacks can:» queda como pendiente inocua (las dos viñetas ya están instaladas).
+- Suite en verde. Pendiente: ~83 detachments con frases sin instalar.

@@ -40821,7 +40821,7 @@ Change first paragraph to:
         [/^friendly (\[[^\]]+\]) models \(excluding (\[[^\]]+\]) models\) have \+1 ld and oc\.?$/i, (m) => ({ kws: KW(m[1]), excl: KW(m[2]), ops: [{ k: "unit.stat", stat: "Ld", n: -1 }, { k: "unit.stat", stat: "OC", n: 1 }] })],
         [/^while a friendly (\[[^\]]+\]) unit is within range of an objective(?: marker)?, attacks that target that unit with an? (?:s|strength(?: characteristic)?) greater than that unit['’]s (?:t|toughness(?: characteristic)?) have -1 to wound rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T", objRange: true }] })],
         [/^each time a ranged attack targets an? (\[[^\]]+\]) unit from your army \(excluding (\[[^\]]+\]) units\), if the strength characteristic of that attack is greater than the toughness characteristic of that unit, subtract 1 from the wound roll\.?$/i, (m) => ({ kws: KW(m[1]), excl: KW(m[2]), ops: [{ k: "def.mod", scope: "ranged", stat: "to wound", n: -1, cond: "S>T" }] })],
-        [/^keywords\s+((?:\[[^\]]+\]\s*(?:,|and|\/)?\s*)+) units?(?: from your army)? gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
+        [/^\[?keywords\]?\s+((?:\[[^\]]+\]\s*(?:,|and|\/)?\s*)+) units?(?: from your army)? gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (.+?) units have \[?battleline\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (\[[^\]]+\]) units (?:have )?\[?battleline\]?\.?\s*\+1 oc\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }, { k: "unit.stat", stat: "OC", n: 1 }] })],
         [/^(?:keywords )?(\[[^\]]+\]) models from your army gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
@@ -42697,6 +42697,42 @@ Change first paragraph to:
       };
       for (const n of ["Gladius Task Force", "Assault Brethren", "Devastator Brethren", "Tactical Brethren", "Blade of Ultramar"]) COMBINE[norm(n)] = { covers: /additional time per battle/i, install() {
       } };
+      COMBINE[norm("Phobos Shock Force")] = {
+        covers: /end of your movement phase, if a friendly \[?phobos\]? unit is hidden/i,
+        install(game, p) {
+          game.on("endOfMovement", async (g, who) => {
+            if (who !== p) return;
+            const T9 = require_terrain();
+            for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "PHOBOS"))) {
+              if (!U.alive(u).every((m) => T9.isHidden(m, g.scenario, g.env().turnInfo))) continue;
+              mkEff(g, p, "Vanguard Ambushers", u, [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }], "turn");
+              await g.notify(`Vanguard Ambushers: ${u.name} est\xE1 oculta; sus ataques pueden repetir tiradas de herida de 1 hasta el final del turno.`, p);
+            }
+          });
+        }
+      };
+      COMBINE[norm("Servants of Change")] = {
+        covers: /while a friendly \[?mutant\]? unit is shooting, enemy units have \+6/i,
+        install(game, p) {
+          let effs = [];
+          game.on("unitSelectedToShoot", async (g, u, who) => {
+            if (who !== p || u.owner !== p || !kwHas(u, "MUTANT")) return;
+            effs = g.units.filter((x) => x.owner !== p && x.location === "battlefield").map((e) => mkEff(g, p, "All-Seeing Mutant Hordes", e, [{ k: "unit.detection", n: 6 }], "phase"));
+            await g.notify(`All-Seeing Mutant Hordes: mientras ${u.name} dispara, las unidades enemigas tienen +6" de alcance de detecci\xF3n.`, p);
+          });
+          game.on("afterShooting", async (g, su) => {
+            if (su.owner !== p) return;
+            for (const e of effs) {
+              if (e && e.duration !== "expired") {
+                e.duration = "expired";
+                (e.undo || []).forEach((f) => f());
+                e.undo = [];
+              }
+            }
+            effs = [];
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
