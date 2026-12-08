@@ -267586,6 +267586,13 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^increase your \[?pledge to slaanesh\]? by 1\.?$/i, () => [{ k: "ua.run" }]);
+      add(/^if it arrives back on the battlefield in the \[?reinforcements step\]? of your next \[?movement phase\]? using the \[?deep strike\]? ability, it can be set up anywhere that is more than 6["”] horizontally away from all enemy units \(instead of more than 8["”]\), provided it is also set up wholly within 8["”] of one or more friendly \[?emperor['’]s children\]? units\.?$/i, () => [{ k: "da.arm" }]);
+      add(/^for each of those \[?transports\]? wholly within 9["”] of one or more battlefield edges, remove it from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => []);
+      add(/^select one friendly \[?legions of excess\]? unit within 6["”] of your unit\.?$/i, () => [{ k: "sba.select" }]);
+      add(/^one model in that \[?legions of excess\]? unit recovers up to 3 lost wounds or, if it is a \[?daemonettes\]? unit, return up ?to d3\+3 destroyed models to it instead\.?$/i, () => [{ k: "sba.run" }]);
+      add(/^until the end of the phase, melee weapons equipped by models in those \[?character\]? units have the \[?sustained hits 1\]? ability while targeting that enemy unit\.?$/i, () => []);
+      add(/^until the end of the phase, your unit is eligible to \[?declare a charge\]? in a turn in which it \[?advanced\]? or \[?fell back\]?, provided at least one of the targets of that charge is within \[?engagement range\]? of one or more \[?emperor['’]s children\]? units from your army\.?$/i, () => [{ k: "ss.arm" }]);
       add(/^select one of those objective markers\.?$/i, () => [{ k: "obj.pickUnit" }]);
       add(/^your unit makes a malefic surge\.?$/i, () => [{ k: "ps.run" }]);
       add(/^that objective marker remains under your control, with a level of control of 5 \(unless it would otherwise be higher\), until your opponent['’]s level of control over that objective marker is greater than yours at the end of a phase\.?$/i, () => [{ k: "cfdg.arm" }]);
@@ -271709,6 +271716,76 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: ahora se resuelve el Deadly Demise de ${u.name}.`, p);
             continue;
           }
+          if (op.k === "ua.run") {
+            const api = game.players[p].pledgeApi;
+            const n = api ? api.inc() : null;
+            await game.notify(n == null ? `${eff.stratagem}: no has hecho ninguna promesa a Slaanesh esta ronda.` : `${eff.stratagem}: tu promesa a Slaanesh aumenta en 1 (ahora ${n}).`, p);
+            continue;
+          }
+          if (op.k === "da.arm") {
+            u.flags.ingressDark = { turn: game.turn + 1 };
+            eff.undo.push(() => {
+            });
+            await game.notify(`${eff.stratagem}: si ${u.name} llega con Deep Strike en la fase de movimiento de tu pr\xF3ximo turno, puede colocarse a m\xE1s de 6" horizontales de todo enemigo y totalmente a 8" o menos de una unidad EMPEROR'S CHILDREN amiga.`, p);
+            continue;
+          }
+          if (op.k === "sba.select") {
+            const pl = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("LEGIONS OF EXCESS") && game.unitDist(u, x) <= 6 + 1e-9);
+            eff.sbaUnit = null;
+            if (!pl.length) {
+              await game.notify(`${eff.stratagem}: no hay unidad LEGIONS OF EXCESS a 6".`, p);
+              continue;
+            }
+            const c = pl.length === 1 ? pl[0] : await game.ask("selectFriendlyUnit", p, { units: pl, reason: eff.stratagem }, () => pl[0]);
+            eff.sbaUnit = pl.includes(c) ? c : pl[0];
+            continue;
+          }
+          if (op.k === "sba.run") {
+            const t = eff.sbaUnit;
+            if (!t) continue;
+            if (U.unitKeywords(t).has("DAEMONETTES")) {
+              const n = game.dice.expr("D3") + 3;
+              const body = t.models.filter((m) => m.destroyed);
+              let back = 0;
+              for (const m of body) {
+                if (back >= n) break;
+                const pos = returnSlot(game, t, m);
+                if (!pos) break;
+                m.x = pos.x;
+                m.y = pos.y;
+                m.destroyed = false;
+                m.wounds = m.prof.W;
+                m.onBattlefield = true;
+                m.pendingRemoval = false;
+                back++;
+              }
+              await game.notify(`${eff.stratagem}: ${t.name} recupera ${back} modelo(s) destruido(s) (hasta D3+3 = ${n}).`, p);
+              continue;
+            }
+            const hurt = U.alive(t).filter((m) => m.wounds < m.prof.W);
+            if (!hurt.length) {
+              await game.notify(`${eff.stratagem}: ning\xFAn modelo de ${t.name} ha perdido heridas.`, p);
+              continue;
+            }
+            const mc = hurt.length === 1 ? hurt[0] : await game.ask("selectModel", p, { group: { models: hurt }, reason: eff.stratagem }, () => hurt[0]);
+            const mm = hurt.includes(mc) ? mc : hurt[0];
+            const h = Math.min(3, mm.prof.W - mm.wounds);
+            mm.wounds += h;
+            await game.notify(`${eff.stratagem}: un modelo de ${t.name} recupera ${h} herida(s).`, p);
+            continue;
+          }
+          if (op.k === "ss.arm") {
+            const a = { k: "unit.elig", do: "declare a charge", after: "advanced" }, b = { k: "unit.elig", do: "declare a charge", after: "fellback" };
+            u.flags.elig = u.flags.elig || [];
+            u.flags.elig.push(a, b);
+            u.flags.surgeElig = { turn: game.turn, a, b };
+            eff.undo.push(() => {
+              u.flags.elig = (u.flags.elig || []).filter((o) => o !== a && o !== b);
+              if (u.flags.surgeElig && u.flags.surgeElig.a === a) delete u.flags.surgeElig;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} puede declarar una carga tras Advance o Fall Back si al menos un objetivo est\xE1 en Engagement Range de una unidad EMPEROR'S CHILDREN.`, p);
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -274365,6 +274442,13 @@ ${rows.join("\n")}`, player);
           const k = mm && mm.killedByAtk.attackerUnit;
           if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length) return;
           await g.offerStratagemWindow("mine.destroyedByEnemy", dead.owner, { dead, attacker: k, active: k.owner, destroyedKw: [...dead.keywords || [], ...dead.models.flatMap((m) => m.keywords || [])] });
+        });
+        game.on("unitDestroyed", async (g, dead) => {
+          if (!dead || !g.offerStratagemWindow || !["shooting", "fight"].includes(g.phase)) return;
+          const mm = dead.models.find((m) => m.killedByAtk && m.killedByAtk.attackerUnit);
+          const k = mm && mm.killedByAtk.attackerUnit;
+          if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length) return;
+          await g.offerStratagemWindow("unit.ownKill", k.owner, { unit: k, dead, active: k.owner });
         });
         game.on("startOfMovement", async (g, who) => {
           for (const u of g.units.filter((x) => x.owner === g.active && x.flags && x.flags.mustIngress && x.location === "reserves" && U.alive(x).length)) {
@@ -298106,6 +298190,11 @@ Change first paragraph to:
             { k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", self: { flag: "pact5" } },
             { k: "atk.crit", what: "hit", n: 5, self: { flag: "pact7" } }
           ], "battle");
+          game.players[p].pledgeApi = { inc: () => {
+            if (pledge == null) return null;
+            pledge++;
+            return pledge;
+          } };
           const flags = () => {
             for (const u of game.units.filter((x) => x.owner === p)) {
               u.flags.pact1 = pts >= 1;
@@ -302967,6 +303056,11 @@ Change first paragraph to:
           opts = { ...opts, awayDist: 6, noChargeIfWithin: 8 };
           delete u.flags.ingressAway6If8;
         }
+        if (u.flags.ingressDark && u.flags.ingressDark.turn === this.turn && this.phase === "movement" && this.active === p && deep) {
+          const ec = (x) => x.owner === p && x !== u && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN"));
+          opts = { ...opts, awayDist: 6, whollyFn: (m) => this.units.some((x) => ec(x) && U.alive(x).some((o) => G.hdist(m, o) <= 8 + 1e-9)) };
+          delete u.flags.ingressDark;
+        }
         if (u.flags.ingressFlow) {
           const fm = this.flowOfMagic && this.flowOfMagic[p];
           opts = { ...opts, awayDist: 6, whollyFn: fm ? ((m) => fm.wholly(u, [m])) : (() => false) };
@@ -303862,6 +303956,19 @@ Change first paragraph to:
         const ts = await this.ask("selectChargeTargets", p, { unit: u, options: poss, max }, () => [poss[0]]);
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
+        {
+          const so = u.flags.surgeElig;
+          if (so && so.turn === this.turn) {
+            const fl = this.tf(u), EF = require_effects(), saved = u.flags.elig;
+            u.flags.elig = (saved || []).filter((o2) => o2 !== so.a && o2 !== so.b);
+            const needs = fl.advanced && !EF.eligible(u, "declare a charge", "advanced") || fl.fellBack && !EF.eligible(u, "declare a charge", "fellback");
+            u.flags.elig = saved;
+            if (needs && !targets.some((e) => this.units.some((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && this.engagedWith(x).includes(e)))) {
+              await this.notify(`Sycophantic Surge: al menos uno de los objetivos de la carga debe estar en Engagement Range de una unidad EMPEROR'S CHILDREN; la carga no se declara.`, p);
+              return false;
+            }
+          }
+        }
         await this.offerStratagemWindow("charge.targetsSelected", 1 - p, { attacker: u, targets, active: p });
         await this.offerStratagemWindow("charge.ownDeclared", p, { unit: u, targets, active: p });
         if (u.flags.reselectTargets) {
@@ -308542,6 +308649,7 @@ Change first paragraph to:
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
         if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
         if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
+        if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
@@ -308805,6 +308913,12 @@ Change first paragraph to:
                 }
                 if (NMo === "PROFANE SYMBIOSIS") return pool.filter((x) => !x.flags.empowered);
                 if (NMo === "MERCILESS FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("TITANIC") && !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected);
+                if (NMo === "UNBOUND ARROGANCE" || NMo === "SUSTAINED BY AGONY") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && (U.unitKeywords(cu).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(cu).has("EMPEROR'S CHILDREN")) ? [cu] : [];
+                }
+                if (NMo === "DARK APPARITIONS") return pool.filter((x) => U.unitKeywords(x).has("DAEMONETTES") && !game.engaged(x));
+                if (NMo === "DEVOTED DUELLISTS") return pool.filter((x) => !game.tf(x).fought && !(game.pf && game.pf(x).fought));
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];
@@ -309314,6 +309428,51 @@ Change first paragraph to:
               }
               await game.notify(`Merciless Fusillade: ${kn.map((k) => k.name).join(", ")} solo pueden seleccionar como objetivo a ${foe.name} (si es objetivo elegible) y sus ataques tienen [SUSTAINED HITS 1] hasta el final de la fase.`, player);
               return true;
+            }
+            if (String(this.name).toUpperCase() === "DEVOTED DUELLISTS") {
+              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CHARACTER") && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && !(game.pf && game.pf(x).fought));
+              const us = [target];
+              while (cand.some((x) => !us.includes(x))) {
+                const rest = cand.filter((x) => !us.includes(x));
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Devoted Duellists: otra unidad CHARACTER (opcional)", optional: true }, () => null);
+                if (!pk || !rest.includes(pk)) break;
+                us.push(pk);
+              }
+              const foes = game.enemies(player).filter((e) => e.location === "battlefield" && U.alive(e).length);
+              if (!foes.length) return false;
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Devoted Duellists: unidad enemiga elegida", optional: false }, () => foes[0]);
+              for (const u of us) {
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }], duration: "phase", undo: [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+              await game.notify(`Devoted Duellists: las armas cuerpo a cuerpo de ${us.map((x) => x.name).join(", ")} tienen [SUSTAINED HITS 1] contra ${foe.name} hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "OUTFLANKING STRIKE") {
+              const us = [target];
+              if (U.unitKeywords(target).has("DEDICATED TRANSPORT")) {
+                const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("DEDICATED TRANSPORT") && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")));
+                if (rest.length) {
+                  const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Outflanking Strike: segundo DEDICATED TRANSPORT (opcional)", optional: true }, () => null);
+                  if (pk && rest.includes(pk)) us.push(pk);
+                }
+              }
+              const B = game.scenario.board || { w: 60, h: 44 }, edge = (m) => Math.min(m.x - m.r, B.w - m.x - m.r, m.y - m.r, B.h - m.y - m.r);
+              let n = 0;
+              for (const u of us) {
+                if (!U.alive(u).every((m) => edge(m) <= 9 + 1e-9)) {
+                  await game.notify(`Outflanking Strike: ${u.name} no est\xE1 totalmente a 9" o menos de un borde; no pasa a Reservas.`, player);
+                  continue;
+                }
+                u.location = "reserves";
+                U.alive(u).forEach((m) => {
+                  m.onBattlefield = false;
+                });
+                n++;
+                await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
+              }
+              return n > 0;
             }
             if (String(this.name).toUpperCase() === "HUNGRY FOR COMBAT") {
               const foes = game.engagedWith(target).filter((e) => U.alive(e).length);

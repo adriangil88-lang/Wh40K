@@ -1331,6 +1331,7 @@ COMBINE[norm('Coterie of the Conceited')] = ({ covers: /^at the start of the bat
     for (const u of game.units.filter(x => x.owner === p && kwHas(x, 'EMPEROR’S CHILDREN'))) mkEff(game, p, 'Pact Points', u, [
       { k: 'atk.rr', scope: 'all', what: 'hit', v: 1, self: { flag: 'pact1' } }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1, self: { flag: 'pact3' } },
       { k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', self: { flag: 'pact5' } }, { k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1', self: { flag: 'pact5' } }, { k: 'atk.crit', what: 'hit', n: 5, self: { flag: 'pact7' } }], 'battle');
+    game.players[p].pledgeApi = { inc: () => { if (pledge == null) return null; pledge++; return pledge; } };   // Unbound Arrogance
     const flags = () => { for (const u of game.units.filter(x => x.owner === p)) { u.flags.pact1 = pts >= 1; u.flags.pact3 = pts >= 3; u.flags.pact5 = pts >= 5; u.flags.pact7 = pts >= 7; } };
     game.on('unitDestroyed', async (g, u) => { if (u.owner !== p) killed++; });
     game.on('startOfRound', async (g) => { killed = 0; pledge = null; const w = g.players[p].warlord; if (!w || w.destroyed || !w.unit || w.unit.location !== 'battlefield') return;

@@ -22,6 +22,13 @@ const add = (re, f) => P.push([re, f]);
 const sc = w => /ranged/i.test(w) ? 'ranged' : /melee/i.test(w) ? 'melee' : 'all';
 // --- habilidades concedidas a armas ---
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1] || ''), abil: m[2].toUpperCase() }]);
+add(/^increase your \[?pledge to slaanesh\]? by 1\.?$/i, () => [{ k: 'ua.run' }]);   // Unbound Arrogance
+add(/^if it arrives back on the battlefield in the \[?reinforcements step\]? of your next \[?movement phase\]? using the \[?deep strike\]? ability, it can be set up anywhere that is more than 6["”] horizontally away from all enemy units \(instead of more than 8["”]\), provided it is also set up wholly within 8["”] of one or more friendly \[?emperor['’]s children\]? units\.?$/i, () => [{ k: 'da.arm' }]);   // Dark Apparitions
+add(/^for each of those \[?transports\]? wholly within 9["”] of one or more battlefield edges, remove it from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => []);   // Outflanking Strike (la ejecuta strat_catalog)
+add(/^select one friendly \[?legions of excess\]? unit within 6["”] of your unit\.?$/i, () => [{ k: 'sba.select' }]);   // Sustained By Agony
+add(/^one model in that \[?legions of excess\]? unit recovers up to 3 lost wounds or, if it is a \[?daemonettes\]? unit, return up ?to d3\+3 destroyed models to it instead\.?$/i, () => [{ k: 'sba.run' }]);
+add(/^until the end of the phase, melee weapons equipped by models in those \[?character\]? units have the \[?sustained hits 1\]? ability while targeting that enemy unit\.?$/i, () => []);   // Devoted Duellists (la ejecuta strat_catalog)
+add(/^until the end of the phase, your unit is eligible to \[?declare a charge\]? in a turn in which it \[?advanced\]? or \[?fell back\]?, provided at least one of the targets of that charge is within \[?engagement range\]? of one or more \[?emperor['’]s children\]? units from your army\.?$/i, () => [{ k: 'ss.arm' }]);   // Sycophantic Surge
 add(/^select one of those objective markers\.?$/i, () => [{ k: 'obj.pickUnit' }]);   // Claimed For The Dark Gods (solo objetivos bajo tu control al alcance de la unidad)
 add(/^your unit makes a malefic surge\.?$/i, () => [{ k: 'ps.run' }]);   // Profane Symbiosis
 add(/^that objective marker remains under your control, with a level of control of 5 \(unless it would otherwise be higher\), until your opponent['’]s level of control over that objective marker is greater than yours at the end of a phase\.?$/i, () => [{ k: 'cfdg.arm' }]);   // Claimed For The Dark Gods
@@ -1810,6 +1817,20 @@ async function applyAsync(game, eff) {
         else { u.flags.fightOnly = en; try { await game.fightUnit(u, p); } finally { delete u.flags.fightOnly; } if (U.alive(u).length && await game.ask('consolidate?', p, { unit: u }, () => false)) await game.consolidate(u, p); }
       } finally { ms.forEach(m => { m.destroyed = true; }); }
       await game.notify(`${eff.stratagem}: ahora se resuelve el Deadly Demise de ${u.name}.`, p); continue; }
+    if (op.k === 'ua.run') { const api = game.players[p].pledgeApi; const n = api ? api.inc() : null; await game.notify(n == null ? `${eff.stratagem}: no has hecho ninguna promesa a Slaanesh esta ronda.` : `${eff.stratagem}: tu promesa a Slaanesh aumenta en 1 (ahora ${n}).`, p); continue; }
+    if (op.k === 'da.arm') { u.flags.ingressDark = { turn: game.turn + 1 }; eff.undo.push(() => { }); await game.notify(`${eff.stratagem}: si ${u.name} llega con Deep Strike en la fase de movimiento de tu próximo turno, puede colocarse a más de 6" horizontales de todo enemigo y totalmente a 8" o menos de una unidad EMPEROR'S CHILDREN amiga.`, p); continue; }
+    if (op.k === 'sba.select') { const pl = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('LEGIONS OF EXCESS') && game.unitDist(u, x) <= 6 + 1e-9); eff.sbaUnit = null;
+      if (!pl.length) { await game.notify(`${eff.stratagem}: no hay unidad LEGIONS OF EXCESS a 6".`, p); continue; }
+      const c = pl.length === 1 ? pl[0] : await game.ask('selectFriendlyUnit', p, { units: pl, reason: eff.stratagem }, () => pl[0]); eff.sbaUnit = pl.includes(c) ? c : pl[0]; continue; }
+    if (op.k === 'sba.run') { const t = eff.sbaUnit; if (!t) continue;
+      if (U.unitKeywords(t).has('DAEMONETTES')) { const n = game.dice.expr('D3') + 3; const body = t.models.filter(m => m.destroyed); let back = 0;
+        for (const m of body) { if (back >= n) break; const pos = returnSlot(game, t, m); if (!pos) break; m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = m.prof.W; m.onBattlefield = true; m.pendingRemoval = false; back++; }
+        await game.notify(`${eff.stratagem}: ${t.name} recupera ${back} modelo(s) destruido(s) (hasta D3+3 = ${n}).`, p); continue; }
+      const hurt = U.alive(t).filter(m => m.wounds < m.prof.W); if (!hurt.length) { await game.notify(`${eff.stratagem}: ningún modelo de ${t.name} ha perdido heridas.`, p); continue; }
+      const mc = hurt.length === 1 ? hurt[0] : await game.ask('selectModel', p, { group: { models: hurt }, reason: eff.stratagem }, () => hurt[0]); const mm = hurt.includes(mc) ? mc : hurt[0]; const h = Math.min(3, mm.prof.W - mm.wounds); mm.wounds += h;
+      await game.notify(`${eff.stratagem}: un modelo de ${t.name} recupera ${h} herida(s).`, p); continue; }
+    if (op.k === 'ss.arm') { const a = { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }, b = { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }; u.flags.elig = u.flags.elig || []; u.flags.elig.push(a, b); u.flags.surgeElig = { turn: game.turn, a, b };
+      eff.undo.push(() => { u.flags.elig = (u.flags.elig || []).filter(o => o !== a && o !== b); if (u.flags.surgeElig && u.flags.surgeElig.a === a) delete u.flags.surgeElig; }); await game.notify(`${eff.stratagem}: ${u.name} puede declarar una carga tras Advance o Fall Back si al menos un objetivo está en Engagement Range de una unidad EMPEROR'S CHILDREN.`, p); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }

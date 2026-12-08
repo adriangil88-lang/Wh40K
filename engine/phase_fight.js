@@ -52,6 +52,9 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
+  { const so = u.flags.surgeElig; if (so && so.turn === this.turn) { const fl = this.tf(u), EF = require('./effects'), saved = u.flags.elig; u.flags.elig = (saved || []).filter(o => o !== so.a && o !== so.b);
+      const needs = (fl.advanced && !EF.eligible(u, 'declare a charge', 'advanced')) || (fl.fellBack && !EF.eligible(u, 'declare a charge', 'fellback')); u.flags.elig = saved;
+      if (needs && !targets.some(e => this.units.some(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && (U.unitKeywords(x).has('EMPEROR’S CHILDREN') || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && this.engagedWith(x).includes(e)))) { await this.notify(`Sycophantic Surge: al menos uno de los objetivos de la carga debe estar en Engagement Range de una unidad EMPEROR'S CHILDREN; la carga no se declara.`, p); return false; } } }   // Sycophantic Surge
   await this.offerStratagemWindow('charge.targetsSelected', 1 - p, { attacker: u, targets, active: p });
   await this.offerStratagemWindow('charge.ownDeclared', p, { unit: u, targets, active: p });   // «just after a friendly unit declares a charge» max = calcMax(roll);
   if (u.flags.reselectTargets) {   // Combat Embarkation: «your opponent can select new targets for that charge»
