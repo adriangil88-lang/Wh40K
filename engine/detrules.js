@@ -1105,6 +1105,8 @@ COMBINE[norm('Peerless Bladesmen')] = ({ covers: /selected to fight, if it made 
   install(game, p) { game.on('unitSelectedToFight', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !g.tf(u).charged || !U.alive(u).length) return;
     const opts = ['[LETHAL HITS]', '[SUSTAINED HITS 1]']; const c = await g.ask('selectAbilityMode', p, { unit: u, options: opts, reason: 'Exquisite Swordsmanship' }, () => opts[0]); const a = opts.includes(c) ? c : opts[0];
     mkEff(g, p, 'Exquisite Swordsmanship', u, [{ k: 'atk.abil', scope: 'melee', abil: a.replace(/[\[\]]/g, '') }], 'phase'); await g.notify(`Exquisite Swordsmanship: las armas cuerpo a cuerpo de ${u.name} tienen ${a} esta fase.`, p); }); } });
+COMBINE[norm('Fist of the God-Emperor')] = ({ covers: /makes a surge move, instead of selecting a surge target|end that surge move as close as possible to that objective/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CRUSADER SQUAD'))) mkEff(g, p, 'Purge and Sanctify', u, [{ k: 'unit.flag', flag: 'surgeObjective', val: true }], 'battle'); }); } });   // surgeMove (phase_misc.js) pregunta si se elige el objetivo más cercano
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

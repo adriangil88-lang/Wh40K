@@ -180,7 +180,8 @@ class AI {
   destination(game, u, pl) {
     const p = u.owner, ms = U.alive(u), c = [ms.reduce((s, m) => s + m.x, 0) / ms.length, ms.reduce((s, m) => s + m.y, 0) / ms.length];
     if (pl.type === 'fallback') { const e = game.enemies(p)[0]; if (!e) return null; const em = U.alive(e)[0]; return [c[0] + (c[0] - em.x), c[1] + (c[1] - em.y)]; }
-    if (pl.type === 'charge' || pl.type === 'pilein' || pl.type === 'consolidate') { const ts = pl.targets || game.enemies(p); const o = ts.flatMap(U.alive).reduce((b, m) => (!b || Math.hypot(m.x - c[0], m.y - c[1]) < b.d ? { m, d: Math.hypot(m.x - c[0], m.y - c[1]) } : b), null); return o ? [o.m.x, o.m.y] : null; }
+    if (pl.type === 'surge' && pl.objective) return [pl.objective.x, pl.objective.y];
+    if (pl.type === 'charge' || pl.type === 'pilein' || pl.type === 'consolidate' || pl.type === 'surge') { const ts = pl.targets || (pl.target ? [pl.target] : game.enemies(p)); const o = ts.flatMap(U.alive).reduce((b, m) => (!b || Math.hypot(m.x - c[0], m.y - c[1]) < b.d ? { m, d: Math.hypot(m.x - c[0], m.y - c[1]) } : b), null); return o ? [o.m.x, o.m.y] : null; }
     const objs = (game.scenario.objectives || []).filter(o => o.controller !== p); const t = this.pick('dest', ['obj', 'enemy'], x => x, o => o === 'obj' && objs.length ? 0.1 : 0);
     const B = game.scenario.board || { w: 60, h: 44 };
     if (t === 'obj' && objs.length) { const near = objs.slice().sort((a, b) => Math.hypot(a.x - c[0], a.y - c[1]) - Math.hypot(b.x - c[0], b.y - c[1])).slice(0, 4);   // objetivo concreto: decisión aprendida (etiqueta = cuadrante del tablero)

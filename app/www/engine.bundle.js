@@ -42954,6 +42954,14 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Fist of the God-Emperor")] = {
+        covers: /makes a surge move, instead of selecting a surge target|end that surge move as close as possible to that objective/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "CRUSADER SQUAD"))) mkEff(g, p, "Purge and Sanctify", u, [{ k: "unit.flag", flag: "surgeObjective", val: true }], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -50149,26 +50157,41 @@ Change first paragraph to:
         if (!foes.length) return false;
         const d = Math.min(...foes.map((e) => this.unitDist(u, e)));
         const target = foes.find((e) => this.unitDist(u, e) === d);
+        let objective = null;
+        if (u.flags.surgeObjective) {
+          const cx = U.alive(u).reduce((s, m) => s + m.x, 0) / U.alive(u).length, cy = U.alive(u).reduce((s, m) => s + m.y, 0) / U.alive(u).length;
+          const objs = (this.scenario.objectives || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+          if (objs.length && await this.ask("useUnitAbility", p, { unit: u, ability: "Surge hacia el objetivo", text: `${u.name}: en lugar de elegir un surge target, puedes elegir el objetivo m\xE1s cercano; cada modelo terminar\xE1 el movimiento lo m\xE1s cerca posible de \xE9l.` }, () => false)) objective = objs[0];
+        }
         const all = this.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
+        const engT = (m, t) => U.alive(t).some((o) => G.within(m, o, 2, 5));
         const spec = {
           maxFor: () => maxDist,
           passMVEnemies: true,
+          // WHILE MOVING: cada modelo debe terminar enganchado con el surge target si es posible; si no, lo más cerca posible de él (tolerancia de 1" por bloqueos de peana/terreno)
           while: (saved) => {
             for (const m of U.alive(u)) {
-              const eng = U.alive(target).some((o) => G.within(m, o, 2, 5));
-              if (!eng) {
-                const s = saved.get(m.id);
+              const s = saved.get(m.id);
+              if (!s) continue;
+              const st = { ...s, r: m.r, len: m.len, h: m.h };
+              if (objective) {
+                const d02 = Math.max(0, Math.hypot(st.x - objective.x, st.y - objective.y) - m.r), d12 = Math.max(0, Math.hypot(m.x - objective.x, m.y - objective.y) - m.r);
+                if (d12 > d02 - Math.min(maxDist, d02) + 1 + 1e-9) return "Cada modelo debe terminar el surge lo m\xE1s cerca posible del objetivo elegido";
+                continue;
               }
+              if (engT(m, target)) continue;
+              const d0 = Math.min(...U.alive(target).map((o) => G.hdist(st, o))), d1 = Math.min(...U.alive(target).map((o) => G.hdist(m, o)));
+              if (d1 > Math.max(2, d0 - maxDist) + 1 + 1e-9) return "Cada modelo debe terminar el surge enganchado con el surge target si es posible, o lo m\xE1s cerca posible de \xE9l";
             }
             return null;
           },
           after: () => {
             const e = U.enemiesEngagedWith(u, all);
-            if (e.some((x) => x !== target)) return "No puede quedar enganchada con unidades que no son el objetivo del surge";
+            if (objective ? e.length : e.some((x) => x !== target)) return "No puede quedar enganchada con unidades que no son el surge target";
             return null;
           }
         };
-        const ok = await this.runMove(u, p, "surge", spec, { target });
+        const ok = await this.runMove(u, p, "surge", spec, objective ? { objective } : { target });
         if (ok) {
           this.tf(u).moved = true;
           this.tf(u).noMoreMove = true;
@@ -51111,8 +51134,9 @@ Change first paragraph to:
             const em2 = U.alive(e2)[0];
             return [c[0] + (c[0] - em2.x), c[1] + (c[1] - em2.y)];
           }
-          if (pl.type === "charge" || pl.type === "pilein" || pl.type === "consolidate") {
-            const ts = pl.targets || game.enemies(p);
+          if (pl.type === "surge" && pl.objective) return [pl.objective.x, pl.objective.y];
+          if (pl.type === "charge" || pl.type === "pilein" || pl.type === "consolidate" || pl.type === "surge") {
+            const ts = pl.targets || (pl.target ? [pl.target] : game.enemies(p));
             const o = ts.flatMap(U.alive).reduce((b, m) => !b || Math.hypot(m.x - c[0], m.y - c[1]) < b.d ? { m, d: Math.hypot(m.x - c[0], m.y - c[1]) } : b, null);
             return o ? [o.m.x, o.m.y] : null;
           }

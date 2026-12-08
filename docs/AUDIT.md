@@ -1190,3 +1190,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Cult of the Arkifane: HERETIC ASTARTES VEHICLE ganan DAEMON; VEHICLE, LORD DISCORDANT y VASHTORR THE ARKIFANE ganan SOUL FORGE e invulnerable 5+.
 - Peerless Bladesmen (Exquisite Swordsmanship): EMPEROR’S CHILDREN tras una carga: el jugador elige [LETHAL HITS] o [SUSTAINED HITS 1] para sus armas cuerpo a cuerpo esa fase.
 - HALLAZGO del motor: `surgeMove` (phase_misc.js) no impone «terminar lo más cerca posible del objetivo del surge» (el hook `while` es un marcador sin lógica) y siempre elige el enemigo más cercano; implementarlo correctamente es prerrequisito de Fist of the God-Emperor (objetivo más cercano en lugar de unidad). Queda como mecánica pendiente. Suite en verde (~53 pendientes).
+
+## Lote IG — Surge move (21.02) exacto + Fist of the God-Emperor
+- Texto literal (docs/literal/core_rules_11e.txt, 21.02): «WHILE MOVING: Each model must end its move engaged with the surge target if possible. Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.»
+- CORREGIDO `surgeMove` (phase_misc.js): el hook `while` ya valida esa regla (tolerancia de 1" por bloqueos de peana/terreno); el `after` mantiene «no enganchada con enemigos que no sean el surge target». La IA (ai.js) ahora mueve el surge hacia el surge target (antes elegía un destino cualquiera).
+- Fist of the God-Emperor: flag `surgeObjective` en CRUSADER SQUAD; el jugador puede elegir el objetivo más cercano en lugar del surge target (cada modelo termina lo más cerca posible del objetivo; no puede quedar enganchada con ninguna unidad).
+- Test: lote_surge_target (surge que se aleja rechazado, surge directo válido, surge hacia objetivo). Suite en verde (~52 pendientes).

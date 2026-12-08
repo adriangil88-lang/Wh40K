@@ -36,14 +36,24 @@ P.flushDestroyed = async function () {
 // ===== 21.02 Surge move =====
 P.surgeMove = async function (u, p, maxDist) {
   if (u.flags.surgeFixed) maxDist = u.flags.surgeFixed;   // Berzerker's Wrath: sin tirada, hasta N"
-  if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;                 // elegible si: no battle-shock, sin enganchar, no ha movido esta fase
+  if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;                 // 21.02 elegible si: no battle-shock, sin enganchar, no ha movido esta fase
   const foes = this.enemies(p).filter(e => !U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => m.keywords.includes('FLY')));
-  if (!foes.length) return false; const d = Math.min(...foes.map(e => this.unitDist(u, e))); const target = foes.find(e => this.unitDist(u, e) === d);
+  if (!foes.length) return false; const d = Math.min(...foes.map(e => this.unitDist(u, e))); const target = foes.find(e => this.unitDist(u, e) === d);   // BEFORE MOVING: el surge target es la unidad enemiga más cercana
+  // Fist of the God-Emperor: «instead of selecting a surge target, you can select the closest objective to that unit» (flag surgeObjective)
+  let objective = null;
+  if (u.flags.surgeObjective) { const cx = U.alive(u).reduce((s, m) => s + m.x, 0) / U.alive(u).length, cy = U.alive(u).reduce((s, m) => s + m.y, 0) / U.alive(u).length;
+    const objs = (this.scenario.objectives || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+    if (objs.length && await this.ask('useUnitAbility', p, { unit: u, ability: 'Surge hacia el objetivo', text: `${u.name}: en lugar de elegir un surge target, puedes elegir el objetivo más cercano; cada modelo terminará el movimiento lo más cerca posible de él.` }, () => false)) objective = objs[0]; }
   const all = this.units.filter(x => x.location === 'battlefield' && U.alive(x).length);
+  const engT = (m, t) => U.alive(t).some(o => G.within(m, o, 2, 5));
   const spec = { maxFor: () => maxDist, passMVEnemies: true,
-    while: saved => { for (const m of U.alive(u)) { const eng = U.alive(target).some(o => G.within(m, o, 2, 5)); if (!eng) { const s = saved.get(m.id); /* debe acabar lo más cerca posible */ } } return null; },
-    after: () => { const e = U.enemiesEngagedWith(u, all); if (e.some(x => x !== target)) return 'No puede quedar enganchada con unidades que no son el objetivo del surge'; return null; } };
-  const ok = await this.runMove(u, p, 'surge', spec, { target });
+    // WHILE MOVING: cada modelo debe terminar enganchado con el surge target si es posible; si no, lo más cerca posible de él (tolerancia de 1" por bloqueos de peana/terreno)
+    while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); if (!s) continue; const st = { ...s, r: m.r, len: m.len, h: m.h };
+        if (objective) { const d0 = Math.max(0, Math.hypot(st.x - objective.x, st.y - objective.y) - m.r), d1 = Math.max(0, Math.hypot(m.x - objective.x, m.y - objective.y) - m.r); if (d1 > d0 - Math.min(maxDist, d0) + 1 + 1e-9) return 'Cada modelo debe terminar el surge lo más cerca posible del objetivo elegido'; continue; }
+        if (engT(m, target)) continue; const d0 = Math.min(...U.alive(target).map(o => G.hdist(st, o))), d1 = Math.min(...U.alive(target).map(o => G.hdist(m, o)));
+        if (d1 > Math.max(2, d0 - maxDist) + 1 + 1e-9) return 'Cada modelo debe terminar el surge enganchado con el surge target si es posible, o lo más cerca posible de él'; } return null; },
+    after: () => { const e = U.enemiesEngagedWith(u, all); if (objective ? e.length : e.some(x => x !== target)) return 'No puede quedar enganchada con unidades que no son el surge target'; return null; } };
+  const ok = await this.runMove(u, p, 'surge', spec, objective ? { objective } : { target });
   if (ok) { this.tf(u).moved = true; this.tf(u).noMoreMove = true; } return ok;                // no puede volver a moverse esta fase
 };
 // ===== 24.14 Firing Deck =====
