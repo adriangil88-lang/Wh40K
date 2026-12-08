@@ -1490,3 +1490,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KQ
 - Hungry For Combat (Houndpack Lance): automática (apply específico en strat_catalog.js). Se elige el enemigo (popup si hay varios), todas las unidades WAR DOG enganchadas con él quedan limitadas a atacarle en esa fase (`flags.onlyEnemy`, aplicado en phase_fight.js al calcular enemigos enganchados) y obtienen Crítico con 5+.
 - Feeding Frenzy (Desperate Escape forzado a la unidad enemiga) y Glut Of Souls (curación tras los ataques): pendientes.
+
+## Lote KR
+- Feeding Frenzy (Soulforged Warpack): automática reutilizando `unit.forceDesperate`; los enemigos (no MONSTER/VEHICLE) enganchados con la unidad deben usar Escape desesperado al retirarse y, si están en battle-shock, restan 1 a las tiradas de peligro.
+- Glut Of Souls (curar 1 herida con 5+ por cada ataque que destruya un modelo, tras resolver todos los ataques, si invoca su contrato): pendiente; necesita contar bajas por ataque y un hook posterior a los ataques.

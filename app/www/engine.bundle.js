@@ -21920,6 +21920,8 @@ ${rows.join("\n")}`, player);
         { k: "unit.elig", do: "shoot", after: "fellback" },
         { k: "atk.devCap", n: +m[1], scope: "ranged", cond: { fn: (g, att, model, tgt, w) => /^(bolt pistol|boltgun|combi-bolter)$/i.test(String(w && w.name || "")) } }
       ]);
+      add(/^until the end of the phase, each time an enemy unit \(excluding \[?monsters\]? and \[?vehicles\]?\) that is within engagement range of your unit falls back, all models in that enemy unit must take a desperate escape test\.?$/i, () => [{ k: "unit.forceDesperate", excl: ["MONSTER", "VEHICLE"], hazMinus: true }]);
+      add(/^when doing so, if that enemy unit is battle-shocked, subs?tract 1 from each of those tests\.?$/i, () => [{ k: "unit.forceDesperate", excl: ["MONSTER", "VEHICLE"], hazMinus: true }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
