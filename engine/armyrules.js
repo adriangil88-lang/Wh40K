@@ -301,40 +301,41 @@ function install(game) {
       const G = require('./geom'), R = require('./roster');
       const COST = { 'ABERRANTS': { 5: 4, 10: 8 }, 'ACOLYTE HYBRIDS WITH AUTOPISTOLS': { 5: 2, 10: 4 }, 'ACOLYTE HYBRIDS WITH HAND FLAMERS': { 5: 2, 10: 4 }, 'HYBRID METAMORPHS': { 5: 2, 10: 4 }, 'ATALAN JACKALS': { 5: 2, 10: 6 }, 'NEOPHYTE HYBRIDS': { 10: 3, 20: 6 }, 'PURESTRAIN GENESTEALERS': { 5: 2, 10: 6 } };
       const pl = game.players[p]; pl.res = pl.res || {}; pl.ambushMarkers = [];
-      game.on('startOfBattle', async () => { const lim = (game.pointsLimit && game.pointsLimit[p]) || 2000; pl.res.RESURGENCE = lim <= 1000 ? 6 : lim <= 2000 ? 10 : 14; });
-      const farFromEnemies = (x, y) => game.units.every(e => e.owner === p || e.location !== 'battlefield' || U.alive(e).every(m => G.hdist(m, { x, y, r: 0 }) > 8 + 1e-9));
+      game.on('startOfBattle', async () => { const lim = (game.pointsLimit && game.pointsLimit[p]) || 2000; void lim; });
+      const farFromEnemies = (x, y) => game.units.every(e => e.owner === p || e.location !== 'battlefield' || U.alive(e).every(m => G.hdist(m, { x, y, r: 0 }) > 9 + 1e-9));
       game.on('unitDestroyed', async (g, dead) => { if (dead.owner !== p || !factionAb(dead, 'Cult Ambush') && !(dead.components || []).some(c => c.role === 'bodyguard' && factionAb(c.unit, 'Cult Ambush'))) return;
         const body = (dead.components || []).find(c => c.role === 'bodyguard'), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
-        const cost = (COST[sheetName] || {})[ss]; if (!cost || (pl.res.RESURGENCE || 0) < cost) return;
-        if (!(await game.ask('cultAmbush', p, { unit: dead, cost, points: pl.res.RESURGENCE }, () => false))) return;
-        pl.res.RESURGENCE -= cost;
+        // Errata (Faction Pack 22-10, p.69): tira un D6 (+1 en las rondas 1 y 2); con 5+ se añade una unidad idéntica en Cult Ambush
+        const d6 = game.dice.d6(), bonus = game.round <= 2 ? 1 : 0, tot = d6 + bonus;
+        await game.notify(`Cult Ambush: ${dead.name} destruida. Tirada D6 = ${d6}${bonus ? ' +1 (ronda 1 o 2)' : ''} = ${tot}; ${tot >= 5 ? 'éxito (5+): se añade una unidad idéntica en Cult Ambush' : 'fallo (se necesita 5+)'}.`, p);
+        if (tot < 5) return; const cost = 0;
         const nu = R.makeUnit(R.loadDB(), sheetName, { owner: p, count: ss }); nu.location = 'reserves'; nu.flags.inAmbush = true; nu.models.forEach(m => { m.onBattlefield = false; }); game.units.push(nu);
-        let pt = await game.ask('placeAmbushMarker', p, { radius: 8 }, () => null);
+        let pt = await game.ask('placeAmbushMarker', p, { radius: 9 }, () => null);
         if (!pt || !farFromEnemies(pt.x, pt.y)) { pt = null; const B = game.scenario.board || { w: 60, h: 44 }; for (let x = 2; x < B.w && !pt; x += 3) for (let y = 2; y < B.h && !pt; y += 3) if (farFromEnemies(x, y)) pt = { x, y }; }
         if (pt) pl.ambushMarkers.push({ x: pt.x, y: pt.y });
-        await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (${cost} Resurgence points; quedan ${pl.res.RESURGENCE})${pt ? ' y se coloca un marcador' : '; no hay sitio para el marcador'}.`, p); });
+        await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (errata: tirada de 5+)${pt ? ' y se coloca un marcador' : '; no hay sitio para el marcador'}.`, p); });
       game.on('unitMoved', async (g, u) => { if (u.owner === p || U.unitKeywords(u).has('AIRCRAFT')) return;
-        const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9)); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
-        for (const k of hit) {   // Underground Egress (TECTONIC FRAGDRILL): en vez de retirarlo, se mueve a 8" o menos de la fortificación y a más de 8" horizontales de todos los enemigos
+        const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 9 + 1e-9)); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
+        for (const k of hit) {   // Underground Egress (TECTONIC FRAGDRILL): en vez de retirarlo, se mueve a 9" o menos de la fortificación y a más de 9" horizontales de todos los enemigos
           const fd = game.units.find(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.undergroundEgress); if (!fd) continue;
           const foes = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length).flatMap(U.alive); const c0 = U.alive(fd)[0];
-          const okPt = (x, y) => U.alive(fd).some(m => G.hdist(m, { x, y, r: 0 }) <= 8 + 1e-9) && !foes.some(em => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9);
+          const okPt = (x, y) => U.alive(fd).some(m => G.hdist(m, { x, y, r: 0 }) <= 9 + 1e-9) && !foes.some(em => G.hdist(em, { x, y, r: 0 }) <= 9 + 1e-9);
           let pt = null; for (let rad = 2; rad <= 8 && !pt; rad += 2) for (let q = 0; q < 16 && !pt; q++) { const ang = q * Math.PI / 8, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad; if (okPt(x, y)) pt = { x, y }; }
-          if (!pt) continue; if (!(await game.ask('useUnitAbility', p, { unit: fd, ability: 'Underground Egress', text: 'Mover el marcador de Cult Ambush a 8" o menos de esta fortificación en vez de retirarlo' }, () => true))) continue;
-          const sel = await game.ask('placeAmbushMarker', p, { radius: 8, reason: 'Underground Egress' }, () => null); if (sel && okPt(sel.x, sel.y)) pt = sel;
+          if (!pt) continue; if (!(await game.ask('useUnitAbility', p, { unit: fd, ability: 'Underground Egress', text: 'Mover el marcador de Cult Ambush a 9" o menos de esta fortificación en vez de retirarlo' }, () => true))) continue;
+          const sel = await game.ask('placeAmbushMarker', p, { radius: 9, reason: 'Underground Egress' }, () => null); if (sel && okPt(sel.x, sel.y)) pt = sel;
           k.x = pt.x; k.y = pt.y; keep.push(k); hit.splice(hit.indexOf(k), 1); await game.notify(`Underground Egress: un marcador de Cult Ambush se mueve a (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p); }
-        for (const k of hit.slice()) {   // Summon The Cult (ACOLYTE ICONWARD): una vez por batalla, en vez de retirar el marcador se coloca a ≤12" de un modelo con la habilidad y a más de 8" horizontales de todos los enemigos
+        for (const k of hit.slice()) {   // Summon The Cult (ACOLYTE ICONWARD): una vez por batalla, en vez de retirar el marcador se coloca a ≤12" de un modelo con la habilidad y a más de 9" horizontales de todos los enemigos
           const key = 'summonCult:' + p; if ((game._abilUsed || new Set()).has(key)) break;
           const srcs = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.summonCult); if (!srcs.length) break;
           const foes = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length).flatMap(U.alive), Bd = (game.scenario && game.scenario.board) || { w: 60, h: 44 };
-          const okPt = (x, y) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && srcs.some(sx => U.alive(sx).some(m => G.hdist(m, { x, y, r: 0 }) <= 12 + 1e-9)) && !foes.some(em => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9);
+          const okPt = (x, y) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && srcs.some(sx => U.alive(sx).some(m => G.hdist(m, { x, y, r: 0 }) <= 12 + 1e-9)) && !foes.some(em => G.hdist(em, { x, y, r: 0 }) <= 9 + 1e-9);
           const c0 = U.alive(srcs[0])[0]; let pt = null; for (let rad = 2; rad <= 12 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) { const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad; if (okPt(x, y)) pt = { x, y }; }
           if (!pt) break;   // si no es posible, la habilidad no se considera usada y el marcador se retira
-          if (!(await game.ask('useUnitAbility', p, { unit: srcs[0], ability: 'Summon The Cult', text: 'Una vez por batalla: en vez de retirar el marcador de Cult Ambush, colócalo a 12" o menos de un modelo con esta habilidad y a más de 8" horizontales de todos los enemigos' }, () => true))) break;
+          if (!(await game.ask('useUnitAbility', p, { unit: srcs[0], ability: 'Summon The Cult', text: 'Una vez por batalla: en vez de retirar el marcador de Cult Ambush, colócalo a 12" o menos de un modelo con esta habilidad y a más de 9" horizontales de todos los enemigos' }, () => true))) break;
           const sel = await game.ask('placeAmbushMarker', p, { radius: 12, reason: 'Summon The Cult' }, () => null); if (sel && okPt(sel.x, sel.y)) pt = sel;
           (game._abilUsed ||= new Set()).add(key); k.x = pt.x; k.y = pt.y; keep.push(k); hit.splice(hit.indexOf(k), 1); await game.notify(`Summon The Cult: un marcador de Cult Ambush se coloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p); }
         pl.ambushMarkers = keep;
-        if (hit.length || pl.ambushMarkers.length < before) await game.notify('Un marcador de Cult Ambush es retirado (un modelo enemigo terminó un movimiento a 8" o menos).', p); });
+        if (hit.length || pl.ambushMarkers.length < before) await game.notify('Un marcador de Cult Ambush es retirado (un modelo enemigo terminó un movimiento a 9" o menos).', p); });
       game.on('endOfMovement', async (g, who) => { if (who !== 1 - p) return;
         for (const k of pl.ambushMarkers.slice()) {
           const opts = game.units.filter(u => u.owner === p && u.location === 'reserves' && u.flags.inAmbush); if (!opts.length) break;

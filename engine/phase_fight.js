@@ -29,6 +29,9 @@ P.canDeclareCharge = function (u, o = {}) {
 P.resolveCharge = async function (u, p, o = {}) {
   this.tf(u).declaredCharge = true;
   await this.trigger('beforeChargeRoll', u, p);
+  // Divine Imperative (GSC Final Day): +1 y repetición si la unidad enemiga elegida es objetivo de la carga (el motor tira antes de elegir objetivos: se pregunta antes de tirar)
+  let divMust = null;
+  { const di = u.flags.divImp; if (di && di.tag === this.turn + ':' + this.phase && di.enemy.location === 'battlefield' && U.alive(di.enemy).length && this.unitDist(u, di.enemy) <= 12 && await this.ask('divineImperativeCharge', p, { unit: u, enemy: di.enemy }, () => true)) { divMust = di.enemy; u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; u._divImpMod = true; u.flags.rrCharge = true; u._divImpRR = true; } }
   let roll = [this.dice.d6(), this.dice.d6()];
   if (this.actOfFaith) { const ch = await this.actOfFaith('charge', p, { rolls: roll, unit: u }); if (ch) roll = ch; }   // Acts of Faith: sustituye un dado
   // Efectos que permiten repetir la tirada de carga (sin coste): una tirada nunca se repite más de una vez
@@ -50,6 +53,8 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
+  if (u._divImpMod) { u.flags.chargeMod -= 1; u._divImpMod = false; } if (u._divImpRR) { u.flags.rrCharge = false; u._divImpRR = false; }
+  if (divMust && !targets.includes(divMust)) { if (poss.includes(divMust)) targets.push(divMust); await this.notify(`Divine Imperative: ${divMust.name} debe ser objetivo de la carga; se añade.`, p); }
   await this.trigger('chargeTargetsSelected', u, targets, p);   // tras seleccionar objetivos y antes del Charge move (Emergency Combat Embarkation)
   if (this._chargeReselect) {   // Combat Embarkation: «esa unidad enemiga puede entonces seleccionar nuevos objetivos de carga para ese movimiento de carga»
     this._chargeReselect = false;
