@@ -548,11 +548,13 @@ function install(game) {
       const key = u => String(u.name).toUpperCase(), bonds = () => game.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && BD[key(u)]);
       const affected = u => !!u.flags.bondsman;
       game.on('startOfCommand', async (g, who) => { if (who !== p) return;
-        for (const b of bonds()) { const cand = game.units.filter(a => a.owner === p && a.location === 'battlefield' && U.alive(a).length && U.unitKeywords(a).has('ARMIGER') && !affected(a) && U.alive(a).some(am => U.alive(b).some(bm => G.hdist(am, bm) <= 12 + 1e-9)));
-          if (!cand.length) continue; const a = await game.ask('selectBondsman', p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null); if (!a || !cand.includes(a)) continue;
-          const D = BD[key(b)], eff = { ops: D.ops.map(o => ({ ...o })), target: a, player: p, stratagem: D.name + ' (Bondsman)', undo: [], duration: 'nextCommand', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
-          a.flags.bondsman = key(b); eff.undo.push(() => { if (a.flags.bondsman === key(b)) delete a.flags.bondsman; });
-          await game.notify(`Bondsman: ${a.name} queda afectado por ${D.name} hasta el inicio de tu siguiente fase de Mando.`, p); } });
+        let first = true; for (const b of bonds()) { const ex = (game.bondsmanFn && first) ? (game.bondsmanFn(p) || {}) : {}; const maxN = ex.n || 1, rng = ex.range || 12, picked = [];
+          for (let k = 0; k < maxN; k++) { const cand = game.units.filter(a => a.owner === p && a.location === 'battlefield' && U.alive(a).length && U.unitKeywords(a).has('ARMIGER') && !affected(a) && U.alive(a).some(am => U.alive(b).some(bm => G.hdist(am, bm) <= rng + 1e-9)));
+            if (!cand.length) break; const a = await game.ask('selectBondsman', p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null); if (!a || !cand.includes(a)) break; picked.push(a);
+            const D = BD[key(b)], eff = { ops: D.ops.map(o => ({ ...o })), target: a, player: p, stratagem: D.name + ' (Bondsman)', undo: [], duration: 'nextCommand', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
+            a.flags.bondsman = key(b); eff.undo.push(() => { if (a.flags.bondsman === key(b)) delete a.flags.bondsman; });
+            await game.notify(`Bondsman: ${a.name} queda afectado por ${D.name} hasta el inicio de tu siguiente fase de Mando.`, p); }
+          if (picked.length) first = false; } });
       const bsm = async (t, why) => { const r = U.battleShockRoll(t, { twoD6: () => game.dice.twoD6() - 1 }); await game.notify(`${why}: ${t.name} hace battle-shock con -1: ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); };
       game.on('startOfFight', async () => { for (const a of game.units.filter(x => x.owner === p && x.flags.bondsman === 'CERASTUS KNIGHT ACHERON' && x.location === 'battlefield' && U.alive(x).length)) for (const e of game.engagedWith(a)) await bsm(e, 'Acheron’s Duty'); });
       const styrix = async u => { if (u.owner !== p || u.flags.bondsman !== 'QUESTORIS KNIGHT STYRIX') return; const hit = [...(u.flags.hitUnits || [])].filter(t => U.alive(t).length); if (!hit.length) return;

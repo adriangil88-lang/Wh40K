@@ -1467,6 +1467,8 @@ COMBINE[norm('Deceptors')] = ({ covers: /^in the declare battle formations step,
         while (left > 0) { const opts = g.units.filter(u => u.owner === p && !done.has(u) && (kwHas(u, kw) || kwHas(u, kw + 'S')) && !(u.flags.infiltrators)); if (!opts.length) break;
           const c = await g.ask('selectFriendlyUnit', p, { options: opts, reason: `Masters of Misdirection (${label}): elige una unidad para Infiltrators (${left} restantes), o cancela`, optional: true }, () => null); if (!c || !opts.includes(c)) break; done.add(c); left--;
           mkEff(g, p, 'Masters of Misdirection', c, [{ k: 'unit.abil', abil: 'INFILTRATORS' }], 'battle'); await g.notify(`Masters of Misdirection: ${c.name} (y personajes agregados) tiene Infiltrators hasta el final de la batalla.`, p); } } }); } });
+COMBINE[norm('Spearhead at Arms')] = ({ covers: /^each time a model from your army uses its bondsman ability|^until the start of your next command phase, those models are affected by that bondsman ability/i,
+  install(game, p) { const prev = game.bondsmanFn; game.bondsmanFn = q => q === p ? { n: 3, range: game.players[p].honoured ? 15 : 12 } : (prev ? prev(q) : null); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

@@ -23630,20 +23630,27 @@ ${rows.join("\n")}`, player);
             const affected = (u) => !!u.flags.bondsman;
             game.on("startOfCommand", async (g, who) => {
               if (who !== p) return;
+              let first = true;
               for (const b of bonds()) {
-                const cand = game.units.filter((a2) => a2.owner === p && a2.location === "battlefield" && U.alive(a2).length && U.unitKeywords(a2).has("ARMIGER") && !affected(a2) && U.alive(a2).some((am) => U.alive(b).some((bm) => G.hdist(am, bm) <= 12 + 1e-9)));
-                if (!cand.length) continue;
-                const a = await game.ask("selectBondsman", p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null);
-                if (!a || !cand.includes(a)) continue;
-                const D = BD[key(b)], eff = { ops: D.ops.map((o) => ({ ...o })), target: a, player: p, stratagem: D.name + " (Bondsman)", undo: [], duration: "nextCommand", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-                a.flags.bondsman = key(b);
-                eff.undo.push(() => {
-                  if (a.flags.bondsman === key(b)) delete a.flags.bondsman;
-                });
-                await game.notify(`Bondsman: ${a.name} queda afectado por ${D.name} hasta el inicio de tu siguiente fase de Mando.`, p);
+                const ex = game.bondsmanFn && first ? game.bondsmanFn(p) || {} : {};
+                const maxN = ex.n || 1, rng = ex.range || 12, picked = [];
+                for (let k = 0; k < maxN; k++) {
+                  const cand = game.units.filter((a2) => a2.owner === p && a2.location === "battlefield" && U.alive(a2).length && U.unitKeywords(a2).has("ARMIGER") && !affected(a2) && U.alive(a2).some((am) => U.alive(b).some((bm) => G.hdist(am, bm) <= rng + 1e-9)));
+                  if (!cand.length) break;
+                  const a = await game.ask("selectBondsman", p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null);
+                  if (!a || !cand.includes(a)) break;
+                  picked.push(a);
+                  const D = BD[key(b)], eff = { ops: D.ops.map((o) => ({ ...o })), target: a, player: p, stratagem: D.name + " (Bondsman)", undo: [], duration: "nextCommand", turn: game.turn };
+                  game.activeEffects = game.activeEffects || [];
+                  game.activeEffects.push(eff);
+                  E2.applyOps(game, eff);
+                  a.flags.bondsman = key(b);
+                  eff.undo.push(() => {
+                    if (a.flags.bondsman === key(b)) delete a.flags.bondsman;
+                  });
+                  await game.notify(`Bondsman: ${a.name} queda afectado por ${D.name} hasta el inicio de tu siguiente fase de Mando.`, p);
+                }
+                if (picked.length) first = false;
               }
             });
             const bsm = async (t, why) => {
@@ -46217,6 +46224,13 @@ Change first paragraph to:
               }
             }
           });
+        }
+      };
+      COMBINE[norm("Spearhead at Arms")] = {
+        covers: /^each time a model from your army uses its bondsman ability|^until the start of your next command phase, those models are affected by that bondsman ability/i,
+        install(game, p) {
+          const prev = game.bondsmanFn;
+          game.bondsmanFn = (q) => q === p ? { n: 3, range: game.players[p].honoured ? 15 : 12 } : prev ? prev(q) : null;
         }
       };
       COMBINE[norm("Elegant Brutes")] = {

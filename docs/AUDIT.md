@@ -1357,3 +1357,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JL — Deceptors
 - Deceptors (Masters of Misdirection): en declareFormations popup repetido para elegir hasta 2/3/4 (Incursion/Strike Force/Onslaught) unidades LEGIONARIES y otras tantas CULTIST MOB con Infiltrators hasta fin de batalla (los personajes agregados comparten la unidad).
 - Pendiente: Veterans of the Fang (split), Spearhead at Arms, Veiled Blade (Extremis), Helhunt/Traitoris Lance; ardides «entrenched».
+
+## Lote JM — Spearhead at Arms
+- Bondsman (armyrules) ahora admite `game.bondsmanFn(p)` → {n, range}; Spearhead at Arms: el primer Bondsman del turno puede afectar hasta 3 ARMIGER (12", o 15" si el ejército es Honoured).
+- Pendiente: Veterans of the Fang (split), Veiled Blade (Extremis), Helhunt/Traitoris Lance; ardides «entrenched».
