@@ -1298,6 +1298,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod' && op.cond === 'psyker' && !U.unitKeywords(target).has('PSYKER')) continue;
     if (op.k === 'def.mod' && op.cond === 'attackerShocked' && !(attacker && attacker.battleShocked)) continue;   // Nightmare Hunt: el atacante está en battle-shock
     if (op.k === 'def.mod' && op.cond === 'attackerWeak' && !(attacker && (attacker.battleShocked || U.strengthState(attacker).belowHalf))) continue;   // Murdertalon Raiders: el atacante está en battle-shock o a la mitad o menos de fuerza
+    if (op.k === 'def.mod' && op.fn && !op.fn(game, attacker, atk, target)) continue;   // condición libre (Reclamation Force)
     if (op.k === 'def.mod' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
     if (op.k === 'def.mod' && op.exclKw && op.exclKw.some(k => U.unitKeywords(target).has(k))) continue;
     if (op.k === 'def.mod' && op.cond === 'S>T' && !(atk.S > (game.targetToughness ? game.targetToughness(target) : 0))) continue;

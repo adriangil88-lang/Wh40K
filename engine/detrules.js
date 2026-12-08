@@ -1185,6 +1185,17 @@ COMBINE[norm('Librarius Conclave')] = ({ covers: /psychic disciplines?|biomancy|
       await g.notify(`Psychic Disciplines: ${n} activa hasta el final de la ronda para ${ps.length} unidad(es) ADEPTUS ASTARTES PSYKER.`, p);
       for (const u of ps) effs.push(mkEff(g, p, n, u, D[n].map(o => ({ ...o })), 'battle')); });
   } });
+COMBINE[norm('Reclamation Force')] = ({ covers: /oath of reclamation|within range of an objective marker that you controlled at the start of the phase|ultramarines units, but it cannot include/i,
+  install(game, p) {   // Oath of Reclamation (Wahapedia 10ed = New Recruit 10e; 11e sin publicar en abierto)
+    const T = require('./terrain'); let snap = {};
+    const upd = g => { snap = {}; for (const o of (g.scenario.objectives || [])) snap[o.id] = o.controller; };
+    game.on('startOfPhase', async g => { if (g.updateObjectives) g.updateObjectives(); upd(g); });
+    const inCtl = (g, u) => (g.scenario.objectives || []).some(o => snap[o.id] === p && U.alive(u).some(m => T.inRange(m, o, g.scenario)));
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) {
+      mkEff(g, p, 'Oath of Reclamation', u, [
+        { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && gg.inObjectiveRange(tg) } },
+        { k: 'def.mod', stat: 'to wound', n: -1, fn: (gg, att, atk, tg) => !!tg && tg.owner === p && inCtl(gg, tg) && (kwHas(tg, 'TITUS') || atk.S > (gg.targetToughness ? gg.targetToughness(tg) : 0)) }], 'battle'); } });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

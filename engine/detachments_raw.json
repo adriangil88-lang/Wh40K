@@ -18020,5 +18020,14 @@
   "errata": null,
   "enh_raw": "Prescience 25 pts\nADEPTUS ASTARTES PSYKER model only (excluding TERMINATOR models). Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of the bearer’s unit, the bearer’s unit can make a Normal move of up to D6\", or up to 6\" instead if the Divination Discipline is active for your army.\nCelerity 30 pts\nADEPTUS ASTARTES PSYKER model only. The bearer’s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.\nObfuscation 20 pts\nADEPTUS ASTARTES PSYKER model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer’s unit, and if the Telepathy Discipline is active for your army, the bearer’s unit cannot be targeted by ranged attacks unless the attacking model is within 18\".\nFusillade 35 pts\nADEPTUS ASTARTES PSYKER model only. Ranged weapons equipped by models in the bearer’s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abil… (texto truncado)",
   "enhancements": []
+ },
+ {
+  "file": "Wahapedia 10ed (mismo texto) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Reclamation Force",
+  "rule": "Oath of Reclamation\n\nEach time an ADEPTUS ASTARTES model from your army makes a melee attack that targets a unit within range of an objective marker, improve the Armour Penetration characteristic of that attack by 1.\nEach time an attack targets an ADEPTUS ASTARTES unit from your army, if your unit is within range of an objective marker that you controlled at the start of the phase and if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit or your unit has the TITUS keyword, subtract 1 from the Wound roll.\nRESTRICTIONS\nYour army can include ULTRAMARINES units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+  "errata": null,
+  "enh_raw": "Seals of Reconquest 20 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have a 5+ invulnerable save.\nAvenging Avatar (Aura) 10 pts\nADEPTUS ASTARTES model only. In the Battle-shock step of your opponent’s Command phase, i… (truncado)",
+  "enhancements": []
  }
 ]

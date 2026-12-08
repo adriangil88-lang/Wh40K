@@ -21267,6 +21267,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "def.mod" && op.cond === "psyker" && !U.unitKeywords(target).has("PSYKER")) continue;
           if (op.k === "def.mod" && op.cond === "attackerShocked" && !(attacker && attacker.battleShocked)) continue;
           if (op.k === "def.mod" && op.cond === "attackerWeak" && !(attacker && (attacker.battleShocked || U.strengthState(attacker).belowHalf))) continue;
+          if (op.k === "def.mod" && op.fn && !op.fn(game, attacker, atk, target)) continue;
           if (op.k === "def.mod" && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
           if (op.k === "def.mod" && op.exclKw && op.exclKw.some((k) => U.unitKeywords(target).has(k))) continue;
           if (op.k === "def.mod" && op.cond === "S>T" && !(atk.S > (game.targetToughness ? game.targetToughness(target) : 0))) continue;
@@ -46728,6 +46729,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: 'Prescience 25 pts\nADEPTUS ASTARTES PSYKER model only (excluding TERMINATOR models). Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9" of the bearer\u2019s unit, the bearer\u2019s unit can make a Normal move of up to D6", or up to 6" instead if the Divination Discipline is active for your army.\nCelerity 30 pts\nADEPTUS ASTARTES PSYKER model only. The bearer\u2019s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.\nObfuscation 20 pts\nADEPTUS ASTARTES PSYKER model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer\u2019s unit, and if the Telepathy Discipline is active for your army, the bearer\u2019s unit cannot be targeted by ranged attacks unless the attacking model is within 18".\nFusillade 35 pts\nADEPTUS ASTARTES PSYKER model only. Ranged weapons equipped by models in the bearer\u2019s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abil\u2026 (texto truncado)',
           enhancements: []
+        },
+        {
+          file: "Wahapedia 10ed (mismo texto) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Reclamation Force",
+          rule: "Oath of Reclamation\n\nEach time an ADEPTUS ASTARTES model from your army makes a melee attack that targets a unit within range of an objective marker, improve the Armour Penetration characteristic of that attack by 1.\nEach time an attack targets an ADEPTUS ASTARTES unit from your army, if your unit is within range of an objective marker that you controlled at the start of the phase and if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit or your unit has the TITUS keyword, subtract 1 from the Wound roll.\nRESTRICTIONS\nYour army can include ULTRAMARINES units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: "Seals of Reconquest 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have a 5+ invulnerable save.\nAvenging Avatar (Aura) 10 pts\nADEPTUS ASTARTES model only. In the Battle-shock step of your opponent\u2019s Command phase, i\u2026 (truncado)",
+          enhancements: []
         }
       ];
     }
@@ -49337,6 +49347,30 @@ Change first paragraph to:
             const ps = g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && kwHas(x, "PSYKER") && U.alive(x).length);
             await g.notify(`Psychic Disciplines: ${n} activa hasta el final de la ronda para ${ps.length} unidad(es) ADEPTUS ASTARTES PSYKER.`, p);
             for (const u of ps) effs.push(mkEff(g, p, n, u, D[n].map((o) => ({ ...o })), "battle"));
+          });
+        }
+      };
+      COMBINE[norm("Reclamation Force")] = {
+        covers: /oath of reclamation|within range of an objective marker that you controlled at the start of the phase|ultramarines units, but it cannot include/i,
+        install(game, p) {
+          const T = require_terrain();
+          let snap = {};
+          const upd = (g) => {
+            snap = {};
+            for (const o of g.scenario.objectives || []) snap[o.id] = o.controller;
+          };
+          game.on("startOfPhase", async (g) => {
+            if (g.updateObjectives) g.updateObjectives();
+            upd(g);
+          });
+          const inCtl = (g, u) => (g.scenario.objectives || []).some((o) => snap[o.id] === p && U.alive(u).some((m) => T.inRange(m, o, g.scenario)));
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) {
+              mkEff(g, p, "Oath of Reclamation", u, [
+                { k: "atk.mod", scope: "melee", stat: "ap", n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && gg.inObjectiveRange(tg) } },
+                { k: "def.mod", stat: "to wound", n: -1, fn: (gg, att, atk, tg) => !!tg && tg.owner === p && inCtl(gg, tg) && (kwHas(tg, "TITUS") || atk.S > (gg.targetToughness ? gg.targetToughness(tg) : 0)) }
+              ], "battle");
+            }
           });
         }
       };

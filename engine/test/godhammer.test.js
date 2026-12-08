@@ -52,5 +52,11 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     if (U.unitKeywords(pk).has('PSYKER')) { assert((g.activeEffects || []).some(x => x.stratagem === 'Divination Discipline' && x.target === pk), 'efecto aplicado al PSYKER'); assert(notes.some(x => /Psychic Disciplines: Divination Discipline/.test(x))); 
       g.askFn = async (k, p, pl, d) => k === 'chooseAbilityOption' ? 'Biomancy Discipline' : d(); await g.trigger('startOfRound'); assert(!(g.activeEffects || []).some(x => x.stratagem === 'Divination Discipline' && !x.ended), 'la disciplina anterior termina'); assert((g.activeEffects || []).some(x => x.stratagem === 'Biomancy Discipline' && x.target === pk)); }
     else console.log('(aviso: LIBRARIAN sin PSYKER en la DB)'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius OK');
+  { const { g, a } = mk('Reclamation Force'); g.scenario.objectives = [{ id: 'o1', x: 10, y: 10, controller: 0, role: 'central' }]; a.models.forEach(m => { m.x = 10; m.y = 10; }); const TT = require('../terrain');
+    g.inObjectiveRange = u => (g.scenario.objectives || []).some(o => U.alive(u).some(m => TT.inRange(m, o, g.scenario))); await g.trigger('startOfBattle'); await g.trigger('startOfPhase', 'command', 0);
+    const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Oath of Reclamation' && x.target === a); assert(ef.length === 1);
+    const dm = ef[0].ops.find(o => o.k === 'def.mod'), am = ef[0].ops.find(o => o.k === 'atk.mod');
+    assert(dm.fn(g, null, { S: 12 }, a), 'objetivo controlado y S>T: -1 a herir'); assert(!dm.fn(g, null, { S: 1 }, a), 'S<=T: no'); assert(am.cond.fn(g, a, null, a), '+1 AP en melé contra unidad en rango de objetivo');
+    g.updateObjectives = () => {}; g.scenario.objectives[0].controller = 1; await g.trigger('startOfPhase', 'command', 0); assert(!dm.fn(g, null, { S: 12 }, a), 'objetivo no controlado al inicio de fase: no'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation OK');
 })().catch(e => { console.error(e); process.exit(1); });
