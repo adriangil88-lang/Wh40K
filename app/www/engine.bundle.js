@@ -21897,6 +21897,10 @@ ${rows.join("\n")}`, player);
         { k: "wep.setA", scope: "melee", wname: "^titanic feet$", n: +m[2] },
         { k: "atk.mod", scope: "melee", stat: "ap", n: +m[3], cond: { fn: (g, att, model, tgt, w) => /^(armoured|titanic) feet$/i.test(String(w && w.name || "")) } }
       ]);
+      add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
+        // Desperate Pledge (Soulforged Warpack)
+        { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
+      ]);
       add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, (m) => [{ k: "atk.mod", scope: "all", stat: "ap", n: +m[1] }]);
       add(/^until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in your unit by (\d) and improve the Range characteristic of those weapons by (\d+)"\.?$/i, (m) => [{ k: "atk.mod", scope: "ranged", stat: "ap", n: +m[1] }, { k: "wep.R", scope: "ranged", n: +m[2] }]);
       add(/^re-roll wound rolls of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }]);
@@ -45531,6 +45535,7 @@ Change first paragraph to:
             const yes = await game.ask("useUnitAbility", p, { unit: u, ability: "Invoke its contract", text: "Dark Pact: \u22121 al test de Liderazgo; hasta el final de la fase +1 a herir con ataques a distancia y +2 Ataques en armas cuerpo a cuerpo" }, () => true);
             if (!yes) return null;
             return { ldMod: -1, post: async () => {
+              u.flags.contractInv = game.round + ":" + game.turn + ":" + game.phase;
               mkEff(game, p, "Soulforged Warpack", u, [{ k: "atk.mod", scope: "ranged", stat: "to wound", n: 1 }, { k: "wep.A", scope: "melee", n: 2 }], "phase");
               await game.notify(`Soulforged Warpack: ${u.name} invoca su contrato (+1 a herir a distancia, +2 Ataques cuerpo a cuerpo hasta el final de la fase).`, p);
             } };

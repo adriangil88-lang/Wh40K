@@ -1473,3 +1473,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Thunderstomp (Valourstrike Lance): ahora automática; fija Ataques de «Armoured feet» a 8 y «Titanic feet» a 12 (op existente `wep.setA`) y mejora su AP en 1.
 - Corrección del KL: el motor ya tenía `wep.setA`, críticos 5+ (`atk.crit`) y Contracts de Drukhari; las estratagemas «contract» de Soulforged Warpack (Chaos Knights) siguen sin enlazar.
 - Pendientes de mecánica: Hungry For Combat (restringir objetivo + crítico 5+), Trophy Hunter (consolidación +3"), Black Crusade, Feeding Frenzy, Binding Shadow/Outflanking Strike.
+
+## Lote KN
+- Desperate Pledge (Soulforged Warpack): automática. La invocación del contrato (Dark Pact) marca `u.flags.contractInv` (ronda:turno:fase); la estratagema mejora el AP en 1 solo si la unidad lo ha invocado en esa fase.
+- Glut Of Souls (curación 5+ por modelo destruido tras los ataques), Hungry For Combat, Trophy Hunter, Black Crusade, Feeding Frenzy: siguen pendientes (requieren hooks nuevos).
