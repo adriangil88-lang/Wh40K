@@ -31570,7 +31570,7 @@ ORKS model only. This unit has +2" M.`,
           name: "D\xE9lve Assault Shift",
           rule: "Fury From The D\xEAlve\n\nCTHONIAN BESERKS units from your army have the Deep Strike ability.\nKEYWORDS\nCTHONIAN BESERKS units from your army gain the BATTLELINE keyword.",
           errata: null,
-          enh_raw: `D\xEAlvwerke Navigator 25 pts
+          enh_raw: `D\xEAlvewerke Navigator 25 pts
 LEAGUES OF VOTANN model only. In the Reinforcements step of your Movement phase, the bearer can use this Enhancement. If it does, select one friendly CTHONIAN BESERKS unit visible to the bearer and then spend any number of YP. Return one destroyed model (excluding CHARACTER models) to that unit and then, for every 2YP you just spent, return up to one additional destroyed model (excluding CHARACTER models) to that unit.
 Errata
 Show
@@ -31586,7 +31586,7 @@ LEAGUES OF VOTANN model only. Each time the bearer\u2019s unit is selected to fi
           parsed: true,
           enhancements: [
             {
-              name: "D\xEAlvwerke Navigator",
+              name: "D\xEAlvewerke Navigator",
               pts: 25,
               restriction: "LEAGUES OF VOTANN model only.",
               text: "In the Reinforcements step of your Movement phase, the bearer can use this Enhancement. If it does, select one friendly CTHONIAN BESERKS unit visible to the bearer and then spend any number of YP. Return one destroyed model (excluding CHARACTER models) to that unit and then, for every 2YP you just spent, return up to one additional destroyed model (excluding CHARACTER models) to that unit.\nErrata\nShow\nD\xEAlve Assault Shift Detachment, D\xEAlvewerke Navigator Enhancement, Last Sentence\nChange to:\n\u2018Return one destroyed model (excluding CHARACTER models) to that unit and then, for every 2YP you just spent, return up to one additional destroyed model (excluding CHARACTER models) to that unit.'",
@@ -47387,6 +47387,113 @@ Change first paragraph to:
           });
         } };
       }
+      (() => {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const DET = norm("D\xE9lve Assault Shift");
+        const G9 = require_geom();
+        const T9 = require_terrain();
+        const alive = (g, x) => x.location === "battlefield" && U.alive(x).length;
+        add(/^d.lvew?erke navigator$/i, DET, (g, u) => {
+          g.on("startOfMovement", async (gg, who) => {
+            if (who !== u.owner || !alive(gg, u)) return;
+            const pl = gg.players[u.owner];
+            pl.res = pl.res || {};
+            const env = gg.env();
+            const cands = gg.units.filter((f) => f.owner === u.owner && alive(gg, f) && U.unitKeywords(f).has("CTHONIAN BESERKS") && f.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER")) && U.alive(u).some((bm) => T9.unitVisible(bm, f, env)));
+            if (!cands.length) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "D\xEAlvewerke Navigator", text: "Selecciona una unidad CTHONIAN BESERKS visible, gasta YP y devuelve un modelo destruido (+1 por cada 2 YP gastados)." }, () => false)) return;
+            const c0 = cands.length === 1 ? cands[0] : await gg.ask("selectFriendlyUnit", u.owner, { units: cands, reason: "D\xEAlvewerke Navigator" }, () => cands[0]);
+            const t = cands.includes(c0) ? c0 : cands[0];
+            const dead = t.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER"));
+            const maxYp = Math.min(pl.res.YP || 0, 2 * (dead.length - 1));
+            const opts = [];
+            for (let n2 = 0; n2 <= maxYp; n2 += 2) opts.push(n2 + " YP");
+            const c = opts.length > 1 ? await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "D\xEAlvewerke Navigator", options: opts }, () => 0) : 0;
+            const k = typeof c === "number" ? c : Math.max(0, opts.indexOf(c));
+            const spent = k * 2;
+            pl.res.YP = (pl.res.YP || 0) - spent;
+            const n = 1 + Math.floor(spent / 2);
+            let back = 0;
+            for (const m of dead) {
+              if (back >= n) break;
+              const pos = E2.returnSlot(gg, t, m);
+              if (!pos) break;
+              m.x = pos.x;
+              m.y = pos.y;
+              m.destroyed = false;
+              m.wounds = m.prof.W;
+              m.onBattlefield = true;
+              m.pendingRemoval = false;
+              back++;
+            }
+            await gg.notify(`D\xEAlvewerke Navigator: ${t.name} recupera ${back} modelo(s) (${spent} YP gastados; quedan ${pl.res.YP}).`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^multiwave system jammer$/i, DET, (g, u) => {
+          let used = false, sel = null, prev = false;
+          g.on("startOfMovement", async (gg, who) => {
+            if (used || who !== u.owner || !alive(gg, u)) return;
+            const cands = gg.units.filter((f) => f.owner === u.owner && f.location === "reserves" && U.alive(f).length && U.unitKeywords(f).has("CTHONIAN") && !f.flags.roundPlus1);
+            if (!cands.length) return;
+            if (!await gg.ask("useOncePerBattle", u.owner, { unit: u, ability: "Multiwave System Jammer", text: "Una unidad CTHONIAN en Reservas cuenta la ronda de batalla como una m\xE1s para colocarse (hasta el final de la fase)." }, () => false)) return;
+            used = true;
+            const c0 = cands.length === 1 ? cands[0] : await gg.ask("selectFriendlyUnit", u.owner, { units: cands, reason: "Multiwave System Jammer" }, () => cands[0]);
+            const t = cands.includes(c0) ? c0 : cands[0];
+            sel = t;
+            prev = !!t.flags.roundPlus1;
+            t.flags.roundPlus1 = true;
+            await gg.notify(`Multiwave System Jammer: para colocar a ${t.name} la ronda cuenta como una m\xE1s.`, u.owner);
+          });
+          g.on("endOfMovement", async () => {
+            if (sel) {
+              if (!prev) delete sel.flags.roundPlus1;
+              sel = null;
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^quake supervisor$/i, DET, (g, u, en, bm) => {
+          const near = (a, d) => alive(g, a) && U.alive(a).some((am) => U.alive(u).some((um) => G9.hdist(um, am) <= d + 1e-9));
+          const isArt = (a) => a !== u && a.owner === u.owner && U.unitKeywords(a).has("LEAGUES OF VOTANN") && U.unitKeywords(a).has("ARTILLERY");
+          const refresh = () => {
+            const inR = alive(g, u) && g.units.some((a) => isArt(a) && near(a, 3));
+            for (const m of u.models) {
+              const has = m.keywords.includes("LONE OPERATIVE");
+              if (inR && !has) {
+                m.keywords.push("LONE OPERATIVE");
+                m._loneAura = true;
+              } else if (!inR && m._loneAura) {
+                m.keywords = m.keywords.filter((k) => k !== "LONE OPERATIVE");
+                m._loneAura = false;
+              }
+            }
+          };
+          for (const ev of ["startOfBattle", "startOfMovement", "unitMoved", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase"]) g.on(ev, async () => {
+            refresh();
+          });
+          refresh();
+          return { ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { fn: (gg, att, model, tgt) => isArt(att) && near(att, 3) && !!tgt && U.alive(u).some((um) => T9.unitVisible(um, tgt, gg.env())) } }] };
+        });
+        add(/^piledriver$/i, DET, (g, u, en, bm) => {
+          g.on("unitSelectedToFight", async (gg, fu, who) => {
+            if (fu !== u || !alive(gg, u)) return;
+            const pl = gg.players[u.owner];
+            pl.res = pl.res || {};
+            const max = Math.min(2, pl.res.YP || 0);
+            if (max < 1) return;
+            const opts = ["No usar"];
+            for (let n = 1; n <= max; n++) opts.push(n + " YP");
+            const c = await gg.ask("chooseAbilityOption", u.owner, { unit: u, ability: "Piledriver", options: opts }, () => 0);
+            const k = typeof c === "number" ? c : opts.indexOf(c);
+            if (!(k > 0)) return;
+            pl.res.YP -= k;
+            mkEff(gg, u.owner, "Piledriver", u, [{ k: "atk.mod", scope: "melee", stat: "d", n: k, onlyModel: bm }], "phase");
+            await gg.notify(`Piledriver: ${u.name} gasta ${k} YP; las armas cuerpo a cuerpo del portador suman +${k} al Da\xF1o hasta el final de la fase.`, u.owner);
+          });
+          return { ops: [] };
+        });
+      })();
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);

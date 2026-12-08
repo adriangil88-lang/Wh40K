@@ -1448,3 +1448,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Corregido: Sagitaur sin FRAME (ambos units_db).
 - Conformes: Unhinged Vengeance, Hekaton Transport (14, x2 EXOARMOUR/EXOFRAME/STEELJACKS), Pragmatic Hunters 8", Predictive Guidance, Sagitaur Transport, Ancestral Fortune, FRAME Hekaton, Secure Positions, Reactive Reprisal, Void Hardened, Claimstaker Reflex 8".
 - Hallazgo: las 4 mejoras de Délve Assault Shift (Dêlvewerke Navigator, Multiwave System Jammer, Quake Supervisor, Piledriver) no tienen handler (quedan como pending); el nombre en detachments_raw es «Dêlvwerke Navigator» (typo) frente a «Dêlvewerke» de las Updates. Pendiente de implementar en un lote propio.
+
+## Lote KH — Mejoras Délve Assault Shift (Leagues of Votann)
+- Implementadas en detrules.js (ENH_BESP): Dêlvewerke Navigator (texto Updates: 1 modelo + 1 por cada 2 YP), Multiwave System Jammer (flags.roundPlus1 hasta fin de fase, una vez por batalla), Quake Supervisor (Lone Operative dinámico + ARTILLERY a ≤3" con +1 a impactar contra enemigos visibles para el portador), Piledriver (hasta 2 YP, +Daño a las armas cuerpo a cuerpo del portador).
+- detachments_raw.json: typo «Dêlvwerke» corregido a «Dêlvewerke».
+- Simplificación: Navigator ofrece YP en pasos pares (0, 2, 4…).
