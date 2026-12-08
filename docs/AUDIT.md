@@ -1514,3 +1514,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KV
 - Automatizadas: Enfilading Emergence (Subterranean Assault; SUSTAINED HITS 1 + IGNORES COVER; duración «hasta el final de tu próxima fase de Combate» = turno, nueva entrada en `durationOf`) y Your Time Is Nigh (Obeisance Phalanx; -1 a tiradas de Battle-shock y Liderazgo de unidades enemigas hasta el final de la batalla, vía `U.bsHooks`, op `game.bsEnemyMinus`).
 - Pendientes: Blind Screen (Stealth + cobertura a unidad objetivo y humo/Drop Pod), Electroexorcist Saturation (A D3+3), Glut Of Souls, Spreading Madness, extensión Armiger/Bondsman.
+
+## Lote KW
+- Automatizadas: Swift Interception (Mechanised Assault, movimiento Normal de hasta 6" del TRANSPORT), Baleful Halo (Rad-Zone Corps, -1 a herir contra esas unidades) e Incense Exhausts (Explorator Maniple, Stealth + Benefit of Cover).
+- No automatizadas: Electroexorcist Saturation (el arma «Ballistus Grenade Launcher» no existe en units_db; hay que añadirla desde el Codex antes), Blind Screen (dos objetivos + Stealth/cobertura solo contra el ataque en curso) y Glut Of Souls (curación tras los ataques con conteo de bajas).
+- Backlog restante en facciones Tyranids/GSC/AM/AdMech/Aeldari/T'au: mayoría requiere reservas/despliegue, marcadores (Cult Ambush, Tunnel, Acquisition) o mecánicas de facción propias.

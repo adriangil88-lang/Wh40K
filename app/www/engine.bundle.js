@@ -21947,6 +21947,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, models in your unit can move horizontally through models and \[?terrain features\]?\.?$/i, () => [{ k: "unit.moveThrough" }, { k: "unit.mtm", types: ["normal", "advance", "fallback", "charge"], models: true, enemyOnly: false, excl: [], terrain: true }]);
       add(/^until the end of your next fight phase, weapons equipped by models in your unit have the \[?sustained hits 1\]? and \[?ignores cover\]? abilities\.?$/i, () => [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }, { k: "atk.abil", scope: "all", abil: "IGNORES COVER" }]);
       add(/^until the end of the battle, each time an enemy unit takes a \[?battle-shock\]? or \[?leadership test\]?, subtract 1 from the result\.?$/i, () => [{ k: "game.bsEnemyMinus", n: 1 }]);
+      add(/^your \[?transport\]? can make a \[?normal move\]? of up to (\d+)["”]\.?$/i, (m) => [{ k: "move", type: "normal", dist: +m[1], unengaged: false }]);
+      add(/^until the end of the phase, each time an attack targets one of those units from your army, subtract 1 from the wound roll\.?$/i, () => [{ k: "def.mod", stat: "to wound", n: -1 }]);
+      add(/^until the end of the phase, both of those units have the \[?stealth\]? ability and the \[?benefit of cover\]?\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
