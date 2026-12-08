@@ -64,6 +64,12 @@
           return pl.options.filter(w => cache[key].includes(w.name));
         }
         case 'selectUnitToDeploy': return sel('Elige la siguiente unidad a desplegar', pl.units);
+        case 'placeFleetMarker': {   // Fleet Commander: marcador 1 en cualquier punto; marcador 2 a ≤12" del centro del primero
+          const from = pl.from; const pt = await pickPoint(canvas, K, from ? `Fleet Commander: toca dónde colocar el segundo marcador (a 12" o menos del primero, en ${Math.round(from.x * 10) / 10}", ${Math.round(from.y * 10) / 10}")` : 'Fleet Commander: toca dónde colocar el primer marcador');
+          if (!pt) return null; let x = pt[0], y = pt[1];
+          if (from) { const d = Math.hypot(x - from.x, y - from.y); if (d > (pl.within || 12)) { x = from.x + (x - from.x) / d * (pl.within || 12); y = from.y + (y - from.y) / d * (pl.within || 12); } }
+          return { x, y }; }
+        case 'placeTunnelMarker': { const pt = await pickPoint(canvas, K, `Tunnel Marker: toca dónde colocarlo (a 1" o menos de ${pl.unit.name} y a más de 3" de enemigos)`); return pt ? { x: pt[0], y: pt[1] } : null; }
         case 'setUpUnit': {
           const u = pl.unit, ms = W.U.alive(u), step = 2 * Math.max(...ms.map(m => m.r)) + 0.1; let per = Math.ceil(Math.sqrt(ms.length));
           const pt = await pickPoint(canvas, K, pl.kind === 'deploy' ? `Toca dónde desplegar ${u.name} (dentro de tu zona)` : pl.transport ? `Toca dónde colocar ${u.name} al desembarcar (cerca de ${pl.transport.name})` : `Toca dónde colocar ${u.name} (${pl.kind === 'ingress' ? 'llegada desde reservas: a menos de 6" de un borde y a más de 8" de enemigos' : pl.kind || 'colocación'})`); if (!pt) return null;

@@ -1974,3 +1974,6 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Armoured Commander: una vez por turno, en tu Movimiento, un TRANSPORT ADEPTUS ASTARTES en Reservas cuenta la ronda como una más (`flags.roundPlus1`) hasta el final de la fase. Texto completo recuperado de Wahapedia (no estaba truncado).
 - Dedicated Gunship: una vez por batalla, al final de la fase de Lucha rival, si no está enganchada, la unidad del portador pasa a Reservas estratégicas.
 - Orbital Uplink Reliquary: tras el despliegue, hasta 3 unidades ADEPTUS ASTARTES se redespliegan (a Reservas o de nuevo en la zona de despliegue), mismo flujo que Precognisant.
+
+## Lote OJ — Interfaz para elegir un punto en el tablero (local, sin push)
+- app/www/ui.js: nuevos manejadores `placeFleetMarker` (Fleet Commander; el segundo marcador se ajusta a 12" del primero) y `placeTunnelMarker` (Tunnel Marker). Usan `pickPoint` (toque sobre el tablero, vista 2D forzada, botón «No mover») y devuelven `{x, y}`. Sustituye la limitación anotada en el Lote OH: el jugador humano ya elige el punto.
