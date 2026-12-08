@@ -1084,3 +1084,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - `sentencesOf` separa viñetas («•») y frases tras «:» como reglas independientes; título pegado a la primera frase («Imperator Unleashed In a turn…») se recorta.
 - Nuevos patrones: Bastions of Tyranny (+1 a impactar vs battle-shocked), Vengeful Hosts (re-roll 1 al impactar tras ingress/carga). Green Tide y Blitz Brigade instalan ambas viñetas.
 - Detachments con frases pendientes: 101 → 99. Suite completa en verde.
+
+## Lote HL — Warptide / Gravis Linebreaker Force (parcial)
+- Warptide: ASSAULT en ataques a distancia tras Advance (LEGIONES DAEMONICA BATTLELINE). Pendiente: «el avance no impide declarar carga».
+- Gravis Linebreaker Force: +1 a impactar a distancia tras movimiento normal. Pendiente: pérdida de [Heavy].
+- Suite en verde.
