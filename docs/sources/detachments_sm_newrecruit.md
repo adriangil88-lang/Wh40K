@@ -169,3 +169,31 @@ Hidden:  false
   - vs assailed: Adeptus Astartes unit that disembarked this turn gets [Sustained Hits 1] on attacks against it
 - **Duration:** assailed until the turn ends
 ```
+
+## godhammer-assault-force (2 DP, Disruption) — Shock and Awe
+https://www.newrecruit.eu/wiki/wh40k-11e/warhammer-40%2C000-11th-edition/imperium---adeptus-astartes---space-marines/b6cd-9baf-8351-8dec/godhammer-assault-force
+```
+- Each time an ADEPTUS ASTARTES unit from your army declares a charge, if it disembarked from a TRANSPORT this turn, after selecting the targets of that charge, select one of those targets; that enemy unit must take a Battle-shock test.
+- Each time an ADEPTUS ASTARTES unit from your army makes a melee attack, if it disembarked from a TRANSPORT this turn, add 1 to the Hit roll.
+```
+Enhancements: Augury Servo-Host, Battle-Psalm Precentor, Herald of the Sacred Slaughter, Paragon of Fury.
+
+## saga-of-the-bold — Heroes All (regla parcial; falta texto completo de los Boasts)
+```
+Each time an ADEPTUS ASTARTES unit from your army is selected to shoot or fight, apply one of the following when resolving those attacks
+■ If your Saga is completed, you can re-roll one Hit roll, one Wound roll, and one Damage roll.
+■ Otherwise, if that unit is a SPACE WOLVES CHARACTER unit, you can re-roll one Hit roll, one Wound roll, or one Damage roll.
+Saga of the Bold: each time a SPACE WOLVES CHARACTER unit does one of the listed things it achieves a Boast; with 3+ different Boasts the Saga is completed. (Boast "Your Hide as a Trophy": destroys your Oath of Moment target…)
+```
+Enhancements: Braggart's Steel, Hordeslayer, Skjald, Thunderwolf's Fortitude.
+
+## listas de enhancements por detachment (New Recruit)
+Reclamation Force: Avenging Avatar (Aura), Liberatum, Scroll of Proclamation, Seals of Reconquest.
+Lion's Blade TF: Calibanite Armaments, Fulgus Magna, Lord of the Hunt, Stalwart Champion.
+Orbital Assault Force: Dedicated Gunship, Laurels of Thunder, Orbital Uplink Reliquary, Veteran of the Vanguard.
+Liberator Assault Group: Gift of Foresight, Icon of the Angel, Rage-Fuelled Warrior.
+Vindication TF: Consecrating Aura, Imperialis of the Eternal Crusade, Orb of the Emperor's Aegis, Warden of Honour.
+Hammer of Avernii: Iron Laurel, Medusan Roar (Aura), Spiritus Ferrum, Steel Font.
+Armoured Speartip: Armoured Commander, Liberator, Shock Deployment, Tip of the Spear.
+Kroot Raiding Party: Experienced Leader, Quill Marker. Starfire Cadre: Duty's Echo, Target Optimisation Microdrones.
+Kroot Hunting Pack (ya en motor): Hunter's Instincts + Skirmish Fighters.
