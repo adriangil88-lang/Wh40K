@@ -141,3 +141,19 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(r === false ? t.location === 'battlefield' && U.alive(t)[0].x === 10 : cx > 20, 'reubicada junto al otro marcador, o intacta si no hay plan');
   console.log('tunnel OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Cult Ambush stratagems, Regimental Reinforcements, Hyperphasic Recall
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'C' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const gsc = mk(0, 10, 10, ['GENESTEALER CULTS', 'INFANTRY']), foe = mk(1, 30, 10, ['INFANTRY']);
+  const D = n => C.toDef(S.find(s => s.name === n));
+  const g = new Game({ units: [gsc, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, D('Along Shadowed Trails'), D('Evasive Vanguard'), D('Regimental Reinforcements'), D('Hyperphasic Recall')], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 5; g.phase = 'movement'; g.active = 1; g.turn = 2;
+  const mk1 = { x: 36, y: 10 }; g.players[0].ambushMarkers = [mk1];
+  const d = D('Along Shadowed Trails'); ok(d.windows.includes('cultAmbush.enemyMoved') && d.windows.length === 1, 'ventana propia'); ok(d.targets(g, 0, { active: 1, markers: [mk1], mover: foe }).length === 1, 'objetivo ficticio');
+  ok(await d.apply(g, 0, gsc, { markers: [mk1], mover: foe }), 'apply Along'); const G0 = require('../geom');
+  ok(U.alive(foe).every(m => G0.hdist(m, { x: mk1.x, y: mk1.y, r: 0 }) > 8), 'marcador a >8" de todos los enemigos'); ok(mk1.exempt === foe, 'exento de la retirada');
+  const rr = D('Regimental Reinforcements'); ok(rr.windows[0] === 'mine.destroyedByEnemy', 'ventana Regimental');
+  let added = 0; g.addAmbushUnit = async () => { added++; return { nu: { name: 'X' }, pt: { x: 1, y: 1 } }; }; g.dice.d6 = () => 4; ok(await rr.apply(g, 0, gsc, {}), 'apply Regimental'); ok(added === 1, 'unidad nueva con 3+'); g.dice.d6 = () => 2; await rr.apply(g, 0, gsc, {}); ok(added === 1, 'sin unidad con 2');
+  console.log('cult ambush strats OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

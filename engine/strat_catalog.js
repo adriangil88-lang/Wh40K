@@ -15,6 +15,8 @@ function windowsOf(when, target) {
   if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ['movement.ingressSelected'];
   if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ['mine.destroyedByEnemy'];   // Vaul's Vengeance
   if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ['battleshock.failed'];   // Pterrorshades (Traitoris Lance)
+  if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ['mine.destroyedByEnemy'];   // Regimental Reinforcements
+  if (/just after an enemy unit ends a move within \d+" of one or more of your \[?cult ambush\]? markers/i.test(t)) return ['cultAmbush.enemyMoved'];   // In The Shadow Of Iron, Along Shadowed Trails, Evasive Vanguard
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
   if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ''))) return ['unit.destroyed'];   // Staged Death
   if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ['movement.afterOwnFallBack'];
@@ -27,6 +29,7 @@ function windowsOf(when, target) {
   if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall)/i.test(t) && !/enemy/i.test(t)) return ['movement.afterOwnMove'];
   if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ['action.started'];
   if (/when an enemy unit targets a friendly/i.test(t)) { const ws = []; if (/shooting phase|any phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase|any phase/i.test(t)) ws.push('fight.targetsSelected'); if (ws.length) return ws; }
+  if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ['shooting.afterShot', 'fight.afterEnemyResolved'];   // Hyperphasic Recall
   if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ['fight.afterEnemyResolved'];
   if (/shooting phase\]?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return ['shooting.ownTargetsSelected'];   // Illuminating Fire
   if (/just after an enemy unit has selected its targets/i.test(t)) {          // ventana fina: antes de resolver los ataques
@@ -74,6 +77,8 @@ function toDef(c, factionKw) {
       return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
     },
     targetsBase(game, player, ctx) {
+      if (['ALONG SHADOWED TRAILS', 'EVASIVE VANGUARD'].includes(String(this.name).toUpperCase())) { const m = (ctx.markers || []); const first = game.units.find(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length); return m.length && first ? [first] : []; }   // sin objetivo unidad: se elige el marcador
+      if (String(this.name).toUpperCase() === 'IN THE SHADOW OF IRON' && !(ctx.markers && ctx.markers.length)) return [];
       if (ctx.ownMove) { const w = String(c.when || ''); const ok = ctx.ownMove === 'advance' ? /advance/i.test(w) : /fall/i.test(w); if (!ok) return []; }
       if (ctx.mover && /just after an enemy unit \[?falls back/i.test(c.when) && ctx.moveType !== 'fallback') return [];
       if (ctx.mover) {                                                           // tras mover/cargar una unidad enemiga
@@ -93,6 +98,9 @@ function toDef(c, factionKw) {
       if (String(this.name).toUpperCase() === 'REANIMATION CRYPTS') { const w = game.players[player].warlordUnit; return w && U.alive(w).length && w.location === 'battlefield' && U.unitKeywords(w).has('NECRONS') ? [w] : []; }   // «Your NECRONS WARLORD»
       if (String(this.name).toUpperCase() === 'DUTY IS NEVER DONE') { const G = require('./geom'); return pool.filter(u => U.unitKeywords(u).has('ADEPTUS ASTARTES') && U.unitKeywords(u).has('INFANTRY') && !game.engaged(u) && game.tf(u).eligibleToFightThisPhase && game.units.some(t => t !== u && t.owner === player && t.location === 'battlefield' && U.alive(t).length && t.capacity && U.unitKeywords(t).has('TRANSPORT') && U.alive(u).every(m => U.alive(t).some(tm => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(u, t))); }
       if (String(this.name).toUpperCase() === 'TUNNEL NETWORK') { const G = require('./geom'), st = (game.players[player] && game.players[player].tunnels) || []; const whollyNear = (u, t) => U.alive(u).every(m => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9); return st.length >= 2 ? pool.filter(u => U.unitKeywords(u).has('TYRANIDS') && !game.engaged(u) && st.some(t => whollyNear(u, t))) : []; }   // wholly within 9" de un Tunnel Marker y sin enganchar
+      if (String(this.name).toUpperCase() === 'REGIMENTAL REINFORCEMENTS') { const d = ctx.dead; return d && d.owner === player && U.unitHas(d, 'ASTRA MILITARUM') && U.unitHas(d, 'INFANTRY') && U.unitHas(d, 'REGIMENT') && !U.unitHas(d, 'ARTILLERY') && !U.unitHas(d, 'CHARACTER') ? [d] : []; }
+      if (['LYING IN WAIT', 'THE DOWNTRODDEN RISE'].includes(String(this.name).toUpperCase())) { const lw = String(this.name).toUpperCase() === 'LYING IN WAIT'; return game.units.filter(u => u.owner === player && u.location === 'reserves' && u.flags.inAmbush && U.alive(u).length && (lw ? (U.unitKeywords(u).has('GENESTEALER CULTS') && U.unitKeywords(u).has('BATTLELINE')) : ['ACOLYTE HYBRIDS', 'HYBRID METAMORPHS', 'NEOPHYTE HYBRIDS'].some(k => String(u.sheet && u.sheet.name || u.name).toUpperCase() === k || U.unitKeywords(u).has(k)))); }   // unidades en Cult Ambush
+      if (String(this.name).toUpperCase() === 'HYPERPHASIC RECALL') { const at = ctx.attacker; if (!at) return []; const hasMono = game.units.some(t => t.owner === player && t.location === 'battlefield' && U.alive(t).length && U.unitHas(t, 'MONOLITH')); return hasMono ? pool.filter(u => U.unitKeywords(u).has('NECRONS') && U.unitKeywords(u).has('INFANTRY') && u.models.some(m => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : []; }
       if (String(this.name).toUpperCase() === 'A LONG LEASH') return pool.filter(u => U.unitKeywords(u).has('ABHORRENT'));   // un ABHORRENT + hasta dos WAR DOG
       if (/favoured champions/i.test(String(c.target || ''))) return pool.filter(u => game.isFavoured && game.isFavoured(u));   // «Your army's Favoured Champions unit»
       if (!f.kws.length) return pool;
@@ -135,6 +143,35 @@ function toDef(c, factionKw) {
         const ok = await game.ingressMove(target, player, { each: m => !dst.some(t => near(m, t)) ? 'Debe quedar entera a 9" o menos de otro Tunnel Marker' : (enemies.some(e => U.alive(e).some(o => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a más de 6" de todos los enemigos' : null) });
         if (target.location !== 'battlefield') { target.location = 'battlefield'; for (const [m, x, y] of saved) { m.x = x; m.y = y; m.onBattlefield = true; } await game.notify('Tunnel Network: no se pudo recolocar; la unidad permanece donde estaba.', player); return false; }
         await game.notify(`Tunnel Network: ${target.name} reaparece junto a otro Tunnel Marker.`, player); return true;
+      }
+      if (['ALONG SHADOWED TRAILS', 'EVASIVE VANGUARD', 'IN THE SHADOW OF IRON'].includes(String(this.name).toUpperCase())) {   // Cult Ambush: reubica uno de los marcadores que un enemigo acaba de acercarse (≤8")
+        const G = require('./geom'), iron = String(this.name).toUpperCase() === 'IN THE SHADOW OF IRON', ms = ctx.markers || []; if (!ms.length) return false;
+        const k0 = ms.length === 1 ? ms[0] : await game.ask('selectAmbushMarker', player, { options: ms, reason: this.name }, () => ms[0]); const k = ms.includes(k0) ? k0 : ms[0];
+        const foes = game.units.filter(x => x.owner !== player && x.location === 'battlefield' && U.alive(x).length).flatMap(U.alive), Bd = (game.scenario && game.scenario.board) || { w: 60, h: 44 };
+        const okPt = (x, y) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && !foes.some(em => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9) && (!iron || U.alive(target).every(m => G.hdist(m, { x, y, r: 0 }) <= 6 + 1e-9));
+        let pt = await game.ask('placeAmbushMarker', player, { radius: iron ? 6 : 12, reason: this.name }, () => null); if (!pt || !okPt(pt.x, pt.y)) { pt = null; const c0 = iron ? U.alive(target)[0] : k; for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) { const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad; if (okPt(x, y)) pt = { x, y }; } }
+        if (!pt) { await game.notify(`${this.name}: no hay posición válida para el marcador.`, player); return false; }
+        k.x = pt.x; k.y = pt.y; k.exempt = ctx.mover; await game.notify(`${this.name}: un marcador de Cult Ambush se recoloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) y no se retira.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'REGIMENTAL REINFORCEMENTS') {   // Brood Brother Auxilia: D6 3+ → nueva unidad idéntica en Cult Ambush (+ marcador a >9" de enemigos)
+        const r = game.dice.d6(); await game.notify(`Regimental Reinforcements: D6 = ${r}${r >= 3 ? ' (3+): éxito' : ': fallo'}.`, player); if (r < 3) return true;
+        const res = game.addAmbushUnit && await game.addAmbushUnit(player, target, 'Regimental Reinforcements'); if (res) await game.notify(`Regimental Reinforcements: ${res.nu.name} añadida en Cult Ambush con todas sus heridas.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'LYING IN WAIT') { target.flags.lyingInWait = game.turn; await game.notify(`Lying In Wait: ${target.name} se colocará entera a 6" o menos de su marcador y fuera de Engagement Range hasta el final de la fase.`, player); return true; }
+      if (String(this.name).toUpperCase() === 'THE DOWNTRODDEN RISE') {   // Xenocreed: sin marcador, a >6" horizontales de todos los enemigos
+        const G = require('./geom'); const foes = game.units.filter(x => x.owner !== player && x.location === 'battlefield' && U.alive(x).length);
+        const ok = await game.ingressMove(target, player, { each: m => foes.some(e => U.alive(e).some(o => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a más de 6" horizontales de todos los enemigos' : null });
+        if (target.location !== 'battlefield') { await game.notify('The Downtrodden Rise: no se pudo colocar la unidad; sigue en Cult Ambush.', player); return false; }
+        target.flags.inAmbush = false; target.hasIngressed = true; await game.notify(`The Downtrodden Rise: ${target.name} sale de Cult Ambush sin usar marcador.`, player); return true;
+      }
+      if (String(this.name).toUpperCase() === 'HYPERPHASIC RECALL') {   // Hypercrypt Legion: la unidad se recoloca entera a ≤6" de un MONOLITH amigo y fuera de Engagement Range
+        const G = require('./geom'); const mons = game.units.filter(t => t.owner === player && t.location === 'battlefield' && U.alive(t).length && U.unitHas(t, 'MONOLITH')); if (!mons.length) return false;
+        const mo = mons.length === 1 ? mons[0] : await game.ask('selectFriendlyUnit', player, { units: mons, reason: 'Hyperphasic Recall: MONOLITH', optional: false }, () => mons[0]); const mono = mons.includes(mo) ? mo : mons[0];
+        const saved = U.alive(target).map(m => [m, m.x, m.y]); const foes = game.enemies(player).filter(e => U.alive(e).length && e.location === 'battlefield');
+        target.location = 'reserves'; U.alive(target).forEach(m => { m.onBattlefield = false; });
+        await game.ingressMove(target, player, { allowEngaged: false, each: m => !U.alive(mono).some(t => G.hdist(m, t) + 2 * m.r <= 6 + 1e-9 || G.hdist(m, t) <= 6 - 2 * m.r + 1e-9) ? 'Debe quedar entera a 6" o menos del MONOLITH' : (foes.some(e => U.alive(e).some(o => G.hdist(m, o) <= 1 + 1e-9)) ? 'No puede quedar en Engagement Range de enemigos' : null) });
+        if (target.location !== 'battlefield') { target.location = 'battlefield'; for (const [m, x, y] of saved) { m.x = x; m.y = y; m.onBattlefield = true; } await game.notify('Hyperphasic Recall: no se pudo recolocar; la unidad permanece donde estaba.', player); return false; }
+        await game.notify(`Hyperphasic Recall: ${target.name} reaparece junto a ${mono.name}.`, player); return true;
       }
       if (String(this.name).toUpperCase() === 'A LONG LEASH') {   // Traitoris Lance: hasta dos WAR DOG amigas se tratan como dentro del alcance de las Aura del ABHORRENT hasta tu próxima fase de Mando
         const pool = game.units.filter(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length && u !== target && U.unitKeywords(u).has('WAR DOG')); const dogs = [];

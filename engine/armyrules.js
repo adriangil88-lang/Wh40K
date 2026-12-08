@@ -352,6 +352,11 @@ function install(game) {
       const pl = game.players[p]; pl.res = pl.res || {}; pl.ambushMarkers = [];
       game.on('startOfBattle', async () => { const lim = (game.pointsLimit && game.pointsLimit[p]) || 2000; void lim; });
       const farFromEnemies = (x, y) => game.units.every(e => e.owner === p || e.location !== 'battlefield' || U.alive(e).every(m => G.hdist(m, { x, y, r: 0 }) > 9 + 1e-9));
+      game.addAmbushUnit = async (pp, dead, label) => { if (pp !== p) return null; const body = (dead.components || []).find(c => c.role === 'bodyguard'), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
+        let pt = await game.ask('placeAmbushMarker', p, { radius: 9, reason: label }, () => null); if (pt && !farFromEnemies(pt.x, pt.y)) pt = null;
+        if (!pt) { const B = game.scenario.board || { w: 60, h: 44 }; for (let x = 2; x < B.w && !pt; x += 3) for (let y = 2; y < B.h && !pt; y += 3) if (farFromEnemies(x, y)) pt = { x, y }; }
+        if (!pt) await game.notify(`${label}: no hay sitio para el marcador de Cult Ambush; no se coloca marcador (la unidad se añade igualmente).`, p);
+        const nu = R.makeUnit(R.loadDB(), sheetName, { owner: p, count: ss }); nu.location = 'reserves'; nu.flags.inAmbush = true; nu.models.forEach(m => { m.onBattlefield = false; }); game.units.push(nu); if (pt) pl.ambushMarkers.push({ x: pt.x, y: pt.y }); return { nu, pt }; };
       game.on('unitDestroyed', async (g, dead) => { if (dead.owner !== p || !factionAb(dead, 'Cult Ambush') && !(dead.components || []).some(c => c.role === 'bodyguard' && factionAb(c.unit, 'Cult Ambush'))) return;
         const body = (dead.components || []).find(c => c.role === 'bodyguard'), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
         // Errata (Faction Pack 22-10, p.69): tira un D6 (+1 en las rondas 1 y 2); con 5+ se añade una unidad idéntica en Cult Ambush
@@ -364,7 +369,9 @@ function install(game) {
         if (pt) pl.ambushMarkers.push({ x: pt.x, y: pt.y });
         await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (errata: tirada de 5+)${pt ? ' y se coloca un marcador' : '; no hay sitio para el marcador'}.`, p); });
       game.on('unitMoved', async (g, u) => { if (u.owner === p || U.unitKeywords(u).has('AIRCRAFT')) return;
-        const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 9 + 1e-9)); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
+        { const near8 = pl.ambushMarkers.filter(k => U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9)); if (near8.length && g.offerStratagemWindow) await g.offerStratagemWindow('cultAmbush.enemyMoved', p, { active: u.owner, mover: u, markers: near8 }); }   // «just after an enemy unit ends a move within 8" of one or more of your Cult Ambush markers»
+        pl.ambushMarkers.forEach(k => { if (k.exempt === u) { k._keep = true; } });
+        const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => !k._keep && U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 9 + 1e-9)); pl.ambushMarkers.forEach(k => { delete k._keep; delete k.exempt; }); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
         for (const k of hit) {   // Underground Egress (TECTONIC FRAGDRILL): en vez de retirarlo, se mueve a 9" o menos de la fortificación y a más de 9" horizontales de todos los enemigos
           const fd = game.units.find(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.undergroundEgress); if (!fd) continue;
           const foes = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length).flatMap(U.alive); const c0 = U.alive(fd)[0];
@@ -390,7 +397,7 @@ function install(game) {
           const opts = game.units.filter(u => u.owner === p && u.location === 'reserves' && u.flags.inAmbush); if (!opts.length) break;
           const u = await game.ask('selectAmbushUnit', p, { options: opts, marker: k }, () => null); if (!u) continue;
           const near = m => Math.hypot(m.x - k.x, m.y - k.y);
-          const outrider = u.flags.outriderGangs || /outrider gangs/i.test(JSON.stringify(((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).map(x => x.name))); const BB = game.scenario.board || { w: 60, h: 44 }; const ok = await game.ingressMove(u, p, { each: m => (near(m) + m.r <= 3 + 1e-9 ? (outrider && Math.min(m.x, m.y, BB.w - m.x, BB.h - m.y) + m.r > 9 + 1e-9 ? 'Outrider Gangs: todos los modelos deben quedar totalmente a 9" o menos de un borde del campo de batalla' : null) : 'Todos los modelos deben quedar totalmente a 3" o menos del marcador'), after: () => (U.alive(u).some(m => near(m) <= m.r + 0.63 + 1e-6) ? null : 'Al menos un modelo debe estar en contacto de peana con el marcador') });
+          const liw = u.flags.lyingInWait != null && u.flags.lyingInWait === game.turn; const outrider = u.flags.outriderGangs || /outrider gangs/i.test(JSON.stringify(((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).map(x => x.name))); const BB = game.scenario.board || { w: 60, h: 44 }; const ok = await game.ingressMove(u, p, liw ? { each: m => (near(m) + m.r <= 6 + 1e-9 ? null : 'Lying In Wait: todos los modelos deben quedar totalmente a 6" o menos del marcador'), after: () => game.engaged(u) ? 'Lying In Wait: no puede quedar en Engagement Range de enemigos' : null } : { each: m => (near(m) + m.r <= 3 + 1e-9 ? (outrider && Math.min(m.x, m.y, BB.w - m.x, BB.h - m.y) + m.r > 9 + 1e-9 ? 'Outrider Gangs: todos los modelos deben quedar totalmente a 9" o menos de un borde del campo de batalla' : null) : 'Todos los modelos deben quedar totalmente a 3" o menos del marcador'), after: () => (U.alive(u).some(m => near(m) <= m.r + 0.63 + 1e-6) ? null : 'Al menos un modelo debe estar en contacto de peana con el marcador') } );
           if (ok) { pl.ambushMarkers = pl.ambushMarkers.filter(x => x !== k); u.flags.inAmbush = false; u.hasIngressed = true; }
         } });
     }

@@ -14,6 +14,7 @@ const ASKS = {
   secondaryDiscard:     { type: 'many',  from: 'options', optional: true, title: 'Puedes descartar secundarias activas (ganas 1CP)' },
   selectGuard:          { type: 'one',   from: 'options', optional: true, title: 'BURDEN OF TRUST: ¿qué unidad guarda este objetivo? (opcional)' },
   useOnMySignal:        { type: 'yesno', title: 'ON MY SIGNAL: ¿esta unidad hace un movimiento Normal de hasta D6"?' },
+  selectAmbushMarker:   { type: 'one',   from: 'options', title: 'Elige un marcador de Cult Ambush' },
   placeTunnelMarker:    { type: 'point', title: 'TUNNEL MARKER: colócalo a 1" o menos de la unidad y a más de 3" de enemigos' },
   useTunnelIngress:     { type: 'yesno', title: 'TUNNEL: ¿llegar de Reservas a 9" o menos de un Tunnel Marker?' },
   useYpSwitch:          { type: 'yesno', title: 'RUTHLESS REINVESTMENT: ¿gastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?' },

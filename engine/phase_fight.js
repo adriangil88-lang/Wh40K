@@ -141,7 +141,7 @@ P.fightStep = async function (p) {
     let u = this.mustFightNext && units.includes(this.mustFightNext) && pl === this.mustFightNext.owner ? this.mustFightNext : null; this.mustFightNext = null;
     if (!u) u = await this.ask('selectUnitToFight', pl, { units, stage }, () => units[0]); if (!units.includes(u)) u = units[0];
     await this.fightUnit(u, pl);
-    await this.offerStratagemWindow('fight.afterEnemyResolved', 1 - pl, { eligible: elig(1 - pl) }); // Counteroffensive
+    await this.offerStratagemWindow('fight.afterEnemyResolved', 1 - pl, { eligible: elig(1 - pl), attacker: u, active: pl }); // Counteroffensive
   };
   for (let guard = 0; guard < 500; guard++) {
     if (stage === 'ff') {
