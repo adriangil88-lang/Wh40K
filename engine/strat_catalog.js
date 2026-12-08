@@ -13,6 +13,7 @@ function windowsOf(when, target) {
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
   if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ['necrons.monsterKill'];   // Mass Transmogrification
   if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ['movement.ingressSelected'];
+  if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ['mine.destroyedByEnemy'];   // Vaul's Vengeance
   if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ['battleshock.failed'];   // Pterrorshades (Traitoris Lance)
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
   if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ''))) return ['unit.destroyed'];   // Staged Death
@@ -64,7 +65,7 @@ function toDef(c, factionKw) {
   const f = targetFilter(c.target);
   return {
     minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || '') ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || '') ? 2 : 0,
-    name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, windows: windowsOf(c.when, c.target), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
+    name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, whenText: c.when, windows: windowsOf(c.when, c.target), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {

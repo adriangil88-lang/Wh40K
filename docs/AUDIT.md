@@ -1686,3 +1686,8 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 ## Lote MB — Staged Death
 - Staged Death (Harlequins): nueva ventana al ser destruido (WHEN «Any phase» + «was just destroyed» → unit.destroyed) y op `reviveAtPhaseEnd`: al final de la fase el modelo vuelve lo más cerca posible de donde cayó (búsqueda en anillos), fuera de Engagement Range y sin solapar, con la mitad de sus heridas iniciales (redondeo abajo, mínimo 1). Si no hay sitio, no vuelve (se avisa).
 - Pendientes: Fangs Of The Brood (la habilidad Dance of Death no está implementada en el motor aún), Vaul's Vengeance (disparo fuera de fase con objetivo restringido), Chaos Knights: Tyrant's Shadow, Imperious Advance completo, A Long Leash.
+
+## Lote MC — Fangs Of The Brood, Vaul's Vengeance
+- Fangs Of The Brood (Harlequins): flag `danceThree`; Dance of Death (pickAbilFn) ofrece ahora tres elecciones sucesivas (sin repetir) en vez de una.
+- Vaul's Vengeance (Aeldari): nueva ventana `mine.destroyedByEnemy` (el enemigo destruye una unidad propia en su Disparo/Lucha), filtro por palabras clave de la unidad destruida («DIRE AVENGERS or GUARDIANS», def.whenText/ctx.destroyedKw) y op shootNow diferido (`after`+`onlyAttacker`): la unidad WAR WALKERS dispara tras terminar el atacante, solo contra él. Una vez por ronda (restricción general).
+- Tests: lote_lz.test.js ampliado (Fangs, Vaul). Pendientes: Chaos Knights Tyrant's Shadow, Imperious Advance completo, A Long Leash; manuales del AUDIT (Auto_Sense, Selfless Service, Martial Mastery, Illuminating Fire/Marked For Destruction, Cult Ambush stratagems, Tunnel Network...).

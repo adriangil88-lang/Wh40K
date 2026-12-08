@@ -48,10 +48,14 @@ const afterShootMoveFn = async (g, u, s, a, m) => {
 const pickAbilFn = async (g, u, s, a, m) => {
   if (!s.models.some(x => !x.destroyed && x.wounds > 0) || u.location !== 'battlefield') return;
   const opts = pickOpts(m[1]); if (!opts.length) return;
-  const names = opts.map(o => o.name); const c = await g.ask('chooseAbilityOption', u.owner, { unit: u, ability: a.name, options: names }, () => names[0]); const o = opts.find(x => x.name === c) || opts[0];
-  await g.notify(`${a.name}: ${u.name} gana ${o.name} hasta el final de la fase: ${o.text}`, u.owner);
-  const eff = { ctx: null, stratagem: o.name, player: u.owner, target: u, round: g.round, turn: g.turn, phase: g.phase, text: o.text, ops: o.p.ops.map(x => ({ ...x })), duration: 'phase', undo: [], source: 'datasheet' };
-  (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+  const n = u.flags.danceThree ? Math.min(3, opts.length) : 1;   // Fangs Of The Brood: tres habilidades en vez de una
+  const left = opts.slice();
+  for (let i = 0; i < n; i++) {
+    const names = left.map(o => o.name); const c = await g.ask('chooseAbilityOption', u.owner, { unit: u, ability: a.name + (n > 1 ? ` (${i + 1}/${n})` : ''), options: names }, () => names[0]); const o = left.find(x => x.name === c) || left[0]; left.splice(left.indexOf(o), 1);
+    await g.notify(`${a.name}: ${u.name} gana ${o.name} hasta el final de la fase: ${o.text}`, u.owner);
+    const eff = { ctx: null, stratagem: o.name, player: u.owner, target: u, round: g.round, turn: g.turn, phase: g.phase, text: o.text, ops: o.p.ops.map(x => ({ ...x })), duration: 'phase', undo: [], source: 'datasheet' };
+    (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+  }
 };
 const pickOpts = body => { const out = []; for (const mm of String(body).matchAll(/([A-Z][\w' ]*?): ((?:Each time|While|Until) .+?)(?=\s[A-Z][\w' ]*?: (?:Each time|While|Until) |$)/g)) { let p; try { p = E.parseEffect(norm(mm[2])); } catch (e) { return []; } if (!p.ops.length || p.unparsed.length || !p.ops.every(o => STATIC.test(o.k))) return []; out.push({ name: mm[1].trim(), text: mm[2].trim(), p }); } return out.length > 1 ? out : []; };
 

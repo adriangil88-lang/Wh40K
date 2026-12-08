@@ -51,3 +51,27 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(!require('../geom').within(av.models[0], foe.models[0], 2, 5), 'fuera de Engagement Range');
   console.log('staged death OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Fangs Of The Brood / Dance of Death
+(async () => { try {
+  const tr = R.makeUnit(db, 'TROUPE', { owner: 0 }); tr.location = 'battlefield'; U.alive(tr).forEach((m, i) => { m.x = 10 + i; m.y = 10; m.onBattlefield = true; });
+  const mkG = () => { const g = new Game({ units: [tr], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.ask = async (k, p, pl, f) => k === 'chooseAbilityOption' ? pl.options[0] : f(); require('../unitabil').install(g); return g; };
+  let g = mkG(); await g.trigger('startOfFight'); const one = (g.activeEffects || []).filter(e => e.source === 'datasheet').length;
+  tr.flags.danceThree = true; g = mkG(); await g.trigger('startOfFight'); const three = (g.activeEffects || []).filter(e => e.source === 'datasheet').length;
+  ok(three - one === 2 || three >= 3, `Fangs: 1 habilidad normal (${one}), 3 con Fangs (${three})`);
+  console.log('fangs OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Vaul's Vengeance: ventana y filtro por palabra clave de la unidad destruida
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const def = C.toDef(S.find(y => /^Vaul.S Vengeance$/i.test(y.name)));
+  const P = { M: 6, T: 4, Sv: 7, InSv: null, W: 1, Ld: 6, OC: 1 };
+  const mk = (o, x, n, kw) => U.mkUnit({ owner: o, name: 'U' + o + kw[0], keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x, y: 10 + i * 1.2, r: 0.6, keywords: kw, weapons: [] })) });
+  for (const [kw, exp] of [[['AELDARI', 'GUARDIANS'], true], [['AELDARI', 'WRAITHGUARD'], false]]) {
+    const dead = mk(0, 10, 2, kw), ww = mk(0, 14, 2, ['AELDARI', 'WAR WALKERS']), att = mk(1, 30, 2, ['INFANTRY']); const offered = [];
+    const g = new Game({ units: [dead, ww, att], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 2, stratagems: [...strat.core, def], notify: async () => {}, ask: async (k, p, pl, d) => { if (k === 'useStratagem') offered.push(pl.window); return d(); } });
+    require('../armyrules').install(g); g.players[0].cp = 3; g.phase = 'shooting'; g.active = 1; g.turn = 1;
+    dead.models.forEach(m => { m.destroyed = true; m.killedByAtk = { attackerUnit: att }; }); await g.trigger('unitDestroyed', dead);
+    ok(offered.includes('mine.destroyedByEnemy') === exp, 'Vaul ' + kw[1] + ' → ' + offered);
+  }
+  console.log('vaul OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

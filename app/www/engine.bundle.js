@@ -250471,13 +250471,18 @@ ${rows.join("\n")}`, player);
         if (!s.models.some((x) => !x.destroyed && x.wounds > 0) || u.location !== "battlefield") return;
         const opts = pickOpts(m[1]);
         if (!opts.length) return;
-        const names = opts.map((o2) => o2.name);
-        const c = await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name, options: names }, () => names[0]);
-        const o = opts.find((x) => x.name === c) || opts[0];
-        await g.notify(`${a.name}: ${u.name} gana ${o.name} hasta el final de la fase: ${o.text}`, u.owner);
-        const eff = { ctx: null, stratagem: o.name, player: u.owner, target: u, round: g.round, turn: g.turn, phase: g.phase, text: o.text, ops: o.p.ops.map((x) => ({ ...x })), duration: "phase", undo: [], source: "datasheet" };
-        (g.activeEffects ||= []).push(eff);
-        E2.applyOps(g, eff);
+        const n = u.flags.danceThree ? Math.min(3, opts.length) : 1;
+        const left = opts.slice();
+        for (let i = 0; i < n; i++) {
+          const names = left.map((o2) => o2.name);
+          const c = await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name + (n > 1 ? ` (${i + 1}/${n})` : ""), options: names }, () => names[0]);
+          const o = left.find((x) => x.name === c) || left[0];
+          left.splice(left.indexOf(o), 1);
+          await g.notify(`${a.name}: ${u.name} gana ${o.name} hasta el final de la fase: ${o.text}`, u.owner);
+          const eff = { ctx: null, stratagem: o.name, player: u.owner, target: u, round: g.round, turn: g.turn, phase: g.phase, text: o.text, ops: o.p.ops.map((x) => ({ ...x })), duration: "phase", undo: [], source: "datasheet" };
+          (g.activeEffects ||= []).push(eff);
+          E2.applyOps(g, eff);
+        }
       };
       var pickOpts = (body) => {
         const out = [];
@@ -267462,6 +267467,8 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your trap objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "trapSelect" }, { k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "trap", tgt) } }]);
       add(/^until the end of the phase, each time a model in your unit makes a consolidation move, it can move up to (\d+)" instead of up to (\d+)", provided your unit ends that consolidation move within range of your acquisition objective marker\.?$/i, (m) => [{ k: "unit.flag", flag: "consolDist", val: +m[1] }, { k: "unit.flag", flag: "consolReqAcq", val: true }]);
       add(/^at the end of the phase, set your model back up on the battlefield as close as possible to where it was destroyed and not within \[?engagement range\]? of any enemy units, with half of its starting number of wounds remaining\.?$/i, () => [{ k: "reviveAtPhaseEnd", half: true }]);
+      add(/^until the end of the phase, when using your unit['’]s dance of death ability, you can select three of the abilities for your unit to gain, instead of one\.?$/i, () => [{ k: "unit.flag", flag: "danceThree", val: true }]);
+      add(/^after that enemy unit has finished making its attacks, your unit can shoot as if it were your shooting phase, but when resolving those attacks, it can only target that enemy unit \(and only if it is an eligible target\)\.?$/i, () => [{ k: "shootNow", after: true, onlyAttacker: true }]);
       add(/^(?:place your unit in|remove your unit from the battlefield and place it into) strategic reserves\.?$/i, (m) => [{ k: "reserves" }]);
       add(/^(?:until the end of the (?:phase|turn),? )?(?:your unit has|models in your unit have) (?:the )?\[?(Stealth|Fights First|Lone Operative|Deep Strike|Infiltrators|Scouts \d+"?|Hover|Fire Overwatch|Lethal Hits|Sustained Hits \d|Devastating Wounds|Precision)\]?(?: ability)?\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
       add(/^until the end of the (?:phase|turn), (?:your unit has|models in your unit have) the \[?(Stealth|Fights First|Lone Operative|Hover)\]? ability\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
@@ -271720,6 +271727,13 @@ ${rows.join("\n")}`, player);
           const k = mm && mm.killedByAtk.attackerUnit;
           if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length || !U.unitKeywords(k).has("MONSTER") || !U.unitKeywords(k).has("NECRONS")) return;
           await g.offerStratagemWindow("necrons.monsterKill", k.owner, { unit: k, dead, wasUnravelling: !!(g._unravelSnap && g._unravelSnap.has(dead.id)) });
+        });
+        game.on("unitDestroyed", async (g, dead) => {
+          if (!dead || !g.offerStratagemWindow || !["shooting", "fight"].includes(g.phase)) return;
+          const mm = dead.models.find((m) => m.killedByAtk && m.killedByAtk.attackerUnit);
+          const k = mm && mm.killedByAtk.attackerUnit;
+          if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length) return;
+          await g.offerStratagemWindow("mine.destroyedByEnemy", dead.owner, { dead, attacker: k, active: k.owner, destroyedKw: [...dead.keywords || [], ...dead.models.flatMap((m) => m.keywords || [])] });
         });
         game.on("battleShockFailed", async (g, u) => {
           if (u && g.offerStratagemWindow) await g.offerStratagemWindow("battleshock.failed", 1 - u.owner, { unit: u, mover: u });
@@ -298885,6 +298899,13 @@ Change first paragraph to:
           if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
           if (def.notRound1 && game.round === 1) continue;
           if (def.minRound && game.round < def.minRound) continue;
+          {
+            const dm = ctx && ctx.destroyedKw && /destroys an? \[?([A-Z][A-Z' ]*(?: or [A-Z][A-Z' ]*)*)\]?(?:\s*\])? unit/.exec(String(def.whenText || "").replace(/\]|\[/g, ""));
+            if (dm) {
+              const want = dm[1].split(/ or /i).map((x) => x.trim().toUpperCase()), have = new Set(ctx.destroyedKw.map((x) => String(x).toUpperCase()));
+              if (!want.some((w) => have.has(w))) continue;
+            }
+          }
           if (/unravelling/i.test(String(def.when || def.text || "")) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;
           const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || ""));
           const ts = (def.targets ? def.targets(game, player, ctx) : []).filter((t) => canTarget(game, player, t, def.name)).filter((t) => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));
@@ -305271,6 +305292,7 @@ Change first paragraph to:
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
         if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
+        if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
@@ -305337,6 +305359,7 @@ Change first paragraph to:
           name: c.name.toUpperCase(),
           cp: c.cp ?? 1,
           targetText: c.target,
+          whenText: c.when,
           windows: windowsOf(c.when, c.target),
           detachment: c.detachment,
           faction: c.faction,
