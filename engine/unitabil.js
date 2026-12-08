@@ -143,8 +143,8 @@ async function spawnNewUnit(g, owner, unitName, count, src, maxDist, minEnemy, l
 
 const kwOk = (u, spec) => { const uk = U.unitKeywords(u); return spec.split(/ or /i).some(g => { const w = g.trim().toUpperCase().split(/\s+/); let i = 0; while (i < w.length) { let hit = 0; for (let n = w.length - i; n >= 1; n--) if (uk.has(w.slice(i, i + n).join(' '))) { hit = n; break; } if (!hit) return false; i += hit; } return true; }); };
 // Veiled Blade (Extremis Sanction): 1 uso por batalla (2 con el detachment), nunca dos veces en la misma ronda
-const extOk = (g, u, key) => { const r = ((g._ext ||= {})[key + u.id]) || { n: 0, round: 0 }; return r.n < ((g.extremis && g.extremis[u.owner]) ? 2 : 1) && r.round !== g.round; };
-const extUse = (g, u, key) => { const r = ((g._ext ||= {})[key + u.id] ||= { n: 0, round: 0 }); r.n++; r.round = g.round; };
+const extOk = (g, u, key) => { const r = ((g._ext ||= {})[key + u.id]) || { n: 0, round: null }; return r.n < ((g.extremis && g.extremis[u.owner]) ? 2 : 1) && r.round !== g.round; };
+const extUse = (g, u, key) => { const r = ((g._ext ||= {})[key + u.id] ||= { n: 0, round: null }); r.n++; r.round = g.round; };
 const onceTurn = (g, key) => { const k = g.turn + ':' + key; (g._abilUsed ||= new Set()); if (g._abilUsed.has(k)) return false; g._abilUsed.add(k); return true; };
 TIMED.push(
   // Curación de modelos aliados cercanos (solo la curación: variantes con efectos adicionales no entran)

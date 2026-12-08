@@ -1985,11 +1985,11 @@ ${rows.join("\n")}`, player);
         });
       };
       var extOk = (g, u, key) => {
-        const r = (g._ext ||= {})[key + u.id] || { n: 0, round: 0 };
+        const r = (g._ext ||= {})[key + u.id] || { n: 0, round: null };
         return r.n < (g.extremis && g.extremis[u.owner] ? 2 : 1) && r.round !== g.round;
       };
       var extUse = (g, u, key) => {
-        const r = (g._ext ||= {})[key + u.id] ||= { n: 0, round: 0 };
+        const r = (g._ext ||= {})[key + u.id] ||= { n: 0, round: null };
         r.n++;
         r.round = g.round;
       };
