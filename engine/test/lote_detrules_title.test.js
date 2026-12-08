@@ -49,5 +49,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   for (const n of ['Gravis Linebreaker Force', 'Angelic Inheritors', 'Bridgehead Strike']) { const r = D.RULES[D.norm(n)]; ok(!r.pending.filter(x => !/:$|Restrictions|can include|cannot include/i.test(x)).length, n + ' sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Saga of the Beastslayer')]; ok(!r.pending.length, 'Saga sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Iconoclast Fiefdom')]; ok(!r.pending.length, 'Iconoclast sin pendientes: ' + JSON.stringify(r.pending)); }
+  { const r = D.RULES[D.norm('Black Spear Task Force')]; ok(!r.pending.length, 'Black Spear sin pendientes: ' + JSON.stringify(r.pending)); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

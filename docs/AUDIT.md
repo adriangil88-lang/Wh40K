@@ -1229,3 +1229,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Iconoclast Fiefdom: las unidades DAMNED amigas pueden repetir el test de battle-shock (hook existente bsRerollFns, con pregunta freeReroll). El límite de 500 pts de DAMNED es de construcción de ejército, no de partida.
 - Pendiente: Changehost of Deceit (auras), Black Spear (doctrinas), Warpmeld Pact (sacrificio), Medusa's Wrath.
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IN
+- Black Spear Task Force (Mission Tactics): unidades KILL TEAM con doctrina activa (u.flags.doctrines): devastator → [Sustained Hits 1] (Furor), tactical → [Lethal Hits] (Malleus), assault → [Precision] contra enemigos a ≤9" (Purgatus). Las restricciones de ejército son de construcción.
+- Pendiente: Changehost of Deceit (aura de 4+ invulnerable depende de visibilidad y de que Cabal of Sorcerers se conceda a SCINTILLATING LEGIONS), Warpmeld Pact (sacrificio manual), Medusa's Wrath.
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

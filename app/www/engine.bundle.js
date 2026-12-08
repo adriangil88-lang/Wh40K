@@ -43087,6 +43087,27 @@ Change first paragraph to:
           (game.bsRerollFns ||= []).push((u) => u.owner === p && kwHas(u, "DAMNED"));
         }
       };
+      COMBINE[norm("Black Spear Task Force")] = {
+        covers: /^\[?restrictions\]?:?$|with the exception of \[?kill team cassius|agents of the imperium\), your army cannot include|have the following abilities|^(furor|malleus|purgatus) tactics|doctrine is active for your unit/i,
+        install(game, p) {
+          const G0 = require_geom();
+          const act = (u, d) => (u.flags.doctrines || []).includes(d);
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "KILL TEAM")))
+              mkEff(g, p, "Mission Tactics", u, [
+                { k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (gg, att) => act(att.unit || att, "devastator") } },
+                // Furor Tactics
+                { k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { fn: (gg, att) => act(att.unit || att, "tactical") } },
+                // Malleus Tactics
+                { k: "atk.abil", scope: "all", abil: "PRECISION", cond: { fn: (gg, att, mod, tg) => {
+                  const au = att.unit || att;
+                  return act(au, "assault") && !!tg && U.alive(au).some((am) => U.alive(tg).some((tm) => G0.hdist(am, tm) <= 9 + 1e-9));
+                } } }
+                // Purgatus Tactics
+              ], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
