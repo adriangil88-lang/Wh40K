@@ -1443,3 +1443,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Conformes: storm bolter / combi-bolter / Castellan Axe S5 AP-1, FRAME (Rhino, Land Raider), Valerian Deep Strike, Assemblage of Might, Champion of the Imperium (texto), Martial Mastery.
 - Dudas: Vertus Hurricane Bolter aparece S5 en la tabla de armas y S4 en el bloque de perfil; se mantiene S5 (coherente con el resto de bolters S5).
 - Pendiente (sin texto completo): Martial Philosopher (Auric Champions; solo se conoce la tercera frase), Shoulder the Mantle (estratagema; ausente en stratagems_11e.json), Taloned Pincer 8", Champion of the Imperium (rango 9" sin handler comprobado).
+
+## Lote KG — Updates Leagues of Votann (14-10)
+- Corregido: Sagitaur sin FRAME (ambos units_db).
+- Conformes: Unhinged Vengeance, Hekaton Transport (14, x2 EXOARMOUR/EXOFRAME/STEELJACKS), Pragmatic Hunters 8", Predictive Guidance, Sagitaur Transport, Ancestral Fortune, FRAME Hekaton, Secure Positions, Reactive Reprisal, Void Hardened, Claimstaker Reflex 8".
+- Hallazgo: las 4 mejoras de Délve Assault Shift (Dêlvewerke Navigator, Multiwave System Jammer, Quake Supervisor, Piledriver) no tienen handler (quedan como pending); el nombre en detachments_raw es «Dêlvwerke Navigator» (typo) frente a «Dêlvewerke» de las Updates. Pendiente de implementar en un lote propio.
