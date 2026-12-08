@@ -20078,6 +20078,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "def.atk") {
             if (!(attacker && op._eff && attacker.owner === op._eff.player && (!op.byKw || kwOk(attacker, op.byKw)))) continue;
             if (op.byAllKw && !op.byAllKw.every((k2) => U.unitKeywords(attacker).has(k2))) continue;
+            if (op.byNotKw && op.byNotKw.some((k2) => U.unitKeywords(attacker).has(k2))) continue;
             if (op.dmg) atk.damageMod = (atk.damageMod || 0) + op.dmg;
             if (op.mod) {
               if (op.mod.stat === "to hit") atk.hitMod = (atk.hitMod || 0) + op.mod.n;
@@ -21888,6 +21889,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, weapons equipped by models in your unit have that ability while targeting an auspex scanned unit or if the bearer has the \[?battleline\]? keyword\.?$/i, () => [{ k: "atk.abil", scope: "all", abil: "$SEL", cond: { fn: (g, att, mod, tg) => isScanned(g, tg) || U.unitHas(att, "BATTLELINE") } }]);
       add(/^when an enemy unit is auspex scanned as a result of those attacks this turn, until the start of your next turn, it is suppressed\.?$/i, () => [{ k: "state", name: "suppressed (\u22121 a impactar)", dur: "nextCommand", scannedBy: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
       add(/^when an enemy unit is auspex scanned as a result of those attacks this turn, if that enemy unit does not have the \[?monster\]? or \[?vehicle\]? keywords, until the start of your next turn, it is pinned\.?$/i, () => [{ k: "state", name: 'pinned (\u22122" M, \u22122 a la carga)', dur: "nextCommand", scannedBy: true, notKw: ["MONSTER", "VEHICLE"], ops: [{ k: "unit.moveBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }] }]);
+      add(/^until the start of your next \[?command phase\]?, that enemy unit is considered to be your focus of hatred\.?$/i, () => [{ k: "state", name: "focus of hatred", dur: "nextCommand", onSel: true, ops: [{ k: "def.atk", byKw: "HERETIC ASTARTES", byNotKw: ["DAMNED"], rr: { what: "hit", v: "all" } }] }]);
       add(/^until the start of your next (?:turn|command phase), that enemy unit is suppressed\.?$/i, () => [{ k: "state", name: "suppressed (\u22121 a impactar)", dur: "nextCommand", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
       add(/^until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the hit roll\.?$/i, () => [{ k: "state", name: "\u22121 a impactar", dur: "phase", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1 }] }]);
       add(/^until the end of the phase, each time one of your \[?([A-Z][A-Z ]+?)\]? models makes an attack that targets that enemy unit, add 1 to the hit roll\.?$/i, (m) => [{ k: "state", name: "objetivo marcado", dur: "phase", onSel: true, ops: [{ k: "def.atk", byKw: m[1].toUpperCase(), mod: { stat: "to hit", n: 1 } }] }]);
@@ -42787,6 +42789,17 @@ Change first paragraph to:
           tg.flags.auspexBy = { unit: u, turn: g.turn };
         };
         game.on("unitAttacksDone", scan);
+      } };
+      RULES[norm("Veterans of the Long War")] = { install(game, p) {
+        game.on("startOfCommand", async (g, who) => {
+          if (who !== p) return;
+          const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length);
+          if (!foes.length) return;
+          const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Focus of Hatred" }, () => foes[0]);
+          const t = foes.includes(c) ? c : foes[0];
+          await g.notify(`Focus of Hatred: ${t.name} es tu focus of hatred hasta el inicio de tu pr\xF3xima fase de Mando (tus modelos HERETIC ASTARTES, salvo DAMNED, pueden repetir la tirada de impactar contra ella).`, p);
+          mkEff(g, p, "Focus of Hatred", t, [{ k: "def.atk", byKw: "HERETIC ASTARTES", byNotKw: ["DAMNED"], rr: { what: "hit", v: "all" } }], "nextCommand");
+        });
       } };
       var BESPOKE = {};
       for (const n of MERGE_NAMES) {

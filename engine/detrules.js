@@ -1046,6 +1046,13 @@ RULES[norm('Bastion Task Force')] = { install(game, p) {
     await g.notify(`Interlocking Tactics: ${tg.name} queda auspex scanned hasta el final del turno (tus modelos ADEPTUS ASTARTES repiten las tiradas de impactar de 1 contra ella).`, p);
     mkEff(g, p, 'Interlocking Tactics (auspex scanned)', tg, [{ k: 'def.atk', byKw: 'ADEPTUS ASTARTES', rr: { what: 'hit', v: 'ones' } }], 'turn'); (tg.flags.auspexScanned ||= []).push(g.turn); tg.flags.auspexBy = { unit: u, turn: g.turn }; };
   game.on('unitAttacksDone', scan); } };
+// CHAOS SPACE MARINES — Veterans of the Long War · Focus of Hatred (texto literal Wahapedia 11e: «At the start of your Command phase, select one unit from your opponents army to be your focus of hatred. Until the start of your next Command phase, each time a HERETIC ASTARTES model from your army (excluding DAMNED models) makes an attack that targets your focus of hatred, you can re-roll the Hit roll.» FAQ: si una unidad Attached elegida se divide, cada resultante sigue siendo tu focus of hatred.)
+RULES[norm('Veterans of the Long War')] = { install(game, p) {
+  game.on('startOfCommand', async (g, who) => { if (who !== p) return;
+    const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length); if (!foes.length) return;
+    const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Focus of Hatred' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+    await g.notify(`Focus of Hatred: ${t.name} es tu focus of hatred hasta el inicio de tu próxima fase de Mando (tus modelos HERETIC ASTARTES, salvo DAMNED, pueden repetir la tirada de impactar contra ella).`, p);
+    mkEff(g, p, 'Focus of Hatred', t, [{ k: 'def.atk', byKw: 'HERETIC ASTARTES', byNotKw: ['DAMNED'], rr: { what: 'hit', v: 'all' } }], 'nextCommand'); }); } };
 const BESPOKE = {}; for (const n of MERGE_NAMES) { const k = norm(n); if (RULES[k]) { BESPOKE[k] = RULES[k]; delete RULES[k]; } }
 try { for (const d of require('./detachments_raw.json')) if (d.name && d.rule && !RULES[norm(d.name)]) addDataRule(d.name, d.errata ? d.rule + ' ' + d.errata : d.rule); } catch (e) { /* sin datos */ }
 for (const [k, b] of Object.entries(BESPOKE)) { const d = RULES[k]; if (!d) { RULES[k] = b; continue; } const di = d.install, bi = b.install; RULES[k] = Object.assign({}, d, { install: (g, p) => { di(g, p); bi(g, p); }, pending: b.pending || [] }); }
