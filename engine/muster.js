@@ -54,6 +54,8 @@ function validateArmy(list, size, db, ctx = {}) {
   // Cult of the Dark Gods
   if (F === 'HERETIC ASTARTES') { const OK = ['KHORNE BERZERKERS', 'RUBRIC MARINES', 'PLAGUE MARINES', 'NOISE MARINES']; const cu = foreign.filter(i => OK.includes(String(i.e.name).toUpperCase()));
     const pts = cu.reduce((s, i) => s + i.pts, 0); if (cap != null && pts > cap) errors.push(`Cult of the Dark Gods: ${pts} puntos; el máximo es ${cap}.`); }
+  // Corsairs and Travelling Players (Drukhari, Updates 14-10): HARLEQUINS/ANHRATHE hasta 250/500/750 pts combinados; ni WARLORD ni Mejoras
+  if (F === 'DRUKHARI') { const ct = info.filter(i => !i.fk.includes('DRUKHARI') && (i.has('HARLEQUINS') || i.has('ANHRATHE'))); if (ct.length) { const pts = ct.reduce((s, i) => s + i.pts, 0); if (cap != null && pts > cap) errors.push(`Corsairs and Travelling Players: ${pts} puntos de HARLEQUINS/ANHRATHE; el máximo es ${cap}.`); noWE(ct, 'Corsairs and Travelling Players'); } }
   // Assigned Agents
   const ag = ex.filter(i => i.has('AGENTS OF THE IMPERIUM'));
   if (ag.length && F !== 'AGENTS OF THE IMPERIUM') { if (!allHas('IMPERIUM')) errors.push('Assigned Agents: todos los modelos del ejército deben tener la palabra clave IMPERIUM.');

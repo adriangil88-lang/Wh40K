@@ -1431,3 +1431,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KD — Updates World Eaters (30-09)
 - Todo conforme (sin cambios de código/datos): T5/T6, bolt pistol/chainblade/combi S5 AP-1, Lacerator S10, FRAME, Heldrake (M12, OC0, sin AIRCRAFT), Driven by Ultimate Rage, Meet Any Challenge 8", Scent of Blood, Blood Fury, Rend and Tear, Loping Speed, Murderous Charge, Blood Surge, Icon of Khorne, The Betrayer, Frenzy, Warp Stalkers, Rapid Manifestation 6", Berzerker's Wrath, Fury Unleashed, Summoned by Slaughter, Disciple of Khorne, Butcher Lord, Relentless Rage, Brazen Fury, Unbridled Bloodlust.
 - Sin verificar: FAQ Angron/Wrath of Khorne y Disciple of Khorne (no WARLORD).
+
+## Lote KE — Updates Drukhari
+- Corregido: Scourges with Shardcarbines — añadida la habilidad «Swooping Descent» a la hoja (ambos units_db; faltaba, la Update la cambia 9"→8") y el motor usa 8" (armyrules.js).
+- Nuevo: regla «Corsairs and Travelling Players» (muster.js): un ejército DRUKHARI puede incluir HARLEQUINS/ANHRATHE hasta 250/500/750 pts; ninguno WARLORD ni con Mejoras.
+- Conformes: FRAME (Raider/Ravager/Venom), Razorwing/Voidraven (sin Hover, M/OC '-'), Shadowfield, Skyboard Evasion, Mind Like a Steel Trap, Aerialists + Transport del Venom, Void Mine, A Challenge Met, Postmortality, Enfolding Nightmare, Connoisseurs of Pain, Swooping Mockery 8", Wraithlike Retreat.
