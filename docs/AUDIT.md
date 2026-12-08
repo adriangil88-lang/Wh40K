@@ -1542,3 +1542,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Recuento global: 1456 estratagemas con texto; 236 sin ops automáticas (antes 264). Por facción: Space Marines 22, Tyranids 21, Custodes 19, GSC 16, Astra Militarum 14, Necrons 14, Aeldari 14, AdMech 12, T'au 11, Drukhari 11.
 - Infernal Fusillade (Rubricae Phalanx): las armas inferno bolt ya tienen Fuerza 5 en units_db; solo falta añadirles PSYCHIC y el motor solo reconoce PSYCHIC como habilidad de arma (`weapons.has`), no como propiedad concedida al ataque. Requiere que `grantedAbilities` se refleje en las comprobaciones psíquicas; queda manual.
 - Inexorable Advance (ignorar modificadores a Move/Advance + ASSAULT en armas a distancia): pendiente de op para ignorar modificadores de movimiento.
+
+## Lote LC
+- Automatizadas: Kraken Rounds (Deathwatch Support; +6" de alcance y +1 Fuerza a distancia), Dread Crusaders (Vow-sworn Crusaders; el enemigo hace un test de Battle-shock con -1) y Pious Enmity (Vow-sworn Crusaders; popup con las dos alternativas: relanzar impactos de 1 en melee, o relanzar impactos y heridas de 1 contra MONSTER/VEHICLE).
+- Devout Push (Vow-sworn Crusaders; pile-in/consolidación de D3+3"): no automatizada porque `unit.pileDist` solo admite un número fijo; hace falta soportar expresiones de dados en pile-in.
+- Inexorable Advance e Infernal Fusillade: siguen pendientes (ver Lote LB).

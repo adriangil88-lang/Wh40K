@@ -21998,6 +21998,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, add 1 to charge rolls made for your unit for each other \[?([A-Z ]+?)\]? unit from your army that made a charge move this phase \(to a maximum of \+(\d)\)\.?$/i, (m) => [{ k: "unit.chargeDyn", kw: m[1].trim(), max: +m[2] }]);
       add(/^until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract (\d) from the \[?charge roll\]? \(this is not cumulative with any other negative modifiers to that charge roll\)\.?$/i, (m) => [{ k: "unit.chargePenalty", n: +m[1] }]);
       add(/^until the end of the phase, each time your unit declares a charge, if one or more targets of that charge are within \[?engagement range\]? of one or more friendly units, add (\d) to the \[?charge roll\]?\.?$/i, (m) => [{ k: "unit.chargeFriendEng", n: +m[1] }]);
+      add(/^your unit['’]s ranged attacks have: have \+(\d+)["”]r\.?$/i, (m) => [{ k: "wep.R", scope: "ranged", n: +m[1] }]);
+      add(/^(?:your unit['’]s ranged attacks have: )?have \+(\d) s\.?$/i, (m) => [{ k: "atk.mod", scope: "ranged", stat: "s", n: +m[1] }]);
+      add(/^that enemy unit must make a battle-shock roll, with -(\d) to that battle-shock roll\.?$/i, (m) => [{ k: "sel.battleshock", mod: -m[1] }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
@@ -55910,6 +55913,7 @@ Change first paragraph to:
         return { kws: k, enemy };
       }
       var ALTS = {
+        "Pious Enmity": [{ label: "Ataques cuerpo a cuerpo: repetir impactos de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1 }] }, { label: "Contra MONSTER/VEHICLE: repetir impactos y heridas de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }, { k: "atk.rr", scope: "melee", what: "wound", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }] }],
         "Augmented Targeting": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "Entrenched: [LETHAL HITS] y [SUSTAINED HITS 1]", entrenched: true, ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }, { k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }],
         "Stand To The End": [{ label: "Ataques con S mayor que tu T: -1 a herir", ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }, { label: "Entrenched: todos los ataques -1 a herir", entrenched: true, ops: [{ k: "def.mod", stat: "to wound", n: -1 }] }],
         "Evasive Repositioning": [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: "move", type: "normal", dist: "D6", unengaged: false }], duration: "turn", manual: "tu unidad no puede embarcar en un TRANSPORT hasta el final del turno." }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: "move", type: "normal", dist: "D3+3", unengaged: false }], duration: "turn", manual: "tu unidad no puede embarcar en un TRANSPORT hasta el final del turno." }]
