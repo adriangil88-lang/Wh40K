@@ -1403,3 +1403,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Contrastado: Resurrection Orb (Overlord/Lokhust/Catacomb), Reanimator, Living Lightning, Timesplinter Mantle, Night/Doom Scythe, Eternity Gate, Tunnelling Horrors, Transdimensional Displacement, FRAME, Support, Relentless March: conformes.
 - Corregido: The Silent King, palabras clave por modelo (Szarekh: CHARACTER, THE SILENT KING).
 - Pendiente de revisar en detalle: detachments Canoptek Court/Hypercrypt/Annihilation/Obeisance (textos de Updates ya cubiertos por detrules en lotes previos salvo verificación fina).
+
+## Lote JX — Updates Astra Militarum (30-09)
+- Conformes: FRAME, Cadia Stands!, Earthshaker Rounds, Catachan/Krieg/DKoK pistolas y boltguns, Death Riders, Remote Mine, Final Duty, Death Befitting an Officer, Tempestus (Scions/Aquilons/Voice of Command), Valkyrie, Covert Stealth Team, detachments (8", Masters of Camouflage, Creeping Barrage).
+- Corregido: Kasrkin sin «power weapon»; Ogryn Bodyguard «Loyal Protector» (no puede ser WARLORD ni recibir mejoras; muster.js lo valida).
+- Sin verificar: Lord Solar Leontus (Orders: REGIMENT/SQUADRON/TITANIC) y límites FAQ de Orders repetidas.
