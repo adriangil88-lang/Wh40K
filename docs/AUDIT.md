@@ -1415,3 +1415,6 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 
 ## Lote JZ — Updates T'au Empire
 - Todo conforme: For the Greater Good, Coordinated Exploitation, Strike Swiftly, Killing Blow, Through Unity Devastation, Patient Hunter, Puretide Engram, Bonded Heroes, Photon Grenades, Shortened Blade (6"), FRAME, Razorshark/Sun Shark (M/OC '-'), Sunforge, Neocapacitor Shields, Precise Targeting, Kroot Trail Shaper, Target Uploaded, Nova Charge, Ion Accelerator, Forward Observers/Homing Beacon (8"), Pulse Bombs. Sin cambios de código.
+
+## Lote KA — Updates Imperial Knights
+- Todo conforme: OC 10 y Damaged (1-9 / 1-10), Dauntless Defenders, Bold Gallantry, Run Them Through!, Full Tilt, Tactical Foil 8", deed «great tally» (cuenta unidades destruidas aunque vuelvan). Sin cambios de código.
