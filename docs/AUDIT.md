@@ -1147,3 +1147,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Champions of Fenris (Countercharge): ADEPTUS ASTARTES CHARACTER — una vez por ronda y unidad, Heroic Intervention sobre ella cuesta −1 PC (stratRule, pregunta opcional al jugador).
 - Hunting Warpack (Scenting Fear): una vez por ronda, al inicio de tu Disparo eliges un enemigo visible a 12" de una unidad WAR DOG; +6" de detection range durante la fase (popup).
 - Pendiente (~75): Fires of Purgation, Talons of the Norn Queen, Butchers of Khorne… Suite en verde.
+
+## Lote HY — restricciones de composición y Wrathful Procession
+- «Your army can include X units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter»: reconocido como restricción de construcción de lista (sin efecto en partida) → desaparece de pendientes en todos los destacamentos de capítulo (Darkflight Pursuit, Wrath of the Rock, Legends of Saga and Song, Legacy of Grace, Marshals Household, Encarmine Speartip, Wrathful Procession…).
+- Wrathful Procession: CHAPLAIN con InSv 5+ contra ataques a distancia.
+- Pendiente: Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance, Shadowmark Talon, Subversion Assets/Chorus of Condemnation, Gauntlet Task Force, Murdertalon Raiders… Suite en verde.

@@ -40796,6 +40796,8 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include any \[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: "Restricci\xF3n de composici\xF3n de ej\xE9rcito (la valida la construcci\xF3n de lista, no la partida)" })],
+        [/^friendly (\[[^\]]+\]) units have (\d)\+ \[?insv\]? against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2], ranged: true }] })],
         [/^(?:skirmish fighters )?(\[[^\]]+\]) models from your army have a (\d)\+ invulnerable save against melee attacks and a (\d)\+ invulnerable save against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2] }, { k: "unit.inv", x: +m[3], ranged: true }] })],
         [/^(?:\[?keywords\]? )?if you select this detachment, (\[[^\]]+\]) units from your army have the battleline keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (\[[^\]]+\]) units['’] attacks have \+1 bs and ws\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "bs", n: 1, cond: { fn: (g, att, mod, tg, w) => !!w && /^\s*[2-6]\s*\+?\s*$/.test(String(w.skill ?? w.BS ?? w.WS ?? "")) } }] })],

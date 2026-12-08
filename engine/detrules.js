@@ -34,6 +34,9 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include any \[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: 'Restricción de composición de ejército (la valida la construcción de lista, no la partida)' })],
+  [/^friendly (\[[^\]]+\]) units have (\d)\+ \[?insv\]? against ranged attacks\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.inv', x: +m[2], ranged: true }] })],
+
   [/^(?:skirmish fighters )?(\[[^\]]+\]) models from your army have a (\d)\+ invulnerable save against melee attacks and a (\d)\+ invulnerable save against ranged attacks\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.inv', x: +m[2] }, { k: 'unit.inv', x: +m[3], ranged: true }] })],
   [/^(?:\[?keywords\]? )?if you select this detachment, (\[[^\]]+\]) units from your army have the battleline keyword\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.addKw', kw: 'BATTLELINE' }] })],
 
