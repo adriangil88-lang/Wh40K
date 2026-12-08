@@ -22166,6 +22166,2044 @@ ${rows.join("\n")}`, player);
     }
   });
 
+  // engine/chivalric.js
+  var require_chivalric = __commonJS({
+    "engine/chivalric.js"(exports, module) {
+      "use strict";
+      var U = require_unit();
+      var DEEDS = [
+        { id: "tyrant", name: "We vow to lay low the tyrant...", rng: "1-2" },
+        { id: "realm", name: "We swear to reclaim the realm...", rng: "3-4" },
+        { id: "tally", name: "We pledge to reap a great tally...", rng: "5-6" }
+      ];
+      var QUALS = [
+        { id: "valour", name: "...with our martial valour risen over all.", rng: "1-2" },
+        { id: "eager", name: "...and we are eager for the challenge.", rng: "3-4" },
+        { id: "legacy", name: "...yet shall our legacy be unsullied.", rng: "5-6" }
+      ];
+      var bucket = (r) => r <= 2 ? 0 : r <= 4 ? 1 : 2;
+      var RANDOM = "Aleatorio (D6)";
+      function install(game, p) {
+        const mkEff = (...a) => require_detrules().mkEff(...a);
+        const pl = game.players[p];
+        pl.oaths = pl.oaths || [];
+        pl.honoured = false;
+        let tyrantTarget = null, destroyedRound = 0;
+        const knights = () => game.units.filter((u) => u.owner === p && (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => String(a).toLowerCase() === "code chivalric"));
+        const applyQuality = (q) => {
+          for (const u of knights()) {
+            if (q.id === "valour") continue;
+            if (q.id === "eager") mkEff(game, p, "Code Chivalric \u2013 " + q.name, u, [{ k: "unit.stat", stat: "M", n: 2 }, { k: "unit.flag", flag: "advRollBonus", val: 1 }, { k: "unit.chargeMod", n: 1 }], "battle");
+            else mkEff(game, p, "Code Chivalric \u2013 " + q.name, u, [{ k: "unit.stat", stat: "OC", n: 2 }, { k: "unit.stat", stat: "Ld", n: -1 }], "battle");
+          }
+        };
+        const pickFrom = async (list, label, taken) => {
+          const avail = list.filter((x) => !taken.includes(x.id));
+          if (!avail.length) return null;
+          const opts = avail.map((x) => `${x.name} (D6 ${x.rng})`).concat([RANDOM]);
+          const c = await game.ask("chooseAbilityOption", p, { ability: `Code Chivalric \u2013 ${label}`, options: opts }, () => opts[0]);
+          const ch = opts.includes(c) ? c : opts[0];
+          if (ch !== RANDOM) return { item: avail[opts.indexOf(ch)], rand: false };
+          let r = game.dice.d6(), it = list[bucket(r)];
+          await game.notify(`Code Chivalric: ${label} aleatorio, dado ${r} \u2192 ${it.name}`, p);
+          if (taken.includes(it.id)) {
+            const o2 = avail.map((x) => x.name);
+            const c2 = await game.ask("chooseAbilityOption", p, { ability: `Code Chivalric \u2013 ${label} (ya elegido; elige uno no elegido)`, options: o2 }, () => o2[0]);
+            it = avail[o2.indexOf(c2)] || avail[0];
+          }
+          return { item: it, rand: true };
+        };
+        const determine = async (additional) => {
+          const d = await pickFrom(DEEDS, "Deed", pl.oaths.map((o) => o.deed.id));
+          const q = await pickFrom(QUALS, "Quality", pl.oaths.map((o) => o.quality.id));
+          if (!d || !q) {
+            if (additional) await game.notify("Heroes of Legend: no puedes determinar un Oath adicional (ya elegiste todos los Deeds o todas las Qualities).", p);
+            return null;
+          }
+          const oath = { deed: d.item, quality: q.item, rand: d.rand || q.rand, additional: !!additional, fulfilled: false };
+          pl.oaths.push(oath);
+          await game.notify(`Code Chivalric: tu Oath es \xAB${oath.deed.name}\xBB / \xAB${oath.quality.name}\xBB. La Quality se aplica a tu ej\xE9rcito hasta el final de la batalla.`, p);
+          applyQuality(oath.quality);
+          if (oath.deed.id === "tyrant") {
+            const foes = game.units.filter((e) => e.owner !== p && e.location !== "destroyed" && U.alive(e).some((m) => (m.keywords || []).includes("CHARACTER") || U.unitKeywords(e).has("CHARACTER")));
+            if (foes.length) {
+              const c = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", p, { units: foes, reason: "Code Chivalric: elige un modelo CHARACTER enemigo", optional: false }, () => foes[0]);
+              const t = foes.includes(c) ? c : foes[0];
+              oath.target = U.alive(t).find((m) => (m.keywords || []).includes("CHARACTER")) || U.alive(t)[0];
+              await game.notify(`Code Chivalric: el modelo CHARACTER enemigo elegido es de ${t.name}.`, p);
+            }
+          }
+          return oath;
+        };
+        const fulfil = async (oath) => {
+          oath.fulfilled = true;
+          if (oath.additional) {
+            pl.cp += 1;
+            await game.notify(`Code Chivalric: Deed de Oath adicional completado: ganas 1 CP.`, p);
+          } else {
+            pl.honoured = true;
+            const n = oath.rand ? 3 : 2;
+            pl.cp += n;
+            await game.notify(`Code Chivalric: Deed completado; tu ej\xE9rcito es Honoured hasta el final de la batalla y ganas ${n} CP.`, p);
+          }
+        };
+        const open = () => pl.oaths.filter((o) => !o.fulfilled);
+        game.on("startOfBattle", async () => {
+          if (!pl.oaths.length) await determine(false);
+        });
+        game.on("unitDestroyed", async (g, u) => {
+          if (u.owner !== p) destroyedRound++;
+        });
+        game.on("endOfRound", async () => {
+          for (const o of open()) if (o.deed.id === "tally" && destroyedRound > game.round) await fulfil(o);
+          destroyedRound = 0;
+        });
+        game.on("endOfTurn", async (g, who) => {
+          for (const o of open()) {
+            if (o.deed.id === "tyrant" && o.target && (o.target.destroyed || !o.target.onBattlefield && !U.alive(o.target.unit).includes(o.target))) await fulfil(o);
+            else if (o.deed.id === "realm" && who !== p) {
+              if (g.updateObjectives) g.updateObjectives();
+              const ob = g.scenario.objectives || [];
+              if (ob.filter((x) => x.controller === p).length > ob.filter((x) => x.controller === 1 - p).length) await fulfil(o);
+            }
+          }
+        });
+        game.on("unitSelectedToShoot", async (g, u, who) => {
+          if (u.owner !== p) return;
+          const n = pl.oaths.filter((o) => o.quality.id === "valour").length;
+          if (n && knights().includes(u)) {
+            u.flags.freeRr = { hit: 1, wound: 1 };
+          }
+        });
+        game.on("unitSelectedToFight", async (g, u, who) => {
+          if (u.owner !== p) return;
+          const n = pl.oaths.filter((o) => o.quality.id === "valour").length;
+          if (n && knights().includes(u)) {
+            u.flags.freeRr = { hit: 1, wound: 1 };
+          }
+        });
+        game.on("startOfCommand", async (g, who) => {
+          if (who !== p || pl.detachment === void 0 && game.players[p].detachment !== "Questoris Companions") return;
+          if (game.players[p].detachment !== "Questoris Companions") return;
+          const last = pl.oaths[pl.oaths.length - 1];
+          if (!last || !last.fulfilled) return;
+          await determine(true);
+        });
+      }
+      module.exports = { install, DEEDS, QUALS };
+    }
+  });
+
+  // engine/armyrules.js
+  var require_armyrules = __commonJS({
+    "engine/armyrules.js"(exports, module) {
+      "use strict";
+      var U = require_unit();
+      var E2 = require_effects();
+      var factionAb = (u, name) => (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => String(a).toLowerCase() === name.toLowerCase());
+      var nk = (s) => String(s).toUpperCase().replace(/[^A-Z ]/g, "");
+      var allHave = (game, p, kw) => {
+        const us = game.units.filter((u) => u.owner === p);
+        return us.length > 0 && us.every((u) => [...U.unitKeywords(u)].some((k) => nk(k) === nk(kw)));
+      };
+      var addState = (game, unit, p, flag, duration, label) => {
+        const eff = { ops: [{ k: "unit.flag", flag }], target: unit, player: p, stratagem: label, undo: [], duration, turn: game.turn };
+        game.activeEffects = game.activeEffects || [];
+        game.activeEffects.push(eff);
+        E2.applyOps(game, eff);
+        return eff;
+      };
+      async function reanimate(game, u, p, o = {}) {
+        let n = game.dice.expr("D3");
+        const rr = (u.sheet && u.sheet.rules.abilities || []).some((a) => /^their number is legion$/i.test(a.name));
+        if (rr && n < 3) {
+          if (await game.ask("reanimateReroll", p, { unit: u, value: n }, () => true)) n = game.dice.expr("D3");
+        }
+        if (game.reanimBonus && game.reanimBonus.length) for (const f of game.reanimBonus) {
+          const k = f(u) || 0;
+          for (let i = 0; i < k; i++) {
+            const x = game.dice.expr("D3");
+            n += x;
+            await game.notify(`Nanoscarab Reanimation Beam: ${u.name} cura ${x} herida(s) adicional(es).`, p);
+          }
+        }
+        if (o.charBonus && U.unitKeywords(u).has("NECRONS") && U.alive(u).some(U.isChar)) n += 1;
+        let healed = 0, back = 0;
+        for (let i = 0; i < n; i++) {
+          const hurt = U.alive(u).filter((m) => m.wounds < m.prof.W), dead = u.models.filter((m) => m.destroyed);
+          if (hurt.length) {
+            const m = hurt[0];
+            m.wounds++;
+            healed++;
+          } else if (dead.length) {
+            const m = dead[0];
+            const pos = require_effects().returnSlot(game, u, m);
+            if (!pos) break;
+            m.x = pos.x;
+            m.y = pos.y;
+            m.destroyed = false;
+            m.wounds = 1;
+            m.onBattlefield = true;
+            m.pendingRemoval = false;
+            back++;
+          } else break;
+        }
+        await game.notify(`Reanimation Protocols de ${u.name}: ${n} heridas reanimadas (${healed} restauradas, ${back} modelos devueltos con 1 herida).`, p);
+      }
+      function install(game) {
+        game.reanimate = (u, p, o) => reanimate(game, u, p, o);
+        if (game._armyInstalled) return;
+        game._armyInstalled = true;
+        game.players.forEach((pl, p) => {
+          if (allHave(game, p, "ORKS")) {
+            let used = false;
+            game.on("startOfBattle", async () => {
+              for (const u of game.units.filter((x) => x.owner === p && factionAb(x, "Waaagh!"))) u.flags.advReroll = true;
+            });
+            game.on("startOfCommand", async (g, who) => {
+              if (used) return;
+              const mine = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Waaagh!"));
+              if (!mine.length) return;
+              if (!await game.ask("warCry", p, { units: mine }, () => false)) return;
+              used = true;
+              for (const u of mine) addState(game, u, p, "riledUp", "endNextTurn", "Waaagh! \u2013 War Cry");
+              await game.notify("WAAAGH! \u2013 War Cry: tus unidades ORKS con Waaagh! est\xE1n riled up hasta el final del siguiente turno.", p);
+            });
+          }
+          if (allHave(game, p, "DEATH GUARD")) {
+            const st = { plague: null, applied: /* @__PURE__ */ new Map(), extra: [] };
+            const range = () => Math.min(12, game.round <= 1 ? 3 : game.round === 2 ? 6 : 9);
+            const G = require_geom();
+            st.armyBonus = 0;
+            const rangeFor = (s) => Math.min(12, range() + (st.armyBonus || 0) + (s.unit && s.unit.flags && s.unit.flags.contagionBonus || 0));
+            const undoAffl = (u) => {
+              const a = st.applied.get(u);
+              if (a) {
+                a.undo.forEach((f) => f());
+                st.applied.delete(u);
+                u._affl = false;
+              }
+            };
+            const PL = ["Skullsquirm Blight", "Rattlejoint Ague", "Scabrous Soulrot"];
+            const doAffl = (u, base = true, all = false) => {
+              const undo = [], ms = u.models.filter((m) => m.wounds > 0 || true);
+              const set = (m, k, v) => {
+                const old = m.prof[k];
+                m.prof[k] = v;
+                undo.push(() => {
+                  m.prof[k] = old;
+                });
+              };
+              for (const m of ms) if (base && m.prof.T != null) set(m, "T", m.prof.T - 1);
+              const has = (n) => all || st.plague === n || st.bonus && st.bonus.has(n) || (st.hostSrc || []).some((h) => h.plague === n && U.alive(h.src).length && h.src.location === "battlefield" && U.alive(h.src).some((s) => U.alive(u).some((t) => G.hdist(s, t) <= rangeFor(s) + 1e-9)));
+              if (has("Rattlejoint Ague")) {
+                for (const m of ms) if (m.prof.Sv != null) set(m, "Sv", m.prof.Sv + 1);
+              }
+              if (has("Scabrous Soulrot")) for (const m of ms) {
+                if (m.prof.M != null) set(m, "M", Math.max(0, m.prof.M - 1));
+                if (m.prof.Ld != null) set(m, "Ld", m.prof.Ld + 1);
+                if (m.prof.OC != null && m.prof.OC > 1) set(m, "OC", m.prof.OC - 1);
+              }
+              if (has("Skullsquirm Blight")) {
+                const had = u.flags.attackersGiveCover;
+                u.flags.attackersGiveCover = true;
+                undo.push(() => {
+                  if (!had) delete u.flags.attackersGiveCover;
+                });
+                const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "to hit", n: -1 }], target: u, player: p, stratagem: "Skullsquirm Blight", undo: [], duration: "battle", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                undo.push(() => {
+                  eff.ended = true;
+                });
+              }
+              st.applied.set(u, { undo, base, all });
+              u._affl = base;
+            };
+            const refresh = () => {
+              const src = game.units.filter((x) => x.owner === p && x.location === "battlefield").flatMap((x) => U.alive(x).filter((m) => U.unitKeywords(x).has("DEATH GUARD") || x.flags.nurglesGift));
+              for (const u of game.units) {
+                if (u.owner === p) continue;
+                const onf = u.location === "battlefield" && U.alive(u).length > 0, all = onf && !!u.flags.allPlagues;
+                const wantBase = onf && (!!u.flags.afflictedForced || U.alive(u).some((t) => src.some((s) => G.hdist(s, t) <= rangeFor(s) + 1e-9)) || st.extra.some((x) => x.pred ? x.pred(u) : x.unit && x.unit.location === "battlefield" && U.alive(x.unit).some((s) => U.alive(u).some((t) => G.hdist(s, t) <= x.range + 1e-9))));
+                const want = wantBase || all, cur = st.applied.get(u);
+                if (cur && (cur.base !== wantBase || cur.all !== all)) undoAffl(u);
+                const has = st.applied.has(u);
+                if (want && !has) doAffl(u, wantBase, all);
+                else if (!want && has) undoAffl(u);
+              }
+            };
+            st.bonus = /* @__PURE__ */ new Set();
+            st.rebuild = () => {
+              for (const u of [...st.applied.keys()]) undoAffl(u);
+              refresh();
+            };
+            st.refresh = refresh;
+            st.range = range;
+            game.players[p].nurgle = st;
+            game.on("startOfBattle", async () => {
+              st.plague = await game.ask("selectPlague", p, { options: ["Skullsquirm Blight", "Rattlejoint Ague", "Scabrous Soulrot"] }, () => "Skullsquirm Blight");
+              await game.notify("Nurgle\u2019s Gift: Plaga elegida " + st.plague + ". Las unidades enemigas Afflicted tienen -1 a la Resistencia y sufren su efecto.", p);
+              refresh();
+            });
+            for (const ev of ["startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "unitMoved", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed", "unitDestroyed", "attacksResolved"]) game.on(ev, async () => {
+              if (st.plague) refresh();
+            });
+          }
+          if (allHave(game, p, "NECRONS")) {
+            game.on("endOfCommand", async (g, who) => {
+              if (who !== p) return;
+              for (const u of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && factionAb(x, "Reanimation Protocols"))) await reanimate(game, u, p);
+            });
+          }
+          if (allHave(game, p, "TAU EMPIRE")) {
+            game.on("startOfShooting", async (g, who) => {
+              if (who !== p) return;
+              const T = require_terrain(), env = game.env();
+              const cands = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !u.battleShocked && !U.unitKeywords(u).has("FORTIFICATION") && factionAb(u, "For the Greater Good"));
+              if (!cands.length) return;
+              const obs = await game.ask("selectObservers", p, { options: cands }, () => []) || [];
+              if (!obs.length) return;
+              obs.forEach((o) => {
+                o.flags.observer = true;
+              });
+              const spotted = [];
+              for (const o of obs) {
+                const vis = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !e._spotted && U.alive(e).some((t2) => U.alive(o).some((m) => T.visible(m, t2, env))));
+                if (!vis.length) continue;
+                const t = await game.ask("selectSpotted", p, { observer: o, options: vis }, () => vis[0]);
+                if (!t) continue;
+                t._spotted = { by: o, markerlight: U.unitKeywords(o).has("MARKERLIGHT") };
+                spotted.push(t);
+                await game.notify(`${o.name} (Observer) marca a ${t.name} como Spotted hasta el final de la fase.`, p);
+              }
+              if (!spotted.length) return;
+              for (const u of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && factionAb(x, "For the Greater Good") && !obs.includes(x))) {
+                u.flags.guided = true;
+                const eff = { ops: [{ k: "atk.mod", scope: "all", stat: "bs", n: 1, cond: { spotted: true } }], target: u, player: p, stratagem: "For the Greater Good (Guided)", undo: [() => {
+                  delete u.flags.guided;
+                }], duration: "phase", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+              }
+            });
+            game.on("endOfShooting", async () => {
+              for (const u of game.units) {
+                delete u._spotted;
+                if (u.flags.guided) delete u.flags.guided;
+                if (u.flags.observer) delete u.flags.observer;
+              }
+            });
+          }
+          if (allHave(game, p, "LEAGUES OF VOTANN")) {
+            game.players[p].res = game.players[p].res || {};
+            game.players[p].res.YP = game.players[p].res.YP || 0;
+            const st = { get yp() {
+              return game.players[p].res.YP;
+            }, set yp(v) {
+              game.players[p].res.YP = v;
+            }, mode: null, effs: [] };
+            game.players[p].votann = st;
+            const T = require_terrain();
+            const setMode = async (mode) => {
+              for (const e of st.effs) {
+                e.undo.slice().reverse().forEach((f) => f());
+                e.ended = true;
+              }
+              st.effs = [];
+              st.mode = mode;
+              for (const u of game.units.filter((x) => x.owner === p && U.alive(x).length && U.unitKeywords(x).has("LEAGUES OF VOTANN"))) {
+                const ops = mode === "Hostile Acquisition" ? [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { obj: true } }, { k: "unit.rrCharge" }, { k: "unit.advReroll" }] : [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, self: { objCtl: true } }].concat(U.unitKeywords(u).has("VEHICLE") ? [] : [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }]);
+                const eff = { ops, target: u, player: p, stratagem: mode, undo: [], duration: "nextCommand", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+                st.effs.push(eff);
+              }
+              await game.notify(`Prioritised Efficiency: tus unidades LEAGUES OF VOTANN tienen ${mode} (YP: ${st.yp}).`, p);
+            };
+            st.setMode = setMode;
+            game.on("startOfBattle", async () => {
+              await setMode("Hostile Acquisition");
+            });
+            game.on("endOfCommand", async (g, who) => {
+              if (game.updateObjectives) game.updateObjectives();
+              const obs = game.scenario.objectives || [], inZone = (o) => game.unitWithin([{ x: o.x, y: o.y, r: 0 }], game.areaPred("zone", p)), mine = obs.filter((o) => o.controller === p), theirs = obs.filter((o) => o.controller !== p && o.controller != null), out = mine.filter((o) => !inZone(o));
+              let g1 = 0;
+              if (mine.some(inZone)) {
+                g1++;
+                if (game.round >= 2) {
+                  if (out.length >= 1) g1++;
+                  if (out.length >= 2) g1++;
+                  if (mine.length > theirs.length) g1++;
+                }
+              } else if (game.round >= 2) {
+                if (out.length >= 1) g1++;
+                if (out.length >= 2) g1++;
+                if (mine.length > theirs.length) g1++;
+              }
+              if (g1) {
+                st.yp += g1;
+                await game.notify(`Yield Points: ganas ${g1} YP (total ${st.yp}).`, p);
+              }
+              if (who === p) {
+                if (game.players[p].mercenaryHook) await game.players[p].mercenaryHook();
+                else await setMode(st.yp >= 7 ? "Fortify Takeover" : "Hostile Acquisition");
+              }
+            });
+          }
+          if (allHave(game, p, "DRUKHARI")) {
+            const gain = async (why) => {
+              const pl2 = game.players[p];
+              pl2.res = pl2.res || {};
+              pl2.res.PAIN = (pl2.res.PAIN || 0) + 1;
+              await game.notify(`Power from Pain: ganas 1 Pain token (${why}); reserva: ${pl2.res.PAIN}.`, p);
+            };
+            game.on("startOfCommand", async (g, who) => {
+              if (who === p) await gain("inicio de tu fase de Mando");
+            });
+            game.on("unitDestroyed", async (g, dead) => {
+              if (dead.owner !== p) await gain("unidad enemiga destruida");
+            });
+            game.on("battleShockFailed", async (g, u) => {
+              if (u.owner !== p) await gain("unidad enemiga falla un test de Battle-shock");
+            });
+            const hasAb = (u, n) => (u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules && s.rules.abilities || []).some((a) => a.name.toLowerCase() === n));
+            game.on("unitDestroyed", async (g, dead) => {
+              const k = g.curAttacker;
+              if (dead.owner === p || !k || k.owner !== p || !hasAb(k, "torture device")) return;
+              await gain(`Torture Device de ${k.name}`);
+            });
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              if (!game.units.some((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && hasAb(u, "pain adept"))) return;
+              const d = game.dice.d6();
+              await game.notify(`Pain Adept: tirada de D6 = ${d}${d >= 4 ? "." : " (no ganas Pain token)."}`, p);
+              if (d >= 4) await gain("Pain Adept");
+            });
+          }
+          if (allHave(game, p, "DRUKHARI") && /kabalite cartel/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | "))) {
+            const CONTRACTS = {
+              "Trophy Hunters": { ok: (u) => U.unitKeywords(u).has("CHARACTER"), abil: "PRECISION", cond: (u) => ({ unitIs: u }), done: (u) => !U.alive(u).length },
+              "Sow Fear and Terror": { ok: (u) => {
+                const k = U.unitKeywords(u);
+                return (k.has("INFANTRY") || k.has("MOUNTED")) && !u.models.every((m) => (m.keywords || []).includes("CHARACTER"));
+              }, abil: "SUSTAINED HITS 1", cond: () => ({ kw: ["INFANTRY", "MOUNTED"] }), done: (u) => !U.alive(u).some((m) => !(m.keywords || []).includes("CHARACTER")) },
+              "Show of Strength": { ok: (u) => {
+                const k = U.unitKeywords(u);
+                return k.has("MONSTER") || k.has("VEHICLE");
+              }, abil: "LETHAL HITS", cond: () => ({ kw: ["MONSTER", "VEHICLE"] }), done: (u) => !U.alive(u).length }
+            };
+            const st = { name: null, unit: null, effs: [] };
+            game.players[p].contract = st;
+            const clear = () => {
+              for (const e of st.effs) {
+                e.undo.slice().reverse().forEach((f) => f());
+                e.ended = true;
+              }
+              st.effs = [];
+              if (st.unit) delete st.unit._contract;
+            };
+            game.on("startOfRound", async () => {
+              if (game.round !== 1 || st.name) return;
+              const name = await game.ask("selectContract", p, { options: Object.keys(CONTRACTS) }, () => "Trophy Hunters");
+              const C = CONTRACTS[name];
+              if (!C) return;
+              const opts = game.units.filter((u) => u.owner !== p && U.alive(u).length && C.ok(u));
+              if (!opts.length) return;
+              const unit = await game.ask("selectContractUnit", p, { contract: name, options: opts }, () => opts[0]);
+              if (!unit) return;
+              st.name = name;
+              st.unit = unit;
+              unit._contract = true;
+              for (const u of game.units.filter((x) => x.owner === p && U.alive(x).length && (U.unitKeywords(x).has("KABAL") || U.unitKeywords(x).has("BLADES FOR HIRE")))) {
+                const eff = { ops: [{ k: "atk.abil", scope: "all", abil: C.abil, cond: C.cond(unit) }], target: u, player: p, stratagem: "Murderous Agenda: " + name, undo: [], duration: "battle", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                st.effs.push(eff);
+              }
+              await game.notify(`Murderous Agenda: Contrato \xAB${name}\xBB, unidad Contract: ${unit.name}.`, p);
+            });
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p || !st.unit) return;
+              if (!CONTRACTS[st.name].done(st.unit)) return;
+              const pl2 = game.players[p];
+              pl2.res = pl2.res || {};
+              pl2.res.PAIN = (pl2.res.PAIN || 0) + 3;
+              const n = st.unit.name;
+              clear();
+              st.unit = null;
+              st.name = "done";
+              await game.notify(`Murderous Agenda: Contrato completado (${n}); ganas 3 Pain tokens (reserva: ${pl2.res.PAIN}).`, p);
+            });
+          }
+          if (allHave(game, p, "ADEPTA SORORITAS")) {
+            const pl0 = game.players[p];
+            pl0.miracle = [];
+            const gainM = async (why, dead) => {
+              let v = why === "inicio de turno" && game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && f.flags.solemnProcession) ? 6 : game.dice.d6();
+              if (dead) {
+                const G3 = require_geom();
+                const lit = game.units.find((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && (f.sheet && f.sheet.rules && f.sheet.rules.abilities || []).some((x) => /^litany of deeds$/i.test(x.name)) && (dead.models || []).some((dm) => dm.x != null && U.alive(f).some((fm) => G3.hdist(fm, dm) <= 12 + 1e-9)));
+                if (lit && await game.ask("useUnitAbility", p, { unit: lit, ability: "Litany Of Deeds", text: `Dado de milagro = ${v}: \xBFrepetir la tirada antes de a\xF1adirlo a la reserva?` }, () => v < 4)) {
+                  const v0 = v;
+                  v = game.dice.d6();
+                  await game.notify(`Litany Of Deeds: repites el dado de milagro (${v0} \u2192 ${v}).`, p);
+                }
+              }
+              pl0.miracle.push(v);
+              await game.notify(`Acts of Faith: ganas 1 dado de milagro (${why}) con valor ${v}. Reserva: ${pl0.miracle.join(", ")}.`, p);
+            };
+            pl0.gainMiracle = gainM;
+            game.on("startOfTurn", async () => {
+              await gainM("inicio de turno");
+            });
+            game.on("unitDestroyed", async (g, dead) => {
+              if (dead.owner === p && U.unitKeywords(dead).has("ADEPTA SORORITAS")) await gainM("unidad ADEPTA SORORITAS destruida", dead);
+            });
+            const prev = game.actOfFaith;
+            game.actOfFaith = async (kind, player, payload) => {
+              const own = prev ? await prev(kind, player, payload) : null;
+              if (own) return own;
+              if (player !== p || !pl0.miracle.length || !["hit", "wound", "save", "damage", "advance", "charge", "battleshock"].includes(kind)) return null;
+              const u = payload.unit;
+              if (!u || u.owner !== p || !factionAb(u, "Acts of Faith")) return null;
+              const pf = game.pf(u);
+              if (pf.aof) {
+                const near = !pf.aofExtra && U.unitKeywords(u).has("ADEPTA SORORITAS") && ((game.players[p].detachments || [game.players[p].detachment || ""]).some((dn) => /army of faith/i.test(dn)) || game.units.some((f) => f.owner === p && f.flags && f.flags.consecratedGround && f.location === "battlefield" && U.alive(f).length && game.unitDist(u, f) <= 1 + 1e-9) || game.units.some((f) => f.owner === p && f.flags && f.flags.ebonChaliceFn && U.alive(f).length && f.flags.ebonChaliceFn(u)));
+                if (!near) return null;
+                pf.aofExtra = true;
+              }
+              const pick = await game.ask("actOfFaith", p, { kind, unit: u, pool: pl0.miracle.slice(), options: pl0.miracle.map((v2, i) => i), groupSize: payload.rolls.length }, () => null);
+              if (pick === null || pick === void 0 || !pl0.miracle[pick]) return null;
+              let v = pl0.miracle.splice(pick, 1)[0];
+              const out = payload.rolls.slice();
+              if (u.flags.stirringRhetoric && v !== 6) {
+                await game.notify(`Stirring Rhetoric: el valor del dado de milagro (${v}) se cambia primero a 6.`, p);
+                v = 6;
+              }
+              out[0] = v;
+              pf.aof = true;
+              await game.notify(`${u.name} realiza un Acto de Fe (${kind}): un dado se sustituye por el dado de milagro ${v}.`, p);
+              await game.trigger("actOfFaithPerformed", u, kind, p);
+              return out;
+            };
+          }
+          if (allHave(game, p, "LEAGUES OF VOTANN") && /persecution prospect/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | "))) {
+            const marks = [];
+            const release = () => {
+              for (const t of game.units) {
+                if (t._assailed && t._assailed.owner === p) delete t._assailed;
+              }
+              for (const e of marks.splice(0)) {
+                e.undo.slice().reverse().forEach((f) => f());
+                e.ended = true;
+              }
+            };
+            game.on("startOfShooting", async (g, who) => {
+              if (who === p) release();
+            });
+            game.on("unitSelectedToShoot", async (g, u, who) => {
+              if (who !== p || u.owner !== p || !U.unitKeywords(u).has("LEAGUES OF VOTANN")) return;
+              const opts = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !U.unitKeywords(e).has("MONSTER") && !U.unitKeywords(e).has("VEHICLE"));
+              if (!opts.length) return;
+              if (!await game.ask("guerrillaAdepts", p, { unit: u }, () => false)) return;
+              const t = await game.ask("selectGuerrillaTarget", p, { unit: u, options: opts }, () => opts[0]);
+              if (!t) return;
+              u.flags.shootOnly = t;
+              u.flags.guerrilla = true;
+              await game.notify(`${u.name} usa Guerrilla Adepts: hasta el final de la fase solo atacar\xE1 a ${t.name}.`, p);
+            });
+            game.on("afterShooting", async (g, u) => {
+              if (!u.flags.guerrilla) return;
+              const t = u.flags.shootOnly;
+              delete u.flags.shootOnly;
+              delete u.flags.guerrilla;
+              if (!t || !(u.flags.hitUnits && u.flags.hitUnits.has(t))) return;
+              const already = !!t._assailed;
+              t._assailed = { owner: p };
+              if (already) {
+                const eff = { ops: [{ k: "unit.stat", stat: "M", n: -2 }, { k: "unit.chargeMod", n: -2 }], target: t, player: p, stratagem: "Guerrilla Adepts (pinned)", undo: [], duration: "battle", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+                marks.push(eff);
+              }
+              await game.notify(`${t.name} queda assailed${already ? ' y pinned (-2" Movimiento, -2 a las cargas)' : ""} hasta el inicio de tu siguiente fase de Disparo.`, p);
+            });
+          }
+          if (allHave(game, p, "DRUKHARI")) {
+            const painAbs = (u) => {
+              const srcs = u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet];
+              const out = [];
+              for (const s of srcs) for (const a of s && s.rules && s.rules.abilities || []) if (/spend \d+ Pain tokens? to Empower/i.test(a.text)) out.push(a);
+              return out;
+            };
+            const timing = (a) => {
+              const t = a.text, k = /* @__PURE__ */ new Set();
+              if (/to shoot or fight|to shoot\b/i.test(t)) k.add("shoot");
+              if (/to shoot or fight|to fight\b/i.test(t) && !/^At the start of the Fight/i.test(t)) k.add("fight");
+              if (/start of your Charge phase/i.test(t)) k.add("startCharge");
+              if (/^In your Command phase, you can spend/i.test(t)) k.add("command");
+              if (/^At the start of the Fight phase, you can spend/i.test(t)) k.add("startFight");
+              if (/to Advance/i.test(t) && /Movement phase/i.test(t)) k.add("advance");
+              if (/before you make a Charge roll/i.test(t)) k.add("chargeRoll");
+              return k;
+            };
+            const norm = (s) => "Until the end of the phase, " + s.replace(/\[ /g, "[").replace(/\b(?:that|this) (?:unit|model)\b/gi, "your unit").replace(/\bthe unit\b/gi, "your unit");
+            const clause = (a) => {
+              const m = /While (?:(?:that|this) (?:unit|model) is )?Empowered,\s*(.+)$/is.exec(a.text);
+              return m ? m[1] : null;
+            };
+            const BESP = {
+              "Matchless Swiftness": async (u) => {
+                const had = [u.flags.noAdvRoll, u.flags.advBonus];
+                u.flags.noAdvRoll = true;
+                u.flags.advBonus = (u.flags.advBonus || 0) + 8;
+                return () => {
+                  u.flags.noAdvRoll = had[0];
+                  u.flags.advBonus = had[1];
+                };
+              },
+              "Archon Of The Poisoned Tongue": async (u) => {
+                const c = await game.ask("empowerChoice", p, { unit: u, options: ["SUSTAINED HITS 1", "LETHAL HITS"] }, () => "LETHAL HITS");
+                const abil = c === "SUSTAINED HITS 1" ? "SUSTAINED HITS 1" : "LETHAL HITS";
+                return { ops: [{ k: "atk.abil", scope: "all", abil }] };
+              }
+            };
+            BESP["Experimental Enhancements"] = async (u) => {
+              const c = await game.ask("empowerChoice", p, { unit: u, options: ["Attacks 3", "Attacks 4 + HAZARDOUS"] }, () => "Attacks 4 + HAZARDOUS");
+              const ops = c === "Attacks 3" ? [{ k: "wep.setA", scope: "melee", nonChar: true, n: 3 }] : [{ k: "wep.setA", scope: "melee", nonChar: true, n: 4 }, { k: "atk.abil", scope: "melee", abil: "HAZARDOUS", nonChar: true }];
+              return { ops };
+            };
+            BESP["Pain Parasite"] = async (u) => {
+              u.flags.painParasite = true;
+              u.flags._ppKills = 0;
+              return () => {
+                delete u.flags.painParasite;
+              };
+            };
+            game.on("modelDestroyed", async (g, m) => {
+              const k = g.curAttacker;
+              if (k && k.owner === p && k.flags.painParasite && m.unit && m.unit.owner !== p) k.flags._ppKills = (k.flags._ppKills || 0) + 1;
+            });
+            const parasite = async (u) => {
+              if (!u.flags.painParasite || u.owner !== p || !(u.flags._ppKills > 0)) {
+                if (u) u.flags._ppKills = 0;
+                return;
+              }
+              u.flags._ppKills = 0;
+              const alive = U.alive(u), allFull = alive.every((m) => m.wounds >= m.prof.W), below = alive.length < u.startingStrength;
+              if (allFull && below) {
+                const dead = u.models.find((m) => m.destroyed);
+                const pos = dead && E2.returnSlot(game, u, dead);
+                if (pos) {
+                  dead.x = pos.x;
+                  dead.y = pos.y;
+                  dead.destroyed = false;
+                  dead.wounds = Math.min(3, dead.prof.W);
+                  dead.onBattlefield = true;
+                  dead.pendingRemoval = false;
+                  await game.notify(`Pain Parasite: vuelve 1 modelo a ${u.name} con ${dead.wounds} heridas.`, p);
+                }
+              } else {
+                const hurt = alive.filter((m) => m.wounds < m.prof.W).sort((a, b) => b.prof.W - b.wounds - (a.prof.W - a.wounds))[0];
+                if (hurt) {
+                  const n = Math.min(3, hurt.prof.W - hurt.wounds);
+                  hurt.wounds += n;
+                  await game.notify(`Pain Parasite: un modelo de ${u.name} recupera ${n} heridas.`, p);
+                }
+              }
+            };
+            game.on("afterShooting", async (g, u) => {
+              await parasite(u);
+            });
+            game.on("afterFight", async (g, u) => {
+              await parasite(u);
+            });
+            const torturer = async (u) => {
+              if (u.owner !== p || !(u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^torturer.s craft$/i.test(a.name)))) return;
+              const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== p && U.alive(t2).length && !U.unitKeywords(t2).has("VEHICLE"));
+              if (!hit.length) return;
+              const t = hit.length === 1 ? hit[0] : await game.ask("selectPainTarget", p, { options: hit, ability: "Torturer\u2019s Craft" }, () => hit[0]);
+              const tg = hit.includes(t) ? t : hit[0];
+              const eff = { ops: [{ k: "sel.battleshock", mod: 0 }], target: u, selected: tg, ctx: { enemy: tg }, player: p, stratagem: "Torturer\u2019s Craft", undo: [], duration: "phase", turn: game.turn };
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              await game.notify(`Torturer\u2019s Craft: ${tg.name} debe hacer un test de Battle-shock.`, p);
+              await E2.applyAsync(game, eff);
+            };
+            game.on("afterShooting", async (g, u) => {
+              if (u.flags.hitUnits) await torturer(u);
+            });
+            game.on("afterFight", async (g, u) => {
+              if (u.flags.hitUnits) await torturer(u);
+            });
+            game._painEngine = async (u) => {
+              for (const c of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (x.sheet && x.sheet.rules.abilities || []).some((a) => /^pain engine/i.test(a.name)) && game.unitDist(x, u) <= 9 + 1e-9)) {
+                const noVortex = U.alive(c).some((m) => !/spirit vortex/i.test(String(m.equipped || (m.weapons || []).map((w) => w.name).join(","))));
+                const d = game.dice.d6(), t = d + (noVortex ? 1 : 0);
+                await game.notify(`Pain Engine de ${c.name}: D6 = ${d}${noVortex ? " +1" : ""} = ${t}${t >= 5 ? " \u2192 ganas 1 Pain token." : "."}`, p);
+                if (t >= 5) {
+                  const pl2 = game.players[p];
+                  pl2.res = pl2.res || {};
+                  pl2.res.PAIN = (pl2.res.PAIN || 0) + 1;
+                  await game.notify(`Pain Engine: ganas 1 Pain token (reserva: ${pl2.res.PAIN}).`, p);
+                }
+              }
+            };
+            BESP["Mindless Killing Machines"] = async () => ({ ops: [{ k: "fightOnDeath", roll: 2 }] });
+            game.on("beforeIngress", async (g, u, who, opts) => {
+              if (who !== p || u.owner !== p || game.phase !== "movement") return;
+              if (!(u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^swooping descent$/i.test(a.name)))) return;
+              if (!U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) && !(u.sheet && (u.sheet.rules.core || []).some((c) => /^deep strike/i.test(c)))) return;
+              const pl2 = game.players[p];
+              pl2.res = pl2.res || {};
+              if ((pl2.res.PAIN || 0) < 1) return;
+              if (!await game.ask("empower", p, { unit: u, abilities: ["Swooping Descent"], cost: 1, pool: pl2.res.PAIN }, () => false)) return;
+              pl2.res.PAIN -= 1;
+              u.flags.empoweredKey = game.turn + ":" + game.phase;
+              if (game._painEngine) await game._painEngine(u);
+              opts.awayDist = 6;
+              opts.noChargeIfWithin = 9;
+              await game.notify(`Swooping Descent: ${u.name} puede aparecer a m\xE1s de 6" de todos los enemigos (1 Pain token; quedan ${pl2.res.PAIN}).`, p);
+            });
+            BESP["Splinter Racks"] = async () => ({ ops: [{ k: "atk.rr", what: "hit", v: "all", scope: "ranged", cond: { wAbil: "ANTI", embarkedSelf: true } }] });
+            BESP["Rapid Deployment"] = async (u) => {
+              const l = u.flags.disembarkAs ||= [];
+              const e = { mode: "shock", kw: null, after: "advance", forced: true };
+              l.push(e);
+              return () => {
+                const k = l.indexOf(e);
+                if (k >= 0) l.splice(k, 1);
+              };
+            };
+            BESP["Fleshcraft"] = async (u) => {
+              const n = game.dice.expr("D3") + 1;
+              const body = (u.components ? u.components.filter((c) => c.role === "bodyguard").flatMap((c) => c.models) : u.models).filter((m) => m.destroyed);
+              let back = 0;
+              for (const m of body) {
+                if (back >= n) break;
+                const pos = E2.returnSlot(game, u, m);
+                if (!pos) break;
+                m.x = pos.x;
+                m.y = pos.y;
+                m.destroyed = false;
+                m.wounds = m.prof.W;
+                m.onBattlefield = true;
+                m.pendingRemoval = false;
+                back++;
+              }
+              await game.notify(`Fleshcraft de ${u.name}: devuelves ${back} modelos de Bodyguard (hasta D3+1 = ${n}).`, p);
+              return () => {
+              };
+            };
+            for (const [nm, ex] of [["Agonising Suppression", null], ["Nowhere To Run", ["MONSTER", "VEHICLE"]], ["Nowhere To Hide", null]]) BESP[nm] = async (u, a) => {
+              u.flags.postPain = { name: nm, text: a.text, ex };
+              return () => {
+                delete u.flags.postPain;
+              };
+            };
+            game.on("afterShooting", async (g, u) => {
+              const pp = u.flags.postPain;
+              if (!pp || u.owner !== p) return;
+              delete u.flags.postPain;
+              const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== p && U.alive(t2).length && !(pp.ex && pp.ex.some((k) => U.unitKeywords(t2).has(k))));
+              if (!hit.length) return;
+              const m = /those attacks[.;]\s*(.+)$/is.exec(pp.text);
+              if (!m) return;
+              const txt = m[1].charAt(0).toUpperCase() + m[1].slice(1);
+              const t = hit.length === 1 ? hit[0] : await game.ask("selectPainTarget", p, { options: hit, ability: pp.name }, () => hit[0]);
+              const tg = hit.includes(t) ? t : hit[0];
+              const pr = E2.parseEffect(txt);
+              if (!pr.ops.length || pr.unparsed.length) return;
+              const eff = { ops: pr.ops.map((o) => ({ ...o })), target: u, selected: tg, ctx: { enemy: tg }, player: p, stratagem: "Pain \u2013 " + pp.name, undo: [], duration: pr.duration, turn: game.turn };
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              await E2.applyAsync(game, eff);
+              await game.notify(`${pp.name}: ${tg.name} queda afectada (${txt.split(".")[0]}).`, p);
+            });
+            const effOf = (a) => {
+              if (BESP[a.name]) return [{ k: "besp", name: a.name }];
+              const c = clause(a);
+              if (!c) return null;
+              const r = E2.parseEffect(norm(c.replace(/\s+(?:nn|Mi)\b.*$/s, "")));
+              return r.ops.length && !r.unparsed.length ? r.ops : null;
+            };
+            const pk = () => game.turn + ":" + game.phase;
+            const empowerAt = async (u, kind) => {
+              if (u.owner !== p || u.location !== "battlefield") return;
+              const abs = painAbs(u).filter((a) => timing(a).has(kind) && effOf(a));
+              if (!abs.length) return;
+              const pl2 = game.players[p];
+              pl2.res = pl2.res || {};
+              const already = u.flags.empoweredKey === pk();
+              if (!already) {
+                const cost = Math.min(...abs.map((a) => +/spend (\d+)/i.exec(a.text)[1]));
+                if ((pl2.res.PAIN || 0) < cost) return;
+                if (!await game.ask("empower", p, { unit: u, abilities: abs.map((a) => a.name), cost, pool: pl2.res.PAIN }, () => false)) return;
+                pl2.res.PAIN -= cost;
+                u.flags.empoweredKey = pk();
+                if (game._painEngine) await game._painEngine(u);
+                await game.notify(`${u.name} queda Empowered (${abs.map((a) => a.name).join(", ")}); gastas ${cost} Pain token (quedan ${pl2.res.PAIN}).`, p);
+              }
+              for (const a of abs) {
+                const key = pk() + ":" + a.name;
+                u.flags.empAppl = u.flags.empAppl || {};
+                if (u.flags.empAppl[key]) continue;
+                u.flags.empAppl[key] = true;
+                const eff = { ops: effOf(a).map((o) => ({ ...o })), target: u, player: p, stratagem: "Pain \u2013 " + a.name, undo: [], duration: "phase", turn: game.turn };
+                if (BESP[a.name]) {
+                  const r0 = await BESP[a.name](u, a);
+                  if (typeof r0 === "function") {
+                    eff.ops = [];
+                    eff.undo.push(r0);
+                  } else eff.ops = r0.ops;
+                }
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+              }
+            };
+            game.on("unitSelectedToShoot", async (g, u, who) => {
+              if (who === p) await empowerAt(u, "shoot");
+            });
+            game.on("unitSelectedToFight", async (g, u, who) => {
+              if (who === p) await empowerAt(u, "fight");
+            });
+            game.on("unitAdvancing", async (g, u, who) => {
+              if (who === p) await empowerAt(u, "advance");
+            });
+            game.on("beforeChargeRoll", async (g, u, who) => {
+              if (who === p) await empowerAt(u, "chargeRoll");
+            });
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "command");
+            });
+            game.on("endOfFight", async (g, who) => {
+              if (who === p) return;
+              const pl2 = game.players[p];
+              pl2.res = pl2.res || {};
+              for (const u of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && !x.embarkedIn && (x.components ? x.components.map((c) => c.unit.sheet) : [x.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^fade away$/i.test(a.name))))) {
+                if (game.engagedWith(u).length || (pl2.res.PAIN || 0) < 1) continue;
+                if (!await game.ask("empower", p, { unit: u, abilities: ["Fade Away"], cost: 1, pool: pl2.res.PAIN }, () => false)) continue;
+                pl2.res.PAIN -= 1;
+                if (game._painEngine) await game._painEngine(u);
+                u.location = "reserves";
+                U.alive(u).forEach((m) => {
+                  m.onBattlefield = false;
+                });
+                await game.notify(`Fade Away: ${u.name} desaparece del campo y pasa a Strategic Reserves (1 Pain token; quedan ${pl2.res.PAIN}).`, p);
+              }
+            });
+            game.on("startOfFight", async () => {
+              for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "startFight");
+            });
+            game.on("startOfCharge", async (g, who) => {
+              if (who !== p) return;
+              for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "startCharge");
+            });
+          }
+          if (allHave(game, p, "GENESTEALER CULTS")) {
+            const G = require_geom(), R = require_roster();
+            const COST = { "ABERRANTS": { 5: 4, 10: 8 }, "ACOLYTE HYBRIDS WITH AUTOPISTOLS": { 5: 2, 10: 4 }, "ACOLYTE HYBRIDS WITH HAND FLAMERS": { 5: 2, 10: 4 }, "HYBRID METAMORPHS": { 5: 2, 10: 4 }, "ATALAN JACKALS": { 5: 2, 10: 6 }, "NEOPHYTE HYBRIDS": { 10: 3, 20: 6 }, "PURESTRAIN GENESTEALERS": { 5: 2, 10: 6 } };
+            const pl2 = game.players[p];
+            pl2.res = pl2.res || {};
+            pl2.ambushMarkers = [];
+            game.on("startOfBattle", async () => {
+              const lim = game.pointsLimit && game.pointsLimit[p] || 2e3;
+              pl2.res.RESURGENCE = lim <= 1e3 ? 6 : lim <= 2e3 ? 10 : 14;
+            });
+            const farFromEnemies = (x, y) => game.units.every((e) => e.owner === p || e.location !== "battlefield" || U.alive(e).every((m) => G.hdist(m, { x, y, r: 0 }) > 8 + 1e-9));
+            game.on("unitDestroyed", async (g, dead) => {
+              if (dead.owner !== p || !factionAb(dead, "Cult Ambush") && !(dead.components || []).some((c) => c.role === "bodyguard" && factionAb(c.unit, "Cult Ambush"))) return;
+              const body = (dead.components || []).find((c) => c.role === "bodyguard"), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
+              const cost = (COST[sheetName] || {})[ss];
+              if (!cost || (pl2.res.RESURGENCE || 0) < cost) return;
+              if (!await game.ask("cultAmbush", p, { unit: dead, cost, points: pl2.res.RESURGENCE }, () => false)) return;
+              pl2.res.RESURGENCE -= cost;
+              const nu = R.makeUnit(R.loadDB(), sheetName, { owner: p, count: ss });
+              nu.location = "reserves";
+              nu.flags.inAmbush = true;
+              nu.models.forEach((m) => {
+                m.onBattlefield = false;
+              });
+              game.units.push(nu);
+              let pt = await game.ask("placeAmbushMarker", p, { radius: 8 }, () => null);
+              if (!pt || !farFromEnemies(pt.x, pt.y)) {
+                pt = null;
+                const B = game.scenario.board || { w: 60, h: 44 };
+                for (let x = 2; x < B.w && !pt; x += 3) for (let y = 2; y < B.h && !pt; y += 3) if (farFromEnemies(x, y)) pt = { x, y };
+              }
+              if (pt) pl2.ambushMarkers.push({ x: pt.x, y: pt.y });
+              await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (${cost} Resurgence points; quedan ${pl2.res.RESURGENCE})${pt ? " y se coloca un marcador" : "; no hay sitio para el marcador"}.`, p);
+            });
+            game.on("unitMoved", async (g, u) => {
+              if (u.owner === p || U.unitKeywords(u).has("AIRCRAFT")) return;
+              const before = pl2.ambushMarkers.length;
+              const hit = pl2.ambushMarkers.filter((k) => U.alive(u).some((m) => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9));
+              const keep = pl2.ambushMarkers.filter((k) => !hit.includes(k));
+              for (const k of hit) {
+                const fd = game.units.find((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.undergroundEgress);
+                if (!fd) continue;
+                const foes = game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive);
+                const c0 = U.alive(fd)[0];
+                const okPt = (x, y) => U.alive(fd).some((m) => G.hdist(m, { x, y, r: 0 }) <= 8 + 1e-9) && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9);
+                let pt = null;
+                for (let rad = 2; rad <= 8 && !pt; rad += 2) for (let q = 0; q < 16 && !pt; q++) {
+                  const ang = q * Math.PI / 8, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
+                  if (okPt(x, y)) pt = { x, y };
+                }
+                if (!pt) continue;
+                if (!await game.ask("useUnitAbility", p, { unit: fd, ability: "Underground Egress", text: 'Mover el marcador de Cult Ambush a 8" o menos de esta fortificaci\xF3n en vez de retirarlo' }, () => true)) continue;
+                const sel = await game.ask("placeAmbushMarker", p, { radius: 8, reason: "Underground Egress" }, () => null);
+                if (sel && okPt(sel.x, sel.y)) pt = sel;
+                k.x = pt.x;
+                k.y = pt.y;
+                keep.push(k);
+                hit.splice(hit.indexOf(k), 1);
+                await game.notify(`Underground Egress: un marcador de Cult Ambush se mueve a (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p);
+              }
+              for (const k of hit.slice()) {
+                const key = "summonCult:" + p;
+                if ((game._abilUsed || /* @__PURE__ */ new Set()).has(key)) break;
+                const srcs = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.summonCult);
+                if (!srcs.length) break;
+                const foes = game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive), Bd = game.scenario && game.scenario.board || { w: 60, h: 44 };
+                const okPt = (x, y) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && srcs.some((sx) => U.alive(sx).some((m) => G.hdist(m, { x, y, r: 0 }) <= 12 + 1e-9)) && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9);
+                const c0 = U.alive(srcs[0])[0];
+                let pt = null;
+                for (let rad = 2; rad <= 12 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
+                  const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
+                  if (okPt(x, y)) pt = { x, y };
+                }
+                if (!pt) break;
+                if (!await game.ask("useUnitAbility", p, { unit: srcs[0], ability: "Summon The Cult", text: 'Una vez por batalla: en vez de retirar el marcador de Cult Ambush, col\xF3calo a 12" o menos de un modelo con esta habilidad y a m\xE1s de 8" horizontales de todos los enemigos' }, () => true)) break;
+                const sel = await game.ask("placeAmbushMarker", p, { radius: 12, reason: "Summon The Cult" }, () => null);
+                if (sel && okPt(sel.x, sel.y)) pt = sel;
+                (game._abilUsed ||= /* @__PURE__ */ new Set()).add(key);
+                k.x = pt.x;
+                k.y = pt.y;
+                keep.push(k);
+                hit.splice(hit.indexOf(k), 1);
+                await game.notify(`Summon The Cult: un marcador de Cult Ambush se coloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p);
+              }
+              pl2.ambushMarkers = keep;
+              if (hit.length || pl2.ambushMarkers.length < before) await game.notify('Un marcador de Cult Ambush es retirado (un modelo enemigo termin\xF3 un movimiento a 8" o menos).', p);
+            });
+            game.on("endOfMovement", async (g, who) => {
+              if (who !== 1 - p) return;
+              for (const k of pl2.ambushMarkers.slice()) {
+                const opts = game.units.filter((u2) => u2.owner === p && u2.location === "reserves" && u2.flags.inAmbush);
+                if (!opts.length) break;
+                const u = await game.ask("selectAmbushUnit", p, { options: opts, marker: k }, () => null);
+                if (!u) continue;
+                const near = (m) => Math.hypot(m.x - k.x, m.y - k.y);
+                const outrider = u.flags.outriderGangs || /outrider gangs/i.test(JSON.stringify((u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).map((x) => x.name)));
+                const BB = game.scenario.board || { w: 60, h: 44 };
+                const ok = await game.ingressMove(u, p, { each: (m) => near(m) + m.r <= 3 + 1e-9 ? outrider && Math.min(m.x, m.y, BB.w - m.x, BB.h - m.y) + m.r > 9 + 1e-9 ? 'Outrider Gangs: todos los modelos deben quedar totalmente a 9" o menos de un borde del campo de batalla' : null : 'Todos los modelos deben quedar totalmente a 3" o menos del marcador', after: () => U.alive(u).some((m) => near(m) <= m.r + 0.63 + 1e-6) ? null : "Al menos un modelo debe estar en contacto de peana con el marcador" });
+                if (ok) {
+                  pl2.ambushMarkers = pl2.ambushMarkers.filter((x) => x !== k);
+                  u.flags.inAmbush = false;
+                  u.hasIngressed = true;
+                }
+              }
+            });
+          }
+          {
+            const pl2 = game.players[p];
+            game.on("startOfRound", async () => {
+              const w = pl2.warlord, wu = pl2.warlordUnit;
+              if (!w || !wu) return;
+              const comp = wu.components && wu.components.find((c) => c.models && c.models.includes(w));
+              const src = comp && comp.unit ? comp.unit : wu;
+              if (!(factionAb(src, "Da Boss") || factionAb(src, "Waaagh!") && (U.unitKeywords(src).has("WARBOSS") || /^GHAZGHKULL/i.test(src.name)))) return;
+              pl2.cp += 1;
+              await game.notify(`Da Boss: tu WARLORD (${wu.name}) tiene esta habilidad; ganas 1 CP.`, p);
+            });
+          }
+          {
+            const pl2 = game.players[p];
+            game.on("startOfBattle", async () => {
+              if (pl2.warlord) return;
+              const cands = game.units.filter((u2) => u2.owner === p && U.alive(u2).some((m) => (m.keywords || []).includes("CHARACTER") || U.unitKeywords(u2).has("CHARACTER")));
+              if (!cands.length) return;
+              const noWl = (u0) => u0.sheet && (u0.sheet.rules.abilities || []).some((a) => /cannot be selected to be your warlord/i.test(String(a.text || "").replace(/[\u2019]/g, "'")));
+              const cands2 = cands.filter((u0) => !noWl(u0));
+              const forced = cands2.filter((u2) => u2.sheet && (u2.sheet.rules.abilities || []).some((a) => /SUPREME COMMANDER/i.test(a.text)));
+              const pool = forced.length ? forced : cands2.length ? cands2 : cands;
+              const c = pool.length === 1 ? pool[0] : await game.ask("selectWarlord", p, { options: pool }, () => pool[0]);
+              const u = pool.includes(c) ? c : pool[0];
+              pl2.warlord = U.alive(u).find((m) => (m.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
+              pl2.warlordUnit = u;
+              await game.notify(`Tu WARLORD es ${u.name}.`, p);
+            });
+          }
+          if (game.units.some((u) => u.owner === p && U.unitKeywords(u).has("ASURYANI")) && game.units.filter((u) => u.owner === p).every((u) => U.unitKeywords(u).has("AELDARI"))) {
+            const G3 = require_geom(), pl2 = game.players[p];
+            pl2.res = pl2.res || {};
+            const pk = () => game.turn + ":" + game.phase;
+            const usedAM = {};
+            const holds = (u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && (factionAb(u, "Battle Focus") || factionAb(u, ":Battle Focus"));
+            game.on("startOfRound", async () => {
+              const lim = game.pointsLimit && game.pointsLimit[p] || 2e3;
+              pl2.res.BF = (lim <= 1e3 ? 2 : lim <= 2e3 ? 4 : 6) + (pl2.bfExtra || 0);
+              await game.notify(`Battle Focus: recibes ${pl2.res.BF} tokens de Battle Focus.`, p);
+            });
+            game.on("endOfRound", async () => {
+              pl2.res.BF = 0;
+            });
+            const fof = (u, name) => name === "Fade Back" && u.flags.fleetOfFoot;
+            const can = (u, name, multi) => {
+              if (!holds(u) || !fof(u, name) && (pl2.res.BF || 0) < 1) return false;
+              if (u.flags.agilePhase === pk()) return false;
+              const k = pk() + name;
+              if (!multi && !fof(u, name) && usedAM[k]) return false;
+              return true;
+            };
+            const doIt = async (u, name, multi, effect) => {
+              if (!can(u, name, multi)) return false;
+              if (!await game.ask("agileManoeuvre", p, { unit: u, name, tokens: pl2.res.BF }, () => false)) return false;
+              if (!fof(u, name)) {
+                pl2.res.BF -= 1;
+                usedAM[pk() + name] = true;
+              }
+              u.flags.agilePhase = pk();
+              if (u.flags.indomitableWill) {
+                const r = game.dice.d6();
+                await game.notify(`Indomitable Strength Of Will: D6 = ${r}${r >= 3 ? " \u2192 ganas 1 token de Battle Focus." : "."}`, p);
+                if (r >= 3) pl2.res.BF += 1;
+              }
+              await effect();
+              await game.notify(`${u.name} realiza la Agile Manoeuvre ${name.toUpperCase()} (quedan ${pl2.res.BF} tokens${fof(u, name) ? "; Fleet Of Foot: sin gastar token" : ""}).`, p);
+              return true;
+            };
+            const pushEff = (u, ops, duration, label) => {
+              const eff = { ops, target: u, player: p, stratagem: "Agile Manoeuvre \u2013 " + label, undo: [], duration, turn: game.turn };
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              E2.applyOps(game, eff);
+            };
+            const flitting = async (u) => doIt(u, "Flitting Shadows", false, async () => {
+              u.flags.noOverwatchTurn = game.turn;
+            });
+            game.on("unitSelectedToMove", async (g, u, type, who) => {
+              if (who !== p || u.owner !== p) return;
+              if (await doIt(u, "Swift as the Wind", true, async () => pushEff(u, [{ k: "unit.stat", stat: "M", n: 2 + (pl2.swiftExtra || 0) }], "phase", "Swift as the Wind"))) return;
+              await flitting(u);
+            });
+            game.on("unitAdvancing", async (g, u, who) => {
+              if (who !== p || u.owner !== p || !U.unitKeywords(u).has("VEHICLE")) return;
+              await doIt(u, "Star Engines", false, async () => pushEff(u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], "turn", "Star Engines"));
+            });
+            game.on("unitSetUp", async (g, u, who) => {
+              if (u.owner === p) await flitting(u);
+            });
+            game.on("beforeChargeRoll", async (g, u, who) => {
+              if (u.owner === p) await flitting(u);
+            });
+            game.on("chargeMoveEnded", async (g, u, who) => {
+              if (u.owner !== p) return;
+              await doIt(u, "Sudden Strike", false, async () => pushEff(u, [{ k: "unit.pileDist", n: 6 }], "turn", "Sudden Strike"));
+            });
+            game.on("startOfMovement", async () => {
+              for (const u of game.units.filter((x) => x.owner === p)) u.flags.erStartPhase = new Set(game.engagedWith(u));
+            });
+            const reactMove = async (name, cand) => {
+              for (const u of cand) {
+                if (U.unitKeywords(u).has("TITANIC")) continue;
+                const did = await doIt(u, name, false, async () => {
+                  const d = game.dice.expr("D6") + 1 + (pl2.agileD6 || 0);
+                  await game.runMove(u, p, "normal", { maxFor: () => d, passMVEnemies: false }, {});
+                });
+                if (did) return;
+              }
+            };
+            game.on("unitMoved", async (g, e, type) => {
+              if (e.owner === p || type !== "fallback") return;
+              await reactMove("Opportunity Seized", game.units.filter((u) => u.owner === p && holds(u) && u.flags.erStartPhase && u.flags.erStartPhase.has(e)));
+            });
+            game.on("afterShooting", async (g, e) => {
+              if (e.owner === p || game.phase !== "shooting") return;
+              await reactMove("Fade Back", game.units.filter((u) => u.owner === p && holds(u) && e.flags.hitUnits && e.flags.hitUnits.has(u)));
+            });
+          }
+          if (game.units.filter((u) => u.owner === p).length && game.units.filter((u) => u.owner === p).every((u) => U.unitKeywords(u).has("AELDARI"))) {
+            const pl2 = game.players[p];
+            pl2.fate = [];
+            const prevF = game.actOfFaith;
+            const pk = () => game.turn + ":" + game.phase;
+            game.on("startOfBattle", async () => {
+              if (!game.units.some((u) => u.owner === p && factionAb(u, "Strands Of Fate"))) return;
+              let n = 6, d = Array.from({ length: n }, () => game.dice.d6());
+              while (n > 1 && await game.ask("fateReroll", p, { dice: d.slice() }, () => false)) {
+                n -= 1;
+                d = Array.from({ length: n }, () => game.dice.d6());
+              }
+              pl2.fate = d;
+              await game.notify(`Strands of Fate: tus dados de Destino son ${d.join(", ")}.`, p);
+            });
+            game.actOfFaith = async (kind, player, payload) => {
+              const own = prevF ? await prevF(kind, player, payload) : null;
+              if (own) return own;
+              if (player !== p || !pl2.fate.length || !["hit", "wound", "save", "advance", "charge", "battleshock", "damage"].includes(kind)) return null;
+              const u = payload.unit;
+              if (!u || u.owner !== p || !factionAb(u, "Strands Of Fate") || pl2.fatePhase === pk()) return null;
+              const pick = await game.ask("useFateDice", p, { kind, unit: u, pool: pl2.fate.slice(), options: pl2.fate.map((v2, i) => i), groupSize: payload.rolls.length }, () => null);
+              if (pick === null || pick === void 0 || pl2.fate[pick] === void 0) return null;
+              const v = pl2.fate.splice(pick, 1)[0], out = payload.rolls.slice();
+              out[0] = v;
+              pl2.fatePhase = pk();
+              await game.notify(`${u.name}: usas un dado de Destino (${kind}): un dado se sustituye por ${v}.`, p);
+              return out;
+            };
+          }
+          if (allHave(game, p, "ADEPTUS CUSTODES")) {
+            const kat = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => /^martial ka.tah$/i.test(String(a).trim()));
+            const mine = () => game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length);
+            const det = () => (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ");
+            const push = (u, ops, label, duration, extra) => {
+              const eff = { ops: ops.map((o) => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration, turn: game.turn, ...extra || {} };
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              E2.applyOps(game, eff);
+              return eff;
+            };
+            const FAV = [[/heralds of the throne|emissaries imperatus/i, "Conservai"], [/talon sortie|solar watch/i, "Calistus"], [/gilded guardians|aquilan shield/i, "Salvus"], [/instruments of the emperor|dread host/i, "Dacatarai"], [/wardens of the dark cells|shadowkeepers/i, "Kaptaris"], [/magna imperator|emperor.s chosen/i, "Rendax"]];
+            const fav = (k) => FAV.some(([re, n]) => n === k && re.test(det()));
+            const use = async (u, opts, reason) => {
+              if (!u.flags.readied || !U.alive(u).length) return null;
+              const c = await game.ask("selectKatah", p, { unit: u, options: opts.concat(["(ninguno)"]), reason }, () => "(ninguno)");
+              if (!opts.includes(c)) return null;
+              u.flags.readied = false;
+              await game.notify(`Martial Ka\u2019tah: ${u.name} usa ${c.toUpperCase()}${fav(c) ? " (Favoured Ka\u2019tah: efecto adicional)" : ""} y deja de estar readied.`, p);
+              return c;
+            };
+            const masterK = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^master of ka.tahs/i.test(String(a.name).trim()));
+            for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
+              for (const u of mine().filter((x) => masterK(x) && !x.flags.readied && x.flags.masterRound !== game.round)) {
+                if (!await game.ask("masterKatahs", p, { unit: u }, () => true)) continue;
+                u.flags.masterRound = game.round;
+                u.flags.readied = true;
+                await game.notify(`Master of Ka\u2019tahs: ${u.name} queda readied (una vez por ronda).`, p);
+              }
+            });
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              for (const u of mine()) if (kat(u)) u.flags.readied = true;
+              for (const u of mine().filter((x) => x.flags.readied)) {
+                const c = await use(u, ["Conservai"], "Martial Ka\u2019tah (fase de Mando)");
+                if (!c) continue;
+                push(u, [{ k: "unit.flag", flag: "actionWhileEngaged" }, { k: "unit.flag", flag: "actionWhileShocked" }, { k: "unit.flag", flag: "shootAfterAction" }].concat(fav("Conservai") ? [{ k: "unit.actionAfterMove" }] : []), "Conservai", "turn");
+              }
+            });
+            game.on("unitSelectedToMove", async (g, u, type, who) => {
+              if (who !== p || u.owner !== p || !u.flags.readied) return;
+              if (!await use(u, ["Calistus"], "Martial Ka\u2019tah (selecci\xF3n para mover)")) return;
+              const prev = u.flags.mtm;
+              u.flags.mtm = { models: true, terrain: true, types: [type] };
+              push(u, fav("Calistus") ? [{ k: "unit.moveBonus", n: 2 }] : [], "Calistus", "phase").undo.push(() => {
+                u.flags.mtm = prev;
+              });
+            });
+            game.on("unitSelectedToShoot", async (g, u, who) => {
+              if (who !== p || u.owner !== p || !u.flags.readied) return;
+              if (!await use(u, ["Salvus"], "Martial Ka\u2019tah (selecci\xF3n para disparar)")) return;
+              push(u, [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }].concat(fav("Salvus") ? [{ k: "wep.R", scope: "ranged", n: 6 }] : []), "Salvus", "phase");
+            });
+            const kapUsed = /* @__PURE__ */ new Set();
+            (game._katah ||= {})[p] = async (u, c) => {
+              if (c === "Dacatarai") {
+                push(u, [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { notKw: ["MONSTER", "VEHICLE"] } }], "Dacatarai", "phase");
+                if (fav("Dacatarai")) u.flags.dacFav = true;
+              } else {
+                push(u, [{ k: "def.mod", scope: "melee", stat: "to hit", n: -1 }], "Kaptaris", "phase");
+                if (fav("Kaptaris")) {
+                  const es = game.engagedWith(u).filter((e) => !kapUsed.has(game.turn + ":" + e.id));
+                  if (es.length) {
+                    const t = await game.ask("selectKatahTarget", p, { options: es, reason: "Kaptaris (Favoured): el rival hace battle-shock con -1" }, () => es[0]);
+                    if (t && es.includes(t)) {
+                      kapUsed.add(game.turn + ":" + t.id);
+                      const r = U.battleShockRoll(t, { twoD6: () => game.dice.twoD6() - 1 });
+                      await game.notify(`Kaptaris: ${t.name} hace una tirada de battle-shock con -1: ${r.roll} \u2192 ${r.success ? "superada" : "fallada"}.`, p);
+                    }
+                  }
+                }
+              }
+            };
+            game.applyKatahStance = async (u, c) => {
+              const f = game._katah && game._katah[u.owner];
+              if (f) await f(u, c);
+              return !!f;
+            };
+            game.on("startOfFight", async () => {
+              for (const u of mine().filter((x) => x.flags.readied)) {
+                const c = await use(u, ["Dacatarai", "Kaptaris"], "Martial Ka\u2019tah (inicio de la fase de Lucha)");
+                if (!c) continue;
+                await game.applyKatahStance(u, c);
+              }
+            });
+            game.on("endOfFight", async () => {
+              for (const u of game.units) if (u.owner === p && u.flags.dacFav) delete u.flags.dacFav;
+            });
+            game.on("unitSelectedToFight", async (g, u, who) => {
+              if (who !== p && u.owner !== p) return;
+              if (u.owner !== p || !u.flags.readied) return;
+              if (!await use(u, ["Rendax"], "Martial Ka\u2019tah (selecci\xF3n para luchar)")) return;
+              push(u, [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS", cond: { kw: ["MONSTER", "VEHICLE"] } }], "Rendax", "phase");
+              if (fav("Rendax")) {
+                const es = game.engagedWith(u).filter((e) => U.unitKeywords(e).has("MONSTER") || U.unitKeywords(e).has("VEHICLE"));
+                if (es.length) {
+                  const t = await game.ask("selectKatahTarget", p, { options: es, reason: "Rendax (Favoured): tirada de heridas mortales" }, () => es[0]);
+                  if (t && es.includes(t)) {
+                    const r = game.dice.d6(), n = r <= 2 ? 1 : r <= 5 ? game.dice.expr("D3") : 3;
+                    await game.notify(`Rendax: D6 = ${r} \u2192 ${t.name} sufre ${n} heridas mortales.`, p);
+                    await require_attack().mortalWoundsA(game.ctx(), t, n);
+                    await game.flushDestroyed();
+                  }
+                }
+              }
+            });
+            const AEG = [{ k: "unit.fnp", x: 5, vs: "mortal" }];
+            game.on("startOfRound", async () => {
+              if (game.round !== 1) return;
+              for (const u of game.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ADEPTUS CUSTODES") && !x.flags.aegis)) {
+                u.flags.aegis = true;
+                push(u, AEG, "Aegis of the Emperor", "battle");
+              }
+            });
+            game.on("startOfRound", async () => {
+              const w = game.players[p].warlord;
+              if (!w || w.destroyed) return;
+              const wu = game.players[p].warlordUnit;
+              if (!wu) return;
+              if (!(U.unitKeywords(wu).has("SHIELD-CAPTAIN") || /shield-captain/i.test(wu.name))) return;
+              game.players[p].cp += 1;
+              await game.notify("Aquila Commander: ganas 1CP (tu WARLORD tiene esta habilidad).", p);
+            });
+            const dau = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).find((a) => /^daughters of the abyss$/i.test(String(a.name).trim()));
+            const G = require_geom();
+            game.on("startOfRound", async () => {
+              if (game.round !== 1) return;
+              for (const u of game.units.filter((x) => x.owner === p && dau(x) && !x.flags.dauApplied)) {
+                u.flags.dauApplied = true;
+                push(u, [{ k: "unit.fnp", x: 3, vs: "psychic" }].concat(/mortal/i.test(dau(u).text || "") ? [{ k: "unit.fnp", x: 3, vs: "mortal" }] : []), "Daughters of the Abyss", "battle");
+              }
+            });
+            const nullRefresh = () => {
+              const src = mine().filter((u) => dau(u)).flatMap((u) => U.alive(u));
+              for (const u of game.units) {
+                if (u.owner !== p || !U.unitKeywords(u).has("ADEPTUS CUSTODES")) continue;
+                for (const m of U.alive(u)) {
+                  const near = u.location === "battlefield" && src.some((s) => s.unit !== u && G.hdist(s, m) <= 6 + 1e-9) || u.location === "battlefield" && dau(u) && src.some((s) => s.unit === u);
+                  if (near) m.mods.fnpPsyNull = 5;
+                  else delete m.mods.fnpPsyNull;
+                }
+              }
+            };
+            for (const ev of ["startOfRound", "startOfTurn", "startOfCommand", "unitMoved", "unitSetUp", "startOfShooting", "startOfFight", "unitSelectedToShoot", "unitSelectedToFight", "modelDestroyed", "unitDestroyed"]) game.on(ev, async () => nullRefresh());
+          }
+          if (game.units.some((u) => u.owner === p && factionAb(u, "Cabal Of Sorcerers")) && game.units.filter((u) => u.owner === p).every((u) => {
+            const k = U.unitKeywords(u);
+            return k.has("THOUSAND SONS") || k.has("SCINTILLATING LEGIONS") || k.has("LEGIONES DAEMONICA");
+          })) {
+            let loneOk = function(m, e) {
+              const lone = U.unitHas(e, "LONE OPERATIVE") && !e.attached;
+              return !(lone && !near(m, e, 12));
+            };
+            const T = require_terrain(), G = require_geom(), A2 = require_attack();
+            const own = (u) => {
+              const k = U.unitKeywords(u);
+              return k.has("THOUSAND SONS") || k.has("SCINTILLATING LEGIONS");
+            };
+            const casters = () => {
+              const out = [];
+              for (const u of game.units) {
+                if (u.owner !== p || u.location !== "battlefield") continue;
+                const f = (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).find((a) => /^cabal of sorcerers/i.test(a)) || (u.flags.cabalGrantedFn && u.flags.cabalGrantedFn(u) ? "Cabal of Sorcerers" : null);
+                if (!f) continue;
+                const ms = U.alive(u);
+                if (/model/i.test(f)) {
+                  const m = u.models[0];
+                  if (m && !m.destroyed) out.push(m);
+                } else out.push(...ms);
+              }
+              return out;
+            };
+            const vis = (m, t) => U.alive(t).some((o) => T.visible(m, o, game.env()));
+            const near = (m, t, d) => U.alive(t).some((o) => G.hdist(m, o) <= d + 1e-9);
+            const push = (u, ops, label, extra) => {
+              const eff = { ops: ops.map((o) => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration: "phase", turn: game.turn, ...extra || {} };
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              E2.applyOps(game, eff);
+              return eff;
+            };
+            const foes = (m) => game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && near(m, e, 24) && vis(m, e));
+            const RIT = {
+              "Destiny\u2019s Ruin": { wc: 5, ok: (m) => foes(m).length > 0, run: async (m, res) => {
+                const t = await pickT(foes(m), "Destiny\u2019s Ruin");
+                if (!t) return;
+                const all = res >= 10;
+                for (const u of game.units.filter((x) => x.owner === p && own(x) && x.location !== "gone")) push(u, [{ k: "atk.rr", scope: "all", what: "hit", v: all ? "all" : 1, onlySel: true }], "Destiny\u2019s Ruin", { selected: t });
+                await game.notify(`Destiny\u2019s Ruin: contra ${t.name} los modelos THOUSAND SONS / SCINTILLATING LEGIONS repiten ${all ? "las tiradas de impactar" : "impactos de 1"} hasta el final de la fase.`, p);
+              } },
+              "Temporal Surge": { wc: 6, ok: (m) => game.units.some((u) => u.owner === p && own(u) && u.location === "battlefield" && U.alive(u).length && !game.engagedWith(u).length && near(m, u, 24) && vis(m, u)), run: async (m, res) => {
+                const c = game.units.filter((u2) => u2.owner === p && own(u2) && u2.location === "battlefield" && U.alive(u2).length && !game.engagedWith(u2).length && near(m, u2, 24) && vis(m, u2));
+                const u = await pickT(c, "Temporal Surge");
+                if (!u) return;
+                const d = res >= 10 ? 6 : game.dice.d6();
+                await game.notify(`Temporal Surge: ${u.name} puede hacer un movimiento normal de hasta ${res >= 10 ? "6" : "D6 = " + d}".`, p);
+                const spec = { maxFor: () => d, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null };
+                await game.runMove(u, p, "normal", spec, {});
+                game.tf(u).noCharge = true;
+              } },
+              "Doombolt": { wc: 7, ok: (m) => foes(m).some((e) => loneOk(m, e)), run: async (m, res) => {
+                const t = await pickT(foes(m).filter((e) => loneOk(m, e)), "Doombolt");
+                if (!t) return;
+                const n = res >= 11 ? game.dice.expr("D3") + 3 : game.dice.expr("D3");
+                await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p);
+                (t.flags.psyHits ||= []).push({ k: game.turn + ":" + game.phase, model: m, unit: m.unit });
+                await A2.mortalWoundsA(game.ctx(), t, n);
+                await game.flushDestroyed();
+              } },
+              "Twist of Fate": { wc: 9, ok: (m) => foes(m).length > 0, run: async (m, res) => {
+                const t = await pickT(foes(m), "Twist of Fate");
+                if (!t) return;
+                const n = res >= 12 ? 2 : 1;
+                for (const u of game.units.filter((x) => x.owner === p && own(x) && x.location !== "gone")) push(u, [{ k: "atk.mod", scope: "all", stat: "ap", n, onlySel: true }], "Twist of Fate", { selected: t });
+                await game.notify(`Twist of Fate: contra ${t.name} los ataques de tus THOUSAND SONS / SCINTILLATING LEGIONS mejoran su AP en ${n} hasta el final de la fase.`, p);
+              } }
+            };
+            async function pickT(opts, why) {
+              if (!opts.length) return null;
+              if (opts.length === 1) return opts[0];
+              const t = await game.ask("selectRitualTarget", p, { options: opts, reason: why }, () => opts[0]);
+              return opts.includes(t) ? t : opts[0];
+            }
+            game.on("startOfShooting", async (g, who) => {
+              if (who !== p) return;
+              const done = /* @__PURE__ */ new Set(), used = /* @__PURE__ */ new Set(), cnt = /* @__PURE__ */ new Map();
+              for (; ; ) {
+                const cs = casters().filter((m2) => !done.has(m2.id)), rs = Object.keys(RIT).filter((r2) => !used.has(r2) && cs.some((m2) => RIT[r2].ok(m2)));
+                if (!cs.length || !rs.length) break;
+                const m = await game.ask("selectRitualCaster", p, { options: cs, rituals: rs, reason: "Cabal of Sorcerers" }, () => null);
+                if (!m || !cs.includes(m)) break;
+                const okR = rs.filter((r2) => RIT[r2].ok(m));
+                const r = await game.ask("selectRitual", p, { model: m, options: okR.concat(["(ninguno)"]), reason: "Cabal of Sorcerers" }, () => "(ninguno)");
+                if (!okR.includes(r)) break;
+                {
+                  const mx = m.unit && m.unit.flags && m.unit.flags.ritualMax || 1, c1 = (cnt.get(m.id) || 0) + 1;
+                  cnt.set(m.id, c1);
+                  if (c1 >= mx) done.add(m.id);
+                }
+                used.add(r);
+                let dice = game.dice.rollN(2), ch = false;
+                if (await game.ask("channelWarp", p, { model: m, ritual: r, rolls: dice.slice(), warpCharge: RIT[r].wc }, () => false)) {
+                  ch = true;
+                  dice = dice.concat(game.dice.d6());
+                }
+                const dup = new Set(dice).size < dice.length;
+                await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(", ")}${ch ? " (Channel the Warp)" : ""}.`, p);
+                if (ch && dup) {
+                  const n = game.dice.expr("D3");
+                  await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p);
+                  await A2.mortalWoundsA(game.ctx(), m.unit, n);
+                  await game.flushDestroyed();
+                }
+                if (m.destroyed) {
+                  await game.notify(`${r}: el modelo ha sido destruido; el Ritual no se manifiesta.`, p);
+                  continue;
+                }
+                const total = dice.reduce((a, b) => a + b, 0) + (m.unit && m.unit.flags && m.unit.flags.ritualBonus || 0) + Math.max((game.psyTestBonusFns || []).some((f) => f(m, ch)) ? 1 : 0, Math.min(2, m.snareBonus || 0));
+                if (total >= RIT[r].wc) {
+                  await game.notify(`${r}: resultado ${total} \u2265 ${RIT[r].wc}: \xA1se manifiesta!`, p);
+                  await RIT[r].run(m, total);
+                  await game.trigger("ritualManifested", m, r, p);
+                } else await game.notify(`${r}: resultado ${total} < ${RIT[r].wc}: falla.`, p);
+              }
+            });
+          }
+          if (allHave(game, p, "LEGIONES DAEMONICA")) {
+            const G = require_geom(), A2 = require_attack();
+            const cache = {};
+            const zones = () => {
+              const key = game.turn + ":" + game.phase;
+              if (cache.key === key) return cache.z;
+              const z = { own: true, nml: false, opp: false };
+              cache.key = key;
+              cache.z = z;
+              if (!game.areaPred || !game.scenario) return z;
+              const pz = game.areaPred("zone", p), oz = game.areaPred("zone", 1 - p), os = game.scenario.objectives || [];
+              const nm = os.filter((o) => !pz(o.y, o.x) && !oz(o.y, o.x)), od = os.filter((o) => oz(o.y, o.x));
+              const half = (list) => list.length > 0 && list.filter((o) => o.controller === p).length * 2 >= list.length;
+              z.nml = half(nm);
+              z.opp = half(od);
+              return z;
+            };
+            const shExt = [];
+            const within = (u) => within0(u) || u.location === "battlefield" && shExt.some((f) => f(u));
+            game.shadowOfChaos = game.shadowOfChaos || {};
+            game.shadowOfChaos[p] = { within, ext: shExt };
+            const within0m = (ms) => {
+              if (!game.areaPred) return false;
+              const z = zones(), pz = game.areaPred("zone", p), oz = game.areaPred("zone", 1 - p);
+              if (z.own && game.unitWithin(ms, pz)) return true;
+              if (z.opp && game.unitWithin(ms, oz)) return true;
+              if (z.nml && game.unitWithin(ms, (x, y) => !pz(x, y) && !oz(x, y))) return true;
+              return false;
+            };
+            const within0 = (u) => u.location === "battlefield" && within0m(U.alive(u));
+            game.shadowOfChaos[p].withinModels = within0m;
+            const BIG = ["BLOODTHIRSTER", "GREAT UNCLEAN ONE", "KAIROS FATEWEAVER", "KEEPER OF SECRETS", "LORD OF CHANGE", "ROTIGUS", "SHALAXI HELBANE", "SKARBRAND"];
+            const bigNear = (u) => game.units.some((b) => b.owner === p && b.location === "battlefield" && U.alive(b).length && (BIG.includes(String(b.name).toUpperCase()) || [...U.unitKeywords(b)].some((k) => BIG.includes(k))) && U.alive(b).some((bm) => U.alive(u).some((um) => G.hdist(bm, um) <= 6 + 1e-9)));
+            U.bsHooks.push({
+              game,
+              mod: (u) => {
+                if (u.owner === p) return U.unitKeywords(u).has("LEGIONES DAEMONICA") && within(u) ? 1 : 0;
+                return within(u) || bigNear(u) ? -1 : 0;
+              },
+              after: (u, r) => {
+                const pp = u.owner;
+                if (pp === p) {
+                  if (!r.success || !U.unitKeywords(u).has("LEGIONES DAEMONICA") || !within(u)) return;
+                  if (U.unitKeywords(u).has("BATTLELINE")) {
+                    const n = game.dice.expr("D3");
+                    let back = 0;
+                    for (const m of u.models.filter((x) => x.destroyed && !(x.keywords || []).includes("CHARACTER"))) {
+                      if (back >= n) break;
+                      const pos = E2.returnSlot(game, u, m);
+                      if (!pos) break;
+                      m.x = pos.x;
+                      m.y = pos.y;
+                      m.destroyed = false;
+                      m.wounds = m.prof.W;
+                      m.onBattlefield = true;
+                      m.pendingRemoval = false;
+                      back++;
+                    }
+                    game.notify(`Daemonic Manifestation: ${u.name} supera battle-shock y recupera ${back} modelos destruidos (hasta D3 = ${n}).`, p);
+                  } else {
+                    const n = game.dice.expr("D3"), h = U.alive(u).find((m) => m.wounds < m.prof.W);
+                    if (h) {
+                      const g = Math.min(n, h.prof.W - h.wounds);
+                      h.wounds += g;
+                      game.notify(`Daemonic Manifestation: ${u.name} supera battle-shock y un modelo recupera ${g} heridas.`, p);
+                    }
+                  }
+                } else if (pp !== p && !r.success && (within(u) || bigNear(u))) {
+                  const n = game.dice.expr("D3");
+                  game.notify(`Daemonic Terror: ${u.name} falla el battle-shock y sufre ${n} heridas mortales.`, pp);
+                  A2.mortalWounds(game.ctx(), u, n);
+                }
+              }
+            });
+          }
+          if (game.units.some((u) => u.owner === p && U.unitKeywords(u).has("IMPERIAL KNIGHTS"))) {
+            const G = require_geom();
+            {
+              const mine = game.units.filter((u) => u.owner === p), ik = mine.filter((u) => U.unitKeywords(u).has("IMPERIAL KNIGHTS"));
+              if (ik.length * 2 > mine.length) require_chivalric().install(game, p);
+            }
+            const BD = {
+              "CERASTUS KNIGHT ACHERON": { name: "Acheron\u2019s Duty", fight: true, ops: [] },
+              "CERASTUS KNIGHT ATRAPOS": { name: "Atrapos\u2019 Duty", ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { kw: ["TITANIC", "TOWERING"] } }, { k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { kw: ["TITANIC", "TOWERING"] } }] },
+              "CERASTUS KNIGHT CASTIGATOR": { name: "Castigator\u2019s Duty", ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1 }] },
+              "CERASTUS KNIGHT LANCER": { name: "Lancer\u2019s Duty", ops: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }] },
+              "KNIGHT CRUSADER": { name: "Crusader\u2019s Duty", ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1 }] },
+              "KNIGHT DEFENDER": { name: "Defender\u2019s Duty", ops: [{ k: "def.dmg", n: -1 }] },
+              "KNIGHT ERRANT": { name: "Errant\u2019s Duty", ops: [{ k: "unit.advReroll" }, { k: "atk.abil", scope: "ranged", abil: "ASSAULT" }] },
+              "KNIGHT GALLANT": { name: "Gallant\u2019s Duty", ops: [{ k: "unit.flag", flag: "rrCharge" }, { k: "atk.rr", scope: "melee", what: "hit", v: "all" }] },
+              "KNIGHT PRECEPTOR": { name: "Mentor", ops: [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g2, att, model, tgt) => !!tgt && g2.units.some((x) => x.owner === att.owner && String(x.name).toUpperCase() === "KNIGHT PRECEPTOR" && U.alive(x).length && x.quarry === tgt) } }] },
+              // Mentor (Bondsman): repetir herir contra la presa del Preceptor
+              "KNIGHT PALADIN": { name: "Paladin\u2019s Duty", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }, { k: "atk.abil", scope: "melee", abil: "LANCE" }] },
+              "KNIGHT WARDEN": { name: "Warden\u2019s Duty", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }, { k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }] },
+              "QUESTORIS KNIGHT MAGAERA": { name: "Magaera\u2019s Duty", ops: [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { closest: 999 } }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { closest: 999 } }] },
+              "QUESTORIS KNIGHT STYRIX": { name: "Styrix\u2019s Duty", post: true, ops: [] }
+            };
+            const key = (u) => String(u.name).toUpperCase(), bonds = () => game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && BD[key(u)]);
+            const affected = (u) => !!u.flags.bondsman;
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              for (const b of bonds()) {
+                const cand = game.units.filter((a2) => a2.owner === p && a2.location === "battlefield" && U.alive(a2).length && U.unitKeywords(a2).has("ARMIGER") && !affected(a2) && U.alive(a2).some((am) => U.alive(b).some((bm) => G.hdist(am, bm) <= 12 + 1e-9)));
+                if (!cand.length) continue;
+                const a = await game.ask("selectBondsman", p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null);
+                if (!a || !cand.includes(a)) continue;
+                const D = BD[key(b)], eff = { ops: D.ops.map((o) => ({ ...o })), target: a, player: p, stratagem: D.name + " (Bondsman)", undo: [], duration: "nextCommand", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+                a.flags.bondsman = key(b);
+                eff.undo.push(() => {
+                  if (a.flags.bondsman === key(b)) delete a.flags.bondsman;
+                });
+                await game.notify(`Bondsman: ${a.name} queda afectado por ${D.name} hasta el inicio de tu siguiente fase de Mando.`, p);
+              }
+            });
+            const bsm = async (t, why) => {
+              const r = U.battleShockRoll(t, { twoD6: () => game.dice.twoD6() - 1 });
+              await game.notify(`${why}: ${t.name} hace battle-shock con -1: ${r.roll} \u2192 ${r.success ? "superada" : "fallada"}.`, p);
+            };
+            game.on("startOfFight", async () => {
+              for (const a of game.units.filter((x) => x.owner === p && x.flags.bondsman === "CERASTUS KNIGHT ACHERON" && x.location === "battlefield" && U.alive(x).length)) for (const e of game.engagedWith(a)) await bsm(e, "Acheron\u2019s Duty");
+            });
+            const styrix = async (u) => {
+              if (u.owner !== p || u.flags.bondsman !== "QUESTORIS KNIGHT STYRIX") return;
+              const hit = [...u.flags.hitUnits || []].filter((t2) => U.alive(t2).length);
+              if (!hit.length) return;
+              const t = hit.length === 1 ? hit[0] : await game.ask("selectBondsmanTarget", p, { options: hit, ability: "Styrix\u2019s Duty" }, () => hit[0]);
+              await bsm(hit.includes(t) ? t : hit[0], "Styrix\u2019s Duty");
+            };
+            game.on("afterShooting", async (g, u) => styrix(u));
+            game.on("afterFight", async (g, u) => styrix(u));
+          }
+          if (allHave(game, p, "WORLD EATERS")) {
+            const BL = [
+              ["Unbridled Bloodlust", 1, null, [{ k: "unit.chargeMod", n: 1 }]],
+              ["Rage-fuelled Invigoration", 2, null, [{ k: "unit.pileDist", n: 6 }]],
+              ["Total Carnage", 3, null, [{ k: "fightOnDeath", roll: 4 }]],
+              ["Martial Excellence", 4, 1, [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }]],
+              ["Warp Blades", 5, 2, [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }]],
+              ["Decapitating Strikes", 6, 3, [{ k: "atk.abil", scope: "melee", abil: "DEVASTATING WOUNDS", cond: { kw: ["INFANTRY"] } }]]
+            ];
+            game.on("startOfRound", async () => {
+              const hold = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Blessings Of Khorne"));
+              if (!hold.length) return;
+              if (!await game.ask("blessingsRoll", p, {}, () => true)) return;
+              await game.trigger("beforeBlessingsRoll", p);
+              const bs = game.players[p].bloodshed || 0;
+              game.players[p].bloodshed = 0;
+              const extraD6 = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0);
+              let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());
+              await game.notify(`Blessings of Khorne: tirada de ${dice.length}D6${bs ? ` (incluye ${bs} por puntos de Bloodshed de Icon Of Khorne)` : ""} = ${dice.join(", ")}.`, p);
+              {
+                const an = game.units.find((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.mode && x.flags.mode["Wrathful Presence"] === "The Blood God\u2019s Favour");
+                if (an) {
+                  const opts = dice.map((v, i) => `Dado ${i + 1}: ${v}`);
+                  const pick = await game.ask("bloodGodReroll", p, { unit: an, options: opts, dice }, () => opts.filter((o, i) => dice.filter((x) => x === dice[i]).length === 1).slice(0, 6));
+                  const idx = (Array.isArray(pick) ? pick : []).filter((o) => opts.includes(o)).slice(0, 6).map((o) => opts.indexOf(o));
+                  if (idx.length) {
+                    for (const i of [...new Set(idx)]) dice[i] = game.dice.d6();
+                    await game.notify(`The Blood God\u2019s Favour: ${an.name} repite ${new Set(idx).size} dado(s) \u2192 ${dice.join(", ")}.`, p);
+                  }
+                }
+              }
+              const rib = game.units.filter((x) => x.owner === p && x.destroyed && !U.alive(x).length && x.location !== "embarked" && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^reborn in blood$/i.test(String(ab.name))));
+              if (rib.length && dice.filter((x) => x === 6).length >= 3) {
+                const an = rib[0];
+                if (await game.ask("useUnitAbility", p, { unit: an, ability: "Reborn In Blood", text: `Usa un triple 6 para que ${an.name} deje de estar destruido (8 heridas) y se coloque con Deep Strike en el paso de Refuerzos de tu pr\xF3xima fase de Movimiento, en lugar de activar Blessings of Khorne` }, () => false)) {
+                  an.destroyed = false;
+                  an.models.forEach((m, i) => {
+                    if (i === 0) {
+                      m.destroyed = false;
+                      m.wounds = Math.min(8, m.prof.W);
+                      m.mods = m.mods || {};
+                      m.mods.deepStrike = true;
+                      m.onBattlefield = false;
+                    }
+                  });
+                  an.location = "reserves";
+                  an.flags.ingressRound1 = true;
+                  an.flags.rebornExempt = true;
+                  if (!game.units.includes(an)) game.units.push(an);
+                  await game.notify(`Reborn In Blood: ${an.name} resurge con 8 heridas y entrar\xE1 con Deep Strike en tu pr\xF3ximo paso de Refuerzos. No se activa ninguna Blessing of Khorne esta ronda.`, p);
+                  return;
+                }
+              }
+              const used = /* @__PURE__ */ new Set();
+              const act = [];
+              for (let n = 0; n < 2; n++) {
+                const opts = [];
+                for (const [name, d2, d3] of BL) {
+                  if (used.has(name)) continue;
+                  for (let v = 1; v <= 6; v++) {
+                    const c2 = dice.filter((x) => x === v).length;
+                    if (v >= d2 && c2 >= 2) opts.push({ name, use: [v, v], label: `${name} (doble ${v})` });
+                    if (d3 && v >= d3 && c2 >= 3) opts.push({ name, use: [v, v, v], label: `${name} (triple ${v})` });
+                  }
+                }
+                if (!opts.length) break;
+                const c = await game.ask("selectBlessing", p, { options: opts, dice }, () => null);
+                if (!c || !opts.includes(c)) break;
+                used.add(c.name);
+                act.push(c.name);
+                for (const v of c.use) dice.splice(dice.indexOf(v), 1);
+              }
+              for (const name of act) for (const u of hold) {
+                const eff = { ops: BL.find((b) => b[0] === name)[3].map((o) => ({ ...o })), target: u, player: p, stratagem: "Blessing of Khorne \u2013 " + name, undo: [], duration: "round", turn: game.turn, round: game.round };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+              }
+              await game.notify(act.length ? `Blessings de Khorne activadas hasta el final de la ronda: ${act.join(", ")}.` : "No activas ninguna Blessing of Khorne; los dados se descartan.", p);
+            });
+          }
+          if (allHave(game, p, "HERETIC ASTARTES")) {
+            const A2 = require_attack();
+            const darkPact = async (u, who) => {
+              if (who !== p || u.owner !== p || !factionAb(u, "Dark Pacts") || u.location !== "battlefield") return;
+              if (!await game.ask("darkPact", p, { unit: u }, () => false)) return;
+              let ldMod = 0;
+              const post = [];
+              for (const f of game.pactInvokeFns || []) {
+                const iv = await f(u);
+                if (iv) {
+                  ldMod += iv.ldMod || 0;
+                  if (iv.post) post.push(iv.post);
+                }
+              }
+              const d = [game.dice.d6(), game.dice.d6()];
+              const r = U.leadershipRoll(u, { twoD6: () => d[0] + d[1] + ldMod });
+              await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
+              if (!r.success) {
+                const mw = game.dice.expr("D3");
+                await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p);
+                await A2.mortalWoundsA(game.ctx(), u, mw);
+                await game.flushDestroyed();
+                if (!U.alive(u).length) return;
+              }
+              for (const f of post) await f();
+              u.flags.pactMade = game.turn + ":" + game.phase;
+              u.flags.pactRoll = r.roll;
+              u.flags.pactOk = !!r.success;
+              await game.trigger("darkPactMade", u);
+              if (u.flags.darkPactBoth === u.flags.pactMade) {
+                const scB = u.flags.darkPactBothAll === u.flags.pactMade ? "all" : "ranged";
+                const eff2 = { ops: [{ k: "atk.abil", scope: scB, abil: "LETHAL HITS" }, { k: "atk.abil", scope: scB, abil: "SUSTAINED HITS 1" }], target: u, player: p, stratagem: "Ruination's Bounty", undo: [], duration: "phase", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff2);
+                E2.applyOps(game, eff2);
+                await game.notify(`Dark Pact: las armas ${scB === "all" ? "" : "a distancia "}de ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1].`, p);
+                return;
+              }
+              const ab = await game.ask("selectPactAbility", p, { unit: u, options: ["LETHAL HITS", "SUSTAINED HITS 1"] }, () => "LETHAL HITS");
+              const abil = ab === "SUSTAINED HITS 1" ? "SUSTAINED HITS 1" : "LETHAL HITS";
+              const eff = { ops: [{ k: "atk.abil", scope: "all", abil }], target: u, player: p, stratagem: "Dark Pact \u2013 " + abil, undo: [], duration: "phase", turn: game.turn };
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              E2.applyOps(game, eff);
+              await game.notify(`Dark Pact: las armas de ${u.name} ganan [${abil}] hasta el final de la fase.`, p);
+            };
+            game.on("unitSelectedToShoot", async (g, u, who) => darkPact(u, who));
+            game.on("unitSelectedToFight", async (g, u, who) => darkPact(u, who));
+          }
+          if (allHave(game, p, "EMPEROR\u2019S CHILDREN") || allHave(game, p, "EMPEROR'S CHILDREN")) {
+            const has = (u) => u.owner === p && factionAb(u, "Thrill Seekers");
+            game.on("startOfBattle", async () => {
+              for (const u of game.units.filter(has)) {
+                const eff = { ops: [{ k: "unit.elig", do: "shoot", after: "advanced" }, { k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }], target: u, player: p, stratagem: "Thrill Seekers", undo: [], duration: "battle", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+              }
+            });
+            game.on("startOfTurn", async () => {
+              for (const u of game.units.filter(has)) u.flags.erStartOfTurn = new Set(game.engagedWith(u));
+            });
+            (game.targetBans ||= []).push((u, t, kind) => {
+              if (!has(u)) return false;
+              const f = game.tf(u);
+              if (!(f.advanced || f.fellBack)) return false;
+              return u.flags.erStartOfTurn && u.flags.erStartOfTurn.has(t) || game.targetedByOthers(u, t);
+            });
+          }
+          if (allHave(game, p, "TYRANIDS")) {
+            const G2 = require_geom();
+            const isT = (u) => U.unitKeywords(u).has("TYRANIDS");
+            game.synapseRange = (u) => {
+              if (!u || u.owner !== p || !isT(u)) return false;
+              if (u.flags && u.flags.alwaysSynapse) return true;
+              if ((game.synapseExt || []).some((f) => f(u))) return true;
+              return game.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).some((sm) => (sm.keywords || []).includes("SYNAPSE") || U.unitKeywords(s).has("SYNAPSE")) && U.alive(s).some((sm) => U.alive(u).some((um) => G2.hdist(um, sm) <= 6 + 1e-9)));
+            };
+            (game.bsDiceFns ||= []).push((u) => u.owner === p && game.synapseRange(u) ? 3 : 0);
+            game.on("startOfBattle", async () => {
+              for (const u of game.units.filter((x) => x.owner === p && isT(x))) {
+                const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, cond: { synapseSelf: true } }], target: u, player: p, stratagem: "Synapse", undo: [], duration: "battle", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+              }
+            });
+            let shadowUsed = false;
+            game.on("startOfCommand", async (g, who) => {
+              if (shadowUsed) return;
+              const hold = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Shadow In The Warp"));
+              if (!hold.length) return;
+              if (!await game.ask("shadowInTheWarp", p, { phase: "command", active: who }, () => false)) return;
+              shadowUsed = true;
+              await game.notify('Shadow in the Warp: cada unidad enemiga en el campo debe hacer un test de Battle-shock (\u22121 si est\xE1 a 6" o menos de una unidad SYNAPSE).', p);
+              for (const e of game.units.filter((u) => u.owner !== p && u.location === "battlefield" && U.alive(u).length)) {
+                const near = game.units.some((s) => s.owner === p && s.location === "battlefield" && U.unitKeywords(s).has("SYNAPSE") && U.alive(s).length && game.unitDist(s, e) <= 6 + 1e-9);
+                const terror = game.units.some((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^psychic terror$/i.test(String(ab.name).trim()))) ? -1 : 0;
+                const eff = { ops: [{ k: "sel.battleshock", mod: (near ? -1 : 0) + terror }], target: hold[0], selected: e, ctx: { enemy: e }, player: p, stratagem: "Shadow in the Warp", undo: [], duration: "phase", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                await E2.applyAsync(game, eff);
+              }
+            });
+          }
+          if (allHave(game, p, "GREY KNIGHTS")) {
+            game.on("endOfFight", async (g, who) => {
+              if (who === p) return;
+              const lim = game.pointsLimit && game.pointsLimit[p] || 2e3, max = lim <= 1e3 ? 2 : lim <= 2e3 ? 3 : 4;
+              let chosen = [];
+              for (let i = 0; i < max; i++) {
+                const opts = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !u.embarkedIn && !chosen.includes(u) && !game.engagedWith(u).length && U.alive(u).every((m) => m.unit === u) && factionAb(u, "Gate Of Infinity"));
+                if (!opts.length) break;
+                const c = await game.ask("selectGateUnit", p, { options: opts, left: max - i }, () => null);
+                if (!c || !opts.includes(c)) break;
+                chosen.push(c);
+              }
+              for (const u of chosen) {
+                u.location = "reserves";
+                U.alive(u).forEach((m) => {
+                  m.onBattlefield = false;
+                });
+                u.flags.ingressRound1 = true;
+              }
+              if (chosen.length) await game.notify(`Gate of Infinity: ${chosen.map((u) => u.name).join(", ")} pasan a Strategic Reserves y podr\xE1n hacer un ingress move en tu pr\xF3xima fase de Movimiento (incluso en tu primer turno).`, p);
+            });
+          }
+          if (allHave(game, p, "ASTRA MILITARUM")) {
+            const ALL = ["Move! Move! Move!", "Fix Bayonets!", "Take Aim!", "First Rank, Fire! Second Rank, Fire!", "Take Cover!", "Duty and Honour!"];
+            const OFF = {
+              "CADIAN CASTELLAN": [2, ["REGIMENT"]],
+              "URSULA CREED": [3, ["REGIMENT"]],
+              "LORD MARSHAL DREIR": [3, ["REGIMENT"]],
+              "LORD SOLAR LEONTUS": [3, ["REGIMENT", "SQUADRON", "TITANIC"]],
+              "COMMISSAR YARRICK": [2, ["REGIMENT", "SQUADRON", "TITANIC"]],
+              "COMMISSAR GRAVES": [1, ["REGIMENT", "SQUADRON"], ["Move! Move! Move!", "Duty and Honour!", "Fix Bayonets!"]],
+              "COMMISSAR GRAVES ON FOOT": [1, ["REGIMENT"], ["Move! Move! Move!", "Duty and Honour!", "Fix Bayonets!"]],
+              "COMMISSAR": [1, ["REGIMENT"], ["Duty and Honour!", "Fix Bayonets!"]],
+              "DEATH RIDER COMMISSAR": [1, ["REGIMENT"], ["Duty and Honour!", "Fix Bayonets!"]],
+              "CADIAN COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
+              "CATACHAN COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
+              "KRIEG COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
+              "MILITARUM TEMPESTUS COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
+              "LEMAN RUSS COMMANDER": [2, ["SQUADRON"], null, 12],
+              "ROGAL DORN COMMANDER": [2, ["SQUADRON"], null, 12],
+              "GAUNT'S GHOSTS": [2, ["REGIMENT", "GAUNT'S GHOSTS"]]
+            };
+            const ext = () => game.players[p].orderExt || {};
+            const ALLX = () => ALL.concat(ext().orders || []);
+            const OPS = {
+              "On My Signal": [{ k: "order.signal" }],
+              "Move! Move! Move!": [{ k: "unit.stat", stat: "M", n: 3 }],
+              "Fix Bayonets!": [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1 }],
+              "Take Aim!": [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }],
+              "First Rank, Fire! Second Rank, Fire!": [{ k: "wep.A", scope: "ranged", has: "RAPID FIRE", n: 1 }],
+              "Take Cover!": [{ k: "order.cover" }],
+              "Duty and Honour!": [{ k: "unit.stat", stat: "Ld", n: -1 }, { k: "unit.stat", stat: "OC", n: 1 }]
+            };
+            const specOf = (u) => {
+              const srcs = u.components ? u.components.map((c) => c.unit) : [u];
+              for (const s of srcs) {
+                const sp = OFF[String(s.name).toUpperCase().replace(/’/g, "'")];
+                if (sp) return { spec: sp, src: s };
+              }
+              return null;
+            };
+            const expireEff = (e) => {
+              e.duration = "expired";
+              (e.undo || []).forEach((f) => f());
+              e.undo = [];
+            };
+            const activeOrders = (t) => (game.activeEffects || []).filter((e) => e.target === t && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || "") && e.duration !== "expired");
+            const clear = (t, o) => {
+              const act = activeOrders(t), max = t.flags && t.flags.maxOrders || 1;
+              if (max <= 1 || o === void 0) {
+                act.forEach(expireEff);
+                return;
+              }
+              act.filter((e) => / – (.*)$/.exec(e.stratagem || "")[1] === o).forEach(expireEff);
+              let rest = activeOrders(t);
+              while (rest.length >= max) {
+                expireEff(rest[0]);
+                rest = activeOrders(t);
+              }
+            };
+            const isAM = (t, m) => {
+              const c = t.components && t.components.find((x) => x.models && x.models.includes(m));
+              return U.unitKeywords(c && c.unit ? c.unit : t).has("ASTRA MILITARUM");
+            };
+            const giveOrder = (t, o, label = "Order \u2013 ") => {
+              if (t.flags && t.flags.independentOps) for (const pe of (game.activeEffects || []).filter((e) => e.target === t && !e.ended && e.duration !== "expired" && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || ""))) {
+                pe.duration = "expired";
+                (pe.undo || []).forEach((f) => f());
+                pe.undo = [];
+              }
+              const eff = { ops: [], target: t, player: p, stratagem: label + o, undo: [], duration: t.flags && t.flags.independentOps ? "battle" : "nextCommand", turn: game.turn };
+              const am = U.alive(t).filter((m) => isAM(t, m)), excl = U.alive(t).filter((m) => !am.includes(m));
+              for (const op of OPS[o]) {
+                if (op.k === "order.cover") {
+                  for (const m of am) {
+                    const old = m.prof.Sv;
+                    if (old != null && old > 3) {
+                      m.prof.Sv = Math.max(3, old - 1);
+                      eff.undo.push(() => {
+                        m.prof.Sv = old;
+                      });
+                    }
+                  }
+                } else if (op.k === "order.signal") {
+                  const prev = t.flags.onMySignal;
+                  t.flags.onMySignal = true;
+                  eff.undo.push(() => {
+                    t.flags.onMySignal = prev;
+                  });
+                } else if (op.k === "unit.stat") {
+                  for (const m of am) {
+                    const key = op.stat, old = m.prof[key];
+                    if (old == null) continue;
+                    m.prof[key] = old + op.n;
+                    eff.undo.push(() => {
+                      m.prof[key] = old;
+                    });
+                  }
+                } else eff.ops.push({ ...op, excl: excl.length ? excl : void 0 });
+              }
+              game.activeEffects = game.activeEffects || [];
+              game.activeEffects.push(eff);
+              E2.applyOps(game, eff);
+            };
+            const G2 = require_geom();
+            const issue = async (off, s, origin) => {
+              const [n0, kws0, only, vox] = s.spec;
+              const n = n0 + (ext().extraN || 0);
+              const by = (ext().by || {})[String(off.name).toUpperCase()] || {};
+              const kws = kws0.concat(ext().kws || [], by.kws || []);
+              let rng = vox || 6;
+              for (let i = 0; i < n; i++) {
+                const dcKey = game.round + ":" + game.turn;
+                const dc = off.flags.mode && off.flags.mode["Hero of Hades Hive"] === "Decisive Command" && off.flags._dcAt !== dcKey;
+                const rng0 = rng;
+                if (dc) rng = 12;
+                const eligAll = game.units.filter((t2) => t2.owner === p && t2.location === "battlefield" && U.alive(t2).length && !t2.battleShocked && kws.some((k) => U.unitKeywords(t2).has(k)) && U.alive(t2).some((m) => origin.some((om) => G2.hdist(m, om) <= rng + 1e-9)));
+                rng = rng0;
+                if (!eligAll.length) break;
+                const opts = only ? only.concat(by.orders || []) : ALLX();
+                const o = await game.ask("issueOrder", p, { officer: off, options: opts.concat(["(ninguna)"]), left: n - i }, () => opts[0]);
+                if (!OPS[o]) break;
+                const elig = o === "On My Signal" ? eligAll.filter((t2) => U.unitKeywords(t2).has("ARMOURED SKIRMISHER")) : eligAll;
+                if (!elig.length) break;
+                const t = elig.length === 1 ? elig[0] : await game.ask("selectOrderTarget", p, { officer: off, order: o, options: elig }, () => elig[0]);
+                const tg = elig.includes(t) ? t : elig[0];
+                const first = !game._cmdOrders || game._cmdOrders.key !== dcKey || game._cmdOrders.n === 0;
+                if (!game._cmdOrders || game._cmdOrders.key !== dcKey) game._cmdOrders = { key: dcKey, n: 0 };
+                clear(tg, o);
+                giveOrder(tg, o);
+                await game.notify(`${off.name} da la Orden \xAB${o}\xBB a ${tg.name} hasta el inicio de tu siguiente fase de Mando.`, p);
+                if (dc) {
+                  off.flags._dcAt = dcKey;
+                  if (first) for (const x of eligAllKw(kws).filter((x2) => x2 !== tg && U.alive(x2).some((m) => U.alive(tg).some((tm) => G2.hdist(m, tm) <= 6 + 1e-9)))) {
+                    clear(x, o);
+                    giveOrder(x, o);
+                    await game.notify(`Decisive Command: ${x.name} (a 6" de ${tg.name}) tambi\xE9n recibe la Orden \xAB${o}\xBB.`, p);
+                  }
+                }
+                game._cmdOrders.n++;
+              }
+            };
+            const eligAllKw = (kws) => game.units.filter((t) => t.owner === p && t.location === "battlefield" && U.alive(t).length && !t.battleShocked && kws.some((k) => U.unitKeywords(t).has(k)));
+            game.issueOrderNow = async (off, n = 1) => {
+              const s = specOf(off);
+              if (!s || off.owner !== p) return false;
+              await issue(off, { ...s, spec: [Math.max(0, n - (ext().extraN || 0)), ...s.spec.slice(1)] }, U.alive(s.src));
+              return true;
+            };
+            const onField = (u) => u.owner === p && u.location === "battlefield" && U.alive(u).length;
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              await game.trigger("beforeOrders", p);
+              game._cmdOrders = { key: game.round + ":" + game.turn, n: 0 };
+              for (const off of game.units.filter(onField)) {
+                const s = specOf(off);
+                if (!s) continue;
+                await issue(off, s, U.alive(s.src));
+              }
+              for (const tr of game.units.filter(onField)) {
+                if (!(tr.sheet && tr.sheet.rules && tr.sheet.rules.abilities || []).some((a) => /^mobile command vehicle$/i.test(String(a.name).trim()))) continue;
+                const offs = (tr.embarked || []).filter((e) => e.owner === p && specOf(e));
+                if (!offs.length) continue;
+                const off = offs.length === 1 ? offs[0] : await game.ask("selectOrderTarget", p, { officer: tr, order: "Mobile Command Vehicle", options: offs }, () => offs[0]);
+                const o2 = offs.includes(off) ? off : offs[0];
+                await issue(o2, specOf(o2), U.alive(tr));
+              }
+            });
+            const touched = /* @__PURE__ */ new Map();
+            const mark = async (g, u) => {
+              touched.set(u, game.phase);
+            };
+            game.on("unitSetUp", mark);
+            game.on("unitDisembarked", mark);
+            game.on("endOfPhase", async (g, ph, who) => {
+              for (const [u, phz] of [...touched]) {
+                if (phz !== ph) continue;
+                touched.delete(u);
+                if (u.owner !== p || !onField(u)) continue;
+                const s = specOf(u);
+                if (s) await issue(u, s, U.alive(s.src));
+              }
+            });
+            const weUsed = /* @__PURE__ */ new Map();
+            for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
+              for (const u of game.units.filter((x) => onField(x) && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a) => /^warrior elite$/i.test(String(a.name).trim())) && weUsed.get(x) !== game.round)) {
+                if (u.battleShocked) continue;
+                const o = await game.ask("issueOrder", p, { officer: u, options: ALL.concat(["(ninguna)"]), left: 1, reason: "Warrior Elite" }, () => "(ninguna)");
+                if (!OPS[o]) continue;
+                weUsed.set(u, game.round);
+                giveOrder(u, o, "Order (Warrior Elite) \u2013 ");
+                await game.notify(`Warrior Elite: ${u.name} recibe la Orden \xAB${o}\xBB hasta el inicio de tu siguiente fase de Mando.`, p);
+              }
+            });
+            game.on("unitDisembarked", async (g, du) => {
+              if (!du || du.owner !== p || game.phase !== "movement" || game.active !== p || !onField(du) || du.battleShocked) return;
+              if (!U.unitKeywords(du).has("REGIMENT") || !U.unitKeywords(du).has("ASTRA MILITARUM")) return;
+              const tr = game.tf(du).disembarkedFrom;
+              if (!tr) return;
+              const gv = game.units.filter((x) => onField(x) && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^mechanised spearhead$/i.test(String(ab.name).trim())) && U.alive(x).some((m) => U.alive(tr).some((tm) => G2.hdist(m, tm) <= 6 + 1e-9)) && !x.battleShocked);
+              if (!gv.length) return;
+              const off = gv[0];
+              const opts = ALLX();
+              const o = await game.ask("issueOrder", p, { officer: off, options: opts.concat(["(ninguna)"]), left: 1, reason: "Mechanised Spearhead" }, () => opts[0]);
+              if (!OPS[o]) return;
+              clear(du, o);
+              giveOrder(du, o);
+              await game.notify(`Mechanised Spearhead: ${off.name} da la Orden \xAB${o}\xBB a ${du.name} (desembarc\xF3 de ${tr.name}) hasta el inicio de tu siguiente fase de Mando.`, p);
+            });
+            game.on("battleShockFailed", async (g, u) => {
+              if (u.owner === p) clear(u);
+            });
+          }
+          if (allHave(game, p, "ADEPTUS MECHANICUS")) {
+            const IMP = {
+              "Protector Imperative": [{ k: "atk.abil", scope: "ranged", abil: "HEAVY" }, { k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }, { k: "def.mod", scope: "melee", stat: "to hit", n: -1, cond: "blNear" }],
+              "Conqueror Imperative": [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "melee", stat: "ws", n: 1 }, { k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: { blNearSelf: true } }]
+            };
+            game._IMP = IMP;
+            game.on("startOfRound", async () => {
+              const us = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Doctrina Imperatives"));
+              if (!us.length) return;
+              const c = await game.ask("selectImperative", p, { options: Object.keys(IMP).concat(["(ninguno)"]), reason: "Doctrina Imperatives" }, () => "Protector Imperative");
+              if (!IMP[c]) return;
+              for (const u of us) {
+                const eff = { ops: IMP[c].map((o) => ({ ...o })), target: u, player: p, stratagem: "Doctrina Imperatives \u2013 " + c, undo: [], duration: "round", turn: game.turn, round: game.round };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+              }
+              await game.notify(`Doctrina Imperatives: ${c} activo para tu ej\xE9rcito hasta el final de la ronda de batalla.`, p);
+            });
+          }
+          if (allHave(game, p, "ADEPTUS ASTARTES")) {
+            const used = /* @__PURE__ */ new Set(), DOC = { assault: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], devastator: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], tactical: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }] };
+            game.combatDoctrineOps = DOC;
+            const holders = () => game.units.filter((u) => u.owner === p && u.location !== "gone" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES"));
+            game.oathTarget = game.oathTarget || {};
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && !f.embarkedIn && U.alive(f).length);
+              const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Oath of Moment" }, () => foes[0]);
+              const t = foes.includes(c) ? c : foes[0];
+              game.oathTarget[p] = t;
+              for (const u of holders()) {
+                const prev = (game.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Oath of Moment");
+                for (const e of prev) {
+                  e.duration = "expired";
+                  (e.undo || []).forEach((f) => f());
+                  e.undo = [];
+                }
+                const ops = [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { oath: true } }];
+                const CHAP = ["BLACK TEMPLARS", "BLOOD ANGELS", "DARK ANGELS", "DEATHWATCH", "SPACE WOLVES"], APP = /blade of ultramar|spearpoint task force/i;
+                if (!APP.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) && !game.units.some((x) => x.owner === p && CHAP.some((k) => U.unitKeywords(x).has(k)))) ops.push({ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { oath: true } });
+                const eff = { ops, target: u, player: p, stratagem: "Oath of Moment", undo: [], duration: "nextCommand", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+              }
+              await g.notify(`Oath of Moment: ${t.name} es tu objetivo de Oath of Moment hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+            });
+            const usedN = /* @__PURE__ */ new Map();
+            let anyExtra = null;
+            const extraSpecific = (d) => {
+              const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
+              let n = 0;
+              if (dn.includes(d + " brethren") || d === "devastator" && dn.includes("forgefathers seekers")) n++;
+              if (dn.includes("blade of ultramar") && game.units.some((x) => x.owner === p && /MARNEUS CALGAR/i.test(x.name || ""))) n++;
+              return n;
+            };
+            const extraAny = () => {
+              if (anyExtra == null) {
+                const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
+                anyExtra = dn.includes("gladius task force") || dn.includes("spearpoint task force") ? 1 : 0;
+              }
+              return anyExtra;
+            };
+            const anyOk = (d) => !/spearpoint task force/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) || /gladius task force/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) || d === "assault" || d === "tactical";
+            const allowed = (d) => {
+              const n = usedN.get(d) || 0;
+              return n < 1 + extraSpecific(d) || n < 2 + extraSpecific(d) && extraAny() > 0 && n >= 1 + extraSpecific(d) && anyOk(d);
+            };
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              const opts = Object.keys(DOC).filter(allowed);
+              if (!opts.length || !holders().length) return;
+              const c = await game.ask("selectDoctrine", p, { options: opts.concat(["(ninguna)"]), reason: "Combat Doctrines" }, () => opts[0]);
+              if (!opts.includes(c)) return;
+              {
+                const n = usedN.get(c) || 0;
+                if (n >= 1 + extraSpecific(c)) anyExtra = 0;
+                usedN.set(c, n + 1);
+              }
+              used.add(c);
+              for (const u of holders()) {
+                if (u.flags.doctrineLock) continue;
+                const prev = (game.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Combat Doctrines");
+                for (const e of prev) {
+                  e.duration = "expired";
+                  (e.undo || []).forEach((f) => f());
+                  e.undo = [];
+                }
+                const eff = { ops: DOC[c].map((o) => ({ ...o })), target: u, player: p, stratagem: "Combat Doctrines", undo: [], duration: "nextCommand", turn: game.turn };
+                game.activeEffects = game.activeEffects || [];
+                game.activeEffects.push(eff);
+                E2.applyOps(game, eff);
+                const had = u.flags.doctrines;
+                u.flags.doctrines = [c];
+                eff.undo.push(() => {
+                  u.flags.doctrines = had;
+                });
+              }
+              await game.notify(`Combat Doctrines: la doctrina ${c.toUpperCase()} est\xE1 activa para tus unidades ADEPTUS ASTARTES con esta habilidad hasta el inicio de tu siguiente fase de Mando.`, p);
+            });
+            game.on("startOfRound", async () => {
+              const w = game.players[p].warlord;
+              if (!w || w.destroyed) return;
+              const wu = game.players[p].warlordUnit;
+              if (!U.unitKeywords(wu).has("ADEPTUS ASTARTES")) return;
+              game.players[p].cp += 1;
+              await game.notify("Transhuman Strategist: ganas 1CP (tu WARLORD tiene esta habilidad).", p);
+            });
+          }
+          if (/righteous purpose/i.test((pl.detachments || [pl.detachment || ""]).join(" | ")) && allHave(game, p, "ADEPTA SORORITAS")) {
+            game.on("startOfCommand", async (g, who) => {
+              if (who !== p) return;
+              const opts = game.units.filter((u) => u.owner === p && U.alive(u).length && U.unitKeywords(u).has("ADEPTA SORORITAS"));
+              if (!opts.length) return;
+              const pick = await game.ask("righteousPurpose", p, { options: opts, max: 3 }, () => []) || [];
+              for (const u of pick.slice(0, 3)) addState(game, u, p, "righteous", "nextCommand", "Righteous Purpose");
+              if (pick.length) await game.notify("Righteous Purpose: " + pick.slice(0, 3).map((u) => u.name).join(", ") + " son Righteous hasta el inicio de tu siguiente fase de Mando.", p);
+            });
+          }
+        });
+      }
+      module.exports = { install, addState };
+    }
+  });
+
   // engine/detachments_raw.json
   var require_detachments_raw = __commonJS({
     "engine/detachments_raw.json"(exports, module) {
@@ -43655,6 +45693,78 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Bringers of Flame")] = { covers: /^errata|^show bringers of flame/i, install() {
+      } };
+      COMBINE[norm("Champions of Faith")] = {
+        covers: /^in your command phase, you can select up to 3 \[?adepta sororitas\]? units|^add 1.{0,2} to the move characteristic of models in that unit|^improve the leadership characteristic of models in that unit by 1|^improve the weapon skill and ballistic skill characteristics of weapons equipped by|^keywords? while a \[?celestian sacresants\]? unit/i,
+        install(game, p) {
+          const { addState } = require_armyrules();
+          const SPEC = ["BATTLE SISTERS SQUAD", "CELESTIAN INSIDIANTS", "CELESTIAN SACRESANTS", "PARAGON WARSUITS"];
+          const hasK = (m, k) => (m.keywords || []).includes(k) || m.unit && U.unitKeywords(m.unit).has(k);
+          let prevOC = /* @__PURE__ */ new Map();
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            for (const [u, fn] of prevOC) u.flags.ocBonusFn = fn;
+            prevOC = /* @__PURE__ */ new Map();
+            const opts = g.units.filter((u) => u.owner === p && U.alive(u).length && kwHas(u, "ADEPTA SORORITAS"));
+            if (!opts.length) return;
+            const pick = (await g.ask("righteousPurpose", p, { options: opts, max: 3 }, () => opts.slice(0, 3)) || []).slice(0, 3);
+            if (!pick.length) return;
+            for (const u of pick) {
+              addState(g, u, p, "righteous", "nextCommand", "Champions of Faith");
+              const ops = [{ k: "unit.moveBonus", n: 1 }, { k: "unit.stat", stat: "Ld", n: -1 }];
+              for (const m of U.alive(u).filter((mm) => SPEC.some((k) => hasK(mm, k)))) ops.push({ k: "atk.mod", scope: "ranged", stat: "bs", n: 1, onlyModel: m }, { k: "atk.mod", scope: "melee", stat: "ws", n: 1, onlyModel: m });
+              mkEff(g, p, "Champions of Faith (Righteous)", u, ops, "nextCommand");
+              if (kwHas(u, "CELESTIAN SACRESANTS")) {
+                prevOC.set(u, u.flags.ocBonusFn);
+                const prev = u.flags.ocBonusFn;
+                u.flags.ocBonusFn = (m) => (prev ? prev(m) : 0) + (hasK(m, "CELESTIAN SACRESANTS") ? 1 : 0);
+              }
+            }
+            await g.notify("Champions of Faith: " + pick.map((u) => u.name).join(", ") + ' son Righteous (+1" Move, +1 Ld, +1 WS/BS donde corresponde, +1 OC a Sacresants) hasta el inicio de tu siguiente fase de mando.', p);
+          });
+        }
+      };
+      COMBINE[norm("Penitent Host")] = {
+        covers: /^at the start of your command phase, you can select one of the following vows of atonement|^you can only select each vow of atonement once per battle|^the path of the penitent|^absolution in battle|^death before disgrace|^on a 2\+, do not remove it from play|^errata|^show penitent host/i,
+        install(game, p) {
+          const VOWS = ["The Path of the Penitent", "Absolution in Battle", "Death Before Disgrace"];
+          const used = /* @__PURE__ */ new Set();
+          let cur = null, mv = [];
+          const pen = (u) => u.owner === p && kwHas(u, "PENITENT");
+          const isPen = (m) => (m.keywords || []).includes("PENITENT") || m.unit && U.unitKeywords(m.unit).has("PENITENT");
+          for (const u of game.units.filter(pen)) {
+            u.flags.lingerOnDeath = 2;
+            u.flags.lingerMeleeOnly = true;
+            u.flags.lingerModelFn = (m) => cur === "Death Before Disgrace" && isPen(m);
+          }
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            for (const e of mv) {
+              endEff(e);
+              g.activeEffects = (g.activeEffects || []).filter((x) => x !== e);
+            }
+            mv = [];
+            cur = null;
+            const opts = VOWS.filter((v) => !used.has(v));
+            if (!opts.length) return;
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Vows of Atonement", options: ["No elegir", ...opts] }, () => 0);
+            const k = typeof c === "number" ? c : ["No elegir", ...opts].indexOf(c);
+            if (!(k > 0)) return;
+            cur = opts[k - 1];
+            used.add(cur);
+            await g.notify(`Vow of Atonement: ${cur} activo hasta el inicio de tu siguiente fase de mando.`, p);
+            if (cur === VOWS[0]) for (const u of g.units.filter(pen)) mv.push(mkEff(g, p, cur, u, [{ k: "unit.moveBonus", n: 3 }], "nextCommand"));
+          });
+          game.on("unitSelectedToFight", async (g, u, who) => {
+            if (cur !== "Absolution in Battle" || u.owner !== p || !g.tf(u).charged) return;
+            const ms = U.alive(u).filter(isPen);
+            if (!ms.length) return;
+            mkEff(g, p, "Absolution in Battle", u, ms.flatMap((m) => [{ k: "wep.A", scope: "melee", n: 1, onlyModel: m }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, onlyModel: m }]), "phase");
+            await g.notify(`Absolution in Battle: los modelos PENITENT de ${u.name} suman +1 Ataques y +1 Fuerza hasta el final de la fase.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -45916,2044 +48026,6 @@ Change first paragraph to:
       } catch (e) {
       }
       module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
-    }
-  });
-
-  // engine/chivalric.js
-  var require_chivalric = __commonJS({
-    "engine/chivalric.js"(exports, module) {
-      "use strict";
-      var U = require_unit();
-      var DEEDS = [
-        { id: "tyrant", name: "We vow to lay low the tyrant...", rng: "1-2" },
-        { id: "realm", name: "We swear to reclaim the realm...", rng: "3-4" },
-        { id: "tally", name: "We pledge to reap a great tally...", rng: "5-6" }
-      ];
-      var QUALS = [
-        { id: "valour", name: "...with our martial valour risen over all.", rng: "1-2" },
-        { id: "eager", name: "...and we are eager for the challenge.", rng: "3-4" },
-        { id: "legacy", name: "...yet shall our legacy be unsullied.", rng: "5-6" }
-      ];
-      var bucket = (r) => r <= 2 ? 0 : r <= 4 ? 1 : 2;
-      var RANDOM = "Aleatorio (D6)";
-      function install(game, p) {
-        const mkEff = (...a) => require_detrules().mkEff(...a);
-        const pl = game.players[p];
-        pl.oaths = pl.oaths || [];
-        pl.honoured = false;
-        let tyrantTarget = null, destroyedRound = 0;
-        const knights = () => game.units.filter((u) => u.owner === p && (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => String(a).toLowerCase() === "code chivalric"));
-        const applyQuality = (q) => {
-          for (const u of knights()) {
-            if (q.id === "valour") continue;
-            if (q.id === "eager") mkEff(game, p, "Code Chivalric \u2013 " + q.name, u, [{ k: "unit.stat", stat: "M", n: 2 }, { k: "unit.flag", flag: "advRollBonus", val: 1 }, { k: "unit.chargeMod", n: 1 }], "battle");
-            else mkEff(game, p, "Code Chivalric \u2013 " + q.name, u, [{ k: "unit.stat", stat: "OC", n: 2 }, { k: "unit.stat", stat: "Ld", n: -1 }], "battle");
-          }
-        };
-        const pickFrom = async (list, label, taken) => {
-          const avail = list.filter((x) => !taken.includes(x.id));
-          if (!avail.length) return null;
-          const opts = avail.map((x) => `${x.name} (D6 ${x.rng})`).concat([RANDOM]);
-          const c = await game.ask("chooseAbilityOption", p, { ability: `Code Chivalric \u2013 ${label}`, options: opts }, () => opts[0]);
-          const ch = opts.includes(c) ? c : opts[0];
-          if (ch !== RANDOM) return { item: avail[opts.indexOf(ch)], rand: false };
-          let r = game.dice.d6(), it = list[bucket(r)];
-          await game.notify(`Code Chivalric: ${label} aleatorio, dado ${r} \u2192 ${it.name}`, p);
-          if (taken.includes(it.id)) {
-            const o2 = avail.map((x) => x.name);
-            const c2 = await game.ask("chooseAbilityOption", p, { ability: `Code Chivalric \u2013 ${label} (ya elegido; elige uno no elegido)`, options: o2 }, () => o2[0]);
-            it = avail[o2.indexOf(c2)] || avail[0];
-          }
-          return { item: it, rand: true };
-        };
-        const determine = async (additional) => {
-          const d = await pickFrom(DEEDS, "Deed", pl.oaths.map((o) => o.deed.id));
-          const q = await pickFrom(QUALS, "Quality", pl.oaths.map((o) => o.quality.id));
-          if (!d || !q) {
-            if (additional) await game.notify("Heroes of Legend: no puedes determinar un Oath adicional (ya elegiste todos los Deeds o todas las Qualities).", p);
-            return null;
-          }
-          const oath = { deed: d.item, quality: q.item, rand: d.rand || q.rand, additional: !!additional, fulfilled: false };
-          pl.oaths.push(oath);
-          await game.notify(`Code Chivalric: tu Oath es \xAB${oath.deed.name}\xBB / \xAB${oath.quality.name}\xBB. La Quality se aplica a tu ej\xE9rcito hasta el final de la batalla.`, p);
-          applyQuality(oath.quality);
-          if (oath.deed.id === "tyrant") {
-            const foes = game.units.filter((e) => e.owner !== p && e.location !== "destroyed" && U.alive(e).some((m) => (m.keywords || []).includes("CHARACTER") || U.unitKeywords(e).has("CHARACTER")));
-            if (foes.length) {
-              const c = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", p, { units: foes, reason: "Code Chivalric: elige un modelo CHARACTER enemigo", optional: false }, () => foes[0]);
-              const t = foes.includes(c) ? c : foes[0];
-              oath.target = U.alive(t).find((m) => (m.keywords || []).includes("CHARACTER")) || U.alive(t)[0];
-              await game.notify(`Code Chivalric: el modelo CHARACTER enemigo elegido es de ${t.name}.`, p);
-            }
-          }
-          return oath;
-        };
-        const fulfil = async (oath) => {
-          oath.fulfilled = true;
-          if (oath.additional) {
-            pl.cp += 1;
-            await game.notify(`Code Chivalric: Deed de Oath adicional completado: ganas 1 CP.`, p);
-          } else {
-            pl.honoured = true;
-            const n = oath.rand ? 3 : 2;
-            pl.cp += n;
-            await game.notify(`Code Chivalric: Deed completado; tu ej\xE9rcito es Honoured hasta el final de la batalla y ganas ${n} CP.`, p);
-          }
-        };
-        const open = () => pl.oaths.filter((o) => !o.fulfilled);
-        game.on("startOfBattle", async () => {
-          if (!pl.oaths.length) await determine(false);
-        });
-        game.on("unitDestroyed", async (g, u) => {
-          if (u.owner !== p) destroyedRound++;
-        });
-        game.on("endOfRound", async () => {
-          for (const o of open()) if (o.deed.id === "tally" && destroyedRound > game.round) await fulfil(o);
-          destroyedRound = 0;
-        });
-        game.on("endOfTurn", async (g, who) => {
-          for (const o of open()) {
-            if (o.deed.id === "tyrant" && o.target && (o.target.destroyed || !o.target.onBattlefield && !U.alive(o.target.unit).includes(o.target))) await fulfil(o);
-            else if (o.deed.id === "realm" && who !== p) {
-              if (g.updateObjectives) g.updateObjectives();
-              const ob = g.scenario.objectives || [];
-              if (ob.filter((x) => x.controller === p).length > ob.filter((x) => x.controller === 1 - p).length) await fulfil(o);
-            }
-          }
-        });
-        game.on("unitSelectedToShoot", async (g, u, who) => {
-          if (u.owner !== p) return;
-          const n = pl.oaths.filter((o) => o.quality.id === "valour").length;
-          if (n && knights().includes(u)) {
-            u.flags.freeRr = { hit: 1, wound: 1 };
-          }
-        });
-        game.on("unitSelectedToFight", async (g, u, who) => {
-          if (u.owner !== p) return;
-          const n = pl.oaths.filter((o) => o.quality.id === "valour").length;
-          if (n && knights().includes(u)) {
-            u.flags.freeRr = { hit: 1, wound: 1 };
-          }
-        });
-        game.on("startOfCommand", async (g, who) => {
-          if (who !== p || pl.detachment === void 0 && game.players[p].detachment !== "Questoris Companions") return;
-          if (game.players[p].detachment !== "Questoris Companions") return;
-          const last = pl.oaths[pl.oaths.length - 1];
-          if (!last || !last.fulfilled) return;
-          await determine(true);
-        });
-      }
-      module.exports = { install, DEEDS, QUALS };
-    }
-  });
-
-  // engine/armyrules.js
-  var require_armyrules = __commonJS({
-    "engine/armyrules.js"(exports, module) {
-      "use strict";
-      var U = require_unit();
-      var E2 = require_effects();
-      var factionAb = (u, name) => (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => String(a).toLowerCase() === name.toLowerCase());
-      var nk = (s) => String(s).toUpperCase().replace(/[^A-Z ]/g, "");
-      var allHave = (game, p, kw) => {
-        const us = game.units.filter((u) => u.owner === p);
-        return us.length > 0 && us.every((u) => [...U.unitKeywords(u)].some((k) => nk(k) === nk(kw)));
-      };
-      var addState = (game, unit, p, flag, duration, label) => {
-        const eff = { ops: [{ k: "unit.flag", flag }], target: unit, player: p, stratagem: label, undo: [], duration, turn: game.turn };
-        game.activeEffects = game.activeEffects || [];
-        game.activeEffects.push(eff);
-        E2.applyOps(game, eff);
-        return eff;
-      };
-      async function reanimate(game, u, p, o = {}) {
-        let n = game.dice.expr("D3");
-        const rr = (u.sheet && u.sheet.rules.abilities || []).some((a) => /^their number is legion$/i.test(a.name));
-        if (rr && n < 3) {
-          if (await game.ask("reanimateReroll", p, { unit: u, value: n }, () => true)) n = game.dice.expr("D3");
-        }
-        if (game.reanimBonus && game.reanimBonus.length) for (const f of game.reanimBonus) {
-          const k = f(u) || 0;
-          for (let i = 0; i < k; i++) {
-            const x = game.dice.expr("D3");
-            n += x;
-            await game.notify(`Nanoscarab Reanimation Beam: ${u.name} cura ${x} herida(s) adicional(es).`, p);
-          }
-        }
-        if (o.charBonus && U.unitKeywords(u).has("NECRONS") && U.alive(u).some(U.isChar)) n += 1;
-        let healed = 0, back = 0;
-        for (let i = 0; i < n; i++) {
-          const hurt = U.alive(u).filter((m) => m.wounds < m.prof.W), dead = u.models.filter((m) => m.destroyed);
-          if (hurt.length) {
-            const m = hurt[0];
-            m.wounds++;
-            healed++;
-          } else if (dead.length) {
-            const m = dead[0];
-            const pos = require_effects().returnSlot(game, u, m);
-            if (!pos) break;
-            m.x = pos.x;
-            m.y = pos.y;
-            m.destroyed = false;
-            m.wounds = 1;
-            m.onBattlefield = true;
-            m.pendingRemoval = false;
-            back++;
-          } else break;
-        }
-        await game.notify(`Reanimation Protocols de ${u.name}: ${n} heridas reanimadas (${healed} restauradas, ${back} modelos devueltos con 1 herida).`, p);
-      }
-      function install(game) {
-        game.reanimate = (u, p, o) => reanimate(game, u, p, o);
-        if (game._armyInstalled) return;
-        game._armyInstalled = true;
-        game.players.forEach((pl, p) => {
-          if (allHave(game, p, "ORKS")) {
-            let used = false;
-            game.on("startOfBattle", async () => {
-              for (const u of game.units.filter((x) => x.owner === p && factionAb(x, "Waaagh!"))) u.flags.advReroll = true;
-            });
-            game.on("startOfCommand", async (g, who) => {
-              if (used) return;
-              const mine = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Waaagh!"));
-              if (!mine.length) return;
-              if (!await game.ask("warCry", p, { units: mine }, () => false)) return;
-              used = true;
-              for (const u of mine) addState(game, u, p, "riledUp", "endNextTurn", "Waaagh! \u2013 War Cry");
-              await game.notify("WAAAGH! \u2013 War Cry: tus unidades ORKS con Waaagh! est\xE1n riled up hasta el final del siguiente turno.", p);
-            });
-          }
-          if (allHave(game, p, "DEATH GUARD")) {
-            const st = { plague: null, applied: /* @__PURE__ */ new Map(), extra: [] };
-            const range = () => Math.min(12, game.round <= 1 ? 3 : game.round === 2 ? 6 : 9);
-            const G = require_geom();
-            st.armyBonus = 0;
-            const rangeFor = (s) => Math.min(12, range() + (st.armyBonus || 0) + (s.unit && s.unit.flags && s.unit.flags.contagionBonus || 0));
-            const undoAffl = (u) => {
-              const a = st.applied.get(u);
-              if (a) {
-                a.undo.forEach((f) => f());
-                st.applied.delete(u);
-                u._affl = false;
-              }
-            };
-            const PL = ["Skullsquirm Blight", "Rattlejoint Ague", "Scabrous Soulrot"];
-            const doAffl = (u, base = true, all = false) => {
-              const undo = [], ms = u.models.filter((m) => m.wounds > 0 || true);
-              const set = (m, k, v) => {
-                const old = m.prof[k];
-                m.prof[k] = v;
-                undo.push(() => {
-                  m.prof[k] = old;
-                });
-              };
-              for (const m of ms) if (base && m.prof.T != null) set(m, "T", m.prof.T - 1);
-              const has = (n) => all || st.plague === n || st.bonus && st.bonus.has(n) || (st.hostSrc || []).some((h) => h.plague === n && U.alive(h.src).length && h.src.location === "battlefield" && U.alive(h.src).some((s) => U.alive(u).some((t) => G.hdist(s, t) <= rangeFor(s) + 1e-9)));
-              if (has("Rattlejoint Ague")) {
-                for (const m of ms) if (m.prof.Sv != null) set(m, "Sv", m.prof.Sv + 1);
-              }
-              if (has("Scabrous Soulrot")) for (const m of ms) {
-                if (m.prof.M != null) set(m, "M", Math.max(0, m.prof.M - 1));
-                if (m.prof.Ld != null) set(m, "Ld", m.prof.Ld + 1);
-                if (m.prof.OC != null && m.prof.OC > 1) set(m, "OC", m.prof.OC - 1);
-              }
-              if (has("Skullsquirm Blight")) {
-                const had = u.flags.attackersGiveCover;
-                u.flags.attackersGiveCover = true;
-                undo.push(() => {
-                  if (!had) delete u.flags.attackersGiveCover;
-                });
-                const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "to hit", n: -1 }], target: u, player: p, stratagem: "Skullsquirm Blight", undo: [], duration: "battle", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                undo.push(() => {
-                  eff.ended = true;
-                });
-              }
-              st.applied.set(u, { undo, base, all });
-              u._affl = base;
-            };
-            const refresh = () => {
-              const src = game.units.filter((x) => x.owner === p && x.location === "battlefield").flatMap((x) => U.alive(x).filter((m) => U.unitKeywords(x).has("DEATH GUARD") || x.flags.nurglesGift));
-              for (const u of game.units) {
-                if (u.owner === p) continue;
-                const onf = u.location === "battlefield" && U.alive(u).length > 0, all = onf && !!u.flags.allPlagues;
-                const wantBase = onf && (!!u.flags.afflictedForced || U.alive(u).some((t) => src.some((s) => G.hdist(s, t) <= rangeFor(s) + 1e-9)) || st.extra.some((x) => x.pred ? x.pred(u) : x.unit && x.unit.location === "battlefield" && U.alive(x.unit).some((s) => U.alive(u).some((t) => G.hdist(s, t) <= x.range + 1e-9))));
-                const want = wantBase || all, cur = st.applied.get(u);
-                if (cur && (cur.base !== wantBase || cur.all !== all)) undoAffl(u);
-                const has = st.applied.has(u);
-                if (want && !has) doAffl(u, wantBase, all);
-                else if (!want && has) undoAffl(u);
-              }
-            };
-            st.bonus = /* @__PURE__ */ new Set();
-            st.rebuild = () => {
-              for (const u of [...st.applied.keys()]) undoAffl(u);
-              refresh();
-            };
-            st.refresh = refresh;
-            st.range = range;
-            game.players[p].nurgle = st;
-            game.on("startOfBattle", async () => {
-              st.plague = await game.ask("selectPlague", p, { options: ["Skullsquirm Blight", "Rattlejoint Ague", "Scabrous Soulrot"] }, () => "Skullsquirm Blight");
-              await game.notify("Nurgle\u2019s Gift: Plaga elegida " + st.plague + ". Las unidades enemigas Afflicted tienen -1 a la Resistencia y sufren su efecto.", p);
-              refresh();
-            });
-            for (const ev of ["startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "unitMoved", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed", "unitDestroyed", "attacksResolved"]) game.on(ev, async () => {
-              if (st.plague) refresh();
-            });
-          }
-          if (allHave(game, p, "NECRONS")) {
-            game.on("endOfCommand", async (g, who) => {
-              if (who !== p) return;
-              for (const u of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && factionAb(x, "Reanimation Protocols"))) await reanimate(game, u, p);
-            });
-          }
-          if (allHave(game, p, "TAU EMPIRE")) {
-            game.on("startOfShooting", async (g, who) => {
-              if (who !== p) return;
-              const T = require_terrain(), env = game.env();
-              const cands = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !u.battleShocked && !U.unitKeywords(u).has("FORTIFICATION") && factionAb(u, "For the Greater Good"));
-              if (!cands.length) return;
-              const obs = await game.ask("selectObservers", p, { options: cands }, () => []) || [];
-              if (!obs.length) return;
-              obs.forEach((o) => {
-                o.flags.observer = true;
-              });
-              const spotted = [];
-              for (const o of obs) {
-                const vis = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !e._spotted && U.alive(e).some((t2) => U.alive(o).some((m) => T.visible(m, t2, env))));
-                if (!vis.length) continue;
-                const t = await game.ask("selectSpotted", p, { observer: o, options: vis }, () => vis[0]);
-                if (!t) continue;
-                t._spotted = { by: o, markerlight: U.unitKeywords(o).has("MARKERLIGHT") };
-                spotted.push(t);
-                await game.notify(`${o.name} (Observer) marca a ${t.name} como Spotted hasta el final de la fase.`, p);
-              }
-              if (!spotted.length) return;
-              for (const u of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && factionAb(x, "For the Greater Good") && !obs.includes(x))) {
-                u.flags.guided = true;
-                const eff = { ops: [{ k: "atk.mod", scope: "all", stat: "bs", n: 1, cond: { spotted: true } }], target: u, player: p, stratagem: "For the Greater Good (Guided)", undo: [() => {
-                  delete u.flags.guided;
-                }], duration: "phase", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-              }
-            });
-            game.on("endOfShooting", async () => {
-              for (const u of game.units) {
-                delete u._spotted;
-                if (u.flags.guided) delete u.flags.guided;
-                if (u.flags.observer) delete u.flags.observer;
-              }
-            });
-          }
-          if (allHave(game, p, "LEAGUES OF VOTANN")) {
-            game.players[p].res = game.players[p].res || {};
-            game.players[p].res.YP = game.players[p].res.YP || 0;
-            const st = { get yp() {
-              return game.players[p].res.YP;
-            }, set yp(v) {
-              game.players[p].res.YP = v;
-            }, mode: null, effs: [] };
-            game.players[p].votann = st;
-            const T = require_terrain();
-            const setMode = async (mode) => {
-              for (const e of st.effs) {
-                e.undo.slice().reverse().forEach((f) => f());
-                e.ended = true;
-              }
-              st.effs = [];
-              st.mode = mode;
-              for (const u of game.units.filter((x) => x.owner === p && U.alive(x).length && U.unitKeywords(x).has("LEAGUES OF VOTANN"))) {
-                const ops = mode === "Hostile Acquisition" ? [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { obj: true } }, { k: "unit.rrCharge" }, { k: "unit.advReroll" }] : [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, self: { objCtl: true } }].concat(U.unitKeywords(u).has("VEHICLE") ? [] : [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }]);
-                const eff = { ops, target: u, player: p, stratagem: mode, undo: [], duration: "nextCommand", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-                st.effs.push(eff);
-              }
-              await game.notify(`Prioritised Efficiency: tus unidades LEAGUES OF VOTANN tienen ${mode} (YP: ${st.yp}).`, p);
-            };
-            st.setMode = setMode;
-            game.on("startOfBattle", async () => {
-              await setMode("Hostile Acquisition");
-            });
-            game.on("endOfCommand", async (g, who) => {
-              if (game.updateObjectives) game.updateObjectives();
-              const obs = game.scenario.objectives || [], inZone = (o) => game.unitWithin([{ x: o.x, y: o.y, r: 0 }], game.areaPred("zone", p)), mine = obs.filter((o) => o.controller === p), theirs = obs.filter((o) => o.controller !== p && o.controller != null), out = mine.filter((o) => !inZone(o));
-              let g1 = 0;
-              if (mine.some(inZone)) {
-                g1++;
-                if (game.round >= 2) {
-                  if (out.length >= 1) g1++;
-                  if (out.length >= 2) g1++;
-                  if (mine.length > theirs.length) g1++;
-                }
-              } else if (game.round >= 2) {
-                if (out.length >= 1) g1++;
-                if (out.length >= 2) g1++;
-                if (mine.length > theirs.length) g1++;
-              }
-              if (g1) {
-                st.yp += g1;
-                await game.notify(`Yield Points: ganas ${g1} YP (total ${st.yp}).`, p);
-              }
-              if (who === p) {
-                if (game.players[p].mercenaryHook) await game.players[p].mercenaryHook();
-                else await setMode(st.yp >= 7 ? "Fortify Takeover" : "Hostile Acquisition");
-              }
-            });
-          }
-          if (allHave(game, p, "DRUKHARI")) {
-            const gain = async (why) => {
-              const pl2 = game.players[p];
-              pl2.res = pl2.res || {};
-              pl2.res.PAIN = (pl2.res.PAIN || 0) + 1;
-              await game.notify(`Power from Pain: ganas 1 Pain token (${why}); reserva: ${pl2.res.PAIN}.`, p);
-            };
-            game.on("startOfCommand", async (g, who) => {
-              if (who === p) await gain("inicio de tu fase de Mando");
-            });
-            game.on("unitDestroyed", async (g, dead) => {
-              if (dead.owner !== p) await gain("unidad enemiga destruida");
-            });
-            game.on("battleShockFailed", async (g, u) => {
-              if (u.owner !== p) await gain("unidad enemiga falla un test de Battle-shock");
-            });
-            const hasAb = (u, n) => (u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules && s.rules.abilities || []).some((a) => a.name.toLowerCase() === n));
-            game.on("unitDestroyed", async (g, dead) => {
-              const k = g.curAttacker;
-              if (dead.owner === p || !k || k.owner !== p || !hasAb(k, "torture device")) return;
-              await gain(`Torture Device de ${k.name}`);
-            });
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              if (!game.units.some((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && hasAb(u, "pain adept"))) return;
-              const d = game.dice.d6();
-              await game.notify(`Pain Adept: tirada de D6 = ${d}${d >= 4 ? "." : " (no ganas Pain token)."}`, p);
-              if (d >= 4) await gain("Pain Adept");
-            });
-          }
-          if (allHave(game, p, "DRUKHARI") && /kabalite cartel/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | "))) {
-            const CONTRACTS = {
-              "Trophy Hunters": { ok: (u) => U.unitKeywords(u).has("CHARACTER"), abil: "PRECISION", cond: (u) => ({ unitIs: u }), done: (u) => !U.alive(u).length },
-              "Sow Fear and Terror": { ok: (u) => {
-                const k = U.unitKeywords(u);
-                return (k.has("INFANTRY") || k.has("MOUNTED")) && !u.models.every((m) => (m.keywords || []).includes("CHARACTER"));
-              }, abil: "SUSTAINED HITS 1", cond: () => ({ kw: ["INFANTRY", "MOUNTED"] }), done: (u) => !U.alive(u).some((m) => !(m.keywords || []).includes("CHARACTER")) },
-              "Show of Strength": { ok: (u) => {
-                const k = U.unitKeywords(u);
-                return k.has("MONSTER") || k.has("VEHICLE");
-              }, abil: "LETHAL HITS", cond: () => ({ kw: ["MONSTER", "VEHICLE"] }), done: (u) => !U.alive(u).length }
-            };
-            const st = { name: null, unit: null, effs: [] };
-            game.players[p].contract = st;
-            const clear = () => {
-              for (const e of st.effs) {
-                e.undo.slice().reverse().forEach((f) => f());
-                e.ended = true;
-              }
-              st.effs = [];
-              if (st.unit) delete st.unit._contract;
-            };
-            game.on("startOfRound", async () => {
-              if (game.round !== 1 || st.name) return;
-              const name = await game.ask("selectContract", p, { options: Object.keys(CONTRACTS) }, () => "Trophy Hunters");
-              const C = CONTRACTS[name];
-              if (!C) return;
-              const opts = game.units.filter((u) => u.owner !== p && U.alive(u).length && C.ok(u));
-              if (!opts.length) return;
-              const unit = await game.ask("selectContractUnit", p, { contract: name, options: opts }, () => opts[0]);
-              if (!unit) return;
-              st.name = name;
-              st.unit = unit;
-              unit._contract = true;
-              for (const u of game.units.filter((x) => x.owner === p && U.alive(x).length && (U.unitKeywords(x).has("KABAL") || U.unitKeywords(x).has("BLADES FOR HIRE")))) {
-                const eff = { ops: [{ k: "atk.abil", scope: "all", abil: C.abil, cond: C.cond(unit) }], target: u, player: p, stratagem: "Murderous Agenda: " + name, undo: [], duration: "battle", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                st.effs.push(eff);
-              }
-              await game.notify(`Murderous Agenda: Contrato \xAB${name}\xBB, unidad Contract: ${unit.name}.`, p);
-            });
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p || !st.unit) return;
-              if (!CONTRACTS[st.name].done(st.unit)) return;
-              const pl2 = game.players[p];
-              pl2.res = pl2.res || {};
-              pl2.res.PAIN = (pl2.res.PAIN || 0) + 3;
-              const n = st.unit.name;
-              clear();
-              st.unit = null;
-              st.name = "done";
-              await game.notify(`Murderous Agenda: Contrato completado (${n}); ganas 3 Pain tokens (reserva: ${pl2.res.PAIN}).`, p);
-            });
-          }
-          if (allHave(game, p, "ADEPTA SORORITAS")) {
-            const pl0 = game.players[p];
-            pl0.miracle = [];
-            const gainM = async (why, dead) => {
-              let v = why === "inicio de turno" && game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && f.flags.solemnProcession) ? 6 : game.dice.d6();
-              if (dead) {
-                const G3 = require_geom();
-                const lit = game.units.find((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && (f.sheet && f.sheet.rules && f.sheet.rules.abilities || []).some((x) => /^litany of deeds$/i.test(x.name)) && (dead.models || []).some((dm) => dm.x != null && U.alive(f).some((fm) => G3.hdist(fm, dm) <= 12 + 1e-9)));
-                if (lit && await game.ask("useUnitAbility", p, { unit: lit, ability: "Litany Of Deeds", text: `Dado de milagro = ${v}: \xBFrepetir la tirada antes de a\xF1adirlo a la reserva?` }, () => v < 4)) {
-                  const v0 = v;
-                  v = game.dice.d6();
-                  await game.notify(`Litany Of Deeds: repites el dado de milagro (${v0} \u2192 ${v}).`, p);
-                }
-              }
-              pl0.miracle.push(v);
-              await game.notify(`Acts of Faith: ganas 1 dado de milagro (${why}) con valor ${v}. Reserva: ${pl0.miracle.join(", ")}.`, p);
-            };
-            pl0.gainMiracle = gainM;
-            game.on("startOfTurn", async () => {
-              await gainM("inicio de turno");
-            });
-            game.on("unitDestroyed", async (g, dead) => {
-              if (dead.owner === p && U.unitKeywords(dead).has("ADEPTA SORORITAS")) await gainM("unidad ADEPTA SORORITAS destruida", dead);
-            });
-            const prev = game.actOfFaith;
-            game.actOfFaith = async (kind, player, payload) => {
-              const own = prev ? await prev(kind, player, payload) : null;
-              if (own) return own;
-              if (player !== p || !pl0.miracle.length || !["hit", "wound", "save", "damage", "advance", "charge", "battleshock"].includes(kind)) return null;
-              const u = payload.unit;
-              if (!u || u.owner !== p || !factionAb(u, "Acts of Faith")) return null;
-              const pf = game.pf(u);
-              if (pf.aof) {
-                const near = !pf.aofExtra && U.unitKeywords(u).has("ADEPTA SORORITAS") && ((game.players[p].detachments || [game.players[p].detachment || ""]).some((dn) => /army of faith/i.test(dn)) || game.units.some((f) => f.owner === p && f.flags && f.flags.consecratedGround && f.location === "battlefield" && U.alive(f).length && game.unitDist(u, f) <= 1 + 1e-9) || game.units.some((f) => f.owner === p && f.flags && f.flags.ebonChaliceFn && U.alive(f).length && f.flags.ebonChaliceFn(u)));
-                if (!near) return null;
-                pf.aofExtra = true;
-              }
-              const pick = await game.ask("actOfFaith", p, { kind, unit: u, pool: pl0.miracle.slice(), options: pl0.miracle.map((v2, i) => i), groupSize: payload.rolls.length }, () => null);
-              if (pick === null || pick === void 0 || !pl0.miracle[pick]) return null;
-              let v = pl0.miracle.splice(pick, 1)[0];
-              const out = payload.rolls.slice();
-              if (u.flags.stirringRhetoric && v !== 6) {
-                await game.notify(`Stirring Rhetoric: el valor del dado de milagro (${v}) se cambia primero a 6.`, p);
-                v = 6;
-              }
-              out[0] = v;
-              pf.aof = true;
-              await game.notify(`${u.name} realiza un Acto de Fe (${kind}): un dado se sustituye por el dado de milagro ${v}.`, p);
-              await game.trigger("actOfFaithPerformed", u, kind, p);
-              return out;
-            };
-          }
-          if (allHave(game, p, "LEAGUES OF VOTANN") && /persecution prospect/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | "))) {
-            const marks = [];
-            const release = () => {
-              for (const t of game.units) {
-                if (t._assailed && t._assailed.owner === p) delete t._assailed;
-              }
-              for (const e of marks.splice(0)) {
-                e.undo.slice().reverse().forEach((f) => f());
-                e.ended = true;
-              }
-            };
-            game.on("startOfShooting", async (g, who) => {
-              if (who === p) release();
-            });
-            game.on("unitSelectedToShoot", async (g, u, who) => {
-              if (who !== p || u.owner !== p || !U.unitKeywords(u).has("LEAGUES OF VOTANN")) return;
-              const opts = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !U.unitKeywords(e).has("MONSTER") && !U.unitKeywords(e).has("VEHICLE"));
-              if (!opts.length) return;
-              if (!await game.ask("guerrillaAdepts", p, { unit: u }, () => false)) return;
-              const t = await game.ask("selectGuerrillaTarget", p, { unit: u, options: opts }, () => opts[0]);
-              if (!t) return;
-              u.flags.shootOnly = t;
-              u.flags.guerrilla = true;
-              await game.notify(`${u.name} usa Guerrilla Adepts: hasta el final de la fase solo atacar\xE1 a ${t.name}.`, p);
-            });
-            game.on("afterShooting", async (g, u) => {
-              if (!u.flags.guerrilla) return;
-              const t = u.flags.shootOnly;
-              delete u.flags.shootOnly;
-              delete u.flags.guerrilla;
-              if (!t || !(u.flags.hitUnits && u.flags.hitUnits.has(t))) return;
-              const already = !!t._assailed;
-              t._assailed = { owner: p };
-              if (already) {
-                const eff = { ops: [{ k: "unit.stat", stat: "M", n: -2 }, { k: "unit.chargeMod", n: -2 }], target: t, player: p, stratagem: "Guerrilla Adepts (pinned)", undo: [], duration: "battle", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-                marks.push(eff);
-              }
-              await game.notify(`${t.name} queda assailed${already ? ' y pinned (-2" Movimiento, -2 a las cargas)' : ""} hasta el inicio de tu siguiente fase de Disparo.`, p);
-            });
-          }
-          if (allHave(game, p, "DRUKHARI")) {
-            const painAbs = (u) => {
-              const srcs = u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet];
-              const out = [];
-              for (const s of srcs) for (const a of s && s.rules && s.rules.abilities || []) if (/spend \d+ Pain tokens? to Empower/i.test(a.text)) out.push(a);
-              return out;
-            };
-            const timing = (a) => {
-              const t = a.text, k = /* @__PURE__ */ new Set();
-              if (/to shoot or fight|to shoot\b/i.test(t)) k.add("shoot");
-              if (/to shoot or fight|to fight\b/i.test(t) && !/^At the start of the Fight/i.test(t)) k.add("fight");
-              if (/start of your Charge phase/i.test(t)) k.add("startCharge");
-              if (/^In your Command phase, you can spend/i.test(t)) k.add("command");
-              if (/^At the start of the Fight phase, you can spend/i.test(t)) k.add("startFight");
-              if (/to Advance/i.test(t) && /Movement phase/i.test(t)) k.add("advance");
-              if (/before you make a Charge roll/i.test(t)) k.add("chargeRoll");
-              return k;
-            };
-            const norm = (s) => "Until the end of the phase, " + s.replace(/\[ /g, "[").replace(/\b(?:that|this) (?:unit|model)\b/gi, "your unit").replace(/\bthe unit\b/gi, "your unit");
-            const clause = (a) => {
-              const m = /While (?:(?:that|this) (?:unit|model) is )?Empowered,\s*(.+)$/is.exec(a.text);
-              return m ? m[1] : null;
-            };
-            const BESP = {
-              "Matchless Swiftness": async (u) => {
-                const had = [u.flags.noAdvRoll, u.flags.advBonus];
-                u.flags.noAdvRoll = true;
-                u.flags.advBonus = (u.flags.advBonus || 0) + 8;
-                return () => {
-                  u.flags.noAdvRoll = had[0];
-                  u.flags.advBonus = had[1];
-                };
-              },
-              "Archon Of The Poisoned Tongue": async (u) => {
-                const c = await game.ask("empowerChoice", p, { unit: u, options: ["SUSTAINED HITS 1", "LETHAL HITS"] }, () => "LETHAL HITS");
-                const abil = c === "SUSTAINED HITS 1" ? "SUSTAINED HITS 1" : "LETHAL HITS";
-                return { ops: [{ k: "atk.abil", scope: "all", abil }] };
-              }
-            };
-            BESP["Experimental Enhancements"] = async (u) => {
-              const c = await game.ask("empowerChoice", p, { unit: u, options: ["Attacks 3", "Attacks 4 + HAZARDOUS"] }, () => "Attacks 4 + HAZARDOUS");
-              const ops = c === "Attacks 3" ? [{ k: "wep.setA", scope: "melee", nonChar: true, n: 3 }] : [{ k: "wep.setA", scope: "melee", nonChar: true, n: 4 }, { k: "atk.abil", scope: "melee", abil: "HAZARDOUS", nonChar: true }];
-              return { ops };
-            };
-            BESP["Pain Parasite"] = async (u) => {
-              u.flags.painParasite = true;
-              u.flags._ppKills = 0;
-              return () => {
-                delete u.flags.painParasite;
-              };
-            };
-            game.on("modelDestroyed", async (g, m) => {
-              const k = g.curAttacker;
-              if (k && k.owner === p && k.flags.painParasite && m.unit && m.unit.owner !== p) k.flags._ppKills = (k.flags._ppKills || 0) + 1;
-            });
-            const parasite = async (u) => {
-              if (!u.flags.painParasite || u.owner !== p || !(u.flags._ppKills > 0)) {
-                if (u) u.flags._ppKills = 0;
-                return;
-              }
-              u.flags._ppKills = 0;
-              const alive = U.alive(u), allFull = alive.every((m) => m.wounds >= m.prof.W), below = alive.length < u.startingStrength;
-              if (allFull && below) {
-                const dead = u.models.find((m) => m.destroyed);
-                const pos = dead && E2.returnSlot(game, u, dead);
-                if (pos) {
-                  dead.x = pos.x;
-                  dead.y = pos.y;
-                  dead.destroyed = false;
-                  dead.wounds = Math.min(3, dead.prof.W);
-                  dead.onBattlefield = true;
-                  dead.pendingRemoval = false;
-                  await game.notify(`Pain Parasite: vuelve 1 modelo a ${u.name} con ${dead.wounds} heridas.`, p);
-                }
-              } else {
-                const hurt = alive.filter((m) => m.wounds < m.prof.W).sort((a, b) => b.prof.W - b.wounds - (a.prof.W - a.wounds))[0];
-                if (hurt) {
-                  const n = Math.min(3, hurt.prof.W - hurt.wounds);
-                  hurt.wounds += n;
-                  await game.notify(`Pain Parasite: un modelo de ${u.name} recupera ${n} heridas.`, p);
-                }
-              }
-            };
-            game.on("afterShooting", async (g, u) => {
-              await parasite(u);
-            });
-            game.on("afterFight", async (g, u) => {
-              await parasite(u);
-            });
-            const torturer = async (u) => {
-              if (u.owner !== p || !(u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^torturer.s craft$/i.test(a.name)))) return;
-              const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== p && U.alive(t2).length && !U.unitKeywords(t2).has("VEHICLE"));
-              if (!hit.length) return;
-              const t = hit.length === 1 ? hit[0] : await game.ask("selectPainTarget", p, { options: hit, ability: "Torturer\u2019s Craft" }, () => hit[0]);
-              const tg = hit.includes(t) ? t : hit[0];
-              const eff = { ops: [{ k: "sel.battleshock", mod: 0 }], target: u, selected: tg, ctx: { enemy: tg }, player: p, stratagem: "Torturer\u2019s Craft", undo: [], duration: "phase", turn: game.turn };
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              await game.notify(`Torturer\u2019s Craft: ${tg.name} debe hacer un test de Battle-shock.`, p);
-              await E2.applyAsync(game, eff);
-            };
-            game.on("afterShooting", async (g, u) => {
-              if (u.flags.hitUnits) await torturer(u);
-            });
-            game.on("afterFight", async (g, u) => {
-              if (u.flags.hitUnits) await torturer(u);
-            });
-            game._painEngine = async (u) => {
-              for (const c of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (x.sheet && x.sheet.rules.abilities || []).some((a) => /^pain engine/i.test(a.name)) && game.unitDist(x, u) <= 9 + 1e-9)) {
-                const noVortex = U.alive(c).some((m) => !/spirit vortex/i.test(String(m.equipped || (m.weapons || []).map((w) => w.name).join(","))));
-                const d = game.dice.d6(), t = d + (noVortex ? 1 : 0);
-                await game.notify(`Pain Engine de ${c.name}: D6 = ${d}${noVortex ? " +1" : ""} = ${t}${t >= 5 ? " \u2192 ganas 1 Pain token." : "."}`, p);
-                if (t >= 5) {
-                  const pl2 = game.players[p];
-                  pl2.res = pl2.res || {};
-                  pl2.res.PAIN = (pl2.res.PAIN || 0) + 1;
-                  await game.notify(`Pain Engine: ganas 1 Pain token (reserva: ${pl2.res.PAIN}).`, p);
-                }
-              }
-            };
-            BESP["Mindless Killing Machines"] = async () => ({ ops: [{ k: "fightOnDeath", roll: 2 }] });
-            game.on("beforeIngress", async (g, u, who, opts) => {
-              if (who !== p || u.owner !== p || game.phase !== "movement") return;
-              if (!(u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^swooping descent$/i.test(a.name)))) return;
-              if (!U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) && !(u.sheet && (u.sheet.rules.core || []).some((c) => /^deep strike/i.test(c)))) return;
-              const pl2 = game.players[p];
-              pl2.res = pl2.res || {};
-              if ((pl2.res.PAIN || 0) < 1) return;
-              if (!await game.ask("empower", p, { unit: u, abilities: ["Swooping Descent"], cost: 1, pool: pl2.res.PAIN }, () => false)) return;
-              pl2.res.PAIN -= 1;
-              u.flags.empoweredKey = game.turn + ":" + game.phase;
-              if (game._painEngine) await game._painEngine(u);
-              opts.awayDist = 6;
-              opts.noChargeIfWithin = 9;
-              await game.notify(`Swooping Descent: ${u.name} puede aparecer a m\xE1s de 6" de todos los enemigos (1 Pain token; quedan ${pl2.res.PAIN}).`, p);
-            });
-            BESP["Splinter Racks"] = async () => ({ ops: [{ k: "atk.rr", what: "hit", v: "all", scope: "ranged", cond: { wAbil: "ANTI", embarkedSelf: true } }] });
-            BESP["Rapid Deployment"] = async (u) => {
-              const l = u.flags.disembarkAs ||= [];
-              const e = { mode: "shock", kw: null, after: "advance", forced: true };
-              l.push(e);
-              return () => {
-                const k = l.indexOf(e);
-                if (k >= 0) l.splice(k, 1);
-              };
-            };
-            BESP["Fleshcraft"] = async (u) => {
-              const n = game.dice.expr("D3") + 1;
-              const body = (u.components ? u.components.filter((c) => c.role === "bodyguard").flatMap((c) => c.models) : u.models).filter((m) => m.destroyed);
-              let back = 0;
-              for (const m of body) {
-                if (back >= n) break;
-                const pos = E2.returnSlot(game, u, m);
-                if (!pos) break;
-                m.x = pos.x;
-                m.y = pos.y;
-                m.destroyed = false;
-                m.wounds = m.prof.W;
-                m.onBattlefield = true;
-                m.pendingRemoval = false;
-                back++;
-              }
-              await game.notify(`Fleshcraft de ${u.name}: devuelves ${back} modelos de Bodyguard (hasta D3+1 = ${n}).`, p);
-              return () => {
-              };
-            };
-            for (const [nm, ex] of [["Agonising Suppression", null], ["Nowhere To Run", ["MONSTER", "VEHICLE"]], ["Nowhere To Hide", null]]) BESP[nm] = async (u, a) => {
-              u.flags.postPain = { name: nm, text: a.text, ex };
-              return () => {
-                delete u.flags.postPain;
-              };
-            };
-            game.on("afterShooting", async (g, u) => {
-              const pp = u.flags.postPain;
-              if (!pp || u.owner !== p) return;
-              delete u.flags.postPain;
-              const hit = [...u.flags.hitUnits || []].filter((t2) => t2.owner !== p && U.alive(t2).length && !(pp.ex && pp.ex.some((k) => U.unitKeywords(t2).has(k))));
-              if (!hit.length) return;
-              const m = /those attacks[.;]\s*(.+)$/is.exec(pp.text);
-              if (!m) return;
-              const txt = m[1].charAt(0).toUpperCase() + m[1].slice(1);
-              const t = hit.length === 1 ? hit[0] : await game.ask("selectPainTarget", p, { options: hit, ability: pp.name }, () => hit[0]);
-              const tg = hit.includes(t) ? t : hit[0];
-              const pr = E2.parseEffect(txt);
-              if (!pr.ops.length || pr.unparsed.length) return;
-              const eff = { ops: pr.ops.map((o) => ({ ...o })), target: u, selected: tg, ctx: { enemy: tg }, player: p, stratagem: "Pain \u2013 " + pp.name, undo: [], duration: pr.duration, turn: game.turn };
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              await E2.applyAsync(game, eff);
-              await game.notify(`${pp.name}: ${tg.name} queda afectada (${txt.split(".")[0]}).`, p);
-            });
-            const effOf = (a) => {
-              if (BESP[a.name]) return [{ k: "besp", name: a.name }];
-              const c = clause(a);
-              if (!c) return null;
-              const r = E2.parseEffect(norm(c.replace(/\s+(?:nn|Mi)\b.*$/s, "")));
-              return r.ops.length && !r.unparsed.length ? r.ops : null;
-            };
-            const pk = () => game.turn + ":" + game.phase;
-            const empowerAt = async (u, kind) => {
-              if (u.owner !== p || u.location !== "battlefield") return;
-              const abs = painAbs(u).filter((a) => timing(a).has(kind) && effOf(a));
-              if (!abs.length) return;
-              const pl2 = game.players[p];
-              pl2.res = pl2.res || {};
-              const already = u.flags.empoweredKey === pk();
-              if (!already) {
-                const cost = Math.min(...abs.map((a) => +/spend (\d+)/i.exec(a.text)[1]));
-                if ((pl2.res.PAIN || 0) < cost) return;
-                if (!await game.ask("empower", p, { unit: u, abilities: abs.map((a) => a.name), cost, pool: pl2.res.PAIN }, () => false)) return;
-                pl2.res.PAIN -= cost;
-                u.flags.empoweredKey = pk();
-                if (game._painEngine) await game._painEngine(u);
-                await game.notify(`${u.name} queda Empowered (${abs.map((a) => a.name).join(", ")}); gastas ${cost} Pain token (quedan ${pl2.res.PAIN}).`, p);
-              }
-              for (const a of abs) {
-                const key = pk() + ":" + a.name;
-                u.flags.empAppl = u.flags.empAppl || {};
-                if (u.flags.empAppl[key]) continue;
-                u.flags.empAppl[key] = true;
-                const eff = { ops: effOf(a).map((o) => ({ ...o })), target: u, player: p, stratagem: "Pain \u2013 " + a.name, undo: [], duration: "phase", turn: game.turn };
-                if (BESP[a.name]) {
-                  const r0 = await BESP[a.name](u, a);
-                  if (typeof r0 === "function") {
-                    eff.ops = [];
-                    eff.undo.push(r0);
-                  } else eff.ops = r0.ops;
-                }
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-              }
-            };
-            game.on("unitSelectedToShoot", async (g, u, who) => {
-              if (who === p) await empowerAt(u, "shoot");
-            });
-            game.on("unitSelectedToFight", async (g, u, who) => {
-              if (who === p) await empowerAt(u, "fight");
-            });
-            game.on("unitAdvancing", async (g, u, who) => {
-              if (who === p) await empowerAt(u, "advance");
-            });
-            game.on("beforeChargeRoll", async (g, u, who) => {
-              if (who === p) await empowerAt(u, "chargeRoll");
-            });
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "command");
-            });
-            game.on("endOfFight", async (g, who) => {
-              if (who === p) return;
-              const pl2 = game.players[p];
-              pl2.res = pl2.res || {};
-              for (const u of game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && !x.embarkedIn && (x.components ? x.components.map((c) => c.unit.sheet) : [x.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^fade away$/i.test(a.name))))) {
-                if (game.engagedWith(u).length || (pl2.res.PAIN || 0) < 1) continue;
-                if (!await game.ask("empower", p, { unit: u, abilities: ["Fade Away"], cost: 1, pool: pl2.res.PAIN }, () => false)) continue;
-                pl2.res.PAIN -= 1;
-                if (game._painEngine) await game._painEngine(u);
-                u.location = "reserves";
-                U.alive(u).forEach((m) => {
-                  m.onBattlefield = false;
-                });
-                await game.notify(`Fade Away: ${u.name} desaparece del campo y pasa a Strategic Reserves (1 Pain token; quedan ${pl2.res.PAIN}).`, p);
-              }
-            });
-            game.on("startOfFight", async () => {
-              for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "startFight");
-            });
-            game.on("startOfCharge", async (g, who) => {
-              if (who !== p) return;
-              for (const u of game.units.filter((x) => x.owner === p)) await empowerAt(u, "startCharge");
-            });
-          }
-          if (allHave(game, p, "GENESTEALER CULTS")) {
-            const G = require_geom(), R = require_roster();
-            const COST = { "ABERRANTS": { 5: 4, 10: 8 }, "ACOLYTE HYBRIDS WITH AUTOPISTOLS": { 5: 2, 10: 4 }, "ACOLYTE HYBRIDS WITH HAND FLAMERS": { 5: 2, 10: 4 }, "HYBRID METAMORPHS": { 5: 2, 10: 4 }, "ATALAN JACKALS": { 5: 2, 10: 6 }, "NEOPHYTE HYBRIDS": { 10: 3, 20: 6 }, "PURESTRAIN GENESTEALERS": { 5: 2, 10: 6 } };
-            const pl2 = game.players[p];
-            pl2.res = pl2.res || {};
-            pl2.ambushMarkers = [];
-            game.on("startOfBattle", async () => {
-              const lim = game.pointsLimit && game.pointsLimit[p] || 2e3;
-              pl2.res.RESURGENCE = lim <= 1e3 ? 6 : lim <= 2e3 ? 10 : 14;
-            });
-            const farFromEnemies = (x, y) => game.units.every((e) => e.owner === p || e.location !== "battlefield" || U.alive(e).every((m) => G.hdist(m, { x, y, r: 0 }) > 8 + 1e-9));
-            game.on("unitDestroyed", async (g, dead) => {
-              if (dead.owner !== p || !factionAb(dead, "Cult Ambush") && !(dead.components || []).some((c) => c.role === "bodyguard" && factionAb(c.unit, "Cult Ambush"))) return;
-              const body = (dead.components || []).find((c) => c.role === "bodyguard"), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
-              const cost = (COST[sheetName] || {})[ss];
-              if (!cost || (pl2.res.RESURGENCE || 0) < cost) return;
-              if (!await game.ask("cultAmbush", p, { unit: dead, cost, points: pl2.res.RESURGENCE }, () => false)) return;
-              pl2.res.RESURGENCE -= cost;
-              const nu = R.makeUnit(R.loadDB(), sheetName, { owner: p, count: ss });
-              nu.location = "reserves";
-              nu.flags.inAmbush = true;
-              nu.models.forEach((m) => {
-                m.onBattlefield = false;
-              });
-              game.units.push(nu);
-              let pt = await game.ask("placeAmbushMarker", p, { radius: 8 }, () => null);
-              if (!pt || !farFromEnemies(pt.x, pt.y)) {
-                pt = null;
-                const B = game.scenario.board || { w: 60, h: 44 };
-                for (let x = 2; x < B.w && !pt; x += 3) for (let y = 2; y < B.h && !pt; y += 3) if (farFromEnemies(x, y)) pt = { x, y };
-              }
-              if (pt) pl2.ambushMarkers.push({ x: pt.x, y: pt.y });
-              await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (${cost} Resurgence points; quedan ${pl2.res.RESURGENCE})${pt ? " y se coloca un marcador" : "; no hay sitio para el marcador"}.`, p);
-            });
-            game.on("unitMoved", async (g, u) => {
-              if (u.owner === p || U.unitKeywords(u).has("AIRCRAFT")) return;
-              const before = pl2.ambushMarkers.length;
-              const hit = pl2.ambushMarkers.filter((k) => U.alive(u).some((m) => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9));
-              const keep = pl2.ambushMarkers.filter((k) => !hit.includes(k));
-              for (const k of hit) {
-                const fd = game.units.find((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.undergroundEgress);
-                if (!fd) continue;
-                const foes = game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive);
-                const c0 = U.alive(fd)[0];
-                const okPt = (x, y) => U.alive(fd).some((m) => G.hdist(m, { x, y, r: 0 }) <= 8 + 1e-9) && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9);
-                let pt = null;
-                for (let rad = 2; rad <= 8 && !pt; rad += 2) for (let q = 0; q < 16 && !pt; q++) {
-                  const ang = q * Math.PI / 8, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
-                  if (okPt(x, y)) pt = { x, y };
-                }
-                if (!pt) continue;
-                if (!await game.ask("useUnitAbility", p, { unit: fd, ability: "Underground Egress", text: 'Mover el marcador de Cult Ambush a 8" o menos de esta fortificaci\xF3n en vez de retirarlo' }, () => true)) continue;
-                const sel = await game.ask("placeAmbushMarker", p, { radius: 8, reason: "Underground Egress" }, () => null);
-                if (sel && okPt(sel.x, sel.y)) pt = sel;
-                k.x = pt.x;
-                k.y = pt.y;
-                keep.push(k);
-                hit.splice(hit.indexOf(k), 1);
-                await game.notify(`Underground Egress: un marcador de Cult Ambush se mueve a (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p);
-              }
-              for (const k of hit.slice()) {
-                const key = "summonCult:" + p;
-                if ((game._abilUsed || /* @__PURE__ */ new Set()).has(key)) break;
-                const srcs = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.summonCult);
-                if (!srcs.length) break;
-                const foes = game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive), Bd = game.scenario && game.scenario.board || { w: 60, h: 44 };
-                const okPt = (x, y) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && srcs.some((sx) => U.alive(sx).some((m) => G.hdist(m, { x, y, r: 0 }) <= 12 + 1e-9)) && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= 8 + 1e-9);
-                const c0 = U.alive(srcs[0])[0];
-                let pt = null;
-                for (let rad = 2; rad <= 12 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
-                  const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
-                  if (okPt(x, y)) pt = { x, y };
-                }
-                if (!pt) break;
-                if (!await game.ask("useUnitAbility", p, { unit: srcs[0], ability: "Summon The Cult", text: 'Una vez por batalla: en vez de retirar el marcador de Cult Ambush, col\xF3calo a 12" o menos de un modelo con esta habilidad y a m\xE1s de 8" horizontales de todos los enemigos' }, () => true)) break;
-                const sel = await game.ask("placeAmbushMarker", p, { radius: 12, reason: "Summon The Cult" }, () => null);
-                if (sel && okPt(sel.x, sel.y)) pt = sel;
-                (game._abilUsed ||= /* @__PURE__ */ new Set()).add(key);
-                k.x = pt.x;
-                k.y = pt.y;
-                keep.push(k);
-                hit.splice(hit.indexOf(k), 1);
-                await game.notify(`Summon The Cult: un marcador de Cult Ambush se coloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p);
-              }
-              pl2.ambushMarkers = keep;
-              if (hit.length || pl2.ambushMarkers.length < before) await game.notify('Un marcador de Cult Ambush es retirado (un modelo enemigo termin\xF3 un movimiento a 8" o menos).', p);
-            });
-            game.on("endOfMovement", async (g, who) => {
-              if (who !== 1 - p) return;
-              for (const k of pl2.ambushMarkers.slice()) {
-                const opts = game.units.filter((u2) => u2.owner === p && u2.location === "reserves" && u2.flags.inAmbush);
-                if (!opts.length) break;
-                const u = await game.ask("selectAmbushUnit", p, { options: opts, marker: k }, () => null);
-                if (!u) continue;
-                const near = (m) => Math.hypot(m.x - k.x, m.y - k.y);
-                const outrider = u.flags.outriderGangs || /outrider gangs/i.test(JSON.stringify((u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).map((x) => x.name)));
-                const BB = game.scenario.board || { w: 60, h: 44 };
-                const ok = await game.ingressMove(u, p, { each: (m) => near(m) + m.r <= 3 + 1e-9 ? outrider && Math.min(m.x, m.y, BB.w - m.x, BB.h - m.y) + m.r > 9 + 1e-9 ? 'Outrider Gangs: todos los modelos deben quedar totalmente a 9" o menos de un borde del campo de batalla' : null : 'Todos los modelos deben quedar totalmente a 3" o menos del marcador', after: () => U.alive(u).some((m) => near(m) <= m.r + 0.63 + 1e-6) ? null : "Al menos un modelo debe estar en contacto de peana con el marcador" });
-                if (ok) {
-                  pl2.ambushMarkers = pl2.ambushMarkers.filter((x) => x !== k);
-                  u.flags.inAmbush = false;
-                  u.hasIngressed = true;
-                }
-              }
-            });
-          }
-          {
-            const pl2 = game.players[p];
-            game.on("startOfRound", async () => {
-              const w = pl2.warlord, wu = pl2.warlordUnit;
-              if (!w || !wu) return;
-              const comp = wu.components && wu.components.find((c) => c.models && c.models.includes(w));
-              const src = comp && comp.unit ? comp.unit : wu;
-              if (!(factionAb(src, "Da Boss") || factionAb(src, "Waaagh!") && (U.unitKeywords(src).has("WARBOSS") || /^GHAZGHKULL/i.test(src.name)))) return;
-              pl2.cp += 1;
-              await game.notify(`Da Boss: tu WARLORD (${wu.name}) tiene esta habilidad; ganas 1 CP.`, p);
-            });
-          }
-          {
-            const pl2 = game.players[p];
-            game.on("startOfBattle", async () => {
-              if (pl2.warlord) return;
-              const cands = game.units.filter((u2) => u2.owner === p && U.alive(u2).some((m) => (m.keywords || []).includes("CHARACTER") || U.unitKeywords(u2).has("CHARACTER")));
-              if (!cands.length) return;
-              const noWl = (u0) => u0.sheet && (u0.sheet.rules.abilities || []).some((a) => /cannot be selected to be your warlord/i.test(String(a.text || "").replace(/[\u2019]/g, "'")));
-              const cands2 = cands.filter((u0) => !noWl(u0));
-              const forced = cands2.filter((u2) => u2.sheet && (u2.sheet.rules.abilities || []).some((a) => /SUPREME COMMANDER/i.test(a.text)));
-              const pool = forced.length ? forced : cands2.length ? cands2 : cands;
-              const c = pool.length === 1 ? pool[0] : await game.ask("selectWarlord", p, { options: pool }, () => pool[0]);
-              const u = pool.includes(c) ? c : pool[0];
-              pl2.warlord = U.alive(u).find((m) => (m.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
-              pl2.warlordUnit = u;
-              await game.notify(`Tu WARLORD es ${u.name}.`, p);
-            });
-          }
-          if (game.units.some((u) => u.owner === p && U.unitKeywords(u).has("ASURYANI")) && game.units.filter((u) => u.owner === p).every((u) => U.unitKeywords(u).has("AELDARI"))) {
-            const G3 = require_geom(), pl2 = game.players[p];
-            pl2.res = pl2.res || {};
-            const pk = () => game.turn + ":" + game.phase;
-            const usedAM = {};
-            const holds = (u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && (factionAb(u, "Battle Focus") || factionAb(u, ":Battle Focus"));
-            game.on("startOfRound", async () => {
-              const lim = game.pointsLimit && game.pointsLimit[p] || 2e3;
-              pl2.res.BF = (lim <= 1e3 ? 2 : lim <= 2e3 ? 4 : 6) + (pl2.bfExtra || 0);
-              await game.notify(`Battle Focus: recibes ${pl2.res.BF} tokens de Battle Focus.`, p);
-            });
-            game.on("endOfRound", async () => {
-              pl2.res.BF = 0;
-            });
-            const fof = (u, name) => name === "Fade Back" && u.flags.fleetOfFoot;
-            const can = (u, name, multi) => {
-              if (!holds(u) || !fof(u, name) && (pl2.res.BF || 0) < 1) return false;
-              if (u.flags.agilePhase === pk()) return false;
-              const k = pk() + name;
-              if (!multi && !fof(u, name) && usedAM[k]) return false;
-              return true;
-            };
-            const doIt = async (u, name, multi, effect) => {
-              if (!can(u, name, multi)) return false;
-              if (!await game.ask("agileManoeuvre", p, { unit: u, name, tokens: pl2.res.BF }, () => false)) return false;
-              if (!fof(u, name)) {
-                pl2.res.BF -= 1;
-                usedAM[pk() + name] = true;
-              }
-              u.flags.agilePhase = pk();
-              if (u.flags.indomitableWill) {
-                const r = game.dice.d6();
-                await game.notify(`Indomitable Strength Of Will: D6 = ${r}${r >= 3 ? " \u2192 ganas 1 token de Battle Focus." : "."}`, p);
-                if (r >= 3) pl2.res.BF += 1;
-              }
-              await effect();
-              await game.notify(`${u.name} realiza la Agile Manoeuvre ${name.toUpperCase()} (quedan ${pl2.res.BF} tokens${fof(u, name) ? "; Fleet Of Foot: sin gastar token" : ""}).`, p);
-              return true;
-            };
-            const pushEff = (u, ops, duration, label) => {
-              const eff = { ops, target: u, player: p, stratagem: "Agile Manoeuvre \u2013 " + label, undo: [], duration, turn: game.turn };
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              E2.applyOps(game, eff);
-            };
-            const flitting = async (u) => doIt(u, "Flitting Shadows", false, async () => {
-              u.flags.noOverwatchTurn = game.turn;
-            });
-            game.on("unitSelectedToMove", async (g, u, type, who) => {
-              if (who !== p || u.owner !== p) return;
-              if (await doIt(u, "Swift as the Wind", true, async () => pushEff(u, [{ k: "unit.stat", stat: "M", n: 2 + (pl2.swiftExtra || 0) }], "phase", "Swift as the Wind"))) return;
-              await flitting(u);
-            });
-            game.on("unitAdvancing", async (g, u, who) => {
-              if (who !== p || u.owner !== p || !U.unitKeywords(u).has("VEHICLE")) return;
-              await doIt(u, "Star Engines", false, async () => pushEff(u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], "turn", "Star Engines"));
-            });
-            game.on("unitSetUp", async (g, u, who) => {
-              if (u.owner === p) await flitting(u);
-            });
-            game.on("beforeChargeRoll", async (g, u, who) => {
-              if (u.owner === p) await flitting(u);
-            });
-            game.on("chargeMoveEnded", async (g, u, who) => {
-              if (u.owner !== p) return;
-              await doIt(u, "Sudden Strike", false, async () => pushEff(u, [{ k: "unit.pileDist", n: 6 }], "turn", "Sudden Strike"));
-            });
-            game.on("startOfMovement", async () => {
-              for (const u of game.units.filter((x) => x.owner === p)) u.flags.erStartPhase = new Set(game.engagedWith(u));
-            });
-            const reactMove = async (name, cand) => {
-              for (const u of cand) {
-                if (U.unitKeywords(u).has("TITANIC")) continue;
-                const did = await doIt(u, name, false, async () => {
-                  const d = game.dice.expr("D6") + 1 + (pl2.agileD6 || 0);
-                  await game.runMove(u, p, "normal", { maxFor: () => d, passMVEnemies: false }, {});
-                });
-                if (did) return;
-              }
-            };
-            game.on("unitMoved", async (g, e, type) => {
-              if (e.owner === p || type !== "fallback") return;
-              await reactMove("Opportunity Seized", game.units.filter((u) => u.owner === p && holds(u) && u.flags.erStartPhase && u.flags.erStartPhase.has(e)));
-            });
-            game.on("afterShooting", async (g, e) => {
-              if (e.owner === p || game.phase !== "shooting") return;
-              await reactMove("Fade Back", game.units.filter((u) => u.owner === p && holds(u) && e.flags.hitUnits && e.flags.hitUnits.has(u)));
-            });
-          }
-          if (game.units.filter((u) => u.owner === p).length && game.units.filter((u) => u.owner === p).every((u) => U.unitKeywords(u).has("AELDARI"))) {
-            const pl2 = game.players[p];
-            pl2.fate = [];
-            const prevF = game.actOfFaith;
-            const pk = () => game.turn + ":" + game.phase;
-            game.on("startOfBattle", async () => {
-              if (!game.units.some((u) => u.owner === p && factionAb(u, "Strands Of Fate"))) return;
-              let n = 6, d = Array.from({ length: n }, () => game.dice.d6());
-              while (n > 1 && await game.ask("fateReroll", p, { dice: d.slice() }, () => false)) {
-                n -= 1;
-                d = Array.from({ length: n }, () => game.dice.d6());
-              }
-              pl2.fate = d;
-              await game.notify(`Strands of Fate: tus dados de Destino son ${d.join(", ")}.`, p);
-            });
-            game.actOfFaith = async (kind, player, payload) => {
-              const own = prevF ? await prevF(kind, player, payload) : null;
-              if (own) return own;
-              if (player !== p || !pl2.fate.length || !["hit", "wound", "save", "advance", "charge", "battleshock", "damage"].includes(kind)) return null;
-              const u = payload.unit;
-              if (!u || u.owner !== p || !factionAb(u, "Strands Of Fate") || pl2.fatePhase === pk()) return null;
-              const pick = await game.ask("useFateDice", p, { kind, unit: u, pool: pl2.fate.slice(), options: pl2.fate.map((v2, i) => i), groupSize: payload.rolls.length }, () => null);
-              if (pick === null || pick === void 0 || pl2.fate[pick] === void 0) return null;
-              const v = pl2.fate.splice(pick, 1)[0], out = payload.rolls.slice();
-              out[0] = v;
-              pl2.fatePhase = pk();
-              await game.notify(`${u.name}: usas un dado de Destino (${kind}): un dado se sustituye por ${v}.`, p);
-              return out;
-            };
-          }
-          if (allHave(game, p, "ADEPTUS CUSTODES")) {
-            const kat = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).some((a) => /^martial ka.tah$/i.test(String(a).trim()));
-            const mine = () => game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length);
-            const det = () => (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ");
-            const push = (u, ops, label, duration, extra) => {
-              const eff = { ops: ops.map((o) => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration, turn: game.turn, ...extra || {} };
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              E2.applyOps(game, eff);
-              return eff;
-            };
-            const FAV = [[/heralds of the throne|emissaries imperatus/i, "Conservai"], [/talon sortie|solar watch/i, "Calistus"], [/gilded guardians|aquilan shield/i, "Salvus"], [/instruments of the emperor|dread host/i, "Dacatarai"], [/wardens of the dark cells|shadowkeepers/i, "Kaptaris"], [/magna imperator|emperor.s chosen/i, "Rendax"]];
-            const fav = (k) => FAV.some(([re, n]) => n === k && re.test(det()));
-            const use = async (u, opts, reason) => {
-              if (!u.flags.readied || !U.alive(u).length) return null;
-              const c = await game.ask("selectKatah", p, { unit: u, options: opts.concat(["(ninguno)"]), reason }, () => "(ninguno)");
-              if (!opts.includes(c)) return null;
-              u.flags.readied = false;
-              await game.notify(`Martial Ka\u2019tah: ${u.name} usa ${c.toUpperCase()}${fav(c) ? " (Favoured Ka\u2019tah: efecto adicional)" : ""} y deja de estar readied.`, p);
-              return c;
-            };
-            const masterK = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^master of ka.tahs/i.test(String(a.name).trim()));
-            for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
-              for (const u of mine().filter((x) => masterK(x) && !x.flags.readied && x.flags.masterRound !== game.round)) {
-                if (!await game.ask("masterKatahs", p, { unit: u }, () => true)) continue;
-                u.flags.masterRound = game.round;
-                u.flags.readied = true;
-                await game.notify(`Master of Ka\u2019tahs: ${u.name} queda readied (una vez por ronda).`, p);
-              }
-            });
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              for (const u of mine()) if (kat(u)) u.flags.readied = true;
-              for (const u of mine().filter((x) => x.flags.readied)) {
-                const c = await use(u, ["Conservai"], "Martial Ka\u2019tah (fase de Mando)");
-                if (!c) continue;
-                push(u, [{ k: "unit.flag", flag: "actionWhileEngaged" }, { k: "unit.flag", flag: "actionWhileShocked" }, { k: "unit.flag", flag: "shootAfterAction" }].concat(fav("Conservai") ? [{ k: "unit.actionAfterMove" }] : []), "Conservai", "turn");
-              }
-            });
-            game.on("unitSelectedToMove", async (g, u, type, who) => {
-              if (who !== p || u.owner !== p || !u.flags.readied) return;
-              if (!await use(u, ["Calistus"], "Martial Ka\u2019tah (selecci\xF3n para mover)")) return;
-              const prev = u.flags.mtm;
-              u.flags.mtm = { models: true, terrain: true, types: [type] };
-              push(u, fav("Calistus") ? [{ k: "unit.moveBonus", n: 2 }] : [], "Calistus", "phase").undo.push(() => {
-                u.flags.mtm = prev;
-              });
-            });
-            game.on("unitSelectedToShoot", async (g, u, who) => {
-              if (who !== p || u.owner !== p || !u.flags.readied) return;
-              if (!await use(u, ["Salvus"], "Martial Ka\u2019tah (selecci\xF3n para disparar)")) return;
-              push(u, [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }].concat(fav("Salvus") ? [{ k: "wep.R", scope: "ranged", n: 6 }] : []), "Salvus", "phase");
-            });
-            const kapUsed = /* @__PURE__ */ new Set();
-            (game._katah ||= {})[p] = async (u, c) => {
-              if (c === "Dacatarai") {
-                push(u, [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { notKw: ["MONSTER", "VEHICLE"] } }], "Dacatarai", "phase");
-                if (fav("Dacatarai")) u.flags.dacFav = true;
-              } else {
-                push(u, [{ k: "def.mod", scope: "melee", stat: "to hit", n: -1 }], "Kaptaris", "phase");
-                if (fav("Kaptaris")) {
-                  const es = game.engagedWith(u).filter((e) => !kapUsed.has(game.turn + ":" + e.id));
-                  if (es.length) {
-                    const t = await game.ask("selectKatahTarget", p, { options: es, reason: "Kaptaris (Favoured): el rival hace battle-shock con -1" }, () => es[0]);
-                    if (t && es.includes(t)) {
-                      kapUsed.add(game.turn + ":" + t.id);
-                      const r = U.battleShockRoll(t, { twoD6: () => game.dice.twoD6() - 1 });
-                      await game.notify(`Kaptaris: ${t.name} hace una tirada de battle-shock con -1: ${r.roll} \u2192 ${r.success ? "superada" : "fallada"}.`, p);
-                    }
-                  }
-                }
-              }
-            };
-            game.applyKatahStance = async (u, c) => {
-              const f = game._katah && game._katah[u.owner];
-              if (f) await f(u, c);
-              return !!f;
-            };
-            game.on("startOfFight", async () => {
-              for (const u of mine().filter((x) => x.flags.readied)) {
-                const c = await use(u, ["Dacatarai", "Kaptaris"], "Martial Ka\u2019tah (inicio de la fase de Lucha)");
-                if (!c) continue;
-                await game.applyKatahStance(u, c);
-              }
-            });
-            game.on("endOfFight", async () => {
-              for (const u of game.units) if (u.owner === p && u.flags.dacFav) delete u.flags.dacFav;
-            });
-            game.on("unitSelectedToFight", async (g, u, who) => {
-              if (who !== p && u.owner !== p) return;
-              if (u.owner !== p || !u.flags.readied) return;
-              if (!await use(u, ["Rendax"], "Martial Ka\u2019tah (selecci\xF3n para luchar)")) return;
-              push(u, [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS", cond: { kw: ["MONSTER", "VEHICLE"] } }], "Rendax", "phase");
-              if (fav("Rendax")) {
-                const es = game.engagedWith(u).filter((e) => U.unitKeywords(e).has("MONSTER") || U.unitKeywords(e).has("VEHICLE"));
-                if (es.length) {
-                  const t = await game.ask("selectKatahTarget", p, { options: es, reason: "Rendax (Favoured): tirada de heridas mortales" }, () => es[0]);
-                  if (t && es.includes(t)) {
-                    const r = game.dice.d6(), n = r <= 2 ? 1 : r <= 5 ? game.dice.expr("D3") : 3;
-                    await game.notify(`Rendax: D6 = ${r} \u2192 ${t.name} sufre ${n} heridas mortales.`, p);
-                    await require_attack().mortalWoundsA(game.ctx(), t, n);
-                    await game.flushDestroyed();
-                  }
-                }
-              }
-            });
-            const AEG = [{ k: "unit.fnp", x: 5, vs: "mortal" }];
-            game.on("startOfRound", async () => {
-              if (game.round !== 1) return;
-              for (const u of game.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ADEPTUS CUSTODES") && !x.flags.aegis)) {
-                u.flags.aegis = true;
-                push(u, AEG, "Aegis of the Emperor", "battle");
-              }
-            });
-            game.on("startOfRound", async () => {
-              const w = game.players[p].warlord;
-              if (!w || w.destroyed) return;
-              const wu = game.players[p].warlordUnit;
-              if (!wu) return;
-              if (!(U.unitKeywords(wu).has("SHIELD-CAPTAIN") || /shield-captain/i.test(wu.name))) return;
-              game.players[p].cp += 1;
-              await game.notify("Aquila Commander: ganas 1CP (tu WARLORD tiene esta habilidad).", p);
-            });
-            const dau = (u) => (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).find((a) => /^daughters of the abyss$/i.test(String(a.name).trim()));
-            const G = require_geom();
-            game.on("startOfRound", async () => {
-              if (game.round !== 1) return;
-              for (const u of game.units.filter((x) => x.owner === p && dau(x) && !x.flags.dauApplied)) {
-                u.flags.dauApplied = true;
-                push(u, [{ k: "unit.fnp", x: 3, vs: "psychic" }].concat(/mortal/i.test(dau(u).text || "") ? [{ k: "unit.fnp", x: 3, vs: "mortal" }] : []), "Daughters of the Abyss", "battle");
-              }
-            });
-            const nullRefresh = () => {
-              const src = mine().filter((u) => dau(u)).flatMap((u) => U.alive(u));
-              for (const u of game.units) {
-                if (u.owner !== p || !U.unitKeywords(u).has("ADEPTUS CUSTODES")) continue;
-                for (const m of U.alive(u)) {
-                  const near = u.location === "battlefield" && src.some((s) => s.unit !== u && G.hdist(s, m) <= 6 + 1e-9) || u.location === "battlefield" && dau(u) && src.some((s) => s.unit === u);
-                  if (near) m.mods.fnpPsyNull = 5;
-                  else delete m.mods.fnpPsyNull;
-                }
-              }
-            };
-            for (const ev of ["startOfRound", "startOfTurn", "startOfCommand", "unitMoved", "unitSetUp", "startOfShooting", "startOfFight", "unitSelectedToShoot", "unitSelectedToFight", "modelDestroyed", "unitDestroyed"]) game.on(ev, async () => nullRefresh());
-          }
-          if (game.units.some((u) => u.owner === p && factionAb(u, "Cabal Of Sorcerers")) && game.units.filter((u) => u.owner === p).every((u) => {
-            const k = U.unitKeywords(u);
-            return k.has("THOUSAND SONS") || k.has("SCINTILLATING LEGIONS") || k.has("LEGIONES DAEMONICA");
-          })) {
-            let loneOk = function(m, e) {
-              const lone = U.unitHas(e, "LONE OPERATIVE") && !e.attached;
-              return !(lone && !near(m, e, 12));
-            };
-            const T = require_terrain(), G = require_geom(), A2 = require_attack();
-            const own = (u) => {
-              const k = U.unitKeywords(u);
-              return k.has("THOUSAND SONS") || k.has("SCINTILLATING LEGIONS");
-            };
-            const casters = () => {
-              const out = [];
-              for (const u of game.units) {
-                if (u.owner !== p || u.location !== "battlefield") continue;
-                const f = (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).find((a) => /^cabal of sorcerers/i.test(a)) || (u.flags.cabalGrantedFn && u.flags.cabalGrantedFn(u) ? "Cabal of Sorcerers" : null);
-                if (!f) continue;
-                const ms = U.alive(u);
-                if (/model/i.test(f)) {
-                  const m = u.models[0];
-                  if (m && !m.destroyed) out.push(m);
-                } else out.push(...ms);
-              }
-              return out;
-            };
-            const vis = (m, t) => U.alive(t).some((o) => T.visible(m, o, game.env()));
-            const near = (m, t, d) => U.alive(t).some((o) => G.hdist(m, o) <= d + 1e-9);
-            const push = (u, ops, label, extra) => {
-              const eff = { ops: ops.map((o) => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration: "phase", turn: game.turn, ...extra || {} };
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              E2.applyOps(game, eff);
-              return eff;
-            };
-            const foes = (m) => game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && near(m, e, 24) && vis(m, e));
-            const RIT = {
-              "Destiny\u2019s Ruin": { wc: 5, ok: (m) => foes(m).length > 0, run: async (m, res) => {
-                const t = await pickT(foes(m), "Destiny\u2019s Ruin");
-                if (!t) return;
-                const all = res >= 10;
-                for (const u of game.units.filter((x) => x.owner === p && own(x) && x.location !== "gone")) push(u, [{ k: "atk.rr", scope: "all", what: "hit", v: all ? "all" : 1, onlySel: true }], "Destiny\u2019s Ruin", { selected: t });
-                await game.notify(`Destiny\u2019s Ruin: contra ${t.name} los modelos THOUSAND SONS / SCINTILLATING LEGIONS repiten ${all ? "las tiradas de impactar" : "impactos de 1"} hasta el final de la fase.`, p);
-              } },
-              "Temporal Surge": { wc: 6, ok: (m) => game.units.some((u) => u.owner === p && own(u) && u.location === "battlefield" && U.alive(u).length && !game.engagedWith(u).length && near(m, u, 24) && vis(m, u)), run: async (m, res) => {
-                const c = game.units.filter((u2) => u2.owner === p && own(u2) && u2.location === "battlefield" && U.alive(u2).length && !game.engagedWith(u2).length && near(m, u2, 24) && vis(m, u2));
-                const u = await pickT(c, "Temporal Surge");
-                if (!u) return;
-                const d = res >= 10 ? 6 : game.dice.d6();
-                await game.notify(`Temporal Surge: ${u.name} puede hacer un movimiento normal de hasta ${res >= 10 ? "6" : "D6 = " + d}".`, p);
-                const spec = { maxFor: () => d, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null };
-                await game.runMove(u, p, "normal", spec, {});
-                game.tf(u).noCharge = true;
-              } },
-              "Doombolt": { wc: 7, ok: (m) => foes(m).some((e) => loneOk(m, e)), run: async (m, res) => {
-                const t = await pickT(foes(m).filter((e) => loneOk(m, e)), "Doombolt");
-                if (!t) return;
-                const n = res >= 11 ? game.dice.expr("D3") + 3 : game.dice.expr("D3");
-                await game.notify(`Doombolt: ${t.name} sufre ${n} heridas mortales.`, p);
-                (t.flags.psyHits ||= []).push({ k: game.turn + ":" + game.phase, model: m, unit: m.unit });
-                await A2.mortalWoundsA(game.ctx(), t, n);
-                await game.flushDestroyed();
-              } },
-              "Twist of Fate": { wc: 9, ok: (m) => foes(m).length > 0, run: async (m, res) => {
-                const t = await pickT(foes(m), "Twist of Fate");
-                if (!t) return;
-                const n = res >= 12 ? 2 : 1;
-                for (const u of game.units.filter((x) => x.owner === p && own(x) && x.location !== "gone")) push(u, [{ k: "atk.mod", scope: "all", stat: "ap", n, onlySel: true }], "Twist of Fate", { selected: t });
-                await game.notify(`Twist of Fate: contra ${t.name} los ataques de tus THOUSAND SONS / SCINTILLATING LEGIONS mejoran su AP en ${n} hasta el final de la fase.`, p);
-              } }
-            };
-            async function pickT(opts, why) {
-              if (!opts.length) return null;
-              if (opts.length === 1) return opts[0];
-              const t = await game.ask("selectRitualTarget", p, { options: opts, reason: why }, () => opts[0]);
-              return opts.includes(t) ? t : opts[0];
-            }
-            game.on("startOfShooting", async (g, who) => {
-              if (who !== p) return;
-              const done = /* @__PURE__ */ new Set(), used = /* @__PURE__ */ new Set(), cnt = /* @__PURE__ */ new Map();
-              for (; ; ) {
-                const cs = casters().filter((m2) => !done.has(m2.id)), rs = Object.keys(RIT).filter((r2) => !used.has(r2) && cs.some((m2) => RIT[r2].ok(m2)));
-                if (!cs.length || !rs.length) break;
-                const m = await game.ask("selectRitualCaster", p, { options: cs, rituals: rs, reason: "Cabal of Sorcerers" }, () => null);
-                if (!m || !cs.includes(m)) break;
-                const okR = rs.filter((r2) => RIT[r2].ok(m));
-                const r = await game.ask("selectRitual", p, { model: m, options: okR.concat(["(ninguno)"]), reason: "Cabal of Sorcerers" }, () => "(ninguno)");
-                if (!okR.includes(r)) break;
-                {
-                  const mx = m.unit && m.unit.flags && m.unit.flags.ritualMax || 1, c1 = (cnt.get(m.id) || 0) + 1;
-                  cnt.set(m.id, c1);
-                  if (c1 >= mx) done.add(m.id);
-                }
-                used.add(r);
-                let dice = game.dice.rollN(2), ch = false;
-                if (await game.ask("channelWarp", p, { model: m, ritual: r, rolls: dice.slice(), warpCharge: RIT[r].wc }, () => false)) {
-                  ch = true;
-                  dice = dice.concat(game.dice.d6());
-                }
-                const dup = new Set(dice).size < dice.length;
-                await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(", ")}${ch ? " (Channel the Warp)" : ""}.`, p);
-                if (ch && dup) {
-                  const n = game.dice.expr("D3");
-                  await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p);
-                  await A2.mortalWoundsA(game.ctx(), m.unit, n);
-                  await game.flushDestroyed();
-                }
-                if (m.destroyed) {
-                  await game.notify(`${r}: el modelo ha sido destruido; el Ritual no se manifiesta.`, p);
-                  continue;
-                }
-                const total = dice.reduce((a, b) => a + b, 0) + (m.unit && m.unit.flags && m.unit.flags.ritualBonus || 0) + Math.max((game.psyTestBonusFns || []).some((f) => f(m, ch)) ? 1 : 0, Math.min(2, m.snareBonus || 0));
-                if (total >= RIT[r].wc) {
-                  await game.notify(`${r}: resultado ${total} \u2265 ${RIT[r].wc}: \xA1se manifiesta!`, p);
-                  await RIT[r].run(m, total);
-                  await game.trigger("ritualManifested", m, r, p);
-                } else await game.notify(`${r}: resultado ${total} < ${RIT[r].wc}: falla.`, p);
-              }
-            });
-          }
-          if (allHave(game, p, "LEGIONES DAEMONICA")) {
-            const G = require_geom(), A2 = require_attack();
-            const cache = {};
-            const zones = () => {
-              const key = game.turn + ":" + game.phase;
-              if (cache.key === key) return cache.z;
-              const z = { own: true, nml: false, opp: false };
-              cache.key = key;
-              cache.z = z;
-              if (!game.areaPred || !game.scenario) return z;
-              const pz = game.areaPred("zone", p), oz = game.areaPred("zone", 1 - p), os = game.scenario.objectives || [];
-              const nm = os.filter((o) => !pz(o.y, o.x) && !oz(o.y, o.x)), od = os.filter((o) => oz(o.y, o.x));
-              const half = (list) => list.length > 0 && list.filter((o) => o.controller === p).length * 2 >= list.length;
-              z.nml = half(nm);
-              z.opp = half(od);
-              return z;
-            };
-            const shExt = [];
-            const within = (u) => within0(u) || u.location === "battlefield" && shExt.some((f) => f(u));
-            game.shadowOfChaos = game.shadowOfChaos || {};
-            game.shadowOfChaos[p] = { within, ext: shExt };
-            const within0m = (ms) => {
-              if (!game.areaPred) return false;
-              const z = zones(), pz = game.areaPred("zone", p), oz = game.areaPred("zone", 1 - p);
-              if (z.own && game.unitWithin(ms, pz)) return true;
-              if (z.opp && game.unitWithin(ms, oz)) return true;
-              if (z.nml && game.unitWithin(ms, (x, y) => !pz(x, y) && !oz(x, y))) return true;
-              return false;
-            };
-            const within0 = (u) => u.location === "battlefield" && within0m(U.alive(u));
-            game.shadowOfChaos[p].withinModels = within0m;
-            const BIG = ["BLOODTHIRSTER", "GREAT UNCLEAN ONE", "KAIROS FATEWEAVER", "KEEPER OF SECRETS", "LORD OF CHANGE", "ROTIGUS", "SHALAXI HELBANE", "SKARBRAND"];
-            const bigNear = (u) => game.units.some((b) => b.owner === p && b.location === "battlefield" && U.alive(b).length && (BIG.includes(String(b.name).toUpperCase()) || [...U.unitKeywords(b)].some((k) => BIG.includes(k))) && U.alive(b).some((bm) => U.alive(u).some((um) => G.hdist(bm, um) <= 6 + 1e-9)));
-            U.bsHooks.push({
-              game,
-              mod: (u) => {
-                if (u.owner === p) return U.unitKeywords(u).has("LEGIONES DAEMONICA") && within(u) ? 1 : 0;
-                return within(u) || bigNear(u) ? -1 : 0;
-              },
-              after: (u, r) => {
-                const pp = u.owner;
-                if (pp === p) {
-                  if (!r.success || !U.unitKeywords(u).has("LEGIONES DAEMONICA") || !within(u)) return;
-                  if (U.unitKeywords(u).has("BATTLELINE")) {
-                    const n = game.dice.expr("D3");
-                    let back = 0;
-                    for (const m of u.models.filter((x) => x.destroyed && !(x.keywords || []).includes("CHARACTER"))) {
-                      if (back >= n) break;
-                      const pos = E2.returnSlot(game, u, m);
-                      if (!pos) break;
-                      m.x = pos.x;
-                      m.y = pos.y;
-                      m.destroyed = false;
-                      m.wounds = m.prof.W;
-                      m.onBattlefield = true;
-                      m.pendingRemoval = false;
-                      back++;
-                    }
-                    game.notify(`Daemonic Manifestation: ${u.name} supera battle-shock y recupera ${back} modelos destruidos (hasta D3 = ${n}).`, p);
-                  } else {
-                    const n = game.dice.expr("D3"), h = U.alive(u).find((m) => m.wounds < m.prof.W);
-                    if (h) {
-                      const g = Math.min(n, h.prof.W - h.wounds);
-                      h.wounds += g;
-                      game.notify(`Daemonic Manifestation: ${u.name} supera battle-shock y un modelo recupera ${g} heridas.`, p);
-                    }
-                  }
-                } else if (pp !== p && !r.success && (within(u) || bigNear(u))) {
-                  const n = game.dice.expr("D3");
-                  game.notify(`Daemonic Terror: ${u.name} falla el battle-shock y sufre ${n} heridas mortales.`, pp);
-                  A2.mortalWounds(game.ctx(), u, n);
-                }
-              }
-            });
-          }
-          if (game.units.some((u) => u.owner === p && U.unitKeywords(u).has("IMPERIAL KNIGHTS"))) {
-            const G = require_geom();
-            {
-              const mine = game.units.filter((u) => u.owner === p), ik = mine.filter((u) => U.unitKeywords(u).has("IMPERIAL KNIGHTS"));
-              if (ik.length * 2 > mine.length) require_chivalric().install(game, p);
-            }
-            const BD = {
-              "CERASTUS KNIGHT ACHERON": { name: "Acheron\u2019s Duty", fight: true, ops: [] },
-              "CERASTUS KNIGHT ATRAPOS": { name: "Atrapos\u2019 Duty", ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { kw: ["TITANIC", "TOWERING"] } }, { k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { kw: ["TITANIC", "TOWERING"] } }] },
-              "CERASTUS KNIGHT CASTIGATOR": { name: "Castigator\u2019s Duty", ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1 }] },
-              "CERASTUS KNIGHT LANCER": { name: "Lancer\u2019s Duty", ops: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }] },
-              "KNIGHT CRUSADER": { name: "Crusader\u2019s Duty", ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1 }] },
-              "KNIGHT DEFENDER": { name: "Defender\u2019s Duty", ops: [{ k: "def.dmg", n: -1 }] },
-              "KNIGHT ERRANT": { name: "Errant\u2019s Duty", ops: [{ k: "unit.advReroll" }, { k: "atk.abil", scope: "ranged", abil: "ASSAULT" }] },
-              "KNIGHT GALLANT": { name: "Gallant\u2019s Duty", ops: [{ k: "unit.flag", flag: "rrCharge" }, { k: "atk.rr", scope: "melee", what: "hit", v: "all" }] },
-              "KNIGHT PRECEPTOR": { name: "Mentor", ops: [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g2, att, model, tgt) => !!tgt && g2.units.some((x) => x.owner === att.owner && String(x.name).toUpperCase() === "KNIGHT PRECEPTOR" && U.alive(x).length && x.quarry === tgt) } }] },
-              // Mentor (Bondsman): repetir herir contra la presa del Preceptor
-              "KNIGHT PALADIN": { name: "Paladin\u2019s Duty", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }, { k: "atk.abil", scope: "melee", abil: "LANCE" }] },
-              "KNIGHT WARDEN": { name: "Warden\u2019s Duty", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }, { k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }] },
-              "QUESTORIS KNIGHT MAGAERA": { name: "Magaera\u2019s Duty", ops: [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { closest: 999 } }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1, cond: { closest: 999 } }] },
-              "QUESTORIS KNIGHT STYRIX": { name: "Styrix\u2019s Duty", post: true, ops: [] }
-            };
-            const key = (u) => String(u.name).toUpperCase(), bonds = () => game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && BD[key(u)]);
-            const affected = (u) => !!u.flags.bondsman;
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              for (const b of bonds()) {
-                const cand = game.units.filter((a2) => a2.owner === p && a2.location === "battlefield" && U.alive(a2).length && U.unitKeywords(a2).has("ARMIGER") && !affected(a2) && U.alive(a2).some((am) => U.alive(b).some((bm) => G.hdist(am, bm) <= 12 + 1e-9)));
-                if (!cand.length) continue;
-                const a = await game.ask("selectBondsman", p, { bondsman: b, ability: BD[key(b)].name, options: cand }, () => null);
-                if (!a || !cand.includes(a)) continue;
-                const D = BD[key(b)], eff = { ops: D.ops.map((o) => ({ ...o })), target: a, player: p, stratagem: D.name + " (Bondsman)", undo: [], duration: "nextCommand", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-                a.flags.bondsman = key(b);
-                eff.undo.push(() => {
-                  if (a.flags.bondsman === key(b)) delete a.flags.bondsman;
-                });
-                await game.notify(`Bondsman: ${a.name} queda afectado por ${D.name} hasta el inicio de tu siguiente fase de Mando.`, p);
-              }
-            });
-            const bsm = async (t, why) => {
-              const r = U.battleShockRoll(t, { twoD6: () => game.dice.twoD6() - 1 });
-              await game.notify(`${why}: ${t.name} hace battle-shock con -1: ${r.roll} \u2192 ${r.success ? "superada" : "fallada"}.`, p);
-            };
-            game.on("startOfFight", async () => {
-              for (const a of game.units.filter((x) => x.owner === p && x.flags.bondsman === "CERASTUS KNIGHT ACHERON" && x.location === "battlefield" && U.alive(x).length)) for (const e of game.engagedWith(a)) await bsm(e, "Acheron\u2019s Duty");
-            });
-            const styrix = async (u) => {
-              if (u.owner !== p || u.flags.bondsman !== "QUESTORIS KNIGHT STYRIX") return;
-              const hit = [...u.flags.hitUnits || []].filter((t2) => U.alive(t2).length);
-              if (!hit.length) return;
-              const t = hit.length === 1 ? hit[0] : await game.ask("selectBondsmanTarget", p, { options: hit, ability: "Styrix\u2019s Duty" }, () => hit[0]);
-              await bsm(hit.includes(t) ? t : hit[0], "Styrix\u2019s Duty");
-            };
-            game.on("afterShooting", async (g, u) => styrix(u));
-            game.on("afterFight", async (g, u) => styrix(u));
-          }
-          if (allHave(game, p, "WORLD EATERS")) {
-            const BL = [
-              ["Unbridled Bloodlust", 1, null, [{ k: "unit.chargeMod", n: 1 }]],
-              ["Rage-fuelled Invigoration", 2, null, [{ k: "unit.pileDist", n: 6 }]],
-              ["Total Carnage", 3, null, [{ k: "fightOnDeath", roll: 4 }]],
-              ["Martial Excellence", 4, 1, [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }]],
-              ["Warp Blades", 5, 2, [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }]],
-              ["Decapitating Strikes", 6, 3, [{ k: "atk.abil", scope: "melee", abil: "DEVASTATING WOUNDS", cond: { kw: ["INFANTRY"] } }]]
-            ];
-            game.on("startOfRound", async () => {
-              const hold = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Blessings Of Khorne"));
-              if (!hold.length) return;
-              if (!await game.ask("blessingsRoll", p, {}, () => true)) return;
-              await game.trigger("beforeBlessingsRoll", p);
-              const bs = game.players[p].bloodshed || 0;
-              game.players[p].bloodshed = 0;
-              const extraD6 = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0);
-              let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());
-              await game.notify(`Blessings of Khorne: tirada de ${dice.length}D6${bs ? ` (incluye ${bs} por puntos de Bloodshed de Icon Of Khorne)` : ""} = ${dice.join(", ")}.`, p);
-              {
-                const an = game.units.find((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.mode && x.flags.mode["Wrathful Presence"] === "The Blood God\u2019s Favour");
-                if (an) {
-                  const opts = dice.map((v, i) => `Dado ${i + 1}: ${v}`);
-                  const pick = await game.ask("bloodGodReroll", p, { unit: an, options: opts, dice }, () => opts.filter((o, i) => dice.filter((x) => x === dice[i]).length === 1).slice(0, 6));
-                  const idx = (Array.isArray(pick) ? pick : []).filter((o) => opts.includes(o)).slice(0, 6).map((o) => opts.indexOf(o));
-                  if (idx.length) {
-                    for (const i of [...new Set(idx)]) dice[i] = game.dice.d6();
-                    await game.notify(`The Blood God\u2019s Favour: ${an.name} repite ${new Set(idx).size} dado(s) \u2192 ${dice.join(", ")}.`, p);
-                  }
-                }
-              }
-              const rib = game.units.filter((x) => x.owner === p && x.destroyed && !U.alive(x).length && x.location !== "embarked" && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^reborn in blood$/i.test(String(ab.name))));
-              if (rib.length && dice.filter((x) => x === 6).length >= 3) {
-                const an = rib[0];
-                if (await game.ask("useUnitAbility", p, { unit: an, ability: "Reborn In Blood", text: `Usa un triple 6 para que ${an.name} deje de estar destruido (8 heridas) y se coloque con Deep Strike en el paso de Refuerzos de tu pr\xF3xima fase de Movimiento, en lugar de activar Blessings of Khorne` }, () => false)) {
-                  an.destroyed = false;
-                  an.models.forEach((m, i) => {
-                    if (i === 0) {
-                      m.destroyed = false;
-                      m.wounds = Math.min(8, m.prof.W);
-                      m.mods = m.mods || {};
-                      m.mods.deepStrike = true;
-                      m.onBattlefield = false;
-                    }
-                  });
-                  an.location = "reserves";
-                  an.flags.ingressRound1 = true;
-                  an.flags.rebornExempt = true;
-                  if (!game.units.includes(an)) game.units.push(an);
-                  await game.notify(`Reborn In Blood: ${an.name} resurge con 8 heridas y entrar\xE1 con Deep Strike en tu pr\xF3ximo paso de Refuerzos. No se activa ninguna Blessing of Khorne esta ronda.`, p);
-                  return;
-                }
-              }
-              const used = /* @__PURE__ */ new Set();
-              const act = [];
-              for (let n = 0; n < 2; n++) {
-                const opts = [];
-                for (const [name, d2, d3] of BL) {
-                  if (used.has(name)) continue;
-                  for (let v = 1; v <= 6; v++) {
-                    const c2 = dice.filter((x) => x === v).length;
-                    if (v >= d2 && c2 >= 2) opts.push({ name, use: [v, v], label: `${name} (doble ${v})` });
-                    if (d3 && v >= d3 && c2 >= 3) opts.push({ name, use: [v, v, v], label: `${name} (triple ${v})` });
-                  }
-                }
-                if (!opts.length) break;
-                const c = await game.ask("selectBlessing", p, { options: opts, dice }, () => null);
-                if (!c || !opts.includes(c)) break;
-                used.add(c.name);
-                act.push(c.name);
-                for (const v of c.use) dice.splice(dice.indexOf(v), 1);
-              }
-              for (const name of act) for (const u of hold) {
-                const eff = { ops: BL.find((b) => b[0] === name)[3].map((o) => ({ ...o })), target: u, player: p, stratagem: "Blessing of Khorne \u2013 " + name, undo: [], duration: "round", turn: game.turn, round: game.round };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-              }
-              await game.notify(act.length ? `Blessings de Khorne activadas hasta el final de la ronda: ${act.join(", ")}.` : "No activas ninguna Blessing of Khorne; los dados se descartan.", p);
-            });
-          }
-          if (allHave(game, p, "HERETIC ASTARTES")) {
-            const A2 = require_attack();
-            const darkPact = async (u, who) => {
-              if (who !== p || u.owner !== p || !factionAb(u, "Dark Pacts") || u.location !== "battlefield") return;
-              if (!await game.ask("darkPact", p, { unit: u }, () => false)) return;
-              let ldMod = 0;
-              const post = [];
-              for (const f of game.pactInvokeFns || []) {
-                const iv = await f(u);
-                if (iv) {
-                  ldMod += iv.ldMod || 0;
-                  if (iv.post) post.push(iv.post);
-                }
-              }
-              const d = [game.dice.d6(), game.dice.d6()];
-              const r = U.leadershipRoll(u, { twoD6: () => d[0] + d[1] + ldMod });
-              await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} \u2192 ${r.success ? "superado" : "fallado"}.`, p);
-              if (!r.success) {
-                const mw = game.dice.expr("D3");
-                await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p);
-                await A2.mortalWoundsA(game.ctx(), u, mw);
-                await game.flushDestroyed();
-                if (!U.alive(u).length) return;
-              }
-              for (const f of post) await f();
-              u.flags.pactMade = game.turn + ":" + game.phase;
-              u.flags.pactRoll = r.roll;
-              u.flags.pactOk = !!r.success;
-              await game.trigger("darkPactMade", u);
-              if (u.flags.darkPactBoth === u.flags.pactMade) {
-                const scB = u.flags.darkPactBothAll === u.flags.pactMade ? "all" : "ranged";
-                const eff2 = { ops: [{ k: "atk.abil", scope: scB, abil: "LETHAL HITS" }, { k: "atk.abil", scope: scB, abil: "SUSTAINED HITS 1" }], target: u, player: p, stratagem: "Ruination's Bounty", undo: [], duration: "phase", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff2);
-                E2.applyOps(game, eff2);
-                await game.notify(`Dark Pact: las armas ${scB === "all" ? "" : "a distancia "}de ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1].`, p);
-                return;
-              }
-              const ab = await game.ask("selectPactAbility", p, { unit: u, options: ["LETHAL HITS", "SUSTAINED HITS 1"] }, () => "LETHAL HITS");
-              const abil = ab === "SUSTAINED HITS 1" ? "SUSTAINED HITS 1" : "LETHAL HITS";
-              const eff = { ops: [{ k: "atk.abil", scope: "all", abil }], target: u, player: p, stratagem: "Dark Pact \u2013 " + abil, undo: [], duration: "phase", turn: game.turn };
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              E2.applyOps(game, eff);
-              await game.notify(`Dark Pact: las armas de ${u.name} ganan [${abil}] hasta el final de la fase.`, p);
-            };
-            game.on("unitSelectedToShoot", async (g, u, who) => darkPact(u, who));
-            game.on("unitSelectedToFight", async (g, u, who) => darkPact(u, who));
-          }
-          if (allHave(game, p, "EMPEROR\u2019S CHILDREN") || allHave(game, p, "EMPEROR'S CHILDREN")) {
-            const has = (u) => u.owner === p && factionAb(u, "Thrill Seekers");
-            game.on("startOfBattle", async () => {
-              for (const u of game.units.filter(has)) {
-                const eff = { ops: [{ k: "unit.elig", do: "shoot", after: "advanced" }, { k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }], target: u, player: p, stratagem: "Thrill Seekers", undo: [], duration: "battle", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-              }
-            });
-            game.on("startOfTurn", async () => {
-              for (const u of game.units.filter(has)) u.flags.erStartOfTurn = new Set(game.engagedWith(u));
-            });
-            (game.targetBans ||= []).push((u, t, kind) => {
-              if (!has(u)) return false;
-              const f = game.tf(u);
-              if (!(f.advanced || f.fellBack)) return false;
-              return u.flags.erStartOfTurn && u.flags.erStartOfTurn.has(t) || game.targetedByOthers(u, t);
-            });
-          }
-          if (allHave(game, p, "TYRANIDS")) {
-            const G2 = require_geom();
-            const isT = (u) => U.unitKeywords(u).has("TYRANIDS");
-            game.synapseRange = (u) => {
-              if (!u || u.owner !== p || !isT(u)) return false;
-              if (u.flags && u.flags.alwaysSynapse) return true;
-              if ((game.synapseExt || []).some((f) => f(u))) return true;
-              return game.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).some((sm) => (sm.keywords || []).includes("SYNAPSE") || U.unitKeywords(s).has("SYNAPSE")) && U.alive(s).some((sm) => U.alive(u).some((um) => G2.hdist(um, sm) <= 6 + 1e-9)));
-            };
-            (game.bsDiceFns ||= []).push((u) => u.owner === p && game.synapseRange(u) ? 3 : 0);
-            game.on("startOfBattle", async () => {
-              for (const u of game.units.filter((x) => x.owner === p && isT(x))) {
-                const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, cond: { synapseSelf: true } }], target: u, player: p, stratagem: "Synapse", undo: [], duration: "battle", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-              }
-            });
-            let shadowUsed = false;
-            game.on("startOfCommand", async (g, who) => {
-              if (shadowUsed) return;
-              const hold = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Shadow In The Warp"));
-              if (!hold.length) return;
-              if (!await game.ask("shadowInTheWarp", p, { phase: "command", active: who }, () => false)) return;
-              shadowUsed = true;
-              await game.notify('Shadow in the Warp: cada unidad enemiga en el campo debe hacer un test de Battle-shock (\u22121 si est\xE1 a 6" o menos de una unidad SYNAPSE).', p);
-              for (const e of game.units.filter((u) => u.owner !== p && u.location === "battlefield" && U.alive(u).length)) {
-                const near = game.units.some((s) => s.owner === p && s.location === "battlefield" && U.unitKeywords(s).has("SYNAPSE") && U.alive(s).length && game.unitDist(s, e) <= 6 + 1e-9);
-                const terror = game.units.some((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^psychic terror$/i.test(String(ab.name).trim()))) ? -1 : 0;
-                const eff = { ops: [{ k: "sel.battleshock", mod: (near ? -1 : 0) + terror }], target: hold[0], selected: e, ctx: { enemy: e }, player: p, stratagem: "Shadow in the Warp", undo: [], duration: "phase", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                await E2.applyAsync(game, eff);
-              }
-            });
-          }
-          if (allHave(game, p, "GREY KNIGHTS")) {
-            game.on("endOfFight", async (g, who) => {
-              if (who === p) return;
-              const lim = game.pointsLimit && game.pointsLimit[p] || 2e3, max = lim <= 1e3 ? 2 : lim <= 2e3 ? 3 : 4;
-              let chosen = [];
-              for (let i = 0; i < max; i++) {
-                const opts = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !u.embarkedIn && !chosen.includes(u) && !game.engagedWith(u).length && U.alive(u).every((m) => m.unit === u) && factionAb(u, "Gate Of Infinity"));
-                if (!opts.length) break;
-                const c = await game.ask("selectGateUnit", p, { options: opts, left: max - i }, () => null);
-                if (!c || !opts.includes(c)) break;
-                chosen.push(c);
-              }
-              for (const u of chosen) {
-                u.location = "reserves";
-                U.alive(u).forEach((m) => {
-                  m.onBattlefield = false;
-                });
-                u.flags.ingressRound1 = true;
-              }
-              if (chosen.length) await game.notify(`Gate of Infinity: ${chosen.map((u) => u.name).join(", ")} pasan a Strategic Reserves y podr\xE1n hacer un ingress move en tu pr\xF3xima fase de Movimiento (incluso en tu primer turno).`, p);
-            });
-          }
-          if (allHave(game, p, "ASTRA MILITARUM")) {
-            const ALL = ["Move! Move! Move!", "Fix Bayonets!", "Take Aim!", "First Rank, Fire! Second Rank, Fire!", "Take Cover!", "Duty and Honour!"];
-            const OFF = {
-              "CADIAN CASTELLAN": [2, ["REGIMENT"]],
-              "URSULA CREED": [3, ["REGIMENT"]],
-              "LORD MARSHAL DREIR": [3, ["REGIMENT"]],
-              "LORD SOLAR LEONTUS": [3, ["REGIMENT", "SQUADRON", "TITANIC"]],
-              "COMMISSAR YARRICK": [2, ["REGIMENT", "SQUADRON", "TITANIC"]],
-              "COMMISSAR GRAVES": [1, ["REGIMENT", "SQUADRON"], ["Move! Move! Move!", "Duty and Honour!", "Fix Bayonets!"]],
-              "COMMISSAR GRAVES ON FOOT": [1, ["REGIMENT"], ["Move! Move! Move!", "Duty and Honour!", "Fix Bayonets!"]],
-              "COMMISSAR": [1, ["REGIMENT"], ["Duty and Honour!", "Fix Bayonets!"]],
-              "DEATH RIDER COMMISSAR": [1, ["REGIMENT"], ["Duty and Honour!", "Fix Bayonets!"]],
-              "CADIAN COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
-              "CATACHAN COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
-              "KRIEG COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
-              "MILITARUM TEMPESTUS COMMAND SQUAD": [1, ["REGIMENT"], null, 24],
-              "LEMAN RUSS COMMANDER": [2, ["SQUADRON"], null, 12],
-              "ROGAL DORN COMMANDER": [2, ["SQUADRON"], null, 12],
-              "GAUNT'S GHOSTS": [2, ["REGIMENT", "GAUNT'S GHOSTS"]]
-            };
-            const ext = () => game.players[p].orderExt || {};
-            const ALLX = () => ALL.concat(ext().orders || []);
-            const OPS = {
-              "On My Signal": [{ k: "order.signal" }],
-              "Move! Move! Move!": [{ k: "unit.stat", stat: "M", n: 3 }],
-              "Fix Bayonets!": [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1 }],
-              "Take Aim!": [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }],
-              "First Rank, Fire! Second Rank, Fire!": [{ k: "wep.A", scope: "ranged", has: "RAPID FIRE", n: 1 }],
-              "Take Cover!": [{ k: "order.cover" }],
-              "Duty and Honour!": [{ k: "unit.stat", stat: "Ld", n: -1 }, { k: "unit.stat", stat: "OC", n: 1 }]
-            };
-            const specOf = (u) => {
-              const srcs = u.components ? u.components.map((c) => c.unit) : [u];
-              for (const s of srcs) {
-                const sp = OFF[String(s.name).toUpperCase().replace(/’/g, "'")];
-                if (sp) return { spec: sp, src: s };
-              }
-              return null;
-            };
-            const expireEff = (e) => {
-              e.duration = "expired";
-              (e.undo || []).forEach((f) => f());
-              e.undo = [];
-            };
-            const activeOrders = (t) => (game.activeEffects || []).filter((e) => e.target === t && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || "") && e.duration !== "expired");
-            const clear = (t, o) => {
-              const act = activeOrders(t), max = t.flags && t.flags.maxOrders || 1;
-              if (max <= 1 || o === void 0) {
-                act.forEach(expireEff);
-                return;
-              }
-              act.filter((e) => / – (.*)$/.exec(e.stratagem || "")[1] === o).forEach(expireEff);
-              let rest = activeOrders(t);
-              while (rest.length >= max) {
-                expireEff(rest[0]);
-                rest = activeOrders(t);
-              }
-            };
-            const isAM = (t, m) => {
-              const c = t.components && t.components.find((x) => x.models && x.models.includes(m));
-              return U.unitKeywords(c && c.unit ? c.unit : t).has("ASTRA MILITARUM");
-            };
-            const giveOrder = (t, o, label = "Order \u2013 ") => {
-              if (t.flags && t.flags.independentOps) for (const pe of (game.activeEffects || []).filter((e) => e.target === t && !e.ended && e.duration !== "expired" && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || ""))) {
-                pe.duration = "expired";
-                (pe.undo || []).forEach((f) => f());
-                pe.undo = [];
-              }
-              const eff = { ops: [], target: t, player: p, stratagem: label + o, undo: [], duration: t.flags && t.flags.independentOps ? "battle" : "nextCommand", turn: game.turn };
-              const am = U.alive(t).filter((m) => isAM(t, m)), excl = U.alive(t).filter((m) => !am.includes(m));
-              for (const op of OPS[o]) {
-                if (op.k === "order.cover") {
-                  for (const m of am) {
-                    const old = m.prof.Sv;
-                    if (old != null && old > 3) {
-                      m.prof.Sv = Math.max(3, old - 1);
-                      eff.undo.push(() => {
-                        m.prof.Sv = old;
-                      });
-                    }
-                  }
-                } else if (op.k === "order.signal") {
-                  const prev = t.flags.onMySignal;
-                  t.flags.onMySignal = true;
-                  eff.undo.push(() => {
-                    t.flags.onMySignal = prev;
-                  });
-                } else if (op.k === "unit.stat") {
-                  for (const m of am) {
-                    const key = op.stat, old = m.prof[key];
-                    if (old == null) continue;
-                    m.prof[key] = old + op.n;
-                    eff.undo.push(() => {
-                      m.prof[key] = old;
-                    });
-                  }
-                } else eff.ops.push({ ...op, excl: excl.length ? excl : void 0 });
-              }
-              game.activeEffects = game.activeEffects || [];
-              game.activeEffects.push(eff);
-              E2.applyOps(game, eff);
-            };
-            const G2 = require_geom();
-            const issue = async (off, s, origin) => {
-              const [n0, kws0, only, vox] = s.spec;
-              const n = n0 + (ext().extraN || 0);
-              const by = (ext().by || {})[String(off.name).toUpperCase()] || {};
-              const kws = kws0.concat(ext().kws || [], by.kws || []);
-              let rng = vox || 6;
-              for (let i = 0; i < n; i++) {
-                const dcKey = game.round + ":" + game.turn;
-                const dc = off.flags.mode && off.flags.mode["Hero of Hades Hive"] === "Decisive Command" && off.flags._dcAt !== dcKey;
-                const rng0 = rng;
-                if (dc) rng = 12;
-                const eligAll = game.units.filter((t2) => t2.owner === p && t2.location === "battlefield" && U.alive(t2).length && !t2.battleShocked && kws.some((k) => U.unitKeywords(t2).has(k)) && U.alive(t2).some((m) => origin.some((om) => G2.hdist(m, om) <= rng + 1e-9)));
-                rng = rng0;
-                if (!eligAll.length) break;
-                const opts = only ? only.concat(by.orders || []) : ALLX();
-                const o = await game.ask("issueOrder", p, { officer: off, options: opts.concat(["(ninguna)"]), left: n - i }, () => opts[0]);
-                if (!OPS[o]) break;
-                const elig = o === "On My Signal" ? eligAll.filter((t2) => U.unitKeywords(t2).has("ARMOURED SKIRMISHER")) : eligAll;
-                if (!elig.length) break;
-                const t = elig.length === 1 ? elig[0] : await game.ask("selectOrderTarget", p, { officer: off, order: o, options: elig }, () => elig[0]);
-                const tg = elig.includes(t) ? t : elig[0];
-                const first = !game._cmdOrders || game._cmdOrders.key !== dcKey || game._cmdOrders.n === 0;
-                if (!game._cmdOrders || game._cmdOrders.key !== dcKey) game._cmdOrders = { key: dcKey, n: 0 };
-                clear(tg, o);
-                giveOrder(tg, o);
-                await game.notify(`${off.name} da la Orden \xAB${o}\xBB a ${tg.name} hasta el inicio de tu siguiente fase de Mando.`, p);
-                if (dc) {
-                  off.flags._dcAt = dcKey;
-                  if (first) for (const x of eligAllKw(kws).filter((x2) => x2 !== tg && U.alive(x2).some((m) => U.alive(tg).some((tm) => G2.hdist(m, tm) <= 6 + 1e-9)))) {
-                    clear(x, o);
-                    giveOrder(x, o);
-                    await game.notify(`Decisive Command: ${x.name} (a 6" de ${tg.name}) tambi\xE9n recibe la Orden \xAB${o}\xBB.`, p);
-                  }
-                }
-                game._cmdOrders.n++;
-              }
-            };
-            const eligAllKw = (kws) => game.units.filter((t) => t.owner === p && t.location === "battlefield" && U.alive(t).length && !t.battleShocked && kws.some((k) => U.unitKeywords(t).has(k)));
-            game.issueOrderNow = async (off, n = 1) => {
-              const s = specOf(off);
-              if (!s || off.owner !== p) return false;
-              await issue(off, { ...s, spec: [Math.max(0, n - (ext().extraN || 0)), ...s.spec.slice(1)] }, U.alive(s.src));
-              return true;
-            };
-            const onField = (u) => u.owner === p && u.location === "battlefield" && U.alive(u).length;
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              await game.trigger("beforeOrders", p);
-              game._cmdOrders = { key: game.round + ":" + game.turn, n: 0 };
-              for (const off of game.units.filter(onField)) {
-                const s = specOf(off);
-                if (!s) continue;
-                await issue(off, s, U.alive(s.src));
-              }
-              for (const tr of game.units.filter(onField)) {
-                if (!(tr.sheet && tr.sheet.rules && tr.sheet.rules.abilities || []).some((a) => /^mobile command vehicle$/i.test(String(a.name).trim()))) continue;
-                const offs = (tr.embarked || []).filter((e) => e.owner === p && specOf(e));
-                if (!offs.length) continue;
-                const off = offs.length === 1 ? offs[0] : await game.ask("selectOrderTarget", p, { officer: tr, order: "Mobile Command Vehicle", options: offs }, () => offs[0]);
-                const o2 = offs.includes(off) ? off : offs[0];
-                await issue(o2, specOf(o2), U.alive(tr));
-              }
-            });
-            const touched = /* @__PURE__ */ new Map();
-            const mark = async (g, u) => {
-              touched.set(u, game.phase);
-            };
-            game.on("unitSetUp", mark);
-            game.on("unitDisembarked", mark);
-            game.on("endOfPhase", async (g, ph, who) => {
-              for (const [u, phz] of [...touched]) {
-                if (phz !== ph) continue;
-                touched.delete(u);
-                if (u.owner !== p || !onField(u)) continue;
-                const s = specOf(u);
-                if (s) await issue(u, s, U.alive(s.src));
-              }
-            });
-            const weUsed = /* @__PURE__ */ new Map();
-            for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
-              for (const u of game.units.filter((x) => onField(x) && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a) => /^warrior elite$/i.test(String(a.name).trim())) && weUsed.get(x) !== game.round)) {
-                if (u.battleShocked) continue;
-                const o = await game.ask("issueOrder", p, { officer: u, options: ALL.concat(["(ninguna)"]), left: 1, reason: "Warrior Elite" }, () => "(ninguna)");
-                if (!OPS[o]) continue;
-                weUsed.set(u, game.round);
-                giveOrder(u, o, "Order (Warrior Elite) \u2013 ");
-                await game.notify(`Warrior Elite: ${u.name} recibe la Orden \xAB${o}\xBB hasta el inicio de tu siguiente fase de Mando.`, p);
-              }
-            });
-            game.on("unitDisembarked", async (g, du) => {
-              if (!du || du.owner !== p || game.phase !== "movement" || game.active !== p || !onField(du) || du.battleShocked) return;
-              if (!U.unitKeywords(du).has("REGIMENT") || !U.unitKeywords(du).has("ASTRA MILITARUM")) return;
-              const tr = game.tf(du).disembarkedFrom;
-              if (!tr) return;
-              const gv = game.units.filter((x) => onField(x) && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^mechanised spearhead$/i.test(String(ab.name).trim())) && U.alive(x).some((m) => U.alive(tr).some((tm) => G2.hdist(m, tm) <= 6 + 1e-9)) && !x.battleShocked);
-              if (!gv.length) return;
-              const off = gv[0];
-              const opts = ALLX();
-              const o = await game.ask("issueOrder", p, { officer: off, options: opts.concat(["(ninguna)"]), left: 1, reason: "Mechanised Spearhead" }, () => opts[0]);
-              if (!OPS[o]) return;
-              clear(du, o);
-              giveOrder(du, o);
-              await game.notify(`Mechanised Spearhead: ${off.name} da la Orden \xAB${o}\xBB a ${du.name} (desembarc\xF3 de ${tr.name}) hasta el inicio de tu siguiente fase de Mando.`, p);
-            });
-            game.on("battleShockFailed", async (g, u) => {
-              if (u.owner === p) clear(u);
-            });
-          }
-          if (allHave(game, p, "ADEPTUS MECHANICUS")) {
-            const IMP = {
-              "Protector Imperative": [{ k: "atk.abil", scope: "ranged", abil: "HEAVY" }, { k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }, { k: "def.mod", scope: "melee", stat: "to hit", n: -1, cond: "blNear" }],
-              "Conqueror Imperative": [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "melee", stat: "ws", n: 1 }, { k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: { blNearSelf: true } }]
-            };
-            game._IMP = IMP;
-            game.on("startOfRound", async () => {
-              const us = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Doctrina Imperatives"));
-              if (!us.length) return;
-              const c = await game.ask("selectImperative", p, { options: Object.keys(IMP).concat(["(ninguno)"]), reason: "Doctrina Imperatives" }, () => "Protector Imperative");
-              if (!IMP[c]) return;
-              for (const u of us) {
-                const eff = { ops: IMP[c].map((o) => ({ ...o })), target: u, player: p, stratagem: "Doctrina Imperatives \u2013 " + c, undo: [], duration: "round", turn: game.turn, round: game.round };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-              }
-              await game.notify(`Doctrina Imperatives: ${c} activo para tu ej\xE9rcito hasta el final de la ronda de batalla.`, p);
-            });
-          }
-          if (allHave(game, p, "ADEPTUS ASTARTES")) {
-            const used = /* @__PURE__ */ new Set(), DOC = { assault: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], devastator: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], tactical: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }] };
-            game.combatDoctrineOps = DOC;
-            const holders = () => game.units.filter((u) => u.owner === p && u.location !== "gone" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES"));
-            game.oathTarget = game.oathTarget || {};
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && !f.embarkedIn && U.alive(f).length);
-              const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Oath of Moment" }, () => foes[0]);
-              const t = foes.includes(c) ? c : foes[0];
-              game.oathTarget[p] = t;
-              for (const u of holders()) {
-                const prev = (game.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Oath of Moment");
-                for (const e of prev) {
-                  e.duration = "expired";
-                  (e.undo || []).forEach((f) => f());
-                  e.undo = [];
-                }
-                const ops = [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { oath: true } }];
-                const CHAP = ["BLACK TEMPLARS", "BLOOD ANGELS", "DARK ANGELS", "DEATHWATCH", "SPACE WOLVES"], APP = /blade of ultramar|spearpoint task force/i;
-                if (!APP.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) && !game.units.some((x) => x.owner === p && CHAP.some((k) => U.unitKeywords(x).has(k)))) ops.push({ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { oath: true } });
-                const eff = { ops, target: u, player: p, stratagem: "Oath of Moment", undo: [], duration: "nextCommand", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-              }
-              await g.notify(`Oath of Moment: ${t.name} es tu objetivo de Oath of Moment hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
-            });
-            const usedN = /* @__PURE__ */ new Map();
-            let anyExtra = null;
-            const extraSpecific = (d) => {
-              const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
-              let n = 0;
-              if (dn.includes(d + " brethren") || d === "devastator" && dn.includes("forgefathers seekers")) n++;
-              if (dn.includes("blade of ultramar") && game.units.some((x) => x.owner === p && /MARNEUS CALGAR/i.test(x.name || ""))) n++;
-              return n;
-            };
-            const extraAny = () => {
-              if (anyExtra == null) {
-                const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
-                anyExtra = dn.includes("gladius task force") || dn.includes("spearpoint task force") ? 1 : 0;
-              }
-              return anyExtra;
-            };
-            const anyOk = (d) => !/spearpoint task force/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) || /gladius task force/i.test((game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ")) || d === "assault" || d === "tactical";
-            const allowed = (d) => {
-              const n = usedN.get(d) || 0;
-              return n < 1 + extraSpecific(d) || n < 2 + extraSpecific(d) && extraAny() > 0 && n >= 1 + extraSpecific(d) && anyOk(d);
-            };
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              const opts = Object.keys(DOC).filter(allowed);
-              if (!opts.length || !holders().length) return;
-              const c = await game.ask("selectDoctrine", p, { options: opts.concat(["(ninguna)"]), reason: "Combat Doctrines" }, () => opts[0]);
-              if (!opts.includes(c)) return;
-              {
-                const n = usedN.get(c) || 0;
-                if (n >= 1 + extraSpecific(c)) anyExtra = 0;
-                usedN.set(c, n + 1);
-              }
-              used.add(c);
-              for (const u of holders()) {
-                if (u.flags.doctrineLock) continue;
-                const prev = (game.activeEffects || []).filter((e) => e.target === u && e.stratagem === "Combat Doctrines");
-                for (const e of prev) {
-                  e.duration = "expired";
-                  (e.undo || []).forEach((f) => f());
-                  e.undo = [];
-                }
-                const eff = { ops: DOC[c].map((o) => ({ ...o })), target: u, player: p, stratagem: "Combat Doctrines", undo: [], duration: "nextCommand", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-                const had = u.flags.doctrines;
-                u.flags.doctrines = [c];
-                eff.undo.push(() => {
-                  u.flags.doctrines = had;
-                });
-              }
-              await game.notify(`Combat Doctrines: la doctrina ${c.toUpperCase()} est\xE1 activa para tus unidades ADEPTUS ASTARTES con esta habilidad hasta el inicio de tu siguiente fase de Mando.`, p);
-            });
-            game.on("startOfRound", async () => {
-              const w = game.players[p].warlord;
-              if (!w || w.destroyed) return;
-              const wu = game.players[p].warlordUnit;
-              if (!U.unitKeywords(wu).has("ADEPTUS ASTARTES")) return;
-              game.players[p].cp += 1;
-              await game.notify("Transhuman Strategist: ganas 1CP (tu WARLORD tiene esta habilidad).", p);
-            });
-          }
-          if (/righteous purpose/i.test((pl.detachments || [pl.detachment || ""]).join(" | ")) && allHave(game, p, "ADEPTA SORORITAS")) {
-            game.on("startOfCommand", async (g, who) => {
-              if (who !== p) return;
-              const opts = game.units.filter((u) => u.owner === p && U.alive(u).length && U.unitKeywords(u).has("ADEPTA SORORITAS"));
-              if (!opts.length) return;
-              const pick = await game.ask("righteousPurpose", p, { options: opts, max: 3 }, () => []) || [];
-              for (const u of pick.slice(0, 3)) addState(game, u, p, "righteous", "nextCommand", "Righteous Purpose");
-              if (pick.length) await game.notify("Righteous Purpose: " + pick.slice(0, 3).map((u) => u.name).join(", ") + " son Righteous hasta el inicio de tu siguiente fase de Mando.", p);
-            });
-          }
-        });
-      }
-      module.exports = { install, addState };
     }
   });
 

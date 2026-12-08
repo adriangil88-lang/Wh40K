@@ -1325,6 +1325,31 @@ COMBINE[norm('Coterie of the Conceited')] = ({ covers: /^at the start of the bat
       if (killed >= pledge) { pts += pledge; flags(); await g.notify(`Coterie of the Conceited: promesa cumplida (${killed}/${pledge}); ganas ${pledge} Pact points (total ${pts}).`, p); }
       else { await g.notify(`Coterie of the Conceited: promesa incumplida (${killed}/${pledge}); no ganas Pact points y tu Warlord sufre D3 heridas mortales.`, p); if (w && !w.destroyed) { const n = g.dice.expr('D3'); A2.loseWounds(g.ctx(), w, n, false, true); await g.flushDestroyed(); } }
       pledge = null; }); } });
+COMBINE[norm('Bringers of Flame')] = ({ covers: /^errata|^show bringers of flame/i, install() {} });
+COMBINE[norm('Champions of Faith')] = ({ covers: /^in your command phase, you can select up to 3 \[?adepta sororitas\]? units|^add 1.{0,2} to the move characteristic of models in that unit|^improve the leadership characteristic of models in that unit by 1|^improve the weapon skill and ballistic skill characteristics of weapons equipped by|^keywords? while a \[?celestian sacresants\]? unit/i,
+  install(game, p) { const { addState } = require('./armyrules'); const SPEC = ['BATTLE SISTERS SQUAD', 'CELESTIAN INSIDIANTS', 'CELESTIAN SACRESANTS', 'PARAGON WARSUITS']; const hasK = (m, k) => (m.keywords || []).includes(k) || (m.unit && U.unitKeywords(m.unit).has(k));
+    let prevOC = new Map();
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return;
+      for (const [u, fn] of prevOC) u.flags.ocBonusFn = fn; prevOC = new Map();
+      const opts = g.units.filter(u => u.owner === p && U.alive(u).length && kwHas(u, 'ADEPTA SORORITAS')); if (!opts.length) return;
+      const pick = ((await g.ask('righteousPurpose', p, { options: opts, max: 3 }, () => opts.slice(0, 3))) || []).slice(0, 3); if (!pick.length) return;
+      for (const u of pick) { addState(g, u, p, 'righteous', 'nextCommand', 'Champions of Faith');
+        const ops = [{ k: 'unit.moveBonus', n: 1 }, { k: 'unit.stat', stat: 'Ld', n: -1 }];
+        for (const m of U.alive(u).filter(mm => SPEC.some(k => hasK(mm, k)))) ops.push({ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1, onlyModel: m }, { k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1, onlyModel: m });
+        mkEff(g, p, 'Champions of Faith (Righteous)', u, ops, 'nextCommand');
+        if (kwHas(u, 'CELESTIAN SACRESANTS')) { prevOC.set(u, u.flags.ocBonusFn); const prev = u.flags.ocBonusFn; u.flags.ocBonusFn = m => (prev ? prev(m) : 0) + (hasK(m, 'CELESTIAN SACRESANTS') ? 1 : 0); } }
+      await g.notify('Champions of Faith: ' + pick.map(u => u.name).join(', ') + ' son Righteous (+1" Move, +1 Ld, +1 WS/BS donde corresponde, +1 OC a Sacresants) hasta el inicio de tu siguiente fase de mando.', p); }); } });
+COMBINE[norm('Penitent Host')] = ({ covers: /^at the start of your command phase, you can select one of the following vows of atonement|^you can only select each vow of atonement once per battle|^the path of the penitent|^absolution in battle|^death before disgrace|^on a 2\+, do not remove it from play|^errata|^show penitent host/i,
+  install(game, p) { const VOWS = ['The Path of the Penitent', 'Absolution in Battle', 'Death Before Disgrace']; const used = new Set(); let cur = null, mv = [];
+    const pen = u => u.owner === p && kwHas(u, 'PENITENT'); const isPen = m => (m.keywords || []).includes('PENITENT') || (m.unit && U.unitKeywords(m.unit).has('PENITENT'));
+    for (const u of game.units.filter(pen)) { u.flags.lingerOnDeath = 2; u.flags.lingerMeleeOnly = true; u.flags.lingerModelFn = m => cur === 'Death Before Disgrace' && isPen(m); }
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return; for (const e of mv) { endEff(e); g.activeEffects = (g.activeEffects || []).filter(x => x !== e); } mv = []; cur = null;
+      const opts = VOWS.filter(v => !used.has(v)); if (!opts.length) return;
+      const c = await g.ask('chooseAbilityOption', p, { ability: 'Vows of Atonement', options: ['No elegir', ...opts] }, () => 0); const k = typeof c === 'number' ? c : ['No elegir', ...opts].indexOf(c); if (!(k > 0)) return;
+      cur = opts[k - 1]; used.add(cur); await g.notify(`Vow of Atonement: ${cur} activo hasta el inicio de tu siguiente fase de mando.`, p);
+      if (cur === VOWS[0]) for (const u of g.units.filter(pen)) mv.push(mkEff(g, p, cur, u, [{ k: 'unit.moveBonus', n: 3 }], 'nextCommand')); });
+    game.on('unitSelectedToFight', async (g, u, who) => { if (cur !== 'Absolution in Battle' || u.owner !== p || !g.tf(u).charged) return; const ms = U.alive(u).filter(isPen); if (!ms.length) return;
+      mkEff(g, p, 'Absolution in Battle', u, ms.flatMap(m => [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: m }, { k: 'atk.mod', scope: 'melee', stat: 's', n: 1, onlyModel: m }]), 'phase'); await g.notify(`Absolution in Battle: los modelos PENITENT de ${u.name} suman +1 Ataques y +1 Fuerza hasta el final de la fase.`, p); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
