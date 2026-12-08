@@ -230,7 +230,7 @@ P.fight = async function (u, p, opts = {}) {
       for (const [m, es] of byModel) { if (!U.alive(P).some(o => G.within(m, o, 1, 5))) continue;
         if (es.every(e => e.targets.every(t => t.unit === P))) continue;
         es.forEach(e => { e.shieldPen = true; }); await this.notify(`Shield Of Honour: los ataques de ${m.name || 'un modelo'} de ${u.name} no apuntan todos a ${P.name} → −1 a impactar y −1 a herir.`, P.owner); } } }
-  const hazardous = entries.filter(e => W.has(e.weapon, 'HAZARDOUS').length || u.flags.hazardMelee).length;
+  const hazardous = entries.filter(e => W.has(e.weapon, 'HAZARDOUS').length || u.flags.hazardMelee || (W.has(e.weapon, 'PSYCHIC').length && (e.targets || []).some(t => t.unit && t.unit.flags && t.unit.flags.psyDominion === this.turn + ':' + this.phase))).length;
   await this.resolveEntries(u, entries, { kind: 'fight' });
   if (hazardous) { const h = await A.hazardRollsA(this.ctx(), u, hazardous); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.fightOnDeath(u, p);

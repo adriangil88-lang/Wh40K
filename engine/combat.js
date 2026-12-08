@@ -186,7 +186,7 @@ P.phase_shooting = async function (p) {
     this.pf(u).shotSel = true;
     await this.offerStratagemWindow('shooting.select', p, { unit: u });
     await this.offerStratagemWindow('shooting.enemySelect', 1 - p, { attacker: u, active: p });   // Emp Grenades
-    await this.trigger('unitSelectedToShoot', u, p);
+    this.tf(u).shootSelected = true; await this.trigger('unitSelectedToShoot', u, p);
     const types = this.shootingTypes(u);
     const type = types.length ? await this.ask('selectShootingType', p, { unit: u, types }, () => types[0]) : null;
     if (type && types.includes(type)) { await this.shoot(u, type, {}); await this.offerStratagemWindow('shooting.ownAfterShot', p, { active: p, unit: u }); await this.offerStratagemWindow('shooting.afterShot', 1 - p, { active: p, attacker: u }); }
@@ -241,13 +241,14 @@ P.shoot = async function (u, kind, opts = {}) {
   entries.forEach(e => { e.startCount = startCount; e.singleTarget = used.size === 1; });
   const rangedAttacked = entries.length > 0;
   if (rangedAttacked && !u.flags.keepHidden) u.flags.rangedAttackedTurn = this.turn;                         // 13.09 Hidden
-  const hazardous = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC'))).length;
+  const pdz = e => hasAb(e.weapon, 'PSYCHIC') && (e.targets || []).some(t => t.unit && t.unit.flags && t.unit.flags.psyDominion === this.turn + ':' + this.phase);   // Psychic Dominion
+  const hazardous = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC')) || pdz(e)).length;
   for (const e of entries) if (hasAb(e.weapon, 'ONE SHOT')) e.weapon.oneShotUsed = true; // 24.26
   const res = await this.resolveEntries(u, entries, { kind, ...opts });
   if (entries.length) this.tf(u).shot = true;                                         // 04.03.04: si ningún modelo hace ataques, la unidad NO ha disparado
-  const hazardousNow = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC'))).length;
+  const hazardousNow = entries.filter(e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC')) || pdz(e)).length;
   if (hazardousNow) {
-    const hz = e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC')), hm = u.flags.hazardWeaponMod;   // Rites of Thermal Appeasement: +N a las tiradas de Hazard de armas concretas
+    const hz = e => hasAb(e.weapon, 'HAZARDOUS') || u.flags.hazardAll || (u.flags.hazardPsychic && hasAb(e.weapon, 'PSYCHIC')) || pdz(e), hm = u.flags.hazardWeaponMod;   // Rites of Thermal Appeasement: +N a las tiradas de Hazard de armas concretas
     const nMod = hm ? entries.filter(e => hz(e) && hm.re.test(String(e.weapon.name || ''))).length : 0;
     if (nMod) { const h2 = await A.hazardRollsA(this.ctx(), u, nMod, hm.n); await this.notify(`${u.name}: [HAZARDOUS] ${h2.rolls.join(',')} (+${hm.n}) → ${h2.mortal} mortal(es).`, p); }
     if (hazardousNow - nMod > 0) { const h = await A.hazardRollsA(this.ctx(), u, hazardousNow - nMod); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); } }

@@ -566,6 +566,7 @@ function install(game) {
           { const mx = (m.unit && m.unit.flags && m.unit.flags.ritualMax) || 1, c1 = (cnt.get(m.id) || 0) + 1; cnt.set(m.id, c1); if (c1 >= mx) done.add(m.id); } used.add(r);
           let dice = game.dice.rollN(2), ch = false;
           if (await game.ask('channelWarp', p, { model: m, ritual: r, rolls: dice.slice(), warpCharge: RIT[r].wc }, () => false)) { ch = true; dice = dice.concat(game.dice.d6()); }
+          if (ch && game.offerStratagemWindow) { game._rt = { model: m, redo: false }; await game.offerStratagemWindow('shooting.ritualTest', p, { unit: m.unit, model: m, active: p }); const redo = game._rt.redo; game._rt = null; if (redo) { dice = game.dice.rollN(dice.length); await game.notify(`Arcane Focus: se repiten todos los D6 del test Psíquico: ${dice.join(', ')}.`, p); } }
           const dup = new Set(dice).size < dice.length;
           await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(', ')}${ch ? ' (Channel the Warp)' : ''}.`, p);
           if (ch && dup) { const n = game.dice.expr('D3'); await game.notify(`Dobles o triples: ${m.unit.name} sufre ${n} heridas mortales.`, p); await A2.mortalWoundsA(game.ctx(), m.unit, n); await game.flushDestroyed(); }

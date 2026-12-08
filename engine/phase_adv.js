@@ -113,6 +113,7 @@ P.ingressMove = async function (u, p, opts = {}) {
   if (this.offerStratagemWindow) await this.offerStratagemWindow('movement.ingressSelected', p, { unit: u });   // «when a friendly unit is selected to make an ingress move» (Relic Teleportarium)
   if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || (this.phase === 'movement' && this.active === p)) && opts.awayDist == null && deep && await this.ask('useUnitAbility', p, { unit: u, ability: 'Meteoric Descent', text: 'Descenso meteórico: colocarse a más de 6" (horizontal) de todas las unidades enemigas, pero no podrá declarar carga este turno' }, () => false)) { opts = { ...opts, awayDist: 6, noCharge: true }; }   // Meteoric Descent
   if (u.flags.ingressAway6If8) { opts = { ...opts, awayDist: 6, noChargeIfWithin: 8 }; delete u.flags.ingressAway6If8; }   // Daring Riders (Windrider Host)
+  if (u.flags.ingressFlow) { const fm = this.flowOfMagic && this.flowOfMagic[p]; opts = { ...opts, awayDist: 6, whollyFn: fm ? (m => fm.wholly(u, [m])) : (() => false) }; delete u.flags.ingressFlow; }   // Through The Veil
   if (u.flags.ingressHallowed) { const hm = this.players[p].areaWhollyM; opts = { ...opts, awayDist: 6, whollyFn: hm ? (m => hm(m)) : (() => false) }; delete u.flags.ingressHallowed; }   // Hallowed Beacon
   if (u.flags.ingressAway6) { opts = { ...opts, awayDist: 6, noCharge: true }; delete u.flags.ingressAway6; }   // Materialisation Matrices (Hearthguard Covenant)
   const enemy = this.enemies(p), ow = id => G.hdist;

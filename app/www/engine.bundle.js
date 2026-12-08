@@ -1065,6 +1065,13 @@ ${rows.join("\n")}`, player);
               out.saved++;
               continue;
             }
+            let dzNow = false;
+            if (ctx.game && ctx.game.offerStratagemWindow && ctx.game.stratagems && U.unitKeywords(target).has("THOUSAND SONS")) {
+              ctx.game._dzNext = null;
+              await ctx.game.offerStratagemWindow("save.failed", target.owner, { unit: target, model: m, attack: a, active: ctx.game.active });
+              dzNow = !!(ctx.game._dzNext && ctx.game._dzNext.model === m);
+              ctx.game._dzNext = null;
+            }
             let D;
             if (a.dmgSet != null) D = a.dmgSet;
             else if (typeof a.D === "number") D = a.D;
@@ -1112,6 +1119,10 @@ ${rows.join("\n")}`, player);
             for (const x of a.damageModEx || []) if (!(m.keywords || []).includes(x.excl)) D += x.n;
             D = Math.max(0, D + (a.damageMod || 0));
             if (a.dmgHalve) D = Math.ceil(D / 2);
+            if (dzNow) {
+              D = 0;
+              if (ctx.game && ctx.game.notify) await ctx.game.notify(`Destined By Fate: la caracter\xEDstica de Da\xF1o de ese ataque pasa a 0.`, target.owner);
+            }
             if (D > 0 && m.mods && dzOk(m.mods.dmgZeroOnce, ctx) && ctx.game && await ctx.game.ask("useUnitAbility", m.unit.owner, { unit: m.unit, ability: m.mods.dmgZeroOnce.name || "Resilient Organism", text: `Ataque con Da\xF1o ${D} asignado a ${m.label || "este modelo"}: \xBFcambiar su Da\xF1o a 0 (${m.mods.dmgZeroOnce.label || "una vez por batalla"})?` }, () => D >= 3)) {
               dzUse(m.mods.dmgZeroOnce, ctx);
               D = 0;
@@ -267575,6 +267586,19 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^select the imbued manifestation, psychic maelstrom or wrath of the immaterium ability\.?$/i, () => [{ k: "ego.run" }]);
+      add(/^until the start of your next command phase, that ability applies to your unit instead of any other kindred sorcery ability, even if you have already selected that ability this battle\.?$/i, () => []);
+      add(/^if it is a \[?rubric marines\]? unit, until the end of the phase, it has the deep strike ability\.?$/i, () => [{ k: "tv.rubric" }]);
+      add(/^when your unit is set up on the battlefield using the deep strike ability, if it is a \[?scarab occult terminator\]? unit it can be set up anywhere on the battlefield that is wholly within your army['’]s flow of magic and more than 6["”] horizontally away from all enemy models\.?$/i, () => [{ k: "tv.scarab" }]);
+      add(/^re-roll all of the d6 rolled for that psychic test \(including the additional d6 for channelling the warp\)\.?$/i, () => [{ k: "af.redo" }]);
+      add(/^at the end of the phase, add one \[?tzeentch chaos spawn\]? unit containing one model to your army, and set it up as close as possible to where your model was destroyed and not within \[?engagement range\]? of one or more enemy units\.?$/i, () => [{ k: "goc.arm" }]);
+      add(/^change the damage characteristic of that attack to 0\.?$/i, () => [{ k: "dbf.arm" }]);
+      add(/^if you are using fast dice rolling, select one of those attacks you failed a saving throw for\.?$/i, () => []);
+      add(/^until the start of your next command phase, your \[?vehicle\]? unit is malevolent\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }, { k: "unit.flag", flag: "ignoreAllMods" }, { k: "unit.flag", flag: "ignoreNegMods" }]);
+      add(/^while a unit is malevolent, it can ignore any or all modifiers to the following: .*excluding modifiers to \[?saving throws\]? ?\)\.?$/i, () => []);
+      add(/^until the end of the phase, all attacks made against your unit with \[?psychic\]? weapons have the \[?hazardous\]? ability and all models in your unit have the feel no pain 4\+ ability against \[?psychic\]? attacks\.?$/i, () => [{ k: "pd.arm" }, { k: "unit.fnp", x: 4, vs: "psychic" }]);
+      add(/^until the end of the phase, all inferno bolt pistols, inferno boltguns, inferno combi-bolters and inferno combi-weapons equipped by models in your unit have the \[?psychic\]? ability and a strength characteristic of 5\.?$/i, () => [{ k: "wep.edit", has: "^inferno (bolt pistol|boltgun|combi-bolter|combi-weapon)$", nameRe: true, add: "PSYCHIC", setS: 5 }]);
+      add(/^after the attacking unit has shot, your \[?rubricae\]? unit can shoot as if it were your shooting phase, but when resolving those attacks it can only target the enemy unit that just destroyed your \[?psyker\]? model \(and only if it is an eligible target\)\.?$/i, () => [{ k: "rr.arm" }]);
       add(/^your unit can make a normal move of up to 6["”] or, if it has the \[?deep strike\]? ability, it can be placed into \[?strategic reserves\]?\.?$/i, () => [{ k: "sa.run" }]);
       add(/^if every model in your unit has the \[?deep strike\]? ability, remove your unit from the battlefield and place it into \[?strategic reserves\]?\.?$/i, () => [{ k: "reserves.allDS" }]);
       add(/^set up your unit wholly within your army['’]s \[?hallowed ground\]? and more than 6["”] horizontally away from all enemy units\.?$/i, () => [{ k: "unit.flag", flag: "ingressHallowed", val: true }]);
@@ -269308,8 +269332,11 @@ ${rows.join("\n")}`, player);
               if (op.remove) ab = ab.filter((x) => nm(x) !== nm(op.remove));
               if (op.add && !ab.some((x) => nm(x) === nm(op.add))) ab.push(op.add);
               w.abilities = ab;
+              const oS = w.S;
+              if (op.setS != null) w.S = op.setS;
               eff.undo.push(() => {
                 w.abilities = old;
+                if (op.setS != null) w.S = oS;
               });
             }
           }
@@ -271491,6 +271518,135 @@ ${rows.join("\n")}`, player);
               await require_attack().mortalWoundsA(game.ctx(), t, k, true);
               await game.flushDestroyed();
             }
+            continue;
+          }
+          if (op.k === "ego.run") {
+            const ks = game.players[p].kindred;
+            if (!ks) {
+              await game.notify(`${eff.stratagem}: tu ej\xE9rcito no usa Kindred Sorcery.`, p);
+              continue;
+            }
+            const r = await game.ask("chooseAbilityOption", p, { ability: eff.stratagem, options: ks.N }, () => 0);
+            const ix = typeof r === "number" ? r : Math.max(0, ks.N.indexOf(r));
+            const n = ks.N[ix] || ks.N[0];
+            ks.clear(u);
+            ks.apply(u, n);
+            await game.notify(`${eff.stratagem}: ${n} se aplica a ${u.name} en lugar de cualquier otra habilidad de Kindred Sorcery hasta el inicio de tu siguiente fase de mando.`, p);
+            continue;
+          }
+          if (op.k === "tv.rubric") {
+            if (!U.unitKeywords(u).has("RUBRIC MARINES")) continue;
+            const ms = U.alive(u).filter((m) => !(m.mods && m.mods.deepStrike));
+            ms.forEach((m) => {
+              m.mods.deepStrike = true;
+            });
+            eff.undo.push(() => {
+              ms.forEach((m) => {
+                delete m.mods.deepStrike;
+              });
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} tiene Deep Strike hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "tv.scarab") {
+            if (!/scarab occult terminator/i.test(u.name) && !U.unitKeywords(u).has("SCARAB OCCULT TERMINATORS")) continue;
+            u.flags.ingressFlow = true;
+            eff.undo.push(() => {
+              delete u.flags.ingressFlow;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} podr\xE1 aparecer con Deep Strike totalmente dentro de tu Flow of Magic y a m\xE1s de 6" horizontales de todo modelo enemigo.`, p);
+            continue;
+          }
+          if (op.k === "af.redo") {
+            if (game._rt) {
+              game._rt.redo = true;
+              await game.notify(`${eff.stratagem}: se repetir\xE1n todos los D6 del test Ps\xEDquico (incluido el D6 adicional por Channel the Warp).`, p);
+            }
+            continue;
+          }
+          if (op.k === "dbf.arm") {
+            const m = eff.ctx && eff.ctx.model;
+            if (m) game._dzNext = { model: m };
+            continue;
+          }
+          if (op.k === "pd.arm") {
+            const tag = game.turn + ":" + game.phase;
+            u.flags.psyDominion = tag;
+            eff.undo.push(() => {
+              if (u.flags.psyDominion === tag) delete u.flags.psyDominion;
+            });
+            await game.notify(`${eff.stratagem}: los ataques con armas Psychic contra ${u.name} tienen [HAZARDOUS] hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "rr.arm") {
+            const en = eff.ctx && eff.ctx.attacker;
+            if (!en) continue;
+            (game._rrQ ||= []).push({ unit: u, enemy: en, player: p, name: eff.stratagem });
+            if (!game._rrHook) {
+              game._rrHook = true;
+              game.on("afterShooting", async (g, sh) => {
+                const q = (g._rrQ || []).filter((r) => r.enemy === sh);
+                if (!q.length) return;
+                g._rrQ = g._rrQ.filter((r) => r.enemy !== sh);
+                for (const r of q) {
+                  if (!U.alive(r.unit).length || r.unit.location !== "battlefield") continue;
+                  await g.notify(`${r.name}: ${r.unit.name} dispara como si fuese tu fase de disparo, solo contra ${sh.name}.`, r.player);
+                  await runShootNow(g, { unit: r.unit, player: r.player, onlyTarget: sh, name: r.name });
+                }
+              });
+            }
+            await game.notify(`${eff.stratagem}: ${u.name} disparar\xE1 contra ${en.name} cuando termine de disparar.`, p);
+            continue;
+          }
+          if (op.k === "goc.arm") {
+            const m = eff.ctx && eff.ctx.model;
+            if (!m) continue;
+            (game._gocQ ||= []).push({ owner: p, x: m.x, y: m.y, name: eff.stratagem });
+            if (!game._gocHook) {
+              game._gocHook = true;
+              game.on("endOfPhase", async (g) => {
+                const q = g._gocQ || [];
+                g._gocQ = [];
+                for (const r of q) {
+                  const R0 = require_roster(), G0 = require_geom(), db = R0.loadDB();
+                  const sh = db.find((d) => /^chaos spawn$/i.test(d.name) && (d.keywords || []).map((k) => String(k).toUpperCase()).includes("TZEENTCH"));
+                  if (!sh) {
+                    await g.notify(`${r.name}: no se encuentra la ficha Tzeentch Chaos Spawn.`, r.owner);
+                    continue;
+                  }
+                  const nu = R0.makeUnit(db, sh, { owner: r.owner });
+                  while (nu.models.length > 1) nu.models.pop();
+                  nu.startingStrength = 1;
+                  nu.location = "setup";
+                  nu.models.forEach((x) => {
+                    x.onBattlefield = false;
+                  });
+                  const foes = () => g.units.filter((x) => x.owner !== r.owner && x.location === "battlefield" && U.alive(x).length), B = g.scenario.board || { w: 60, h: 44 };
+                  const each = (mm) => foes().some((f) => U.alive(f).some((o) => G0.within(mm, o, 2, 5))) ? "No puede estar en Engagement Range de unidades enemigas" : null;
+                  g.units.push(nu);
+                  let ok = false;
+                  outer: for (let rad = 0; rad <= 44; rad += 0.5) for (let k = 0; k < (rad === 0 ? 1 : 24); k++) {
+                    const ang = k * Math.PI / 12, x = r.x + Math.cos(ang) * rad, y = r.y + Math.sin(ang) * rad;
+                    const pm = nu.models[0];
+                    if (x < pm.r || y < pm.r || x > B.w - pm.r || y > B.h - pm.r) continue;
+                    const plan = { models: [{ id: pm.id, x, y, z: 0, rot: 0 }] };
+                    const v = g.validateSetUp(nu, plan, { each, allowEngaged: false });
+                    if (v.ok) {
+                      ok = true;
+                      break outer;
+                    }
+                  }
+                  if (!ok) {
+                    g.units.splice(g.units.indexOf(nu), 1);
+                    await g.notify(`${r.name}: no hay hueco v\xE1lido para el Tzeentch Chaos Spawn.`, r.owner);
+                    continue;
+                  }
+                  nu.location = "battlefield";
+                  await g.notify(`${r.name}: se a\xF1ade ${nu.name} (1 modelo) a tu ej\xE9rcito lo m\xE1s cerca posible de donde fue destruido el modelo.`, r.owner);
+                }
+              });
+            }
+            await game.notify(`${eff.stratagem}: al final de la fase se a\xF1adir\xE1 un Tzeentch Chaos Spawn donde fue destruido ${m.name || "el modelo"}.`, p);
             continue;
           }
           if (op.k === "bastion.select") {
@@ -275551,6 +275707,16 @@ ${rows.join("\n")}`, player);
                 if (await game.ask("channelWarp", p, { model: m, ritual: r, rolls: dice.slice(), warpCharge: RIT[r].wc }, () => false)) {
                   ch = true;
                   dice = dice.concat(game.dice.d6());
+                }
+                if (ch && game.offerStratagemWindow) {
+                  game._rt = { model: m, redo: false };
+                  await game.offerStratagemWindow("shooting.ritualTest", p, { unit: m.unit, model: m, active: p });
+                  const redo = game._rt.redo;
+                  game._rt = null;
+                  if (redo) {
+                    dice = game.dice.rollN(dice.length);
+                    await game.notify(`Arcane Focus: se repiten todos los D6 del test Ps\xEDquico: ${dice.join(", ")}.`, p);
+                  }
                 }
                 const dup = new Set(dice).size < dice.length;
                 await game.notify(`Cabal of Sorcerers: ${m.unit.name} intenta ${r} (Warp Charge ${RIT[r].wc}). Dados: ${dice.join(", ")}${ch ? " (Channel the Warp)" : ""}.`, p);
@@ -298102,6 +298268,16 @@ Change first paragraph to:
           const used = /* @__PURE__ */ new Set(), N = ["Imbued Manifestation", "Psychic Maelstrom", "Wrath of the Immaterium"];
           let effs = [];
           const OPS = { [N[0]]: [{ k: "wep.R", scope: "ranged", n: 6, cond: { wAbil: "PSYCHIC" } }], [N[1]]: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { wAbil: "PSYCHIC" } }], [N[2]]: [{ k: "atk.abil", scope: "all", abil: "DEVASTATING WOUNDS", cond: { wAbil: "PSYCHIC" } }] };
+          game.players[p].kindred = { N, clear: (u) => {
+            effs = effs.filter((e) => {
+              if (e.target !== u) return true;
+              endEff(e);
+              game.activeEffects = (game.activeEffects || []).filter((x) => x !== e);
+              return false;
+            });
+          }, apply: (u, n) => {
+            effs.push(mkEff(game, p, n, u, OPS[n], "nextCommand"));
+          } };
           game.on("startOfCommand", async (g, who) => {
             if (who !== p) return;
             for (const e of effs) {
@@ -302726,6 +302902,11 @@ Change first paragraph to:
           opts = { ...opts, awayDist: 6, noChargeIfWithin: 8 };
           delete u.flags.ingressAway6If8;
         }
+        if (u.flags.ingressFlow) {
+          const fm = this.flowOfMagic && this.flowOfMagic[p];
+          opts = { ...opts, awayDist: 6, whollyFn: fm ? ((m) => fm.wholly(u, [m])) : (() => false) };
+          delete u.flags.ingressFlow;
+        }
         if (u.flags.ingressHallowed) {
           const hm = this.players[p].areaWhollyM;
           opts = { ...opts, awayDist: 6, whollyFn: hm ? ((m) => hm(m)) : (() => false) };
@@ -303224,6 +303405,7 @@ Change first paragraph to:
           this.pf(u).shotSel = true;
           await this.offerStratagemWindow("shooting.select", p, { unit: u });
           await this.offerStratagemWindow("shooting.enemySelect", 1 - p, { attacker: u, active: p });
+          this.tf(u).shootSelected = true;
           await this.trigger("unitSelectedToShoot", u, p);
           const types = this.shootingTypes(u);
           const type = types.length ? await this.ask("selectShootingType", p, { unit: u, types }, () => types[0]) : null;
@@ -303299,13 +303481,14 @@ Change first paragraph to:
         });
         const rangedAttacked = entries.length > 0;
         if (rangedAttacked && !u.flags.keepHidden) u.flags.rangedAttackedTurn = this.turn;
-        const hazardous = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC")).length;
+        const pdz = (e) => hasAb(e.weapon, "PSYCHIC") && (e.targets || []).some((t) => t.unit && t.unit.flags && t.unit.flags.psyDominion === this.turn + ":" + this.phase);
+        const hazardous = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC") || pdz(e)).length;
         for (const e of entries) if (hasAb(e.weapon, "ONE SHOT")) e.weapon.oneShotUsed = true;
         const res = await this.resolveEntries(u, entries, { kind, ...opts });
         if (entries.length) this.tf(u).shot = true;
-        const hazardousNow = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC")).length;
+        const hazardousNow = entries.filter((e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC") || pdz(e)).length;
         if (hazardousNow) {
-          const hz = (e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC"), hm = u.flags.hazardWeaponMod;
+          const hz = (e) => hasAb(e.weapon, "HAZARDOUS") || u.flags.hazardAll || u.flags.hazardPsychic && hasAb(e.weapon, "PSYCHIC") || pdz(e), hm = u.flags.hazardWeaponMod;
           const nMod = hm ? entries.filter((e) => hz(e) && hm.re.test(String(e.weapon.name || ""))).length : 0;
           if (nMod) {
             const h2 = await A.hazardRollsA(this.ctx(), u, nMod, hm.n);
@@ -304011,7 +304194,7 @@ Change first paragraph to:
             }
           }
         }
-        const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length || u.flags.hazardMelee).length;
+        const hazardous = entries.filter((e) => W.has(e.weapon, "HAZARDOUS").length || u.flags.hazardMelee || W.has(e.weapon, "PSYCHIC").length && (e.targets || []).some((t) => t.unit && t.unit.flags && t.unit.flags.psyDominion === this.turn + ":" + this.phase)).length;
         await this.resolveEntries(u, entries, { kind: "fight" });
         if (hazardous) {
           const h = await A.hazardRollsA(this.ctx(), u, hazardous);
@@ -308293,7 +308476,7 @@ Change first paragraph to:
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit ends a move within \d+" of one or more of your \[?cult ambush\]? markers/i.test(t)) return ["cultAmbush.enemyMoved"];
-        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
@@ -308314,6 +308497,9 @@ Change first paragraph to:
         }
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
+        if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
+        if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
+        if (/just after a saving throw is failed for/i.test(t)) return ["save.failed"];
         if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*(?:unit )?from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
         if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ["shooting.enemySelect", "fight.enemySelect"];
         if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ["charge.targetsSelected"];
@@ -308523,6 +308709,26 @@ Change first paragraph to:
                   return pool.filter((x) => x.location === "battlefield" && (x.flags.mwLog || []).some((r) => r.k === tag) && (x.flags.mwLog || []).some((r) => r.k === tag && r.src && r.src.owner !== x.owner && r.src.location === "battlefield" && U.alive(r.src).length));
                 }
                 if (NMo === "HALLOWED BEACON") return pool.filter((x) => x.location === "reserves" && U.unitKeywords(x).has("GREY KNIGHTS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("TERMINATOR") && U.alive(x).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods.deepStrike) && game.canIngress(x));
+                if (NMo === "THROUGH THE VEIL") return pool.filter((x) => x.location === "reserves" && (U.unitKeywords(x).has("RUBRIC MARINES") || /scarab occult terminator/i.test(x.name)));
+                if (NMo === "ARCANE FOCUS") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && ctx.model && U.unitKeywords(cu).has("THOUSAND SONS") ? [cu] : [];
+                }
+                if (NMo === "DESTINED BY FATE") {
+                  const cu = ctx.unit, m = ctx.model;
+                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && ((m.keywords || []).includes("PSYKER") || U.unitKeywords(cu).has("PSYKER")) ? [cu] : [];
+                }
+                if (NMo === "GIFT OF CHANGE") {
+                  const cu = ctx.unit, m = ctx.model;
+                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && ((m.keywords || []).includes("CHARACTER") || U.unitKeywords(cu).has("CHARACTER")) && !(m.keywords || []).includes("MONSTER") && !U.unitKeywords(cu).has("MONSTER") ? [cu] : [];
+                }
+                if (NMo === "REVENGE OF THE RUBRICAE") {
+                  const m = ctx.model, G9 = require_geom();
+                  if (!m || !ctx.unit || ctx.unit.owner !== player || game.phase !== "shooting" || game.active === player || !ctx.attacker || !U.unitKeywords(ctx.unit).has("THOUSAND SONS") || !((m.keywords || []).includes("PSYKER") || U.unitKeywords(ctx.unit).has("PSYKER"))) return [];
+                  return pool.filter((x) => x !== ctx.unit && U.unitKeywords(x).has("RUBRICAE") && U.alive(x).some((xm) => G9.hdist(xm, m) <= 6 + 1e-9));
+                }
+                if (NMo === "INFERNAL FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("PSYKER") && !game.tf(x).shot && !game.tf(x).shootSelected);
+                if (NMo === "MALEVOLENT ANIMUS") return pool.filter((x) => U.unitKeywords(x).has("VEHICLE") && game.units.some((y) => y !== x && y.owner === player && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has("THOUSAND SONS") && U.unitKeywords(y).has("PSYKER") && game.unitDist(x, y) <= 6 + 1e-9));
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];
