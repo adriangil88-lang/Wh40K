@@ -47,7 +47,8 @@ function chargeOkG(game, player, target, t) {   // Guardians Of The Machine: «e
   const m = /each time an enemy unit ends a charge move engaged with one or more friendly ([a-z ]+?) units and within (\d+)["”] of this unit/i.exec(String(t || '').replace(/\s+/g, ' ')); if (!m) return true; const ws = m[1].toUpperCase().split(/\s+/), N = +m[2];
   return game.units.some(e => e.owner !== player && e.location === 'battlefield' && U.alive(e).length && game.tf(e).charged && game.unitDist(e, target) <= N + 1e-9 && game.engagedWith(e).some(f => f.owner === player && ws.every(w => [...U.unitKeywords(f)].join(' ').includes(w)))); }
 async function use(game, player, def, target, ctx, choice = {}) {
-  let c = cost(game, def, player, choice); const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
+  let c = cost(game, def, player, choice);
+  const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
   const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
   if (co && c > 0) { c -= 1; await game.notify(`${co.name}: ${target.name} puede ser objetivo de ${def.name} (−1PC).`, player); }
   if (hi && c > 0) { c -= 1; await game.notify(`${hasAbilRe(target, RE_HI).name}: ${target.name} puede ser objetivo de ${def.name} (−1PC).`, player); }

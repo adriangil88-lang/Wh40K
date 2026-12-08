@@ -1646,3 +1646,11 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Universal Rules Updates v1.1: (1) coste −1CP sin nombrar, (3) 18", (4) «una vez por batalla» y (5) assault/shock disembark ya estaban en el motor; añadida la restricción a Orks Infested War Zone. (2) «una vez por fase/turno» solo si la regla nombra la estratagema: ya contemplado en strat.js.
 - Adeptus Titanicus 1.0: texto leído (Towering Example, Titanic Support, Titanicus Traitoris, 4 datasheets: Warhound, Reaver, Warbringer Nemesis, Warlord; Striding Colossus ×2/×3/×4 CP). PENDIENTE de implementar/verificar contra el motor.
 - Tests: lote_lv.test.js. Suite completa: 0 fallos.
+
+## Lote LW — Adeptus Titanicus (Faction Pack 1.0, texto literal)
+- Añadidos los 4 datasheets literales (Warhound, Reaver, Warbringer Nemesis, Warlord) a units_db.json y units_db_11e.json (perfiles, armas con perfiles, Damaged, opciones de equipo, Deadly Demise, invulnerable 5+ solo a distancia). PUNTOS: el Faction Pack no los publica (están en el Munitorum Field Manual) → `points: null` hasta tener ese documento; no se inventan.
+- Striding Colossus: corregido el manejador existente para «four times» (Warlord ×4; antes caía a ×2). Flank Speed (Warhound): sin tirada de Advance, +8" al Movimiento. God-machine (Reaver): ya cubierto (elegible para disparar/cargar tras Fall Back). Titanic Fire Support (Nemesis): nuevo manejador (AP+1 en Herida Crítica a ataques de modelos IMPERIUM amigos contra la unidad elegida, hasta fin de fase). Wrath of the Omnissiah (Warlord): nuevo manejador (Battle-shock a la unidad elegida tras disparar).
+- Towering Example: el WARLORD ADEPTUS TITANICUS no necesita CHARACTER (muster.validateRoster). El paso Select Detachment Rules se ignora: pendiente de revisar en la UI de creación de ejército.
+- Titanic Support: validación en muster.validateArmy (todos IMPERIUM, o CHAOS si Traitoris; máximo 1 modelo).
+- Titanicus Traitoris: PENDIENTE (sustituir IMPERIUM→CHAOS y la facción→Titanicus Traitoris en tiempo de ejército; la validación ya reconoce el keyword TITANICUS TRAITORIS).
+- Tests: lote_titanicus.test.js. Suite completa: 0 fallos.
