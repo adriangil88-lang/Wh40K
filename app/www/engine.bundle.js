@@ -249296,6 +249296,753 @@ ${rows.join("\n")}`, player);
           bases: [],
           file: null,
           stridingMult: 4
+        },
+        {
+          name: "WARHOUND TITAN (TITANICUS TRAITORIS)",
+          profiles: [
+            {
+              name: "",
+              M: '14"',
+              T: "13",
+              Sv: "2+",
+              W: "40",
+              Ld: "6+",
+              OC: "16"
+            }
+          ],
+          invuln: "5+",
+          invuln_note: "Against ranged attacks only",
+          ranged: [
+            {
+              name: "Warhound inferno gun",
+              abilities: [
+                "IGNORES COVER",
+                "TORRENT"
+              ],
+              range: '24"',
+              A: "3D6",
+              S: "7",
+              AP: "-2",
+              D: "3",
+              BS: "N/A"
+            },
+            {
+              name: "Warhound plasma blastgun \u2013 standard",
+              abilities: [
+                "BLAST"
+              ],
+              range: '72"',
+              A: "2D6+3",
+              S: "9",
+              AP: "-3",
+              D: "4",
+              BS: "3+"
+            },
+            {
+              name: "Warhound plasma blastgun \u2013 supercharge",
+              abilities: [
+                "BLAST",
+                "HAZARDOUS"
+              ],
+              range: '72"',
+              A: "2D6+3",
+              S: "10",
+              AP: "-3",
+              D: "5",
+              BS: "3+"
+            },
+            {
+              name: "Warhound turbo-laser destructor",
+              abilities: [
+                "BLAST"
+              ],
+              range: '72"',
+              A: "D3+3",
+              S: "20",
+              AP: "-3",
+              D: "2D6",
+              BS: "3+"
+            },
+            {
+              name: "Warhound vulcan mega-bolter",
+              abilities: [
+                "SUSTAINED HITS 1"
+              ],
+              range: '48"',
+              A: "20",
+              S: "6",
+              AP: "-1",
+              D: "2",
+              BS: "3+"
+            }
+          ],
+          melee: [
+            {
+              name: "Warhound feet",
+              abilities: [],
+              range: "Melee",
+              A: "8",
+              S: "10",
+              AP: "-1",
+              D: "2",
+              WS: "4+"
+            }
+          ],
+          options: [
+            "This model\u2019s Warhound plasma blastgun can be replaced with one of the following: 1 Warhound inferno gun; 1 Warhound turbo-laser destructor; 1 Warhound vulcan mega-bolter",
+            "This model\u2019s Warhound vulcan mega-bolter can be replaced with one of the following: 1 Warhound inferno gun; 1 Warhound plasma blastgun; 1 Warhound turbo-laser destructor"
+          ],
+          rules: {
+            core: [
+              "Deadly Demise 2D6"
+            ],
+            faction: [
+              "Super-heavy Walker"
+            ],
+            abilities: [
+              {
+                name: "Striding Colossus",
+                text: "Each time you target this model with a Stratagem, you must spend twice that Stratagem\u2019s stated CP cost to do so.",
+                label: "Striding Colossus"
+              },
+              {
+                name: "Flank Speed",
+                text: 'Each time this model Advances, do not make an Advance roll for it. Instead, until the end of the phase, add 8" to the Move characteristic of this model.',
+                label: "Flank Speed"
+              }
+            ],
+            wargear: [],
+            damaged: {
+              from: 1,
+              to: 13,
+              text: "While this model has 1-13 wounds remaining, subtract 8 from this model\u2019s Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+            },
+            invuln_text: "5+ invulnerable save* * Against ranged attacks only"
+          },
+          composition: [
+            {
+              n: "1",
+              model: "Warhound Titan"
+            }
+          ],
+          equipped: "This model is equipped with: Warhound plasma blastgun; Warhound vulcan mega-bolter; Warhound feet.",
+          costs: [],
+          points: null,
+          leads: [],
+          role: null,
+          keywords: [
+            "Vehicle",
+            "Walker",
+            "Titanic",
+            "Towering",
+            "Chaos",
+            "WARHOUND TITAN (TITANICUS TRAITORIS)",
+            "Warhound Titan"
+          ],
+          kw_models: {},
+          faction_keywords: [
+            "Titanicus Traitoris"
+          ],
+          legends: false,
+          source: "Faction Pack Adeptus Titanicus v1.0 (Titanicus Traitoris: Imperium\u2192Chaos)",
+          slug: "titanicus-traitoris",
+          bases: [],
+          file: null,
+          stridingMult: 2
+        },
+        {
+          name: "REAVER TITAN (TITANICUS TRAITORIS)",
+          profiles: [
+            {
+              name: "",
+              M: '12"',
+              T: "14",
+              Sv: "2+",
+              W: "60",
+              Ld: "6+",
+              OC: "20"
+            }
+          ],
+          invuln: "5+",
+          invuln_note: "Against ranged attacks only",
+          ranged: [
+            {
+              name: "Reaver apocalypse launcher",
+              abilities: [
+                "BLAST",
+                "INDIRECT FIRE"
+              ],
+              range: '200"',
+              A: "3D6",
+              S: "7",
+              AP: "-1",
+              D: "2",
+              BS: "3+"
+            },
+            {
+              name: "Reaver gatling blaster",
+              abilities: [
+                "SUSTAINED HITS 1"
+              ],
+              range: '72"',
+              A: "12",
+              S: "8",
+              AP: "-2",
+              D: "3",
+              BS: "3+"
+            },
+            {
+              name: "Reaver laser blaster",
+              abilities: [
+                "BLAST"
+              ],
+              range: '72"',
+              A: "8",
+              S: "20",
+              AP: "-3",
+              D: "D6+2",
+              BS: "3+"
+            },
+            {
+              name: "Reaver melta cannon",
+              abilities: [
+                "BLAST",
+                "MELTA 4"
+              ],
+              range: '48"',
+              A: "D6+2",
+              S: "13",
+              AP: "-4",
+              D: "6",
+              BS: "3+"
+            },
+            {
+              name: "Reaver volcano cannon",
+              abilities: [
+                "BLAST",
+                "HEAVY"
+              ],
+              range: '120"',
+              A: "D3+1",
+              S: "24",
+              AP: "-5",
+              D: "14",
+              BS: "3+"
+            }
+          ],
+          melee: [
+            {
+              name: "Reaver feet",
+              abilities: [],
+              range: "Melee",
+              A: "8",
+              S: "12",
+              AP: "-2",
+              D: "4",
+              WS: "4+"
+            },
+            {
+              name: "Reaver power fist \u2013 strike",
+              abilities: [],
+              range: "Melee",
+              A: "6",
+              S: "20",
+              AP: "-4",
+              D: "14",
+              WS: "4+"
+            },
+            {
+              name: "Reaver power fist \u2013 sweep",
+              abilities: [],
+              range: "Melee",
+              A: "12",
+              S: "12",
+              AP: "-3",
+              D: "6",
+              WS: "4+"
+            }
+          ],
+          options: [
+            "This model\u2019s Reaver gatling blaster can be replaced with one of the following: 1 Reaver laser blaster; 1 Reaver melta cannon; 1 Reaver volcano cannon; 1 Reaver power fist",
+            "This model\u2019s Reaver laser blaster can be replaced with one of the following: 1 Reaver gatling blaster; 1 Reaver melta cannon; 1 Reaver volcano cannon"
+          ],
+          rules: {
+            core: [
+              "Deadly Demise D6+6"
+            ],
+            faction: [
+              "Super-heavy Walker"
+            ],
+            abilities: [
+              {
+                name: "Striding Colossus",
+                text: "Each time you target this model with a Stratagem, you must spend three times that Stratagem\u2019s stated CP cost to do so.",
+                label: "Striding Colossus"
+              },
+              {
+                name: "God-machine",
+                text: "This model is eligible to shoot and declare a charge in a turn in which it Fell Back.",
+                label: "God-machine"
+              }
+            ],
+            wargear: [],
+            damaged: {
+              from: 1,
+              to: 20,
+              text: "While this model has 1-20 wounds remaining, subtract 10 from this model\u2019s Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+            },
+            invuln_text: "5+ invulnerable save* * Against ranged attacks only"
+          },
+          composition: [
+            {
+              n: "1",
+              model: "Reaver Titan"
+            }
+          ],
+          equipped: "This model is equipped with: Reaver apocalypse launcher; Reaver gatling blaster; Reaver laser blaster; Reaver feet.",
+          costs: [],
+          points: null,
+          leads: [],
+          role: null,
+          keywords: [
+            "Vehicle",
+            "Walker",
+            "Titanic",
+            "Towering",
+            "Chaos",
+            "REAVER TITAN (TITANICUS TRAITORIS)",
+            "Reaver Titan"
+          ],
+          kw_models: {},
+          faction_keywords: [
+            "Titanicus Traitoris"
+          ],
+          legends: false,
+          source: "Faction Pack Adeptus Titanicus v1.0 (Titanicus Traitoris: Imperium\u2192Chaos)",
+          slug: "titanicus-traitoris",
+          bases: [],
+          file: null,
+          stridingMult: 3
+        },
+        {
+          name: "WARBRINGER NEMESIS TITAN (TITANICUS TRAITORIS)",
+          profiles: [
+            {
+              name: "",
+              M: '12"',
+              T: "14",
+              Sv: "2+",
+              W: "80",
+              Ld: "6+",
+              OC: "20"
+            }
+          ],
+          invuln: "5+",
+          invuln_note: "Against ranged attacks only",
+          ranged: [
+            {
+              name: "Anvillus defence battery",
+              abilities: [
+                "ANTI-FLY 4+"
+              ],
+              range: '72"',
+              A: "8",
+              S: "8",
+              AP: "-1",
+              D: "2",
+              BS: "3+"
+            },
+            {
+              name: "Ardex-defensor mauler",
+              abilities: [],
+              range: '36"',
+              A: "6",
+              S: "6",
+              AP: "-2",
+              D: "2",
+              BS: "3+"
+            },
+            {
+              name: "Nemesis quake cannon",
+              abilities: [
+                "BLAST",
+                "INDIRECT FIRE"
+              ],
+              range: '480"',
+              A: "D6+6",
+              S: "16",
+              AP: "-4",
+              D: "4",
+              BS: "3+"
+            },
+            {
+              name: "Nemesis volcano cannon",
+              abilities: [
+                "BLAST"
+              ],
+              range: '120"',
+              A: "D3+3",
+              S: "24",
+              AP: "-5",
+              D: "14",
+              BS: "3+"
+            },
+            {
+              name: "Reaver gatling blaster",
+              abilities: [
+                "SUSTAINED HITS 1"
+              ],
+              range: '72"',
+              A: "12",
+              S: "8",
+              AP: "-2",
+              D: "3",
+              BS: "3+"
+            },
+            {
+              name: "Reaver laser blaster",
+              abilities: [
+                "BLAST"
+              ],
+              range: '72"',
+              A: "8",
+              S: "20",
+              AP: "-3",
+              D: "D6+2",
+              BS: "3+"
+            },
+            {
+              name: "Reaver melta cannon",
+              abilities: [
+                "BLAST",
+                "MELTA 4"
+              ],
+              range: '48"',
+              A: "D6+2",
+              S: "13",
+              AP: "-4",
+              D: "6",
+              BS: "3+"
+            },
+            {
+              name: "Reaver volcano cannon",
+              abilities: [
+                "BLAST",
+                "HEAVY"
+              ],
+              range: '120"',
+              A: "D3+1",
+              S: "24",
+              AP: "-5",
+              D: "14",
+              BS: "3+"
+            }
+          ],
+          melee: [
+            {
+              name: "Nemesis feet",
+              abilities: [],
+              range: "Melee",
+              A: "6",
+              S: "12",
+              AP: "-2",
+              D: "4",
+              WS: "4+"
+            }
+          ],
+          options: [
+            "This model\u2019s Nemesis quake cannon can be replaced with 1 Nemesis volcano cannon.",
+            "This model\u2019s Reaver gatling blaster can be replaced with one of the following: 1 Reaver laser blaster; 1 Reaver melta cannon; 1 Reaver volcano cannon",
+            "This model\u2019s Reaver laser blaster can be replaced with one of the following: 1 Reaver gatling blaster; 1 Reaver melta cannon; 1 Reaver volcano cannon"
+          ],
+          rules: {
+            core: [
+              "Deadly Demise D6+6"
+            ],
+            faction: [
+              "Super-heavy Walker"
+            ],
+            abilities: [
+              {
+                name: "Striding Colossus",
+                text: "Each time you target this model with a Stratagem, you must spend three times that Stratagem\u2019s stated CP cost to do so.",
+                label: "Striding Colossus"
+              },
+              {
+                name: "Titanic Fire Support",
+                text: "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, each time a friendly Chaos model makes an attack that targets that enemy unit, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1.",
+                label: "Titanic Fire Support"
+              }
+            ],
+            wargear: [],
+            damaged: {
+              from: 1,
+              to: 26,
+              text: "While this model has 1-26 wounds remaining, subtract 10 from this model\u2019s Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+            },
+            invuln_text: "5+ invulnerable save* * Against ranged attacks only"
+          },
+          composition: [
+            {
+              n: "1",
+              model: "Warbringer Nemesis Titan"
+            }
+          ],
+          equipped: "This model is equipped with: 2 anvillus defence batteries; 3 ardex-defensor maulers; Nemesis quake cannon; Reaver gatling blaster; Reaver laser blaster; Nemesis feet.",
+          costs: [],
+          points: null,
+          leads: [],
+          role: null,
+          keywords: [
+            "Vehicle",
+            "Walker",
+            "Titanic",
+            "Towering",
+            "Chaos",
+            "WARBRINGER NEMESIS TITAN (TITANICUS TRAITORIS)",
+            "Warbringer Nemesis Titan"
+          ],
+          kw_models: {},
+          faction_keywords: [
+            "Titanicus Traitoris"
+          ],
+          legends: false,
+          source: "Faction Pack Adeptus Titanicus v1.0 (Titanicus Traitoris: Imperium\u2192Chaos)",
+          slug: "titanicus-traitoris",
+          bases: [],
+          file: null,
+          stridingMult: 3
+        },
+        {
+          name: "WARLORD TITAN (TITANICUS TRAITORIS)",
+          profiles: [
+            {
+              name: "",
+              M: '10"',
+              T: "16",
+              Sv: "2+",
+              W: "100",
+              Ld: "6+",
+              OC: "30"
+            }
+          ],
+          invuln: "5+",
+          invuln_note: "Against ranged attacks only",
+          ranged: [
+            {
+              name: "Apocalypse launcher",
+              abilities: [
+                "BLAST",
+                "INDIRECT FIRE"
+              ],
+              range: '200"',
+              A: "20",
+              S: "8",
+              AP: "-2",
+              D: "2",
+              BS: "3+"
+            },
+            {
+              name: "Ardex-defensor lascannon",
+              abilities: [],
+              range: '48"',
+              A: "1",
+              S: "12",
+              AP: "-3",
+              D: "D6+1",
+              BS: "3+"
+            },
+            {
+              name: "Ardex-defensor mauler",
+              abilities: [],
+              range: '36"',
+              A: "6",
+              S: "6",
+              AP: "-2",
+              D: "2",
+              BS: "3+"
+            },
+            {
+              name: "Arioch power claw",
+              abilities: [
+                "SUSTAINED HITS 1"
+              ],
+              range: '48"',
+              A: "20",
+              S: "6",
+              AP: "-1",
+              D: "2",
+              BS: "3+"
+            },
+            {
+              name: "Belicosa volcano cannon",
+              abilities: [
+                "BLAST"
+              ],
+              range: '120"',
+              A: "D3+3",
+              S: "32",
+              AP: "-5",
+              D: "18",
+              BS: "3+"
+            },
+            {
+              name: "Laser blaster",
+              abilities: [
+                "BLAST"
+              ],
+              range: '72"',
+              A: "6",
+              S: "16",
+              AP: "-4",
+              D: "D6+3",
+              BS: "3+"
+            },
+            {
+              name: "Macro gatling blaster",
+              abilities: [
+                "SUSTAINED HITS 1"
+              ],
+              range: '100"',
+              A: "30",
+              S: "9",
+              AP: "-2",
+              D: "3",
+              BS: "3+"
+            },
+            {
+              name: "Mori quake cannon",
+              abilities: [
+                "BLAST",
+                "IGNORES COVER"
+              ],
+              range: '280"',
+              A: "3D6",
+              S: "16",
+              AP: "-4",
+              D: "6",
+              BS: "3+"
+            },
+            {
+              name: "Sunfury plasma annihilator \u2013 standard",
+              abilities: [
+                "BLAST"
+              ],
+              range: '72"',
+              A: "2D6+6",
+              S: "10",
+              AP: "-3",
+              D: "5",
+              BS: "3+"
+            },
+            {
+              name: "Sunfury plasma annihilator \u2013 supercharge",
+              abilities: [
+                "BLAST",
+                "HAZARDOUS"
+              ],
+              range: '72"',
+              A: "2D6+6",
+              S: "12",
+              AP: "-3",
+              D: "8",
+              BS: "3+"
+            }
+          ],
+          melee: [
+            {
+              name: "Arioch power claw \u2013 strike",
+              abilities: [],
+              range: "Melee",
+              A: "6",
+              S: "20",
+              AP: "-4",
+              D: "24",
+              WS: "4+"
+            },
+            {
+              name: "Arioch power claw \u2013 sweep",
+              abilities: [],
+              range: "Melee",
+              A: "12",
+              S: "12",
+              AP: "-3",
+              D: "8",
+              WS: "4+"
+            },
+            {
+              name: "Warlord feet",
+              abilities: [],
+              range: "Melee",
+              A: "6",
+              S: "12",
+              AP: "-2",
+              D: "4",
+              WS: "4+"
+            }
+          ],
+          options: [
+            "This model\u2019s 2 apocalypse launchers can be replaced with 2 laser blasters.",
+            "This model\u2019s arioch power claw can be replaced with one of the following: 1 belicosa volcano cannon; 1 macro gatling blaster; 1 mori quake cannon; 1 sunfury plasma annihilator",
+            "This model\u2019s macro gatling blaster can be replaced with one of the following: 1 arioch power claw; 1 belicosa volcano cannon; 1 mori quake cannon; 1 sunfury plasma annihilator"
+          ],
+          rules: {
+            core: [
+              "Deadly Demise 2D6+6"
+            ],
+            faction: [
+              "Super-heavy Walker"
+            ],
+            abilities: [
+              {
+                name: "Striding Colossus",
+                text: "Each time you target this model with a Stratagem, you must spend four times that Stratagem\u2019s stated CP cost to do so.",
+                label: "Striding Colossus"
+              },
+              {
+                name: "Wrath of the Omnissiah",
+                text: "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks. That unit must take a Battle-shock test.",
+                label: "Wrath of the Omnissiah"
+              }
+            ],
+            wargear: [],
+            damaged: {
+              from: 1,
+              to: 33,
+              text: "While this model has 1-33 wounds remaining, subtract 15 from this model\u2019s Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll."
+            },
+            invuln_text: "5+ invulnerable save* * Against ranged attacks only"
+          },
+          composition: [
+            {
+              n: "1",
+              model: "Warlord Titan"
+            }
+          ],
+          equipped: "This model is equipped with: 2 apocalypse launchers; 2 ardex-defensor lascannons; 2 ardex-defensor maulers; macro gatling blaster; arioch power claw; Warlord feet.",
+          costs: [],
+          points: null,
+          leads: [],
+          role: null,
+          keywords: [
+            "Vehicle",
+            "Walker",
+            "Titanic",
+            "Towering",
+            "Chaos",
+            "WARLORD TITAN (TITANICUS TRAITORIS)",
+            "Warlord Titan"
+          ],
+          kw_models: {},
+          faction_keywords: [
+            "Titanicus Traitoris"
+          ],
+          legends: false,
+          source: "Faction Pack Adeptus Titanicus v1.0 (Titanicus Traitoris: Imperium\u2192Chaos)",
+          slug: "titanicus-traitoris",
+          bases: [],
+          file: null,
+          stridingMult: 4
         }
       ];
     }

@@ -1663,3 +1663,7 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Estratagemas: Pterrorshades ahora tiene ventana propia («just after an enemy unit fails a Battle-shock test», evento battleshock.failed); Conquerors Without Mercy, Disdain For The Weak y Storm Of Darkness ya parseaban correctamente. Imperious Advance parcial (atravesar modelos y terreno; faltan «no terminar en Engagement Range salvo carga» y Desperate Escape automático). A Long Leash manual (auras de ABHORRENT a WAR DOG).
 - Los textos de Imperious Advance y Storm Of Darkness podrían tener errata (la página no la reproduce).
 - Tests: lote_dread.test.js. Suite completa: 0 fallos.
+
+## Lote LY — Titanicus Traitoris
+- 4 fichas «… (TITANICUS TRAITORIS)» generadas desde las de Adeptus Titanicus sustituyendo Imperium→Chaos y la facción por Titanicus Traitoris (según la tarjeta de reglas del Faction Pack). Puntos: los de las equivalentes Adeptus Titanicus (aún sin publicar en nuestras fuentes → null). muster.validateArmy exige CHAOS para Titanic Support de Traitoris.
+- Test: lote_titanicus.test.js ampliado. Pendientes de Chaos Knights: Tyrant's Shadow, Imperious Advance completo, A Long Leash.

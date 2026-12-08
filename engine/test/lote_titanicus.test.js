@@ -34,3 +34,12 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   r = M.validateRoster([{ name: 'WARLORD TITAN', warlord: true }], 'ONSLAUGHT', db, { faction: 'ADEPTUS TITANICUS' }); ok(!r.errors.some(e => /CHARACTER/.test(e)), 'Towering Example: Warlord sin CHARACTER');
   console.log('lote_titanicus muster OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Titanicus Traitoris
+(async () => { try {
+  const M = require('../muster'); const ch = { name: 'KNIGHT DESPOILER' }, tt = { name: 'WARLORD TITAN (TITANICUS TRAITORIS)' }, inf = { name: 'INTERCESSOR SQUAD' };
+  let r = M.validateArmy([ch, tt], 'ONSLAUGHT', db, { faction: 'CHAOS KNIGHTS' }); ok(!r.errors.some(e => /Titanic Support/.test(e)), 'Traitoris con ejército CHAOS: ' + r.errors.join('|'));
+  r = M.validateArmy([inf, tt], 'ONSLAUGHT', db, { faction: 'ADEPTUS ASTARTES' }); ok(r.errors.some(e => /Titanic Support.*CHAOS/.test(e)), 'Traitoris exige CHAOS');
+  const u = R.makeUnit(db, 'WARBRINGER NEMESIS TITAN (TITANICUS TRAITORIS)', { owner: 0 }); u.location = 'battlefield'; U.alive(u).forEach(m => { m.x = 5; m.y = 5; m.onBattlefield = true; });
+  const g = new Game({ units: [u], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); require('../unitabil').install(g); ok(u.flags.stratCostMult === 3, 'Striding Colossus en variante Traitoris');
+  console.log('titanicus traitoris OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
