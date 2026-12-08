@@ -44027,6 +44027,126 @@ Change first paragraph to:
         });
       };
       (() => {
+        const A2e = require_attack();
+        const PHASES = ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"];
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const others = (u, bm) => U.alive(u).filter((m) => m !== bm);
+        const oncePhase = (g, u, label, text, run) => {
+          let used = false;
+          for (const ev of PHASES) g.on(ev, async () => {
+            if (used || u.location !== "battlefield" || !U.alive(u).length) return;
+            const yes = await g.ask("useUnitAbility", u.owner, { unit: u, ability: label, text }, () => true);
+            if (!yes) return;
+            used = true;
+            await run();
+          });
+        };
+        const extraA = (g, u, bm, label) => {
+          bm._enhA = true;
+          oncePhase(g, u, label, "Una vez por batalla: +1 Ataques a las armas cuerpo a cuerpo del resto de la unidad hasta el final de la fase", async () => {
+            mkEff(g, u.owner, label, u, others(u, bm).map((m) => ({ k: "wep.A", scope: "melee", n: 1, onlyModel: m })), "phase");
+            await g.notify(`${label}: las armas cuerpo a cuerpo de los dem\xE1s modelos de ${u.name} tienen +1 Ataques hasta el final de la fase.`, u.owner);
+          });
+        };
+        const extraOC = (g, u, bm, label) => {
+          bm.prof.OC = (bm.prof.OC || 0) + 1;
+          oncePhase(g, u, label, "Una vez por batalla: +1 al Control de Objetivo del resto de la unidad hasta el final de la fase", async () => {
+            const ms = others(u, bm);
+            ms.forEach((m) => {
+              m.prof.OC = (m.prof.OC || 0) + 1;
+            });
+            const un = async () => {
+              ms.forEach((m) => {
+                m.prof.OC = Math.max(0, (m.prof.OC || 0) - 1);
+              });
+            };
+            g.once ? g.once("endOfPhase", un) : g.on("endOfPhase", /* @__PURE__ */ (function f() {
+              let done = false;
+              return async () => {
+                if (!done) {
+                  done = true;
+                  await un();
+                }
+              };
+            })());
+            await g.notify(`${label}: los dem\xE1s modelos de ${u.name} tienen +1 al Control de Objetivo hasta el final de la fase.`, u.owner);
+          });
+        };
+        const meleeA = (g, u, en, bm) => {
+          extraA(g, u, bm, en.name);
+          return { ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm }] };
+        };
+        add(/^spiritus ferrum$/i, "HAMMER OF AVERNII", meleeA);
+        add(/^champion of the feast$/i, "EMPERORS SHIELD", meleeA);
+        add(/^iron laurel$/i, "HAMMER OF AVERNII", (g, u, en, bm) => {
+          extraOC(g, u, bm, en.name);
+          return { ops: [] };
+        });
+        add(/^disciple of rhetoricus$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
+          extraOC(g, u, bm, en.name);
+          return { ops: [] };
+        });
+        add(/^malodraxian standard$/i, "EMPERORS SHIELD", () => ({ ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }));
+        add(/^steel font$/i, "HAMMER OF AVERNII", (g, u, en, bm) => {
+          g.on("startOfCommand", async (gg, who) => {
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !U.alive(u).includes(bm) || !u.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER"))) return;
+            await g.notify(`Steel Font: ${bm.name || u.name} devuelve un modelo Bodyguard destruido a ${u.name}.`, u.owner);
+            await E2.applyAsync(g, { ops: [{ k: "returnModels", n: 1, excl: "CHARACTER" }], target: u, player: u.owner, stratagem: en.name, undo: [], duration: "phase", turn: g.turn, round: g.round, phase: g.phase });
+          });
+          return { ops: [] };
+        });
+        add(/^medusan roar$/i, "HAMMER OF AVERNII", (g, u, en, bm) => {
+          let big = false;
+          const G0 = require_geom();
+          g.on("battleShockFailed", async (gg, t) => {
+            if (t.owner === u.owner || !U.alive(t).length || !U.alive(u).includes(bm) || u.location !== "battlefield" || U.unitKeywords(t).has("MONSTER") || U.unitKeywords(t).has("VEHICLE")) return;
+            if (!U.alive(t).some((tm) => G0.hdist(tm, bm) <= 6 + 1e-9)) return;
+            let n = 1;
+            if (!big && await g.ask("useUnitAbility", u.owner, { unit: u, ability: "Medusan Roar", text: "Una vez por batalla: en vez de 1 modelo, se destruyen D3 modelos de esa unidad" }, () => false)) {
+              big = true;
+              n = g.dice.expr("D3");
+            }
+            for (let i = 0; i < n && U.alive(t).length; i++) {
+              const opts = U.alive(t);
+              const c = await g.ask("selectModelToDestroy", t.owner, { unit: t, options: opts, reason: "Medusan Roar" }, () => opts[0]);
+              const m = opts.includes(c) ? c : opts[0];
+              m.wounds = 0;
+              A2e.destroyModel(g.ctx(), m, false);
+            }
+            await g.notify(`Medusan Roar: ${n} modelo(s) de ${t.name} destruido(s) por fallar la prueba de battle-shock cerca del portador.`, u.owner);
+            await g.flushDestroyed();
+          });
+          return { ops: [] };
+        });
+        add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
+          let spent = false, pend = null;
+          g.on("modelDestroyed", async (gg, m) => {
+            if (m === bm && !spent) {
+              spent = true;
+              pend = { x: m.x, y: m.y };
+            }
+          });
+          g.on("endOfPhase", async () => {
+            if (!pend) return;
+            const at = pend;
+            pend = null;
+            const r = g.dice.d6();
+            await g.notify(`Indomitable Champion: ${u.name} tira D6 = ${r}.`, u.owner);
+            if (r < 2 || !bm.destroyed) return;
+            const pos = E2.returnSlot(g, u, bm) || at;
+            bm.x = pos.x;
+            bm.y = pos.y;
+            bm.destroyed = false;
+            bm.wounds = Math.min(3, bm.prof.W);
+            bm.onBattlefield = true;
+            bm.pendingRemoval = false;
+            if (u.location === "destroyed") u.location = "battlefield";
+            await g.notify(`Indomitable Champion: el portador vuelve al campo con ${bm.wounds} heridas.`, u.owner);
+          });
+          return { ops: [] };
+        });
+      })();
+      (() => {
         const CK = "ADEPTUS CUSTODES", own = (g, p) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length);
         const add = (re, det, f) => ENH_BESP.push([re, f, det]);
         const wpn = (bm, w) => {
