@@ -40833,7 +40833,7 @@ Change first paragraph to:
         [/^\[?keywords\]?\s+((?:\[[^\]]+\]\s*(?:,|and|\/)?\s*)+) units?(?: from your army)? gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (.+?) units have \[?battleline\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (\[[^\]]+\]) units (?:have )?\[?battleline\]?\.?\s*\+1 oc\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }, { k: "unit.stat", stat: "OC", n: 1 }] })],
-        [/^(?:keywords )?(\[[^\]]+\]) models from your army gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
+        [/^(?:\[?keywords\]? )?(\[[^\]]+\]) models from your army gain the \[?battleline\]? keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) models have \[?killer\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "KILLER" }] })],
         [/^friendly \[killer\] models['’] attacks can:?\s*re-roll \[?hit rolls?\]? of 1\.?$/i, () => ({ kws: ["KILLER"], ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }] })],
         [/^friendly \[killer\] models['’] attacks can:?\s*re-roll \[?wound rolls?\]? of 1\.?$/i, () => ({ kws: ["KILLER"], ops: [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }] })],
@@ -42867,6 +42867,35 @@ Change first paragraph to:
             for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "CHAOS KNIGHTS") && kwHas(x, "CHARACTER"))) mkEff(g, p, "Tyrannical Court", u, [{ k: "unit.stat", stat: "OC", n: 2 }], "battle");
             const w = g.players[p].warlord;
             if (w) stratRule(g, w, { names: ["CLAIMED FOR THE DARK GODS"], per: "round", delta: 99, other: true, label: "Tyrannical Court" });
+          });
+        }
+      };
+      COMBINE[norm("Vessels of Wrath")] = {
+        covers: /character models['’] melee attacks can have|cleave 1|or: \+1 ap/i,
+        install(game, p) {
+          game.on("unitSelectedToFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "WORLD EATERS") || !kwHas(u, "CHARACTER") || kwHas(u, "EPIC HERO") || !U.alive(u).length) return;
+            const opts = ["[CLEAVE 1] en los ataques cuerpo a cuerpo", "+1 AP en los ataques cuerpo a cuerpo", "(ninguna)"];
+            const c = await g.ask("selectAbilityMode", p, { unit: u, options: opts, reason: "Wrath of Khorne" }, () => opts[1]);
+            if (!opts.includes(c) || c === opts[2]) return;
+            const ops = c === opts[0] ? [{ k: "atk.abil", scope: "melee", abil: "CLEAVE 1" }] : [{ k: "atk.mod", scope: "melee", stat: "ap", n: 1 }];
+            mkEff(g, p, "Wrath of Khorne", u, ops, "phase");
+            await g.notify(`Wrath of Khorne: ${u.name} obtiene ${c} durante esta fase.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Cabal of Chaos")] = {
+        covers: /dark pact, that unit['’]s (?:ranged|melee) attacks have|^\+2 S\.?$|^\+1 AP\.?$/i,
+        install(game, p) {
+          game.on("darkPactMade", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "HERETIC ASTARTES")) return;
+            if (g.phase === "shooting" && kwHas(u, "PSYKER") && !kwHas(u, "DAEMON")) {
+              mkEff(g, p, "Empyric Wellspring", u, [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1 }], "phase");
+              await g.notify(`Empyric Wellspring: ${u.name} hizo un Dark Pact; sus ataques a distancia tienen +1 S esta fase.`, p);
+            } else if (g.phase === "fight" && (kwHas(u, "DAEMON PRINCE") || kwHas(u, "DAEMON PRINCE WITH WINGS")) && !kwHas(u, "KHORNE")) {
+              mkEff(g, p, "Empyric Wellspring", u, [{ k: "atk.mod", scope: "melee", stat: "s", n: 2 }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1 }], "phase");
+              await g.notify(`Empyric Wellspring: ${u.name} hizo un Dark Pact; sus ataques cuerpo a cuerpo tienen +2 S y +1 AP esta fase.`, p);
+            }
           });
         }
       };

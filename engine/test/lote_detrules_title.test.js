@@ -39,5 +39,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   for (const n of ['Marshals Household', 'Encarmine Speartip', 'Shadowmark Talon']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/:$|Restrictions|^\[?FAQ|^Q:|^A:|^Show|can include/.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
   for (const n of ['Subversion Assets', 'Chorus of Condemnation', 'Gauntlet Task Force']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/^\[?FAQ|^Q:|^A:|^Show/.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
   for (const n of ['Rapid Evisceration', 'Bringers of Flame', 'Lords of Dread']) { const r = D.RULES[D.norm(n)]; ok((r.parsed.length || typeof r.install === 'function') && !r.pending.filter(x => !/:$|^\[?FAQ|^Q:|^A:|^Show|^Errata/.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
+  for (const n of ['Vessels of Wrath', 'Cabal of Chaos', 'Spearhead-At-Arms']) { const r = D.RULES[D.norm(n)]; ok((r.parsed.length || typeof r.install === 'function') && !r.pending.filter(x => !/:$|^\[?FAQ|^Q:|^A:|^Show|^Errata/.test(x) && !/bondsman|honoured/i.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

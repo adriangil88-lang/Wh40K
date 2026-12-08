@@ -1173,3 +1173,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Bringers of Flame: ASSAULT a distancia a ADEPTA SORORITAS y +1 S contra unidades a 6".
 - Lords of Dread: +2 OC a CHAOS KNIGHTS CHARACTER; Claimed for the Dark Gods a 0 PC una vez por ronda con el WARLORD en el campo (se instala en startOfBattle: si el warlord aún no está asignado en ese momento, solo se aplica el +2 OC).
 - Necesitan mecánicas nuevas (pendientes): Butchers of Khorne (Blessings de Khorne en el Combate: requiere extraer la tirada de armyrules a una función reutilizable), Talons of the Norn Queen (Singular Purpose), Traitoris Lance (Dread adicional), Fulguris (ingress en primer Movimiento), Warpstrike Champions. Suite en verde (~61 pendientes).
+
+## Lote ID — Vessels of Wrath / Cabal of Chaos / Spearhead-At-Arms (parcial)
+- Vessels of Wrath (Wrath of Khorne): al ser seleccionado para combatir un WORLD EATERS CHARACTER (no EPIC HERO), el jugador elige [CLEAVE 1] o +1 AP en sus ataques cuerpo a cuerpo esa fase (o ninguna).
+- Cabal of Chaos (Empyric Wellspring): tras un Dark Pact (evento darkPactMade): PSYKER no DAEMON en Disparo +1 S a distancia; DAEMON PRINCE (con o sin alas, no KHORNE) en Combate +2 S y +1 AP cuerpo a cuerpo.
+- Spearhead-At-Arms: ARMIGER ganan BATTLELINE (el patrón admite «[KEYWORDS]»). Pendiente su regla de Bondsman (hasta tres ARMIGER).
+- Interrogation Conclave (aura −1 Ld a 6" + battle-shock al destruir) queda pendiente. Suite en verde (~58 pendientes).
