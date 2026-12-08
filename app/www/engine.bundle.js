@@ -7792,6 +7792,15 @@ ${rows.join("\n")}`, player);
             const friends = (kwf) => game.units.filter((f) => f.owner === u.owner && f !== u && kwf(f));
             const kws = (...ks) => (f) => ks.every((k) => U.unitKeywords(f).has(k));
             const applyAura = (kwf, ops) => {
+              if (/^while a friendly war dog model is within \d+" of this model/i.test(t18) && U.unitKeywords(u).has("TITANIC") && U.unitKeywords(u).has("CHAOS KNIGHTS") && !kwf(u)) {
+                const dd = +/within (\d+)"/i.exec(t18)[1], hh = () => !!(game.helhunt && game.helhunt[u.owner]) && game.units.reduce((n, w) => n + (w.owner === u.owner && w !== u && w.location === "battlefield" && U.unitKeywords(w).has("WAR DOG") ? U.alive(w).filter((wm) => s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, wm) <= dd + 1e-9)).length : 0), 0) >= 2;
+                const eff = { ops: ops.map((o) => {
+                  const c = o.cond && o.cond.fn;
+                  return { ...o, cond: { ...o.cond || {}, fn: (g, att, model, tgt, w) => hh() && (!c || c(g, att, model, tgt, w)) } };
+                }), target: u, player: u.owner, stratagem: a.name + " (Masters of the Pack)", undo: [], duration: "battle", turn: game.turn };
+                (game.activeEffects ||= []).push(eff);
+                E2.applyOps(game, eff);
+              }
               for (const f of friends(kwf)) {
                 const eff = { ops: ops.map((o) => ({ ...o })), target: f, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn };
                 (game.activeEffects ||= []).push(eff);
@@ -46231,6 +46240,12 @@ Change first paragraph to:
         install(game, p) {
           const prev = game.bondsmanFn;
           game.bondsmanFn = (q) => q === p ? { n: 3, range: game.players[p].honoured ? 15 : 12 } : prev ? prev(q) : null;
+        }
+      };
+      COMBINE[norm("Helhunt Lance")] = {
+        covers: /^if a \[?titanic chaos knights\]? unit from your army has an aura ability that affects friendly \[?war dog\]? units|^example:?|^two friendly \[?war dog\]? models are within|^as a result, the \[?knight desecrator/i,
+        install(game, p) {
+          (game.helhunt ||= {})[p] = true;
         }
       };
       COMBINE[norm("Elegant Brutes")] = {

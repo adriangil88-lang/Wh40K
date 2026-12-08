@@ -1361,3 +1361,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JM — Spearhead at Arms
 - Bondsman (armyrules) ahora admite `game.bondsmanFn(p)` → {n, range}; Spearhead at Arms: el primer Bondsman del turno puede afectar hasta 3 ARMIGER (12", o 15" si el ejército es Honoured).
 - Pendiente: Veterans of the Fang (split), Veiled Blade (Extremis), Helhunt/Traitoris Lance; ardides «entrenched».
+
+## Lote JN — Helhunt Lance
+- Helhunt Lance (Masters of the Pack): `game.helhunt[p]`; en unitabil `applyAura` las auras «while a friendly WAR DOG model is within X"» de un TITANIC CHAOS KNIGHTS sin WAR DOG se aplican también a sí mismo cuando ≥2 modelos WAR DOG amigos están a ≤X" (evaluado en la tirada).
+- Pendiente: Veterans of the Fang (split + acciones), Veiled Blade (Extremis), Traitoris Lance (bloqueado: falta Harbingers of Dread); ardides «entrenched».
