@@ -10,6 +10,8 @@ const kws = s => [...String(s || '').matchAll(/\[([^\]]+)\]/g)].map(m => m[1].to
 function windowsOf(when, target) {
   const w = []; const t = String(when || '');
   if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ['fight.consolidateSelected'];   // Establish Supremacy
+  if (/has just \[?destroyed\]? the unit you selected at the start of your \[?command phase\]? as the target of your \[?assemblage of might\]?/i.test(t + ' ' + String(target || ''))) return ['unit.destroyed'];   // Slayer Of Champions
+  if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ['ability.usedOnce'];   // Gilded Champion / Superhuman Reserves
   if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ['transport.ddSix'];   // Machine Wrath
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
@@ -84,7 +86,7 @@ function toDef(c, factionKw) {
   const f = targetFilter(c.target);
   return {
     minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || '') ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || '') ? 2 : 0,
-    name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, whenText: c.when, windows: windowsOf(c.when, c.target), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
+    name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, whenText: c.when, windows: windowsOf(c.when, c.target), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ''), oncePerTargetBattle: /cannot use this stratagem on the same .+? more than once per battle/i.test(c.restrictions || ''),
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {
@@ -92,6 +94,9 @@ function toDef(c, factionKw) {
       return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
     },
     targetsBase(game, player, ctx) {
+      if (String(this.name).toUpperCase() === 'SLAYER OF CHAMPIONS') { const d = ctx.unit; if (!d || !game.assemblageTarget || game.assemblageTarget[player] !== d) return []; const killers = new Set(d.models.filter(m => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit).map(m => m.killedByAtk.attackerUnit)); return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ADEPTUS CUSTODES') && U.unitKeywords(x).has('CHARACTER') && (killers.has(x) || (x.components || []).some(cc => killers.has(cc.unit)))); }   // CHARACTER que acaba de destruir la unidad elegida con Assemblage of Might
+      if (String(this.name).toUpperCase() === 'GILDED CHAMPION') { const o = ctx.opb, u = ctx.unit; return o && u && u.owner === player && o.scope === 'unit' && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS CUSTODES') && U.unitKeywords(u).has('CHARACTER') ? [u] : []; }   // modelo CHARACTER que ha usado una habilidad (Once per battle, per unit)
+      if (String(this.name).toUpperCase() === 'SUPERHUMAN RESERVES') { const o = ctx.opb, u = ctx.unit, w = game.players[player].warlordUnit; return o && u && u === w && u.owner === player && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS CUSTODES') ? [u] : []; }   // tu WARLORD ADEPTUS CUSTODES
       if (String(this.name).toUpperCase() === 'MACHINE WRATH') return ctx.ddSix && ctx.unit && ctx.unit.owner === player ? [ctx.unit] : [];   // solo si se sacó el 6 de Deadly Demise
       if (String(this.name).toUpperCase() === 'BURNING VENGEANCE' && /embarked/i.test(String(c.target || ''))) { const at = ctx.attacker; if (!at) return []; const key = game.turn + ':' + game.phase; return game.units.filter(u => u.owner === player && u.embarkedIn && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS ASTARTES') && U.unitKeywords(u.embarkedIn).has('ADEPTUS ASTARTES') && U.unitKeywords(u.embarkedIn).has('TRANSPORT') && u.embarkedIn.flags && u.embarkedIn.flags.attackedBy && u.embarkedIn.flags.attackedBy.get(at) === key); }   // unidad embarcada en el TRANSPORT al que disparó el enemigo
       if (String(this.name).toUpperCase() === 'ESTABLISH SUPREMACY') return ctx.unit && ctx.unit.owner === player && ctx.unit.location === 'battlefield' && U.alive(ctx.unit).length ? [ctx.unit] : [];

@@ -283,6 +283,7 @@ function condOk(game, c, target, model, w, attacker) {
   if (c.fn && !c.fn(game, attacker, model, target, w)) return false;
   if (c.tgtMin && U.alive(target).length < c.tgtMin) return false;
   if (c.tflag) { const want = c.tflagVal === 'self' ? (attacker && attacker.owner) : c.tflagVal; if (!target.flags || target.flags[c.tflag] === undefined || (want !== undefined && target.flags[c.tflag] !== want)) return false; }
+  if (c.modelKw) { if (!model || !attacker) return false; const comps = attacker.components || [], cc = comps.find(x => x.unit && x.unit.models && x.unit.models.includes(model)), su = cc ? cc.unit : attacker, mk = new Set([...U.unitKeywords(su), ...(model.keywords || [])]); if (!c.modelKw.every(k => mk.has(k))) return false; }   // «un modelo [CHARACTER]» (la unidad o el líder adjunto al que pertenece)
   if (c.selfKw) { if (!attacker) return false; const ak = U.unitKeywords(attacker); if (!c.selfKw.every(k => ak.has(k))) return false; }
   if (c.friendNear) { const G = require('./geom'); if (!game.units.some(f => f !== target && f.owner !== target.owner && f.location === 'battlefield' && U.alive(f).length && c.friendNear.kw.some(k => U.unitKeywords(f).has(k)) && U.alive(f).some(fm => U.alive(target).some(tm => G.hdist(fm, tm) <= c.friendNear.dist + 1e-9)))) return false; }
   if (c.halfRange) { if (!model || !w || !w.range) return false; const G = require('./geom'); if (!U.alive(target).some(t => G.hdist(model, t) <= w.range / 2 + 1e-9)) return false; }
@@ -384,7 +385,7 @@ add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by 
 
 // ===== familia 6 =====
 add(/^select one objective(?: marker)? your unit is controlling\.?$/i, m => [{ k: 'selectObj', mine: true, near: true }]);
-add(/^that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any (?:phase|turn)\.?$/i, m => [{ k: 'obj.secure' }]);
+add(/^that objective marker remains under your control,? even if you have no models within range of it, until your opponent controls it at the start or end of any (phase|turn)\.?$/i, m => [{ k: m[1].toLowerCase() === 'turn' ? 'obj.secureTurn' : 'obj.secure' }]);   // «al inicio o al final de cualquier turno» (securedTurn, lo comprueba armyrules)
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged |melee )?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? and \\[?(${ABIL})\\]? abilities\\.?$`, 'i'), m => [m[2], m[3]].map(a => ({ k: 'atk.abil', scope: m[1] ? m[1].trim().toLowerCase() : 'all', abil: a.toUpperCase() })));
 add(/^your unit can declare a charge\.?$/i, m => [{ k: 'unit.elig', do: 'declare a charge', after: 'any' }]);
 add(/^each enemy unit within engagement range of your unit must take a battle-shock test, subtracting (\d) from that test\.?$/i, m => [{ k: 'engaged.battleshock', mod: -m[1] }]);
@@ -470,6 +471,19 @@ add(/^your (?:\[?INFANTRY\]? )?unit can embark within that \[?TRANSPORT\]? in a 
 add(/^your \[?INFANTRY\]? unit can embark within that \[?TRANSPORT\]?\.?$/i, m => [{ k: 'embark', dist: 3 }]);
 
 
+add(/^your model can use that \(?once per battle, per unit\)? datasheet ability one additional time, but not in the same phase\.?$/i, () => [{ k: 'opb.extra' }]);   // Gilded Champion
+add(/^your model can use its once per battle'? ability one additional time during this battle \(but not in the same phase\)\.?$/i, () => [{ k: 'opb.extra' }]);   // Superhuman Reserves
+add(/^(?:•\s*)?your unit['’]s ranged attacks have \[?assault\]? until the end of the turn\.?$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }]);   // Unceasing Onslaught
+add(/^until the end of the phase, each time an? \[?character\]? model in either of your units makes an attack that targets an? \[?monster\]? or \[?vehicle\]? unit, you can re-roll the \[?hit roll\]? and you can re-roll the \[?wound roll\]?\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { kw: ['MONSTER', 'VEHICLE'], modelKw: ['CHARACTER'] } }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { kw: ['MONSTER', 'VEHICLE'], modelKw: ['CHARACTER'] } }]);   // Earning Of A Name
+add(/^when a model in your unit is \[?destroyed\]?, if your unit has not been \[?selected to fight\]? this phase, roll one d6, with \+1 to that roll if that model is an? \[?character\]? model: on an? (\d)\+, do not remove that model from the battlefield\.?$/i, m => [{ k: 'unit.lingerOnDeath', need: +m[1], charBonus: true }]);   // Duty Unto Death (Auric Champions)
+add(/^your unit['’]s ballistus grenade launcher weapons have d3\+3 a\.?$/i, () => [{ k: 'wep.setA', scope: 'ranged', wname: 'ballistus grenade launcher', n: 'D3+3' }]);   // Electroexorcist Saturation
+add(/^your unit has the following ability: honoured interred \(aura\): friendly \[?adeptus custodes\]? units within 6["”] of this unit can re-roll hit rolls of 1\.?$/i, () => [{ k: 'unit.auraOps', kw: 'ADEPTUS CUSTODES', range: 6, ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }] }]);   // Honoured Interred
+add(/^your unit is split into separate units, each containing one model\.?$/i, () => [{ k: 'unit.splitAll' }]);   // Unleash The Lions
+add(/^these new units each have a starting strength of 1\.?$/i, () => []);   // Unleash The Lions (el starting strength de cada nueva unidad es 1 al crearse)
+add(/^select one objective that: your unit was \[?controlling\]? when it was destroyed\.?$/i, () => [{ k: 'objFilter', wasControlling: true }]);   // Victory Before Death
+add(/^has no enemy units \(excluding \[?aircraft\]? units\) within range of it\.?$/i, () => [{ k: 'objFilter', noEnemy: true, exclKw: 'AIRCRAFT' }]);
+add(/^that unit is prosecuted until the end of the turn: attacks that target a prosecuted unit have \+1 ap\.?$/i, () => [{ k: 'sel.prosecuted', n: 1 }]);   // Psy-Chaff Volley
+add(/^select one enemy unit on the battlefield,? until the start of your next command phase, each time an? \[?adeptus custodes character\]? model from your army makes an attack that targets? that enemy unit, add 1 to the \[?wound roll\]?\.? in addition, if the destroyed unit was a \[?character\]? unit, gain 1 ?cp\.?$/i, () => [{ k: 'select', who: 'enemy' }, { k: 'army.units', kw: ['ADEPTUS CUSTODES', 'CHARACTER'], ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, onlySel: true, cond: { modelKw: ['ADEPTUS CUSTODES', 'CHARACTER'] } }] }, { k: 'cp.gainIfDestroyedKw', kw: 'CHARACTER', n: 1 }]);   // Slayer Of Champions
 add(/^your \[?adeptus astartes\]? unit can: make a \[?disembark move\]?\.?$/i, () => [{ k: 'disembark.self' }]);   // Burning Vengeance (Forgefathers Seekers) parte 1
 add(/^shoot using \[?normal shooting\]?, but when doing so your unit can only target that enemy unit\.?$/i, () => [{ k: 'disembark.shoot' }]);   // parte 2
 add(/^one unit embarked within (?:your|that) \[?TRANSPORT\]? can \[?disembark\]? as if it were your \[?movement phase\]?,? and can then shoot as if it were your shooting phase, but must target only that enemy unit when doing so, and can only do so if that enemy unit is an eligible target\.?$/i, m => [{ k: 'disembark', thenShoot: true }]);
@@ -869,7 +883,8 @@ function applyOps(game, eff) {
     if (op.k === 'unit.looseCloser') { u.flags.looseCloser = { moves: op.moves, strict: op.strict }; eff.undo.push(() => { delete u.flags.looseCloser; }); }
     if (op.k === 'unit.pileDist') { const o = u.flags.pileDist; u.flags.pileDist = op.n; eff.undo.push(() => { u.flags.pileDist = o; }); }
     if (op.k === 'unit.consolDist') { const cd = op.expr ? game.dice.expr(op.expr) : op.n; u.flags.consolDist = cd; u.flags.consolEngage = !!op.needEngage; eff.undo.push(() => { u.flags.consolDist = 0; u.flags.consolEngage = false; }); }
-    if (op.k === 'unit.lingerOnDeath') { u.flags.lingerOnDeath = op.need; u.flags.lingerBonus = op.bonus ? { n: op.bonus, doctrine: op.doctrine } : null; if (op.vowed) { const T = require('./terrain'); u.flags.lingerBonusFn = m => { const vo = (game.vowedObj || {})[u.owner]; if (!vo) return 0; const was = m && m.destroyed; if (m) m.destroyed = false; try { return game.engagedWith(u).some(e => U.alive(e).some(em => T.inRange(em, vo, game.scenario))) ? 1 : 0; } finally { if (m) m.destroyed = was; } }; eff.undo.push(() => { u.flags.lingerBonusFn = null; }); } eff.undo.push(() => { u.flags.lingerOnDeath = undefined; u.flags.lingerBonus = null; }); }
+    if (op.k === 'unit.lingerOnDeath' && op.charBonus) { u.flags.lingerOnDeath = op.need; u.flags.lingerBonus = null; u.flags.lingerBonusFn = m => { const comps = u.components || [], cc = comps.find(x => x.unit && x.unit.models && x.unit.models.includes(m)), su = cc ? cc.unit : u; return (U.unitKeywords(su).has('CHARACTER') || (m.keywords || []).includes('CHARACTER')) ? 1 : 0; }; eff.undo.push(() => { u.flags.lingerOnDeath = undefined; u.flags.lingerBonusFn = null; }); }
+    else if (op.k === 'unit.lingerOnDeath') { u.flags.lingerOnDeath = op.need; u.flags.lingerBonus = op.bonus ? { n: op.bonus, doctrine: op.doctrine } : null; if (op.vowed) { const T = require('./terrain'); u.flags.lingerBonusFn = m => { const vo = (game.vowedObj || {})[u.owner]; if (!vo) return 0; const was = m && m.destroyed; if (m) m.destroyed = false; try { return game.engagedWith(u).some(e => U.alive(e).some(em => T.inRange(em, vo, game.scenario))) ? 1 : 0; } finally { if (m) m.destroyed = was; } }; eff.undo.push(() => { u.flags.lingerBonusFn = null; }); } eff.undo.push(() => { u.flags.lingerOnDeath = undefined; u.flags.lingerBonus = null; }); }
     if (op.k === 'game.bsEnemyMinus') { const hk = { game, mod: x => x.owner !== eff.player ? -op.n : 0, ld: x => x.owner !== eff.player ? -op.n : 0 }; U.bsHooks.push(hk); eff.undo.push(() => { const i = U.bsHooks.indexOf(hk); if (i >= 0) U.bsHooks.splice(i, 1); }); }
     if (op.k === 'unit.chargeDyn') { const f = (g, x) => { const n = g.units.filter(y => y !== x && y.owner === x.owner && U.unitKeywords(y).has(op.kw) && g.tf(y).charged).length; return Math.min(op.max, n); }; u.flags.chargeDyn = f; eff.undo.push(() => { if (u.flags.chargeDyn === f) delete u.flags.chargeDyn; }); }
     if (op.k === 'unit.chargePenalty') { const old = u.flags.chargePenalty || 0; u.flags.chargePenalty = Math.max(old, op.n); eff.undo.push(() => { u.flags.chargePenalty = old; }); }   // «no acumulativo»: se toma la mayor penalización
@@ -1117,6 +1132,23 @@ async function applyAsync(game, eff) {
   let sel = null; const cx = eff.ctx || {}; const ctxEnemy = cx.mover || cx.attacker || cx.enemy || null;
   for (const op of eff.ops) {
     if (!sel && (op.k.startsWith('sel.') || (op.k === 'state' && op.onSel)) && ctxEnemy && ctxEnemy.owner !== p && U.alive(ctxEnemy).length) { sel = ctxEnemy; eff.selected = sel; }
+    if (op.k === 'army.units') {   // efecto hijo sobre cada unidad del ejército que cumpla las palabras clave (mismo objetivo seleccionado y misma duración)
+      for (const x of game.units.filter(y => y.owner === p && y.location === 'battlefield' && U.alive(y).length && op.kw.every(k => U.unitKeywords(y).has(k)))) { const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(o2 => ({ ...o2 })), duration: eff.duration || 'phase', selected: eff.selected, undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef); }
+      continue; }
+    if (op.k === 'cp.gainIfDestroyedKw') { const d = eff.ctx && eff.ctx.unit; const ks = d ? new Set([...(d.keywords || []), ...d.models.flatMap(m => m.keywords || [])]) : new Set(); if (ks.has(op.kw)) { game.players[p].cp += op.n; await game.notify(`${eff.stratagem}: la unidad destruida era ${op.kw}; ganas ${op.n} CP.`, p); } continue; }
+    if (op.k === 'unit.auraOps') {   // «Your unit has the following ability: X (Aura)…»: efecto dinámico sobre las unidades amigas a ≤N" de esta unidad
+      const src = u, within = x => U.alive(src).length && (x === src || game.unitDist(src, x) <= op.range + (game.auraBonus ? game.auraBonus(src) : 0) + 1e-9);
+      for (const x of game.units.filter(y => y.owner === p && (U.unitKeywords(y).has(op.kw)))) { const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(o2 => ({ ...o2, cond: { ...(o2.cond || {}), fn: (g2, att) => within(att) } })), duration: eff.duration || 'phase', undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef); }
+      await game.notify(`${eff.stratagem}: ${u.name} tiene el aura Honoured Interred hasta el final de la fase.`, p); continue; }
+    if (op.k === 'unit.splitAll') {
+      const al = U.alive(u); if (al.length < 2) { await game.notify(`${u.name}: no puede dividirse.`, p); continue; }
+      const news = []; for (const m of al.slice(1)) { const nu = game.splitUnitBy(u, x => x === m); news.push(nu); } require('./unitabil').install(game, news);
+      await game.notify(`${eff.stratagem}: ${u.name} se divide en ${al.length} unidades de un modelo.`, p); continue; }
+    if (op.k === 'sel.prosecuted') {   // la unidad seleccionada está «prosecuted» hasta el final del turno: los ataques contra ella tienen +1 AP
+      const t = eff.selected; if (!t) { await game.notify(`${eff.stratagem}: no hay unidad enemiga seleccionada.`, p); continue; }
+      const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: t, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: 'def.ap', n: -op.n }], duration: 'turn', undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef);
+      await game.notify(`${eff.stratagem}: ${t.name} está prosecuted hasta el final del turno (los ataques contra ella tienen +1 AP).`, p); continue; }
+    if (op.k === 'opb.extra') { const o = eff.ctx && eff.ctx.opb; if (o) { game.opbGrantExtra(o.key); await game.notify(`${eff.stratagem}: ${u.name} podrá usar «${o.name}» una vez más (no en esta fase).`, p); } else await game.notify(`${eff.stratagem}: no se pudo determinar la habilidad; aplícalo manualmente.`, p); continue; }
     if (op.k === 'move' && op.revive) {   // Machine Wrath: Normal o Fall Back de la unidad recién destruida (sus modelos siguen en el campo hasta resolver Deadly Demise)
       const opts = ['Normal', 'Fall Back']; const c = await game.ask('chooseAbilityOption', p, { ability: 'Machine Wrath', options: opts }, () => opts[0]); const fb = c === 'Fall Back';
       const ms = u.models.filter(m => m.destroyed && m.pendingRemoval); ms.forEach(m => { m.destroyed = false; }); const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
@@ -1699,6 +1731,11 @@ async function applyAsync(game, eff) {
         game.on('chargeMoveEnded', async (g, e) => chk(g, e));
         game.on('endOfPhase', async () => { for (const o of (game.scenario.objectives || [])) if (o.mutated != null && o.secured == null && o.controller !== o.mutated) o.mutated = null; }); }
     }
+    if (op.k === 'obj.secureTurn' && !eff.selObj) {   // sin frase previa de selección: un objetivo bajo tu control al alcance de la unidad
+      const sc = game.scenario, obs = (sc.objectives || []).filter(o => o.controller === p && U.alive(u).some(m => T.inRange(m, o, sc)));
+      if (obs.length) { const c = await game.ask('selectObjective', p, { objectives: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; } else await game.notify(`${eff.stratagem}: no hay ningún objetivo bajo tu control a su alcance.`, p);
+    }
+    if (op.k === 'obj.secureTurn' && eff.selObj) { eff.selObj.securedTurn = p; eff.selObj.controller = p; await game.notify(`Objetivo bajo tu control hasta que el rival lo controle al inicio o al final de cualquier turno.`, p); }
     if (op.k === 'obj.secure' && eff.selObj) { eff.selObj.secured = p; eff.selObj.controller = p; await game.notify(`Objetivo asegurado para el jugador ${p + 1} hasta que el rival tenga mayor Nivel de Control al final de una fase.`, p); }
 
     if (op.k === 'sel.detection' && sel) for (const m of sel.models) { const old = m.mods.detectionRange; m.mods.detectionRange = (old ?? 15) + op.n; eff.undo.push(() => { m.mods.detectionRange = old; }); }

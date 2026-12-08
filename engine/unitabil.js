@@ -503,7 +503,8 @@ function installEventAbil(game, u, s, a, tn) {
   }
   if (/^at the start of any phase, you can select one of the following to take effect until the end of the phase: this model's watcher's axe weapon has \+3 a\. this model has 3\+ insv\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Moment Shackle (Trajann Valoris, 11e)
     for (const ev of ['startOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight']) game.on(ev, async g => { if (u.location !== 'battlefield' || !s.models.some(x => !x.destroyed && x.wounds > 0)) return;
-      const opt = await g.ask('pickMomentShackle', u.owner, { unit: u, ability: a.name, options: ['no', 'axe', 'inv'] }, () => 'no'); if (opt !== 'axe' && opt !== 'inv') return;
+      const ob = g.opbOf(u, a.name); if (ob && !g.opbAvail(ob.key)) return;   // una vez por batalla (por ejército)
+      const opt = await g.ask('pickMomentShackle', u.owner, { unit: u, ability: a.name, options: ['no', 'axe', 'inv'] }, () => 'no'); if (opt !== 'axe' && opt !== 'inv') return; if (ob) await g.opbUse(ob);
       const eff = { ops: opt === 'axe' ? [{ k: 'wep.A', scope: 'melee', n: 3, wname: "watcher.s axe" }] : [{ k: 'unit.inv', x: 3, models: s.models }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round, source: 'datasheet' };
       (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); await g.notify(`${a.name}: ${opt === 'axe' ? "el Watcher's Axe tiene +3 Ataques" : 'este modelo tiene salvación invulnerable 3+'} hasta el final de la fase.`, u.owner); });
     return true;
@@ -5010,7 +5011,7 @@ function installEventAbil(game, u, s, a, tn) {
     if (game.units.some(x => x.owner === u.owner && x !== u && /^MARNEUS CALGAR$/i.test(x.name))) { u.sheet = Object.assign({}, u.sheet, { role: 'SUPPORT' }); u.flags.supportRole = true; }
     return true; }
   if (/^after making a hit roll, wound roll or save roll for this model, you can change the result to an unmodified 6\.?$/i.test(tn.replace(/\s+/g, ' ').trim())) {   // Hero of Lion's Gate (Valerian): sin límite por texto fuente
-    (game.sixChangers ||= []).push({ id: u.id + ':' + a.name, name: a.name, owner: u.owner, unit: u, per: 'battle', yp: 0, kinds: ['hit', 'wound', 'save'], models: () => u.models }); return true; }
+    (game.sixChangers ||= []).push({ id: u.id + ':' + a.name, name: a.name, owner: u.owner, unit: u, per: 'battle', yp: 0, kinds: ['hit', 'wound', 'save'], models: () => u.models, opb: game.opbOf(u, a.name) }); return true; }
   if (/^each time this fortification is selected to shoot, its drone defender's weapon will target and resolve attacks against every enemy unit that is an eligible target to this fortification\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) { u.flags.allEligibleTargets = true; return true; }   // Droneport
   if (/^in the declare battle formations step, you can split this unit into two units, each with a starting strength of 5\. if you do, select which one of those units will have the bomb squig ability and which one of those units will have the found 'em! ability\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim())) { u.flags.taktikalSplit = true; return true; }   // Taktikal Know-wotz (Kommandos): se resuelve en declareFormations → phase_misc.taktikalSplit
   if (/^automated defences$/i.test(String(a.name || '').trim()) && /punisher gatling cannon/i.test(tn)) {   // Vengeance Weapon Battery (texto de la BD corrupto por OCR; texto limpio de Wahapedia): +1 a impactar contra la unidad enemiga más cercana según arma y objetivo

@@ -17,7 +17,24 @@ class Game {
   }
   // ctx para attack.js
   ctx() { const g = this; return { dice: this.dice, game: this, ask: (k, p, pl, d) => this.ask(k, p, pl, d), notify: m => this.notify(m), get destroyedNow() { return g.destroyedNow; }, set destroyedNow(v) { g.destroyedNow = v; }, reroll: (kind, player, payload) => this.rerollOffer(kind, player, payload), precisionGroups: (order, atk) => this.precisionGroups(order, atk) }; }
-  async ask(kind, player, payload, def) { const r = await this.askFn(kind, player, payload, def); return r === undefined ? def() : r; }
+  // ===== «Once per battle» (registro único): cada habilidad con etiqueta «(Once per battle, per unit|army|token)» solo se puede usar una vez, más los usos extra concedidos (Gilded Champion, Superhuman Reserves), nunca dos veces en la misma fase =====
+  opbOf(u, name) {
+    const srcs = [u].concat((u.components || []).map(c => c.unit)).filter(Boolean);
+    for (const x of srcs) for (const a of ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || [])) { if (String(a.name) !== String(name)) continue; const m = /\(once per battle(?:, per (unit|army|token|model))?\)/i.exec(String(a.label || '')); if (m) return { key: (m[1] && m[1].toLowerCase() === 'army' ? 'A' + u.owner : (u.id != null ? u.id : u.name)) + ':' + name, scope: (m[1] || 'unit').toLowerCase(), unit: u, name }; }
+    return null;
+  }
+  opbEnh(u, name) { return { key: 'A' + u.owner + ':' + name, scope: 'army', unit: u, name }; }   // habilidades de Enhancement «Once per battle, per army»
+  opbAvail(key) { const e = (this.opbUses ||= {})[key], n = e ? e.n : 0, extra = (this.opbExtra ||= {})[key] || 0; if (n >= 1 + extra) return false; if (n >= 1 && e.last === this.round + ':' + this.turn + ':' + this.phase) return false; return true; }
+  async opbUse(o) { const e = ((this.opbUses ||= {})[o.key] ||= { n: 0, last: null }); e.n++; e.last = this.round + ':' + this.turn + ':' + this.phase; if (this._opb) this._opb.delete((o.unit.id) + ':' + o.name); await this.trigger('onceAbilityUsed', o); if (this.offerStratagemWindow) await this.offerStratagemWindow('ability.usedOnce', o.unit.owner, { unit: o.unit, opb: o, active: this.active }); }
+  opbRefund(o) { const e = (this.opbUses || {})[o.key]; if (e && e.n > 0) e.n--; }
+  opbGrantExtra(key) { (this.opbExtra ||= {})[key] = ((this.opbExtra || {})[key] || 0) + 1; }
+  async ask(kind, player, payload, def) {
+    const opb = (kind === 'useUnitAbility' || kind === 'useOncePerBattle') && payload && payload.unit && payload.ability ? this.opbOf(payload.unit, payload.ability) : null;
+    if (opb && !this.opbAvail(opb.key)) return false;   // ya usada (o en la misma fase que el uso anterior)
+    const r0 = await this.askFn(kind, player, payload, def), r = r0 === undefined ? def() : r0;
+    if (opb && r) { await this.opbUse(opb); if (payload) payload.opb = opb; }
+    return r;
+  }
   async notify(msg, player) { this.log.push(msg); return this.notifyFn(msg, player); }
   env() { return { condDet: (this.activeEffects || []).filter(e => e.condDet && !e.ended).map(e => e.condDet), scenario: this.scenario, allModels: this.units.filter(u => u.location === 'battlefield').flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } }; }
   on(name, fn) { (this.hooks[name] ||= []).push(fn); }

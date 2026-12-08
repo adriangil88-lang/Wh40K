@@ -519,6 +519,7 @@ RULES[norm('Auric Champions')] = {
     game.on('startOfCommand', async (g, who) => { if (who !== p) return; for (const e of effs) endEff(e); effs = [];
       const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length); if (!foes.length) return;
       const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Assemblage of Might' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+      (g.assemblageTarget ||= {})[p] = t;   // Slayer Of Champions necesita saber cuál es
       await g.notify(`Assemblage of Might: ${t.name}. Hasta tu próxima fase de Mando tus ADEPTUS CUSTODES CHARACTER suman 1 a la tirada de herir contra esa unidad.`, p);
       for (const u of g.units.filter(x => x.owner === p)) { const k = U.unitKeywords(u); if (!(k.has('ADEPTUS CUSTODES') && k.has('CHARACTER'))) continue; const e = mkEff(g, p, 'Assemblage of Might', u, [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, onlySel: true }], 'battle'); e.selected = t; effs.push(e); } });
   },
@@ -1765,8 +1766,8 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
       const t = el[k - 1]; picked.add(t); t.location = 'reserves'; U.alive(t).forEach(m => { m.onBattlefield = false; }); await gg.notify(`Castellan’s Mark: ${t.name} pasa a Reservas estratégicas.`, p); } }); return { ops: [] }; });
   add(/^eagle's eye$/i, 'GUARDIANS OF THE THRONE', (g, u, en, bm) => { bm.prof.W += 1; bm.wounds += 1; bm.eagleEye = { used: false }; return { ops: [] }; });
   add(/^not a shell wasted$/i, 'AQUILAN SHIELD', () => ({ ops: [{ k: 'wep.A', scope: 'ranged', n: 1 }] }));
-  add(/^pareldor.?s caducatrix$/i, 'AQUILAN SHIELD', (g, u, en, bm) => { let used = false; g.on('startOfPhase', async gg => { if (used || !U.alive(u).length || u.location !== 'battlefield' || !(bm.prof.W > bm.wounds)) return;
-    const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Pareldor’s Caducatrix', options: ['No usar', 'Recuperar D3+3 heridas (una vez por batalla)'] }, () => 0); if (!(a === 1 || typeof a === 'string' && a !== 'No usar')) return; used = true;
+  add(/^pareldor.?s caducatrix$/i, 'AQUILAN SHIELD', (g, u, en, bm) => { const eo = g.opbEnh(u, 'Pareldor’s Caducatrix'); g.on('startOfPhase', async gg => { if (!gg.opbAvail(eo.key) || !U.alive(u).length || u.location !== 'battlefield' || !(bm.prof.W > bm.wounds)) return;
+    const a = await gg.ask('chooseAbilityOption', u.owner, { unit: u, ability: 'Pareldor’s Caducatrix', options: ['No usar', 'Recuperar D3+3 heridas (una vez por batalla)'] }, () => 0); if (!(a === 1 || typeof a === 'string' && a !== 'No usar')) return; await gg.opbUse(eo);
     const n = gg.dice.expr('D3') + 3, b = bm.wounds; bm.wounds = Math.min(bm.prof.W, bm.wounds + n); await gg.notify(`Pareldor’s Caducatrix: ${u.name} recupera ${bm.wounds - b} heridas (tirada D3+3 = ${n}).`, u.owner); }); return { ops: [] }; });
   add(/^flawless bladework$/i, 'DREAD HOST', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1', onlyModel: bm }] }));
   add(/^auric exemplar$/i, 'DREAD HOST', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'CLEAVE 1', onlyModel: bm }] }));

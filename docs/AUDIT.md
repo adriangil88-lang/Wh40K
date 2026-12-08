@@ -1768,3 +1768,11 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Duty Unto Death: linger 4+ con +1 si está enganchada con un enemigo al alcance del objetivo jurado; el modelo destruido cuenta como presente para ese cálculo.
 - Nota de datos: ninguna ficha de Space Marines de la base lleva la palabra clave HEAVY TRANSPORT (Land Raider tampoco en Wahapedia 11e); la mecánica está implementada y probada con la palabra clave añadida.
 - Tests: lote_machwrath, lote_burnveng; suite completa 0 fallos.
+
+## Lote MP — Custodes (estratagemas) y registro «Once per battle»
+- Nuevo registro único de habilidades «(Once per battle, per unit|army|token)» en `game.js` (`opbOf/opbAvail/opbUse/opbGrantExtra`): intercepta `useUnitAbility`/`useOncePerBattle` y se aplica a Moment Shackle, Hero of Lion's Gate, Eagle's Eye y Pareldor's Caducatrix. **Corrige un fallo real**: Archeotech Teleport-shunter, Sweeping Advance y Moment Shackle no limitaban su uso a una vez por batalla.
+- Gilded Champion y Superhuman Reserves: nueva ventana `ability.usedOnce`; conceden un uso adicional (no en la misma fase); restricción «no sobre el mismo modelo más de una vez por batalla» genérica (`oncePerTargetBattle`) y «no más de una vez por batalla».
+- Vigilance Eternal: objetivo asegurado «hasta que el rival lo controle al inicio o final de cualquier turno» (`securedTurn`).
+- Unceasing Onslaught (Assault a distancia), Earning Of A Name (condición por modelo CHARACTER, `modelKw`), Duty Unto Death (Auric Champions, +1 si el modelo es CHARACTER), Electroexorcist Saturation (D3+3 A), Honoured Interred (aura 6" de re-roll de impactos de 1), Unleash The Lions (dividir en unidades de un modelo), Victory Before Death (filtros de objetivo), Psy-Chaff Volley (prosecuted: +1 AP hasta fin de turno) y Slayer Of Champions (ventana al destruir el objetivo de Assemblage of Might, +1 a herir a un enemigo elegido y 1 CP si era CHARACTER).
+- Filtro genérico de palabras clave compuestas y prefijo «unengaged» (Lote MN).
+- Tests: lote_custodes; suite completa 0 fallos.

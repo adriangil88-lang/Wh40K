@@ -47,6 +47,7 @@ function chargeOkG(game, player, target, t) {   // Guardians Of The Machine: «e
   const m = /each time an enemy unit ends a charge move engaged with one or more friendly ([a-z ]+?) units and within (\d+)["”] of this unit/i.exec(String(t || '').replace(/\s+/g, ' ')); if (!m) return true; const ws = m[1].toUpperCase().split(/\s+/), N = +m[2];
   return game.units.some(e => e.owner !== player && e.location === 'battlefield' && U.alive(e).length && game.tf(e).charged && game.unitDist(e, target) <= N + 1e-9 && game.engagedWith(e).some(f => f.owner === player && ws.every(w => [...U.unitKeywords(f)].join(' ').includes(w)))); }
 async function use(game, player, def, target, ctx, choice = {}) {
+  if (def.oncePerTargetBattle && target) (game._stratTgt ||= new Set()).add(def.name + ':' + player + ':' + target.id);   // «no puedes usarlo sobre el mismo modelo más de una vez por batalla»
   let c = cost(game, def, player, choice);
   const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
   const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
@@ -90,13 +91,14 @@ async function offerWindow(game, window, player, ctx) {
     if (def.source === 'catalog' && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some(x => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;   // estratagemas de destacamento: solo para quien lo usa
     if (def.source === 'catalog' && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
     if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
+    if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some(t => !(game._stratTgt || new Set()).has(def.name + ':' + player + ':' + t.id))) continue;
     if (def.notRound1 && game.round === 1) continue;
     if (def.minRound && game.round < def.minRound) continue;
     { const dm = ctx && ctx.destroyedKw && /destroys an? \[?([A-Z][A-Z' ]*(?: or [A-Z][A-Z' ]*)*)\]?(?:\s*\])? unit/.exec(String(def.whenText || '').replace(/\]|\[/g, '')); if (dm) { const want = dm[1].split(/ or /i).map(x => x.trim().toUpperCase()), have = new Set(ctx.destroyedKw.map(x => String(x).toUpperCase())); if (!want.some(w => have.has(w))) continue; } }   // «destroys a DIRE AVENGERS or GUARDIANS unit»   // «cannot use this Stratagem during the first (or second) battle round»
     { const dm2 = ctx && ctx.destroyedKw && /just after an? \[?([A-Z][A-Z' ]*?)\]? unit from your army/.exec(String(def.whenText || '').replace(/\]|\[/g, '')); if (dm2) { const want = dm2[1].trim().split(' ').map(x => x.toUpperCase()), have = new Set(ctx.destroyedKw.map(x => String(x).toUpperCase())); if (!want.every(w => have.has(w))) continue; } }   // «just after an ASTRA MILITARUM INFANTRY REGIMENT unit from your army is destroyed»
     if (/unravelling/i.test(String(def.when || def.text || '')) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;   // sólo contra enemigos «unravelling»
     const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || '')); 
-    const ts = (def.targets ? def.targets(game, player, ctx) : []).filter(t => canTarget(game, player, t, def.name)).filter(t => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));   // «within N" of that … unit» (p.ej. Mass Transmogrification)
+    const ts = (def.targets ? def.targets(game, player, ctx) : []).filter(t => canTarget(game, player, t, def.name)).filter(t => !(def.oncePerTargetBattle && (game._stratTgt || new Set()).has(def.name + ':' + player + ':' + t.id))).filter(t => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));   // «within N" of that … unit» (p.ej. Mass Transmogrification)
     if (ts.length) options.push({ def, targets: ts });
   }
   if (!options.length) return null;
