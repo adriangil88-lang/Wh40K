@@ -38,3 +38,16 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(g.players[0].trapObj && g.players[0].trapObj.id === 'A', 'Trap objective marker elegido (no en la zona rival)');
   console.log('acq/trap OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Staged Death
+(async () => { try {
+  const av = R.makeUnit(db, 'AVATAR OF KHAINE', { owner: 0 }); av.location = 'battlefield'; U.alive(av).forEach(m => { m.x = 10; m.y = 10; m.onBattlefield = true; });
+  const foe = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 1 }); foe.location = 'battlefield'; U.alive(foe).forEach((m, i) => { m.x = 11.5 + i * 1.3; m.y = 10; m.onBattlefield = true; });
+  const g = new Game({ units: [av, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.ask = async (k, p, pl, f) => f();
+  const W = av.models[0].prof.W; av.models.forEach(m => { m.destroyed = true; m.wounds = 0; m.onBattlefield = false; }); av.location = 'gone'; av.destroyed = true; av.destroyedFired = true;
+  const p = E.parseEffect('At the end of the phase, set your model back up on the battlefield as close as possible to where it was destroyed and not within [Engagement Range] of any enemy units, with half of its starting number of wounds remaining.');
+  await E.applyAsync(g, { stratagem: 'Staged Death', player: 0, target: av, round: 1, turn: 1, phase: 'fight', ops: p.ops.map(o => ({ ...o })), duration: 'phase', undo: [] });
+  await g.trigger('endOfPhase', 'fight');
+  ok(av.location === 'battlefield' && U.alive(av).length === 1 && av.models[0].wounds === Math.floor(W / 2), 'vuelve con la mitad de heridas: ' + av.models[0].wounds + '/' + W);
+  ok(!require('../geom').within(av.models[0], foe.models[0], 2, 5), 'fuera de Engagement Range');
+  console.log('staged death OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

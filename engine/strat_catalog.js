@@ -7,7 +7,7 @@ const U = require('./unit');
 const E = require('./effects');
 const PHASES = { command: /command phase/i, movement: /movement phase/i, shooting: /shooting phase/i, charge: /charge phase/i, fight: /fight phase/i };
 const kws = s => [...String(s || '').matchAll(/\[([^\]]+)\]/g)].map(m => m[1].toUpperCase());
-function windowsOf(when) {
+function windowsOf(when, target) {
   const w = []; const t = String(when || '');
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
@@ -15,6 +15,7 @@ function windowsOf(when) {
   if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ['movement.ingressSelected'];
   if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ['battleshock.failed'];   // Pterrorshades (Traitoris Lance)
   if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ['unit.destroyed'];
+  if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ''))) return ['unit.destroyed'];   // Staged Death
   if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ['movement.afterOwnFallBack'];
   if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ['movement.fallBackSelected'];
   if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ['movement.fallBackSelected'];
@@ -63,7 +64,7 @@ function toDef(c, factionKw) {
   const f = targetFilter(c.target);
   return {
     minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || '') ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || '') ? 2 : 0,
-    name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, windows: windowsOf(c.when), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
+    name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, windows: windowsOf(c.when, c.target), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {

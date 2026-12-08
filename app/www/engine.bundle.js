@@ -267461,6 +267461,7 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your acquisition objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "acq", tgt) } }]);
       add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your trap objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "trapSelect" }, { k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "trap", tgt) } }]);
       add(/^until the end of the phase, each time a model in your unit makes a consolidation move, it can move up to (\d+)" instead of up to (\d+)", provided your unit ends that consolidation move within range of your acquisition objective marker\.?$/i, (m) => [{ k: "unit.flag", flag: "consolDist", val: +m[1] }, { k: "unit.flag", flag: "consolReqAcq", val: true }]);
+      add(/^at the end of the phase, set your model back up on the battlefield as close as possible to where it was destroyed and not within \[?engagement range\]? of any enemy units, with half of its starting number of wounds remaining\.?$/i, () => [{ k: "reviveAtPhaseEnd", half: true }]);
       add(/^(?:place your unit in|remove your unit from the battlefield and place it into) strategic reserves\.?$/i, (m) => [{ k: "reserves" }]);
       add(/^(?:until the end of the (?:phase|turn),? )?(?:your unit has|models in your unit have) (?:the )?\[?(Stealth|Fights First|Lone Operative|Deep Strike|Infiltrators|Scouts \d+"?|Hover|Fire Overwatch|Lethal Hits|Sustained Hits \d|Devastating Wounds|Precision)\]?(?: ability)?\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
       add(/^until the end of the (?:phase|turn), (?:your unit has|models in your unit have) the \[?(Stealth|Fights First|Lone Operative|Hover)\]? ability\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
@@ -270656,6 +270657,51 @@ ${rows.join("\n")}`, player);
                 pl.trapObj = all.includes(c) ? c : all[0];
                 await game.notify(`A Tempting Trap: ${pl.trapObj.id ?? "el objetivo elegido"} es tu Trap objective marker hasta el final de la batalla.`, p);
               }
+            }
+          }
+          if (op.k === "reviveAtPhaseEnd") {
+            const G = require_geom();
+            const dead = u;
+            const ms = dead.models.filter((m) => m.destroyed);
+            const key = "_revive" + game.turn + game.phase;
+            if (!dead[key]) {
+              dead[key] = true;
+              const h = async (g) => {
+                g.off && g.off("endOfPhase", h);
+                if (dead._revived) return;
+                dead._revived = true;
+                const B = g.scenario.board || { w: 60, h: 44 };
+                const foes = g.enemies(dead.owner).filter((e) => e.location === "battlefield").flatMap((e) => U.alive(e));
+                const others = g.units.filter((x) => x !== dead && x.location === "battlefield").flatMap((x) => U.alive(x));
+                let back = 0;
+                for (const m of ms) {
+                  const x0 = m.x, y0 = m.y;
+                  let pos = null;
+                  for (let ring = 0; ring < 60 && !pos; ring++) for (let k = 0; k < 24 && !pos; k++) {
+                    const ang = k * Math.PI / 12, d = ring * 0.5, x = x0 + Math.cos(ang) * d, y = y0 + Math.sin(ang) * d, t = { ...m, x, y };
+                    if (x < m.r || y < m.r || x > B.w - m.r || y > B.h - m.r) continue;
+                    if (others.some((q) => Math.hypot(q.x - x, q.y - y) < q.r + m.r)) continue;
+                    if (foes.some((f) => G.within(t, f, 2, 5))) continue;
+                    pos = { x, y };
+                  }
+                  if (!pos) continue;
+                  m.x = pos.x;
+                  m.y = pos.y;
+                  m.destroyed = false;
+                  m.wounds = Math.max(1, Math.floor(m.prof.W / 2));
+                  m.onBattlefield = true;
+                  m.pendingRemoval = false;
+                  back++;
+                }
+                if (back) {
+                  dead.destroyed = false;
+                  dead.destroyedFired = false;
+                  dead.destroyWindowOffered = false;
+                  dead.location = "battlefield";
+                  await g.notify(`${eff.stratagem || "Staged Death"}: ${dead.name} vuelve al campo de batalla con la mitad de sus heridas iniciales.`, p);
+                } else await g.notify(`${eff.stratagem || "Staged Death"}: no hay sitio para colocar a ${dead.name}; no vuelve.`, p);
+              };
+              game.on("endOfPhase", h);
             }
           }
           if (op.k === "enemyBS") {
@@ -305218,7 +305264,7 @@ Change first paragraph to:
       var E2 = require_effects();
       var PHASES = { command: /command phase/i, movement: /movement phase/i, shooting: /shooting phase/i, charge: /charge phase/i, fight: /fight phase/i };
       var kws = (s) => [...String(s || "").matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].toUpperCase());
-      function windowsOf(when) {
+      function windowsOf(when, target) {
         const w = [];
         const t = String(when || "");
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
@@ -305227,6 +305273,7 @@ Change first paragraph to:
         if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
         if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
         if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ["movement.fallBackSelected"];
         if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ["movement.fallBackSelected"];
@@ -305290,7 +305337,7 @@ Change first paragraph to:
           name: c.name.toUpperCase(),
           cp: c.cp ?? 1,
           targetText: c.target,
-          windows: windowsOf(c.when),
+          windows: windowsOf(c.when, c.target),
           detachment: c.detachment,
           faction: c.faction,
           type: c.type,

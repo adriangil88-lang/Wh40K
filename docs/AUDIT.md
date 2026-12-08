@@ -1682,3 +1682,7 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - A Tempting Trap (T'au): nuevo Trap objective marker por jugador (players[p].trapObj), elegido en el primer uso entre objetivos que no estén en la zona de despliegue rival (popup selectObjective); +1 a herir contra enemigos en su alcance. Restricción «no durante las rondas 1 y 2» implementada de forma general (def.minRound en toDef/strat.js).
 - Priority Reclamation (AdMech): consolidación hasta 6" (consolDist) con la condición de terminar dentro del alcance del Acquisition marker comprobada en la validación del movimiento (phase_fight consolidate).
 - Test: lote_lz.test.js ampliado. Pendientes: Staged Death, Fangs Of The Brood, Vaul's Vengeance; Chaos Knights: Tyrant's Shadow, Imperious Advance completo, A Long Leash.
+
+## Lote MB — Staged Death
+- Staged Death (Harlequins): nueva ventana al ser destruido (WHEN «Any phase» + «was just destroyed» → unit.destroyed) y op `reviveAtPhaseEnd`: al final de la fase el modelo vuelve lo más cerca posible de donde cayó (búsqueda en anillos), fuera de Engagement Range y sin solapar, con la mitad de sus heridas iniciales (redondeo abajo, mínimo 1). Si no hay sitio, no vuelve (se avisa).
+- Pendientes: Fangs Of The Brood (la habilidad Dance of Death no está implementada en el motor aún), Vaul's Vengeance (disparo fuera de fase con objetivo restringido), Chaos Knights: Tyrant's Shadow, Imperious Advance completo, A Long Leash.
