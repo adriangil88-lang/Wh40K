@@ -1463,3 +1463,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Champion of the Imperium (Talons of the Emperor, FP 30-09): el alcance de Null Aegis / Deadly Unity del portador pasa de 6" a 9" (handler en detrules.js, `rng`).
 - Taloned Pincer: el FP solo da «Change 9" to 8"»; la estratagema no existe en los datos ni se conoce su texto completo, no se puede implementar (pendiente del Codex).
 - Pendiente: Martial Philosopher, Harbingers of Dread (Traitoris Lance), backlog de estratagemas sin parsear, Faction Pack SM 30-09/14-10 y PDFs 403.
+
+## Lote KL (revisión del backlog de estratagemas)
+- Recuento actual: 1456 estratagemas con texto; 264 sin ops automáticas (solo aviso manual).
+- Categorías que requieren mecánica nueva (no se resuelven con un parseo): «contract» de Soulforged Warpack (Glut Of Souls, Desperate Pledge), fijar Ataques a un valor (Thunderstomp: Feet 8/12), Blessings of Khorne / Flux / pledge / Malefic Surge / Dark Pact, Desperate Escape forzado (Feeding Frenzy), Críticos 5+ (Hungry For Combat), consolidación +3" (Trophy Hunter), reservas/redespliegue (Binding Shadow, Outflanking Strike).
+- Sin cambios de motor en este lote; suite sin tocar (0 fallos en KJ).
