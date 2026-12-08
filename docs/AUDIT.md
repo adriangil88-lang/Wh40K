@@ -1207,3 +1207,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Spearpoint Task Force (Storm-swift Onslaught): una doctrina adicional por batalla a elegir entre assault y tactical (armyrules.js, `anyOk`); ADEPTUS ASTARTES MOUNTED/SPEEDER con +1 a la tirada de avance; Wrath of the First Khan (SUBODEN KHAN): al final del Combate, si pudo combatir, movimiento normal (libre) o de retirada (enganchada) a elección del jugador.
 - Forgefathers Seekers (Vulkan’s Quest): devastator una vez más; ADEPTUS ASTARTES con +1 S a distancia contra unidades a 12"; con VULKAN HE’STAN en el ejército, INFERNUS SQUAD puede empezar acciones tras avanzar/retirarse y disparar tras iniciar una acción.
 - Tests: lote_doctrine_extra (Spearpoint/Forgefathers) + lote_detrules_title. Suite en verde (~47 pendientes).
+
+## Lote IJ
+- Dread Talons / Nightmare Hunt: en el paso Battle-shock del Command del rival, las unidades enemigas por debajo de su Starting Strength a 12" de HERETIC ASTARTES hacen test (bsExtraFns) con −1 al resultado (bsModFns). Nightmare Hunt añade +1 a impactar vs. unidades bajo la mitad, +1 a herir vs. unidades en battle-shock y −1 a impactar si el atacante está en battle-shock (def.mod cond 'attackerShocked').
+- Pendiente: el texto «no necesitan hacer otros tests de battle-shock en la misma fase» no está modelado aparte (el test forzado ya sustituye al normal salvo doble test).
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

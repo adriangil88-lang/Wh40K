@@ -20095,6 +20095,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "def.mod" && op.cond === "blNear" && !blNear(game, target)) continue;
           if (op.k === "def.mod" && op.defLed && !(target.components || []).some((c) => c.role === "leader" && op.defLed.every((k) => (c.keywords || []).includes(k)) && U.alive(c.unit || c).length)) continue;
           if (op.k === "def.mod" && op.cond === "psyker" && !U.unitKeywords(target).has("PSYKER")) continue;
+          if (op.k === "def.mod" && op.cond === "attackerShocked" && !(attacker && attacker.battleShocked)) continue;
           if (op.k === "def.mod" && op.cond === "attackerWeak" && !(attacker && (attacker.battleShocked || U.strengthState(attacker).belowHalf))) continue;
           if (op.k === "def.mod" && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
           if (op.k === "def.mod" && op.exclKw && op.exclKw.some((k) => U.unitKeywords(target).has(k))) continue;
@@ -43036,6 +43037,21 @@ Change first paragraph to:
           });
         }
       };
+      var terrorBS = (name, label, modOnly) => ({
+        covers: /battle-shock step of your opponent|must take a battle-shock test|takes a battle-shock test, subtract 1|do not need to take any other battle-shock tests|^terror|targets a unit that is below half-strength, add 1|if the attacking model is battle.shocked, subtract 1|targets a battle.shocked unit, add 1/i,
+        install(game, p) {
+          const G0 = require_geom();
+          const near = (g, u) => g.units.some((a) => a.owner === p && a.location === "battlefield" && U.alive(a).length && kwHas(a, "HERETIC ASTARTES") && U.alive(a).some((am) => U.alive(u).some((m) => G0.hdist(am, m) <= 12 + 1e-9)));
+          (game.bsExtraFns ||= []).push((act) => act === p ? [] : game.units.filter((u) => u.owner === act && u.location === "battlefield" && U.alive(u).length && U.strengthState(u).belowStart && near(game, u)));
+          (game.bsModFns ||= []).push((u, act) => act !== p && u.owner === act && near(game, u) ? -1 : 0);
+          if (name === "Nightmare Hunt") game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "HERETIC ASTARTES")))
+              mkEff(g, p, "Terror Made Manifest", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && U.strengthState(tg).belowHalf } }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (gg, att, mod, tg) => !!(tg && tg.battleShocked) } }, { k: "def.mod", stat: "to hit", n: -1, cond: "attackerShocked" }], "battle");
+          });
+        }
+      });
+      COMBINE[norm("Dread Talons")] = terrorBS("Dread Talons", "Terror Descends");
+      COMBINE[norm("Nightmare Hunt")] = terrorBS("Nightmare Hunt", "Terror Made Manifest");
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

@@ -45,5 +45,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const r = D.RULES[D.norm('Fist of the God-Emperor')]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/:$|Restrictions|can include|^\[?FAQ|^Q:|^A:|^Show|^Errata/i.test(x)).length, 'Fist of the God-Emperor instalada: ' + JSON.stringify(r.pending)); }
   for (const n of ['Black Spear Task Force', 'Wrath of the Doomed', 'Brazen Engines']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/:$|Restrictions|can include|cannot include|^\[?FAQ|^Q:|^A:|^Show|^Errata|^This means|^With the exception/i.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
   for (const n of ['Spearpoint Task Force', 'Forgefathers Seekers']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/:$|Restrictions|can include|cannot include|^\[?FAQ|^Q:|^A:|^Show|^Errata/i.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
+  for (const n of ['Dread Talons', 'Nightmare Hunt']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.filter(x => !/:$|Restrictions|can include|cannot include|^\[?FAQ|^Q:|^A:|^Show|^Errata/i.test(x)).length, n + ' instalada: ' + JSON.stringify(r.pending)); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

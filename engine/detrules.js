@@ -1137,6 +1137,15 @@ COMBINE[norm('Forgefathers Seekers')] = ({ covers: /devastator doctrine one addi
       for (const u of mine.filter(x => kwHas(x, 'ADEPTUS ASTARTES'))) mkEff(g, p, 'Vulkan’s Quest', u, [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: 12 } }], 'battle');
       if (mine.some(x => /VULKAN HE.?STAN/i.test(x.name || '')))
         for (const u of mine.filter(x => kwHas(x, 'INFERNUS SQUAD'))) mkEff(g, p, 'Vulkan’s Quest', u, [{ k: 'unit.flag', flag: 'actionAfterAdvance', val: true }, { k: 'unit.flag', flag: 'actionAfterMove', val: true }, { k: 'unit.flag', flag: 'shootAfterAction', val: true }], 'battle'); }); } });
+const terrorBS = (name, label, modOnly) => ({ covers: /battle-shock step of your opponent|must take a battle-shock test|takes a battle-shock test, subtract 1|do not need to take any other battle-shock tests|^terror|targets a unit that is below half-strength, add 1|if the attacking model is battle.shocked, subtract 1|targets a battle.shocked unit, add 1/i,
+  install(game, p) { const G0 = require('./geom');
+    const near = (g, u) => g.units.some(a => a.owner === p && a.location === 'battlefield' && U.alive(a).length && kwHas(a, 'HERETIC ASTARTES') && U.alive(a).some(am => U.alive(u).some(m => G0.hdist(am, m) <= 12 + 1e-9)));
+    (game.bsExtraFns ||= []).push(act => act === p ? [] : game.units.filter(u => u.owner === act && u.location === 'battlefield' && U.alive(u).length && U.strengthState(u).belowStart && near(game, u)));   // «debe hacer un test de battle-shock»
+    (game.bsModFns ||= []).push((u, act) => (act !== p && u.owner === act && near(game, u)) ? -1 : 0);   // -1 al resultado
+    if (name === 'Nightmare Hunt') game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'HERETIC ASTARTES')))
+      mkEff(g, p, 'Terror Made Manifest', u, [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (gg, att, mod, tg) => !!tg && U.strengthState(tg).belowHalf } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (gg, att, mod, tg) => !!(tg && tg.battleShocked) } }, { k: 'def.mod', stat: 'to hit', n: -1, cond: 'attackerShocked' }], 'battle'); }); } });
+COMBINE[norm('Dread Talons')] = terrorBS('Dread Talons', 'Terror Descends');
+COMBINE[norm('Nightmare Hunt')] = terrorBS('Nightmare Hunt', 'Terror Made Manifest');
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
