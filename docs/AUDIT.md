@@ -1381,3 +1381,6 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 
 ## Lote JR — Contraste de Updates: Adeptus Mechanicus 14-10
 - Todo conforme en datos y motor: Doctrina Imperatives (Protector/Conqueror), Cyber-psalm, Rad-bombardment (Taking Cover), Stealth Optimisation, Veiled Hunter, Cawl (Mobile, M8, Canticles/Invocation/Mantra/Shroudpsalm con auras), Datasmith (Support/VEHICLE/Data-severed), Ironstrider weapons, Repulsor Grid, Ruststalkers/Infiltrators weapons, Onager (weapons+Scuttling Walker), Serberys Tactica Obliqua, Skitarii Marshal Support, Archaeopters (M/OC '-', Bomb Rack, Transvector M14 sin AIRCRAFT, Aerial Deployment). Sin cambios.
+
+## Lote JS — Contraste de Updates: Adepta Sororitas 14-10
+- Conforme: Acts of Faith (ganar Miracle dice), Light of the Emperor 2CP, Blinding Radiance, Shield of Aversion, Blazing Ire/Cleansing Flames 2CP, Devout Fanaticism, Rites of Fire, Fervent Purgation, Suffering and Sacrifice, Divine Intervention, Desperate for Redemption, Catechism, Celestian Sacresants (CELESTIAN), Support (Dialogus/Dogmata/Hospitaller/Imagifier), Mysterious Saviours, Righteous Awareness, Immolator split (immolatorSplit), Junith Eruita, Storm of Retribution, Healing Tears, Solemn Procession, FRAME. Sin cambios.
