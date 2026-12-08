@@ -15,6 +15,11 @@ function windowsOf(when, target) {
   if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ['surge.before'];   // Synaptic Goading
   if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ['fight.consolidateSelected'];   // Overrun
   if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ['shooting.ownAfterShot'];
+  if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ['command.battleshockStep'];   // Mob Mentality
+  if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ['model.destroyed'];   // Flyin' Headbutt
+  if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ['movement.fallBackSelected'];   // Where D'Ya Fink You're Going?
+  if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit has shot\.?$/i.test(t.trim())) return ['shooting.afterShot'];   // Goaded Into Action
+  if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit targets a friendly/i.test(t)) return ['shooting.targetsSelected'];   // Hulking Brutes / Grot Shields
   if (/your opponent['’]s \[?charge phase\]?, just after an enemy unit has \[?declared a charge/i.test(t)) return ['charge.targetsSelected'];   // Combat Embarkation
   if (/your opponent['’]s \[?movement phase\]?, just after an enemy unit .*is selected to \[?fall back/i.test(t)) return ['movement.fallBackSelected'];   // Combined Fire
   if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ['ability.usedOnce'];   // Gilded Champion / Superhuman Reserves
@@ -99,6 +104,7 @@ function toDef(c, factionKw) {
   return {
     minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || '') ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || '') ? 2 : 0,
     name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, whenText: c.when, windows: windowsOf(c.when, c.target), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', maxRound: /cannot use this stratagem during the fourth or fifth \[?battle rounds?\]?/i.test(c.restrictions || '') ? 3 : null, cooldownNextCmd: /until the end of your next \[?command phase\]?, you cannot use this stratagem again/i.test(c.restrictions || ''), oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ''), mutex: ((/a unit cannot be targeted by this stratagem and the ([a-z' ]+?) stratagem in the same phase/i.exec(String(c.effect || '') + ' ' + String(c.restrictions || '')) || [])[1] || '').toUpperCase() || null, oncePerTargetBattle: /cannot use this stratagem on the same .+? more than once per battle/i.test(c.restrictions || ''),
+    upgradeCP: /\+\s?1\s?CP\s*Or:/i.test(String(c.effect || '')) ? 1 : 0, upText: (/\+\s?1\s?CP\s*Or:\s*([\s\S]*)$/i.exec(String(c.effect || '')) || [])[1] || null,
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {
@@ -119,6 +125,13 @@ function toDef(c, factionKw) {
         if (NM === 'CYNOSURE OF ERADICATION') return pool.filter(x => (U.unitKeywords(x).has('CRYPTEK') || U.unitKeywords(x).has('CANOPTEK')) && game.players[player].areaWholly && game.players[player].areaWholly(x));
         if (NM === 'SOLAR PULSE' || NM === 'SYNERGISTIC EMPOWERMENT') return pool.filter(x => U.unitKeywords(x).has('CRYPTEK'));
         if (NM === 'CURSE OF THE CRYPTEK') { const at = ctx.attacker, m = ctx.model; if (!at || at.owner === player) return []; const dead = game.units.filter(x => x.owner === player && x.models.some(mm => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && (mm.keywords || []).includes('CRYPTEK') && mm.killedAt === game.turn + ':' + game.phase && !(mm.flags && mm.flags.curseCrypt))); return dead; }
+        { const NMo = String(this.name).toUpperCase().replace(/’/g, "'");
+          if (NMo === "FLYIN' HEADBUTT") { if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has('ORKS') || !U.unitKeywords(ctx.unit).has('AIRCRAFT')) return []; return [ctx.unit]; }
+          if (NMo === "WHERE D'YA FINK YOU'RE GOING?") { const mv = ctx.mover; if (!mv || mv.owner === player) return []; return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('BEAST SNAGGA') && game.engagedWith(x).includes(mv)); }
+          if (NMo === 'GROT SHIELDS') { if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return []; const orks = ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY') && !U.unitKeywords(x).has('GRETCHIN')); if (!orks.length) return []; return game.units.filter(g2 => g2.owner === player && g2.location === 'battlefield' && U.alive(g2).length && U.unitKeywords(g2).has('GRETCHIN') && orks.some(o => game.unitDist(g2, o) <= 3 + 1e-9)); }
+          if (NMo === 'KEEP IT RUNNIN') return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY') && !game.engaged(x) && (game.pf(x).fought || game.pf(x).engagedAtStart || game.tf(x).charged || game.tf(x).eligibleToFightThisPhase) && game.units.some(t => t.owner === player && t !== x && t.location === 'battlefield' && U.alive(t).length && t.capacity && U.unitKeywords(t).has('TRANSPORT') && game.canEmbark(x, t, { dist: 6 })));
+          if (NMo === 'MOB MENTALITY') return pool.filter(x => U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY') && U.alive(x).length >= 13);
+          if (NMo === 'DELICIOUS EATING SQUIGS') return pool.filter(x => U.unitKeywords(x).has('RUKKATRUKK SQUIGBUGGIES')); }
         if (NM === 'SHIELD OF FAITH') { const b = ctx.unit; if (!b || b.owner !== player || !U.unitKeywords(b).has('ADEPTA SORORITAS') || !U.alive(b).length) return []; return [b].concat(game.units.filter(x => x !== b && x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ADEPTA SORORITAS') && U.unitKeywords(x).has('JUMP PACK') && game.unitDist(b, x) <= 3 + 1e-9)); }
         if (NM === 'BLINDING RADIANCE' && ctx.targets) { const inf = ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('ADEPTA SORORITAS') && U.unitKeywords(x).has('INFANTRY')); if (!inf.length) return []; const jp = game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ADEPTA SORORITAS') && U.unitKeywords(x).has('JUMP PACK') && inf.some(i => i !== x && game.unitDist(i, x) <= 3 + 1e-9)); return [...new Set(inf.concat(jp))]; }
         if (NM === 'DIVINE INTERVENTION') { const m = ctx.model; if (!m || !ctx.unit || ctx.unit.owner !== player) return []; const ks = new Set([...(m.keywords || []), ...U.unitKeywords(m.unit || ctx.unit)]); if (!ks.has('ADEPTA SORORITAS') || !ks.has('CHARACTER') || /saint celestine/i.test(String(m.name || (m.unit && m.unit.name) || '')) || (m.flags && m.flags.divineInt) || !((game.players[player].miracle || []).length)) return []; return [ctx.unit]; }
@@ -186,7 +199,7 @@ function toDef(c, factionKw) {
       if (!f.kws.length) return pool;
       return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))) || f.kws.some(k => matchKw(uk, k)); });
     },
-    async apply(game, player, target, ctx) {
+    async apply(game, player, target, ctx, choice) {
       if (String(this.name).toUpperCase() === 'ILLUMINATING FIRE') {   // Lions Blade: +1 a herir de los DEATHWING contra un enemigo objetivo del RAVENWING a ≤12"
         const G = require('./geom'); const foes = (ctx.enemyTargets || []).filter(e => U.alive(e).length && U.alive(e).some(em => U.alive(target).some(m => G.hdist(m, em) <= 12 + 1e-9))); if (!foes.length) return false;
         const foe = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', player, { units: foes, reason: 'Illuminating Fire: enemigo marcado', optional: false }, () => foes[0]); const sel = foes.includes(foe) ? foe : foes[0];
@@ -305,7 +318,8 @@ function toDef(c, factionKw) {
         (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); await E.applyAsync(game, eff);
         await game.notify(`${this.name}: ${ch.label}${ch.manual ? '. A resolver por el jugador: ' + ch.manual : ' (aplicado automáticamente)'}`, player); return true;
       }
-      const parsed = this.parsed ||= E.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? ' ' + c.restrictions : ''));
+      const upg = !!(choice && choice.upgraded && this.upText); const eff0 = this.upgradeCP ? (upg ? this.upText : String(c.effect).replace(/\s*\+\s?1\s?CP\s*Or:[\s\S]*$/i, '')) : c.effect;
+      const parsed = (upg ? (this.parsedUp ||= E.parseEffect(eff0)) : (this.upgradeCP ? (this.parsedBase ||= E.parseEffect(eff0)) : (this.parsed ||= E.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? ' ' + c.restrictions : '')))));
       const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map(o => ({ ...o })), duration: parsed.duration || 'phase', undo: [] };
       (game.activeEffects ||= []).push(eff);
       E.applyOps(game, eff); await E.applyAsync(game, eff);

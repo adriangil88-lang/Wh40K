@@ -49,6 +49,7 @@ function chargeOkG(game, player, target, t) {   // Guardians Of The Machine: «e
 async function use(game, player, def, target, ctx, choice = {}) {
   if (target) (game._phaseTgt ||= []).push({ name: def.name, id: target.id, round: game.round, turn: game.turn, phase: game.phase });
   if (def.oncePerTargetBattle && target) (game._stratTgt ||= new Set()).add(def.name + ':' + player + ':' + target.id);   // «no puedes usarlo sobre el mismo modelo más de una vez por batalla»
+  if (def.upgradeCP && game.players[player].cp >= (def.cp || 0) + def.upgradeCP && choice.upgraded === undefined) { choice.upgraded = !!(await game.ask('upgradeStratagem', player, { stratagem: def.name, extraCP: def.upgradeCP, text: def.upText }, () => false)); if (choice.upgraded) choice.extraCP = (choice.extraCP || 0) + def.upgradeCP; }   // «+1CP — Or: …» (Hulking Brutes)
   let c = cost(game, def, player, choice);
   const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
   const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);

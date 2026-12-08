@@ -159,6 +159,8 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     if (a.snapNoCrit && res.result === 'crit') res = { result: 'hit' };                 // 15.09 snap shooting: los impactos no son críticos
     if (res.result === 'fail') continue;
     out.hits++;
+    { const gs = ctx.game && (ctx.game.hitShields || []).find(s => !s.ended && !a.melee && s.targets.includes(target) && s.attacker === (a.attackerUnit || (a.attModel && a.attModel.unit)) && U.alive(s.shield).length);   // Grot Shields: «end the attack sequence for that attack and your GRETCHIN unit suffers 1 mortal wound»
+      if (gs) { if (ctx.notify) await ctx.notify(`${gs.name}: ${gs.shield.name} recibe el impacto; termina la secuencia de ataque y sufre 1 herida mortal.`, gs.owner); await mortalWoundsA(ctx, gs.shield, 1); continue; } }
     { const hu = a.attackerUnit || (a.attModel && a.attModel.unit); if (a.attModel && hu && hu.flags) { const mm = (hu.flags.hitModelWeps ||= new Map()); const st = mm.get(a.attModel) || new Set(); st.add(String(a.wName || '')); mm.set(a.attModel, st); } }   // «este modelo ha impactado con esa arma» (por modelo, no por unidad)
     if (a.psychic && a.attModel && ctx.game && target.flags) (target.flags.psyHits ||= []).push({ k: ctx.game.turn + ':' + ctx.game.phase, model: a.attModel, unit: a.attackerUnit || a.attModel.unit });   // Ensorcelled Destruction/Annihilation: unidad alcanzada por ataques psíquicos esta fase
     if (res.result === 'crit' && !a.autoHit && a.precisionOnCritHit) a.precision = true;   // «on a Critical Hit, that attack has the [PRECISION] ability»

@@ -104,12 +104,13 @@ class Game {
     await this.notify('Fase de mando: ambos jugadores ganan 1 CP.', p);
     await this.trigger('gainCoreCP', p);
     // 08.03 Battle-shock: unidades del jugador activo ya en battle-shock o a/bajo media fuerza
+    await this.offerStratagemWindow('command.battleshockStep', p, { active: p });   // «Start of the Battle-shock step» (Mob Mentality)
     const base = this.mine(p).filter(u => u.location === 'battlefield' && (u.battleShocked || U.atOrBelowHalf(u)));
     const units = [...base, ...[].concat(...(this.bsExtraFns || []).map(f => f(p) || [])).filter(u => !base.includes(u))];   // p.ej. Creeping Dread (Null Maiden Vigil)
     const wasShocked = new Map(units.map(u => [u, u.battleShocked]));
     for (const u of units) {
       let auto = false;
-      auto = await this.offerStratagemWindow('command.battleshock', p, { unit: u }) === 'auto';
+      auto = await this.offerStratagemWindow('command.battleshock', p, { unit: u }) === 'auto' || !!u.flags.autoBS;
       let r;
       if (auto) { r = { roll: null, success: true }; }
       else { let bs = Array.from({ length: Math.max(2, ...(this.bsDiceFns || []).map(f => f(u) || 0)) }, () => this.dice.d6()); if (this.actOfFaith) { const ch = await this.actOfFaith('battleshock', p, { rolls: bs, unit: u }); if (ch) bs = ch; } const bmod = (this.bsModFns || []).reduce((a, f) => a + (f(u, p) || 0), 0); r = U.battleShockRoll(u, { twoD6: () => bs.reduce((a, b) => a + b, 0) }, bmod);

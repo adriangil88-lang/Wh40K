@@ -719,6 +719,14 @@ ${rows.join("\n")}`, player);
           if (res.result === "fail") continue;
           out.hits++;
           {
+            const gs = ctx.game && (ctx.game.hitShields || []).find((s) => !s.ended && !a.melee && s.targets.includes(target) && s.attacker === (a.attackerUnit || a.attModel && a.attModel.unit) && U.alive(s.shield).length);
+            if (gs) {
+              if (ctx.notify) await ctx.notify(`${gs.name}: ${gs.shield.name} recibe el impacto; termina la secuencia de ataque y sufre 1 herida mortal.`, gs.owner);
+              await mortalWoundsA(ctx, gs.shield, 1);
+              continue;
+            }
+          }
+          {
             const hu = a.attackerUnit || a.attModel && a.attModel.unit;
             if (a.attModel && hu && hu.flags) {
               const mm = hu.flags.hitModelWeps ||= /* @__PURE__ */ new Map();
@@ -267511,6 +267519,23 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^if that enemy unit is an? \[?monster\]? ?\/ ?\[?vehicle\]? unit, that enemy unit makes three additional \[?hazard rolls\]? for each \[?beast snagga\]? unit it is engaged with, with -1 from those hazard rolls if that enemy unit is \[?battle-shocked\]?\.?$/i, () => [{ k: "unit.extraHazard", n: 3, kws: ["MONSTER", "VEHICLE"], forKw: "BEAST SNAGGA", minusShocked: true }]);
+      add(/^your \[?infantry\]? unit embarks within that \[?transport\]? unit\.?$/i, () => [{ k: "embark", dist: 6 }]);
+      add(/^your unit['’]s ranged attacks with weapons selected for the \[?firing deck\]? ability have \+1 to \[?hit rolls?\]?\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { wAbil: "FIRING DECK" } }]);
+      add(/^when a model in your unit is \[?destroyed\]?, if your unit has not been \[?selected to fight\]? this phase, roll one d6, with \+3 to the result if your unit has \[?deff dread\]?: on a 4\+, do not remove that model from the battlefield\.?$/i, () => [{ k: "unit.lingerOnDeath", need: 4, kwBonus: { kw: "DEFF DREAD", n: 3 } }]);
+      add(/^your unit does not have the deadly demise ability\.?$/i, () => [{ k: "fh.noDD" }]);
+      add(/^then remove your unit from the battlefield\.?$/i, () => []);
+      add(/^ranged attacks that target your unit with a s greater than your unit['’]s t have -1 to \[?wound rolls\]?\.?$/i, () => [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T", scope: "ranged" }]);
+      add(/^if your unit is \[?riled up\]?, it can re-roll that d6\.?$/i, () => [{ k: "move.rrRiled" }]);
+      add(/^your unit['’]s ranged attacks have: \[?rapid fire 1\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "RAPID FIRE +1" }]);
+      add(/^or: if that attack already has \[?rapid fire\]?, \+1 to the value of that \[?rapid fire\]? \(e\.g\.?$/i, () => []);
+      add(/^\[?rapid fire 1\]? becomes \[?rapid fire 2\]? \)\.?$/i, () => []);
+      add(/^when a \[?hit roll\]? for that enemy unit['’]s ranged attacks that target that \[?orks\]? unit results in a hit, if a model in your \[?gretchin\]? unit is on the battlefield, end the \[?attack sequence\]? for that attack and your \[?gretchin\]? unit suffers 1 \[?mortal wound\]?\.?$/i, () => [{ k: "gs.arm" }]);
+      add(/^add a new \[?gretchin\]? unit to your army identical to your destroyed unit, in \[?strategic reserves\]?, at its \[?starting strength\]?, with its \[?full wounds remaining\]?\.?$/i, () => [{ k: "cloneUnit", dead: true }]);
+      add(/^select one \[?visible\]? friendly \[?orks\]? unit within 12["”] of your unit\.?$/i, () => [{ k: "mm.select" }]);
+      add(/^that unit['’]s \[?battle-shock rolls\]? are \[?automatically successful\]?\.?$/i, () => [{ k: "mm.flag" }]);
+      add(/^select any number of friendly \[?orks infantry\]? units within 3["”] of your unit\.?$/i, () => [{ k: "multi.apply", kw: ["ORKS", "INFANTRY"], within: 3, label: "curan 3 heridas", asyncOps: true, ops: [{ k: "heal", unitHeal: true, n: 3 }] }]);
+      add(/^each selected unit heals 3 wounds\.?$/i, () => []);
       add(/^until the end of the battle, each time a friendly \[?canoptek\]? model makes an attack that targets the attacking unit, add 1 to the \[?hit roll\]? and add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "CANOPTEK", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1 }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1 }] }, { k: "curse.mark" }]);
       add(/^at the end of the phase, set up the destroyed model on the battlefield, \[?unengaged\]? and \[?as close as possible\]? to where it was destroyed\.?$/i, () => [{ k: "eternal.rev" }]);
       add(/^that model has half of its starting number of wounds remaining\.?$/i, () => []);
@@ -269011,6 +269036,15 @@ ${rows.join("\n")}`, player);
               if (u.flags._psyRefresh) u.flags._psyRefresh();
             });
           }
+          if (op.k === "unit.extraHazard") {
+            u.flags.extraHazardVs = { n: op.n, kws: op.kws, forKw: op.forKw, minusShocked: op.minusShocked };
+            eff.undo.push(() => {
+              delete u.flags.extraHazardVs;
+            });
+          }
+          if (op.k === "fh.noDD") {
+            for (const m of u.models) m.noDeadlyDemise = true;
+          }
           if (op.k === "unit.hazMinus") {
             u.flags.hazardMinusShocked = true;
             eff.undo.push(() => {
@@ -269292,6 +269326,14 @@ ${rows.join("\n")}`, player);
               const comps = u.components || [], cc = comps.find((x) => x.unit && x.unit.models && x.unit.models.includes(m)), su = cc ? cc.unit : u;
               return U.unitKeywords(su).has("CHARACTER") || (m.keywords || []).includes("CHARACTER") ? 1 : 0;
             };
+            eff.undo.push(() => {
+              u.flags.lingerOnDeath = void 0;
+              u.flags.lingerBonusFn = null;
+            });
+          } else if (op.k === "unit.lingerOnDeath" && op.kwBonus) {
+            u.flags.lingerOnDeath = op.need;
+            u.flags.lingerBonus = null;
+            u.flags.lingerBonusFn = () => U.unitKeywords(u).has(op.kwBonus.kw) ? op.kwBonus.n : 0;
             eff.undo.push(() => {
               u.flags.lingerOnDeath = void 0;
               u.flags.lingerBonusFn = null;
@@ -270157,7 +270199,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "multi.apply") {
-            const pool = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has(op.kw) && (x === u || game.unitDist(u, x) <= op.within + 1e-9));
+            const pool = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && [].concat(op.kw).every((k) => U.unitKeywords(x).has(k)) && (x === u || game.unitDist(u, x) <= op.within + 1e-9));
             const chosen = [];
             for (let k = 0; k < pool.length; k++) {
               const rest = pool.filter((x) => !chosen.includes(x));
@@ -270171,8 +270213,9 @@ ${rows.join("\n")}`, player);
               const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map((o2) => ({ ...o2 })), duration: eff.duration || "phase", undo: [] };
               (game.activeEffects ||= []).push(ef);
               applyOps(game, ef);
+              if (op.asyncOps) await applyAsync(game, ef);
             }
-            await game.notify(chosen.length ? `${eff.stratagem}: ${chosen.map((x) => x.name).join(", ")} pueden repetir tiradas de Advance hasta el final de la fase.` : `${eff.stratagem}: no se eligi\xF3 ninguna unidad.`, p);
+            await game.notify(chosen.length ? `${eff.stratagem}: ${chosen.map((x) => x.name).join(", ")} ${op.label || "pueden repetir tiradas de Advance hasta el final de la fase"}.` : `${eff.stratagem}: no se eligi\xF3 ninguna unidad.`, p);
             continue;
           }
           if (op.k === "cover.blocker") {
@@ -270610,6 +270653,40 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: las armas de tus unidades NECRONS tienen IGNORES COVER contra unidades en alcance de ese objetivo hasta el final de la fase.`, p);
             continue;
           }
+          if (op.k === "gs.arm") {
+            const at = eff.ctx && eff.ctx.attacker, tg = (eff.ctx && eff.ctx.targets || []).filter((x) => x.owner === p && U.unitKeywords(x).has("ORKS") && !U.unitKeywords(x).has("GRETCHIN"));
+            if (!at || !tg.length) continue;
+            const sh = { name: eff.stratagem, owner: p, shield: u, attacker: at, targets: tg, ended: false };
+            (game.hitShields ||= []).push(sh);
+            eff.undo.push(() => {
+              sh.ended = true;
+              game.hitShields = (game.hitShields || []).filter((z) => z !== sh);
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} absorber\xE1 los impactos de ${at.name} contra ${tg.map((x) => x.name).join(", ")} hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "mm.select") {
+            const T2 = require_terrain(), env = game.env ? game.env() : null;
+            const pool = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ORKS") && (x === u || game.unitDist(u, x) <= 12 + 1e-9) && (x === u || U.alive(u).some((m) => U.alive(x).some((o) => T2.visible(m, o, env)))));
+            eff.mmSel = null;
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: no hay unidad ORKS visible a \u226412".`, p);
+              continue;
+            }
+            const c = pool.length === 1 ? pool[0] : await game.ask("selectFriendlyUnit", p, { units: pool, reason: eff.stratagem }, () => pool[0]);
+            eff.mmSel = pool.includes(c) ? c : pool[0];
+            continue;
+          }
+          if (op.k === "mm.flag") {
+            const x = eff.mmSel;
+            if (!x) continue;
+            x.flags.autoBS = true;
+            eff.undo.push(() => {
+              delete x.flags.autoBS;
+            });
+            await game.notify(`${eff.stratagem}: los tests de battle-shock de ${x.name} se superan autom\xE1ticamente.`, p);
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -270832,7 +270909,7 @@ ${rows.join("\n")}`, player);
             const dist = ds === "M" ? null : /D/.test(ds) ? game.dice.expr(ds) : +ds;
             const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
             let dist2 = dist;
-            if (op.type === "surge" && dist != null && /D/.test(ds) && eff.ops.some((o2) => o2.k === "move.rrNotFav") && !(game.isFavoured && game.isFavoured(u))) {
+            if (op.type === "surge" && dist != null && /D/.test(ds) && (eff.ops.some((o2) => o2.k === "move.rrNotFav") && !(game.isFavoured && game.isFavoured(u)) || eff.ops.some((o2) => o2.k === "move.rrRiled") && u.flags.riledUp)) {
               if (await game.ask("rerollSurge", p, { unit: u, value: dist }, () => dist <= 3)) {
                 dist2 = game.dice.expr(ds);
                 await game.notify(`${u.name}: repite la distancia del movimiento de oleada: ${dist} \u2192 ${dist2}.`, p);
@@ -271451,7 +271528,7 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "rollMWSel" || op.k === "bsSel") {
             const G = require_geom(), T2 = require_terrain(), env = game.env ? game.env() : null;
-            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && !(op.excl || []).some((k) => U.unitKeywords(x).has(k)) && (op.range == null || game.unitDist(u, x) <= op.range) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => T2.visible(m, o, env)))));
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && !(op.excl || []).some((k) => U.unitKeywords(x).has(k)) && (op.range == null || (U.alive(u).length ? game.unitDist(u, x) <= op.range : u.models.some((m) => U.alive(x).some((o) => G.hdist(m, o) <= op.range + 1e-9)))) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => T2.visible(m, o, env)))));
             if (!foes.length) {
               await game.notify(`${eff.stratagem}: no hay unidad enemiga elegible.`, p);
               continue;
@@ -300504,6 +300581,10 @@ Change first paragraph to:
       async function use(game, player, def, target, ctx, choice = {}) {
         if (target) (game._phaseTgt ||= []).push({ name: def.name, id: target.id, round: game.round, turn: game.turn, phase: game.phase });
         if (def.oncePerTargetBattle && target) (game._stratTgt ||= /* @__PURE__ */ new Set()).add(def.name + ":" + player + ":" + target.id);
+        if (def.upgradeCP && game.players[player].cp >= (def.cp || 0) + def.upgradeCP && choice.upgraded === void 0) {
+          choice.upgraded = !!await game.ask("upgradeStratagem", player, { stratagem: def.name, extraCP: def.upgradeCP, text: def.upText }, () => false);
+          if (choice.upgraded) choice.extraCP = (choice.extraCP || 0) + def.upgradeCP;
+        }
         let c = cost(game, def, player, choice);
         const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
         const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
@@ -301120,12 +301201,13 @@ Change first paragraph to:
           this._cpRule = false;
           await this.notify("Fase de mando: ambos jugadores ganan 1 CP.", p);
           await this.trigger("gainCoreCP", p);
+          await this.offerStratagemWindow("command.battleshockStep", p, { active: p });
           const base = this.mine(p).filter((u) => u.location === "battlefield" && (u.battleShocked || U.atOrBelowHalf(u)));
           const units = [...base, ...[].concat(...(this.bsExtraFns || []).map((f) => f(p) || [])).filter((u) => !base.includes(u))];
           const wasShocked = new Map(units.map((u) => [u, u.battleShocked]));
           for (const u of units) {
             let auto = false;
-            auto = await this.offerStratagemWindow("command.battleshock", p, { unit: u }) === "auto";
+            auto = await this.offerStratagemWindow("command.battleshock", p, { unit: u }) === "auto" || !!u.flags.autoBS;
             let r;
             if (auto) {
               r = { roll: null, success: true };
@@ -301394,6 +301476,16 @@ Change first paragraph to:
         else if (mode === "desperate" && u.flags.desperateAuto) await this.notify(`${u.name}: la prueba de Escape desesperado se supera autom\xE1ticamente.`, p);
         else if (mode === "desperate") {
           const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some((e) => e.flags.hazardMinusShocked) || auraD.some((e) => e.flags.hazardMinusShocked))) ? -1 : 0, !!u.flags.rrDesperate);
+          {
+            const ex = this.engagedWith(u).filter((e) => e.flags.extraHazardVs && e.flags.extraHazardVs.kws.some((k) => U.unitKeywords(u).has(k)) && U.unitKeywords(e).has(e.flags.extraHazardVs.forKw));
+            if (ex.length) {
+              const nEx = ex.reduce((s, e) => s + e.flags.extraHazardVs.n, 0), md = u.battleShocked && ex.some((e) => e.flags.extraHazardVs.minusShocked) ? -1 : 0;
+              const h2 = await A.hazardRollsA(this.ctx(), u, nEx, md, false);
+              await this.notify(`${u.name}: ${nEx} tiradas de peligro adicionales ${h2.rolls.join(",")} \u2192 ${h2.mortal} herida(s) mortal(es).`, p);
+              await this.flushDestroyed();
+              if (!U.alive(u).length) return false;
+            }
+          }
           await this.notify(`${u.name}: escape desesperado, tiradas de peligro ${h.rolls.join(",")} \u2192 ${h.mortal} herida(s) mortal(es).`, p);
           await this.flushDestroyed();
           if (!U.alive(u).length) return false;
@@ -307256,6 +307348,11 @@ Change first paragraph to:
         if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ["surge.before"];
         if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
         if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
+        if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ["command.battleshockStep"];
+        if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ["model.destroyed"];
+        if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ["movement.fallBackSelected"];
+        if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit has shot\.?$/i.test(t.trim())) return ["shooting.afterShot"];
+        if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit targets a friendly/i.test(t)) return ["shooting.targetsSelected"];
         if (/your opponent['’]s \[?charge phase\]?, just after an enemy unit has \[?declared a charge/i.test(t)) return ["charge.targetsSelected"];
         if (/your opponent['’]s \[?movement phase\]?, just after an enemy unit .*is selected to \[?fall back/i.test(t)) return ["movement.fallBackSelected"];
         if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ["ability.usedOnce"];
@@ -307369,6 +307466,8 @@ Change first paragraph to:
           oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ""),
           mutex: ((/a unit cannot be targeted by this stratagem and the ([a-z' ]+?) stratagem in the same phase/i.exec(String(c.effect || "") + " " + String(c.restrictions || "")) || [])[1] || "").toUpperCase() || null,
           oncePerTargetBattle: /cannot use this stratagem on the same .+? more than once per battle/i.test(c.restrictions || ""),
+          upgradeCP: /\+\s?1\s?CP\s*Or:/i.test(String(c.effect || "")) ? 1 : 0,
+          upText: (/\+\s?1\s?CP\s*Or:\s*([\s\S]*)$/i.exec(String(c.effect || "")) || [])[1] || null,
           text: [c.when && "CU\xC1NDO: " + c.when, c.target && "OBJETIVO: " + c.target, c.effect && "EFECTO: " + c.effect, c.restrictions && "RESTRICCIONES: " + c.restrictions].filter(Boolean).join(" "),
           when: c.when,
           opp: opponentsTurn(c.when),
@@ -307429,6 +307528,27 @@ Change first paragraph to:
                 if (!at || at.owner === player) return [];
                 const dead = game.units.filter((x) => x.owner === player && x.models.some((mm) => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && (mm.keywords || []).includes("CRYPTEK") && mm.killedAt === game.turn + ":" + game.phase && !(mm.flags && mm.flags.curseCrypt)));
                 return dead;
+              }
+              {
+                const NMo = String(this.name).toUpperCase().replace(/’/g, "'");
+                if (NMo === "FLYIN' HEADBUTT") {
+                  if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
+                  return [ctx.unit];
+                }
+                if (NMo === "WHERE D'YA FINK YOU'RE GOING?") {
+                  const mv = ctx.mover;
+                  if (!mv || mv.owner === player) return [];
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("BEAST SNAGGA") && game.engagedWith(x).includes(mv));
+                }
+                if (NMo === "GROT SHIELDS") {
+                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
+                  const orks = ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("GRETCHIN"));
+                  if (!orks.length) return [];
+                  return game.units.filter((g2) => g2.owner === player && g2.location === "battlefield" && U.alive(g2).length && U.unitKeywords(g2).has("GRETCHIN") && orks.some((o) => game.unitDist(g2, o) <= 3 + 1e-9));
+                }
+                if (NMo === "KEEP IT RUNNIN") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && !game.engaged(x) && (game.pf(x).fought || game.pf(x).engagedAtStart || game.tf(x).charged || game.tf(x).eligibleToFightThisPhase) && game.units.some((t) => t.owner === player && t !== x && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(x, t, { dist: 6 })));
+                if (NMo === "MOB MENTALITY") return pool.filter((x) => U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && U.alive(x).length >= 13);
+                if (NMo === "DELICIOUS EATING SQUIGS") return pool.filter((x) => U.unitKeywords(x).has("RUKKATRUKK SQUIGBUGGIES"));
               }
               if (NM === "SHIELD OF FAITH") {
                 const b = ctx.unit;
@@ -307619,7 +307739,7 @@ Change first paragraph to:
               return f.kws.some((k) => k.split(/ (?:or|OR) /).some((kk) => uk.has(kk.trim()) || [...uk].some((x) => x === kk.trim()))) || f.kws.some((k) => k.split(" ").every((w) => uk.has(w))) || f.kws.some((k) => matchKw(uk, k));
             });
           },
-          async apply(game, player, target, ctx) {
+          async apply(game, player, target, ctx, choice) {
             if (String(this.name).toUpperCase() === "ILLUMINATING FIRE") {
               const G = require_geom();
               const foes = (ctx.enemyTargets || []).filter((e) => U.alive(e).length && U.alive(e).some((em) => U.alive(target).some((m) => G.hdist(m, em) <= 12 + 1e-9)));
@@ -307915,7 +308035,9 @@ Change first paragraph to:
               await game.notify(`${this.name}: ${ch.label}${ch.manual ? ". A resolver por el jugador: " + ch.manual : " (aplicado autom\xE1ticamente)"}`, player);
               return true;
             }
-            const parsed = this.parsed ||= E2.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? " " + c.restrictions : ""));
+            const upg = !!(choice && choice.upgraded && this.upText);
+            const eff0 = this.upgradeCP ? upg ? this.upText : String(c.effect).replace(/\s*\+\s?1\s?CP\s*Or:[\s\S]*$/i, "") : c.effect;
+            const parsed = upg ? this.parsedUp ||= E2.parseEffect(eff0) : this.upgradeCP ? this.parsedBase ||= E2.parseEffect(eff0) : this.parsed ||= E2.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? " " + c.restrictions : ""));
             const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map((o) => ({ ...o })), duration: parsed.duration || "phase", undo: [] };
             (game.activeEffects ||= []).push(eff);
             E2.applyOps(game, eff);

@@ -125,6 +125,8 @@ P.moveFallback = async function (u, p) {
   else if (mode === 'desperate' && u.flags.desperateAuto) await this.notify(`${u.name}: la prueba de Escape desesperado se supera automáticamente.`, p);
   else if (mode === 'desperate') {
     const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, (u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some(e => e.flags.hazardMinusShocked) || auraD.some(e => e.flags.hazardMinusShocked)))) ? -1 : 0, !!u.flags.rrDesperate);                       // peligro por cada modelo
+    { const ex = this.engagedWith(u).filter(e => e.flags.extraHazardVs && e.flags.extraHazardVs.kws.some(k => U.unitKeywords(u).has(k)) && U.unitKeywords(e).has(e.flags.extraHazardVs.forKw));   // Where D'Ya Fink You're Going?: «three additional hazard rolls for each BEAST SNAGGA unit it is engaged with»
+      if (ex.length) { const nEx = ex.reduce((s, e) => s + e.flags.extraHazardVs.n, 0), md = u.battleShocked && ex.some(e => e.flags.extraHazardVs.minusShocked) ? -1 : 0; const h2 = await A.hazardRollsA(this.ctx(), u, nEx, md, false); await this.notify(`${u.name}: ${nEx} tiradas de peligro adicionales ${h2.rolls.join(',')} → ${h2.mortal} herida(s) mortal(es).`, p); await this.flushDestroyed(); if (!U.alive(u).length) return false; } }
     await this.notify(`${u.name}: escape desesperado, tiradas de peligro ${h.rolls.join(',')} → ${h.mortal} herida(s) mortal(es).`, p);
     await this.flushDestroyed();
     if (!U.alive(u).length) return false;
