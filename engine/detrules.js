@@ -535,9 +535,9 @@ RULES[norm('Annihilation Legion')] = {
 };
 // ---- Explorator Maniple: Acquisition At Any Cost ----
 RULES[norm('Explorator Maniple')] = {
-  install(game, p) { const T = require('./terrain'); const st = { obj: null }; game.players[p].acquisition = st;
+  install(game, p) { const T = require('./terrain'); const st = { obj: null, extra: [] }; st.all = () => [st.obj].concat(st.extra || []).filter(Boolean); game.players[p].acquisition = st;
     game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('ADEPTUS MECHANICUS')))
-      mkEff(g, p, 'Acquisition At Any Cost', u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, a, m, t) => !!st.obj && ((a && U.alive(a).some(x => T.inRange(x, st.obj, gg.scenario))) || (t && U.alive(t).some(x => T.inRange(x, st.obj, gg.scenario)))) } }], 'battle'); });
+      mkEff(g, p, 'Acquisition At Any Cost', u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, a, m, t) => st.all().some(ob => (a && U.alive(a).some(x => T.inRange(x, ob, gg.scenario))) || (t && U.alive(t).some(x => T.inRange(x, ob, gg.scenario)))) } }], 'battle'); });
     game.on('startOfCommand', async (g, who) => { if (who !== p) return; const all = g.scenario.objectives || []; if (!all.length) return;
       const c = await g.ask('selectObjective', p, { options: all, reason: 'Acquisition At Any Cost' }, () => all[0]); st.obj = all.includes(c) ? c : all[0]; await g.notify(`Acquisition At Any Cost: tu objetivo de adquisición es ${st.obj.id ?? 'el elegido'} hasta tu próxima fase de Mando.`, p); });
   },
@@ -1008,7 +1008,7 @@ RULES[norm('Seer Council')] = {
 // ---- Haloscreed Battle Clade / Noospheric Transference ----
 RULES[norm('Haloscreed Battle Clade')] = {
   install(game, p) {
-    const OV = { 'Electromotive Energisation': [{ k: 'unit.stat', stat: 'M', n: 2 }], 'Microactuator Bracing': [{ k: 'unit.stat', stat: 'T', n: 1 }], 'Predation Protocols': [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], 'Muted Servomotors': [{ k: 'unit.abil', abil: 'STEALTH' }] };
+    const OV = E.OVERRIDES;
     const MAX = { INCURSION: 1, 'STRIKE FORCE': 2, ONSLAUGHT: 3 }; const st = game.players[p].halo = { effs: [] };
     game.on('startOfCommand', async (g, who) => { if (who !== p) return; for (const e of st.effs) endEff(e); st.effs = []; g.activeEffects = (g.activeEffects || []).filter(e => !e.ended);
       const pool = g.units.filter(x => x.owner === p && U.alive(x).length && U.unitKeywords(x).has('ADEPTUS MECHANICUS')); if (!pool.length) return; const max = MAX[bsize(g)] || 2; const ch = [];

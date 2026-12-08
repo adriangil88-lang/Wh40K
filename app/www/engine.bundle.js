@@ -1037,7 +1037,7 @@ ${rows.join("\n")}`, player);
                 D = nd;
               }
             }
-            if (a.rrDmg && typeof a.D !== "number" && a.dmgSet == null && !/^\d+$/.test(String(a.D).trim())) {
+            if (a.rrDmg && (!a.rrDmgModelKw || a.rrDmgModelKw.some((k) => (m.keywords || []).includes(k))) && typeof a.D !== "number" && a.dmgSet == null && !/^\d+$/.test(String(a.D).trim())) {
               const dmod = (/^D[36]([+-]\d+)?$/i.exec(String(a.D).trim()) || [])[1], base = D - (dmod ? +dmod : 0);
               const go = a.rrDmg === "all" ? ctx.game ? await ctx.game.ask("freeReroll", attOwner, { kind: "damage", roll: D, unit: a.attackerUnit }, () => base <= 2) : false : base === a.rrDmg;
               if (go) {
@@ -267549,6 +267549,21 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^until the end of the phase, each time a ranged attack made by a model in your unit is allocated to an? \[?monster\]? or \[?vehicle\]? model, you can re-roll the \[?damage roll\]?\.?$/i, () => [{ k: "atk.rr", scope: "ranged", what: "damage", v: "all", modelKw: ["MONSTER", "VEHICLE"] }]);
+      add(/^until the end of the phase, each time an? \[?cult mechanicus\]? model in your unit is \[?destroyed\]?, if that model has not fought this phase, roll one d6: on a 4\+, do not remove it from play\.?$/i, () => [{ k: "unit.lingerOnDeath", need: 4, modelKw: "CULT MECHANICUS" }]);
+      add(/^until the end of the phase, each time a model in one of those units makes a ranged attack, if the target of that attack is within your opponent['’]s deployment zone, you can re-roll the \[?hit roll\]?\.?$/i, () => [{ k: "ps.second" }, { k: "atk.rr", scope: "ranged", what: "hit", v: "all", cond: { zoneT: true } }]);
+      add(/^select one \[?visible\]? enemy unit within 12["”] of a friendly \[?recon augury\]? unit\.?$/i, () => [{ k: "select", who: "enemy", within: null, vis: true, recon: true }]);
+      add(/^you can instead select the \[?sustained hits 1\]?, \[?lethal hits\]? and \[?hazardous\]? abilities to apply to those weapons until the end of the phase\.?$/i, () => [{ k: "selectAbil.triple" }]);
+      add(/^select one override abilit(?:y|ies)\.?$/i, () => [{ k: "ov.select" }]);
+      add(/^until the start of your next command phase, that ability is active for your unit\.?$/i, () => []);
+      add(/^alternatively, if your unit does not have the \[?halo override\]? keyword, it instead has the chosen override ability until the start of your next command phase, but does not benefit from any other override abilities that are active\.?$/i, () => []);
+      add(/^until the end of the phase, when your unit ends a \[?charge move\]?, select one enemy unit within \[?engagement range\]? of it, then roll one d6 for each model in your unit that is within engagement range of that enemy unit: for each 4\+, that enemy unit suffers 1 \[?mortal wound\]?\.?$/i, () => [{ k: "po.arm" }]);
+      add(/^•?\s*if your unit is an? \[?halo override\]? unit, your unit can re-roll hazard rolls\.?$/i, () => [{ k: "unit.flag", flag: "rrDesperate", needKw: "HALO OVERRIDE" }]);
+      add(/^that fall-back move does not prevent your unit from: being eligible to shoot\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }]);
+      add(/^being eligible to declare a charge\.?$/i, () => [{ k: "unit.elig", do: "declare a charge", after: "fellback" }]);
+      add(/^until the start of your next command phase, that objective marker is also considered to be one of your acquisition objective markers for all rules purposes\.?$/i, () => [{ k: "is.select" }]);
+      add(/^until the start of your next command phase, ranged weapons equipped by models in your unit have a ballistic skill characteristic of 3\+ and the \[?ignores cover\]? ability, but they can only target units within range of the selected objective marker\.?$/i, () => [{ k: "adt.select" }]);
+      add(/^roll one d6 for each enemy unit within range of that objective marker\.(?: on a 4\+, that unit suffers 1 \[?mortal wound\]? and it must take a \[?battle-shock test\]?\.?)?$/i, () => [{ k: "eo.select" }]);
       add(/^until the end of the phase, while your \[?damned\]? unit is on the battlefield, each time your opponent would make a \[?wound roll\]? for an attack that targets your \[?heretic astartes\]? unit, if your \[?damned\]? ?(?:unit is visible\]? )?(?:unit )?(?:is visible )?to the attacking model and is an eligible target for that attack, no roll is made; instead, your \[?damned\]? unit suffers a number of \[?mortal wounds\]? equal to the damage characteristic of that attack\.?$/i, () => [{ k: "mt.arm" }]);
       add(/^then select one augmentation \(see \[?experimental augmentations\]? ?\)\.?$/i, () => [{ k: "aug.select" }]);
       add(/^until the start of your next command phase, models in your unit have the selected augmentation in addition to any other augmentations they have\.?$/i, () => []);
@@ -267782,7 +267797,7 @@ ${rows.join("\n")}`, player);
       add(/^improve the attacks characteristic of rapid fire weapons equipped by models in (?:this|your) unit by (\d)\.?$/i, (m) => [{ k: "wep.A", scope: "ranged", has: "RAPID FIRE", n: +m[1] }]);
       add(/^improve the ballistic skill characteristic of ranged weapons equipped by models in (?:this|your) unit by (\d)\.?$/i, (m) => [{ k: "atk.mod", scope: "ranged", stat: "bs", n: +m[1] }]);
       add(/^improve the save characteristic of models in (?:this|your) unit by (\d)\.?$/i, (m) => [{ k: "unit.stat", stat: "Sv", n: -+m[1] }]);
-      add(/^your unit['’]s ranged attacks that target that enemy unit have ignores cover\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);
+      add(/^your unit['’]s ranged attacks that target that enemy unit have \[?ignores cover\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER", onlySel: true }]);
       add(/^until the end of the phase, models in those units from your army have an? (\d)\+ invulnerable save\.?$/i, (m) => [{ k: "unit.inv", x: +m[1] }]);
       add(/^until the end of the turn, double the objective control characteristic of models in your unit, but it must remain stationary this turn\.?$/i, () => [{ k: "unit.stat", stat: "OC", mul: 2 }, { k: "unit.flag", flag: "mustRemainStationary", val: true }]);
       add(/^your unit has \+(\d) OC(?: until .*)?\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
@@ -267797,8 +267812,9 @@ ${rows.join("\n")}`, player);
       add(/^your unit is not eligible to declare a charge until the end of this turn\.?$/i, () => [{ k: "unit.noChargeTurn" }]);
       add(/^if that enemy unit was \[?unravelling\]? at the start of the phase, your friendly unit['’]s \[?reanimation protocols\]? activate\.?$/i, () => [{ k: "reanimateIfUnravelled" }]);
       var inRangeOf = (game, who, key, t) => {
-        const o = game.players[who] && (key === "acq" ? game.players[who].acquisition && game.players[who].acquisition.obj : game.players[who].trapObj);
-        return !!(o && t && U.alive(t).some((x) => require_terrain().inRange(x, o, game.scenario)));
+        const pl = game.players[who];
+        const os = !pl ? [] : key === "acq" ? pl.acquisition && pl.acquisition.all ? pl.acquisition.all() : [pl.acquisition && pl.acquisition.obj].filter(Boolean) : [pl.trapObj].filter(Boolean);
+        return !!(t && os.some((o) => U.alive(t).some((x) => require_terrain().inRange(x, o, game.scenario))));
       };
       add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your acquisition objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "acq", tgt) } }]);
       add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your trap objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "trapSelect" }, { k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "trap", tgt) } }]);
@@ -268824,6 +268840,16 @@ ${rows.join("\n")}`, player);
           for (let i = 0; i < ops.length; i++) if (ops[i].k === "unit.forceDesperate" && ops[i].hazMinus) ops[i] = { k: "mover.hazMinus" };
         }
         {
+          const ti = ops.findIndex((o) => o.k === "selectAbil.triple");
+          if (ti >= 0) {
+            ops.splice(ti, 1);
+            const sa = ops.find((o) => o.k === "selectAbil");
+            if (sa) {
+              sa.options = sa.options.concat(["SUSTAINED HITS 1 + LETHAL HITS + HAZARDOUS"]);
+            }
+          }
+        }
+        {
           const ci = ops.findIndex((o) => o.k === "choose.mark");
           if (ci >= 0) {
             const lab = (o) => o.k === "atk.mod" ? "Ballistic Skill +1 (armas a distancia)" : o.k === "wep.A" ? "Attacks +1 en armas RAPID FIRE" : o.k === "unit.stat" && o.stat === "Sv" ? "Save +1" : o.k;
@@ -269336,6 +269362,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "unit.chargeOk") {
             game.tf(u).noCharge = false;
           }
+          if (op.k === "unit.flag" && op.needKw && !U.unitKeywords(u).has(op.needKw)) continue;
           if (op.k === "unit.flag") {
             const had = u.flags[op.flag];
             u.flags[op.flag] = op.val ?? true;
@@ -269375,6 +269402,16 @@ ${rows.join("\n")}`, player);
               u.flags.consolDist = 0;
               u.flags.consolEngage = false;
             });
+          }
+          if (op.k === "unit.lingerOnDeath" && op.modelKw) {
+            u.flags.lingerOnDeath = op.need;
+            u.flags.lingerBonus = null;
+            u.flags.lingerModelFn = (m) => (m.keywords || []).includes(op.modelKw);
+            eff.undo.push(() => {
+              u.flags.lingerOnDeath = void 0;
+              u.flags.lingerModelFn = null;
+            });
+            continue;
           }
           if (op.k === "unit.lingerOnDeath" && op.charBonus) {
             u.flags.lingerOnDeath = op.need;
@@ -269575,7 +269612,7 @@ ${rows.join("\n")}`, player);
         const W = require_weapons(), out = [];
         for (const op of effectsOn(game, unit, "atk.abil")) {
           if (op.nonChar && model && (model.keywords || []).includes("CHARACTER")) continue;
-          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && [].concat(op.selfKw).some((k) => (model.keywords || []).includes(k))) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
+          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && [].concat(op.selfKw).some((k) => (model.keywords || []).includes(k))) || op.onlySel && !(op._eff && op._eff.selected === tgt) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
           out.push(op.abil === "RAPID FIRE +1" ? { name: "RAPID FIRE", x: 1, plus: true, kw: null } : W.parseAbility(op.abil));
         }
         return out;
@@ -269654,8 +269691,14 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "atk.rr") {
             if (op.what === "hit") atk.rrHit = op.v;
-            else if (op.what === "damage") atk.rrDmg = op.v;
-            else atk.rrWound = op.v;
+            else if (op.what === "damage") {
+              atk.rrDmg = op.v;
+              if (op.modelKw) atk.rrDmgModelKw = op.modelKw;
+            } else atk.rrWound = op.v;
+            continue;
+          }
+          if (op.k === "atk.setSkill") {
+            atk.skill = op.v;
             continue;
           }
           if (op.k === "atk.mod") {
@@ -270869,6 +270912,117 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "ps.second") {
+            if (!U.unitKeywords(u).has("BATTLELINE")) continue;
+            const T2 = require_terrain();
+            const cand = game.units.filter((x) => x.owner === p && x !== u && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("SKITARII") && !U.unitKeywords(x).has("BATTLELINE") && game.unitDist(u, x) <= 6 + 1e-9);
+            if (!cand.length) continue;
+            const c = await game.ask("selectFriendlyUnit", p, { units: cand.concat([null]), reason: eff.stratagem + " (segunda unidad, opcional)", optional: true }, () => null);
+            if (!c || !cand.includes(c)) continue;
+            const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: c, round: game.round, turn: game.turn, phase: game.phase, ops: eff.ops.filter((o2) => o2.k === "atk.rr").map((o2) => ({ ...o2 })), duration: eff.duration || "phase", undo: [] };
+            (game.activeEffects ||= []).push(ef);
+            applyOps(game, ef);
+            await game.notify(`${eff.stratagem}: ${c.name} tambi\xE9n repite tiradas de impacto contra objetivos en la zona de despliegue rival.`, p);
+            continue;
+          }
+          if (op.k === "selectAbil.triple") continue;
+          if (op.k === "ov.select") {
+            const OV = module.exports.OVERRIDES, names = Object.keys(OV);
+            const c = await game.ask("chooseAbilityOption", p, { ability: "Override", options: names }, () => names[0]);
+            const n = names.includes(c) ? c : names[0];
+            if ((game.activeEffects || []).some((x) => !x.ended && x.target === u && x.stratagem === n)) {
+              await game.notify(`${u.name}: la Override \xAB${n}\xBB ya est\xE1 activa.`, p);
+              continue;
+            }
+            const ef = { ctx: eff.ctx, stratagem: n, player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, ops: OV[n].map((o2) => ({ ...o2 })), duration: eff.duration || "nextCommand", undo: [] };
+            (game.activeEffects ||= []).push(ef);
+            applyOps(game, ef);
+            await game.notify(`${u.name}: Override \xAB${n}\xBB activa hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+            continue;
+          }
+          if (op.k === "po.arm") {
+            u.flags.precOns = true;
+            eff.undo.push(() => {
+              delete u.flags.precOns;
+            });
+            if (!game._precOnsHook) {
+              game._precOnsHook = true;
+              const G = require_geom();
+              game.on("chargeMoveEnded", async (g, cu) => {
+                if (!cu.flags.precOns || !U.alive(cu).length) return;
+                const foes = g.engagedWith(cu).filter((x) => U.alive(x).length);
+                if (!foes.length) return;
+                const c2 = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", cu.owner, { units: foes, reason: "Precision Onslaught" }, () => foes[0]);
+                const v = foes.includes(c2) ? c2 : foes[0];
+                const n = U.alive(cu).filter((m) => U.alive(v).some((o) => G.within(m, o, 2, 5))).length;
+                const rolls = g.dice.rollN(n);
+                const k = rolls.filter((r) => r >= 4).length;
+                await g.notify(`Precision Onslaught: ${n} D6 (${rolls.join(",")}) \u2192 ${v.name} sufre ${k} herida(s) mortal(es).`, cu.owner);
+                if (k) {
+                  await require_attack().mortalWoundsA(g.ctx(), v, k);
+                  await g.flushDestroyed();
+                }
+              });
+            }
+            continue;
+          }
+          if (op.k === "is.select") {
+            const st = game.players[p].acquisition;
+            if (!st) {
+              await game.notify(`${eff.stratagem}: no hay Acquisition objective marker en juego.`, p);
+              continue;
+            }
+            const cm = U.alive(u).filter((m) => (m.keywords || []).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => ob2 !== st.obj && cm.some((m) => objNear(m, ob2, 24)));
+            if (!objs.length) {
+              await game.notify(`${eff.stratagem}: no hay marcador de objetivo (distinto del de adquisici\xF3n) a \u226424" del modelo TECH-PRIEST.`, p);
+              continue;
+            }
+            const c = objs.length === 1 ? objs[0] : await game.ask("selectObjective", p, { options: objs, reason: eff.stratagem }, () => objs[0]);
+            const ob = objs.includes(c) ? c : objs[0];
+            (st.extra ||= []).push(ob);
+            eff.undo.push(() => {
+              st.extra = (st.extra || []).filter((z) => z !== ob);
+            });
+            await game.notify(`${eff.stratagem}: el objetivo ${ob.id ?? ""} tambi\xE9n cuenta como Acquisition objective marker hasta tu pr\xF3xima fase de Mando.`, p);
+            continue;
+          }
+          if (op.k === "adt.select") {
+            const objs = game.scenario && game.scenario.objectives || [];
+            if (!objs.length) continue;
+            const c = objs.length === 1 ? objs[0] : await game.ask("selectObjective", p, { options: objs, reason: eff.stratagem }, () => objs[0]);
+            const ob = objs.includes(c) ? c : objs[0];
+            const T2 = require_terrain();
+            const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "atk.setSkill", scope: "ranged", v: 3 }, { k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }], duration: eff.duration || "nextCommand", undo: [] };
+            (game.activeEffects ||= []).push(ef);
+            applyOps(game, ef);
+            const ban = (fu, t, kind, cx2) => fu === u && kind === "shoot" && !(cx2 && cx2.kind === "fight") && !ef.ended && !U.alive(t).some((tm) => T2.inRange(tm, ob, game.scenario));
+            (game.targetBans ||= []).push(ban);
+            eff.undo.push(() => {
+              game.targetBans = (game.targetBans || []).filter((z) => z !== ban);
+            });
+            await game.notify(`${eff.stratagem}: las armas a distancia de ${u.name} tienen BS 3+ e IGNORES COVER, pero solo pueden apuntar a unidades al alcance del objetivo ${ob.id ?? "elegido"}.`, p);
+            continue;
+          }
+          if (op.k === "eo.select") {
+            const T2 = require_terrain(), cm = U.alive(u).filter((m) => (m.keywords || []).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => objNear(m, ob2, 24)));
+            if (!objs.length) {
+              await game.notify(`${eff.stratagem}: no hay marcador de objetivo a \u226424" del modelo TECH-PRIEST.`, p);
+              continue;
+            }
+            const c = objs.length === 1 ? objs[0] : await game.ask("selectObjective", p, { options: objs, reason: eff.stratagem }, () => objs[0]);
+            const ob = objs.includes(c) ? c : objs[0];
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && U.alive(x).some((m) => T2.inRange(m, ob, game.scenario)));
+            for (const v of foes) {
+              const r = game.dice.d6();
+              await game.notify(`${eff.stratagem}: ${v.name} tirada ${r}${r >= 4 ? " \u2192 1 herida mortal y test de battle-shock" : " \u2192 sin efecto"}.`, p);
+              if (r >= 4) {
+                await require_attack().mortalWoundsA(game.ctx(), v, 1);
+                await game.flushDestroyed();
+                if (U.alive(v).length) await bsTest(game, v, eff.stratagem);
+              }
+            }
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -271951,7 +272105,7 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "select") {
-            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.unravelling || x.flags.unravelling) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.recon || game.units.some((f) => f.owner === p && f.location === "battlefield" && U.alive(f).length && RECON_AUGURY(f) && U.alive(f).some((fm) => U.alive(x).some((o) => require_geom().hdist(fm, o) <= 12 + 1e-9)))) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.unravelling || x.flags.unravelling) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
             if (foes.length) {
               const c = await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]);
               sel = foes.includes(c) ? c : foes[0];
@@ -272223,7 +272377,16 @@ ${rows.join("\n")}`, player);
           if (op.k === "selectAbil") {
             const c = await game.ask("selectAbility", p, { options: op.options, reason: eff.stratagem }, () => op.options[0]);
             const ch = op.options.includes(c) ? c : op.options[0];
-            for (const o2 of eff.ops) if (o2.abil === "$SEL") o2.abil = ch;
+            if (/ \+ /.test(ch)) {
+              const sel2 = eff.ops.find((o2) => o2.abil === "$SEL");
+              sel2.abil = "SUSTAINED HITS 1";
+              eff.ops.push({ ...sel2, abil: "LETHAL HITS" });
+              const had = u.flags.hazardAll;
+              u.flags.hazardAll = true;
+              eff.undo.push(() => {
+                if (!had) delete u.flags.hazardAll;
+              });
+            } else for (const o2 of eff.ops) if (o2.abil === "$SEL") o2.abil = ch;
             await game.notify(`${u.name}: habilidad elegida ${ch}.`, p);
           }
           if (op.k === "engaged.battleshock") {
@@ -273221,8 +273384,25 @@ ${rows.join("\n")}`, player);
       addB(/^select one enemy unit within 12" of and visible to your unit\.?$/i, () => [{ k: "selVisible", kws: [], dist: 12 }]);
       addB(/^until the end of the phase, if that enemy unit declares a charge, subtract 1 from the charge roll\.?$/i, () => [{ k: "sel.chargeMod", n: -1 }]);
       addB(/^until the end of the phase, each time an enemy model that is within engagement range of your unit makes an attack that does not target your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: "shieldHonour" }]);
+      var RECON_AUGURY = (u) => {
+        const k = U.unitKeywords(u);
+        return ["PTERAXII", "INFILTRATORS", "RANGERS", "SERBERYS RAIDERS", "SERBERYS SULPHURHOUNDS"].some((x) => k.has(x) || String(u.name).toUpperCase() === x);
+      };
+      var OVERRIDES = { "Electromotive Energisation": [{ k: "unit.stat", stat: "M", n: 2 }], "Microactuator Bracing": [{ k: "unit.stat", stat: "T", n: 1 }], "Predation Protocols": [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], "Muted Servomotors": [{ k: "unit.abil", abil: "STEALTH" }] };
+      async function bsTest(game, v, label) {
+        const roll = game.dice.twoD6();
+        const lds = U.alive(v).map((m) => m.prof.Ld).filter((y) => y != null);
+        const ok = lds.some((l) => roll >= l);
+        if (!ok) {
+          v.battleShocked = true;
+          await game.trigger("battleShockFailed", v);
+        }
+        await game.notify(`${label}: ${v.name} test de battle-shock ${roll} \u2192 ${ok ? "superado" : "fallado"}.`, v.owner);
+        return ok;
+      }
+      var objNear = (m, ob, d) => Math.hypot(m.x - ob.x, m.y - ob.y) - m.r - 0.79 <= d + 1e-9;
       var AUGMENTATIONS = [["Cholinergic Accelerants", [{ k: "wep.A", scope: "melee", n: 1 }]], ["Hyperadrenal Infusion", [{ k: "unit.stat", stat: "M", n: 2 }]], ["Paraneural Reactions", [{ k: "atk.mod", scope: "melee", stat: "ws", n: 1 }]], ["Supracutaneous Chitination", [{ k: "unit.stat", stat: "T", n: 1 }]], ["Macrotensile Sinews", [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }]], ["Ophthalmic Enhancement", [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }]]];
-      module.exports = { AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
+      module.exports = { OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
       add(/^your unit['’]s ranged attacks have:? \[?ignores cover\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }]);
@@ -295365,11 +295545,12 @@ Change first paragraph to:
       RULES[norm("Explorator Maniple")] = {
         install(game, p) {
           const T = require_terrain();
-          const st = { obj: null };
+          const st = { obj: null, extra: [] };
+          st.all = () => [st.obj].concat(st.extra || []).filter(Boolean);
           game.players[p].acquisition = st;
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ADEPTUS MECHANICUS")))
-              mkEff(g, p, "Acquisition At Any Cost", u, [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (gg, a, m, t) => !!st.obj && (a && U.alive(a).some((x) => T.inRange(x, st.obj, gg.scenario)) || t && U.alive(t).some((x) => T.inRange(x, st.obj, gg.scenario))) } }], "battle");
+              mkEff(g, p, "Acquisition At Any Cost", u, [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (gg, a, m, t) => st.all().some((ob) => a && U.alive(a).some((x) => T.inRange(x, ob, gg.scenario)) || t && U.alive(t).some((x) => T.inRange(x, ob, gg.scenario))) } }], "battle");
           });
           game.on("startOfCommand", async (g, who) => {
             if (who !== p) return;
@@ -296367,7 +296548,7 @@ Change first paragraph to:
       };
       RULES[norm("Haloscreed Battle Clade")] = {
         install(game, p) {
-          const OV = { "Electromotive Energisation": [{ k: "unit.stat", stat: "M", n: 2 }], "Microactuator Bracing": [{ k: "unit.stat", stat: "T", n: 1 }], "Predation Protocols": [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], "Muted Servomotors": [{ k: "unit.abil", abil: "STEALTH" }] };
+          const OV = E2.OVERRIDES;
           const MAX = { INCURSION: 1, "STRIKE FORCE": 2, ONSLAUGHT: 3 };
           const st = game.players[p].halo = { effs: [] };
           game.on("startOfCommand", async (g, who) => {
@@ -302913,7 +303094,7 @@ Change first paragraph to:
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
         await this.offerStratagemWindow("charge.targetsSelected", 1 - p, { attacker: u, targets, active: p });
-        max = calcMax(roll);
+        await this.offerStratagemWindow("charge.ownDeclared", p, { unit: u, targets, active: p });
         if (u.flags.reselectTargets) {
           delete u.flags.reselectTargets;
           const poss2 = this.enemies(p).filter((e) => U.alive(e).length && e.location === "battlefield" && canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
@@ -303391,8 +303572,8 @@ Change first paragraph to:
               const s0 = startPos.get(m.id);
               return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9;
             })) {
-              const ac = this.players[p].acquisition && this.players[p].acquisition.obj;
-              if (!(ac && U.alive(u).some((m) => T.inRange(m, ac, this.scenario)))) return 'Priority Reclamation: para mover hasta 6" la unidad debe terminar la Consolidaci\xF3n dentro del alcance de tu Acquisition objective marker';
+              const aq = this.players[p].acquisition, acs = aq ? aq.all ? aq.all() : [aq.obj].filter(Boolean) : [];
+              if (!acs.some((ac) => U.alive(u).some((m) => T.inRange(m, ac, this.scenario)))) return 'Priority Reclamation: para mover hasta 6" la unidad debe terminar la Consolidaci\xF3n dentro del alcance de tu Acquisition objective marker';
             }
             if (mode === "ongoing") {
               for (const m of U.alive(u)) for (const id of startEng.get(m.id)) {
@@ -307537,6 +307718,7 @@ Change first paragraph to:
         if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
         if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
         if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ["command.battleshockStep"];
+        if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ["charge.ownDeclared"];
         if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ["model.destroyed"];
         if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ["movement.fallBackSelected"];
         if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit has shot\.?$/i.test(t.trim())) return ["shooting.afterShot"];
@@ -307735,6 +307917,16 @@ Change first paragraph to:
                   return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has("WARP TALONS") ? [mu] : [];
                 }
                 if (NMo === "DIABOLIC REGENERATION") return pool.filter((x) => x.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER")));
+                if (NMo === "PRECISION ONSLAUGHT") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("SICARIAN") ? [cu] : [];
+                }
+                if (NMo === "GUIDED RETREAT") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && ctx.ownMove === "fallback" && U.alive(cu).length && U.unitKeywords(cu).has("ADEPTUS MECHANICUS") ? [cu] : [];
+                }
+                if (NMo === "INFOSLAVE SKULL" || NMo === "EXTINCTION ORDER") return pool.filter((x) => U.alive(x).some((m) => (m.keywords || []).includes("TECH-PRIEST")) || U.unitKeywords(x).has("TECH-PRIEST"));
+                if (NMo === "AUTO-DIVINATORY TARGETING") return pool.filter((x) => U.unitKeywords(x).has("LEGIO CYBERNETICA") || U.unitKeywords(x).has("ADEPTUS MECHANICUS") && U.unitKeywords(x).has("VEHICLE"));
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];
