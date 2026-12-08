@@ -40796,6 +40796,11 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^when a friendly (\[[^\]]+\]) unit is selected to make an advance\/fall-back move, that unit['’]s \[?battleline\]? models['’] attacks have \[?sustained hits 1\]? until the end of the turn\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g, att, mod) => {
+          const f = g.tf(att);
+          return !!(f.advanced || f.fellBack) && /BATTLELINE/.test([...mod && mod.keywords || [], ...att.keywords || []].join(" ").toUpperCase());
+        } } }] })],
+        [/^ranged weapons equipped by (\[[^\]]+\]) models from your army have the \[?assault\]? ability, and each time an? \[[^\]]+\] model from your army makes an attack that targets a unit within range of an objective marker, improve the armour penetration characteristic of that attack by 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: { fn: (g, att, mod, tg) => !!(g.inObjectiveRange && g.inObjectiveRange(tg)) } }] })],
         [/^in a turn a friendly (\[[^\]]+\]) unit made a normal move, that unit['’]s ranged attacks:$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { fn: (g, att) => g.tf(att).movedKind === "normal" } }], note: "Gravis Linebreaker (+1 a impactar tras movimiento normal; la p\xE9rdida de Heavy se aplica en combate)" })],
         [/^that unit['’]s ranged attacks have \[?assault\]? until the end of the turn\.?$/i, (m) => ({ kws: ["LEGIONES DAEMONICA BATTLELINE"], ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT", cond: { fn: (g, att) => !!g.tf(att).advanced } }] })],
         [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit have \+1 to the hit roll\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (g, att, mod, tg) => !!tg.battleShocked } }] })],

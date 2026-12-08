@@ -23,5 +23,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
     const g = new Game({ units: [kt, en], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.players[0].detachment = 'Bastions of Tyranny'; D.install(g); await g.trigger('startOfBattle');
     const a = { S: 4, AP: 0, D: 1, skill: 3 }, b = { S: 4, AP: 0, D: 1, skill: 3 }; en.battleShocked = true; E.modifyAttack(g, kt, en, { name: 'x', abilities: [] }, a, false, kt.models[0]); en.battleShocked = false; E.modifyAttack(g, kt, en, { name: 'x', abilities: [] }, b, false, kt.models[0]);
     ok(a.hitMod === 1 && !b.hitMod, '+1 a impactar solo contra battle-shocked: ' + a.hitMod + '/' + b.hitMod); }
+  for (const n of ['Frenzied Host', 'Renegade Raiders', 'Warptide', 'Gravis Linebreaker Force']) ok(D.RULES[D.norm(n)].parsed.length >= 1, 'regla instalada: ' + n);
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

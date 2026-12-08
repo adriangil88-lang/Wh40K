@@ -1089,3 +1089,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Warptide: ASSAULT en ataques a distancia tras Advance (LEGIONES DAEMONICA BATTLELINE). Pendiente: «el avance no impide declarar carga».
 - Gravis Linebreaker Force: +1 a impactar a distancia tras movimiento normal. Pendiente: pérdida de [Heavy].
 - Suite en verde.
+
+## Lote HM — Frenzied Host / Renegade Raiders
+- Frenzied Host: SUSTAINED HITS 1 para modelos BATTLELINE tras Advance/Fall Back.
+- Renegade Raiders: ASSAULT a distancia + AP+1 contra unidades en alcance de objetivo.
+- Pendiente: Cavalcade of Chaos, Tacticus Firestorm Force, Ironstorm Spearhead, mitades de Warptide/Gravis. Suite en verde.
