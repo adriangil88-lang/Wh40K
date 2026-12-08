@@ -45,6 +45,12 @@ function targetFilter(target, detKeywordsHint) {
   const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t);
   return { kws: k, enemy };
 }
+// Estratagemas con alternativas (Ceramite Sentinels): cada opción con sus ops; `entrenched` solo si game.isEntrenched(objetivo)
+const ALTS = {
+  'Augmented Targeting': [{ label: '[LETHAL HITS]', ops: [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }] }, { label: '[SUSTAINED HITS 1]', ops: [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }] }, { label: 'Entrenched: [LETHAL HITS] y [SUSTAINED HITS 1]', entrenched: true, ops: [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }] }],
+  'Stand To The End': [{ label: 'Ataques con S mayor que tu T: -1 a herir', ops: [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' }] }, { label: 'Entrenched: todos los ataques -1 a herir', entrenched: true, ops: [{ k: 'def.mod', stat: 'to wound', n: -1 }] }],
+  'Evasive Repositioning': [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: 'move', type: 'normal', dist: 'D6', unengaged: false }], duration: 'turn', manual: 'tu unidad no puede embarcar en un TRANSPORT hasta el final del turno.' }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: 'move', type: 'normal', dist: 'D3+3', unengaged: false }], duration: 'turn', manual: 'tu unidad no puede embarcar en un TRANSPORT hasta el final del turno.' }],
+};
 function toDef(c, factionKw) {
   const f = targetFilter(c.target);
   return {
@@ -52,7 +58,8 @@ function toDef(c, factionKw) {
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {
-      const base = this.targetsBase(game, player, ctx); return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
+      let base = this.targetsBase(game, player, ctx); if (/\[entrenched /i.test(String(c.when || '')) && game.isEntrenched) base = base.filter(u => game.isEntrenched(u));   // «friendly [entrenched …] unit» (Establish Supremacy)
+      return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
     },
     targetsBase(game, player, ctx) {
       if (ctx.ownMove) { const w = String(c.when || ''); const ok = ctx.ownMove === 'advance' ? /advance/i.test(w) : /fall/i.test(w); if (!ok) return []; }
@@ -75,6 +82,14 @@ function toDef(c, factionKw) {
       return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))); });
     },
     async apply(game, player, target, ctx) {
+      const ALT = ALTS[this.name];   // estratagemas con «Or:» / «If your unit is [entrenched]» (Ceramite Sentinels)
+      if (ALT) {
+        const ent = !!(game.isEntrenched && target && game.isEntrenched(target)); const av = ALT.filter(o => !o.entrenched || ent);
+        let ch = av[0]; if (av.length > 1) { const r = await game.ask('chooseAbilityOption', player, { unit: target, ability: this.name, options: av.map(o => o.label) }, () => 0); const k = typeof r === 'number' ? r : av.findIndex(o => o.label === r); ch = av[k >= 0 ? k : 0]; }
+        const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: ch.ops.map(o => ({ ...o })), duration: ch.duration || 'phase', undo: [] };
+        (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); await E.applyAsync(game, eff);
+        await game.notify(`${this.name}: ${ch.label}${ch.manual ? '. A resolver por el jugador: ' + ch.manual : ' (aplicado automáticamente)'}`, player); return true;
+      }
       const parsed = this.parsed ||= E.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? ' ' + c.restrictions : ''));
       const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map(o => ({ ...o })), duration: parsed.duration || 'phase', undo: [] };
       (game.activeEffects ||= []).push(eff);

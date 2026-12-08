@@ -1453,3 +1453,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Implementadas en detrules.js (ENH_BESP): Dêlvewerke Navigator (texto Updates: 1 modelo + 1 por cada 2 YP), Multiwave System Jammer (flags.roundPlus1 hasta fin de fase, una vez por batalla), Quake Supervisor (Lone Operative dinámico + ARTILLERY a ≤3" con +1 a impactar contra enemigos visibles para el portador), Piledriver (hasta 2 YP, +Daño a las armas cuerpo a cuerpo del portador).
 - detachments_raw.json: typo «Dêlvwerke» corregido a «Dêlvewerke».
 - Simplificación: Navigator ofrece YP en pasos pares (0, 2, 4…).
+
+## Lote KI
+- Añadidas a stratagems_11e.json las 5 estratagemas de Auric Champions (Earning Of A Name, The Emperor's Auspice, Slayer Of Champions, Shoulder The Mantle, Superhuman Reserves).
+- Ceramite Sentinels: Augmented Targeting, Stand To The End y Evasive Repositioning ahora ofrecen sus alternativas «Or:» mediante popup (chooseAbilityOption); la opción «If your unit is [entrenched]» solo aparece si game.isEntrenched(objetivo). Establish Supremacy solo elige unidades [entrenched].
+- Huecos pendientes: Taloned Pincer (estratagema ausente), Martial Philosopher (texto incompleto), verificación de Champion of the Imperium (9"), Harbingers of Dread (Traitoris Lance), Faction Pack SM 30-09/14-10 y PDFs 403.
