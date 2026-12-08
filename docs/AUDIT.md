@@ -1510,3 +1510,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Angel's Sacrifice (The Angelic Host, `unit.taunt` modo must), Gauntlet Of The God-Emperor (Godhammer Assault Force, mover a través de terreno en Normal/Advance) y Dimensional Tunnel (Starshatter Arsenal, mover a través de modelos y terreno).
 - Spreading Madness (Cursed Legion): NO automatizada; la tirada de carga se calcula antes de elegir objetivos en resolveCharge, así que el +2 condicionado al objetivo requeriría reordenar ese flujo.
 - Pendientes: Enfilading Emergence, Your Time Is Nigh, Blind Screen, Electroexorcist Saturation, Glut Of Souls, extensión Armiger/Bondsman.
+
+## Lote KV
+- Automatizadas: Enfilading Emergence (Subterranean Assault; SUSTAINED HITS 1 + IGNORES COVER; duración «hasta el final de tu próxima fase de Combate» = turno, nueva entrada en `durationOf`) y Your Time Is Nigh (Obeisance Phalanx; -1 a tiradas de Battle-shock y Liderazgo de unidades enemigas hasta el final de la batalla, vía `U.bsHooks`, op `game.bsEnemyMinus`).
+- Pendientes: Blind Screen (Stealth + cobertura a unidad objetivo y humo/Drop Pod), Electroexorcist Saturation (A D3+3), Glut Of Souls, Spreading Madness, extensión Armiger/Bondsman.

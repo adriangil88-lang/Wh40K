@@ -11,7 +11,7 @@ function durationOf(s) {
   if (/until the end of your opponent['’]s next turn/i.test(s)) return 'endOppTurn';
   if (/until the start of your next (?:command phase|turn)/i.test(s)) return 'nextCommand';
   if (/until the start of the next command phase/i.test(s)) return 'nextAnyCommand';   // la siguiente fase de Mando de cualquiera de los dos jugadores
-  if (/until the end of the turn/i.test(s)) return 'turn';
+  if (/until the end of the turn|until the end of your next \[?fight phase/i.test(s)) return 'turn';   // tu siguiente fase de Combate es del mismo turno
   if (/until the end of the phase/i.test(s)) return 'phase';
   if (/until the attacking unit has finished making its attacks/i.test(s)) return 'attacker';
   if (/until the unit has finished making its attacks|until that enemy unit has attacked/i.test(s)) return 'attacker';
@@ -789,6 +789,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.pileDist') { const o = u.flags.pileDist; u.flags.pileDist = op.n; eff.undo.push(() => { u.flags.pileDist = o; }); }
     if (op.k === 'unit.consolDist') { const cd = op.expr ? game.dice.expr(op.expr) : op.n; u.flags.consolDist = cd; u.flags.consolEngage = !!op.needEngage; eff.undo.push(() => { u.flags.consolDist = 0; u.flags.consolEngage = false; }); }
     if (op.k === 'unit.lingerOnDeath') { u.flags.lingerOnDeath = op.need; u.flags.lingerBonus = op.bonus ? { n: op.bonus, doctrine: op.doctrine } : null; eff.undo.push(() => { u.flags.lingerOnDeath = undefined; u.flags.lingerBonus = null; }); }
+    if (op.k === 'game.bsEnemyMinus') { const hk = { game, mod: x => x.owner !== eff.player ? -op.n : 0, ld: x => x.owner !== eff.player ? -op.n : 0 }; U.bsHooks.push(hk); eff.undo.push(() => { const i = U.bsHooks.indexOf(hk); if (i >= 0) U.bsHooks.splice(i, 1); }); }
     if (op.k === 'unit.taunt') { u.flags.taunt = op; eff.undo.push(() => { if (u.flags.taunt === op) u.flags.taunt = null; }); }
     if (op.k === 'unit.noEnemySetup') { const ban = { owner: eff.player != null ? eff.player : u.owner, unit: u, dist: op.dist }; (game.setupBans ||= []).push(ban); eff.undo.push(() => { game.setupBans = (game.setupBans || []).filter(b => b !== ban); }); }
     if (op.k === 'unit.pileD3') { u.flags.pileD3 = op.n; eff.undo.push(() => { u.flags.pileD3 = undefined; }); }
@@ -1620,6 +1621,8 @@ add(/^until the end of the phase, each time a model in any of those selected uni
 add(/^until the end of the phase, each time an enemy model within \[?engagement range\]? of your unit selects its targets, it must select your unit as the target of all of its attacks\.?$/i, () => [{ k: 'unit.taunt', mode: 'must' }]);   // Angel's Sacrifice (The Angelic Host)
 add(/^until the end of the phase, each time your model makes a \[?normal\]? or \[?advance move\]?, it can move horizontally through \[?terrain features\]?\.?$/i, () => [{ k: 'unit.mtm', types: ['normal', 'advance'], models: false, enemyOnly: false, excl: [], terrain: true }]);   // Gauntlet Of The God-Emperor (Godhammer Assault Force)
 add(/^until the end of the phase, models in your unit can move horizontally through models and \[?terrain features\]?\.?$/i, () => [{ k: 'unit.moveThrough' }, { k: 'unit.mtm', types: ['normal', 'advance', 'fallback', 'charge'], models: true, enemyOnly: false, excl: [], terrain: true }]);   // Dimensional Tunnel (Starshatter Arsenal)
+add(/^until the end of your next fight phase, weapons equipped by models in your unit have the \[?sustained hits 1\]? and \[?ignores cover\]? abilities\.?$/i, () => [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }, { k: 'atk.abil', scope: 'all', abil: 'IGNORES COVER' }]);   // Enfilading Emergence (Subterranean Assault)
+add(/^until the end of the battle, each time an enemy unit takes a \[?battle-shock\]? or \[?leadership test\]?, subtract 1 from the result\.?$/i, () => [{ k: 'game.bsEnemyMinus', n: 1 }]);   // Your Time Is Nigh (Obeisance Phalanx)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
   { k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ':' + g.turn + ':' + g.phase) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);

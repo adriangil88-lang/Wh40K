@@ -18571,7 +18571,7 @@ ${rows.join("\n")}`, player);
         if (/until the end of your opponent['’]s next turn/i.test(s)) return "endOppTurn";
         if (/until the start of your next (?:command phase|turn)/i.test(s)) return "nextCommand";
         if (/until the start of the next command phase/i.test(s)) return "nextAnyCommand";
-        if (/until the end of the turn/i.test(s)) return "turn";
+        if (/until the end of the turn|until the end of your next \[?fight phase/i.test(s)) return "turn";
         if (/until the end of the phase/i.test(s)) return "phase";
         if (/until the attacking unit has finished making its attacks/i.test(s)) return "attacker";
         if (/until the unit has finished making its attacks|until that enemy unit has attacked/i.test(s)) return "attacker";
@@ -19940,6 +19940,14 @@ ${rows.join("\n")}`, player);
             eff.undo.push(() => {
               u.flags.lingerOnDeath = void 0;
               u.flags.lingerBonus = null;
+            });
+          }
+          if (op.k === "game.bsEnemyMinus") {
+            const hk = { game, mod: (x) => x.owner !== eff.player ? -op.n : 0, ld: (x) => x.owner !== eff.player ? -op.n : 0 };
+            U.bsHooks.push(hk);
+            eff.undo.push(() => {
+              const i = U.bsHooks.indexOf(hk);
+              if (i >= 0) U.bsHooks.splice(i, 1);
             });
           }
           if (op.k === "unit.taunt") {
@@ -21937,6 +21945,8 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time an enemy model within \[?engagement range\]? of your unit selects its targets, it must select your unit as the target of all of its attacks\.?$/i, () => [{ k: "unit.taunt", mode: "must" }]);
       add(/^until the end of the phase, each time your model makes a \[?normal\]? or \[?advance move\]?, it can move horizontally through \[?terrain features\]?\.?$/i, () => [{ k: "unit.mtm", types: ["normal", "advance"], models: false, enemyOnly: false, excl: [], terrain: true }]);
       add(/^until the end of the phase, models in your unit can move horizontally through models and \[?terrain features\]?\.?$/i, () => [{ k: "unit.moveThrough" }, { k: "unit.mtm", types: ["normal", "advance", "fallback", "charge"], models: true, enemyOnly: false, excl: [], terrain: true }]);
+      add(/^until the end of your next fight phase, weapons equipped by models in your unit have the \[?sustained hits 1\]? and \[?ignores cover\]? abilities\.?$/i, () => [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }, { k: "atk.abil", scope: "all", abil: "IGNORES COVER" }]);
+      add(/^until the end of the battle, each time an enemy unit takes a \[?battle-shock\]? or \[?leadership test\]?, subtract 1 from the result\.?$/i, () => [{ k: "game.bsEnemyMinus", n: 1 }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
