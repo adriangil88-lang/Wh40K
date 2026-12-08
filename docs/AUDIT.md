@@ -1436,3 +1436,10 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Corregido: Scourges with Shardcarbines — añadida la habilidad «Swooping Descent» a la hoja (ambos units_db; faltaba, la Update la cambia 9"→8") y el motor usa 8" (armyrules.js).
 - Nuevo: regla «Corsairs and Travelling Players» (muster.js): un ejército DRUKHARI puede incluir HARLEQUINS/ANHRATHE hasta 250/500/750 pts; ninguno WARLORD ni con Mejoras.
 - Conformes: FRAME (Raider/Ravager/Venom), Razorwing/Voidraven (sin Hover, M/OC '-'), Shadowfield, Skyboard Evasion, Mind Like a Steel Trap, Aerialists + Transport del Venom, Void Mine, A Challenge Met, Postmortality, Enfolding Nightmare, Connoisseurs of Pain, Swooping Mockery 8", Wraithlike Retreat.
+
+## Lote KF — Updates Adeptus Custodes (30-09)
+- Corregido (ambos units_db): Prosecutors boltgun S5 AP-1; Custodian Guard Guardian spear/Sentinel blade (ranged) S5; Valerian Gnosis S5; Shield-Captain on Dawneagle Jetbike T7 W8; Vertus Praetors T7 W5; Salvo Launcher [TWIN-LINKED] A1 AP-3 D6+1.
+- Nuevo: Quicksilver Execution (Vertus Praetors, una vez por batalla, 2+ → 2 MW, no MONSTER/VEHICLE) con handler en unitabil.js; Castellan's Mark de Shield Host (hasta 2 unidades, detrules.js).
+- Conformes: storm bolter / combi-bolter / Castellan Axe S5 AP-1, FRAME (Rhino, Land Raider), Valerian Deep Strike, Assemblage of Might, Champion of the Imperium (texto), Martial Mastery.
+- Dudas: Vertus Hurricane Bolter aparece S5 en la tabla de armas y S4 en el bloque de perfil; se mantiene S5 (coherente con el resto de bolters S5).
+- Pendiente (sin texto completo): Martial Philosopher (Auric Champions; solo se conoce la tercera frase), Shoulder the Mantle (estratagema; ausente en stratagems_11e.json), Taloned Pincer 8", Champion of the Imperium (rango 9" sin handler comprobado).
