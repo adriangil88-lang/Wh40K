@@ -19554,6 +19554,10 @@ ${rows.join("\n")}`, player);
           const ctl = (game.scenario.objectives || []).some((o) => o.controller === eff.player && U.alive(eff.target).some((m) => require_terrain().inRange ? require_terrain().inRange(m, o, game.scenario) : false));
           eff.ops = eff.ops.filter((o) => !o.needObj || (o.needObj === "control" ? ctl : inr));
         }
+        if (eff.ops.some((o) => o.needSyn)) {
+          const sy = !!(game.synapseRange && game.synapseRange(eff.target));
+          eff.ops = eff.ops.filter((o) => !o.needSyn || sy);
+        }
         if (eff.ops.some((o) => o.notState)) eff.ops = eff.ops.filter((o) => !o.notState || !hasState(game, eff.target, o.notState));
         if (eff.ops.some((o) => o.needKw || o.notKw)) eff.ops = eff.ops.filter((o) => (!o.needKw || kwOk(eff.target, o.needKw)) && (!o.notKw || !kwOk(eff.target, o.notKw)));
         if (eff.ops.some((o) => o.needState)) eff.ops = eff.ops.filter((o) => !o.needState || hasState(game, eff.target, o.needState));
@@ -22201,6 +22205,22 @@ ${rows.join("\n")}`, player);
       add(/^your unit['’]s (?:ranged )?attacks can(?: re-roll)?:\s*(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
       add(/^(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
       add(/^when an enemy model engaged with your unit selects targets, if that enemy model does not select your unit as the target of all of its attacks, that enemy model['’]s attacks have: -1 to hit rolls\. -1 to wound rolls\.?$/i, () => [{ k: "unit.shieldAll" }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack that targets a \[?monster\]? or \[?vehicle\]? unit, re-roll a \[?wound roll\]? of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { kw: ["MONSTER", "VEHICLE"] } }]);
+      add(/^if the target unit is below its \[?starting strength\]?, you can re-roll the \[?wound roll\]? instead\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { kw: ["MONSTER", "VEHICLE"], start: true } }]);
+      add(/^until the end of the phase, ranged weapons equipped by models in your unit have the \[?ignores cover\]? ability, and until the end of the phase each time a model in your unit makes an attack, you can ignore any or all modifiers to that model['’]s ballistic skill characteristic and any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }, { k: "atk.ignoreMods", scope: "all", skill: true, hit: true }]);
+      add(/^until the end of the phase, models in your unit have the \[?feel no pain 6\+\]? ability\.?$/i, () => [{ k: "unit.fnp", x: 6, vs: "all" }]);
+      add(/^if your unit is within \[?synapse range\]? of your army, models in your unit have the feel no pain 5\+ ability instead\.?$/i, () => [{ k: "unit.fnp", x: 5, vs: "all", needSyn: true }]);
+      add(/^until the end of the phase, models in your unit have the \[?feel no pain 5\+\]? ability\.?$/i, () => [{ k: "unit.fnp", x: 5, vs: "all" }]);
+      add(/^if your unit is within range of an objective marker you control, until the end of the phase models in your unit have the feel no pain 4\+ ability instead\.?$/i, () => [{ k: "unit.fnp", x: 4, vs: "all", needObj: "control" }]);
+      add(/^until the end of the phase, your model['’]s deadly demise ability inflicts \[?mortal wounds\]? on a d6 roll of (\d)\+ instead of on a ?6\.?$/i, (m) => [{ k: "unit.ddThreshold", n: +m[1] }]);
+      add(/^your unit['’]s tesla sphere weapons have \+(\d) ap\.?$/i, (m) => [{ k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { wName: "tesla sphere" } }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack['’]s ballistic skill or weapon skill characteristic; the \[?hit roll\]?\. if your unit has the \[?cryptek\]? keyword, you can also ignore any or all modifiers to the \[?wound roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true }, { k: "atk.ignoreMods", scope: "all", wound: true, cond: { fn: (g, att) => !!(att && U.unitKeywords(att).has("CRYPTEK")) } }]);
+      add(/^until the end of the phase, each time a model from your unit makes an attack that targets a unit below \[?starting strength\]?, add 1 to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { start: true } }]);
+      add(/^if the target is \[?below half-strength\]?, add 1 to the \[?wound roll\]? as well\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { half: true } }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack['’]s ballistic skill or weapon skill characteristic; the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true }]);
+      add(/^your unit['’]s \[?melee attacks\]? have \[?lance\]?\.?$/i, () => [{ k: "atk.abil", scope: "melee", abil: "LANCE" }]);
+      add(/^your unit['’]s melee attacks that target a \[?psyker\]? unit have \+1 a\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model, w, tgt) => !!(tgt && U.unitKeywords(tgt).has("PSYKER")) }]);
+      add(/^if your unit has the \[?cryptek\]? keyword, you can also ignore any or all modifiers to the \[?wound roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", wound: true, cond: { fn: (g, att) => !!(att && U.unitKeywords(att).has("CRYPTEK")) } }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, (m) => [{ k: "unit.killHeal", need: +m[1], cap: +m[2], contract: true }]);
       add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
