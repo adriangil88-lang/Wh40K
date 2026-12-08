@@ -1179,3 +1179,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Cabal of Chaos (Empyric Wellspring): tras un Dark Pact (evento darkPactMade): PSYKER no DAEMON en Disparo +1 S a distancia; DAEMON PRINCE (con o sin alas, no KHORNE) en Combate +2 S y +1 AP cuerpo a cuerpo.
 - Spearhead-At-Arms: ARMIGER ganan BATTLELINE (el patrón admite «[KEYWORDS]»). Pendiente su regla de Bondsman (hasta tres ARMIGER).
 - Interrogation Conclave (aura −1 Ld a 6" + battle-shock al destruir) queda pendiente. Suite en verde (~58 pendientes).
+
+## Lote IE — Dark Age Arsenal / Veterans of the Fang (parcial)
+- Dark Age Arsenal: armas a distancia con «plasma» en el nombre de unidades ADEPTUS ASTARTES tienen +1 S (perfil de arma, condición sobre el nombre).
+- Veterans of the Fang: las unidades GREY HUNTER tienen `shootAfterAction` (iniciar una acción no impide disparar). Pendiente: dividir una unidad GREY HUNTERS en dos en Declare Battle Formations.
+- Interrogation Conclave queda pendiente: «−1 Ld» necesita confirmar el sentido del modificador (Ld es un umbral 6+/7+; el motor lo trata con unit.stat Ld) antes de aplicarlo como aura dinámica. Suite en verde (~56 pendientes).

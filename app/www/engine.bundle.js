@@ -42899,6 +42899,24 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Dark Age Arsenal")] = {
+        covers: /weapon profiles with .?plasma.? in their names|plasma weapon profiles have \+1 s/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES")))
+              mkEff(g, p, "Invocations of Ancient Fury", u, [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { fn: (gg, att, mod, tg, w) => !!w && /plasma/i.test(String(w.name || "")) } }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Veterans of the Fang")] = {
+        covers: /starts an action\]?, that \[?action\]? does not prevent/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTER")))
+              mkEff(g, p, "Old Greymanes", u, [{ k: "unit.flag", flag: "shootAfterAction", val: true }], "battle");
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

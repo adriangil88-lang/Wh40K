@@ -1086,6 +1086,12 @@ COMBINE[norm('Cabal of Chaos')] = ({ covers: /dark pact, that unit['’]s (?:ran
   install(game, p) { game.on('darkPactMade', async (g, u) => { if (u.owner !== p || !kwHas(u, 'HERETIC ASTARTES')) return;
     if (g.phase === 'shooting' && kwHas(u, 'PSYKER') && !kwHas(u, 'DAEMON')) { mkEff(g, p, 'Empyric Wellspring', u, [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1 }], 'phase'); await g.notify(`Empyric Wellspring: ${u.name} hizo un Dark Pact; sus ataques a distancia tienen +1 S esta fase.`, p); }
     else if (g.phase === 'fight' && (kwHas(u, 'DAEMON PRINCE') || kwHas(u, 'DAEMON PRINCE WITH WINGS')) && !kwHas(u, 'KHORNE')) { mkEff(g, p, 'Empyric Wellspring', u, [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 2 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 1 }], 'phase'); await g.notify(`Empyric Wellspring: ${u.name} hizo un Dark Pact; sus ataques cuerpo a cuerpo tienen +2 S y +1 AP esta fase.`, p); } }); } });
+COMBINE[norm('Dark Age Arsenal')] = ({ covers: /weapon profiles with .?plasma.? in their names|plasma weapon profiles have \+1 s/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES')))
+    mkEff(g, p, 'Invocations of Ancient Fury', u, [{ k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { fn: (gg, att, mod, tg, w) => !!w && /plasma/i.test(String(w.name || '')) } }], 'battle'); }); } });
+COMBINE[norm('Veterans of the Fang')] = ({ covers: /starts an action\]?, that \[?action\]? does not prevent/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'GREY HUNTER')))
+    mkEff(g, p, 'Old Greymanes', u, [{ k: 'unit.flag', flag: 'shootAfterAction', val: true }], 'battle'); }); } });   // la separación de GREY HUNTERS en dos unidades (Declare Battle Formations) sigue pendiente
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
