@@ -267475,6 +267475,18 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^if it does, your unit cannot \[?declare a charge\]? this turn\.?$/i, () => [{ k: "unit.noChargeTurn", ifMoved: true }]);
+      add(/^after your unit has resolved its attacks this phase, select one enemy unit that was hit by one or more of those attacks\.?$/i, () => [{ k: "tw.watch" }]);
+      add(/^until the end of the phase, each time a \[?kroot\]? model from your army makes an attack that targets that enemy unit, unless the attacking unit is battle-shocked, improve the armour penetration characteristic of that attack by 1\.?$/i, () => [{ k: "tw.apply" }]);
+      add(/^until the end of the phase, worsen the weapon skill and ballistic skill characteristics of that enemy \[?vehicle\]? unit['’]s weapons by 1\.?$/i, () => [{ k: "state", onSel: true, name: "WS/BS \u22121", dur: "phase", ops: [{ k: "atk.mod", scope: "ranged", stat: "bs", n: -1 }, { k: "atk.mod", scope: "melee", stat: "ws", n: -1 }] }]);
+      add(/^until the end of the phase, each time a model in either of your units makes an attack, it can only target that enemy unit \(and only if it is an eligible target for that attack\), and when resolving that attack, improve the armour penetration characteristic by 1\.?$/i, () => [{ k: "duo.select", mode: "any", other: "SAME" }, { k: "duo.lock" }, { k: "duo.mod", ops: [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, onlySel: true }] }]);
+      add(/^you cannot use this stratagem during the fourth or fifth \[?battle rounds?\]?\.?$/i, () => []);
+      add(/^select one enemy unit within 9["”] of and \[?visible\]? to your unit and roll one d6: on a 2\+, until the start of your next shooting phase, halve the move characteristic of models in that enemy unit and halve \[?advance\]? and \[?charge rolls\]? made for it\.?$/i, () => [{ k: "tb.apply" }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack that targets their spotted unit, improve the ballistic skill characteristic of that attack by 1 and, if your unit has the \[?markerlight\]? keyword, that attack has the \[?ignores cover\]? ability\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "bs", n: 1, cond: { fn: (g, att, m, tg) => !!(tg && tg._spotted && tg._spotted.by === att) } }, { k: "atk.abil", scope: "all", abil: "IGNORES COVER", needKw: "MARKERLIGHT", cond: { fn: (g, att, m, tg) => !!(tg && tg._spotted && tg._spotted.by === att) } }]);
+      add(/^your unit can shoot as if it were your shooting phase, but when doing so, models in your unit can only target that enemy unit \(and only if it is an eligible target\) and, each time a model in your unit makes an attack, an unmodified hit roll of 5\+ is required to score a hit\.?$/i, () => [{ k: "fl.shoot", min: 5 }]);
+      add(/^if that attack targets an enemy unit that contains 11 or more models, it has the \[?sustained hits 2\]? ability instead\.?$/i, () => [{ k: "atk.sustainedBig", scope: "all", min: 11, n: 2 }]);
+      add(/^restriction: you cannot target a unit that is within \[?engagement range\]? of one or more enemy units\.?$/i, () => []);
+      add(/^in addition, each time a model in your unit makes an attack, on a \[?critical wound\]?, improve the armour penetration characteristic of that attack by an additional 1\.?$/i, () => [{ k: "atk.apCrit", scope: "all", n: 1 }]);
       add(/^\[restriction\]: you cannot select \[?saint celestine\]? as the target of this stratagem\.?$/i, () => []);
       add(/^you cannot select the same \[?character\]? as the target of this stratagem more than once per battle\.?$/i, () => []);
       add(/^until the end of the turn, your unit is blessed\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }, { k: "unit.flag", flag: "ignoreAllMods" }, { k: "unit.flag", flag: "ignoreNegMods" }]);
@@ -269465,6 +269477,7 @@ ${rows.join("\n")}`, player);
             atk.devastating = true;
             atk.devCap = op.n;
           }
+          if (op.k === "atk.sustainedBig" && target && U.alive(target).length >= op.min) atk.sustained = Math.max(atk.sustained || 0, op.n);
           if (op.k === "atk.apCrit") atk.apBonusOnCrit = (atk.apBonusOnCrit || 0) + (op.n || 1);
           if (op.k === "atk.crit") {
             const cn = op.n === "skill" ? Math.max(2, atk.skill || 6) : op.n;
@@ -270114,6 +270127,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "unit.noChargeTurn") {
+            if (op.ifMoved && !(eff._pos0 && U.alive(u).some((m, k) => eff._pos0[k] && (eff._pos0[k][0] !== m.x || eff._pos0[k][1] !== m.y)))) continue;
             game.tf(u).noCharge = true;
             continue;
           }
@@ -270242,8 +270256,9 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "duo.select") {
             eff.duo = null;
-            const need = op.other === "AM_GSC" ? U.unitKeywords(u).has("ASTRA MILITARUM") ? "GENESTEALER CULTS" : "ASTRA MILITARUM" : "GENESTEALER CULTS";
-            const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has(need) && !game.tf(x).shot && !game.tf(x).fought);
+            const need = op.other === "AM_GSC" ? U.unitKeywords(u).has("ASTRA MILITARUM") ? "GENESTEALER CULTS" : "ASTRA MILITARUM" : op.other === "SAME" ? "T\u2019AU EMPIRE" : "GENESTEALER CULTS";
+            const hasNeed = (x) => op.other === "SAME" ? ["T\u2019AU EMPIRE", "TAU EMPIRE", "T'AU EMPIRE"].some((k) => U.unitKeywords(x).has(k)) : U.unitKeywords(x).has(need);
+            const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && hasNeed(x) && !game.tf(x).shot && !game.tf(x).fought);
             if (!pool.length) {
               await game.notify(`${eff.stratagem}: no hay una segunda unidad ${need} elegible.`, p);
               continue;
@@ -270251,7 +270266,7 @@ ${rows.join("\n")}`, player);
             const c = await game.ask("selectFriendlyUnit", p, { units: pool, reason: eff.stratagem + " (" + need + ")" }, () => pool[0]);
             const other = pool.includes(c) ? c : pool[0];
             const canShoot = (x, e) => U.alive(x).some((m) => (m.weapons || []).some((w) => w.range !== "Melee" && !game.targetError(x, m, w, e, { kind: "shoot" })));
-            const foes = game.enemies(p).filter((e) => e.location === "battlefield" && U.alive(e).length && (op.mode === "vis" ? canShoot(u, e) && canShoot(other, e) : game.phase === "fight" ? game.engagedWith(u).includes(e) && game.engagedWith(other).includes(e) : true));
+            const foes = game.enemies(p).filter((e) => e.location === "battlefield" && U.alive(e).length && (op.mode === "any" ? true : op.mode === "vis" ? canShoot(u, e) && canShoot(other, e) : game.phase === "fight" ? game.engagedWith(u).includes(e) && game.engagedWith(other).includes(e) : true));
             if (!foes.length) {
               await game.notify(`${eff.stratagem}: no hay ninguna unidad enemiga v\xE1lida.`, p);
               continue;
@@ -270445,6 +270460,61 @@ ${rows.join("\n")}`, player);
             (game.endPhaseGains ||= []).push({ revive: mdl, unit: mdl.unit || u, player: p, name: eff.stratagem, wounds: w });
             continue;
           }
+          if (op.k === "tw.watch") {
+            u.flags.twWatch = { eff, phase: game.turn + ":" + game.phase, done: false };
+            if (!game._twHook) {
+              game._twHook = true;
+              const fin = async (g, su) => {
+                const w = su.flags.twWatch;
+                if (!w || w.done || w.phase !== g.turn + ":" + g.phase) return;
+                w.done = true;
+                const hit = [...su.flags.hitUnits || []].filter((t) => t.owner !== su.owner && U.alive(t).length);
+                if (!hit.length) return;
+                const c = hit.length > 1 ? await g.ask("selectEnemyUnit", su.owner, { units: hit, reason: w.eff.stratagem }, () => hit[0]) : hit[0];
+                const en = hit.includes(c) ? c : hit[0];
+                for (const x of g.units.filter((y) => y.owner === su.owner && U.unitKeywords(y).has("KROOT"))) {
+                  const ef = { ctx: w.eff.ctx, stratagem: w.eff.stratagem, player: su.owner, target: x, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, onlySel: true, cond: { fn: (g2, att) => !att.battleShocked } }], duration: "phase", selected: en, undo: [] };
+                  (g.activeEffects ||= []).push(ef);
+                  applyOps(g, ef);
+                }
+                await g.notify(`${w.eff.stratagem}: los ataques de las unidades KROOT contra ${en.name} mejoran su AP en 1 hasta el final de la fase (salvo unidades en battle-shock).`, su.owner);
+              };
+              game.on("afterShooting", fin);
+              game.on("afterFight", fin);
+            }
+            await game.notify(`${eff.stratagem}: cuando ${u.name} resuelva sus ataques elegir\xE1s una unidad enemiga impactada.`, p);
+            continue;
+          }
+          if (op.k === "tw.apply") continue;
+          if (op.k === "tb.apply") {
+            const G2 = require_geom();
+            const foes = game.enemies(p).filter((e) => e.location === "battlefield" && U.alive(e).length && game.unitDist(u, e) <= 9 + 1e-9 && U.alive(u).some((m) => U.alive(e).some((o) => require_terrain().visible(m, o, game.env()))));
+            if (!foes.length) {
+              await game.notify(`${eff.stratagem}: no hay unidad enemiga visible a \u22649".`, p);
+              continue;
+            }
+            const c = await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]);
+            const en = foes.includes(c) ? c : foes[0];
+            const r = game.dice.d6();
+            if (r >= 2) {
+              const child = { target: en, player: p, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem, ops: [{ k: "unit.flag", flag: "moveHalf", val: true }, { k: "unit.flag", flag: "halveRolls", val: true }], duration: "nextShoot", undo: [], text: "Move y Advance/Charge a la mitad" };
+              (game.activeEffects ||= []).push(child);
+              applyOps(game, child);
+            }
+            await game.notify(`${eff.stratagem}: tirada ${r} \u2192 ${r >= 2 ? en.name + " tiene la mitad de Move y de sus tiradas de Advance y Charge hasta el inicio de tu pr\xF3xima fase de disparo" : "sin efecto"}.`, p);
+            continue;
+          }
+          if (op.k === "fl.shoot") {
+            const at = eff.ctx && eff.ctx.attacker;
+            if (!at || !U.alive(at).length) continue;
+            u.flags.hitMinN = op.min;
+            try {
+              await runShootNow(game, { unit: u, player: p, onlyTarget: at, name: eff.stratagem });
+            } finally {
+              delete u.flags.hitMinN;
+            }
+            continue;
+          }
           if (op.k === "opb.extra") {
             const o = eff.ctx && eff.ctx.opb;
             if (o) {
@@ -270484,6 +270554,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "move") {
+            eff._pos0 = U.alive(u).map((m) => [m.x, m.y]);
             if (eff.ops.some((o2) => o2.k === "noEmbarkIfDisembarked") && game.tf(u).disembarked) {
               u.flags.noEmbark = true;
               eff.undo.push(() => {
@@ -300326,6 +300397,7 @@ Change first paragraph to:
           if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some((t) => !(game._stratTgt || /* @__PURE__ */ new Set()).has(def.name + ":" + player + ":" + t.id))) continue;
           if (def.notRound1 && game.round === 1) continue;
           if (def.minRound && game.round < def.minRound) continue;
+          if (def.maxRound && game.round > def.maxRound) continue;
           {
             const dm = ctx && ctx.destroyedKw && /destroys an? \[?([A-Z][A-Z' ]*(?: or [A-Z][A-Z' ]*)*)\]?(?:\s*\])? unit/.exec(String(def.whenText || "").replace(/\]|\[/g, ""));
             if (dm) {
@@ -300836,7 +300908,10 @@ Change first paragraph to:
         let b = m.unit && m.unit.flags && m.unit.flags.moveBonus || 0;
         if (b < 0 && m.unit.flags.ignoreNegMods) b = 0;
         if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet;
-        return require_unit().cstat(m, "M") + b;
+        {
+          const v = require_unit().cstat(m, "M") + b;
+          return m.unit && m.unit.flags && m.unit.flags.moveHalf ? Math.ceil(v / 2) : v;
+        }
       };
       P.phase_movement = async function(p) {
         await this.trigger("startOfMovement", p);
@@ -301831,6 +301906,7 @@ Change first paragraph to:
             atk.noRerollHit = true;
             atk.snapNoCrit = true;
           }
+          if (u.flags.hitMinN) atk.minHit = Math.max(atk.minHit || 0, u.flags.hitMinN);
           if (u.flags.hitOnly6) atk.minHit = 6;
           if (abil.PSYCHIC) {
             const ign = await this.ask("psychicIgnore", u.owner, { weapon: w }, () => true);
@@ -301888,6 +301964,7 @@ Change first paragraph to:
           if (!opts.includes(u)) continue;
           this.pf(u).shotSel = true;
           await this.offerStratagemWindow("shooting.select", p, { unit: u });
+          await this.offerStratagemWindow("shooting.enemySelect", 1 - p, { attacker: u, active: p });
           await this.trigger("unitSelectedToShoot", u, p);
           const types = this.shootingTypes(u);
           const type = types.length ? await this.ask("selectShootingType", p, { unit: u, types }, () => types[0]) : null;
@@ -302001,6 +302078,7 @@ Change first paragraph to:
         return res;
       };
       P.snapShoot = async function(u, p, opts) {
+        u.flags.overwatchedTurn = this.turn;
         if (u.flags.noSnap) {
           await this.notify(`${u.name} no puede hacer Snap shooting (efecto ps\xEDquico).`, p);
           return true;
@@ -302261,6 +302339,8 @@ Change first paragraph to:
         const ts = await this.ask("selectChargeTargets", p, { unit: u, options: poss, max }, () => [poss[0]]);
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
+        await this.offerStratagemWindow("charge.targetsSelected", 1 - p, { attacker: u, targets, active: p });
+        max = calcMax(roll);
         if (!rerolled && targets.some((t) => t.flags && t.flags.chargeRR && t.flags.chargeRR.owner === p && t.flags.chargeRR.turn === this.turn && U.unitKeywords(u).has(t.flags.chargeRR.kw))) {
           const yes = await this.ask("rerollCharge", p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7);
           if (yes) {
@@ -302549,6 +302629,7 @@ Change first paragraph to:
         for (const m of U.alive(u)) m.fought = this.phaseKey();
         await this.trigger("unitSelectedToFight", u, p);
         await this.offerStratagemWindow("fight.afterSelect", p, { unit: u });
+        await this.offerStratagemWindow("fight.enemySelect", 1 - p, { attacker: u, active: p });
         if (type === "overrun") {
           f.pile = false;
           await this.pileIn(u, p, true);
@@ -306903,6 +306984,9 @@ Change first paragraph to:
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
         if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
+        if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ["shooting.enemySelect", "fight.enemySelect"];
+        if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ["charge.targetsSelected"];
+        if (/^\s*\[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit has selected its targets/i.test(t)) {
           const ws = [];
           if (/shooting phase/i.test(t)) ws.push("shooting.targetsSelected");
@@ -306973,6 +307057,7 @@ Change first paragraph to:
           faction: c.faction,
           type: c.type,
           source: "catalog",
+          maxRound: /cannot use this stratagem during the fourth or fifth \[?battle rounds?\]?/i.test(c.restrictions || "") ? 3 : null,
           cooldownNextCmd: /until the end of your next \[?command phase\]?, you cannot use this stratagem again/i.test(c.restrictions || ""),
           oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ""),
           mutex: ((/a unit cannot be targeted by this stratagem and the ([a-z' ]+?) stratagem in the same phase/i.exec(String(c.effect || "") + " " + String(c.restrictions || "")) || [])[1] || "").toUpperCase() || null,
@@ -307018,6 +307103,26 @@ Change first paragraph to:
                 if (!ks.has("ADEPTA SORORITAS") || !ks.has("CHARACTER") || /saint celestine/i.test(String(m.name || m.unit && m.unit.name || "")) || m.flags && m.flags.divineInt || !(game.players[player].miracle || []).length) return [];
                 return [ctx.unit];
               }
+              if (NM === "EMP GRENADES") {
+                const at = ctx.attacker;
+                if (!at || at.owner === player || !U.unitKeywords(at).has("VEHICLE")) return [];
+                return pool.filter((x) => U.unitKeywords(x).has("KROOT GRENADES") && game.unitDist(x, at) <= 8 + 1e-9);
+              }
+              if (NM === "PHOTON GRENADES") {
+                if (!ctx.targets || !ctx.attacker) return [];
+                return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("GRENADES") && !game.engaged(x));
+              }
+              if (NM === "FOCUSED FIRE") {
+                const g2 = pool.filter((x) => ["T\u2019AU EMPIRE", "TAU EMPIRE"].some((k) => U.unitKeywords(x).has(k)) && !game.tf(x).shot);
+                return g2.length >= 2 && game.enemies(player).some((e) => e.location === "battlefield" && U.alive(e).length) ? g2 : [];
+              }
+              if (NM === "FIRING LINE") {
+                const at = ctx.attacker;
+                if (!at || game.phase !== "fight") return [];
+                return pool.filter((x) => (U.unitKeywords(x).has("FIRE WARRIOR") || U.unitKeywords(x).has("PATHFINDER TEAM")) && !game.engaged(x) && !(x.flags && x.flags.overwatchedTurn === game.turn) && game.unitDist(x, at) <= 9 + 1e-9);
+              }
+              if (NM === "THE TORCHSTAR GAMBIT") return pool.filter((x) => U.unitKeywords(x).has("BATTLESUIT") && U.unitKeywords(x).has("FLY") && game.tf(x).shot);
+              if (NM === "COORDINATE TO ENGAGE") return pool.filter((x) => game.units.some((e) => e._spotted && e._spotted.by === x));
               if (NM === "SAINTLY PAROXYSM") {
                 if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || game.phase !== "fight" || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
                 return [ctx.unit];

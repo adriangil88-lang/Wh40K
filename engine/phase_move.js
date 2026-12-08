@@ -4,7 +4,7 @@ const { Game } = require('./game');
 const P = Game.prototype;
 P.unitDist = function (a, b) { let d = Infinity; for (const m of U.alive(a)) for (const o of U.alive(b)) if (m.onBattlefield && o.onBattlefield) d = Math.min(d, G.hdist(m, o)); return d; };
 const mvOf = m => { if (m.unit && m.unit.flags && m.unit.flags.ignoreMoveMods && m.M0 != null) return m.M0;   // «ignore modifiers to M»: característica de la hoja de datos, sin bonos, penalizaciones ni valores fijados
-  let b = (m.unit && m.unit.flags && m.unit.flags.moveBonus) || 0; if (b < 0 && m.unit.flags.ignoreNegMods) b = 0; if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet; return require('./unit').cstat(m, 'M') + b; };   // Siege Crawler: se pueden ignorar modificadores (ignorar los negativos nunca perjudica)
+  let b = (m.unit && m.unit.flags && m.unit.flags.moveBonus) || 0; if (b < 0 && m.unit.flags.ignoreNegMods) b = 0; if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet; { const v = require('./unit').cstat(m, 'M') + b; return m.unit && m.unit.flags && m.unit.flags.moveHalf ? Math.ceil(v / 2) : v; } };   // Tanglebomb Bolas: mitad del Move (redondeo hacia arriba)   // Siege Crawler: se pueden ignorar modificadores (ignorar los negativos nunca perjudica)
 const isFly = (u, m) => m.keywords.includes('FLY') || false;
 // ---- 09 Fase de movimiento -----
 P.phase_movement = async function (p) {

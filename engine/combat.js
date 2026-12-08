@@ -150,6 +150,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
     if (o.kind === 'snap') { let cf = 0; const cfa = ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).find(a => /hits are scored on unmodified hit rolls of 5\+, or on unmodified hit rolls of 4\+ instead if this unit is within 6" of one or more friendly platoon units/i.test(String(a.text || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ')));
       if (cfa) cf = this.units.some(f => f !== u && f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && (f.keywords || []).includes('PLATOON') && this.unitDist(u, f) <= 6) ? 4 : 5;
       atk.minHit = Math.min(u.flags.snapMinHit || 6, cf || 6); atk.noRerollHit = true; atk.snapNoCrit = true; }   // 15.09: esos impactos no son críticos
+    if (u.flags.hitMinN) atk.minHit = Math.max(atk.minHit || 0, u.flags.hitMinN);   // Firing Line: hace falta una tirada de impacto sin modificar de 5+
     if (u.flags.hitOnly6) atk.minHit = 6;   // Counterstrategist (Yarrick): solo impacta una tirada de impacto sin modificar de 6
     if (abil.PSYCHIC) { const ign = await this.ask('psychicIgnore', u.owner, { weapon: w }, () => true); if (ign) { hitMod = Math.max(0, hitMod); if (skill > skNum(w.skill)) skill = skNum(w.skill); } }
   } else if (abil.LANCE && this.tf(u).charged && !this.tf(u).noChargeBonus) atk.woundMod = 1;                                          // 24.21
@@ -183,6 +184,7 @@ P.phase_shooting = async function (p) {
     if (!opts.includes(u)) continue;
     this.pf(u).shotSel = true;
     await this.offerStratagemWindow('shooting.select', p, { unit: u });
+    await this.offerStratagemWindow('shooting.enemySelect', 1 - p, { attacker: u, active: p });   // Emp Grenades
     await this.trigger('unitSelectedToShoot', u, p);
     const types = this.shootingTypes(u);
     const type = types.length ? await this.ask('selectShootingType', p, { unit: u, types }, () => types[0]) : null;
@@ -259,6 +261,7 @@ P.shoot = async function (u, kind, opts = {}) {
 };
 // 15.09 Snap shooting (Fire Overwatch)
 P.snapShoot = async function (u, p, opts) {
+  u.flags.overwatchedTurn = this.turn;   // Firing Line: «has not fired Overwatch this turn»
   if (u.flags.noSnap) { await this.notify(`${u.name} no puede hacer Snap shooting (efecto psíquico).`, p); return true; }
   const eligible = this.enemies(p).filter(t => this.unitDist(u, t) <= 24 && t.flags.noOverwatchTurn !== this.turn && !t.flags.noSnapTarget && !this.targetBanned(u, t, 'snap')); const entries = []; const startCount = new Map();
   if (opts && opts.onlyTarget) { const k = eligible.indexOf(opts.onlyTarget); if (k < 0) { await this.notify(`${u.name}: ${opts.onlyTarget.name} no es un objetivo válido para snap shooting.`, p); return true; } eligible.splice(0, eligible.length, opts.onlyTarget); }
