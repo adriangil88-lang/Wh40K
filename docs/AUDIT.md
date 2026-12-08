@@ -1162,3 +1162,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Encarmine Speartip: la doctrina táctica está siempre activa para SANGUINARY GUARD además de las demás.
 - Shadowmark Talon: PHOBOS/SCOUT SQUAD con −3" de alcance de detección; Unparalleled Tactician: Into Darkness −1 PC una vez por ronda y ejército (stratRule).
 - Pendiente (~69): Subversion Assets / Chorus of Condemnation, Gauntlet Task Force, Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance… Suite en verde.
+
+## Lote IB — Subversion Assets / Chorus of Condemnation / Gauntlet Task Force
+- Transhuman Perception (PHOBOS / SCOUT SQUAD) y Condemnatory Psalms (ADEPTA SORORITAS INFANTRY FLY): al seleccionar la unidad para disparar, el jugador elige un enemigo visible a 12" (detected / condemned) que tiene +3" de detection range durante la fase; un enemigo ya marcado no se vuelve a marcar.
+- Gauntlet Task Force: tras disparar un TRANSPORT ADEPTUS ASTARTES, se elige un enemigo alcanzado (assailed hasta el final del turno); los ADEPTUS ASTARTES que desembarcaron este turno tienen Sustained Hits 1 contra él.
+- Fulguris Task Force (SPEEDER + ingress en el primer Movimiento) queda pendiente. Pendiente (~66): Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance, Fulguris… Suite en verde.

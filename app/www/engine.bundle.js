@@ -42821,6 +42821,43 @@ Change first paragraph to:
           });
         }
       };
+      var detectMark = (name, bearerOk, label, status) => ({
+        covers: new RegExp("this unit can select one \\[?visible\\]? enemy unit within 12|(?:while a unit|enemy unit) is " + status + "|have the following ability|^" + label + ":?", "i"),
+        install(game, p) {
+          const marked = /* @__PURE__ */ new Set();
+          game.on("unitSelectedToShoot", async (g, u, who) => {
+            if (who !== p || u.owner !== p || !bearerOk(u) || !U.alive(u).length) return;
+            const G0 = require_geom(), T = require_terrain(), env = g.env();
+            const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && U.alive(f).length && !marked.has(f.id + ":" + g.turn) && U.alive(u).some((sm) => U.alive(f).some((t) => G0.hdist(sm, t) <= 12 + 1e-9 && T.unitVisible(sm, f, env))));
+            if (!foes.length) return;
+            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: label + ": " + status + ' (+3" de alcance de detecci\xF3n)' }, () => foes[0]);
+            if (!foes.includes(c)) return;
+            marked.add(c.id + ":" + g.turn);
+            mkEff(g, p, name, c, [{ k: "unit.detection", n: 3 }], "phase");
+            await g.notify(`${label}: ${c.name} queda ${status} (+3" de alcance de detecci\xF3n) durante esta fase.`, p);
+          });
+        }
+      });
+      COMBINE[norm("Subversion Assets")] = detectMark("Transhuman Perception", (u) => kwHas(u, "PHOBOS") || kwHas(u, "SCOUT SQUAD"), "Transhuman Perception", "detected");
+      COMBINE[norm("Chorus of Condemnation")] = detectMark("Condemnatory Psalms", (u) => kwHas(u, "ADEPTA SORORITAS") && kwHas(u, "INFANTRY") && kwHas(u, "FLY"), "Condemnatory Psalms", "condemned");
+      COMBINE[norm("Gauntlet Task Force")] = {
+        covers: /transport\]? unit has shot|assailed/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES")))
+              mkEff(g, p, "Combined Deployment", u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (gg, att, mod, tg) => !!(tg && tg.flags && tg.flags.assailedTurn === gg.turn && gg.tf(att).disembarked) } }], "battle");
+          });
+          game.on("afterShooting", async (g, su) => {
+            if (su.owner !== p || !kwHas(su, "ADEPTUS ASTARTES") || !kwHas(su, "TRANSPORT")) return;
+            const hit = [...su.flags && su.flags.hitUnits || []].filter((f) => f.owner !== p && U.alive(f).length && f.location === "battlefield");
+            if (!hit.length) return;
+            const c = await g.ask("selectEnemyUnit", p, { units: hit, reason: "Combined Deployment: asaltada hasta el final del turno" }, () => hit[0]);
+            if (!hit.includes(c)) return;
+            c.flags.assailedTurn = g.turn;
+            await g.notify(`Combined Deployment: ${c.name} queda asaltada hasta el final del turno; los ADEPTUS ASTARTES que desembarcaron este turno tienen Sustained Hits 1 contra ella.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
