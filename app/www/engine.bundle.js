@@ -885,6 +885,22 @@ ${rows.join("\n")}`, player);
         }
         for (const t of toSave) if (t.a.mwWound) for (let i = 0; i < t.a.mwWound; i++) mortalQueue.push({ ...t.a, D: 1, devastating: false });
         const normal = [];
+        {
+          const ds = ctx.game && (ctx.game.saveShields || []).filter((s) => !s.ended && s.target === target && U.alive(s.drukhari).length);
+          if (ds && ds.length) {
+            const G2 = require_geom();
+            for (let i = saves.length - 1; i >= 0; i--) {
+              const aa = saves[i].a;
+              if (!aa.attModel) continue;
+              const sh = ds.find((s) => U.alive(s.drukhari).length && U.alive(s.drukhari).some((o) => G2.within(aa.attModel, o, 2, 5)));
+              if (!sh) continue;
+              saves.splice(i, 1);
+              const nMW = typeof aa.D === "number" ? aa.D : dice.expr(aa.D);
+              if (ctx.notify) await ctx.notify(`${sh.name}: no hay tirada de salvaci\xF3n; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Da\xF1o del ataque).`, sh.owner);
+              await mortalWoundsA(ctx, sh.drukhari, nMW);
+            }
+          }
+        }
         if (saves.length && !saves.every((s) => s.a.noSave)) {
           const groups = makeGroups(target);
           let order = await ctx.ask("allocationOrder", target.owner, { groups, attacks: saves.map((s) => s.a) }, () => defaultOrder(groups));
@@ -267549,6 +267565,20 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^if your unit is currently losing the wager, it can make a normal move of up to (\d+)["”] instead\.?$/i, (m) => [{ k: "move.altIf", flag: "losingWager", dist: m[1] }]);
+      add(/^restriction: you cannot use this stratagem if you have 0 pain tokens, and you cannot target the same \[?haemonculus\]? model with this stratagem more than once per battle\.?$/i, () => []);
+      add(/^until the end of the battle, that enemy unit is poisoned\.?$/i, () => [{ k: "poison.mark" }]);
+      add(/^at the start of each \[?command phase\]?, roll one d6 for each poisoned unit on the battlefield: on a 4\+, that unit suffers d3 \[?mortal wounds\]?\.?$/i, () => []);
+      add(/^select one \[?new contract\]? \(this can be one you have already completed\), then select one unit from your opponent['’]s army that is on the battlefield and matches the ['‘’]contract['’] description in that contract\.?$/i, () => [{ k: "ewn.select" }]);
+      add(/^until that contract is completed, that unit is your contract unit and the \[?murderous agenda\]? detachment rule applies as normal\.?$/i, () => []);
+      add(/^until the end of the phase, each time your unit makes a \[?normal\]?, \[?advance\]? or \[?charge move\]?, you can ignore any or all modifiers to its move characteristic and to advance and charge rolls made for it and, until the end of the turn, each time a model in your unit makes such a move, it can move horizontally through models \(when doing so, such a model can move within \[?engagement range\]? of such models but cannot end a normal or advance move within engagement range of them\)\.?$/i, () => [{ k: "unit.flag", flag: "ignoreNegMods" }, { k: "pa.mtm" }]);
+      add(/^instead, until the end of the phase, add 6["”] to the move characteristic of models in that unit \(this is not cumulative with the \[?reavers\]?['’] matchless swiftness ability\)\.?$/i, () => [{ k: "unit.advMoveBonus", n: 6, skipAbil: "Matchless Swiftness" }]);
+      add(/^your unit can make a \[?normal\]? or \[?fall back move\]?, but unless it is a \[?wyches\]? unit, it must end that move wholly within 3["”] horizontally and 5["”] vertically of a friendly \[?drukhari transport\]? and must \[?embark\]? within that \[?transport\]? at the end of that move \(otherwise, it cannot make that move\)\.?$/i, () => [{ k: "wr.move" }]);
+      add(/^until the end of the phase, each time you would allocate an attack to a model in your \[?kabal\]? or \[?blades for hire\]? unit, if your \[?drukhari\]? unit is within \[?engagement range\]? of the attacking model, no \[?saving throw\]? is made for that attack; instead, your \[?drukhari\]? unit suffers a number of \[?mortal wounds\]? equal to the damage characteristic of that attack\.?$/i, () => [{ k: "dc.arm" }]);
+      add(/^after your \[?transport\]? has fought, select one enemy unit that was the target of one or more of those attacks and roll one d6 for each model \[?embarked\]? within your \[?transport\]?, adding 1 to the result if that embarked model is a \[?wracks\]? model: for each 5\+, that enemy unit suffers 1 \[?mortal wound\]? \(to a maximum of 6 mortal wounds\)\.?$/i, () => [{ k: "vb.arm" }]);
+      add(/^if your contract unit is destroyed as a result of those attacks, every unit in your opponent['’]s army must take a \[?battle-shock test\]?\.?$/i, () => [{ k: "ta.arm" }]);
+      add(/^you cannot gain more than 3 \[?pain tokens\]? as a result of failed \[?battle-shock tests\]? caused by this stratagem\.?$/i, () => []);
+      add(/^select \[?lethal hits\]? or \[?sustained hits 1\]?\.?$/i, () => [{ k: "selectAbil", options: ["LETHAL HITS", "SUSTAINED HITS 1"] }]);
       add(/^until the end of the phase, each time a ranged attack made by a model in your unit is allocated to an? \[?monster\]? or \[?vehicle\]? model, you can re-roll the \[?damage roll\]?\.?$/i, () => [{ k: "atk.rr", scope: "ranged", what: "damage", v: "all", modelKw: ["MONSTER", "VEHICLE"] }]);
       add(/^until the end of the phase, each time an? \[?cult mechanicus\]? model in your unit is \[?destroyed\]?, if that model has not fought this phase, roll one d6: on a 4\+, do not remove it from play\.?$/i, () => [{ k: "unit.lingerOnDeath", need: 4, modelKw: "CULT MECHANICUS" }]);
       add(/^until the end of the phase, each time a model in one of those units makes a ranged attack, if the target of that attack is within your opponent['’]s deployment zone, you can re-roll the \[?hit roll\]?\.?$/i, () => [{ k: "ps.second" }, { k: "atk.rr", scope: "ranged", what: "hit", v: "all", cond: { zoneT: true } }]);
@@ -268838,6 +268868,14 @@ ${rows.join("\n")}`, player);
         }
         if (ops.some((o) => o.k === "mover.mustDesperate")) {
           for (let i = 0; i < ops.length; i++) if (ops[i].k === "unit.forceDesperate" && ops[i].hazMinus) ops[i] = { k: "mover.hazMinus" };
+        }
+        {
+          const ai = ops.findIndex((o) => o.k === "move.altIf");
+          if (ai > 0) {
+            const mi = ops.slice(0, ai).map((o) => o.k).lastIndexOf("move");
+            if (mi >= 0) ops[mi] = { ...ops[mi], altIf: { flag: ops[ai].flag, dist: ops[ai].dist } };
+            ops.splice(ai, 1);
+          }
         }
         {
           const ti = ops.findIndex((o) => o.k === "selectAbil.triple");
@@ -271023,6 +271061,176 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "move.altIf") continue;
+          if (op.k === "poison.mark") {
+            if (!sel) continue;
+            sel.flags.poisoned = true;
+            eff.undo.length;
+            await game.notify(`${eff.stratagem}: ${sel.name} queda envenenada hasta el final de la batalla.`, p);
+            if (!game._poisonHook) {
+              game._poisonHook = true;
+              game.on("startOfCommand", async (g) => {
+                for (const v of g.units.filter((x) => x.flags.poisoned && x.location === "battlefield" && U.alive(x).length)) {
+                  const r = g.dice.d6();
+                  await g.notify(`Veneno: ${v.name} tirada ${r}${r >= 4 ? " \u2192 D3 heridas mortales" : " \u2192 sin efecto"}.`, v.owner);
+                  if (r >= 4) {
+                    await require_attack().mortalWoundsA(g.ctx(), v, g.dice.d3());
+                    await g.flushDestroyed();
+                  }
+                }
+              });
+            }
+            continue;
+          }
+          if (op.k === "ewn.select") {
+            const st = game.players[p].contract;
+            if (!st || !st.adopt) {
+              await game.notify(`${eff.stratagem}: no hay Murderous Agenda en juego.`, p);
+              continue;
+            }
+            const c = await game.ask("selectContract", p, { options: st.names }, () => st.names[0]);
+            const name = st.names.includes(c) ? c : st.names[0];
+            const ok = await st.adopt(name);
+            if (!ok) await game.notify(`${eff.stratagem}: no hay unidad enemiga en el campo que cumpla el Contrato \xAB${name}\xBB.`, p);
+            continue;
+          }
+          if (op.k === "pa.mtm") {
+            const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "unit.mtm", types: ["normal", "advance", "charge"], models: true, enemyOnly: false, excl: [], terrain: null }], duration: "turn", undo: [] };
+            (game.activeEffects ||= []).push(ef);
+            applyOps(game, ef);
+            continue;
+          }
+          if (op.k === "unit.advMoveBonus") {
+            const rec = { n: op.n, skip: op.skipAbil, applied: false };
+            u.flags.advMoveBonus = rec;
+            eff.undo.push(() => {
+              if (rec.applied) u.flags.moveBonus = (u.flags.moveBonus || 0) - rec.n;
+              delete u.flags.advMoveBonus;
+            });
+            if (!game._advMoveHook) {
+              game._advMoveHook = true;
+              game.on("unitAdvancing", async (g, au) => {
+                const r2 = au.flags.advMoveBonus;
+                if (!r2 || r2.applied) return;
+                if (r2.skip && (au.components ? au.components.map((c) => c.unit.sheet) : [au.sheet]).some((s2) => (s2 && s2.rules && s2.rules.abilities || []).some((a2) => a2.name === r2.skip))) return;
+                r2.applied = true;
+                au.flags.moveBonus = (au.flags.moveBonus || 0) + r2.n;
+                await g.notify(`${au.name}: sin tirada de Advance; +${r2.n}" a su Move hasta el final de la fase.`, au.owner);
+              });
+            }
+            continue;
+          }
+          if (op.k === "wr.move") {
+            const G = require_geom();
+            const wyches = U.unitKeywords(u).has("WYCHES");
+            const eng = game.engaged(u);
+            const c = await game.ask("chooseAbilityOption", p, { ability: eff.stratagem, options: ["Normal move", "Fall Back move"] }, () => eng ? 1 : 0);
+            const fb = c === 1 || c === "Fall Back move";
+            const ign = eff.ops.some((o2) => o2.k === "embark.afterDisembark");
+            const tr = () => game.units.filter((t) => t.owner === p && t.location === "battlefield" && t !== u && U.alive(t).length && t.capacity && U.unitKeywords(t).has("DRUKHARI") && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(u, t, { dist: 3, ignoreSetUp: ign }));
+            if (!wyches && !game.units.some((t) => t.owner === p && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("DRUKHARI") && U.unitKeywords(t).has("TRANSPORT"))) {
+              await game.notify(`${u.name}: no hay DRUKHARI TRANSPORT amigo; no puede hacer ese movimiento.`, p);
+              continue;
+            }
+            const spec = fb ? { maxFor: (m) => m.prof.M, fly: () => false, passEnemy: () => false, passMVEnemies: true } : { maxFor: (m) => m.prof.M, passMVEnemies: true };
+            spec.after = () => wyches ? fb && game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null : tr().length ? null : 'Debe terminar el movimiento completamente a \u22643" horizontal y \u22645" vertical de un DRUKHARI TRANSPORT amigo en el que pueda embarcar';
+            const ok = await game.runMove(u, p, fb ? "fallback" : "normal", spec, fb ? { mode: "normal", skies: false } : void 0);
+            if (ok && !wyches) {
+              const ts = tr();
+              if (ts.length) {
+                const c2 = ts.length === 1 ? ts[0] : await game.ask("selectTransport", p, { unit: u, options: ts, reason: eff.stratagem }, () => ts[0]);
+                const t = ts.includes(c2) ? c2 : ts[0];
+                await game.embark(u, t);
+                await game.notify(`${u.name} embarca en ${t.name}.`, p);
+              }
+            }
+            continue;
+          }
+          if (op.k === "dc.arm") {
+            const pool = game.units.filter((x) => x.owner === p && x !== u && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("DRUKHARI") && !U.unitKeywords(x).has("VEHICLE"));
+            const at = eff.ctx && eff.ctx.attacker;
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: no hay otra unidad DRUKHARI (no VEHICLE) en el campo.`, p);
+              continue;
+            }
+            const near = at ? pool.filter((x) => game.unitDist(x, at) <= 2 + 1e-9) : [];
+            const opts = near.length ? near : pool;
+            const c = opts.length === 1 ? opts[0] : await game.ask("selectFriendlyUnit", p, { units: opts, reason: eff.stratagem }, () => opts[0]);
+            const dk = opts.includes(c) ? c : opts[0];
+            const sh = { name: eff.stratagem, owner: p, target: u, drukhari: dk, ended: false };
+            (game.saveShields ||= []).push(sh);
+            eff.undo.push(() => {
+              sh.ended = true;
+              game.saveShields = (game.saveShields || []).filter((z) => z !== sh);
+            });
+            await game.notify(`${eff.stratagem}: los ataques contra ${u.name} desde modelos a \u2264 Engagement Range de ${dk.name} no tendr\xE1n salvaci\xF3n; ${dk.name} sufrir\xE1 heridas mortales.`, p);
+            continue;
+          }
+          if (op.k === "vb.arm") {
+            const rec = { targets: (eff.ctx && eff.ctx.enemyTargets || []).slice() };
+            u.flags.viciousBlades = rec;
+            eff.undo.push(() => {
+              if (u.flags.viciousBlades === rec) delete u.flags.viciousBlades;
+            });
+            if (!game._vbHook) {
+              game._vbHook = true;
+              game.on("afterFight", async (g, tu) => {
+                const r2 = tu.flags.viciousBlades;
+                if (!r2) return;
+                delete tu.flags.viciousBlades;
+                const foes = r2.targets.filter((x) => U.alive(x).length);
+                if (!foes.length) return;
+                const c2 = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", tu.owner, { units: foes, reason: "Vicious Blades" }, () => foes[0]);
+                const v = foes.includes(c2) ? c2 : foes[0];
+                const ms = (tu.embarked || []).flatMap((eu) => U.alive(eu));
+                if (!ms.length) {
+                  await g.notify(`Vicious Blades: no hay modelos embarcados en ${tu.name}.`, tu.owner);
+                  return;
+                }
+                const rolls = g.dice.rollN(ms.length);
+                let k = 0;
+                ms.forEach((m, i) => {
+                  const wr = (m.keywords || []).includes("WRACKS") || U.unitKeywords(m.unit || {}).has("WRACKS");
+                  if (rolls[i] + (wr ? 1 : 0) >= 5) k++;
+                });
+                k = Math.min(k, 6);
+                await g.notify(`Vicious Blades: ${ms.length} D6 (${rolls.join(",")}) \u2192 ${v.name} sufre ${k} herida(s) mortal(es).`, tu.owner);
+                if (k) {
+                  await require_attack().mortalWoundsA(g.ctx(), v, k);
+                  await g.flushDestroyed();
+                }
+              });
+            }
+            continue;
+          }
+          if (op.k === "ta.arm") {
+            const rec = { player: p };
+            u.flags.takenAlive = rec;
+            eff.undo.push(() => {
+              if (u.flags.takenAlive === rec) delete u.flags.takenAlive;
+            });
+            if (!game._taHook) {
+              game._taHook = true;
+              game.on("afterFight", async (g, f) => {
+                const r2 = f.flags.takenAlive;
+                if (!r2) return;
+                delete f.flags.takenAlive;
+                const st = g.players[f.owner].contract;
+                const cu = st && st.unit;
+                if (!cu || U.alive(cu).length) return;
+                const key = g.turn + ":" + g.phase;
+                if (!cu.models.some((m) => m.destroyed && m.killedAt === key && m.killedByAtk && m.killedByAtk.attackerUnit === f)) return;
+                await g.notify(`Taken Alive: tu unidad Contract ha sido destruida; todas las unidades del ej\xE9rcito rival hacen test de battle-shock (m\xE1x. 3 Pain tokens por ello).`, f.owner);
+                g._painCap = { n: 3 };
+                try {
+                  for (const v of g.units.filter((x) => x.owner !== f.owner && x.location !== "gone" && U.alive(x).length)) await bsTest(g, v, "Taken Alive");
+                } finally {
+                  g._painCap = null;
+                }
+              });
+            }
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -271226,6 +271434,7 @@ ${rows.join("\n")}`, player);
               });
             }
             let ds = op.dist;
+            if (op.altIf && u.flags[op.altIf.flag]) ds = op.altIf.dist;
             {
               const up = eff.ops.find((o) => o.k === "move.upgradeIfSpent");
               if (up && eff.spent > 0) ds = up.dist;
@@ -273988,7 +274197,13 @@ ${rows.join("\n")}`, player);
               if (dead.owner !== p) await gain("unidad enemiga destruida");
             });
             game.on("battleShockFailed", async (g, u) => {
-              if (u.owner !== p) await gain("unidad enemiga falla un test de Battle-shock");
+              if (u.owner !== p) {
+                if (game._painCap) {
+                  if (game._painCap.n <= 0) return;
+                  game._painCap.n--;
+                }
+                await gain("unidad enemiga falla un test de Battle-shock");
+              }
             });
             const hasAb = (u, n) => (u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules && s.rules.abilities || []).some((a) => a.name.toLowerCase() === n));
             game.on("unitDestroyed", async (g, dead) => {
@@ -274026,15 +274241,14 @@ ${rows.join("\n")}`, player);
               st.effs = [];
               if (st.unit) delete st.unit._contract;
             };
-            game.on("startOfRound", async () => {
-              if (game.round !== 1 || st.name) return;
-              const name = await game.ask("selectContract", p, { options: Object.keys(CONTRACTS) }, () => "Trophy Hunters");
+            const adopt = async (name) => {
               const C = CONTRACTS[name];
-              if (!C) return;
-              const opts = game.units.filter((u) => u.owner !== p && U.alive(u).length && C.ok(u));
-              if (!opts.length) return;
+              if (!C) return false;
+              const opts = game.units.filter((u) => u.owner !== p && u.location === "battlefield" && U.alive(u).length && C.ok(u));
+              if (!opts.length) return false;
               const unit = await game.ask("selectContractUnit", p, { contract: name, options: opts }, () => opts[0]);
-              if (!unit) return;
+              if (!unit) return false;
+              clear();
               st.name = name;
               st.unit = unit;
               unit._contract = true;
@@ -274045,6 +274259,14 @@ ${rows.join("\n")}`, player);
                 st.effs.push(eff);
               }
               await game.notify(`Murderous Agenda: Contrato \xAB${name}\xBB, unidad Contract: ${unit.name}.`, p);
+              return true;
+            };
+            st.adopt = adopt;
+            st.names = Object.keys(CONTRACTS);
+            game.on("startOfRound", async () => {
+              if (game.round !== 1 || st.name) return;
+              const name = await game.ask("selectContract", p, { options: Object.keys(CONTRACTS) }, () => "Trophy Hunters");
+              await adopt(name);
             });
             game.on("startOfCommand", async (g, who) => {
               if (who !== p || !st.unit) return;
@@ -274057,6 +274279,7 @@ ${rows.join("\n")}`, player);
               st.unit = null;
               st.name = "done";
               await game.notify(`Murderous Agenda: Contrato completado (${n}); ganas 3 Pain tokens (reserva: ${pl2.res.PAIN}).`, p);
+              await game.offerStratagemWindow("command.contractCompleted", p, { active: p });
             });
           }
           if (allHave(game, p, "ADEPTA SORORITAS")) {
@@ -303500,6 +303723,7 @@ Change first paragraph to:
         }
         await this.flushDestroyed();
         if (!opts.only) await this.trigger("afterFight", u);
+        if (!opts.only) await this.offerStratagemWindow("fight.ownAfterFought", p, { unit: u, active: this.active });
       };
       P.consolidate = async function(u, p) {
         if (this.offerStratagemWindow) await this.offerStratagemWindow("fight.consolidateSelected", p, { unit: u, active: p });
@@ -307718,6 +307942,10 @@ Change first paragraph to:
         if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
         if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
         if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ["command.battleshockStep"];
+        if (/^\s*\[?fight phase\]?, just after an? [^,]*? (?:unit )?from your army has selected its targets/i.test(t)) return ["fight.ownTargetsSelected"];
+        if (/^\s*\[?fight phase\]?, just after an? [^,]*? unit from your army has \[?fought/i.test(t)) return ["fight.ownAfterFought"];
+        if (/just after you \[?complete a contract/i.test(t)) return ["command.contractCompleted"];
+        if (/^\s*start of your \[?movement\]? or \[?charge phase/i.test(t)) return ["movement.start", "charge.start"];
         if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ["charge.ownDeclared"];
         if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ["model.destroyed"];
         if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ["movement.fallBackSelected"];
@@ -307757,7 +307985,7 @@ Change first paragraph to:
         }
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
-        if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
+        if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*(?:unit )?from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
         if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ["shooting.enemySelect", "fight.enemySelect"];
         if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ["charge.targetsSelected"];
         if (/^\s*\[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
@@ -307927,6 +308155,18 @@ Change first paragraph to:
                 }
                 if (NMo === "INFOSLAVE SKULL" || NMo === "EXTINCTION ORDER") return pool.filter((x) => U.alive(x).some((m) => (m.keywords || []).includes("TECH-PRIEST")) || U.unitKeywords(x).has("TECH-PRIEST"));
                 if (NMo === "AUTO-DIVINATORY TARGETING") return pool.filter((x) => U.unitKeywords(x).has("LEGIO CYBERNETICA") || U.unitKeywords(x).has("ADEPTUS MECHANICUS") && U.unitKeywords(x).has("VEHICLE"));
+                if (NMo === "POISONER'S ART") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("HAEMONCULUS COVENS") ? [cu] : [];
+                }
+                if (NMo === "ENEMIES WITHOUT NUMBER") {
+                  const pl = game.players[player];
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ARCHON") && pl.warlord && x.models.includes(pl.warlord));
+                }
+                if (NMo === "VICIOUS BLADES") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("DRUKHARI") && U.unitKeywords(cu).has("TRANSPORT") ? [cu] : [];
+                }
                 if (NMo === "FLYIN' HEADBUTT") {
                   if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
                   return [ctx.unit];

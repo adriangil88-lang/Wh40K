@@ -235,6 +235,7 @@ P.fight = async function (u, p, opts = {}) {
   if (!opts.only) for (const m of u.models) if (m.lingering) { m.lingering = false; m.onBattlefield = false; }   // 'when your unit has fought … that model is removed'
   await this.flushDestroyed();
   if (!opts.only) await this.trigger('afterFight', u);
+  if (!opts.only) await this.offerStratagemWindow('fight.ownAfterFought', p, { unit: u, active: this.active });   // «just after a friendly unit has fought»
 };
 // 12.08 Consolidación
 P.consolidate = async function (u, p) {

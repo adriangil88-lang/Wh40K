@@ -16,6 +16,10 @@ function windowsOf(when, target) {
   if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ['fight.consolidateSelected'];   // Overrun
   if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ['shooting.ownAfterShot'];
   if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ['command.battleshockStep'];   // Mob Mentality
+  if (/^\s*\[?fight phase\]?, just after an? [^,]*? (?:unit )?from your army has selected its targets/i.test(t)) return ['fight.ownTargetsSelected'];   // Vicious Blades
+  if (/^\s*\[?fight phase\]?, just after an? [^,]*? unit from your army has \[?fought/i.test(t)) return ['fight.ownAfterFought'];   // Poisoner's Art
+  if (/just after you \[?complete a contract/i.test(t)) return ['command.contractCompleted'];   // Enemies Without Number
+  if (/^\s*start of your \[?movement\]? or \[?charge phase/i.test(t)) return ['movement.start', 'charge.start'];   // Preternatural Agility
   if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ['charge.ownDeclared'];   // Precision Onslaught
   if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ['model.destroyed'];   // Flyin' Headbutt
   if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ['movement.fallBackSelected'];   // Where D'Ya Fink You're Going?
@@ -50,7 +54,7 @@ function windowsOf(when, target) {
   if (/when an enemy unit targets a friendly/i.test(t)) { const ws = []; if (/shooting phase|any phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase|any phase/i.test(t)) ws.push('fight.targetsSelected'); if (ws.length) return ws; }
   if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ['shooting.afterShot', 'fight.afterEnemyResolved'];   // Hyperphasic Recall
   if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ['fight.afterEnemyResolved'];
-  if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ['shooting.ownTargetsSelected', 'fight.ownTargetsSelected'] : ['shooting.ownTargetsSelected'];   // Illuminating Fire
+  if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*(?:unit )?from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ['shooting.ownTargetsSelected', 'fight.ownTargetsSelected'] : ['shooting.ownTargetsSelected'];   // Illuminating Fire
   if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ['shooting.enemySelect', 'fight.enemySelect'];   // Emp Grenades
   if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ['charge.targetsSelected'];   // Photon Grenades
   if (/^\s*\[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ['mine.destroyedByEnemy'];   // Firing Line
@@ -135,6 +139,9 @@ function toDef(c, factionKw) {
           if (NMo === 'GUIDED RETREAT') { const cu = ctx.unit; return cu && cu.owner === player && ctx.ownMove === 'fallback' && U.alive(cu).length && U.unitKeywords(cu).has('ADEPTUS MECHANICUS') ? [cu] : []; }
           if (NMo === 'INFOSLAVE SKULL' || NMo === 'EXTINCTION ORDER') return pool.filter(x => U.alive(x).some(m => (m.keywords || []).includes('TECH-PRIEST')) || U.unitKeywords(x).has('TECH-PRIEST'));
           if (NMo === 'AUTO-DIVINATORY TARGETING') return pool.filter(x => U.unitKeywords(x).has('LEGIO CYBERNETICA') || (U.unitKeywords(x).has('ADEPTUS MECHANICUS') && U.unitKeywords(x).has('VEHICLE')));
+          if (NMo === "POISONER'S ART") { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has('HAEMONCULUS COVENS') ? [cu] : []; }
+          if (NMo === 'ENEMIES WITHOUT NUMBER') { const pl = game.players[player]; return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ARCHON') && pl.warlord && x.models.includes(pl.warlord)); }
+          if (NMo === 'VICIOUS BLADES') { const cu = ctx.unit; return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has('DRUKHARI') && U.unitKeywords(cu).has('TRANSPORT') ? [cu] : []; }
           if (NMo === "FLYIN' HEADBUTT") { if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has('ORKS') || !U.unitKeywords(ctx.unit).has('AIRCRAFT')) return []; return [ctx.unit]; }
           if (NMo === "WHERE D'YA FINK YOU'RE GOING?") { const mv = ctx.mover; if (!mv || mv.owner === player) return []; return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('BEAST SNAGGA') && game.engagedWith(x).includes(mv)); }
           if (NMo === 'GROT SHIELDS') { if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return []; const orks = ctx.targets.filter(x => x.owner === player && U.alive(x).length && U.unitKeywords(x).has('ORKS') && U.unitKeywords(x).has('INFANTRY') && !U.unitKeywords(x).has('GRETCHIN')); if (!orks.length) return []; return game.units.filter(g2 => g2.owner === player && g2.location === 'battlefield' && U.alive(g2).length && U.unitKeywords(g2).has('GRETCHIN') && orks.some(o => game.unitDist(g2, o) <= 3 + 1e-9)); }

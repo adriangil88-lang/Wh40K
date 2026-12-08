@@ -217,6 +217,12 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     if (t.crit && t.a.devastating) mortalQueue.push(t.a); else saves.push(t); }
   for (const t of toSave) if (t.a.mwWound) for (let i = 0; i < t.a.mwWound; i++) mortalQueue.push({ ...t.a, D: 1, devastating: false });   // Rapturous Blows: 1 mortal por herida, además del daño normal
   const normal = [];
+  { const ds = ctx.game && (ctx.game.saveShields || []).filter(s => !s.ended && s.target === target && U.alive(s.drukhari).length);   // Double-Cross: «no saving throw is made; instead your DRUKHARI unit suffers mortal wounds equal to the Damage characteristic»
+    if (ds && ds.length) { const G2 = require('./geom');
+      for (let i = saves.length - 1; i >= 0; i--) { const aa = saves[i].a; if (!aa.attModel) continue; const sh = ds.find(s => U.alive(s.drukhari).length && U.alive(s.drukhari).some(o => G2.within(aa.attModel, o, 2, 5))); if (!sh) continue;
+        saves.splice(i, 1); const nMW = typeof aa.D === 'number' ? aa.D : dice.expr(aa.D);
+        if (ctx.notify) await ctx.notify(`${sh.name}: no hay tirada de salvación; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Daño del ataque).`, sh.owner);
+        await mortalWoundsA(ctx, sh.drukhari, nMW); } } }
   if (saves.length && !saves.every(s => s.a.noSave)) {
     // 3. SAVE ROLLS
     const groups = makeGroups(target);

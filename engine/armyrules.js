@@ -160,7 +160,7 @@ function install(game) {
       const gain = async why => { const pl = game.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + 1; await game.notify(`Power from Pain: ganas 1 Pain token (${why}); reserva: ${pl.res.PAIN}.`, p); };
       game.on('startOfCommand', async (g, who) => { if (who === p) await gain('inicio de tu fase de Mando'); });
       game.on('unitDestroyed', async (g, dead) => { if (dead.owner !== p) await gain('unidad enemiga destruida'); });
-      game.on('battleShockFailed', async (g, u) => { if (u.owner !== p) await gain('unidad enemiga falla un test de Battle-shock'); });
+      game.on('battleShockFailed', async (g, u) => { if (u.owner !== p) { if (game._painCap) { if (game._painCap.n <= 0) return; game._painCap.n--; } await gain('unidad enemiga falla un test de Battle-shock'); } });
       const hasAb = (u, n) => (u.components ? u.components.map(c => c.unit.sheet) : [u.sheet]).some(s => ((s && s.rules && s.rules.abilities) || []).some(a => a.name.toLowerCase() === n));
       // Talos — Torture Device: «Each time this unit destroys an enemy unit, you gain 1 additional Pain token.»
       game.on('unitDestroyed', async (g, dead) => { const k = g.curAttacker; if (dead.owner === p || !k || k.owner !== p || !hasAb(k, 'torture device')) return; await gain(`Torture Device de ${k.name}`); });
@@ -178,18 +178,20 @@ function install(game) {
       };
       const st = { name: null, unit: null, effs: [] }; game.players[p].contract = st;
       const clear = () => { for (const e of st.effs) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } st.effs = []; if (st.unit) delete st.unit._contract; };
-      game.on('startOfRound', async () => { if (game.round !== 1 || st.name) return;
-        const name = await game.ask('selectContract', p, { options: Object.keys(CONTRACTS) }, () => 'Trophy Hunters'); const C = CONTRACTS[name]; if (!C) return;
-        const opts = game.units.filter(u => u.owner !== p && U.alive(u).length && C.ok(u)); if (!opts.length) return;
-        const unit = await game.ask('selectContractUnit', p, { contract: name, options: opts }, () => opts[0]); if (!unit) return;
-        st.name = name; st.unit = unit; unit._contract = true;
+      const adopt = async name => { const C = CONTRACTS[name]; if (!C) return false;   // elige la unidad Contract y aplica Murderous Agenda (también para Enemies Without Number)
+        const opts = game.units.filter(u => u.owner !== p && u.location === 'battlefield' && U.alive(u).length && C.ok(u)); if (!opts.length) return false;
+        const unit = await game.ask('selectContractUnit', p, { contract: name, options: opts }, () => opts[0]); if (!unit) return false;
+        clear(); st.name = name; st.unit = unit; unit._contract = true;
         for (const u of game.units.filter(x => x.owner === p && U.alive(x).length && (U.unitKeywords(x).has('KABAL') || U.unitKeywords(x).has('BLADES FOR HIRE')))) {
           const eff = { ops: [{ k: 'atk.abil', scope: 'all', abil: C.abil, cond: C.cond(unit) }], target: u, player: p, stratagem: 'Murderous Agenda: ' + name, undo: [], duration: 'battle', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); st.effs.push(eff); }
-        await game.notify(`Murderous Agenda: Contrato «${name}», unidad Contract: ${unit.name}.`, p);
+        await game.notify(`Murderous Agenda: Contrato «${name}», unidad Contract: ${unit.name}.`, p); return true; };
+      st.adopt = adopt; st.names = Object.keys(CONTRACTS);
+      game.on('startOfRound', async () => { if (game.round !== 1 || st.name) return;
+        const name = await game.ask('selectContract', p, { options: Object.keys(CONTRACTS) }, () => 'Trophy Hunters'); await adopt(name);
       });
       game.on('startOfCommand', async (g, who) => { if (who !== p || !st.unit) return;
         if (!CONTRACTS[st.name].done(st.unit)) return; const pl = game.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + 3; const n = st.unit.name; clear(); st.unit = null; st.name = 'done';
-        await game.notify(`Murderous Agenda: Contrato completado (${n}); ganas 3 Pain tokens (reserva: ${pl.res.PAIN}).`, p); });
+        await game.notify(`Murderous Agenda: Contrato completado (${n}); ganas 3 Pain tokens (reserva: ${pl.res.PAIN}).`, p); await game.offerStratagemWindow('command.contractCompleted', p, { active: p }); });
     }
 
     // ADEPTA SORORITAS — Acts of Faith (Miracle dice). Texto (errata v1.2): «you gain 1 Miracle dice: At the start of each turn. Each time an ADEPTA SORORITAS unit from your army is destroyed. Each time you gain a Miracle dice, roll one D6… This value cannot be changed or re-rolled.»
