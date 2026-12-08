@@ -1124,6 +1124,20 @@ COMBINE[norm('Unforgiven Task Force')] = ({ covers: /grim resolve|battle-shocked
       await g.notify(`Grim Resolve: ${u.name} tiene +1 al Objective Control hasta tu siguiente Command phase (y OC 1 en lugar de 0 mientras esté en battle-shock).`, p);
       cur = mkEff(g, p, 'Grim Resolve', u, [{ k: 'unit.stat', stat: 'OC', n: 1 }], 'nextCommand'); });
   } });
+COMBINE[norm('1st Company Task Force')] = ({ covers: /extremis-level threat|once per battle, in your command phase, you can use this ability/i,
+  install(game, p) {   // Extremis-level Threat (Codex SM, New Recruit 11e)
+    let used = false, active = false;
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES')))
+      mkEff(g, p, 'Extremis-level Threat', u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (gg, att, mod, tg) => active && oathRr(gg, p, tg) } }], 'battle'); });
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return; active = false; if (used) return;
+      const holder = g.units.find(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && U.alive(x).length); if (!holder) return;
+      // el objetivo de Oath of Moment se elige al principio de la Command phase (armyrules); aquí se decide tras ello
+      const go = async () => { if (used || !g.oathTarget || !g.oathTarget[p]) return;
+        if (!await g.ask('useUnitAbility', p, { unit: holder, ability: 'Extremis-level Threat', text: 'Extremis-level Threat (una vez por batalla): hasta tu siguiente Command phase puedes repetir también la tirada de herir contra tu objetivo de Oath of Moment. ¿Usarla ahora?' }, () => false)) return;
+        used = true; active = true; await g.notify(`Extremis-level Threat: hasta tu siguiente Command phase, las unidades con Oath of Moment pueden repetir también la tirada de herir contra ${g.oathTarget[p].name}.`, p); };
+      g._extremisGo = g._extremisGo || {}; g._extremisGo[p] = go; });
+    game.on('oathTargetChosen', async (g, who) => { if (who === p && g._extremisGo && g._extremisGo[p]) await g._extremisGo[p](); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

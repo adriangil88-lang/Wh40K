@@ -28118,6 +28118,7 @@ ${rows.join("\n")}`, player);
                 E2.applyOps(game, eff);
               }
               await g.notify(`Oath of Moment: ${t.name} es tu objetivo de Oath of Moment hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+              await g.trigger("oathTargetChosen", p);
             });
             const usedN = /* @__PURE__ */ new Map();
             let anyExtra = null;
@@ -46681,6 +46682,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "1st Company Task Force",
+          rule: "Extremis-level Threat\n\nOnce per battle, in your Command phase, you can use this ability. If you do, until the start of your next Command phase, each time a model from your army with the Oath of Moment ability makes an attack that targets your Oath of Moment target, you can re-roll the Wound roll as well.",
+          errata: null,
+          enh_raw: "",
+          enhancements: []
         }
       ];
     }
@@ -49166,6 +49176,35 @@ Change first paragraph to:
             const u = mine.includes(c) ? c : mine[0];
             await g.notify(`Grim Resolve: ${u.name} tiene +1 al Objective Control hasta tu siguiente Command phase (y OC 1 en lugar de 0 mientras est\xE9 en battle-shock).`, p);
             cur = mkEff(g, p, "Grim Resolve", u, [{ k: "unit.stat", stat: "OC", n: 1 }], "nextCommand");
+          });
+        }
+      };
+      COMBINE[norm("1st Company Task Force")] = {
+        covers: /extremis-level threat|once per battle, in your command phase, you can use this ability/i,
+        install(game, p) {
+          let used = false, active = false;
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES")))
+              mkEff(g, p, "Extremis-level Threat", u, [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (gg, att, mod, tg) => active && oathRr(gg, p, tg) } }], "battle");
+          });
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            active = false;
+            if (used) return;
+            const holder = g.units.find((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && U.alive(x).length);
+            if (!holder) return;
+            const go = async () => {
+              if (used || !g.oathTarget || !g.oathTarget[p]) return;
+              if (!await g.ask("useUnitAbility", p, { unit: holder, ability: "Extremis-level Threat", text: "Extremis-level Threat (una vez por batalla): hasta tu siguiente Command phase puedes repetir tambi\xE9n la tirada de herir contra tu objetivo de Oath of Moment. \xBFUsarla ahora?" }, () => false)) return;
+              used = true;
+              active = true;
+              await g.notify(`Extremis-level Threat: hasta tu siguiente Command phase, las unidades con Oath of Moment pueden repetir tambi\xE9n la tirada de herir contra ${g.oathTarget[p].name}.`, p);
+            };
+            g._extremisGo = g._extremisGo || {};
+            g._extremisGo[p] = go;
+          });
+          game.on("oathTargetChosen", async (g, who) => {
+            if (who === p && g._extremisGo && g._extremisGo[p]) await g._extremisGo[p]();
           });
         }
       };

@@ -25,5 +25,10 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     const oc0 = U.ocOf ? U.ocOf(m) : null; a.battleShocked = true; const ocBS = U.ocOf ? U.ocOf(m) : null; a.battleShocked = false;
     assert.strictEqual(ocBS, 1, 'battle-shocked → OC 1'); await g.trigger('startOfCommand', 0); assert(notes.some(x => /Grim Resolve/.test(x)));
     assert.strictEqual(U.ocOf(m), oc0 + 1, '+1 OC hasta la siguiente Command'); a.battleShocked = true; assert.strictEqual(U.ocOf(m), 2, 'en battle-shock: 1 + 1'); a.battleShocked = false; }
-  console.log('godhammer+redthirst+hunters+unforgiven OK');
+  { // 1st Company TF: una vez por batalla, repetir herida contra el objetivo de Oath
+    const { g, a, e, notes } = mk('1st Company Task Force'); await g.trigger('startOfBattle'); g.askFn = async (k, p, pl, d) => k === 'useUnitAbility' ? true : d();
+    g.oathTarget = { 0: e }; await g.trigger('startOfCommand', 0); await g.trigger('oathTargetChosen', 0);
+    assert(notes.some(x => /Extremis-level Threat/.test(x)), 'activada'); const n = notes.length;
+    await g.trigger('startOfCommand', 0); await g.trigger('oathTargetChosen', 0); assert.strictEqual(notes.filter(x => /Extremis-level Threat/.test(x)).length, 1, 'solo una vez por batalla'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany OK');
 })().catch(e => { console.error(e); process.exit(1); });

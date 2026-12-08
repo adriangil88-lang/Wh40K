@@ -1903,3 +1903,6 @@ Instalada (COMBINE): ASTARTES con ASSAULT a distancia y elegibilidad de disparo 
 
 ## Lote NT — Unforgiven Task Force (Grim Resolve)
 Nuevo flag u.flags.bsOC en unit.js (ocOf): una unidad en battle-shock con bsOC tiene OC = bsOC + bonos positivos en lugar de 0. Unforgiven: ASTARTES con bsOC 1 al empezar la batalla; en cada Command phase propia se elige una unidad ADEPTUS ASTARTES con +1 OC hasta la siguiente Command phase (anunciado). Test de comportamiento en test/godhammer.test.js. Fuente New Recruit 11e (sin contrastar). Faltan enhancements (Pennant of Remembrance, Shroud of Heroes). La rama MOUNTED de Company of Hunters sigue sin test.
+
+## Lote NU — 1st Company Task Force (Extremis-level Threat)
+Una vez por batalla, tras fijarse el objetivo de Oath of Moment en la Command phase (nuevo evento oathTargetChosen en armyrules.js), el jugador decide con popup si la usa; hasta su siguiente Command phase las unidades ADEPTUS ASTARTES repiten también la tirada de herir contra ese objetivo. El test cazó un fallo (el closure no comprobaba el uso único) y está corregido. Fuente New Recruit 11e (sin contrastar). Faltan enhancements (Fear Made Manifest, Iron Resolve, Rites of War, The Imperium's Sword). Limitación: se aplica a ASTARTES en general, no solo a unidades con la habilidad Oath of Moment.

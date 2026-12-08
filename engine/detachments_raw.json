@@ -17975,5 +17975,14 @@
   "errata": null,
   "enh_raw": "",
   "enhancements": []
+ },
+ {
+  "file": "New Recruit 11e (BSData) – Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "1st Company Task Force",
+  "rule": "Extremis-level Threat\n\nOnce per battle, in your Command phase, you can use this ability. If you do, until the start of your next Command phase, each time a model from your army with the Oath of Moment ability makes an attack that targets your Oath of Moment target, you can re-roll the Wound roll as well.",
+  "errata": null,
+  "enh_raw": "",
+  "enhancements": []
  }
 ]
