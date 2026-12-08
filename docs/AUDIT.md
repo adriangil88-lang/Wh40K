@@ -1262,3 +1262,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Sower of Dread (aura): «that enemy unit has −1 Ld»: criterio del motor (+1 Ld = número más bajo ⇒ −1 Ld = número más alto) aplicado como −1 a la tirada de battle-shock; no afecta a otras tiradas de Ld (p. ej. las de estratagemas). Decisión por diseño del juego (Chaplains siembran miedo), anotada.
 - Los PDFs completos de todos los Faction Pack 11e están en /home/claude/fp3 (los subidos por el usuario llegaban truncados; descargados desde assets.warhammer-community.com con los nombres de archivo del usuario).
 - Pendiente: Fires of Purgation, Traitoris Lance, Talons of the Norn Queen, Changehost of Deceit, Warpforged Cabal, Chaos Cult, Soulforged Warpack, Slaanesh's Chosen, Court of the Phoenician; Enhancements de Hammer of Avernii / Emperor's Shield; auditoría pack a pack contra detachments_raw.json.
+
+## Lote IT — Fires of Purgation (Faction Pack Grey Knights 30-09, literal)
+- Searing Soulflame: nuevo evento `stateApplied` (effects.js, al aplicar un estado como pinned); al quedar pinned una unidad enemiga por Righteous Persecution de una PURGATION SQUAD amiga, hace tirada de battle-shock con −1 (popup anunciado). La regla literal coincide con `rule` de detachments_raw.json.
+- Pendiente: Enhancements Precognicient Volleys / Boons of Deimos (revisar), Traitoris Lance, Talons of the Norn Queen, Changehost of Deceit, Warpforged Cabal, Chaos Cult, Soulforged Warpack, Slaanesh's Chosen, Court of the Phoenician; packs SM 30-09/14-10 y PDFs 403 siguen sin obtenerse.

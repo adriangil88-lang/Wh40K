@@ -21693,6 +21693,7 @@ ${rows.join("\n")}`, player);
               applyOps(game, child);
               refreshNurgle(game);
               await game.notify(`${tg.name} est\xE1 ${op.name}.`, p);
+              await game.trigger("stateApplied", tg, op.name, u, child);
             }
           }
           if (op.k === "sel.hazardous" && sel) {
@@ -43279,6 +43280,25 @@ Change first paragraph to:
                 await g.trigger("battleShockFailed", f);
               }
             }
+          });
+        }
+      };
+      COMBINE[norm("Fires of Purgation")] = {
+        covers: /righteous persecution ability, that enemy unit makes a battle-shock roll/i,
+        install(game, p) {
+          const S = require_effects();
+          game.on("stateApplied", async (g, tg, name, u) => {
+            if (name !== "pinned" || !u || u.owner !== p || !kwHas(u, "PURGATION SQUAD") || tg.owner === p || !U.alive(tg).length) return;
+            await g.notify(`Searing Soulflame: ${tg.name} hace una tirada de battle-shock con \u22121 (Righteous Persecution de ${u.name}).`, p);
+            const lds = U.alive(tg).map((m) => m.prof.Ld).filter((x) => x != null);
+            if (!lds.length) return;
+            const roll = g.dice.twoD6() - 1;
+            const ok = lds.some((l) => roll >= l);
+            if (!ok) {
+              tg.battleShocked = true;
+              await g.trigger("battleShockFailed", tg);
+            }
+            await g.notify(`${tg.name}: battle-shock ${roll} \u2192 ${ok ? "superada" : "fallada; queda en battle-shock"}.`, p);
           });
         }
       };

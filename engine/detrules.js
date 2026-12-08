@@ -1205,6 +1205,15 @@ COMBINE[norm('Interrogation Conclave')] = ({ covers: /dread catechism|destroys a
       const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && U.alive(f).length && U.alive(f).some(fm => U.alive(u).some(um => G0.hdist(um, fm) <= 6 + 1e-9))); if (!foes.length) return;
       await g.notify(`Dread Catechism: ${u.name} ha destruido a ${killed.map(k => k.name).join(', ')}; las unidades enemigas a 6" hacen una tirada de battle-shock.`, p);
       for (const f of foes) { const bm = (g.bsModFns || []).reduce((a, fn) => a + (fn(f, p) || 0), 0); const r = U.battleShockRoll(f, g.dice, bm); await g.notify(`${f.name}: battle-shock ${r.roll} → ${r.success ? 'superada' : 'fallada; queda en battle-shock'}.`, p); if (!r.success) { f.battleShocked = true; await g.trigger('battleShockFailed', f); } } }); } });
+COMBINE[norm('Fires of Purgation')] = ({ covers: /righteous persecution ability, that enemy unit makes a battle-shock roll/i,
+  install(game, p) { const S = require('./effects');
+    // Searing Soulflame: al elegir una unidad enemiga para quedar pinned por Righteous Persecution de una unidad PURGATION SQUAD amiga, hace tirada de battle-shock con −1
+    game.on('stateApplied', async (g, tg, name, u) => { if (name !== 'pinned' || !u || u.owner !== p || !kwHas(u, 'PURGATION SQUAD') || tg.owner === p || !U.alive(tg).length) return;
+      await g.notify(`Searing Soulflame: ${tg.name} hace una tirada de battle-shock con −1 (Righteous Persecution de ${u.name}).`, p);
+      const lds = U.alive(tg).map(m => m.prof.Ld).filter(x => x != null); if (!lds.length) return;
+      const roll = g.dice.twoD6() - 1; const ok = lds.some(l => roll >= l);
+      if (!ok) { tg.battleShocked = true; await g.trigger('battleShockFailed', tg); }
+      await g.notify(`${tg.name}: battle-shock ${roll} → ${ok ? 'superada' : 'fallada; queda en battle-shock'}.`, p); }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
