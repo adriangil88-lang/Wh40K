@@ -790,6 +790,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.consolDist') { const cd = op.expr ? game.dice.expr(op.expr) : op.n; u.flags.consolDist = cd; u.flags.consolEngage = !!op.needEngage; eff.undo.push(() => { u.flags.consolDist = 0; u.flags.consolEngage = false; }); }
     if (op.k === 'unit.lingerOnDeath') { u.flags.lingerOnDeath = op.need; u.flags.lingerBonus = op.bonus ? { n: op.bonus, doctrine: op.doctrine } : null; eff.undo.push(() => { u.flags.lingerOnDeath = undefined; u.flags.lingerBonus = null; }); }
     if (op.k === 'game.bsEnemyMinus') { const hk = { game, mod: x => x.owner !== eff.player ? -op.n : 0, ld: x => x.owner !== eff.player ? -op.n : 0 }; U.bsHooks.push(hk); eff.undo.push(() => { const i = U.bsHooks.indexOf(hk); if (i >= 0) U.bsHooks.splice(i, 1); }); }
+    if (op.k === 'unit.chargeDyn') { const f = (g, x) => { const n = g.units.filter(y => y !== x && y.owner === x.owner && U.unitKeywords(y).has(op.kw) && g.tf(y).charged).length; return Math.min(op.max, n); }; u.flags.chargeDyn = f; eff.undo.push(() => { if (u.flags.chargeDyn === f) delete u.flags.chargeDyn; }); }
     if (op.k === 'unit.taunt') { u.flags.taunt = op; eff.undo.push(() => { if (u.flags.taunt === op) u.flags.taunt = null; }); }
     if (op.k === 'unit.noEnemySetup') { const ban = { owner: eff.player != null ? eff.player : u.owner, unit: u, dist: op.dist }; (game.setupBans ||= []).push(ban); eff.undo.push(() => { game.setupBans = (game.setupBans || []).filter(b => b !== ban); }); }
     if (op.k === 'unit.pileD3') { u.flags.pileD3 = op.n; eff.undo.push(() => { u.flags.pileD3 = undefined; }); }
@@ -881,7 +882,8 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod') { if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'ap') atk.AP = (atk.AP || 0) - op.n; else atk.woundMod = (atk.woundMod || 0) + op.n; }
     if (op.k === 'def.ap' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;   // solo si el objetivo está en alcance de un objetivo
     if (op.k === 'def.ap') atk.AP = Math.min(0, atk.AP + op.n) === 0 && atk.AP + op.n > 0 ? 0 : atk.AP + op.n;   // worsen: AP -2 → -1 (nunca por encima de 0)
-    if (op.k === 'def.dmg') atk.damageMod = (atk.damageMod || 0) + op.n;
+    if (op.k === 'def.dmg' && op.excl) (atk.damageModEx ||= []).push({ n: op.n, excl: op.excl });   // por modelo asignado (p. ej. excluye PSYKER)
+    else if (op.k === 'def.dmg') atk.damageMod = (atk.damageMod || 0) + op.n;
     if (op.k === 'def.dmgHalve') atk.dmgHalve = true;
     if (op.k === 'def.dmgSet') atk.dmgSet = op.n;
     if (op.k === 'def.failHit') atk.failHitMax = Math.max(atk.failHitMax || 0, op.max);
@@ -1630,6 +1632,8 @@ add(/^until the end of the phase, both of those units have the \[?stealth\]? abi
 add(/^each \[?visible\]? friendly \[?battle-shocked ([A-Z ]+?)\]? unit within (\d+)["”] of your unit is no longer battle-shocked\.?$/i, m => [{ k: 'unit.unshockNear', kw: m[1].trim(), range: +m[2] }]);   // Living Up To Legend (Heroes of the Uprising)
 add(/^until the end of the turn, attacks that target your unit with a s greater than your unit['’]s t have -(\d) to wound rolls\.?$/i, m => [{ k: 'def.mod', stat: 'to wound', n: -m[1], cond: 'S>T' }]);   // Unwavering Phalanx (Rubricae Phalanx)
 add(/^your unit['’]s \[?character\]? models['’] \[?melee attacks\]? have: \+1 a\. \+2 s\.?$/i, () => { const ch = m => !!(m && (m.keywords || []).includes('CHARACTER')); return [{ k: 'wep.A', scope: 'melee', n: 1, nFn: (g, u, model) => ch(model) ? 1 : 0 }, { k: 'atk.mod', scope: 'melee', stat: 's', n: 2, cond: { fn: (g, att, model) => ch(model) } }]; });   // Aspire To Infamy (Vessels of Wrath)
+add(/^until the end of the phase, each time an attack is allocated to a model in your unit \(excluding \[?psyker\]? models\), subtract (\d) from the damage characteristic of that attack\.?$/i, m => [{ k: 'def.dmg', n: -m[1], excl: 'PSYKER' }]);   // Implacable Guardians (Rubricae Phalanx)
+add(/^until the end of the phase, add 1 to charge rolls made for your unit for each other \[?([A-Z ]+?)\]? unit from your army that made a charge move this phase \(to a maximum of \+(\d)\)\.?$/i, m => [{ k: 'unit.chargeDyn', kw: m[1].trim(), max: +m[2] }]);   // From All Sides (Deceptors)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
   { k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ':' + g.turn + ':' + g.phase) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);

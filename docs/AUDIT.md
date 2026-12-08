@@ -1527,3 +1527,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KY
 - Automatizadas: Unwavering Phalanx (Rubricae Phalanx; -1 a herir si S > T hasta el final del turno) y Aspire To Infamy (Vessels of Wrath; +1 Ataques y +2 Fuerza a los CHARACTER en melee).
 - Revisión del backlog Chaos (Daemons, World Eaters, Death Guard, EC, CSM, TS): quedan manuales por requerir mecánica propia: Implacable Guardians (el -1 a Daño excluye modelos PSYKER; el motor aplica `def.dmg` a nivel de ataque, no por modelo), Siegecraft (-2 a la carga enemiga, sin tope acumulativo), From All Sides, Scrambled Coordinates, Diabolic Regeneration, Eye Of The Gods, Psychic Dominion, Inexorable Advance, Infernal Fusillade (sustituir S por 5 y PSYCHIC en armas inferno), Binding Shadow/Outflanking Strike (Reservas Estratégicas), Summoned By Slaughter, A Worthy Skull (BTP).
+
+## Lote KZ
+- Automatizadas: Implacable Guardians (Rubricae Phalanx; -1 a Daño por modelo asignado, excepto PSYKER: `def.dmg` con `excl`, aplicado en attack.js sobre el modelo que recibe el ataque) y From All Sides (Deceptors; +1 a la carga por cada otra unidad HERETIC ASTARTES que haya cargado este turno, máx. +3, vía `flags.chargeDyn` en phase_fight.js).
+- Siegecraft: sigue manual (la penalización a la carga enemiga se decide al elegir objetivo, posterior a la tirada; mismo problema que Spreading Madness).
+- Inexorable Advance, Infernal Fusillade (sustituir Fuerza y añadir PSYCHIC a armas «inferno»): pendientes.

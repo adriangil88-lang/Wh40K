@@ -39,7 +39,8 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (want) { const def = this.stratagems.find(s => s.name === 'COMMAND RE-ROLL'); const strat = require('./strat'); if (def && this.players[p].cp >= def.cp && strat.canTarget(this, p, u, def.name)) { await strat.use(this, p, def, u, null, {}); roll = [this.dice.d6(), this.dice.d6()]; } }
   let max = roll[0] + roll[1]; if (u.flags.halveRolls) max = Math.ceil(max / 2); if (o.cap6) max = Math.min(6, max);                      // Into the Fray
   if (o.modifier) max += o.modifier;
-  if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) max += u.flags.chargeMod;                                       // efectos activos (-N a las tiradas de carga)
+  if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) max += u.flags.chargeMod;
+  if (u.flags.chargeDyn) max += u.flags.chargeDyn(this, u);   // bonificadores dinámicos (From All Sides)                                       // efectos activos (-N a las tiradas de carga)
   await this.notify(`${u.name} declara una carga: tirada ${roll.join('+')} = ${max}".`, p);
   // 11.04 BEFORE MOVING: seleccionar objetivos de carga
   const radius = o.targetRange ?? 12;

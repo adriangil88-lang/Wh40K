@@ -970,6 +970,7 @@ ${rows.join("\n")}`, player);
             }
             if (m.mods && m.mods.dmgTo1 && ctx.game && m.mods.dmgTo1 === ctx.game.turn + ":" + ctx.game.phase) D = 1;
             D = await offer(ctx, attOwner, "damage", { value: D, attack: a, unit: a.attackerUnit }) ?? D;
+            for (const x of a.damageModEx || []) if (!(m.keywords || []).includes(x.excl)) D += x.n;
             D = Math.max(0, D + (a.damageMod || 0));
             if (a.dmgHalve) D = Math.ceil(D / 2);
             if (D > 0 && m.mods && dzOk(m.mods.dmgZeroOnce, ctx) && ctx.game && await ctx.game.ask("useUnitAbility", m.unit.owner, { unit: m.unit, ability: m.mods.dmgZeroOnce.name || "Resilient Organism", text: `Ataque con Da\xF1o ${D} asignado a ${m.label || "este modelo"}: \xBFcambiar su Da\xF1o a 0 (${m.mods.dmgZeroOnce.label || "una vez por batalla"})?` }, () => D >= 3)) {
@@ -19950,6 +19951,16 @@ ${rows.join("\n")}`, player);
               if (i >= 0) U.bsHooks.splice(i, 1);
             });
           }
+          if (op.k === "unit.chargeDyn") {
+            const f = (g, x) => {
+              const n = g.units.filter((y) => y !== x && y.owner === x.owner && U.unitKeywords(y).has(op.kw) && g.tf(y).charged).length;
+              return Math.min(op.max, n);
+            };
+            u.flags.chargeDyn = f;
+            eff.undo.push(() => {
+              if (u.flags.chargeDyn === f) delete u.flags.chargeDyn;
+            });
+          }
           if (op.k === "unit.taunt") {
             u.flags.taunt = op;
             eff.undo.push(() => {
@@ -20209,7 +20220,8 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "def.ap" && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
           if (op.k === "def.ap") atk.AP = Math.min(0, atk.AP + op.n) === 0 && atk.AP + op.n > 0 ? 0 : atk.AP + op.n;
-          if (op.k === "def.dmg") atk.damageMod = (atk.damageMod || 0) + op.n;
+          if (op.k === "def.dmg" && op.excl) (atk.damageModEx ||= []).push({ n: op.n, excl: op.excl });
+          else if (op.k === "def.dmg") atk.damageMod = (atk.damageMod || 0) + op.n;
           if (op.k === "def.dmgHalve") atk.dmgHalve = true;
           if (op.k === "def.dmgSet") atk.dmgSet = op.n;
           if (op.k === "def.failHit") atk.failHitMax = Math.max(atk.failHitMax || 0, op.max);
@@ -21969,6 +21981,8 @@ ${rows.join("\n")}`, player);
         const ch = (m) => !!(m && (m.keywords || []).includes("CHARACTER"));
         return [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model) => ch(model) ? 1 : 0 }, { k: "atk.mod", scope: "melee", stat: "s", n: 2, cond: { fn: (g, att, model) => ch(model) } }];
       });
+      add(/^until the end of the phase, each time an attack is allocated to a model in your unit \(excluding \[?psyker\]? models\), subtract (\d) from the damage characteristic of that attack\.?$/i, (m) => [{ k: "def.dmg", n: -m[1], excl: "PSYKER" }]);
+      add(/^until the end of the phase, add 1 to charge rolls made for your unit for each other \[?([A-Z ]+?)\]? unit from your army that made a charge move this phase \(to a maximum of \+(\d)\)\.?$/i, (m) => [{ k: "unit.chargeDyn", kw: m[1].trim(), max: +m[2] }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
@@ -51299,6 +51313,7 @@ Change first paragraph to:
         if (o.cap6) max = Math.min(6, max);
         if (o.modifier) max += o.modifier;
         if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) max += u.flags.chargeMod;
+        if (u.flags.chargeDyn) max += u.flags.chargeDyn(this, u);
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
