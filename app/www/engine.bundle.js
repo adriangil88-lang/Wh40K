@@ -44879,9 +44879,41 @@ Change first paragraph to:
         } };
         RULES[norm("Servants of Change")] = RULES[norm("Servants of Change")] || null;
         if (!RULES[norm("Servants of Change")]) delete RULES[norm("Servants of Change")];
-        RULES[norm("Warpmeld Pact")] = { pending: ["sacrificio manual"], install(game, p) {
+        RULES[norm("Warpmeld Pact")] = { pending: [], install(game, p) {
+          const mut = (u) => u.owner === p && U.alive(u).length && u.location === "battlefield" && U.unitHas(u, "TZEENTCH") && U.unitHas(u, "MUTANT") && (U.unitHas(u, "INFANTRY") || U.unitHas(u, "MOUNTED"));
+          const A2 = require_attack();
+          const pend = /* @__PURE__ */ new Map();
+          const sacrifice = async (g, u, why, ops) => {
+            if (!mut(u) || (pend.get(u.id) || {}).k === g.turn + ":" + g.phase) return false;
+            if (!await g.ask("useUnitAbility", p, { unit: u, ability: "Warpmeld Sacrifice", text: `Warpmeld Sacrifice: \xBF${u.name} se sacrifica (${why})? Al final de la fase sufrir\xE1 D3 heridas mortales.` }, () => true)) return false;
+            mkEff(g, p, "Warpmeld Sacrifice", u, ops, "phase");
+            pend.set(u.id, { k: g.turn + ":" + g.phase, u });
+            return true;
+          };
+          for (const ev of ["unitSelectedToShoot", "unitSelectedToFight"]) game.on(ev, async (g, u, who) => {
+            await sacrifice(g, u, "+1 a las tiradas de herir de sus ataques", [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1 }]);
+          });
+          game.on("targetsSelected", async (g, att, targets) => {
+            if (att.owner === p) return;
+            for (const t of targets || []) if (t.owner === p) await sacrifice(g, t, "\u22121 a las tiradas de herir contra ella", [{ k: "def.mod", stat: "to wound", n: -1 }]);
+          });
           game.on("startOfBattle", async (g) => {
-            for (const u of g.units.filter((x) => x.owner === p && U.unitHas(x, "TZAANGOR"))) U.unitKeywords(u).add && 0;
+            for (const u of g.units.filter((x) => x.owner === p && U.unitHas(x, "TZAANGORS"))) {
+              mkEff(g, p, "Warpmeld Pact", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
+              const prev = u.flags.ocBonusFn;
+              u.flags.ocBonusFn = (m) => (prev ? prev(m) : 0) + ((m.keywords || []).includes("TZAANGOR") || U.unitHas(u, "TZAANGOR") ? 1 : 0);
+            }
+          });
+          game.on("endOfPhase", async (g) => {
+            for (const [id, e] of [...pend]) {
+              if (e.k !== g.turn + ":" + g.phase) continue;
+              pend.delete(id);
+              if (!U.alive(e.u).length) continue;
+              const n = g.dice.expr("D3");
+              await g.notify(`Warpmeld Sacrifice: ${e.u.name} sufre ${n} heridas mortales.`, p);
+              await A2.mortalWoundsA(g.ctx(), e.u, n);
+              await g.flushDestroyed();
+            }
           });
         } };
         add(/^lord of forbidden lore$/i, "GRAND COVEN", (g, u) => {

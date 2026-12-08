@@ -1234,3 +1234,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Black Spear Task Force (Mission Tactics): unidades KILL TEAM con doctrina activa (u.flags.doctrines): devastator → [Sustained Hits 1] (Furor), tactical → [Lethal Hits] (Malleus), assault → [Precision] contra enemigos a ≤9" (Purgatus). Las restricciones de ejército son de construcción.
 - Pendiente: Changehost of Deceit (aura de 4+ invulnerable depende de visibilidad y de que Cabal of Sorcerers se conceda a SCINTILLATING LEGIONS), Warpmeld Pact (sacrificio manual), Medusa's Wrath.
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IO
+- Warpmeld Pact: Warpmeld Sacrifice manual con popup (useUnitAbility): (a) unidad TZEENTCH MUTANT INFANTRY/MOUNTED seleccionada para disparar/combatir → +1 a herir en sus ataques; (b) cuando un enemigo la elige como objetivo (targetsSelected) → −1 a herir contra ella. En ambos casos hasta fin de fase y D3 heridas mortales al final de la fase (una vez por unidad y fase). KEYWORDS: TZAANGORS con BATTLELINE y +1 OC a TZAANGOR (el OC ya vale 0 en battle-shock).
+- Sin test de partida del sacrificio (solo instalación); pendiente cubrirlo con una partida simulada.
+- Pendiente: Changehost of Deceit (auras), Medusa's Wrath.
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

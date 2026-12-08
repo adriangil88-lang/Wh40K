@@ -50,5 +50,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const r = D.RULES[D.norm('Saga of the Beastslayer')]; ok(!r.pending.length, 'Saga sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Iconoclast Fiefdom')]; ok(!r.pending.length, 'Iconoclast sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Black Spear Task Force')]; ok(!r.pending.length, 'Black Spear sin pendientes: ' + JSON.stringify(r.pending)); }
+  { const r = D.RULES[D.norm('Warpmeld Pact')]; ok(typeof r.install === 'function' && !r.pending.length, 'Warpmeld instalada'); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();
