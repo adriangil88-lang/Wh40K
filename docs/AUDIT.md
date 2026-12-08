@@ -1412,3 +1412,6 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JY — Updates Chaos Daemons (30-09)
 - La sección de Updates solo contiene FAQ (sin cambios de texto/datos). Verificado: Warp Rifts no usa las extensiones de Shadow of Chaos de Greater Daemon/Dark Master (withinModels), Shadow of Chaos sin objetivos en NML/zona rival no se activa, Split de Pink/Blue Horrors (puede superar la fuerza inicial).
 - Sin verificar: tope de Blue Horrors devueltos al SS del Pink original y que Insane Bravery cuente como tirada de battle-shock superada.
+
+## Lote JZ — Updates T'au Empire
+- Todo conforme: For the Greater Good, Coordinated Exploitation, Strike Swiftly, Killing Blow, Through Unity Devastation, Patient Hunter, Puretide Engram, Bonded Heroes, Photon Grenades, Shortened Blade (6"), FRAME, Razorshark/Sun Shark (M/OC '-'), Sunforge, Neocapacitor Shields, Precise Targeting, Kroot Trail Shaper, Target Uploaded, Nova Charge, Ion Accelerator, Forward Observers/Homing Beacon (8"), Pulse Bombs. Sin cambios de código.
