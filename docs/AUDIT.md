@@ -1458,3 +1458,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Añadidas a stratagems_11e.json las 5 estratagemas de Auric Champions (Earning Of A Name, The Emperor's Auspice, Slayer Of Champions, Shoulder The Mantle, Superhuman Reserves).
 - Ceramite Sentinels: Augmented Targeting, Stand To The End y Evasive Repositioning ahora ofrecen sus alternativas «Or:» mediante popup (chooseAbilityOption); la opción «If your unit is [entrenched]» solo aparece si game.isEntrenched(objetivo). Establish Supremacy solo elige unidades [entrenched].
 - Huecos pendientes: Taloned Pincer (estratagema ausente), Martial Philosopher (texto incompleto), verificación de Champion of the Imperium (9"), Harbingers of Dread (Traitoris Lance), Faction Pack SM 30-09/14-10 y PDFs 403.
+
+## Lote KJ
+- Champion of the Imperium (Talons of the Emperor, FP 30-09): el alcance de Null Aegis / Deadly Unity del portador pasa de 6" a 9" (handler en detrules.js, `rng`).
+- Taloned Pincer: el FP solo da «Change 9" to 8"»; la estratagema no existe en los datos ni se conoce su texto completo, no se puede implementar (pendiente del Codex).
+- Pendiente: Martial Philosopher, Harbingers of Dread (Traitoris Lance), backlog de estratagemas sin parsear, Faction Pack SM 30-09/14-10 y PDFs 403.

@@ -44460,9 +44460,11 @@ Change first paragraph to:
         const G2 = require_geom();
         const live = /* @__PURE__ */ new Map();
         const alive = (x) => x.location === "battlefield" && U.alive(x).length;
-        const nearPsy = (u) => game.units.some((a) => a.owner === p && alive(a) && U.unitKeywords(a).has("ANATHEMA PSYKANA") && U.alive(a).some((am) => U.alive(u).some((m) => G2.hdist(am, m) <= 6 + 1e-9)));
+        const champ = (x) => /^champion of the imperium$/i.test(String(x.enhancement && x.enhancement.name || ""));
+        const rng = (x) => champ(x) ? 9 : 6;
+        const nearPsy = (u) => game.units.some((a) => a.owner === p && alive(a) && U.unitKeywords(a).has("ANATHEMA PSYKANA") && U.alive(a).some((am) => U.alive(u).some((m) => G2.hdist(am, m) <= rng(u) + 1e-9)));
         game.on("startOfBattle", async (g) => {
-          for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ANATHEMA PSYKANA"))) mkEff(g, p, "Deadly Unity", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, a) => gg.units.some((c) => c !== a && c.owner === p && alive(c) && U.unitKeywords(c).has("ADEPTUS CUSTODES") && !U.unitKeywords(c).has("ANATHEMA PSYKANA") && gg.unitDist(a, c) <= 6 + 1e-9) } }], "battle");
+          for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ANATHEMA PSYKANA"))) mkEff(g, p, "Deadly Unity", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, a) => gg.units.some((c) => c !== a && c.owner === p && alive(c) && U.unitKeywords(c).has("ADEPTUS CUSTODES") && !U.unitKeywords(c).has("ANATHEMA PSYKANA") && gg.unitDist(a, c) <= rng(a) + 1e-9) } }], "battle");
         });
         const refresh = (g) => {
           for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("ADEPTUS CUSTODES") && !U.unitKeywords(x).has("ANATHEMA PSYKANA"))) {
