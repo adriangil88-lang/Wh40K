@@ -1968,6 +1968,13 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
   add(/^laurels of thunder$/i, 'ORBITAL ASSAULT FORCE', (g, u) => { (g.rrChargeFns ||= []).push(x => x === u && !!g.tf(u).setUp); return { ops: [] }; });
   add(/^veteran of the vanguard$/i, 'ORBITAL ASSAULT FORCE', () => ({ ops: [{ k: 'unit.abil', abil: 'SCOUTS 6"' }] }));
   add(/^shock deployment$/i, 'ARMOURED SPEARTIP', (g, u) => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { fn: (gg, att) => att === u && !!gg.tf(u).disembarked && gg.phase === 'shooting' } }] }));
+  const reviveEnh = (g, u, bm, label, W) => { let spent = false, pend = null;   // «primera vez que el portador es destruido: al final de la fase, D6; 2+ vuelve cerca de donde cayó, fuera de Engagement Range, con W heridas»
+    g.on('modelDestroyed', async (gg, m) => { if (m === bm && !spent) { spent = true; pend = { x: m.x, y: m.y }; } });
+    g.on('endOfPhase', async () => { if (!pend) return; const at = pend; pend = null; const r = g.dice.d6(); await g.notify(`${label}: ${u.name} tira D6 = ${r}.`, u.owner);
+      if (r < 2 || !bm.destroyed) return; const pos = E.returnSlot(g, u, bm) || at; bm.x = pos.x; bm.y = pos.y; bm.destroyed = false; bm.wounds = W === 'full' ? bm.prof.W : Math.min(W, bm.prof.W); bm.onBattlefield = true; bm.pendingRemoval = false; if (u.location === 'destroyed') u.location = 'battlefield';
+      await g.notify(`${label}: el portador vuelve al campo con ${bm.wounds} heridas.`, u.owner); }); return { ops: [] }; };
+  add(/^indomitable fury$/i, 'ANVIL SIEGE FORCE', (g, u, en, bm) => reviveEnh(g, u, bm, en.name, 'full'));
+  add(/^blood shard$/i, 'THE LOST BRETHREN', (g, u, en, bm) => reviveEnh(g, u, bm, en.name, 3));
   add(/^indomitable champion$/i, 'EMPERORS SHIELD', (g, u, en, bm) => { let spent = false, pend = null;
     g.on('modelDestroyed', async (gg, m) => { if (m === bm && !spent) { spent = true; pend = { x: m.x, y: m.y }; } });
     g.on('endOfPhase', async () => { if (!pend) return; const at = pend; pend = null; const r = g.dice.d6(); await g.notify(`Indomitable Champion: ${u.name} tira D6 = ${r}.`, u.owner);

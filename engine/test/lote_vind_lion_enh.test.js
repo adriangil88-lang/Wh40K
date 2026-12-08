@@ -29,6 +29,11 @@
   const lb = ops(s2).filter(o => o.k === 'atk.rr'); assert(lb.length === 2 && lb.every(o => o.onlyModel === s2.models[0] && o.cond.fn(game, s2, null, s1)), 'Liberatum: repetir impactar y herir en objetivo');
   assert((game.rrChargeFns || []).some(f => f(s3) === false) && !(game.rrChargeFns || []).some(f => f(s3)), 'Laurels: sin setUp no repite'); game.tf(s3).setUp = true; assert((game.rrChargeFns || []).some(f => f(s3)), 'Laurels: con setUp repite carga');
   const sd = ops(s5).find(o => o.abil === 'SUSTAINED HITS 1'); assert(!sd.cond.fn(game, s5), 'Shock Deployment: sin desembarcar no'); game.tf(s5).disembarked = 'normal'; assert(sd.cond.fn(game, s5), 'tras desembarcar sí');
+  const bf = mk3('Anvil Siege Force', 'Indomitable Fury', ['GRAVIS']), bs = mk3('The Lost Brethren', 'Blood Shard', ['DEATH COMPANY']); const E0 = require('../effects'); const rs = E0.returnSlot; E0.returnSlot = () => null;
+  game.units.forEach(x => { x.models.forEach(m => { m.prof.W = m.prof.W || 5; }); }); D.installEnhancements(game); await Promise.all(game._enhPromises || []);
+  { const m = bs.models[0]; m.wounds = 0; m.destroyed = true; await game.trigger('modelDestroyed', m); await game.trigger('endOfPhase'); assert(!m.destroyed && m.wounds === 3, 'Blood Shard: vuelve con 3 heridas'); }
+  { const m = bf.models[0]; m.wounds = 0; m.destroyed = true; await game.trigger('modelDestroyed', m); await game.trigger('endOfPhase'); assert(!m.destroyed && m.wounds === m.prof.W, 'Indomitable Fury: vuelve con todas las heridas'); }
+  E0.returnSlot = rs;
   assert(!game.units.filter(u => u.enhancement && u.enhancement.pending).length, 'sin mejoras pendientes');
   console.log('lote_vind_lion_enh ok');
 })().catch(e => { console.error(e); process.exit(1); });
