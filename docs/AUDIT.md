@@ -1885,3 +1885,6 @@ Unbound Arrogance (nueva ventana `unit.ownKill`; API `players[p].pledgeApi` de C
 
 ## Lote NN — fuentes de detachments Codex-only (cont.)
 Añadidos a docs/sources/detachments_sm_newrecruit.md: Godhammer Assault Force (regla literal) y Saga of the Bold (parcial) + listas de enhancements por detachment. Pendiente: textos literales de enhancements y reglas de Vindication TF, Reclamation, Lion's Blade, Orbital Assault, Hammer of Avernii, Armoured Speartip, Kroot Raiding Party, Starfire Cadre (la búsqueda solo devuelve listados; hay que pedir página por página).
+
+## Lote NO
+Añadidas a docs/sources/detachments_sm_newrecruit.md las reglas de Armoured Speartip, Encarmine Speartip, Inner Circle TF, Assault Brethren, Forgefather's Seekers, Fulguris TF, Librarius Conclave y Medusa's Wrath. Sin implementar aún en el motor; pendientes Reclamation 11e, Orbital Assault 11e, Hammer of Avernii, Lion's Blade, Vindication, Kroot Raiding Party y Starfire Cadre.

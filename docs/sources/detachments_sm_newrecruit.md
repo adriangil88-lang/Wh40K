@@ -197,3 +197,22 @@ Hammer of Avernii: Iron Laurel, Medusan Roar (Aura), Spiritus Ferrum, Steel Font
 Armoured Speartip: Armoured Commander, Liberator, Shock Deployment, Tip of the Spear.
 Kroot Raiding Party: Experienced Leader, Quill Marker. Starfire Cadre: Duty's Echo, Target Optimisation Microdrones.
 Kroot Hunting Pack (ya en motor): Hunter's Instincts + Skirmish Fighters.
+
+## Lote NO — más reglas literales (New Recruit 11e)
+### armoured-speartip (3 DP, Take and Hold) — Rapid Deployment  [cbc5-234b-edae-3784]
+Each time an Adeptus Astartes unit from your army disembarks from a Transport (excluding Fly) that made a Normal or Advance move this phase (excluding those that arrived from Strategic Reserves), that disembarked unit can make a Normal move of up to D6", or a Normal move of up to D3+3" instead if that Transport is a Heavy Transport. Adeptus Astartes Transport units (excluding FLY) with Wounds 14+ have the Heavy Transport ability. (texto truncado en la fuente)
+### encarmine-speartip (1 DP, Disruption) — Wrath of Angels  [b611-6312-f2d4-5e13]
+Blood Angels units allowed; no Adeptus Astartes units of another Chapter. Sanguinary Guard units have the tactical doctrine active as well as any other combat doctrine.
+### inner-circle-task-force (1 DP, Priority Assets) — Vowed Target  [a141-49c8-fd84-4c6d]
+Dark Angels allowed; none of another Chapter. Your Command phase (optional): select 1 objective = vowed objective. Friendly Deathwing Infantry: +1 to wound rolls against enemies in range of it, until your next Command phase.
+### assault-brethren (1 DP, Doctrines/Take and Hold) — Assault Mastery  [549e-86b2-b786-c802]
+The assault doctrine may be chosen once more in a battle.
+### forgefathers-seekers (2 DP, Priority Assets) — Vulkan's Quest  [e073-8fe8-5b59-48f0]
+Ranged weapons equipped by Adeptus Astartes models from your army have [ASSAULT], and each time an attack made with such a weapon targets a unit within 12", add 1 to the Strength of that attack. Seeker's Companions: if your army includes Vulkan He'stan, during your turn each Infernus Squad is eligible to Start to perform an Action in a turn in which it Advanced, and to Shoot in a turn in which it started to perform an Action.
+### fulguris-task-force (1 DP, Reconnaissance) — Skystrike  [0888-6943-a4db-4826]
+Friendly LAND SPEEDER / STORM SPEEDER HAILSTRIKE / HAMMERSTRIKE / THUNDERSTRIKE units have SPEEDER. In your first Movement phase, friendly SPEEDER units can make an ingress move.
+### librarius-conclave (1 DP, Reconnaissance) — Psychic Disciplines  [ce39-a420-4206-827c]
+At the start of the battle round select one Discipline; friendly Adeptus Astartes PSYKER units have it until end of round: Biomancy +2" M; Divination re-roll hit 1s and wound 1s; Pyromancy ranged attacks vs enemy within 12" +1 AP; Telekinesis… (truncado)
+### medusas-wrath (2 DP, Purge the Foe) — Armoured Wrath  [0039-32e7-d0ff-adc4]
+When one of your ADEPTUS ASTARTES units is selected to shoot or fight: if a Cannok Var / Iron Father Feirros unit of yours is within 6", re-roll one Hit, one Wound and one Damage roll; otherwise re-roll one roll (Hit or Wound or Damage).
+### Reclamation Force y Orbital Assault Force: solo versión 10e en New Recruit (Oath of Reclamation: AP+1 en melee contra unidades en rango de objetivo; Rapid-drop Deployment: Deep Strike a 2/3/4 unidades). La versión 11e no está indexada → pendiente.
