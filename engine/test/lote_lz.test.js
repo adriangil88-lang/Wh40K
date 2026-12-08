@@ -190,3 +190,34 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(w1 < w0 && obj.traps.length === 0, 'la trampa causa heridas mortales y se consume: ' + w0 + '→' + w1);
   console.log('lote MI OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), E = require('../effects');
+  for (const n of ['Grim Retribution', 'Power Of The Machine Spirit']) { const r = E.parseEffect(S.find(y => y.name === n).effect.replace(/\[|\]/g, '')); ok(r.unparsed.length === 0 && r.ops.length > 0, n + ' parseado: ' + JSON.stringify(r.unparsed)); }
+  console.log('grim/power OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Pinning Fire / Onslaught Of Fire tras disparar
+(async () => { try {
+  const { strat } = require('../index');
+  const P = { M: 6, T: 4, Sv: 3, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mk = (o, x, y, kw, n = 3) => U.mkUnit({ owner: o, name: 'Q' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 1.2, y, r: 0.6, keywords: kw, weapons: [] })) });
+  const me = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'INFANTRY']), foe = mk(1, 20, 10, ['VEHICLE']);
+  const g = new Game({ units: [me, foe], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); require('../armyrules').install(g); g.phase = 'shooting'; g.active = 0; g.turn = 1;
+  me.flags.pinningFire = true; me.flags.hitUnits = new Set([foe]); await g.trigger('afterShooting', me);
+  ok(foe.flags.moveBonus === -2 && foe.flags.chargeMod === -2, 'enemigo inmovilizado: ' + foe.flags.moveBonus + '/' + foe.flags.chargeMod);
+  me.flags.pinningFire = false; me.flags.onslaughtFire = true; foe.models[0].destroyed = true; foe.models[0].killedByAtk = { attackerUnit: me }; g.dice.twoD6 = () => 2; await g.trigger('afterShooting', me); ok(foe.battleShocked === true, 'Onslaught Of Fire: battle-shock fallado');
+  console.log('pinning/onslaught OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Sin aproximaciones: Might Of The Machine Spirit (M0) y A Deadly Prize (inicio/fin de turno)
+(async () => { try {
+  const C = require('../strat_catalog'), S = require('../stratagems_11e.json'), { strat } = require('../index');
+  const P = { M: 10, T: 8, Sv: 3, InSv: null, W: 10, Ld: 6, OC: 3 };
+  const mk = (o, x, y, kw, n = 2) => U.mkUnit({ owner: o, name: 'V' + o + x, keywords: kw, models: Array.from({ length: n }, (_, i) => U.mkModel({ prof: { ...P }, x: x + i * 3, y, r: 1, keywords: kw, weapons: [] })) });
+  const my = mk(0, 10, 10, ['ADEPTUS ASTARTES', 'INFANTRY']), foe = mk(1, 40, 30, ['INFANTRY']);
+  const obj = { id: 'o1', x: 11, y: 10, role: 'central', controller: null };
+  const g = new Game({ units: [my, foe], scenario: { areas: [], objectives: [obj], board: { w: 60, h: 44 } }, seed: 5, stratagems: [...strat.core, C.toDef(S.find(s => s.name === 'A Deadly Prize'))], notify: async () => {}, ask: async (k, p, pl, dd) => dd() }); g.players[0].cp = 5; g.phase = 'command'; g.active = 0; g.turn = 1; require('../armyrules').install(g);
+  g.updateObjectives(); const d = C.toDef(S.find(s => s.name === 'A Deadly Prize')); ok(await d.apply(g, 0, my, {}), 'apply Deadly Prize'); ok(obj.securedTurn === 0 && obj.secured == null, 'sabotaje por turnos');
+  U.alive(my).forEach(m => { m.x = 50; m.y = 40; }); U.alive(foe).forEach((m, i) => { m.x = 11 + i; m.y = 10; }); g.updateObjectives(); ok(obj.controller === 0, 'sigue bajo tu control durante la fase aunque el rival tenga más nivel');
+  g.turn = 2; await g.trigger('endOfTurn', 0); ok(obj.securedTurn == null && obj.controller === 1, 'al final del turno el rival lo controla y se pierde');
+  const m1 = my.models[0]; m1.prof.M = 4; my.flags.ignoreMoveMods = true; const mv = require('../phase_move'); ok(m1.M0 === 10, 'M0 de la hoja de datos');
+  console.log('sin aproximaciones OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();

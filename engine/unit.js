@@ -4,7 +4,7 @@ const G = require('./geom');
 let _id = 1;
 function mkModel(o) {
   return Object.assign({ id: _id++, x: 0, y: 0, z: 0, r: 0.5, len: 0, rot: 0, h: 1, keywords: [], weapons: [], destroyed: false, onBattlefield: true, mods: {} }, o,
-    { wounds: o.wounds ?? o.prof.W });
+    { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M });   // M0: movimiento de la hoja de datos (para «ignorar modificadores a M»)
 }
 function mkUnit(o) {
   const u = Object.assign({ id: _id++, owner: 0, name: '', models: [], keywords: [], battleShocked: false, flags: {}, location: 'battlefield' }, o);

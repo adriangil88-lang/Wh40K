@@ -119,6 +119,7 @@ function controlLevels(o, units, sc) {
 // 14.02/14.03: a final de cada fase y turno
 function updateControl(o, units, sc) {
   const { lv, ctl } = controlLevels(o, units, sc);
+  if (o.securedTurn != null) { o.controller = o.securedTurn; o.controlling = [...ctl[o.securedTurn]]; return o; }   // A Deadly Prize: bajo tu control hasta que el rival lo controle al inicio o al final de un turno (lo comprueba armyrules)
   if (o.corrupted != null) {   // Corrupt Realspace: sigue bajo control salvo que el rival lo controle al inicio/final de un turno (solo se comprueba entonces)
     const opp = 1 - o.corrupted;
     if (o.corruptCheck && lv[opp] > lv[o.corrupted]) { o.corrupted = null; }

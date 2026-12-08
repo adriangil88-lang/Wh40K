@@ -63,7 +63,7 @@ var WH40K = (() => {
         return Object.assign(
           { id: _id++, x: 0, y: 0, z: 0, r: 0.5, len: 0, rot: 0, h: 1, keywords: [], weapons: [], destroyed: false, onBattlefield: true, mods: {} },
           o,
-          { wounds: o.wounds ?? o.prof.W }
+          { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M }
         );
       }
       function mkUnit(o) {
@@ -344,6 +344,11 @@ var WH40K = (() => {
       }
       function updateControl(o, units, sc) {
         const { lv, ctl } = controlLevels(o, units, sc);
+        if (o.securedTurn != null) {
+          o.controller = o.securedTurn;
+          o.controlling = [...ctl[o.securedTurn]];
+          return o;
+        }
         if (o.corrupted != null) {
           const opp = 1 - o.corrupted;
           if (o.corruptCheck && lv[opp] > lv[o.corrupted]) {
@@ -267928,6 +267933,18 @@ ${rows.join("\n")}`, player);
       add(/^while a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the hit roll\.?$/i, () => []);
       add(/^in addition, if one or more adeptus astartes units from your army are currently battle-shocked, until the end of the phase, each time a model in your unit makes an attack, a successful unmodified hit roll of 5\+ scores a critical hit\.?$/i, () => [{ k: "atk.crit", what: "hit", n: 5, cond: { fn: (g, att) => g.units.some((x) => x.owner === att.owner && U.unitHas(x, "ADEPTUS ASTARTES") && x.battleShocked && U.alive(x).length) } }]);
       add(/^until the start of your next command phase, your unit can ignore modifiers to your unit.s: m\.?$/i, () => [{ k: "unit.flag", flag: "ignoreMoveMods", val: true }]);
+      add(/^your unit can shoot as if it were your shooting phase, but it must target the enemy unit that just attacked it, and can only do so if that enemy unit is an eligible target\.?$/i, () => [{ k: "shootReact", needVisible: false }]);
+      add(/^your unit shoots using: snap shooting\.?$/i, () => [{ k: "shootChoice" }]);
+      add(/^while doing so your unit can only target that enemy unit\.?$/i, () => []);
+      var engKw = (g, att, kw) => g.engagedWith(att).some((x) => x.owner !== att.owner && U.unitHas(x, kw));
+      add(/^if that enemy unit is within engagement range of one or more ravenw\/?ing units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the hit roll\.?$/i, () => [{ k: "state", name: "Strength In Unity (RAVENWING)", dur: "phase", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1, cond: { fn: (g, att) => engKw(g, att, "RAVENWING") } }] }]);
+      add(/^if that enemy unit is within engagement range of one or more deathwing units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, if the strength characteristic of that attack is greater than the toughness characteristic of the target, subtract 1 from the wound roll\.?$/i, () => [{ k: "state", name: "Strength In Unity (DEATHWING)", dur: "phase", onSel: true, ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: -1, cond: { fn: (g, att, m, t, w) => engKw(g, att, "DEATHWING") && Number(w && w.S) > (g.targetToughness ? g.targetToughness(t) : 99) } }] }]);
+      add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if your unit is within 12" of one or more friendly chaplain models; on a 4\+, do not remove it from play\.?$/i, () => [{ k: "fodMod", n: 1, fn: (g, u2) => g.units.some((x) => x.owner === u2.owner && x.location === "battlefield" && U.unitHas(x, "CHAPLAIN") && g.unitDist(u2, x) <= 12 + 1e-9) }, { k: "fightOnDeath", roll: 4 }]);
+      add(/^the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => []);
+      add(/^if one or more enemy models are destroyed as the result of any of those attacks, select one of those destroyed models; that destroyed model.s unit must take a battle-shock test\.?$/i, () => [{ k: "unit.flag", flag: "onslaughtFire", val: true }]);
+      add(/^until the end of the phase, after your unit has shot, select one enemy character, monster, or vehicle unit hit by one or more of those attacks\.?$/i, () => [{ k: "unit.flag", flag: "pinningFire", val: true }]);
+      add(/^until the start of your next shooting phase, that unit is pinned\.?$/i, () => []);
+      add(/^while a unit is pinned, subtract 2"? from its move characteristic and subtract 2 from charge rolls made for it\.?$/i, () => []);
       add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, (m) => [{ k: "selectAbil", options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
       add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, (m) => [{ k: "atk.abil", scope: m[1] ? m[1].trim().toLowerCase() : "all", abil: "$SEL" }]);
       add(/^select one objective(?: marker)? your unit is controlling\.?$/i, (m) => [{ k: "selectObj", mine: true, near: true }]);
@@ -268662,7 +268679,7 @@ ${rows.join("\n")}`, player);
             });
           }
           if (op.k === "fodMod") {
-            (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow });
+            (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow, fn: op.fn });
           }
           if (op.k === "unit.detection" && op.needFlow && !(game.flowOfMagic && game.flowOfMagic[eff.player] && game.flowOfMagic[eff.player].wholly(u))) continue;
           if (op.k === "unit.detection") for (const m of u.models) {
@@ -270411,6 +270428,17 @@ ${rows.join("\n")}`, player);
               }
             }
           }
+          if (op.k === "shootChoice") {
+            const half = U.atOrBelowHalf(u);
+            let mode = "Snap shooting";
+            if (half) {
+              const o2 = ["Snap shooting", "Normal shooting"];
+              const c2 = await game.ask("chooseAbilityOption", p, { unit: u, ability: eff.stratagem, options: o2 }, () => o2[1]);
+              mode = o2.includes(c2) ? c2 : o2[1];
+            }
+            await applyAsync(game, { ...eff, ops: [{ k: mode === "Snap shooting" ? "snapReact" : "shootReact", needVisible: false }] });
+            continue;
+          }
           if (op.k === "snapReact") {
             const at = eff.ctx && eff.ctx.attacker;
             if (!at || !U.alive(at).length) await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);
@@ -271806,6 +271834,24 @@ ${rows.join("\n")}`, player);
             for (const m of u.models) if (m.mods) delete m.mods.deepStrike;
           }
         });
+        const turnCheck = async (g) => {
+          for (const o of g.scenario.objectives || []) {
+            if (o.securedTurn == null) continue;
+            const { lv } = require_terrain().controlLevels(o, g.units, g.scenario);
+            if (lv[1 - o.securedTurn] > lv[o.securedTurn]) {
+              const own = o.securedTurn;
+              o.securedTurn = null;
+              g.updateObjectives();
+              await g.notify(`El objetivo ${o.id ?? ""} deja de estar saboteado: el rival lo controla.`, own);
+            }
+          }
+        };
+        game.on("startOfTurn", async (g) => {
+          await turnCheck(g);
+        });
+        game.on("endOfTurn", async (g) => {
+          await turnCheck(g);
+        });
         const trapMove = async (g, u, type) => {
           if (!u || u.location !== "battlefield" || !U.alive(u).length) return;
           const T0 = require_terrain();
@@ -271832,6 +271878,41 @@ ${rows.join("\n")}`, player);
         };
         game.on("unitMoved", trapMove);
         game.on("chargeMoveEnded", async (g, u) => trapMove(g, u, "charge"));
+        game.on("afterShooting", async (g, u) => {
+          if (!u || !u.flags || !(u.flags.pinningFire || u.flags.onslaughtFire)) return;
+          const p0 = u.owner;
+          const hits = [...u.flags.hitUnits || []].filter((e) => e.owner !== p0 && U.alive(e).length);
+          if (u.flags.pinningFire) {
+            const c = hits.filter((e) => ["CHARACTER", "MONSTER", "VEHICLE"].some((k) => U.unitHas(e, k)));
+            if (c.length) {
+              const pk = c.length === 1 ? c[0] : await g.ask("selectEnemyUnit", p0, { units: c, reason: "Pinning Fire: unidad enemiga a inmovilizar", optional: false }, () => c[0]);
+              const e = c.includes(pk) ? pk : c[0];
+              const eff = { ctx: null, stratagem: "Pinning Fire (pinned)", player: p0, target: e, round: g.round, turn: g.turn, phase: g.phase, ops: [], duration: "nextShoot", undo: [] };
+              e.flags.moveBonus = (e.flags.moveBonus || 0) - 2;
+              e.flags.chargeMod = (e.flags.chargeMod || 0) - 2;
+              eff.undo.push(() => {
+                e.flags.moveBonus += 2;
+                e.flags.chargeMod += 2;
+              });
+              (g.activeEffects ||= []).push(eff);
+              await g.notify(`Pinning Fire: ${e.name} queda inmovilizada (\u22122" de Move y \u22122 a las cargas) hasta el inicio de tu pr\xF3xima fase de Disparo.`, p0);
+            }
+          }
+          if (u.flags.onslaughtFire) {
+            const dead = hits.filter((e) => e.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === u));
+            if (dead.length) {
+              const pk = dead.length === 1 ? dead[0] : await g.ask("selectEnemyUnit", p0, { units: dead, reason: "Onslaught Of Fire: unidad que hace un test de Battle-shock", optional: false }, () => dead[0]);
+              const e = dead.includes(pk) ? pk : dead[0];
+              const roll = g.dice.twoD6();
+              const ok = U.alive(e).map((m) => m.prof.Ld).filter((l) => l != null).some((l) => roll >= l);
+              if (!ok) {
+                e.battleShocked = true;
+                await g.trigger("battleShockFailed", e);
+              }
+              await g.notify(`Onslaught Of Fire: ${e.name} hace un test de Battle-shock ${roll} \u2192 ${ok ? "superado" : "fallado"}.`, p0);
+            }
+          }
+        });
         game.on("battleShockFailed", async (g, u) => {
           if (u && g.offerStratagemWindow) await g.offerStratagemWindow("battleshock.failed", 1 - u.owner, { unit: u, mover: u });
         });
@@ -299511,8 +299592,9 @@ Change first paragraph to:
         return d;
       };
       var mvOf = (m) => {
+        if (m.unit && m.unit.flags && m.unit.flags.ignoreMoveMods && m.M0 != null) return m.M0;
         let b = m.unit && m.unit.flags && m.unit.flags.moveBonus || 0;
-        if (b < 0 && m.unit.flags.ignoreNegMods || m.unit.flags.ignoreMoveMods) b = 0;
+        if (b < 0 && m.unit.flags.ignoreNegMods) b = 0;
         if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet;
         return m.prof.M + b;
       };
@@ -301355,7 +301437,7 @@ Change first paragraph to:
           if (need > 0 || fl.fodRound) {
             let r = this.dice.d6();
             const raw = r;
-            for (const md of fl.fodMods || []) if (md.fav && this.isFavoured && this.isFavoured(m.unit) || md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit) || md.kw && (U.unitKeywords(m.unit).has(md.kw) || (m.keywords || []).includes(md.kw)) || md.flag && fl[md.flag] || md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag]) r += md.n;
+            for (const md of fl.fodMods || []) if (md.fav && this.isFavoured && this.isFavoured(m.unit) || md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit) || md.kw && (U.unitKeywords(m.unit).has(md.kw) || (m.keywords || []).includes(md.kw)) || md.flag && fl[md.flag] || md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag] || md.fn && md.fn(this, m.unit)) r += md.n;
             const ok = fl.fodRound ? r > this.round : r >= need;
             await this.notify(`${m.unit.name}: tirada ${raw}${r !== raw ? " (modificada: " + r + ")" : ""} (${fl.fodRound ? "debe superar la ronda " + this.round : "necesita " + need + "+"}) para que el modelo destruido luche.`, m.unit.owner);
             if (!ok) continue;
@@ -305612,6 +305694,10 @@ Change first paragraph to:
               const T = require_terrain();
               return pool.filter((u) => (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(u).some((m) => T.inRange(m, o, game.scenario))));
             }
+            if (String(this.name).toUpperCase() === "GRIM RETRIBUTION") {
+              const at = ctx.attacker;
+              return at ? pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
+            }
             if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
             if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
             if (!f.kws.length) return pool;
@@ -305844,7 +305930,8 @@ Change first paragraph to:
               if (!obs.length) return false;
               const o0 = obs.length === 1 ? obs[0] : await game.ask("selectObjective", player, { options: obs, reason: this.name }, () => obs[0]);
               const ob = obs.includes(o0) ? o0 : obs[0];
-              if (NM !== "MORTIS SNARES") ob.secured = player;
+              if (NM === "DOMINATOR BEACON") ob.secured = player;
+              if (NM === "A DEADLY PRIZE") ob.securedTurn = player;
               if (NM === "A DEADLY PRIZE") (ob.traps ||= []).push({ owner: player, name: "A Deadly Prize", mw: "D3", once: false, needCtl: true, types: ["normal", "advance", "fallback", "charge"] });
               if (NM === "MORTIS SNARES") (ob.traps ||= []).push({ owner: player, name: "Mortis Snares", mw: "D6", once: true, needCtl: false, types: null });
               await game.notify(`${this.name}: el objetivo ${ob.id ?? ""} ${NM === "MORTIS SNARES" ? "queda trampeado (D6 heridas mortales con 2+ al primer enemigo que acabe un movimiento a su alcance)" : "permanece bajo tu control hasta que el rival lo controle"}${NM === "A DEADLY PRIZE" ? " y es saboteado (D3 heridas mortales con 2+ a enemigos que acaben un movimiento a su alcance)" : ""}.`, player);

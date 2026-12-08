@@ -362,6 +362,18 @@ add(/^when doing so, subtract 1 from that test and, if that test is failed, unti
 add(/^while a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the hit roll\.?$/i, () => []);
 add(/^in addition, if one or more adeptus astartes units from your army are currently battle-shocked, until the end of the phase, each time a model in your unit makes an attack, a successful unmodified hit roll of 5\+ scores a critical hit\.?$/i, () => [{ k: 'atk.crit', what: 'hit', n: 5, cond: { fn: (g, att) => g.units.some(x => x.owner === att.owner && U.unitHas(x, 'ADEPTUS ASTARTES') && x.battleShocked && U.alive(x).length) } }]);   // Unforgiven Fury (Unforgiven Task Force)
 add(/^until the start of your next command phase, your unit can ignore modifiers to your unit.s: m\.?$/i, () => [{ k: 'unit.flag', flag: 'ignoreMoveMods', val: true }]);   // Might Of The Machine Spirit (Ironstorm Spearhead): ignora modificadores de movimiento (bonos/penalizaciones de moveBonus)
+add(/^your unit can shoot as if it were your shooting phase, but it must target the enemy unit that just attacked it, and can only do so if that enemy unit is an eligible target\.?$/i, () => [{ k: 'shootReact', needVisible: false }]);   // Grim Retribution (Unforgiven Task Force)
+add(/^your unit shoots using: snap shooting\.?$/i, () => [{ k: 'shootChoice' }]);
+add(/^while doing so your unit can only target that enemy unit\.?$/i, () => []);   // Power Of The Machine Spirit (Medusa's Wrath)
+const engKw = (g, att, kw) => g.engagedWith(att).some(x => x.owner !== att.owner && U.unitHas(x, kw));
+add(/^if that enemy unit is within engagement range of one or more ravenw\/?ing units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, subtract 1 from the hit roll\.?$/i, () => [{ k: 'state', name: 'Strength In Unity (RAVENWING)', dur: 'phase', onSel: true, ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1, cond: { fn: (g, att) => engKw(g, att, 'RAVENWING') } }] }]);   // Strength In Unity (Lions Blade): se evalúa al atacar
+add(/^if that enemy unit is within engagement range of one or more deathwing units from your army, until the end of the phase, each time a model in that enemy unit makes an attack, if the strength characteristic of that attack is greater than the toughness characteristic of the target, subtract 1 from the wound roll\.?$/i, () => [{ k: 'state', name: 'Strength In Unity (DEATHWING)', dur: 'phase', onSel: true, ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: -1, cond: { fn: (g, att, m, t, w) => engKw(g, att, 'DEATHWING') && Number(w && w.S) > (g.targetToughness ? g.targetToughness(t) : 99) } }] }]);
+add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if your unit is within 12" of one or more friendly chaplain models; on a 4\+, do not remove it from play\.?$/i, () => [{ k: 'fodMod', n: 1, fn: (g, u2) => g.units.some(x => x.owner === u2.owner && x.location === 'battlefield' && U.unitHas(x, 'CHAPLAIN') && g.unitDist(u2, x) <= 12 + 1e-9) }, { k: 'fightOnDeath', roll: 4 }]);   // Final Retribution (The Lost Brethren)
+add(/^the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => []);
+add(/^if one or more enemy models are destroyed as the result of any of those attacks, select one of those destroyed models; that destroyed model.s unit must take a battle-shock test\.?$/i, () => [{ k: 'unit.flag', flag: 'onslaughtFire', val: true }]);   // Onslaught Of Fire (Firestorm Assault Force)
+add(/^until the end of the phase, after your unit has shot, select one enemy character, monster, or vehicle unit hit by one or more of those attacks\.?$/i, () => [{ k: 'unit.flag', flag: 'pinningFire', val: true }]);   // Pinning Fire (Saga of the Beastslayer)
+add(/^until the start of your next shooting phase, that unit is pinned\.?$/i, () => []);
+add(/^while a unit is pinned, subtract 2"? from its move characteristic and subtract 2 from charge rolls made for it\.?$/i, () => []);
 add(/^select (?:either )?the \[?([A-Z\- ]+?(?: \d)?)\]? or \[?([A-Z\- ]+?(?: \d)?)\]? abilit(?:y|ies)\.?$/i, m => [{ k: 'selectAbil', options: [m[1].toUpperCase(), m[2].toUpperCase()] }]);
 add(/^until the end of the (?:phase|turn), (ranged |melee )?weapons equipped by models in your unit have the selected ability\.?$/i, m => [{ k: 'atk.abil', scope: m[1] ? m[1].trim().toLowerCase() : 'all', abil: '$SEL' }]);
 
@@ -794,7 +806,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.pileDist') { u.flags.pileDist = op.expr && game.dice ? game.dice.expr(op.expr) : op.n; eff.undo.push(() => { u.flags.pileDist = 0; }); }
     if (op.k === 'fightOnDeath') { u.flags.fightOnDeath = op.roll; if (op.modelKw) u.flags.fodModelKw = op.modelKw; if (op.shoot) u.flags.sofOnDeath = op.roll; if (op.meleeOnly) u.flags.fodMelee = true; if (op.vsRound) u.flags.fodRound = true; eff.undo.push(() => { u.flags.fodMelee = false; u.flags.sofOnDeath = undefined; u.flags.fightOnDeath = undefined; u.flags.fodRound = false; u.flags.fodMods = undefined; u.flags.fodModelKw = undefined; }); }
     if (op.k === 'fodRoll') { eff.undo.push(() => { u.flags.fodMods = undefined; }); }
-    if (op.k === 'fodMod') { (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow }); }
+    if (op.k === 'fodMod') { (u.flags.fodMods = u.flags.fodMods || []).push({ n: op.n, kw: op.kw, flag: op.flag, attackerFlag: op.attackerFlag, fav: op.fav, flow: op.flow, fn: op.fn }); }
     if (op.k === 'unit.detection' && op.needFlow && !(game.flowOfMagic && game.flowOfMagic[eff.player] && game.flowOfMagic[eff.player].wholly(u))) continue;   // sin Flow of Magic no hay efecto
     if (op.k === 'unit.detection') for (const m of u.models) { const old = m.mods.detectionRange; m.mods.detectionRange = (old ?? 15) + op.n; eff.undo.push(() => { m.mods.detectionRange = old; }); }
     if (op.k === 'unit.hazMinus') { u.flags.hazardMinusShocked = true; eff.undo.push(() => { u.flags.hazardMinusShocked = false; }); }
@@ -1435,6 +1447,10 @@ async function applyAsync(game, eff) {
         else { await game.notify(`${u.name} dispara como en tu fase de Disparo, solo contra ${at.name}.`, p); await game.shoot(u, type, { onlyTarget: at, needVisible: op.needVisible }); }
       }
     }
+    if (op.k === 'shootChoice') {   // snap shooting, o disparo normal si la unidad está a la mitad de efectivos o menos
+      const half = U.atOrBelowHalf(u); let mode = 'Snap shooting';
+      if (half) { const o2 = ['Snap shooting', 'Normal shooting']; const c2 = await game.ask('chooseAbilityOption', p, { unit: u, ability: eff.stratagem, options: o2 }, () => o2[1]); mode = o2.includes(c2) ? c2 : o2[1]; }
+      await applyAsync(game, { ...eff, ops: [{ k: mode === 'Snap shooting' ? 'snapReact' : 'shootReact', needVisible: false }] }); continue; }
     if (op.k === 'snapReact') {
       const at = eff.ctx && eff.ctx.attacker;
       if (!at || !U.alive(at).length) await game.notify(`${u.name}: no hay unidad enemiga contra la que disparar.`, p);

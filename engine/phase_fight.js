@@ -256,7 +256,7 @@ P.fightOnDeath = async function (attacker, p) {
     const fl = m.unit.flags;
     if (need > 0 || fl.fodRound) {
       let r = this.dice.d6(); const raw = r;
-      for (const md of (fl.fodMods || [])) if ((md.fav && this.isFavoured && this.isFavoured(m.unit)) || (md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit)) || (md.kw && (U.unitKeywords(m.unit).has(md.kw) || (m.keywords || []).includes(md.kw))) || (md.flag && fl[md.flag]) || (md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag])) r += md.n;
+      for (const md of (fl.fodMods || [])) if ((md.fav && this.isFavoured && this.isFavoured(m.unit)) || (md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit)) || (md.kw && (U.unitKeywords(m.unit).has(md.kw) || (m.keywords || []).includes(md.kw))) || (md.flag && fl[md.flag]) || (md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag]) || (md.fn && md.fn(this, m.unit))) r += md.n;
       const ok = fl.fodRound ? r > this.round : r >= need;
       await this.notify(`${m.unit.name}: tirada ${raw}${r !== raw ? ' (modificada: ' + r + ')' : ''} (${fl.fodRound ? 'debe superar la ronda ' + this.round : 'necesita ' + need + '+'}) para que el modelo destruido luche.`, m.unit.owner); if (!ok) continue; }
     m.destroyed = false; const wasW = m.wounds; m.wounds = Math.max(1, m.wounds);
