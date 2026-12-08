@@ -1378,3 +1378,6 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Ya conformes en datos: AoC/RTR 8"/Truesilver/Gift 6", GK Terminator T6 + Storm Bolter S5 AP-1, Rhino FRAME/transporte, Corvus M14 sin AIRCRAFT, Callidus (Neural Shredder, Acrobatic Escape, Reign), Culexus Etheric Emergence, Vindicare Deadshot, Inquisitor/Draxus sin DEATHWATCH KILL TEAM, Titus, Feirros, Techmarine, Shrike, Librarian Terminator, Superior Creation, Shield-Captain Jetbike Leader.
 - Corregido: muster.js Assigned Agents: por cada INQUISITOR, una unidad INQUISITORIAL AGENTS no cuenta para el límite RETINUE (si la facción no es AGENTS OF THE IMPERIUM).
 - Siguiente: AdMech, Sororitas, Aeldari, Votann (ya), Tyranids, Death Guard, Necrons, AM, Daemons, T'au, IK, Chaos Knights.
+
+## Lote JR — Contraste de Updates: Adeptus Mechanicus 14-10
+- Todo conforme en datos y motor: Doctrina Imperatives (Protector/Conqueror), Cyber-psalm, Rad-bombardment (Taking Cover), Stealth Optimisation, Veiled Hunter, Cawl (Mobile, M8, Canticles/Invocation/Mantra/Shroudpsalm con auras), Datasmith (Support/VEHICLE/Data-severed), Ironstrider weapons, Repulsor Grid, Ruststalkers/Infiltrators weapons, Onager (weapons+Scuttling Walker), Serberys Tactica Obliqua, Skitarii Marshal Support, Archaeopters (M/OC '-', Bomb Rack, Transvector M14 sin AIRCRAFT, Aerial Deployment). Sin cambios.
