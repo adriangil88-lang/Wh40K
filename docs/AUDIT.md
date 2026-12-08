@@ -1676,3 +1676,9 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Relic Teleportarium (Space Marines): nueva ventana `movement.ingressSelected` al iniciar un ingress move; ops `unit.ingressMinDist` (6" en vez de 8") y `unit.noChargeTurn`.
 - Siguen manuales: Staged Death, Fangs Of The Brood, Auto-Oracular Retrieval, Priority Reclamation, A Tempting Trap (necesitan marcadores Acquisition/Trap por jugador), Vaul's Vengeance; Chaos Knights: Tyrant's Shadow, Imperious Advance (completo), A Long Leash.
 - Test: lote_lz.test.js. Suite completa: 0 fallos.
+
+## Lote MA — Acquisition / Trap objective markers
+- Auto-Oracular Retrieval (AdMech): +1 a herir a distancia contra enemigos dentro del alcance de tu Acquisition objective marker (ya existente en Explorator Maniple: players[p].acquisition).
+- A Tempting Trap (T'au): nuevo Trap objective marker por jugador (players[p].trapObj), elegido en el primer uso entre objetivos que no estén en la zona de despliegue rival (popup selectObjective); +1 a herir contra enemigos en su alcance. Restricción «no durante las rondas 1 y 2» implementada de forma general (def.minRound en toDef/strat.js).
+- Priority Reclamation (AdMech): consolidación hasta 6" (consolDist) con la condición de terminar dentro del alcance del Acquisition marker comprobada en la validación del movimiento (phase_fight consolidate).
+- Test: lote_lz.test.js ampliado. Pendientes: Staged Death, Fangs Of The Brood, Vaul's Vengeance; Chaos Knights: Tyrant's Shadow, Imperious Advance completo, A Long Leash.

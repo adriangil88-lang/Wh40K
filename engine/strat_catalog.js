@@ -62,6 +62,7 @@ const ALTS = {
 function toDef(c, factionKw) {
   const f = targetFilter(c.target);
   return {
+    minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || '') ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || '') ? 2 : 0,
     name: c.name.toUpperCase(), cp: c.cp ?? 1, targetText: c.target, windows: windowsOf(c.when), detachment: c.detachment, faction: c.faction, type: c.type, source: 'catalog', oncePerBattle: /only (?:use this stratagem )?once per battle/i.test(c.restrictions || ''),
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),

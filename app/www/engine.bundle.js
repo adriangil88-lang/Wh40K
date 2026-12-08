@@ -267454,6 +267454,13 @@ ${rows.join("\n")}`, player);
       add(/^your unit can be set up more than (\d+)" horizontally from all enemy units \(instead of more than (\d+)"\)\.?$/i, (m) => [{ k: "unit.ingressMinDist", n: +m[1] }]);
       add(/^your unit is not eligible to declare a charge until the end of this turn\.?$/i, () => [{ k: "unit.noChargeTurn" }]);
       add(/^if that enemy unit was \[?unravelling\]? at the start of the phase, your friendly unit['’]s \[?reanimation protocols\]? activate\.?$/i, () => [{ k: "reanimateIfUnravelled" }]);
+      var inRangeOf = (game, who, key, t) => {
+        const o = game.players[who] && (key === "acq" ? game.players[who].acquisition && game.players[who].acquisition.obj : game.players[who].trapObj);
+        return !!(o && t && U.alive(t).some((x) => require_terrain().inRange(x, o, game.scenario)));
+      };
+      add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your acquisition objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "acq", tgt) } }]);
+      add(/^until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your trap objective marker, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "trapSelect" }, { k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, cond: { fn: (g, att, m, tgt) => !!att && inRangeOf(g, att.owner, "trap", tgt) } }]);
+      add(/^until the end of the phase, each time a model in your unit makes a consolidation move, it can move up to (\d+)" instead of up to (\d+)", provided your unit ends that consolidation move within range of your acquisition objective marker\.?$/i, (m) => [{ k: "unit.flag", flag: "consolDist", val: +m[1] }, { k: "unit.flag", flag: "consolReqAcq", val: true }]);
       add(/^(?:place your unit in|remove your unit from the battlefield and place it into) strategic reserves\.?$/i, (m) => [{ k: "reserves" }]);
       add(/^(?:until the end of the (?:phase|turn),? )?(?:your unit has|models in your unit have) (?:the )?\[?(Stealth|Fights First|Lone Operative|Deep Strike|Infiltrators|Scouts \d+"?|Hover|Fire Overwatch|Lethal Hits|Sustained Hits \d|Devastating Wounds|Precision)\]?(?: ability)?\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
       add(/^until the end of the (?:phase|turn), (?:your unit has|models in your unit have) the \[?(Stealth|Fights First|Lone Operative|Hover)\]? ability\.?$/i, (m) => [{ k: "unit.abil", abil: m[1].toUpperCase() }]);
@@ -270639,6 +270646,17 @@ ${rows.join("\n")}`, player);
               await game.notify(`${eff.stratagem}: la unidad enemiga estaba unravelling al inicio de la fase; Reanimation Protocols de ${u.name} se activa.`, p);
               await game.reanimate(u, p, {});
             } else await game.notify(`${eff.stratagem}: la unidad enemiga no estaba unravelling al inicio de la fase; sin efecto.`, p);
+          }
+          if (op.k === "trapSelect") {
+            const pl = game.players[p];
+            if (!pl.trapObj) {
+              const all = (game.scenario.objectives || []).filter((o) => o.role !== "home" + (1 - p));
+              if (all.length) {
+                const c = await game.ask("selectObjective", p, { options: all, reason: "A Tempting Trap: tu Trap objective marker (hasta el final de la batalla)" }, () => all[0]);
+                pl.trapObj = all.includes(c) ? c : all[0];
+                await game.notify(`A Tempting Trap: ${pl.trapObj.id ?? "el objetivo elegido"} es tu Trap objective marker hasta el final de la batalla.`, p);
+              }
+            }
           }
           if (op.k === "enemyBS") {
             const env = game.env ? game.env() : null;
@@ -298820,6 +298838,7 @@ Change first paragraph to:
           if (def.source === "catalog" && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
           if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
           if (def.notRound1 && game.round === 1) continue;
+          if (def.minRound && game.round < def.minRound) continue;
           if (/unravelling/i.test(String(def.when || def.text || "")) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;
           const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || ""));
           const ts = (def.targets ? def.targets(game, player, ctx) : []).filter((t) => canTarget(game, player, t, def.name)).filter((t) => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));
@@ -301067,6 +301086,13 @@ Change first paragraph to:
             return null;
           },
           after: () => {
+            if (u.flags.consolReqAcq && U.alive(u).some((m) => {
+              const s0 = startPos.get(m.id);
+              return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9;
+            })) {
+              const ac = this.players[p].acquisition && this.players[p].acquisition.obj;
+              if (!(ac && U.alive(u).some((m) => T.inRange(m, ac, this.scenario)))) return 'Priority Reclamation: para mover hasta 6" la unidad debe terminar la Consolidaci\xF3n dentro del alcance de tu Acquisition objective marker';
+            }
             if (mode === "ongoing") {
               for (const m of U.alive(u)) for (const id of startEng.get(m.id)) {
                 const t = targets.find((x) => x.id === id);
@@ -305260,6 +305286,7 @@ Change first paragraph to:
       function toDef(c, factionKw) {
         const f = targetFilter(c.target);
         return {
+          minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || "") ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || "") ? 2 : 0,
           name: c.name.toUpperCase(),
           cp: c.cp ?? 1,
           targetText: c.target,

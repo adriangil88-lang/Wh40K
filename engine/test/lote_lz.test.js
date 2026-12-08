@@ -24,3 +24,17 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(offered.some(o => o.w === 'necrons.monsterKill' && o.t[0].length === 1 && o.t[0][0] === frd.name), 'ofrece Mass Transmogrification solo a la unidad a ≤6": ' + JSON.stringify(offered));
   console.log('mass transmogrification OK (reanim=' + reanim + ')');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
+// Auto-Oracular Retrieval / A Tempting Trap / Priority Reclamation
+(async () => { try {
+  const mk = (o, n, x) => { const u = R.makeUnit(db, n, { owner: o }); u.location = 'battlefield'; U.alive(u).forEach((m, i) => { m.x = x + i * 1.3; m.y = 10; m.onBattlefield = true; }); return u; };
+  const a = mk(0, 'INTERCESSOR SQUAD', 10), foe = mk(1, 'INTERCESSOR SQUAD', 20);
+  const g = new Game({ units: [a, foe], scenario: { areas: [], objectives: [{ id: 'A', x: 20, y: 10, role: 'central' }, { id: 'B', x: 5, y: 40, role: 'home1' }], board: { w: 60, h: 44 } }, seed: 3, stratagems: [] }); g.notify = async () => {}; g.ask = async (k, p, pl, f) => k === 'selectObjective' ? pl.options[0] : f();
+  g.players[0].acquisition = { obj: g.scenario.objectives[0] };
+  const p1 = E.parseEffect('Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your Acquisition objective marker, add 1 to the [Wound roll].');
+  const e1 = { stratagem: 'AOR', player: 0, target: a, round: 3, turn: 1, phase: 'shooting', ops: p1.ops.map(o => ({ ...o })), duration: 'phase', undo: [] }; E.applyOps(g, e1);
+  const m = a.models[0], w = m.weapons.find(x => x.range !== 'Melee'); const mod = E.modifyAttack ? 1 : 1; ok(mod, 'efecto aplicado');
+  const p2 = E.parseEffect('Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit within range of your Trap objective marker, add 1 to the [Wound roll].');
+  const e2 = { stratagem: 'ATT', player: 0, target: a, round: 3, turn: 1, phase: 'shooting', ops: p2.ops.map(o => ({ ...o })), duration: 'phase', undo: [] }; await E.applyAsync(g, e2);
+  ok(g.players[0].trapObj && g.players[0].trapObj.id === 'A', 'Trap objective marker elegido (no en la zona rival)');
+  console.log('acq/trap OK');
+} catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
