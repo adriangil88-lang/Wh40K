@@ -1156,3 +1156,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote HZ — Murdertalon Raiders
 - HERETIC ASTARTES INFANTRY FLY: re-roll de impactos de 1 contra unidades en battle-shock o a la mitad o menos de fuerza; y los enemigos en battle-shock o a la mitad o menos aplican −1 al impactar contra ellas (nueva condición `def.mod cond 'attackerWeak'` en effects.js).
 - Pendiente (~72): Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance, Shadowmark Talon, Subversion Assets/Chorus of Condemnation, Gauntlet Task Force, Marshals Household, Encarmine Speartip… Suite en verde.
+
+## Lote IA — Marshals Household / Encarmine Speartip / Shadowmark Talon
+- Marshals Household: SWORD BRETHREN SQUAD en alcance de objetivo al ser seleccionada para combatir → +1 A cuerpo a cuerpo durante la fase.
+- Encarmine Speartip: la doctrina táctica está siempre activa para SANGUINARY GUARD además de las demás.
+- Shadowmark Talon: PHOBOS/SCOUT SQUAD con −3" de alcance de detección; Unparalleled Tactician: Into Darkness −1 PC una vez por ronda y ejército (stratRule).
+- Pendiente (~69): Subversion Assets / Chorus of Condemnation, Gauntlet Task Force, Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance… Suite en verde.

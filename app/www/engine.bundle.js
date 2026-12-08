@@ -42792,6 +42792,35 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Marshals Household")] = {
+        covers: /if a friendly \[?sword brethren squad\]? unit is within range of an objective/i,
+        install(game, p) {
+          game.on("unitSelectedToFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "SWORD BRETHREN SQUAD") || !(g.inObjectiveRange && g.inObjectiveRange(u))) return;
+            mkEff(g, p, "Marshal\u2019s Household", u, [{ k: "wep.A", scope: "melee", n: 1 }], "phase");
+            await g.notify(`Marshal\u2019s Household: ${u.name} est\xE1 en alcance de un objetivo; sus ataques cuerpo a cuerpo tienen +1 A en esta fase.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Encarmine Speartip")] = {
+        covers: /the tactical doctrine is active for \[?sanguinary guard\]? units/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "SANGUINARY GUARD"))) mkEff(g, p, "Encarmine Speartip", u, [{ k: "doctrine.on", d: "tactical", extra: true }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Shadowmark Talon")] = {
+        covers: /-3[”"] detection range|unparalleled tactician/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            const mine = g.units.filter((x) => x.owner === p);
+            for (const u of mine.filter((x) => kwHas(x, "PHOBOS") || kwHas(x, "SCOUT SQUAD"))) mkEff(g, p, "Shadowmark Talon", u, [{ k: "unit.detection", n: -3 }], "battle");
+            const b = mine.find((x) => x.location !== "gone");
+            if (b) stratRule(g, b, { names: ["INTO DARKNESS"], per: "round", delta: 1, other: true, label: "Unparalleled Tactician" });
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
