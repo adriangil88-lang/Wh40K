@@ -47,6 +47,11 @@
     await game.trigger('startOfShooting', 0); assert(notes.some(m => /primer marcador en \(14"/.test(m)), 'primer marcador'); await game.trigger('startOfShooting', 0);
     assert(notes.some(m => /pasa sobre/.test(m) && new RegExp(foe2.name).test(m)), 'la línea pasa sobre la unidad enemiga'); assert(notes.some(m => new RegExp(foe2.name + ': tira D6').test(m) || new RegExp(foe2.name + '.*D6 = ').test(m)), 'tirada D6');
     notes.length = 0; await game.trigger('startOfShooting', 0); assert(!notes.some(m => /Fleet Commander/.test(m)), 'solo una vez por batalla'); }
+  { game.ask = async (t, p, o, d) => d(); game.phase = 'command';
+    const sc = mk3('Reclamation Force', 'Scroll of Proclamation'); D.installEnhancements(game); await Promise.all(game._enhPromises || []); const fx = mk(1, ['INFANTRY'], 300, 1); game.inObjectiveRange = x => x === fx; assert(sc.flags.rrChargeTgtFn(game, sc, [fx]) && !sc.flags.rrChargeTgtFn(game, sc, [sc]), 'Scroll: repetir carga si un objetivo está en rango de objetivo');
+    const lib = mk3('Armoured Speartip', 'Liberator'); lib.models[0].x = 0; lib.models[0].y = 0; game.scenario.objectives = [{ id: 'oL', x: 0, y: 0, controller: 0 }]; D.installEnhancements(game); await Promise.all(game._enhPromises || []); await game.trigger('endOfCommand', 0); assert.strictEqual(game.scenario.objectives[0].secured, 0, 'Liberator: objetivo asegurado');
+    const ac = mk3('Armoured Speartip', 'Armoured Commander'), tr = mk(0, [...K, 'TRANSPORT'], 90); tr.location = 'reserves'; game.units.push(tr); D.installEnhancements(game); await Promise.all(game._enhPromises || []); await game.trigger('startOfMovement', 0); assert(tr.flags.roundPlus1, 'Armoured Commander: Transporte cuenta una ronda más'); await game.trigger('endOfPhase'); assert(!tr.flags.roundPlus1, 'se acaba al final de la fase');
+    const dg = mk3('Orbital Assault Force', 'Dedicated Gunship', ['TERMINATOR']); D.installEnhancements(game); await Promise.all(game._enhPromises || []); game.phase = 'fight'; game.active = 1; await game.trigger('endOfPhase'); assert.strictEqual(dg.location, 'reserves', 'Dedicated Gunship: a Reservas'); }
   assert(!game.units.filter(u => u.enhancement && u.enhancement.pending).length, 'sin mejoras pendientes');
   console.log('lote_vind_lion_enh ok');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -46727,6 +46727,27 @@ Change first paragraph to:
               restriction: "Adeptus Astartes Terminator or Gravis model only.",
               text: "In your Shooting phase, each time the bearer\u2019s unit is selected to shoot, if it disembarked from a TRANSPORT this turn, until the end of the phase, ranged weapons equipped by models in that unit have the [SUSTAINED HITS 1] ability.",
               upgrade: false
+            },
+            {
+              name: "Liberator",
+              pts: 15,
+              restriction: "Adeptus Astartes model only.",
+              text: "If you control an objective marker at the end of your Command phase, and the bearer\u2019s unit (or any HEAVY TRANSPORT it is embarked within) is within range of that objective marker, that objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase.",
+              upgrade: false
+            },
+            {
+              name: "Tip of the Spear",
+              pts: 40,
+              restriction: "Adeptus Astartes model only.",
+              text: 'If the bearer starts the battle embarked within a TRANSPORT, that TRANSPORT has the Scouts 6" ability.',
+              upgrade: false
+            },
+            {
+              name: "Armoured Commander",
+              pts: 25,
+              restriction: "Adeptus Astartes model only.",
+              text: "Once per turn, in your Movement phase, the bearer can use this Enhancement. If it does, select one friendly ADEPTUS ASTARTES TRANSPORT that is in Strategic Reserves. Until the end of the phase, for the purposes of setting up that TRANSPORT on the battlefield, treat the current battle round number as being one higher than it actually is.",
+              upgrade: false
             }
           ]
         },
@@ -46797,6 +46818,20 @@ Change first paragraph to:
               pts: 20,
               restriction: "Adeptus Astartes model only.",
               text: 'Models in the bearer\u2019s unit have the Scouts 6" ability.',
+              upgrade: false
+            },
+            {
+              name: "Orbital Uplink Reliquary",
+              pts: 25,
+              restriction: "Adeptus Astartes model only.",
+              text: "After both players have deployed their armies, select up to three ADEPTUS ASTARTES units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves.",
+              upgrade: false
+            },
+            {
+              name: "Dedicated Gunship",
+              pts: 15,
+              restriction: "Adeptus Astartes Terminator model only.",
+              text: "Once per battle, at the end of your opponent\u2019s Fight phase, if the bearer\u2019s unit is not within Engagement Range of one or more enemy units, the bearer can use this Enhancement. If it does, remove the bearer\u2019s unit from the battlefield and place it into Strategic Reserves.",
               upgrade: false
             }
           ]
@@ -51931,6 +51966,119 @@ Change first paragraph to:
           });
           return { ops: [] };
         });
+        add(/^scroll of proclamation$/i, "RECLAMATION FORCE", (g, u) => {
+          u.flags.rrChargeTgtFn = (gg, cu, targets) => targets.some((t) => gg.inObjectiveRange && gg.inObjectiveRange(t));
+          return { ops: [] };
+        });
+        add(/^liberator$/i, "ARMOURED SPEARTIP", (g, u, en, bm) => {
+          const T0 = require_terrain();
+          g.on("endOfCommand", async (gg, who) => {
+            if (who !== u.owner || bm.destroyed) return;
+            const host = u.embarkedIn && kwHas(u.embarkedIn, "HEAVY TRANSPORT") ? u.embarkedIn : null;
+            const src = host || (u.location === "battlefield" ? u : null);
+            if (!src) return;
+            for (const o of gg.scenario.objectives || []) if (o.controller === u.owner && U.alive(src).some((m) => T0.inRange(m, o, gg.scenario)) && o.secured !== u.owner) {
+              o.secured = u.owner;
+              await gg.notify(`Liberator: el objetivo ${o.id} sigue bajo tu control hasta que el rival tenga mayor Nivel de Control al final de una fase.`, u.owner);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^tip of the spear$/i, "ARMOURED SPEARTIP", (g, u, en, bm) => {
+          g.on("startOfBattle", async (gg) => {
+            const tr = u.embarkedIn;
+            if (tr && kwHas(tr, "TRANSPORT")) {
+              mkEff(gg, u.owner, "Tip of the Spear", tr, [{ k: "unit.abil", abil: 'SCOUTS 6"' }], "battle");
+              await gg.notify(`Tip of the Spear: ${tr.name} tiene Scouts 6".`, u.owner);
+            }
+          });
+          return { ops: [] };
+        });
+        add(/^armoured commander$/i, "ARMOURED SPEARTIP", (g, u, en, bm) => {
+          let turnUsed = null;
+          g.on("startOfMovement", async (gg, who) => {
+            if (who !== u.owner || bm.destroyed || u.location !== "battlefield" || turnUsed === gg.turn) return;
+            const el = gg.units.filter((x) => x.owner === u.owner && x.location === "reserves" && kwHas(x, "ADEPTUS ASTARTES", "TRANSPORT") && !x.flags.roundPlus1);
+            if (!el.length) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Armoured Commander", text: "Una vez por turno: elige un TRANSPORT ADEPTUS ASTARTES en Reservas estrat\xE9gicas; hasta el final de la fase cuenta la ronda de batalla como una m\xE1s para ponerlo en el campo." }, () => true)) return;
+            const c = await gg.ask("selectFriendlyUnit", u.owner, { options: el, reason: "Armoured Commander: elige el TRANSPORT en Reservas estrat\xE9gicas" }, () => el[0]);
+            const t = el.includes(c) ? c : el[0];
+            turnUsed = gg.turn;
+            t.flags.roundPlus1 = true;
+            await gg.notify(`Armoured Commander: ${t.name} cuenta la ronda de batalla como ${gg.round + 1} hasta el final de la fase.`, u.owner);
+            const fin = async () => {
+              delete t.flags.roundPlus1;
+            };
+            gg.on("endOfPhase", /* @__PURE__ */ (function f() {
+              let done = false;
+              return async () => {
+                if (!done) {
+                  done = true;
+                  await fin();
+                }
+              };
+            })());
+          });
+          return { ops: [] };
+        });
+        add(/^dedicated gunship$/i, "ORBITAL ASSAULT FORCE", (g, u, en, bm) => {
+          let used = false;
+          g.on("endOfPhase", async (gg) => {
+            if (gg.phase !== "fight" || gg.active === u.owner || used || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm) || gg.engagedWith(u).length) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Dedicated Gunship", text: "Una vez por batalla: retira la unidad del portador del campo y col\xF3cala en Reservas estrat\xE9gicas." }, () => true)) return;
+            used = true;
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            await gg.notify(`Dedicated Gunship: ${u.name} pasa a Reservas estrat\xE9gicas.`, u.owner);
+          });
+          return { ops: [] };
+        });
+        add(/^orbital uplink reliquary$/i, "ORBITAL ASSAULT FORCE", (g, u) => {
+          g.on("redeploy", async (gg, p) => {
+            if (p !== u.owner || (gg._precog ||= {})[p + ":Orbital Uplink Reliquary"]) return;
+            gg._precog[p + ":Orbital Uplink Reliquary"] = true;
+            await gg.notify("Orbital Uplink Reliquary: puedes redesplegar hasta 3 unidades ADEPTUS ASTARTES.", p);
+            for (let i = 0; i < 3; i++) {
+              const el = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "ADEPTUS ASTARTES") && !x._precogDone && !x.flags.noRedeploy);
+              if (!el.length) break;
+              const opts = ["No redesplegar m\xE1s", ...el.map((x) => x.name + " #" + x.id)];
+              const c = await gg.ask("chooseAbilityOption", p, { unit: u, ability: "Orbital Uplink Reliquary", options: opts }, () => 0);
+              const k = typeof c === "number" ? c : opts.indexOf(c);
+              if (!(k > 0)) break;
+              const t = el[k - 1];
+              t._precogDone = true;
+              const dests = ["Reservas estrat\xE9gicas", "Volver a desplegar"];
+              const wh = await gg.ask("chooseAbilityOption", p, { unit: t, ability: "Orbital Uplink Reliquary (destino)", options: dests }, () => 0);
+              const w = typeof wh === "number" ? wh : dests.indexOf(wh);
+              if (w === 1) {
+                t.location = "setup";
+                U.alive(t).forEach((mm) => {
+                  mm.onBattlefield = false;
+                });
+                let placed = false;
+                for (let tr = 0; tr < 8 && !placed; tr++) {
+                  const plan = await gg.ask("setUpUnit", p, { unit: t, kind: "deploy" }, () => null);
+                  if (!plan) break;
+                  const r = gg.validateSetUp(t, plan, { each: (mm) => (gg.inOwnZone ? gg.inOwnZone(mm, p) : true) ? null : "Debe estar totalmente dentro de tu zona de despliegue" });
+                  if (r.ok) {
+                    t.location = "battlefield";
+                    placed = true;
+                  } else await gg.notify("Despliegue no v\xE1lido: " + r.errors.join("; "), p);
+                }
+                if (!placed) t.location = "reserves";
+              } else {
+                t.location = "reserves";
+                U.alive(t).forEach((mm) => {
+                  mm.onBattlefield = false;
+                });
+              }
+              await gg.notify(`Orbital Uplink Reliquary: ${t.name} ${t.location === "reserves" ? "pasa a Reservas estrat\xE9gicas" : "se redespliega"}.`, p);
+            }
+          });
+          return { ops: [] };
+        });
         add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
           let spent = false, pend = null;
           g.on("modelDestroyed", async (gg, m) => {
@@ -56561,6 +56709,12 @@ Change first paragraph to:
               u.flags.chargeMod += extra;
             }
           }
+        }
+        if (!rerolled && u.flags.rrChargeTgtFn && u.flags.rrChargeTgtFn(this, u, targets) && await this.ask("rerollCharge", p, { unit: u, rolls: roll }, () => max < 7)) {
+          roll = [this.dice.d6(), this.dice.d6()];
+          max = calcMax(roll);
+          rerolled = true;
+          await this.notify(`${u.name} repite la tirada de carga: ${roll.join("+")} = ${max}".`, p);
         }
         {
           const tm = u.flags.chargeTgtMod;

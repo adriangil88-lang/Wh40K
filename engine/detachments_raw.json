@@ -18017,6 +18017,27 @@
     "restriction": "Adeptus Astartes Terminator or Gravis model only.",
     "text": "In your Shooting phase, each time the bearer’s unit is selected to shoot, if it disembarked from a TRANSPORT this turn, until the end of the phase, ranged weapons equipped by models in that unit have the [SUSTAINED HITS 1] ability.",
     "upgrade": false
+   },
+   {
+    "name": "Liberator",
+    "pts": 15,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "If you control an objective marker at the end of your Command phase, and the bearer’s unit (or any HEAVY TRANSPORT it is embarked within) is within range of that objective marker, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase.",
+    "upgrade": false
+   },
+   {
+    "name": "Tip of the Spear",
+    "pts": 40,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "If the bearer starts the battle embarked within a TRANSPORT, that TRANSPORT has the Scouts 6\" ability.",
+    "upgrade": false
+   },
+   {
+    "name": "Armoured Commander",
+    "pts": 25,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "Once per turn, in your Movement phase, the bearer can use this Enhancement. If it does, select one friendly ADEPTUS ASTARTES TRANSPORT that is in Strategic Reserves. Until the end of the phase, for the purposes of setting up that TRANSPORT on the battlefield, treat the current battle round number as being one higher than it actually is.",
+    "upgrade": false
    }
   ]
  },
@@ -18087,6 +18108,20 @@
     "pts": 20,
     "restriction": "Adeptus Astartes model only.",
     "text": "Models in the bearer’s unit have the Scouts 6\" ability.",
+    "upgrade": false
+   },
+   {
+    "name": "Orbital Uplink Reliquary",
+    "pts": 25,
+    "restriction": "Adeptus Astartes model only.",
+    "text": "After both players have deployed their armies, select up to three ADEPTUS ASTARTES units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves if you wish, regardless of how many units are already in Strategic Reserves.",
+    "upgrade": false
+   },
+   {
+    "name": "Dedicated Gunship",
+    "pts": 15,
+    "restriction": "Adeptus Astartes Terminator model only.",
+    "text": "Once per battle, at the end of your opponent’s Fight phase, if the bearer’s unit is not within Engagement Range of one or more enemy units, the bearer can use this Enhancement. If it does, remove the bearer’s unit from the battlefield and place it into Strategic Reserves.",
     "upgrade": false
    }
   ]

@@ -1966,3 +1966,11 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Avenging Avatar (Reclamation Force, aura): ídem para unidades enemigas por debajo de su fuerza inicial a ≤9" del portador. Añadido al JSON de enhancements.
 - Stoic Defender (Anvil Siege Force): `flags.fnpDyn` da FNP 6+ a los modelos de la unidad dentro de rango de un objetivo que controlas; nuevo flag `bsOCHalf` (unit.js `ocOf`): en battle-shock el OC se reduce a la mitad (redondeo hacia arriba) en lugar de 0.
 - Fleet Commander (Anvil Siege Force): una vez por batalla, marcador 1 al inicio de tu fase de Disparo y marcador 2 (≤12" del primero) en la siguiente; cada unidad cuyo modelo toca la línea tira D6, con 3+ sufre D3 heridas mortales (aliadas y enemigas). Nueva petición `placeFleetMarker` (tipo point, como Tunnel Marker); la IA elige el segundo punto maximizando enemigos − aliados bajo la línea. Limitación de UI: el flujo humano de tipo `point` usa el valor por defecto si ui.js no lo implementa (igual que Tunnel Marker).
+
+## Lote OI — Scroll of Proclamation, Liberator, Tip of the Spear, Armoured Commander, Dedicated Gunship, Orbital Uplink Reliquary (local, sin push)
+- Scroll of Proclamation: nuevo hook `flags.rrChargeTgtFn` (phase_fight.js): tras elegir objetivos de carga ofrece repetir la tirada si algún objetivo está en rango de un objetivo (una sola repetición por tirada).
+- Liberator: al final de tu Mando, objetivos que controlas y a rango de la unidad del portador (o del HEAVY TRANSPORT donde viaja) quedan `secured` (el motor ya libera cuando el rival supera el Nivel de Control al final de una fase).
+- Tip of the Spear: Scouts 6" al TRANSPORT en el que empieza embarcado el portador (se aplica en `startOfBattle`).
+- Armoured Commander: una vez por turno, en tu Movimiento, un TRANSPORT ADEPTUS ASTARTES en Reservas cuenta la ronda como una más (`flags.roundPlus1`) hasta el final de la fase. Texto completo recuperado de Wahapedia (no estaba truncado).
+- Dedicated Gunship: una vez por batalla, al final de la fase de Lucha rival, si no está enganchada, la unidad del portador pasa a Reservas estratégicas.
+- Orbital Uplink Reliquary: tras el despliegue, hasta 3 unidades ADEPTUS ASTARTES se redespliegan (a Reservas o de nuevo en la zona de despliegue), mismo flujo que Precognisant.
