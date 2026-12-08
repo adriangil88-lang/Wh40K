@@ -19554,6 +19554,14 @@ ${rows.join("\n")}`, player);
           const ctl = (game.scenario.objectives || []).some((o) => o.controller === eff.player && U.alive(eff.target).some((m) => require_terrain().inRange ? require_terrain().inRange(m, o, game.scenario) : false));
           eff.ops = eff.ops.filter((o) => !o.needObj || (o.needObj === "control" ? ctl : inr));
         }
+        if (eff.ops.some((o) => o.nearModel)) {
+          const G = require_geom(), t = eff.target;
+          const ok = (o) => {
+            const nm = o.nearModel;
+            return nm.orBelowStart && U.strengthState(t).belowStart || game.units.some((f) => f.owner === eff.player && f.location === "battlefield" && U.alive(f).some((fm) => mHas(f, fm, nm.kw) && U.alive(t).some((am) => G.hdist(am, fm) <= nm.d + 1e-9)));
+          };
+          eff.ops = eff.ops.filter((o) => !o.nearModel || (o.nearModel.not ? !ok(o) : ok(o)));
+        }
         if (eff.ops.some((o) => o.needSyn)) {
           const sy = !!(game.synapseRange && game.synapseRange(eff.target));
           eff.ops = eff.ops.filter((o) => !o.needSyn || sy);
@@ -19974,6 +19982,9 @@ ${rows.join("\n")}`, player);
             eff.undo.push(() => {
               u.flags.shieldAll = had;
             });
+          }
+          if (op.k === "unit.chargeOk") {
+            game.tf(u).noCharge = false;
           }
           if (op.k === "unit.flag") {
             const had = u.flags[op.flag];
@@ -22226,6 +22237,11 @@ ${rows.join("\n")}`, player);
       add(/^if one or more friendly \[?tyranids\]? units are within 6["”] of that enemy unit, you can re-roll the wound roll instead\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (g, att, m, tgt) => !!(tgt && att && g.units.some((f) => f.owner === att.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("TYRANIDS") && g.unitDist(f, tgt) <= 6 + 1e-9)) } }]);
       add(/^if the target of that attack is unravelling, re-roll a wound roll of 1 as well\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (g, att, m, tgt) => !!(tgt && tgt.flags && tgt.flags.unravelling) } }]);
       add(/^secondary effect: if your unit is a \[?vehicle\]? unit, have \+1 to wound rolls\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (g, att) => !!(att && U.unitKeywords(att).has("VEHICLE")) } }]);
+      add(/^until the end of the phase, improve the attacks, stength and armour penetration characteristics of melee weapons equipped by models in your unit by 1 and, unless your unit is within 12["”] of one or more friendly \[?chaplain\]? models, until the end of the phase, those weapons have the \[?hazardous\]? ability\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 1 }, { k: "atk.mod", scope: "melee", stat: "s", n: 1 }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1 }, { k: "atk.abil", scope: "melee", abil: "HAZARDOUS", nearModel: { kw: "CHAPLAIN", d: 12, not: true } }]);
+      add(/^if your unit is within 12["”] of one or more friendly \[?chaplain\]? models, or it is below its \[?starting strength\]?, until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it advanced\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "advanced", nearModel: { kw: "CHAPLAIN", d: 12, orBelowStart: true } }, { k: "unit.elig", do: "declare a charge", after: "advanced", nearModel: { kw: "CHAPLAIN", d: 12, orBelowStart: true } }]);
+      add(/^your unit is \[?eligible to charge\]? this phase\.?$/i, () => [{ k: "unit.chargeOk" }]);
+      add(/^attacks that target your unit have -1 to hit rolls\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1 }]);
+      add(/^enemy units cannot target your unit with snap shooting attacks\.?$/i, () => [{ k: "unit.flag", flag: "noSnapTarget", val: true }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, (m) => [{ k: "unit.killHeal", need: +m[1], cap: +m[2], contract: true }]);
       add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
