@@ -1062,3 +1062,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Light Of Vengeance (habilidad elegida si el objetivo está escaneado o el portador es BATTLELINE) y Codex Discipline (repetir herir 1 si el objetivo está escaneado) con `cond.fn`; Heresy Undone: tras Advance/Fall Back todos los objetivos de disparo y carga deben estar escaneados (`targetBans`).
 - CORRECCIÓN al Lote HF: las Acciones tras Advance/Fall Back NO estaban permitidas (phase_misc.js exige `actionAfterAdvance/actionAfterMove`); Interlocking Tactics ahora concede `actionAfterMove`.
 - Angels Defiant ya estaba parseada. Tests ampliados en lote_bastion.test.js. Pendiente: Enhancements de Bastion (sin texto literal) y los otros 27 detachments sin datos.
+
+## Lote HH — Bloqueo: texto literal de los 27 detachments de Faction Pack
+- La búsqueda en Wahapedia solo devuelve fragmentos sueltos y mezcla ediciones (p. ej. «Armoured Speartip» aparece en 10e v1.8 y en el FAQ/Errata de 11e). No se instala nada con ese material: haría falta el texto íntegro de 11e (regla de destacamento + Enhancements) de cada detachment.
+- Opciones: (a) que el usuario aporte el PDF/páginas de Faction Pack 11e v1.2; (b) seguir sin esas reglas (sus estratagemas existen, la regla de destacamento no).
