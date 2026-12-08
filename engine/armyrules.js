@@ -8,6 +8,7 @@ const addState = (game, unit, p, flag, duration, label) => { const eff = { ops: 
 
 // Curación (ejemplo del texto): cada herida curada restaura una herida perdida de un modelo o devuelve un modelo destruido con 1 herida; prioridad por defecto: modelos heridos, luego devolver.
 async function reanimate(game, u, p, o = {}) {
+  if (o.fixed) { let h = 0; for (let i = 0; i < o.fixed; i++) { const hurt = U.alive(u).filter(m => m.wounds < m.prof.W); if (hurt.length) { hurt[0].wounds++; h++; } } await game.notify(`Reanimation Protocols de ${u.name}: ${h} herida(s) adicional(es) restaurada(s).`, p); return; }   // «reanimates an additional N wound(s)»
   let n = game.dice.expr('D3'); const rr = (u.sheet && u.sheet.rules.abilities || []).some(a => /^their number is legion$/i.test(a.name));
   if (rr && n < 3) { if (await game.ask('reanimateReroll', p, { unit: u, value: n }, () => true)) n = game.dice.expr('D3'); }
   if (game.reanimBonus && game.reanimBonus.length) for (const f of game.reanimBonus) { const k = f(u) || 0; for (let i = 0; i < k; i++) { const x = game.dice.expr('D3'); n += x; await game.notify(`Nanoscarab Reanimation Beam: ${u.name} cura ${x} herida(s) adicional(es).`, p); } }   // «heals an additional D3 wounds»

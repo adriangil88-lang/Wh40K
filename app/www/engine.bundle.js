@@ -20826,7 +20826,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "reanimate") {
-            if (game.reanimate) await game.reanimate(u, p, { charBonus: op.charBonus });
+            if (game.reanimate) await game.reanimate(u, p, { charBonus: op.charBonus, fixed: op.fixed });
             continue;
           }
           if (op.k === "selflessDemise") {
@@ -22242,6 +22242,8 @@ ${rows.join("\n")}`, player);
       add(/^your unit is \[?eligible to charge\]? this phase\.?$/i, () => [{ k: "unit.chargeOk" }]);
       add(/^attacks that target your unit have -1 to hit rolls\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1 }]);
       add(/^enemy units cannot target your unit with snap shooting attacks\.?$/i, () => [{ k: "unit.flag", flag: "noSnapTarget", val: true }]);
+      add(/^if it is a \[?cryptek\]? unit, it reanimates an additional 1 wound\.?$/i, () => [{ k: "reanimate", fixed: 1, needKw: "CRYPTEK" }]);
+      add(/^restriction: you cannot select a unit that is within \[?engagement range\]? of one or more enemy units\.?$/i, () => [{ k: "noop" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, (m) => [{ k: "unit.killHeal", need: +m[1], cap: +m[2], contract: true }]);
       add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: "unit.abil", abil: "STEALTH" }, { k: "unit.flag", flag: "benefitCover" }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
@@ -22458,7 +22460,7 @@ ${rows.join("\n")}`, player);
         (m) => [{ k: "bsArea", engaged: /^engaged/i.test(m[1]), within: m[2] ? +m[2] : null, vis: /visible/i.test(m[1]), mod: -+(m[3] || m[4] || 0) }]
       );
       add(/^(?:your|the friendly) unit(?:'|’)s reanimation protocols activate\.?$/i, () => [{ k: "reanimate" }]);
-      add(/^your unit activates its reanimation protocols and reanimates d3 wounds \(or d3\+1 wounds if a necrons character is leading your unit\)\.?$/i, () => [{ k: "reanimate", charBonus: true }]);
+      add(/^your unit activates its reanimation protocols and reanimates d3 wounds \(or d3\+1 wounds if a \[?necrons character\]? is leading your unit\)\.?$/i, () => [{ k: "reanimate", charBonus: true }]);
       add(/^your unit can embark within that \[?TRANSPORT\]?\.?$/i, () => [{ k: "embark" }]);
       add(/^(?:otherwise, )?your unit can (?:immediately )?make a fall back move(?: of up to (\d+)")?\.?$/i, (m) => [{ k: "move", type: "fallback", dist: m[1] || "M" }]);
       add(/^until the end of the (?:phase|turn), models in your unit have a Save characteristic of (\d)\+\.?$/i, (m) => [{ k: "unit.stat", stat: "Sv", set: +m[1] }]);
@@ -22712,6 +22714,18 @@ ${rows.join("\n")}`, player);
         return eff;
       };
       async function reanimate(game, u, p, o = {}) {
+        if (o.fixed) {
+          let h = 0;
+          for (let i = 0; i < o.fixed; i++) {
+            const hurt = U.alive(u).filter((m) => m.wounds < m.prof.W);
+            if (hurt.length) {
+              hurt[0].wounds++;
+              h++;
+            }
+          }
+          await game.notify(`Reanimation Protocols de ${u.name}: ${h} herida(s) adicional(es) restaurada(s).`, p);
+          return;
+        }
         let n = game.dice.expr("D3");
         const rr = (u.sheet && u.sheet.rules.abilities || []).some((a) => /^their number is legion$/i.test(a.name));
         if (rr && n < 3) {
@@ -56201,6 +56215,7 @@ Change first paragraph to:
           targets(game, player, ctx) {
             let base = this.targetsBase(game, player, ctx);
             if (/\[entrenched /i.test(String(c.when || "")) && game.isEntrenched) base = base.filter((u) => game.isEntrenched(u));
+            if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || "") + " " + String(c.restrictions || ""))) base = base.filter((u) => !game.engaged(u));
             return objNeeded(c) && game.inObjectiveRange ? base.filter((u) => game.inObjectiveRange(u)) : base;
           },
           targetsBase(game, player, ctx) {

@@ -63,7 +63,7 @@ function toDef(c, factionKw) {
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {
-      let base = this.targetsBase(game, player, ctx); if (/\[entrenched /i.test(String(c.when || '')) && game.isEntrenched) base = base.filter(u => game.isEntrenched(u));   // «friendly [entrenched …] unit» (Establish Supremacy)
+      let base = this.targetsBase(game, player, ctx); if (/\[entrenched /i.test(String(c.when || '')) && game.isEntrenched) base = base.filter(u => game.isEntrenched(u));   if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || '') + ' ' + String(c.restrictions || ''))) base = base.filter(u => !game.engaged(u));   // «RESTRICTION: no puedes elegir una unidad en Engagement Range»   // «friendly [entrenched …] unit» (Establish Supremacy)
       return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
     },
     targetsBase(game, player, ctx) {

@@ -1139,7 +1139,7 @@ async function applyAsync(game, eff) {
       for (const t of foes) { await game.notify(`${eff.stratagem}: ${t.name} debe hacer un test de battle-shock (2D6${op.mod ? (op.mod > 0 ? '+' : '') + op.mod : ''}); necesita igualar o superar su Liderazgo.`, p); const roll = game.dice.twoD6() + op.mod; const lds = U.alive(t).map(m => m.prof.Ld).filter(x => x != null); const ok = lds.some(l => roll >= l); if (!ok) { t.battleShocked = true; await game.trigger('battleShockFailed', t); } await game.notify(`${t.name}: test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, p); }
       continue;
     }
-    if (op.k === 'reanimate') { if (game.reanimate) await game.reanimate(u, p, { charBonus: op.charBonus }); continue; }
+    if (op.k === 'reanimate') { if (game.reanimate) await game.reanimate(u, p, { charBonus: op.charBonus, fixed: op.fixed }); continue; }
     if (op.k === 'selflessDemise') {
       const sd = { on: true, mw: 0, att: game.curAttacker || null };
       game.on('modelDestroyed', async (g, m) => { if (!sd.on || !m.unit || m.unit !== u) return; sd.att ||= g.curAttacker; const r = g.dice.d6(); await g.notify(`${eff.stratagem}: modelo destruido, D6 = ${r}${r === 6 ? ' → 1 herida mortal pendiente al atacante' : ''}.`, p); if (r === 6) sd.mw++; });
@@ -1754,6 +1754,8 @@ add(/^if your unit is within 12["”] of one or more friendly \[?chaplain\]? mod
 add(/^your unit is \[?eligible to charge\]? this phase\.?$/i, () => [{ k: 'unit.chargeOk' }]);   // Dimensional Corridor (Necrons)
 add(/^attacks that target your unit have -1 to hit rolls\.?$/i, () => [{ k: 'def.mod', stat: 'to hit', n: -1 }]);   // Golden Light Of The Moiraides (Custodes), 1.ª parte
 add(/^enemy units cannot target your unit with snap shooting attacks\.?$/i, () => [{ k: 'unit.flag', flag: 'noSnapTarget', val: true }]);   // Golden Light, 2.ª parte
+add(/^if it is a \[?cryptek\]? unit, it reanimates an additional 1 wound\.?$/i, () => [{ k: 'reanimate', fixed: 1, needKw: 'CRYPTEK' }]);   // Potentiality Syphon (Necrons), 2.ª frase
+add(/^restriction: you cannot select a unit that is within \[?engagement range\]? of one or more enemy units\.?$/i, () => [{ k: 'noop' }]);   // Calculated Feint (SM): la restricción se aplica al filtrar objetivos en strat_catalog.js
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack that destroys an enemy model, roll one d6: on (\d)\+, your unit regains 1 lost wound after all of its attacks have been resolved \(to a maximum of (\d+) wounds?\)\.?$/i, m => [{ k: 'unit.killHeal', need: +m[1], cap: +m[2], contract: true }]);   // Glut Of Souls (Soulforged Warpack)
 add(/^until the end of the phase, models in your units have the \[?stealth\]? ability and each time a ranged attack targets one of your units, models in that unit have the \[?benefit of cover\]? against that attack\.?$/i, () => [{ k: 'unit.abil', abil: 'STEALTH' }, { k: 'unit.flag', flag: 'benefitCover' }]);   // Blind Screen (Orbital Assault Force)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
@@ -1948,7 +1950,7 @@ add(/^each enemy unit (engaged with|within (\d+)["”] of(?: and visible to)?) y
   m => [{ k: 'bsArea', engaged: /^engaged/i.test(m[1]), within: m[2] ? +m[2] : null, vis: /visible/i.test(m[1]), mod: -(+(m[3] || m[4] || 0)) }]);
 
 add(/^(?:your|the friendly) unit(?:'|’)s reanimation protocols activate\.?$/i, () => [{ k: 'reanimate' }]);
-add(/^your unit activates its reanimation protocols and reanimates d3 wounds \(or d3\+1 wounds if a necrons character is leading your unit\)\.?$/i, () => [{ k: 'reanimate', charBonus: true }]);
+add(/^your unit activates its reanimation protocols and reanimates d3 wounds \(or d3\+1 wounds if a \[?necrons character\]? is leading your unit\)\.?$/i, () => [{ k: 'reanimate', charBonus: true }]);
 
 add(/^your unit can embark within that \[?TRANSPORT\]?\.?$/i, () => [{ k: 'embark' }]);
 
