@@ -44901,7 +44901,7 @@ Change first paragraph to:
             for (const u of g.units.filter((x) => x.owner === p && U.unitHas(x, "TZAANGORS"))) {
               mkEff(g, p, "Warpmeld Pact", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
               const prev = u.flags.ocBonusFn;
-              u.flags.ocBonusFn = (m) => (prev ? prev(m) : 0) + ((m.keywords || []).includes("TZAANGOR") || U.unitHas(u, "TZAANGOR") ? 1 : 0);
+              u.flags.ocBonusFn = (m) => (prev ? prev(m) : 0) + 1;
             }
           });
           game.on("endOfPhase", async (g) => {
