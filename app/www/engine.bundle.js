@@ -876,6 +876,10 @@ ${rows.join("\n")}`, player);
             let invS = m.prof.InSv;
             if (m.eagleEye && ctx.game && m.eagleEye.key === ctx.game.turn + ":" + ctx.game.phase && (invS == null || invS > 3)) invS = 3;
             if (!a.melee && m.prof.InSvR != null && (invS == null || m.prof.InSvR < invS)) invS = m.prof.InSvR;
+            if (m.unit && m.unit.flags && m.unit.flags.invFn) {
+              const iv0 = m.unit.flags.invFn(m);
+              if (iv0 != null && (invS == null || iv0 < invS)) invS = iv0;
+            }
             if (!a.melee && m.unit && m.unit.flags && m.unit.flags.invRangedFn) {
               const iv = m.unit.flags.invRangedFn(m);
               if (iv != null && (invS == null || iv < invS)) invS = iv;
@@ -23668,8 +23672,30 @@ ${rows.join("\n")}`, player);
               ["Warp Blades", 5, 2, [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }]],
               ["Decapitating Strikes", 6, 3, [{ k: "atk.abil", scope: "melee", abil: "DEVASTATING WOUNDS", cond: { kw: ["INFANTRY"] } }]]
             ];
+            game.blessingsOnce = async (targets, label) => {
+              const dice = Array.from({ length: 8 }, () => game.dice.d6());
+              await game.notify(`${label}: tirada de Blessings of Khorne 8D6 = ${dice.join(", ")}.`, p);
+              const opts = [];
+              for (const [name, d2, d3] of BL) for (let v = 1; v <= 6; v++) {
+                const c2 = dice.filter((x) => x === v).length;
+                if (v >= d2 && c2 >= 2) opts.push({ name, use: [v, v], label: `${name} (doble ${v})` });
+                if (d3 && v >= d3 && c2 >= 3) opts.push({ name, use: [v, v, v], label: `${name} (triple ${v})` });
+              }
+              if (!opts.length) {
+                await game.notify(`${label}: ning\xFAn resultado activa una Blessing.`, p);
+                return;
+              }
+              const c = await game.ask("selectBlessing", p, { options: opts, dice }, () => opts[0]);
+              if (!c || !opts.includes(c)) return;
+              for (const u of targets) {
+                const eff = { ops: BL.find((b) => b[0] === c.name)[3].map((o) => ({ ...o })), target: u, player: p, stratagem: label + " \u2013 " + c.name, undo: [], duration: "phase", turn: game.turn, round: game.round, phase: game.phase };
+                (game.activeEffects ||= []).push(eff);
+                E2.applyOps(game, eff);
+              }
+              await game.notify(`${label}: Blessing of Khorne activa hasta el final de la fase: ${c.name}.`, p);
+            };
             game.on("startOfRound", async () => {
-              const hold = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && factionAb(u, "Blessings Of Khorne"));
+              const hold = game.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && (factionAb(u, "Blessings Of Khorne") || u.flags.grantedBlessings));
               if (!hold.length) return;
               if (!await game.ask("blessingsRoll", p, {}, () => true)) return;
               await game.trigger("beforeBlessingsRoll", p);
@@ -45762,6 +45788,102 @@ Change first paragraph to:
             if (!ms.length) return;
             mkEff(g, p, "Absolution in Battle", u, ms.flatMap((m) => [{ k: "wep.A", scope: "melee", n: 1, onlyModel: m }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, onlyModel: m }]), "phase");
             await g.notify(`Absolution in Battle: los modelos PENITENT de ${u.name} suman +1 Ataques y +1 Fuerza hasta el final de la fase.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Butchers of Khorne")] = {
+        covers: /^at the start of the fight phase, if a friendly \[?terminator squad\]? unit is engaged|^until the end of the phase, that blessing of khorne is active for friendly \[?terminator squad\]? units/i,
+        install(game, p) {
+          game.on("startOfFight", async (g) => {
+            if (!g.blessingsOnce) return;
+            const ts = g.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && kwHas(u, "TERMINATOR SQUAD"));
+            if (!ts.some((u) => g.engaged(u))) return;
+            await g.blessingsOnce(ts, "Butchers of Khorne");
+          });
+        }
+      };
+      COMBINE[norm("Khorne Daemonkin")] = {
+        covers: /^each time a \[?blood legions\]? or \[?world eaters\]? unit from your army destroys an enemy unit|^enraged abjuration|^daemonic rage|^boon of blood|^might of khorne|^\[?restrictions\]? you can include the \[?blood legions\]?|^up to (500|1000|1500) pts|^no \[?blood legions\]? model from your army can be your/i,
+        install(game, p) {
+          let btp = 0;
+          const have = /* @__PURE__ */ new Set();
+          const bl = (u) => u.owner === p && kwHas(u, "BLOOD LEGIONS"), blwe = (u) => u.owner === p && (kwHas(u, "BLOOD LEGIONS") || kwHas(u, "WORLD EATERS"));
+          game.on("unitDestroyed", async (g, dead) => {
+            const k = dead.lastAttackerUnit;
+            if (dead.owner === p || !k || !blwe(k)) return;
+            const r = g.dice.d6();
+            await g.notify(`Blood Tithe: ${k.name} destruye a ${dead.name}; tirada D6 = ${r}${r >= 3 ? " \u2192 ganas 1 BTP (total " + (btp + 1) + ")" : " \u2192 sin BTP"}.`, p);
+            if (r >= 3) btp++;
+          });
+          const AB = [["Enraged Abjuration", 2, (u) => blwe(u), [{ k: "unit.fnp", x: 5, vs: "psychic" }, { k: "unit.fnp", x: 5, vs: "mortal" }]], ["Daemonic Rage", 3, bl, [{ k: "atk.abil", scope: "melee", abil: "LANCE" }]], ["Boon of Blood", 4, bl, [{ k: "unit.inv", x: 4 }]], ["Might of Khorne", 5, bl, "blessings"]];
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            const opts = AB.filter((a2) => !have.has(a2[0]) && btp >= a2[1]);
+            if (!opts.length) return;
+            const lbl = ["No gastar", ...opts.map((a2) => `${a2[0]} [${a2[1]}BTP]`)];
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Blood Tithe (tienes " + btp + " BTP)", options: lbl }, () => 0);
+            const k = typeof c === "number" ? c : lbl.indexOf(c);
+            if (!(k > 0)) return;
+            const a = opts[k - 1];
+            btp -= a[1];
+            have.add(a[0]);
+            for (const u of g.units.filter(a[2])) {
+              if (a[3] === "blessings") u.flags.grantedBlessings = true;
+              else mkEff(g, p, a[0], u, a[3], "battle");
+            }
+            await g.notify(`Blood Tithe: activas ${a[0]} hasta el final de la batalla (gastas ${a[1]} BTP; te quedan ${btp}).`, p);
+          });
+        }
+      };
+      COMBINE[norm("Cult of Blood")] = {
+        covers: /^at the start of your command phase, you can select one of the idols of khorne|^until the start of your next command phase, that ability is active|^you can only select each idols of khorne|^idol of (infinite rage|burning wrath|blessed blood)|^\[?keywords?\]? \[?jakhals\]? and \[?goremongers\]? units from your army have the \[?battleline\]?/i,
+        install(game, p) {
+          const used = /* @__PURE__ */ new Set();
+          let cur = null;
+          const IDOLS = ["Idol of Infinite Rage", "Idol of Burning Wrath", "Idol of Blessed Blood"];
+          const sub = (u) => u.owner === p && (kwHas(u, "JAKHALS") || kwHas(u, "GOREMONGERS"));
+          const G0 = require_geom();
+          const near = (u) => game.units.some((b) => b.owner === p && b.location === "battlefield" && b !== u && U.alive(b).length && kwHas(b, "WORLD EATERS") && (kwHas(b, "TITANIC") ? 9 : kwHas(b, "MONSTER") ? 6 : 0) > 0 && U.alive(b).some((bm) => U.alive(u).some((um) => G0.hdist(um, bm) <= (kwHas(b, "TITANIC") ? 9 : 6) + 1e-9)));
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter(sub)) mkEff(g, p, "Cult of Blood", u, [{ k: "unit.addKw", kw: "BATTLELINE" }], "battle");
+            for (const u of g.units.filter(sub)) {
+              const prev = u.flags.invFn;
+              u.flags.invFn = (m) => {
+                const v = prev ? prev(m) : null;
+                return cur === IDOLS[2] && near(u) ? v != null ? Math.min(v, 4) : 4 : v;
+              };
+              mkEff(g, p, "Idol of Infinite Rage", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, self: { flag: "idolRage" } }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1, self: { flag: "idolRage" } }], "battle");
+            }
+          });
+          const setRage = () => {
+            for (const u of game.units.filter(sub)) u.flags.idolRage = cur === IDOLS[0] && near(u);
+          };
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            cur = null;
+            if (!g.units.some((b) => b.owner === p && kwHas(b, "WORLD EATERS") && (kwHas(b, "TITANIC") || kwHas(b, "MONSTER")) && U.alive(b).length)) return;
+            const opts = IDOLS.filter((i) => !used.has(i));
+            if (!opts.length) return;
+            const lbl = ["No elegir", ...opts];
+            const c = await g.ask("chooseAbilityOption", p, { ability: "Idols of Khorne", options: lbl }, () => 0);
+            const k = typeof c === "number" ? c : lbl.indexOf(c);
+            if (!(k > 0)) return;
+            cur = opts[k - 1];
+            used.add(cur);
+            await g.notify(`Idols of Khorne: ${cur} activo hasta el inicio de tu siguiente fase de mando.`, p);
+          });
+          for (const ev of ["startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitSelectedToShoot", "unitSelectedToFight"]) game.on(ev, async () => setRage());
+          game.on("unitSelectedToMove", async (g, u, type) => {
+            if (!sub(u) || cur !== IDOLS[1] || !near(u)) return;
+            const ops = [{ k: "unit.moveBonus", n: 1 }];
+            if (type === "advance") ops.push({ k: "unit.advRollBonus", n: 1 });
+            mkEff(g, p, IDOLS[1], u, ops, "phase");
+            await g.notify(`Idol of Burning Wrath: ${u.name} suma +1" de Movimiento${type === "advance" ? " y +1 a la tirada de Advance" : ""}.`, p);
+          });
+          game.on("beforeChargeRoll", async (g, u) => {
+            if (!sub(u) || cur !== IDOLS[1] || !near(u)) return;
+            mkEff(g, p, IDOLS[1], u, [{ k: "unit.chargeMod", n: 1 }], "phase");
+            await g.notify(`Idol of Burning Wrath: ${u.name} suma +1 a la tirada de carga.`, p);
           });
         }
       };
