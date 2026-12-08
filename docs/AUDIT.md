@@ -1196,3 +1196,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - CORREGIDO `surgeMove` (phase_misc.js): el hook `while` ya valida esa regla (tolerancia de 1" por bloqueos de peana/terreno); el `after` mantiene «no enganchada con enemigos que no sean el surge target». La IA (ai.js) ahora mueve el surge hacia el surge target (antes elegía un destino cualquiera).
 - Fist of the God-Emperor: flag `surgeObjective` en CRUSADER SQUAD; el jugador puede elegir el objetivo más cercano en lugar del surge target (cada modelo termina lo más cerca posible del objetivo; no puede quedar enganchada con ninguna unidad).
 - Test: lote_surge_target (surge que se aleja rechazado, surge directo válido, surge hacia objetivo). Suite en verde (~52 pendientes).
+
+## Lote IH — Black Spear Task Force / Wrath of the Doomed / Brazen Engines
+- Black Spear Task Force (Mission Tactics): KILL TEAM — Furor (devastator → Sustained Hits 1), Malleus (tactical → Lethal Hits), Purgatus (assault → Precision contra enemigos a 9").
+- Wrath of the Doomed: DEATH COMPANY siempre con la doctrina assault (`flags.doctrineLock`): Combat Doctrines y los operadores `doctrine.on` ignoran otras doctrinas para ellas; las operaciones de assault se aplican de forma permanente.
+- Brazen Engines (Terror of Khorne): al inicio del Combate cada DAEMON VEHICLE puede elegir un enemigo enganchado (uno distinto por fase) que hace battle-shock con −1.
+- Tests: lote_doctrine_lock + lote_detrules_title. Suite en verde (~49 pendientes).

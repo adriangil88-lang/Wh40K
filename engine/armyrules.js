@@ -736,7 +736,8 @@ function install(game) {
       const allowed = d => { const n = usedN.get(d) || 0; return n < 1 + extraSpecific(d) || (n < 2 + extraSpecific(d) && extraAny() > 0 && n >= 1 + extraSpecific(d)); };
       game.on('startOfCommand', async (g, who) => { if (who !== p) return; const opts = Object.keys(DOC).filter(allowed); if (!opts.length || !holders().length) return;
         const c = await game.ask('selectDoctrine', p, { options: opts.concat(['(ninguna)']), reason: 'Combat Doctrines' }, () => opts[0]); if (!opts.includes(c)) return; { const n = usedN.get(c) || 0; if (n >= 1 + extraSpecific(c)) anyExtra = 0; usedN.set(c, n + 1); } used.add(c);
-        for (const u of holders()) { const prev = (game.activeEffects || []).filter(e => e.target === u && e.stratagem === 'Combat Doctrines'); for (const e of prev) { e.duration = 'expired'; (e.undo || []).forEach(f => f()); e.undo = []; }
+        for (const u of holders()) { if (u.flags.doctrineLock) continue;   // Wrath of the Doomed: DEATH COMPANY solo puede tener la doctrina assault
+          const prev = (game.activeEffects || []).filter(e => e.target === u && e.stratagem === 'Combat Doctrines'); for (const e of prev) { e.duration = 'expired'; (e.undo || []).forEach(f => f()); e.undo = []; }
           const eff = { ops: DOC[c].map(o => ({ ...o })), target: u, player: p, stratagem: 'Combat Doctrines', undo: [], duration: 'nextCommand', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
           const had = u.flags.doctrines; u.flags.doctrines = [c]; eff.undo.push(() => { u.flags.doctrines = had; }); }
         await game.notify(`Combat Doctrines: la doctrina ${c.toUpperCase()} está activa para tus unidades ADEPTUS ASTARTES con esta habilidad hasta el inicio de tu siguiente fase de Mando.`, p); });

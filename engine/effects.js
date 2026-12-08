@@ -1424,7 +1424,7 @@ async function applyAsync(game, eff) {
       const c = await game.ask('selectDoctrine', p, { unit: u, options: op.options, reason: eff.stratagem }, () => op.options[0]); eff.doctrine = op.options.includes(c) ? c : op.options[0];
     }
     if (op.k === 'doctrine.on') {
-      const d = op.d || eff.doctrine; if (d) { u.flags.doctrines = op.extra ? [...(u.flags.doctrines || []), d] : [d];
+      const d = op.d || eff.doctrine; if (d && u.flags.doctrineLock && d !== u.flags.doctrineLock) { /* Wrath of the Doomed */ } else if (d) { u.flags.doctrines = op.extra ? [...(u.flags.doctrines || []), d] : [d];
         eff.undo.push(() => { u.flags.doctrines = (u.flags.doctrines || []).filter(x => x !== d); });
         await game.notify(`${u.name}: doctrina ${d} activa hasta el inicio de tu próxima fase de Mando.`, p); }
     }

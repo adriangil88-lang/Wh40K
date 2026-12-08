@@ -1107,6 +1107,21 @@ COMBINE[norm('Peerless Bladesmen')] = ({ covers: /selected to fight, if it made 
     mkEff(g, p, 'Exquisite Swordsmanship', u, [{ k: 'atk.abil', scope: 'melee', abil: a.replace(/[\[\]]/g, '') }], 'phase'); await g.notify(`Exquisite Swordsmanship: las armas cuerpo a cuerpo de ${u.name} tienen ${a} esta fase.`, p); }); } });
 COMBINE[norm('Fist of the God-Emperor')] = ({ covers: /makes a surge move, instead of selecting a surge target|end that surge move as close as possible to that objective/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CRUSADER SQUAD'))) mkEff(g, p, 'Purge and Sanctify', u, [{ k: 'unit.flag', flag: 'surgeObjective', val: true }], 'battle'); }); } });   // surgeMove (phase_misc.js) pregunta si se elige el objetivo más cercano
+COMBINE[norm('Black Spear Task Force')] = ({ covers: /if the (?:devastator|tactical|assault) doctrine is active for your unit|following abilities|^(?:furor|malleus|purgatus) tactics:?/i,
+  install(game, p) { game.on('startOfBattle', async g => { const act = (u, d) => (u.flags.doctrines || []).includes(d);
+    for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'KILL TEAM'))) mkEff(g, p, 'Mission Tactics', u, [
+      { k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (gg, att) => act(att, 'devastator') } },
+      { k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { fn: (gg, att) => act(att, 'tactical') } },
+      { k: 'atk.abil', scope: 'all', abil: 'PRECISION', cond: { fn: (gg, att, mod, tg) => act(att, 'assault') && !!tg && gg.unitDist(att, tg) <= 9 + 1e-9 } }], 'battle'); }); } });
+COMBINE[norm('Wrath of the Doomed')] = ({ covers: /assault doctrine is active for this unit|doctrine cannot be active for this unit|never have an active doctrine/i,
+  install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'DEATH COMPANY'))) { u.flags.doctrineLock = 'assault';
+      u.flags.doctrines = ['assault']; const ops = (g.combatDoctrineOps && g.combatDoctrineOps.assault) || []; if (ops.length) mkEff(g, p, 'Sanguinius’ Fury', u, ops.map(o => ({ ...o })), 'battle'); } }); } });
+COMBINE[norm('Brazen Engines')] = ({ covers: /select one enemy unit engaged with this unit|makes a battle-shock roll, with -1|more than once per phase/i,
+  install(game, p) { game.on('startOfFight', async (g) => { const used = new Set();
+    for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'DAEMON') && kwHas(x, 'VEHICLE'))) {
+      const foes = g.engagedWith(u).filter(f => !used.has(f.id) && U.alive(f).length); if (!foes.length) continue;
+      const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Terror of Khorne: battle-shock con -1 (opcional)' }, () => foes[0]); if (!foes.includes(c)) continue; used.add(c.id);
+      const r = U.battleShockRoll(c, { twoD6: () => g.dice.twoD6() - 1 }); await g.notify(`Terror of Khorne: ${c.name} hace battle-shock con -1 (enganchada con ${u.name}): ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); } }); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
