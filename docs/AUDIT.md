@@ -1598,3 +1598,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Ops nuevos en `effects.js`: `enemyBS` (Symphony Of Suffering: test de Battle-shock a cada unidad enemiga a ≤9" y visible para la unidad; −1 si es HAEMONCULUS COVENS) y `enemyD6MW` (Litany Of The Electromancer: D6 por unidad enemiga a ≤6" de modelos CULT MECHANICUS; 5+ → D3 heridas mortales). Test: `lote_enemy_ops.test.js` (parseo + Symphony en partida real).
 - Aproximación declarada: el «+1 si ese modelo es ELECTRO-PRIEST» se aplica por palabra clave de la unidad, no por modelo concreto (no hay palabras clave por modelo en el motor); el D3 de MW de Litany no tiene test de ejecución, solo de parseo.
 - Pendiente: relanzamiento único (Soulsight / Prime Target: «one hit roll / one wound roll / one damage roll»).
+
+## Lote LN
+- Automatizados: Soulsight (Aeldari, variante «AELDARI VEHICLE selected to shoot») y Prime Target (Custodes, variante «selected to shoot») con el mecanismo existente `flags.freeRr`: un relanzamiento de impacto, uno de herida y uno de daño, ofrecidos al jugador con popup `freeReroll`. El op `freeRr` ahora acumula varias frases del mismo efecto (antes la última sobrescribía) y restaura el flag previo al terminar. Reglas nuevas para las frases «One hit/wound/damage roll.» y «Your unit's (ranged) attacks can: Re-roll one …».
+- Soulsight (variante Lethal Hits + Ignores Cover) y Prime Target (variante CHARACTER) ya estaban automatizados.
+- Pendiente: Glut Of Souls, Blind Screen, Shield Of Honour.

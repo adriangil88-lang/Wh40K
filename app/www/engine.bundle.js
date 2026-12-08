@@ -19731,11 +19731,15 @@ ${rows.join("\n")}`, player);
             u.flags.readied = true;
           }
           if (op.k === "freeRr") {
-            const prev = u.flags.freeRr;
-            u.flags.freeRr = { hit: op.hit, wound: op.wound, dmg: op.dmg };
-            eff.undo.push(() => {
-              u.flags.freeRr = prev || null;
-            });
+            if (!eff._frrSaved) {
+              eff._frrSaved = true;
+              const prev = u.flags.freeRr;
+              eff.undo.push(() => {
+                u.flags.freeRr = prev || null;
+              });
+              u.flags.freeRr = { hit: 0, wound: 0, dmg: 0 };
+            }
+            for (const k of ["hit", "wound", "dmg"]) if (op[k]) u.flags.freeRr[k] = op[k];
           }
           if (op.k === "unit.pileDist") {
             u.flags.pileDist = op.expr && game.dice ? game.dice.expr(op.expr) : op.n;
@@ -22162,6 +22166,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }]);
       add(/^each enemy unit within (\d+)["”] of and \[?visible\]? to your unit must take a \[?battle-shock test\]?, subtracting 1 from that test if your unit is a \[?haemonculus covens\]? unit\.?$/i, (m) => [{ k: "enemyBS", range: +m[1], kw: "HAEMONCULUS COVENS" }]);
       add(/^roll one d6 for each enemy unit within (\d+)["”] of one or more \[?cult mechanicus\]? models in your unit, adding 1 to the result if that model is an \[?electro-priest\]?\. on a (\d)\+, that enemy unit suffers (d3|\d) \[?mortal wounds\]?\.?$/i, (m) => [{ k: "enemyD6MW", range: +m[1], kw: "CULT MECHANICUS", bonusKw: "ELECTRO-PRIEST", need: +m[2], dmg: m[3].toUpperCase() }]);
+      var _FRR = { hit: "hit", wound: "wound", damage: "dmg" };
+      add(/^your unit['’]s (?:ranged )?attacks can(?: re-roll)?:\s*(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
+      add(/^(?:re-roll )?one \[?(hit|wound|damage) rolls?\]?\.?$/i, (m) => [{ k: "freeRr", [_FRR[m[1].toLowerCase()]]: 1 }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
