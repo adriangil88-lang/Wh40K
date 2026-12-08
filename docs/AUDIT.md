@@ -1593,3 +1593,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Pulse Barrage (flag `snapMinHit` 5 en Overwatch, reutiliza el mecanismo existente), Scintillating Tempo (flag `noOverwatch` hasta fin de turno; `strat.js` ya filtra objetivos), Machine Superiority (elegibilidad de disparo tras Fall Back + `atk.ignoreMods`).
 - Aproximación declarada en Machine Superiority: se ignoran modificadores a BS/WS, impacto y herida; no se modelan los modificadores a otras características ni a otras tiradas/tests (salvo salvaciones, excluidas por regla). Revisar cuando exista un op genérico.
 - Pendientes (necesitan op nuevo): Symphony Of Suffering (Battle-shock a enemigos visibles a 9", −1 si HAEMONCULUS COVENS), Litany Of The Electromancer (D6 por unidad enemiga a 6", +1 si ELECTRO-PRIEST, 5+ → D3 MW), Soulsight/Prime Target (un único relanzamiento por tipo, «one hit roll/one wound roll/one damage roll»).
+
+## Lote LM
+- Ops nuevos en `effects.js`: `enemyBS` (Symphony Of Suffering: test de Battle-shock a cada unidad enemiga a ≤9" y visible para la unidad; −1 si es HAEMONCULUS COVENS) y `enemyD6MW` (Litany Of The Electromancer: D6 por unidad enemiga a ≤6" de modelos CULT MECHANICUS; 5+ → D3 heridas mortales). Test: `lote_enemy_ops.test.js` (parseo + Symphony en partida real).
+- Aproximación declarada: el «+1 si ese modelo es ELECTRO-PRIEST» se aplica por palabra clave de la unidad, no por modelo concreto (no hay palabras clave por modelo en el motor); el D3 de MW de Litany no tiene test de ejecución, solo de parseo.
+- Pendiente: relanzamiento único (Soulsight / Prime Target: «one hit roll / one wound roll / one damage roll»).

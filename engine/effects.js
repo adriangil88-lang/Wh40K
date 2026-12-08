@@ -1502,6 +1502,19 @@ async function applyAsync(game, eff) {
       if (tgt && U.alive(tgt).length) { const r = game.dice.d6(); const row = op.rows.find(x => r >= x.lo && r <= x.hi); const n = row ? game.dice.expr(row.dice) : 0;
         await game.notify(`${u.name}: tirada ${r} → ${n} heridas mortales a ${tgt.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), tgt, n, eff.ops.some(o2 => o2.k === 'psyMW')); await game.flushDestroyed(); } }
     }
+    if (op.k === 'enemyBS') {   // Symphony Of Suffering: cada unidad enemiga a ≤9" y visible para tu unidad hace un test de Battle-shock (−1 si tu unidad tiene op.kw)
+      const env = game.env ? game.env() : null; const mod = op.kw && U.unitHas(u, op.kw) ? -1 : 0;
+      for (const x of game.units.filter(y => y.owner !== p && y.location === 'battlefield' && U.alive(y).length && game.unitDist(u, y) <= op.range + 1e-9 && U.alive(u).some(m => { try { return T.unitVisible(m, y, env); } catch (er) { return true; } }))) {
+        const roll = game.dice.twoD6() + mod; const ok = U.alive(x).map(m => m.prof.Ld).filter(l => l != null).some(l => roll >= l);
+        if (!ok) { x.battleShocked = true; await game.trigger('battleShockFailed', x); }
+        await game.notify(`${eff.stratagem || 'Estratagema'}: ${x.name} — test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, p);
+      } }
+    if (op.k === 'enemyD6MW') {   // Litany Of The Electromancer: D6 por cada unidad enemiga a ≤6" de modelos op.kw de tu unidad (+1 si es ELECTRO-PRIEST); con op.need+ sufre op.dmg MW
+      if (U.unitKeywords(u).has(op.kw)) { const G = require('./geom'); const bonus = op.bonusKw && U.unitKeywords(u).has(op.bonusKw) ? 1 : 0;
+        for (const x of game.units.filter(y => y.owner !== p && y.location === 'battlefield' && U.alive(y).length && U.alive(u).some(m => U.alive(y).some(o => G.within(m, o, op.range, 5))))) {
+          const d = game.dice.d6(); const tot = d + bonus; let n = 0; if (tot >= op.need) n = op.dmg === 'D3' ? Math.ceil(game.dice.d6() / 2) : +op.dmg;
+          await game.notify(`${eff.stratagem || 'Estratagema'}: ${x.name} — D6 ${d}${bonus ? '+1' : ''} → ${n ? n + ' heridas mortales' : 'sin efecto'}.`, p);
+          if (n) { await require('./attack').mortalWoundsA(game.ctx(), x, n); await game.flushDestroyed(); } } } }
     if (op.k === 'rollMW' && !sel && eff.ctx && eff.ctx.mover) sel = eff.ctx.mover;
     if (op.k === 'rollMW' && sel) {
       const mine = U.alive(u).filter(m => U.alive(sel).some(o => require('./geom').within(m, o, 2, 5)));
@@ -1694,6 +1707,8 @@ add(/^(?:your unit['’]s attacks that target a \[?character\]? unit can:\s*)?re
 add(/^until the end of the phase, each time a model in your unit makes an attack while firing overwatch, an unmodified \[?hit roll\]? of (\d)\+ is required to score a hit, instead of an unmodified 6\.?$/i, m => [{ k: 'unit.flag', flag: 'snapMinHit', val: +m[1] }]);   // Pulse Barrage (Aeldari)
 add(/^until the end of the turn, enemy units cannot use the \[?fire overwatch\]? stratagem to shoot at your unit\.?$/i, () => [{ k: 'unit.flag', flag: 'noOverwatch', val: true }]);   // Scintillating Tempo (Drukhari/Harlequins)
 add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'atk.ignoreMods', scope: 'all', skill: true, hit: true, wound: true }]);   // Machine Superiority (AdMech; aproximación: mods a BS/WS, impacto y herida)
+add(/^each enemy unit within (\d+)["”] of and \[?visible\]? to your unit must take a \[?battle-shock test\]?, subtracting 1 from that test if your unit is a \[?haemonculus covens\]? unit\.?$/i, m => [{ k: 'enemyBS', range: +m[1], kw: 'HAEMONCULUS COVENS' }]);   // Symphony Of Suffering (Drukhari)
+add(/^roll one d6 for each enemy unit within (\d+)["”] of one or more \[?cult mechanicus\]? models in your unit, adding 1 to the result if that model is an \[?electro-priest\]?\. on a (\d)\+, that enemy unit suffers (d3|\d) \[?mortal wounds\]?\.?$/i, m => [{ k: 'enemyD6MW', range: +m[1], kw: 'CULT MECHANICUS', bonusKw: 'ELECTRO-PRIEST', need: +m[2], dmg: m[3].toUpperCase() }]);   // Litany Of The Electromancer (AdMech; +1 por palabra clave de la unidad)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
   { k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ':' + g.turn + ':' + g.phase) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);

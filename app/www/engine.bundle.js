@@ -21711,6 +21711,42 @@ ${rows.join("\n")}`, player);
               }
             }
           }
+          if (op.k === "enemyBS") {
+            const env = game.env ? game.env() : null;
+            const mod = op.kw && U.unitHas(u, op.kw) ? -1 : 0;
+            for (const x of game.units.filter((y) => y.owner !== p && y.location === "battlefield" && U.alive(y).length && game.unitDist(u, y) <= op.range + 1e-9 && U.alive(u).some((m) => {
+              try {
+                return T.unitVisible(m, y, env);
+              } catch (er) {
+                return true;
+              }
+            }))) {
+              const roll = game.dice.twoD6() + mod;
+              const ok = U.alive(x).map((m) => m.prof.Ld).filter((l) => l != null).some((l) => roll >= l);
+              if (!ok) {
+                x.battleShocked = true;
+                await game.trigger("battleShockFailed", x);
+              }
+              await game.notify(`${eff.stratagem || "Estratagema"}: ${x.name} \u2014 test de battle-shock ${roll} \u2192 ${ok ? "superado" : "fallado"}.`, p);
+            }
+          }
+          if (op.k === "enemyD6MW") {
+            if (U.unitKeywords(u).has(op.kw)) {
+              const G = require_geom();
+              const bonus = op.bonusKw && U.unitKeywords(u).has(op.bonusKw) ? 1 : 0;
+              for (const x of game.units.filter((y) => y.owner !== p && y.location === "battlefield" && U.alive(y).length && U.alive(u).some((m) => U.alive(y).some((o) => G.within(m, o, op.range, 5))))) {
+                const d = game.dice.d6();
+                const tot = d + bonus;
+                let n = 0;
+                if (tot >= op.need) n = op.dmg === "D3" ? Math.ceil(game.dice.d6() / 2) : +op.dmg;
+                await game.notify(`${eff.stratagem || "Estratagema"}: ${x.name} \u2014 D6 ${d}${bonus ? "+1" : ""} \u2192 ${n ? n + " heridas mortales" : "sin efecto"}.`, p);
+                if (n) {
+                  await require_attack().mortalWoundsA(game.ctx(), x, n);
+                  await game.flushDestroyed();
+                }
+              }
+            }
+          }
           if (op.k === "rollMW" && !sel && eff.ctx && eff.ctx.mover) sel = eff.ctx.mover;
           if (op.k === "rollMW" && sel) {
             const mine = U.alive(u).filter((m) => U.alive(sel).some((o) => require_geom().within(m, o, 2, 5)));
@@ -22124,6 +22160,8 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time a model in your unit makes an attack while firing overwatch, an unmodified \[?hit roll\]? of (\d)\+ is required to score a hit, instead of an unmodified 6\.?$/i, (m) => [{ k: "unit.flag", flag: "snapMinHit", val: +m[1] }]);
       add(/^until the end of the turn, enemy units cannot use the \[?fire overwatch\]? stratagem to shoot at your unit\.?$/i, () => [{ k: "unit.flag", flag: "noOverwatch", val: true }]);
       add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }]);
+      add(/^each enemy unit within (\d+)["”] of and \[?visible\]? to your unit must take a \[?battle-shock test\]?, subtracting 1 from that test if your unit is a \[?haemonculus covens\]? unit\.?$/i, (m) => [{ k: "enemyBS", range: +m[1], kw: "HAEMONCULUS COVENS" }]);
+      add(/^roll one d6 for each enemy unit within (\d+)["”] of one or more \[?cult mechanicus\]? models in your unit, adding 1 to the result if that model is an \[?electro-priest\]?\. on a (\d)\+, that enemy unit suffers (d3|\d) \[?mortal wounds\]?\.?$/i, (m) => [{ k: "enemyD6MW", range: +m[1], kw: "CULT MECHANICUS", bonusKw: "ELECTRO-PRIEST", need: +m[2], dmg: m[3].toUpperCase() }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
