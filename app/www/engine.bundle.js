@@ -22121,6 +22121,9 @@ ${rows.join("\n")}`, player);
       var _chk = (g, att, model, tgt) => !!tgt && U.unitKeywords(tgt).has("CHARACTER");
       add(/^your unit['’]s attacks that target a \[?character\]? unit can: re-roll hit rolls of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: _chk } }]);
       add(/^(?:your unit['’]s attacks that target a \[?character\]? unit can:\s*)?re-roll wound rolls of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: _chk } }]);
+      add(/^until the end of the phase, each time a model in your unit makes an attack while firing overwatch, an unmodified \[?hit roll\]? of (\d)\+ is required to score a hit, instead of an unmodified 6\.?$/i, (m) => [{ k: "unit.flag", flag: "snapMinHit", val: +m[1] }]);
+      add(/^until the end of the turn, enemy units cannot use the \[?fire overwatch\]? stratagem to shoot at your unit\.?$/i, () => [{ k: "unit.flag", flag: "noOverwatch", val: true }]);
+      add(/^until the end of the turn, your unit is eligible to shoot in a turn in which it fell back and you can ignore any or all modifiers to its characteristics and\/or to any roll or test made for it \(excluding modifiers to saving throws\)\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "atk.ignoreMods", scope: "all", skill: true, hit: true, wound: true }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }
