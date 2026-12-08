@@ -504,6 +504,7 @@ var WH40K = (() => {
       }
       function destroyModel(ctx, m, byAttack) {
         m.destroyed = true;
+        if (ctx.game) m.killedAt = ctx.game.turn + ":" + ctx.game.phase;
         m.killedByAtk = byAttack ? ctx.lastAtk || null : null;
         const e = { m, byAttack: !!byAttack };
         (ctx.destroyedNow ||= []).push(e);
@@ -267510,6 +267511,22 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^until the end of the battle, each time a friendly \[?canoptek\]? model makes an attack that targets the attacking unit, add 1 to the \[?hit roll\]? and add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "CANOPTEK", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1 }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1 }] }, { k: "curse.mark" }]);
+      add(/^at the end of the phase, set up the destroyed model on the battlefield, \[?unengaged\]? and \[?as close as possible\]? to where it was destroyed\.?$/i, () => [{ k: "eternal.rev" }]);
+      add(/^that model has half of its starting number of wounds remaining\.?$/i, () => []);
+      add(/^restriction: each model can only be targeted with this stratagem once per battle\.?$/i, () => []);
+      add(/^until the end of the phase, each time your unit is selected to shoot, when selecting an ability for the \[?technosorcerous augmentations\]? detachment rule, you can select one additional ability from those available\.?$/i, () => [{ k: "unit.flag", flag: "extraArsenal", val: true }]);
+      add(/^until the end of the phase, weapons equipped by \[?cryptek\]? or \[?canoptek\]? models in your unit have the \[?devastating wounds\]? ability\.?$/i, () => [{ k: "atk.abil", scope: "all", abil: "DEVASTATING WOUNDS", selfKw: ["CRYPTEK", "CANOPTEK"] }]);
+      add(/^select one friendly \[?necrons\]? model \(excluding \[?monsters\]? and \[?vehicles\]? ?\) within 12["”] of a \[?cryptek\]? model in your unit\.?$/i, () => [{ k: "syn.select" }]);
+      add(/^until the end of the phase, that friendly \[?necrons\]? model has the \[?cryptek\]? keyword\.?$/i, () => []);
+      add(/^select one objective marker within 18["”] of your \[?cryptek\]? model\.?$/i, () => [{ k: "sp.select" }]);
+      add(/^until the end of the phase, weapons equipped by friendly \[?necrons\]? models have the \[?ignores cover\]? ability while targeting units within range of that objective marker\.?$/i, () => []);
+      add(/^the destroyed model can fight after the attacking model['’]s unit has finished making attacks, and is then removed from play\.?$/i, () => []);
+      add(/^in addition, if an? \[?necrons character\]? is leading your unit, until the end of the phase, improve the armour penetration characteristic of melee weapons equipped by models in your unit by 1\. \(this is not cumulative with any other modifiers that improve armour penetration\)\.?$/i, () => [{ k: "atk.mod", scope: "melee", stat: "ap", n: 1, noCum: true, self: { led: ["NECRONS", "CHARACTER"] } }]);
+      add(/^in addition, if an? \[?necrons character\]? is leading your unit, until the end of the phase, you can re-roll advance rolls made for your unit\.?$/i, () => [{ k: "unit.advReroll", ledKw: ["NECRONS", "CHARACTER"] }]);
+      add(/^select one unravelling enemy unit visible to your unit\.?$/i, () => [{ k: "select", who: "enemy", vis: true, unravelling: true }]);
+      add(/^when doing so, subtract 1 from the result\.?$/i, () => [{ k: "bs.minusNext" }]);
+      add(/^if that test is failed, that enemy unit suffers (D3\+\d|D6\+\d|D6|D3|\d+) \[?mortal wounds?\]?\.?$/i, (m) => [{ k: "sel.mortalExpr", dice: /^\d+$/.test(m[1]) ? +m[1] : m[1].toUpperCase(), ifBsFailed: true }]);
       add(/^each time you use this stratagem, you can remove one aspect shrine token your unit has \(see datasheets\)\.?$/i, () => [{ k: "shrine.remove" }]);
       add(/^then, select one of the following abilities, or select two of the following abilities if you removed an aspect shrine token during this usage of this stratagem: \[?ignores cover\]?, \[?lethal hits\]?, \[?sustained hits 1\]?\.?$/i, () => [{ k: "pp.select" }]);
       add(/^until the end of the phase, ranged weapons equipped by models in your unit have the selected abilities\.?$/i, () => []);
@@ -267779,6 +267796,7 @@ ${rows.join("\n")}`, player);
       add(/^when that enemy unit declares a charge, that enemy unit has -(\d) to charge rolls\.?$/i, (m) => [{ k: "sel.chargeMod", n: -m[1] }]);
       add(/^enemy units affected by this stratagem do not need to take any other battle-shock tests in the same phase\.?$/i, (m) => [{ k: "note" }]);
       function parseMove(s) {
+        s = s.replace(/^your unit can then make /i, "your unit can make ");
         let t = s.replace(/^if your unit is (?:unengaged|not within engagement range of one or more enemy units),? (?:your unit|it) /i, (m2) => "COND_UNENGAGED ");
         const unengaged = /^COND_UNENGAGED/.test(t);
         t = t.replace(/^COND_UNENGAGED /, "");
@@ -268699,7 +268717,7 @@ ${rows.join("\n")}`, player);
             ops.push(...rt0);
             continue;
           }
-          const mv = /can make an? (?:normal|surge) move/i.test(s) ? parseMove(s) : null;
+          const mv = /can (?:then )?make an? (?:normal|surge) move/i.test(s) ? parseMove(s) : null;
           if (mv) {
             ops.push(...mv);
             continue;
@@ -268722,6 +268740,14 @@ ${rows.join("\n")}`, player);
         if (!duration) {
           const d = ops.find((o) => o.dur);
           if (d) duration = d.dur;
+        }
+        {
+          const bi = ops.findIndex((o) => o.k === "bs.minusNext");
+          if (bi > 0) {
+            const bj = ops.slice(0, bi).map((o) => o.k).lastIndexOf("sel.battleshock");
+            if (bj >= 0) ops[bj] = { ...ops[bj], mod: (ops[bj].mod || 0) - 1 };
+            ops.splice(bi, 1);
+          }
         }
         if (ops.some((o) => o.k === "mover.mustDesperate")) {
           for (let i = 0; i < ops.length; i++) if (ops[i].k === "unit.forceDesperate" && ops[i].hazMinus) ops[i] = { k: "mover.hazMinus" };
@@ -269001,7 +269027,8 @@ ${rows.join("\n")}`, player);
               delete u.flags.forceDesperateExcl;
             });
           }
-          if (op.k === "unit.advReroll") {
+          if (op.k === "unit.advReroll" && op.ledKw && !(u.components || []).some((c) => c.role === "leader" && U.alive(c.unit).length && op.ledKw.every((k) => (c.keywords || []).includes(k) || U.unitKeywords(c.unit).has(k)))) {
+          } else if (op.k === "unit.advReroll") {
             const had = u.flags.advReroll;
             u.flags.advReroll = true;
             eff.undo.push(() => {
@@ -269136,6 +269163,7 @@ ${rows.join("\n")}`, player);
               if (k >= 0) l.splice(k, 1);
             });
           }
+          if (op.k === "unit.advReroll" && op.ledKw) continue;
           if (op.k === "unit.advReroll") {
             u.flags.advReroll = (u.flags.advReroll || 0) + 1;
             eff.undo.push(() => {
@@ -269448,7 +269476,7 @@ ${rows.join("\n")}`, player);
         const W = require_weapons(), out = [];
         for (const op of effectsOn(game, unit, "atk.abil")) {
           if (op.nonChar && model && (model.keywords || []).includes("CHARACTER")) continue;
-          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && (model.keywords || []).includes(op.selfKw)) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
+          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && [].concat(op.selfKw).some((k) => (model.keywords || []).includes(k))) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
           out.push(op.abil === "RAPID FIRE +1" ? { name: "RAPID FIRE", x: 1, plus: true, kw: null } : W.parseAbility(op.abil));
         }
         return out;
@@ -269482,6 +269510,8 @@ ${rows.join("\n")}`, player);
         return n;
       }
       function modifyAttack(game, attacker, target, w, atk, melee, model) {
+        atk._apOther = 0;
+        atk._apNoCum = 0;
         if (atk.baseAP === void 0) atk.baseAP = atk.AP;
         if (atk.baseD === void 0) atk.baseD = atk.D;
         if (atk.baseS === void 0) atk.baseS = atk.S;
@@ -269494,7 +269524,7 @@ ${rows.join("\n")}`, player);
           if (op.onlySel && !(op._eff && op._eff.selected === target)) continue;
           if (op.onlyVsSrc && !(op._eff && op._eff.vs === target)) continue;
           if (op.needBsFailed && !(op._eff && op._eff.bsFailed)) continue;
-          if (op.selfKw && !(model && (model.keywords || []).includes(op.selfKw))) continue;
+          if (op.selfKw && !(model && [].concat(op.selfKw).some((k) => (model.keywords || []).includes(k)))) continue;
           if (op.wname && !(w && new RegExp(op.wname, "i").test(w.name || ""))) continue;
           if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
           if (op.cond && op.cond.sLtT && !(atk.S < (game.targetToughness ? game.targetToughness(target) : 0))) continue;
@@ -269536,8 +269566,13 @@ ${rows.join("\n")}`, player);
             else {
               const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n;
               if (op.stat === "s") atk.S += nn;
-              else if (op.stat === "ap") atk.AP -= nn;
-              else if (op.stat === "dset") atk.D = nn;
+              else if (op.stat === "ap") {
+                if (op.noCum && nn > 0) atk._apNoCum = Math.max(atk._apNoCum || 0, nn);
+                else {
+                  atk.AP -= nn;
+                  if (nn > 0) atk._apOther = (atk._apOther || 0) + nn;
+                }
+              } else if (op.stat === "dset") atk.D = nn;
               else if (op.stat === "d") atk.D = typeof atk.D === "number" ? atk.D + nn : (String(atk.D) + "+" + nn).replace(/\+\+|\+-/g, "+");
             }
           }
@@ -269615,6 +269650,11 @@ ${rows.join("\n")}`, player);
           if (op.k === "def.dmgHalve") atk.dmgHalve = true;
           if (op.k === "def.dmgSet") atk.dmgSet = op.n;
           if (op.k === "def.failHit") atk.failHitMax = Math.max(atk.failHitMax || 0, op.max);
+        }
+        if (atk._apNoCum) {
+          atk.AP -= Math.max(0, atk._apNoCum - (atk._apOther || 0));
+          atk._apNoCum = 0;
+          atk._apOther = 0;
         }
         for (const op of effectsOn(game, attacker, "atk.ignoreMods")) {
           if (!inScope(op)) continue;
@@ -269810,6 +269850,20 @@ ${rows.join("\n")}`, player);
         }
         const type = await game.ask("selectShootingType", p, { unit: u, types }, () => types[0]);
         await game.shoot(u, types.includes(type) ? type : types[0], { ...job.onlyTarget ? { onlyTarget: job.onlyTarget } : {}, ...job.only ? { only: job.only } : {}, ...job.onlyWeapon ? { onlyWeapon: job.onlyWeapon } : {} });
+      }
+      function towardWhile(game, u, dist, tgt) {
+        if (!tgt || !U.alive(tgt).length) return void 0;
+        const G = require_geom();
+        return (saved) => {
+          for (const m of U.alive(u)) {
+            const s = saved.get(m.id);
+            if (!s) continue;
+            const st = { ...s, r: m.r, len: m.len, h: m.h }, maxD = dist == null ? m.prof.M : dist;
+            const d0 = Math.min(...U.alive(tgt).map((o) => G.hdist(st, o))), d1 = Math.min(...U.alive(tgt).map((o) => G.hdist(m, o)));
+            if (d1 > Math.max(2, d0 - maxD) + 1 + 1e-9) return "Cada modelo debe terminar el movimiento lo m\xE1s cerca posible de la unidad enemiga";
+          }
+          return null;
+        };
       }
       function objWhile(game, u, dist) {
         const al = U.alive(u);
@@ -270502,6 +270556,60 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "curse.mark") {
+            const m0 = u.models.find((mm) => mm.destroyed && mm.killedAt === game.turn + ":" + game.phase && (mm.keywords || []).includes("CRYPTEK") && !(mm.flags && mm.flags.curseCrypt));
+            if (m0) (m0.flags ||= {}).curseCrypt = true;
+            continue;
+          }
+          if (op.k === "eternal.rev") {
+            const mdl = eff.ctx && eff.ctx.model;
+            if (!mdl || mdl.flags && mdl.flags.eternalRev) {
+              await game.notify(`${eff.stratagem}: no se puede usar con ese modelo (ya se us\xF3 con \xE9l en esta batalla).`, p);
+              eff.undo.slice().reverse().forEach((f) => f());
+              eff.ended = true;
+              return;
+            }
+            const w = Math.ceil((mdl.prof.W || 1) / 2);
+            (mdl.flags ||= {}).eternalRev = true;
+            await game.notify(`${eff.stratagem}: ${mdl.name || u.name} volver\xE1 al final de la fase, sin enganchar y lo m\xE1s cerca posible de donde cay\xF3, con ${w} herida(s) (la mitad de las iniciales).`, p);
+            (game.endPhaseGains ||= []).push({ revive: mdl, unit: mdl.unit || u, player: p, name: eff.stratagem, wounds: w });
+            continue;
+          }
+          if (op.k === "syn.select") {
+            const G = require_geom(), cry = U.alive(u).filter((m) => (m.keywords || []).includes("CRYPTEK") || U.unitKeywords(u).has("CRYPTEK"));
+            const cands = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("NECRONS")).flatMap((x) => U.alive(x).filter((m) => !(m.keywords || []).includes("MONSTER") && !(m.keywords || []).includes("VEHICLE") && !(m.keywords || []).includes("CRYPTEK") && cry.some((c2) => G.hdist(c2, m) <= 12 + 1e-9)));
+            if (!cands.length) {
+              await game.notify(`${eff.stratagem}: no hay modelo NECRONS elegible a \u226412".`, p);
+              continue;
+            }
+            const c = await game.ask("selectModel", p, { group: { models: cands } }, () => cands[0]);
+            const mdl = cands.includes(c) ? c : cands[0];
+            (mdl.keywords ||= []).push("CRYPTEK");
+            const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: mdl.unit || u, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT", onlyModel: mdl }], duration: "phase", undo: [() => {
+              const i = mdl.keywords.lastIndexOf("CRYPTEK");
+              if (i >= 0) mdl.keywords.splice(i, 1);
+            }] };
+            (game.activeEffects ||= []).push(ef);
+            applyOps(game, ef);
+            await game.notify(`${eff.stratagem}: un modelo de ${(mdl.unit || u).name} tiene la palabra clave CRYPTEK hasta el final de la fase (Technosorcerous Augmentations le afectar\xE1).`, p);
+            continue;
+          }
+          if (op.k === "sp.select") {
+            const T2 = require_terrain(), cm = U.alive(u).filter((m) => (m.keywords || []).includes("CRYPTEK") || U.unitKeywords(u).has("CRYPTEK")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => Math.hypot(m.x - ob2.x, m.y - ob2.y) - m.r - 0.79 <= 18 + 1e-9));
+            if (!objs.length) {
+              await game.notify(`${eff.stratagem}: no hay marcador de objetivo a \u226418" del modelo CRYPTEK.`, p);
+              continue;
+            }
+            const c = objs.length === 1 ? objs[0] : await game.ask("selectObjective", p, { options: objs, reason: eff.stratagem }, () => objs[0]);
+            const ob = objs.includes(c) ? c : objs[0];
+            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has("NECRONS"))) {
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "atk.abil", scope: "all", abil: "IGNORES COVER", cond: { fn: (g2, att, m2, tgt) => !!tgt && U.alive(tgt).some((tm) => T2.inRange(tm, ob, g2.scenario)) } }], duration: "phase", undo: [] };
+              (game.activeEffects ||= []).push(ef);
+              applyOps(game, ef);
+            }
+            await game.notify(`${eff.stratagem}: las armas de tus unidades NECRONS tienen IGNORES COVER contra unidades en alcance de ese objetivo hasta el final de la fase.`, p);
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -270733,7 +270841,7 @@ ${rows.join("\n")}`, player);
             if (op.type === "surge") await game.surgeMove(u, p, dist2);
             else if (op.type === "fallback" && dist == null) await game.moveFallback(u, p);
             else if (op.type === "fallback") await game.runMove(u, p, "fallback", { maxFor: (m) => dist, fly: () => false, passEnemy: () => false, passMVEnemies: true, after: () => game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
-            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist) : void 0, after: () => {
+            else await game.runMove(u, p, "normal", { maxFor: (m) => dist == null ? m.prof.M : dist, passMVEnemies: true, while: eff.ops.some((o2) => o2.k === "move.toObjective") ? objWhile(game, u, dist) : op.towardSel ? towardWhile(game, u, dist, eff.selected || eff.ctx && (eff.ctx.mover || eff.ctx.attacker || eff.ctx.enemy)) : void 0, after: () => {
               if (game.engagedNoAir && game.engagedNoAir(u).length) return "Tras mover, la unidad debe estar sin enganchar";
               if (op.endNear) {
                 const G0 = require_geom(), fr = game.units.filter((f2) => f2 !== u && f2.owner === p && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has(op.endNear.kw));
@@ -270948,6 +271056,10 @@ ${rows.join("\n")}`, player);
               st.refresh && st.refresh();
             });
             await game.notify(`${eff.stratagem}: ${sel.name} sufre el efecto de todas las Plagas.`, p);
+            continue;
+          }
+          if (op.k === "sel.mortalExpr" && op.ifBsFailed && !eff.bsFailed) {
+            await game.notify(`${eff.stratagem}: el test de battle-shock se super\xF3; sin heridas mortales.`, p);
             continue;
           }
           if (op.k === "sel.mortalExpr") {
@@ -271578,7 +271690,7 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "select") {
-            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).length && (!op.within || game.unitDist(u, x) <= op.within) && (!op.engaged || game.engagedWith(u).includes(x)) && (!op.vis || U.alive(u).some((m) => U.alive(x).some((o) => require_terrain().visible(m, o, game.env())))) && (!op.exclKw || ![].concat(op.exclKw).some((k) => U.unitKeywords(x).has(k))) && (!op.reqKw || U.unitKeywords(x).has(op.reqKw)) && (!op.anyKw || op.anyKw.some((k) => U.unitKeywords(x).has(k))) && (!op.fellBackTurn || game.tf(x).fellBack) && (!op.contagion || game.players[p].nurgle && game.unitDist(u, x) <= game.players[p].nurgle.range() + 1e-9) && (!op.attackedMe || u.flags.attackedBy && u.flags.attackedBy.get(x) === game.turn + ":" + game.phase) && (!op.notEngaged || !game.engagedWith(x).some((f) => f.owner === p)) && (!op.hitBy || u.flags.hitUnits && u.flags.hitUnits.has(x)) && (!op.unravelling || x.flags.unravelling) && (!op.hitWepRe || [...u.flags.hitWeps && u.flags.hitWeps.get(x) || []].some((n) => n.toLowerCase().includes(op.hitWepRe))) && (!op.visible || !game.env || U.alive(x).some((t) => U.alive(u).some((m) => require_terrain().visible(m, t, game.env())))));
             if (foes.length) {
               const c = await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]);
               sel = foes.includes(c) ? c : foes[0];
@@ -295493,8 +295605,13 @@ Change first paragraph to:
           const opts = ["ANTI-INFANTRY 3+", "ANTI-MOUNTED 4+", "ASSAULT", "HEAVY", "IGNORES COVER"];
           const c = await g.ask("chooseAbilityOption", p, { unit: u, ability: "Cryptek Arsenal", options: opts }, () => opts[0]);
           const ch = opts.includes(c) ? c : opts[0];
-          await g.notify(`Cryptek Arsenal: las armas a distancia de ${u.name} tienen [${ch}] hasta el final de la fase.`, p);
-          effs.push(mkEff(g, p, "Cryptek Arsenal", u, [{ k: "atk.abil", scope: "ranged", abil: ch }], "phase"));
+          const chosen = [ch];
+          if (u.flags.extraArsenal) {
+            const o2 = opts.filter((x) => x !== ch), c2 = await g.ask("chooseAbilityOption", p, { unit: u, ability: "Cryptek Arsenal (Untapped Power: habilidad adicional)", options: o2 }, () => o2[0]);
+            chosen.push(o2.includes(c2) ? c2 : o2[0]);
+          }
+          await g.notify(`Cryptek Arsenal: las armas a distancia de ${u.name} tienen ${chosen.map((x) => "[" + x + "]").join(" y ")} hasta el final de la fase.`, p);
+          effs.push(mkEff(g, p, "Cryptek Arsenal", u, chosen.map((a2) => ({ k: "atk.abil", scope: "ranged", abil: a2 })), "phase"));
         });
         game.on("endOfPhase", async () => {
           for (const e of effs) endEff(e);
@@ -307152,7 +307269,7 @@ Change first paragraph to:
         if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
         if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
         if (/just after an enemy unit ends a move within \d+" of one or more of your \[?cult ambush\]? markers/i.test(t)) return ["cultAmbush.enemyMoved"];
-        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
         if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
         if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
         if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
@@ -307293,6 +307410,26 @@ Change first paragraph to:
             }
             {
               const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && ((m.keywords || []).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
+              if (NM === "PROTOCOL OF THE ETERNAL REVENANT") {
+                const m = ctx.model;
+                if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
+                const ks = /* @__PURE__ */ new Set([...m.keywords || [], ...U.unitKeywords(m.unit || ctx.unit)]);
+                if (!ks.has("NECRONS") || !ks.has("INFANTRY") || !ks.has("CHARACTER") || m.flags && m.flags.eternalRev) return [];
+                return [ctx.unit];
+              }
+              if (NM === "BLOOD-FUELLED CRUELTY") {
+                const mv = ctx.mover;
+                if (!mv || mv.owner === player || ctx.moveType !== "fallback") return [];
+                return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("DESTROYER CULT") || U.unitKeywords(x).has("FLAYED ONES")) && game.tf(x).engagedAtMoveStart && game.tf(x).engagedAtMoveStart.has(mv));
+              }
+              if (NM === "CYNOSURE OF ERADICATION") return pool.filter((x) => (U.unitKeywords(x).has("CRYPTEK") || U.unitKeywords(x).has("CANOPTEK")) && game.players[player].areaWholly && game.players[player].areaWholly(x));
+              if (NM === "SOLAR PULSE" || NM === "SYNERGISTIC EMPOWERMENT") return pool.filter((x) => U.unitKeywords(x).has("CRYPTEK"));
+              if (NM === "CURSE OF THE CRYPTEK") {
+                const at = ctx.attacker, m = ctx.model;
+                if (!at || at.owner === player) return [];
+                const dead = game.units.filter((x) => x.owner === player && x.models.some((mm) => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && (mm.keywords || []).includes("CRYPTEK") && mm.killedAt === game.turn + ":" + game.phase && !(mm.flags && mm.flags.curseCrypt)));
+                return dead;
+              }
               if (NM === "SHIELD OF FAITH") {
                 const b = ctx.unit;
                 if (!b || b.owner !== player || !U.unitKeywords(b).has("ADEPTA SORORITAS") || !U.alive(b).length) return [];

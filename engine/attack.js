@@ -54,7 +54,7 @@ async function sixChanger(ctx, kind, owner, cands) {   // "change the result of 
     if (!(await ctx.ask('changeRollSix', owner, { kind, roll: c.roll, unit: ch.unit }, () => true))) continue; if (ch.pool) ch.pool.n--; if (ch.opb) await g.opbUse(ch.opb); else if (ch.per !== 'none') (g._abilUsed ||= new Set()).add(key); if (ch.yp) g.players[owner].res.YP -= ch.yp;
     if (g.notify) await g.notify(`${ch.name}: cambia una tirada de ${kind === 'hit' ? 'impactar' : kind === 'wound' ? 'herir' : 'salvación'} (${c.roll}) a un 6 sin modificar.`, owner); return c.i; }
   return null; }
-function destroyModel(ctx, m, byAttack) { m.destroyed = true; m.killedByAtk = byAttack ? (ctx.lastAtk || null) : null; const e = { m, byAttack: !!byAttack }; (ctx.destroyedNow ||= []).push(e); if (byAttack && ctx.game && ctx.game.shootDestroyed) ctx.game.shootDestroyed.push(e); }
+function destroyModel(ctx, m, byAttack) { m.destroyed = true; if (ctx.game) m.killedAt = ctx.game.turn + ':' + ctx.game.phase; m.killedByAtk = byAttack ? (ctx.lastAtk || null) : null; const e = { m, byAttack: !!byAttack }; (ctx.destroyedNow ||= []).push(e); if (byAttack && ctx.game && ctx.game.shootDestroyed) ctx.game.shootDestroyed.push(e); }
 // Selección de modelo para daño: debe ser uno con heridas perdidas si es posible (05.04.1)
 function pickModel(g, choose) {
   const live = g.models.filter(m => !m.destroyed); const hurtM = live.filter(m => m.wounds < m.prof.W);

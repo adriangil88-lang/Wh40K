@@ -822,8 +822,9 @@ RULES[norm('Awakened Dynasty')] = battleEff('Command Protocols', u => kwHas(u, '
 // ---- Cryptek Conclave: Cryptek Arsenal ----
 RULES[norm('Cryptek Conclave')] = { install(game, p) { let effs = [];
   game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p || !U.unitKeywords(u).has('CRYPTEK')) return;
-    const opts = ['ANTI-INFANTRY 3+', 'ANTI-MOUNTED 4+', 'ASSAULT', 'HEAVY', 'IGNORES COVER']; const c = await g.ask('chooseAbilityOption', p, { unit: u, ability: 'Cryptek Arsenal', options: opts }, () => opts[0]); const ch = opts.includes(c) ? c : opts[0];
-    await g.notify(`Cryptek Arsenal: las armas a distancia de ${u.name} tienen [${ch}] hasta el final de la fase.`, p); effs.push(mkEff(g, p, 'Cryptek Arsenal', u, [{ k: 'atk.abil', scope: 'ranged', abil: ch }], 'phase')); });
+    const opts = ['ANTI-INFANTRY 3+', 'ANTI-MOUNTED 4+', 'ASSAULT', 'HEAVY', 'IGNORES COVER']; const c = await g.ask('chooseAbilityOption', p, { unit: u, ability: 'Cryptek Arsenal', options: opts }, () => opts[0]); const ch = opts.includes(c) ? c : opts[0]; const chosen = [ch];
+    if (u.flags.extraArsenal) { const o2 = opts.filter(x => x !== ch), c2 = await g.ask('chooseAbilityOption', p, { unit: u, ability: 'Cryptek Arsenal (Untapped Power: habilidad adicional)', options: o2 }, () => o2[0]); chosen.push(o2.includes(c2) ? c2 : o2[0]); }
+    await g.notify(`Cryptek Arsenal: las armas a distancia de ${u.name} tienen ${chosen.map(x => '[' + x + ']').join(' y ')} hasta el final de la fase.`, p); effs.push(mkEff(g, p, 'Cryptek Arsenal', u, chosen.map(a2 => ({ k: 'atk.abil', scope: 'ranged', abil: a2 })), 'phase')); });
   game.on('endOfPhase', async () => { for (const e of effs) endEff(e); effs = []; }); } };
 // ---- Lote 42: Grizzled Company, Throne Bonded Outriders ----
 RULES[norm('Grizzled Company')] = { install(game, p) { game.players[p].orderExt = Object.assign(game.players[p].orderExt || {}, { extraN: 1 });
