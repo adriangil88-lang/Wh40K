@@ -54,5 +54,6 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   { const r = D.RULES[D.norm('Medusas Wrath')]; ok(!r.pending.length, 'Medusas sin pendientes: ' + JSON.stringify(r.pending)); }
   { const r = D.RULES[D.norm('Legacy of Grace')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Legacy of Grace sin pendientes: ' + JSON.stringify(r.pending)); }
   for (const n of ['Hammer of Avernii', 'Emperors Shield']) { const r = D.RULES[D.norm(n)]; ok(typeof r.install === 'function' && !r.pending.length, n + ' sin pendientes: ' + JSON.stringify(r.pending)); }
+  { const r = D.RULES[D.norm('Interrogation Conclave')]; ok(!r.pending.filter(x => !/:$/.test(x)).length, 'Interrogation sin pendientes: ' + JSON.stringify(r.pending)); }
   console.log('detrules_title ok');
 } catch (e) { console.error(e); process.exit(1); } })();

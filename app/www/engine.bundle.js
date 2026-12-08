@@ -43256,6 +43256,32 @@ Change first paragraph to:
           oathWoundRr(game, p, (u) => /DARNATH LYSANDER/i.test(u.name));
         }
       };
+      COMBINE[norm("Interrogation Conclave")] = {
+        covers: /dread catechism|destroys an enemy unit, enemy units within 6|have the following ability|sower of dread|within 6.{0,2} of this unit, that enemy unit has -1 ld|^restrictions/i,
+        install(game, p) {
+          const G0 = require_geom();
+          const chaps = (g) => g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "CHAPLAIN"));
+          const near = (g, u) => chaps(g).some((c) => U.alive(c).some((cm) => U.alive(u).some((m) => G0.hdist(cm, m) <= 6 + 1e-9)));
+          (game.bsModFns ||= []).push((u, act) => u.owner !== p && near(game, u) ? -1 : 0);
+          game.on("afterFight", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "CHAPLAIN") || !U.alive(u).length || u.location !== "battlefield") return;
+            const killed = [...u.flags.hitUnits || []].filter((t) => t.owner !== p && !U.alive(t).length);
+            if (!killed.length) return;
+            const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && U.alive(f).length && U.alive(f).some((fm) => U.alive(u).some((um) => G0.hdist(um, fm) <= 6 + 1e-9)));
+            if (!foes.length) return;
+            await g.notify(`Dread Catechism: ${u.name} ha destruido a ${killed.map((k) => k.name).join(", ")}; las unidades enemigas a 6" hacen una tirada de battle-shock.`, p);
+            for (const f of foes) {
+              const bm = (g.bsModFns || []).reduce((a, fn) => a + (fn(f, p) || 0), 0);
+              const r = U.battleShockRoll(f, g.dice, bm);
+              await g.notify(`${f.name}: battle-shock ${r.roll} \u2192 ${r.success ? "superada" : "fallada; queda en battle-shock"}.`, p);
+              if (!r.success) {
+                f.battleShocked = true;
+                await g.trigger("battleShockFailed", f);
+              }
+            }
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
