@@ -1250,3 +1250,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Legacy of Grace: BLOOD ANGELS INFANTRY CHARACTER (salvo COMMANDER DANTE) con +1 a tiradas de avance (advRollBonus) y de carga (unit.chargeMod).
 - Descargados los Faction Pack 11e de la web de Warhammer Community en /home/claude/fp (SM 1.2/1.3, DA 1.1, BA 1.2, SW 1.1, IA 1.1, T'au 1.0). La web muestra versiones más recientes (T'au 26/08, Imperial Agents / Votann / Space Marines 14/10): pendiente obtener esos enlaces.
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IR — Faction Pack Space Marines 11e v1.2 (PDF oficial)
+- Fuente: assets.warhammer-community.com (eng_12-11_wh40k_faction_pack_space_marines, v1.2). Texto literal copiado a detachments_raw.json.
+- Hammer of Avernii (Calculated Annihilation + Recalculating) y Emperor's Shield (Wrath of Dorn): modelos ADEPTUS ASTARTES repiten herida de 1 contra el objetivo de Oath of Moment; Darnath Lysander repite la herida; Recalculating: una vez por ronda, al destruirse el objetivo, si hay Caanok Var, popup para elegir un nuevo objetivo visible. Test lote_hammer_avernii.test.js.
+- Pendiente: Enhancements de ambos (Spiritus Ferrum, Medusan Roar, Iron Laurel, Steel Font; Champion of the Feast, Disciple of Rhetoricus, Indomitable Champion, Malodraxian Standard): texto literal guardado, sin puntos (los puntos van en el Munitorum) y sin instalar.
+- Registro: el resto de los 27 (Saga of the Hunter, Bastion Enhancements, Firestorm Assault Force…) NO aparece en los PDFs del Faction Pack descargados (son detachments de Codex). Votann/T'au/Imperial Agents: la web ofrece versiones 14/10 y 26/08 más nuevas que las descargadas.

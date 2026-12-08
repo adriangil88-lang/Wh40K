@@ -40502,6 +40502,84 @@ Change first paragraph to:
             "Take and Hold"
           ],
           stratagems: []
+        },
+        {
+          file: "Faction Pack Space Marines v1.2 (PDF warhammer-community, 12-nov-2026), texto literal",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Hammer of Avernii",
+          rule: "Calculated Annihilation\n\n\u2022 Each time a model from your army with the Oath of Moment ability makes an attack that targets your Oath of Moment target, you can re-roll a Wound roll of 1.\n\nRecalculating\n\nOnce per battle round, after your Oath of Moment target is destroyed, if a Caanok Var model from your army is on the battlefield, select one enemy unit visible to that model. That enemy unit becomes your Oath of Moment target until you select a new one.\n\nRestrictions: Your army can include Iron Hands units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: 'Spiritus Ferrum\nAdeptus Astartes model only. Add 1 to the Attacks characteristic of the bearer\u2019s melee weapons. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by all other models in the bearer\u2019s unit as well.\nMedusan Roar (Aura)\nAdeptus Astartes model only. While an enemy unit (excluding Monsters and Vehicles) is within 6" of the bearer, each time that unit fails a Battle-shock test, one model in that unit is destroyed (chosen by its controlling player). Once per battle, when such an enemy unit fails a Battle-shock test, you can choose for D3 models in that unit to be destroyed in this way instead.\nIron Laurel\nAdeptus Astartes model only. Improve the Objective Control characteristic of the bearer by 1. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Objective Control characteristic of all other models in the bearer\u2019s unit as well.\nSteel Font\nAdeptus Astartes Terminator model only. While the bearer is leading a unit, in your Command phase, you can return 1 destroyed Bodyguard model to that unit.',
+          parsed: true,
+          enhancements: [
+            {
+              name: "Spiritus Ferrum",
+              pts: null,
+              restriction: "Adeptus Astartes model only.",
+              text: "Add 1 to the Attacks characteristic of the bearer\u2019s melee weapons. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by all other models in the bearer\u2019s unit as well.",
+              upgrade: false
+            },
+            {
+              name: "Medusan Roar",
+              pts: null,
+              restriction: "Adeptus Astartes model only.",
+              text: '(Aura) While an enemy unit (excluding Monsters and Vehicles) is within 6" of the bearer, each time that unit fails a Battle-shock test, one model in that unit is destroyed (chosen by its controlling player). Once per battle, when such an enemy unit fails a Battle-shock test, you can choose for D3 models in that unit to be destroyed in this way instead.',
+              upgrade: false
+            },
+            {
+              name: "Iron Laurel",
+              pts: null,
+              restriction: "Adeptus Astartes model only.",
+              text: "Improve the Objective Control characteristic of the bearer by 1. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Objective Control characteristic of all other models in the bearer\u2019s unit as well.",
+              upgrade: false
+            },
+            {
+              name: "Steel Font",
+              pts: null,
+              restriction: "Adeptus Astartes Terminator model only.",
+              text: "While the bearer is leading a unit, in your Command phase, you can return 1 destroyed Bodyguard model to that unit.",
+              upgrade: false
+            }
+          ]
+        },
+        {
+          file: "Faction Pack Space Marines v1.2 (PDF warhammer-community, 12-nov-2026), texto literal",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Emperor's Shield",
+          rule: "Wrath of Dorn\n\n\u2022 Each time a model from your army with the Oath of Moment ability makes an attack that targets your Oath of Moment target, you can re-roll a Wound roll of 1.\n\u2022 Each time a model in a Darnath Lysander unit from your army makes an attack that targets your Oath of Moment target, you can re-roll the Wound roll.\n\nRestrictions: Your army can include Imperial Fists units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
+          errata: null,
+          enh_raw: "Champion of the Feast\nAdeptus Astartes model only. Add 1 to the Attacks characteristic of the bearer\u2019s melee weapons. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by other models in the bearer\u2019s unit as well.\nDisciple of Rhetoricus\nAdeptus Astartes Terminator model only. Improve the Objective Control characteristic of the bearer by 1. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Objective Control characteristic of other models in the bearer\u2019s unit as well.\nIndomitable Champion\nAdeptus Astartes Terminator model only. The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with 3 wounds remaining.\nMalodraxian Standard\nAdeptus Astartes Ancient model only. Each time an attack targets the bearer\u2019s unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of the bearer\u2019s unit, subtract 1 from the Wound roll.",
+          parsed: true,
+          enhancements: [
+            {
+              name: "Champion of the Feast",
+              pts: null,
+              restriction: "Adeptus Astartes model only.",
+              text: "Add 1 to the Attacks characteristic of the bearer\u2019s melee weapons. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by other models in the bearer\u2019s unit as well.",
+              upgrade: false
+            },
+            {
+              name: "Disciple of Rhetoricus",
+              pts: null,
+              restriction: "Adeptus Astartes Terminator model only.",
+              text: "Improve the Objective Control characteristic of the bearer by 1. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Objective Control characteristic of other models in the bearer\u2019s unit as well.",
+              upgrade: false
+            },
+            {
+              name: "Indomitable Champion",
+              pts: null,
+              restriction: "Adeptus Astartes Terminator model only.",
+              text: "The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with 3 wounds remaining.",
+              upgrade: false
+            },
+            {
+              name: "Malodraxian Standard",
+              pts: null,
+              restriction: "Adeptus Astartes Ancient model only.",
+              text: "Each time an attack targets the bearer\u2019s unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of the bearer\u2019s unit, subtract 1 from the Wound roll.",
+              upgrade: false
+            }
+          ]
         }
       ];
     }
@@ -43139,6 +43217,43 @@ Change first paragraph to:
             for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "BLOOD ANGELS") && kwHas(x, "INFANTRY") && kwHas(x, "CHARACTER") && !/COMMANDER DANTE/i.test(x.name) && !kwHas(x, "COMMANDER DANTE")))
               mkEff(g, p, "Legacy of the Angel", u, [{ k: "unit.flag", flag: "advRollBonus", val: 1 }, { k: "unit.chargeMod", n: 1 }], "battle");
           });
+        }
+      };
+      var oathRr = (g, p, tg) => !!tg && !!(g.oathTarget && g.oathTarget[p] === tg);
+      var oathWoundRr = (game, p, kwSel) => game.on("startOfBattle", async (g) => {
+        for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES"))) {
+          const ops = [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (gg, att, mod, tg) => oathRr(gg, p, tg) } }];
+          if (kwSel && kwSel(u)) ops.push({ k: "atk.rr", scope: "all", what: "wound", v: "all", cond: { fn: (gg, att, mod, tg) => oathRr(gg, p, tg) } });
+          mkEff(g, p, "Oath of Moment (destacamento)", u, ops, "battle");
+        }
+      });
+      COMBINE[norm("Hammer of Avernii")] = {
+        covers: /oath of moment ability makes an attack|^recalculating|becomes your oath of moment target|^restrictions:?$/i,
+        install(game, p) {
+          const T = require_terrain();
+          oathWoundRr(game, p, null);
+          const used = /* @__PURE__ */ new Set();
+          game.on("startOfRound", async () => used.clear());
+          game.on("unitDestroyed", async (g, u) => {
+            if (!g.oathTarget || g.oathTarget[p] !== u || used.has(g.round)) return;
+            const cv = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && /CAANOK VAR/i.test(x.name));
+            if (!cv.length) return;
+            const env = g.env();
+            const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && !f.embarkedIn && U.alive(f).length && cv.some((c2) => U.alive(c2).some((m) => U.alive(f).some((fm) => T.visible(m, f, env)))));
+            if (!foes.length) return;
+            if (!await g.ask("useUnitAbility", p, { unit: cv[0], ability: "Recalculating", text: "Recalculating: tu objetivo de Oath of Moment ha sido destruido. \xBFElegir un nuevo objetivo visible para Caanok Var? (una vez por ronda)" }, () => true)) return;
+            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Recalculating (nuevo objetivo de Oath of Moment)" }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            used.add(g.round);
+            g.oathTarget[p] = t;
+            await g.notify(`Recalculating: ${t.name} pasa a ser tu objetivo de Oath of Moment.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Emperors Shield")] = {
+        covers: /oath of moment ability makes an attack|darnath lysander unit|^restrictions:?$/i,
+        install(game, p) {
+          oathWoundRr(game, p, (u) => /DARNATH LYSANDER/i.test(u.name));
         }
       };
       COMBINE[norm("Elegant Brutes")] = {

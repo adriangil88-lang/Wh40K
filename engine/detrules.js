@@ -1178,6 +1178,21 @@ COMBINE[norm('Medusas Wrath')] = ({ covers: /^re-roll one (hit|wound|damage) rol
 COMBINE[norm('Legacy of Grace')] = ({ covers: /have \+1 to \[?advance rolls?\]? and \[?charge rolls?\]?|legacy of the angel \[/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'BLOOD ANGELS') && kwHas(x, 'INFANTRY') && kwHas(x, 'CHARACTER') && !/COMMANDER DANTE/i.test(x.name) && !kwHas(x, 'COMMANDER DANTE')))
     mkEff(g, p, 'Legacy of the Angel', u, [{ k: 'unit.flag', flag: 'advRollBonus', val: 1 }, { k: 'unit.chargeMod', n: 1 }], 'battle'); }); } });
+const oathRr = (g, p, tg) => !!tg && !!(g.oathTarget && g.oathTarget[p] === tg);
+const oathWoundRr = (game, p, kwSel) => game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) {
+  const ops = [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, att, mod, tg) => oathRr(gg, p, tg) } }];
+  if (kwSel && kwSel(u)) ops.push({ k: 'atk.rr', scope: 'all', what: 'wound', v: 'all', cond: { fn: (gg, att, mod, tg) => oathRr(gg, p, tg) } });
+  mkEff(g, p, 'Oath of Moment (destacamento)', u, ops, 'battle'); } });
+COMBINE[norm('Hammer of Avernii')] = ({ covers: /oath of moment ability makes an attack|^recalculating|becomes your oath of moment target|^restrictions:?$/i,
+  install(game, p) { const T = require('./terrain'); oathWoundRr(game, p, null); const used = new Set(); game.on('startOfRound', async () => used.clear());
+    game.on('unitDestroyed', async (g, u) => { if (!g.oathTarget || g.oathTarget[p] !== u || used.has(g.round)) return;
+      const cv = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && /CAANOK VAR/i.test(x.name)); if (!cv.length) return;
+      const env = g.env(); const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && !f.embarkedIn && U.alive(f).length && cv.some(c => U.alive(c).some(m => U.alive(f).some(fm => T.visible(m, f, env))))); if (!foes.length) return;
+      if (!await g.ask('useUnitAbility', p, { unit: cv[0], ability: 'Recalculating', text: 'Recalculating: tu objetivo de Oath of Moment ha sido destruido. ¿Elegir un nuevo objetivo visible para Caanok Var? (una vez por ronda)' }, () => true)) return;
+      const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Recalculating (nuevo objetivo de Oath of Moment)' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0]; used.add(g.round); g.oathTarget[p] = t;
+      await g.notify(`Recalculating: ${t.name} pasa a ser tu objetivo de Oath of Moment.`, p); }); } });
+COMBINE[norm('Emperors Shield')] = ({ covers: /oath of moment ability makes an attack|darnath lysander unit|^restrictions:?$/i,
+  install(game, p) { oathWoundRr(game, p, u => /DARNATH LYSANDER/i.test(u.name)); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
