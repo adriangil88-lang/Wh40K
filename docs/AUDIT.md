@@ -1167,3 +1167,9 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Transhuman Perception (PHOBOS / SCOUT SQUAD) y Condemnatory Psalms (ADEPTA SORORITAS INFANTRY FLY): al seleccionar la unidad para disparar, el jugador elige un enemigo visible a 12" (detected / condemned) que tiene +3" de detection range durante la fase; un enemigo ya marcado no se vuelve a marcar.
 - Gauntlet Task Force: tras disparar un TRANSPORT ADEPTUS ASTARTES, se elige un enemigo alcanzado (assailed hasta el final del turno); los ADEPTUS ASTARTES que desembarcaron este turno tienen Sustained Hits 1 contra él.
 - Fulguris Task Force (SPEEDER + ingress en el primer Movimiento) queda pendiente. Pendiente (~66): Butchers of Khorne, Talons of the Norn Queen, Traitoris Lance, Fulguris… Suite en verde.
+
+## Lote IC — Rapid Evisceration / Bringers of Flame / Lords of Dread
+- Rapid Evisceration: EMPEROR’S CHILDREN TRANSPORT (o desembarcados este turno) repiten impactos y heridas de 1.
+- Bringers of Flame: ASSAULT a distancia a ADEPTA SORORITAS y +1 S contra unidades a 6".
+- Lords of Dread: +2 OC a CHAOS KNIGHTS CHARACTER; Claimed for the Dark Gods a 0 PC una vez por ronda con el WARLORD en el campo (se instala en startOfBattle: si el warlord aún no está asignado en ese momento, solo se aplica el +2 OC).
+- Necesitan mecánicas nuevas (pendientes): Butchers of Khorne (Blessings de Khorne en el Combate: requiere extraer la tirada de armyrules a una función reutilizable), Talons of the Norn Queen (Singular Purpose), Traitoris Lance (Dread adicional), Fulguris (ingress en primer Movimiento), Warpstrike Champions. Suite en verde (~61 pendientes).

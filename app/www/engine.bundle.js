@@ -40797,6 +40797,8 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^each time an? (\[[^\]]+\]) model from your army makes an attack, if it is a \[?transport\]? model or disembarked from a \[?transport\]? this turn, re-roll a hit roll of 1 and re-roll a wound roll of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att) => U.unitHas(att, "TRANSPORT") || !!g.tf(att).disembarked } }, { k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (g, att) => U.unitHas(att, "TRANSPORT") || !!g.tf(att).disembarked } }] })],
+        [/^ranged weapons equipped by (\[[^\]]+\]) models from your army have the \[?assault\]? ability, and each time an attack made with such a weapon targets a unit within 6["”], add 1 to the strength characteristic of that attack\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { within: 6 } }] })],
         [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit or a unit at or below half-strength can re-roll hit rolls of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att, mod, tg) => !!(tg && (tg.battleShocked || U.strengthState(tg).belowHalf)) } }] })],
         [/^when an enemy unit['’]s attacks target a friendly (\[[^\]]+\]) unit, if that enemy unit is battle-shocked or at or below half-strength, those attacks have -1 to hit rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "def.mod", stat: "to hit", n: -1, cond: "attackerWeak" }] })],
         [/^your army can include \[?[A-Z' ]+\]? units, but it cannot include any \[?[A-Z' ]+\]? units drawn from any \[?other chapter\]?\.?$/i, () => ({ kws: [], ops: [], note: "Restricci\xF3n de composici\xF3n de ej\xE9rcito (la valida la construcci\xF3n de lista, no la partida)" })],
@@ -42855,6 +42857,16 @@ Change first paragraph to:
             if (!hit.includes(c)) return;
             c.flags.assailedTurn = g.turn;
             await g.notify(`Combined Deployment: ${c.name} queda asaltada hasta el final del turno; los ADEPTUS ASTARTES que desembarcaron este turno tienen Sustained Hits 1 contra ella.`, p);
+          });
+        }
+      };
+      COMBINE[norm("Lords of Dread")] = {
+        covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "CHAOS KNIGHTS") && kwHas(x, "CHARACTER"))) mkEff(g, p, "Tyrannical Court", u, [{ k: "unit.stat", stat: "OC", n: 2 }], "battle");
+            const w = g.players[p].warlord;
+            if (w) stratRule(g, w, { names: ["CLAIMED FOR THE DARK GODS"], per: "round", delta: 99, other: true, label: "Tyrannical Court" });
           });
         }
       };
