@@ -591,8 +591,10 @@ function install(game) {
     if (allHave(game, p, 'HERETIC ASTARTES')) { const A2 = require('./attack');
       const darkPact = async (u, who) => { if (who !== p || u.owner !== p || !factionAb(u, 'Dark Pacts') || u.location !== 'battlefield') return;
         if (!(await game.ask('darkPact', p, { unit: u }, () => false))) return;
-        const d = [game.dice.d6(), game.dice.d6()]; const r = U.leadershipRoll(u, { twoD6: () => d[0] + d[1] }); await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
+        let ldMod = 0; const post = []; for (const f of (game.pactInvokeFns || [])) { const iv = await f(u); if (iv) { ldMod += iv.ldMod || 0; if (iv.post) post.push(iv.post); } }
+        const d = [game.dice.d6(), game.dice.d6()]; const r = U.leadershipRoll(u, { twoD6: () => d[0] + d[1] + ldMod }); await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
         if (!r.success) { const mw = game.dice.expr('D3'); await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p); await A2.mortalWoundsA(game.ctx(), u, mw); await game.flushDestroyed(); if (!U.alive(u).length) return; }
+        for (const f of post) await f();
         u.flags.pactMade = game.turn + ':' + game.phase; u.flags.pactRoll = r.roll; u.flags.pactOk = !!r.success;
         await game.trigger('darkPactMade', u);
         if (u.flags.darkPactBoth === u.flags.pactMade) { const scB = u.flags.darkPactBothAll === u.flags.pactMade ? 'all' : 'ranged'; const eff2 = { ops: [{ k: 'atk.abil', scope: scB, abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: scB, abil: 'SUSTAINED HITS 1' }], target: u, player: p, stratagem: "Ruination's Bounty", undo: [], duration: 'phase', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff2); E.applyOps(game, eff2); await game.notify(`Dark Pact: las armas ${scB === 'all' ? '' : 'a distancia '}de ${u.name} ganan [LETHAL HITS] y [SUSTAINED HITS 1].`, p); return; }

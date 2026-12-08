@@ -1240,6 +1240,21 @@ COMBINE[norm('Changehost of Deceit')] = ({ covers: /^\[?scintillating legions\]?
     for (const u of game.units.filter(x => x.owner === p)) {
       if (kwHas(u, 'THOUSAND SONS', 'PSYKER')) { const prev = u.flags.invRangedFn; u.flags.invRangedFn = m => { const v = prev ? prev(m) : null; return (u.location === 'battlefield' && mine(s => s !== u && kwHas(s, 'SCINTILLATING LEGIONS') && vis(s, u)).length) ? (v != null ? Math.min(v, 4) : 4) : v; }; }
       if (kwHas(u, 'SCINTILLATING LEGIONS', 'PSYKER')) { const prev = u.flags.cabalGrantedFn; u.flags.cabalGrantedFn = x => (prev && prev(x)) || mine(s => s !== x && kwHas(s, 'THOUSAND SONS') && vis(s, x)).length > 0; } } } });
+COMBINE[norm('Soulforged Warpack')] = ({ covers: /^each time a \[?heretic astartes daemon vehicle\]? unit from your army makes a dark pact|^if it does, subtract 1 from the resulting leadership test|^each time a model in that unit makes a ranged attack, add 1 to the wound roll|^add 2 to the attacks characteristic of melee weapons equipped by models in that unit/i,
+  install(game, p) { (game.pactInvokeFns ||= []).push(async u => { if (u.owner !== p || !kwHas(u, 'HERETIC ASTARTES', 'DAEMON', 'VEHICLE')) return null;
+    const yes = await game.ask('useUnitAbility', p, { unit: u, ability: 'Invoke its contract', text: 'Dark Pact: −1 al test de Liderazgo; hasta el final de la fase +1 a herir con ataques a distancia y +2 Ataques en armas cuerpo a cuerpo' }, () => true); if (!yes) return null;
+    return { ldMod: -1, post: async () => { mkEff(game, p, 'Soulforged Warpack', u, [{ k: 'atk.mod', scope: 'ranged', stat: 'to wound', n: 1 }, { k: 'wep.A', scope: 'melee', n: 2 }], 'phase'); await game.notify(`Soulforged Warpack: ${u.name} invoca su contrato (+1 a herir a distancia, +2 Ataques cuerpo a cuerpo hasta el final de la fase).`, p); } }; }); } });
+COMBINE[norm('Chaos Cult')] = ({ covers: /^each time a \[?damned\]? unit from your army with the dark pacts ability|^if it does, until the end of the phase, add 2 to the move characteristic|^desperate pacts each time a unit makes a desperate pact/i,
+  install(game, p) { const arrived = new Map();
+    game.on('unitSetUp', async (g, u) => { arrived.set(u, g.turn); });
+    const pact = async (u, what) => { if (u.owner !== p || !kwHas(u, 'DAMNED') || !((u.sheet && u.sheet.rules && u.sheet.rules.faction) || []).some(a => /dark pacts/i.test(a)) || arrived.get(u) === game.turn) return;
+      if (u.flags._ccPact === game.turn + ':' + game.phase) return;
+      const yes = await game.ask('desperatePact', p, { unit: u, reason: 'Chaos Cult' }, () => false); if (!yes) return; u.flags._ccPact = game.turn + ':' + game.phase;
+      const r = U.leadershipRoll(u, game.dice); await game.notify(`Desperate Pact (Chaos Cult): ${u.name} — test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
+      if (!r.success) { const n = game.dice.expr('D3'); await game.notify(`${u.name} sufre ${n} heridas mortales por el Desperate Pact.`, p); await require('./attack').mortalWoundsA(game.ctx(), u, n); await game.flushDestroyed(); if (!U.alive(u).length) return; }
+      mkEff(game, p, 'Desperate Pact (Chaos Cult)', u, [{ k: 'unit.moveBonus', n: 2 }, { k: 'unit.chargeMod', n: 2 }], 'phase'); await game.notify(`${u.name}: +2 al Movimiento y +2 a las tiradas de carga hasta el final de la fase.`, p); };
+    game.on('unitSelectedToMove', async (g, u, type) => { if (type === 'normal' || type === 'advance') await pact(u, 'move'); });
+    game.on('beforeChargeRoll', async (g, u) => pact(u, 'charge')); } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
