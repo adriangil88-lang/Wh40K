@@ -268266,6 +268266,9 @@ ${rows.join("\n")}`, player);
       add(/^when your unit is selected to make an advance move, that advance move does not prevent your unit from being eligible to declare a charge\.?$/i, () => [{ k: "unit.elig", do: "declare a charge", after: "advanced" }]);
       add(/^when your unit is selected to make a fall-back move, that fall-back move does not prevent your unit from being eligible to shoot and eligible to declare a charge\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }]);
       add(/^when doing so, it can move within \[?engagement range\]? of (?:such|enemy) models,? but,? (?:unless (?:that move was|it is making) a charge move, )?(?:it )?cannot end that move within \[?engagement range\]? of them(, and any \[?desperate escape test\]? is automatically passed)?\.?$/i, (m) => m[1] ? [{ k: "unit.mtmDesp" }] : [{ k: "note" }]);
+      add(/^if your unit is within 12" of one or more friendly \[?chaplain\]? models, or if it is below \[?starting strength\]?, it can move up to 6" instead\.?$/i, () => []);
+      add(/^in either case, it can only do so provided your unit ends that pile-in move in \[?unit coherency\]? and within \[?engagement range\]? of one or more enemy units\.?$/i, () => []);
+      add(/^until the end of the phase, each time a model in your unit makes a pile-in move, it can move up to d3\+3" instead of up to 3"\.?$/i, () => [{ k: "unit.flag", flag: "pileFO" }]);
       add(/^until the end of the phase, each time a model in your unit makes a pile-in move, it can move up to d3\+(\d)" instead of up to (\d)"\.?$/i, (m) => [{ k: "unit.pileD3", n: +m[1] }]);
       add(/^your unit['’]s (ranged |melee )?(?:attacks|weapons):\s*have \+(\d+)(?:")? ?(s|a|r)\.?$/i, (m) => {
         const sc2 = m[1] ? m[1].trim().toLowerCase() : "all", n = +m[2], st = m[3].toLowerCase();
@@ -271650,6 +271653,8 @@ ${rows.join("\n")}`, player);
       addB(/^if it does, any charge roll above 6 is treated as a 6, and it can target any enemy unit within 6["”]\.?$/i, () => [{ k: "chargeNow", within: 6, cap6: true }]);
       addB(/^your unit can declare a charge, but it can only target enemy units that made a fall-back move this phase and are within maximum charge distance\.?$/i, () => [{ k: "chargeNow", within: 12, onlyFellBack: true }]);
       addB(/^until the end of the turn, you can ignore any or all modifiers to the move characteristic of models in your unit, to advance rolls made for it and to charge rolls made for it\.?$/i, () => [{ k: "unit.flag", flag: "ignoreNegMods" }]);
+      add(/^you can select the objective consolidation mode for that consolidation move, regardless of that consolidation move['’]s before moving restrictions\.?$/i, () => [{ k: "unit.flag", flag: "consolObjAny", val: "Establish Supremacy" }]);
+      add(/^designer['’]s note: this means your unit can move out of \[?engagement range\]? with enemy units, provided it meets the conditions of the objective consolidation mode\.?$/i, () => []);
       addB(/^your unit can use the objective consolidation mode, regardless of its before moving restrictions\.?$/i, () => [{ k: "unit.flag", flag: "consolObjAny" }]);
       addB(/^until the end of the phase, while a friendly adeptus custodes unit is within 6" of your unit, models in that unit can re-roll hit rolls of 1 when they make an attack\.?$/i, () => [{ k: "honouredInterred" }]);
       addB(/^that unit is split into separate units, each containing one model\.?$/i, () => [{ k: "splitAll" }]);
@@ -299188,6 +299193,7 @@ Change first paragraph to:
         return res;
       }
       async function offerWindow(game, window, player, ctx) {
+        ctx = Object.assign({}, ctx || {}, { window });
         const options = [];
         for (const def of game.stratagems) {
           if (!(def.window === window || (def.windows || []).includes(window))) continue;
@@ -300433,6 +300439,7 @@ Change first paragraph to:
         u.flags.hitUnits = /* @__PURE__ */ new Set();
         u.flags.hitWeps = /* @__PURE__ */ new Map();
         u.flags.hitModelWeps = /* @__PURE__ */ new Map();
+        u.flags.woundedUnits = /* @__PURE__ */ new Set();
         const byTarget = /* @__PURE__ */ new Map();
         for (const e of entries) for (const t of e.targets) {
           if (!byTarget.has(t.unit)) byTarget.set(t.unit, []);
@@ -300474,8 +300481,10 @@ Change first paragraph to:
             });
             (tgt.flags.attackedBy ||= /* @__PURE__ */ new Map()).set(u, this.turn + ":" + this.phase);
             const T0 = this.targetToughness(tgt);
+            const wBefore = tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0);
             const res = await A.resolveAttackDice(ctx, g, tgt, { T: T0 });
             anyAttack = anyAttack || g.length > 0;
+            if (tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0) < wBefore) u.flags.woundedUnits.add(tgt);
             if (res && res.hits > 0) {
               u.flags.hitUnits.add(tgt);
               const hs = u.flags.hitWeps.get(tgt) || /* @__PURE__ */ new Set();
@@ -301184,13 +301193,20 @@ Change first paragraph to:
         if (!targets.length) return false;
         const startEng = new Map(U.alive(u).map((m) => [m.id, new Set(targets.filter((t) => U.alive(t).some((o) => G.within(m, o, 2, 5))).map((t) => t.id))]));
         const allEnemy = this.enemies(p);
+        const startPosP = new Map(U.alive(u).map((m) => [m.id, { x: m.x, y: m.y }]));
         const lc = (mv) => {
           const l = u.flags.looseCloser;
           return l && l.moves.includes(mv) ? l : null;
         };
         const d3c = /* @__PURE__ */ new Map();
         const dacM = this.units.some((x) => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0;
+        const foSix = !!u.flags.pileFO && (U.strengthState(u).belowStart || this.units.some((x) => x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("CHAPLAIN") || U.alive(x).some((xm) => (xm.keywords || []).includes("CHAPLAIN"))) && (x === u || this.unitDist(u, x) <= 12 + 1e-9)));
         const pileMax = (m) => {
+          if (u.flags.pileFO) {
+            if (foSix) return 6;
+            if (!d3c.has(m.id)) d3c.set(m.id, this.dice.expr("D3") + 3);
+            return d3c.get(m.id);
+          }
           if (u.flags.pileD3 == null) return Math.max(0, (u.flags.pileDist || 3) - dacM);
           if (!d3c.has(m.id)) d3c.set(m.id, this.dice.expr("D3") + u.flags.pileD3);
           return d3c.get(m.id);
@@ -301213,6 +301229,10 @@ Change first paragraph to:
           },
           after: () => {
             if (!this.engaged(u)) return "La unidad debe quedar enganchada";
+            if (u.flags.pileFO && U.alive(u).some((m) => {
+              const s0 = startPosP.get(m.id);
+              return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9;
+            }) && !this.engaged(u)) return 'Furious Onslaught: para mover m\xE1s de 3" debe terminar enganchada con alguna unidad enemiga';
             for (const m of U.alive(u)) for (const id of startEng.get(m.id)) {
               const t = targets.find((x) => x.id === id);
               if (t && !U.alive(t).some((o) => G.within(m, o, 2, 5))) return "Cada modelo que empez\xF3 enganchado debe seguir enganchado con esa unidad";
@@ -301405,6 +301425,7 @@ Change first paragraph to:
         if (!opts.only) await this.trigger("afterFight", u);
       };
       P.consolidate = async function(u, p) {
+        if (this.offerStratagemWindow) await this.offerStratagemWindow("fight.consolidateSelected", p, { unit: u, active: p });
         const eng = this.engagedWith(u);
         let mode, targets, obj;
         const near = this.enemies(p).filter((e) => this.unitDist(u, e) <= 3);
@@ -301412,7 +301433,7 @@ Change first paragraph to:
         let forceObj = false;
         if (u.flags.consolObjAny && objs.length && (eng.length || near.length)) {
           const opts = ["objective", eng.length ? "ongoing" : "engaging"];
-          const c = await this.ask("chooseAbilityOption", p, { unit: u, ability: "Emperor\u2019s Domain", options: opts }, () => opts[0]);
+          const c = await this.ask("chooseAbilityOption", p, { unit: u, ability: typeof u.flags.consolObjAny === "string" ? u.flags.consolObjAny : "Emperor\u2019s Domain", options: opts }, () => opts[0]);
           forceObj = c === "objective" || c === 0;
         }
         if (forceObj) {
@@ -305599,6 +305620,7 @@ Change first paragraph to:
       function windowsOf(when, target) {
         const w = [];
         const t = String(when || "");
+        if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ["fight.consolidateSelected"];
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
@@ -305633,7 +305655,7 @@ Change first paragraph to:
           if (/fight phase/i.test(t)) ws.push("fight.targetsSelected");
           if (ws.length) return ws;
         }
-        if (/just after an enemy unit has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ["shooting.afterShot"];
+        if (/(?:just after|when) an enemy unit(?: that targeted an? [^,]*?)? has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ["shooting.afterShot"];
         if (/selected to shoot/i.test(t) && /shooting phase/i.test(t)) return ["shooting.select"];
         if (/selected to fight/i.test(t) && /fight phase/i.test(t) && !/enemy/i.test(t)) return ["fight.afterSelect"];
         let any = /any (?:of your )?phases?/i.test(t);
@@ -305645,15 +305667,20 @@ Change first paragraph to:
         return [...new Set(w)];
       }
       var objNeeded = (c) => /within range of an? \[?objective/i.test(String(c.target || "") + " " + String(c.when || ""));
+      var coversKw = (uk, kk) => {
+        let r = " " + kk + " ";
+        for (const w of [...uk].sort((x, y) => y.length - x.length)) r = r.split(" " + w + " ").join("  ");
+        return !r.trim();
+      };
       var matchKw = (uk, k) => String(k).split("/").some((kk) => {
         kk = kk.trim();
-        return kk.split(" ").every((w) => uk.has(w)) || uk.has(kk);
+        return kk.split(" ").every((w) => uk.has(w)) || uk.has(kk) || coversKw(uk, kk);
       });
       var canT = (...a) => require_strat().canTarget(...a);
       var opponentsTurn = (when) => /your opponent[’']s/i.test(when || "");
       function targetFilter(target, detKeywordsHint) {
         const t = String(target || "").split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];
-        const k = kws(t).filter((x) => !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
+        const k = kws(t).map((x) => x.replace(/^UNENGAGED /, "")).filter((x) => x && !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
         const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t) && !/^\s*(?:one |up to \w+ |any number of )?friendly\b/i.test(t);
         return { kws: k, enemy };
       }
@@ -305665,8 +305692,20 @@ Change first paragraph to:
         "Pious Enmity": [{ label: "Ataques cuerpo a cuerpo: repetir impactos de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1 }] }, { label: "Contra MONSTER/VEHICLE: repetir impactos y heridas de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }, { k: "atk.rr", scope: "melee", what: "wound", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }] }],
         "Augmented Targeting": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "Entrenched: [LETHAL HITS] y [SUSTAINED HITS 1]", entrenched: true, ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }, { k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }],
         "Stand To The End": [{ label: "Ataques con S mayor que tu T: -1 a herir", ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }, { label: "Entrenched: todos los ataques -1 a herir", entrenched: true, ops: [{ k: "def.mod", stat: "to wound", n: -1 }] }],
-        "Evasive Repositioning": [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: "move", type: "normal", dist: "D6", unengaged: false }], duration: "turn", manual: "tu unidad no puede embarcar en un TRANSPORT hasta el final del turno." }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: "move", type: "normal", dist: "D3+3", unengaged: false }], duration: "turn", manual: "tu unidad no puede embarcar en un TRANSPORT hasta el final del turno." }]
+        "Evasive Repositioning": [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: "move", type: "normal", dist: "D6", unengaged: false }, { k: "unit.flag", flag: "noEmbark" }], duration: "turn" }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: "move", type: "normal", dist: "D3+3", unengaged: false }, { k: "unit.flag", flag: "noEmbark" }], duration: "turn" }]
       };
+      function attackedFilter(game, c, ctx, pool) {
+        const at = ctx && ctx.attacker;
+        if (!at || !pool.length || ctx.window !== "shooting.afterShot" || !at.flags.woundedUnits) return pool;
+        const tx = String(c.target || "").replace(/\[|\]/g, ""), wx = String(c.when || "").replace(/\[|\]/g, "");
+        const key = game.turn + ":" + game.phase, tgtd = (u) => !!(u.flags && u.flags.attackedBy && u.flags.attackedBy.get(at) === key), killed = (u) => u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at);
+        let out = pool;
+        if (/\blost (?:a|one or more) wounds?\b/i.test(tx)) out = out.filter((u) => at.flags.woundedUnits.has(u));
+        if (/\b(?:had one or more (?:of its )?models destroyed|lost one or more models|had one or more models destroyed)\b/i.test(tx) || /those attacks destroyed a model in a friendly/i.test(wx)) out = out.filter(killed);
+        if (/\bhit by (?:one or more|those|the attacking)/i.test(tx)) out = out.filter((u) => at.flags.hitUnits && at.flags.hitUnits.has(u));
+        if (/\b(?:was|were) (?:selected as )?the target(?:ed)? of|\bthat was the target of|\bwas selected as the target/i.test(tx) || /enemy unit that targeted an? /i.test(wx)) out = out.filter(tgtd);
+        return out;
+      }
       function toDef(c, factionKw) {
         const f = targetFilter(c.target);
         return {
@@ -305685,12 +305724,14 @@ Change first paragraph to:
           when: c.when,
           opp: opponentsTurn(c.when),
           targets(game, player, ctx) {
-            let base = this.targetsBase(game, player, ctx);
+            let base = attackedFilter(game, c, ctx, this.targetsBase(game, player, ctx));
+            if (/\[?unengaged\b/i.test(String(c.target || "")) && game.engaged) base = base.filter((u) => !game.engaged(u));
             if (/\[entrenched /i.test(String(c.when || "")) && game.isEntrenched) base = base.filter((u) => game.isEntrenched(u));
             if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || "") + " " + String(c.restrictions || ""))) base = base.filter((u) => !game.engaged(u));
             return objNeeded(c) && game.inObjectiveRange ? base.filter((u) => game.inObjectiveRange(u)) : base;
           },
           targetsBase(game, player, ctx) {
+            if (String(this.name).toUpperCase() === "ESTABLISH SUPREMACY") return ctx.unit && ctx.unit.owner === player && ctx.unit.location === "battlefield" && U.alive(ctx.unit).length ? [ctx.unit] : [];
             if (["ALONG SHADOWED TRAILS", "EVASIVE VANGUARD"].includes(String(this.name).toUpperCase())) {
               const m = ctx.markers || [];
               const first = game.units.find((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length);
@@ -305774,7 +305815,7 @@ Change first paragraph to:
             if (!f.kws.length) return pool;
             return pool.filter((u) => {
               const uk = U.unitKeywords(u);
-              return f.kws.some((k) => k.split(/ (?:or|OR) /).some((kk) => uk.has(kk.trim()) || [...uk].some((x) => x === kk.trim()))) || f.kws.some((k) => k.split(" ").every((w) => uk.has(w)));
+              return f.kws.some((k) => k.split(/ (?:or|OR) /).some((kk) => uk.has(kk.trim()) || [...uk].some((x) => x === kk.trim()))) || f.kws.some((k) => k.split(" ").every((w) => uk.has(w))) || f.kws.some((k) => matchKw(uk, k));
             });
           },
           async apply(game, player, target, ctx) {
@@ -306055,7 +306096,8 @@ Change first paragraph to:
               await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Cr\xEDticos con 5+ hasta el final de la fase.`, player);
               return true;
             }
-            const ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find((k) => k.toUpperCase() === String(this.name).toUpperCase())];
+            let ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find((k) => k.toUpperCase() === String(this.name).toUpperCase())];
+            if (ALT && String(this.name).toUpperCase() === "PIOUS ENMITY" && !/\bor:/i.test(String(c.effect))) ALT = null;
             if (ALT) {
               const ent = !!(game.isEntrenched && target && game.isEntrenched(target));
               const av = ALT.filter((o) => !o.entrenched || ent);

@@ -121,11 +121,14 @@ P.pileIn = async function (u, p, overrun) {
   if (!targets.length) return false;
   const startEng = new Map(U.alive(u).map(m => [m.id, new Set(targets.filter(t => U.alive(t).some(o => G.within(m, o, 2, 5))).map(t => t.id))]));
   const allEnemy = this.enemies(p);
+  const startPosP = new Map(U.alive(u).map(m => [m.id, { x: m.x, y: m.y }]));
   const lc = mv => { const l = u.flags.looseCloser; return l && l.moves.includes(mv) ? l : null; };
-  const d3c = new Map(); const dacM = this.units.some(x => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0; const pileMax = m => { if (u.flags.pileD3 == null) return Math.max(0, (u.flags.pileDist || 3) - dacM); if (!d3c.has(m.id)) d3c.set(m.id, this.dice.expr('D3') + u.flags.pileD3); return d3c.get(m.id); };
+  const d3c = new Map(); const dacM = this.units.some(x => x.owner !== u.owner && x.flags.dacFav && this.engagedWith(u).includes(x)) ? 2 : 0; const foSix = !!u.flags.pileFO && (U.strengthState(u).belowStart || this.units.some(x => x.owner === u.owner && x.location === 'battlefield' && U.alive(x).length && (U.unitKeywords(x).has('CHAPLAIN') || U.alive(x).some(xm => (xm.keywords || []).includes('CHAPLAIN'))) && (x === u || this.unitDist(u, x) <= 12 + 1e-9)));   // Furious Onslaught: a 12" de un CHAPLAIN amigo o por debajo de Starting Strength → hasta 6"
+  const pileMax = m => { if (u.flags.pileFO) { if (foSix) return 6; if (!d3c.has(m.id)) d3c.set(m.id, this.dice.expr('D3') + 3); return d3c.get(m.id); } if (u.flags.pileD3 == null) return Math.max(0, (u.flags.pileDist || 3) - dacM); if (!d3c.has(m.id)) d3c.set(m.id, this.dice.expr('D3') + u.flags.pileD3); return d3c.get(m.id); };
   const spec = { maxFor: m => baseContact(m, allEnemy) ? 0 : pileMax(m), passMVEnemies: true,
     while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); if (s.x === m.x && s.y === m.y) continue; const cl = targets.reduce((b, t) => { const d = nearestTarget(m, [t]); return !b || d < b.d ? { t, d } : b; }, null).t; const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, [cl]), after = nearestTarget(m, [cl]); if (!(after < before - 1e-9) && !(lc('pilein') && (!lc('pilein').strict || after <= before + 1e-9))) return 'Cada modelo movido debe terminar más cerca del objetivo de pile-in más cercano'; } return null; },
-    after: () => { if (!this.engaged(u)) return 'La unidad debe quedar enganchada'; for (const m of U.alive(u)) for (const id of startEng.get(m.id)) { const t = targets.find(x => x.id === id); if (t && !U.alive(t).some(o => G.within(m, o, 2, 5))) return 'Cada modelo que empezó enganchado debe seguir enganchado con esa unidad'; } return null; } };
+    after: () => { if (!this.engaged(u)) return 'La unidad debe quedar enganchada';
+      if (u.flags.pileFO && U.alive(u).some(m => { const s0 = startPosP.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; }) && !this.engaged(u)) return 'Furious Onslaught: para mover más de 3" debe terminar enganchada con alguna unidad enemiga'; for (const m of U.alive(u)) for (const id of startEng.get(m.id)) { const t = targets.find(x => x.id === id); if (t && !U.alive(t).some(o => G.within(m, o, 2, 5))) return 'Cada modelo que empezó enganchado debe seguir enganchado con esa unidad'; } return null; } };
   return this.runMove(u, p, 'pilein', spec, { targets });
 };
 // 12.04 Secuencia de lucha
@@ -220,10 +223,11 @@ P.fight = async function (u, p, opts = {}) {
 };
 // 12.08 Consolidación
 P.consolidate = async function (u, p) {
+  if (this.offerStratagemWindow) await this.offerStratagemWindow('fight.consolidateSelected', p, { unit: u, active: p });   // Establish Supremacy: «when a friendly entrenched unit is selected to make a consolidation move»
   const eng = this.engagedWith(u); let mode, targets, obj;
   const near = this.enemies(p).filter(e => this.unitDist(u, e) <= 3);
   const objs = (this.scenario.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));
-  let forceObj = false; if (u.flags.consolObjAny && objs.length && (eng.length || near.length)) { const opts = ['objective', eng.length ? 'ongoing' : 'engaging']; const c = await this.ask('chooseAbilityOption', p, { unit: u, ability: 'Emperor’s Domain', options: opts }, () => opts[0]); forceObj = c === 'objective' || c === 0; }
+  let forceObj = false; if (u.flags.consolObjAny && objs.length && (eng.length || near.length)) { const opts = ['objective', eng.length ? 'ongoing' : 'engaging']; const c = await this.ask('chooseAbilityOption', p, { unit: u, ability: typeof u.flags.consolObjAny === 'string' ? u.flags.consolObjAny : 'Emperor’s Domain', options: opts }, () => opts[0]); forceObj = c === 'objective' || c === 0; }
   if (forceObj) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
   else if (eng.length) { mode = 'ongoing'; targets = eng; }
   else if (near.length) { mode = 'engaging'; const s = await this.ask('selectConsolidateTargets', p, { unit: u, options: near }, () => near.slice(0, 1)); targets = (s || []).filter(x => near.includes(x)); if (!targets.length) return false; }

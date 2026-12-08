@@ -82,6 +82,7 @@ async function use(game, player, def, target, ctx, choice = {}) {
   return res;
 }
 async function offerWindow(game, window, player, ctx) {
+  ctx = Object.assign({}, ctx || {}, { window });   // las condiciones de objetivo dependen de la ventana
   const options = [];
   for (const def of game.stratagems) {
     if (!(def.window === window || (def.windows || []).includes(window))) continue;

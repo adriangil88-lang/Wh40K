@@ -53,7 +53,7 @@ P.oneProfilePerWeapon = async function (p, m, sel) {
 // ---- Recolección de dados y resolución (04.03) -----
 // entries: [{model, weapon, targets:[{unit, attacks?}], kindCtx}]
 P.resolveEntries = async function (u, entries, o) {
-  const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map(); u.flags.hitModelWeps = new Map();
+  const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map(); u.flags.hitModelWeps = new Map(); u.flags.woundedUnits = new Set();
   const byTarget = new Map();
   for (const e of entries) for (const t of e.targets) { if (!byTarget.has(t.unit)) byTarget.set(t.unit, []); byTarget.get(t.unit).push({ ...e, tgt: t }); }
   const targets = [...byTarget.keys()]; const pending = new Set(targets); this.noteTargeted(u, targets);
@@ -78,7 +78,9 @@ P.resolveEntries = async function (u, entries, o) {
       g.forEach(a => { a.attackerUnit = u; a.attackerOwner = p; });
       (tgt.flags.attackedBy ||= new Map()).set(u, this.turn + ':' + this.phase);
       const T0 = this.targetToughness(tgt);
+      const wBefore = tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0);
       const res = await A.resolveAttackDice(ctx, g, tgt, { T: T0 }); anyAttack = anyAttack || g.length > 0;
+      if (tgt.models.reduce((n, m) => n + Math.max(0, m.wounds || 0), 0) < wBefore) u.flags.woundedUnits.add(tgt);   // «lost a wound as a result of those attacks»
       if (res && res.hits > 0) { u.flags.hitUnits.add(tgt); const hs = u.flags.hitWeps.get(tgt) || new Set(); g.forEach(a => hs.add(String(a.wName || ''))); u.flags.hitWeps.set(tgt, hs); }   // «unidad impactada por esos ataques»
       await this.trigger('attacksResolved', u, tgt, res);
     }

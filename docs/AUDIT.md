@@ -1750,3 +1750,12 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - `meleeTargeted` (Bladeguard), Forward Assault Warsuit opcional, Living Lightning con visibilidad por modelo, Tox-cycler por modelo, Machine Superiority completo (`ignoreAllMods`, `unit.cstat`), Litany Of The Electromancer por modelo (+ fix del bonus que nunca se aplicaba).
 - Glut Of Souls: curación tras resolver todos los ataques de la unidad.
 - Ya no queda ninguna aproximación declarada en este AUDIT.
+
+## Lote MN — Furious Onslaught, Establish Supremacy, Pious Enmity, Evasive Repositioning (sin aproximaciones)
+- Furious Onslaught: pile-in D3+3" (6" con CHAPLAIN a ≤12" o bajo Starting Strength), solo si queda enganchada (`pileFO`).
+- Establish Supremacy: ventana `fight.consolidateSelected`; modo objetivo aun estando enganchada (`consolObjAny`).
+- Pious Enmity (Companions of Vehemence): ya no usa la ALT «Or» de Vow-sworn.
+- Evasive Repositioning: movimiento Normal D6" con `noEmbark`; ventana `shooting.afterShot`; objetivo = unidad que perdió una herida por los ataques (`woundedUnits`).
+- Filtro genérico `attackedFilter` (herida perdida / modelo destruido / impactada / objetivo de los ataques) para todas las ventanas «has shot».
+- Corregido: prefijo «unengaged» en objetivos y palabras clave compuestas («ADEPTUS ASTARTES INFANTRY») no coincidían.
+- Test: lote_aftershot.test.js; suite completa 0 fallos.

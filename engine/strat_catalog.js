@@ -9,6 +9,7 @@ const PHASES = { command: /command phase/i, movement: /movement phase/i, shootin
 const kws = s => [...String(s || '').matchAll(/\[([^\]]+)\]/g)].map(m => m[1].toUpperCase());
 function windowsOf(when, target) {
   const w = []; const t = String(when || '');
+  if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ['fight.consolidateSelected'];   // Establish Supremacy
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
   if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ['shooting.select', 'fight.afterSelect'];
   if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ['necrons.monsterKill'];   // Mass Transmogrification
@@ -36,7 +37,7 @@ function windowsOf(when, target) {
     const ws = []; if (/shooting phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase/i.test(t)) ws.push('fight.targetsSelected');
     if (ws.length) return ws;
   }
-  if (/just after an enemy unit has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ['shooting.afterShot'];
+  if (/(?:just after|when) an enemy unit(?: that targeted an? [^,]*?)? has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ['shooting.afterShot'];
   if (/selected to shoot/i.test(t) && /shooting phase/i.test(t)) return ['shooting.select'];            // al elegir la unidad que dispara
   if (/selected to fight/i.test(t) && /fight phase/i.test(t) && !/enemy/i.test(t)) return ['fight.afterSelect'];
   let any = /any (?:of your )?phases?/i.test(t);
@@ -45,12 +46,13 @@ function windowsOf(when, target) {
   return [...new Set(w)];
 }
 const objNeeded = c => /within range of an? \[?objective/i.test(String(c.target || '') + ' ' + String(c.when || ''));
-const matchKw = (uk, k) => String(k).split('/').some(kk => { kk = kk.trim(); return kk.split(' ').every(w => uk.has(w)) || uk.has(kk); });
+const coversKw = (uk, kk) => { let r = ' ' + kk + ' '; for (const w of [...uk].sort((x, y) => y.length - x.length)) r = r.split(' ' + w + ' ').join('  '); return !r.trim();   };   // «ADEPTUS ASTARTES INFANTRY» = palabras clave compuestas
+const matchKw = (uk, k) => String(k).split('/').some(kk => { kk = kk.trim(); return kk.split(' ').every(w => uk.has(w)) || uk.has(kk) || coversKw(uk, kk); });
 const canT = (...a) => require('./strat').canTarget(...a);
 const opponentsTurn = when => /your opponent[’']s/i.test(when || '');
 function targetFilter(target, detKeywordsHint) {
   const t = String(target || '').split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];   // el 2º objetivo (transporte) se elige al aplicar el efecto
-  const k = kws(t).filter(x => !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
+  const k = kws(t).map(x => x.replace(/^UNENGAGED /, '')).filter(x => x && !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
   const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t) && !/^\s*(?:one |up to \w+ |any number of )?friendly\b/i.test(t);
   return { kws: k, enemy };
 }
@@ -63,8 +65,20 @@ const ALTS = {
   'Pious Enmity': [{ label: 'Ataques cuerpo a cuerpo: repetir impactos de 1', ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1 }] }, { label: 'Contra MONSTER/VEHICLE: repetir impactos y heridas de 1', ops: [{ k: 'atk.rr', scope: 'melee', what: 'hit', v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has('MONSTER') || U.unitKeywords(tgt).has('VEHICLE')) } }, { k: 'atk.rr', scope: 'melee', what: 'wound', v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has('MONSTER') || U.unitKeywords(tgt).has('VEHICLE')) } }] }],
   'Augmented Targeting': [{ label: '[LETHAL HITS]', ops: [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }] }, { label: '[SUSTAINED HITS 1]', ops: [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }] }, { label: 'Entrenched: [LETHAL HITS] y [SUSTAINED HITS 1]', entrenched: true, ops: [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS' }, { k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1' }] }],
   'Stand To The End': [{ label: 'Ataques con S mayor que tu T: -1 a herir', ops: [{ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' }] }, { label: 'Entrenched: todos los ataques -1 a herir', entrenched: true, ops: [{ k: 'def.mod', stat: 'to wound', n: -1 }] }],
-  'Evasive Repositioning': [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: 'move', type: 'normal', dist: 'D6', unengaged: false }], duration: 'turn', manual: 'tu unidad no puede embarcar en un TRANSPORT hasta el final del turno.' }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: 'move', type: 'normal', dist: 'D3+3', unengaged: false }], duration: 'turn', manual: 'tu unidad no puede embarcar en un TRANSPORT hasta el final del turno.' }],
+  'Evasive Repositioning': [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: 'move', type: 'normal', dist: 'D6', unengaged: false }, { k: 'unit.flag', flag: 'noEmbark' }], duration: 'turn' }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: 'move', type: 'normal', dist: 'D3+3', unengaged: false }, { k: 'unit.flag', flag: 'noEmbark' }], duration: 'turn' }],
 };
+// Condiciones de objetivo del tipo «que perdió una herida / un modelo destruido / fue impactada / fue objetivo de los ataques» en la ventana posterior a que una unidad enemiga haya disparado
+function attackedFilter(game, c, ctx, pool) {
+  const at = ctx && ctx.attacker; if (!at || !pool.length || ctx.window !== 'shooting.afterShot' || !at.flags.woundedUnits) return pool;
+  const tx = String(c.target || '').replace(/\[|\]/g, ''), wx = String(c.when || '').replace(/\[|\]/g, '');
+  const key = game.turn + ':' + game.phase, tgtd = u => !!(u.flags && u.flags.attackedBy && u.flags.attackedBy.get(at) === key), killed = u => u.models.some(m => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at);
+  let out = pool;
+  if (/\blost (?:a|one or more) wounds?\b/i.test(tx)) out = out.filter(u => at.flags.woundedUnits.has(u));
+  if (/\b(?:had one or more (?:of its )?models destroyed|lost one or more models|had one or more models destroyed)\b/i.test(tx) || /those attacks destroyed a model in a friendly/i.test(wx)) out = out.filter(killed);
+  if (/\bhit by (?:one or more|those|the attacking)/i.test(tx)) out = out.filter(u => at.flags.hitUnits && at.flags.hitUnits.has(u));
+  if (/\b(?:was|were) (?:selected as )?the target(?:ed)? of|\bthat was the target of|\bwas selected as the target/i.test(tx) || /enemy unit that targeted an? /i.test(wx)) out = out.filter(tgtd);
+  return out;
+}
 function toDef(c, factionKw) {
   const f = targetFilter(c.target);
   return {
@@ -73,10 +87,11 @@ function toDef(c, factionKw) {
     text: [c.when && 'CUÁNDO: ' + c.when, c.target && 'OBJETIVO: ' + c.target, c.effect && 'EFECTO: ' + c.effect, c.restrictions && 'RESTRICCIONES: ' + c.restrictions].filter(Boolean).join(' '),
     when: c.when, opp: opponentsTurn(c.when),
     targets(game, player, ctx) {
-      let base = this.targetsBase(game, player, ctx); if (/\[entrenched /i.test(String(c.when || '')) && game.isEntrenched) base = base.filter(u => game.isEntrenched(u));   if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || '') + ' ' + String(c.restrictions || ''))) base = base.filter(u => !game.engaged(u));   // «RESTRICTION: no puedes elegir una unidad en Engagement Range»   // «friendly [entrenched …] unit» (Establish Supremacy)
+      let base = attackedFilter(game, c, ctx, this.targetsBase(game, player, ctx)); if (/\[?unengaged\b/i.test(String(c.target || '')) && game.engaged) base = base.filter(u => !game.engaged(u)); if (/\[entrenched /i.test(String(c.when || '')) && game.isEntrenched) base = base.filter(u => game.isEntrenched(u));   if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || '') + ' ' + String(c.restrictions || ''))) base = base.filter(u => !game.engaged(u));   // «RESTRICTION: no puedes elegir una unidad en Engagement Range»   // «friendly [entrenched …] unit» (Establish Supremacy)
       return objNeeded(c) && game.inObjectiveRange ? base.filter(u => game.inObjectiveRange(u)) : base;
     },
     targetsBase(game, player, ctx) {
+      if (String(this.name).toUpperCase() === 'ESTABLISH SUPREMACY') return ctx.unit && ctx.unit.owner === player && ctx.unit.location === 'battlefield' && U.alive(ctx.unit).length ? [ctx.unit] : [];
       if (['ALONG SHADOWED TRAILS', 'EVASIVE VANGUARD'].includes(String(this.name).toUpperCase())) { const m = (ctx.markers || []); const first = game.units.find(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length); return m.length && first ? [first] : []; }   // sin objetivo unidad: se elige el marcador
       if (String(this.name).toUpperCase() === 'IN THE SHADOW OF IRON' && !(ctx.markers && ctx.markers.length)) return [];
       if (ctx.ownMove) { const w = String(c.when || ''); const ok = ctx.ownMove === 'advance' ? /advance/i.test(w) : /fall/i.test(w); if (!ok) return []; }
@@ -106,7 +121,7 @@ function toDef(c, factionKw) {
       if (String(this.name).toUpperCase() === 'A LONG LEASH') return pool.filter(u => U.unitKeywords(u).has('ABHORRENT'));   // un ABHORRENT + hasta dos WAR DOG
       if (/favoured champions/i.test(String(c.target || ''))) return pool.filter(u => game.isFavoured && game.isFavoured(u));   // «Your army's Favoured Champions unit»
       if (!f.kws.length) return pool;
-      return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))); });
+      return pool.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => k.split(/ (?:or|OR) /).some(kk => uk.has(kk.trim()) || [...uk].some(x => x === kk.trim()))) || f.kws.some(k => k.split(' ').every(w => uk.has(w))) || f.kws.some(k => matchKw(uk, k)); });
     },
     async apply(game, player, target, ctx) {
       if (String(this.name).toUpperCase() === 'ILLUMINATING FIRE') {   // Lions Blade: +1 a herir de los DEATHWING contra un enemigo objetivo del RAVENWING a ≤12"
@@ -218,7 +233,8 @@ function toDef(c, factionKw) {
           (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); }
         await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Críticos con 5+ hasta el final de la fase.`, player); return true;
       }
-      const ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find(k => k.toUpperCase() === String(this.name).toUpperCase())];   // estratagemas con «Or:» / «If your unit is [entrenched]» (Ceramite Sentinels)
+      let ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find(k => k.toUpperCase() === String(this.name).toUpperCase())];
+      if (ALT && String(this.name).toUpperCase() === 'PIOUS ENMITY' && !/\bor:/i.test(String(c.effect))) ALT = null;   // la versión de Companions of Vehemence no es una elección: aplica ambos efectos   // estratagemas con «Or:» / «If your unit is [entrenched]» (Ceramite Sentinels)
       if (ALT) {
         const ent = !!(game.isEntrenched && target && game.isEntrenched(target)); const av = ALT.filter(o => !o.entrenched || ent);
         let ch = av[0]; if (av.length > 1) { const r = await game.ask('chooseAbilityOption', player, { unit: target, ability: this.name, options: av.map(o => o.label) }, () => 0); const k = typeof r === 'number' ? r : av.findIndex(o => o.label === r); ch = av[k >= 0 ? k : 0]; }
