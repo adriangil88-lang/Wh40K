@@ -18029,5 +18029,14 @@
   "errata": null,
   "enh_raw": "Seals of Reconquest 20 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have a 5+ invulnerable save.\nAvenging Avatar (Aura) 10 pts\nADEPTUS ASTARTES model only. In the Battle-shock step of your opponent’s Command phase, i… (truncado)",
   "enhancements": []
+ },
+ {
+  "file": "Wahapedia 10ed + New Recruit 10e (coinciden) – 11e pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Orbital Assault Force",
+  "rule": "Rapid-drop Deployment\n\nAt the start of the Declare Battle Formations step, select a number of ADEPTUS ASTARTES units (excluding TITANIC units) from your army based on the battle size, as shown below. Models in those units have the Deep Strike ability.\nBattle size: Incursion 2, Strike Force 3, Onslaught 4.\nEach time an ADEPTUS ASTARTES model from your army makes an attack, if it was set up on the battlefield this turn, re-roll a Wound roll of 1. If it disembarked from a DROP POD this turn, re-roll a Hit roll of 1 as well.",
+  "errata": null,
+  "enh_raw": "Laurels of Thunder 15 pts\nADEPTUS ASTARTES model only. You can re-roll Charge rolls made for the bearer’s unit in a turn in which it was set up on the battlefield.\nVeteran of the Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer’s unit have the Scouts 6\" ability.\nOrbital Uplink Reliquary 25 pts… (texto truncado)",
+  "enhancements": []
  }
 ]

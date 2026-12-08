@@ -46738,6 +46738,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "Seals of Reconquest 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have a 5+ invulnerable save.\nAvenging Avatar (Aura) 10 pts\nADEPTUS ASTARTES model only. In the Battle-shock step of your opponent\u2019s Command phase, i\u2026 (truncado)",
           enhancements: []
+        },
+        {
+          file: "Wahapedia 10ed + New Recruit 10e (coinciden) \u2013 11e pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Orbital Assault Force",
+          rule: "Rapid-drop Deployment\n\nAt the start of the Declare Battle Formations step, select a number of ADEPTUS ASTARTES units (excluding TITANIC units) from your army based on the battle size, as shown below. Models in those units have the Deep Strike ability.\nBattle size: Incursion 2, Strike Force 3, Onslaught 4.\nEach time an ADEPTUS ASTARTES model from your army makes an attack, if it was set up on the battlefield this turn, re-roll a Wound roll of 1. If it disembarked from a DROP POD this turn, re-roll a Hit roll of 1 as well.",
+          errata: null,
+          enh_raw: 'Laurels of Thunder 15 pts\nADEPTUS ASTARTES model only. You can re-roll Charge rolls made for the bearer\u2019s unit in a turn in which it was set up on the battlefield.\nVeteran of the Vanguard 20 pts\nADEPTUS ASTARTES model only. Models in the bearer\u2019s unit have the Scouts 6" ability.\nOrbital Uplink Reliquary 25 pts\u2026 (texto truncado)',
+          enhancements: []
         }
       ];
     }
@@ -49371,6 +49380,33 @@ Change first paragraph to:
                 { k: "def.mod", stat: "to wound", n: -1, fn: (gg, att, atk, tg) => !!tg && tg.owner === p && inCtl(gg, tg) && (kwHas(tg, "TITUS") || atk.S > (gg.targetToughness ? gg.targetToughness(tg) : 0)) }
               ], "battle");
             }
+          });
+        }
+      };
+      COMBINE[norm("Orbital Assault Force")] = {
+        covers: /rapid-drop deployment|deep strike ability|if it was set up on the battlefield this turn|^battle size|^number of units|^(?:incursion|strike force|onslaught)\b/i,
+        install(game, p) {
+          game.on("declareFormations", async (g) => {
+            const max = { INCURSION: 2, "STRIKE FORCE": 3, ONSLAUGHT: 4 }[String(g.battleSize || "STRIKE FORCE").toUpperCase()] || 3;
+            let left = max;
+            const done = /* @__PURE__ */ new Set();
+            while (left > 0) {
+              const opts = g.units.filter((u) => u.owner === p && !done.has(u) && kwHas(u, "ADEPTUS ASTARTES") && !kwHas(u, "TITANIC"));
+              if (!opts.length) break;
+              const c = await g.ask("selectFriendlyUnit", p, { options: opts, reason: `Rapid-drop Deployment: elige una unidad para Deep Strike (${left} restantes), o cancela`, optional: true }, () => null);
+              if (!c || !opts.includes(c)) break;
+              done.add(c);
+              left--;
+              mkEff(g, p, "Rapid-drop Deployment", c, [{ k: "unit.abil", abil: "DEEP STRIKE" }], "battle");
+              await g.notify(`Rapid-drop Deployment: ${c.name} tiene Deep Strike hasta el final de la batalla.`, p);
+            }
+          });
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES")))
+              mkEff(g, p, "Rapid-drop Deployment", u, [
+                { k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (gg, att) => !!gg.tf(att).setUp } },
+                { k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (gg, att) => !!gg.tf(att).setUp && (gg.tf(att).disembarkedKw || []).includes("DROP POD") } }
+              ], "battle");
           });
         }
       };

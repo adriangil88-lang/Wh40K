@@ -58,5 +58,9 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
     const dm = ef[0].ops.find(o => o.k === 'def.mod'), am = ef[0].ops.find(o => o.k === 'atk.mod');
     assert(dm.fn(g, null, { S: 12 }, a), 'objetivo controlado y S>T: -1 a herir'); assert(!dm.fn(g, null, { S: 1 }, a), 'S<=T: no'); assert(am.cond.fn(g, a, null, a), '+1 AP en melé contra unidad en rango de objetivo');
     g.updateObjectives = () => {}; g.scenario.objectives[0].controller = 1; await g.trigger('startOfPhase', 'command', 0); assert(!dm.fn(g, null, { S: 12 }, a), 'objetivo no controlado al inicio de fase: no'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation OK');
+  { const { g, a, notes } = mk('Orbital Assault Force'); g.battleSize = 'INCURSION'; let n = 0; g.askFn = async (k, p, pl, d) => k === 'selectFriendlyUnit' ? (n++ === 0 ? a : null) : d();
+    await g.trigger('declareFormations'); assert(notes.some(x => /Rapid-drop Deployment: .* tiene Deep Strike/.test(x)), 'Deep Strike concedido'); await g.trigger('startOfBattle');
+    const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Rapid-drop Deployment' && x.target === a); const rw = ef.flatMap(x => x.ops).find(o => o.what === 'wound'), rh = ef.flatMap(x => x.ops).find(o => o.what === 'hit');
+    assert(!rw.cond.fn(g, a), 'sin setUp: no repite'); g.tf(a).setUp = true; assert(rw.cond.fn(g, a) && !rh.cond.fn(g, a), 'puesta en el campo: wound 1; sin Drop Pod no Hit'); g.tf(a).disembarkedKw = ['DROP POD']; assert(rh.cond.fn(g, a), 'Drop Pod: también Hit 1'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation+orbital OK');
 })().catch(e => { console.error(e); process.exit(1); });
