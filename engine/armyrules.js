@@ -735,7 +735,7 @@ function install(game) {
         let rest = activeOrders(t); while (rest.length >= max) { expireEff(rest[0]); rest = activeOrders(t); } };
       const isAM = (t, m) => { const c = t.components && t.components.find(x => x.models && x.models.includes(m)); return U.unitKeywords(c && c.unit ? c.unit : t).has('ASTRA MILITARUM'); };
       // «Only ASTRA MILITARUM models gain the benefit of an Order issued to their unit.»
-      const giveOrder = (t, o, label = 'Order – ') => { if (t.flags && t.flags.independentOps) for (const pe of (game.activeEffects || []).filter(e => e.target === t && !e.ended && e.duration !== 'expired' && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || ''))) { pe.duration = 'expired'; (pe.undo || []).forEach(f => f()); pe.undo = []; }   // Independent Operatives: la nueva Orden sustituye a la anterior
+      const giveOrder = (t, o, label = 'Order – ', noLink = false) => { if (t.flags && t.flags.independentOps) for (const pe of (game.activeEffects || []).filter(e => e.target === t && !e.ended && e.duration !== 'expired' && /^Order( \(Warrior Elite\))? – /.test(e.stratagem || ''))) { pe.duration = 'expired'; (pe.undo || []).forEach(f => f()); pe.undo = []; }   // Independent Operatives: la nueva Orden sustituye a la anterior
         const eff = { ops: [], target: t, player: p, stratagem: label + o, undo: [], duration: (t.flags && t.flags.independentOps) ? 'battle' : 'nextCommand', turn: game.turn };
         const am = U.alive(t).filter(m => isAM(t, m)), excl = U.alive(t).filter(m => !am.includes(m));
         for (const op of OPS[o]) {
@@ -743,14 +743,15 @@ function install(game) {
           else if (op.k === 'order.signal') { const prev = t.flags.onMySignal; t.flags.onMySignal = true; eff.undo.push(() => { t.flags.onMySignal = prev; }); }
           else if (op.k === 'unit.stat') { for (const m of am) { const key = op.stat, old = m.prof[key]; if (old == null) continue; m.prof[key] = old + op.n; eff.undo.push(() => { m.prof[key] = old; }); } }
           else eff.ops.push({ ...op, excl: excl.length ? excl : undefined }); }
-        game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); };
+        game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
+        if (!noLink) for (const lk of (game.orderLinks || []).filter(l => !l.eff.ended && (l.a === t || l.b === t))) { const other = lk.a === t ? lk.b : lk.a; if (!U.alive(other).length) continue; clear(other, o); giveOrder(other, o, label, true); const ne = activeOrders(other).slice(-1)[0]; if (ne) lk.copies.push(ne); } };   // Coordinated Action: la Orden afecta también a la otra unidad
       const G2 = require('./geom');
       // Cada Orden: «select one eligible friendly unit within 6" of that Officer model»; origin = modelos desde los que se mide (transporte si el OFFICER va embarcado: Mobile Command Vehicle)
-      const issue = async (off, s, origin) => { const [n0, kws0, only, vox] = s.spec; const n = n0 + (ext().extraN || 0); const by = (ext().by || {})[String(off.name).toUpperCase()] || {}; const kws = kws0.concat(ext().kws || [], by.kws || []); let rng = vox || 6;
+      const issue = async (off, s, origin, xopt = {}) => { const [n0, kws0, only, vox] = s.spec; const n = n0 + (ext().extraN || 0); const by = (ext().by || {})[String(off.name).toUpperCase()] || {}; const kws = kws0.concat(ext().kws || [], by.kws || []); let rng = vox || 6;
         for (let i = 0; i < n; i++) {
           // Yarrick — Decisive Command: «The next Order issued by this model can be issued to one eligible friendly unit within 12" of this model; if this is the first Order issued by a unit from your army this Command phase, that Order affects not only that eligible unit, but every other eligible friendly unit within 6" of that eligible unit.»
           const dcKey = game.round + ':' + game.turn; const dc = off.flags.mode && off.flags.mode['Hero of Hades Hive'] === 'Decisive Command' && off.flags._dcAt !== dcKey; const rng0 = rng; if (dc) rng = 12;
-          const eligAll = game.units.filter(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && !t.battleShocked && kws.some(k => U.unitKeywords(t).has(k)) && U.alive(t).some(m => origin.some(om => G2.hdist(m, om) <= rng + 1e-9)));
+          const eligAll = game.units.filter(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && !t.battleShocked && ((kws.some(k => U.unitKeywords(t).has(k)) && U.alive(t).some(m => origin.some(om => G2.hdist(m, om) <= rng + 1e-9))) || (xopt.freeKw && U.unitKeywords(t).has(xopt.freeKw) && U.unitKeywords(t).has('ASTRA MILITARUM') && !U.unitKeywords(t).has('TITANIC'))));
           rng = rng0;
           if (!eligAll.length) break;
           const opts = (only ? only.concat(by.orders || []) : ALLX()); const o = await game.ask('issueOrder', p, { officer: off, options: opts.concat(['(ninguna)']), left: n - i }, () => opts[0]); if (!OPS[o]) break;
@@ -758,18 +759,33 @@ function install(game) {
           const t = elig.length === 1 ? elig[0] : await game.ask('selectOrderTarget', p, { officer: off, order: o, options: elig }, () => elig[0]); const tg = elig.includes(t) ? t : elig[0];
           const first = !game._cmdOrders || game._cmdOrders.key !== dcKey || game._cmdOrders.n === 0; if (!game._cmdOrders || game._cmdOrders.key !== dcKey) game._cmdOrders = { key: dcKey, n: 0 };
           clear(tg, o); giveOrder(tg, o); await game.notify(`${off.name} da la Orden «${o}» a ${tg.name} hasta el inicio de tu siguiente fase de Mando.`, p);
+          if (o === 'Move! Move! Move!' && by.overTop) {   // Over The Top: cualquier número de unidades INFANTRY REGIMENT elegibles, sin importar la distancia
+            const done = [tg]; for (;;) { const more = eligAllKw(kws).filter(x => !done.includes(x) && U.unitKeywords(x).has('INFANTRY') && U.unitKeywords(x).has('REGIMENT')); if (!more.length) break; const none = { id: 'none', name: '— ninguna más —', _none: true };
+              const c = await game.ask('selectOrderTarget', p, { officer: off, order: o, options: [...more, none] }, () => none); if (!c || c._none || !more.includes(c)) break; done.push(c); clear(c, o); giveOrder(c, o); await game.notify(`Over The Top: ${off.name} da también «${o}» a ${c.name}, sin importar la distancia.`, p); } }
           if (dc) { off.flags._dcAt = dcKey; if (first) for (const x of eligAllKw(kws).filter(x => x !== tg && U.alive(x).some(m => U.alive(tg).some(tm => G2.hdist(m, tm) <= 6 + 1e-9)))) { clear(x, o); giveOrder(x, o); await game.notify(`Decisive Command: ${x.name} (a 6" de ${tg.name}) también recibe la Orden «${o}».`, p); } }
           game._cmdOrders.n++; } };
       const eligAllKw = kws => game.units.filter(t => t.owner === p && t.location === 'battlefield' && U.alive(t).length && !t.battleShocked && kws.some(k => U.unitKeywords(t).has(k)));
       game.issueOrderNow = async (off, n = 1) => { const s = specOf(off); if (!s || off.owner !== p) return false; await issue(off, { ...s, spec: [Math.max(0, n - (ext().extraN || 0)), ...s.spec.slice(1)] }, U.alive(s.src)); return true; };   // «can issue one Order as if it were your Command phase» (Inspired Command / Snap To It)
       const onField = u => u.owner === p && u.location === 'battlefield' && U.alive(u).length;
+      game.orderApi = {
+        'orders.ext': async (eff, u, op) => { const px = game.players[p]; px.orderExt ||= {}; px.orderExt.by ||= {}; const key = String(u.name).toUpperCase(); const by = px.orderExt.by[key] ||= {}; const old = { kws: by.kws, overTop: by.overTop };
+          if (op.kws) by.kws = (by.kws || []).concat(op.kws); if (op.overTop) by.overTop = true; eff.undo.push(() => { by.kws = old.kws; by.overTop = old.overTop; });
+          await game.notify(`${eff.stratagem}: ${u.name} ${op.kws ? 'puede emitir Órdenes a unidades REGIMENT y SQUADRON' : 'puede emitir «Move! Move! Move!» a cualquier número de unidades INFANTRY REGIMENT elegibles'} hasta el final de la fase.`, p); },
+        'orders.link': async (eff, u, op) => { const T0 = require('./terrain'), env0 = game.env(); const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('SQUADRON') && game.unitDist(u, x) <= 6 + 1e-9 && U.alive(x).some(qm => U.alive(u).some(um => T0.visible(um, qm, env0))));
+          if (!pool.length) { await game.notify(`${eff.stratagem}: no hay ninguna unidad SQUADRON a 6" y visible.`, p); return; }
+          const c = pool.length > 1 ? await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem + ' (SQUADRON)' }, () => pool[0]) : pool[0]; const b = pool.includes(c) ? c : pool[0];
+          const lk = { a: u, b, eff, copies: [] }; (game.orderLinks ||= []).push(lk); eff.undo.push(() => { game.orderLinks = (game.orderLinks || []).filter(l => l !== lk); lk.copies.forEach(expireEff); lk.copies = []; });
+          for (const [from, to] of [[u, b], [b, u]]) for (const e of activeOrders(from)) { const o = / – (.*)$/.exec(e.stratagem || '')[1]; if (OPS[o] && !activeOrders(to).some(x => x.stratagem === e.stratagem)) { clear(to, o); giveOrder(to, o, 'Order – ', true); const ne = activeOrders(to).slice(-1)[0]; if (ne) lk.copies.push(ne); } }
+          await game.notify(`${eff.stratagem}: las Órdenes que afecten a ${u.name} afectan también a ${b.name}, y viceversa, hasta el final de la fase.`, p); },
+        'orders.vox': async (eff, u) => { u.flags.voxRelay = true; eff.undo.push(() => { u.flags.voxRelay = false; }); await game.notify(`${eff.stratagem}: ${u.name} puede emitir Órdenes aunque esté embarcada, midiendo desde su TRANSPORT; puede darlas a unidades TRANSPORT ASTRA MILITARUM (excluidas TITANIC) sin importar la distancia.`, p); } };
       game.on('startOfCommand', async (g, who) => { if (who !== p) return; await game.trigger('beforeOrders', p); game._cmdOrders = { key: game.round + ':' + game.turn, n: 0 };
         for (const off of game.units.filter(onField)) { const s = specOf(off); if (!s) continue; await issue(off, s, U.alive(s.src)); }
         // Mobile Command Vehicle: «one OFFICER model embarked within this TRANSPORT can issue Orders even though it is not on the battlefield … measure distances to and from this TRANSPORT.»
         for (const tr of game.units.filter(onField)) { if (!((tr.sheet && tr.sheet.rules && tr.sheet.rules.abilities) || []).some(a => /^mobile command vehicle$/i.test(String(a.name).trim()))) continue;
           const offs = (tr.embarked || []).filter(e => e.owner === p && specOf(e)); if (!offs.length) continue;
           const off = offs.length === 1 ? offs[0] : await game.ask('selectOrderTarget', p, { officer: tr, order: 'Mobile Command Vehicle', options: offs }, () => offs[0]); const o2 = offs.includes(off) ? off : offs[0];
-          await issue(o2, specOf(o2), U.alive(tr)); } });
+          await issue(o2, specOf(o2), U.alive(tr)); }
+        for (const ov of game.units.filter(x => x.owner === p && x.flags.voxRelay && x.embarkedIn && U.alive(x).length && !x.battleShocked)) { const sv = specOf(ov); if (sv && U.alive(ov.embarkedIn).length) await issue(ov, sv, U.alive(ov.embarkedIn), { freeKw: 'TRANSPORT' }); } });   // Vox-Relay
       // «OFFICER models can issue Orders … at the end of a phase in which they disembarked from a TRANSPORT or were set up on the battlefield.»
       const touched = new Map(); const mark = async (g, u) => { touched.set(u, game.phase); };
       game.on('unitSetUp', mark); game.on('unitDisembarked', mark);

@@ -14,6 +14,7 @@ function windowsOf(when, target) {
   if (/when the last model in a unit is \[?destroyed\]?, before removing it from play/i.test(t)) return ['model.destroyed'];   // Summoned By Slaughter
   if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ['surge.before'];   // Synaptic Goading
   if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ['fight.consolidateSelected'];   // Overrun
+  if (/shooting phase\]?, just after an? \[?[A-Z ]+\]? unit from your army has shot/i.test(t) && !/enemy unit/i.test(t)) return ['shooting.ownAfterShot'];   // Combined Fire
   if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ['ability.usedOnce'];   // Gilded Champion / Superhuman Reserves
   if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ['transport.ddSix'];   // Machine Wrath
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
@@ -104,6 +105,15 @@ function toDef(c, factionKw) {
       if (String(this.name).toUpperCase() === 'IRRESISTIBLE WILL') return pool.filter(u => U.unitKeywords(u).has('SYNAPSE') && !game.tf(u).shot && !game.tf(u).fought && game.enemies(player).some(e => e.location === 'battlefield' && U.alive(e).length && game.unitDist(u, e) <= 24 + 1e-9));   // SYNAPSE no seleccionada para disparar/combatir y enemigo a ≤24"
       if (String(this.name).toUpperCase() === 'IMPERATIVE DOMINANCE') return pool.filter(u => U.unitKeywords(u).has('TYRANIDS') && game.synapseRange && game.synapseRange(u));
       if (String(this.name).toUpperCase() === 'PREDATORY IMPERATIVE') return pool.filter(u => U.unitKeywords(u).has('TYRANIDS'));
+      { const NMU = String(this.name).toUpperCase(), kwu = x => U.unitKeywords(x), mine = x => x.owner === player && U.alive(x).length;
+        if (NMU === 'VOX-RELAY') return game.units.filter(x => mine(x) && x.embarkedIn && kwu(x).has('INFANTRY') && kwu(x).has('OFFICER'));
+        if (NMU === 'IMPOSING ARRIVAL') return game.round >= 2 ? game.units.filter(x => mine(x) && x.location === 'reserves' && kwu(x).has('ASTRA MILITARUM') && kwu(x).has('TITANIC')) : [];   // «from the second battle round onwards»
+        if (NMU === 'STALWART PROTECTOR') return game.units.filter(x => mine(x) && x.location === 'battlefield' && kwu(x).has('ASTRA MILITARUM') && kwu(x).has('VEHICLE'));
+        if (NMU === 'FINAL HOUR') return game.units.filter(x => mine(x) && x.location === 'battlefield' && kwu(x).has('SQUADRON') && !kwu(x).has('OFFICER') && U.strengthState(x).belowHalf);
+        if (NMU === 'FIELDS OF FIRE') return game.units.filter(x => mine(x) && x.location === 'battlefield' && (kwu(x).has('REGIMENT') || kwu(x).has('SQUADRON')) && !game.tf(x).shot);
+        if (NMU === 'COORDINATED ACTION') { const G0 = require('./geom'), T0 = require('./terrain'), env0 = game.env(); const sq = game.units.filter(x => mine(x) && x.location === 'battlefield' && kwu(x).has('SQUADRON')); return game.units.filter(x => mine(x) && x.location === 'battlefield' && kwu(x).has('REGIMENT') && sq.some(q => game.unitDist(x, q) <= 6 + 1e-9 && U.alive(q).some(qm => U.alive(x).some(xm => T0.visible(xm, qm, env0))))); }
+        if (NMU === 'NO RETREAT!') return game.units.filter(x => mine(x) && x.location === 'battlefield' && kwu(x).has('ASTRA MILITARUM') && (game.activeEffects || []).some(e => e.target === x && !e.ended && e.duration !== 'expired' && /Order( \(Warrior Elite\))? – Duty and Honour!/.test(e.stratagem || '')));
+      }
       if (String(this.name).toUpperCase() === 'SYNAPTIC GOADING') return ctx.unit && ctx.unit.owner === player && game.synapseRange && game.synapseRange(ctx.unit) ? [ctx.unit] : [];
       if (String(this.name).toUpperCase() === 'OVERRIDE INSTINCTS') return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('TYRANIDS') && game.tf(x).fellBack && game.synapseRange && game.synapseRange(x));
       if (String(this.name).toUpperCase() === 'GILDED CHAMPION') { const o = ctx.opb, u = ctx.unit; return o && u && u.owner === player && o.scope === 'unit' && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS CUSTODES') && U.unitKeywords(u).has('CHARACTER') ? [u] : []; }   // modelo CHARACTER que ha usado una habilidad (Once per battle, per unit)
@@ -266,11 +276,11 @@ function toDef(c, factionKw) {
       const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map(o => ({ ...o })), duration: parsed.duration || 'phase', undo: [] };
       (game.activeEffects ||= []).push(eff);
       E.applyOps(game, eff); await E.applyAsync(game, eff);
-      const mt = /(^|, or )up to (two|three) \[?([A-Z][^\]]*?)\]? units from your army/i.exec(String(c.target || '').trim());     // varios objetivos: «hasta dos unidades»
+      const mt = /(^|, or )(?:up to (two|three)|(any number of)) \[?([A-Z][^\]]*?)\]? units from your army/i.exec(String(c.target || '').trim());     // varios objetivos: «hasta dos unidades»
       if (mt && target) {
-        const maxN = mt[2].toLowerCase() === 'two' ? 2 : 3, chosen = [target];
+        const maxN = mt[3] ? 99 : mt[2].toLowerCase() === 'two' ? 2 : 3, chosen = [target];
         while (chosen.length < maxN) {
-          const pool = this.targetsBase(game, player, ctx).filter(u => !chosen.includes(u) && canT(game, player, u, this.name) && (!mt[1] || matchKw(U.unitKeywords(u), mt[3].trim().toUpperCase())) && (this.name.toUpperCase() !== 'PREDATORY IMPERATIVE' || (game.synapseRange && game.synapseRange(u)))); if (!pool.length || (mt[1] && !matchKw(U.unitKeywords(target), mt[3].trim().toUpperCase())) || (this.name.toUpperCase() === 'PREDATORY IMPERATIVE' && !(game.synapseRange && game.synapseRange(target)))) break;
+          const pool = this.targetsBase(game, player, ctx).filter(u => !chosen.includes(u) && canT(game, player, u, this.name) && (!mt[1] || matchKw(U.unitKeywords(u), mt[4].trim().toUpperCase())) && (this.name.toUpperCase() !== 'PREDATORY IMPERATIVE' || (game.synapseRange && game.synapseRange(u)))); if (!pool.length || (mt[1] && !matchKw(U.unitKeywords(target), mt[4].trim().toUpperCase())) || (this.name.toUpperCase() === 'PREDATORY IMPERATIVE' && !(game.synapseRange && game.synapseRange(target)))) break;
           const none = { id: 'none', name: '— ninguna más —', _none: true };
           const pick = await game.ask('selectFriendlyUnit', player, { units: [...pool, none], reason: this.name + ' (objetivo adicional)' }, () => none);
           if (!pick || pick._none || !pool.includes(pick)) break; chosen.push(pick);

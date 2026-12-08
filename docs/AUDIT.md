@@ -1788,3 +1788,13 @@ Fuente: PDFs oficiales descargados y extraídos con pdftotext (guardados en docs
 - Multi-objetivo: «…, or up to two [X]» solo permite 2.º objetivo si el primero es X.
 - Test: lote_tyranids. Suite completa 0 fallos. Tyranids: 0 sin parsear (Tunnel Network tiene código dedicado).
 - Pendientes globales: (i) Faction Pack SM 30-09/14-10 sin localizar; (ii) textos literales de destacamentos solo-Codex; (iii) Taloned Pincer y Martial Philosopher literales; (iv) puntos Titanicus (Munitorum Field Manual).
+
+## Lote MS — Astra Militarum (sin aproximaciones)
+- Efectos de ataque: Courageous Diversion (FNP 6+ y −1 impactar si es el objetivo elegible más cercano; `condOk.closest` ahora solo cuenta objetivos realmente elegibles vía `targetError`), Firing Hot (armas Hot-shot citadas, ≤12"), Fields Of Fire (par REGIMENT+SQUADRON, `pair.apply`), Combined Fire (nueva ventana `shooting.ownAfterShot`, sin Cover y +2 S para ARMOURED SKIRMISHER), Final Hour (HAZARDOUS salvo ONE SHOT + ignorar modificadores de BS/impacto), Engine Of Wrath (+6 A, +2 AP, solo puede atacar a la unidad elegida: `u.flags.fightOnly`).
+- Cobertura: Sump-Smog Screen y Stalwart Protector vía `game.coverBlockers` («no totalmente visible por culpa de» los modelos de la unidad, `T.fortBlocked`).
+- Minefield (`chargeMoveEnded`, D6 por modelo, 5+ = 1 MW, máx. 6), Imposing Arrival (colocación ≤8" del borde y >6" de enemigos, desde ronda 2), No Retreat! (objetivo controlado al alcance + `obj.secure`), Order The Advance (varias unidades, repetir Advance).
+- Órdenes (`game.orderApi`): Flexible Command (REGIMENT/SQUADRON por Oficial), Over The Top (Move! Move! Move! a cualquier número de INFANTRY REGIMENT), Coordinated Action (enlace de Órdenes bidireccional hasta fin de fase, copia las ya activas), Vox-Relay (Oficial embarcado emite Órdenes midiendo desde su TRANSPORT y a TRANSPORT AM sin importar la distancia).
+- Objetivo múltiple «Any number of [X]».
+- Nota de ventana: Imposing Arrival se ofrece al inicio/fin de la fase de Movimiento (el motor no separa el paso de Reinforcements; el efecto no depende del momento exacto dentro de la fase).
+- Test: lote_am. Suite completa 0 fallos. Astra Militarum: 0 sin parsear (Close-Range Detection tiene código dedicado).
+- Pendientes globales: (i) Faction Pack SM 30-09/14-10 sin localizar; (ii) textos literales de destacamentos solo-Codex; (iii) Taloned Pincer y Martial Philosopher literales; (iv) puntos Titanicus (Munitorum Field Manual).
