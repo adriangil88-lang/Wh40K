@@ -1449,9 +1449,9 @@ function returnSlot(game, u, m) {
 async function runPostMove(game, j) {
   const u = j.unit, p = j.player; if (!U.alive(u).length || u.location !== 'battlefield') return;
   if (game.engaged(u)) { await game.notify(`${j.name}: ${u.name} está dentro del Engagement Range de una unidad enemiga; no puede hacer el movimiento.`, p); return; }
-  const yes = await game.ask('useUnitAbility', p, { unit: u, ability: j.name, text: `Hacer un movimiento Normal de hasta ${j.dist}" (como si tuvieran FLY)` }, () => true); if (!yes) return;
+  const yes = await game.ask('useUnitAbility', p, { unit: u, ability: j.name, text: `Hacer un movimiento Normal de hasta ${j.dist}"${j.noFly ? '' : ' (como si tuvieran FLY)'}` }, () => true); if (!yes) return;
   const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
-  await game.runMove(u, p, 'normal', { maxFor: () => j.dist, fly: () => true, passMVEnemies: true, after: () => (game.engagedNoAir && game.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, {});
+  await game.runMove(u, p, 'normal', { maxFor: () => j.dist, fly: () => !j.noFly, passMVEnemies: !j.noFly, after: () => (game.engagedNoAir && game.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, {});
   Object.assign(game.tf(u), keep); await game.notify(`${j.name}: ${u.name} resuelve su movimiento Normal de hasta ${j.dist}".`, p);
 }
 async function runShootNow(game, job) {

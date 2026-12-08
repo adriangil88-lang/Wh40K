@@ -18002,5 +18002,14 @@
   "errata": null,
   "enh_raw": "",
   "enhancements": []
+ },
+ {
+  "file": "Wahapedia 10e + New Recruit 11e (coinciden) – pendiente de contrastar con Faction Pack",
+  "header": "SPACE MARINES — DETACHMENT",
+  "name": "Armoured Speartip",
+  "rule": "Rapid Deployment\n\nEach time an ADEPTUS ASTARTES unit from your army disembarks from a TRANSPORT (excluding FLY) that made a Normal or Advance move this phase (excluding those that arrived from Strategic Reserves), that disembarked unit can make a Normal move of up to D6\", or a Normal move of up to D3+3\" instead if that TRANSPORT is a HEAVY TRANSPORT (see below).\nKeywords\nADEPTUS ASTARTES TRANSPORT units from your army (excluding FLY) that have a Wounds characteristic of 14+ have the HEAVY TRANSPORT keyword.",
+  "errata": null,
+  "enh_raw": "Liberator 15 pts\nADEPTUS ASTARTES model only. If you control an objective marker at the end of your Command phase, and the bearer’s unit (or any HEAVY TRANSPORT it is embarked within) is within range of that objective marker, that objective marker remains under your control until your opponent’s Level of Control over that objective marker is greater than yours at the end of a phase.\nTip of the Spear 40 pts\nADEPTUS ASTARTES model only. If the bearer starts the battle embarked within a TRANSPORT, that TRANSPORT has the Scouts 6\" ability.",
+  "enhancements": []
  }
 ]

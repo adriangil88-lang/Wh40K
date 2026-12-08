@@ -21481,10 +21481,10 @@ ${rows.join("\n")}`, player);
           await game.notify(`${j.name}: ${u.name} est\xE1 dentro del Engagement Range de una unidad enemiga; no puede hacer el movimiento.`, p);
           return;
         }
-        const yes = await game.ask("useUnitAbility", p, { unit: u, ability: j.name, text: `Hacer un movimiento Normal de hasta ${j.dist}" (como si tuvieran FLY)` }, () => true);
+        const yes = await game.ask("useUnitAbility", p, { unit: u, ability: j.name, text: `Hacer un movimiento Normal de hasta ${j.dist}"${j.noFly ? "" : " (como si tuvieran FLY)"}` }, () => true);
         if (!yes) return;
         const f = game.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
-        await game.runMove(u, p, "normal", { maxFor: () => j.dist, fly: () => true, passMVEnemies: true, after: () => game.engagedNoAir && game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, {});
+        await game.runMove(u, p, "normal", { maxFor: () => j.dist, fly: () => !j.noFly, passMVEnemies: !j.noFly, after: () => game.engagedNoAir && game.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, {});
         Object.assign(game.tf(u), keep);
         await game.notify(`${j.name}: ${u.name} resuelve su movimiento Normal de hasta ${j.dist}".`, p);
       }
@@ -46709,6 +46709,15 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           enhancements: []
+        },
+        {
+          file: "Wahapedia 10e + New Recruit 11e (coinciden) \u2013 pendiente de contrastar con Faction Pack",
+          header: "SPACE MARINES \u2014 DETACHMENT",
+          name: "Armoured Speartip",
+          rule: 'Rapid Deployment\n\nEach time an ADEPTUS ASTARTES unit from your army disembarks from a TRANSPORT (excluding FLY) that made a Normal or Advance move this phase (excluding those that arrived from Strategic Reserves), that disembarked unit can make a Normal move of up to D6", or a Normal move of up to D3+3" instead if that TRANSPORT is a HEAVY TRANSPORT (see below).\nKeywords\nADEPTUS ASTARTES TRANSPORT units from your army (excluding FLY) that have a Wounds characteristic of 14+ have the HEAVY TRANSPORT keyword.',
+          errata: null,
+          enh_raw: 'Liberator 15 pts\nADEPTUS ASTARTES model only. If you control an objective marker at the end of your Command phase, and the bearer\u2019s unit (or any HEAVY TRANSPORT it is embarked within) is within range of that objective marker, that objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase.\nTip of the Spear 40 pts\nADEPTUS ASTARTES model only. If the bearer starts the battle embarked within a TRANSPORT, that TRANSPORT has the Scouts 6" ability.',
+          enhancements: []
         }
       ];
     }
@@ -49272,6 +49281,26 @@ Change first paragraph to:
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES")))
               mkEff(g, p, "Close-range Eradication", u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { within: 12 } }], "battle");
+          });
+        }
+      };
+      COMBINE[norm("Armoured Speartip")] = {
+        covers: /rapid deployment|heavy transport|disembarks from a \[?transport\]? \(excluding fly\)/i,
+        install(game, p) {
+          const isHeavy = (u) => kwHas(u, "HEAVY TRANSPORT");
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && kwHas(x, "TRANSPORT") && !kwHas(x, "FLY") && U.alive(x).length && U.alive(x).every((m) => (+m.prof.W || 0) >= 14)))
+              mkEff(g, p, "Heavy Transport", u, [{ k: "unit.addKw", kw: "HEAVY TRANSPORT" }], "battle");
+          });
+          game.on("unitDisembarked", async (g, u) => {
+            if (u.owner !== p || !kwHas(u, "ADEPTUS ASTARTES") || !U.alive(u).length) return;
+            const t = g.tf(u).disembarkedFrom;
+            if (!t || t.owner !== p || kwHas(t, "FLY")) return;
+            const mk = g.tf(t).movedKind;
+            if (mk !== "normal" && mk !== "advance") return;
+            const heavy = isHeavy(t), dist = heavy ? g.dice.d3() + 3 : g.dice.d6();
+            await g.notify(`Rapid Deployment: ${u.name} desembarca de ${t.name}${heavy ? " (HEAVY TRANSPORT)" : ""}, que movi\xF3 este turno; puede hacer un movimiento Normal de hasta ${dist}"${heavy ? " (D3+3)" : " (D6)"}.`, p);
+            await require_effects().runPostMove(g, { unit: u, player: p, name: "Rapid Deployment", dist, noFly: true });
           });
         }
       };

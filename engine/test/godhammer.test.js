@@ -40,5 +40,12 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
   { const { g, a } = mk('Firestorm Assault Force'); await g.trigger('startOfBattle');
     const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Close-range Eradication' && x.target === a);
     assert(ef.some(x => x.ops.some(o => o.k === 'atk.abil' && o.abil === 'ASSAULT')) && ef.some(x => x.ops.some(o => o.k === 'atk.mod' && o.stat === 's' && o.n === 1 && o.cond && o.cond.within === 12)), 'Firestorm: ASSAULT y +1 S a 12"'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm OK');
+  { const E = require('../effects'); const calls = []; const orig = E.runPostMove; E.runPostMove = async (g, j) => { calls.push(j); };
+    const { g, a, notes } = mk('Armoured Speartip'); const lr = R.makeUnit(db, 'LAND RAIDER', { owner: 0, count: 1 }); lr.location = 'battlefield'; const rh = R.makeUnit(db, 'RHINO', { owner: 0, count: 1 }); rh.location = 'battlefield'; g.units.push(lr, rh);
+    await g.trigger('startOfBattle'); assert(U.unitKeywords(lr).has('HEAVY TRANSPORT'), 'Land Raider es HEAVY TRANSPORT'); assert(!U.unitKeywords(rh).has('HEAVY TRANSPORT'), 'Rhino no');
+    g.tf(a).disembarkedFrom = rh; g.tf(rh).movedKind = 'ingress'; await g.trigger('unitDisembarked', a, 0); assert.strictEqual(calls.length, 0, 'transporte llegado de reservas: sin movimiento');
+    g.tf(rh).movedKind = 'normal'; await g.trigger('unitDisembarked', a, 0); assert.strictEqual(calls.length, 1); assert(calls[0].dist >= 1 && calls[0].dist <= 6 && calls[0].noFly, 'D6 sin FLY');
+    g.tf(a).disembarkedFrom = lr; g.tf(lr).movedKind = 'advance'; await g.trigger('unitDisembarked', a, 0); assert.strictEqual(calls.length, 2); assert(calls[1].dist >= 4 && calls[1].dist <= 6, 'Heavy: D3+3');
+    E.runPostMove = orig; }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip OK');
 })().catch(e => { console.error(e); process.exit(1); });

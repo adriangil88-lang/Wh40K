@@ -1158,6 +1158,17 @@ COMBINE[norm('Firestorm Assault Force')] = ({ covers: /close-range eradication|r
     game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES')))
       mkEff(g, p, 'Close-range Eradication', u, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' }, { k: 'atk.mod', scope: 'ranged', stat: 's', n: 1, cond: { within: 12 } }], 'battle'); });
   } });
+COMBINE[norm('Armoured Speartip')] = ({ covers: /rapid deployment|heavy transport|disembarks from a \[?transport\]? \(excluding fly\)/i,
+  install(game, p) {   // Rapid Deployment (Wahapedia 10e = New Recruit 11e)
+    const isHeavy = u => kwHas(u, 'HEAVY TRANSPORT');
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && kwHas(x, 'TRANSPORT') && !kwHas(x, 'FLY') && U.alive(x).length && U.alive(x).every(m => (+m.prof.W || 0) >= 14)))
+      mkEff(g, p, 'Heavy Transport', u, [{ k: 'unit.addKw', kw: 'HEAVY TRANSPORT' }], 'battle'); });
+    game.on('unitDisembarked', async (g, u) => { if (u.owner !== p || !kwHas(u, 'ADEPTUS ASTARTES') || !U.alive(u).length) return; const t = g.tf(u).disembarkedFrom; if (!t || t.owner !== p || kwHas(t, 'FLY')) return;
+      const mk = g.tf(t).movedKind; if (mk !== 'normal' && mk !== 'advance') return;   // las que llegaron de Strategic Reserves tienen movedKind 'ingress'
+      const heavy = isHeavy(t), dist = heavy ? g.dice.d3() + 3 : g.dice.d6();
+      await g.notify(`Rapid Deployment: ${u.name} desembarca de ${t.name}${heavy ? ' (HEAVY TRANSPORT)' : ''}, que movió este turno; puede hacer un movimiento Normal de hasta ${dist}"${heavy ? ' (D3+3)' : ' (D6)'}.`, p);
+      await require('./effects').runPostMove(g, { unit: u, player: p, name: 'Rapid Deployment', dist, noFly: true }); });
+  } });
 COMBINE[norm('Lords of Dread')] = ({ covers: /improve the objective control characteristic of \[?chaos knights character\]?|claimed for the dark gods/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'CHAOS KNIGHTS') && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Tyrannical Court', u, [{ k: 'unit.stat', stat: 'OC', n: 2 }], 'battle');
     const w = g.players[p].warlord; if (w) stratRule(g, w, { names: ['CLAIMED FOR THE DARK GODS'], per: 'round', delta: 99, other: true, label: 'Tyrannical Court' }); }); } });   // (una vez por ronda, con el WARLORD en el campo) Claimed for the Dark Gods cuesta 0 PC

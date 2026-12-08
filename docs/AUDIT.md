@@ -1912,3 +1912,6 @@ Pack's Quarry: +1 Hit en melé a unidades SPACE WOLVES si el objetivo está en E
 
 ## Lote NW — Firestorm Assault Force (Close-range Eradication)
 Regla confirmada en dos fuentes (New Recruit 11e y Wahapedia): armas a distancia de ADEPTUS ASTARTES con [ASSAULT] y +1 Fuerza contra unidades a 12". Instalada (COMBINE). Test comprueba los efectos (ASSAULT y +1 S con within 12). Wahapedia (página 10ed) lista también los textos de enhancements/estratagemas de estos destacamentos: usar como fuente para el siguiente paso, contrastando con 11e. Faltan enhancements.
+
+## Lote NX — Armoured Speartip (Rapid Deployment + Heavy Transport)
+Texto literal completo de Wahapedia (10ed) coincide con New Recruit 11e. HEAVY TRANSPORT: unidades ADEPTUS ASTARTES TRANSPORT sin FLY con Wounds 14+ ganan la keyword. Al desembarcar de un transporte propio (sin FLY) que hizo movimiento Normal/Advance esta fase (las llegadas de reservas tienen movedKind ingress y quedan excluidas), la unidad puede hacer un movimiento Normal de hasta D6" (D3+3" si Heavy), con popup. runPostMove admite ahora noFly (movimiento Normal sin FLY ni paso por enemigos). Test cubre keyword, exclusión de reservas, D6 y D3+3. Enhancements Liberator (15 pts) y Tip of the Spear (40 pts) con texto literal guardado en detachments_raw.json (enh_raw), aún sin instalar. Armoured Commander y Shock Deployment: sin texto.
