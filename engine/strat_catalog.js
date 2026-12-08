@@ -40,7 +40,7 @@ const matchKw = (uk, k) => String(k).split('/').some(kk => { kk = kk.trim(); ret
 const canT = (...a) => require('./strat').canTarget(...a);
 const opponentsTurn = when => /your opponent[’']s/i.test(when || '');
 function targetFilter(target, detKeywordsHint) {
-  const t = String(target || '').split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT/i)[0];   // el 2º objetivo (transporte) se elige al aplicar el efecto
+  const t = String(target || '').split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];   // el 2º objetivo (transporte) se elige al aplicar el efecto
   const k = kws(t).filter(x => !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
   const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t);
   return { kws: k, enemy };
@@ -116,6 +116,16 @@ function toDef(c, factionKw) {
           if (!pick || pick._none || !pool.includes(pick)) break; chosen.push(pick);
           const e2 = { ...eff, target: pick, ops: parsed.ops.map(o2 => ({ ...o2 })), undo: [] }; (game.activeEffects ||= []).push(e2);
           E.applyOps(game, e2); await E.applyAsync(game, e2); await game.notify(`${this.name}: también aplicada a ${pick.name}.`, player);
+        }
+      }
+      const st = /and one friendly (.+?) unit within (\d+)["”] of it/i.exec(String(c.target || ''));   // 2.º objetivo «una unidad amiga X a ≤N" de ella» (Blind Screen, Incense Exhausts)
+      if (st && target) {
+        const kl = kws(st[1]), U2 = U;
+        const pool = game.units.filter(u => u.owner === player && u !== target && u.location === 'battlefield' && U2.alive(u).length && game.unitDist(u, target) <= +st[2] + 1e-9 && kl.some(k => matchKw(U2.unitKeywords(u), k)) && canT(game, player, u, this.name));
+        if (pool.length) {
+          const none = { id: 'none', name: '— ninguna —', _none: true };
+          const pick = await game.ask('selectFriendlyUnit', player, { units: [...pool, none], reason: this.name + ' (segunda unidad)' }, () => pool[0]);
+          if (pick && !pick._none && pool.includes(pick)) { const e2 = { ...eff, target: pick, ops: parsed.ops.map(o2 => ({ ...o2 })), undo: [] }; (game.activeEffects ||= []).push(e2); E.applyOps(game, e2); await E.applyAsync(game, e2); await game.notify(`${this.name}: también aplicada a ${pick.name}.`, player); }
         }
       }
       const manual = parsed.unparsed.filter(x => !/^(designer's note|or:?)$/i.test(x));
