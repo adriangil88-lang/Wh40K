@@ -19456,7 +19456,7 @@ ${rows.join("\n")}`, player);
             }
           }
           {
-            const om = /^if your unit is within range of an objective marker( you control)?,\s*(.+?)\.?$/i.exec(s0.replace(/\[|\]/g, ""));
+            const om = /^if your unit is within range of (?:an|one or more) objective markers?( you control)?,\s*(.+?)\.?$/i.exec(s0.replace(/\[|\]/g, ""));
             if (om) {
               const sub = parseEffect(om[2]);
               if (sub.ops.length && !sub.unparsed.length) {
@@ -20581,7 +20581,7 @@ ${rows.join("\n")}`, player);
               continue;
             }
             const only = (x) => ({ ...x, cond: { ...x.cond || {}, fn: (g, att, model, tgt) => tgt === foe } });
-            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && [].concat(op.kw).some((k) => U.unitKeywords(y).has(k)))) {
+            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && [].concat(op.kw).some((k) => U.unitKeywords(y).has(k)) && !(op.exclKw && U.unitKeywords(y).has(op.exclKw)))) {
               const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(only), duration: "battle", undo: [] };
               (game.activeEffects ||= []).push(ef);
               applyOps(game, ef);
@@ -22113,6 +22113,14 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the battle, each time a friendly \[?necrons\]? model makes an attack that targets the attacking unit, you can re-roll the \[?hit roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "NECRONS", ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }] }]);
       add(/^until the end of the battle, each time a friendly \[?tyranids\]? model makes an attack that targets the enemy unit that just destroyed your \[?harvester\]? unit, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "TYRANIDS", ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1 }] }]);
       add(/^until the end of the battle, each time a model in a \[?jakhals\]? or \[?goremongers\]? unit from your army makes an attack that targets the enemy unit that just destroyed your unit, you can re-roll the hit roll\.?$/i, () => [{ k: "army.revenge", kw: ["JAKHALS", "GOREMONGERS"], ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }] }]);
+      add(/^until the end of the phase, each time an attack targets your unit, subtract 1 from the \[?wound roll\]?\.?$/i, () => [{ k: "def.mod", stat: "to wound", n: -1 }]);
+      add(/^until the end of the battle, each time a \[?t['’]au empire\]? unit \(excluding \[?kroot\]? units\) from your army makes an attack that targets the enemy unit that just destroyed your unit, you can re-roll the hit roll\.?$/i, () => [{ k: "army.revenge", kw: "T\u2019AU EMPIRE", exclKw: "KROOT", ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }] }]);
+      add(/^until the end of the phase, improve the ballistic skill and armour penetration characteristics of ranged weapons equipped by models in your unit by 1\.?$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1 }, { k: "atk.mod", scope: "ranged", stat: "ap", n: 1 }]);
+      add(/^each of those units can make a \[?normal move\]? of up to (\d+)["”]\.?$/i, (m) => [{ k: "move", type: "normal", dist: +m[1], unengaged: false }]);
+      add(/^until the end of the phase, melee weapons equipped by models in each of those units have the \[?lethal hits\]? ability\.?$/i, () => [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }]);
+      var _chk = (g, att, model, tgt) => !!tgt && U.unitKeywords(tgt).has("CHARACTER");
+      add(/^your unit['’]s attacks that target a \[?character\]? unit can: re-roll hit rolls of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: _chk } }]);
+      add(/^(?:your unit['’]s attacks that target a \[?character\]? unit can:\s*)?re-roll wound rolls of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: _chk } }]);
       add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, (m) => [
         // Desperate Pledge (Soulforged Warpack)
         { k: "atk.mod", scope: "all", stat: "ap", n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ":" + g.turn + ":" + g.phase) } }

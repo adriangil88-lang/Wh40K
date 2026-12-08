@@ -1584,3 +1584,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Nuevo test `test/lote_army_revenge.test.js`: parseo, aplicación a todas las unidades TYRANIDS y ventaja solo contra la unidad indicada (no contra otra).
 - `army.revenge` admite varias palabras clave (`kw` como lista): Bloody Vengeance (Cult of Blood, JAKHALS/GOREMONGERS: relanzar impactos) automatizada.
 - Pendientes: Prime Target, Shield Of Honour, Psi Surge, Infernal Fusillade; backlog de Aeldari/AdMech/T'au/Drukhari.
+
+## Lote LK
+- Automatizadas: Shield Nodes (Aeldari, Guardian Battlehost; -1 a herir si está a alcance de un objetivo; el regex de condición de objetivo ahora acepta «one or more objective markers»), Pinpoint Counter-Offensive (T'au, Mont'ka; `army.revenge` con `exclKw: KROOT`), Making A Point (Drukhari, Kabalite Cartel; BS y AP +1 a distancia), Raid And Fade (Drukhari, Realspace Raiders; movimiento Normal de 6"), Dark Harvest (Drukhari, Realspace Raiders; LETHAL HITS en melee) y Prioritised Victim (Drukhari, Kabalite Agonysts; relanzar impactos y heridas de 1 contra CHARACTER).
+- Pendientes: Cloak And Shadow, Doom Inescapable (arma concreta), Soulsight / Prime Target (un único relanzamiento), Vaul's Vengeance, Staged Death, Fangs Of The Brood, Skyward Lunge (Reservas), Auto-Oracular Retrieval / Priority Reclamation / A Tempting Trap (marcadores de objetivo propios), Machine Superiority, Litany Of The Electromancer, Symphony Of Suffering, Pulse Barrage (Overwatch con 5+), Emp Grenades, Scintillating Tempo.
