@@ -87,5 +87,13 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
   { const { g, a, notes } = mk('The Angelic Host'); a.keywords = [...(a.keywords || []), 'JUMP PACK']; g.battleSize = 'INCURSION'; g.engagedWith = () => []; g.askFn = async (k, p, pl, d) => k === 'selectFriendlyUnit' ? a : d();
     await g.trigger('endOfTurn', 0); assert.strictEqual(a.location, 'battlefield', 'no al final de tu propio turno'); await g.trigger('endOfTurn', 1);
     assert.strictEqual(a.location, 'reserves', 'pasa a Reservas'); assert((g.activeEffects || []).some(x => x.stratagem === 'Upon Wings of Fire' && x.target === a && !x.ended), 'tiene Deep Strike'); await g.trigger('unitSetUp', a, 0); assert((g.activeEffects || []).filter(x => x.stratagem === 'Upon Wings of Fire').every(x => x.ended), 'Deep Strike solo esa llegada'); }
-  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation+orbital+vindication+lionsblade+vehemence+headhunter+anvil+vanguard+lostbrethren+angelichost OK');
+  { const { g, a } = mk('Company of Hunters'); a.keywords = [...(a.keywords || []), 'MOUNTED']; await g.trigger('startOfBattle');
+    const ef = (g.activeEffects || []).filter(x => x.stratagem === 'Masters of Manoeuvre' && x.target === a).flatMap(x => x.ops);
+    assert(ef.some(o => o.k === 'unit.elig' && o.do === 'declare a charge' && o.after === 'fellback') && ef.some(o => o.k === 'unit.elig' && o.do === 'declare a charge' && o.after === 'advanced'), 'MOUNTED: cargar tras avanzar o retirarse'); }
+  { const { g, a, e } = mk('Saga of the Hunter'); a.keywords = [...(a.keywords || []), 'SPACE WOLVES']; g.battleSize = 'INCURSION'; await g.trigger('startOfBattle');
+    const ops = (g.activeEffects || []).filter(x => x.stratagem === 'Pack’s Quarry' && x.target === a).flatMap(x => x.ops); const hit = ops.find(o => o.stat === 'to hit'), wnd = ops.find(o => o.stat === 'to wound');
+    const ex = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 1, count: 3 }); ex.location = 'battlefield'; g.engagedWith = () => []; assert(hit.cond.fn(g, a, null, ex), 'mas modelos que el objetivo: +1 impactar'); assert(!hit.cond.fn(g, a, null, e), 'igual numero (5 v 5) y sin aliados: no');
+    assert(!wnd.cond.fn(g, a, null, ex), 'Saga sin completar: sin +1 herir'); g.sagaHunter[0].done = true; assert(wnd.cond.fn(g, a, null, ex), 'Saga completada: +1 herir');
+    const ally = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 0, count: 5 }); ally.location = 'battlefield'; g.units.push(ally); g.engagedWith = t => t === e ? [a, ally] : []; assert(hit.cond.fn(g, a, null, e), 'aliado ADEPTUS ASTARTES enganchado con el objetivo: +1'); }
+  console.log('godhammer+redthirst+hunters+unforgiven+1stcompany+hunter+firestorm+speartip+librarius+reclamation+orbital+vindication+lionsblade+vehemence+headhunter+anvil+vanguard+lostbrethren+angelichost+mounted+quarry OK');
 })().catch(e => { console.error(e); process.exit(1); });

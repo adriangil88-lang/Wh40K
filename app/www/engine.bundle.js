@@ -51714,6 +51714,8 @@ Change first paragraph to:
           return { ops: [] };
         });
         add(/^architect of war$/i, "ANVIL SIEGE FORCE", () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER" }] }));
+        add(/^the blade driven deep$/i, "VANGUARD SPEARHEAD", () => ({ ops: [{ k: "unit.abil", abil: "INFILTRATORS" }] }));
+        add(/^archangel.s shard$/i, "THE ANGELIC HOST", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "melee", abil: "ANTI-CHAOS 5+", onlyModel: bm }, { k: "atk.abil", scope: "melee", abil: "LANCE", onlyModel: bm }] }));
         add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
           let spent = false, pend = null;
           g.on("modelDestroyed", async (gg, m) => {

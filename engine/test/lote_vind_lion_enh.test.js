@@ -19,6 +19,8 @@
   assert(ops(f).some(o => o.k === 'atk.rr' && o.what === 'hit' && o.v === 'all') && ops(h2).some(o => o.flag === 'advRollBonus') && ops(i2).some(o => o.abil === 'SCOUTS 6"') && ops(j2).some(o => o.stat === 'ap' && o.n === 1), 'enhancements de Companions of Vehemence');
   const k2 = mk(0, K, 45); k2.enhancement = { detachment: 'Anvil Siege Force', name: 'Architect of War' }; const l2 = mk(0, [...K, 'VEHICLE'], 50); l2.enhancement = { detachment: 'Headhunter Task Force', name: 'Firestorm Coordinators' }; game.units.push(k2, l2); D.installEnhancements(game); await Promise.all(game._enhPromises || []);
   assert(ops(k2).some(o => o.abil === 'IGNORES COVER') && ops(l2).some(o => o.abil === 'SUSTAINED HITS 1' && o.onlyModel === l2.models[0]), 'Architect of War / Firestorm Coordinators');
+  const m2 = mk(0, K, 55); m2.enhancement = { detachment: 'Vanguard Spearhead', name: 'The Blade Driven Deep' }; const n2 = mk(0, [...K, 'JUMP PACK'], 60); n2.enhancement = { detachment: 'The Angelic Host', name: 'Archangel’s Shard' }; game.units.push(m2, n2); D.installEnhancements(game); await Promise.all(game._enhPromises || []);
+  assert(ops(m2).some(o => o.abil === 'INFILTRATORS') && ops(n2).filter(o => o.onlyModel === n2.models[0]).map(o => o.abil).sort().join() === 'ANTI-CHAOS 5+,LANCE', 'Blade Driven Deep / Archangel’s Shard');
   assert(!game.units.filter(u => u.enhancement && u.enhancement.pending).length, 'sin mejoras pendientes');
   console.log('lote_vind_lion_enh ok');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1940,3 +1940,9 @@ Texto: Wahapedia 10ed = New Recruit 10e (11e/Faction Pack sin contrastar). Solo 
 - The Lost Brethren (A Noble Death in Combat): DEATH COMPANY repite herida 1 bajo fuerza inicial / cualquiera bajo la mitad; BATTLELINE a DEATH COMPANY MARINES (con/sin Bolt Rifles). Sin enhancements aún.
 - The Angelic Host (Upon Wings of Fire): al final del turno rival, 1/2/3 JUMP PACK (Incursion/Strike Force/Onslaught) no enganchados pasan a Reservas estratégicas y llegan con Deep Strike (solo esa llegada). Sin enhancements aún.
 - Tests: godhammer.test.js (+5 bloques), lote_vind_lion_enh.test.js. Suite fails=0.
+
+## Lote OD — enhancements y tests pendientes (local, sin push)
+- Instalados: The Blade Driven Deep (Vanguard Spearhead, Infiltrators) y Archangel's Shard (Angelic Host, ANTI-CHAOS 5+ y LANCE al portador).
+- Tests nuevos: rama MOUNTED de Company of Hunters (cargar tras avanzar o retirarse) y bonos de Pack's Quarry (+1 impactar con más modelos o aliado ADEPTUS ASTARTES enganchado; +1 herir al completar la Saga).
+- 1st Company TF «limitar a Oath of Moment»: no hace falta; el motor da Oath of Moment a todas las unidades ADEPTUS ASTARTES (armyrules.js `holders()`), igual que el efecto de Extremis-level Threat.
+- Kroot Raiding Party y Starfire Cadre: no hay regla ni texto en el motor; falta localizar su texto (T'au).

@@ -1948,6 +1948,8 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
   add(/^astartes tank ace$/i, 'HEADHUNTER TASK FORCE', (g, u, en, bm) => { const G0 = require('./geom'); g.on('startOfBattle', async gg => { for (const f of gg.units.filter(x => x.owner === u.owner && kwHas(x, 'ADEPTUS ASTARTES', 'VEHICLE')))
       mkEff(gg, u.owner, 'Astartes Tank Ace', f, [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT', cond: { fn: (g2, att) => g2.phase === 'shooting' && !bm.destroyed && u.location === 'battlefield' && U.alive(f).some(m => G0.hdist(m, bm) <= 6 + 1e-9) } }], 'battle'); }); return { ops: [] }; });
   add(/^architect of war$/i, 'ANVIL SIEGE FORCE', () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'IGNORES COVER' }] }));
+  add(/^the blade driven deep$/i, 'VANGUARD SPEARHEAD', () => ({ ops: [{ k: 'unit.abil', abil: 'INFILTRATORS' }] }));
+  add(/^archangel.s shard$/i, 'THE ANGELIC HOST', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'melee', abil: 'ANTI-CHAOS 5+', onlyModel: bm }, { k: 'atk.abil', scope: 'melee', abil: 'LANCE', onlyModel: bm }] }));
   add(/^indomitable champion$/i, 'EMPERORS SHIELD', (g, u, en, bm) => { let spent = false, pend = null;
     g.on('modelDestroyed', async (gg, m) => { if (m === bm && !spent) { spent = true; pend = { x: m.x, y: m.y }; } });
     g.on('endOfPhase', async () => { if (!pend) return; const at = pend; pend = null; const r = g.dice.d6(); await g.notify(`Indomitable Champion: ${u.name} tira D6 = ${r}.`, u.owner);
