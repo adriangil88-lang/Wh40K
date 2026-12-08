@@ -47436,6 +47436,42 @@ Change first paragraph to:
         }
         return { ok: !errors.length, errors };
       }
+      var BOARDING_PATROL = {
+        "STARFIRE CADRE": { groups: [{ max: 2, dup: false, units: ["CADRE FIREBLADE", "DARKSTRIDER", "ETHEREAL"] }, { each: 3, units: [["BREACHER TEAM", 10], ["PATHFINDER TEAM", [5, 10]], ["STRIKE TEAM", 10]] }, { each: 1, units: [["KROOT CARNIVORES", 10], ["STEALTH BATTLESUITS", 3], ["VESPID STINGWINGS", 5]] }, { max: 1, units: [["CRISIS FIREKNIFE BATTLESUITS", 3], ["CRISIS STARSCYTHE BATTLESUITS", 3], ["CRISIS SUNFORGE BATTLESUITS", 3]] }] },
+        "KROOT RAIDING PARTY": { groups: [{ max: 2, dup: false, units: ["KROOT FLESH SHAPER", "KROOT TRAIL SHAPER", "KROOT WAR SHAPER"] }, { each: 3, units: [["KROOT CARNIVORES", 10]] }], perCarnivores: [["KROOT FARSTALKERS", 12], ["KROOT HOUNDS", 5], ["KROOTOX RIDERS", 1]] }
+      };
+      function validateBoardingPatrol(detachment, roster) {
+        const spec = BOARDING_PATROL[String(detachment || "").replace(/\u2019/g, "'").toUpperCase()];
+        if (!spec) return { ok: true, errors: [] };
+        const errors = [], N = (e) => String(e.name || "").replace(/\u2019/g, "'").toUpperCase(), seen = /* @__PURE__ */ new Set(), cnt = {};
+        for (const e of roster) cnt[N(e)] = (cnt[N(e)] || 0) + 1;
+        const sizeOk = (e, sz) => e.models == null || (Array.isArray(sz) ? sz.includes(e.models) : e.models === sz);
+        for (const g of spec.groups) {
+          const names = g.units.map((u) => Array.isArray(u) ? u[0] : u);
+          names.forEach((n) => seen.add(n));
+          const tot = names.reduce((a, n) => a + (cnt[n] || 0), 0);
+          if (g.max != null && tot > g.max) errors.push(`Boarding Patrol: como m\xE1ximo ${g.max} de ${names.join(" / ")} (hay ${tot}).`);
+          if (g.dup === false) {
+            for (const n of names) if ((cnt[n] || 0) > 1) errors.push(`Boarding Patrol: ${n} no puede repetirse.`);
+          }
+          if (g.each != null) {
+            for (const n of names) if ((cnt[n] || 0) > g.each) errors.push(`Boarding Patrol: como m\xE1ximo ${g.each} unidad(es) de ${n}.`);
+          }
+          for (const u of g.units) if (Array.isArray(u)) {
+            for (const e of roster.filter((x) => N(x) === u[0])) if (!sizeOk(e, u[1])) errors.push(`Boarding Patrol: ${u[0]} debe tener ${[].concat(u[1]).join(" o ")} modelos.`);
+          }
+        }
+        if (spec.perCarnivores) {
+          const c = cnt["KROOT CARNIVORES"] || 0;
+          for (const [n, sz] of spec.perCarnivores) {
+            seen.add(n);
+            if ((cnt[n] || 0) > c) errors.push(`Boarding Patrol: como m\xE1ximo 1 ${n} por cada KROOT CARNIVORES incluida (${c}).`);
+            for (const e of roster.filter((x) => N(x) === n)) if (!sizeOk(e, sz)) errors.push(`Boarding Patrol: ${n} debe tener ${sz} modelos.`);
+          }
+        }
+        for (const e of roster) if (!seen.has(N(e))) errors.push(`Boarding Patrol: ${e.name} no puede incluirse en ${detachment}.`);
+        return { ok: !errors.length, errors };
+      }
       function validateDetachmentReq(detachment, roster) {
         const t = JSON.stringify(detachment || {}), m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\] in your army, and one of those models must be your(?:\s|\\n)*\[WARLORD\]/i.exec(t);
         if (!m) return { ok: true, errors: [] };
@@ -47474,7 +47510,7 @@ Change first paragraph to:
         for (const s of army) if (/SUPPORT/i.test(effRole(s)) && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
         return { ok: !errors.length, errors };
       }
-      module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+      module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq, validateBoardingPatrol };
     }
   });
 

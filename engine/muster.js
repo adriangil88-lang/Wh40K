@@ -90,6 +90,24 @@ function validateRoster(roster, size, db, ctx = {}) {
   for (const e of w) { if (((sh(e).rules || {}).abilities || []).some(a => /cannot be selected (?:to be|as) your warlord/i.test(String(a.text || '').replace(/[\u2019\u2018]/g, "'")))) errors.push(`${e.name}: no puede ser seleccionado como tu WARLORD (habilidad de la unidad).`); if (!kw(e).includes('CHARACTER') && !(headhunter && isAce(e) && aceN <= 3) && !(fk(e).includes('ADEPTUS TITANICUS') || fk(e).includes('TITANICUS TRAITORIS')) /* Towering Example */) errors.push(`${e.name}: el WARLORD debe ser una unidad CHARACTER.`); if (F && !fk(e).includes(F) && !(F === 'ADEPTUS ASTARTES' && fk(e).includes('ADEPTUS ASTARTES'))) errors.push(`${e.name}: el WARLORD debe tener la palabra clave de tu facción (${F}).`); }
   return { ok: !errors.length, errors };
 }
+// Boarding Actions (Wahapedia 10ed): «Mustering a Boarding Patrol». roster: [{name, models?}]. Solo las unidades listadas pueden incluirse.
+const BOARDING_PATROL = {
+  'STARFIRE CADRE': { groups: [ { max: 2, dup: false, units: ['CADRE FIREBLADE', 'DARKSTRIDER', 'ETHEREAL'] }, { each: 3, units: [['BREACHER TEAM', 10], ['PATHFINDER TEAM', [5, 10]], ['STRIKE TEAM', 10]] }, { each: 1, units: [['KROOT CARNIVORES', 10], ['STEALTH BATTLESUITS', 3], ['VESPID STINGWINGS', 5]] }, { max: 1, units: [['CRISIS FIREKNIFE BATTLESUITS', 3], ['CRISIS STARSCYTHE BATTLESUITS', 3], ['CRISIS SUNFORGE BATTLESUITS', 3]] } ] },
+  'KROOT RAIDING PARTY': { groups: [ { max: 2, dup: false, units: ['KROOT FLESH SHAPER', 'KROOT TRAIL SHAPER', 'KROOT WAR SHAPER'] }, { each: 3, units: [['KROOT CARNIVORES', 10]] } ], perCarnivores: [['KROOT FARSTALKERS', 12], ['KROOT HOUNDS', 5], ['KROOTOX RIDERS', 1]] } };
+function validateBoardingPatrol(detachment, roster) {
+  const spec = BOARDING_PATROL[String(detachment || '').replace(/\u2019/g, "'").toUpperCase()]; if (!spec) return { ok: true, errors: [] };
+  const errors = [], N = e => String(e.name || '').replace(/\u2019/g, "'").toUpperCase(), seen = new Set(), cnt = {}; for (const e of roster) cnt[N(e)] = (cnt[N(e)] || 0) + 1;
+  const sizeOk = (e, sz) => e.models == null || (Array.isArray(sz) ? sz.includes(e.models) : e.models === sz);
+  for (const g of spec.groups) { const names = g.units.map(u => Array.isArray(u) ? u[0] : u); names.forEach(n => seen.add(n));
+    const tot = names.reduce((a, n) => a + (cnt[n] || 0), 0);
+    if (g.max != null && tot > g.max) errors.push(`Boarding Patrol: como máximo ${g.max} de ${names.join(' / ')} (hay ${tot}).`);
+    if (g.dup === false) for (const n of names) if ((cnt[n] || 0) > 1) errors.push(`Boarding Patrol: ${n} no puede repetirse.`);
+    if (g.each != null) for (const n of names) if ((cnt[n] || 0) > g.each) errors.push(`Boarding Patrol: como máximo ${g.each} unidad(es) de ${n}.`);
+    for (const u of g.units) if (Array.isArray(u)) for (const e of roster.filter(x => N(x) === u[0])) if (!sizeOk(e, u[1])) errors.push(`Boarding Patrol: ${u[0]} debe tener ${[].concat(u[1]).join(' o ')} modelos.`); }
+  if (spec.perCarnivores) { const c = cnt['KROOT CARNIVORES'] || 0; for (const [n, sz] of spec.perCarnivores) { seen.add(n); if ((cnt[n] || 0) > c) errors.push(`Boarding Patrol: como máximo 1 ${n} por cada KROOT CARNIVORES incluida (${c}).`); for (const e of roster.filter(x => N(x) === n)) if (!sizeOk(e, sz)) errors.push(`Boarding Patrol: ${n} debe tener ${sz} modelos.`); } }
+  for (const e of roster) if (!seen.has(N(e))) errors.push(`Boarding Patrol: ${e.name} no puede incluirse en ${detachment}.`);
+  return { ok: !errors.length, errors };
+}
 // Requisitos de destacamento: "You must include [A] and/or [B] in your army, and one of those models must be your [WARLORD]" (Aeldari, Yvraine/Yncarne)
 function validateDetachmentReq(detachment, roster) {
   const t = JSON.stringify(detachment || {}), m = /You must include \[([^\]]+)\] and\/or \[([^\]]+)\] in your army, and one of those models must be your(?:\s|\\n)*\[WARLORD\]/i.exec(t); if (!m) return { ok: true, errors: [] };
@@ -117,4 +135,4 @@ function validateAttach(pairs, army = []) {
   for (const s of army) if (/SUPPORT/i.test(effRole(s)) && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
   return { ok: !errors.length, errors };
 }
-module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq };
+module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq, validateBoardingPatrol };

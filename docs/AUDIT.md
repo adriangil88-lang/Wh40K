@@ -1988,4 +1988,8 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Faction Packs: SM v1.8 (6 may 2026) y DA v1.0 (Lion's Blade) contrastados; confirmados 4 potenciadores y 6 estratagemas de Librarius Conclave. Temporal Corridor: sin confirmar en el texto del pack.
 - Nuevos: To Slay the Warmaster (mortalWoundsA con charOnly), Orb of the Emperor's Aegis, Fulgus Magna, estratagemas de Librarius Conclave (+ bsTest exportado).
 - T'au Boarding (Wahapedia 10ed): Target Optimisation Microdrones, Duty's Echo, Experienced Leader, Quill Marker; Void Combat Discipline (flag voidCombat → sin For the Greater Good).
-- Limitaciones: Quill Marker sin efecto mecánico (el motor no exige visibilidad para cargar); Set Overwatch no existe como maniobra (se marca tf.setOverwatch); puntos de los potenciadores Boarding = 0 (desconocidos); restricciones de muster de Boarding Patrol pendientes.
+- Limitaciones: Quill Marker sin efecto mecánico (el motor no exige visibilidad para cargar); Set Overwatch no existe como maniobra (se marca tf.setOverwatch); puntos de los potenciadores Boarding = 0 (desconocidos); restricciones de muster de Boarding Patrol implementadas (Lote OM).
+
+## Lote OM (local, sin push)
+- muster.validateBoardingPatrol: límites de unidades y tamaños de Boarding Patrol de Starfire Cadre y Kroot Raiding Party (texto Wahapedia 10ed).
+- Puntos de potenciadores Boarding: ni Wahapedia (fetch truncado) ni Goonhammer los publican en las fuentes accesibles; siguen en 0. Quill Marker (Goonhammer): objetivo de carga a 12" sin línea de visión si la unidad cargadora está a 6"; el motor no exige visibilidad, por lo que ya es efectivo de facto.
