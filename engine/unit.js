@@ -53,7 +53,7 @@ function battleShockRoll(u, dice, extra = 0) {
 }
 // Característica OC: battle-shock la modifica a '-'
 const ocHalvers = [];   // Chitinous Horrors: fn(unit) → true si el Objective Control de sus modelos se reduce a la mitad (se redondea hacia arriba)
-const ocOf = m => { if (m.unit.battleShocked) { const bs = m.unit.flags && m.unit.flags.bsOC; if (bs == null) return null; const live = cstat(m, 'OC'), b0 = m.base0 && typeof m.base0.OC === 'number' ? m.base0.OC : null; const bonus = b0 == null || typeof live !== 'number' ? 0 : Math.max(0, live - b0); return bs + bonus; } if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0; const v = cstat(m, 'OC') + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0); return Math.max(0, ocHalvers.some(f => f(m.unit)) ? Math.ceil(v / 2) : v); };
+const ocOf = m => { if (m.unit.battleShocked) { if (m.unit.flags && m.unit.flags.bsOCHalf) return Math.max(0, Math.ceil(cstat(m, 'OC') / 2)); const bs = m.unit.flags && m.unit.flags.bsOC; if (bs == null) return null; const live = cstat(m, 'OC'), b0 = m.base0 && typeof m.base0.OC === 'number' ? m.base0.OC : null; const bonus = b0 == null || typeof live !== 'number' ? 0 : Math.max(0, live - b0); return bs + bonus; } if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0; const v = cstat(m, 'OC') + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0); return Math.max(0, ocHalvers.some(f => f(m.unit)) ? Math.ceil(v / 2) : v); };
 // 03.03 Coherencia: unidad de >1 modelo en campo.
 function inCoherency(u) {
   const a = alive(u).filter(m => m.onBattlefield);

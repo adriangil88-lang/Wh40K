@@ -34,6 +34,19 @@
   { const m = bs.models[0]; m.wounds = 0; m.destroyed = true; await game.trigger('modelDestroyed', m); await game.trigger('endOfPhase'); assert(!m.destroyed && m.wounds === 3, 'Blood Shard: vuelve con 3 heridas'); }
   { const m = bf.models[0]; m.wounds = 0; m.destroyed = true; await game.trigger('modelDestroyed', m); await game.trigger('endOfPhase'); assert(!m.destroyed && m.wounds === m.prof.W, 'Indomitable Fury: vuelve con todas las heridas'); }
   E0.returnSlot = rs;
+  { const Gm = require('../geom'); const T0 = require('../terrain'); game.scenario = { areas: [], objectives: [{ id: 'o1', x: 0, y: 0, controller: 0 }], board: { w: 60, h: 44 } }; game.engagedWith = () => [];
+    const vd = mk3('The Angelic Host', 'Visage of Death', ['JUMP PACK']), av = mk3('Reclamation Force', 'Avenging Avatar (Aura)'), sd2 = mk3('Anvil Siege Force', 'Stoic Defender');
+    const foe = mk(1, ['INFANTRY'], 200, 5); foe.startingStrength = 5; game.units.push(foe); vd.models[0].x = 300; av.models[0].x = 300; av.models[0].y = 300; vd.models[0].y = 300; sd2.models[0].x = 0; sd2.models[0].y = 0;
+    D.installEnhancements(game); await Promise.all(game._enhPromises || []);
+    game.engagedWith = u => u === vd ? [foe] : []; const ex = () => game.bsExtraFns.flatMap(f => f(1)); assert(ex().includes(foe), 'Visage: unidad enemiga enganchada con el portador hace test'); game.engagedWith = () => []; assert(!ex().includes(foe), 'Visage: no enganchada no');
+    foe.models[0].x = 305; foe.models[0].y = 300; foe.models.slice(1).forEach(m => { m.destroyed = true; }); assert(ex().includes(foe), 'Avenging Avatar: bajo fuerza inicial a ≤9" hace test'); foe.models.forEach(m => { m.destroyed = false; m.x = 305; m.y = 300; }); assert(!ex().includes(foe), 'a fuerza inicial: no');
+    assert(sd2.flags.bsOCHalf && sd2.flags.fnpDyn(sd2.models[0]) === 6, 'Stoic Defender: FNP 6+ sobre objetivo controlado'); sd2.models[0].x = 150; assert(!sd2.flags.fnpDyn(sd2.models[0]), 'fuera de objetivo: sin FNP'); }
+  { const fc = mk3('Anvil Siege Force', 'Fleet Commander', ['CAPTAIN']); const foe2 = mk(1, ['INFANTRY'], 20, 1); foe2.models[0].x = 20; foe2.models[0].y = 20; foe2.models[0].r = 1; game.units.push(foe2); fc.models[0].x = 5; fc.models[0].y = 5; game.scenario.board = { w: 60, h: 44 };
+    const calls = []; game.ask = async (t, p, o, d) => { if (t === 'placeFleetMarker') { calls.push(o); return calls.length === 1 ? { x: 14, y: 20 } : { x: 26, y: 20 }; } return d(); }; game.ctx = () => ({}); game.flushDestroyed = async () => {}; const notes = []; game.notify = async m => { notes.push(m); };
+    D.installEnhancements(game); await Promise.all(game._enhPromises || []); game.trigger.call(game, 'x');
+    await game.trigger('startOfShooting', 0); assert(notes.some(m => /primer marcador en \(14"/.test(m)), 'primer marcador'); await game.trigger('startOfShooting', 0);
+    assert(notes.some(m => /pasa sobre/.test(m) && new RegExp(foe2.name).test(m)), 'la línea pasa sobre la unidad enemiga'); assert(notes.some(m => new RegExp(foe2.name + ': tira D6').test(m) || new RegExp(foe2.name + '.*D6 = ').test(m)), 'tirada D6');
+    notes.length = 0; await game.trigger('startOfShooting', 0); assert(!notes.some(m => /Fleet Commander/.test(m)), 'solo una vez por batalla'); }
   assert(!game.units.filter(u => u.enhancement && u.enhancement.pending).length, 'sin mejoras pendientes');
   console.log('lote_vind_lion_enh ok');
 })().catch(e => { console.error(e); process.exit(1); });

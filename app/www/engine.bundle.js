@@ -269,6 +269,7 @@ var WH40K = (() => {
       var ocHalvers = [];
       var ocOf = (m) => {
         if (m.unit.battleShocked) {
+          if (m.unit.flags && m.unit.flags.bsOCHalf) return Math.max(0, Math.ceil(cstat(m, "OC") / 2));
           const bs = m.unit.flags && m.unit.flags.bsOC;
           if (bs == null) return null;
           const live = cstat(m, "OC"), b0 = m.base0 && typeof m.base0.OC === "number" ? m.base0.OC : null;
@@ -46754,6 +46755,13 @@ Change first paragraph to:
               upgrade: false
             },
             {
+              name: "Avenging Avatar (Aura)",
+              pts: 10,
+              restriction: "Adeptus Astartes model only.",
+              text: 'In the Battle-shock step of your opponent\u2019s Command phase, if an enemy unit that is below its Starting Strength is within 9" of the bearer, that enemy unit must take a Battle-shock test.',
+              upgrade: false
+            },
+            {
               name: "Scroll of Proclamation",
               pts: 15,
               restriction: "Adeptus Astartes model only.",
@@ -51843,6 +51851,86 @@ Change first paragraph to:
         };
         add(/^indomitable fury$/i, "ANVIL SIEGE FORCE", (g, u, en, bm) => reviveEnh(g, u, bm, en.name, "full"));
         add(/^blood shard$/i, "THE LOST BRETHREN", (g, u, en, bm) => reviveEnh(g, u, bm, en.name, 3));
+        add(/^visage of death$/i, "THE ANGELIC HOST", (g, u, en, bm) => {
+          (g.bsExtraFns ||= []).push((act) => act === u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).length ? [] : g.engagedWith(u).filter((e) => e.owner === act && e.location === "battlefield" && U.alive(e).length && !kwHas(e, "MONSTER") && !kwHas(e, "VEHICLE")));
+          return { ops: [] };
+        });
+        add(/^avenging avatar(?: \(aura\))?$/i, "RECLAMATION FORCE", (g, u, en, bm) => {
+          const G0 = require_geom();
+          (g.bsExtraFns ||= []).push((act) => act === u.owner || bm.destroyed || u.location !== "battlefield" ? [] : g.units.filter((e) => e.owner === act && e.location === "battlefield" && U.alive(e).length && U.strengthState(e).belowStart && U.alive(e).some((em) => G0.hdist(em, bm) <= 9 + 1e-9)));
+          return { ops: [] };
+        });
+        add(/^stoic defender$/i, "ANVIL SIEGE FORCE", (g, u) => {
+          const T0 = require_terrain();
+          u.flags.bsOCHalf = true;
+          const prev = u.flags.fnpDyn;
+          u.flags.fnpDyn = (m) => {
+            const p0 = prev ? prev(m) : null;
+            const inObj = (g.scenario.objectives || []).some((o) => o.controller === u.owner && T0.inRange(m, o, g.scenario));
+            return inObj ? p0 ? Math.min(p0, 6) : 6 : p0;
+          };
+          return { ops: [] };
+        });
+        add(/^fleet commander$/i, "ANVIL SIEGE FORCE", (g, u, en, bm) => {
+          const G0 = require_geom(), A0 = require_attack();
+          let used = false, first = null;
+          const lineHits = (a, b) => {
+            const len = Math.hypot(b.x - a.x, b.y - a.y), ln = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len, rot: Math.atan2(b.y - a.y, b.x - a.x), r: 0 };
+            return g.units.filter((x) => x.location === "battlefield" && U.alive(x).length && U.alive(x).some((m) => G0.hdist(ln, m) <= 1e-9));
+          };
+          const onBoard = (pt) => pt && pt.x >= 0 && pt.y >= 0 && pt.x <= (g.scenario.board ? g.scenario.board.w : 60) && pt.y <= (g.scenario.board ? g.scenario.board.h : 44);
+          g.on("startOfShooting", async (gg, who) => {
+            if (who !== u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+            if (first) {
+              const c = first;
+              first = null;
+              const foes = gg.units.filter((x) => x.owner !== u.owner && x.location === "battlefield" && U.alive(x).length);
+              const okPt = (pt3) => onBoard(pt3) && Math.hypot(pt3.x - c.x, pt3.y - c.y) <= 12 + 1e-9;
+              let pt2 = await gg.ask("placeFleetMarker", u.owner, { unit: u, from: c, within: 12 }, () => null);
+              if (!okPt(pt2 || {})) {
+                let best = null, sc = -1e9;
+                for (let a = 0; a < 24; a++) for (const r of [12, 6]) {
+                  const q = { x: c.x + r * Math.cos(a * Math.PI / 12), y: c.y + r * Math.sin(a * Math.PI / 12) };
+                  if (!okPt(q)) continue;
+                  const hs = lineHits(c, q), v = hs.filter((x) => x.owner !== u.owner).length - hs.filter((x) => x.owner === u.owner).length;
+                  if (v > sc) {
+                    sc = v;
+                    best = q;
+                  }
+                }
+                pt2 = best;
+              }
+              if (!pt2) {
+                await gg.notify("Fleet Commander: no hay punto v\xE1lido para el segundo marcador; los marcadores se retiran.", u.owner);
+                return;
+              }
+              const hit = lineHits(c, pt2);
+              await gg.notify(`Fleet Commander: la l\xEDnea entre los marcadores pasa sobre ${hit.length ? hit.map((x) => x.name).join(", ") : "ninguna unidad"}.`, u.owner);
+              for (const t of hit) {
+                const r = gg.dice.d6();
+                if (r >= 3) {
+                  const n = gg.dice.expr("D3");
+                  await gg.notify(`Fleet Commander: ${t.name} tira D6 = ${r} \u2192 sufre ${n} heridas mortales.`, u.owner);
+                  await A0.mortalWoundsA(gg.ctx(), t, n);
+                } else await gg.notify(`Fleet Commander: ${t.name} tira D6 = ${r} \u2192 sin efecto.`, u.owner);
+              }
+              await gg.flushDestroyed();
+              return;
+            }
+            if (used || !await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Fleet Commander", text: 'Una vez por batalla: coloca un marcador en el campo. Al inicio de tu siguiente fase de Disparo colocar\xE1s otro a 12" o menos del primero; cada unidad bajo la l\xEDnea tira D6: con 3+ sufre D3 heridas mortales.' }, () => true)) return;
+            const pt0 = await gg.ask("placeFleetMarker", u.owner, { unit: u }, () => null);
+            let pt = onBoard(pt0 || {}) ? pt0 : null;
+            if (!pt) {
+              const foes = gg.units.filter((x) => x.owner !== u.owner && x.location === "battlefield" && U.alive(x).length);
+              const m0 = foes.length ? U.alive(foes[0])[0] : bm;
+              pt = { x: m0.x, y: m0.y };
+            }
+            used = true;
+            first = { x: pt.x, y: pt.y };
+            await gg.notify(`Fleet Commander: primer marcador en (${Math.round(pt.x * 10) / 10}", ${Math.round(pt.y * 10) / 10}"). El segundo se coloca al inicio de tu pr\xF3xima fase de Disparo.`, u.owner);
+          });
+          return { ops: [] };
+        });
         add(/^indomitable champion$/i, "EMPERORS SHIELD", (g, u, en, bm) => {
           let spent = false, pend = null;
           g.on("modelDestroyed", async (gg, m) => {
@@ -57641,6 +57729,7 @@ Change first paragraph to:
         selectGuard: { type: "one", from: "options", optional: true, title: "BURDEN OF TRUST: \xBFqu\xE9 unidad guarda este objetivo? (opcional)" },
         useOnMySignal: { type: "yesno", title: 'ON MY SIGNAL: \xBFesta unidad hace un movimiento Normal de hasta D6"?' },
         selectAmbushMarker: { type: "one", from: "options", title: "Elige un marcador de Cult Ambush" },
+        placeFleetMarker: { type: "point", title: 'FLEET COMMANDER: coloca el marcador en el campo de batalla (el segundo, a 12" o menos del centro del primero)' },
         placeTunnelMarker: { type: "point", title: 'TUNNEL MARKER: col\xF3calo a 1" o menos de la unidad y a m\xE1s de 3" de enemigos' },
         useTunnelIngress: { type: "yesno", title: 'TUNNEL: \xBFllegar de Reservas a 9" o menos de un Tunnel Marker?' },
         useYpSwitch: { type: "yesno", title: "RUTHLESS REINVESTMENT: \xBFgastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?" },
