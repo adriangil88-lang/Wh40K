@@ -1134,3 +1134,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Army of Faith: segundo Acto de Fe por fase para cualquier unidad ADEPTA SORORITAS (armyrules.js, junto a Consecrated Ground).
 - Freeblade Company: al inicio de tu fase de Mando cada modelo IMPERIAL KNIGHTS recupera 1 herida perdida (popup).
 - Pendiente (~79): Fires of Purgation, Kroot Hunting Pack, Hunting Warpack, Sekhetar Cohort, Champions of Fenris, etc. Suite en verde.
+
+## Lote HV — Kroot Hunting Pack
+- Skirmish Fighters: KROOT con InSv 6+ (cuerpo a cuerpo) y 5+ a distancia (op `unit.inv` + `ranged`), y BATTLELINE a KROOT CARNIVORE («If you select this Detachment…»).
+- Pendiente (~78): Hunting Warpack, Sekhetar Cohort, Champions of Fenris, Fires of Purgation, Talons of the Norn Queen, Butchers of Khorne… Suite en verde.

@@ -40796,6 +40796,8 @@ Change first paragraph to:
       };
       var KW = (x) => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap((m) => m[1].split("/")).map((k) => k.trim().toUpperCase().replace(/BESERKS/g, "BERSERKS").replace(/\bT['‘ ]AU\b/g, "T\u2019AU")).filter(Boolean);
       var RULE_PATTERNS = [
+        [/^(?:skirmish fighters )?(\[[^\]]+\]) models from your army have a (\d)\+ invulnerable save against melee attacks and a (\d)\+ invulnerable save against ranged attacks\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.inv", x: +m[2] }, { k: "unit.inv", x: +m[3], ranged: true }] })],
+        [/^(?:\[?keywords\]? )?if you select this detachment, (\[[^\]]+\]) units from your army have the battleline keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (\[[^\]]+\]) units['’] attacks have \+1 bs and ws\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "bs", n: 1, cond: { fn: (g, att, mod, tg, w) => !!w && /^\s*[2-6]\s*\+?\s*$/.test(String(w.skill ?? w.BS ?? w.WS ?? "")) } }] })],
         [/^friendly (\[[^\]]+\]) units['’] \[?rapid fire\]? attacks benefit from \[?rapid fire\]? when targeting units up to that attack['’]s maximum range\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.flag", flag: "rapidFireMaxRange", val: true }] })],
         [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }] })],

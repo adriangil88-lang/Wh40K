@@ -34,6 +34,9 @@ RULES[norm("Reaper's Wager")] = {
 // ---- reglas de destacamento permanentes a partir del texto (detachments_raw.json) ----
 const KW = x => [...String(x).matchAll(/\[([^\]]+)\]/g)].flatMap(m => m[1].split('/')).map(k => k.trim().toUpperCase().replace(/BESERKS/g, 'BERSERKS').replace(/\bT['‘ ]AU\b/g, 'T’AU')).filter(Boolean);
 const RULE_PATTERNS = [
+  [/^(?:skirmish fighters )?(\[[^\]]+\]) models from your army have a (\d)\+ invulnerable save against melee attacks and a (\d)\+ invulnerable save against ranged attacks\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.inv', x: +m[2] }, { k: 'unit.inv', x: +m[3], ranged: true }] })],
+  [/^(?:\[?keywords\]? )?if you select this detachment, (\[[^\]]+\]) units from your army have the battleline keyword\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.addKw', kw: 'BATTLELINE' }] })],
+
   [/^friendly (\[[^\]]+\]) units['’] attacks have \+1 bs and ws\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.mod', scope: 'all', stat: 'bs', n: 1, cond: { fn: (g, att, mod, tg, w) => !!w && /^\s*[2-6]\s*\+?\s*$/.test(String(w.skill ?? w.BS ?? w.WS ?? '')) } }] })],
 
   [/^friendly (\[[^\]]+\]) units['’] \[?rapid fire\]? attacks benefit from \[?rapid fire\]? when targeting units up to that attack['’]s maximum range\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.flag', flag: 'rapidFireMaxRange', val: true }] })],
