@@ -1418,3 +1418,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 
 ## Lote KA — Updates Imperial Knights
 - Todo conforme: OC 10 y Damaged (1-9 / 1-10), Dauntless Defenders, Bold Gallantry, Run Them Through!, Full Tilt, Tactical Foil 8", deed «great tally» (cuenta unidades destruidas aunque vuelvan). Sin cambios de código.
+
+## Lote KB — Updates Chaos Knights (fp_chaos_knights.txt, PDF completo)
+- Conformes: Volkite Combustor, Warp Storms, Desecrator Laser Destructor, Obsessive Ruthlessness, Darkflame Lance, Terrorpulse Missiles, Unnatural Fortitude, Mirror of Fates, Storm of Darkness, Animalistic Rage, Harrying Hounds 8", Hellforged Construction, Claimed for the Dark Gods, Imperious Advance.
+- Sin verificar: Harbingers of Dread «Darkness» (texto del destacamento Traitoris Lance solo en Codex).
