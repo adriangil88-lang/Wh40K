@@ -182,7 +182,7 @@ P.shootingTypes = function (u) {
   const ms = U.alive(u); const any = k => ms.some(m => (m.weapons || []).some(w => !isMelee(w) && hasAb(w, k)));
   if (!eng && !adv) t.push('normal');                                                // 10.04
   if (!eng && adv && any('ASSAULT')) t.push('assault');                              // 10.05
-  if (eng && !adv && (any('CLOSE-QUARTERS') || any('PISTOL') || U.unitHas(u, 'MONSTER') || U.unitHas(u, 'VEHICLE'))) t.push('closequarters'); // 10.06
+  if (eng && !adv && (any('CLOSE-QUARTERS') || any('PISTOL') || U.unitHas(u, 'MONSTER') || U.unitHas(u, 'VEHICLE') || u.flags.cannonade)) t.push('closequarters'); // 10.06 (+Steel Hammer: Ceaseless Cannonade)
   if (!eng && !adv && any('INDIRECT FIRE')) t.push('indirect');                      // 10.07
   if ((f.fellBack && !EF.eligible(u, 'shoot', 'fellback')) || f.noShoot || f.noShootAction) return [];                                                          // 09.07: no elegible para disparar tras retirada
   return t;

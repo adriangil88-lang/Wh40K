@@ -46184,6 +46184,19 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Steel Hammer")] = {
+        covers: /^each time an \[?astra militarum titanic\]? or \[?astra militarum squadron\]? unit|^when doing so, such models do not suffer the penalty|^\[?keywords\]?|^in the muster armies step, you can select one or more|^designer.s note:?$|^this means that the selected units can be given enhancements/i,
+        install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && (kwHas(x, "ASTRA MILITARUM", "TITANIC") || kwHas(x, "ASTRA MILITARUM", "SQUADRON")))) u.flags.cannonade = true;
+          });
+          game.on("unitSelectedToShoot", async (g, u, who) => {
+            if (who !== p || u.owner !== p || !u.flags.cannonade || !g.engagedWith(u).length) return;
+            u.flags.noEngHitPenalty = true;
+            await g.notify(`Ceaseless Cannonade: ${u.name} puede disparar a unidades en Engagement Range (solo si ninguna otra unidad amiga est\xE1 en su Engagement Range) sin penalizaci\xF3n a impactar.`, p);
+          });
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -50627,7 +50640,7 @@ Change first paragraph to:
         const any = (k) => ms.some((m) => (m.weapons || []).some((w) => !isMelee(w) && hasAb(w, k)));
         if (!eng && !adv) t.push("normal");
         if (!eng && adv && any("ASSAULT")) t.push("assault");
-        if (eng && !adv && (any("CLOSE-QUARTERS") || any("PISTOL") || U.unitHas(u, "MONSTER") || U.unitHas(u, "VEHICLE"))) t.push("closequarters");
+        if (eng && !adv && (any("CLOSE-QUARTERS") || any("PISTOL") || U.unitHas(u, "MONSTER") || U.unitHas(u, "VEHICLE") || u.flags.cannonade)) t.push("closequarters");
         if (!eng && !adv && any("INDIRECT FIRE")) t.push("indirect");
         if (f.fellBack && !EF.eligible(u, "shoot", "fellback") || f.noShoot || f.noShootAction) return [];
         return t;

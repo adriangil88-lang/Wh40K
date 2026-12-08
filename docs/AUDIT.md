@@ -1349,3 +1349,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JJ — Fulguris Task Force
 - Fulguris (Skystrike): LAND SPEEDER / STORM SPEEDER HAILSTRIKE/HAMMERSTRIKE/THUNDERSTRIKE ganan SPEEDER y pueden hacer ingress move en el primer movimiento si empiezan en reservas (`ingressRound1`).
 - Pendiente: Steel Hammer, Veterans of the Fang (split), Deceptors, Spearhead at Arms, Veiled Blade, Helhunt/Traitoris Lance; ardides «entrenched».
+
+## Lote JK — Steel Hammer
+- Steel Hammer (Ceaseless Cannonade): ASTRA MILITARUM TITANIC/SQUADRON pueden disparar enganchados (tipo closequarters vía `u.flags.cannonade` en combat.js shootingTypes) sin penalización a impactar (`noEngHitPenalty`). NO implementado: Blast contra enganchados, la comprobación «ningún otro amigo en Engagement Range del objetivo», ni dar CHARACTER a TITANIC en el muster.
+- Pendiente: Veterans of the Fang (split), Deceptors, Spearhead at Arms, Veiled Blade, Helhunt/Traitoris Lance; ardides «entrenched».
