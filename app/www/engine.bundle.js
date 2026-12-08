@@ -1984,6 +1984,15 @@ ${rows.join("\n")}`, player);
           return true;
         });
       };
+      var extOk = (g, u, key) => {
+        const r = (g._ext ||= {})[key + u.id] || { n: 0, round: 0 };
+        return r.n < (g.extremis && g.extremis[u.owner] ? 2 : 1) && r.round !== g.round;
+      };
+      var extUse = (g, u, key) => {
+        const r = (g._ext ||= {})[key + u.id] ||= { n: 0, round: 0 };
+        r.n++;
+        r.round = g.round;
+      };
       var onceTurn = (g, key) => {
         const k = g.turn + ":" + key;
         g._abilUsed ||= /* @__PURE__ */ new Set();
@@ -7284,11 +7293,11 @@ ${rows.join("\n")}`, player);
           }
           if (/^once per battle, at the start of any command phase, this model can use this ability\. if it does, each enemy unit within 9" of this model must take a battle-?\s?shock test, subtracting 1 from that test \(or subtracting 2 if that unit is a psyker\)\./i.test(t12.replace(/”/g, '"'))) {
             game.on("startOfCommand", async (g, who) => {
-              if (u.location !== "battlefield" || !U.alive(u).length || (g._abilUsed || /* @__PURE__ */ new Set()).has("sh:" + u.id)) return;
+              if (u.location !== "battlefield" || !U.alive(u).length || !extOk(g, u, "sh")) return;
               const near = g.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((em) => U.alive(u).some((um) => G0.hdist(um, em) <= 9 + 1e-9)));
               if (!near.length) return;
               if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: ${near.length} unidad(es) enemigas a 9" har\xE1n un chequeo de battle-shock con \u22121 (\u22122 PSYKER)` }, () => near.length >= 2)) return;
-              (g._abilUsed ||= /* @__PURE__ */ new Set()).add("sh:" + u.id);
+              extUse(g, u, "sh");
               for (const e of near) {
                 const ps = U.unitHas(e, "PSYKER");
                 const r = U.battleShockRoll(e, g.dice, ps ? -2 : -1);
@@ -7333,9 +7342,9 @@ ${rows.join("\n")}`, player);
           }
           if (/^once per battle, in your movement phase, this model can use this ability before it makes a normal move\. if it does, until the end of the turn, add 6" to this model's move characteristic and add 3 to the attacks characteristic of this model's melee weapons\.?$/i.test(t12)) {
             game.on("unitSelectedToMove", async (g, su, type, who) => {
-              if (su !== u || type !== "normal" || who !== u.owner || g.phase !== "movement" || (g._abilUsed || /* @__PURE__ */ new Set()).has("ok:" + u.id)) return;
+              if (su !== u || type !== "normal" || who !== u.owner || g.phase !== "movement" || !extOk(g, u, "ok")) return;
               if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: +6" al Movimiento y +3 Ataques en mel\xE9 hasta el final del turno (una vez por batalla)` }, () => true)) return;
-              (g._abilUsed ||= /* @__PURE__ */ new Set()).add("ok:" + u.id);
+              extUse(g, u, "ok");
               const eff = { ops: [{ k: "unit.stat", stat: "M", n: 6 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn };
               (g.activeEffects ||= []).push(eff);
               E2.applyOps(g, eff);
@@ -13505,11 +13514,10 @@ ${rows.join("\n")}`, player);
           return true;
         }
         if (/^once per battle, when selecting targets for this model['’]s exitus rifle, it can fire a shieldbreaker round\. if it does, until the end of the phase, each time this model makes an attack with that weapon, add 1 to the wound roll and any successful wound roll scores a critical wound\.?/i.test(tn)) {
-          let used = false;
           game.on("targetsSelected", async (g, su, targets, o, entries) => {
-            if (su !== u || used || !entries || !entries.some((e) => /exitus rifle/i.test(String(e.weapon && e.weapon.name || "")))) return;
+            if (su !== u || !extOk(g, u, "sb") || !entries || !entries.some((e) => /exitus rifle/i.test(String(e.weapon && e.weapon.name || "")))) return;
             if (!await g.ask("useOncePerBattle", u.owner, { unit: u, ability: a.name, text: "Una vez por batalla: disparar shieldbreaker round (+1 a herir y toda herida exitosa es Critical Wound con el exitus rifle hasta fin de fase)" }, () => false)) return;
-            used = true;
+            extUse(g, u, "sb");
             const eff = { ops: [{ k: "atk.mod", scope: "ranged", stat: "to wound", n: 1, wname: "exitus rifle" }, { k: "atk.crit", what: "wound", n: -1, cond: { wName: "exitus rifle" } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
             (g.activeEffects ||= []).push(eff);
             E2.applyOps(g, eff);
@@ -46263,6 +46271,12 @@ Change first paragraph to:
               await g.notify(`Old Greymanes: ${u.name} se divide en dos unidades (${U.alive(u).length} y ${U.alive(nu).length} modelos).`, p);
             }
           });
+        }
+      };
+      COMBINE[norm("Veiled Blade Elimination Force")] = {
+        covers: /^extremis sanction|^\[?officio assassinorum\]? units from your army can use the overkill|^when mustering your army, each \[?officio assassinorum\]? unit|^if this causes your army to exceed the points limit/i,
+        install(game, p) {
+          (game.extremis ||= {})[p] = true;
         }
       };
       COMBINE[norm("Elegant Brutes")] = {

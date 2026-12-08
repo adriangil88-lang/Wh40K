@@ -142,6 +142,9 @@ async function spawnNewUnit(g, owner, unitName, count, src, maxDist, minEnemy, l
   nu.location = 'battlefield'; await g.notify(`${label}: se añade ${nu.name} (${nu.models.length} modelo/s) al ejército.`, owner); return nu; }
 
 const kwOk = (u, spec) => { const uk = U.unitKeywords(u); return spec.split(/ or /i).some(g => { const w = g.trim().toUpperCase().split(/\s+/); let i = 0; while (i < w.length) { let hit = 0; for (let n = w.length - i; n >= 1; n--) if (uk.has(w.slice(i, i + n).join(' '))) { hit = n; break; } if (!hit) return false; i += hit; } return true; }); };
+// Veiled Blade (Extremis Sanction): 1 uso por batalla (2 con el detachment), nunca dos veces en la misma ronda
+const extOk = (g, u, key) => { const r = ((g._ext ||= {})[key + u.id]) || { n: 0, round: 0 }; return r.n < ((g.extremis && g.extremis[u.owner]) ? 2 : 1) && r.round !== g.round; };
+const extUse = (g, u, key) => { const r = ((g._ext ||= {})[key + u.id] ||= { n: 0, round: 0 }); r.n++; r.round = g.round; };
 const onceTurn = (g, key) => { const k = g.turn + ':' + key; (g._abilUsed ||= new Set()); if (g._abilUsed.has(k)) return false; g._abilUsed.add(k); return true; };
 TIMED.push(
   // Curación de modelos aliados cercanos (solo la curación: variantes con efectos adicionales no entran)
@@ -2074,10 +2077,10 @@ function installEventAbil(game, u, s, a, tn) {
       return true; }
     if (/^each time a model in this unit is destroyed by a melee attack, if that model has not fought this phase, roll one d6: on a 4\+, do not remove it from play\. the destroyed model can fight after the attacking model's unit has finished making its attacks, and is then removed from play\.?$/i.test(t12)) { u.flags.lingerOnDeath = 4; u.flags.lingerMeleeOnly = true; return true; }   // Dedication To Duty
     if (/^once per battle, at the start of any command phase, this model can use this ability\. if it does, each enemy unit within 9" of this model must take a battle-?\s?shock test, subtracting 1 from that test \(or subtracting 2 if that unit is a psyker\)\./i.test(t12.replace(/”/g, '"'))) {   // Soulless Horror
-      game.on('startOfCommand', async (g, who) => { if (u.location !== 'battlefield' || !U.alive(u).length || (g._abilUsed || new Set()).has('sh:' + u.id)) return;
+      game.on('startOfCommand', async (g, who) => { if (u.location !== 'battlefield' || !U.alive(u).length || !extOk(g, u, 'sh')) return;
         const near = g.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(em => U.alive(u).some(um => G0.hdist(um, em) <= 9 + 1e-9)));
         if (!near.length) return; if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `${a.name}: ${near.length} unidad(es) enemigas a 9" harán un chequeo de battle-shock con −1 (−2 PSYKER)` }, () => near.length >= 2))) return;
-        (g._abilUsed ||= new Set()).add('sh:' + u.id);
+        extUse(g, u, 'sh');
         for (const e of near) { const ps = U.unitHas(e, 'PSYKER'); const r = U.battleShockRoll(e, g.dice, ps ? -2 : -1); await g.notify(`${a.name}: ${e.name} chequeo de battle-shock ${r.roll} (${ps ? '−2' : '−1'}) → ${r.success ? 'superado' : 'fallado'}.`, e.owner); } });
       return true; }
     if (/^in your command phase, this psyker can use this ability\. if it does, roll one d6: on a 1, this psyker's unit suffers d3 mortal wounds; on a 2\+, until the start of your next command phase, this psyker's unit can only be selected as the target of a ranged attack if the attacking model is within 18"\.?$/i.test(t12.replace(/”/g, '"'))) {   // Psychic Veil
@@ -2089,9 +2092,9 @@ function installEventAbil(game, u, s, a, tn) {
         cur = { ops: [{ k: 'def.rangeLimit', dist: 18 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'battle', turn: g.turn }; (g.activeEffects ||= []).push(cur); E.applyOps(g, cur); await g.notify(`${a.name}: tirada ${r} → solo se puede disparar a ${u.name} desde 18" o menos hasta tu próxima fase de mando.`, u.owner); });
       return true; }
     if (/^once per battle, in your movement phase, this model can use this ability before it makes a normal move\. if it does, until the end of the turn, add 6" to this model's move characteristic and add 3 to the attacks characteristic of this model's melee weapons\.?$/i.test(t12)) {   // Overkill
-      game.on('unitSelectedToMove', async (g, su, type, who) => { if (su !== u || type !== 'normal' || who !== u.owner || g.phase !== 'movement' || (g._abilUsed || new Set()).has('ok:' + u.id)) return;
+      game.on('unitSelectedToMove', async (g, su, type, who) => { if (su !== u || type !== 'normal' || who !== u.owner || g.phase !== 'movement' || !extOk(g, u, 'ok')) return;
         if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: `${a.name}: +6" al Movimiento y +3 Ataques en melé hasta el final del turno (una vez por batalla)` }, () => true))) return;
-        (g._abilUsed ||= new Set()).add('ok:' + u.id); const eff = { ops: [{ k: 'unit.stat', stat: 'M', n: 6 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'turn', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
+        extUse(g, u, 'ok'); const eff = { ops: [{ k: 'unit.stat', stat: 'M', n: 6 }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'turn', turn: g.turn }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
         for (const m of u.models) for (const w of (m.weapons || [])) { if (w.range !== 'Melee' || w._ok) continue; const old = w.A; w._ok = true; w.A = /^\d+$/.test(String(old)) ? String(+old + 3) : old + '+3'; eff.undo.push(() => { w.A = old; w._ok = false; }); }
         await g.notify(`${a.name}: ${u.name} gana +6" de Movimiento y +3 Ataques en melé hasta el final del turno.`, u.owner); });
       return true; }
@@ -3870,8 +3873,8 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: ${t.name} queda suppressed hasta el inicio de tu próxima fase de Disparo (−1 a impactar).`, u.owner); t.flags.suppressed = { by: u.owner, ranged: false, src: a.name, untilShoot: true }; });
     game.on('startOfShooting', async (g, p) => { for (const x of g.units) if (x.flags && x.flags.suppressed && x.flags.suppressed.untilShoot && x.flags.suppressed.by === p) delete x.flags.suppressed; }); return true; }
   if (/^once per battle, when selecting targets for this model['’]s exitus rifle, it can fire a shieldbreaker round\. if it does, until the end of the phase, each time this model makes an attack with that weapon, add 1 to the wound roll and any successful wound roll scores a critical wound\.?/i.test(tn)) {   // Shieldbreaker
-    let used = false; game.on('targetsSelected', async (g, su, targets, o, entries) => { if (su !== u || used || !entries || !entries.some(e => /exitus rifle/i.test(String((e.weapon && e.weapon.name) || '')))) return;
-      if (!(await g.ask('useOncePerBattle', u.owner, { unit: u, ability: a.name, text: 'Una vez por batalla: disparar shieldbreaker round (+1 a herir y toda herida exitosa es Critical Wound con el exitus rifle hasta fin de fase)' }, () => false))) return; used = true;
+    game.on('targetsSelected', async (g, su, targets, o, entries) => { if (su !== u || !extOk(g, u, 'sb') || !entries || !entries.some(e => /exitus rifle/i.test(String((e.weapon && e.weapon.name) || '')))) return;
+      if (!(await g.ask('useOncePerBattle', u.owner, { unit: u, ability: a.name, text: 'Una vez por batalla: disparar shieldbreaker round (+1 a herir y toda herida exitosa es Critical Wound con el exitus rifle hasta fin de fase)' }, () => false))) return; extUse(g, u, 'sb');
       const eff = { ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to wound', n: 1, wname: 'exitus rifle' }, { k: 'atk.crit', what: 'wound', n: -1, cond: { wName: 'exitus rifle' } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn, phase: g.phase, round: g.round }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff);
       await g.notify(`${a.name}: shieldbreaker round: +1 a herir y toda herida exitosa es Critical Wound hasta el final de la fase.`, u.owner); }); return true; }
   if (/^each time an attack made with this model['’]s quake cannon destroys an enemy model that has the deadly demise ability, that model['’]?s deadly demise ability inflicts mortal wounds on a d6 roll of 3\+ instead of on a 6\.?/i.test(tn)) { u.flags.ddQuake = true; return true; }   // Armour Obliteration (phase_misc.js ddThr)

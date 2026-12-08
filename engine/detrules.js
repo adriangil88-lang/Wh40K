@@ -1476,6 +1476,8 @@ COMBINE[norm('Veterans of the Fang')] = ({ covers: /^when a friendly \[?grey hun
     game.on('declareFormations', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'GREY HUNTERS') && U.alive(x).length >= 2 && !x.embarkedIn)) {
         const yes = await g.ask('useUnitAbility', p, { ability: 'Old Greymanes: dividir en dos unidades', unit: u }, () => false); if (!yes) continue;
         const nu = g.splitUnit(u); nu.flags.shootAfterAction = true; await g.notify(`Old Greymanes: ${u.name} se divide en dos unidades (${U.alive(u).length} y ${U.alive(nu).length} modelos).`, p); } }); } });
+COMBINE[norm('Veiled Blade Elimination Force')] = ({ covers: /^extremis sanction|^\[?officio assassinorum\]? units from your army can use the overkill|^when mustering your army, each \[?officio assassinorum\]? unit|^if this causes your army to exceed the points limit/i,
+  install(game, p) { (game.extremis ||= {})[p] = true; } });
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;

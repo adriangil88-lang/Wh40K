@@ -1369,3 +1369,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote JO — Veterans of the Fang
 - Veterans of the Fang (Old Greymanes): GREY HUNTERS con `flags.shootAfterAction` (la acción no impide disparar); en declareFormations popup por unidad para dividirla en dos (`splitUnit`, mitades lo más iguales posible).
 - Pendiente: Veiled Blade (Extremis: coste en puntos y usos dobles), Traitoris Lance (bloqueado); ardides «entrenched».
+
+## Lote JP — Veiled Blade Elimination Force
+- Extremis Sanction: Overkill, Soulless Horror y Shieldbreaker pasan a 2 usos por batalla (nunca 2 en la misma ronda) con `game.extremis[p]` (helpers extOk/extUse en unitabil). NO implementado: coste en puntos extra al mustear ni la regla de exceso de límite.
+- Detachments con pending: solo Traitoris Lance (bloqueado: falta Harbingers of Dread). Siguiente: ardides «entrenched» y contraste de Updates por pack.
