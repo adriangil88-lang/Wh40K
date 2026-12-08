@@ -1486,3 +1486,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 ## Lote KP
 - Black Crusade (Veterans of the Long War): automática. Elegibilidad para disparar tras Advance/Fall Back y DEVASTATING WOUNDS en bolt pistol/boltgun/combi-bolter con el límite de 6 heridas por turno y unidad (nuevo op `atk.devCap`; el contador `_devCapN` en attack.js; superado el límite, la herida crítica se resuelve como normal).
 - Hungry For Combat (restringir objetivos de melee), Feeding Frenzy y Glut Of Souls: pendientes.
+
+## Lote KQ
+- Hungry For Combat (Houndpack Lance): automática (apply específico en strat_catalog.js). Se elige el enemigo (popup si hay varios), todas las unidades WAR DOG enganchadas con él quedan limitadas a atacarle en esa fase (`flags.onlyEnemy`, aplicado en phase_fight.js al calcular enemigos enganchados) y obtienen Crítico con 5+.
+- Feeding Frenzy (Desperate Escape forzado a la unidad enemiga) y Glut Of Souls (curación tras los ataques): pendientes.

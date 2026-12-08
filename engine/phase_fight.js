@@ -181,6 +181,7 @@ P.fight = async function (u, p, opts = {}) {
     { const tn = engagedEnemies.filter(e => e.flags && e.flags.taunt);                       // efecto: debe elegir a la unidad provocadora / solo si no hay otros objetivos elegibles
       const must = tn.filter(e => e.flags.taunt.mode === 'must'); if (must.length) engagedEnemies.splice(0, engagedEnemies.length, ...must);
       for (const e of tn.filter(e => e.flags.taunt.mode === 'unlessKw')) if (engagedEnemies.some(o => o !== e && U.unitKeywords(o).has(e.flags.taunt.kw))) engagedEnemies.splice(engagedEnemies.indexOf(e), 1); }
+    { const oe = u.flags.onlyEnemy; if (oe && oe.key === this.round + ':' + this.turn + ':' + this.phase && engagedEnemies.includes(oe.unit)) engagedEnemies.splice(0, engagedEnemies.length, oe.unit); }   // Hungry For Combat
     if (!engagedEnemies.length && u.flags.fightReach) { const ue = this.engagedWith(u); engagedEnemies.push(...this.enemies(p).filter(e => ue.includes(e) && U.alive(e).some(o => G.within(s.model, o, u.flags.fightReach, 5)))); }   // Bloodthirsty Horde / Deranged Ferocity
     if (!engagedEnemies.length) continue;
     const A0 = typeof s.weapon.A === 'number' ? s.weapon.A : null;

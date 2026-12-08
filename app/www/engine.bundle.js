@@ -51541,6 +51541,10 @@ Change first paragraph to:
             if (must.length) engagedEnemies.splice(0, engagedEnemies.length, ...must);
             for (const e of tn.filter((e2) => e2.flags.taunt.mode === "unlessKw")) if (engagedEnemies.some((o) => o !== e && U.unitKeywords(o).has(e.flags.taunt.kw))) engagedEnemies.splice(engagedEnemies.indexOf(e), 1);
           }
+          {
+            const oe = u.flags.onlyEnemy;
+            if (oe && oe.key === this.round + ":" + this.turn + ":" + this.phase && engagedEnemies.includes(oe.unit)) engagedEnemies.splice(0, engagedEnemies.length, oe.unit);
+          }
           if (!engagedEnemies.length && u.flags.fightReach) {
             const ue = this.engagedWith(u);
             engagedEnemies.push(...this.enemies(p).filter((e) => ue.includes(e) && U.alive(e).some((o) => G.within(s.model, o, u.flags.fightReach, 5))));
@@ -55891,6 +55895,22 @@ Change first paragraph to:
             });
           },
           async apply(game, player, target, ctx) {
+            if (this.name === "Hungry For Combat") {
+              const foes = game.engagedWith(target).filter((e) => U.alive(e).length);
+              if (!foes.length) return false;
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Hungry For Combat: enemigo al que se limitan los WAR DOG", optional: false }, () => foes[0]);
+              const dogs = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && U.unitKeywords(u).has("WAR DOG") && game.engagedWith(u).includes(foe));
+              for (const u of dogs) {
+                (u.flags ||= {}).onlyEnemy = { unit: foe, key: game.round + ":" + game.turn + ":" + game.phase };
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.crit", what: "hit", n: 5 }], duration: "phase", undo: [() => {
+                  if (u.flags.onlyEnemy) delete u.flags.onlyEnemy;
+                }] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+              await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Cr\xEDticos con 5+ hasta el final de la fase.`, player);
+              return true;
+            }
             const ALT = ALTS[this.name];
             if (ALT) {
               const ent = !!(game.isEntrenched && target && game.isEntrenched(target));
