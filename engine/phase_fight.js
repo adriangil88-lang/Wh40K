@@ -33,7 +33,8 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (this.actOfFaith) { const ch = await this.actOfFaith('charge', p, { rolls: roll, unit: u }); if (ch) roll = ch; }   // Acts of Faith: sustituye un dado
   // Efectos que permiten repetir la tirada de carga (sin coste): una tirada nunca se repite más de una vez
   let freeRR = false;
-  if (u.flags.rrCharge || (this.rrChargeFns || []).some(f => f(u)) || (u.flags.rrAgile && u.flags.agilePhase === this.turn + ':' + this.phase)) { const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; freeRR = true; await this.notify(`${u.name} repite la tirada de carga: ${roll.join('+')}.`, p); } }
+  let tfOn = false; if (u.flags.tfOffer) { delete u.flags.tfOffer; tfOn = await this.ask('useUnitAbility', p, { unit: u, ability: 'Tireless Fervour', text: `${u.name}: al declarar la carga puedes usar esta parte: repetir la tirada de carga, pero deberá terminar la carga enganchada con una unidad enemiga enganchada con una unidad CHARACTER amiga.` }, () => false); }   // Tireless Fervour
+  if (u.flags.rrCharge || tfOn || (this.rrChargeFns || []).some(f => f(u)) || (u.flags.rrAgile && u.flags.agilePhase === this.turn + ':' + this.phase)) { const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; freeRR = true; await this.notify(`${u.name} repite la tirada de carga: ${roll.join('+')}.`, p); } }
   // Command Re-roll: la tirada de carga se repite entera
   const want = !freeRR && await this.ask('commandRerollCharge', p, { unit: u, rolls: roll }, () => false);
   if (want) { const def = this.stratagems.find(s => s.name === 'COMMAND RE-ROLL'); const strat = require('./strat'); if (def && this.players[p].cp >= def.cp && strat.canTarget(this, p, u, def.name)) { await strat.use(this, p, def, u, null, {}); roll = [this.dice.d6(), this.dice.d6()]; } }
@@ -51,6 +52,8 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
+  if (!rerolled && targets.some(t => t.flags && t.flags.chargeRR && t.flags.chargeRR.owner === p && t.flags.chargeRR.turn === this.turn && U.unitKeywords(u).has(t.flags.chargeRR.kw))) {   // Suppress And Overwhelm
+    const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; max = calcMax(roll); rerolled = true; await this.notify(`${u.name} repite la tirada de carga (Suppress And Overwhelm): ${roll.join('+')} = ${max}".`, p); } }
   // Divine Imperative (GSC Final Day, texto oficial): «each time your unit declares a charge, if that enemy unit is one of the targets of that charge, add 1 to Charge rolls made for your unit and you can re-roll the Charge roll». Primero se tira y se eligen objetivos (orden del motor); si la unidad elegida es objetivo, +1 y repetición opcional (una tirada no se repite más de una vez).
   { const di = u.flags.divImp; if (di && di.tag === this.turn + ':' + this.phase && targets.includes(di.enemy)) {
       u.flags.chargeMod = (u.flags.chargeMod || 0) + 1; max = calcMax(roll); await this.notify(`Divine Imperative: ${di.enemy.name} es objetivo de la carga: +1 a la tirada de carga (${max}").`, p);
@@ -76,6 +79,7 @@ P.resolveCharge = async function (u, p, o = {}) {
     after: () => {
       const eng = U.enemiesEngagedWith(u, all);
       if (u.flags.chargeMustClosest && targets.length) { const cl = targets.slice().sort((x, y) => this.unitDist(u, x) - this.unitDist(u, y))[0]; if (!eng.includes(cl)) return 'La unidad debe terminar la carga enganchada con el objetivo de carga más cercano'; }   // Bloody Fury
+      if (tfOn && !eng.some(e => this.engagedWith(e).some(f2 => f2 !== u && f2.owner === p && U.unitHas(f2, 'CHARACTER')))) return 'Tireless Fervour: debe terminar la carga enganchada con una unidad enemiga enganchada con una unidad CHARACTER amiga';
       if (!targets.every(t => eng.includes(t))) return 'La unidad debe quedar enganchada con todos los objetivos de carga';
       if (eng.some(e => !targets.includes(e))) return 'La unidad no puede quedar enganchada con unidades que no son objetivo de carga';
       if (u.flags.chargeEngageOne && !u.flags.chargeEngageOne.some(e => eng.includes(e))) return 'Debe terminar la carga enganchada con una de las unidades enemigas indicadas';

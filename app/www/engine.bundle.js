@@ -267474,6 +267474,29 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^when a \[?killer\]? model in your unit is \[?destroyed\]?, if your unit has not been \[?selected to fight\]? this phase, roll one d6: on a 1, that enemy unit suffers 1 \[?mortal wounds?\]?\.?\s*on a 2\+, do not remove that model from the battlefield\.?$/i, () => [{ k: "unit.lingerKiller" }]);
+      add(/^when your unit has \[?fought\]?, or at the end of the phase \(whichever comes first\), that model is removed from the battlefield\.?$/i, () => []);
+      add(/^in addition, it does not need to end that move closer to the closest enemy model, provided it ends it as close as possible to the closest enemy unit\.?$/i, () => [{ k: "unit.looseCloser", moves: ["pilein", "consolidate"], strict: true }]);
+      add(/^until the start of your next \[?command phase\]?, increase the range of your unit['’]s catalyst ability by 3["”]\.?$/i, () => [{ k: "state", name: 'Catalyst +3"', dur: "nextCommand", ops: [{ k: "unit.flag", flag: "catalystPlus", val: 3 }] }]);
+      add(/^if that character model is an? \[?abominant\]? or \[?patriarch\]?, that enemy unit suffers 2d3 \[?mortal wounds?\]? instead\.?$/i, () => [{ k: "rollTable.up", kws: ["ABOMINANT", "PATRIARCH"], dice: "2D3" }]);
+      add(/^until the end of the battle, each time a friendly \[?acolyte hybrids\]?, \[?hybrid metamorphs\]? or \[?neophyte hybrids\]? model makes an attack that targets that enemy unit, re-roll a \[?hit roll\]? of 1\.?$/i, () => [{ k: "sel.aura", kw: "GENESTEALER CULTS", range: null, ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att) => !!att && ["ACOLYTE HYBRIDS", "HYBRID METAMORPHS", "NEOPHYTE HYBRIDS"].some((k) => U.unitKeywords(att).has(k)) } }] }]);
+      add(/^if the \[?destroyed\]? model was a \[?magus\]?, \[?primus\]? or \[?acolyte iconward\]?, you can re-roll the \[?hit roll\]? instead\.?$/i, () => [{ k: "sel.auraStrong", kws: ["MAGUS", "PRIMUS", "ACOLYTE ICONWARD"] }]);
+      add(/^until the end of the turn, that enemy unit cannot be targeted with the \[?fire overwatch\]? stratagem and each time a \[?genestealer cults\]? unit from your army selects that enemy unit as a target of a \[?charge\]?, you can re-roll the \[?charge roll\]?\.?$/i, () => [{ k: "sel.suppress" }]);
+      add(/^select one enemy unit within \[?engagement range\]? of one or more \[?genestealer cults\]? units from your army\.?$/i, () => [{ k: "al.select" }]);
+      add(/^until the end of the phase, your unit can \[?make ranged attacks\]? that target that enemy unit\.?$/i, () => [{ k: "al.engTarget" }]);
+      add(/^if it does, after it has resolved those attacks, roll one d6 for each of those \[?genestealer cults\]? units: on a 5\+, the unit being rolled for suffers d3\+1 \[?mortal wounds?\]?\.?$/i, () => [{ k: "al.after" }]);
+      add(/^until the end of the phase, each time an enemy unit within 9["”] of your unit is selected to shoot, it must take a \[?leadership test\]?, subtracting 1 from the result\.?$/i, () => [{ k: "bh.start" }]);
+      add(/^if that test is failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, subtract 1 from the \[?hit roll\]?\.?$/i, () => []);
+      add(/^your unit can make a move of up to d6["”]?,? but .*closest enemy unit.*engagement range\]? of that enemy unit\.?$/i, () => [{ k: "move", type: "surge", dist: "D6" }]);
+      add(/^select one enemy unit that is \[?visible\]? to both of those selected units and within range of at least one ranged weapon from each of those units\.?$/i, () => [{ k: "duo.select", mode: "vis", other: "AM_GSC" }]);
+      add(/^until the end of the phase, models in those units can only make attacks that target that enemy unit \(and only if it is an eligible target\)\.?$/i, () => [{ k: "duo.lock" }]);
+      add(/^when doing so, each time such a model makes an attack, re-roll a \[?wound roll\]? of 1\.?$/i, () => [{ k: "duo.mod", ops: [{ k: "atk.rr", scope: "all", what: "wound", v: 1, onlySel: true }] }]);
+      add(/^select one enemy unit \(if this stratagem is used in the fight phase, that enemy unit must be within \[?engagement range\]? of both of your units\)\.?$/i, () => [{ k: "duo.select", mode: "trap", other: "GSC" }]);
+      add(/^until the end of the phase, each time a model in either of your units makes an attack, it can only target that enemy unit \(and only if it is an eligible target for that attack\), and when resolving that attack, add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "duo.lock" }, { k: "duo.mod", ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, onlySel: true }] }]);
+      add(/^if your unit made an? \[?advance\]? ?\/ ?\[?fall-back move\]? this turn, that advance ?\/ ?fall-back move does not prevent your unit from being \[?eligible to declare a charge\]?\.?$/i, () => [{ k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }]);
+      add(/^when your unit \[?declares a charge\]?, you can use this part of this stratagem\.?$/i, () => [{ k: "unit.flag", flag: "tfOffer", val: true }]);
+      add(/^if you do:?\s*your unit can re-roll \[?charge rolls?\]?\.?$/i, () => []);
+      add(/^your unit must end that \[?charge move\]? \[?engaged\]? with an enemy unit engaged with a friendly \[?character\]? unit\.?$/i, () => []);
       add(/^when doing so, your unit must end that move as close as possible to the closest objective marker\.?$/i, () => [{ k: "move.toObjective" }]);
       add(/^each time you use this stratagem, you can spend any number of yp\.?$/i, () => [{ k: "res.spend", name: "YP", n: 999, upTo: true }]);
       add(/^once you have done so, if you have 6 or fewer yp, until the start of your next turn, units from your army have \[?hostile acquisition\]? instead\.?$/i, () => [{ k: "votann.hostile", max: 6 }]);
@@ -269698,6 +269721,12 @@ ${rows.join("\n")}`, player);
           return null;
         };
       }
+      function strongV(eff) {
+        const st = eff.ops.find((o) => o.k === "sel.auraStrong");
+        const m = eff.ctx && eff.ctx.model;
+        if (!st || !m) return false;
+        return st.kws.some((k) => (m.keywords || []).includes(k) || U.unitKeywords(m.unit || {}).has(k));
+      }
       async function applyAsync(game, eff) {
         const u = eff.target, p = eff.player;
         if (!u) return;
@@ -269888,7 +269917,7 @@ ${rows.join("\n")}`, player);
             const src = u;
             const within = (x) => op.range == null || U.alive(src).length && (x === src || game.unitDist(src, x) <= op.range + (game.auraBonus ? game.auraBonus(src) : 0) + 1e-9);
             for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has(op.kw))) {
-              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map((o2) => ({ ...o2, onlySel: true, cond: { ...o2.cond || {}, fn: (g2, att) => within(att) } })), duration: eff.duration || "phase", selected: sel, undo: [] };
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map((o2) => ({ ...o2, ...strongV(eff) ? { v: "all" } : {}, onlySel: true, cond: { ...o2.cond || {}, fn: (g2, att, ...r2) => within(att) && (!o2.cond || !o2.cond.fn || o2.cond.fn(g2, att, ...r2)) } })), duration: eff.duration || "phase", selected: sel, undo: [] };
               (game.activeEffects ||= []).push(ef);
               applyOps(game, ef);
             }
@@ -270090,6 +270119,152 @@ ${rows.join("\n")}`, player);
             const q = eff.pal, at = eff.ctx && eff.ctx.attacker;
             if (!q || !at || !U.alive(at).length) continue;
             await runShootNow(game, { unit: q, player: p, onlyTarget: at, name: eff.stratagem });
+            continue;
+          }
+          if (op.k === "unit.lingerKiller") {
+            u.flags.lingerOnDeath = 2;
+            u.flags.lingerBonus = null;
+            u.flags.lingerMW = true;
+            u.flags.lingerModelFn = (m) => (m.keywords || []).includes("KILLER") || U.unitKeywords(m.unit || u).has("KILLER");
+            eff.undo.push(() => {
+              u.flags.lingerOnDeath = void 0;
+              u.flags.lingerMW = false;
+              u.flags.lingerModelFn = null;
+            });
+            continue;
+          }
+          if (op.k === "sel.suppress") {
+            if (!sel) continue;
+            const old = sel.flags.noOverwatchTurn;
+            sel.flags.noOverwatchTurn = game.turn;
+            sel.flags.chargeRR = { owner: p, turn: game.turn, kw: "GENESTEALER CULTS" };
+            eff.undo.push(() => {
+              sel.flags.noOverwatchTurn = old;
+              delete sel.flags.chargeRR;
+            });
+            await game.notify(`${eff.stratagem}: ${sel.name} no puede ser objetivo de Fire Overwatch y las cargas GENESTEALER CULTS contra ella pueden repetir la tirada de carga este turno.`, p);
+            continue;
+          }
+          if (op.k === "sel.auraStrong") continue;
+          if (op.k === "al.select") {
+            const gsc = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("GENESTEALER CULTS"));
+            const foes = game.enemies(p).filter((e) => e.location === "battlefield" && U.alive(e).length && gsc.some((g2) => game.engagedWith(g2).includes(e)));
+            eff.alEnemy = null;
+            if (!foes.length) {
+              await game.notify(`${eff.stratagem}: no hay unidades enemigas en Engagement Range de unidades GENESTEALER CULTS.`, p);
+              continue;
+            }
+            const c = foes.length > 1 ? await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]) : foes[0];
+            eff.alEnemy = foes.includes(c) ? c : foes[0];
+            continue;
+          }
+          if (op.k === "al.engTarget") {
+            const e = eff.alEnemy;
+            if (!e) continue;
+            u.flags.engTarget = e;
+            u.flags.alAfter = { enemy: e, shot: false, ef: eff.stratagem };
+            if (!game._alHook) {
+              game._alHook = true;
+              game.on("attacksResolved", async (g, su, tgt) => {
+                if (su.flags.alAfter && tgt === su.flags.alAfter.enemy) su.flags.alAfter.shot = true;
+              });
+              game.on("unitAttacksDone", async (g, su) => {
+                const a = su.flags.alAfter;
+                if (!a) return;
+                delete su.flags.alAfter;
+                delete su.flags.engTarget;
+                if (!a.shot) return;
+                const gsc = g.units.filter((x) => x.owner === su.owner && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("GENESTEALER CULTS") && g.engagedWith(x).includes(a.enemy));
+                for (const x of gsc) {
+                  const r = g.dice.d6();
+                  await g.notify(`${a.ef}: ${x.name} tira ${r}${r >= 5 ? " \u2192 sufre D3+1 heridas mortales" : " \u2192 sin efecto"}.`, su.owner);
+                  if (r >= 5) {
+                    const n = g.dice.expr("D3") + 1;
+                    await require_attack().mortalWoundsA(g.ctx(), x, n, false);
+                    await g.flushDestroyed();
+                  }
+                }
+              });
+            }
+            await game.notify(`${eff.stratagem}: ${u.name} puede disparar a ${e.name} aunque est\xE9 enganchada.`, p);
+            continue;
+          }
+          if (op.k === "al.after") continue;
+          if (op.k === "bh.start") {
+            eff.bhOn = true;
+            eff.undo.push(() => {
+              eff.bhOn = false;
+            });
+            if (!game._bhHook) {
+              game._bhHook = true;
+              game.on("unitSelectedToShoot", async (g, su) => {
+                for (const e2 of (g.activeEffects || []).filter((x) => x.bhOn && x.target && U.alive(x.target).length && su.owner !== x.player)) {
+                  if (g.unitDist(su, e2.target) > 9 + 1e-9) continue;
+                  const roll = g.dice.twoD6() - 1;
+                  const lds = U.alive(su).map((m) => m.prof.Ld).filter((v) => v != null);
+                  const ok = lds.some((l) => roll >= l);
+                  await g.notify(`${e2.stratagem}: ${su.name} hace un test de Liderazgo con \u22121: ${roll} \u2192 ${ok ? "superado" : "fallado; \u22121 a impactar contra " + e2.target.name}.`, su.owner);
+                  if (!ok) {
+                    const ch = { target: su, player: e2.player, turn: g.turn, round: g.round, phase: g.phase, stratagem: e2.stratagem + " (\u22121 a impactar)", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1, onlyVsSrc: true }], vs: e2.target, duration: "phase", undo: [], text: "\u22121 a impactar" };
+                    (g.activeEffects ||= []).push(ch);
+                    applyOps(g, ch);
+                  }
+                }
+              });
+            }
+            await game.notify(`${eff.stratagem}: las unidades enemigas a \u22649" de ${u.name} que sean elegidas para disparar har\xE1n un test de Liderazgo con \u22121.`, p);
+            continue;
+          }
+          if (op.k === "duo.select") {
+            eff.duo = null;
+            const need = op.other === "AM_GSC" ? U.unitKeywords(u).has("ASTRA MILITARUM") ? "GENESTEALER CULTS" : "ASTRA MILITARUM" : "GENESTEALER CULTS";
+            const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has(need) && !game.tf(x).shot && !game.tf(x).fought);
+            if (!pool.length) {
+              await game.notify(`${eff.stratagem}: no hay una segunda unidad ${need} elegible.`, p);
+              continue;
+            }
+            const c = await game.ask("selectFriendlyUnit", p, { units: pool, reason: eff.stratagem + " (" + need + ")" }, () => pool[0]);
+            const other = pool.includes(c) ? c : pool[0];
+            const canShoot = (x, e) => U.alive(x).some((m) => (m.weapons || []).some((w) => w.range !== "Melee" && !game.targetError(x, m, w, e, { kind: "shoot" })));
+            const foes = game.enemies(p).filter((e) => e.location === "battlefield" && U.alive(e).length && (op.mode === "vis" ? canShoot(u, e) && canShoot(other, e) : game.phase === "fight" ? game.engagedWith(u).includes(e) && game.engagedWith(other).includes(e) : true));
+            if (!foes.length) {
+              await game.notify(`${eff.stratagem}: no hay ninguna unidad enemiga v\xE1lida.`, p);
+              continue;
+            }
+            const c2 = await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]);
+            const en = foes.includes(c2) ? c2 : foes[0];
+            eff.duo = { units: [u, other], enemy: en };
+            sel = en;
+            eff.selected = en;
+            continue;
+          }
+          if (op.k === "duo.lock") {
+            const d = eff.duo;
+            if (!d) continue;
+            for (const x of d.units) {
+              if (game.phase === "fight") {
+                x.flags.fightOnly = d.enemy;
+                eff.undo.push(() => {
+                  delete x.flags.fightOnly;
+                });
+              } else {
+                x.flags.shootOnly = d.enemy;
+                eff.undo.push(() => {
+                  delete x.flags.shootOnly;
+                });
+              }
+            }
+            await game.notify(`${eff.stratagem}: ${d.units.map((x) => x.name).join(" y ")} solo pueden atacar a ${d.enemy.name} hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "duo.mod") {
+            const d = eff.duo;
+            if (!d) continue;
+            for (const x of d.units) {
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map((o2) => ({ ...o2 })), duration: eff.duration || "phase", selected: d.enemy, undo: [] };
+              (game.activeEffects ||= []).push(ef);
+              applyOps(game, ef);
+            }
             continue;
           }
           if (op.k === "opb.extra") {
@@ -271363,11 +271538,14 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "rollTable") {
-            const tgt = sel || eff.ctx && eff.ctx.mover;
+            const tgt = sel || eff.ctx && (eff.ctx.mover || (eff.ctx.attacker && eff.ctx.attacker.owner !== p ? eff.ctx.attacker : null));
             if (tgt && U.alive(tgt).length) {
               const r = game.dice.d6();
               const row = op.rows.find((x) => r >= x.lo && r <= x.hi);
-              const n = row ? game.dice.expr(row.dice) : 0;
+              const up = eff.ops.find((o2) => o2.k === "rollTable.up");
+              const mm = eff.ctx && eff.ctx.model;
+              const dice = row && up && mm && up.kws.some((k) => (mm.keywords || []).includes(k) || U.unitKeywords(mm.unit || {}).has(k)) ? up.dice : row && row.dice;
+              const n = row ? game.dice.expr(dice) : 0;
               await game.notify(`${u.name}: tirada ${r} \u2192 ${n} heridas mortales a ${tgt.name}.`, p);
               if (n) {
                 await require_attack().mortalWoundsA(game.ctx(), tgt, n, eff.ops.some((o2) => o2.k === "psyMW"));
@@ -294967,7 +295145,7 @@ Change first paragraph to:
       } };
       RULES[norm("Final Day")] = { install(game, p) {
         game.on("startOfBattle", async (g) => {
-          for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("GENESTEALER CULTS"))) mkEff(g, p, "Catalyst", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, a, m, t) => !!t && gg.units.some((c) => c.owner === p && c.location === "battlefield" && U.alive(c).length && U.unitKeywords(c).has("TYRANIDS") && gg.unitDist(t, c) <= 6 + 1e-9) } }], "battle");
+          for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("GENESTEALER CULTS"))) mkEff(g, p, "Catalyst", u, [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, a, m, t) => !!t && gg.units.some((c) => c.owner === p && c.location === "battlefield" && U.alive(c).length && U.unitKeywords(c).has("TYRANIDS") && gg.unitDist(t, c) <= 6 + (c.flags && c.flags.catalystPlus || 0) + 1e-9) } }], "battle");
         });
       } };
       var isHarl = (u) => U.unitKeywords(u).has("HARLEQUINS") || /^(TROUPE( MASTER)?|DEATH JESTER|SHADOWSEER|SOLITAIRE|STARWEAVER|SKYWEAVERS|VOIDWEAVER|VOIDWEAVERS|CEGORACH)$/.test(String(u.name).toUpperCase());
@@ -299924,7 +300102,7 @@ Change first paragraph to:
         }
         if (game.players[player].cp < c) {
           if (c > cost(game, def, player, choice) && game.players[player].cp >= cost(game, def, player, choice)) {
-            game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, allowRepeat: false });
+            game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: false });
             await game.notify(`${def.name}: no hay PC suficientes tras el aumento de coste (${c}PC); no se gasta ning\xFAn PC y cuenta como usada esta fase.`, player);
           }
           return false;
@@ -299943,7 +300121,7 @@ Change first paragraph to:
             }
           }
         }
-        game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, allowRepeat: !!hi || !!co || !!choice._repeat });
+        game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: !!hi || !!co || !!choice._repeat });
         await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : "\u2014"}.`, player);
         if (typeof game.trigger === "function") await game.trigger("stratagemUsed", def, player, target, ctx);
         const res = await def.apply(game, player, target, ctx, choice);
@@ -299959,6 +300137,13 @@ Change first paragraph to:
           if (def.source === "catalog" && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some((x) => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;
           if (def.source === "catalog" && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
           if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
+          if (def.cooldownNextCmd) {
+            const last = game.stratUse.filter((s) => s.player === player && s.name === def.name).slice(-1)[0];
+            if (last) {
+              const t0 = +String(last.phaseKey).split(":")[0], nextOwn = last.active === player ? t0 + 2 : t0 + 1;
+              if (game.turn < nextOwn || game.turn === nextOwn && game.active === player && ["start", "command"].includes(game.phase)) continue;
+            }
+          }
           if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some((t) => !(game._stratTgt || /* @__PURE__ */ new Set()).has(def.name + ":" + player + ":" + t.id))) continue;
           if (def.notRound1 && game.round === 1) continue;
           if (def.minRound && game.round < def.minRound) continue;
@@ -301200,6 +301385,10 @@ Change first paragraph to:
         if (eng && !ownEng && this.fortEngaged(target)) return null;
         if (eng) {
           const blastOk = !!(u.flags.blastEngaged || u.flags.blastEngagedName && u.flags.blastEngagedName.test(String(w.name || ""))) && this.engagedWith(target).every((x) => x === u);
+          if (u.flags.engTarget === target && !isMelee(w)) {
+            if (hasAb(w, "BLAST") && !blastOk) return "BLAST no puede apuntar a una unidad enganchada";
+            return null;
+          }
           if (ownEng && ctxShoot.kind === "closequarters") {
             if (hasAb(w, "BLAST") && !blastOk) return "BLAST no puede apuntar a una unidad enganchada";
             return null;
@@ -301849,7 +302038,12 @@ Change first paragraph to:
           if (ch) roll = ch;
         }
         let freeRR = false;
-        if (u.flags.rrCharge || (this.rrChargeFns || []).some((f2) => f2(u)) || u.flags.rrAgile && u.flags.agilePhase === this.turn + ":" + this.phase) {
+        let tfOn = false;
+        if (u.flags.tfOffer) {
+          delete u.flags.tfOffer;
+          tfOn = await this.ask("useUnitAbility", p, { unit: u, ability: "Tireless Fervour", text: `${u.name}: al declarar la carga puedes usar esta parte: repetir la tirada de carga, pero deber\xE1 terminar la carga enganchada con una unidad enemiga enganchada con una unidad CHARACTER amiga.` }, () => false);
+        }
+        if (u.flags.rrCharge || tfOn || (this.rrChargeFns || []).some((f2) => f2(u)) || u.flags.rrAgile && u.flags.agilePhase === this.turn + ":" + this.phase) {
           const yes = await this.ask("rerollCharge", p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7);
           if (yes) {
             roll = [this.dice.d6(), this.dice.d6()];
@@ -301888,6 +302082,15 @@ Change first paragraph to:
         const ts = await this.ask("selectChargeTargets", p, { unit: u, options: poss, max }, () => [poss[0]]);
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
+        if (!rerolled && targets.some((t) => t.flags && t.flags.chargeRR && t.flags.chargeRR.owner === p && t.flags.chargeRR.turn === this.turn && U.unitKeywords(u).has(t.flags.chargeRR.kw))) {
+          const yes = await this.ask("rerollCharge", p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7);
+          if (yes) {
+            roll = [this.dice.d6(), this.dice.d6()];
+            max = calcMax(roll);
+            rerolled = true;
+            await this.notify(`${u.name} repite la tirada de carga (Suppress And Overwhelm): ${roll.join("+")} = ${max}".`, p);
+          }
+        }
         {
           const di = u.flags.divImp;
           if (di && di.tag === this.turn + ":" + this.phase && targets.includes(di.enemy)) {
@@ -301964,6 +302167,7 @@ Change first paragraph to:
               const cl = targets.slice().sort((x, y) => this.unitDist(u, x) - this.unitDist(u, y))[0];
               if (!eng.includes(cl)) return "La unidad debe terminar la carga enganchada con el objetivo de carga m\xE1s cercano";
             }
+            if (tfOn && !eng.some((e) => this.engagedWith(e).some((f2) => f2 !== u && f2.owner === p && U.unitHas(f2, "CHARACTER")))) return "Tireless Fervour: debe terminar la carga enganchada con una unidad enemiga enganchada con una unidad CHARACTER amiga";
             if (!targets.every((t) => eng.includes(t))) return "La unidad debe quedar enganchada con todos los objetivos de carga";
             if (eng.some((e) => !targets.includes(e))) return "La unidad no puede quedar enganchada con unidades que no son objetivo de carga";
             if (u.flags.chargeEngageOne && !u.flags.chargeEngageOne.some((e) => eng.includes(e))) return "Debe terminar la carga enganchada con una de las unidades enemigas indicadas";
@@ -302442,6 +302646,10 @@ Change first paragraph to:
               const lb = u.flags.lingerBonus;
               const r = raw + (lb && (u.flags.doctrines || []).includes(lb.doctrine) ? lb.n : 0) + (u.flags.lingerBonusFn ? u.flags.lingerBonusFn(m) : 0);
               await this.notify(`${u.name}: tirada ${raw}${r !== raw ? " (+" + (r - raw) + ")" : ""} (necesita ${lOn}+) para no retirar el modelo destruido.`, u.owner);
+              if (u.flags.lingerMW && raw === 1 && m.killedByAtk && m.killedByAtk.attackerUnit && U.alive(m.killedByAtk.attackerUnit).length) {
+                await this.notify(`${u.name}: sac\xF3 1 \u2192 ${m.killedByAtk.attackerUnit.name} sufre 1 herida mortal.`, u.owner);
+                await require_attack().mortalWoundsA(this.ctx(), m.killedByAtk.attackerUnit, 1, false);
+              }
               if (r >= lOn) {
                 m.lingering = true;
               }
@@ -302451,7 +302659,7 @@ Change first paragraph to:
               if (m.ddPre >= this.ddThr(m)) await this.offerStratagemWindow("transport.ddSix", u.owner, { unit: u, model: m, allowDead: true, active: this.active, ddSix: true });
             }
             if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
-            if (u && !m.silent) await this.offerStratagemWindow("model.destroyed", u.owner, { unit: u, model: m, allowDead: true, active: this.active, last: !U.alive(u).length && list.filter((x) => x.m.unit === u).slice(-1)[0].m === m });
+            if (u && !m.silent) await this.offerStratagemWindow("model.destroyed", u.owner, { unit: u, model: m, attacker: m.killedByAtk && m.killedByAtk.attackerUnit || null, allowDead: true, active: this.active, last: !U.alive(u).length && list.filter((x) => x.m.unit === u).slice(-1)[0].m === m });
             const dd = m.noDeadlyDemise ? void 0 : m.mods.deadlyDemise ?? m.deadlyDemise;
             if (m.mods.failSafe) {
               if (dd !== void 0 && dd !== null) {
@@ -306485,6 +306693,7 @@ Change first paragraph to:
         if (/shooting phase\]?, just after an? \[?[A-Z ]+\]? unit from your army has shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
         if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ["ability.usedOnce"];
         if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ["transport.ddSix"];
+        if (/just after an enemy unit destroys an? \[?genestealer cults character\]? model from your army/i.test(t)) return ["model.destroyed"];
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
         if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
         if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
@@ -306583,6 +306792,7 @@ Change first paragraph to:
           faction: c.faction,
           type: c.type,
           source: "catalog",
+          cooldownNextCmd: /until the end of your next \[?command phase\]?, you cannot use this stratagem again/i.test(c.restrictions || ""),
           oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ""),
           mutex: ((/a unit cannot be targeted by this stratagem and the ([a-z' ]+?) stratagem in the same phase/i.exec(String(c.effect || "") + " " + String(c.restrictions || "")) || [])[1] || "").toUpperCase() || null,
           oncePerTargetBattle: /cannot use this stratagem on the same .+? more than once per battle/i.test(c.restrictions || ""),
@@ -306606,6 +306816,26 @@ Change first paragraph to:
             if (String(this.name).toUpperCase() === "SUMMONED BY SLAUGHTER") {
               if (!ctx.last || !ctx.model) return [];
               return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("BLOODLETTERS"));
+            }
+            {
+              const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && ((m.keywords || []).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
+              if (NM === "SAINTLY PAROXYSM") {
+                if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || game.phase !== "fight" || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
+                return [ctx.unit];
+              }
+              if (NM === "VENGEANCE FOR THE MARTYR!") {
+                if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || !["shooting", "fight"].includes(game.phase) || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
+                return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).some((m) => m !== ctx.model && gscChar(m)));
+              }
+              if (NM === "SYMBIOTIC DESTRUCTION") {
+                const ok = (x) => !game.tf(x).shot && !game.tf(x).fought;
+                const am = pool.filter((x) => U.unitKeywords(x).has("ASTRA MILITARUM") && ok(x)), gs = pool.filter((x) => U.unitKeywords(x).has("GENESTEALER CULTS") && ok(x));
+                return am.length && gs.length ? am.concat(gs) : [];
+              }
+              if (NM === "COORDINATED TRAP") {
+                const g2 = pool.filter((x) => U.unitKeywords(x).has("GENESTEALER CULTS") && !game.tf(x).shot && !game.tf(x).fought);
+                return g2.length >= 2 ? g2 : [];
+              }
             }
             if (String(this.name).toUpperCase() === "SWARMING ASSAULT") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("MONSTER") && game.tf(u).ingressDone);
             if (String(this.name).toUpperCase() === "INVISIBLE HUNTER") return pool.filter((u) => (U.unitKeywords(u).has("VANGUARD INVADER") || U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("INFANTRY")) && game.enemies(player).every((e) => !U.alive(e).length || e.location !== "battlefield" || game.unitDist(u, e) > 3 + 1e-9));

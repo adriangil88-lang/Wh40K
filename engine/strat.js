@@ -72,11 +72,11 @@ async function use(game, player, def, target, ctx, choice = {}) {
   for (const st of game.stratTaxes || []) if (st.player === player && String(st.name).toLowerCase() === String(def.name).toLowerCase()) { c += st.n; await game.notify(`${st.src}: ${def.name} cuesta +${st.n}PC para J${player + 1}.`, player); }   // Counter-Tactics: coste de volver a usar esa estratagema
   for (const f of game.stratDiscountFns || []) { const n = await f(player, def, target); if (n) c = Math.max(0, c + n); }   // reducciones condicionales (p. ej. Master of the Pageant)
   if (game.players[player].cp < c) {                                                 // FAQ: tras un aumento de coste sin PC suficientes, no se gastan PC ni se resuelve, pero cuenta como usada esta fase
-    if (c > cost(game, def, player, choice) && game.players[player].cp >= cost(game, def, player, choice)) { game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ':' + game.phase, round: game.round, allowRepeat: false }); await game.notify(`${def.name}: no hay PC suficientes tras el aumento de coste (${c}PC); no se gasta ningún PC y cuenta como usada esta fase.`, player); }
+    if (c > cost(game, def, player, choice) && game.players[player].cp >= cost(game, def, player, choice)) { game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ':' + game.phase, round: game.round, active: game.active, allowRepeat: false }); await game.notify(`${def.name}: no hay PC suficientes tras el aumento de coste (${c}PC); no se gasta ningún PC y cuenta como usada esta fase.`, player); }
     return false; }
   game.players[player].cp -= c;                                                      // 15.01 paso 2
   { const tt = target && hasAbilRe(target, RE_TETHER); if (tt) { let r = game.dice.d6(); if (tt.text && RE_OFFB.test(tt.text) && game.units && game.unitDist && game.units.some(o => o !== target && o.owner === player && (o.keywords||[]).includes('OFFICER') && game.unitDist(o, target) <= 6)) r += 1; const thr = +((/on a ([35])\+/i.exec(tt.text || '') || [])[1] || 5); await game.notify(`${tt.name}: ${target.name} es objetivo de ${def.name}; tirada D6 = ${r} (${thr}+ gana 1PC).`, player); if (r >= thr) { game.players[player].cp += 1; await game.notify(`${tt.name}: J${player + 1} gana 1PC.`, player); } } }
-  game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ':' + game.phase, round: game.round, allowRepeat: !!hi || !!co || !!choice._repeat });
+  game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ':' + game.phase, round: game.round, active: game.active, allowRepeat: !!hi || !!co || !!choice._repeat });
   await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : '—'}.`, player);
   if (typeof game.trigger === 'function') await game.trigger('stratagemUsed', def, player, target, ctx);
   const res = await def.apply(game, player, target, ctx, choice);                      // paso 3
@@ -92,6 +92,7 @@ async function offerWindow(game, window, player, ctx) {
     if (def.source === 'catalog' && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some(x => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;   // estratagemas de destacamento: solo para quien lo usa
     if (def.source === 'catalog' && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
     if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
+    if (def.cooldownNextCmd) { const last = game.stratUse.filter(s => s.player === player && s.name === def.name).slice(-1)[0]; if (last) { const t0 = +String(last.phaseKey).split(':')[0], nextOwn = last.active === player ? t0 + 2 : t0 + 1; if (game.turn < nextOwn || (game.turn === nextOwn && game.active === player && ['start', 'command'].includes(game.phase))) continue; } }   // Psi Surge: «hasta el final de tu próxima fase de Mando no puedes volver a usarlo»
     if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some(t => !(game._stratTgt || new Set()).has(def.name + ':' + player + ':' + t.id))) continue;
     if (def.notRound1 && game.round === 1) continue;
     if (def.minRound && game.round < def.minRound) continue;
