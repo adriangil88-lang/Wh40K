@@ -1127,7 +1127,7 @@ ${rows.join("\n")}`, player);
               });
               if (!crosses) continue;
               const mtmT = unit.flags.mtm && (!unit.flags.mtm.types || unit.flags.mtm.types.includes(spec.moveType)) && (unit.flags.mtm.terrain === true || unit.flags.mtm.terrain && f.height <= unit.flags.mtm.terrain);
-              const ok = flying || spec.passTerrain || unit.flags.moveThrough || mtmT || (["normal", "advance", "fallback"].includes(spec.moveType) || spec.moveType === "charge" && m.mods.moveThroughAllC) && (m.mods.moveThroughAll || m.mods.moveThroughAllC || m.mods.moveOver4 && f.height <= 4) || keyIn(m, ["INFANTRY", "BEASTS", "SWARM", "MOBILE"]) || f.height <= 2 || (mv.vert || 0) > 0 || m.mods.superHeavy && f.height <= 4 || m.mods.superHeavy && m.mods.shTall && (tall = true);
+              const ok = flying || spec.passTerrain || unit.flags.moveThrough || mtmT || (["normal", "advance", "fallback"].includes(spec.moveType) || spec.moveType === "charge" && m.mods.moveThroughAllC) && (m.mods.moveThroughAll || m.mods.moveThroughAllC || m.mods.moveOver4 && f.height <= 4) || keyIn(m, ["INFANTRY", "BEASTS", "SWARM", "MOBILE"]) || f.height <= 2 || (mv.vert || 0) > 0 || m.mods.superHeavy && f.height <= 4 || m.mods.superHeavy && m.mods.shTall && (tall = true) || unit.flags.mtm && unit.flags.mtm.tallRisk && (!unit.flags.mtm.types || unit.flags.mtm.types.includes(spec.moveType)) && (tall = true);
               if (!ok) errs.push(`El modelo ${m.id} no puede atravesar terreno denso (altura ${f.height}")`);
             }
             p = q;
@@ -267464,7 +267464,7 @@ ${rows.join("\n")}`, player);
         if (/until the end of your opponent['’]s next turn/i.test(s)) return "endOppTurn";
         if (/until the start of your next (?:command phase|turn)/i.test(s)) return "nextCommand";
         if (/until the start of the next command phase/i.test(s)) return "nextAnyCommand";
-        if (/until the end of the turn|until the end of your next \[?fight phase/i.test(s)) return "turn";
+        if (/until the end of the turn|until the end of your next \[?fight phase|eligible to shoot and declare a charge this turn/i.test(s)) return "turn";
         if (/until the end of the phase/i.test(s)) return "phase";
         if (/until the attacking unit has finished making its attacks/i.test(s)) return "attacker";
         if (/until the unit has finished making its attacks|until that enemy unit has attacked/i.test(s)) return "attacker";
@@ -267474,6 +267474,31 @@ ${rows.join("\n")}`, player);
       var add = (re, f) => P.push([re, f]);
       var sc = (w) => /ranged/i.test(w) ? "ranged" : /melee/i.test(w) ? "melee" : "all";
       add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, "i"), (m) => [{ k: "atk.abil", scope: sc(m[1] || ""), abil: m[2].toUpperCase() }]);
+      add(/^when doing so: it can move within \[?engagement range\]? of enemy models, but cannot end that move within \[?engagement range\]? of them\.?$/i, () => []);
+      add(/^it can also move through sections of \[?terrain features\]? that are more than 4["”] in height, but if it does, after its unit has moved, roll one d6: on a 1, your unit is \[?battle-shocked\]?\.?$/i, () => [{ k: "unit.mtmTall" }]);
+      add(/^if your unit is within \[?synapse range\]? of your army and not within \[?engagement range\]? of any enemy units, instead of making that \[?consolidation move\]?, it can make a \[?normal move\]? of up to 6["”]\.?$/i, () => [{ k: "unit.flag", flag: "consolNormal6", val: true }]);
+      add(/^select one \[?hyper-adaptation\]?\.?$/i, () => [{ k: "ha.select" }]);
+      add(/^until the start of your next command phase, that hyper-adaptation is active for those selected units in addition to any other that may be active for your army\.?$/i, () => []);
+      add(/^you cannot select the same hyper-adaptation you selected at the start of the first \[?battle round\]?\.?$/i, () => []);
+      add(/^select one synaptic imperative, even if you have already selected that imperative this battle\.?$/i, () => [{ k: "imp.select" }]);
+      add(/^until the start of your next command phase, that synaptic imperative is active for your unit instead of any other synaptic imperative that is active for your army\.?$/i, () => [{ k: "imp.apply" }]);
+      add(/^that enemy unit must take a \[?battle-shock test\]? and, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, subtract 1 from the \[?hit roll\]?\.?$/i, () => [{ k: "sel.battleshock", mod: 0 }, { k: "state", onSel: true, name: "\u22121 a impactar contra la unidad objetivo", dur: "phase", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: -1, onlyVsSrc: true }] }]);
+      add(/^if that battle-shock test was failed, subtract 1 from the wound roll as well\.?$/i, () => [{ k: "state", onSel: true, gate: "bsFailed", name: "\u22121 a herir contra la unidad objetivo", dur: "phase", ops: [{ k: "atk.mod", scope: "all", stat: "to wound", n: -1, onlyVsSrc: true }] }]);
+      add(/^select one enemy unit that was selected as the target of one or more of your unit['’]s attacks\.?$/i, () => [{ k: "sel.own" }]);
+      add(/^if the battle-shock test was failed, add 1 to the wound roll as well\.?$/i, () => [{ k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: {}, onlySel: true, needBsFailed: true }]);
+      add(/^until the end of the phase, each time a friendly \[?tyranids\]? model makes an attack that targets that enemy unit, if the attacking model['’]s unit is within 6["”] of your \[?synapse\]? unit, re-roll a hit roll of 1 and re-roll a wound roll of 1\.?$/i, () => [{ k: "select", who: "enemy", vis: true, within: 24 }, { k: "sel.aura", kw: "TYRANIDS", range: 6, ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 }] }]);
+      add(/^until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within (\d+)["”] or, if your unit has the lone operative ability, if the attacking model is within (\d+)["”]\.?$/i, (m) => [{ k: "def.rangeLimit", dist: +m[1], loneDist: +m[2] }]);
+      add(/^your opponent can select new targets for the attacking unit['’]s attacks\.?$/i, () => []);
+      add(/^until the end of the phase, for the purposes of setting up those selected units on the battlefield, treat the current battle round number as being one higher than it actually is\.?$/i, () => [{ k: "unit.flag", flag: "roundPlus1", val: true }]);
+      add(/^remove the targeted units from the battlefield and place them into strategic reserves\.?$/i, () => [{ k: "reserves" }]);
+      add(/^the targeted units must be more than 3["”] away from all enemy units\.?$/i, () => [{ k: "note" }]);
+      add(/^until the end of the phase, friendly \[?tyranids\]? units within 6["”] of your unit can re-roll \[?charge rolls?\]?\.?$/i, () => [{ k: "aura.rrCharge", kw: "TYRANIDS", range: 6 }]);
+      add(/^until the end of the phase, your unit is treated as containing fewer than five models for the purpose of the \[?blast\]? ability\.?$/i, () => [{ k: "unit.flag", flag: "blastFewer", val: true }]);
+      add(/^if your unit is a \[?([A-Z ]+?)\]? unit, each time a model in that unit makes a melee attack, a successful unmodified \[?hit roll\]? of (\d)\+ scores a critical hit as well\.?$/i, (m) => [{ k: "atk.crit", scope: "melee", what: "hit", n: +m[2], cond: { selfKw: [m[1].trim().toUpperCase()] } }]);
+      add(/^when making that surge move, you can re-roll the d6 to determine how far your unit moves, and your unit can end that move as close as possible to the closest objective marker \(instead of as close as possible to the closest enemy unit\)\.?$/i, () => [{ k: "unit.flag", flag: "surgeObjective", val: true }, { k: "unit.flag", flag: "surgeRR", val: true }]);
+      add(/^all other rules for making surge moves still apply\.?$/i, () => []);
+      add(/^your unit is eligible to shoot and declare a charge this turn\.?$/i, () => [{ k: "unit.elig", do: "shoot and declare a charge", after: "fellback" }]);
+      add(/^until the end of the turn, while a friendly \[?tyranids\]? unit is within 9["”] of the selected unit, that unit is within synapse range of your army\.?$/i, () => [{ k: "synapse.channel", range: 9 }]);
       add(/^select one friendly \[?(world eaters|blood legions)\]? unit within 6["”] of your unit\.?$/i, (m) => [{ k: "pal.select", kw: m[1].toUpperCase(), within: 6 }]);
       add(/^until the end of the turn, melee weapons equipped by models in your \[?world eaters\]? unit have the \[?lance\]? ability\.?$/i, () => [{ k: "pal.apply", dur: "turn", ops: [{ k: "atk.abil", scope: "melee", abil: "LANCE" }] }]);
       add(/^if the daemonic rage ability is active for your army, then until the end of the phase those melee weapons also have the \[?twin-linked\]? ability\.?$/i, () => [{ k: "pal.apply", dur: "phase", needs: "Daemonic Rage", ops: [{ k: "atk.abil", scope: "melee", abil: "TWIN-LINKED" }] }]);
@@ -269149,6 +269174,14 @@ ${rows.join("\n")}`, player);
               u.flags.mtm = null;
             });
           }
+          if (op.k === "unit.mtmTall") {
+            if (u.flags.mtm) {
+              u.flags.mtm.tallRisk = true;
+              eff.undo.push(() => {
+                if (u.flags.mtm) u.flags.mtm.tallRisk = false;
+              });
+            }
+          }
           if (op.k === "unit.mtmDesp") {
             if (u.flags.mtm) u.flags.mtm.autoDesp = true;
           }
@@ -269282,6 +269315,8 @@ ${rows.join("\n")}`, player);
           if (op.excl && model && op.excl.includes(model)) continue;
           if (op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1])) continue;
           if (op.onlySel && !(op._eff && op._eff.selected === target)) continue;
+          if (op.onlyVsSrc && !(op._eff && op._eff.vs === target)) continue;
+          if (op.needBsFailed && !(op._eff && op._eff.bsFailed)) continue;
           if (op.selfKw && !(model && (model.keywords || []).includes(op.selfKw))) continue;
           if (op.wname && !(w && new RegExp(op.wname, "i").test(w.name || ""))) continue;
           if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
@@ -269747,6 +269782,82 @@ ${rows.join("\n")}`, player);
             }
             await game.khorne.gain(game.dice.expr("D3"), eff.stratagem);
             await game.khorne.spend();
+            continue;
+          }
+          if (op.k === "aura.rrCharge") {
+            const src = u;
+            const fn = (x) => !eff.ended && x.owner === p && U.alive(src).length && U.unitKeywords(x).has(op.kw) && (x === src || game.unitDist(src, x) <= op.range + (game.auraBonus ? game.auraBonus(src) : 0) + 1e-9);
+            (game.rrChargeFns ||= []).push(fn);
+            eff.undo.push(() => {
+              game.rrChargeFns = (game.rrChargeFns || []).filter((f) => f !== fn);
+            });
+            await game.notify(`${eff.stratagem}: las unidades ${op.kw} a ${op.range}" de ${u.name} pueden repetir tiradas de carga hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "synapse.channel") {
+            const src = u;
+            const fn = (x) => !eff.ended && x.owner === p && x.location === "battlefield" && U.alive(src).length && U.unitKeywords(x).has("TYRANIDS") && (x === src || game.unitDist(src, x) <= op.range + 1e-9);
+            (game.synapseExt ||= []).push(fn);
+            eff.undo.push(() => {
+              game.synapseExt = (game.synapseExt || []).filter((f) => f !== fn);
+            });
+            await game.notify(`${eff.stratagem}: mientras una unidad TYRANIDS amiga est\xE9 a ${op.range}" de ${u.name}, cuenta como dentro del Synapse Range de tu ej\xE9rcito hasta el final del turno.`, p);
+            continue;
+          }
+          if (op.k === "sel.own") {
+            const pool = (cx.enemyTargets || cx.targets || []).filter((x) => x.owner !== p && U.alive(x).length);
+            sel = null;
+            if (!pool.length) await game.notify(`${eff.stratagem}: no hay ninguna unidad enemiga elegida como objetivo.`, p);
+            else {
+              const c = pool.length > 1 ? await game.ask("selectEnemyUnit", p, { units: pool, reason: eff.stratagem }, () => pool[0]) : pool[0];
+              sel = pool.includes(c) ? c : pool[0];
+              eff.selected = sel;
+            }
+            continue;
+          }
+          if (op.k === "sel.aura") {
+            if (!sel) continue;
+            const src = u;
+            const within = (x) => U.alive(src).length && (x === src || game.unitDist(src, x) <= op.range + (game.auraBonus ? game.auraBonus(src) : 0) + 1e-9);
+            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has(op.kw))) {
+              const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map((o2) => ({ ...o2, onlySel: true, cond: { ...o2.cond || {}, fn: (g2, att) => within(att) } })), duration: eff.duration || "phase", selected: sel, undo: [] };
+              (game.activeEffects ||= []).push(ef);
+              applyOps(game, ef);
+            }
+            await game.notify(`${eff.stratagem}: contra ${sel.name}, las unidades ${op.kw} a ${op.range}" de ${u.name} repiten impactos y heridas de 1 hasta el final de la fase.`, p);
+            continue;
+          }
+          if (op.k === "ha.select") {
+            const H = game.hyperAdapt;
+            if (!H) {
+              await game.notify(`${eff.stratagem}: tu ej\xE9rcito no usa Hyper-adaptations.`, p);
+              continue;
+            }
+            if (!eff.haChoice) {
+              const opts = H.names.filter((n) => n !== H.first());
+              const c = await game.ask("chooseAbilityOption", p, { ability: eff.stratagem + ": Hyper-adaptation", options: opts }, () => opts[0]);
+              eff.haChoice = opts.includes(c) ? c : opts[0];
+            }
+            H.apply(u, eff.haChoice, "nextCommand");
+            await game.notify(`${eff.stratagem}: ${eff.haChoice} est\xE1 activa para ${u.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+            continue;
+          }
+          if (op.k === "imp.select") {
+            const I = game.synImp;
+            if (!I) {
+              await game.notify(`${eff.stratagem}: tu ej\xE9rcito no usa Synaptic Imperatives.`, p);
+              continue;
+            }
+            const c = await game.ask("chooseAbilityOption", p, { ability: eff.stratagem + ": Synaptic Imperative", options: I.names }, () => I.names[0]);
+            eff.impChoice = I.names.includes(c) ? c : I.names[0];
+            continue;
+          }
+          if (op.k === "imp.apply") {
+            const I = game.synImp;
+            if (I && eff.impChoice) {
+              I.override(u, eff.impChoice);
+              await game.notify(`${eff.stratagem}: ${eff.impChoice} est\xE1 activo para ${u.name} en lugar de cualquier otro Imperative, hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+            }
             continue;
           }
           if (op.k === "opb.extra") {
@@ -271380,7 +271491,7 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "state" && op.scannedBy) {
             for (const tg of game.units.filter((x) => x.owner !== p && x.location === "battlefield" && U.alive(x).length && x.flags && x.flags.auspexBy && x.flags.auspexBy.unit === u && x.flags.auspexBy.turn === game.turn && !(op.notKw && op.notKw.some((k) => U.unitKeywords(x).has(k))))) {
-              const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (" + op.name + ")", ops: op.ops.map((o) => ({ ...o })), duration: op.dur || "phase", undo: [], text: op.name };
+              const child = { vs: u, target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + " (" + op.name + ")", ops: op.ops.map((o) => ({ ...o })), duration: op.dur || "phase", undo: [], text: op.name };
               (game.activeEffects ||= []).push(child);
               applyOps(game, child);
               await game.notify(`${tg.name} est\xE1 ${op.name}.`, p);
@@ -294315,12 +294426,14 @@ Change first paragraph to:
       RULES[norm("Invasion Fleet")] = {
         install(game, p) {
           const HA = { "Swarming Instincts": { kw: ["INFANTRY", "SWARM"], abil: "SUSTAINED HITS 1" }, "Hyper-aggression": { kw: ["MONSTER", "VEHICLE"], abil: "LETHAL HITS" }, "Hive Predators": { kw: ["CHARACTER"], abil: "PRECISION ON CRITICAL HIT" } };
+          game.hyperAdapt = { names: Object.keys(HA), first: () => game.players[p].firstHA, apply: (u, name, dur) => mkEff(game, p, name, u, [{ k: "atk.abil", scope: "all", abil: HA[name].abil, cond: { kw: HA[name].kw } }], dur || "nextCommand") };
           game.on("startOfRound", async (g) => {
             if (g.round !== 1) return;
             const opts = Object.keys(HA);
             const c = await g.ask("chooseAbilityOption", p, { ability: "Hyper-adaptations", options: opts }, () => opts[0]);
             const ch = opts.includes(c) ? c : opts[0];
             const h = HA[ch];
+            game.players[p].firstHA = ch;
             await g.notify(`Hyper-adaptation activa hasta el final de la batalla: ${ch}.`, p);
             for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("TYRANIDS"))) mkEff(g, p, ch, u, [{ k: "atk.abil", scope: "all", abil: h.abil, cond: { kw: h.kw } }], "battle");
           });
@@ -294739,7 +294852,13 @@ Change first paragraph to:
           for (const u of us) {
             if (!U.alive(u).length || u.location !== "battlefield") continue;
             if (!await g.ask("useSurge", p, { unit: u }, () => true)) continue;
-            const d = g.dice.d6();
+            if (g.offerStratagemWindow) await g.offerStratagemWindow("surge.before", p, { unit: u, active: g.active });
+            let d = g.dice.d6();
+            if (u.flags.surgeRR && await g.ask("rerollSurge", p, { unit: u, value: d }, () => d < 4)) {
+              const d2 = g.dice.d6();
+              await g.notify(`${u.name}: repites la tirada de surge (${d} \u2192 ${d2}).`, p);
+              d = d2;
+            }
             await g.notify(`Insurmountable Odds: ${u.name} hace un movimiento de surge de hasta ${d}".`, p);
             await g.surgeMove(u, p, d);
           }
@@ -294879,19 +294998,35 @@ Change first paragraph to:
         install(game, p) {
           const T = { "Synaptic Augmentation": [{ k: "unit.inv", x: 5 }], "Surging Vitality": [{ k: "unit.flag", flag: "advRollBonus", val: 1 }, { k: "unit.chargeMod", n: 1 }], "Goaded to Slaughter": [{ k: "atk.mod", scope: "melee", stat: "to hit", n: 1 }] };
           const st = game.players[p].imperatives = { used: /* @__PURE__ */ new Set(), active: null, effs: /* @__PURE__ */ new Map() };
+          st.over = /* @__PURE__ */ new Map();
+          game.synImp = { names: Object.keys(T), override: (u, name) => {
+            st.over.set(u, name);
+            refresh();
+          } };
           const refresh = () => {
-            if (!st.active) return;
+            if (!st.active && !st.over.size) return;
             for (const u of game.units.filter((x) => x.owner === p && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS"))) {
               const inR = game.synapseRange ? !!game.synapseRange(u) : false;
               const cur = st.effs.get(u);
-              if (inR && !cur) st.effs.set(u, mkEff(game, p, st.active, u, T[st.active], "battle"));
-              else if (!inR && cur) {
+              const want = st.over.get(u) || st.active;
+              if (cur && (!inR || cur._imp !== want)) {
                 endEff(cur);
                 st.effs.delete(u);
+              }
+              if (inR && want && !st.effs.get(u)) {
+                const e = mkEff(game, p, want, u, T[want], "battle");
+                e._imp = want;
+                st.effs.set(u, e);
               }
             }
             game.activeEffects = (game.activeEffects || []).filter((e) => !e.ended);
           };
+          game.on("startOfCommand", async (g, who) => {
+            if (who === p && st.over.size) {
+              st.over.clear();
+              refresh();
+            }
+          });
           game.on("startOfRound", async (g) => {
             for (const e of st.effs.values()) endEff(e);
             st.effs.clear();
@@ -300285,7 +300420,14 @@ Change first paragraph to:
         spec.moveType = type;
         const done = ["normal", "advance", "fallback"].includes(type) ? await this.superHeavyPrep(u, p, spec) : null;
         const starts = new Map(U.alive(u).map((m) => [m, { x: m.x, y: m.y }]));
+        if (u.flags.mtm && u.flags.mtm.tallRisk) delete u.flags.shTallCrossed;
         const ok = await this._runMove(u, p, type, spec, extra);
+        if (ok && u.flags.mtm && u.flags.mtm.tallRisk && u.flags.shTallCrossed && ["normal", "advance", "fallback"].includes(type)) {
+          delete u.flags.shTallCrossed;
+          const r = this.dice.d6();
+          await this.notify(`${u.name}: ha atravesado terreno de m\xE1s de 4" de altura \u2192 D6 = ${r}${r === 1 ? ": queda en battle-shock" : ""}.`, p);
+          if (r === 1) u.battleShocked = true;
+        }
         try {
           const G2 = require_geom();
           const over = /* @__PURE__ */ new Set();
@@ -300792,18 +300934,48 @@ Change first paragraph to:
         u.flags.hitWeps = /* @__PURE__ */ new Map();
         u.flags.hitModelWeps = /* @__PURE__ */ new Map();
         u.flags.woundedUnits = /* @__PURE__ */ new Set();
-        const byTarget = /* @__PURE__ */ new Map();
-        for (const e of entries) for (const t of e.targets) {
-          if (!byTarget.has(t.unit)) byTarget.set(t.unit, []);
-          byTarget.get(t.unit).push({ ...e, tgt: t });
-        }
-        const targets = [...byTarget.keys()];
+        let byTarget = /* @__PURE__ */ new Map();
+        const fillBy = () => {
+          byTarget = /* @__PURE__ */ new Map();
+          for (const e of entries) for (const t of e.targets) {
+            if (!byTarget.has(t.unit)) byTarget.set(t.unit, []);
+            byTarget.get(t.unit).push({ ...e, tgt: t });
+          }
+        };
+        fillBy();
+        let targets = [...byTarget.keys()];
         const pending = new Set(targets);
         this.noteTargeted(u, targets);
         if (o && (o.kind === "fight" || ["normal", "assault", "closequarters"].includes(o.kind)) && (this.phase === "shooting" || this.phase === "fight")) {
           const win = (o.kind === "fight" ? "fight" : "shooting") + ".targetsSelected";
           for (const pl of new Set(targets.map((t) => t.owner))) await this.offerStratagemWindow(win, pl, { active: this.active, attacker: u, targets: targets.filter((t) => t.owner === pl) });
         }
+        if (o && ["normal", "assault", "closequarters"].includes(o.kind) && this.phase === "shooting" && !o.noRange && entries.some((e) => e.targets[0] && require_effects().effectsOn(this, e.targets[0].unit, "def.rangeLimit").length)) {
+          let changed = false;
+          for (const e of [...entries]) {
+            const t0 = e.targets[0] && e.targets[0].unit;
+            if (!t0 || !this.targetError(u, e.model, e.weapon, t0, { kind: o.kind })) continue;
+            const poss = this.enemies(p).filter((t2) => !this.targetError(u, e.model, e.weapon, t2, { kind: o.kind }));
+            if (!poss.length) {
+              entries.splice(entries.indexOf(e), 1);
+              changed = true;
+              await this.notify(`${u.name}: el objetivo de un ataque ya no es v\xE1lido y no hay otro; el ataque se pierde.`, p);
+              continue;
+            }
+            const t = await this.ask("selectTarget", p, { unit: u, model: e.model, weapon: e.weapon, options: poss, kind: o.kind }, () => poss[0]);
+            e.targets[0] = { unit: poss.includes(t) ? t : poss[0] };
+            if (e.startCount && !e.startCount.has(e.targets[0].unit)) e.startCount.set(e.targets[0].unit, U.alive(e.targets[0].unit).length);
+            changed = true;
+          }
+          if (changed) {
+            fillBy();
+            targets = [...byTarget.keys()];
+            pending.clear();
+            targets.forEach((t) => pending.add(t));
+            this.noteTargeted(u, targets);
+          }
+        }
+        if (o && o.kind === "fight" && this.phase === "fight") await this.offerStratagemWindow("fight.ownTargetsSelected", p, { active: this.active, unit: u, enemyTargets: targets });
         if (o && ["normal", "assault", "closequarters"].includes(o.kind) && this.phase === "shooting") await this.offerStratagemWindow("shooting.ownTargetsSelected", p, { active: this.active, unit: u, enemyTargets: targets });
         await this.trigger("targetsSelected", u, targets, o, entries);
         while (pending.size) {
@@ -300891,7 +301063,7 @@ Change first paragraph to:
         const nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;
         const siegeUnit = (it.unit || it.model && it.model.unit) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);
         const bl = siegeUnit ? null : params.abil.BLAST;
-        if (bl) n += (bl[0].x || 1) * Math.floor(nT / 5);
+        if (bl) n += (bl[0].x || 1) * Math.floor((tgt.flags && tgt.flags.blastFewer ? Math.min(nT, 4) : nT) / 5);
         const rf = params.abil["RAPID FIRE"];
         if (rf && params.halfRange) n += rf[0].x === "A" ? nA : rf[0].x;
         let cl = params.abil.CLEAVE;
@@ -301359,7 +301531,7 @@ Change first paragraph to:
           if (ch) roll = ch;
         }
         let freeRR = false;
-        if (u.flags.rrCharge || u.flags.rrAgile && u.flags.agilePhase === this.turn + ":" + this.phase) {
+        if (u.flags.rrCharge || (this.rrChargeFns || []).some((f2) => f2(u)) || u.flags.rrAgile && u.flags.agilePhase === this.turn + ":" + this.phase) {
           const yes = await this.ask("rerollCharge", p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7);
           if (yes) {
             roll = [this.dice.d6(), this.dice.d6()];
@@ -301778,6 +301950,12 @@ Change first paragraph to:
       };
       P.consolidate = async function(u, p) {
         if (this.offerStratagemWindow) await this.offerStratagemWindow("fight.consolidateSelected", p, { unit: u, active: p });
+        if (u.flags.consolNormal6 && this.synapseRange && this.synapseRange(u) && !this.engagedWith(u).length && await this.ask("useUnitAbility", p, { unit: u, ability: "Overrun", text: `${u.name}: en lugar de Consolidar, puede hacer un movimiento Normal de hasta 6".` }, () => true)) {
+          const f = this.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+          const ok2 = await this.runMove(u, p, "normal", { maxFor: () => 6, passMVEnemies: true, after: () => this.engagedNoAir && this.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
+          Object.assign(this.tf(u), keep);
+          return ok2;
+        }
         const eng = this.engagedWith(u);
         let mode, targets, obj;
         const near = this.enemies(p).filter((e) => this.unitDist(u, e) <= 3);
@@ -305979,6 +306157,8 @@ Change first paragraph to:
         if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ["fight.consolidateSelected"];
         if (/has just \[?destroyed\]? the unit you selected at the start of your \[?command phase\]? as the target of your \[?assemblage of might\]?/i.test(t + " " + String(target || ""))) return ["unit.destroyed"];
         if (/when the last model in a unit is \[?destroyed\]?, before removing it from play/i.test(t)) return ["model.destroyed"];
+        if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ["surge.before"];
+        if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
         if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ["ability.usedOnce"];
         if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ["transport.ddSix"];
         if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
@@ -306008,7 +306188,7 @@ Change first paragraph to:
         }
         if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
         if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
-        if (/shooting phase\]?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return ["shooting.ownTargetsSelected"];
+        if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
         if (/just after an enemy unit has selected its targets/i.test(t)) {
           const ws = [];
           if (/shooting phase/i.test(t)) ws.push("shooting.targetsSelected");
@@ -306103,6 +306283,13 @@ Change first paragraph to:
               if (!ctx.last || !ctx.model) return [];
               return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("BLOODLETTERS"));
             }
+            if (String(this.name).toUpperCase() === "SWARMING ASSAULT") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("MONSTER") && game.tf(u).ingressDone);
+            if (String(this.name).toUpperCase() === "INVISIBLE HUNTER") return pool.filter((u) => (U.unitKeywords(u).has("VANGUARD INVADER") || U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("INFANTRY")) && game.enemies(player).every((e) => !U.alive(e).length || e.location !== "battlefield" || game.unitDist(u, e) > 3 + 1e-9));
+            if (String(this.name).toUpperCase() === "IRRESISTIBLE WILL") return pool.filter((u) => U.unitKeywords(u).has("SYNAPSE") && !game.tf(u).shot && !game.tf(u).fought && game.enemies(player).some((e) => e.location === "battlefield" && U.alive(e).length && game.unitDist(u, e) <= 24 + 1e-9));
+            if (String(this.name).toUpperCase() === "IMPERATIVE DOMINANCE") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && game.synapseRange && game.synapseRange(u));
+            if (String(this.name).toUpperCase() === "PREDATORY IMPERATIVE") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS"));
+            if (String(this.name).toUpperCase() === "SYNAPTIC GOADING") return ctx.unit && ctx.unit.owner === player && game.synapseRange && game.synapseRange(ctx.unit) ? [ctx.unit] : [];
+            if (String(this.name).toUpperCase() === "OVERRIDE INSTINCTS") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS") && game.tf(x).fellBack && game.synapseRange && game.synapseRange(x));
             if (String(this.name).toUpperCase() === "GILDED CHAMPION") {
               const o = ctx.opb, u = ctx.unit;
               return o && u && u.owner === player && o.scope === "unit" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS CUSTODES") && U.unitKeywords(u).has("CHARACTER") ? [u] : [];
@@ -306159,6 +306346,7 @@ Change first paragraph to:
               }) : pool0;
             }
             if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
+            if (String(this.name).toUpperCase() === "SEEDED BROODS") return game.units.filter((u) => u.owner === player && u.location === "reserves" && U.alive(u).length && (U.unitKeywords(u).has("TYRANIDS") || U.unitKeywords(u).has("VANGUARD INVADER")));
             const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ""));
             const pool = game.units.filter((u) => (fromReserves ? u.location === "reserves" && game.canIngress(u) : u.location === "battlefield") && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
             if (String(this.name).toUpperCase() === "SELFLESS SERVICE") return pool.filter((u) => !game.engaged(u) && game.enemies(player).some((e) => U.alive(e).length && e.location === "battlefield" && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER"))));
@@ -306506,12 +306694,12 @@ Change first paragraph to:
             (game.activeEffects ||= []).push(eff);
             E2.applyOps(game, eff);
             await E2.applyAsync(game, eff);
-            const mt = /^up to (two|three) \[?[A-Z][^\]]*\]? units from your army/i.exec(String(c.target || "").trim());
+            const mt = /(^|, or )up to (two|three) \[?([A-Z][^\]]*?)\]? units from your army/i.exec(String(c.target || "").trim());
             if (mt && target) {
-              const maxN = mt[1].toLowerCase() === "two" ? 2 : 3, chosen = [target];
+              const maxN = mt[2].toLowerCase() === "two" ? 2 : 3, chosen = [target];
               while (chosen.length < maxN) {
-                const pool = this.targetsBase(game, player, ctx).filter((u) => !chosen.includes(u) && canT(game, player, u, this.name));
-                if (!pool.length) break;
+                const pool = this.targetsBase(game, player, ctx).filter((u) => !chosen.includes(u) && canT(game, player, u, this.name) && (!mt[1] || matchKw(U.unitKeywords(u), mt[3].trim().toUpperCase())) && (this.name.toUpperCase() !== "PREDATORY IMPERATIVE" || game.synapseRange && game.synapseRange(u)));
+                if (!pool.length || mt[1] && !matchKw(U.unitKeywords(target), mt[3].trim().toUpperCase()) || this.name.toUpperCase() === "PREDATORY IMPERATIVE" && !(game.synapseRange && game.synapseRange(target))) break;
                 const none = { id: "none", name: "\u2014 ninguna m\xE1s \u2014", _none: true };
                 const pick = await game.ask("selectFriendlyUnit", player, { units: [...pool, none], reason: this.name + " (objetivo adicional)" }, () => none);
                 if (!pick || pick._none || !pool.includes(pick)) break;

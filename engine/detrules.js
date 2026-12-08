@@ -756,8 +756,9 @@ for (const nm of ['Serpents Brood', 'Ghosts of the Webway']) RULES[norm(nm)] = {
 RULES[norm('Invasion Fleet')] = {
   install(game, p) {
     const HA = { 'Swarming Instincts': { kw: ['INFANTRY', 'SWARM'], abil: 'SUSTAINED HITS 1' }, 'Hyper-aggression': { kw: ['MONSTER', 'VEHICLE'], abil: 'LETHAL HITS' }, 'Hive Predators': { kw: ['CHARACTER'], abil: 'PRECISION ON CRITICAL HIT' } };
+    game.hyperAdapt = { names: Object.keys(HA), first: () => game.players[p].firstHA, apply: (u, name, dur) => mkEff(game, p, name, u, [{ k: 'atk.abil', scope: 'all', abil: HA[name].abil, cond: { kw: HA[name].kw } }], dur || 'nextCommand') };   // Predatory Imperative
     game.on('startOfRound', async g => { if (g.round !== 1) return; const opts = Object.keys(HA); const c = await g.ask('chooseAbilityOption', p, { ability: 'Hyper-adaptations', options: opts }, () => opts[0]); const ch = opts.includes(c) ? c : opts[0]; const h = HA[ch];
-      await g.notify(`Hyper-adaptation activa hasta el final de la batalla: ${ch}.`, p);
+      game.players[p].firstHA = ch; await g.notify(`Hyper-adaptation activa hasta el final de la batalla: ${ch}.`, p);
       for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('TYRANIDS'))) mkEff(g, p, ch, u, [{ k: 'atk.abil', scope: 'all', abil: h.abil, cond: { kw: h.kw } }], 'battle'); });
   },
 };
@@ -905,7 +906,7 @@ RULES[norm('Corsair Coterie')] = { install(game, p) { const T = require('./terra
 RULES[norm('Unending Swarm')] = { install(game, p) { let lost = new Set();
   game.on('modelDestroyed', async (g, m) => { const u = m && m.unit; if (u && u.owner === p && g.phase === 'shooting' && g.active !== p && U.unitKeywords(u).has('ENDLESS MULTITUDE')) lost.add(u); });
   game.on('afterShooting', async (g, e) => { if (e.owner === p) return; const us = [...lost]; lost = new Set(); for (const u of us) { if (!U.alive(u).length || u.location !== 'battlefield') continue;
-    if (!(await g.ask('useSurge', p, { unit: u }, () => true))) continue; const d = g.dice.d6(); await g.notify(`Insurmountable Odds: ${u.name} hace un movimiento de surge de hasta ${d}".`, p); await g.surgeMove(u, p, d); } }); } };
+    if (!(await g.ask('useSurge', p, { unit: u }, () => true))) continue; if (g.offerStratagemWindow) await g.offerStratagemWindow('surge.before', p, { unit: u, active: g.active }); let d = g.dice.d6(); if (u.flags.surgeRR && await g.ask('rerollSurge', p, { unit: u, value: d }, () => d < 4)) { const d2 = g.dice.d6(); await g.notify(`${u.name}: repites la tirada de surge (${d} → ${d2}).`, p); d = d2; } await g.notify(`Insurmountable Odds: ${u.name} hace un movimiento de surge de hasta ${d}".`, p); await g.surgeMove(u, p, d); } }); } };
 // ---- Cursed Legion: Cold Fervour (2ª frase) ----
 RULES[norm('Cursed Legion')] = { install(game, p) { let turn = -1, done = false, pre = new Map();
   const isDC = u => u.owner === p && U.unitKeywords(u).has('DESTROYER CULT');
@@ -970,10 +971,14 @@ RULES[norm('Synaptic Nexus')] = {
   install(game, p) {
     const T = { 'Synaptic Augmentation': [{ k: 'unit.inv', x: 5 }], 'Surging Vitality': [{ k: 'unit.flag', flag: 'advRollBonus', val: 1 }, { k: 'unit.chargeMod', n: 1 }], 'Goaded to Slaughter': [{ k: 'atk.mod', scope: 'melee', stat: 'to hit', n: 1 }] };
     const st = game.players[p].imperatives = { used: new Set(), active: null, effs: new Map() };
-    const refresh = () => { if (!st.active) return;
-      for (const u of game.units.filter(x => x.owner === p && U.alive(x).length && U.unitKeywords(x).has('TYRANIDS'))) { const inR = game.synapseRange ? !!game.synapseRange(u) : false; const cur = st.effs.get(u);
-        if (inR && !cur) st.effs.set(u, mkEff(game, p, st.active, u, T[st.active], 'battle')); else if (!inR && cur) { endEff(cur); st.effs.delete(u); } }
+    st.over = new Map();   // Imperative Dominance: Imperativo activo para esa unidad en lugar de cualquier otro
+    game.synImp = { names: Object.keys(T), override: (u, name) => { st.over.set(u, name); refresh(); } };
+    const refresh = () => { if (!st.active && !st.over.size) return;
+      for (const u of game.units.filter(x => x.owner === p && U.alive(x).length && U.unitKeywords(x).has('TYRANIDS'))) { const inR = game.synapseRange ? !!game.synapseRange(u) : false; const cur = st.effs.get(u); const want = st.over.get(u) || st.active;
+        if (cur && (!inR || cur._imp !== want)) { endEff(cur); st.effs.delete(u); }
+        if (inR && want && !st.effs.get(u)) { const e = mkEff(game, p, want, u, T[want], 'battle'); e._imp = want; st.effs.set(u, e); } }
       game.activeEffects = (game.activeEffects || []).filter(e => !e.ended); };
+    game.on('startOfCommand', async (g, who) => { if (who === p && st.over.size) { st.over.clear(); refresh(); } });
     game.on('startOfRound', async g => { for (const e of st.effs.values()) endEff(e); st.effs.clear(); st.active = null; g.activeEffects = (g.activeEffects || []).filter(e => !e.ended);
       const avail = Object.keys(T).filter(n => !st.used.has(n)); if (!avail.length) return; const opts = avail.concat(['Ninguno']);
       const c = await g.ask('chooseAbilityOption', p, { ability: 'Synaptic Imperatives', options: opts }, () => opts[0]); const n = opts.includes(c) ? c : opts[0]; if (n === 'Ninguno') return;

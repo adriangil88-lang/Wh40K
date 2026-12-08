@@ -12,6 +12,8 @@ function windowsOf(when, target) {
   if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ['fight.consolidateSelected'];   // Establish Supremacy
   if (/has just \[?destroyed\]? the unit you selected at the start of your \[?command phase\]? as the target of your \[?assemblage of might\]?/i.test(t + ' ' + String(target || ''))) return ['unit.destroyed'];   // Slayer Of Champions
   if (/when the last model in a unit is \[?destroyed\]?, before removing it from play/i.test(t)) return ['model.destroyed'];   // Summoned By Slaughter
+  if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ['surge.before'];   // Synaptic Goading
+  if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ['fight.consolidateSelected'];   // Overrun
   if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ['ability.usedOnce'];   // Gilded Champion / Superhuman Reserves
   if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ['transport.ddSix'];   // Machine Wrath
   if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ['model.destroyed'];
@@ -36,7 +38,7 @@ function windowsOf(when, target) {
   if (/when an enemy unit targets a friendly/i.test(t)) { const ws = []; if (/shooting phase|any phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase|any phase/i.test(t)) ws.push('fight.targetsSelected'); if (ws.length) return ws; }
   if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ['shooting.afterShot', 'fight.afterEnemyResolved'];   // Hyperphasic Recall
   if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ['fight.afterEnemyResolved'];
-  if (/shooting phase\]?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return ['shooting.ownTargetsSelected'];   // Illuminating Fire
+  if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*unit from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ['shooting.ownTargetsSelected', 'fight.ownTargetsSelected'] : ['shooting.ownTargetsSelected'];   // Illuminating Fire
   if (/just after an enemy unit has selected its targets/i.test(t)) {          // ventana fina: antes de resolver los ataques
     const ws = []; if (/shooting phase/i.test(t)) ws.push('shooting.targetsSelected'); if (/fight phase/i.test(t)) ws.push('fight.targetsSelected');
     if (ws.length) return ws;
@@ -97,6 +99,13 @@ function toDef(c, factionKw) {
     targetsBase(game, player, ctx) {
       if (String(this.name).toUpperCase() === 'SLAYER OF CHAMPIONS') { const d = ctx.unit; if (!d || !game.assemblageTarget || game.assemblageTarget[player] !== d) return []; const killers = new Set(d.models.filter(m => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit).map(m => m.killedByAtk.attackerUnit)); return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ADEPTUS CUSTODES') && U.unitKeywords(x).has('CHARACTER') && (killers.has(x) || (x.components || []).some(cc => killers.has(cc.unit)))); }   // CHARACTER que acaba de destruir la unidad elegida con Assemblage of Might
       if (String(this.name).toUpperCase() === 'SUMMONED BY SLAUGHTER') { if (!ctx.last || !ctx.model) return []; return game.units.filter(x => x.owner === player && x.location === 'reserves' && U.alive(x).length && U.unitKeywords(x).has('BLOODLETTERS')); }   // BLOODLETTERS en Reservas cuando se destruye el último modelo de una unidad
+      if (String(this.name).toUpperCase() === 'SWARMING ASSAULT') return pool.filter(u => U.unitKeywords(u).has('TYRANIDS') && U.unitKeywords(u).has('MONSTER') && game.tf(u).ingressDone);   // «set up as Reinforcements this turn»
+      if (String(this.name).toUpperCase() === 'INVISIBLE HUNTER') return pool.filter(u => (U.unitKeywords(u).has('VANGUARD INVADER') || (U.unitKeywords(u).has('TYRANIDS') && U.unitKeywords(u).has('INFANTRY'))) && game.enemies(player).every(e => !U.alive(e).length || e.location !== 'battlefield' || game.unitDist(u, e) > 3 + 1e-9));   // «must be more than 3" away from all enemy units»
+      if (String(this.name).toUpperCase() === 'IRRESISTIBLE WILL') return pool.filter(u => U.unitKeywords(u).has('SYNAPSE') && !game.tf(u).shot && !game.tf(u).fought && game.enemies(player).some(e => e.location === 'battlefield' && U.alive(e).length && game.unitDist(u, e) <= 24 + 1e-9));   // SYNAPSE no seleccionada para disparar/combatir y enemigo a ≤24"
+      if (String(this.name).toUpperCase() === 'IMPERATIVE DOMINANCE') return pool.filter(u => U.unitKeywords(u).has('TYRANIDS') && game.synapseRange && game.synapseRange(u));
+      if (String(this.name).toUpperCase() === 'PREDATORY IMPERATIVE') return pool.filter(u => U.unitKeywords(u).has('TYRANIDS'));
+      if (String(this.name).toUpperCase() === 'SYNAPTIC GOADING') return ctx.unit && ctx.unit.owner === player && game.synapseRange && game.synapseRange(ctx.unit) ? [ctx.unit] : [];
+      if (String(this.name).toUpperCase() === 'OVERRIDE INSTINCTS') return game.units.filter(x => x.owner === player && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('TYRANIDS') && game.tf(x).fellBack && game.synapseRange && game.synapseRange(x));
       if (String(this.name).toUpperCase() === 'GILDED CHAMPION') { const o = ctx.opb, u = ctx.unit; return o && u && u.owner === player && o.scope === 'unit' && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS CUSTODES') && U.unitKeywords(u).has('CHARACTER') ? [u] : []; }   // modelo CHARACTER que ha usado una habilidad (Once per battle, per unit)
       if (String(this.name).toUpperCase() === 'SUPERHUMAN RESERVES') { const o = ctx.opb, u = ctx.unit, w = game.players[player].warlordUnit; return o && u && u === w && u.owner === player && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS CUSTODES') ? [u] : []; }   // tu WARLORD ADEPTUS CUSTODES
       if (String(this.name).toUpperCase() === 'MACHINE WRATH') return ctx.ddSix && ctx.unit && ctx.unit.owner === player ? [ctx.unit] : [];   // solo si se sacó el 6 de Deadly Demise
@@ -117,6 +126,7 @@ function toDef(c, factionKw) {
       if (ctx.unit && !ctx.targets) return ctx.unit.owner === player && !f.enemy && (ctx.allowDead || U.alive(ctx.unit).length) && (!f.kws.length || f.kws.some(k => { const uk = ctx.allowDead ? new Set([...(ctx.unit.keywords || []), ...ctx.unit.models.flatMap(m => m.keywords || [])]) : U.unitKeywords(ctx.unit); return matchKw(uk, k); })) ? [ctx.unit] : [];
       if (ctx.targets) { const pool0 = ctx.targets.filter(u => u.owner === player && !f.enemy && U.alive(u).length); return f.kws.length ? pool0.filter(u => { const uk = U.unitKeywords(u); return f.kws.some(k => matchKw(uk, k)); }) : pool0; }   // objetivos de los ataques
       if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
+      if (String(this.name).toUpperCase() === 'SEEDED BROODS') return game.units.filter(u => u.owner === player && u.location === 'reserves' && U.alive(u).length && (U.unitKeywords(u).has('TYRANIDS') || U.unitKeywords(u).has('VANGUARD INVADER')));
       const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ''));
       const pool = game.units.filter(u => (fromReserves ? (u.location === 'reserves' && game.canIngress(u)) : u.location === 'battlefield') && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
       if (String(this.name).toUpperCase() === 'SELFLESS SERVICE') return pool.filter(u => !game.engaged(u) && game.enemies(player).some(e => U.alive(e).length && e.location === 'battlefield' && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, 'VEHICLE') || (U.unitHas(u, 'CHARACTER') || U.unitHas(u, 'WALKER'))));   // unidad sin enganchar a ≤6" de un enemigo; VEHICLE solo si CHARACTER/WALKER
@@ -256,11 +266,11 @@ function toDef(c, factionKw) {
       const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map(o => ({ ...o })), duration: parsed.duration || 'phase', undo: [] };
       (game.activeEffects ||= []).push(eff);
       E.applyOps(game, eff); await E.applyAsync(game, eff);
-      const mt = /^up to (two|three) \[?[A-Z][^\]]*\]? units from your army/i.exec(String(c.target || '').trim());     // varios objetivos: «hasta dos unidades»
+      const mt = /(^|, or )up to (two|three) \[?([A-Z][^\]]*?)\]? units from your army/i.exec(String(c.target || '').trim());     // varios objetivos: «hasta dos unidades»
       if (mt && target) {
-        const maxN = mt[1].toLowerCase() === 'two' ? 2 : 3, chosen = [target];
+        const maxN = mt[2].toLowerCase() === 'two' ? 2 : 3, chosen = [target];
         while (chosen.length < maxN) {
-          const pool = this.targetsBase(game, player, ctx).filter(u => !chosen.includes(u) && canT(game, player, u, this.name)); if (!pool.length) break;
+          const pool = this.targetsBase(game, player, ctx).filter(u => !chosen.includes(u) && canT(game, player, u, this.name) && (!mt[1] || matchKw(U.unitKeywords(u), mt[3].trim().toUpperCase())) && (this.name.toUpperCase() !== 'PREDATORY IMPERATIVE' || (game.synapseRange && game.synapseRange(u)))); if (!pool.length || (mt[1] && !matchKw(U.unitKeywords(target), mt[3].trim().toUpperCase())) || (this.name.toUpperCase() === 'PREDATORY IMPERATIVE' && !(game.synapseRange && game.synapseRange(target)))) break;
           const none = { id: 'none', name: '— ninguna más —', _none: true };
           const pick = await game.ask('selectFriendlyUnit', player, { units: [...pool, none], reason: this.name + ' (objetivo adicional)' }, () => none);
           if (!pick || pick._none || !pool.includes(pick)) break; chosen.push(pick);

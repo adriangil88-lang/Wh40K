@@ -54,13 +54,23 @@ P.oneProfilePerWeapon = async function (p, m, sel) {
 // entries: [{model, weapon, targets:[{unit, attacks?}], kindCtx}]
 P.resolveEntries = async function (u, entries, o) {
   const ctx = this.ctx(), p = u.owner; const env = this.env(); let anyAttack = false; this.curAttacker = u; u.flags.hitUnits = new Set(); u.flags.hitWeps = new Map(); u.flags.hitModelWeps = new Map(); u.flags.woundedUnits = new Set();
-  const byTarget = new Map();
-  for (const e of entries) for (const t of e.targets) { if (!byTarget.has(t.unit)) byTarget.set(t.unit, []); byTarget.get(t.unit).push({ ...e, tgt: t }); }
-  const targets = [...byTarget.keys()]; const pending = new Set(targets); this.noteTargeted(u, targets);
+  let byTarget = new Map(); const fillBy = () => { byTarget = new Map(); for (const e of entries) for (const t of e.targets) { if (!byTarget.has(t.unit)) byTarget.set(t.unit, []); byTarget.get(t.unit).push({ ...e, tgt: t }); } };
+  fillBy();
+  let targets = [...byTarget.keys()]; const pending = new Set(targets); this.noteTargeted(u, targets);
   if (o && (o.kind === 'fight' || ['normal', 'assault', 'closequarters'].includes(o.kind)) && (this.phase === 'shooting' || this.phase === 'fight')) {
     const win = (o.kind === 'fight' ? 'fight' : 'shooting') + '.targetsSelected';
     for (const pl of new Set(targets.map(t => t.owner))) await this.offerStratagemWindow(win, pl, { active: this.active, attacker: u, targets: targets.filter(t => t.owner === pl) });
   }
+  // Unseen Lurkers: «your opponent can select new targets for the attacking unit's attacks» cuando un objetivo ya elegido deja de ser válido por una restricción de alcance recién activa
+  if (o && ['normal', 'assault', 'closequarters'].includes(o.kind) && this.phase === 'shooting' && !o.noRange && entries.some(e => e.targets[0] && require('./effects').effectsOn(this, e.targets[0].unit, 'def.rangeLimit').length)) {
+    let changed = false;
+    for (const e of [...entries]) { const t0 = e.targets[0] && e.targets[0].unit; if (!t0 || !this.targetError(u, e.model, e.weapon, t0, { kind: o.kind })) continue;
+      const poss = this.enemies(p).filter(t => !this.targetError(u, e.model, e.weapon, t, { kind: o.kind }));
+      if (!poss.length) { entries.splice(entries.indexOf(e), 1); changed = true; await this.notify(`${u.name}: el objetivo de un ataque ya no es válido y no hay otro; el ataque se pierde.`, p); continue; }
+      const t = await this.ask('selectTarget', p, { unit: u, model: e.model, weapon: e.weapon, options: poss, kind: o.kind }, () => poss[0]); e.targets[0] = { unit: poss.includes(t) ? t : poss[0] }; if (e.startCount && !e.startCount.has(e.targets[0].unit)) e.startCount.set(e.targets[0].unit, U.alive(e.targets[0].unit).length); changed = true; }
+    if (changed) { fillBy(); targets = [...byTarget.keys()]; pending.clear(); targets.forEach(t => pending.add(t)); this.noteTargeted(u, targets); }
+  }
+  if (o && o.kind === 'fight' && this.phase === 'fight') await this.offerStratagemWindow('fight.ownTargetsSelected', p, { active: this.active, unit: u, enemyTargets: targets });
   if (o && ['normal', 'assault', 'closequarters'].includes(o.kind) && this.phase === 'shooting') await this.offerStratagemWindow('shooting.ownTargetsSelected', p, { active: this.active, unit: u, enemyTargets: targets });   // «just after a friendly unit has selected its targets»
   await this.trigger('targetsSelected', u, targets, o, entries);                                  // reglas «cuando todos los ataques de la unidad tienen como objetivo…»
   while (pending.size) {
@@ -102,7 +112,7 @@ P.attackCount = async function (it, params, tgt) {
   { const EF = require('./effects'); n += EF.attacksBonus(this, it.unit || (it.model && it.model.unit), w, it.model, tgt); }   // efectos activos: +N a Ataques
   const nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;       // modelos en el objetivo en Select Targets
   const siegeUnit = (it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);   // Siege Shield (unidad): el arma puede perder [BLAST] contra una unidad enganchada con ella
-  const bl = siegeUnit ? null : params.abil.BLAST; if (bl) n += (bl[0].x || 1) * Math.floor(nT / 5);                         // 24.05
+  const bl = siegeUnit ? null : params.abil.BLAST; if (bl) n += (bl[0].x || 1) * Math.floor((tgt.flags && tgt.flags.blastFewer ? Math.min(nT, 4) : nT) / 5);                         // 24.05
   const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) n += rf[0].x === 'A' ? nA : rf[0].x;                         // 24.30
   let cl = params.abil.CLEAVE; { const ef = require('./effects'); const own = require('./weapons').has(w, 'CLEAVE'); if (ef.effectsOn(this, it.unit || (it.model && it.model.unit), 'atk.cleaveBonus').length && w.range === 'Melee') { const ox = own.length ? own[0].x : 0; cl = [{ x: ox ? ox + 1 : 1 }]; } }
   if (cl && it.singleTarget) n += cl[0].x * Math.floor(nT / 5);           // 24.06

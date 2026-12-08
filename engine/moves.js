@@ -41,7 +41,7 @@ function tryMove(game, unit, plan, spec) {
         const crosses = T.pip(p, f.poly) || T.pip(q, f.poly) || (f.poly.some((v, i) => { const w = f.poly[(i + 1) % f.poly.length]; return segInter(p, q, v, w); }));
         if (!crosses) continue;
         const mtmT = unit.flags.mtm && (!unit.flags.mtm.types || unit.flags.mtm.types.includes(spec.moveType)) && (unit.flags.mtm.terrain === true || (unit.flags.mtm.terrain && f.height <= unit.flags.mtm.terrain));
-        const ok = flying || spec.passTerrain || unit.flags.moveThrough || mtmT || ((['normal', 'advance', 'fallback'].includes(spec.moveType) || (spec.moveType === 'charge' && m.mods.moveThroughAllC)) && (m.mods.moveThroughAll || m.mods.moveThroughAllC || (m.mods.moveOver4 && f.height <= 4))) || keyIn(m, ['INFANTRY', 'BEASTS', 'SWARM', 'MOBILE']) || f.height <= 2 || (mv.vert || 0) > 0 || (m.mods.superHeavy && f.height <= 4) || (m.mods.superHeavy && m.mods.shTall && (tall = true));
+        const ok = flying || spec.passTerrain || unit.flags.moveThrough || mtmT || ((['normal', 'advance', 'fallback'].includes(spec.moveType) || (spec.moveType === 'charge' && m.mods.moveThroughAllC)) && (m.mods.moveThroughAll || m.mods.moveThroughAllC || (m.mods.moveOver4 && f.height <= 4))) || keyIn(m, ['INFANTRY', 'BEASTS', 'SWARM', 'MOBILE']) || f.height <= 2 || (mv.vert || 0) > 0 || (m.mods.superHeavy && f.height <= 4) || (m.mods.superHeavy && m.mods.shTall && (tall = true)) || (unit.flags.mtm && unit.flags.mtm.tallRisk && (!unit.flags.mtm.types || unit.flags.mtm.types.includes(spec.moveType)) && (tall = true));   // Untrammelled Ferocity: terreno de más de 4" con D6 al terminar
         if (!ok) errs.push(`El modelo ${m.id} no puede atravesar terreno denso (altura ${f.height}")`);
       }
       p = q;

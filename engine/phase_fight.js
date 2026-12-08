@@ -33,7 +33,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (this.actOfFaith) { const ch = await this.actOfFaith('charge', p, { rolls: roll, unit: u }); if (ch) roll = ch; }   // Acts of Faith: sustituye un dado
   // Efectos que permiten repetir la tirada de carga (sin coste): una tirada nunca se repite más de una vez
   let freeRR = false;
-  if (u.flags.rrCharge || (u.flags.rrAgile && u.flags.agilePhase === this.turn + ':' + this.phase)) { const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; freeRR = true; await this.notify(`${u.name} repite la tirada de carga: ${roll.join('+')}.`, p); } }
+  if (u.flags.rrCharge || (this.rrChargeFns || []).some(f => f(u)) || (u.flags.rrAgile && u.flags.agilePhase === this.turn + ':' + this.phase)) { const yes = await this.ask('rerollCharge', p, { unit: u, rolls: roll }, () => roll[0] + roll[1] < 7); if (yes) { roll = [this.dice.d6(), this.dice.d6()]; freeRR = true; await this.notify(`${u.name} repite la tirada de carga: ${roll.join('+')}.`, p); } }
   // Command Re-roll: la tirada de carga se repite entera
   const want = !freeRR && await this.ask('commandRerollCharge', p, { unit: u, rolls: roll }, () => false);
   if (want) { const def = this.stratagems.find(s => s.name === 'COMMAND RE-ROLL'); const strat = require('./strat'); if (def && this.players[p].cp >= def.cp && strat.canTarget(this, p, u, def.name)) { await strat.use(this, p, def, u, null, {}); roll = [this.dice.d6(), this.dice.d6()]; } }
@@ -224,6 +224,10 @@ P.fight = async function (u, p, opts = {}) {
 // 12.08 Consolidación
 P.consolidate = async function (u, p) {
   if (this.offerStratagemWindow) await this.offerStratagemWindow('fight.consolidateSelected', p, { unit: u, active: p });   // Establish Supremacy: «when a friendly entrenched unit is selected to make a consolidation move»
+  if (u.flags.consolNormal6 && this.synapseRange && this.synapseRange(u) && !this.engagedWith(u).length && await this.ask('useUnitAbility', p, { unit: u, ability: 'Overrun', text: `${u.name}: en lugar de Consolidar, puede hacer un movimiento Normal de hasta 6".` }, () => true)) {   // Overrun
+    const f = this.tf(u), keep = { moved: f.moved, advanced: f.advanced, fellBack: f.fellBack };
+    const ok = await this.runMove(u, p, 'normal', { maxFor: () => 6, passMVEnemies: true, after: () => (this.engagedNoAir && this.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false });
+    Object.assign(this.tf(u), keep); return ok; }
   const eng = this.engagedWith(u); let mode, targets, obj;
   const near = this.enemies(p).filter(e => this.unitDist(u, e) <= 3);
   const objs = (this.scenario.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));

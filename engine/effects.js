@@ -11,7 +11,7 @@ function durationOf(s) {
   if (/until the end of your opponent['’]s next turn/i.test(s)) return 'endOppTurn';
   if (/until the start of your next (?:command phase|turn)/i.test(s)) return 'nextCommand';
   if (/until the start of the next command phase/i.test(s)) return 'nextAnyCommand';   // la siguiente fase de Mando de cualquiera de los dos jugadores
-  if (/until the end of the turn|until the end of your next \[?fight phase/i.test(s)) return 'turn';   // tu siguiente fase de Combate es del mismo turno
+  if (/until the end of the turn|until the end of your next \[?fight phase|eligible to shoot and declare a charge this turn/i.test(s)) return 'turn';   // tu siguiente fase de Combate es del mismo turno
   if (/until the end of the phase/i.test(s)) return 'phase';
   if (/until the attacking unit has finished making its attacks/i.test(s)) return 'attacker';
   if (/until the unit has finished making its attacks|until that enemy unit has attacked/i.test(s)) return 'attacker';
@@ -22,6 +22,31 @@ const add = (re, f) => P.push([re, f]);
 const sc = w => /ranged/i.test(w) ? 'ranged' : /melee/i.test(w) ? 'melee' : 'all';
 // --- habilidades concedidas a armas ---
 add(new RegExp(`^(?:until the end of the (?:phase|turn),? )?(ranged|melee|all)? ?weapons equipped by models in your unit have the \\[?(${ABIL})\\]? ability\\.?$`, 'i'), m => [{ k: 'atk.abil', scope: sc(m[1] || ''), abil: m[2].toUpperCase() }]);
+add(/^when doing so: it can move within \[?engagement range\]? of enemy models, but cannot end that move within \[?engagement range\]? of them\.?$/i, () => []);   // Untrammelled Ferocity (cubierto por unit.mtm models:true)
+add(/^it can also move through sections of \[?terrain features\]? that are more than 4["”] in height, but if it does, after its unit has moved, roll one d6: on a 1, your unit is \[?battle-shocked\]?\.?$/i, () => [{ k: 'unit.mtmTall' }]);
+add(/^if your unit is within \[?synapse range\]? of your army and not within \[?engagement range\]? of any enemy units, instead of making that \[?consolidation move\]?, it can make a \[?normal move\]? of up to 6["”]\.?$/i, () => [{ k: 'unit.flag', flag: 'consolNormal6', val: true }]);   // Overrun
+add(/^select one \[?hyper-adaptation\]?\.?$/i, () => [{ k: 'ha.select' }]);   // Predatory Imperative
+add(/^until the start of your next command phase, that hyper-adaptation is active for those selected units in addition to any other that may be active for your army\.?$/i, () => []);
+add(/^you cannot select the same hyper-adaptation you selected at the start of the first \[?battle round\]?\.?$/i, () => []);
+add(/^select one synaptic imperative, even if you have already selected that imperative this battle\.?$/i, () => [{ k: 'imp.select' }]);   // Imperative Dominance
+add(/^until the start of your next command phase, that synaptic imperative is active for your unit instead of any other synaptic imperative that is active for your army\.?$/i, () => [{ k: 'imp.apply' }]);
+add(/^that enemy unit must take a \[?battle-shock test\]? and, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, subtract 1 from the \[?hit roll\]?\.?$/i, () => [{ k: 'sel.battleshock', mod: 0 }, { k: 'state', onSel: true, name: '−1 a impactar contra la unidad objetivo', dur: 'phase', ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: -1, onlyVsSrc: true }] }]);   // Savage Roar
+add(/^if that battle-shock test was failed, subtract 1 from the wound roll as well\.?$/i, () => [{ k: 'state', onSel: true, gate: 'bsFailed', name: '−1 a herir contra la unidad objetivo', dur: 'phase', ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: -1, onlyVsSrc: true }] }]);
+add(/^select one enemy unit that was selected as the target of one or more of your unit['’]s attacks\.?$/i, () => [{ k: 'sel.own' }]);   // Surprise Assault
+add(/^if the battle-shock test was failed, add 1 to the wound roll as well\.?$/i, () => [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: {}, onlySel: true, needBsFailed: true }]);
+add(/^until the end of the phase, each time a friendly \[?tyranids\]? model makes an attack that targets that enemy unit, if the attacking model['’]s unit is within 6["”] of your \[?synapse\]? unit, re-roll a hit roll of 1 and re-roll a wound roll of 1\.?$/i, () => [{ k: 'select', who: 'enemy', vis: true, within: 24 }, { k: 'sel.aura', kw: 'TYRANIDS', range: 6, ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }] }]);   // Irresistible Will
+add(/^until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within (\d+)["”] or, if your unit has the lone operative ability, if the attacking model is within (\d+)["”]\.?$/i, m => [{ k: 'def.rangeLimit', dist: +m[1], loneDist: +m[2] }]);   // Unseen Lurkers
+add(/^your opponent can select new targets for the attacking unit['’]s attacks\.?$/i, () => []);   // (la reselección la aplica combat.resolveEntries)
+add(/^until the end of the phase, for the purposes of setting up those selected units on the battlefield, treat the current battle round number as being one higher than it actually is\.?$/i, () => [{ k: 'unit.flag', flag: 'roundPlus1', val: true }]);   // Seeded Broods
+add(/^remove the targeted units from the battlefield and place them into strategic reserves\.?$/i, () => [{ k: 'reserves' }]);   // Invisible Hunter
+add(/^the targeted units must be more than 3["”] away from all enemy units\.?$/i, () => [{ k: 'note' }]);
+add(/^until the end of the phase, friendly \[?tyranids\]? units within 6["”] of your unit can re-roll \[?charge rolls?\]?\.?$/i, () => [{ k: 'aura.rrCharge', kw: 'TYRANIDS', range: 6 }]);   // Swarming Assault
+add(/^until the end of the phase, your unit is treated as containing fewer than five models for the purpose of the \[?blast\]? ability\.?$/i, () => [{ k: 'unit.flag', flag: 'blastFewer', val: true }]);   // Preservation Imperative
+add(/^if your unit is a \[?([A-Z ]+?)\]? unit, each time a model in that unit makes a melee attack, a successful unmodified \[?hit roll\]? of (\d)\+ scores a critical hit as well\.?$/i, m => [{ k: 'atk.crit', scope: 'melee', what: 'hit', n: +m[2], cond: { selfKw: [m[1].trim().toUpperCase()] } }]);   // Secure Biomass
+add(/^when making that surge move, you can re-roll the d6 to determine how far your unit moves, and your unit can end that move as close as possible to the closest objective marker \(instead of as close as possible to the closest enemy unit\)\.?$/i, () => [{ k: 'unit.flag', flag: 'surgeObjective', val: true }, { k: 'unit.flag', flag: 'surgeRR', val: true }]);   // Synaptic Goading
+add(/^all other rules for making surge moves still apply\.?$/i, () => []);
+add(/^your unit is eligible to shoot and declare a charge this turn\.?$/i, () => [{ k: 'unit.elig', do: 'shoot and declare a charge', after: 'fellback' }]);   // Override Instincts
+add(/^until the end of the turn, while a friendly \[?tyranids\]? unit is within 9["”] of the selected unit, that unit is within synapse range of your army\.?$/i, () => [{ k: 'synapse.channel', range: 9 }]);   // Synaptic Channelling
 add(/^select one friendly \[?(world eaters|blood legions)\]? unit within 6["”] of your unit\.?$/i, m => [{ k: 'pal.select', kw: m[1].toUpperCase(), within: 6 }]);   // Daemonic Fury, Daemontide
 add(/^until the end of the turn, melee weapons equipped by models in your \[?world eaters\]? unit have the \[?lance\]? ability\.?$/i, () => [{ k: 'pal.apply', dur: 'turn', ops: [{ k: 'atk.abil', scope: 'melee', abil: 'LANCE' }] }]);
 add(/^if the daemonic rage ability is active for your army, then until the end of the phase those melee weapons also have the \[?twin-linked\]? ability\.?$/i, () => [{ k: 'pal.apply', dur: 'phase', needs: 'Daemonic Rage', ops: [{ k: 'atk.abil', scope: 'melee', abil: 'TWIN-LINKED' }] }]);
@@ -909,6 +934,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.pileD3') { u.flags.pileD3 = op.n; eff.undo.push(() => { u.flags.pileD3 = undefined; }); }
     if (op.k === 'unit.mtm' && op.reqKw && !U.unitKeywords(u).has(op.reqKw)) { /* condición «if your unit is a [X]» no cumplida */ }
     else if (op.k === 'unit.mtm') { const prev = op.merge ? u.flags.mtm : null; u.flags.mtm = Object.assign({}, prev || {}, op, prev && prev.terrain != null && op.terrain == null ? { terrain: prev.terrain } : {}); eff.undo.push(() => { u.flags.mtm = null; }); }
+    if (op.k === 'unit.mtmTall') { if (u.flags.mtm) { u.flags.mtm.tallRisk = true; eff.undo.push(() => { if (u.flags.mtm) u.flags.mtm.tallRisk = false; }); } }
     if (op.k === 'unit.mtmDesp') { if (u.flags.mtm) u.flags.mtm.autoDesp = true; }
     if (op.k === 'unit.moveBonus') { u.flags.moveBonus = (u.flags.moveBonus || 0) + op.n; eff.undo.push(() => { u.flags.moveBonus -= op.n; }); }
     if (op.k === 'unit.advRollBonus') { u.flags.advRollBonus = (u.flags.advRollBonus || 0) + op.n; eff.undo.push(() => { u.flags.advRollBonus -= op.n; }); }
@@ -947,6 +973,8 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.excl && model && op.excl.includes(model)) continue;
     if (op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1])) continue;
     if (op.onlySel && !(op._eff && op._eff.selected === target)) continue;
+    if (op.onlyVsSrc && !(op._eff && op._eff.vs === target)) continue;
+    if (op.needBsFailed && !(op._eff && op._eff.bsFailed)) continue;
     if (op.selfKw && !(model && (model.keywords || []).includes(op.selfKw))) continue;
     if (op.wname && !(w && new RegExp(op.wname, 'i').test(w.name || ''))) continue;
     if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
@@ -1184,6 +1212,23 @@ async function applyAsync(game, eff) {
     if (op.k === 'pal.return') { const q = eff.pal; if (!q) continue; const kws = U.unitKeywords(q); const n = kws.has('MOUNTED') ? 1 : kws.has('BEAST') ? game.dice.expr('D3') : kws.has('INFANTRY') ? game.dice.expr('D6') : 0;
       if (!n) await game.notify(`${q.name}: no es MOUNTED, BEAST ni INFANTRY.`, p); else await returnDead(game, p, q, n, { anyKw: true }); continue; }
     if (op.k === 'khorne.worthy') { if (!game.khorne) { await game.notify(`${eff.stratagem}: tu ejército no usa Blood Tithe.`, p); continue; } await game.khorne.gain(game.dice.expr('D3'), eff.stratagem); await game.khorne.spend(); continue; }
+    if (op.k === 'aura.rrCharge') { const src = u; const fn = x => !eff.ended && x.owner === p && U.alive(src).length && U.unitKeywords(x).has(op.kw) && (x === src || game.unitDist(src, x) <= op.range + (game.auraBonus ? game.auraBonus(src) : 0) + 1e-9);
+      (game.rrChargeFns ||= []).push(fn); eff.undo.push(() => { game.rrChargeFns = (game.rrChargeFns || []).filter(f => f !== fn); }); await game.notify(`${eff.stratagem}: las unidades ${op.kw} a ${op.range}" de ${u.name} pueden repetir tiradas de carga hasta el final de la fase.`, p); continue; }
+    if (op.k === 'synapse.channel') { const src = u; const fn = x => !eff.ended && x.owner === p && x.location === 'battlefield' && U.alive(src).length && U.unitKeywords(x).has('TYRANIDS') && (x === src || game.unitDist(src, x) <= op.range + 1e-9);
+      (game.synapseExt ||= []).push(fn); eff.undo.push(() => { game.synapseExt = (game.synapseExt || []).filter(f => f !== fn); }); await game.notify(`${eff.stratagem}: mientras una unidad TYRANIDS amiga esté a ${op.range}" de ${u.name}, cuenta como dentro del Synapse Range de tu ejército hasta el final del turno.`, p); continue; }
+    if (op.k === 'sel.own') {   // Surprise Assault: enemigo elegido como objetivo de los ataques de tu unidad
+      const pool = (cx.enemyTargets || cx.targets || []).filter(x => x.owner !== p && U.alive(x).length); sel = null;
+      if (!pool.length) await game.notify(`${eff.stratagem}: no hay ninguna unidad enemiga elegida como objetivo.`, p);
+      else { const c = pool.length > 1 ? await game.ask('selectEnemyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]) : pool[0]; sel = pool.includes(c) ? c : pool[0]; eff.selected = sel; }
+      continue; }
+    if (op.k === 'sel.aura') { if (!sel) continue; const src = u; const within = x => U.alive(src).length && (x === src || game.unitDist(src, x) <= op.range + (game.auraBonus ? game.auraBonus(src) : 0) + 1e-9);
+      for (const x of game.units.filter(y => y.owner === p && y.location === 'battlefield' && U.alive(y).length && U.unitKeywords(y).has(op.kw))) { const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(o2 => ({ ...o2, onlySel: true, cond: { ...(o2.cond || {}), fn: (g2, att) => within(att) } })), duration: eff.duration || 'phase', selected: sel, undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef); }
+      await game.notify(`${eff.stratagem}: contra ${sel.name}, las unidades ${op.kw} a ${op.range}" de ${u.name} repiten impactos y heridas de 1 hasta el final de la fase.`, p); continue; }
+    if (op.k === 'ha.select') { const H = game.hyperAdapt; if (!H) { await game.notify(`${eff.stratagem}: tu ejército no usa Hyper-adaptations.`, p); continue; }
+      if (!eff.haChoice) { const opts = H.names.filter(n => n !== H.first()); const c = await game.ask('chooseAbilityOption', p, { ability: eff.stratagem + ': Hyper-adaptation', options: opts }, () => opts[0]); eff.haChoice = opts.includes(c) ? c : opts[0]; }
+      H.apply(u, eff.haChoice, 'nextCommand'); await game.notify(`${eff.stratagem}: ${eff.haChoice} está activa para ${u.name} hasta el inicio de tu próxima fase de Mando.`, p); continue; }
+    if (op.k === 'imp.select') { const I = game.synImp; if (!I) { await game.notify(`${eff.stratagem}: tu ejército no usa Synaptic Imperatives.`, p); continue; } const c = await game.ask('chooseAbilityOption', p, { ability: eff.stratagem + ': Synaptic Imperative', options: I.names }, () => I.names[0]); eff.impChoice = I.names.includes(c) ? c : I.names[0]; continue; }
+    if (op.k === 'imp.apply') { const I = game.synImp; if (I && eff.impChoice) { I.override(u, eff.impChoice); await game.notify(`${eff.stratagem}: ${eff.impChoice} está activo para ${u.name} en lugar de cualquier otro Imperative, hasta el inicio de tu próxima fase de Mando.`, p); } continue; }
     if (op.k === 'opb.extra') { const o = eff.ctx && eff.ctx.opb; if (o) { game.opbGrantExtra(o.key); await game.notify(`${eff.stratagem}: ${u.name} podrá usar «${o.name}» una vez más (no en esta fase).`, p); } else await game.notify(`${eff.stratagem}: no se pudo determinar la habilidad; aplícalo manualmente.`, p); continue; }
     if (op.k === 'move' && op.revive) {   // Machine Wrath: Normal o Fall Back de la unidad recién destruida (sus modelos siguen en el campo hasta resolver Deadly Demise)
       const opts = ['Normal', 'Fall Back']; const c = await game.ask('chooseAbilityOption', p, { ability: 'Machine Wrath', options: opts }, () => opts[0]); const fb = c === 'Fall Back';
@@ -1781,7 +1826,7 @@ async function applyAsync(game, eff) {
     if (op.k === 'sel.noCover' && sel) { sel.flags.noCover = (sel.flags.noCover || 0) + 1; eff.undo.push(() => { sel.flags.noCover -= 1; }); }
     if (op.k === 'state' && op.scannedBy) {   // «When an enemy unit is auspex scanned as a result of those attacks this turn»: unidades escaneadas este turno por la unidad objetivo de la estratagema
       for (const tg of game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length && x.flags && x.flags.auspexBy && x.flags.auspexBy.unit === u && x.flags.auspexBy.turn === game.turn && !(op.notKw && op.notKw.some(k => U.unitKeywords(x).has(k))))) {
-        const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (' + op.name + ')', ops: op.ops.map(o => ({ ...o })), duration: op.dur || 'phase', undo: [], text: op.name }; (game.activeEffects ||= []).push(child); applyOps(game, child); await game.notify(`${tg.name} está ${op.name}.`, p); } }
+        const child = { vs: u, target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (' + op.name + ')', ops: op.ops.map(o => ({ ...o })), duration: op.dur || 'phase', undo: [], text: op.name }; (game.activeEffects ||= []).push(child); applyOps(game, child); await game.notify(`${tg.name} está ${op.name}.`, p); } }
     else if (op.k === 'state') { const tg = op.onSel ? sel : u; if (tg && (op.gate !== 'bsFailed' || eff.bsFailed) && (!op.gateKw || engKw(game, tg, op.gateKw))) { const child = { target: tg, player: eff.player, turn: game.turn, round: game.round, phase: game.phase, stratagem: eff.stratagem + ' (' + op.name + ')', ops: op.ops.map(o => ({ ...o })), duration: op.dur || 'phase', undo: [], text: op.name }; (game.activeEffects ||= []).push(child); applyOps(game, child); refreshNurgle(game); await game.notify(`${tg.name} está ${op.name}.`, p); await game.trigger('stateApplied', tg, op.name, u, child); } }
     if (op.k === 'sel.hazardous' && sel) { const key = op.psychic ? 'hazardPsychic' : 'hazardAll'; sel.flags[key] = true; eff.undo.push(() => { delete sel.flags[key]; }); }
     if (op.k === 'sel.sixesMortal' && sel) { const rolls = U.alive(sel).map(() => game.dice.d6()); const hits = rolls.filter(r => r === 6).length * op.n; await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${hits} heridas mortales a ${sel.name}.`, p); if (hits) { await require('./attack').mortalWoundsA(game.ctx(), sel, hits); await game.flushDestroyed(); } }
