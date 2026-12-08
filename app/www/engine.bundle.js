@@ -43081,6 +43081,12 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Iconoclast Fiefdom")] = {
+        covers: /friendly \[?damned\]? units can re-roll leadership rolls|you can include \[?damned\]? units|chaos space marines\)|combined points cost of such units cannot exceed 500/i,
+        install(game, p) {
+          (game.bsRerollFns ||= []).push((u) => u.owner === p && kwHas(u, "DAMNED"));
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {

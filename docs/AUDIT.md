@@ -1224,3 +1224,8 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Saga of the Beastslayer: BLOOD CLAWS / THUNDERWOLF CAVALRY / WULFEN tienen [Lethal Hits] contra objetivos CHARACTER, MONSTER o VEHICLE (atk.abil condicionado al objetivo).
 - Pendiente (necesita mecánica nueva): Iconoclast Fiefdom (repetir tiradas de Ld de DAMNED: falta hook de re-roll en el test de battle-shock), Changehost of Deceit (auras de invulnerable/Cabal of Sorcerers), Black Spear (habilidades por doctrina), Warpmeld Pact (sacrificio manual), Medusa's Wrath.
 - Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).
+
+## Lote IM
+- Iconoclast Fiefdom: las unidades DAMNED amigas pueden repetir el test de battle-shock (hook existente bsRerollFns, con pregunta freeReroll). El límite de 500 pts de DAMNED es de construcción de ejército, no de partida.
+- Pendiente: Changehost of Deceit (auras), Black Spear (doctrinas), Warpmeld Pact (sacrificio), Medusa's Wrath.
+- Recordatorio: faltan los textos 11e literales de las 27 detachments del Faction Pack (Lote HE).

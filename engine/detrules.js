@@ -1156,6 +1156,8 @@ const BRIDGE_A = ({
 COMBINE[norm('Saga of the Beastslayer')] = ({ covers: /lethal hits:?$|^character\/monster\/vehicle\]/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && ['BLOOD CLAWS', 'THUNDERWOLF CAVALRY', 'WULFEN'].some(k => kwHas(x, k))))
     mkEff(g, p, 'Legendary Slayers', u, [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { fn: (gg, att, mod, tg) => !!tg && ['CHARACTER', 'MONSTER', 'VEHICLE'].some(k => kwHas(tg, k)) } }], 'battle'); }); } });
+COMBINE[norm('Iconoclast Fiefdom')] = ({ covers: /friendly \[?damned\]? units can re-roll leadership rolls|you can include \[?damned\]? units|chaos space marines\)|combined points cost of such units cannot exceed 500/i,
+  install(game, p) { (game.bsRerollFns ||= []).push(u => u.owner === p && kwHas(u, 'DAMNED')); } });   // la inclusión de DAMNED (≤500 pts) es de construcción de ejército
 COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to charge rolls/i,
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
