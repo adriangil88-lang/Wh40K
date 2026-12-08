@@ -645,7 +645,10 @@ ${rows.join("\n")}`, player);
             });
             if (idx >= 0 && await ctx.ask("freeReroll", attOwner, { kind: "hit", roll: hitRolls[idx], unit: fu }, () => true)) {
               fr.hit--;
-              if (fr.either) fr.wound = 0;
+              if (fr.either) {
+                fr.wound = 0;
+                fr.dmg = 0;
+              }
               const nr = dice.d6();
               if (ctx.notify) await ctx.notify(`${fu.name}: repite una tirada para impactar (${hitRolls[idx]}) \u2192 ${nr}.`, attOwner);
               hitRolls[idx] = nr;
@@ -731,7 +734,10 @@ ${rows.join("\n")}`, player);
             });
             if (idx >= 0 && await ctx.ask("freeReroll", attOwner, { kind: "wound", roll: wr[idx], unit: fu }, () => true)) {
               fr.wound--;
-              if (fr.either) fr.hit = 0;
+              if (fr.either) {
+                fr.hit = 0;
+                fr.dmg = 0;
+              }
               const nr = dice.d6();
               if (ctx.notify) await ctx.notify(`${fu.name}: repite una tirada para herir (${wr[idx]}) \u2192 ${nr}.`, attOwner);
               wr[idx] = nr;
@@ -870,6 +876,10 @@ ${rows.join("\n")}`, player);
             let invS = m.prof.InSv;
             if (m.eagleEye && ctx.game && m.eagleEye.key === ctx.game.turn + ":" + ctx.game.phase && (invS == null || invS > 3)) invS = 3;
             if (!a.melee && m.prof.InSvR != null && (invS == null || m.prof.InSvR < invS)) invS = m.prof.InSvR;
+            if (!a.melee && m.unit && m.unit.flags && m.unit.flags.invRangedFn) {
+              const iv = m.unit.flags.invRangedFn(m);
+              if (iv != null && (invS == null || iv < invS)) invS = iv;
+            }
             if (!a.melee && a.attModel && ctx.game && (m.keywords.includes("INFANTRY") || U.unitKeywords(m.unit).has("INFANTRY")) && !(m.unit.flags && m.unit.flags.noCover)) {
               const dl = ctx.game.units.filter((f) => f.owner === m.unit.owner && f.location === "battlefield" && U.alive(f).length && (f.sheet && f.sheet.rules && f.sheet.rules.abilities || []).some((x) => {
                 const mm = /while an? ((?:[a-z]+ )*?)infantry model has the benefit of cover as a result of this (?:fortification|terrain feature)/i.exec(String(x.text || ""));
@@ -924,6 +934,10 @@ ${rows.join("\n")}`, player);
               const fr = a.attackerUnit && a.attackerUnit.flags && a.attackerUnit.flags.freeRr;
               if (fr && fr.dmg > 0 && typeof a.D !== "number" && a.dmgSet == null && (!fr.kw || fr.kw.some((k) => U.unitHas(target, k))) && ctx.game && await ctx.game.ask("freeReroll", attOwner, { kind: "damage", roll: D, unit: a.attackerUnit }, () => true)) {
                 fr.dmg--;
+                if (fr.either) {
+                  fr.hit = 0;
+                  fr.wound = 0;
+                }
                 const nd = dice.expr(a.D);
                 await ctx.game.notify(`${a.attackerUnit.name}: repite una tirada de da\xF1o (${D}) \u2192 ${nd}.`, attOwner);
                 D = nd;
@@ -43337,6 +43351,49 @@ Change first paragraph to:
           });
         }
       };
+      COMBINE[norm("Warpforged Cabal")] = {
+        covers: /^each time a \[?thousand sons vehicle\]? unit from your army is selected to shoot or fight|^if that \[?vehicle\]? unit is within 6.{0,2} of one or more friendly|^otherwise, you can re-roll one hit roll|deadly demise ability is destroyed while it is within 6/i,
+        install(game, p) {
+          const G0 = require_geom();
+          const psyNear = (g, u) => g.units.some((x) => x.owner === p && x !== u && x.location === "battlefield" && U.alive(x).length && kwHas(x, "THOUSAND SONS", "PSYKER") && U.alive(x).some((xm) => U.alive(u).some((um) => G0.hdist(um, xm) <= 6 + 1e-9)));
+          const sel = async (g, u, who) => {
+            if (u.owner !== p || !kwHas(u, "THOUSAND SONS", "VEHICLE")) return;
+            const near = psyNear(g, u);
+            u.flags.freeRr = near ? { hit: 1, wound: 1, dmg: 1 } : { hit: 1, wound: 1, dmg: 1, either: true };
+            await g.notify(`Warpforged Cabal: ${u.name} ${near ? "puede repetir una tirada de impactar, una de herir y una de da\xF1o" : "puede repetir una tirada de impactar, de herir o de da\xF1o"}.`, p);
+          };
+          game.on("unitSelectedToShoot", sel);
+          game.on("unitSelectedToFight", sel);
+          for (const u of game.units.filter((x) => x.owner === p && kwHas(x, "THOUSAND SONS", "VEHICLE"))) {
+            const prev = u.flags.ddThresholdFn;
+            u.flags.ddThresholdFn = (m) => {
+              const v = prev ? prev(m) : 0;
+              return psyNear(game, u) ? v ? Math.min(v, 5) : 5 : v;
+            };
+          }
+        }
+      };
+      COMBINE[norm("Changehost of Deceit")] = {
+        covers: /^\[?scintillating legions\]? units from your army have the following|^daemonic illusions|^while a friendly \[?thousand sons psyker\]? unit is within 6.{0,2} of and visible to this unit, models|^\[?thousand sons\]? units from your army have the following ability|^mortal sorcery|^while a friendly \[?scintillating legions psyker\]? unit is within 6|^\[restrictions\] you can include \[?scintillating|^the combined points cost of such units|^incursion:|^up to 500 pts|^up to 1000 pts|^up to 1500 pts|^no \[?scintillating legions\]? models/i,
+        install(game, p) {
+          const G0 = require_geom(), T = require_terrain();
+          const vis = (a, b) => U.alive(a).some((am) => U.alive(b).some((bm) => G0.hdist(am, bm) <= 6 + 1e-9 && T.visible(am, bm, game.env())));
+          const mine = (pred) => game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && pred(x));
+          for (const u of game.units.filter((x) => x.owner === p)) {
+            if (kwHas(u, "THOUSAND SONS", "PSYKER")) {
+              const prev = u.flags.invRangedFn;
+              u.flags.invRangedFn = (m) => {
+                const v = prev ? prev(m) : null;
+                return u.location === "battlefield" && mine((s) => s !== u && kwHas(s, "SCINTILLATING LEGIONS") && vis(s, u)).length ? v != null ? Math.min(v, 4) : 4 : v;
+              };
+            }
+            if (kwHas(u, "SCINTILLATING LEGIONS", "PSYKER")) {
+              const prev = u.flags.cabalGrantedFn;
+              u.flags.cabalGrantedFn = (x) => prev && prev(x) || mine((s) => s !== x && kwHas(s, "THOUSAND SONS") && vis(s, x)).length > 0;
+            }
+          }
+        }
+      };
       COMBINE[norm("Elegant Brutes")] = {
         covers: /is set up, that unit has \+1 to charge rolls/i,
         install(game, p) {
@@ -46736,7 +46793,7 @@ Change first paragraph to:
               const out = [];
               for (const u of game.units) {
                 if (u.owner !== p || u.location !== "battlefield") continue;
-                const f = (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).find((a) => /^cabal of sorcerers/i.test(a));
+                const f = (u.sheet && u.sheet.rules && u.sheet.rules.faction || []).find((a) => /^cabal of sorcerers/i.test(a)) || (u.flags.cabalGrantedFn && u.flags.cabalGrantedFn(u) ? "Cabal of Sorcerers" : null);
                 if (!f) continue;
                 const ms = U.alive(u);
                 if (/model/i.test(f)) {
@@ -50868,6 +50925,13 @@ Change first paragraph to:
       };
       P.ddThr = function(m) {
         let t = m.unit && m.unit.flags && m.unit.flags.ddThreshold || 6;
+        {
+          const df = m.unit && m.unit.flags && m.unit.flags.ddThresholdFn;
+          if (df) {
+            const v = df(m);
+            if (v) t = Math.min(t, v);
+          }
+        }
         const k = m.killedByAtk;
         if (k && k.indirectWeapon && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddIndirect5) t = Math.min(t, 5);
         if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddLanced && /twin scorpion pulsar/i.test(String(k.wName || ""))) t = Math.min(t, 4);

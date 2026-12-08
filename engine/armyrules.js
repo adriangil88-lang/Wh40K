@@ -459,7 +459,7 @@ function install(game) {
     if (game.units.some(u => u.owner === p && factionAb(u, 'Cabal Of Sorcerers')) && game.units.filter(u => u.owner === p).every(u => { const k = U.unitKeywords(u); return k.has('THOUSAND SONS') || k.has('SCINTILLATING LEGIONS') || k.has('LEGIONES DAEMONICA'); })) {
       const T = require('./terrain'), G = require('./geom'), A2 = require('./attack');
       const own = u => { const k = U.unitKeywords(u); return k.has('THOUSAND SONS') || k.has('SCINTILLATING LEGIONS'); };
-      const casters = () => { const out = []; for (const u of game.units) { if (u.owner !== p || u.location !== 'battlefield') continue; const f = ((u.sheet && u.sheet.rules && u.sheet.rules.faction) || []).find(a => /^cabal of sorcerers/i.test(a)); if (!f) continue;
+      const casters = () => { const out = []; for (const u of game.units) { if (u.owner !== p || u.location !== 'battlefield') continue; const f = ((u.sheet && u.sheet.rules && u.sheet.rules.faction) || []).find(a => /^cabal of sorcerers/i.test(a)) || (u.flags.cabalGrantedFn && u.flags.cabalGrantedFn(u) ? 'Cabal of Sorcerers' : null); if (!f) continue;
         const ms = U.alive(u); if (/model/i.test(f)) { const m = u.models[0]; if (m && !m.destroyed) out.push(m); } else out.push(...ms); } return out; };
       const vis = (m, t) => U.alive(t).some(o => T.visible(m, o, game.env()));
       const near = (m, t, d) => U.alive(t).some(o => G.hdist(m, o) <= d + 1e-9);
