@@ -1519,3 +1519,7 @@ Imperial Agents: Ordo Xenos Alien Hunters, Ordo Hereticus Purgation Force, Ordo 
 - Automatizadas: Swift Interception (Mechanised Assault, movimiento Normal de hasta 6" del TRANSPORT), Baleful Halo (Rad-Zone Corps, -1 a herir contra esas unidades) e Incense Exhausts (Explorator Maniple, Stealth + Benefit of Cover).
 - No automatizadas: Electroexorcist Saturation (el arma «Ballistus Grenade Launcher» no existe en units_db; hay que añadirla desde el Codex antes), Blind Screen (dos objetivos + Stealth/cobertura solo contra el ataque en curso) y Glut Of Souls (curación tras los ataques con conteo de bajas).
 - Backlog restante en facciones Tyranids/GSC/AM/AdMech/Aeldari/T'au: mayoría requiere reservas/despliegue, marcadores (Cult Ambush, Tunnel, Acquisition) o mecánicas de facción propias.
+
+## Lote KX
+- Automatizada: Living Up To Legend (Heroes of the Uprising): las unidades GENESTEALER CULTS amigas visibles en battle-shock a ≤12" dejan de estarlo (op `unit.unshockNear`, con aviso).
+- No automatizadas (requieren mecánica): Courageous Diversion (-1 a impactar si tu unidad es el objetivo elegible más cercano), Cloak And Shadow (restricción de objetivo a ≤18"), Emp Grenades (empeorar WS/BS de armas de una unidad enemiga), Order The Advance (relanzar Advance de varias unidades), Pre-Calibrated Purge Solution (zona de despliegue enemiga).

@@ -1050,6 +1050,7 @@ async function applyAsync(game, eff) {
       game.units.push(nu); await game.notify(`${u.name}: se añade una unidad idéntica a Reservas Estratégicas con su Starting Strength y todas sus heridas.`, p);
     }
     if (op.k === 'self.mortalExpr') { await game.notify(`${u.name}: va a sufrir ${op.dice} heridas mortales (automático).`, p); const n = game.dice.expr(op.dice); await game.notify(`${u.name}: sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(game.ctx(), u, n); await game.flushDestroyed(); continue; }
+    if (op.k === 'unit.unshockNear') { const T = require('./terrain'); const hit = game.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.battleShocked && U.unitKeywords(x).has(op.kw) && game.unitDist(u, x) <= op.range + 1e-9 && U.alive(x).some(xm => { try { return T.unitVisible(xm, u, game.env()); } catch (er) { return true; } })); for (const x of hit) x.battleShocked = false; await game.notify(hit.length ? `Unidades que dejan de estar en battle-shock: ${hit.map(x => x.name).join(', ')}.` : 'Ninguna unidad visible en battle-shock dentro del alcance.', p); continue; }
     if (op.k === 'self.unshock') { u.battleShocked = false; await game.notify(`${u.name} ya no está en battle-shock.`, p); continue; }
     if (op.k === 'rollMWKw') {
       const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).length && game.engagedWith(u).includes(x));
@@ -1626,6 +1627,7 @@ add(/^until the end of the battle, each time an enemy unit takes a \[?battle-sho
 add(/^your \[?transport\]? can make a \[?normal move\]? of up to (\d+)["”]\.?$/i, m => [{ k: 'move', type: 'normal', dist: +m[1], unengaged: false }]);   // Swift Interception (Mechanised Assault)
 add(/^until the end of the phase, each time an attack targets one of those units from your army, subtract 1 from the wound roll\.?$/i, () => [{ k: 'def.mod', stat: 'to wound', n: -1 }]);   // Baleful Halo (Rad-Zone Corps)
 add(/^until the end of the phase, both of those units have the \[?stealth\]? ability and the \[?benefit of cover\]?\.?$/i, () => [{ k: 'unit.abil', abil: 'STEALTH' }, { k: 'unit.flag', flag: 'benefitCover' }]);   // Incense Exhausts (Explorator Maniple)
+add(/^each \[?visible\]? friendly \[?battle-shocked ([A-Z ]+?)\]? unit within (\d+)["”] of your unit is no longer battle-shocked\.?$/i, m => [{ k: 'unit.unshockNear', kw: m[1].trim(), range: +m[2] }]);   // Living Up To Legend (Heroes of the Uprising)
 add(/^until the end of the phase, if your unit invokes its contract, each time it makes an attack, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [   // Desperate Pledge (Soulforged Warpack)
   { k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1], cond: { fn: (g, att) => !!(att && att.flags && att.flags.contractInv === g.round + ':' + g.turn + ':' + g.phase) } }]);
 add(/^until the end of the phase, improve the Armour Penetration characteristic of weapons equipped by models in (?:that unit|both of your units) by (\d)\.?$/i, m => [{ k: 'atk.mod', scope: 'all', stat: 'ap', n: +m[1] }]);
