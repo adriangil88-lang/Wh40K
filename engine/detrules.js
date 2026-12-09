@@ -2660,3 +2660,6 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
   add(/^gift of foresight$/i, 'LIBERATOR ASSAULT GROUP', (g, u, en, bm) => { g.on('startOfBattle', async gg => { (gg.sixChangers ||= []).push({ id: u.id + ':Gift of Foresight', name: 'Gift of Foresight', owner: u.owner, unit: u, per: 'round', kinds: ['hit', 'wound', 'save'], models: () => [bm] }); }); return { ops: [] }; });
   add(/^forged in battle$/i, 'FIRESTORM ASSAULT FORCE', (g, u, en, bm) => { g.on('startOfBattle', async gg => { (gg.sixChangers ||= []).push({ id: u.id + ':Forged in Battle', name: 'Forged in Battle', owner: u.owner, unit: u, per: 'turn', kinds: ['hit', 'save'], models: () => U.alive(u).includes(bm) ? u.models : [] }); }); return { ops: [] }; });
 })();
+(function () {
+  ENH_BESP.push([/^adamantine mantle$/i, (g, u, en, bm) => { g.on('startOfBattle', async () => { u.flags.adamantineMantle = true; }); return { ops: [] }; }, 'FIRESTORM ASSAULT FORCE']);
+})();
