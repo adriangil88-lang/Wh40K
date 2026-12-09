@@ -73,3 +73,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Opciones del oráculo: `PRIMARY=<carta>` (primaria forzada) y `DECK="A|B|C"` (mazo táctico forzado; nombres de `secondaries.DECK`). Las cartas de zona son secundarias, no primarias.
 - Mutación (`+1` en «For each friendly unit … wholly within …» de missions.js): 136 violaciones MISS-ZONA. Lotes limpios: seeds 13000/14000/15000.
 - Pendiente: BEACON, CLEANSE, objetivos por cuadrante/borde, acciones/marcadores, altura 13.11.
+
+## Lote PM — BEACON y bug de unidades generadas
+- Oráculo: BEACON (baliza en el campo y fuera de tu zona de despliegue ⇒ ≥3 PV; 0 PV con baliza válida es violación). La parte de 5 PV (territorio) queda sin verificar.
+- Bug real corregido: `spawnNewUnit` (unitabil.js) clonaba modelos borrando `unit` y no lo reasignaba → crash en `controlLevels/ocOf` y en `tryMove` con unidades generadas (p. ej. Ripper Swarms). Ahora `unit: nu`. Test: test/lote_spawn_unit.test.js.
+- Lote limpio seed 16000 (80 partidas, 22 comprobaciones BEACON/zona).

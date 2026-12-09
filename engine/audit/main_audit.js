@@ -91,7 +91,7 @@ function instrument(g, ctx) {
     const vps = new Map(); for (const c of Object.values(Cd)) for (const sec of (c.scoring || [])) for (const it of sec.items) { const t = it.text.replace(/\s+/g, ' ').trim(); (vps.get(t) || vps.set(t, new Set()).get(t)).add(it.vp); }
     L.push = function (e) { missCheck(e, g, vps); return Array.prototype.push.call(this, e); };
   });
-  g.on('missionEndOfTurn', async (gg, pl) => { if (!g.secondaries || !g.secondaries.setup) return; const st = g.secondaries.st[pl]; if (st.active.includes('BEHIND ENEMY LINES')) secZoneCheck({ card: 'BEHIND ENEMY LINES', raw: 0, round: gg.round, missed: true }, g, pl); });
+  g.on('missionEndOfTurn', async (gg, pl) => { if (!g.secondaries || !g.secondaries.setup) return; const st = g.secondaries.st[pl]; if (st.active.includes('BEHIND ENEMY LINES')) secZoneCheck({ card: 'BEHIND ENEMY LINES', raw: 0, round: gg.round, missed: true }, g, pl); const o2 = g.secondaries.st[1 - pl]; if (o2.active.includes('BEACON')) secZoneCheck({ card: 'BEACON', raw: 0, round: gg.round }, g, 1 - pl); });
   g.on('startOfBattle', async () => { if (!g.secondaries) return; g.secondaries.st.forEach((st, who) => { const L = st.log; L.push = function (e) { secZoneCheck(e, g, who); return Array.prototype.push.call(this, e); }; }); });
   g.on('startOfBattle', async () => {   // bloque ENH: mejoras solo en CHARACTER (salvo «unit only»), nunca en EPIC HERO, y la restricción de palabras clave se cumple
     const raw = require('../detachments_raw.json'), up = a => [...a].map(x => String(x).toUpperCase());
@@ -173,13 +173,20 @@ const killsNow = (g, owner) => (g.__kills || []).filter(k => k.turn === g.turn &
 
 // Secundarias de zona: recalcula desde el texto de la carta (BEHIND ENEMY LINES, DEFEND STRONGHOLD) usando los polígonos de layouts.js
 function secZoneCheck(e, g, p) {
-  if (!['BEHIND ENEMY LINES', 'DEFEND STRONGHOLD'].includes(e.card)) return;
+  if (!['BEHIND ENEMY LINES', 'DEFEND STRONGHOLD', 'BEACON'].includes(e.card)) return;
   const opp = 1 - p, LY = require('../layouts').LAYOUTS[g.layout && g.layout.id], ap = g.layout ? g.layout.attackerPlayer : 0; if (!LY) return;
   const zp = who => LY[who === ap ? 'attacker' : 'defender'];
   const pts = m => { const a = [[m.y, m.x]]; for (let i = 0; i < 8; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 4), m.x + m.r * Math.cos(i * Math.PI / 4)]); return a; };
   const inZ = (who, x, y) => zp(who).some(pl => pipP([x, y], pl)) && !(LY.cut || []).some(d => Math.hypot(x - d.c[0], y - d.c[1]) < d.r);
   const liv = u => u.models.filter(m => !m.destroyed && m.onBattlefield);
   const U = g.units.filter(u => u.location === 'battlefield' && liv(u).length);
+  if (e.card === 'BEACON') {
+    const bu = g.secondaries.st[p].beacon, onB = !!bu && bu.location === 'battlefield' && liv(bu).length > 0;
+    const inZone = onB && liv(bu).some(m => pts(m).some(([x, y]) => inZ(p, x, y)));
+    bump('miss:zonaSec'); if (e.raw >= 3 && (!onB || inZone)) viol('MISS-ZONA', `BEACON J${p + 1}: ${e.raw} PV con baliza ${!onB ? 'fuera del campo' : 'dentro de su zona'}`);
+    if (e.raw === 0 && onB && !inZone) viol('MISS-ZONA', `BEACON J${p + 1}: baliza en campo y fuera de su zona pero 0 PV`);
+    return;
+  }
   if (e.card === 'BEHIND ENEMY LINES') {
     const n = U.filter(u => u.owner === p && !U2kw(u).has('AIRCRAFT') && !u.battleShocked && liv(u).every(m => pts(m).every(([x, y]) => inZ(opp, x, y)))).length;
     bump('miss:zonaSec'); const exp = Math.min(5, 3 * n); if (e.raw !== exp) viol('MISS-ZONA', `BEHIND ENEMY LINES J${p + 1}: ${n} unidades dentro → ${exp} PV, motor ${e.raw} (ronda ${e.round})`);
