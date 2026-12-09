@@ -828,7 +828,8 @@ function install(game) {
       const holders = () => game.units.filter(u => u.owner === p && u.location !== 'gone' && U.alive(u).length && U.unitKeywords(u).has('ADEPTUS ASTARTES'));
       // Oath of Moment (errata 11ª v1.2): «If your Army Faction is ADEPTUS ASTARTES, at the start of your Command phase, select one unit from your opponent's army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target.»
       game.oathTarget = game.oathTarget || {};
-      game.on('startOfCommand', async (g, who) => { if (who !== p) return; const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && !f.embarkedIn && U.alive(f).length);   // FAQ: una unidad embarcada en un TRANSPORT no puede ser objetivo de Oath of Moment («No. See the Embark section») if (!foes.length) { game.oathTarget[p] = null; return; }
+      game.on('startOfCommand', async (g, who) => { if (who !== p) return; const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && !f.embarkedIn && U.alive(f).length);   // FAQ: una unidad embarcada en un TRANSPORT no puede ser objetivo de Oath of Moment («No. See the Embark section»)
+        if (!foes.length) { game.oathTarget[p] = null; return; }
         const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Oath of Moment' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0]; game.oathTarget[p] = t;
         // FAQ 11ª (Faction Pack): «You can re-roll the Hit roll» al atacar con modelos con Oath of Moment al objetivo (sustituye a «Wound roll of 1»)
         for (const u of holders()) { const prev = (game.activeEffects || []).filter(e => e.target === u && e.stratagem === 'Oath of Moment'); for (const e of prev) { e.duration = 'expired'; (e.undo || []).forEach(f => f()); e.undo = []; }

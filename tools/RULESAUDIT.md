@@ -78,3 +78,6 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Oráculo: BEACON (baliza en el campo y fuera de tu zona de despliegue ⇒ ≥3 PV; 0 PV con baliza válida es violación). La parte de 5 PV (territorio) queda sin verificar.
 - Bug real corregido: `spawnNewUnit` (unitabil.js) clonaba modelos borrando `unit` y no lo reasignaba → crash en `controlLevels/ocOf` y en `tryMove` con unidades generadas (p. ej. Ripper Swarms). Ahora `unit: nu`. Test: test/lote_spawn_unit.test.js.
 - Lote limpio seed 16000 (80 partidas, 22 comprobaciones BEACON/zona).
+
+## Lote PN — Oath of Moment sin enemigos
+- Bug real: en armyrules.js un comentario `//` absorbió `if (!foes.length) {…return;}`; sin enemigos elegibles (todos embarcados/en reserva) crasheaba en la fase de Mando. Guarda restaurada; test lote_oath_guard. Lote seed 17000 limpio.
