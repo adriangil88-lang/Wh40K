@@ -58,3 +58,7 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote PI (oráculo: modificadores a herir)
 - ATK-WOUNDMOD: todo modificador a herir ≠ 0 necesita origen (efecto activo, flags/mods de unidad o modelo, habilidad del arma). 182 tiradas, lote 182 partidas (semilla 10000): sin violaciones (criterio permisivo).
 - Pendiente: línea de visión/terreno (geometría propia), Feel No Pain (sin traza aún), zonas/cuadrantes/acciones en misiones.
+
+## Lote PJ (oráculo: Feel No Pain)
+- ATK-FNP: attack.js traza cada lote de FNP; el oráculo exige X+ entre 2 y 6, una tirada por herida y heridas perdidas = tiradas < X. 297 lotes, lote 181 partidas (semilla 11000): sin violaciones. Mutación (≤ en lugar de <) → 15 violaciones.
+- Pendiente: línea de visión/terreno (geometría propia), misiones por zonas/cuadrantes/acciones.

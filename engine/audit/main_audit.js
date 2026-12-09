@@ -207,6 +207,8 @@ function atkCheck(e, g) {
       if (e.inv < own) { const eff = (g.activeEffects || []).some(x => x.target === e.tu && (x.ops || []).some(o => /inv/i.test(o.k) || /inv/i.test(String(o.stat || '')))); bump('atk:invSrc'); if (!eff && !(e.tu.flags && Object.keys(e.tu.flags).some(k => /inv|shield|ward|aegis/i.test(k)))) viol('ATK-INV', `invulnerable ${e.inv}+ mayor que la de la hoja (${own === 9 ? 'ninguna' : own + '+'}) sin efecto activo`); } }
     const exp = e.roll !== 1 && ((e.inv != null && e.roll >= e.inv) || e.roll + e.AP >= e.Sv);
     if (exp !== e.saved) viol('ATK-SAVE', `salvación ${e.roll} Sv ${e.Sv}+ AP ${e.AP} inv ${e.inv}: esperado ${exp ? 'salvada' : 'fallida'}, motor ${e.saved ? 'salvada' : 'fallida'}`); }
+  else if (e.t === 'fnp') { bump('atk:fnp'); const exp = e.rolls.filter(r => r < e.fnp).length;   // 06.xx Feel No Pain: cada herida se ignora con X+ (tirada sin modificar)
+    if (!(Number.isInteger(e.fnp) && e.fnp >= 2 && e.fnp <= 6)) viol('ATK-FNP', `FNP ${e.fnp}+ fuera de rango`); if (e.rolls.length !== e.n) viol('ATK-FNP', `tiradas ${e.rolls.length} ≠ heridas ${e.n}`); if (e.lost !== exp) viol('ATK-FNP', `FNP ${e.fnp}+ tiradas ${e.rolls.join(',')}: heridas perdidas esperadas ${exp}, motor ${e.lost}`); }
   else if (e.t === 'dmg') { bump('atk:dmg'); if (!Number.isInteger(e.D) || e.D < 0) viol('ATK-DMG', `daño inválido ${e.D} (${e.formula})`);
     const f = /^(\d+)$/.exec(e.formula); if (f && e.D > +f[1] + 3) viol('ATK-DMG', `daño ${e.D} con característica ${e.formula}`);
     const d = /^D(3|6)([+-]\d+)?$/i.exec(e.formula); if (d && e.D > +d[1] + (d[2] ? +d[2] : 0) + 3) viol('ATK-DMG', `daño ${e.D} con característica ${e.formula}`); }
