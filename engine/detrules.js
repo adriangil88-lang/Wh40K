@@ -2640,3 +2640,16 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
   add(/^stubborn tenacity$/i, 'UNFORGIVEN TASK FORCE', (g, u, en, bm) => { const lead = (gg, un) => U.alive(un).includes(bm) && U.strengthState(un).belowStart; return { ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (gg, un) => lead(gg, un) } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (gg, un) => lead(gg, un) && !!un.battleShocked } }] }; });
   add(/^icon of the angel$/i, 'LIBERATOR ASSAULT GROUP', (g, u) => { g.on('startOfBattle', async () => { u.flags.forceDesperateOnEnemies = true; u.flags.forceDesperateExcl = ['MONSTER', 'VEHICLE']; u.flags.hazardMinusShocked = true; }); return { ops: [] }; });
 })();
+// ── Mejoras 11e lote 4 ──
+(function () {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+  const G4 = require('./geom'), T4 = require('./terrain');
+  add(/^augury servo-host$/i, 'GODHAMMER ASSAULT FORCE', (g, u, en, bm) => { g.on('startOfShooting', async gg => {
+    if (gg.active !== u.owner || !U.alive(u).includes(bm) || u.location !== 'battlefield') return;
+    const foes = gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && !e.embarkedIn && U.alive(e).length && U.alive(e).some(em => U.alive(u).some(m => G4.hdist(m, em) <= 12 + 1e-9 && (!gg.env || T4.visible(m, em, gg.env())))));
+    if (!foes.length) return;
+    const c = foes.length === 1 ? foes[0] : await gg.ask('selectEnemyUnit', u.owner, { units: foes, reason: 'Augury Servo-host: sin Benefit of Cover' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+    const had = t.flags.noCover; t.flags.noCover = true;
+    await gg.notify(`Augury Servo-host: ${t.name} no puede tener el Benefit of Cover hasta el final de la fase.`, u.owner);
+    let done = false; gg.on('endOfPhase', async () => { if (done) return; done = true; t.flags.noCover = had; }); }); return { ops: [] }; });
+})();
