@@ -2666,3 +2666,7 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
 (function () {
   ENH_BESP.push([/^battle-psalm precentor$/i, (g, u) => { g.on('startOfBattle', async () => { u.flags.psalmPrecentor = true; }); return { ops: [] }; }, 'GODHAMMER ASSAULT FORCE']);
 })();
+(function () {   // Fear Made Manifest (1st Company, 11e) = mismo efecto que Medusan Roar (6" del portador, 1 modelo; una vez por batalla D3)
+  const med = ENH_BESP.find(e => e[0].test('medusan roar'));
+  if (med) ENH_BESP.push([/^fear made manifest(?: \(aura\))?$/i, (g, u, en, bm) => med[1](g, u, { ...en, name: 'Fear Made Manifest' }, bm), '1ST COMPANY TASK FORCE']);
+})();
