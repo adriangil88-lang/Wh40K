@@ -48,3 +48,9 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote PG (oráculo: invulnerables)
 - ATK-INV: una salvación invulnerable más favorable que la de la hoja debe proceder de un efecto activo sobre la unidad o de una regla propia (flags); mutación (5+ a todas las unidades sin invulnerable) → 225 violaciones. Lote 179 partidas (semilla 8000): sin violaciones.
 - Pendiente: línea de visión/terreno (geometría propia), resto de familias de efectos (±impactar/herir, FNP, daño), puntuación de zonas/cuadrantes/acciones.
+
+## Lote PH (oráculo: modificadores a impactar)
+- ATK-HITMOD: todo modificador a impactar distinto de 0 debe tener origen (efecto activo sobre atacante/objetivo, regla de unidad, habilidad del arma o Stealth). 1168 tiradas modificadas, sin violaciones (criterio permisivo).
+- CHARGE-RANGE solo se evalúa para el jugador activo (las cargas reactivas, p. ej. Heroic Intervention, parten de posiciones que cambian durante la fase).
+- Lote 181 partidas (semilla 9000): sin violaciones.
+- Pendiente: línea de visión/terreno (geometría propia), FNP y modificadores a herir por efectos, zonas/cuadrantes/acciones en misiones.

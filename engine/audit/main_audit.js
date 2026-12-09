@@ -128,7 +128,7 @@ function instrument(g, ctx) {
       const before = g.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && live(e).length && engagedWith(u, g)); void before;
       if (live(u).every(circ) && !engagedWith(u, g) && !(u.flags && (u.flags.canEndEngaged))) viol('CHARGE-END', `${u.name} terminó una carga sin quedar enzarzada [eng=${gg.engagedWith(u).map(x => x.name)}; ${live(u).slice(0,2).map(m => m.x.toFixed(1) + ',' + m.y.toFixed(1) + ',z' + (m.z || 0) + ',r' + m.r).join(' ')}; tg ${gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield').map(e => e.name + ':' + Math.min(...live(e).map(o => Math.hypot(o.x - live(u)[0].x, o.y - live(u)[0].y) - (o.r || 0) - (live(u)[0].r || 0)).concat([99])).toFixed(1)).slice(0,3)}]`);
       const ok = g.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && live(e).length && live(e).every(circ) && live(u).some(m => { const s0 = snap.get(m); return s0 && live(e).some(o => Math.hypot(s0.x - (snap.get(o) || o).x, s0.y - (snap.get(o) || o).y) - (m.r || 0) - (o.r || 0) <= 12 + 1e-6); }));
-      if (live(u).every(circ) && !ok) viol('CHARGE-RANGE', `${u.name} cargó sin ningún enemigo a ≤12" al inicio de la fase`); }
+      if (live(u).every(circ) && !ok && u.owner === gg.active) viol('CHARGE-RANGE', `${u.name} cargó sin ningún enemigo a ≤12" al inicio de la fase (fase ${gg.phase}, turno ${gg.turn}, activo ${gg.active}, dueño ${u.owner}; enemigos: ${gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield').map(e => e.name + ':' + Math.min(...live(e).map(o => { const s0 = snap.get(o) || o; return live(u).reduce((t, m) => Math.min(t, Math.hypot((snap.get(m) || m).x - s0.x, (snap.get(m) || m).y - s0.y) - (m.r || 0) - (o.r || 0)), 99); })).toFixed(1)).join(', ')})`); }
   });
   g.on('unitSetUp', async (gg, u) => {
     bump('unitSetUp');   // llegada desde reservas: no antes de la ronda 2 salvo efecto "ronda + 1" (20.03 y su FAQ)
@@ -165,6 +165,7 @@ const jj = o => { try { return JSON.stringify(o, (k, v) => (k === 'models' || k 
 // bonificaciones de Move activas sobre la unidad (efectos: +N" a M, M fijado, bono de Advance sin tirada); 03.01 + texto de cada efecto
 function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
   return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) ; }
+const U2kw = u => new Set((u.models || []).flatMap(m => m.keywords || []).map(k => String(k).toUpperCase()));
 const killsNow = (g, owner) => (g.__kills || []).filter(k => k.turn === g.turn && k.owner === owner).length;
 function missCheck(e, g, vps) {
   const t = String(e.text).replace(/\s+/g, ' ').trim(), p = e.p, opp = 1 - p, obs = g.scenario.objectives || [], mine = obs.filter(o => o.controller === p), th = obs.filter(o => o.controller === opp);
@@ -187,6 +188,9 @@ function missCheck(e, g, vps) {
 function atkCheck(e, g) {
   const cl = x => Math.max(-1, Math.min(1, x));
   if (e.t === 'hit') { bump('atk:hit');
+    if (e.mod && !e.auto && e.am && e.tg) { const au = e.am.unit, ab = (e.am.weapons || []).find(w => w.name === e.wn), hasAb = /HEAVY|INDIRECT|STEALTH|BLAST|TORRENT/i.test(JSON.stringify((ab && ab.abilities) || []));   // un modificador a impactar necesita origen: efecto activo, regla de unidad, habilidad del arma o Stealth/cobertura
+      const eff = (g.activeEffects || []).some(x => x.target === au || x.target === e.tg), fl = [au, e.tg].some(x => x && x.flags && Object.keys(x.flags).some(k => /hit|bs|ws|mod|cover|stealth|stationary|heavy|moved|adv|smoke|marked|target|oath|doctr|state/i.test(k) && x.flags[k])), kws = U2kw(e.tg).has('STEALTH') || U2kw(au).has('STEALTH');
+      bump('atk:hitMod'); if (!eff && !fl && !hasAb && !kws && !(au.models || []).some(m => m.mods && Object.keys(m.mods).length)) viol('ATK-HITMOD', `modificador ${e.mod} a impactar sin origen (${au && au.name} → ${e.tg.name}, ${e.wn})`); }
     if (!e.auto && !e.forced) { const exp = e.roll === 1 ? 'fail' : e.roll >= e.crit ? 'crit' : (e.roll + cl(e.mod) >= e.skill ? 'hit' : 'fail');
       if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-HIT', `tirada ${e.roll} skill ${e.skill}+ mod ${e.mod} crit ${e.crit}: esperado ${exp}, motor ${e.res}`); }
     if (!e.melee && !e.auto && e.am && e.tg && typeof e.wr === 'number') { const tm = e.tg.models.filter(m => Number.isFinite(m.x)); if (tm.some(m => !circ(m))) return; if (circ(e.am) && tm.length) { const d = Math.min(...tm.map(m => hd(e.am, m))); bump('atk:range');
