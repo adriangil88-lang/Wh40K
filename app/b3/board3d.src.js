@@ -7,7 +7,7 @@ import { buildModPieces } from './modterrain.js';
 // Altura de las características: PROVISIONAL (visual) hasta medirla en el kit; el motor no la usa.
 export function createBoard3D(canvas, layoutData, opts = {}) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 3));
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.toneMappingExposure = 1;   // colores de las texturas del mod sin tone mapping (como en TTS) R.outputColorSpace = THREE.SRGBColorSpace;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.toneMappingExposure = 1;   // colores de las texturas del mod sin tone mapping (como en TTS) R.outputColorSpace = THREE.SRGBColorSpace;
   const S = new THREE.Scene(); S.background = new THREE.Color(0x0b0d10); { const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .22; }
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 600); cam.position.set(30, 46, 64);
   const ctl = new OrbitControls(cam, canvas); ctl.target.set(30, 0, 22); ctl.maxPolarAngle = Math.PI / 2.05; ctl.minDistance = 6; ctl.maxDistance = 140; ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.update();
@@ -42,7 +42,7 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
     return { P, UV, ix, nv };
   }
   const getPiece = i => { if (!pieces.has(i)) pieces.set(i, fetch(base + 'm/' + i + '.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(parse).catch(() => null)); return pieces.get(i); };
-  const getTex = i => { if (i < 0) return Promise.resolve(null); if (!texs.has(i)) texs.set(i, fetch(base + 't/' + i + '.webp').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' })).then(im => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.flipY = false; t.needsUpdate = true; return t; }).catch(() => null)); return texs.get(i); };
+  const getTex = i => { if (i < 0) return Promise.resolve(null); if (!texs.has(i)) texs.set(i, fetch(base + 't/' + i + '.webp').then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY' })).then(im => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.flipY = false; t.needsUpdate = true; return t; }).catch(() => null)); return texs.get(i); };
   function mk(p, M, col, tex) {
     const P = new Float32Array(p.P); if (M) for (let i = 0; i < p.nv; i++) { const x = p.P[i * 3], y = p.P[i * 3 + 1], z = p.P[i * 3 + 2]; P[i * 3] = M[0] * x + M[1] * y + M[2] * z + M[3]; P[i * 3 + 1] = M[4] * x + M[5] * y + M[6] * z + M[7]; P[i * 3 + 2] = M[8] * x + M[9] * y + M[10] * z + M[11]; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(p.UV, 2)); g.setIndex(new THREE.BufferAttribute(p.ix, 1)); g.computeVertexNormals();

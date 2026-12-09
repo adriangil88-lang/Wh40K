@@ -2017,3 +2017,7 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - El mod LCT tiene, por mapa, placas base (huellas) además de las piezas; faltaban en la vista 3D. Ahora se dibujan (data/terrain_plates.json, `b` en terrain_fit.json, tex/terrain/b.webp).
 - Posiciones/rotaciones de piezas = transformaciones del mod (1080/1080 iguales).
 - Lateralidad (TTS zurdo vs OBJ diestro): la prueba por distancia de centroides placa-pieza favorece mallas espejadas (0.79 vs 1.13), pero NO está confirmada; el test de cobertura no discrimina. Pendiente de captura cenital de TTS (p26_C). No se aplica el espejo ni se tocan las huellas de reglas.
+
+## Lote OR — Calidad gráfica máxima de la escenografía
+- Texturas del mod (d0-2, l0-2, b) recodificadas SIN PÉRDIDA desde los originales (originales sin comprimir guardados en /home/claude/orig_terrain; no van al repo/artefacto). Tapetes m0-2: sin original localizado, se mantienen.
+- Sombras PCFSoftShadowMap; anisótropo al máximo de la GPU también en texturas de unidades/tapete; mapa de sombras 8192 (4096 móvil).
