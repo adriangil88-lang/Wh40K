@@ -74,7 +74,9 @@ function validateRoster(roster, size, db, ctx = {}) {
   const sh = e => D.find(u => u.name === e.name) || {}, kw = e => (e.keywords || sh(e).keywords || []).map(k => String(k).toUpperCase()), fk = e => (e.faction_keywords || sh(e).faction_keywords || []).map(k => String(k).toUpperCase());
   if (!B) return { ok: false, errors: ['Tamaño de batalla desconocido: ' + size] };
   const enh = roster.filter(e => e.enhancement), names = {};
-  const counted = enh.filter(e => !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
+  // «Enhancements selected from this detachment do not count towards the total number of enhancements in your army» (p. ej. Sanctified Orators)
+  const exempt = new Set(); { const dl = [].concat(ctx.detachments || ctx.detachment || []).map(x => String(x).toLowerCase()); try { for (const d of require('./detachments_raw.json')) if (dl.includes(String(d.name).toLowerCase()) && /Enhancements selected from this detachment do not count towards the total number of Enhancements/i.test(String(d.rule || ''))) (d.enhancements || []).forEach(x => exempt.add(String(x.name).toLowerCase())); } catch (e) { /* sin datos */ } }
+  const counted = enh.filter(e => !exempt.has(String(e.enhancement.name).toLowerCase()) && !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
   if (counted.length > B.enhancements) errors.push(`${counted.length} mejoras; el límite de ${size} es ${B.enhancements}.`);
   // Headhunter Task Force: hasta tres unidades TANK ACE (ADEPTUS ASTARTES VEHICLE, sin FORTIFICATION, DROP POD, WALKER ni FLY) ganan CHARACTER (pueden recibir mejoras y ser WARLORD)
   const headhunter = /^HEADHUNTER TASK FORCE$/i.test(String(ctx.detachment || '').trim()), isAce = e => kw(e).includes('VEHICLE') && (fk(e).includes('ADEPTUS ASTARTES') || kw(e).includes('ADEPTUS ASTARTES')) && !['FORTIFICATION', 'DROP POD', 'WALKER', 'FLY'].some(k => kw(e).includes(k));

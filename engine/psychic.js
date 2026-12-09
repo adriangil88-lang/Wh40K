@@ -75,7 +75,7 @@ function install(game) {
       if (!can(ab)) return false;
       const yes = await g.ask('usePsychic', u.owner, { unit: u, ability: ab.name, level: ab.level, left: left(), text: ab.text }, () => false); if (!yes) return false;
       used.set(u.id + ':' + g.round, (used.get(u.id + ':' + g.round) || 0) + ab.level); if (ab.oncePerArmyRound) army.add(u.owner + ':' + ab.key + ':' + g.round);
-      let r = g.dice.d6(); if (r === 1 && u.enhancement && /^warphead$/i.test(String(u.enhancement.name))) { await g.notify(`Warphead: ${u.name} repite la tirada psíquica (1).`, u.owner); r = g.dice.d6(); }
+      let r = g.dice.d6(); if (u.enhancement && /^warphead$/i.test(String(u.enhancement.name)) && await g.ask('freeReroll', u.owner, { kind: 'psychic', roll: r, unit: u, reason: 'Warphead: puedes repetir la tirada psíquica' }, () => r === 1)) { const r0 = r; r = g.dice.d6(); await g.notify(`Warphead: ${u.name} repite la tirada psíquica (${r0} → ${r}).`, u.owner); }
       await g.notify(`${ab.name} (psychic level ${ab.level}): tirada psíquica de ${u.name} = ${r}${r === 1 ? ' → la unidad queda en battle-shock' : ''}. Nivel psíquico usado esta ronda: ${level - left()}/${level}.`, u.owner);
       if (r === 1) u.battleShocked = true;
       const fn = EFFECTS[ab.key]; if (fn) await fn(g, u, ab, ctx); return true; };
