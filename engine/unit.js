@@ -86,4 +86,4 @@ function regainCoherency(u, choose) {
   }
   return removed;
 }
-module.exports = { setBoardingScenario: s => { U_B.sc = s; }, cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
+module.exports = { modelKw, setBoardingScenario: s => { U_B.sc = s; }, cstat, ocHalvers, resetIds: n => { _id = n || 1; }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };

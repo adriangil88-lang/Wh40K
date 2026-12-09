@@ -4,7 +4,7 @@ const U = require('./unit'), G = require('./geom'), T = require('./terrain');
 const BF = { w: 60, h: 44 }; // por defecto; el escenario puede sobrescribir (sc.board)
 function segDist(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1]); }
 function ptSeg(p, a, b) { const ab = [b[0] - a[0], b[1] - a[1]], L = ab[0] ** 2 + ab[1] ** 2; let t = L ? ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - (a[0] + ab[0] * t), p[1] - (a[1] + ab[1] * t)); }
-const keyIn = (m, ks) => m.keywords.some(k => ks.includes(k)) || (m.unit && ks.some(k => U.unitHas(m.unit, k)) && false);
+const keyIn = (m, ks) => U.modelKw(m).some(k => ks.includes(k));   // las palabras clave de la hoja de datos pertenecen a cada modelo (02.05.01)
 // Distancia total (03.01): suma de líneas rectas medida desde el mismo punto de la peana, + vertical
 function pathLen(m, mv) { let p = [m.x, m.y], d = mv.vert || 0; for (const q of mv.path || []) { d += segDist(p, q); p = q; } return d; }
 function endPos(m, mv) { const p = (mv.path && mv.path.length) ? mv.path[mv.path.length - 1] : [m.x, m.y]; return { x: p[0], y: p[1], z: mv.z ?? m.z, rot: mv.rot ?? m.rot }; }
