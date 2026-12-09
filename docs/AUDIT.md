@@ -2066,3 +2066,10 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 - Placas Battlemaster = material Unity Transparent (_Mode 3) → alpha-blend.
 - Limitaciones: OBJ "statue 2" de Ice Colony corrupto en origen (90 instancias omitidas); 3DText y bundles de partículas no renderizables.
 - Selector de tema en setup (S.theme → init.theme). Miniaturas maps/<tema>/<layout>.webp en generación.
+
+## Lote OY — Contraste 10e/11e y mejoras de Codex (2026-12-09)
+- Los PDF Faction Pack SM de /home/claude/fp (v1.8 06-05, v1.2 12-11, v1.3 10-12) son **10e** (vocabulario hidden/ingress/entrenched, doctrinas del Codex). No sirven como fuente 11e.
+- Fuente 11e usada: Wahapedia 11e (página de facción = Codex 11e; páginas de unidad = estratagemas Faction Pack 11e, mejoras con pts, erratas). Etiqueta "<Det> Stratagem" = Codex 11e; "<Det> – Battle Tactic Stratagem" = antiguo/Faction Pack. El PDF 11e SM (30-09/14-10) sigue sin localizar.
+- Datos: 29 mejoras añadidas a detachments_raw.json (src 'wahapedia 11e (unit pages, dic-2026)'). Se excluyeron los destacamentos cuyo texto de regla discrepa del motor (Stormlance, Beastslayer, Ironstorm, Angelic Inheritors, Spearpoint, Great Wolf, Shadowmark Talon, Wrath of the Rock) hasta resolver versión.
+- Efectos literales implementados (14): Honour Vehement, Fire Discipline, Eye of the Primarch, Blades of Valour, Hero of the Chapter, Weapons of the First Legion, Feral Rage, Paragon of Fury, Speed of the Primarch, Rage-fuelled Warrior, Bombast Omnivox, Herald of Sacred Slaughter, Stubborn Tenacity, Icon of the Angel.
+- Pendientes (9): Shroud of Heroes, Gift of Foresight, Forged in Battle, Augury Servo-host, Fear Made Manifest, Imperium's Sword (parte una vez por batalla), Adamantine Mantle (necesita reducción de daño), Battle-psalm Precentor, Master of Manoeuvre.
