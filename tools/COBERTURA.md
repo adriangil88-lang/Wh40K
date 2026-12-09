@@ -281,7 +281,7 @@ Verificado de forma independiente (O+P): 70 de 279 = 25.1 %. Con test (O+P+T): 8
 24.30 P [RAPID FIRE]
 24.31 E Scouts
 24.32 E Scout Move
-24.33 N Stealth
+24.33 T Stealth
 24.34 E Support
 24.35 E Super-Heavy Walker
 24.36 P [SUSTAINED HITS]

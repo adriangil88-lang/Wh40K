@@ -129,3 +129,4 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote PV — Lone Operative (24.24)
 - Oráculo LONE-OP: un ataque a distancia contra una unidad con Lone Operative no unida (X=12" o el valor de la hoja) desde más de X" es ilegal. 194 comprobaciones en 150 partidas, 0 violaciones; mutación en terrain.js (ignorar la distancia) → 24 violaciones.
 - Stealth (24.33): intentado, no verificable en partidas: el evento de impacto solo trae el modificador neto (hay muchas fuentes legítimas de +1 que compensan la cobertura), así que no se añadió comprobación. Pendiente un test dirigido.
+- Stealth (24.33) fijado por test `lote_stealth_all.test.js`: 81 unidades reales con todos los modelos Stealth tienen cobertura (y [IGNORES COVER] la anula); con la mutación (terrain.js línea 101 → false) el test falla.
