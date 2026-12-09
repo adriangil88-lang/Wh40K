@@ -148,3 +148,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Oráculo: excepción documentada en MOVE-DIST para el avance sin distancia máxima de Transdimensional Displacement (C’tan, `advNoMax`).
 - Barrido residual: 43 lecturas `(m|x|dm|model|mdl).keywords || []` sobre modelos (CHARACTER, WARLORD, TECH-PRIEST, OFFICER, SYNAPSE…) en armyrules, detrules, game, effects, strat, strat_catalog y unitabil pasan a `U.modelKw`. `modelKw` aplicado a una unidad devuelve sus palabras clave, así que es seguro donde el receptor era una unidad. 384 tests y 120 partidas sin violaciones.
 - Sin revisar: lecturas con otros nombres de variable o `.has(...)` sobre conjuntos construidos a mano.
+
+## Lote PZ — restricciones compuestas de mejoras
+- ENH-KW acepta ahora «[X] model|models|unit only», «A or B», «A, B or C» y alternativas con «/»; los nombres de unidad/componente cuentan como palabra clave. 66 mejoras comprobadas (56 con restricción), 0 violaciones en 120 partidas.
+- Sin cubrir: restricciones con «LEADER: …», «equipped with», «excluding», «with the … ability» y texto descriptivo previo.
+- No hay en esta sesión una lista concreta de los «~40 puntos ambiguos» ni de la estatua corrupta de Ice Colony; quedan anotados como pendientes de revisión manual.

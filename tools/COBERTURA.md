@@ -5,12 +5,12 @@ Método: apartado = NN.NN o NN.NN.NN del core-rules.txt. O = el oráculo lo reca
 | Nivel | Apartados | % |
 |---|---|---|
 | O oráculo completo | 39 | 14,0 |
-| P oráculo parcial | 31 | 11,1 |
-| T con test | 11 | 3,9 |
-| E solo motor citado | 83 | 29,7 |
-| N sin cita | 115 | 41,2 |
+| P oráculo parcial | 33 | 11,8 |
+| T con test | 13 | 4,7 |
+| E solo motor citado | 82 | 29,4 |
+| N sin cita | 112 | 40,1 |
 
-Verificado de forma independiente (O+P): 70 de 279 = 25.1 %. Con test (O+P+T): 81 = 29.0 %.
+Verificado de forma independiente (O+P): 72 de 279 = 25.8 %. Con test (O+P+T): 85 = 30.5 %.
 
 ## Detalle por apartado
 01.01 N Armies
@@ -269,8 +269,8 @@ Verificado de forma independiente (O+P): 70 de 279 = 25.1 %. Con test (O+P+T): 8
 24.21 E [LANCE]
 24.22 E Leader
 24.23 P [LETHAL HITS]
-24.24 N Lone Operative
-24.24.01 N Attached units and Lone Operative
+24.24 P Lone Operative
+24.24.01 P Attached units and Lone Operative
 24.25 T [MELTA]
 24.26 E [ONE SHOT]
 24.26.01 N Multiple [ONE SHOT] Weapons

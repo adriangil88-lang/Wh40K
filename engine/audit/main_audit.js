@@ -101,9 +101,10 @@ function instrument(g, ctx) {
       const en = raw.flatMap(d => d.enhancements || []).find(e => String(e.name).toLowerCase() === String(u.enhancement.name).toLowerCase()), r = (en && en.restriction) || '';
       if (kws.has('EPIC HERO')) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} siendo EPIC HERO`);
       if (!/unit only/i.test(r) && !(g.units.some(x => x === u) && (kws.has('CHARACTER') || (u.components || []).some(c => c.unit && (c.unit.models || []).some(m => (m.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')))))) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} sin ser CHARACTER`);
-      { const sm = /^([A-Z0-9’' \-\/]+?) (model|unit) only\.?$/.exec(r.trim());   // restricción simple «KW[/KW] model|unit only»: el portador debe tener todas las palabras clave de alguna alternativa
-        if (sm) { const ks = [...kws].sort((x, y) => y.length - x.length), okAlt = alt => { let rest = alt.trim(); while (rest) { const k = ks.find(k => rest === k || rest.startsWith(k + ' ')); if (!k) return null; rest = rest.slice(k.length).trim(); } return true; };
-          const alts = sm[1].split('/'); const res = alts.map(okAlt); bump('enh:kwRestr'); if (!res.some(x => x)) { const unk = alts.every(al => { let rest = al.trim(), n = 0; while (rest && n++ < 8) { const k = ks.find(k => rest.startsWith(k + ' ') || rest === k); if (!k) { const w = rest.split(' ')[0]; rest = rest.slice(w.length).trim(); } else rest = rest.slice(k.length).trim(); } return true; });
+      { const sm = /^\[?([A-Z0-9’' \-\/,\[\]]+?)\]? (model|models|unit) only\.?$/.exec(r.trim());   // restricción simple «KW[/KW] model|unit only»: el portador debe tener todas las palabras clave de alguna alternativa
+        if (sm) { const ks = () => [...kws].sort((x, y) => y.length - x.length), okAlt = alt => { let rest = alt.trim(); while (rest) { const k = ks().find(k => rest === k || rest.startsWith(k + ' ')); if (!k) return null; rest = rest.slice(k.length).trim(); } return true; };
+          for (const nm of [u.name, ...(u.components || []).map(c => c.name || (c.unit && c.unit.name))]) if (nm) kws.add(String(nm).toUpperCase());
+          const alts = sm[1].replace(/[\[\]]/g, '').split(/\/|, | or /).map(x => x.trim()).filter(Boolean); const res = alts.map(okAlt); bump('enh:kwRestr'); if (!res.some(x => x)) {
             viol('ENH-KW', `${u.name}: ${u.enhancement.name} exige «${sm[1]} ${sm[2]}»; palabras clave: ${[...kws].join(',').slice(0, 160)}`); } } }
       const mm = /^([A-Z0-9’' \-]+?) model only\.?$/.exec(r.trim()); if (mm && /^(INFANTRY WARBOSS|WARBOSS)$/.test(mm[1]) && !kws.has('WARBOSS')) viol('ENH', `${u.name}: ${u.enhancement.name} exige ${mm[1]}`); }
   });
