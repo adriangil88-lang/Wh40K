@@ -59,10 +59,11 @@ async function oneGame(seed) {
   const arm = slugs.map(s => army(s, rng)); if (arm.some(a => a.list.length < 2)) return null;
   const dsel = slugs.map(s => { const c = dets11.filter(d => d.faction === title(s)); return c.length ? [c[Math.floor(rng() * c.length)]] : []; });
   const lay = Object.keys(D)[seed % Object.keys(D).length];
-  const init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: ROUNDS, dets: dsel, edition: '11e' });
+  const init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: ROUNDS, dets: dsel, edition: '11e' }); if (process.env.PRIMARY) init.primary = process.env.PRIMARY;
   let g;
   const ais = [new AI(0, {}, { rng }), new AI(1, {}, { rng })]; let hs;
-  g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => hs[p](k, p, pl, d); g.notifyFn = async () => {};
+  g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => { if (process.env.FIXED) { const F = process.env.FIXED.split('|'); if (k === 'secondaryMode') return 'fixed'; if (k === 'selectFixedMissions') return F; } return hs[p](k, p, pl, d); }; g.notifyFn = async () => {};
+  if (process.env.DECK && g.secondaries) g.secondaries.deckNames = process.env.DECK.split('|');
   g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
   const ctx = { seed, slugs, dsel: dsel.map(d => d.map(x => x.detachment)), lay };
   instrument(g, ctx);
@@ -90,6 +91,8 @@ function instrument(g, ctx) {
     const vps = new Map(); for (const c of Object.values(Cd)) for (const sec of (c.scoring || [])) for (const it of sec.items) { const t = it.text.replace(/\s+/g, ' ').trim(); (vps.get(t) || vps.set(t, new Set()).get(t)).add(it.vp); }
     L.push = function (e) { missCheck(e, g, vps); return Array.prototype.push.call(this, e); };
   });
+  g.on('missionEndOfTurn', async (gg, pl) => { if (!g.secondaries || !g.secondaries.setup) return; const st = g.secondaries.st[pl]; if (st.active.includes('BEHIND ENEMY LINES')) secZoneCheck({ card: 'BEHIND ENEMY LINES', raw: 0, round: gg.round, missed: true }, g, pl); });
+  g.on('startOfBattle', async () => { if (!g.secondaries) return; g.secondaries.st.forEach((st, who) => { const L = st.log; L.push = function (e) { secZoneCheck(e, g, who); return Array.prototype.push.call(this, e); }; }); });
   g.on('startOfBattle', async () => {   // bloque ENH: mejoras solo en CHARACTER (salvo «unit only»), nunca en EPIC HERO, y la restricción de palabras clave se cumple
     const raw = require('../detachments_raw.json'), up = a => [...a].map(x => String(x).toUpperCase());
     for (const u of g.units) if (u.enhancement) { bump('enh:checked'); const kws = new Set([...(u.models || []).flatMap(m => m.keywords || []), ...(u.sheet && u.sheet.keywords || []), ...(u.components || []).flatMap(c => (c.unit && c.unit.models || []).flatMap(m => m.keywords || []))].map(x => String(x).toUpperCase()));
@@ -167,6 +170,25 @@ function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEf
   return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) ; }
 const U2kw = u => new Set((u.models || []).flatMap(m => m.keywords || []).map(k => String(k).toUpperCase()));
 const killsNow = (g, owner) => (g.__kills || []).filter(k => k.turn === g.turn && k.owner === owner).length;
+
+// Secundarias de zona: recalcula desde el texto de la carta (BEHIND ENEMY LINES, DEFEND STRONGHOLD) usando los polígonos de layouts.js
+function secZoneCheck(e, g, p) {
+  if (!['BEHIND ENEMY LINES', 'DEFEND STRONGHOLD'].includes(e.card)) return;
+  const opp = 1 - p, LY = require('../layouts').LAYOUTS[g.layout && g.layout.id], ap = g.layout ? g.layout.attackerPlayer : 0; if (!LY) return;
+  const zp = who => LY[who === ap ? 'attacker' : 'defender'];
+  const pts = m => { const a = [[m.y, m.x]]; for (let i = 0; i < 8; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 4), m.x + m.r * Math.cos(i * Math.PI / 4)]); return a; };
+  const inZ = (who, x, y) => zp(who).some(pl => pipP([x, y], pl)) && !(LY.cut || []).some(d => Math.hypot(x - d.c[0], y - d.c[1]) < d.r);
+  const liv = u => u.models.filter(m => !m.destroyed && m.onBattlefield);
+  const U = g.units.filter(u => u.location === 'battlefield' && liv(u).length);
+  if (e.card === 'BEHIND ENEMY LINES') {
+    const n = U.filter(u => u.owner === p && !U2kw(u).has('AIRCRAFT') && !u.battleShocked && liv(u).every(m => pts(m).every(([x, y]) => inZ(opp, x, y)))).length;
+    bump('miss:zonaSec'); const exp = Math.min(5, 3 * n); if (e.raw !== exp) viol('MISS-ZONA', `BEHIND ENEMY LINES J${p + 1}: ${n} unidades dentro → ${exp} PV, motor ${e.raw} (ronda ${e.round})`);
+  } else {
+    const noEn = !U.some(u => u.owner === opp && liv(u).some(m => pts(m).some(([x, y]) => inZ(p, x, y))));
+    bump('miss:zonaSec'); if (e.raw === 5 && !noEn) viol('MISS-ZONA', `DEFEND STRONGHOLD J${p + 1}: 5 PV con enemigos en su zona`);
+    if (e.raw === 3 && noEn) viol('MISS-ZONA', `DEFEND STRONGHOLD J${p + 1}: 3 PV pero no hay enemigos en su zona (faltan +2)`);
+  }
+}
 function missCheck(e, g, vps) {
   const t = String(e.text).replace(/\s+/g, ' ').trim(), p = e.p, opp = 1 - p, obs = g.scenario.objectives || [], mine = obs.filter(o => o.controller === p), th = obs.filter(o => o.controller === opp);
   const home = (o, q) => o.role === 'home' + q, anyH = o => o.role === 'home0' || o.role === 'home1', mineEx = mine.filter(o => !home(o, p));
@@ -181,7 +203,20 @@ function missCheck(e, g, vps) {
     'You control two or more objectives.': () => +(mine.length >= 2), 'You control three or more objectives.': () => +(mine.length >= 3), 'You control four or more objectives.': () => +(mine.length >= 4),
     'You control one or more central objectives and one or more expansion objectives.': () => +(mine.some(o => o.role === 'central') && mine.some(o => o.role === 'expansion')),
     'One or more enemy units were destroyed this turn.': () => +(killsNow(g, opp) > 0), 'For each enemy unit destroyed this turn.': () => killsNow(g, opp) };
-  const f = T[t]; if (!f) { bump('miss:sinOraculo'); return; } bump('miss:checked');
+  // zonas de despliegue (Layouts Key del EC): polígonos en coordenadas de página 44x60; el motor usa x=y_página, y=x_página
+  const LY = require('../layouts').LAYOUTS[g.layout && g.layout.id], ap = g.layout ? g.layout.attackerPlayer : 0;
+  if (LY) { const zp = who => LY[who === ap ? 'attacker' : 'defender'], pipp = (x, y, poly) => pipP([x, y], poly);
+    const pts = m => { const a = [[m.y, m.x]]; for (let i = 0; i < 8; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 4), m.x + m.r * Math.cos(i * Math.PI / 4)]); return a; };
+    const inZ = (who, x, y) => zp(who).some(pl => pipp(x, y, pl)) && !(LY.cut || []).some(d => Math.hypot(x - d.c[0], y - d.c[1]) < d.r);
+    const liv = u => u.models.filter(m => !m.destroyed && m.onBattlefield && circ(m));
+    const unitWithin = (u, who) => liv(u).some(m => pts(m).some(([x, y]) => inZ(who, x, y))), wholly = (u, who) => liv(u).length && liv(u).every(m => pts(m).every(([x, y]) => inZ(who, x, y)));
+    const mineU = g.units.filter(u => u.owner === p && u.location === 'battlefield' && liv(u).length && !U2kw(u).has('AIRCRAFT') && !u.battleShocked), theirU = g.units.filter(u => u.owner === opp && u.location === 'battlefield' && liv(u).length);
+    const nOpp = mineU.filter(u => wholly(u, opp)).length;
+    T['No enemy units are within your deployment zone.'] = () => +!theirU.some(u => unitWithin(u, p));
+    T["One unit from your army (excluding AIRCRAFT and Battle-shocked units) is wholly within your opponent's deployment zone."] = () => +(nOpp >= 1);
+    T["Two or more units from your army (excluding AIRCRAFT and Battle-shocked units) are wholly within your opponent's deployment zone."] = () => +(nOpp >= 2);
+    T["For each friendly unit (excluding AIRCRAFT and battle-shocked units) wholly within your opponent's deployment zone."] = () => nOpp; }
+  const f = T[t]; if (!f) { bump('miss:sinOraculo'); return; } bump('miss:checked'); if (/deployment zone/.test(t)) bump('miss:zona');
   const n = f(), V = [...(vps.get(t) || [])];
   if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}`);
 }

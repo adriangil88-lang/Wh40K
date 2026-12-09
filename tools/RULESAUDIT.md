@@ -67,3 +67,9 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - ATK-LOS (13.10): un impacto a distancia es ilegal si todas las líneas entre las peanas (centro + 12 puntos del borde de cada una, contra todos los modelos del objetivo, también destruidos durante la acción) cruzan un área con terreno light/dense que no contiene a ninguno de los dos. 6173 impactos evaluados, lote 179 partidas (semilla 12000): sin violaciones. Mutación (crossesObscuring siempre falso) → 86 violaciones. Se omiten AIRCRAFT, fuego indirecto y modelos elevados u ovalados.
 - **Bug real corregido** (roster.js): «Deadly Demise D6+3 (Szarekh model only)» se guardaba como expresión inválida y rompía la partida al destruirse The Silent King; ahora se aplica solo al modelo Szarekh. Test lote_dd_model.
 - Pendiente: Solid/altura de terreno (13.11) y fuego en picado, misiones por zonas/cuadrantes/acciones.
+
+## Lote PL — misiones de zona (secundarias)
+- `secZoneCheck` en `audit/main_audit.js`: recalcula BEHIND ENEMY LINES (3 PV por unidad entera en la zona rival, máx. 5; sin AIRCRAFT ni Battle-shocked) y DEFEND STRONGHOLD (+2 si no hay enemigos en tu zona) desde los polígonos de `layouts.js` (9 puntos por peana, círculos `cut` excluidos). Se engancha a `secondaries.st[p].log` y a `missionEndOfTurn` (detecta puntuaciones omitidas).
+- Opciones del oráculo: `PRIMARY=<carta>` (primaria forzada) y `DECK="A|B|C"` (mazo táctico forzado; nombres de `secondaries.DECK`). Las cartas de zona son secundarias, no primarias.
+- Mutación (`+1` en «For each friendly unit … wholly within …» de missions.js): 136 violaciones MISS-ZONA. Lotes limpios: seeds 13000/14000/15000.
+- Pendiente: BEACON, CLEANSE, objetivos por cuadrante/borde, acciones/marcadores, altura 13.11.
