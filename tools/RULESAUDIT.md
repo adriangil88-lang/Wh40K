@@ -105,3 +105,7 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote PR — orden de Fights First (12.04 / 24.13)
 - Oráculo FF-ORD: una unidad no Fights First no se elige a luchar mientras una unidad propia Fights First (todos sus modelos con la palabra clave) siga elegible. Lotes limpios seeds 33000/34000.
 - COBERTURA BAJA: solo ~15–20 selecciones con una unidad FF propia por cada 100 partidas. La mutación (fightFirst siempre falso) NO fue detectada, ni con ejércitos de Blood Angels/Space Wolves ni de Custodes: la comprobación no está probada. Hace falta un escenario dirigido (unidades FF forzadas) o un test unitario del orden del paso de lucha. El alternado de jugadores del paso tampoco se verifica.
+
+## Lote PS — prueba dirigida de Fights First (FF-ORD)
+- Env `FFTEST=1` fuerza FIGHTS FIRST en las unidades pares. Con 80 partidas (semilla 33000) sin violaciones.
+- Mutación (`fightFirst` siempre false en phase_fight.js): FF-ORD salta 12 veces → el oráculo ya detecta la regla. Se quitó una excepción del oráculo que la enmascaraba.

@@ -64,6 +64,7 @@ async function oneGame(seed) {
   const ais = [new AI(0, {}, { rng }), new AI(1, {}, { rng })]; let hs;
   g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => { if (process.env.FIXED) { const F = process.env.FIXED.split('|'); if (k === 'secondaryMode') return 'fixed'; if (k === 'selectFixedMissions') return F; } return hs[p](k, p, pl, d); }; g.notifyFn = process.env.DBGN ? async (m) => { if (/battle-shock/i.test(m)) console.log('N:', m.slice(0, 200)); } : async () => {};
   if (process.env.DECK && g.secondaries) g.secondaries.deckNames = process.env.DECK.split('|');
+  if (process.env.FFTEST) g.units.forEach((u, i) => { if (i % 2 === 0) u.models.forEach(m => { if (!(m.keywords || (m.keywords = [])).includes('FIGHTS FIRST')) m.keywords.push('FIGHTS FIRST'); }); });
   g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
   const ctx = { seed, slugs, dsel: dsel.map(d => d.map(x => x.detachment)), lay };
   instrument(g, ctx);
@@ -116,7 +117,7 @@ function instrument(g, ctx) {
     const kwFF = x => { const al = x.models.filter(m => !m.destroyed); return al.length > 0 && al.every(m => { const k = [...(m.keywords || []), ...((x.components || []).find(c => c.models && c.models.includes(m)) || x).keywords || []].map(z => String(z).toUpperCase()); return k.includes('FIGHTS FIRST'); }); };
     const eligible = x => x.owner === u.owner && x !== u && !done.has(x) && x.location === 'battlefield' && x.models.some(m => !m.destroyed) && (x.__engStart || (x.flags && x.flags.chargedThisTurn));
     const isFF = kwFF(u) || (g.fightFirst && g.fightFirst(u)); if (kwFF(u)) bump('ff:staticFF'); if (g.units.some(x => x.owner === u.owner && x !== u && kwFF(x))) bump('ff:conFFpropia');
-    if (!isFF) { const bad = g.units.find(x => kwFF(x) && eligible(x) && x.__engStart); if (bad && !(g.fightFirst && !g.fightFirst(bad))) viol('FF-ORD', `J${u.owner + 1} eligió ${u.name} (no Fights First) con ${bad.name} (Fights First) aún elegible`); }
+    if (!isFF) { const bad = g.units.find(x => kwFF(x) && eligible(x) && x.__engStart); if (bad) viol('FF-ORD', `J${u.owner + 1} eligió ${u.name} (no Fights First) con ${bad.name} (Fights First) aún elegible`); }
     done.add(u); });
   g.on('unitSelectedToMove', async (gg, u) => { g.__sel = { u, shocked: !!u.battleShocked, n: u.models.filter(m => !m.destroyed).length, hz: [] }; });
   g.on('unitSelectedToMove', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); u.__preLoc = u.location; });
