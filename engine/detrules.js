@@ -2634,3 +2634,9 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
   add(/^bombast omnivox$/i, 'BASTION TASK FORCE', (g, u, en, bm) => { g.on('stratagemUsed', async (gg, def, player, target) => { if (player !== u.owner || target !== u || !U.alive(u).includes(bm)) return; const bl = (u.keywords || []).includes('BATTLELINE') || U.unitKeywords(u).has('BATTLELINE'); const r = gg.dice.d6(); const t = r + (bl ? 1 : 0); await gg.notify(`Bombast Omnivox: D6 = ${r}${bl ? ' +1 (BATTLELINE)' : ''} = ${t}${t >= 4 ? ' → ganas 1 PC' : ''}.`, u.owner); if (t >= 4) gg.players[u.owner].cp += 1; }); return { ops: [] }; });
   add(/^herald of sacred slaughter$/i, 'GODHAMMER ASSAULT FORCE', (g, u) => { g.on('startOfBattle', async gg => { const t = u.embarkedIn; if (t && U.unitKeywords(t).has('DEDICATED TRANSPORT')) mkEff(gg, u.owner, 'Herald of Sacred Slaughter', t, [{ k: 'unit.abil', abil: 'SCOUTS 9"' }], 'battle'); }); return { ops: [] }; });
 })();
+// ── Mejoras 11e lote 3 ──
+(function () {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+  add(/^stubborn tenacity$/i, 'UNFORGIVEN TASK FORCE', (g, u, en, bm) => { const lead = (gg, un) => U.alive(un).includes(bm) && U.strengthState(un).belowStart; return { ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (gg, un) => lead(gg, un) } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (gg, un) => lead(gg, un) && !!un.battleShocked } }] }; });
+  add(/^icon of the angel$/i, 'LIBERATOR ASSAULT GROUP', (g, u) => { g.on('startOfBattle', async () => { u.flags.forceDesperateOnEnemies = true; u.flags.forceDesperateExcl = ['MONSTER', 'VEHICLE']; u.flags.hazardMinusShocked = true; }); return { ops: [] }; });
+})();
