@@ -2021,3 +2021,6 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 ## Lote OR — Calidad gráfica máxima de la escenografía
 - Texturas del mod (d0-2, l0-2, b) recodificadas SIN PÉRDIDA desde los originales (originales sin comprimir guardados en /home/claude/orig_terrain; no van al repo/artefacto). Tapetes m0-2: sin original localizado, se mantienen.
 - Sombras PCFSoftShadowMap; anisótropo al máximo de la GPU también en texturas de unidades/tapete; mapa de sombras 8192 (4096 móvil).
+
+## Lote OS — Tapetes m1/m2 desde originales del mod LCT (3710681747)
+- m1 = DiffuseURL 2031721158054044723 (6932x5120), m2 = 2031721158053340535 (7680x5636): coinciden con los tapetes usados (dif. 0.1). Recodificados a 4096 ancho, WebP calidad 100. m0 (tapete necrón): original NO localizado en LCT, Crusade/Detachments ni ForceOrg; se mantiene.
