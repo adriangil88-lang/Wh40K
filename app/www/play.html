@@ -54,13 +54,13 @@ async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math
  if(role==='host')netEl.textContent='Sala: '+code+' · comparte este código con tu rival';const tr=await N.wsTransport(url,code,{role,token:myTok()});me=tr.info.me;netEl.textContent='Sala '+code+' · eres el jugador '+(me+1);
  let log=tr.info.log||[];let ini=tr.info.init;
  if(!ini){ if(me===0){ const guest=await new Promise(r=>{tr.onmessage=m=>{if(m.t==='lobby')r(m)};netEl.textContent='Sala '+code+' · esperando al rival…'});
-   const first=Math.random()<.5?0:1;ini=N.makeInit({lists:[S.lists[0],guest.list],layout:S.layout,size:S.size,dets:S.dets,seed:1+Math.floor(Math.random()*1e9),first,maxRounds:5});ini.t='init';tr.send(ini);}
+   const first=Math.random()<.5?0:1;ini=N.makeInit({lists:[S.lists[0],guest.list],layout:S.layout,size:S.size,dets:S.dets,scenery:S.scenery||null,seed:1+Math.floor(Math.random()*1e9),first,maxRounds:5});ini.t='init';tr.send(ini);}
   else{ tr.send({t:'lobby',list:S.lists[1]});ini=await new Promise(r=>{tr.onmessage=m=>{if(m.t==='init')r(m)};netEl.textContent='Esperando al anfitrión…'});} }
  init=ini;sess=new N.NetSession(tr,me,log);sess.onStatus=s=>netEl.textContent=s==='waiting'?'Esperando la decisión del rival…':s==='bye'?'El rival se ha desconectado (recarga para reanudar)':'';sess.onDesync=e=>{netEl.textContent='⚠ '+e.message}}
-if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,dets:S.dets,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
+if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,dets:S.dets,scenery:S.scenery||null,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
 else await online(mode==='host'?'host':'join');
 // ---------- tablero ----------
-const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;
+const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',scenery:init.scenery||null,meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;
 // toque en la vista 3D -> coordenadas del tablero (rayo desde la cámara hasta el plano del suelo)
 window.__pick3d=e=>{const r=c3.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=-((e.clientY-r.top)/r.height*2-1),cam=B3.camera;cam.updateMatrixWorld();const P=cam.projectionMatrixInverse.elements,Mw=cam.matrixWorld.elements;
  const un=z=>{const v=[nx,ny,z,1],a=[0,0,0,0];for(let i=0;i<4;i++)a[i]=P[i]*v[0]+P[4+i]*v[1]+P[8+i]*v[2]+P[12+i]*v[3];const q=[a[0]/a[3],a[1]/a[3],a[2]/a[3],1],o=[0,0,0];for(let i=0;i<3;i++)o[i]=Mw[i]*q[0]+Mw[4+i]*q[1]+Mw[8+i]*q[2]+Mw[12+i];return o};

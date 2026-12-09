@@ -49,7 +49,7 @@ function attach(game, id, attackerPlayer = 0) {
   const who = p => p === attackerPlayer ? 'attacker' : 'defender';
   game.layout = { id, attackerPlayer };
   const TL = require('./terrain_layouts.json')[id];
-  if (TL && game.scenario && !(game.scenario.areas || []).length) game.scenario.areas = JSON.parse(JSON.stringify(TL.areas)); // terreno exacto del EC v1.3 (áreas lógicas y características)
+  if (TL && game.scenario && !game.scenario.noAreas && !(game.scenario.areas || []).length) game.scenario.areas = JSON.parse(JSON.stringify(TL.areas)); // terreno exacto del EC v1.3 (áreas lógicas y características)
   const tr = m => ({ x: m.y, y: m.x, r: m.r }); // el motor usa tablero 60x44 (x largo); las páginas del EC son 44x60: se transpone
   game.inOwnZone = (m, p) => modelWithin(L, who(p), tr(m));
   game.inTerritory = (m, p) => inTerritory(L, who(p), m.y, m.x);

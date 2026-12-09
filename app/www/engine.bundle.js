@@ -61652,7 +61652,7 @@ Change first paragraph to:
         const who = (p) => p === attackerPlayer ? "attacker" : "defender";
         game.layout = { id, attackerPlayer };
         const TL = require_terrain_layouts()[id];
-        if (TL && game.scenario && !(game.scenario.areas || []).length) game.scenario.areas = JSON.parse(JSON.stringify(TL.areas));
+        if (TL && game.scenario && !game.scenario.noAreas && !(game.scenario.areas || []).length) game.scenario.areas = JSON.parse(JSON.stringify(TL.areas));
         const tr = (m) => ({ x: m.y, y: m.x, r: m.r });
         game.inOwnZone = (m, p) => modelWithin(L, who(p), tr(m));
         game.inTerritory = (m, p) => inTerritory(L, who(p), m.y, m.x);
@@ -85972,8 +85972,8 @@ Change first paragraph to:
         }
         return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));
       }
-      function makeInit({ lists, layout, seed, first, maxRounds, dets, size }) {
-        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null };
+      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery }) {
+        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, scenery: scenery || null };
       }
       function createGame(init, { W, db, D, ask, notify, stratagems }) {
         W.U.resetIds(1);
@@ -85983,7 +85983,8 @@ Change first paragraph to:
           u.location = "setup";
           return u;
         }));
-        const sc = { areas: L.areas, objectives: L.objectives, board: { w: 60, h: 44 } };
+        const sc = { areas: init.scenery ? [] : L.areas, objectives: L.objectives, board: { w: 60, h: 44 } };
+        if (init.scenery) sc.noAreas = true;
         let strats = stratagems || W.strat.core;
         if (!stratagems && init.dets) {
           const C = require_strat_catalog(), cat = require_stratagems_11e();

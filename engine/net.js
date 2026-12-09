@@ -79,13 +79,13 @@ function detachmentList() { const C = require('./strat_catalog'), cat = require(
   const D = C.detachments(cat); for (const [f, ds] of Object.entries(D)) for (const d of ds) { out.push({ faction: f, detachment: d }); seen.add(d.toLowerCase()); }
   for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) { out.push({ faction: (/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header || '')) || [])[1] ? String(/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header))[1]).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : '', detachment: r.name }); seen.add(String(r.name).toLowerCase()); }
   return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
-function makeInit({ lists, layout, seed, first, maxRounds, dets, size }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null }; }
+function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, scenery: scenery || null }; }
 
 // Construye la partida idéntica en ambos clientes a partir de la configuración compartida.
 // D: board_layouts (id → {areas, objectives, zones}); hooks: {ask, notify}. El orden de creación fija los ids → mismo en los dos lados.
 function createGame(init, { W, db, D, ask, notify, stratagems }) {
   W.U.resetIds(1); const L = D[init.layout]; const units = init.lists.flatMap((l, o) => l.map(x => { const u = W.roster.makeUnit(db, x.name, { owner: o, count: x.count }); u.location = 'setup'; return u; }));
-  const sc = { areas: L.areas, objectives: L.objectives, board: { w: 60, h: 44 } };
+  const sc = { areas: init.scenery ? [] : L.areas, objectives: L.objectives, board: { w: 60, h: 44 } }; if (init.scenery) sc.noAreas = true; // escenografía de campaña: aún sin huellas de reglas
   // destacamentos elegidos: reglas (detrules), mejoras y estratagemas del catálogo solo para quien los usa
   let strats = stratagems || W.strat.core;
   if (!stratagems && init.dets) { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'); const extra = []; init.dets.forEach(dd => [].concat(dd || []).forEach(d => { if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment)); })); const seen = new Set(); strats = [...W.strat.core, ...extra.filter(x => { const k = x.faction + '|' + x.detachment + '|' + x.name; if (seen.has(k)) return false; seen.add(k); return true; })]; }

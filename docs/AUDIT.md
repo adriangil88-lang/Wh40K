@@ -2024,3 +2024,11 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 
 ## Lote OS — Tapetes m1/m2 desde originales del mod LCT (3710681747)
 - m1 = DiffuseURL 2031721158054044723 (6932x5120), m2 = 2031721158053340535 (7680x5636): coinciden con los tapetes usados (dif. 0.1). Recodificados a 4096 ancho, WebP calidad 100. m0 (tapete necrón): original NO localizado en LCT, Crusade/Detachments ni ForceOrg; se mantiene.
+
+## Lote OT — Escenografía de campaña (3 mods de Workshop)
+- Mods: «Crusade Map - Imperial Factory» (3721517817), «Crusade Map - Hive city walls» (3735650908) y «Warhammer 40k Map Layouts» (3758156363, 45 diagramas de layout).
+- tools/conv_tts_scene.py convierte el guardado TTS + assets (OBJ con x negada como TTS, assetbundles Unity con su bundle secundario de materiales) a scene.json + geo.bin + texturas. 298 / 738 instancias; Imperial Factory sin partes sin textura salvo 1; Hive: faltan texturas solo en modelos con i.imgur.com (bloqueado en este entorno) y 14 partes.
+- App: lista aparte «Escenografía de campaña» en setup.js; init.scenery (net.js) => sc.noAreas (layouts.js no carga las huellas LCT): la escenografía de campaña NO tiene aún huellas de reglas (cobertura/LdV) — pendiente derivarlas de las mallas.
+- Hive: centro del tablero 60x44 elegido sobre el patio amurallado (-29, 41 en coords TTS): ESTIMADO, sin dato del mod.
+- CORRECCIÓN Lote OR: three r18x ha eliminado PCFSoftShadowMap (cae a PCFShadowMap); las sombras suaves no estaban activas. Revertido a PCFShadowMap.
+- test/scenery_init.test.js.

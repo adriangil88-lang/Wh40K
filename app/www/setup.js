@@ -117,6 +117,8 @@
         const sz = el('select'); Object.keys(SIZES).forEach(k => sz.add(new Option(`${k} · ${SIZES[k]} pts`, k))); sz.value = S.size; sz.onchange = () => { S.size = sz.value; render(); }; c.appendChild(sz);
         c.appendChild(el('label', '', 'Escenario (despliegue y terreno)'));
         const ls = el('select'); ls.add(new Option('Aleatorio', 'random')); layouts.forEach(l => ls.add(new Option(l, l))); ls.value = S.layout; ls.onchange = () => { S.layout = ls.value; }; c.appendChild(ls);
+        c.appendChild(el('label', '', 'Escenografía de campaña (listado aparte)'));
+        const sn = el('select'); [['', 'Estándar LCT (con reglas de terreno)'], ['imperial_factory', 'Crusade · Imperial Factory (3D completo, sin reglas de terreno aún)'], ['hive_walls', 'Crusade · Hive City Walls (3D completo, sin reglas de terreno aún)']].forEach(([v, n]) => sn.add(new Option(n, v))); sn.value = S.scenery || ''; sn.onchange = () => { S.scenery = sn.value || null; }; c.appendChild(sn);
         body.appendChild(c);
         body.appendChild(el('p', 'ws-ok', ai ? 'Tú juegas con las miniaturas rojas; la IA con las azules. Después elige tu ejército y el de la IA (puedes generarlo al azar).' : 'Elige tu ejército en la pestaña siguiente.'));
       };
@@ -156,7 +158,7 @@
           if (errs.length && !confirm('Avisos de composición:\n\n' + errs.join('\n') + '\n\n¿Empezar de todos modos?')) return;
           const lay = S.layout === 'random' ? layouts[Math.floor(Math.random() * layouts.length)] : S.layout;
           root0.remove(); st.remove();
-          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, dets: [0, 1].map(p => detAll(p)) });
+          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, scenery: S.scenery || null, dets: [0, 1].map(p => detAll(p)) });
         };
         bar.appendChild(go);
       };

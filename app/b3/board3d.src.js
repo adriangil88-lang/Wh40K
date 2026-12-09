@@ -3,11 +3,12 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { makeTextures, buildTerrain, buildTable, groundMaterial } from './terrain.js';
 import { buildModPieces } from './modterrain.js';
+import { buildScenery } from './scenery.js';
 // Vista 3D del tablero (60x44 pulgadas, x largo, y ancho; y del motor -> z de three). Solo visual: no alimenta al motor.
 // Altura de las características: PROVISIONAL (visual) hasta medirla en el kit; el motor no la usa.
 export function createBoard3D(canvas, layoutData, opts = {}) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 3));
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.toneMappingExposure = 1;   // colores de las texturas del mod sin tone mapping (como en TTS) R.outputColorSpace = THREE.SRGBColorSpace;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.toneMappingExposure = 1;   // colores de las texturas del mod sin tone mapping (como en TTS) R.outputColorSpace = THREE.SRGBColorSpace;
   const S = new THREE.Scene(); S.background = new THREE.Color(0x0b0d10); { const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .22; }
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 600); cam.position.set(30, 46, 64);
   const ctl = new OrbitControls(cam, canvas); ctl.target.set(30, 0, 22); ctl.maxPolarAngle = Math.PI / 2.05; ctl.minDistance = 6; ctl.maxDistance = 140; ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.update();
@@ -24,7 +25,8 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
     stat.clear();
     for (const z of [0, 1]) (L.zones[z] || []).forEach(p => stat.add(flat(p, z ? 0x3a6fd8 : 0xd03a3a, 0.03, 0.17)));
     const myL = ++lgen; board.material = groundMaterial(TX); stat.add(buildTerrain(L, TX, { skip: true }));
-    buildModPieces(L, opts.base || '', R).then(r => { if (myL !== lgen) return; if (r) { stat.add(r.group); if (r.mat) { const gm = new THREE.MeshStandardMaterial({ map: r.mat, roughness: .92, metalness: 0 }); board.material = gm; } } else stat.add(buildTerrain(L, TX)); }).catch(() => { if (myL === lgen) stat.add(buildTerrain(L, TX)); });
+    if (opts.scenery) { board.visible = false; buildScenery(opts.scenery, opts.base || '', R).then(sg => { if (myL === lgen) stat.add(sg); }).catch(e => { console.warn('scenery', e); board.visible = true; }); } else { board.visible = true;
+    buildModPieces(L, opts.base || '', R).then(r => { if (myL !== lgen) return; if (r) { stat.add(r.group); if (r.mat) { const gm = new THREE.MeshStandardMaterial({ map: r.mat, roughness: .92, metalness: 0 }); board.material = gm; } } else stat.add(buildTerrain(L, TX)); }).catch(() => { if (myL === lgen) stat.add(buildTerrain(L, TX)); }); }
     for (const o of L.objectives) { const col = o.role === 'home0' ? 0xff5555 : o.role === 'home1' ? 0x5588ff : 0xffcc44, c = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.14, 48), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .35, roughness: .4, metalness: .5 })); c.position.set(o.x, 0.07, o.y); c.castShadow = c.receiveShadow = true; stat.add(c); const rg = new THREE.Mesh(new THREE.TorusGeometry(3, .04, 8, 96), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .55 })); rg.rotation.x = Math.PI / 2; rg.position.set(o.x, 0.05, o.y); stat.add(rg); }
   }
   // ---- mallas reales (m/<id>.bin + t/<id>.webp, partes en data/u3d.json por índice de catálogo) ----
