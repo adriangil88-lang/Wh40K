@@ -2056,3 +2056,6 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 - detachment_meta.json regenerado: estaba desfasado (faltaban Librarius Conclave, Emperor's Shield, Vow-sworn Crusaders, Lion’s Blade TF, Hallowed Martyrs, Penitent Host, Deceptors, Huron’s Marauders, Rubricae Phalanx, Khorne Daemonkin, Slaanesh’s Chosen) y tenía 2 filas basura.
 - DP: las claves sin apóstrofo («Emperors Shield», «Lions Blade Task Force») no casaban con «Emperor's Shield» → comparación normalizada; añadido Librarius Conclave = 1 DP (Wahapedia 11e; Wargamer: los nuevos de 1 DP).
 - Siguen sin DP (excluidos): Kroot Raiding Party, Starfire Cadre (T’au; no figuran en la lista 11e).
+
+## Lote OY — Galería de escenarios
+- Preparar batalla: bajo el desplegable «Escenario» sale una galería con los 45 mapas renderizados en 3D (vista cenital, con zonas de despliegue, objetivos y terreno LCT); tocar un mapa lo elige y se sincroniza con el desplegable. Miniaturas en app/www/maps/*.webp (375×272, ~25 KB cada una).

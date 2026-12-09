@@ -11,6 +11,7 @@
 .ws-top h2{margin:0 0 8px;font:700 22px "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .ws-tabs{display:flex;gap:4px}.ws-tab{flex:1;padding:10px 6px;border:0;border-bottom:3px solid transparent;background:none;color:#9aa0ab}.ws-tab[aria-selected=true]{color:#e8e6df;border-color:#c9a24b}
 .ws-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 120px}
+.ws-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 4px}.ws-map{padding:4px;border:2px solid #2e333c;border-radius:8px;background:#14161a;text-align:center;font-size:12px;color:#9aa0ab}.ws-map img{width:100%;display:block;border-radius:5px;aspect-ratio:375/272;object-fit:cover}.ws-map[aria-pressed=true]{border-color:#c9a24b;color:#e8e6df}
 .ws-card{border:1px solid #2e333c;background:#1d2026;border-radius:10px;padding:12px;margin-bottom:10px}
 .ws-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ws select,.ws input[type=search]{width:100%;padding:11px 10px;border-radius:8px;border:1px solid #2e333c;background:#14161a}
@@ -118,7 +119,8 @@
         const c = el('div', 'ws-card'); c.appendChild(el('label', '', 'Tamaño de batalla'));
         const sz = el('select'); Object.keys(SIZES).forEach(k => sz.add(new Option(`${k} · ${SIZES[k]} pts`, k))); sz.value = S.size; sz.onchange = () => { S.size = sz.value; render(); }; c.appendChild(sz);
         c.appendChild(el('label', '', 'Escenario (despliegue y terreno)'));
-        const ls = el('select'); ls.add(new Option('Aleatorio', 'random')); layouts.forEach(l => ls.add(new Option(l, l))); ls.value = S.layout; ls.onchange = () => { S.layout = ls.value; }; c.appendChild(ls);
+        const ls = el('select'); ls.add(new Option('Aleatorio', 'random')); layouts.forEach(l => ls.add(new Option(l, l))); ls.value = S.layout; const gal = el('div', 'ws-gal'); const mark = () => gal.querySelectorAll('.ws-map').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === S.layout)); ls.onchange = () => { S.layout = ls.value; mark(); }; c.appendChild(ls);
+        layouts.forEach(l => { const b = el('button', 'ws-map'); b.dataset.k = l; b.type = 'button'; const im = new Image(); im.src = 'maps/' + l + '.webp'; im.loading = 'lazy'; im.alt = l; b.appendChild(im); b.appendChild(el('span', '', l)); b.onclick = () => { S.layout = l; ls.value = l; mark(); }; gal.appendChild(b); }); mark(); c.appendChild(gal);
         c.appendChild(el('label', '', 'Escenografía de campaña (listado aparte)'));
         const sn = el('select'); [['', 'Estándar LCT (con reglas de terreno)'], ['imperial_factory', 'Crusade · Imperial Factory (3D completo, sin reglas de terreno aún)'], ['hive_walls', 'Crusade · Hive City Walls (3D completo, sin reglas de terreno aún)']].forEach(([v, n]) => sn.add(new Option(n, v))); sn.value = S.scenery || ''; sn.onchange = () => { S.scenery = sn.value || null; }; c.appendChild(sn);
         body.appendChild(c);
