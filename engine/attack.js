@@ -207,7 +207,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     if (p.auto) { out.wounds++; toSave.push({ a, crit: false }); continue; }
     const Tm = a.targetT ?? Tdef; let roll = wr[wi++]; let r = woundRoll(roll, a.S, Tm, a.woundMod || 0, a.critWound || 6);
     if (r.result === 'fail' && a.twinLinked) { roll = dice.d6(); r = woundRoll(roll, a.S, Tm, a.woundMod || 0, a.critWound || 6); } // 24.38
-    { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'wound', roll, S: a.S, T: Tm, mod: a.woundMod || 0, crit: a.critWound || 6, res: r.result }); }
+    { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'wound', roll, S: a.S, T: Tm, mod: a.woundMod || 0, crit: a.critWound || 6, res: r.result, am: a.attModel, tg: target, wn: a.wName }); }
     if (r.result === 'fail') continue;
     out.wounds++; toSave.push({ a, crit: r.result === 'crit' });
   }

@@ -54,3 +54,7 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - CHARGE-RANGE solo se evalúa para el jugador activo (las cargas reactivas, p. ej. Heroic Intervention, parten de posiciones que cambian durante la fase).
 - Lote 181 partidas (semilla 9000): sin violaciones.
 - Pendiente: línea de visión/terreno (geometría propia), FNP y modificadores a herir por efectos, zonas/cuadrantes/acciones en misiones.
+
+## Lote PI (oráculo: modificadores a herir)
+- ATK-WOUNDMOD: todo modificador a herir ≠ 0 necesita origen (efecto activo, flags/mods de unidad o modelo, habilidad del arma). 182 tiradas, lote 182 partidas (semilla 10000): sin violaciones (criterio permisivo).
+- Pendiente: línea de visión/terreno (geometría propia), Feel No Pain (sin traza aún), zonas/cuadrantes/acciones en misiones.
