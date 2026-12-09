@@ -81,3 +81,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 
 ## Lote PN — Oath of Moment sin enemigos
 - Bug real: en armyrules.js un comentario `//` absorbió `if (!foes.length) {…return;}`; sin enemigos elegibles (todos embarcados/en reserva) crasheaba en la fase de Mando. Guarda restaurada; test lote_oath_guard. Lote seed 17000 limpio.
+
+## Lote PO — Battle-shock (08.03, 01.07, 08.03.01)
+- Oráculo BS-REQ / BS-UNA: quién debe tirar en el paso (en battle-shock o a/bajo media fuerza; unidad de 1 modelo: heridas×2 ≤ W), una sola tirada por unidad en el paso, y que no tire quien no debe (salvo efectos de reglas con `bsExtraFns`). Las tiradas de efectos al inicio de la fase (p. ej. Shadow in the Warp) no cuentan como tiradas del paso.
+- Mutación (quitar «a/bajo media fuerza» del motor): 87 violaciones. Lotes limpios seeds 19000/20000/21000.
+- Nota: el motor solo exige la tirada a unidades en el campo; el texto dice «en su ejército». Caso embarcado/reserva no observado en partidas.

@@ -62,7 +62,7 @@ async function oneGame(seed) {
   const init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: ROUNDS, dets: dsel, edition: '11e' }); if (process.env.PRIMARY) init.primary = process.env.PRIMARY;
   let g;
   const ais = [new AI(0, {}, { rng }), new AI(1, {}, { rng })]; let hs;
-  g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => { if (process.env.FIXED) { const F = process.env.FIXED.split('|'); if (k === 'secondaryMode') return 'fixed'; if (k === 'selectFixedMissions') return F; } return hs[p](k, p, pl, d); }; g.notifyFn = async () => {};
+  g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => { if (process.env.FIXED) { const F = process.env.FIXED.split('|'); if (k === 'secondaryMode') return 'fixed'; if (k === 'selectFixedMissions') return F; } return hs[p](k, p, pl, d); }; g.notifyFn = process.env.DBGN ? async (m) => { if (/battle-shock/i.test(m)) console.log('N:', m.slice(0, 200)); } : async () => {};
   if (process.env.DECK && g.secondaries) g.secondaries.deckNames = process.env.DECK.split('|');
   g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
   const ctx = { seed, slugs, dsel: dsel.map(d => d.map(x => x.detachment)), lay };
@@ -142,6 +142,18 @@ function instrument(g, ctx) {
     for (const u of g.units) { for (const m of u.models) { const W0 = m.prof && +m.prof.W; if (m.destroyed) continue; if (typeof m.wounds === 'number') { if (m.wounds <= 0) viol('HP', `${u.name}: modelo vivo con ${m.wounds} heridas (${where})`); if (W0 && m.wounds > W0 + 1e-6 && !(m.mods && m.mods.extraW)) viol('HP', `${u.name}: ${m.wounds} heridas > W ${W0} (${where}) enh=${u.enhancement && u.enhancement.name} kw=${(m.keywords||[]).slice(0,5)} comp=${(u.components||[]).map(c=>c.unit&&c.unit.name).join('+')}`); } if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) viol('POS', `${u.name}: posición no finita (${where})`); } }
     for (const pl of [0, 1]) if (g.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1} (${where})`);
   };
+  // BS (08.03 / 01.07): quién debe tirar battle-shock, una sola tirada por unidad, y consecuencias del resultado
+  { const half = u => { const al = u.models.filter(m => !m.destroyed && m.wounds > 0), S = u.startingStrength || u.models.length;
+      if (S === 1) { const m = u.models[0]; return !!m && !m.destroyed && m.wounds * 2 <= (m.prof ? m.prof.W : 1) ; } return al.length * 2 <= S; };
+    g.on('startOfCommand', async () => { if (g.__bs) g.__bs.step = false; });
+    g.on('gainCoreCP', async (gg, p) => { const req = new Map(); for (const u of g.units) if (u.owner === p && (u.location === 'battlefield' || u.location === 'embarked') && u.models.some(m => !m.destroyed)) { const sh = !!u.battleShocked, hf = half(u); if (sh || hf) req.set(u, { sh, hf }); } g.__bsDbg = new Map(g.units.filter(u => u.owner === p).map(u => [u, u.location + '/' + u.models.map(m => m.wounds + (m.destroyed ? 'd' : '')).join(',')])); g.__bs = { p, req, rolled: new Map(), round: gg.round, turn: gg.turn, step: true }; });
+    const note = (kind) => async (gg, u) => { const B = g.__bs; if (!B || g.phase !== 'command' || !B.step) return; bump('bs:' + kind); const n = (B.rolled.get(u) || 0) + 1; B.rolled.set(u, n);
+      if (n > 1) viol('BS-UNA', `${u.name} hizo ${n} tiradas de battle-shock en la misma fase de Mando`);
+      if (u.owner === B.p && !B.req.has(u) && !half(u) && !u.battleShocked && !(g.bsExtraFns || []).length) viol('BS-REQ', `${u.name} [ss=${u.startingStrength} n=${u.models.length} viv=${u.models.filter(m=>!m.destroyed).length} W=${u.models[0]&&u.models[0].prof.W} w=${u.models.map(m=>m.wounds+(m.destroyed?'d':'')).join(',')} atOrBelowHalf snap=${(g.__bsDbg||new Map()).get(u)} act=${B.p}/${u.owner}] tira battle-shock sin estar en battle-shock ni a/bajo media fuerza (R${B.round})`); };
+    g.on('battleShockFailed', note('failed')); g.on('battleShockPassed', note('passed'));
+    g.on('endOfPhase', async (gg) => { const B = g.__bs; if (!B || gg.phase !== 'command' || B.done === gg.turn + ':' + gg.round) return; B.done = gg.turn + ':' + gg.round;
+      for (const [u, r] of B.req) { if (!u.models.some(m => !m.destroyed)) continue; if (!B.rolled.get(u) && !(u.flags && (u.flags.autoBS || u.flags.bsAuto)) && u.location === 'battlefield') viol('BS-REQ', `${u.name} (${r.sh ? 'en battle-shock' : 'media fuerza'}) no hizo tirada de battle-shock`);
+        if (!B.rolled.get(u) && r.sh && u.location === 'battlefield' && !u.battleShocked) bump('bs:unshockSinTirada'); } }); }
   g.on('endOfPhase', async () => { bump('endOfPhase'); checkState('fin de fase'); });
   const srng = rng0(ctx.seed || 1);
   g.on('endOfTurn', async () => {   // estímulo: separa un modelo (03.03 «Regaining coherency»); el motor debe retirarlo y el oráculo lo exige en missionEndOfTurn
