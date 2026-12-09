@@ -46771,7 +46771,7 @@ Change first paragraph to:
           name: "Librarius Conclave",
           rule: 'Psychic Disciplines\n\nAt the start of the battle round, select one of the following Psychic Disciplines. Until the end of the battle round, that Psychic Discipline is active and its effects apply to all ADEPTUS ASTARTES PSYKER units from your army.\nBiomancy Discipline: Add 2" to the Move characteristic of models in this unit.\nDivination Discipline: Each time a model in this unit makes an attack, re-roll a Hit roll of 1 and re-roll a Wound roll of 1.\nPyromancy Discipline: Each time a ranged attack made by a model in this unit targets an enemy unit within 12", improve the Armour Penetration characteristic of that attack by 1.\nTelekinesis Discipline: Each time a ranged attack targets this unit, subtract 1 from the Strength characteristic of that attack.\nTelepathy Discipline: Each time a model in this unit makes an attack, you can ignore any or all modifiers to that attack\u2019s Weapon Skill or Ballistic Skill characteristics and/or any or all modifiers to the Hit roll.',
           errata: null,
-          enh_raw: 'Prescience 25 pts\nADEPTUS ASTARTES PSYKER model only (excluding TERMINATOR models). Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9" of the bearer\u2019s unit, the bearer\u2019s unit can make a Normal move of up to D6", or up to 6" instead if the Divination Discipline is active for your army.\nCelerity 30 pts\nADEPTUS ASTARTES PSYKER model only. The bearer\u2019s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.\nObfuscation 20 pts\nADEPTUS ASTARTES PSYKER model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer\u2019s unit, and if the Telepathy Discipline is active for your army, the bearer\u2019s unit cannot be targeted by ranged attacks unless the attacking model is within 18".\nFusillade 35 pts\nADEPTUS ASTARTES PSYKER model only. Ranged weapons equipped by models in the bearer\u2019s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abil\u2026 (texto truncado)',
+          enh_raw: 'Prescience 25 pts\nADEPTUS ASTARTES PSYKER model only (excluding TERMINATOR models). Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9" of the bearer\u2019s unit, the bearer\u2019s unit can make a Normal move of up to D6", or up to 6" instead if the Divination Discipline is active for your army.\nCelerity 30 pts\nADEPTUS ASTARTES PSYKER model only. The bearer\u2019s unit is eligible to declare a charge in a turn in which it Advanced, and if the Biomancy Discipline is active for your army, it is eligible to declare a charge in a turn in which it Fell Back.\nObfuscation 20 pts\nADEPTUS ASTARTES PSYKER model only. Enemy units cannot use the Fire Overwatch Stratagem to shoot at the bearer\u2019s unit, and if the Telepathy Discipline is active for your army, the bearer\u2019s unit cannot be targeted by ranged attacks unless the attacking model is within 18".\nFusillade 35 pts\nADEPTUS ASTARTES PSYKER model only. Ranged weapons equipped by models in the bearer\u2019s unit have the [ANTI-MONSTER 5+] and [ANTI-VEHICLE 5+] abil\u2026 (texto truncado)\nTemporal Corridor 25 pts\nADEPTUS ASTARTES PSYKER model only. If this unit has the Telekinesis Discipline ability, this unit has Deep Strike. At the end of your opponent\u2019s Fight phase, if this unit is unengaged, you can use this ability. If you do: Place this unit in strategic reserves. This unit can make an ingress move in your next Movement phase (including in your first turn).',
           enhancements: [
             {
               name: "Prescience",
@@ -52193,6 +52193,29 @@ Change first paragraph to:
           { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", needFn: () => disc(g, u.owner, "Pyromancy") },
           { k: "wep.R", scope: "ranged", n: 6, needFn: () => disc(g, u.owner, "Telekinesis") }
         ] }));
+        add(/^temporal corridor$/i, "LIBRARIUS CONCLAVE", (g, u, en, bm) => {
+          g.on("endOfFight", async (gg, who) => {
+            if (who === u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).includes(bm) || !U.alive(u).length || gg.engagedWith && gg.engagedWith(u).length || u.embarkedIn) return;
+            if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "Temporal Corridor", text: `Fin de la fase de combate rival: ${u.name} no est\xE1 enganchada y puede pasar a Strategic Reserves (podr\xE1 hacer un ingress move en tu pr\xF3xima fase de movimiento, incluso en tu primer turno).` }, () => true)) return;
+            u.location = "reserves";
+            U.alive(u).forEach((m) => {
+              m.onBattlefield = false;
+            });
+            u.flags.ingressRound1 = true;
+            let eff = null;
+            if (disc(gg, u.owner, "Telekinesis")) {
+              eff = mkEff(gg, u.owner, "Temporal Corridor", u, [{ k: "unit.abil", abil: "DEEP STRIKE" }], "battle");
+              const off = async (g2, w) => {
+                if (w !== u.owner || !eff) return;
+                endEff(eff);
+                eff = null;
+              };
+              gg.on("endOfMovement", off);
+            }
+            await gg.notify(`Temporal Corridor: ${u.name} pasa a Strategic Reserves${eff ? " y tiene Deep Strike (Telekinesis Discipline)" : ""}.`, u.owner);
+          });
+          return { ops: [] };
+        });
         add(/^to slay the warmaster$/i, "THE LOST BRETHREN", (g, u, en, bm) => {
           const A0 = require_attack();
           let used = false;

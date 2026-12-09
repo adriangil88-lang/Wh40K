@@ -2041,3 +2041,6 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 
 ## Lote OV — Resaltado 3D
 - board3d.setUnits(units, hl): las unidades de `hl` (las que ofrece el popup de elección) llevan un anillo dorado visible en 3D en cada peana (antes solo en el mapa 2D). play.html pasa `hl`.
+
+## Lote OW — Temporal Corridor (Librarius Conclave)
+- Añadida la mejora Temporal Corridor (25 pts): fin de la fase de combate rival, unidad sin enganchar → Strategic Reserves, ingress move en tu próxima fase de movimiento (incl. primer turno); Deep Strike si Telekinesis está activa. Texto contrastado con New Recruit 11e, Wahapedia 11e y 40k.app (los tres coinciden); NO contrastado con el PDF del Faction Pack (no localizado). Contraste de textos 10e/11e y destacamentos solo-Codex siguen pendientes.
