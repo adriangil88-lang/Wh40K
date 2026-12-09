@@ -2006,3 +2006,9 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - terrain_fit.json vs transformaciones originales del mod (lct_maps.json, 45 mapas T5S2): 1080/1080 piezas con la misma pieza, posición (posX+30, posZ+22), giro (rotY) y espejo; diferencia 0. La colocación de cada malla es exacta al mod.
 - Las "huellas de las reglas" (board_layouts areas) se derivaron de esas mismas piezas (casco relleno y simplificado a 0,04"): 1010/1020 áreas coinciden con su pieza; 10 son áreas combinadas (piezas en contacto: EF+Long Barrier, AB+Small L flip, etc.). IoU medio huella-vs-casco de la malla 0,88; la huella es un contorno simplificado, no la geometría de la malla (p. ej. Pipes = rectángulo relleno de 5,8"×1,9").
 - La nota anterior "IoU 0,55 / aproximado" no describía la colocación (exacta) sino la comparación con huellas simplificadas.
+
+## Verificación OP — texturas y mallas de la escenografía (local)
+- Texturas: d0–d2, l0–l2 comparadas con los PNG/JPG originales del mod (DiffuseURL): diferencia media ≤1,3/255 (solo recompresión). Mapeo URL→textura coherente en los 45 mapas (3 densas + 3 ligeras).
+- Mallas: vértices/UV de terrain_pieces.json idénticos a los OBJ; el bobinado coincide con las normales en el 100 % de los triángulos; orientación de UV correcta (el símbolo se ve legible).
+- Material del mod: MaterialIndex 3 (cartón), ColorDiffuse blanco, sin normal map → roughness .85, metalness 0.
+- Duda abierta: lateralidad (espejo) de la colocación respecto a TTS (Unity, mano izquierda). Los datos crudos del mod se usan sin espejo; no hay referencia independiente para confirmar. Pendiente de captura de TTS del usuario.
