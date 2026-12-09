@@ -44,7 +44,7 @@ P.flushDestroyed = async function () {
 P.surgeMove = async function (u, p, maxDist) {
   if (u.flags.surgeFixed) maxDist = u.flags.surgeFixed;   // Berzerker's Wrath: sin tirada, hasta N"
   if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;                 // 21.02 elegible si: no battle-shock, sin enganchar, no ha movido esta fase
-  const foes = this.enemies(p).filter(e => !U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => m.keywords.includes('FLY')));
+  const foes = this.enemies(p).filter(e => !U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY')));
   if (!foes.length) return false; const d = Math.min(...foes.map(e => this.unitDist(u, e))); const target = foes.find(e => this.unitDist(u, e) === d);   // BEFORE MOVING: el surge target es la unidad enemiga más cercana
   // Fist of the God-Emperor: «instead of selecting a surge target, you can select the closest objective to that unit» (flag surgeObjective)
   let objective = null;

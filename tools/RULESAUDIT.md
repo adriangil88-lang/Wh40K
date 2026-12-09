@@ -141,3 +141,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - El bloque ENH se ejecutaba en `startOfBattle` antes de que `assignEnhancements` repartiera las mejoras (enh:checked = 0): nunca había comprobado nada. Ahora corre en el primer `startOfRound`.
 - Nuevo ENH-KW: la restricción simple «KW[/KW] model|unit only» exige que el portador tenga todas las palabras clave de alguna alternativa (se incluyen las palabras clave de unidad `u.keywords`; sin ellas había 40 falsos positivos). 51 mejoras comprobadas (44 con restricción de palabras clave) en 100 partidas, 0 violaciones; mutación `enhEligible → true` → 591 violaciones.
 - Sin cubrir: restricciones compuestas («[K] K model only», «K or K», con «:» o saltos de línea) ≈ 15 % de las 956.
+
+## Lote PY — revisión residual de palabras clave (fallo real)
+- `terrain.js` (isHidden 13.09, cobertura INFANTRY 13.08, TOWERING, Reinforced), `phase_move.js` (FLY 21.03, TITANIC) y `phase_misc.js` (FLY) leían `m.keywords` del modelo, que en las unidades reales está vacío (INFANTRY/FLY/TOWERING solo están en la unidad): en partidas reales Oculto, cobertura de infantería en terreno y FLY nunca se activaban. Ahora usan `U.modelKw`. Medido: 615 unidades INFANTRY, 255 FLY, 62 TOWERING, 0 con la palabra en `m.keywords`.
+- Test `lote_kw_terrain.test.js` (falla con el motor anterior). Los 384 tests pasan; 120 partidas de oráculo sin violaciones.
+- Oráculo: excepción documentada en MOVE-DIST para el avance sin distancia máxima de Transdimensional Displacement (C’tan, `advNoMax`).

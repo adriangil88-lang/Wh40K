@@ -62,7 +62,7 @@ function crossesObscuring(p, q, sc, A, B) {
 }
 const isHidden = (m, sc, turnInfo) => {
   if (m.unit && m.unit.flags && m.unit.flags.cannotBeHidden) return false;   // Burna Bomb
-  if (!(m.keywords.some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) || (m.unit && U.unitHas(m.unit, 'INFANTRY') && false))) return false;
+  if (!(U.modelKw(m).some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) || (m.unit && U.unitHas(m.unit, 'INFANTRY') && false))) return false;
   const ar = areaOf(m, sc).filter(a => a.features.some(f => f.category === 'dense' || f.category === 'light')); if (!ar.length) return false;   // errata 13.09: light/dense
   const f = m.unit.flags; return !(f.rangedAttackedTurn === turnInfo.turn || f.rangedAttackedTurn === turnInfo.prevTurn); // 13.09
 };
@@ -99,14 +99,14 @@ function hasCover(A, Tu, env, extra = {}) {
   if (extra.ignoresCover) return false; // [IGNORES COVER] 24.18 (incluye Stealth)
   if (extra.forcedCover) return true; // indirecto, Smokescreen
   if (U.alive(Tu).every(m => U.unitHas(Tu, 'STEALTH') && Tu.models.every(x => x.keywords.includes('STEALTH') || Tu.stealthAll))) return true;
-  return U.alive(Tu).every(m => (m.keywords.some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) && areaOf(m, env.scenario).length > 0) || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
+  return U.alive(Tu).every(m => (U.modelKw(m).some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) && areaOf(m, env.scenario).length > 0) || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
 }
 // 22.05 Plunging fire: mejora BS en 1
 function plunging(A, Tu, env) {
   if (U.unitHas(A.unit, 'AIRCRAFT') || U.unitHas(Tu, 'AIRCRAFT')) return false; // 23.03
   const ground = U.alive(Tu).some(m => (m.z || 0) === 0); if (!ground) return false;
   const onHigh = (A.mods.terrainSectionHeight || 0) >= 3;
-  const towering = A.keywords.includes('TOWERING') && U.alive(Tu).some(m => G.hdist(A, m) <= 12);
+  const towering = U.modelKw(A).includes('TOWERING') && U.alive(Tu).some(m => G.hdist(A, m) <= 12);
   return onHigh || towering;
 }
 // 14 Objetivos
@@ -143,7 +143,7 @@ function perchError(m, units) {
   for (const f of units) { if (f.location !== 'battlefield' || !U.unitHas(f, 'FORTIFICATION')) continue;
     for (const fm of U.alive(f)) { if (G.hdist(m, fm) > 0) continue; const top = (fm.z || 0) + (fm.h || 0); if ((m.z || 0) < (fm.z || 0) + 0.05 || (m.z || 0) > top + 0.5) continue;
       const tx = ((f.sheet && f.sheet.rules && f.sheet.rules.abilities) || []).map(a => String(a.text || '')).find(x => /can be set up or end any type of move on (?:top of|the ramps or platform)/i.test(x));
-      const okOwner = f.owner === m.unit.owner, okInf = tx && /friendly infantry models\b/i.test(tx) && (m.keywords.includes('INFANTRY') || U.unitKeywords(m.unit).has('INFANTRY')), okFly = tx && /units that can fly/i.test(tx) && U.unitHas(m.unit, 'FLY'), okAny = tx && /any friendly model can be set up or end any type of move on the ramps or platform/i.test(tx);
+      const okOwner = f.owner === m.unit.owner, okInf = tx && /friendly infantry models\b/i.test(tx) && (U.modelKw(m).includes('INFANTRY') || U.unitKeywords(m.unit).has('INFANTRY')), okFly = tx && /units that can fly/i.test(tx) && U.unitHas(m.unit, 'FLY'), okAny = tx && /any friendly model can be set up or end any type of move on the ramps or platform/i.test(tx);
       if (!(tx && okOwner && (okInf || okFly || okAny))) return `${m.unit.name}: no puede estar sobre ${f.name} (solo ${tx ? 'los modelos que su habilidad permite' : 'ninguno'} pueden colocarse o terminar un movimiento encima).`; } }
   return null;
 }

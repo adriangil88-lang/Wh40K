@@ -5,7 +5,7 @@ const P = Game.prototype;
 P.unitDist = function (a, b) { let d = Infinity; for (const m of U.alive(a)) for (const o of U.alive(b)) if (m.onBattlefield && o.onBattlefield) d = Math.min(d, G.hdist(m, o)); return d; };
 const mvOf = m => { if (m.unit && m.unit.flags && m.unit.flags.ignoreMoveMods && m.M0 != null) return m.M0;   // «ignore modifiers to M»: característica de la hoja de datos, sin bonos, penalizaciones ni valores fijados
   let b = (m.unit && m.unit.flags && m.unit.flags.moveBonus) || 0; if (b < 0 && m.unit.flags.ignoreNegMods) b = 0; if (m.unit && m.unit.flags && m.unit.flags.moveSet) return m.unit.flags.moveSet; { const v = require('./unit').cstat(m, 'M') + b; return m.unit && m.unit.flags && m.unit.flags.moveHalf ? Math.ceil(v / 2) : v; } };   // Tanglebomb Bolas: mitad del Move (redondeo hacia arriba)   // Siege Crawler: se pueden ignorar modificadores (ignorar los negativos nunca perjudica)
-const isFly = (u, m) => m.keywords.includes('FLY') || false;
+const isFly = (u, m) => U.modelKw(m).includes('FLY') || false;
 // ---- 09 Fase de movimiento -----
 P.phase_movement = async function (p) {
   for (const x of this.units.filter(z => z.location === 'battlefield' && U.alive(z).length)) this.tf(x).engagedAtMoveStart = new Set(this.engagedWith(x));   // «within Engagement Range at the start of the phase» (Lethal Ruse)
@@ -60,7 +60,7 @@ async function askPlan(g, u, p, type, extra) {
   const plan = await g.ask('moveUnit', p, { unit: u, type, ...extra }, () => null); return plan;
 }
 P.takeToSkies = async function (u, p) {
-  if (!u.models.some(m => m.keywords.includes('FLY'))) return false;                // 21.03: unidades FLY
+  if (!u.models.some(m => U.modelKw(m).includes('FLY'))) return false;                // 21.03: unidades FLY
   return !!(await this.ask('takeToSkies', p, { unit: u }, () => false));
 };
 // 09.05
@@ -159,7 +159,7 @@ P.superHeavyPrep = async function (u, p, spec) {
   // 24.35: antes de mover se puede elegir que todos los modelos tengan MOBILE hasta el fin del movimiento (atraviesan terreno denso); al acabar, D6: 1 = battle-shocked
   const mobile = (core || ts) ? !!(await this.ask('superHeavyMobile', p, { unit: u }, () => false)) : false;
   U.alive(u).forEach(m => { m.mods.superHeavy = true; if (mobile) m.mods.shTall = true; });
-  spec.passEnemyModel = em => !em.keywords.includes('TITANIC') && !U.unitHas(em.unit, 'TITANIC'); delete u.flags.shTallCrossed;
+  spec.passEnemyModel = em => !U.modelKw(em).includes('TITANIC') && !U.unitHas(em.unit, 'TITANIC'); delete u.flags.shTallCrossed;
   return async () => { delete u.flags.shTallCrossed; U.alive(u).forEach(m => { delete m.mods.shTall; }); if (mobile) { const r = this.dice.d6(); await this.notify(`${u.name}: SUPER-HEAVY WALKER (MOBILE hasta el fin del movimiento) → D6 = ${r}${r === 1 ? ': queda en battle-shock' : ''}.`, p); if (r === 1) u.battleShocked = true; } };
 };
 P.runMove = async function (u, p, type, spec, extra = {}) {
