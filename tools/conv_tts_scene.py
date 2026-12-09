@@ -84,6 +84,7 @@ def load_obj(url):
         try:
             V, VT, VN, F = [], [], [], []
             for ln in open(p, 'r', errors='ignore'):
+                if '\x00' in ln: break   # algunos OBJ del mod llevan basura binaria al final
                 if ln[:2] == 'v ': V.append(tuple(map(float, ln.split()[1:4])))
                 elif ln[:3] == 'vt ': VT.append(tuple(map(float, ln.split()[1:3])))
                 elif ln[:3] == 'vn ': VN.append(tuple(map(float, ln.split()[1:4])))
@@ -168,6 +169,10 @@ def load_bundle(url, url2=''):
                             cs2 = props.m_Colors; cs2 = cs2.items() if hasattr(cs2, 'items') else cs2
                             for k, v in cs2:
                                 if any(x in str(k) for x in ('_Color', '_BaseColor')): col = [v.r, v.g, v.b]; flags['a'] = v.a
+                            fl = props.m_Floats; fl = fl.items() if hasattr(fl, 'items') else fl
+                            for k, v in fl:
+                                if str(k).endswith('_Mode') or 'name=\'_Mode\'' in str(k): flags['mode'] = v   # Standard: 0 opaco, 1 recorte, 2 fundido, 3 transparente
+                                elif str(k).endswith('_Cutoff') or 'name=\'_Cutoff\'' in str(k): flags['cut'] = v
                             flags['sh'] = getattr(getattr(mat, 'm_Shader', None), 'path_id', 0) and 1 or 0
                             flags['name'] = mat.m_Name
                     parts.append((mid, tex, M, col, flags))
@@ -203,6 +208,14 @@ for o in save['ObjectStates']:
         for mid, tex, PM, pc, fl in parts:
             Mw = M @ PM
             inst.append({'m': mid, 't': tex, 'c': [col[0] * pc[0], col[1] * pc[1], col[2] * pc[2]], 'M': Mw.T.reshape(-1).round(5).tolist(), 'k': 'a', 'f': fl, 'nick': o.get('Nickname', '')})
+    elif nm == 'Custom_Token':   # ficha de TTS: imagen recortada por su alfa, plana (grosor 0.1); lado mayor = 2 uds x ImageScalar (estimado)
+        ci = o.get('CustomImage') or {}; img = load_img(ci.get('ImageURL'))
+        if img is None: skipped['token'] = skipped.get('token', 0) + 1; continue
+        w, h = img.size; a = max(w, h); hw, hh = w / a * ci.get('ImageScalar', 1.0), h / a * ci.get('ImageScalar', 1.0)
+        key = 'tok:%.4f:%.4f' % (hw, hh)
+        mid = add_geo(key, [(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, hh), (-hw, 0, hh)], [(0, 1, 0)] * 4, [(0, 1), (1, 1), (1, 0), (0, 0)], [0, 2, 1, 0, 3, 2])
+        tex = save_tex('d:' + ci['ImageURL'], img.convert('RGBA'))
+        inst.append({'m': mid, 't': tex, 'c': col, 'M': M.T.reshape(-1).round(5).tolist(), 'k': 'k', 'f': {'mode': 3}, 'nick': o.get('Nickname', '')})
     elif nm in ('Custom_Tile', 'Custom_Board'):
         ci = o.get('CustomImage') or {}; img = load_img(ci.get('ImageURL'))
         if img is None: skipped['tile'] = skipped.get('tile', 0) + 1; continue

@@ -85995,8 +85995,8 @@ Change first paragraph to:
         }
         return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));
       }
-      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery }) {
-        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, scenery: scenery || null };
+      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme }) {
+        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, scenery: scenery || null, theme: theme || null };
       }
       function createGame(init, { W, db, D, ask, notify, stratagems }) {
         W.U.resetIds(1);

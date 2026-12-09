@@ -119,8 +119,10 @@
         const c = el('div', 'ws-card'); c.appendChild(el('label', '', 'Tamaño de batalla'));
         const sz = el('select'); Object.keys(SIZES).forEach(k => sz.add(new Option(`${k} · ${SIZES[k]} pts`, k))); sz.value = S.size; sz.onchange = () => { S.size = sz.value; render(); }; c.appendChild(sz);
         c.appendChild(el('label', '', 'Escenario (despliegue y terreno)'));
-        const ls = el('select'); ls.add(new Option('Aleatorio', 'random')); layouts.forEach(l => ls.add(new Option(l, l))); ls.value = S.layout; const gal = el('div', 'ws-gal'); const mark = () => gal.querySelectorAll('.ws-map').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === S.layout)); ls.onchange = () => { S.layout = ls.value; mark(); }; c.appendChild(ls);
-        layouts.forEach(l => { const b = el('button', 'ws-map'); b.dataset.k = l; b.type = 'button'; const im = new Image(); im.src = 'maps/' + l + '.webp'; im.loading = 'lazy'; im.alt = l; b.appendChild(im); b.appendChild(el('span', '', l)); b.onclick = () => { S.layout = l; ls.value = l; mark(); }; gal.appendChild(b); }); mark(); c.appendChild(gal);
+        const ls = el('select'); ls.add(new Option('Aleatorio', 'random')); layouts.forEach(l => ls.add(new Option(l, l))); ls.value = S.layout; const mapSrc = l => 'maps/' + (S.theme ? S.theme + '/' : '') + l + '.webp'; const gal = el('div', 'ws-gal'); const mark = () => gal.querySelectorAll('.ws-map').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === S.layout)); ls.onchange = () => { S.layout = ls.value; mark(); }; c.appendChild(ls);
+        layouts.forEach(l => { const b = el('button', 'ws-map'); b.dataset.k = l; b.type = 'button'; const im = new Image(); im.dataset.l = l; im.src = mapSrc(l); im.loading = 'lazy'; im.alt = l; b.appendChild(im); b.appendChild(el('span', '', l)); b.onclick = () => { S.layout = l; ls.value = l; mark(); }; gal.appendChild(b); }); mark(); c.appendChild(gal);
+        c.appendChild(el('label', '', 'Temática de la escenografía LCT (las 45 disposiciones, con sus reglas de terreno)'));
+        const th = el('select'); [['', 'T5S2 (por defecto, el del guardado del mod)'], ['bttf', 'Battlemaster · BTTF'], ['bttf_ruins', 'Battlemaster · BTTF Ruins'], ['armageddon', 'Battlemaster · Armageddon Ruins'], ['imperia', 'Battlemaster · Imperia (Fancy)'], ['gms', 'Battlemaster · GMS'], ['ice', 'LCT · Ice Colony'], ['mars', 'LCT · Mars Base']].forEach(([v, n]) => th.add(new Option(n, v))); th.value = S.theme || ''; th.onchange = () => { S.theme = th.value || null; document.querySelectorAll('.ws-map img').forEach(im => { im.src = mapSrc(im.dataset.l); }); }; c.appendChild(th);
         c.appendChild(el('label', '', 'Escenografía de campaña (listado aparte)'));
         const sn = el('select'); [['', 'Estándar LCT (con reglas de terreno)'], ['imperial_factory', 'Crusade · Imperial Factory (3D completo, sin reglas de terreno aún)'], ['hive_walls', 'Crusade · Hive City Walls (3D completo, sin reglas de terreno aún)']].forEach(([v, n]) => sn.add(new Option(n, v))); sn.value = S.scenery || ''; sn.onchange = () => { S.scenery = sn.value || null; }; c.appendChild(sn);
         body.appendChild(c);
@@ -162,7 +164,7 @@
           if (errs.length && !confirm('Avisos de composición:\n\n' + errs.join('\n') + '\n\n¿Empezar de todos modos?')) return;
           const lay = S.layout === 'random' ? layouts[Math.floor(Math.random() * layouts.length)] : S.layout;
           root0.remove(); st.remove();
-          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, scenery: S.scenery || null, dets: [0, 1].map(p => detAll(p)) });
+          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, scenery: S.scenery || null, theme: S.scenery ? null : (S.theme || null), dets: [0, 1].map(p => detAll(p)) });
         };
         bar.appendChild(go);
       };

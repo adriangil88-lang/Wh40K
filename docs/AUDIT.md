@@ -2059,3 +2059,10 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 
 ## Lote OY — Galería de escenarios
 - Preparar batalla: bajo el desplegable «Escenario» sale una galería con los 45 mapas renderizados en 3D (vista cenital, con zonas de despliegue, objetivos y terreno LCT); tocar un mapa lo elige y se sincroniza con el desplegable. Miniaturas en app/www/maps/*.webp (375×272, ~25 KB cada una).
+
+## Lote OZ — Escenografía temática del mod LCT (7 temas extra)
+- Los 360 cards de mapa del mod LCT (45 layouts × 8 temas) llevan en su LuaScript `objectJSONs` con CustomMesh/CustomAssetbundle; temas: T5S2 (por defecto), BTTF Ruins, BTTF, Armageddon Ruins, Imperia (Fancy), GMS, Ice Colony, Mars Base.
+- Pipeline: tools/conv_tts_theme.py (+conv_tts_scene.py) → app/www/scn/theme_<slug>. Posiciones sin espejo; OBJ con x negada; DoubleSide.
+- Placas Battlemaster = material Unity Transparent (_Mode 3) → alpha-blend.
+- Limitaciones: OBJ "statue 2" de Ice Colony corrupto en origen (90 instancias omitidas); 3DText y bundles de partículas no renderizables.
+- Selector de tema en setup (S.theme → init.theme). Miniaturas maps/<tema>/<layout>.webp en generación.
