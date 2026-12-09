@@ -114,3 +114,4 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Oráculo: tras `beforeIngress`→`unitSetUp`, ningún modelo a ≤6" de un enemigo (mínimo de las variantes con efecto) y contadores `ds:deep`, `ds:edge`, `ds:6a8`, `ds:bordeFuera`. 100 partidas, 0 violaciones (43 Deep Strike, 12 por borde).
 - Débil: la mutación de la distancia a 0"/4" en phase_adv.js NO se detecta (la IA nunca se coloca cerca), así que la cobertura es parcial; hace falta un test dirigido que fuerce la colocación.
 - Pendiente: CLEANSE, cuadrantes/acciones, altura 13.11, textos de mejoras, ~40 puntos ambiguos.
+- Test dirigido `test/lote_ingress8.test.js`: coloca un ingress a ~5" de un enemigo; el motor lo rechaza (2 peticiones). Con la mutación `||0` el test falla → regla 20.04 (8") fijada por test.
