@@ -1998,3 +1998,6 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Puntos de potenciadores de Boarding Actions: Wahapedia 10ed (T'au) los muestra a 0 pts (p. ej. Target Optimisation Microdrones); el valor 0 del motor es el oficial, no un hueco.
 - Titanicus: Warhound 1100, Reaver 2200, Warbringer Nemesis 2600, Warlord 3500 (MFM + Wahapedia 11e); coinciden con units_db.json.
 - Claude in Chrome no estaba conectado; lectura por WebSearch/WebFetch.
+
+## Lote ON (local, sin push)
+- board3d: colores de la escenografía como en el mod (TTS): sin tone mapping ACES, sol blanco 2.0, hemisférica neutra, entorno 0.22; piezas del mod con metalness 0 / roughness .85 (antes .12–.2). Los muros rojos pasan del rojo vivo al granate de la textura l1/d1. Comprobado con captura comparativa (p26_C). Las zonas de despliegue siguen superpuestas (17 %).

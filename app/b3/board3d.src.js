@@ -7,11 +7,11 @@ import { buildModPieces } from './modterrain.js';
 // Altura de las características: PROVISIONAL (visual) hasta medirla en el kit; el motor no la usa.
 export function createBoard3D(canvas, layoutData, opts = {}) {
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 3));
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
-  const S = new THREE.Scene(); S.background = new THREE.Color(0x0b0d10); { const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .55; }
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.NoToneMapping; R.toneMappingExposure = 1;   // colores de las texturas del mod sin tone mapping (como en TTS) R.outputColorSpace = THREE.SRGBColorSpace;
+  const S = new THREE.Scene(); S.background = new THREE.Color(0x0b0d10); { const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .22; }
   const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 600); cam.position.set(30, 46, 64);
   const ctl = new OrbitControls(cam, canvas); ctl.target.set(30, 0, 22); ctl.maxPolarAngle = Math.PI / 2.05; ctl.minDistance = 6; ctl.maxDistance = 140; ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.update();
-  S.add(new THREE.HemisphereLight(0xdde6ff, 0x3a3628, .55)); const sun = new THREE.DirectionalLight(0xfff1dc, 2.9); sun.position.set(-8, 62, 58); sun.target.position.set(30, 0, 22); S.add(sun, sun.target);
+  S.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 1.3)); const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-8, 62, 58); sun.target.position.set(30, 0, 22); S.add(sun, sun.target);
   sun.castShadow = true; { const mob = /Android|iPhone|iPad/i.test(navigator.userAgent), sh = sun.shadow; sh.mapSize.set(mob ? 4096 : 8192, mob ? 4096 : 8192); const c = sh.camera; c.left = -46; c.right = 46; c.top = 46; c.bottom = -46; c.near = 10; c.far = 160; sh.bias = -.0004; sh.normalBias = .035; sh.radius = 2.2; }
   const TX = makeTextures(R, opts.base || ''); S.add(buildTable(TX));
   const board = new THREE.Mesh(new THREE.PlaneGeometry(60, 44), groundMaterial(TX)); board.rotation.x = -Math.PI / 2; board.position.set(30, 0, 22); board.receiveShadow = true; S.add(board);

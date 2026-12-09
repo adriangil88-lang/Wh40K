@@ -12,7 +12,7 @@ export async function buildModPieces(L, base, R) {
   const idx = [...new Set(e.f.map(f => f.t))], tx = {};
   await Promise.all(idx.map(async t => { tx[t] = await tex(base, (t >= 10 ? 'l' + (t - 10) : 'd' + t) + '.webp', R); }));
   const tm = await tex(base, 'm' + e.m + '.webp', R), mats = {};
-  const mat = t => mats[t] || (mats[t] = new THREE.MeshStandardMaterial({ map: tx[t], color: tx[t] ? 0xffffff : 0x888888, roughness: t >= 10 ? .8 : .85, metalness: t >= 10 ? .2 : .12, side: THREE.DoubleSide }));
+  const mat = t => mats[t] || (mats[t] = new THREE.MeshStandardMaterial({ map: tx[t], color: tx[t] ? 0xffffff : 0x888888, roughness: .85, metalness: 0, side: THREE.DoubleSide }));
   const g = new THREE.Group();
   for (const f of e.f) { const m = new THREE.Mesh(geo(f.p), mat(f.t)); m.rotation.y = f.r * Math.PI / 180; m.scale.x = f.s; m.position.set(f.x, 0, f.z); m.castShadow = true; m.receiveShadow = true; g.add(m); }
   return { group: g, mat: tm };
