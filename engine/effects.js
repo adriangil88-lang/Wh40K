@@ -1,4 +1,5 @@
 'use strict';
+const addD = (d, x) => { if (typeof d === 'number') return d + x; const m = /^(\d*D[36])([+-]\d+)?$/i.exec(String(d).trim()); if (m) { const k = (m[2] ? +m[2] : 0) + x; return k ? m[1] + (k > 0 ? '+' : '') + k : m[1]; } const n = Number(d); return Number.isFinite(n) ? n + x : (String(d) + (x >= 0 ? '+' : '') + x); };
 const T = require('./terrain');
 // Intérprete de efectos de estratagemas/habilidades. parseEffect(texto) → {ops, unparsed, duration}
 // ops reconocidas se aplican automáticamente; las frases no reconocidas se muestran al jugador (popup) y quedan marcadas "manual".
@@ -1271,7 +1272,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'atk.mod') {
       if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'to wound') atk.woundMod = (atk.woundMod || 0) + op.n;
       else if (op.stat === 'bs' || op.stat === 'ws') atk.skill = Math.max(2, atk.skill - op.n);
-      else { const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n; if (op.stat === 's') atk.S += nn; else if (op.stat === 'ap') { if (op.noCum && nn > 0) atk._apNoCum = Math.max(atk._apNoCum || 0, nn); else { atk.AP -= nn; if (nn > 0) atk._apOther = (atk._apOther || 0) + nn; } } else if (op.stat === 'dset') atk.D = nn; else if (op.stat === 'd') atk.D = typeof atk.D === 'number' ? atk.D + nn : (String(atk.D) + '+' + nn).replace(/\+\+|\+-/g, '+'); }
+      else { const nn = op.nFn ? op.nFn(game, attacker, model, target) : op.n; if (op.stat === 's') atk.S += nn; else if (op.stat === 'ap') { if (op.noCum && nn > 0) atk._apNoCum = Math.max(atk._apNoCum || 0, nn); else { atk.AP -= nn; if (nn > 0) atk._apOther = (atk._apOther || 0) + nn; } } else if (op.stat === 'dset') atk.D = nn; else if (op.stat === 'd') atk.D = addD(atk.D, nn); }
     }
     if (op.k === 'atk.devCap') { atk.devastating = true; atk.devCap = op.n; }   // DEVASTATING WOUNDS limitado a N heridas por turno y unidad (Black Crusade)
     if (op.k === 'atk.sustainedBig' && target && U.alive(target).length >= op.min) atk.sustained = Math.max(atk.sustained || 0, op.n);   // The Arro’Kon Protocol
@@ -1566,7 +1567,7 @@ async function applyAsync(game, eff) {
       if (!ok) { u.location = prev; U.alive(u).forEach(m => { m.onBattlefield = false; }); await game.notify(`${eff.stratagem}: no se pudo colocar la unidad; sigue en Reservas.`, p); } else { u.location = 'battlefield'; game.tf(u).setUp = true; game.tf(u).ingressDone = true; await game.notify(`${eff.stratagem}: ${u.name} aparece a ${op.dist}" o menos del borde del campo.`, p); }
       continue; }
     if (op.k === 'obj.pickUnit') { const sc = game.scenario; if (game.updateObjectives) game.updateObjectives(); const obs = (sc.objectives || []).filter(o => o.controller === p && U.alive(u).some(m => T.inRange(m, o, sc))); eff.selObj = null;
-      if (!obs.length) await game.notify(`${eff.stratagem}: ${u.name} no está al alcance de ningún objetivo que controlas.`, p); else { const c = obs.length > 1 ? await game.ask('selectObjective', p, { objectives: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; eff.selObj = obs.includes(c) ? c : obs[0]; } continue; }
+      if (!obs.length) await game.notify(`${eff.stratagem}: ${u.name} no está al alcance de ningún objetivo que controlas.`, p); else { const c = obs.length > 1 ? await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; eff.selObj = obs.includes(c) ? c : obs[0]; } continue; }
     if (op.k === 'orders.ext' || op.k === 'orders.link' || op.k === 'orders.vox') { if (game.orderApi) await game.orderApi[op.k](eff, u, op); else await game.notify(`${eff.stratagem}: tu ejército no emite Órdenes.`, p); continue; }
     if (op.k === 'unit.noChargeTurn') { if (op.ifMoved && !(eff._pos0 && U.alive(u).some((m, k) => eff._pos0[k] && (eff._pos0[k][0] !== m.x || eff._pos0[k][1] !== m.y)))) continue; game.tf(u).noCharge = true; continue; }
     if (op.k === 'votann.hostile') { const st = game.players[p].votann; if (!st) continue; const yp = (game.players[p].res || {}).YP || 0; if (yp <= op.max) { await st.setMode('Hostile Acquisition'); await game.notify(`${eff.stratagem}: te quedan ${yp} YP (≤${op.max}); tus unidades tienen Hostile Acquisition hasta el inicio de tu siguiente turno.`, p); } else await game.notify(`${eff.stratagem}: te quedan ${yp} YP (>${op.max}); sigues con Fortify Takeover.`, p); continue; }
@@ -2111,7 +2112,7 @@ async function applyAsync(game, eff) {
       const T = require('./terrain'), sc = game.scenario, env = game.env ? game.env() : null;
       const os = (sc.objectives || []).filter(o => (op.within == null || U.alive(u).some(m => Math.hypot(m.x - o.x, m.y - o.y) <= op.within + 1e-9)) && (!op.vis || U.alive(u).some(m => T.visible(m, { x: o.x, y: o.y, z: 0, h: 0, r: 0.8, len: 0, keywords: [] }, env))));
       if (!os.length) { await game.notify(`${eff.stratagem}: no hay marcador de objetivo válido.`, p); eff.objSel = null; continue; }
-      const c = await game.ask('selectObjective', p, { objectives: os, reason: eff.stratagem }, () => os[0]); eff.objSel = os.includes(c) ? c : os[0]; await game.notify(`${eff.stratagem}: marcador de objetivo elegido ${eff.objSel.id || ''}.`, p); continue;
+      const c = await game.ask('selectObjective', p, { options: os, reason: eff.stratagem }, () => os[0]); eff.objSel = os.includes(c) ? c : os[0]; await game.notify(`${eff.stratagem}: marcador de objetivo elegido ${eff.objSel.id || ''}.`, p); continue;
     }
     if (op.k === 'afflictObjective') {
       const st = game.players[p].nurgle, o = eff.objSel; if (!st || !o) continue; const T = require('./terrain'), sc = game.scenario;
@@ -2489,17 +2490,17 @@ async function applyAsync(game, eff) {
     }
     if (op.k === 'selectObj') {
       const sc = game.scenario, obs = (sc.objectives || []).filter(o => (!op.mine || o.controller === p) && (!op.near || U.alive(u).some(m => T.inRange(m, o, sc))));
-      if (obs.length) { const c = await game.ask('selectObjective', p, { objectives: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; }
+      if (obs.length) { const c = await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; }
     }
     if (op.k === 'objFilter') { eff.objFilter = Object.assign(eff.objFilter || {}, op); delete eff.objFilter.k; }
     if (op.k === 'obj.secure' && !eff.selObj && eff.objFilter) {
       const sc = game.scenario, f = eff.objFilter, subj = (eff.ctx && eff.ctx.unit) || u;
       const obs = (sc.objectives || []).filter(o => (!f.noEnemy || !game.enemies(p).some(e => e.location === 'battlefield' && U.alive(e).some(m => (!f.exclKw || !U.unitKeywords(e).has(f.exclKw)) && T.inRange(m, o, sc)))) && (!f.wasControlling || (o.controlling || []).includes(subj)));
-      if (obs.length) { const c = await game.ask('selectObjective', p, { objectives: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; }
+      if (obs.length) { const c = await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; }
       else await game.notify('No hay ningún objetivo que cumpla las condiciones: el efecto no tiene lugar.', p);
     }
     if (op.k === 'obj.corrupt') {
-      const sc = game.scenario; let o = eff.selObj; if (!o) { const obs = (sc.objectives || []).filter(x => x.controller === p && U.alive(u).some(m => T.inRange(m, x, sc))); if (!obs.length) { await game.notify(`${eff.stratagem}: no hay ningún objetivo bajo tu control a su alcance.`, p); continue; } const c = await game.ask('selectObjective', p, { objectives: obs, reason: eff.stratagem }, () => obs[0]); o = obs.includes(c) ? c : obs[0]; }
+      const sc = game.scenario; let o = eff.selObj; if (!o) { const obs = (sc.objectives || []).filter(x => x.controller === p && U.alive(u).some(m => T.inRange(m, x, sc))); if (!obs.length) { await game.notify(`${eff.stratagem}: no hay ningún objetivo bajo tu control a su alcance.`, p); continue; } const c = await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]); o = obs.includes(c) ? c : obs[0]; }
       o.corrupted = p; await game.notify(`${eff.stratagem}: el marcador de objetivo queda Corrupted (sigue bajo tu control hasta que el rival lo controle al inicio o final de un turno).`, p);
       if (!game._corruptHook) { game._corruptHook = true; for (const ev of ['startOfTurn', 'endOfTurn']) game.on(ev, async () => { for (const ob of (game.scenario.objectives || [])) if (ob.corrupted != null) ob.corruptCheck = true; game.updateObjectives(); for (const ob of (game.scenario.objectives || [])) { ob.corruptCheck = false; } }); }
       continue; }
@@ -2516,7 +2517,7 @@ async function applyAsync(game, eff) {
     }
     if (op.k === 'obj.secureTurn' && !eff.selObj) {   // sin frase previa de selección: un objetivo bajo tu control al alcance de la unidad
       const sc = game.scenario, obs = (sc.objectives || []).filter(o => o.controller === p && U.alive(u).some(m => T.inRange(m, o, sc)));
-      if (obs.length) { const c = await game.ask('selectObjective', p, { objectives: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; } else await game.notify(`${eff.stratagem}: no hay ningún objetivo bajo tu control a su alcance.`, p);
+      if (obs.length) { const c = await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]); eff.selObj = obs.includes(c) ? c : obs[0]; } else await game.notify(`${eff.stratagem}: no hay ningún objetivo bajo tu control a su alcance.`, p);
     }
     if (op.k === 'obj.secureTurn' && eff.selObj) { eff.selObj.securedTurn = p; eff.selObj.controller = p; await game.notify(`Objetivo bajo tu control hasta que el rival lo controle al inicio o al final de cualquier turno.`, p); }
     if (op.k === 'obj.secure' && eff.selObj) { eff.selObj.secured = p; eff.selObj.controller = p; await game.notify(`Objetivo asegurado para el jugador ${p + 1} hasta que el rival tenga mayor Nivel de Control al final de una fase.`, p); }

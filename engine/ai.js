@@ -112,7 +112,7 @@ class AI {
         case 'selectMwModel': return self.pick('mwModel', pl.options, o => (o.wounds < o.prof.W ? 'hurt' : 'full') + ':' + (o.prof.W > 1 ? 'multi' : 'single'), o => (o.wounds < o.prof.W ? 0.1 : 0));   // autoaprendizaje: qué modelo sacrifica la IA
         case 'selectGuard': return self.pick('guard', [null].concat(pl.options), o => (o ? 'unit' : 'none'), o => (o ? 0.05 : 0));
         case 'selectAbilityMode': return self.pick('abilMode', pl.options, o => (pl.ability ? String(pl.ability).slice(0, 12) + ':' : '') + String(o).slice(0, 14), o => 0.05);   // el contexto (habilidad) entra en la clave de aprendizaje
-        case 'selectObjective': return self.pick('selObj', pl.options, o => o.role || 'o', o => 0.05);
+        case 'selectObjective': return self.pick('selObj', pl.options || pl.objectives || [], o => o.role || 'o', o => 0.05);
         case 'consecrateObjective': return self.pick('consecrate', pl.options, o => o.role || 'o', o => 0.05);
         case 'selectCondemned': { const n = pl.max || 1; const a = pl.options.slice(), out = []; while (out.length < n && a.length) { const c = self.pick('condemn', a, o => 'any', o => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200); out.push(c); a.splice(a.indexOf(c), 1); } return out; }
         case 'warCry': return self.pick('warCry', [true, false], String, o => (o ? 0.05 : 0));

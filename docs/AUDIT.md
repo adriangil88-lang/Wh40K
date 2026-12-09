@@ -2106,3 +2106,6 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 - Cambio: `detachmentList(edition)` en 11e devuelve solo los vigentes (detachments_11e_vigentes.json); setup.js los filtra por edición. Test lote_det_vigentes.
 - Master of Manoeuvre: la FAQ oficial de Reglas base 11e (20.03) confirma que una unidad que cuenta la ronda como una más puede hacer ingress en el primer turno propio; el motor (canIngress: ronda + roundPlus1 >= 2) y la exención del 50 % solo antes de la batalla (FAQ 20.01) ya lo cumplen.
 - Faltan en el motor (nuevos en 11e, sin datos): Sanctified Orators (Sororitas), Brute Bosses y Wurrband (Orks).
+
+## Lote PB — Oráculo de reglas IA vs IA (primera pasada)
+- Nuevo engine/audit/main_audit.js (ver tools/RULESAUDIT.md): ~350 partidas IA vs IA con ejércitos 11e reales de 21 facciones. Corregidos 3 fallos reales (selectObjective/objectives, D numérico en cadena + MELTA, D3+N + MELTA). Sin violaciones en las últimas ~300 partidas; mutaciones detectadas.

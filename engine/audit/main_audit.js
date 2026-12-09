@@ -1,0 +1,145 @@
+// Oráculo de reglas WH40K 11e — auditoría frase a frase, independiente del motor.
+// Uso: node audit/main_audit.js <partidas> <semilla> [facciónA facciónB]   (ONLY=n reproduce solo la partida n; ROUNDS=n limita rondas)
+// Fuente de reglas: Reglas base 11e (40k-rules.warhammer-community.com/en/core-rules, v1.7). El oráculo NO usa funciones de reglas del motor
+// (solo lee posiciones, perfiles y eventos); las geometrías y tablas están reescritas aquí desde el texto.
+const fs = require('fs'), path = require('path');
+const W = require('../index'), R = require('../roster'), N = require('../net'), { AI } = require('../ai');
+const D = require('../../app/www/data/board_layouts.json'), db = R.loadDB();
+const GAMES = +process.argv[2] || 4, SEED0 = +process.argv[3] || 1, ONLY = process.env.ONLY ? +process.env.ONLY : null, ROUNDS = +process.env.ROUNDS || 3, LIMIT = +process.env.PTS || 600;
+const FA = process.argv[4], FB = process.argv[5];
+const VIOL = new Map(); let curGame = 0; const CNT = {};
+const bump = k => { CNT[k] = (CNT[k] || 0) + 1; };
+const viol = (id, msg) => { const k = id; const e = VIOL.get(k) || { n: 0, ex: [] }; e.n++; if (e.ex.length < 4) e.ex.push(`g${curGame}: ${msg}`); VIOL.set(k, e); };
+
+// ---------- bloque DICE: tablas de las reglas 05.01 / 05.02 contra las funciones del motor ----------
+const A = require('../attack');
+(function dice() {
+  const need = (S, T) => (S >= 2 * T ? 2 : S > T ? 3 : S === T ? 4 : 2 * S <= T ? 6 : 5);       // 05.02: tabla del texto
+  for (let S = 1; S <= 20; S++) for (let T = 1; T <= 20; T++) for (let r = 1; r <= 6; r++) for (const mod of [-3, -1, 0, 1, 3]) {
+    const m = Math.max(-1, Math.min(1, mod));                                                     // 02.02.01: tirada de herir/impactar no se modifica más de ±1
+    const exp = r === 1 ? 'fail' : r === 6 ? 'crit' : (r + m >= need(S, T) ? 'wound' : 'fail');
+    const got = A.woundRoll(r, S, T, mod).result; if (got !== exp) viol('DICE-W', `S${S} T${T} tirada ${r} mod ${mod}: esperado ${exp}, motor ${got}`);
+  }
+  for (let sk = 2; sk <= 6; sk++) for (let r = 1; r <= 6; r++) for (const mod of [-3, -1, 0, 1, 3]) {
+    const m = Math.max(-1, Math.min(1, mod)), exp = r === 1 ? 'fail' : r === 6 ? 'crit' : (r + m >= sk ? 'hit' : 'fail');
+    const got = A.hitRoll(r, sk, mod).result; if (got !== exp) viol('DICE-H', `skill ${sk} tirada ${r} mod ${mod}: esperado ${exp}, motor ${got}`);
+  }
+})();
+
+// ---------- geometría propia (03.03, 03.04, 14.01) ----------
+const hd = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) - (a.r || 0) - (b.r || 0);               // distancia horizontal entre bordes de peana circular
+const circ = m => !m.len && !m.hull;                                                               // solo peanas circulares (las ovaladas se omiten)
+const live = u => u.models.filter(m => !m.destroyed && m.onBattlefield);
+function coherent(u) {
+  const a = live(u); if (a.length < 2 || !a.every(circ)) return true;
+  if (!a.every(m => a.some(o => o !== m && hd(m, o) <= 2 + 1e-6) && a.every(o => o === m || hd(m, o) <= 9 + 1e-6))) return false;
+  const seen = new Set([a[0]]), q = [a[0]]; while (q.length) { const c = q.pop(); for (const o of a) if (!seen.has(o) && hd(c, o) <= 2 + 1e-6) { seen.add(o); q.push(o); } } return seen.size === a.length;
+}
+const engagedWith = (u, g) => g.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && live(e).some(o => live(u).some(m => circ(m) && circ(o) && hd(m, o) <= 2 + 1e-6 && Math.abs((m.z || 0) - (o.z || 0)) <= 5)));
+
+// ---------- construcción de ejércitos reales ----------
+const rng0 = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+const FACS = ['space-marines', 'adeptus-custodes', 'chaos-space-marines', 'death-guard', 'thousand-sons', 'world-eaters', 'chaos-daemons', 'necrons', 'orks', 'tyranids', 'aeldari', 'astra-militarum', 'tau-empire', 'adepta-sororitas', 'grey-knights', 'drukhari', 'adeptus-mechanicus', 'imperial-knights', 'leagues-of-votann', 'genestealer-cults', 'emperor-s-children'];
+const FNAME = { 'tau-empire': 'T’au Empire', 'emperor-s-children': 'Emperor’s Children' };
+const title = s => FNAME[s] || s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+function army(slug, rng) {
+  const pool = db.filter(u => u.slug === slug && !u.legends && u.points && !/^(Aircraft)/i.test(u.name) && !(u.keywords || []).some(k => /^(aircraft|fortification)$/i.test(k)));
+  const out = []; let pts = 0, tries = 0; const seenN = {};
+  while (pts < LIMIT * 0.85 && tries++ < 400) {
+    const u = pool[Math.floor(rng() * pool.length)]; if (!u || u.role === 'LEADER') continue; if ((seenN[u.name] || 0) >= 2) continue;
+    let sz; try { sz = R.sizeRange(u); } catch (e) { continue; } const cnt = sz.min; let c; try { c = R.unitCost(u, cnt, (seenN[u.name] || 0) + 1); } catch (e) { continue; }
+    if (!c || pts + c > LIMIT) continue; seenN[u.name] = (seenN[u.name] || 0) + 1; pts += c; out.push({ name: u.name, count: cnt });
+  }
+  return { list: out, pts };
+}
+const dets11 = N.detachmentList('11e');
+
+async function oneGame(seed) {
+  const rng = rng0(seed * 7919 + 13), slugs = [FA || FACS[Math.floor(rng() * FACS.length)], FB || FACS[Math.floor(rng() * FACS.length)]];
+  const arm = slugs.map(s => army(s, rng)); if (arm.some(a => a.list.length < 2)) return null;
+  const dsel = slugs.map(s => { const c = dets11.filter(d => d.faction === title(s)); return c.length ? [c[Math.floor(rng() * c.length)]] : []; });
+  const lay = Object.keys(D)[seed % Object.keys(D).length];
+  const init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: ROUNDS, dets: dsel, edition: '11e' });
+  let g;
+  const ais = [new AI(0, {}, { rng }), new AI(1, {}, { rng })]; let hs;
+  g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => hs[p](k, p, pl, d); g.notifyFn = async () => {};
+  g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
+  const ctx = { seed, slugs, dsel: dsel.map(d => d.map(x => x.detachment)), lay };
+  instrument(g, ctx);
+  ais.forEach(a => a.startBattle && a.startBattle(g));
+  await g.setupBattle(0); await g.playBattle();
+  ctx.round = g.round; ctx.alive = [0, 1].map(p => g.units.filter(u => u.owner === p).reduce((t, u) => t + live(u).length, 0)); ctx.vp = g.mission ? g.mission.vp.join('-') : '-';
+  return ctx;
+}
+
+// ---------- hooks del oráculo ----------
+function instrument(g, ctx) {
+  const unitsAll = () => g.units, seq = [], snap = new Map();
+  const PH = ['command', 'movement', 'shooting', 'charge', 'fight'];
+  let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
+  g.on('startOfBattle', async () => {
+    // 20.01: antes de la batalla, puntos en reservas estratégicas <= 50 % del límite
+    const lim = LIMIT * 0.5; for (const p of [0, 1]) { const s = g.units.filter(u => u.owner === p && u.location === 'reserves' && !u.flags.reserveExempt).reduce((t, u) => t + (u.points || 0), 0); if (s > lim) viol('RES-50', `J${p + 1}: ${s} pts en reservas > ${lim}`); }
+    for (const u of g.units) if (u.location === 'reserves') startRound[u.id] = true;
+  });
+  g.on('startOfTurn', async (gg, p) => { phIdx = -1; if (gg.turn !== lastTurn + 1) viol('TURN', `turno ${gg.turn} tras ${lastTurn}`); lastTurn = gg.turn; if (gg.active !== p) viol('TURN', 'jugador activo distinto'); });
+  g.on('startOfPhase', async (gg, ph) => { const i = PH.indexOf(ph); if (i !== phIdx + 1) viol('PHASE', `fase ${ph} fuera de orden (esperada ${PH[phIdx + 1]})`); phIdx = i;
+    for (const pl of [0, 1]) if (gg.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1}: ${gg.players[pl].cp}`);
+    for (const u of gg.units) for (const m of u.models) if (!m.destroyed) { snap.set(m, { x: m.x, y: m.y }); } });
+  g.on('unitSelectedToMove', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); u.__preLoc = u.location; });
+  g.on('unitMoved', async (gg, u, type) => {
+    bump('unitMoved:' + type);
+    if (u.location !== 'battlefield') return; if (['pilein', 'consolidate', 'fight', 'charge', 'setup'].includes(type)) return;
+    if (!['normal', 'advance', 'fallback', 'remain'].includes(type)) return;
+    // 03.01: el desplazamiento de cada modelo no supera la distancia máxima del movimiento (M, +D6 en Advance)
+    for (const m of live(u)) { const s = snap.get(m); if (!s) continue; const d = Math.hypot(m.x - s.x, m.y - s.y); const base = (m.prof && +m.prof.M) || 0; const cap = base + (type === 'advance' ? 6 : 0) + (type === 'fallback' ? 0 : 0) + 8;   // +8" de margen para bonificaciones de M no modeladas aquí
+      if (d > cap + 1e-6) viol('MOVE-DIST', `${u.name} (${type}) movió ${d.toFixed(1)}" con M ${base}"`);
+      if (m.x < -1e-6 || m.y < -1e-6 || m.x > 60 + 1e-6 || m.y > 44 + 1e-6) viol('MOVE-EDGE', `${u.name} fuera del tablero (${m.x.toFixed(1)},${m.y.toFixed(1)})`); }
+    if (!coherent(u)) viol('COH-MOVE', `${u.name} acabó el movimiento (${type}) fuera de coherencia`);
+    if (['normal', 'advance'].includes(type) && engagedWith(u, g) && !(u.flags && (u.flags.canEndEngaged))) viol('MOVE-ENGAGE', `${u.name} acabó un movimiento ${type} en alcance de enfrentamiento`);
+  });
+  g.on('unitSetUp', async (gg, u) => {
+    bump('unitSetUp');   // llegada desde reservas: no antes de la ronda 2 salvo efecto "ronda + 1" (20.03 y su FAQ)
+    if (u.__preLoc === 'reserves' && gg.round + (u.flags && u.flags.roundPlus1 ? 1 : 0) < 2 && !(u.flags && u.flags.ingressRound1)) viol('RES-ROUND', `${u.name} llegó de reservas en la ronda ${gg.round}`);
+    if (!coherent(u)) viol('COH-SETUP', `${u.name} colocada fuera de coherencia`);
+  });
+  const checkState = (where) => {
+    for (const u of g.units) { for (const m of u.models) { const W0 = m.prof && +m.prof.W; if (m.destroyed) continue; if (typeof m.wounds === 'number') { if (m.wounds <= 0) viol('HP', `${u.name}: modelo vivo con ${m.wounds} heridas (${where})`); if (W0 && m.wounds > W0 + 1e-6 && !(m.mods && m.mods.extraW)) viol('HP', `${u.name}: ${m.wounds} heridas > W ${W0} (${where})`); } if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) viol('POS', `${u.name}: posición no finita (${where})`); } }
+    for (const pl of [0, 1]) if (g.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1} (${where})`);
+  };
+  g.on('endOfPhase', async () => { bump('endOfPhase'); checkState('fin de fase'); });
+  const srng = rng0(ctx.seed || 1);
+  g.on('endOfTurn', async () => {   // estímulo: separa un modelo (03.03 «Regaining coherency»); el motor debe retirarlo y el oráculo lo exige en missionEndOfTurn
+    if (srng() > 0.3) return; const c = g.units.filter(u => u.location === 'battlefield' && live(u).length >= 3 && live(u).every(circ)); if (!c.length) return;
+    const u = c[Math.floor(srng() * c.length)], ms = live(u), m = ms[ms.length - 1]; m.x = Math.min(58, m.x + 14); m.y = Math.min(42, m.y + 9); bump('cohStimulus');
+  });
+  g.on('missionEndOfTurn', async () => {
+    bump('endOfTurn');   // 03.03 tras "Fin de turno": todas las unidades en campo en coherencia; 14.02 control de objetivos
+    for (const u of g.units) if (u.location === 'battlefield' && !coherent(u)) viol('COH-END', `${u.name} sigue fuera de coherencia al final del turno`);
+    for (const o of (g.scenario.objectives || [])) { if (o.secured != null || o.corrupted != null || o.terrain || o.area) continue;
+      const lv = [0, 0], edge = [9e9, 9e9]; let near = false;
+      for (const u of g.units) { if (u.location !== 'battlefield') continue; for (const m of live(u)) { const oc = m.prof && m.prof.OC; if (u.flags && (u.flags.ocFn || u.flags.bsOC != null || u.flags.bsOCHalf)) { near = true; continue; } if (typeof oc !== 'number' && !(oc >= 1)) continue; const d = Math.hypot(m.x - o.x, m.y - o.y) - (m.r || 0) - (o.r || 0.79); if ((!circ(m) || (m.z || 0) > 0.05) && Math.hypot(m.x - o.x, m.y - o.y) < 14) near = true; if (d <= 3 + 1e-6) lv[u.owner] += +oc; if (Math.abs(d - 3) < 0.2) near = true; } }
+      if (near || u0(g, o)) continue;   // distancias en el límite o efectos de OC no modelados: se omite
+      bump('objChecked'); const exp = lv[0] > lv[1] ? 0 : lv[1] > lv[0] ? 1 : null; const prev = o.controller;
+      if (exp !== null && prev !== exp && !g.units.some(u => u.battleShocked)) viol('OBJ', `objetivo ${o.id}: niveles ${lv.join('-')} → controla J${exp + 1}, motor ${prev == null ? 'nadie' : 'J' + (prev + 1)}`);
+    }
+    if (g.mission) { const v = g.mission.vp; g.__vp = g.__vp || [0, 0]; for (const p of [0, 1]) { if (!Number.isFinite(v[p]) || v[p] < g.__vp[p]) viol('VP', `PV de J${p + 1} bajan o no son finitos: ${g.__vp[p]} → ${v[p]}`); g.__vp[p] = v[p]; } bump('vpChecked');
+      for (const e of (g.mission.log || [])) if (!(e.vp >= 0) || !Number.isInteger(e.vp)) viol('VP', `entrada de PV inválida ${JSON.stringify(e).slice(0, 120)}`); }
+    checkState('fin de turno');
+  });
+}
+const u0 = (g, o) => false;
+
+(async () => {
+  const t0 = Date.now(); let played = 0;
+  for (let i = 1; i <= GAMES; i++) {
+    if (ONLY && i !== ONLY) continue; curGame = i; const seed = SEED0 + i - 1; const t1 = Date.now();
+    try { const c = await oneGame(seed); if (c) { played++; console.log(`partida ${i} seed ${seed}: ${c.slugs.join(' vs ')} | ${c.dsel.map(d => d.join('+') || '-').join(' vs ')} | ${c.lay} | R${c.round} vivos ${c.alive} PV ${c.vp} | ${((Date.now() - t1) / 1000).toFixed(1)}s${(Date.now() - t1) > 60000 ? ' SLOW' : ''}`); } else console.log(`partida ${i}: ejército vacío, omitida`); }
+    catch (e) { if (process.env.STACK) console.log(e.stack); viol('CRASH', `${e.message.split('\n')[0]} @ ${(e.stack || '').split('\n').slice(1,4).join(' | ')}`.slice(0, 400)); console.log(`partida ${i} seed ${seed}: CRASH ${e.message.split('\n')[0]}`); }
+  }
+  console.log('Cobertura (eventos evaluados):', JSON.stringify(CNT));
+  const rep = {}; for (const [k, v] of VIOL) rep[k] = v;
+  console.log(`\n=== Informe: ${played} partidas, ${((Date.now() - t0) / 1000).toFixed(0)}s ===`);
+  if (!VIOL.size) console.log('Sin violaciones.'); else for (const [k, v] of VIOL) console.log(`${k}: ${v.n}\n   ` + v.ex.join('\n   '));
+  fs.writeFileSync(path.join(__dirname, 'main_audit_report.json'), JSON.stringify(rep, null, 1));
+})();

@@ -1,0 +1,5 @@
+// Fallos hallados por el oráculo de reglas (audit/main_audit.js): D numérico en cadena + MELTA, D3+2 + MELTA, selectObjective con «objectives».
+const R = require('../roster'), { AI } = require('../ai'), C = require('../combat'); const ok = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };
+const src = require('fs').readFileSync(require('path').join(__dirname, '../combat.js'), 'utf8'); const m = /const addD = [^\n]+/.exec(src); ok(m, 'addD existe'); const addD = eval('(' + m[0].replace(/^const addD = /, '').replace(/;$/, '') + ')');
+ok(addD('2', 1) === 3, '"2"+1 = 3'); ok(addD('D3+2', 3) === 'D3+5' || addD('D3+2', 3) === 'D3+5', 'D3+2 +3 = D3+5'); ok(addD('D6', 2) === 'D6+2', 'D6+2'); ok(addD('D6+1', -1) === 'D6', 'D6+1-1 = D6'); ok(addD(2, 1) === 3, 'número');
+const ai = new AI(0, {}, { rng: () => 0.5 }); const g = { }; const h = ai.handler(g); (async () => { const o = [{ id: 1, role: 'central' }]; const r = await h('selectObjective', 0, { objectives: o }, () => o[0]); ok(r === o[0], 'IA elige objetivo con payload objectives'); console.log('lote_audit_fixes ok'); })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

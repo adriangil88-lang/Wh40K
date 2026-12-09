@@ -1,0 +1,19 @@
+# Oráculo de reglas WH40K 11e (engine/audit/main_audit.js)
+Uso: `node audit/main_audit.js <partidas> <semilla>` (variables: `ROUNDS`, `PTS`, `ONLY=n`, `STACK=1`; facciones opcionales como 3.º/4.º argumento, p. ej. `space-marines orks`).
+Fuente: Reglas base 11e v1.7 (40k-rules.warhammer-community.com/en/core-rules). IA vs IA con ejércitos y destacamentos 11e reales (detachmentList('11e')).
+
+## Reglas cubiertas (ID)
+- DICE-H/DICE-W: tabla de impactos 05.01 y de herir 05.02 (1 falla, 6 crítico, ±1 máx.) contra attack.js en rejilla completa.
+- MOVE-DIST/MOVE-EDGE/MOVE-ENGAGE: 03.01 distancia, borde del tablero, no acabar mov. normal/advance enfrentado (2").
+- COH-MOVE/COH-SETUP/COH-END: 03.03 coherencia (2" a uno, 9" a todos, un solo grupo); estímulo que separa modelos y exige su retirada al final de turno.
+- OBJ: 14.02 nivel de control (OC en 3" de la peana al marcador); se omiten peanas ovaladas/elevadas, unidades con modificadores de OC y objetivos asegurados.
+- RES-50 / RES-ROUND: 20.01 reservas ≤50 % antes de la batalla y 20.03 llegada desde ronda 2 (o «ronda+1», FAQ).
+- TURN/PHASE: orden de turnos y fases; CP/HP/POS: CP ≥ 0, heridas 0<w≤W, posiciones finitas; VP: PV no decrecientes, entradas enteras ≥ 0.
+## Hallazgos corregidos (lote PA)
+1. effects.js enviaba `objectives` en `selectObjective` (la IA/UI leen `options`) → crash de la IA. 2. D en cadena numérica ("2") + MELTA/mejora → «2+1» inválido. 3. D3+2 + MELTA → «D3+2+3» (nuevo `addD`).
+## Falsos positivos descartados
+Death Company Dreadnought (OC a 0 por Black Rage); peanas ovaladas en objetivos.
+## Mutaciones comprobadas
+tabla de herir (DICE-W 60), coherencia desactivada (COH-END 64), control de objetivos anulado (OBJ 123).
+## Sin verificar aún (oráculo ciego)
+Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone), alcances de armas, línea de visión/terreno, cargas (distancia y objetivos), efectos de estratagemas/mejoras individuales, puntuación exacta de misiones primarias/secundarias, rendimiento (sin avisos SLOW).

@@ -1,4 +1,5 @@
 'use strict';
+const addD = (d, x) => { if (typeof d === 'number') return d + x; const m = /^(\d*D[36])([+-]\d+)?$/i.exec(String(d).trim()); if (m) { const k = (m[2] ? +m[2] : 0) + x; return k ? m[1] + (k > 0 ? '+' : '') + k : m[1]; } const n = Number(d); return Number.isFinite(n) ? n + x : (String(d) + (x >= 0 ? '+' : '') + x); };
 const U = require('./unit'), G = require('./geom'), A = require('./attack'), T = require('./terrain'), W = require('./weapons');
 const { Game } = require('./game'); const P = Game.prototype;
 const isMelee = w => w.range === 'Melee' || w.range === 'melee';
@@ -127,7 +128,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   for (const a of require('./effects').grantedAbilities(this, u, melee, m, w, tgt)) { if (a.plus) { abil['RAPID FIRE'] = abil['RAPID FIRE'] ? [{ ...abil['RAPID FIRE'][0], x: (abil['RAPID FIRE'][0].x === 'A' ? 'A' : abil['RAPID FIRE'][0].x + 1) }] : [{ name: 'RAPID FIRE', x: 1 }]; } else if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a]; }   // habilidades concedidas por efectos
   for (const k of Object.keys(abil)) if (abil[k].length > 1) { const pick = await this.ask('chooseAbilityInstance', u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]); abil[k] = [pick]; } // 24.02
   const skNum = v => { const q = /(\d+)/.exec(String(v ?? '')); return q ? +q[1] : 7; };   // «3+» -> 3 (BS/WS 'N/A' o '-' -> 7: solo impacta con crítico; las armas TORRENT impactan automáticamente)
-  let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : (w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S), AP: w.AP || 0, D: w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };
+  let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : (w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S), AP: w.AP || 0, D: (typeof w.D === 'string' && /^\d+$/.test(w.D.trim())) ? +w.D : w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };
   const mv = m.keywords.includes('MONSTER') || m.keywords.includes('VEHICLE');
   let halfRange = false, coverBenefit = false;
   if (!melee) {
@@ -157,7 +158,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   } else if (abil.LANCE && this.tf(u).charged && !this.tf(u).noChargeBonus) atk.woundMod = 1;                                          // 24.21
   if (abil.LANCE && !melee && this.tf(u).charged) atk.woundMod = 1;
   if (u.flags.siegeShieldUnit && o.kind === 'closequarters' && this.engagedWith(u).includes(tgt)) { hitMod = Math.max(0, hitMod); if (skill > skNum(w.skill)) skill = skNum(w.skill); }   // Siege Shield (unidad): ignora modificadores a BS y a las tiradas de impactar
-  if (abil.MELTA && ((!melee && halfRange) )) atk.D = typeof w.D === 'number' ? w.D + abil.MELTA[0].x : (String(w.D) + '+' + abil.MELTA[0].x).replace(/\+\+|\+-/g, '+');
+  if (abil.MELTA && ((!melee && halfRange) )) atk.D = addD(w.D, abil.MELTA[0].x);
   if (abil.TORRENT) atk.autoHit = true;                                                                 // 24.37
   if (abil.LETHAL) atk.lethal = true; if (abil.SUSTAINED) atk.sustained = abil.SUSTAINED[0].x;
   if (abil.PSYCHIC && (this._psySyphon || []).some(s => s.owner !== u.owner && s.unit.location === 'battlefield' && U.alive(s.unit).some(x => G.hdist(m, x) <= 12 + 1e-9))) atk.woundMod = (atk.woundMod || 0) - 1;   // P’tarix's Sorcerous Syphon (Aura)
