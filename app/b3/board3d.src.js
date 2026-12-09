@@ -66,11 +66,12 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
   // orientación: cada miniatura mira al modelo enemigo más cercano (solo visual; las reglas de 40K no tienen arcos de frente)
   function facingOf(u, m) { let best = 1e9, ang = u.owner ? Math.PI / 2 : -Math.PI / 2; for (const v of last) { if (v.owner === u.owner) continue; for (const e of v.models) { if (e.destroyed || e.x == null || e.onBattlefield === false) continue; const d = (e.x - m.x) ** 2 + (e.y - m.y) ** 2; if (d < best) { best = d; ang = Math.atan2(e.x - m.x, e.y - m.y); } } } return ang; }
   let gen = 0;
-  async function setUnits(units) {
-    last = units; const my = ++gen; dyn.clear();
+  async function setUnits(units, hl) {
+    last = units; const HL = hl instanceof Set ? hl : new Set(hl || []); const my = ++gen; dyn.clear();
     for (const u of units) { const ci = opts.meshIndex ? opts.meshIndex(u.name) : -1, T = ci >= 0 ? await template(ci) : null; if (my !== gen) return;
       for (const m of u.models) { if (m.destroyed || m.x == null || m.onBattlefield === false) continue;
         const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); ring.receiveShadow = true; dyn.add(ring);
+        if (HL.has(u)) { const hr = new THREE.Mesh(new THREE.RingGeometry(r * 1.12, r * 1.5, 40), new THREE.MeshBasicMaterial({ color: 0xffe27a, side: THREE.DoubleSide, transparent: true, opacity: .95, depthTest: false })); hr.rotation.x = -Math.PI / 2; hr.position.set(m.x, (m.z || 0) + .16, m.y); hr.renderOrder = 10; dyn.add(hr); }
         if (T) { const bb = T.userData.bb, sz = new THREE.Vector3(); bb.getSize(sz); const k = (2 * r) / Math.max(sz.x, sz.z, 1e-6) * 1.1, o = T.clone(true); o.scale.setScalar(k);
           const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 && !((m.keywords || u.keywords || []).some(k => /^(VEHICLE|MONSTER|AIRCRAFT|WALKER|TITANIC)$/i.test(k))) ? (T.userData.yaw0 || 0) : 0) + (MY[T.userData.ci] || 0) * Math.PI / 2;  pv.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } }); dyn.add(pv); }
         else { const h = Math.max(0.6, Math.min(3, (m.h || 1.2))), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), new THREE.MeshLambertMaterial({ color: team })); c.position.set(m.x, (m.z || 0) + h / 2, m.y); dyn.add(c); } } }

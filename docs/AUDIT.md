@@ -2038,3 +2038,6 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - HALLAZGO: varias piezas tienen mallas de geometría distinta bajo la misma etiqueta: 'Small L flip' (52 v y 24 v, 90 colocaciones con la segunda) y 'CO' (179 v y 188 v, 61 colocaciones con la segunda). La app dibujaba una sola malla por nombre => 151 colocaciones con geometría equivocada. Corregido: claves 'Small L flip~2' y 'CO~2' en terrain_pieces.json y terrain_fit.json (0 colocaciones sin casar).
 - El resto de geometría (EF, GH, AB…) es idéntica entre URLs (mismo hash de vértices).
 - Los otros 7 temas de LCT (BTTF, BTTF Ruins, Armageddon Ruins, Imperia (Fancy), GMS, Ice Colony, Mars Base) NO están en el guardado: son packs que el script del mod descarga al ejecutarse; sin sus datos locales no se pueden convertir.
+
+## Lote OV — Resaltado 3D
+- board3d.setUnits(units, hl): las unidades de `hl` (las que ofrece el popup de elección) llevan un anillo dorado visible en 3D en cada peana (antes solo en el mapa 2D). play.html pasa `hl`.

@@ -70,7 +70,7 @@ $('mbtn').onclick=()=>{if(confirm('¿Salir de la partida y volver al inicio?'))l
 const L=D[init.layout];const onMap=u=>u.location==='battlefield';
 let hl=new Set();   // unidades resaltadas mientras eliges
 const initials=n=>String(n).split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-function draw(g){if(B3)B3.setUnits(g.units.filter(onMap));
+function draw(g){if(B3)B3.setUnits(g.units.filter(onMap),hl);
  g2.fillStyle='#2a2f28';g2.fillRect(0,0,c.width,c.height);g2.strokeStyle='#ffffff10';g2.lineWidth=1;for(let x=0;x<=60;x+=6){g2.beginPath();g2.moveTo(x*K,0);g2.lineTo(x*K,c.height);g2.stroke()}for(let y=0;y<=44;y+=6){g2.beginPath();g2.moveTo(0,y*K);g2.lineTo(c.width,y*K);g2.stroke()}
  const poly=(p,f,s)=>{g2.beginPath();p.forEach(([x,y],i)=>i?g2.lineTo(x*K,y*K):g2.moveTo(x*K,y*K));g2.closePath();if(f){g2.fillStyle=f;g2.fill()}if(s){g2.strokeStyle=s;g2.lineWidth=2;g2.stroke()}};
  for(const z of[0,1])(L.zones[z]||[]).forEach(p=>poly(p,z?'#2a4a7a55':'#7a2a2a55',z?'#78a6ff66':'#ff7b6b66'));
