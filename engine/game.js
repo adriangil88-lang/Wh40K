@@ -106,7 +106,7 @@ class Game {
     await this.trigger('gainCoreCP', p);
     // 08.03 Battle-shock: unidades del jugador activo ya en battle-shock o a/bajo media fuerza
     await this.offerStratagemWindow('command.battleshockStep', p, { active: p });   // «Start of the Battle-shock step» (Mob Mentality)
-    const base = this.mine(p).filter(u => u.location === 'battlefield' && (u.battleShocked || U.atOrBelowHalf(u)));
+    const base = this.mine(p).filter(u => ['battlefield', 'embarked', 'reserves'].includes(u.location) && U.alive(u).length && (u.battleShocked || U.atOrBelowHalf(u)))   // 01.07: también unidades que no están en el campo (embarcadas / reservas);
     const units = [...base, ...[].concat(...(this.bsExtraFns || []).map(f => f(p) || [])).filter(u => !base.includes(u))];   // p.ej. Creeping Dread (Null Maiden Vigil)
     const wasShocked = new Map(units.map(u => [u, u.battleShocked]));
     for (const u of units) {

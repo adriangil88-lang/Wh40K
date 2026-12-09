@@ -120,3 +120,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - CLEANSE: con DECK forzado la IA no ejecuta nunca la acción en 30 partidas (0 apariciones) → el oráculo no puede observarla; haría falta que la IA elija la acción o un test dirigido de `startCleanse`.
 - Cuadrantes/acciones/marcadores, altura 13.11, textos de mejoras «dirty», ~40 puntos ambiguos y la estatua corrupta de Ice Colony siguen sin comprobación.
 - Colocación de ingress por la IA: solo cubierta por test dirigido, no por el oráculo en partidas.
+
+## Lote PU — battle-shock de unidades fuera del campo (01.02.04 / 01.07 / 08.03)
+- Fallo real del motor: `phase_command` solo hacía tirar a unidades `battlefield`; el texto («units that are not on the battlefield… must make battle-shock rolls») exige también embarcadas y en reservas si están en battle-shock o a media fuerza. Corregido en game.js.
+- El oráculo ya incluía esas unidades en BS-REQ; con el motor antiguo salta (2 violaciones, 80 partidas, semilla 36000), con el corregido 0. Test `lote_bs_offfield.test.js`.
+- CLEANSE: ya tenía test (secondaries.test.js); la IA no lo ejecuta en partidas.
