@@ -2089,3 +2089,12 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 - Master of Manoeuvre: las flags se ponen al asignar mejoras (startOfBattle); si ese momento cae después de la comprobación del 50% de reservas en el despliegue, la exención solo afecta a movimientos posteriores. Por verificar con una partida real.
 - IA: selectAbilityMode incluye la habilidad en la clave de aprendizaje.
 - pub2 actualizado en local (bundle, setup, index); NO publicado.
+
+
+## Lote OZ — Puntos oficiales Munitorum Field Manual v1.7 (9-dic-2026)
+- Fuente: 40k-rules.warhammer-community.com (web oficial de reglas 11e; accesible con curl, no con WebFetch). Contiene puntos v1.7, erratas de codex y reglas base; NO contiene textos de destacamentos.
+- Se contrastaron los puntos de las 1598 fichas de units_db_11e.json con los de la web por facción/capítulo: 548 fichas corregidas (p. ej. Intercessor Squad 85→80, Rhino 70→75, Venerable Dreadnought SW 130→140). Copia previa: units_db_11e.bak_pts.json.
+- Sin tocar por ambigüedad (40): unidades con precio distinto en varias páginas sin facción inequívoca (Venerable Dreadnought SM, Chaos Rhino/Spawn/Predator/Helbrute de TS/WE/EC) y las duplicadas en Agentes del Imperio (actual vs Legends).
+- Titan Legions (Reaver 2200, Warbringer 2600, Warhound 1100, Warlord 3500) ya figuran en la web y se aplican como el resto.
+- Aclaración de fuentes: los PDF Faction Pack SM v1.2 (12-nov) y v1.3 (10-dic) contienen Oath of Moment / Wrath of Dorn: son texto de 10e; no son fuente de 11e. Los textos de destacamentos 11e siguen viniendo de Wahapedia (Codex 11e) y de los PDF BA/DA/SW/IA/Tau.
+- Pendiente de la web oficial: erratas Codex SM 11e v1.6/v1.7 (Auto Boltstorm Gauntlets sin CLOSE-QUARTERS; Chaplain on Bike Twin Bolt Rifle +ASSAULT; Land Raider Crusader multi-melta D3+2; Outrider Twin Bolt Rifle BS 3+; Captain Titus Righteous Fury; Iron Father Feirros/Techmarine Lone Operative a 3" de vehículo; claves Tigurius/Konorius IMPERIUM, Shrike CHARACTER+EPIC HERO, Librarian Terminator CHARACTER, Company Heroes Ancient sin CHARACTER).
