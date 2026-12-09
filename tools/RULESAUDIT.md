@@ -109,3 +109,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote PS — prueba dirigida de Fights First (FF-ORD)
 - Env `FFTEST=1` fuerza FIGHTS FIRST en las unidades pares. Con 80 partidas (semilla 33000) sin violaciones.
 - Mutación (`fightFirst` siempre false en phase_fight.js): FF-ORD salta 12 veces → el oráculo ya detecta la regla. Se quitó una excepción del oráculo que la enmascaraba.
+
+## Lote PT — ingress / Deep Strike (20.04, 24.09)
+- Oráculo: tras `beforeIngress`→`unitSetUp`, ningún modelo a ≤6" de un enemigo (mínimo de las variantes con efecto) y contadores `ds:deep`, `ds:edge`, `ds:6a8`, `ds:bordeFuera`. 100 partidas, 0 violaciones (43 Deep Strike, 12 por borde).
+- Débil: la mutación de la distancia a 0"/4" en phase_adv.js NO se detecta (la IA nunca se coloca cerca), así que la cobertura es parcial; hace falta un test dirigido que fuerce la colocación.
+- Pendiente: CLEANSE, cuadrantes/acciones, altura 13.11, textos de mejoras, ~40 puntos ambiguos.

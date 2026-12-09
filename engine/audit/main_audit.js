@@ -147,9 +147,18 @@ function instrument(g, ctx) {
       const ok = g.units.some(e => e.owner !== u.owner && e.location === 'battlefield' && live(e).length && live(e).every(circ) && live(u).some(m => { const s0 = snap.get(m); return s0 && live(e).some(o => Math.hypot(s0.x - (snap.get(o) || o).x, s0.y - (snap.get(o) || o).y) - (m.r || 0) - (o.r || 0) <= 12 + 1e-6); }));
       if (live(u).every(circ) && !ok && u.owner === gg.active) viol('CHARGE-RANGE', `${u.name} cargó sin ningún enemigo a ≤12" al inicio de la fase (fase ${gg.phase}, turno ${gg.turn}, activo ${gg.active}, dueño ${u.owner}; enemigos: ${gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield').map(e => e.name + ':' + Math.min(...live(e).map(o => { const s0 = snap.get(o) || o; return live(u).reduce((t, m) => Math.min(t, Math.hypot((snap.get(m) || m).x - s0.x, (snap.get(m) || m).y - s0.y) - (m.r || 0) - (o.r || 0)), 99); })).toFixed(1)).join(', ')})`); }
   });
+  g.on('beforeIngress', async (gg, u) => { u.__ing = true; });
   g.on('unitSetUp', async (gg, u) => {
     bump('unitSetUp');   // llegada desde reservas: no antes de la ronda 2 salvo efecto "ronda + 1" (20.03 y su FAQ)
     if (u.__preLoc === 'reserves' && gg.round + (u.flags && u.flags.roundPlus1 ? 1 : 0) < 2 && !(u.flags && u.flags.ingressRound1)) viol('RES-ROUND', `${u.name} llegó de reservas en la ronda ${gg.round}`);
+    if (u.__ing) {   // 20.04 / 24.09: ingress a >8" horizontales de todo enemigo; sin Deep Strike, íntegra a ≤6" de un borde
+      const B = (gg.scenario && gg.scenario.board) || { w: 60, h: 44 }, ms = live(u).filter(circ), foes = gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield').flatMap(live).filter(circ);
+      const deepO = u.models.filter(m => !m.destroyed).every(m => require('../unit').modelKw(m).includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike)) || !!(u.sheet && ((u.sheet.rules || {}).core || []).some(c => /^deep strike/i.test(c)));
+      bump(deepO ? 'ds:deep' : 'ds:edge');
+      for (const m of ms) { const dmin = Math.min(...foes.map(o => hd(m, o)), 1e9); if (dmin <= 6 + 1e-6) viol('INGRESS-8', `${u.name} (${deepO ? 'Deep Strike' : 'borde'}) puesta a ${dmin.toFixed(2)}" de un enemigo`); else if (dmin <= 8 + 1e-6) bump('ds:6a8');
+        if (!deepO) { const d = Math.min(m.x, m.y, B.w - m.x, B.h - m.y) + m.r; if (d > 6 + 1e-6) bump('ds:bordeFuera'); } }
+    }
+    u.__ing = false;
     if (!coherent(u)) viol('COH-SETUP', `${u.name} colocada fuera de coherencia`);
   });
   const checkState = (where) => {
