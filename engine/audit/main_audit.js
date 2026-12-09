@@ -79,6 +79,12 @@ function instrument(g, ctx) {
   let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
   // ---- bloque ATK: recalcula desde el texto (05.01 impactar, 05.02 herir, 06 salvaciones) cada tirada que el motor registra ----
   g.atkTrace = { push(e) { atkCheck(e, g); } };
+  g.on('stratagemUsed', async (gg, def, player, target) => {   // 10.xx: el mismo estratagema una sola vez por fase y jugador; una unidad no es objetivo de más de un estratagema por fase (salvo que la regla lo diga)
+    bump('strat'); const SU = (g.__su ||= new Map()), key = `${gg.round}:${gg.turn}:${gg.phase}`, k1 = `${key}:${player}:${def.name}`;
+    if (SU.has(k1)) viol('STRAT-ONCE', `${def.name} usado dos veces por J${player + 1} en ${key}`); SU.set(k1, 1);
+    if (target && target.id != null) { const k2 = `${key}:${player}:T${target.id}`, prev = SU.get(k2); if (prev && prev !== def.name) viol('STRAT-TGT', `${target.name} objetivo de ${prev} y ${def.name} en ${key}`); SU.set(k2, def.name); }
+  });
+  g.on('unitDestroyed', async (gg, u) => { (g.__kills ||= []).push({ turn: gg.turn, owner: u.owner, id: u.id }); });
   g.on('startOfBattle', async () => {   // bloque MISS: cada entrada de PV de misión se recalcula desde el texto de la carta y el estado de los objetivos
     if (!g.mission || !g.mission.log) return; const L = g.mission.log, Cd = require('../missions').CARDS;
     const vps = new Map(); for (const c of Object.values(Cd)) for (const sec of (c.scoring || [])) for (const it of sec.items) { const t = it.text.replace(/\s+/g, ' ').trim(); (vps.get(t) || vps.set(t, new Set()).get(t)).add(it.vp); }
@@ -159,6 +165,7 @@ const jj = o => { try { return JSON.stringify(o, (k, v) => (k === 'models' || k 
 // bonificaciones de Move activas sobre la unidad (efectos: +N" a M, M fijado, bono de Advance sin tirada); 03.01 + texto de cada efecto
 function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
   return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) ; }
+const killsNow = (g, owner) => (g.__kills || []).filter(k => k.turn === g.turn && k.owner === owner).length;
 function missCheck(e, g, vps) {
   const t = String(e.text).replace(/\s+/g, ' ').trim(), p = e.p, opp = 1 - p, obs = g.scenario.objectives || [], mine = obs.filter(o => o.controller === p), th = obs.filter(o => o.controller === opp);
   const home = (o, q) => o.role === 'home' + q, anyH = o => o.role === 'home0' || o.role === 'home1', mineEx = mine.filter(o => !home(o, p));
@@ -172,7 +179,7 @@ function missCheck(e, g, vps) {
     "You control your opponent's home objective.": () => +obs.some(o => home(o, opp) && o.controller === p),
     'You control two or more objectives.': () => +(mine.length >= 2), 'You control three or more objectives.': () => +(mine.length >= 3), 'You control four or more objectives.': () => +(mine.length >= 4),
     'You control one or more central objectives and one or more expansion objectives.': () => +(mine.some(o => o.role === 'central') && mine.some(o => o.role === 'expansion')),
-    'One or more enemy units were destroyed this turn.': null, 'For each enemy unit destroyed this turn.': null };
+    'One or more enemy units were destroyed this turn.': () => +(killsNow(g, opp) > 0), 'For each enemy unit destroyed this turn.': () => killsNow(g, opp) };
   const f = T[t]; if (!f) { bump('miss:sinOraculo'); return; } bump('miss:checked');
   const n = f(), V = [...(vps.get(t) || [])];
   if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}`);

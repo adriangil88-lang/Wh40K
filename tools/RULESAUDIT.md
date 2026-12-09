@@ -39,3 +39,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - MOVE-DIST: el movimiento adicional se mide desde la posición tras el movimiento anterior; se admiten flags `moveSet` (Flicker Jump) y `advRollBonus`; los movimientos concedidos fuera de la fase de movimiento (estratagemas) no se miden contra M.
 - Lote 200 partidas (semilla 6000): sin violaciones.
 - Pendiente: línea de visión/terreno y efectos individuales de estratagemas/mejoras; revisar restricciones sucias de mejoras (frases, «equipped with»).
+
+## Lote PF (oráculo: estratagemas y destrucciones)
+- STRAT-ONCE / STRAT-TGT: el mismo estratagema no se usa dos veces por fase y jugador, ni una unidad es objetivo de dos estratagemas distintos en la misma fase (core 10.xx; las excepciones nominales de cada regla se triagean si aparecen). 2815 usos en 179 partidas (semilla 7000): sin violaciones.
+- MISS-VP amplía a «unidades enemigas destruidas este turno» (contador propio por evento unitDestroyed): 490 entradas verificadas.
+- Pendiente: línea de visión/terreno (requiere geometría propia: huellas de terreno, alturas, Obscuring, Hidden/Lone Operative), efecto concreto de cada estratagema/mejora (cientos de textos; hacerlo por familias), puntuación de zonas/cuadrantes/acciones.
