@@ -110,6 +110,14 @@ function instrument(g, ctx) {
   g.on('startOfPhase', async (gg, ph) => { const i = PH.indexOf(ph); if (i !== phIdx + 1) viol('PHASE', `fase ${ph} fuera de orden (esperada ${PH[phIdx + 1]})`); phIdx = i;
     for (const pl of [0, 1]) if (gg.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1}: ${gg.players[pl].cp}`);
     for (const u of gg.units) for (const m of u.models) if (!m.destroyed) { snap.set(m, { x: m.x, y: m.y }); } });
+  // FF (12.04 / 24.13): una unidad no Fights First no se elige a luchar si una unidad Fights First propia sigue elegible (paso «Resolve Fights First Combats»)
+  g.on('startOfFight', async () => { g.__fought = new Set(); for (const x of g.units) x.__engStart = x.location === 'battlefield' && !!(g.engaged && g.engaged(x)); });
+  g.on('unitSelectedToFight', async (gg, u, pl) => { const done = g.__fought || (g.__fought = new Set()); bump('ff:selected');
+    const kwFF = x => { const al = x.models.filter(m => !m.destroyed); return al.length > 0 && al.every(m => { const k = [...(m.keywords || []), ...((x.components || []).find(c => c.models && c.models.includes(m)) || x).keywords || []].map(z => String(z).toUpperCase()); return k.includes('FIGHTS FIRST'); }); };
+    const eligible = x => x.owner === u.owner && x !== u && !done.has(x) && x.location === 'battlefield' && x.models.some(m => !m.destroyed) && (x.__engStart || (x.flags && x.flags.chargedThisTurn));
+    const isFF = kwFF(u) || (g.fightFirst && g.fightFirst(u)); if (kwFF(u)) bump('ff:staticFF'); if (g.units.some(x => x.owner === u.owner && x !== u && kwFF(x))) bump('ff:conFFpropia');
+    if (!isFF) { const bad = g.units.find(x => kwFF(x) && eligible(x) && x.__engStart); if (bad && !(g.fightFirst && !g.fightFirst(bad))) viol('FF-ORD', `J${u.owner + 1} eligió ${u.name} (no Fights First) con ${bad.name} (Fights First) aún elegible`); }
+    done.add(u); });
   g.on('unitSelectedToMove', async (gg, u) => { g.__sel = { u, shocked: !!u.battleShocked, n: u.models.filter(m => !m.destroyed).length, hz: [] }; });
   g.on('unitSelectedToMove', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); u.__preLoc = u.location; });
   g.on('unitSetUp', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); });

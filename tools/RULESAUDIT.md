@@ -101,3 +101,7 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - OBJ: el control de objetivos ahora se recalcula tras CADA actualización del motor (fin de fase, turno y ronda; ~17 000 comprobaciones por lote, antes ~2 000). Mutación (control con +1 de ventaja): 168 violaciones. Un OBJ anterior (g110) era falso positivo por orden: el oráculo comparaba antes de que el motor actualizara.
 - Falsos positivos corregidos: MOVE-DIST con efectos de M negativos (ya aplicados al perfil vivo), BS-UNA con estratagemas de la fase de Mando que obligan a tirar (Sensory Excruciation).
 - Duda abierta: 08.03.01 («si debe tirar por cualquier motivo antes en este paso, no tira también por estar en battle-shock/media fuerza»): las estratagemas de la fase de Mando se tratan como efecto aparte; revisar si algún efecto con texto «en el paso de Battle-shock» debería sustituir la tirada obligatoria.
+
+## Lote PR — orden de Fights First (12.04 / 24.13)
+- Oráculo FF-ORD: una unidad no Fights First no se elige a luchar mientras una unidad propia Fights First (todos sus modelos con la palabra clave) siga elegible. Lotes limpios seeds 33000/34000.
+- COBERTURA BAJA: solo ~15–20 selecciones con una unidad FF propia por cada 100 partidas. La mutación (fightFirst siempre falso) NO fue detectada, ni con ejércitos de Blood Angels/Space Wolves ni de Custodes: la comprobación no está probada. Hace falta un escenario dirigido (unidades FF forzadas) o un test unitario del orden del paso de lucha. El alternado de jugadores del paso tampoco se verifica.
