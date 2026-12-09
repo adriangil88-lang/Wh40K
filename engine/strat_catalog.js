@@ -464,8 +464,8 @@ function toDef(c, factionKw) {
   };
 }
 // armyFactionKeywords: keywords de facción de tu ejército (para filtrar por destacamento elegido)
-function forDetachment(catalog, faction, detachment) {
-  return catalog.filter(c => c.faction === faction && (c.detachment || '').toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
+function forDetachment(catalog, faction, detachment, edition) {   // edition '10e'/'11e': oculta las estratagemas marcadas solo para la otra edición (c.ed)
+  return catalog.filter(c => (!edition || !c.ed || c.ed === edition) && c.faction === faction && (c.detachment || '').toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
 }
 function detachments(catalog) { const m = {}; for (const c of catalog) if (c.faction && c.detachment && c.when && c.effect) (m[c.faction] ||= new Set()).add(c.detachment); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v]])); }
 module.exports = { toDef, forDetachment, detachments, windowsOf, kws };

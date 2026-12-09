@@ -54720,6 +54720,29 @@ Change first paragraph to:
           });
         } };
       })();
+      (function() {
+        ENH_BESP.push([/^the imperium.s sword$/i, (g, u, en, bm) => {
+          let used = false, on = false;
+          g.on("startOfFight", async (gg) => {
+            if (used || !U.alive(u).includes(bm) || u.location !== "battlefield") return;
+            if (!await gg.ask("useOncePerBattle", u.owner, { unit: u, ability: "The Imperium's Sword", text: "Hasta el final de la fase, +1 al Ataques de las armas cuerpo a cuerpo de todos los dem\xE1s modelos de la unidad." }, () => true)) return;
+            used = true;
+            on = true;
+            await gg.notify(`The Imperium's Sword: +1 Ataques a todos los modelos de ${u.name} hasta el final de la fase.`, u.owner);
+          });
+          g.on("endOfPhase", async () => {
+            on = false;
+          });
+          return { ops: [{ k: "wep.A", scope: "melee", n: 1, nFn: (gg, un, m) => m === bm ? 1 : on ? 1 : 0 }] };
+        }, "1ST COMPANY TASK FORCE"]);
+      })();
+      (function() {
+        ENH_BESP.push([/^master of manoeuvre$/i, (g, u) => {
+          u.flags.reserveExempt = true;
+          u.flags.roundPlus1 = true;
+          return { ops: [] };
+        }, "COMPANY OF HUNTERS"]);
+      })();
     }
   });
 
@@ -59069,7 +59092,8 @@ Change first paragraph to:
               case "selectGuard":
                 return self.pick("guard", [null].concat(pl.options), (o) => o ? "unit" : "none", (o) => o ? 0.05 : 0);
               case "selectAbilityMode":
-                return self.pick("abilMode", pl.options, (o) => String(o).slice(0, 14), (o) => 0.05);
+                return self.pick("abilMode", pl.options, (o) => (pl.ability ? String(pl.ability).slice(0, 12) + ":" : "") + String(o).slice(0, 14), (o) => 0.05);
+              // el contexto (habilidad) entra en la clave de aprendizaje
               case "selectObjective":
                 return self.pick("selObj", pl.options, (o) => o.role || "o", (o) => 0.05);
               case "consecrateObjective":
@@ -63264,8 +63288,8 @@ Change first paragraph to:
           }
         };
       }
-      function forDetachment(catalog, faction, detachment) {
-        return catalog.filter((c) => c.faction === faction && (c.detachment || "").toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
+      function forDetachment(catalog, faction, detachment, edition) {
+        return catalog.filter((c) => (!edition || !c.ed || c.ed === edition) && c.faction === faction && (c.detachment || "").toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
       }
       function detachments(catalog) {
         const m = {};
@@ -70845,7 +70869,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc9731561629963801510A0438E030FE468C301E05E26FA4FA0E981B8BBC2.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
+          detachment_full: "Space Marines Ceramite Sentinels",
+          ed: "10e"
         },
         {
           name: "Precognitive Strategies",
@@ -70884,7 +70909,8 @@ Change first paragraph to:
           effect: 'Until the end of the phase, each time a model in your unit makes a ranged attack that targets an enemy unit that is more than 12" away, improve the Ballistic Skill and Armour Penetration characteristics of that attack by 1. If one or more enemy models are destroyed as a result of those attacks, select one of those destroyed models; that destroyed model\u2019s unit must take a [Battle-shock test].',
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc9837809118370218951A6C228E033EC895498DD1EA8084B12F4B02F21EE.png",
-          detachment_full: "Space Marines Shadowmark Talon"
+          detachment_full: "Space Marines Shadowmark Talon",
+          ed: "10e"
         },
         {
           name: "Soul-Locked",
@@ -71014,7 +71040,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc10679808046701133566C435B4FF50E954FCD127238D252CE3E2428B0FCA.png",
-          detachment_full: "Space Marines Shadowmark Talon"
+          detachment_full: "Space Marines Shadowmark Talon",
+          ed: "10e"
         },
         {
           name: "Unbridled Ardour",
@@ -71326,7 +71353,8 @@ Change first paragraph to:
           effect: "Your unit now [declares a charge] that only targets one or more of those enemy units, and you resolve that charge.",
           restrictions: "Note that even if this charge is successful, your unit does not receive any Charge bonus this turn.",
           file: "httpssteamusercontentaakamaihdnetugc1169831175741682038859DF8D5356FFF0AE8312B5668E484AC5FD2D3429.png",
-          detachment_full: "Space Marines Wrath of the Rock"
+          detachment_full: "Space Marines Wrath of the Rock",
+          ed: "10e"
         },
         {
           name: "Overpowering Exaction",
@@ -71586,7 +71614,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc125967804687652527702F1DDBAF3235EB4DD0B4AA13EDFF237D8A180067.png",
-          detachment_full: "Space Marines Angelic Inheritors"
+          detachment_full: "Space Marines Angelic Inheritors",
+          ed: "10e"
         },
         {
           name: "Armour Of Contempt",
@@ -71742,7 +71771,8 @@ Change first paragraph to:
           effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the [Wound roll].",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1349703676807630551965FA7DF0F0B38C3AEB3B3619613F7A173E7692E4.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
+          detachment_full: "Space Marines Spearpoint Task Force",
+          ed: "10e"
         },
         {
           name: "Machine Wrath",
@@ -72028,7 +72058,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc14347302336781391746695BE75D052BCA53BD7907F296BACD33D3FB3E32.png",
-          detachment_full: "Space Marines Wrath of the Rock"
+          detachment_full: "Space Marines Wrath of the Rock",
+          ed: "10e"
         },
         {
           name: "Repelling Sphere",
@@ -72899,7 +72930,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc174252377014558863782DBF9EAAA666EBBF4197DCBC6BAB9C72D092465F.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
+          detachment_full: "Space Marines Forgefathers Seekers",
+          ed: "10e"
         },
         {
           name: "Ultramarian Destiny",
@@ -72938,7 +72970,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc175152631919133511400F7F3E0F55AE0C93E3EF386F1CF4B58F21F190D4.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
+          detachment_full: "Space Marines Spearpoint Task Force",
+          ed: "10e"
         },
         {
           name: "Fire Shocked",
@@ -73133,7 +73166,8 @@ Change first paragraph to:
           effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1807436881334081732955CBCE06D7CA4F06B7F886101C6425E624E24495.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
+          detachment_full: "Space Marines Inner Circle Task Force",
+          ed: "10e"
         },
         {
           name: "Clandestine Reposition",
@@ -73263,7 +73297,8 @@ Change first paragraph to:
           effect: "Until the end of the turn, your unit is eligible to shoot ina turn in which it Fell Back.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1841123864384071435787BFCD1C6B72D364BA024929C996066B3F2A5071.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
+          detachment_full: "Space Marines Forgefathers Seekers",
+          ed: "10e"
         },
         {
           name: "Deathsong Scythes",
@@ -80737,7 +80772,8 @@ Change first paragraph to:
           effect: "Place your unit in [strategic reserves].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
-          detachment_full: "Space Marines Angelic Inheritors"
+          detachment_full: "Space Marines Angelic Inheritors",
+          ed: "11e"
         },
         {
           name: "Strike Now For Glory",
@@ -80763,7 +80799,8 @@ Change first paragraph to:
           effect: "Select one [combat doctrine]. That combat doctrine is active for your unit until the start of your next Command phase.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc12111880423985137282B598D0B055CF9478EAEF38C106220D18706882F7.png",
-          detachment_full: "Space Marines Angelic Inheritors"
+          detachment_full: "Space Marines Angelic Inheritors",
+          ed: "11e"
         },
         {
           name: "In The Shadow Of Great Wings",
@@ -80958,7 +80995,8 @@ Change first paragraph to:
           effect: "You can select the objective consolidation mode for that consolidation move, regardless of that consolidation move\u2019s Before Moving restrictions. Designer's Note: This means your unit can move out of [engagement range] with enemy units, provided it meets the conditions of the objective consolidation mode.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc12246697057507576236032138930BAA25015F3DA6BB5D60281A89AC8315.png",
-          detachment_full: "Space Marines Ceramite Sentinels"
+          detachment_full: "Space Marines Ceramite Sentinels",
+          ed: "11e"
         },
         {
           name: "Evasive Repositioning",
@@ -81192,7 +81230,8 @@ Change first paragraph to:
           effect: "Your unit\u2019s melee attacks have [Lance].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
-          detachment_full: "Space Marines Gladius Task Force"
+          detachment_full: "Space Marines Gladius Task Force",
+          ed: "11e"
         },
         {
           name: "Storm Of Devastation",
@@ -81205,7 +81244,8 @@ Change first paragraph to:
           effect: "Your unit's ranged attacks have [IGNORES COVER].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
-          detachment_full: "Space Marines Gladius Task Force"
+          detachment_full: "Space Marines Gladius Task Force",
+          ed: "11e"
         },
         {
           name: "A Worthy Death",
@@ -81218,7 +81258,8 @@ Change first paragraph to:
           effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
-          detachment_full: "Space Marines Gladius Task Force"
+          detachment_full: "Space Marines Gladius Task Force",
+          ed: "11e"
         },
         {
           name: "Adaptive Strategy",
@@ -81244,7 +81285,8 @@ Change first paragraph to:
           effect: 'Your unit can make a [normal move] of up to D6".',
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc16701816818899214669DB5706C06EC6C45435640BC1CEAB775B8F87D83C.png",
-          detachment_full: "Space Marines Gladius Task Force"
+          detachment_full: "Space Marines Gladius Task Force",
+          ed: "11e"
         },
         {
           name: "Insensate Bloodthirst",
@@ -81621,7 +81663,8 @@ Change first paragraph to:
           effect: "Your unit\u2019s ranged attacks have:\n\u2022 +1 BS.\n\u2022 +1 AP.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
-          detachment_full: "Space Marines Shadowmark Talon"
+          detachment_full: "Space Marines Shadowmark Talon",
+          ed: "11e"
         },
         {
           name: "Feint And Thrust",
@@ -81660,7 +81703,8 @@ Change first paragraph to:
           effect: "Those attacks do not prevent your unit from being [hidden].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc17961972816471425914747474B7DA61D3D222A40642FB40BEC09FFA1044.png",
-          detachment_full: "Space Marines Shadowmark Talon"
+          detachment_full: "Space Marines Shadowmark Talon",
+          ed: "11e"
         },
         {
           name: "Lay Low The Tyrants",
@@ -81842,7 +81886,8 @@ Change first paragraph to:
           effect: "Select one objective: That no enemy units (excluding [AIRCRAFT] units) are within range of. That your unit was [controlling] at the end of the previous phase. That objective is [secured].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc167975320613635190153F77F271B62B4A27406753C84B194E86B5174C03.png",
-          detachment_full: "Space Marines Wrath of the Rock"
+          detachment_full: "Space Marines Wrath of the Rock",
+          ed: "11e"
         },
         {
           name: "Inescapable Justice",
@@ -82830,7 +82875,8 @@ Change first paragraph to:
           effect: "Ranged attacks that target your unit have -1 to [wound rolls].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
+          detachment_full: "Space Marines Spearpoint Task Force",
+          ed: "10e"
         },
         {
           name: "Flawless Riders",
@@ -82856,7 +82902,8 @@ Change first paragraph to:
           effect: "Place your unit in [strategic reserves].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc11861958420661980927C01555BBB5DF9E82D7E94041D2A0A4C357A077C4.png",
-          detachment_full: "Space Marines Spearpoint Task Force"
+          detachment_full: "Space Marines Spearpoint Task Force",
+          ed: "10e"
         },
         {
           name: "Mobile Lethality",
@@ -83389,7 +83436,8 @@ Change first paragraph to:
           effect: "Your unit\u2019s [Torrent] weapons: Do not have [Blast]. Have [Close-Quarters]. Have +1 A.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
+          detachment_full: "Space Marines Forgefathers Seekers",
+          ed: "11e"
         },
         {
           name: "Crucible Of Battle",
@@ -83415,7 +83463,8 @@ Change first paragraph to:
           effect: "The [assault doctrine] or [tactical doctrine] is active for your unit, until the start of your next Command phase.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc1282024471081558637432420B6EBA0517EDE69788561773D0DCF6722331.png",
-          detachment_full: "Space Marines Forgefathers Seekers"
+          detachment_full: "Space Marines Forgefathers Seekers",
+          ed: "11e"
         },
         {
           name: "Immolation Protocols",
@@ -83532,7 +83581,8 @@ Change first paragraph to:
           effect: "When a model in your unit is [destroyed], if your unit has not been [selected to fight] this phase, roll one D6, with +1 to that roll if your unit is [engaged] with an enemy unit within range of your [vowed objective]: On a 4+, do not remove that model from the battlefield. When your unit has fought, or at the end of the phase (whichever comes first), that model is removed from the battlefield.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
+          detachment_full: "Space Marines Inner Circle Task Force",
+          ed: "11e"
         },
         {
           name: "Wrath Of The Lion",
@@ -83545,7 +83595,8 @@ Change first paragraph to:
           effect: "Select one enemy unit [engaged] with your unit. If you do, roll one D6 for each model in your unit engaged with that enemy unit: For each 3+, that enemy unit suffers 1 [mortal wound] (to a maximum of 6 mortal wounds).",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
+          detachment_full: "Space Marines Inner Circle Task Force",
+          ed: "11e"
         },
         {
           name: "Relic Teleportarium",
@@ -83558,7 +83609,8 @@ Change first paragraph to:
           effect: 'Your unit can be set up more than 6" horizontally from all enemy units (instead of more than 8"). Your unit is not [eligible to declare a charge] until the end of this turn.',
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc156633272872330603098E7A787AF232E00166DE5FD1529F3F84A690A530.png",
-          detachment_full: "Space Marines Inner Circle Task Force"
+          detachment_full: "Space Marines Inner Circle Task Force",
+          ed: "11e"
         },
         {
           name: "Layered Ceramite",
@@ -83571,7 +83623,8 @@ Change first paragraph to:
           effect: "Your unit has [Feel No Pain 5+] against mortal wounds.",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
+          detachment_full: "Space Marines Ironstorm Spearhead",
+          ed: "11e"
         },
         {
           name: "Headhunter Doctrine",
@@ -83584,7 +83637,8 @@ Change first paragraph to:
           effect: "Your unit's ranged attacks have [Lethal Hits: Monster/Vehicle].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
+          detachment_full: "Space Marines Ironstorm Spearhead",
+          ed: "11e"
         },
         {
           name: "Might Of The Machine Spirit",
@@ -83597,7 +83651,8 @@ Change first paragraph to:
           effect: "Until the start of your next Command phase, your unit can [ignore modifiers] to your unit's: M. BS. [Hit rolls] and [wound rolls].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc9785363356427833113E2137CB105AD5F8C9F9914B54239725A80631FA7.png",
-          detachment_full: "Space Marines Ironstorm Spearhead"
+          detachment_full: "Space Marines Ironstorm Spearhead",
+          ed: "11e"
         },
         {
           name: "Carnival Of Excess",
@@ -86287,6 +86342,34 @@ Change first paragraph to:
           when: "Your [Shooting phase].",
           target: "One [ADEPTUS ASTARTES PSYKER] unit from your army that has not been selected to shoot this phase.",
           effect: "Until the end of the phase, each time a model in your unit makes an attack, that attack has the [LETHAL HITS] ability, and the [IGNORES COVER] ability as well if the Divination Discipline is active for your army."
+        },
+        {
+          name: "The Foe Foreseen",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: "Battle Tactic",
+          when: "Your opponent\u2019s [Shooting phase] or the [Fight phase], just after an enemy unit has selected its targets.",
+          target: "One [ADEPTUS ASTARTES] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+          effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
+          restrictions: null,
+          file: "wahapedia 11e (Saga of the Great Wolf Stratagem)",
+          detachment_full: "Space Marines Saga of the Great Wolf",
+          ed: "11e"
+        },
+        {
+          name: "Unrelenting Hunters",
+          cp: 1,
+          detachment: "Saga of the Great Wolf",
+          faction: "Space Marines",
+          type: "Strategic Ploy",
+          when: "Your [Movement phase].",
+          target: "One [ADEPTUS ASTARTES] unit from your army that has not been selected to move this phase.",
+          effect: "Until the end of the turn, your unit is eligible to declare a charge in a turn in which it [Fell Back]. If your unit is a [SPACE WOLVES] unit, until the end of the turn, it is eligible to declare a charge in a turn in which it [Advanced] or [Fell Back].",
+          restrictions: null,
+          file: "wahapedia 11e (Saga of the Great Wolf Stratagem)",
+          detachment_full: "Space Marines Saga of the Great Wolf",
+          ed: "11e"
         }
       ];
     }
@@ -86505,7 +86588,7 @@ Change first paragraph to:
           const C = require_strat_catalog(), cat = require_stratagems_11e();
           const extra = [];
           init.dets.forEach((dd) => [].concat(dd || []).forEach((d) => {
-            if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment));
+            if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment, init.edition === "10e" ? "10e" : "11e"));
           }));
           const seen = /* @__PURE__ */ new Set();
           strats = [...W.strat.core, ...extra.filter((x) => {

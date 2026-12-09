@@ -2082,3 +2082,10 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 - Todo lo que no tiene regla 11e usa la 10e. Mejoras con `src` 11e no se ofrecen en modo 10e.
 - Pendiente: las estratagemas del catálogo no distinguen edición; Imperium's Sword y Master of Manoeuvre; AI con nuevas preguntas (selectAbilityMode).
 - Test: test/lote_edicion_det.test.js. Bundle web regenerado con esbuild.
+
+## Lote OW — Cierre de pendientes de edición (2026-12-09)
+- Estratagemas por edición: stratagems_11e.json lleva `ed:'11e'|'10e'` donde Wahapedia permite distinguirlas (Codex 11e frente a Faction Pack/antiguas; 33 marcadas + The Foe Foreseen y Unrelenting Hunters de Great Wolf, nuevas). strat_catalog.forDetachment(…, edition) filtra; net.createGame pasa init.edition.
+- The Imperium's Sword (+1 A al portador; una vez por batalla +1 A al resto de la unidad al inicio de la fase de Combate) y Master of Manoeuvre (flags reserveExempt y roundPlus1) implementadas: 23/23 mejoras a medida cubiertas.
+- Master of Manoeuvre: las flags se ponen al asignar mejoras (startOfBattle); si ese momento cae después de la comprobación del 50% de reservas en el despliegue, la exención solo afecta a movimientos posteriores. Por verificar con una partida real.
+- IA: selectAbilityMode incluye la habilidad en la clave de aprendizaje.
+- pub2 actualizado en local (bundle, setup, index); NO publicado.

@@ -2730,3 +2730,14 @@ module.exports = { RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligi
     game.on('modelDestroyed', async (g, m) => { const v = m && m.unit; if (!v || v.owner === p || U.alive(v).length || !v.lastAttackerUnit || v.lastAttackerUnit.owner !== p || !AA(v.lastAttackerUnit) || !isK(v)) return; pend.add(v); });
     for (const ev of ['afterShooting', 'afterFight']) game.on(ev, async (g, su) => { if (su.owner !== p || !pend.size) return; const n = pend.size; pend = new Set(); tally += n; await g.notify(`Saga of the Beastslayer: +${n} (marcador ${tally}/${target})${done() ? ' — ¡Saga completada!' : ''}.`, p); }); } };
 })();
+(function () {   // The Imperium's Sword (1st Company, 11e)
+  ENH_BESP.push([/^the imperium.s sword$/i, (g, u, en, bm) => { let used = false, on = false;
+    g.on('startOfFight', async gg => { if (used || !U.alive(u).includes(bm) || u.location !== 'battlefield') return;
+      if (!(await gg.ask('useOncePerBattle', u.owner, { unit: u, ability: "The Imperium's Sword", text: 'Hasta el final de la fase, +1 al Ataques de las armas cuerpo a cuerpo de todos los demás modelos de la unidad.' }, () => true))) return;
+      used = true; on = true; await gg.notify(`The Imperium's Sword: +1 Ataques a todos los modelos de ${u.name} hasta el final de la fase.`, u.owner); });
+    g.on('endOfPhase', async () => { on = false; });
+    return { ops: [{ k: 'wep.A', scope: 'melee', n: 1, nFn: (gg, un, m) => m === bm ? 1 : (on ? 1 : 0) }] }; }, '1ST COMPANY TASK FORCE']);
+})();
+(function () {   // Master of Manoeuvre (Company of Hunters, 11e): sus puntos no cuentan para el límite de Strategic Reserves; para el despliegue la ronda cuenta como una más
+  ENH_BESP.push([/^master of manoeuvre$/i, (g, u) => { u.flags.reserveExempt = true; u.flags.roundPlus1 = true; return { ops: [] }; }, 'COMPANY OF HUNTERS']);
+})();
