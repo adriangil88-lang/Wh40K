@@ -1095,7 +1095,7 @@ COMBINE[norm('Godhammer Assault Force')] = ({ covers: /disembarked from a \[?tra
     game.on('chargeTargetsSelected', async (g, cu, targets, who) => { if (cu.owner !== p || !kwHas(cu, 'ADEPTUS ASTARTES') || !g.tf(cu).disembarked || !U.alive(cu).length) return;
       const ts = (targets || []).filter(t => U.alive(t).length); if (!ts.length) return;
       const c = ts.length === 1 ? ts[0] : await g.ask('selectEnemyUnit', p, { units: ts, reason: 'Shock and Awe: objetivo de la carga que hace test de battle-shock' }, () => ts[0]); const v = ts.includes(c) ? c : ts[0];
-      const roll = g.dice.twoD6(), lds = U.alive(v).map(m => m.prof.Ld).filter(y => y != null), ok = lds.some(l => roll >= l);
+      const psalm = cu.flags.psalmPrecentor ? 1 : 0, roll = g.dice.twoD6() - psalm, lds = U.alive(v).map(m => m.prof.Ld).filter(y => y != null), ok = lds.some(l => roll >= l);   // Battle-psalm Precentor (11e): -1 al test
       if (!ok) { v.battleShocked = true; await g.trigger('battleShockFailed', v); }
       await g.notify(`Shock and Awe: ${cu.name} ha desembarcado y declara carga; ${v.name} hace test de battle-shock (${roll}) → ${ok ? 'superado' : 'fallado'}.`, p); });
   } });
@@ -2662,4 +2662,7 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
 })();
 (function () {
   ENH_BESP.push([/^adamantine mantle$/i, (g, u, en, bm) => { g.on('startOfBattle', async () => { u.flags.adamantineMantle = true; }); return { ops: [] }; }, 'FIRESTORM ASSAULT FORCE']);
+})();
+(function () {
+  ENH_BESP.push([/^battle-psalm precentor$/i, (g, u) => { g.on('startOfBattle', async () => { u.flags.psalmPrecentor = true; }); return { ops: [] }; }, 'GODHAMMER ASSAULT FORCE']);
 })();
