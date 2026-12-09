@@ -115,3 +115,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Débil: la mutación de la distancia a 0"/4" en phase_adv.js NO se detecta (la IA nunca se coloca cerca), así que la cobertura es parcial; hace falta un test dirigido que fuerce la colocación.
 - Pendiente: CLEANSE, cuadrantes/acciones, altura 13.11, textos de mejoras, ~40 puntos ambiguos.
 - Test dirigido `test/lote_ingress8.test.js`: coloca un ingress a ~5" de un enemigo; el motor lo rechaza (2 peticiones). Con la mutación `||0` el test falla → regla 20.04 (8") fijada por test.
+
+## Cierre #53 — puntos que quedan sin verificar
+- CLEANSE: con DECK forzado la IA no ejecuta nunca la acción en 30 partidas (0 apariciones) → el oráculo no puede observarla; haría falta que la IA elija la acción o un test dirigido de `startCleanse`.
+- Cuadrantes/acciones/marcadores, altura 13.11, textos de mejoras «dirty», ~40 puntos ambiguos y la estatua corrupta de Ice Colony siguen sin comprobación.
+- Colocación de ingress por la IA: solo cubierta por test dirigido, no por el oráculo en partidas.
