@@ -2308,7 +2308,7 @@ function enhEligible(u, en) {
 async function assignEnhancements(game) {
   for (let p = 0; p < game.players.length; p++) {
     const dets = game.players[p].detachments || (game.players[p].detachment ? [game.players[p].detachment] : []); if (!dets.length) continue;
-    const d = { name: dets.join(' / '), enhancements: dets.flatMap(det => { const r = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return r ? (r.enhancements || []) : []; }) }; if (!d.enhancements.length) continue;
+    const d = { name: dets.join(' / '), enhancements: dets.flatMap(det => { const r = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return r ? (r.enhancements || []).filter(en => game.edition !== '10e' || !/11e/.test(String(en.src || ''))) : []; }) }; if (!d.enhancements.length) continue;
     const mine = game.units.filter(u => u.owner === p);
     const used = new Set(mine.filter(u => u.enhancement).map(u => fuzz(u.enhancement.name)));
     let count = mine.filter(u => u.enhancement).length;
@@ -2602,15 +2602,16 @@ RULES[norm('Hexwarp Thrallband')] = {
       await g.notify(`Deadly Vectors: ${u.name} (Afflicted) tira 2D6 = ${base}${half ? ' −1 (por debajo de la mitad)' : ''} = ${r}${r <= 6 ? ' → sufre D3 heridas mortales' : ''}.`, p);
       if (r <= 6) { const n = g.dice.expr('D3'); A.mortalWounds(g.ctx(), u, n); } } }); } };
 })();
+const RULES11 = {};   // reglas de destacamento de la 11.ª edición (Codex 11e, Wahapedia); lo que no esté aquí usa RULES (10e)
 function install(game) {
   if (game._detInstalled) return; game._detInstalled = true;
-  game.players.forEach((pl, p) => { (pl.detachments || [pl.detachment]).forEach(dn => { const r = RULES[norm(dn)]; if (r) r.install(game, p); }); });
+  game.players.forEach((pl, p) => { (pl.detachments || [pl.detachment]).forEach(dn => { const r = (game.edition !== '10e' && RULES11[norm(dn)]) || RULES[norm(dn)]; if (r) r.install(game, p); }); });
   game.on('startOfBattle', async () => { await assignEnhancements(game); installEnhancements(game); await Promise.all(game._enhPromises || []); });
 }
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Kabalite Cartel')]) { RULES[norm('Kabalite Cartel')].pending = []; RULES[norm('Kabalite Cartel')].implementedIn = 'armyrules.js (Murderous Agenda)'; } } catch (e) { /* sin regla */ }
-module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+module.exports = { RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
 // ── Mejoras 11e (Wahapedia 11e, páginas de unidad dic-2026): lote 1 ──
 (function () {
   const add = (re, det, f) => ENH_BESP.push([re, f, det]);
@@ -2669,4 +2670,63 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
 (function () {   // Fear Made Manifest (1st Company, 11e) = mismo efecto que Medusan Roar (6" del portador, 1 modelo; una vez por batalla D3)
   const med = ENH_BESP.find(e => e[0].test('medusan roar'));
   if (med) ENH_BESP.push([/^fear made manifest(?: \(aura\))?$/i, (g, u, en, bm) => med[1](g, u, { ...en, name: 'Fear Made Manifest' }, bm), '1ST COMPANY TASK FORCE']);
+})();
+// ══ Reglas de destacamento 11e (Codex 11e, Wahapedia dic-2026). Se usan solo si la partida es en modo 11e; en modo 10e rige RULES. ══
+(function () {
+  const AA = x => kwHas(x, 'ADEPTUS ASTARTES');
+  const chargeAfter = [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }];
+  // Stormlance — Lightning Assault
+  RULES11[norm('Stormlance Task Force')] = { install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && AA(x))) mkEff(g, p, 'Lightning Assault', u, chargeAfter.map(o => ({ ...o })), 'battle'); }); } };
+  // Spearpoint — Storm-swift Onslaught + Wrath of the First Khan (11e: solo si no está enganchada, Normal move de hasta 6")
+  RULES11[norm('Spearpoint Task Force')] = { install(game, p) {
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && AA(x))) mkEff(g, p, 'Storm-swift Onslaught', u, chargeAfter.map(o => ({ ...o })), 'battle'); });
+    game.on('modelDestroyed', async (g, m) => { const v = m && m.unit; if (!v || v.owner === p || g.phase !== 'fight' || U.alive(v).length) return; const a = v.lastAttackerUnit; if (a && a.owner === p && kwHas(a, 'SUBODEN KHAN')) a.flags.khanKill = g.turn + ':' + g.round; });
+    game.on('endOfFight', async g => { for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'SUBODEN KHAN') && x.flags.khanKill === g.turn + ':' + g.round)) {
+      if (g.engaged(u).length) continue;
+      if (!(await g.ask('useUnitAbility', p, { unit: u, ability: 'Wrath of the First Khan', text: `${u.name} destruyó una o más unidades enemigas y está libre: puede hacer un movimiento normal de hasta 6".` }, () => true))) continue;
+      await g.notify(`Wrath of the First Khan: ${u.name} hace un movimiento normal de hasta 6".`, p);
+      await g.runMove(u, p, 'normal', { maxFor: () => 6, passMVEnemies: false }, {}); } }); } };
+  // Ironstorm — Armoured Wrath: una vez por fase por unidad, repetir una tirada de impacto, herida o daño
+  RULES11[norm('Ironstorm Spearhead')] = { install(game, p) {
+    const set = async (g, u, who) => { if (who !== p || u.owner !== p || !AA(u) || !U.alive(u).length) return;
+      const opt = await g.ask('selectAbilityMode', p, { unit: u, ability: 'Armoured Wrath', options: ['hit', 'wound', 'damage'] }, () => 'hit'); const k = opt === 'wound' ? 'wound' : opt === 'damage' ? 'dmg' : 'hit';
+      u.flags.freeRr = { [k]: 1 }; await g.notify(`Armoured Wrath: ${u.name} puede repetir una tirada de ${opt === 'damage' ? 'daño' : opt === 'wound' ? 'herida' : 'impacto'}.`, p); };
+    game.on('unitSelectedToShoot', set); game.on('unitSelectedToFight', set);
+    for (const ev of ['afterShooting', 'afterFight']) game.on(ev, async (g, su) => { if (su.owner === p && su.flags.freeRr && (su.flags.freeRr.hit || su.flags.freeRr.wound || su.flags.freeRr.dmg)) su.flags.freeRr = null; }); } };
+  // Shadowmark Talon — Masters of Shadow: los ataques a distancia contra tus A.A. desde más de 12" dan Benefit of Cover
+  RULES11[norm('Shadowmark Talon')] = { install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && AA(x))) u.flags.mastersOfShadow = true; }); } };
+  // Angelic Inheritors — Legacy of the Angel: al inicio de la 1.ª ronda, dos de tres Angelic Legacy para tus A.A. CHARACTER
+  RULES11[norm('Angelic Inheritors')] = { install(game, p) {
+    game.on('startOfBattle', async g => { let left = ['Sanguinary Grace', 'Carmine Wrath', 'Their Appointed Hour']; const chosen = [];
+      for (let i = 0; i < 2; i++) { const c = await g.ask('selectAbilityMode', p, { ability: 'Legacy of the Angel', options: left.slice(), reason: `Elige la Angelic Legacy ${i + 1}/2` }, () => left[0]); const pick = left.includes(c) ? c : left[0]; chosen.push(pick); left = left.filter(x => x !== pick); }
+      const ops = []; if (chosen.includes('Sanguinary Grace')) ops.push({ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' });
+      if (chosen.includes('Carmine Wrath')) ops.push({ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1 });
+      if (chosen.includes('Their Appointed Hour')) ops.push({ k: 'unit.flag', flag: 'advReroll', val: true }, { k: 'unit.rrCharge' });
+      for (const u of g.units.filter(x => x.owner === p && AA(x) && kwHas(x, 'CHARACTER'))) mkEff(g, p, 'Legacy of the Angel', u, ops.map(o => ({ ...o })), 'battle');
+      await g.notify(`Legacy of the Angel: activas ${chosen.join(' y ')} hasta el final de la batalla para tus ADEPTUS ASTARTES CHARACTER.`, p); }); } };
+  // Saga of the Great Wolf — Master of Wolves (Hunting Packs) + Howling Onslaught
+  RULES11[norm('Saga of the Great Wolf')] = { install(game, p) { const used = new Set(); let active = null, howl = false;
+    const is = (u, k) => active === k && u.owner === p && AA(u);
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && AA(x))) mkEff(g, p, 'Master of Wolves', u, [
+      { k: 'unit.flag', flag: 'advReroll', val: true, cond: { fn: () => is(u, 'Encircling Jaws') } }, { k: 'unit.rrCharge', cond: { fn: () => is(u, 'Encircling Jaws') } },
+      { k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { fn: (gg, a) => is(a.unit || a, "Hunter's Eye") } }], 'battle'); });
+    game.on('startOfCommand', async (g, who) => { if (who !== p) return; active = null;
+      let opts = ['Encircling Jaws', "Hunter's Eye", 'Ferocious Strike'].filter(x => !used.has(x));
+      const logan = g.units.some(u => u.owner === p && kwHas(u, 'LOGAN GRIMNAR') && u.location === 'battlefield' && U.alive(u).length);
+      if (!opts.length && !(logan && !howl)) return;
+      let pool = opts.slice(); if (logan && !howl && used.size) pool = ['Encircling Jaws', "Hunter's Eye", 'Ferocious Strike'];
+      const c = await g.ask('selectAbilityMode', p, { ability: 'Master of Wolves', options: pool.concat(['(ninguna)']), reason: 'Elige una Hunting Pack (cada una solo una vez por batalla)' }, () => pool[0]); if (!pool.includes(c)) return;
+      if (used.has(c)) { howl = true; await g.notify('Howling Onslaught: repites una Hunting Pack ya elegida (una vez por batalla).', p); } used.add(c); active = c;
+      await g.notify(`Master of Wolves: Hunting Pack activa hasta tu siguiente fase de mando: ${c}.`, p); });
+    game.on('unitSelectedToFight', async (g, u, who) => { if (!is(u, 'Ferocious Strike') || !U.alive(u).length) return;
+      const c = await g.ask('selectAbilityMode', p, { unit: u, ability: 'Ferocious Strike', options: ['LETHAL HITS', 'SUSTAINED HITS 1'] }, () => 'LETHAL HITS'); const ab = c === 'SUSTAINED HITS 1' ? 'SUSTAINED HITS 1' : 'LETHAL HITS';
+      mkEff(g, p, 'Ferocious Strike', u, [{ k: 'atk.abil', scope: 'melee', abil: ab }], 'phase'); }); } };
+  // Saga of the Beastslayer — Legendary Slayers (11e): [LETHAL HITS] contra CHARACTER/MONSTER/VEHICLE o con la Saga completada
+  RULES11[norm('Saga of the Beastslayer')] = { install(game, p) { let tally = 0, target = null, pend = new Set(); const K = ['CHARACTER', 'MONSTER', 'VEHICLE'], isK = x => K.some(k => U.unitKeywords(x).has(k));
+    const done = () => target != null && tally >= target;
+    game.on('startOfBattle', async g => { const foes = g.units.filter(x => x.owner !== p && isK(x)); target = Math.ceil(foes.length / 2);
+      await g.notify(`Saga of the Beastslayer: objetivo ${target} (la mitad, redondeando hacia arriba, de las unidades enemigas CHARACTER/MONSTER/VEHICLE).`, p);
+      for (const u of g.units.filter(x => x.owner === p && AA(x))) mkEff(g, p, 'Legendary Slayers', u, [{ k: 'atk.abil', scope: 'all', abil: 'LETHAL HITS', cond: { fn: (gg, a, m, t) => done() || (!!t && isK(t)) } }], 'battle'); });
+    game.on('modelDestroyed', async (g, m) => { const v = m && m.unit; if (!v || v.owner === p || U.alive(v).length || !v.lastAttackerUnit || v.lastAttackerUnit.owner !== p || !AA(v.lastAttackerUnit) || !isK(v)) return; pend.add(v); });
+    for (const ev of ['afterShooting', 'afterFight']) game.on(ev, async (g, su) => { if (su.owner !== p || !pend.size) return; const n = pend.size; pend = new Set(); tally += n; await g.notify(`Saga of the Beastslayer: +${n} (marcador ${tally}/${target})${done() ? ' — ¡Saga completada!' : ''}.`, p); }); } };
 })();

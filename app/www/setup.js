@@ -58,7 +58,7 @@
       const dpOf = d => DPN[nk(d.detachment)] ?? 2;
       const metaOf = d => META.find(m => m.detachment === d.detachment && (m.faction || '') === (d.faction || '')) || META.find(m => m.detachment === d.detachment);
       const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPN[nk(d.detachment)] != null) : false; });
-      const S = { layout: 'random', size: 'STRIKE FORCE', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
+      const S = { layout: 'random', size: 'STRIKE FORCE', edition: '11e', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
       const sheet = n => D.find(u => u.name === n) || {};
       const UC = (d, c, n) => (W.roster && W.roster.unitCost) ? W.roster.unitCost(d, c, n) : (d.points || 0);
       const pts = L => { const k = {}; return L.reduce((s, x) => { k[x.name] = (k[x.name] || 0) + 1; return s + UC(sheet(x.name), x.count, k[x.name]); }, 0); };
@@ -118,6 +118,7 @@
       const battle = () => {
         const c = el('div', 'ws-card'); c.appendChild(el('label', '', 'Tamaño de batalla'));
         const sz = el('select'); Object.keys(SIZES).forEach(k => sz.add(new Option(`${k} · ${SIZES[k]} pts`, k))); sz.value = S.size; sz.onchange = () => { S.size = sz.value; render(); }; c.appendChild(sz);
+        { const lb = el('label'); lb.textContent = 'Reglas de destacamentos (edición)'; c.appendChild(lb); const ed = el('select'); ed.add(new Option('11.ª edición (Codex 11e; lo que aún no existe en 11e usa la 10e)', '11e')); ed.add(new Option('10.ª edición', '10e')); ed.value = S.edition; ed.onchange = () => { S.edition = ed.value; render(); }; c.appendChild(ed); }
         c.appendChild(el('label', '', 'Escenario (despliegue y terreno)'));
         const ls = el('select'); ls.add(new Option('Aleatorio', 'random')); layouts.forEach(l => ls.add(new Option(l, l))); ls.value = S.layout; const mapSrc = l => 'maps/' + (S.theme ? S.theme + '/' : '') + l + '.webp'; const gal = el('div', 'ws-gal'); const mark = () => gal.querySelectorAll('.ws-map').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === S.layout)); ls.onchange = () => { S.layout = ls.value; mark(); }; c.appendChild(ls);
         layouts.forEach(l => { const b = el('button', 'ws-map'); b.dataset.k = l; b.type = 'button'; const im = new Image(); im.dataset.l = l; im.src = mapSrc(l); im.loading = 'lazy'; im.alt = l; b.appendChild(im); b.appendChild(el('span', '', l)); b.onclick = () => { S.layout = l; ls.value = l; mark(); }; gal.appendChild(b); }); mark(); c.appendChild(gal);
@@ -164,7 +165,7 @@
           if (errs.length && !confirm('Avisos de composición:\n\n' + errs.join('\n') + '\n\n¿Empezar de todos modos?')) return;
           const lay = S.layout === 'random' ? layouts[Math.floor(Math.random() * layouts.length)] : S.layout;
           root0.remove(); st.remove();
-          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, scenery: S.scenery || null, theme: S.scenery ? null : (S.theme || null), dets: [0, 1].map(p => detAll(p)) });
+          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, edition: S.edition || '11e', scenery: S.scenery || null, theme: S.scenery ? null : (S.theme || null), dets: [0, 1].map(p => detAll(p)) });
         };
         bar.appendChild(go);
       };

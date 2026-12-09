@@ -79,7 +79,7 @@ function detachmentList() { const C = require('./strat_catalog'), cat = require(
   const D = C.detachments(cat); for (const [f, ds] of Object.entries(D)) for (const d of ds) { out.push({ faction: f, detachment: d }); seen.add(d.toLowerCase()); }
   for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) { out.push({ faction: (/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header || '')) || [])[1] ? String(/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header))[1]).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : '', detachment: r.name }); seen.add(String(r.name).toLowerCase()); }
   return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
-function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, scenery: scenery || null, theme: theme || null }; }
+function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || '11e', scenery: scenery || null, theme: theme || null }; }
 
 // Construye la partida idéntica en ambos clientes a partir de la configuración compartida.
 // D: board_layouts (id → {areas, objectives, zones}); hooks: {ask, notify}. El orden de creación fija los ids → mismo en los dos lados.
@@ -90,7 +90,7 @@ function createGame(init, { W, db, D, ask, notify, stratagems }) {
   let strats = stratagems || W.strat.core;
   if (!stratagems && init.dets) { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'); const extra = []; init.dets.forEach(dd => [].concat(dd || []).forEach(d => { if (d && d.faction && d.detachment) extra.push(...C.forDetachment(cat, d.faction, d.detachment)); })); const seen = new Set(); strats = [...W.strat.core, ...extra.filter(x => { const k = x.faction + '|' + x.detachment + '|' + x.name; if (seen.has(k)) return false; seen.add(k); return true; })]; }
   const g = new W.Game({ units, scenario: sc, seed: init.seed, first: init.first, stratagems: strats, maxRounds: init.maxRounds || 5, ask, notify });
-  if (init.size) g.battleSize = init.size; (init.dets || []).forEach((dd, p) => { const L = [].concat(dd || []).filter(d => d && d.detachment); if (L.length) { g.players[p].detachment = L[0].detachment; g.players[p].detFaction = L[0].faction; g.players[p].detachments = L.map(d => d.detachment); } });
+  g.edition = init.edition === '10e' ? '10e' : '11e'; if (init.size) g.battleSize = init.size; (init.dets || []).forEach((dd, p) => { const L = [].concat(dd || []).filter(d => d && d.detachment); if (L.length) { g.players[p].detachment = L[0].detachment; g.players[p].detFaction = L[0].faction; g.players[p].detachments = L.map(d => d.detachment); } });
   W.layouts.attach(g, init.layout, 0);
   const prim = Object.keys(W.M.CARDS).filter(k => W.M.CARDS[k].type === 'primary'); const primary = init.primary && prim.includes(init.primary) ? init.primary : prim[(init.seed >>> 0) % prim.length];
   W.M.install(g, primary); W.S.install(g); g.primaryName = primary; return g;

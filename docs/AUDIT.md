@@ -2074,3 +2074,11 @@ Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamen
 - Efectos literales implementados (20 de 23 detectados): los 14 anteriores + Augury Servo-host, Shroud of Heroes (reviveEnh), Gift of Foresight y Forged in Battle (sixChangers), Adamantine Mantle (attack.js: -1 Daño, MELTA/TORRENT a 1; aplicado a toda la unidad del portador, por confirmar), Battle-psalm Precentor (-1 al test de Shock and Awe).
 - Fear Made Manifest implementada reutilizando Medusan Roar (el aviso en pantalla aún dice «Medusan Roar»).
 - Pendientes (2): Imperium's Sword (parte "una vez por batalla" para el resto de la unidad, fase por confirmar), Master of Manoeuvre (reservas estratégicas).
+
+## Lote OX — Selector de edición 10e/11e de destacamentos (2026-12-09)
+- Pantalla de preparación: «Reglas de destacamentos (edición)»: 11.ª (por defecto) o 10.ª. Viaja en `init.edition` (net.makeInit) y fija `g.edition` en createGame.
+- `detrules.RULES11` (Codex 11e, Wahapedia): Stormlance (Lightning Assault), Spearpoint (Storm-swift Onslaught + Wrath of the First Khan sin ENGAGED; ya sin doctrina adicional → armyrules.extraAny solo en 10e), Ironstorm (Armoured Wrath), Shadowmark Talon (Masters of Shadow → combat.js `mastersOfShadow`; Shadow Tactics 10e no se aplica), Angelic Inheritors (dos Angelic Legacy), Saga of the Great Wolf (Hunting Packs + Howling Onslaught), Saga of the Beastslayer (tally/objetivo con la errata).
+- Wrath of the Rock: el texto 11e es el mismo efecto que el 10e → sin RULES11.
+- Todo lo que no tiene regla 11e usa la 10e. Mejoras con `src` 11e no se ofrecen en modo 10e.
+- Pendiente: las estratagemas del catálogo no distinguen edición; Imperium's Sword y Master of Manoeuvre; AI con nuevas preguntas (selectAbilityMode).
+- Test: test/lote_edicion_det.test.js. Bundle web regenerado con esbuild.

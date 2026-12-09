@@ -1283,6 +1283,10 @@ ${rows.join("\n")}`, player);
             for (const x of a.damageModEx || []) if (!(m.keywords || []).includes(x.excl)) D += x.n;
             D = Math.max(0, D + (a.damageMod || 0));
             if (a.dmgHalve) D = Math.ceil(D / 2);
+            if (D > 0 && m.unit && m.unit.flags && m.unit.flags.adamantineMantle) {
+              const W9 = require_weapons();
+              D = a.weapon && (W9.has(a.weapon, "MELTA").length || W9.has(a.weapon, "TORRENT").length) ? 1 : Math.max(1, D - 1);
+            }
             if (dzNow) {
               D = 0;
               if (ctx.game && ctx.game.notify) await ctx.game.notify(`Destined By Fate: la caracter\xEDstica de Da\xF1o de ese ataque pasa a 0.`, target.owner);
@@ -28149,7 +28153,7 @@ ${rows.join("\n")}`, player);
             const extraAny = () => {
               if (anyExtra == null) {
                 const dn = (game.players[p].detachments || [game.players[p].detachment || ""]).join(" | ").toLowerCase();
-                anyExtra = dn.includes("gladius task force") || dn.includes("spearpoint task force") ? 1 : 0;
+                anyExtra = dn.includes("gladius task force") || game.edition === "10e" && dn.includes("spearpoint task force") ? 1 : 0;
               }
               return anyExtra;
             };
@@ -37760,6 +37764,22 @@ Change to:
               restriction: "ADEPTUS ASTARTES model only.",
               text: "This model has:\n\u2022 2+ Sv.\n\u2022 Feel No Pain 5+.",
               upgrade: false
+            },
+            {
+              name: "The Honour Vehement",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Add 1 to the Attacks and Strength characteristics of the bearer\u2019s melee weapons. While the bearer is under the effects of the Assault Doctrine, add 2 to the Attacks and Strength characteristics of the bearers melee weapons instead.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Fire Discipline",
+              pts: 25,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "While the bearer is leading a unit, ranged weapons equipped by models in that unit have the [SUSTAINED HITS 1] ability. In addition, while the bearer\u2019s unit is under the effects of the Devastator Doctrine, you can reroll Advance rolls made for that unit.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
             }
           ],
           dp: 3,
@@ -46579,7 +46599,40 @@ Change first paragraph to:
           errata: null,
           enh_raw: "",
           parsed: true,
-          enhancements: [],
+          enhancements: [
+            {
+              name: "Eye of the Primarch",
+              pts: 10,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Ranged weapons equipped by the bearer and BATTLELINE models in the bearer\u2019s unit have the [PRECISION] ability.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Blades of Valour",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Improve the Armour Penetration characteristic of melee weapons equipped by the bearer and BATTLELINE models in the bearer\u2019s unit by 1.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Bombast Omnivox",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Each time you select the bearer\u2019s unit as the target of a Stratagem, roll one D6, adding 1 if the bearer\u2019s unit has the BATTLELINE keyword: on a 4+, you gain 1CP.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Hero of the Chapter",
+              pts: 20,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "While the bearer is leading a unit, the bearer has the BATTLELINE keyword.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ],
           dp: 2,
           fd: [
             "Take and Hold"
@@ -46671,7 +46724,40 @@ Change first paragraph to:
           rule: "Shock and Awe\n\nEach time an ADEPTUS ASTARTES unit from your army declares a charge, if it disembarked from a TRANSPORT this turn, after selecting the targets of that charge, select one of those targets; that enemy unit must take a Battle-shock test.\nEach time an ADEPTUS ASTARTES unit from your army makes a melee attack, if it disembarked from a TRANSPORT this turn, add 1 to the Hit roll.",
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Battle-psalm Precentor",
+              pts: 10,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Each time the bearer\u2019s unit declares a charge, if an enemy unit takes a Battle-shock test as a result of the Shock and Awe Detachment rule, subtract 1 from that Battle-shock test.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Augury Servo-host",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: 'At the start of your Shooting phase, select one enemy unit within 12" of and visible to the bearer. Until the end of the phase, models in that unit cannot have the Benefit of Cover.',
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Herald of Sacred Slaughter",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: 'In the Declare Battle Formations step, if the bearer starts the battle embarked within a DEDICATED TRANSPORT, that DEDICATED TRANSPORT has the Scouts 9" ability.',
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Paragon of Fury",
+              pts: 25,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Add 2 to the Strength characteristic of melee weapons equipped by the bearer. Each time a melee attack made by the bearer is allocated to an enemy model, if the bearer disembarked from a TRANSPORT this turn, add 1 to the Damage characteristic of that attack.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
@@ -46680,7 +46766,40 @@ Change first paragraph to:
           rule: "The Red Thirst\n\nEach time an ADEPTUS ASTARTES unit from your army is selected to fight, if that unit made a Charge move this turn, until the end of the phase, add 2 to the Strength characteristic and add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.",
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Gift of Foresight",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Once per battle round, just after making a Hit roll, a Wound roll or a saving throw for the bearer, you can treat the result as an unmodified roll of 6 instead.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Icon of the Angel",
+              pts: 20,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Each time an enemy unit (excluding MONSTERS and VEHICLES) within Engagement Range of the bearer\u2019s unit is selected to Fall Back, models in that enemy unit must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Speed of the Primarch",
+              pts: 25,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Once per battle, at the start of the Fight phase, the bearer can use this Enhancement. If it does, until the end of the phase, models in the bearer\u2019s unit have the Fights First ability.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Rage-fuelled Warrior",
+              pts: 35,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Once per battle, at the start of the Fight phase, the bearer can use this Enhancement. If it does, until the end of the phase, the bearers melee weapons have the [sustained hits 3] ability.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
@@ -46689,7 +46808,40 @@ Change first paragraph to:
           rule: "Masters of Manoeuvre\n\nFriendly ADEPTUS ASTARTES units have:\n\u2022 This unit\u2019s ranged attacks have [ASSAULT].\n\u2022 When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot.\nFriendly ADEPTUS ASTARTES MOUNTED units have:\n\u2022 This unit\u2019s ranged attacks have [ASSAULT].\n\u2022 When this unit is selected to make an advance move, that advance move does not prevent this unit from being eligible to declare a charge.\n\u2022 When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot and eligible to declare a charge.\nOUTRIDER SQUAD units from your army gain the BATTLELINE keyword.",
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Master-crafted Weapon",
+              pts: 10,
+              restriction: "RAVENWING model only.",
+              text: "Melee weapons equipped by the bearer have the [PRECISION] ability.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Master of Manoeuvre",
+              pts: 15,
+              restriction: "RAVENWING model only.",
+              text: "If the bearer\u2019s unit starts the battle in Strategic Reserves, its points value does not count towards the combined points limit for units from your army that are in Strategic Reserve, and for the purposes of setting up that unit on the battlefield, treat the current battle round number as being one higher than it actually is.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Mounted Strategist",
+              pts: 30,
+              restriction: "RAVENWING model only.",
+              text: "You can re-roll Advance and Charge rolls made for the bearer\u2019s unit.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Recon Hunter",
+              pts: 30,
+              restriction: "RAVENWING model only.",
+              text: 'Models in the bearer\u2019s unit have the Scouts 9" ability.',
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
@@ -46698,7 +46850,32 @@ Change first paragraph to:
           rule: "Grim Resolve\n\nWhile an ADEPTUS ASTARTES unit from your army is Battle-shocked, change the Objective Control characteristic of models in that unit to 1, instead of 0.\nIn your Command phase, select one ADEPTUS ASTARTES unit from your army; until the start of your next Command phase, add 1 to the Objective Control characteristic of models in that unit.",
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Stubborn Tenacity",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "While the bearer is leading a unit, each time a model in that unit makes an attack, add 1 to the Hit roll if that unit is below its Starting Strength, and add 1 to the Wound roll as well if that unit is Battle-shocked and below its Starting Strength.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Weapons of the First Legion",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Add 1 to the Attacks, Strength and Damage characteristics of the bearer\u2019s melee weapons. While the bearer is Battle-shocked, add 2 to the Attacks, Strength and Damage characteristics of the bearer s melee weapons instead.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Shroud of Heroes",
+              pts: 25,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "(Once per battle, per army) When this model is destroyed, at the end of the phase, roll one D6: \u2022 On a 2+, set up this model on the battlefield, unengaged and as close as possible to where it was destroyed. This model is not part of an attached unit and its unit has a starting strength of 1. This model has 3 wounds remaining, or its full wounds remaining if this model was battle-shocked when it was destroyed.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
@@ -46707,7 +46884,24 @@ Change first paragraph to:
           rule: "Extremis-level Threat\n\nOnce per battle, in your Command phase, you can use this ability. If you do, until the start of your next Command phase, each time a model from your army with the Oath of Moment ability makes an attack that targets your Oath of Moment target, you can re-roll the Wound roll as well.",
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "The Imperium\u2019s Sword",
+              pts: 25,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Add 1 to the Attacks characteristic of the bearers melee weapons. Once per battle, at the start of any phase, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by all other models in the bearer\u2019s unit as well.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Fear Made Manifest (Aura)",
+              pts: 30,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: 'While an enemy unit (excluding MONSTERS and VEHICLES) is within 6" of the bearer, each time that unit fails a Battle-shock test, one model in that unit is destroyed (chosen by its controlling player). Once per battle, when such an enemy unit fails a Battle-shock test, you can choose for D3 models in that unit to be destroyed in this way instead.',
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "New Recruit 11e (BSData) \u2013 Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
@@ -46716,7 +46910,24 @@ Change first paragraph to:
           rule: "Pack\u2019s Quarry\n\nEach time a model in a SPACE WOLVES unit from your army makes a melee attack that targets an enemy unit, if that enemy unit is within Engagement Range of one or more other ADEPTUS ASTARTES units from your army, or if the attacking unit contains more models than that enemy unit:\n\u2022 Add 1 to the Hit roll.\n\u2022 If your Saga is completed (see below), add 1 to the Wound roll as well.\nSaga of the Hunter\nAt the start of the first battle round your Quarry tally is 0. Each time an ADEPTUS ASTARTES unit from your army fights, after all those attacks have been resolved, add 1 to your Quarry tally for each enemy unit destroyed by those attacks. Once your Quarry tally is equal to or greater than the number shown in the table below (depending on the battle size), your Saga is completed. Incursion \u2013 2, Strike Force \u2013 3, Onslaught \u2013 4.",
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Feral Rage",
+              pts: 10,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Add 1 to the Attacks characteristic of melee weapons equipped by the bearer. Each time the bearer ends a Charge move, until the end of the turn, add an additional 1 to the Attacks characteristic of those weapons.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Fenrisian Grit",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "The bearer has the Feel No Pain 4+ ability.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "New Recruit 11e (BSData) + Wahapedia 10e (coinciden) \u2013 pendiente de contrastar con Faction Pack",
@@ -46725,7 +46936,24 @@ Change first paragraph to:
           rule: 'Close-range Eradication\n\nRanged weapons equipped by ADEPTUS ASTARTES models from your army have the [ASSAULT] ability, and each time an attack made with such a weapon targets a unit within 12", add 1 to the Strength characteristic of that attack.',
           errata: null,
           enh_raw: "",
-          enhancements: []
+          enhancements: [
+            {
+              name: "Forged in Battle",
+              pts: 15,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "While the bearer is leading a unit, once per turn, after making a Hit roll or a saving throw for a model in that unit, you can change the result of that roll to an unmodified 6.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            },
+            {
+              name: "Adamantine Mantle",
+              pts: 20,
+              restriction: "ADEPTUS ASTARTES model only.",
+              text: "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack. If that attack was made with a Melta or Torrent weapon, change the Damage characteristic of that attack to 1 instead.",
+              upgrade: false,
+              src: "wahapedia 11e (unit pages, dic-2026)"
+            }
+          ]
         },
         {
           file: "Wahapedia 10e + New Recruit 11e (coinciden) \u2013 pendiente de contrastar con Faction Pack",
@@ -49683,7 +49911,7 @@ Change first paragraph to:
             if (!ts.length) return;
             const c = ts.length === 1 ? ts[0] : await g.ask("selectEnemyUnit", p, { units: ts, reason: "Shock and Awe: objetivo de la carga que hace test de battle-shock" }, () => ts[0]);
             const v = ts.includes(c) ? c : ts[0];
-            const roll = g.dice.twoD6(), lds = U.alive(v).map((m) => m.prof.Ld).filter((y) => y != null), ok = lds.some((l) => roll >= l);
+            const psalm = cu.flags.psalmPrecentor ? 1 : 0, roll = g.dice.twoD6() - psalm, lds = U.alive(v).map((m) => m.prof.Ld).filter((y) => y != null), ok = lds.some((l) => roll >= l);
             if (!ok) {
               v.battleShocked = true;
               await g.trigger("battleShockFailed", v);
@@ -51987,7 +52215,7 @@ Change first paragraph to:
           g.on("modelDestroyed", async (gg, m) => {
             if (m === bm && !spent) {
               spent = true;
-              pend = { x: m.x, y: m.y };
+              pend = { x: m.x, y: m.y, shk: !!u.battleShocked };
             }
           });
           g.on("endOfPhase", async () => {
@@ -52001,7 +52229,7 @@ Change first paragraph to:
             bm.x = pos.x;
             bm.y = pos.y;
             bm.destroyed = false;
-            bm.wounds = W === "full" ? bm.prof.W : Math.min(W, bm.prof.W);
+            bm.wounds = (W === "shroud" ? at.shk ? "full" : 3 : W) === "full" ? bm.prof.W : Math.min(W === "shroud" ? 3 : W, bm.prof.W);
             bm.onBattlefield = true;
             bm.pendingRemoval = false;
             if (u.location === "destroyed") u.location = "battlefield";
@@ -52010,6 +52238,7 @@ Change first paragraph to:
           return { ops: [] };
         };
         add(/^indomitable fury$/i, "ANVIL SIEGE FORCE", (g, u, en, bm) => reviveEnh(g, u, bm, en.name, "full"));
+        add(/^shroud of heroes$/i, "UNFORGIVEN TASK FORCE", (g, u, en, bm) => reviveEnh(g, u, bm, en.name, "shroud"));
         add(/^blood shard$/i, "THE LOST BRETHREN", (g, u, en, bm) => reviveEnh(g, u, bm, en.name, 3));
         add(/^visage of death$/i, "THE ANGELIC HOST", (g, u, en, bm) => {
           (g.bsExtraFns ||= []).push((act) => act === u.owner || bm.destroyed || u.location !== "battlefield" || !U.alive(u).length ? [] : g.engagedWith(u).filter((e) => e.owner === act && e.location === "battlefield" && U.alive(e).length && !kwHas(e, "MONSTER") && !kwHas(e, "VEHICLE")));
@@ -53087,7 +53316,7 @@ Change first paragraph to:
           if (!dets.length) continue;
           const d = { name: dets.join(" / "), enhancements: dets.flatMap((det) => {
             const r = require_detachments_raw().find((x) => fuzz(x.name) === fuzz(det));
-            return r ? r.enhancements || [] : [];
+            return r ? (r.enhancements || []).filter((en) => game.edition !== "10e" || !/11e/.test(String(en.src || ""))) : [];
           }) };
           if (!d.enhancements.length) continue;
           const mine = game.units.filter((u) => u.owner === p);
@@ -54191,12 +54420,13 @@ Change first paragraph to:
           });
         } };
       })();
+      var RULES11 = {};
       function install(game) {
         if (game._detInstalled) return;
         game._detInstalled = true;
         game.players.forEach((pl, p) => {
           (pl.detachments || [pl.detachment]).forEach((dn) => {
-            const r = RULES[norm(dn)];
+            const r = game.edition !== "10e" && RULES11[norm(dn)] || RULES[norm(dn)];
             if (r) r.install(game, p);
           });
         });
@@ -54227,7 +54457,269 @@ Change first paragraph to:
         }
       } catch (e) {
       }
-      module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+      module.exports = { RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const doc = (u, d) => (u.flags.doctrines || []).includes(d);
+        const mine = (g, u, en, ops, name) => g.on("startOfBattle", async (gg) => {
+          mkEff(gg, u.owner, name, u, ops, "battle");
+        });
+        const bl = (m) => (m.keywords || []).includes("BATTLELINE");
+        add(/^the honour vehement$/i, "GLADIUS TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm, nFn: (gg, un) => doc(un, "assault") ? 2 : 1 }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, nFn: (gg, un, m) => m === bm ? doc(un, "assault") ? 2 : 1 : 0 }] }));
+        add(/^fire discipline$/i, "GLADIUS TASK FORCE", () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }, { k: "unit.flag", flag: "advReroll", val: true, cond: { fn: (gg, un) => doc(un, "devastator") } }] }));
+        add(/^eye of the primarch$/i, "BASTION TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "PRECISION", cond: { fn: (gg, un, m) => m === bm || bl(m) } }] }));
+        add(/^blades of valour$/i, "BASTION TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "ap", n: 1, nFn: (gg, un, m) => m === bm || bl(m) ? 1 : 0 }] }));
+        add(/^hero of the chapter$/i, "BASTION TASK FORCE", (g, u) => {
+          u.keywords = [.../* @__PURE__ */ new Set([...u.keywords || [], "BATTLELINE"])];
+          return { ops: [] };
+        });
+        add(/^weapons of the first legion$/i, "UNFORGIVEN TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm, nFn: (gg, un) => un.battleShocked ? 2 : 1 }, { k: "atk.mod", scope: "melee", stat: "s", nFn: (gg, un, m) => m === bm ? un.battleShocked ? 2 : 1 : 0, n: 1 }, { k: "atk.mod", scope: "melee", stat: "d", nFn: (gg, un, m) => m === bm ? un.battleShocked ? 2 : 1 : 0, n: 1 }] }));
+        add(/^feral rage$/i, "SAGA OF THE HUNTER", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm, nFn: (gg, un) => 1 + (gg.tf(un).charged ? 1 : 0) }] }));
+        add(/^paragon of fury$/i, "GODHAMMER ASSAULT FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 2, nFn: (gg, un, m) => m === bm ? 2 : 0 }, { k: "atk.mod", scope: "melee", stat: "d", n: 1, nFn: (gg, un, m) => m === bm && gg.tf(un).disembarked ? 1 : 0 }] }));
+      })();
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const once = (name, text, apply) => (g, u) => {
+          let used = false;
+          g.on("startOfFight", async (gg) => {
+            if (used || !U.alive(u).length || u.location !== "battlefield") return;
+            const a = await gg.ask("useOncePerBattle", u.owner, { unit: u, ability: name, text }, () => true);
+            if (!a) return;
+            used = true;
+            apply(gg, u);
+          });
+          return { ops: [] };
+        };
+        add(/^speed of the primarch$/i, "LIBERATOR ASSAULT GROUP", once("Speed of the Primarch", "Hasta el final de la fase, los modelos de la unidad tienen Fights First.", (g, u) => {
+          g.tf(u).fightsFirstTurn = g.turn;
+        }));
+        add(/^rage-fuelled warrior$/i, "LIBERATOR ASSAULT GROUP", (g, u, en, bm) => {
+          let used = false;
+          g.on("startOfFight", async (gg) => {
+            if (used || !U.alive(u).length || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+            const a = await gg.ask("useOncePerBattle", u.owner, { unit: u, ability: "Rage-fuelled Warrior", text: "Hasta el final de la fase, las armas cuerpo a cuerpo del portador tienen [SUSTAINED HITS 3]." }, () => true);
+            if (!a) return;
+            used = true;
+            mkEff(gg, u.owner, "Rage-fuelled Warrior", u, [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 3", cond: { fn: (g2, un, m) => m === bm } }], "phase");
+          });
+          return { ops: [] };
+        });
+        add(/^bombast omnivox$/i, "BASTION TASK FORCE", (g, u, en, bm) => {
+          g.on("stratagemUsed", async (gg, def, player, target) => {
+            if (player !== u.owner || target !== u || !U.alive(u).includes(bm)) return;
+            const bl = (u.keywords || []).includes("BATTLELINE") || U.unitKeywords(u).has("BATTLELINE");
+            const r = gg.dice.d6();
+            const t = r + (bl ? 1 : 0);
+            await gg.notify(`Bombast Omnivox: D6 = ${r}${bl ? " +1 (BATTLELINE)" : ""} = ${t}${t >= 4 ? " \u2192 ganas 1 PC" : ""}.`, u.owner);
+            if (t >= 4) gg.players[u.owner].cp += 1;
+          });
+          return { ops: [] };
+        });
+        add(/^herald of sacred slaughter$/i, "GODHAMMER ASSAULT FORCE", (g, u) => {
+          g.on("startOfBattle", async (gg) => {
+            const t = u.embarkedIn;
+            if (t && U.unitKeywords(t).has("DEDICATED TRANSPORT")) mkEff(gg, u.owner, "Herald of Sacred Slaughter", t, [{ k: "unit.abil", abil: 'SCOUTS 9"' }], "battle");
+          });
+          return { ops: [] };
+        });
+      })();
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        add(/^stubborn tenacity$/i, "UNFORGIVEN TASK FORCE", (g, u, en, bm) => {
+          const lead = (gg, un) => U.alive(un).includes(bm) && U.strengthState(un).belowStart;
+          return { ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (gg, un) => lead(gg, un) } }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1, cond: { fn: (gg, un) => lead(gg, un) && !!un.battleShocked } }] };
+        });
+        add(/^icon of the angel$/i, "LIBERATOR ASSAULT GROUP", (g, u) => {
+          g.on("startOfBattle", async () => {
+            u.flags.forceDesperateOnEnemies = true;
+            u.flags.forceDesperateExcl = ["MONSTER", "VEHICLE"];
+            u.flags.hazardMinusShocked = true;
+          });
+          return { ops: [] };
+        });
+      })();
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        const G4 = require_geom(), T4 = require_terrain();
+        add(/^augury servo-host$/i, "GODHAMMER ASSAULT FORCE", (g, u, en, bm) => {
+          g.on("startOfShooting", async (gg) => {
+            if (gg.active !== u.owner || !U.alive(u).includes(bm) || u.location !== "battlefield") return;
+            const foes = gg.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && !e.embarkedIn && U.alive(e).length && U.alive(e).some((em) => U.alive(u).some((m) => G4.hdist(m, em) <= 12 + 1e-9 && (!gg.env || T4.visible(m, em, gg.env())))));
+            if (!foes.length) return;
+            const c = foes.length === 1 ? foes[0] : await gg.ask("selectEnemyUnit", u.owner, { units: foes, reason: "Augury Servo-host: sin Benefit of Cover" }, () => foes[0]);
+            const t = foes.includes(c) ? c : foes[0];
+            const had = t.flags.noCover;
+            t.flags.noCover = true;
+            await gg.notify(`Augury Servo-host: ${t.name} no puede tener el Benefit of Cover hasta el final de la fase.`, u.owner);
+            let done = false;
+            gg.on("endOfPhase", async () => {
+              if (done) return;
+              done = true;
+              t.flags.noCover = had;
+            });
+          });
+          return { ops: [] };
+        });
+      })();
+      (function() {
+        const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+        add(/^gift of foresight$/i, "LIBERATOR ASSAULT GROUP", (g, u, en, bm) => {
+          g.on("startOfBattle", async (gg) => {
+            (gg.sixChangers ||= []).push({ id: u.id + ":Gift of Foresight", name: "Gift of Foresight", owner: u.owner, unit: u, per: "round", kinds: ["hit", "wound", "save"], models: () => [bm] });
+          });
+          return { ops: [] };
+        });
+        add(/^forged in battle$/i, "FIRESTORM ASSAULT FORCE", (g, u, en, bm) => {
+          g.on("startOfBattle", async (gg) => {
+            (gg.sixChangers ||= []).push({ id: u.id + ":Forged in Battle", name: "Forged in Battle", owner: u.owner, unit: u, per: "turn", kinds: ["hit", "save"], models: () => U.alive(u).includes(bm) ? u.models : [] });
+          });
+          return { ops: [] };
+        });
+      })();
+      (function() {
+        ENH_BESP.push([/^adamantine mantle$/i, (g, u, en, bm) => {
+          g.on("startOfBattle", async () => {
+            u.flags.adamantineMantle = true;
+          });
+          return { ops: [] };
+        }, "FIRESTORM ASSAULT FORCE"]);
+      })();
+      (function() {
+        ENH_BESP.push([/^battle-psalm precentor$/i, (g, u) => {
+          g.on("startOfBattle", async () => {
+            u.flags.psalmPrecentor = true;
+          });
+          return { ops: [] };
+        }, "GODHAMMER ASSAULT FORCE"]);
+      })();
+      (function() {
+        const med = ENH_BESP.find((e) => e[0].test("medusan roar"));
+        if (med) ENH_BESP.push([/^fear made manifest(?: \(aura\))?$/i, (g, u, en, bm) => med[1](g, u, { ...en, name: "Fear Made Manifest" }, bm), "1ST COMPANY TASK FORCE"]);
+      })();
+      (function() {
+        const AA = (x) => kwHas(x, "ADEPTUS ASTARTES");
+        const chargeAfter = [{ k: "unit.elig", do: "declare a charge", after: "advanced" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }];
+        RULES11[norm("Stormlance Task Force")] = { install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && AA(x))) mkEff(g, p, "Lightning Assault", u, chargeAfter.map((o) => ({ ...o })), "battle");
+          });
+        } };
+        RULES11[norm("Spearpoint Task Force")] = { install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && AA(x))) mkEff(g, p, "Storm-swift Onslaught", u, chargeAfter.map((o) => ({ ...o })), "battle");
+          });
+          game.on("modelDestroyed", async (g, m) => {
+            const v = m && m.unit;
+            if (!v || v.owner === p || g.phase !== "fight" || U.alive(v).length) return;
+            const a = v.lastAttackerUnit;
+            if (a && a.owner === p && kwHas(a, "SUBODEN KHAN")) a.flags.khanKill = g.turn + ":" + g.round;
+          });
+          game.on("endOfFight", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "SUBODEN KHAN") && x.flags.khanKill === g.turn + ":" + g.round)) {
+              if (g.engaged(u).length) continue;
+              if (!await g.ask("useUnitAbility", p, { unit: u, ability: "Wrath of the First Khan", text: `${u.name} destruy\xF3 una o m\xE1s unidades enemigas y est\xE1 libre: puede hacer un movimiento normal de hasta 6".` }, () => true)) continue;
+              await g.notify(`Wrath of the First Khan: ${u.name} hace un movimiento normal de hasta 6".`, p);
+              await g.runMove(u, p, "normal", { maxFor: () => 6, passMVEnemies: false }, {});
+            }
+          });
+        } };
+        RULES11[norm("Ironstorm Spearhead")] = { install(game, p) {
+          const set = async (g, u, who) => {
+            if (who !== p || u.owner !== p || !AA(u) || !U.alive(u).length) return;
+            const opt = await g.ask("selectAbilityMode", p, { unit: u, ability: "Armoured Wrath", options: ["hit", "wound", "damage"] }, () => "hit");
+            const k = opt === "wound" ? "wound" : opt === "damage" ? "dmg" : "hit";
+            u.flags.freeRr = { [k]: 1 };
+            await g.notify(`Armoured Wrath: ${u.name} puede repetir una tirada de ${opt === "damage" ? "da\xF1o" : opt === "wound" ? "herida" : "impacto"}.`, p);
+          };
+          game.on("unitSelectedToShoot", set);
+          game.on("unitSelectedToFight", set);
+          for (const ev of ["afterShooting", "afterFight"]) game.on(ev, async (g, su) => {
+            if (su.owner === p && su.flags.freeRr && (su.flags.freeRr.hit || su.flags.freeRr.wound || su.flags.freeRr.dmg)) su.flags.freeRr = null;
+          });
+        } };
+        RULES11[norm("Shadowmark Talon")] = { install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && AA(x))) u.flags.mastersOfShadow = true;
+          });
+        } };
+        RULES11[norm("Angelic Inheritors")] = { install(game, p) {
+          game.on("startOfBattle", async (g) => {
+            let left = ["Sanguinary Grace", "Carmine Wrath", "Their Appointed Hour"];
+            const chosen = [];
+            for (let i = 0; i < 2; i++) {
+              const c = await g.ask("selectAbilityMode", p, { ability: "Legacy of the Angel", options: left.slice(), reason: `Elige la Angelic Legacy ${i + 1}/2` }, () => left[0]);
+              const pick = left.includes(c) ? c : left[0];
+              chosen.push(pick);
+              left = left.filter((x) => x !== pick);
+            }
+            const ops = [];
+            if (chosen.includes("Sanguinary Grace")) ops.push({ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" });
+            if (chosen.includes("Carmine Wrath")) ops.push({ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 });
+            if (chosen.includes("Their Appointed Hour")) ops.push({ k: "unit.flag", flag: "advReroll", val: true }, { k: "unit.rrCharge" });
+            for (const u of g.units.filter((x) => x.owner === p && AA(x) && kwHas(x, "CHARACTER"))) mkEff(g, p, "Legacy of the Angel", u, ops.map((o) => ({ ...o })), "battle");
+            await g.notify(`Legacy of the Angel: activas ${chosen.join(" y ")} hasta el final de la batalla para tus ADEPTUS ASTARTES CHARACTER.`, p);
+          });
+        } };
+        RULES11[norm("Saga of the Great Wolf")] = { install(game, p) {
+          const used = /* @__PURE__ */ new Set();
+          let active = null, howl = false;
+          const is = (u, k) => active === k && u.owner === p && AA(u);
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && AA(x))) mkEff(g, p, "Master of Wolves", u, [
+              { k: "unit.flag", flag: "advReroll", val: true, cond: { fn: () => is(u, "Encircling Jaws") } },
+              { k: "unit.rrCharge", cond: { fn: () => is(u, "Encircling Jaws") } },
+              { k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { fn: (gg, a) => is(a.unit || a, "Hunter's Eye") } }
+            ], "battle");
+          });
+          game.on("startOfCommand", async (g, who) => {
+            if (who !== p) return;
+            active = null;
+            let opts = ["Encircling Jaws", "Hunter's Eye", "Ferocious Strike"].filter((x) => !used.has(x));
+            const logan = g.units.some((u) => u.owner === p && kwHas(u, "LOGAN GRIMNAR") && u.location === "battlefield" && U.alive(u).length);
+            if (!opts.length && !(logan && !howl)) return;
+            let pool = opts.slice();
+            if (logan && !howl && used.size) pool = ["Encircling Jaws", "Hunter's Eye", "Ferocious Strike"];
+            const c = await g.ask("selectAbilityMode", p, { ability: "Master of Wolves", options: pool.concat(["(ninguna)"]), reason: "Elige una Hunting Pack (cada una solo una vez por batalla)" }, () => pool[0]);
+            if (!pool.includes(c)) return;
+            if (used.has(c)) {
+              howl = true;
+              await g.notify("Howling Onslaught: repites una Hunting Pack ya elegida (una vez por batalla).", p);
+            }
+            used.add(c);
+            active = c;
+            await g.notify(`Master of Wolves: Hunting Pack activa hasta tu siguiente fase de mando: ${c}.`, p);
+          });
+          game.on("unitSelectedToFight", async (g, u, who) => {
+            if (!is(u, "Ferocious Strike") || !U.alive(u).length) return;
+            const c = await g.ask("selectAbilityMode", p, { unit: u, ability: "Ferocious Strike", options: ["LETHAL HITS", "SUSTAINED HITS 1"] }, () => "LETHAL HITS");
+            const ab = c === "SUSTAINED HITS 1" ? "SUSTAINED HITS 1" : "LETHAL HITS";
+            mkEff(g, p, "Ferocious Strike", u, [{ k: "atk.abil", scope: "melee", abil: ab }], "phase");
+          });
+        } };
+        RULES11[norm("Saga of the Beastslayer")] = { install(game, p) {
+          let tally = 0, target = null, pend = /* @__PURE__ */ new Set();
+          const K = ["CHARACTER", "MONSTER", "VEHICLE"], isK = (x) => K.some((k) => U.unitKeywords(x).has(k));
+          const done = () => target != null && tally >= target;
+          game.on("startOfBattle", async (g) => {
+            const foes = g.units.filter((x) => x.owner !== p && isK(x));
+            target = Math.ceil(foes.length / 2);
+            await g.notify(`Saga of the Beastslayer: objetivo ${target} (la mitad, redondeando hacia arriba, de las unidades enemigas CHARACTER/MONSTER/VEHICLE).`, p);
+            for (const u of g.units.filter((x) => x.owner === p && AA(x))) mkEff(g, p, "Legendary Slayers", u, [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS", cond: { fn: (gg, a, m, t) => done() || !!t && isK(t) } }], "battle");
+          });
+          game.on("modelDestroyed", async (g, m) => {
+            const v = m && m.unit;
+            if (!v || v.owner === p || U.alive(v).length || !v.lastAttackerUnit || v.lastAttackerUnit.owner !== p || !AA(v.lastAttackerUnit) || !isK(v)) return;
+            pend.add(v);
+          });
+          for (const ev of ["afterShooting", "afterFight"]) game.on(ev, async (g, su) => {
+            if (su.owner !== p || !pend.size) return;
+            const n = pend.size;
+            pend = /* @__PURE__ */ new Set();
+            tally += n;
+            await g.notify(`Saga of the Beastslayer: +${n} (marcador ${tally}/${target})${done() ? " \u2014 \xA1Saga completada!" : ""}.`, p);
+          });
+        } };
+      })();
     }
   });
 
@@ -56481,7 +56973,7 @@ Change first paragraph to:
             const kw = /allocated to an? ([A-Za-z ]+?) model from your army/i.exec(tx) || /targets a friendly ([A-Za-z ]+?) unit/i.exec(tx);
             return !kw || U.unitKeywords(tgt).has(kw[1].trim().toUpperCase());
           })).flatMap((f) => U.alive(f)).concat((this.coverBlockers || []).filter((b) => !b.eff.ended && tgt.owner === b.owner && (!b.tgtKw || U.unitKeywords(tgt).has(b.tgtKw)) && U.alive(b.src).length).flatMap((b) => U.alive(b.src)));
-          const cover = T.hasCover(m, tgt, env, { fortModels, ignoresCover: !!abil["IGNORES COVER"] || !!tgt.flags.noCover || (tgt._icf || []).some((f) => f(u)) || require_effects().effectsOn(this, tgt, "def.atk").some((op) => op.abil === "IGNORES COVER" && op._eff && u.owner === op._eff.player && (!op.byKw || U.unitKeywords(u).has(op.byKw))) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && ((this.coverBlockers || []).some((b) => b.selfForce && !b.eff.ended && b.src === tgt) || u.flags.wobbled || o.forcedCover || u.flags.attackersGiveCover || o.kind === "indirect" && hasAb(w, "INDIRECT FIRE") || tgt.flags.smokeUntil === this.turn + ":shooting" || (() => {
+          const cover = T.hasCover(m, tgt, env, { fortModels, ignoresCover: !!abil["IGNORES COVER"] || !!tgt.flags.noCover || (tgt._icf || []).some((f) => f(u)) || require_effects().effectsOn(this, tgt, "def.atk").some((op) => op.abil === "IGNORES COVER" && op._eff && u.owner === op._eff.player && (!op.byKw || U.unitKeywords(u).has(op.byKw))) || !!(u.flags.guided && tgt._spotted && tgt._spotted.markerlight), forcedCover: !tgt.flags.noCover && ((this.coverBlockers || []).some((b) => b.selfForce && !b.eff.ended && b.src === tgt) || u.flags.wobbled || o.forcedCover || u.flags.attackersGiveCover || tgt.flags.mastersOfShadow && !U.alive(tgt).some((tm) => require_geom().hdist(m, tm) <= 12 + 1e-9) || o.kind === "indirect" && hasAb(w, "INDIRECT FIRE") || tgt.flags.smokeUntil === this.turn + ":shooting" || (() => {
             const sm = this.units.filter((f) => f !== tgt && f.owner === tgt.owner && f.flags.smokeUntil === this.turn + ":shooting" && U.alive(f).length);
             if (!sm.length) return false;
             const ms = new Set(sm.flatMap((f) => f.models));
@@ -85995,8 +86487,8 @@ Change first paragraph to:
         }
         return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));
       }
-      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme }) {
-        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, scenery: scenery || null, theme: theme || null };
+      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition }) {
+        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || "11e", scenery: scenery || null, theme: theme || null };
       }
       function createGame(init, { W, db, D, ask, notify, stratagems }) {
         W.U.resetIds(1);
@@ -86024,6 +86516,7 @@ Change first paragraph to:
           })];
         }
         const g = new W.Game({ units, scenario: sc, seed: init.seed, first: init.first, stratagems: strats, maxRounds: init.maxRounds || 5, ask, notify });
+        g.edition = init.edition === "10e" ? "10e" : "11e";
         if (init.size) g.battleSize = init.size;
         (init.dets || []).forEach((dd, p) => {
           const L2 = [].concat(dd || []).filter((d) => d && d.detachment);
