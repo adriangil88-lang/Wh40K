@@ -51,13 +51,14 @@
       const memo = new Map(), thumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
       window.WHThumbIdx = thumbIdx;
       const paint = (e, name) => { const i = thumbIdx(name); if (i < 0) { e.textContent = String(name).split(/\s+/).slice(0, 2).map(w => w[0]).join(''); return; } const s = Math.floor(i / 64), j = i % 64; e.style.backgroundImage = `url(thumbs/t${String(s).padStart(3, '0')}.jpg)`; e.style.backgroundSize = '800% 800%'; e.style.backgroundPosition = `${(j % 8) / 7 * 100}% ${Math.floor(j / 8) / 7 * 100}%`; };
-      const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList() : [];
+      const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList('10e') : [];
+      const K11 = new Set(((W.net && W.net.detachmentList) ? W.net.detachmentList('11e') : []).map(d => d.faction + '|' + d.detachment));   // 11e: solo destacamentos vigentes (MFM v1.7)
       let META = []; try { META = await (await fetch('data/detachment_meta.json')).json(); } catch (e) { }
       let DPC = {}; try { DPC = await (await fetch('data/detachment_dp.json')).json(); } catch (e) { }
       const nk = x => String(x || '').toLowerCase().replace(/[‘’`´']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), DPN = {}; Object.keys(DPC).forEach(k => { DPN[nk(k)] = DPC[k]; });   // las claves del archivo de DP pueden no llevar apóstrofo
       const dpOf = d => DPN[nk(d.detachment)] ?? 2;
       const metaOf = d => META.find(m => m.detachment === d.detachment && (m.faction || '') === (d.faction || '')) || META.find(m => m.detachment === d.detachment);
-      const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPN[nk(d.detachment)] != null) : false; });
+      const detsFor = F => DL.filter(d => { if (S.edition !== '10e' && !K11.has(d.faction + '|' + d.detachment)) return false; const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPN[nk(d.detachment)] != null) : false; });
       const S = { layout: 'random', size: 'STRIKE FORCE', edition: '11e', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
       const sheet = n => D.find(u => u.name === n) || {};
       const UC = (d, c, n) => (W.roster && W.roster.unitCost) ? W.roster.unitCost(d, c, n) : (d.points || 0);

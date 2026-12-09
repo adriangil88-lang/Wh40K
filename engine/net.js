@@ -75,10 +75,12 @@ function wsTransport(url, room, { WS = (typeof WebSocket !== 'undefined' ? WebSo
 
 // Configuración de partida compartida: el anfitrión elige semilla/primer jugador/listas y las envía
 // lista de destacamentos para la pantalla de preparación: [{faction, detachment}] (catálogo de estratagemas + reglas de destacamento sin cartas)
-function detachmentList() { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'), raw = require('./detachments_raw.json'); const out = [], seen = new Set();
+function detachmentList(edition) { const C = require('./strat_catalog'), cat = require('./stratagems_11e.json'), raw = require('./detachments_raw.json'); const out = [], seen = new Set();
   const D = C.detachments(cat); for (const [f, ds] of Object.entries(D)) for (const d of ds) { out.push({ faction: f, detachment: d }); seen.add(d.toLowerCase()); }
   for (const r of raw) if (!seen.has(String(r.name).toLowerCase())) { out.push({ faction: (/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header || '')) || [])[1] ? String(/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header))[1]).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : '', detachment: r.name }); seen.add(String(r.name).toLowerCase()); }
-  return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
+  let res = out;
+  if (edition !== '10e') { const nz = x => String(x).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, ''), V = new Set(); const J = require('./detachments_11e_vigentes.json').vigentes; for (const k in J) J[k].forEach(n => V.add(nz(n))); res = out.filter(x => V.has(nz(x.detachment))); }   // 11e: solo los destacamentos vigentes del Munitorum Field Manual v1.7
+  return res.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
 function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || '11e', scenery: scenery || null, theme: theme || null }; }
 
 // Construye la partida idéntica en ambos clientes a partir de la configuración compartida.
