@@ -2001,3 +2001,8 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 
 ## Lote ON (local, sin push)
 - board3d: colores de la escenografía como en el mod (TTS): sin tone mapping ACES, sol blanco 2.0, hemisférica neutra, entorno 0.22; piezas del mod con metalness 0 / roughness .85 (antes .12–.2). Los muros rojos pasan del rojo vivo al granate de la textura l1/d1. Comprobado con captura comparativa (p26_C). Las zonas de despliegue siguen superpuestas (17 %).
+
+## Verificación OO — encaje de piezas del mod (local)
+- terrain_fit.json vs transformaciones originales del mod (lct_maps.json, 45 mapas T5S2): 1080/1080 piezas con la misma pieza, posición (posX+30, posZ+22), giro (rotY) y espejo; diferencia 0. La colocación de cada malla es exacta al mod.
+- Las "huellas de las reglas" (board_layouts areas) se derivaron de esas mismas piezas (casco relleno y simplificado a 0,04"): 1010/1020 áreas coinciden con su pieza; 10 son áreas combinadas (piezas en contacto: EF+Long Barrier, AB+Small L flip, etc.). IoU medio huella-vs-casco de la malla 0,88; la huella es un contorno simplificado, no la geometría de la malla (p. ej. Pipes = rectángulo relleno de 5,8"×1,9").
+- La nota anterior "IoU 0,55 / aproximado" no describía la colocación (exacta) sino la comparación con huellas simplificadas.
