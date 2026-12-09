@@ -131,3 +131,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Stealth (24.33): intentado, no verificable en partidas: el evento de impacto solo trae el modificador neto (hay muchas fuentes legítimas de +1 que compensan la cobertura), así que no se añadió comprobación. Pendiente un test dirigido.
 - Stealth (24.33) fijado por test `lote_stealth_all.test.js`: 81 unidades reales con todos los modelos Stealth tienen cobertura (y [IGNORES COVER] la anula); con la mutación (terrain.js línea 101 → false) el test falla.
 - Gone to Ground (13.11.01): `hidden11.test.js` no detectaba la mutación del −3"; nuevo `lote_gone_to_ground.test.js` (muro fino de terreno denso, objetivo oculto a 12,7": no visible; a 8,8": visible) → con la mutación falla.
+
+## Lote PW — Acciones (16.01) y cierre de puntos
+- Test dirigido `lote_action16.test.js`: elegibilidad (campo, AIRCRAFT/FORTIFICATION, battle-shock, OC 0, enzarzada, avance, retirada, una acción por turno), efectos de iniciar (sin disparar ni cargar) y completar (mover lo impide, consolidar no, battle-shock posterior cancela por FAQ). 4 mutaciones del motor detectadas.
+- 08.03.01 vs ardides: el motor une los extras (`bsExtraFns`) a la lista base sin duplicar → una sola tirada por unidad; BS-UNA no ha saltado nunca. Duda cerrada.
+- «Cuadrantes»: ni el reglamento ni el motor tienen esa mecánica; las zonas del tablero ya están cubiertas por el oráculo de secundarias (Lote PM).

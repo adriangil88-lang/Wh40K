@@ -204,7 +204,7 @@ Verificado de forma independiente (O+P): 70 de 279 = 25.1 %. Con test (O+P+T): 8
 15.10 N Smokescreen
 15.11 E Heroic Intervention
 15.12 N Counteroffensive
-16.01 E Performing Actions
+16.01 T Performing Actions
 17.01 T Moving Monsters And Vehicles
 17.02 N Frame
 17.03 E Shooting At Engaged Monsters And Vehicles
