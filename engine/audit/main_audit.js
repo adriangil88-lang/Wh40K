@@ -185,6 +185,19 @@ function missCheck(e, g, vps) {
   const n = f(), V = [...(vps.get(t) || [])];
   if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}`);
 }
+// ---- LOS (13.10 Obscuring): un impacto a distancia es ilegal si TODOS los rayos entre las peanas cruzan un área con terreno light/dense en la que no está ninguno de los dos ----
+const pipP = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+const segX = (p, q, a, b) => { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - p[1]) * (b[0] - a[0]); if (!d) return false; const t = ((a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0])) / d, u = ((a[0] - p[0]) * (q[1] - p[1]) - (a[1] - p[1]) * (q[0] - p[0])) / d; return t >= 0 && t <= 1 && u >= 0 && u <= 1; };
+const polyHit = (p, q, poly) => pipP(p, poly) || pipP(q, poly) || poly.some((v, i) => segX(p, q, v, poly[(i + 1) % poly.length]));
+function losCheck(e, g) {
+  const areas = ((g.scenario && g.scenario.areas) || []).filter(a => (a.features || []).some(f => f.category === 'light' || f.category === 'dense')); if (!areas.length) return;
+  const polysOf = a => a.polys || [a.poly], inA = (m, a) => polysOf(a).some(pl => pipP([m.x, m.y], pl));
+  const tms = e.tg.models.filter(m => Number.isFinite(m.x)); if (!tms.length || !circ(e.am) || tms.some(m => !circ(m))) return;
+  const ring = m => { const pts = [[m.x, m.y]]; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; pts.push([m.x + Math.cos(a) * (m.r || 0), m.y + Math.sin(a) * (m.r || 0)]); } return pts; };   // centro + 12 puntos del borde de la peana: cualquier línea de visión entre las peanas
+  const blocked = (A, B) => { const cr = areas.filter(ar => !inA(A, ar) && !inA(B, ar)); if (!cr.length) return false; const PA = ring(A), PB = ring(B);
+    for (const p of PA) for (const q of PB) if (!cr.some(ar => polysOf(ar).some(pl => polyHit(p, q, pl)))) return false; return true; };
+  bump('los:checked'); if (tms.every(m => blocked(e.am, m)) && (e.am.z || 0) < 0.05 && !tms.some(m => (m.z || 0) > 0.05)) viol('ATK-LOS', `${e.am.unit && e.am.unit.name} (${e.wn}) impactó a ${e.tg.name} con todos los rayos cruzando terreno Obscuring A=${e.am.x.toFixed(1)},${e.am.y.toFixed(1)},r${e.am.r},z${e.am.z || 0} B=${tms.map(m => m.x.toFixed(1) + ',' + m.y.toFixed(1) + ',r' + m.r).join(' ')} ph=${g.phase} areas=${areas.filter(a => tms.some(m => polysOf(a).some(pl => polyHit([e.am.x, e.am.y], [m.x, m.y], pl)))).map(a => a.id + ':' + (a.features || []).map(f => f.category).join('/')).join(',')} vis=${(() => { try { return require('../terrain').unitVisible(e.am, e.tg, g.env()); } catch (x) { return 'err'; } })()}`);
+}
 function atkCheck(e, g) {
   const cl = x => Math.max(-1, Math.min(1, x));
   if (e.t === 'hit') { bump('atk:hit');
@@ -193,6 +206,7 @@ function atkCheck(e, g) {
       bump('atk:hitMod'); if (!eff && !fl && !hasAb && !kws && !(au.models || []).some(m => m.mods && Object.keys(m.mods).length)) viol('ATK-HITMOD', `modificador ${e.mod} a impactar sin origen (${au && au.name} → ${e.tg.name}, ${e.wn})`); }
     if (!e.auto && !e.forced) { const exp = e.roll === 1 ? 'fail' : e.roll >= e.crit ? 'crit' : (e.roll + cl(e.mod) >= e.skill ? 'hit' : 'fail');
       if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-HIT', `tirada ${e.roll} skill ${e.skill}+ mod ${e.mod} crit ${e.crit}: esperado ${exp}, motor ${e.res}`); }
+    if (!e.melee && e.am && e.tg && !(e.am.unit && (U2kw(e.am.unit).has('AIRCRAFT') || (e.am.unit.flags && e.am.unit.flags.indirect))) && !U2kw(e.tg).has('AIRCRAFT') && !/INDIRECT/i.test(JSON.stringify(((e.am.weapons || []).find(w => w.name === e.wn) || {}).abilities || []))) losCheck(e, g);
     if (!e.melee && !e.auto && e.am && e.tg && typeof e.wr === 'number') { const tm = e.tg.models.filter(m => Number.isFinite(m.x)); if (tm.some(m => !circ(m))) return; if (circ(e.am) && tm.length) { const d = Math.min(...tm.map(m => hd(e.am, m))); bump('atk:range');
         const bonus = (g.activeEffects || []).filter(x => x.target === e.am.unit).reduce((t, x) => t + (x.ops || []).filter(o => o.k === 'wep.R' && typeof o.n === 'number').reduce((a, o) => a + o.n, 0), 0);   // efectos «+N" de alcance» activos sobre la unidad
         if (d > e.wr + bonus + 1e-6 && !(e.am.unit && e.am.unit.flags && (e.am.unit.flags.rangeBonus || e.am.unit.flags.indirect))) viol('ATK-RANGE', `${e.am.unit && e.am.unit.name} (${e.wn}) impactó a ${d.toFixed(1)}" con alcance ${e.wr}"+${bonus} ph=${g.phase}/t${g.turn} tgt=${e.tg.name} tm=${e.tg.location} am=${e.am.x.toFixed(1)},${e.am.y.toFixed(1)} ef:${(g.activeEffects||[]).filter(x=>x.target===e.am.unit).map(x=>x.stratagem+":"+jj(x.ops)).join("|")}`); } } }

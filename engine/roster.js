@@ -129,7 +129,9 @@ function applyCoreAbilities(unit, d) {
   const core = ((d.rules && d.rules.core) || []).map(c => String(c).trim().replace(/\.$/, '')); let m;
   const kwAll = k => unit.models.forEach(x => { if (!x.keywords.includes(k)) x.keywords.push(k); });
   for (const c of core) {
-    if ((m = /^deadly demise\s+(.+)$/i.exec(c))) { const v = /^\d+$/.test(m[1]) ? +m[1] : m[1].toUpperCase().replace(/\s+/g, ''); unit.models.forEach(x => { x.deadlyDemise = v; }); }
+    if ((m = /^deadly demise\s+(.+)$/i.exec(c))) {   // «Deadly Demise D6+3 (Szarekh model only)»: solo los modelos con ese perfil
+      const mo = /^(.+?)\s*\((.+?)\s+models?\s+only\)\s*$/i.exec(m[1]), raw = (mo ? mo[1] : m[1]).trim(), who = mo ? mo[2].trim().toUpperCase() : null;
+      const v = /^\d+$/.test(raw) ? +raw : raw.toUpperCase().replace(/\s+/g, ''); unit.models.forEach(x => { if (!who || String(x.label || '').toUpperCase() === who) x.deadlyDemise = v; }); }
     else if ((m = /^feel no pain\s+(\d)\+?/i.exec(c))) unit.models.forEach(x => { x.fnp = +m[1]; });
     else if ((m = /^scouts\s+(\d+)/i.exec(c))) unit.models.forEach(x => { x.scouts = +m[1]; });
     else if (/^stealth$/i.test(c)) kwAll('STEALTH');

@@ -62,3 +62,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote PJ (oráculo: Feel No Pain)
 - ATK-FNP: attack.js traza cada lote de FNP; el oráculo exige X+ entre 2 y 6, una tirada por herida y heridas perdidas = tiradas < X. 297 lotes, lote 181 partidas (semilla 11000): sin violaciones. Mutación (≤ en lugar de <) → 15 violaciones.
 - Pendiente: línea de visión/terreno (geometría propia), misiones por zonas/cuadrantes/acciones.
+
+## Lote PK (oráculo: línea de visión Obscuring; bug de Deadly Demise por modelo)
+- ATK-LOS (13.10): un impacto a distancia es ilegal si todas las líneas entre las peanas (centro + 12 puntos del borde de cada una, contra todos los modelos del objetivo, también destruidos durante la acción) cruzan un área con terreno light/dense que no contiene a ninguno de los dos. 6173 impactos evaluados, lote 179 partidas (semilla 12000): sin violaciones. Mutación (crossesObscuring siempre falso) → 86 violaciones. Se omiten AIRCRAFT, fuego indirecto y modelos elevados u ovalados.
+- **Bug real corregido** (roster.js): «Deadly Demise D6+3 (Szarekh model only)» se guardaba como expresión inválida y rompía la partida al destruirse The Silent King; ahora se aplica solo al modelo Szarekh. Test lote_dd_model.
+- Pendiente: Solid/altura de terreno (13.11) y fuego en picado, misiones por zonas/cuadrantes/acciones.
