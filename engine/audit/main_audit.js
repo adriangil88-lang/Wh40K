@@ -94,12 +94,17 @@ function instrument(g, ctx) {
   });
   g.on('missionEndOfTurn', async (gg, pl) => { if (!g.secondaries || !g.secondaries.setup) return; const st = g.secondaries.st[pl]; if (st.active.includes('BEHIND ENEMY LINES')) secZoneCheck({ card: 'BEHIND ENEMY LINES', raw: 0, round: gg.round, missed: true }, g, pl); const o2 = g.secondaries.st[1 - pl]; if (o2.active.includes('BEACON')) secZoneCheck({ card: 'BEACON', raw: 0, round: gg.round }, g, 1 - pl); });
   g.on('startOfBattle', async () => { if (!g.secondaries) return; g.secondaries.st.forEach((st, who) => { const L = st.log; L.push = function (e) { secZoneCheck(e, g, who); return Array.prototype.push.call(this, e); }; }); });
-  g.on('startOfBattle', async () => {   // bloque ENH: mejoras solo en CHARACTER (salvo «unit only»), nunca en EPIC HERO, y la restricción de palabras clave se cumple
+  let enhDone = false;
+  g.on('startOfRound', async () => { if (enhDone) return; enhDone = true;   // bloque ENH (tras assignEnhancements, que corre en startOfBattle): mejoras solo en CHARACTER (salvo «unit only»), nunca en EPIC HERO, y la restricción de palabras clave se cumple
     const raw = require('../detachments_raw.json'), up = a => [...a].map(x => String(x).toUpperCase());
-    for (const u of g.units) if (u.enhancement) { bump('enh:checked'); const kws = new Set([...(u.models || []).flatMap(m => m.keywords || []), ...(u.sheet && u.sheet.keywords || []), ...(u.components || []).flatMap(c => (c.unit && c.unit.models || []).flatMap(m => m.keywords || []))].map(x => String(x).toUpperCase()));
+    for (const u of g.units) if (u.enhancement) { bump('enh:checked'); const kws = new Set([...(u.keywords || []), ...(u.models || []).flatMap(m => m.keywords || []), ...(u.sheet && u.sheet.keywords || []), ...(u.components || []).flatMap(c => (c.unit && c.unit.models || []).flatMap(m => m.keywords || []))].map(x => String(x).toUpperCase()));
       const en = raw.flatMap(d => d.enhancements || []).find(e => String(e.name).toLowerCase() === String(u.enhancement.name).toLowerCase()), r = (en && en.restriction) || '';
       if (kws.has('EPIC HERO')) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} siendo EPIC HERO`);
       if (!/unit only/i.test(r) && !(g.units.some(x => x === u) && (kws.has('CHARACTER') || (u.components || []).some(c => c.unit && (c.unit.models || []).some(m => (m.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')))))) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} sin ser CHARACTER`);
+      { const sm = /^([A-Z0-9’' \-\/]+?) (model|unit) only\.?$/.exec(r.trim());   // restricción simple «KW[/KW] model|unit only»: el portador debe tener todas las palabras clave de alguna alternativa
+        if (sm) { const ks = [...kws].sort((x, y) => y.length - x.length), okAlt = alt => { let rest = alt.trim(); while (rest) { const k = ks.find(k => rest === k || rest.startsWith(k + ' ')); if (!k) return null; rest = rest.slice(k.length).trim(); } return true; };
+          const alts = sm[1].split('/'); const res = alts.map(okAlt); bump('enh:kwRestr'); if (!res.some(x => x)) { const unk = alts.every(al => { let rest = al.trim(), n = 0; while (rest && n++ < 8) { const k = ks.find(k => rest.startsWith(k + ' ') || rest === k); if (!k) { const w = rest.split(' ')[0]; rest = rest.slice(w.length).trim(); } else rest = rest.slice(k.length).trim(); } return true; });
+            viol('ENH-KW', `${u.name}: ${u.enhancement.name} exige «${sm[1]} ${sm[2]}»; palabras clave: ${[...kws].join(',').slice(0, 160)}`); } } }
       const mm = /^([A-Z0-9’' \-]+?) model only\.?$/.exec(r.trim()); if (mm && /^(INFANTRY WARBOSS|WARBOSS)$/.test(mm[1]) && !kws.has('WARBOSS')) viol('ENH', `${u.name}: ${u.enhancement.name} exige ${mm[1]}`); }
   });
   g.on('startOfBattle', async () => {

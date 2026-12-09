@@ -136,3 +136,8 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Test dirigido `lote_action16.test.js`: elegibilidad (campo, AIRCRAFT/FORTIFICATION, battle-shock, OC 0, enzarzada, avance, retirada, una acción por turno), efectos de iniciar (sin disparar ni cargar) y completar (mover lo impide, consolidar no, battle-shock posterior cancela por FAQ). 4 mutaciones del motor detectadas.
 - 08.03.01 vs ardides: el motor une los extras (`bsExtraFns`) a la lista base sin duplicar → una sola tirada por unidad; BS-UNA no ha saltado nunca. Duda cerrada.
 - «Cuadrantes»: ni el reglamento ni el motor tienen esa mecánica; las zonas del tablero ya están cubiertas por el oráculo de secundarias (Lote PM).
+
+## Lote PX — restricciones de mejoras (ENH / ENH-KW)
+- El bloque ENH se ejecutaba en `startOfBattle` antes de que `assignEnhancements` repartiera las mejoras (enh:checked = 0): nunca había comprobado nada. Ahora corre en el primer `startOfRound`.
+- Nuevo ENH-KW: la restricción simple «KW[/KW] model|unit only» exige que el portador tenga todas las palabras clave de alguna alternativa (se incluyen las palabras clave de unidad `u.keywords`; sin ellas había 40 falsos positivos). 51 mejoras comprobadas (44 con restricción de palabras clave) en 100 partidas, 0 violaciones; mutación `enhEligible → true` → 591 violaciones.
+- Sin cubrir: restricciones compuestas («[K] K model only», «K or K», con «:» o saltos de línea) ≈ 15 % de las 956.
