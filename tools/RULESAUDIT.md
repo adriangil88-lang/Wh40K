@@ -24,3 +24,10 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Mutación verificada: restar 1 a la salvación → 20 violaciones ATK-SAVE.
 - Lote 132 partidas (semilla 2000): sin violaciones. Falsos positivos resueltos: alcance medido al elegir objetivo (modelos destruidos antes en la misma acción), +6" de Imbued Manifestation.
 - Pendiente: línea de visión/terreno, distancias de carga, efectos individuales de estratagemas/mejoras, puntuación exacta de misiones.
+
+## Lote PD (oráculo: cargas y movimiento exacto)
+- CHARGE-DIST/CHARGE-END/CHARGE-RANGE (evento chargeMoveEnded): cada modelo mueve ≤12", la unidad acaba enzarzada y había un enemigo a ≤12" al inicio de la fase. Se omiten cargas con enemigos de peana ovalada cerca (no se mide).
+- MOVE-DIST ya no usa margen fijo de +8": suma las bonificaciones de Move de los efectos activos (unit.moveBonus, unit.stat M, M fijado, `move` con distancia, advBonus).
+- ATK-RANGE: no se mide contra objetivos con peanas ovaladas.
+- Mutación verificada: eliminar la comprobación de carga enganchada → 5 violaciones CHARGE-END. Lote 134 partidas (semilla 3000): sin violaciones.
+- Pendiente: línea de visión/terreno, efectos individuales de estratagemas/mejoras, puntuación exacta de misiones.
