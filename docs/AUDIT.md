@@ -2032,3 +2032,9 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Hive: centro del tablero 60x44 elegido sobre el patio amurallado (-29, 41 en coords TTS): ESTIMADO, sin dato del mod.
 - CORRECCIÓN Lote OR: three r18x ha eliminado PCFSoftShadowMap (cae a PCFShadowMap); las sombras suaves no estaban activas. Revertido a PCFShadowMap.
 - test/scenery_init.test.js.
+
+## Lote OU — LCT re-descargado del mod y verificado
+- Re-descargadas las 536 URL del guardado LCT (3710681747); las 42 mallas/texturas del T5S2: 38 byte a byte idénticas a las usadas, 4 OBJ con variantes.
+- HALLAZGO: varias piezas tienen mallas de geometría distinta bajo la misma etiqueta: 'Small L flip' (52 v y 24 v, 90 colocaciones con la segunda) y 'CO' (179 v y 188 v, 61 colocaciones con la segunda). La app dibujaba una sola malla por nombre => 151 colocaciones con geometría equivocada. Corregido: claves 'Small L flip~2' y 'CO~2' en terrain_pieces.json y terrain_fit.json (0 colocaciones sin casar).
+- El resto de geometría (EF, GH, AB…) es idéntica entre URLs (mismo hash de vértices).
+- Los otros 7 temas de LCT (BTTF, BTTF Ruins, Armageddon Ruins, Imperia (Fancy), GMS, Ice Colony, Mars Base) NO están en el guardado: son packs que el script del mod descarga al ejecutarse; sin sus datos locales no se pueden convertir.
