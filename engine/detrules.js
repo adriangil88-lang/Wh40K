@@ -2654,3 +2654,9 @@ module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sent
     await gg.notify(`Augury Servo-host: ${t.name} no puede tener el Benefit of Cover hasta el final de la fase.`, u.owner);
     let done = false; gg.on('endOfPhase', async () => { if (done) return; done = true; t.flags.noCover = had; }); }); return { ops: [] }; });
 })();
+// ── Mejoras 11e lote 6: cambiar tirada a 6 sin modificar (sixChangers) ──
+(function () {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+  add(/^gift of foresight$/i, 'LIBERATOR ASSAULT GROUP', (g, u, en, bm) => { g.on('startOfBattle', async gg => { (gg.sixChangers ||= []).push({ id: u.id + ':Gift of Foresight', name: 'Gift of Foresight', owner: u.owner, unit: u, per: 'round', kinds: ['hit', 'wound', 'save'], models: () => [bm] }); }); return { ops: [] }; });
+  add(/^forged in battle$/i, 'FIRESTORM ASSAULT FORCE', (g, u, en, bm) => { g.on('startOfBattle', async gg => { (gg.sixChangers ||= []).push({ id: u.id + ':Forged in Battle', name: 'Forged in Battle', owner: u.owner, unit: u, per: 'turn', kinds: ['hit', 'save'], models: () => U.alive(u).includes(bm) ? u.models : [] }); }); return { ops: [] }; });
+})();
