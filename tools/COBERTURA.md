@@ -145,7 +145,7 @@ Verificado de forma independiente (O+P): 58 de 279 = 20,8 %. Con test (O+P+T): 7
 09.05.01 N More Than One Normal Move in a Phase.
 09.06 O Advance Move
 09.07 P Fall-Back Move
-09.07.01 N Desperate Escape Test
+09.07.01 P Desperate Escape Test
 09.07.02 N Desperate Escape and Moving Through Models
 10.01 E Start Of Shooting Phase
 10.02 E Shoot Step

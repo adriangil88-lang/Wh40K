@@ -110,12 +110,16 @@ function instrument(g, ctx) {
   g.on('startOfPhase', async (gg, ph) => { const i = PH.indexOf(ph); if (i !== phIdx + 1) viol('PHASE', `fase ${ph} fuera de orden (esperada ${PH[phIdx + 1]})`); phIdx = i;
     for (const pl of [0, 1]) if (gg.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1}: ${gg.players[pl].cp}`);
     for (const u of gg.units) for (const m of u.models) if (!m.destroyed) { snap.set(m, { x: m.x, y: m.y }); } });
+  g.on('unitSelectedToMove', async (gg, u) => { g.__sel = { u, shocked: !!u.battleShocked, n: u.models.filter(m => !m.destroyed).length, hz: [] }; });
   g.on('unitSelectedToMove', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); u.__preLoc = u.location; });
   g.on('unitSetUp', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); });
   g.on('unitMoved', async (gg, u, type) => {
     bump('unitMoved:' + type);
     if (u.location !== 'battlefield') return; if (['pilein', 'consolidate', 'fight', 'charge', 'setup'].includes(type)) { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); return; }
     if (!['normal', 'advance', 'fallback', 'remain'].includes(type)) return;
+    if (type === 'fallback' && g.__sel && g.__sel.u === u) { const S = g.__sel; bump('fb:checked'); const fl = u.flags || {};
+      if (S.shocked && !fl.desperateAuto && !fl.mtm && !S.hz.length && !(g.fortEngaged && g.fortEngaged(u))) viol('FB-DESP', `${u.name} en battle-shock se retiró sin tiradas de peligro (09.07)`);
+      if (S.hz.length && S.hz[0] !== S.n && !(fl.extraHazard)) viol('FB-DESP-N', `${u.name}: ${S.hz[0]} tiradas de peligro en escape desesperado, debían ser ${S.n} (una por modelo)`); }
     // 03.01: el desplazamiento de cada modelo no supera la distancia máxima del movimiento (M, +D6 en Advance)
     for (const m of live(u)) { const s = snap.get(m); if (!s) continue; const d = Math.hypot(m.x - s.x, m.y - s.y); const base = (m.prof && +m.prof.M) || 0; const cap = base + (type === 'advance' ? 6 : 0) + mvBonus(u, g, base) + (u.flags && +u.flags.moveSet > base ? +u.flags.moveSet - base : 0) + (type === 'advance' ? ((u.flags && +u.flags.advRollBonus) || 0) : 0);
       if (d > cap + 1e-6 && (g.phase === 'movement' || bump('move:fueraDeMovimiento') === 0)) viol('MOVE-DIST', `ph=${g.phase}/t${g.turn}/a${g.active} own=${u.owner} ${u.name} (${type}) movió ${d.toFixed(1)}" con M ${base}" ef:${(g.activeEffects||[]).filter(x=>x.target===u).map(x=>x.stratagem+jj(x.ops)).join('|')} fl:${Object.keys(u.flags).filter(k=>u.flags[k]).join(',').slice(0,150)}`);
@@ -147,9 +151,10 @@ function instrument(g, ctx) {
   { const half = u => { const al = u.models.filter(m => !m.destroyed && m.wounds > 0), S = u.startingStrength || u.models.length;
       if (S === 1) { const m = u.models[0]; return !!m && !m.destroyed && m.wounds * 2 <= (m.prof ? m.prof.W : 1) ; } return al.length * 2 <= S; };
     g.on('startOfCommand', async () => { if (g.__bs) g.__bs.step = false; });
+    g.on('stratagemUsed', async () => { if (g.__bs && g.phase === 'command') g.__bs.strat = true; });
     g.on('gainCoreCP', async (gg, p) => { const req = new Map(); for (const u of g.units) if (u.owner === p && (u.location === 'battlefield' || u.location === 'embarked') && u.models.some(m => !m.destroyed)) { const sh = !!u.battleShocked, hf = half(u); if (sh || hf) req.set(u, { sh, hf }); } g.__bsDbg = new Map(g.units.filter(u => u.owner === p).map(u => [u, u.location + '/' + u.models.map(m => m.wounds + (m.destroyed ? 'd' : '')).join(',')])); g.__bs = { p, req, rolled: new Map(), round: gg.round, turn: gg.turn, step: true }; });
     const note = (kind) => async (gg, u) => { const B = g.__bs; if (!B || g.phase !== 'command' || !B.step) return; bump('bs:' + kind); const n = (B.rolled.get(u) || 0) + 1; B.rolled.set(u, n);
-      if (n > 1) viol('BS-UNA', `${u.name} hizo ${n} tiradas de battle-shock en la misma fase de Mando`);
+      if (n > 1 && !B.strat) viol('BS-UNA', `${u.name} hizo ${n} tiradas de battle-shock en la misma fase de Mando`);
       if (u.owner === B.p && !B.req.has(u) && !half(u) && !u.battleShocked && !(g.bsExtraFns || []).length) viol('BS-REQ', `${u.name} [ss=${u.startingStrength} n=${u.models.length} viv=${u.models.filter(m=>!m.destroyed).length} W=${u.models[0]&&u.models[0].prof.W} w=${u.models.map(m=>m.wounds+(m.destroyed?'d':'')).join(',')} atOrBelowHalf snap=${(g.__bsDbg||new Map()).get(u)} act=${B.p}/${u.owner}] tira battle-shock sin estar en battle-shock ni a/bajo media fuerza (R${B.round})`); };
     g.on('battleShockFailed', note('failed')); g.on('battleShockPassed', note('passed'));
     g.on('endOfPhase', async (gg) => { const B = g.__bs; if (!B || gg.phase !== 'command' || B.done === gg.turn + ':' + gg.round) return; B.done = gg.turn + ':' + gg.round;
@@ -161,16 +166,20 @@ function instrument(g, ctx) {
     if (srng() > 0.3) return; const c = g.units.filter(u => u.location === 'battlefield' && live(u).length >= 3 && live(u).every(circ)); if (!c.length) return;
     const u = c[Math.floor(srng() * c.length)], ms = live(u), m = ms[ms.length - 1]; m.x = Math.min(58, m.x + 14); m.y = Math.min(42, m.y + 9); bump('cohStimulus');
   });
+  // 14.02: control de objetivos recalculado tras cada actualización del motor (fin de fase/turno/ronda)
+  g.__objCheck = () => {
+    for (const o of (g.scenario.objectives || [])) { if (o.secured != null || o.corrupted != null || o.terrain || o.area) continue;
+      const lv = [0, 0], edge = [9e9, 9e9]; let near = false; o.__dbg = [];
+      for (const u of g.units) { if (u.location !== 'battlefield') continue; for (const m of live(u)) { const oc = m.prof && m.prof.OC; if (u.flags && (u.flags.ocFn || u.flags.bsOC != null || u.flags.bsOCHalf)) { near = true; continue; } if (typeof oc !== 'number' && !(oc >= 1)) continue; const d = Math.hypot(m.x - o.x, m.y - o.y) - (m.r || 0) - (o.r || 0.79); if ((!circ(m) || (m.z || 0) > 0.05) && Math.hypot(m.x - o.x, m.y - o.y) < 14) near = true; if (d <= 3 + 1e-6) { lv[u.owner] += +oc; (o.__dbg ||= []).push(u.owner + ':' + u.name + ':' + oc + ':' + Object.keys(u.flags || {}).filter(k => /oc|OC|bs|control|obj/i.test(k)).join('/')); } if (Math.abs(d - 3) < 0.2) near = true; } }
+      if (near || u0(g, o)) continue;   // distancias en el límite o efectos de OC no modelados: se omite
+      bump('objChecked'); const exp = lv[0] > lv[1] ? 0 : lv[1] > lv[0] ? 1 : null; const prev = o.controller;
+      if (exp !== null && prev !== exp && !g.units.some(u => u.battleShocked)) viol('OBJ', `eng=${(() => { try { return JSON.stringify(require('../terrain').controlLevels(o, g.units, g.scenario).lv) + ' sec=' + o.secured + ' cor=' + o.corrupted + ' st=' + o.securedTurn + ' lb=' + JSON.stringify(o.locBoost) + ' ph=' + g.phase; } catch (e) { return String(e); } })()} [${(o.__dbg || []).join(' ; ')}] ${JSON.stringify(Object.keys(o))} objetivo ${o.id}: niveles ${lv.join('-')} → controla J${exp + 1}, motor ${prev == null ? 'nadie' : 'J' + (prev + 1)}`);
+    }
+  };
+  { const ou = g.updateObjectives.bind(g); g.updateObjectives = function () { const r = ou(); try { g.__objCheck(); } catch (e) { viol('ORACLE-ERR', String(e)); } return r; }; }
   g.on('missionEndOfTurn', async () => {
     bump('endOfTurn');   // 03.03 tras "Fin de turno": todas las unidades en campo en coherencia; 14.02 control de objetivos
     for (const u of g.units) if (u.location === 'battlefield' && !coherent(u)) viol('COH-END', `${u.name} sigue fuera de coherencia al final del turno`);
-    for (const o of (g.scenario.objectives || [])) { if (o.secured != null || o.corrupted != null || o.terrain || o.area) continue;
-      const lv = [0, 0], edge = [9e9, 9e9]; let near = false;
-      for (const u of g.units) { if (u.location !== 'battlefield') continue; for (const m of live(u)) { const oc = m.prof && m.prof.OC; if (u.flags && (u.flags.ocFn || u.flags.bsOC != null || u.flags.bsOCHalf)) { near = true; continue; } if (typeof oc !== 'number' && !(oc >= 1)) continue; const d = Math.hypot(m.x - o.x, m.y - o.y) - (m.r || 0) - (o.r || 0.79); if ((!circ(m) || (m.z || 0) > 0.05) && Math.hypot(m.x - o.x, m.y - o.y) < 14) near = true; if (d <= 3 + 1e-6) lv[u.owner] += +oc; if (Math.abs(d - 3) < 0.2) near = true; } }
-      if (near || u0(g, o)) continue;   // distancias en el límite o efectos de OC no modelados: se omite
-      bump('objChecked'); const exp = lv[0] > lv[1] ? 0 : lv[1] > lv[0] ? 1 : null; const prev = o.controller;
-      if (exp !== null && prev !== exp && !g.units.some(u => u.battleShocked)) viol('OBJ', `objetivo ${o.id}: niveles ${lv.join('-')} → controla J${exp + 1}, motor ${prev == null ? 'nadie' : 'J' + (prev + 1)}`);
-    }
     if (g.mission) { const v = g.mission.vp; g.__vp = g.__vp || [0, 0]; for (const p of [0, 1]) { if (!Number.isFinite(v[p]) || v[p] < g.__vp[p]) viol('VP', `PV de J${p + 1} bajan o no son finitos: ${g.__vp[p]} → ${v[p]}`); g.__vp[p] = v[p]; } bump('vpChecked');
       for (const e of (g.mission.log || [])) if (!(e.vp >= 0) || !Number.isInteger(e.vp)) viol('VP', `entrada de PV inválida ${JSON.stringify(e).slice(0, 120)}`); }
     checkState('fin de turno');
@@ -179,7 +188,7 @@ function instrument(g, ctx) {
 const u0 = (g, o) => false;
 const jj = o => { try { return JSON.stringify(o, (k, v) => (k === 'models' || k === 'unit' || k === 'target' ? undefined : v)).slice(0, 80); } catch (e) { return '?'; } };
 // bonificaciones de Move activas sobre la unidad (efectos: +N" a M, M fijado, bono de Advance sin tirada); 03.01 + texto de cada efecto
-function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'sa.run') set = Math.max(set, 6 - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
+function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'sa.run') set = Math.max(set, 6 - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number' && o.n > 0) add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
   return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) ; }
 const U2kw = u => new Set((u.models || []).flatMap(m => m.keywords || []).map(k => String(k).toUpperCase()));
 const killsNow = (g, owner) => (g.__kills || []).filter(k => k.turn === g.turn && k.owner === owner).length;
@@ -255,7 +264,7 @@ function losCheck(e, g) {
 }
 function atkCheck(e, g) {
   const cl = x => Math.max(-1, Math.min(1, x));
-  if (e.t === 'hazard') { bump('atk:hazard'); const u = e.unit, mons = U2kw, liv = (u.models || []).filter(m => !m.destroyed || true);
+  if (e.t === 'hazard') { bump('atk:hazard'); if (g.__sel && g.__sel.u === e.unit) g.__sel.hz.push(e.rolls.length); const u = e.unit, mons = U2kw, liv = (u.models || []).filter(m => !m.destroyed || true);
     const allMV = liv.length && (u.models || []).filter(m => !m.destroyed).every(m => { const k = new Set((m.keywords || []).concat(u.keywords || []).map(x => String(x).toUpperCase())); return k.has('MONSTER') || k.has('VEHICLE'); });
     if (e.rolls.length !== e.n) viol('HAZ-N', `${u.name}: ${e.rolls.length} tiradas de peligro, debían ser ${e.n}`);
     const f = e.rolls.filter(r => r + e.mod <= 2).length; if (f !== e.fails) viol('HAZ-FAIL', `${u.name}: ${f} fallos esperados (1-2), motor ${e.fails} (rolls ${e.rolls}, mod ${e.mod})`);
