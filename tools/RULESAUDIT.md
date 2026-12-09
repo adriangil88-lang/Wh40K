@@ -17,3 +17,10 @@ Death Company Dreadnought (OC a 0 por Black Rage); peanas ovaladas en objetivos.
 tabla de herir (DICE-W 60), coherencia desactivada (COH-END 64), control de objetivos anulado (OBJ 123).
 ## Sin verificar aún (oráculo ciego)
 Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone), alcances de armas, línea de visión/terreno, cargas (distancia y objetivos), efectos de estratagemas/mejoras individuales, puntuación exacta de misiones primarias/secundarias, rendimiento (sin avisos SLOW).
+
+## Lote PC (oráculo ampliado: tiradas internas)
+- attack.js registra en `g.atkTrace` (solo si existe) cada tirada de impactar, herir, salvación y daño con sus parámetros.
+- Bloque ATK del oráculo (audit/main_audit.js): recalcula desde 05.01/05.02/06 el resultado de cada impacto (±1 máx., 1 falla, 6 crítico), herida (tabla F/R), salvación (AP modifica la tirada, 1 sin modificar siempre falla, invulnerable aparte) y comprueba daño entero ≥0 y alcance de armas a distancia (con bonos «+N" alcance» activos). Se omiten casos con efectos especiales (Flickering Reality, snap shooting, bonos de salvación por efecto).
+- Mutación verificada: restar 1 a la salvación → 20 violaciones ATK-SAVE.
+- Lote 132 partidas (semilla 2000): sin violaciones. Falsos positivos resueltos: alcance medido al elegir objetivo (modelos destruidos antes en la misma acción), +6" de Imbued Manifestation.
+- Pendiente: línea de visión/terreno, distancias de carga, efectos individuales de estratagemas/mejoras, puntuación exacta de misiones.

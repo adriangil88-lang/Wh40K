@@ -77,6 +77,8 @@ function instrument(g, ctx) {
   const unitsAll = () => g.units, seq = [], snap = new Map();
   const PH = ['command', 'movement', 'shooting', 'charge', 'fight'];
   let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
+  // ---- bloque ATK: recalcula desde el texto (05.01 impactar, 05.02 herir, 06 salvaciones) cada tirada que el motor registra ----
+  g.atkTrace = { push(e) { atkCheck(e, g); } };
   g.on('startOfBattle', async () => {
     // 20.01: antes de la batalla, puntos en reservas estratégicas <= 50 % del límite
     const lim = LIMIT * 0.5; for (const p of [0, 1]) { const s = g.units.filter(u => u.owner === p && u.location === 'reserves' && !u.flags.reserveExempt).reduce((t, u) => t + (u.points || 0), 0); if (s > lim) viol('RES-50', `J${p + 1}: ${s} pts en reservas > ${lim}`); }
@@ -129,6 +131,24 @@ function instrument(g, ctx) {
   });
 }
 const u0 = (g, o) => false;
+function atkCheck(e, g) {
+  const cl = x => Math.max(-1, Math.min(1, x));
+  if (e.t === 'hit') { bump('atk:hit');
+    if (!e.auto && !e.forced) { const exp = e.roll === 1 ? 'fail' : e.roll >= e.crit ? 'crit' : (e.roll + cl(e.mod) >= e.skill ? 'hit' : 'fail');
+      if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-HIT', `tirada ${e.roll} skill ${e.skill}+ mod ${e.mod} crit ${e.crit}: esperado ${exp}, motor ${e.res}`); }
+    if (!e.melee && !e.auto && e.am && e.tg && typeof e.wr === 'number') { const tm = e.tg.models.filter(m => Number.isFinite(m.x) && circ(m)); if (circ(e.am) && tm.length) { const d = Math.min(...tm.map(m => hd(e.am, m))); bump('atk:range');
+        const bonus = (g.activeEffects || []).filter(x => x.target === e.am.unit).reduce((t, x) => t + (x.ops || []).filter(o => o.k === 'wep.R' && typeof o.n === 'number').reduce((a, o) => a + o.n, 0), 0);   // efectos «+N" de alcance» activos sobre la unidad
+        if (d > e.wr + bonus + 1e-6 && !(e.am.unit && e.am.unit.flags && (e.am.unit.flags.rangeBonus || e.am.unit.flags.indirect))) viol('ATK-RANGE', `${e.am.unit && e.am.unit.name} (${e.wn}) impactó a ${d.toFixed(1)}" con alcance ${e.wr}"+${bonus} ef:${(g.activeEffects||[]).filter(x=>x.target===e.am.unit).map(x=>x.stratagem+":"+JSON.stringify(x.ops).slice(0,90)).join("|")}`); } } }
+  else if (e.t === 'wound') { bump('atk:wound'); const need = (S, T) => (S >= 2 * T ? 2 : S > T ? 3 : S === T ? 4 : 2 * S <= T ? 6 : 5);
+    const exp = e.roll === 1 ? 'fail' : e.roll >= e.crit ? 'crit' : (e.roll + cl(e.mod) >= need(e.S, e.T) ? 'wound' : 'fail');
+    if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-WOUND', `tirada ${e.roll} S${e.S} T${e.T} mod ${e.mod}: esperado ${exp}, motor ${e.res}`); }
+  else if (e.t === 'save') { bump('atk:save'); if (e.special) return;
+    const exp = e.roll !== 1 && ((e.inv != null && e.roll >= e.inv) || e.roll + e.AP >= e.Sv);
+    if (exp !== e.saved) viol('ATK-SAVE', `salvación ${e.roll} Sv ${e.Sv}+ AP ${e.AP} inv ${e.inv}: esperado ${exp ? 'salvada' : 'fallida'}, motor ${e.saved ? 'salvada' : 'fallida'}`); }
+  else if (e.t === 'dmg') { bump('atk:dmg'); if (!Number.isInteger(e.D) || e.D < 0) viol('ATK-DMG', `daño inválido ${e.D} (${e.formula})`);
+    const f = /^(\d+)$/.exec(e.formula); if (f && e.D > +f[1] + 3) viol('ATK-DMG', `daño ${e.D} con característica ${e.formula}`);
+    const d = /^D(3|6)([+-]\d+)?$/i.exec(e.formula); if (d && e.D > +d[1] + (d[2] ? +d[2] : 0) + 3) viol('ATK-DMG', `daño ${e.D} con característica ${e.formula}`); }
+}
 
 (async () => {
   const t0 = Date.now(); let played = 0;

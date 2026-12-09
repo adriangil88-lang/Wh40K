@@ -161,6 +161,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     else if (a.minHit && roll < a.minHit) res = { result: 'fail' }; // p.ej. fuego indirecto / snap shooting: solo 6 impacta
     else res = hitRoll(roll, a.skill, a.hitMod || 0, a.critHit || 6, false);
     if (a.snapNoCrit && res.result === 'crit') res = { result: 'hit' };                 // 15.09 snap shooting: los impactos no son críticos
+    { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'hit', roll, skill: a.skill, mod: a.hitMod || 0, crit: a.critHit || 6, auto: !!a.autoHit, res: res.result, forced: !!(a.failHitMax || a.minHit || a.snapNoCrit || (target.flags && target.flags.hitStop)), melee: !!a.melee, am: a.attModel, tg: target, wr: a.weapon && a.weapon.range, wn: a.wName }); }
     if (res.result === 'fail') continue;
     out.hits++;
     { const gs = ctx.game && (ctx.game.hitShields || []).find(s => !s.ended && !a.melee && s.targets.includes(target) && s.attacker === (a.attackerUnit || (a.attModel && a.attModel.unit)) && U.alive(s.shield).length);   // Grot Shields: «end the attack sequence for that attack and your GRETCHIN unit suffers 1 mortal wound»
@@ -206,6 +207,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     if (p.auto) { out.wounds++; toSave.push({ a, crit: false }); continue; }
     const Tm = a.targetT ?? Tdef; let roll = wr[wi++]; let r = woundRoll(roll, a.S, Tm, a.woundMod || 0, a.critWound || 6);
     if (r.result === 'fail' && a.twinLinked) { roll = dice.d6(); r = woundRoll(roll, a.S, Tm, a.woundMod || 0, a.critWound || 6); } // 24.38
+    { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'wound', roll, S: a.S, T: Tm, mod: a.woundMod || 0, crit: a.critWound || 6, res: r.result }); }
     if (r.result === 'fail') continue;
     out.wounds++; toSave.push({ a, crit: r.result === 'crit' });
   }
@@ -270,6 +272,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
       else if (s.roll + (a.AP || 0) + ((!a.melee && m.unit.flags && m.unit.flags.svRangedBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonusFn) ? m.unit.flags.svBonusFn(a, m) : 0) >= m.prof.Sv) fails = true;
       else fails = false;
       if (!fails && s.roll !== 6 && !swPox) { const ci = await sixChanger(ctx, 'save', target.owner, [{ i: 0, roll: s.roll, model: m }]); if (ci != null) { s.roll = 6; fails = (invS != null && 6 >= invS) || 6 + (a.AP || 0) + ((!a.melee && m.unit.flags && m.unit.flags.svRangedBonus) || 0) + ((m.unit.flags && m.unit.flags.svBonus) || 0) >= m.prof.Sv; } }
+      { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'save', roll: s.roll, AP: a.AP || 0, Sv: m.prof.Sv, inv: invS == null ? null : invS, saved: !!fails, special: !!(swPox || (m.unit.flags && (m.unit.flags.svBonus || m.unit.flags.svBonusFn || m.unit.flags.svRangedBonus)) || (m.mods && m.mods.invCond)) }); }
       if (fails) { out.saved++; continue; }
       let dzNow = false; if (ctx.game && ctx.game.offerStratagemWindow && ctx.game.stratagems && U.unitKeywords(target).has('THOUSAND SONS')) { ctx.game._dzNext = null; await ctx.game.offerStratagemWindow('save.failed', target.owner, { unit: target, model: m, attack: a, active: ctx.game.active }); dzNow = !!(ctx.game._dzNext && ctx.game._dzNext.model === m); ctx.game._dzNext = null; }   // Destined By Fate
       let D;
@@ -290,6 +293,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
       if (dzNow) { D = 0; if (ctx.game && ctx.game.notify) await ctx.game.notify(`Destined By Fate: la característica de Daño de ese ataque pasa a 0.`, target.owner); }
       if (D > 0 && m.mods && dzOk(m.mods.dmgZeroOnce, ctx) && ctx.game && await ctx.game.ask('useUnitAbility', m.unit.owner, { unit: m.unit, ability: m.mods.dmgZeroOnce.name || 'Resilient Organism', text: `Ataque con Daño ${D} asignado a ${m.label || 'este modelo'}: ¿cambiar su Daño a 0 (${m.mods.dmgZeroOnce.label || 'una vez por batalla'})?` }, () => D >= 3)) { dzUse(m.mods.dmgZeroOnce, ctx); D = 0; await ctx.game.notify(`${m.mods.dmgZeroOnce.name || 'Resilient Organism'}: el Daño del ataque pasa a 0.`, m.unit.owner); }
       if (swPox) { const pk = U.alive(swPox).slice(0, D); pk.forEach(x => { x.wounds = 0; destroyModel(ctx, x, true); }); out.damaged++; if (ctx.game && ctx.game.notify) await ctx.game.notify(`Shambling Wall: no hay tirada de salvación; ${pk.length} Poxwalkers son destruidos.`, target.owner); continue; }
+      { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'dmg', D, wBefore: m.wounds, formula: String(a.D) }); }
       out.damaged++; ctx.lastAtk = a; if (a.attackerUnit) m.unit.lastAttackerUnit = a.attackerUnit; loseWounds(ctx, m, Math.min(D, m.wounds), true, false, (a.baseD !== undefined ? a.baseD : a.D) === 1, !!a.psychic);
     }
   }
