@@ -196,6 +196,8 @@ function atkCheck(e, g) {
     const exp = e.roll === 1 ? 'fail' : e.roll >= e.crit ? 'crit' : (e.roll + cl(e.mod) >= need(e.S, e.T) ? 'wound' : 'fail');
     if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-WOUND', `tirada ${e.roll} S${e.S} T${e.T} mod ${e.mod}: esperado ${exp}, motor ${e.res}`); }
   else if (e.t === 'save') { bump('atk:save'); if (e.special) return;
+    if (e.inv != null) { const own = Math.min(e.profInv == null ? 9 : e.profInv, e.profInvR != null && !e.melee ? e.profInvR : 9);   // una invulnerable mejor que la de la hoja debe venir de un efecto activo (unit.inv) o de una regla de la propia unidad
+      if (e.inv < own) { const eff = (g.activeEffects || []).some(x => x.target === e.tu && (x.ops || []).some(o => /inv/i.test(o.k) || /inv/i.test(String(o.stat || '')))); bump('atk:invSrc'); if (!eff && !(e.tu.flags && Object.keys(e.tu.flags).some(k => /inv|shield|ward|aegis/i.test(k)))) viol('ATK-INV', `invulnerable ${e.inv}+ mayor que la de la hoja (${own === 9 ? 'ninguna' : own + '+'}) sin efecto activo`); } }
     const exp = e.roll !== 1 && ((e.inv != null && e.roll >= e.inv) || e.roll + e.AP >= e.Sv);
     if (exp !== e.saved) viol('ATK-SAVE', `salvación ${e.roll} Sv ${e.Sv}+ AP ${e.AP} inv ${e.inv}: esperado ${exp ? 'salvada' : 'fallida'}, motor ${e.saved ? 'salvada' : 'fallida'}`); }
   else if (e.t === 'dmg') { bump('atk:dmg'); if (!Number.isInteger(e.D) || e.D < 0) viol('ATK-DMG', `daño inválido ${e.D} (${e.formula})`);
