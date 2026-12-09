@@ -111,9 +111,10 @@ function instrument(g, ctx) {
     for (const pl of [0, 1]) if (gg.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1}: ${gg.players[pl].cp}`);
     for (const u of gg.units) for (const m of u.models) if (!m.destroyed) { snap.set(m, { x: m.x, y: m.y }); } });
   g.on('unitSelectedToMove', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); u.__preLoc = u.location; });
+  g.on('unitSetUp', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); });
   g.on('unitMoved', async (gg, u, type) => {
     bump('unitMoved:' + type);
-    if (u.location !== 'battlefield') return; if (['pilein', 'consolidate', 'fight', 'charge', 'setup'].includes(type)) return;
+    if (u.location !== 'battlefield') return; if (['pilein', 'consolidate', 'fight', 'charge', 'setup'].includes(type)) { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); return; }
     if (!['normal', 'advance', 'fallback', 'remain'].includes(type)) return;
     // 03.01: el desplazamiento de cada modelo no supera la distancia máxima del movimiento (M, +D6 en Advance)
     for (const m of live(u)) { const s = snap.get(m); if (!s) continue; const d = Math.hypot(m.x - s.x, m.y - s.y); const base = (m.prof && +m.prof.M) || 0; const cap = base + (type === 'advance' ? 6 : 0) + mvBonus(u, g, base) + (u.flags && +u.flags.moveSet > base ? +u.flags.moveSet - base : 0) + (type === 'advance' ? ((u.flags && +u.flags.advRollBonus) || 0) : 0);
