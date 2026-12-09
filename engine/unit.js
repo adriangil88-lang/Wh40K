@@ -16,8 +16,10 @@ const alive = u => u.models.filter(m => !m.destroyed);
 // Apéndice "Mixed keywords": la unidad tiene todas las palabras clave de todos sus modelos; los modelos no ganan las de los demás.
 const unitKeywords = u => new Set([...u.keywords, ...alive(u).flatMap(m => m.keywords)]);
 const unitHas = (u, k) => unitKeywords(u).has(k);
-const isChar = m => m.keywords.includes('CHARACTER');
-const isMV = m => m.keywords.includes('MONSTER') || m.keywords.includes('VEHICLE');
+// Palabras clave del modelo: las propias; si la hoja de datos no las reparte por modelo, las de la unidad de origen (un líder adjuntado conserva las suyas, no las del cuerpo de guardia)
+const modelKw = m => { const own = m.keywords || [], u = m.unit; if (!u) return own; const c = (u.components || []).find(x => x && x.models && x.models.includes(m)); const src = (c && c.keywords) || u.keywords || []; return own.length ? [...new Set([...own, ...src])] : src; };
+const isChar = m => modelKw(m).includes('CHARACTER');
+const isMV = m => { const k = modelKw(m); return k.includes('MONSTER') || k.includes('VEHICLE'); };
 // Apéndice: fuerza inicial y media fuerza
 function strengthState(u) {
   const S = u.startingStrength, a = alive(u);

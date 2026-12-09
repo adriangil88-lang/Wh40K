@@ -49,7 +49,7 @@ Verificado de forma independiente (O+P): 58 de 279 = 20,8 %. Con test (O+P+T): 7
 01.05.08 N Treated As, Set To (Dice Roll)
 01.06 E Leadership Rolls
 01.06.01 N Leadership Test
-01.07 E Battle-shock Rolls
+01.07 O Battle-shock Rolls
 01.07.01 N Battlefield Morale
 01.07.02 N Battle-shock Test
 02.01 E Datasheet Name
@@ -131,7 +131,7 @@ Verificado de forma independiente (O+P): 58 de 279 = 20,8 %. Con test (O+P+T): 7
 08.02 O Gain Core CP
 08.02.01 O Command Points
 08.03 T Battle-Shock Step
-08.03.01 N Multiple Battle-shock Rolls
+08.03.01 O Multiple Battle-shock Rolls
 08.04 E Command Abilities
 08.05 E End of Command Phase
 09.01 E Start Of Movement Phase
@@ -260,7 +260,7 @@ Verificado de forma independiente (O+P): 58 de 279 = 20,8 %. Con test (O+P+T): 7
 24.12 O Feel No Pain
 24.13 N Fights First
 24.14 E Firing Deck
-24.15 N [HAZARDOUS]
+24.15 P [HAZARDOUS]
 24.16 E [HEAVY]
 24.17 N Hover
 24.18 P [IGNORES COVER]

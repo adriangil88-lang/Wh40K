@@ -178,7 +178,7 @@ function instrument(g, ctx) {
 const u0 = (g, o) => false;
 const jj = o => { try { return JSON.stringify(o, (k, v) => (k === 'models' || k === 'unit' || k === 'target' ? undefined : v)).slice(0, 80); } catch (e) { return '?'; } };
 // bonificaciones de Move activas sobre la unidad (efectos: +N" a M, M fijado, bono de Advance sin tirada); 03.01 + texto de cada efecto
-function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
+function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'sa.run') set = Math.max(set, 6 - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
   return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) ; }
 const U2kw = u => new Set((u.models || []).flatMap(m => m.keywords || []).map(k => String(k).toUpperCase()));
 const killsNow = (g, owner) => (g.__kills || []).filter(k => k.turn === g.turn && k.owner === owner).length;
@@ -254,6 +254,12 @@ function losCheck(e, g) {
 }
 function atkCheck(e, g) {
   const cl = x => Math.max(-1, Math.min(1, x));
+  if (e.t === 'hazard') { bump('atk:hazard'); const u = e.unit, mons = U2kw, liv = (u.models || []).filter(m => !m.destroyed || true);
+    const allMV = liv.length && (u.models || []).filter(m => !m.destroyed).every(m => { const k = new Set((m.keywords || []).concat(u.keywords || []).map(x => String(x).toUpperCase())); return k.has('MONSTER') || k.has('VEHICLE'); });
+    if (e.rolls.length !== e.n) viol('HAZ-N', `${u.name}: ${e.rolls.length} tiradas de peligro, debían ser ${e.n}`);
+    const f = e.rolls.filter(r => r + e.mod <= 2).length; if (f !== e.fails) viol('HAZ-FAIL', `${u.name}: ${f} fallos esperados (1-2), motor ${e.fails} (rolls ${e.rolls}, mod ${e.mod})`);
+    if (e.mortal !== f * (allMV ? 3 : 1) && !(u.flags && u.flags.ignoreHazard)) viol('HAZ-MW', `${u.name}: ${f} fallos → ${f * (allMV ? 3 : 1)} heridas mortales esperadas, motor ${e.mortal}`);
+    return; }
   if (e.t === 'hit') { bump('atk:hit');
     if (e.mod && !e.auto && e.am && e.tg) { const au = e.am.unit, ab = (e.am.weapons || []).find(w => w.name === e.wn), hasAb = /HEAVY|INDIRECT|STEALTH|BLAST|TORRENT/i.test(JSON.stringify((ab && ab.abilities) || []));   // un modificador a impactar necesita origen: efecto activo, regla de unidad, habilidad del arma o Stealth/cobertura
       const eff = (g.activeEffects || []).some(x => x.target === au || x.target === e.tg), fl = [au, e.tg].some(x => x && x.flags && Object.keys(x.flags).some(k => /hit|bs|ws|mod|cover|stealth|stationary|heavy|moved|adv|smoke|marked|target|oath|doctr|state/i.test(k) && x.flags[k])), kws = U2kw(e.tg).has('STEALTH') || U2kw(au).has('STEALTH');

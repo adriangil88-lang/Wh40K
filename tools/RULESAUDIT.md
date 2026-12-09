@@ -86,3 +86,9 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Oráculo BS-REQ / BS-UNA: quién debe tirar en el paso (en battle-shock o a/bajo media fuerza; unidad de 1 modelo: heridas×2 ≤ W), una sola tirada por unidad en el paso, y que no tire quien no debe (salvo efectos de reglas con `bsExtraFns`). Las tiradas de efectos al inicio de la fase (p. ej. Shadow in the Warp) no cuentan como tiradas del paso.
 - Mutación (quitar «a/bajo media fuerza» del motor): 87 violaciones. Lotes limpios seeds 19000/20000/21000.
 - Nota: el motor solo exige la tirada a unidades en el campo; el texto dice «en su ejército». Caso embarcado/reserva no observado en partidas.
+
+## Lote PP — peligro (06.03) y palabras clave por modelo
+- Oráculo HAZ-N/FAIL/MW: nº de tiradas, fallo con 1-2 (tras modificador) y heridas mortales (1, o 3 si todos los modelos son MONSTER/VEHICLE). Requirió trazar `hazardRolls` en attack.js.
+- BUG REAL (motor): los modelos no llevaban palabras clave de la hoja de datos, así que `isMV` e `isChar` eran siempre falsos (667 unidades VEHICLE/MONSTER y 515 CHARACTER). Efectos: peligro de vehículos/monstruos hacía 1 herida mortal en vez de 3, y los personajes no formaban grupo de asignación propio. Corregido con `modelKw` (propias ∪ las de la hoja/componente; el líder adjuntado conserva las suyas). Test: lote_model_kw.
+- Falso positivo del oráculo: efecto `sa.run` (Shadow of the Anarch, movimiento normal de hasta 6").
+- Lotes limpios seeds 22000–25000. Cobertura cuenta de tools/COBERTURA.md actualizada a mano para 06.03, 08.03, 01.07.

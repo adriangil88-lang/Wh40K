@@ -101,6 +101,7 @@ function hazardRolls(ctx, unit, n, mod = 0, rr = false, pre = null) {
   let fails = rolls.filter(r => r + mod <= 2).length;
   const allMV = U.alive(unit).every(U.isMV);
   const mw = fails * (allMV ? 3 : 1); if (mw) { unit.flags = unit.flags || {}; unit.flags._hazardNow = true; try { mortalWounds(ctx, unit, mw); } finally { unit.flags._hazardNow = false; } }
+  { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'hazard', rolls: rolls.slice(), mod, fails, mortal: mw, unit, n }); }
   return { rolls, fails, mortal: mw };
 }
 // 15.02 Command Re-roll sobre tiradas de peligro: se tiran, se ofrece repetir una y se aplican las heridas mortales
