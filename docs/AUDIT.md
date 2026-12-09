@@ -2044,3 +2044,15 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 
 ## Lote OW — Temporal Corridor (Librarius Conclave)
 - Añadida la mejora Temporal Corridor (25 pts): fin de la fase de combate rival, unidad sin enganchar → Strategic Reserves, ingress move en tu próxima fase de movimiento (incl. primer turno); Deep Strike si Telekinesis está activa. Texto contrastado con New Recruit 11e, Wahapedia 11e y 40k.app (los tres coinciden); NO contrastado con el PDF del Faction Pack (no localizado). Contraste de textos 10e/11e y destacamentos solo-Codex siguen pendientes.
+
+## Lote OX — Ejércitos sin destacamentos (auditoría)
+Causa: en la pantalla de preparación, 14 «facciones» salían con 0 destacamentos. Arreglos:
+- Aeldari (solo la ficha Firestorm, palabra clave «Aeldari») → se trata como Asuryani.
+- Emperor’s Children: el apóstrofo ’ no coincidía con ' → 0 destacamentos; ahora 11.
+- Imperial Fists, Iron Hands, Raven Guard, Salamanders, White Scars (capítulos sin suplemento): usan los 43 destacamentos del Codex Space Marines (y las unidades genéricas SM).
+- Blood Legions, Plague Legions, Scintillating Legions, Legions of Excess → Legiones Daemonica (9 destacamentos).
+- Anathema Psykana → Adeptus Custodes (sus destacamentos la citan).
+- Adeptus Titanicus / Titanicus Traitoris: no existen destacamentos 11e → ya no salen como ejército.
+- detachment_meta.json regenerado: estaba desfasado (faltaban Librarius Conclave, Emperor's Shield, Vow-sworn Crusaders, Lion’s Blade TF, Hallowed Martyrs, Penitent Host, Deceptors, Huron’s Marauders, Rubricae Phalanx, Khorne Daemonkin, Slaanesh’s Chosen) y tenía 2 filas basura.
+- DP: las claves sin apóstrofo («Emperors Shield», «Lions Blade Task Force») no casaban con «Emperor's Shield» → comparación normalizada; añadido Librarius Conclave = 1 DP (Wahapedia 11e; Wargamer: los nuevos de 1 DP).
+- Siguen sin DP (excluidos): Kroot Raiding Party, Starfire Cadre (T’au; no figuran en la lista 11e).

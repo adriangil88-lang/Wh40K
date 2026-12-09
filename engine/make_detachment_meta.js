@@ -4,13 +4,15 @@ const fs = require('fs'), W = require('./index'), R = require('./roster'), db = 
 const raw = require('./detachments_raw.json'), cat = require('./stratagems_11e.json'), DL = W.net.detachmentList();
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‘’`´']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const SM_CH = ['Space Wolves', 'Black Templars', 'Blood Angels', 'Dark Angels', 'Deathwatch'];
+const SM_GEN = ['Ultramarines', 'Imperial Fists', 'Iron Hands', 'Raven Guard', 'Salamanders', 'White Scars'];   // capítulos sin suplemento: usan los destacamentos del Codex Space Marines
+const DAEMON_GODS = ['Legiones Daemonica', 'Blood Legions', 'Plague Legions', 'Scintillating Legions', 'Legions Of Excess'];
 // chips = facciones de ejército seleccionables
 const chips = new Set(); db.forEach(d => { const fk = d.faction_keywords || []; if (!fk.length) return; if (fk[0] === 'Adeptus Astartes' && fk[1]) chips.add(fk[1]); else chips.add(fk[0]); });
 ['YNNARI', 'HARLEQUINS', 'Unaligned Forces'].forEach(c => chips.delete(c));
 const chipList = [...chips];
 const LABEL = {   // etiqueta de facción del destacamento -> chips que pueden usarlo
-  'space marines': ['Adeptus Astartes', ...SM_CH, 'Ultramarines'], 'chaos space marines': ['Heretic Astartes'], 'chaos daemons': ['Legiones Daemonica'], 'aeldari': ['Asuryani'],
-  'imperial agents': ['Agents Of The Imperium', 'Deathwatch'], 'tau empire': ['T’au Empire'], 'tau': ['T’au Empire'], 'emperors children': ["Emperor's Children"], 'harlequins': ['Asuryani'], 'ynnari': ['Asuryani'] };
+  'space marines': ['Adeptus Astartes', ...SM_CH, ...SM_GEN], 'chaos space marines': ['Heretic Astartes'], 'chaos daemons': DAEMON_GODS, 'aeldari': ['Asuryani'],
+  'imperial agents': ['Agents Of The Imperium', 'Deathwatch'], 'tau empire': ['T’au Empire'], 'tau': ['T’au Empire'], 'emperors children': ['Emperor’s Children'], 'harlequins': ['Asuryani'], 'ynnari': ['Asuryani'] };
 const chipsOfLabel = L => { const n = norm(L); if (LABEL[n]) return LABEL[n].filter(c => chipList.includes(c) || c === 'Adeptus Astartes'); return chipList.filter(c => norm(c) === n); };
 const labels = ['SPACE MARINES', 'CHAOS SPACE MARINES', 'CHAOS DAEMONS', 'CHAOS KNIGHTS', 'IMPERIAL KNIGHTS', 'IMPERIAL AGENTS', 'ADEPTA SORORITAS', 'ADEPTUS CUSTODES', 'ADEPTUS MECHANICUS', 'ASTRA MILITARUM', 'DEATH GUARD', 'DRUKHARI', 'EMPEROR’S CHILDREN', 'GENESTEALER CULTS', 'GREY KNIGHTS', 'LEAGUES OF VOTANN', 'NECRONS', 'ORKS', 'THOUSAND SONS', 'TYRANIDS', 'WORLD EATERS', 'AELDARI', 'TAU EMPIRE', 'T’AU EMPIRE'];
 const rawBy = new Map(raw.map(r => [norm(r.name), r]));

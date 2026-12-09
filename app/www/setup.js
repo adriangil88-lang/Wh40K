@@ -31,10 +31,11 @@
     opts = opts || {}; const mode = opts.mode || 'ai', ai = mode === 'ai', joiner = mode === 'join', me = joiner ? 1 : 0;
     return new Promise(async res => {
       const W = root.WH40K || {}, M = W.muster, D = Array.isArray(db) ? db : Object.values(db);
-      const SMCH = ['Space Wolves', 'Black Templars', 'Blood Angels', 'Dark Angels', 'Deathwatch', 'Ultramarines'], IMPERIUM = new Set(['Adeptus Astartes', ...SMCH, 'Astra Militarum', 'Adepta Sororitas', 'Adeptus Custodes', 'Adeptus Mechanicus', 'Grey Knights', 'Agents Of The Imperium', 'Imperial Knights']), CHAOS = new Set(['Heretic Astartes', 'Death Guard', 'Thousand Sons', 'World Eaters', "Emperor's Children", 'Chaos Knights', 'Legiones Daemonica']);
+      const SMCH = ['Space Wolves', 'Black Templars', 'Blood Angels', 'Dark Angels', 'Deathwatch', 'Ultramarines', 'Imperial Fists', 'Iron Hands', 'Raven Guard', 'Salamanders', 'White Scars'], IMPERIUM = new Set(['Adeptus Astartes', ...SMCH, 'Astra Militarum', 'Adepta Sororitas', 'Adeptus Custodes', 'Adeptus Mechanicus', 'Grey Knights', 'Agents Of The Imperium', 'Imperial Knights']), CHAOS = new Set(['Heretic Astartes', 'Death Guard', 'Thousand Sons', 'World Eaters', "Emperor's Children", 'Chaos Knights', 'Legiones Daemonica']);
       // Facción de ejército de una ficha: los modelos de capítulo (['Adeptus Astartes','Space Wolves']) pertenecen al capítulo; el resto, a su primera palabra clave de facción
-      const armyOf = u => { const fk = u.faction_keywords || []; return fk[0] === 'Adeptus Astartes' && fk[1] ? fk[1] : fk[0]; };
-      const NOARMY = new Set(['YNNARI', 'HARLEQUINS', 'Unaligned Forces', undefined]);   // Muster Armies: no pueden ser la Facción del Ejército
+      const ARMY_ALIAS = { 'Aeldari': 'Asuryani', 'Anathema Psykana': 'Adeptus Custodes', 'Blood Legions': 'Legiones Daemonica', 'Plague Legions': 'Legiones Daemonica', 'Scintillating Legions': 'Legiones Daemonica', 'Legions Of Excess': 'Legiones Daemonica' };   // Firestorm (solo «Aeldari») es Asuryani; las Hermanas del Silencio forman parte de Adeptus Custodes (sus destacamentos las citan); las huestes de los dioses son Legiones Daemonica
+      const armyOf = u => { const fk = u.faction_keywords || []; const a = fk[0] === 'Adeptus Astartes' && fk[1] ? fk[1] : fk[0]; return ARMY_ALIAS[a] || a; };
+      const NOARMY = new Set(['YNNARI', 'HARLEQUINS', 'Unaligned Forces', 'Adeptus Titanicus', 'Titanicus Traitoris', undefined]);   // Titanicus: sin destacamentos 11e   // Muster Armies: no pueden ser la Facción del Ejército
       const facs = [...new Set(D.map(armyOf).filter(f => !NOARMY.has(f)))].sort((a, b) => a.localeCompare(b));
       // Unidades que puede llevar un ejército de la facción F: las suyas + (capítulo) los SM genéricos + (Asuryani) Harlequins; con aliados: Agents/Imperial Knights (Imperium) o Daemons/Chaos Knights (Caos)
       const poolOf = (F, allies) => D.filter(u => { if (u.legends) return false; const fk = u.faction_keywords || [], a = armyOf(u); if (a === F) return true;
@@ -52,9 +53,10 @@
       const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList() : [];
       let META = []; try { META = await (await fetch('data/detachment_meta.json')).json(); } catch (e) { }
       let DPC = {}; try { DPC = await (await fetch('data/detachment_dp.json')).json(); } catch (e) { }
-      const dpOf = d => DPC[d.detachment] ?? 2;
+      const nk = x => String(x || '').toLowerCase().replace(/[‘’`´']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), DPN = {}; Object.keys(DPC).forEach(k => { DPN[nk(k)] = DPC[k]; });   // las claves del archivo de DP pueden no llevar apóstrofo
+      const dpOf = d => DPN[nk(d.detachment)] ?? 2;
       const metaOf = d => META.find(m => m.detachment === d.detachment && (m.faction || '') === (d.faction || '')) || META.find(m => m.detachment === d.detachment);
-      const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPC[d.detachment] != null) : false; });
+      const detsFor = F => DL.filter(d => { const m = metaOf(d); return m ? m.chips.includes(F) && (!Object.keys(DPC).length || DPN[nk(d.detachment)] != null) : false; });
       const S = { layout: 'random', size: 'STRIKE FORCE', lists: [[], []], fac: [null, null], det: [null, null], allies: [false, false], tab: ai ? 'battle' : joiner ? 'army0' : 'battle', q: '' };
       const sheet = n => D.find(u => u.name === n) || {};
       const UC = (d, c, n) => (W.roster && W.roster.unitCost) ? W.roster.unitCost(d, c, n) : (d.points || 0);
