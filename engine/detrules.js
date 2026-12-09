@@ -857,7 +857,7 @@ RULES[norm('Fateful Performance')] = { install(game, p) { game.on('beforeChargeR
 RULES[norm('Runt Swarm')] = battleEff('Runt Swarm', u => kwHas(u, 'GRETCHIN'), [{ k: 'unit.flag', flag: 'actionAfterMove', val: true }]);
 
 // ---- Codex Orks (v1.2): Brute Bosses — 'Ard as Nails; Wurrband — Powers of da Waaagh! ----
-RULES[norm('Brute Bosses')] = battleEff('Brute Bosses', u => U.alive(u).some(m => (m.keywords || []).some(k => String(k).toUpperCase() === 'WARBOSS')), [{ k: 'fodMod', n: 1, flag: 'riledUp' }, { k: 'fightOnDeath', roll: 3, modelKw: 'WARBOSS' }]);
+RULES[norm('Brute Bosses')] = battleEff('Brute Bosses', u => U.alive(u).some(m => U.modelKw(m).some(k => String(k).toUpperCase() === 'WARBOSS')), [{ k: 'fodMod', n: 1, flag: 'riledUp' }, { k: 'fightOnDeath', roll: 3, modelKw: 'WARBOSS' }]);
 RULES[norm('Wurrband')] = battleEff('Powers of da Waaagh!', u => { const k = U.unitKeywords(u); return k.has('ORKS') && k.has('PSYKER'); },
   [{ k: 'atk.mod', scope: 'all', stat: 's', n: 1, cond: { wAbil: 'PSYCHIC' }, nFn: (g, att) => 1 + Math.floor((U.alive(att).length + (att.embarked || []).reduce((s, e) => s + U.alive(e).length, 0)) / 5) }]);
 RULES[norm('Hand of the Dynasty')] = battleEff('Hand of the Dynasty', u => kwHas(u, 'IMMORTALS') || kwHas(u, 'NECRON WARRIORS'), [{ k: 'unit.flag', flag: 'actionAfterAdvance', val: true }]);
@@ -2281,13 +2281,13 @@ async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); retur
 function installEnhancements(game) {
   for (const u of game.units) if (u.enhancement && !u._enhDone) {
     const en = findEnhancement(u.enhancement.detachment, u.enhancement.name); if (!en) continue; u._enhDone = true;
-    if (bespFor(u, en)) { game._enhPending = (game._enhPending || []).concat([[u, en]]); const bm0 = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; const pr = installEnhBesp(game, u, en, bm0).then(r => { if (r && r.ops && r.ops.length) { const eff = { ops: r.ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); } }); (game._enhPromises ||= []).push(pr); continue; }
+    if (bespFor(u, en)) { game._enhPending = (game._enhPending || []).concat([[u, en]]); const bm0 = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0]; const pr = installEnhBesp(game, u, en, bm0).then(r => { if (r && r.ops && r.ops.length) { const eff = { ops: r.ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); } }); (game._enhPromises ||= []).push(pr); continue; }
     const r = parseEnhancement(en.text); if (!r.ops.length) { u.enhancement.pending = true; continue; }
-    const bm = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0];
+    const bm = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0];
     const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
     const ops = r.ops.filter(o => !o.k.startsWith('bearer.')).map(o => ({ ...o, ...(bearerOnly && bm && /^(?:atk\.|wep\.A)/.test(o.k) ? { onlyModel: bm } : {}) })); const eff = { ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' };
     game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
-    for (const o of r.ops) if (o.k.startsWith('bearer.')) { const m = U.alive(u).find(x => (x.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; if (!m) continue; const st = o.k.slice(7); if (st === 'W') { m.prof.W += o.n; m.wounds += o.n; } else if (st === 'T' || st === 'M' || st === 'OC') m.prof[st] = (m.prof[st] || 0) + o.n; else if (st === 'OCset') m.prof.OC = o.v; else if (st === 'Ld' || st === 'Sv') m.prof[st] = o.v; }
+    for (const o of r.ops) if (o.k.startsWith('bearer.')) { const m = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0]; if (!m) continue; const st = o.k.slice(7); if (st === 'W') { m.prof.W += o.n; m.wounds += o.n; } else if (st === 'T' || st === 'M' || st === 'OC') m.prof[st] = (m.prof[st] || 0) + o.n; else if (st === 'OCset') m.prof.OC = o.v; else if (st === 'Ld' || st === 'Sv') m.prof[st] = o.v; }
     if (r.unparsed.length) u.enhancement.pending = true;
   }
 }

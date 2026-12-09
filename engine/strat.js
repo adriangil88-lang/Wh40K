@@ -23,7 +23,7 @@ const canTarget = (game, player, unit, name) => {
   if (!unit) return false;
   if (unit.battleShocked) {                                                          // 01.07: no se puede apuntar a unidades en battle-shock (salvo The Lord's Will / Grim Determination)
     const RE_LEAD = /while this model is leading a unit, you can target that unit with stratagems even (?:while|when) it is battle-? ?shocked/i, RE_OFF = /while this unit contains an officer, you can target this unit with stratagems even (?:while|when) it is battle-? ?shocked/i;
-    const ok = (hasAbilRe(unit, RE_OFF) && U.alive(unit).some(m => (m.keywords || []).includes('OFFICER') || U.unitKeywords(unit).has('OFFICER'))) || (unit.components || []).some(c => c.unit !== unit && c.role === 'leader' && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));
+    const ok = (hasAbilRe(unit, RE_OFF) && U.alive(unit).some(m => U.modelKw(m).includes('OFFICER') || U.unitKeywords(unit).has('OFFICER'))) || (unit.components || []).some(c => c.unit !== unit && c.role === 'leader' && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));
     if (!ok) return false; }
   const ph = game.turn + ':' + game.phase;
   const used = game.stratUse.filter(s => s.player === player && s.phaseKey === ph);
