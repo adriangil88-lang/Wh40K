@@ -2012,3 +2012,8 @@ Siguen pendientes: To Slay the Warmaster, Sanguinius' Grace, Vengeful Onslaught,
 - Mallas: vértices/UV de terrain_pieces.json idénticos a los OBJ; el bobinado coincide con las normales en el 100 % de los triángulos; orientación de UV correcta (el símbolo se ve legible).
 - Material del mod: MaterialIndex 3 (cartón), ColorDiffuse blanco, sin normal map → roughness .85, metalness 0.
 - Duda abierta: lateralidad (espejo) de la colocación respecto a TTS (Unity, mano izquierda). Los datos crudos del mod se usan sin espejo; no hay referencia independiente para confirmar. Pendiente de captura de TTS del usuario.
+
+## Lote OQ — Escenografía 3D: placas base del mod
+- El mod LCT tiene, por mapa, placas base (huellas) además de las piezas; faltaban en la vista 3D. Ahora se dibujan (data/terrain_plates.json, `b` en terrain_fit.json, tex/terrain/b.webp).
+- Posiciones/rotaciones de piezas = transformaciones del mod (1080/1080 iguales).
+- Lateralidad (TTS zurdo vs OBJ diestro): la prueba por distancia de centroides placa-pieza favorece mallas espejadas (0.79 vs 1.13), pero NO está confirmada; el test de cobertura no discrimina. Pendiente de captura cenital de TTS (p26_C). No se aplica el espejo ni se tocan las huellas de reglas.
