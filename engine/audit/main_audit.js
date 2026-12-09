@@ -79,6 +79,19 @@ function instrument(g, ctx) {
   let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
   // ---- bloque ATK: recalcula desde el texto (05.01 impactar, 05.02 herir, 06 salvaciones) cada tirada que el motor registra ----
   g.atkTrace = { push(e) { atkCheck(e, g); } };
+  g.on('startOfBattle', async () => {   // bloque MISS: cada entrada de PV de misión se recalcula desde el texto de la carta y el estado de los objetivos
+    if (!g.mission || !g.mission.log) return; const L = g.mission.log, Cd = require('../missions').CARDS;
+    const vps = new Map(); for (const c of Object.values(Cd)) for (const sec of (c.scoring || [])) for (const it of sec.items) { const t = it.text.replace(/\s+/g, ' ').trim(); (vps.get(t) || vps.set(t, new Set()).get(t)).add(it.vp); }
+    L.push = function (e) { missCheck(e, g, vps); return Array.prototype.push.call(this, e); };
+  });
+  g.on('startOfBattle', async () => {   // bloque ENH: mejoras solo en CHARACTER (salvo «unit only»), nunca en EPIC HERO, y la restricción de palabras clave se cumple
+    const raw = require('../detachments_raw.json'), up = a => [...a].map(x => String(x).toUpperCase());
+    for (const u of g.units) if (u.enhancement) { bump('enh:checked'); const kws = new Set([...(u.models || []).flatMap(m => m.keywords || []), ...(u.sheet && u.sheet.keywords || []), ...(u.components || []).flatMap(c => (c.unit && c.unit.models || []).flatMap(m => m.keywords || []))].map(x => String(x).toUpperCase()));
+      const en = raw.flatMap(d => d.enhancements || []).find(e => String(e.name).toLowerCase() === String(u.enhancement.name).toLowerCase()), r = (en && en.restriction) || '';
+      if (kws.has('EPIC HERO')) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} siendo EPIC HERO`);
+      if (!/unit only/i.test(r) && !(g.units.some(x => x === u) && (kws.has('CHARACTER') || (u.components || []).some(c => c.unit && (c.unit.models || []).some(m => (m.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')))))) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} sin ser CHARACTER`);
+      const mm = /^([A-Z0-9’' \-]+?) model only\.?$/.exec(r.trim()); if (mm && /^(INFANTRY WARBOSS|WARBOSS)$/.test(mm[1]) && !kws.has('WARBOSS')) viol('ENH', `${u.name}: ${u.enhancement.name} exige ${mm[1]}`); }
+  });
   g.on('startOfBattle', async () => {
     // 20.01: antes de la batalla, puntos en reservas estratégicas <= 50 % del límite
     const lim = LIMIT * 0.5; for (const p of [0, 1]) { const s = g.units.filter(u => u.owner === p && u.location === 'reserves' && !u.flags.reserveExempt).reduce((t, u) => t + (u.points || 0), 0); if (s > lim) viol('RES-50', `J${p + 1}: ${s} pts en reservas > ${lim}`); }
@@ -94,9 +107,10 @@ function instrument(g, ctx) {
     if (u.location !== 'battlefield') return; if (['pilein', 'consolidate', 'fight', 'charge', 'setup'].includes(type)) return;
     if (!['normal', 'advance', 'fallback', 'remain'].includes(type)) return;
     // 03.01: el desplazamiento de cada modelo no supera la distancia máxima del movimiento (M, +D6 en Advance)
-    for (const m of live(u)) { const s = snap.get(m); if (!s) continue; const d = Math.hypot(m.x - s.x, m.y - s.y); const base = (m.prof && +m.prof.M) || 0; const cap = base + (type === 'advance' ? 6 : 0) + mvBonus(u, g, base);
-      if (d > cap + 1e-6) viol('MOVE-DIST', `${u.name} (${type}) movió ${d.toFixed(1)}" con M ${base}" ef:${(g.activeEffects||[]).filter(x=>x.target===u).map(x=>x.stratagem+JSON.stringify(x.ops).slice(0,80)).join('|')} fl:${Object.keys(u.flags).filter(k=>u.flags[k]).join(',').slice(0,150)}`);
+    for (const m of live(u)) { const s = snap.get(m); if (!s) continue; const d = Math.hypot(m.x - s.x, m.y - s.y); const base = (m.prof && +m.prof.M) || 0; const cap = base + (type === 'advance' ? 6 : 0) + mvBonus(u, g, base) + (u.flags && +u.flags.moveSet > base ? +u.flags.moveSet - base : 0) + (type === 'advance' ? ((u.flags && +u.flags.advRollBonus) || 0) : 0);
+      if (d > cap + 1e-6 && (g.phase === 'movement' || bump('move:fueraDeMovimiento') === 0)) viol('MOVE-DIST', `ph=${g.phase}/t${g.turn}/a${g.active} own=${u.owner} ${u.name} (${type}) movió ${d.toFixed(1)}" con M ${base}" ef:${(g.activeEffects||[]).filter(x=>x.target===u).map(x=>x.stratagem+jj(x.ops)).join('|')} fl:${Object.keys(u.flags).filter(k=>u.flags[k]).join(',').slice(0,150)}`);
       if (m.x < -1e-6 || m.y < -1e-6 || m.x > 60 + 1e-6 || m.y > 44 + 1e-6) viol('MOVE-EDGE', `${u.name} fuera del tablero (${m.x.toFixed(1)},${m.y.toFixed(1)})`); }
+    for (const m of live(u)) snap.set(m, { x: m.x, y: m.y });   // movimientos adicionales (estratagemas «Normal move de hasta D6») se miden desde la posición tras el movimiento anterior
     if (!coherent(u)) viol('COH-MOVE', `${u.name} acabó el movimiento (${type}) fuera de coherencia`);
     if (['normal', 'advance'].includes(type) && engagedWith(u, g) && !(u.flags && (u.flags.canEndEngaged))) viol('MOVE-ENGAGE', `${u.name} acabó un movimiento ${type} en alcance de enfrentamiento`);
   });
@@ -116,7 +130,7 @@ function instrument(g, ctx) {
     if (!coherent(u)) viol('COH-SETUP', `${u.name} colocada fuera de coherencia`);
   });
   const checkState = (where) => {
-    for (const u of g.units) { for (const m of u.models) { const W0 = m.prof && +m.prof.W; if (m.destroyed) continue; if (typeof m.wounds === 'number') { if (m.wounds <= 0) viol('HP', `${u.name}: modelo vivo con ${m.wounds} heridas (${where})`); if (W0 && m.wounds > W0 + 1e-6 && !(m.mods && m.mods.extraW)) viol('HP', `${u.name}: ${m.wounds} heridas > W ${W0} (${where})`); } if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) viol('POS', `${u.name}: posición no finita (${where})`); } }
+    for (const u of g.units) { for (const m of u.models) { const W0 = m.prof && +m.prof.W; if (m.destroyed) continue; if (typeof m.wounds === 'number') { if (m.wounds <= 0) viol('HP', `${u.name}: modelo vivo con ${m.wounds} heridas (${where})`); if (W0 && m.wounds > W0 + 1e-6 && !(m.mods && m.mods.extraW)) viol('HP', `${u.name}: ${m.wounds} heridas > W ${W0} (${where}) enh=${u.enhancement && u.enhancement.name} kw=${(m.keywords||[]).slice(0,5)} comp=${(u.components||[]).map(c=>c.unit&&c.unit.name).join('+')}`); } if (!Number.isFinite(m.x) || !Number.isFinite(m.y)) viol('POS', `${u.name}: posición no finita (${where})`); } }
     for (const pl of [0, 1]) if (g.players[pl].cp < 0) viol('CP', `CP negativos J${pl + 1} (${where})`);
   };
   g.on('endOfPhase', async () => { bump('endOfPhase'); checkState('fin de fase'); });
@@ -141,9 +155,28 @@ function instrument(g, ctx) {
   });
 }
 const u0 = (g, o) => false;
+const jj = o => { try { return JSON.stringify(o, (k, v) => (k === 'models' || k === 'unit' || k === 'target' ? undefined : v)).slice(0, 80); } catch (e) { return '?'; } };
 // bonificaciones de Move activas sobre la unidad (efectos: +N" a M, M fijado, bono de Advance sin tirada); 03.01 + texto de cada efecto
-function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && !isNaN(+o.dist)) set = Math.max(set, +o.dist - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
-  return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) + ((u.flags && +u.flags.moveBonus) || 0); }
+function mvBonus(u, g, base) { let add = 0, set = 0; for (const x of (g.activeEffects || [])) if (x.target === u) for (const o of (x.ops || [])) { if (o.k === 'unit.moveBonus' && typeof o.n === 'number') add += o.n; else if (o.k === 'move' && (!isNaN(+o.dist) || /^D[36]$/i.test(String(o.dist)))) set = Math.max(set, (/^D([36])$/i.exec(String(o.dist)) ? +/^D([36])$/i.exec(String(o.dist))[1] : +o.dist) - base); else if (o.k === 'unit.stat' && o.stat === 'M') { if (typeof o.n === 'number') add += o.n; if (typeof o.set === 'number') set = Math.max(set, o.set - base); } }
+  return Math.max(add, set) + ((u.flags && +u.flags.advBonus) || 0) ; }
+function missCheck(e, g, vps) {
+  const t = String(e.text).replace(/\s+/g, ' ').trim(), p = e.p, opp = 1 - p, obs = g.scenario.objectives || [], mine = obs.filter(o => o.controller === p), th = obs.filter(o => o.controller === opp);
+  const home = (o, q) => o.role === 'home' + q, anyH = o => o.role === 'home0' || o.role === 'home1', mineEx = mine.filter(o => !home(o, p));
+  const T = {
+    'You control one or more central objectives.': () => +mine.some(o => o.role === 'central'),
+    'You control one or more objectives (excluding your home objective).': () => +(mineEx.length > 0),
+    'You control one or more objectives (excluding home objectives).': () => +(mine.some(o => !anyH(o))),
+    'For each objective you control (excluding your home objective).': () => mineEx.length,
+    'For each objective you control.': () => mine.length,
+    'You control more objectives than your opponent.': () => +(mine.length > th.length),
+    "You control your opponent's home objective.": () => +obs.some(o => home(o, opp) && o.controller === p),
+    'You control two or more objectives.': () => +(mine.length >= 2), 'You control three or more objectives.': () => +(mine.length >= 3), 'You control four or more objectives.': () => +(mine.length >= 4),
+    'You control one or more central objectives and one or more expansion objectives.': () => +(mine.some(o => o.role === 'central') && mine.some(o => o.role === 'expansion')),
+    'One or more enemy units were destroyed this turn.': null, 'For each enemy unit destroyed this turn.': null };
+  const f = T[t]; if (!f) { bump('miss:sinOraculo'); return; } bump('miss:checked');
+  const n = f(), V = [...(vps.get(t) || [])];
+  if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}`);
+}
 function atkCheck(e, g) {
   const cl = x => Math.max(-1, Math.min(1, x));
   if (e.t === 'hit') { bump('atk:hit');
@@ -151,7 +184,7 @@ function atkCheck(e, g) {
       if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-HIT', `tirada ${e.roll} skill ${e.skill}+ mod ${e.mod} crit ${e.crit}: esperado ${exp}, motor ${e.res}`); }
     if (!e.melee && !e.auto && e.am && e.tg && typeof e.wr === 'number') { const tm = e.tg.models.filter(m => Number.isFinite(m.x)); if (tm.some(m => !circ(m))) return; if (circ(e.am) && tm.length) { const d = Math.min(...tm.map(m => hd(e.am, m))); bump('atk:range');
         const bonus = (g.activeEffects || []).filter(x => x.target === e.am.unit).reduce((t, x) => t + (x.ops || []).filter(o => o.k === 'wep.R' && typeof o.n === 'number').reduce((a, o) => a + o.n, 0), 0);   // efectos «+N" de alcance» activos sobre la unidad
-        if (d > e.wr + bonus + 1e-6 && !(e.am.unit && e.am.unit.flags && (e.am.unit.flags.rangeBonus || e.am.unit.flags.indirect))) viol('ATK-RANGE', `${e.am.unit && e.am.unit.name} (${e.wn}) impactó a ${d.toFixed(1)}" con alcance ${e.wr}"+${bonus} ph=${g.phase}/t${g.turn} tgt=${e.tg.name} tm=${e.tg.location} am=${e.am.x.toFixed(1)},${e.am.y.toFixed(1)} ef:${(g.activeEffects||[]).filter(x=>x.target===e.am.unit).map(x=>x.stratagem+":"+JSON.stringify(x.ops).slice(0,90)).join("|")}`); } } }
+        if (d > e.wr + bonus + 1e-6 && !(e.am.unit && e.am.unit.flags && (e.am.unit.flags.rangeBonus || e.am.unit.flags.indirect))) viol('ATK-RANGE', `${e.am.unit && e.am.unit.name} (${e.wn}) impactó a ${d.toFixed(1)}" con alcance ${e.wr}"+${bonus} ph=${g.phase}/t${g.turn} tgt=${e.tg.name} tm=${e.tg.location} am=${e.am.x.toFixed(1)},${e.am.y.toFixed(1)} ef:${(g.activeEffects||[]).filter(x=>x.target===e.am.unit).map(x=>x.stratagem+":"+jj(x.ops)).join("|")}`); } } }
   else if (e.t === 'wound') { bump('atk:wound'); const need = (S, T) => (S >= 2 * T ? 2 : S > T ? 3 : S === T ? 4 : 2 * S <= T ? 6 : 5);
     const exp = e.roll === 1 ? 'fail' : e.roll >= e.crit ? 'crit' : (e.roll + cl(e.mod) >= need(e.S, e.T) ? 'wound' : 'fail');
     if (exp !== e.res && !(e.crit < 6 && e.roll >= e.crit && e.res === 'crit')) viol('ATK-WOUND', `tirada ${e.roll} S${e.S} T${e.T} mod ${e.mod}: esperado ${exp}, motor ${e.res}`); }

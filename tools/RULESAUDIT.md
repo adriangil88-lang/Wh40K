@@ -31,3 +31,11 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - ATK-RANGE: no se mide contra objetivos con peanas ovaladas.
 - Mutación verificada: eliminar la comprobación de carga enganchada → 5 violaciones CHARGE-END. Lote 134 partidas (semilla 3000): sin violaciones.
 - Pendiente: línea de visión/terreno, efectos individuales de estratagemas/mejoras, puntuación exacta de misiones.
+
+## Lote PE (oráculo: misiones, mejoras; bug real de restricciones)
+- MISS-VP: cada entrada de `g.mission.log` con texto de control de objetivos (centrales, excluyendo home, «más que el rival», home rival, 2/3/4 o más) se recalcula desde el estado de los objetivos y el valor de la carta. 427 entradas verificadas sin discrepancia. Quedan sin oráculo las condiciones de unidades destruidas, zonas/cuadrantes, acciones y marcadores.
+- ENH: mejoras solo en CHARACTER (salvo «unit only»), nunca EPIC HERO, y WARBOSS cuando se exige.
+- **Bug real corregido** (`detrules.js` enhEligible): las restricciones de mejoras de Wahapedia vienen en texto plano («INFANTRY WARBOSS model only.») y solo se filtraba por `[KW]` entre corchetes, así que cualquier CHARACTER podía llevar la mejora (un Painboy con Surly as a Squiggoth, 3 heridas > W). Nuevo `plainRestrictionOk` (alternativas por coma/«or»/«/», todas las palabras clave obligatorias, «(excluding …)»); el texto sucio (frases, «LEADER:», «equipped with») sigue sin filtrarse. Test lote_enh_restr.
+- MOVE-DIST: el movimiento adicional se mide desde la posición tras el movimiento anterior; se admiten flags `moveSet` (Flicker Jump) y `advRollBonus`; los movimientos concedidos fuera de la fase de movimiento (estratagemas) no se miden contra M.
+- Lote 200 partidas (semilla 6000): sin violaciones.
+- Pendiente: línea de visión/terreno y efectos individuales de estratagemas/mejoras; revisar restricciones sucias de mejoras (frases, «equipped with»).

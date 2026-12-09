@@ -2298,11 +2298,26 @@ const MAX_ENH = 3;
 function enhEligible(u, en) {
   const uk = U.unitKeywords(u), r = String(en.restriction || '');
   if (uk.has('EPIC HERO')) return false;
+  const ukn = new Set([...uk, String(u.name || '').toUpperCase(), ...(u.components || []).map(c => String(c.unit && c.unit.name || '').toUpperCase())]);
   if (!/unit only/i.test(r) && !uk.has('CHARACTER')) return false;
   const [inc, exc] = r.replace(/\b(?:model|unit)s? only\.?/i, '').split(/\(excluding/i);
   const has = k => uk.has(k) || k.split(' ').every(w => uk.has(w));
   const need = KW(inc || ''); if (need.length && !need.some(has)) return false;
   if (exc && KW(exc).some(has)) return false;
+  if (!need.length) return plainRestrictionOk(ukn, r);
+  return true;
+}
+// Restricciones de Wahapedia en texto plano («ADEPTUS CUSTODES INFANTRY model only.», «A or B model only.», «… (excluding X)»): alternativas separadas por coma/«or»; cada una es un conjunto de palabras clave (todas obligatorias)
+function plainRestrictionOk(uk, r) {
+  const norm = x => String(x).toUpperCase().replace(/[‘’']/g, '’').replace(/[\u2010-\u2015]/g, '-').trim();
+  const U2 = new Set([...uk].map(norm)); if (uk.__name) U2.add(norm(uk.__name));
+  const phrase = ph => { const w = norm(ph).split(/\s+/).filter(Boolean); if (!w.length) return true; const memo = {}; const can = i => { if (i === w.length) return true; if (i in memo) return memo[i]; let ok = false; for (let j = w.length; j > i && !ok; j--) if (U2.has(w.slice(i, j).join(' ')) && can(j)) ok = true; return (memo[i] = ok); }; return can(0); };
+  if (!/^[A-Z0-9’'\-\/, ]+(?:\s+or\s+[A-Z0-9’'\-\/ ]+)*\s+(?:(?:model|unit)s?\s+)?only\.?(?:\s*\(excluding [^)]*\))?$/.test(String(r || '').trim().replace(/[‘’]/g, '’').replace(/'/g, '’')) && !/^[A-Za-z’' \-\/,]+ only\.?$/.test(String(r || '').trim())) return true;   // texto sucio (frases, «LEADER:», «equipped with»): no se filtra
+  let t = String(r || '').replace(/\b(?:model|unit)s?\s+only\.?/i, '').replace(/\s+only\.?\s*$/i, '').trim(); if (!t) return true;
+  const m = /\((?:excluding|excludes?)\s+([^)]*)\)/i.exec(t); let exc = []; if (m) { exc = m[1].split(/,\s*|\s+or\s+/i).map(x => x.trim()).filter(Boolean); t = t.replace(m[0], '').trim(); }
+  const alts = t.split(/\s*[,\/]\s*|\s+or\s+/i).map(x => x.trim()).filter(Boolean);
+  if (alts.length && !alts.some(a => phrase(a))) return false;
+  if (exc.some(x => phrase(x))) return false;
   return true;
 }
 async function assignEnhancements(game) {
@@ -2611,7 +2626,7 @@ function install(game) {
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Kabalite Cartel')]) { RULES[norm('Kabalite Cartel')].pending = []; RULES[norm('Kabalite Cartel')].implementedIn = 'armyrules.js (Murderous Agenda)'; } } catch (e) { /* sin regla */ }
-module.exports = { RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+module.exports = { plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
 // ── Mejoras 11e (Wahapedia 11e, páginas de unidad dic-2026): lote 1 ──
 (function () {
   const add = (re, det, f) => ENH_BESP.push([re, f, det]);
