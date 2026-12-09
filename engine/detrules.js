@@ -2610,3 +2610,18 @@ try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companion
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Kabalite Cartel')]) { RULES[norm('Kabalite Cartel')].pending = []; RULES[norm('Kabalite Cartel')].implementedIn = 'armyrules.js (Murderous Agenda)'; } } catch (e) { /* sin regla */ }
 module.exports = { litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+// ── Mejoras 11e (Wahapedia 11e, páginas de unidad dic-2026): lote 1 ──
+(function () {
+  const add = (re, det, f) => ENH_BESP.push([re, f, det]);
+  const doc = (u, d) => (u.flags.doctrines || []).includes(d);
+  const mine = (g, u, en, ops, name) => g.on('startOfBattle', async gg => { mkEff(gg, u.owner, name, u, ops, 'battle'); });
+  const bl = (m) => (m.keywords || []).includes('BATTLELINE');
+  add(/^the honour vehement$/i, 'GLADIUS TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: bm, nFn: (gg, un) => doc(un, 'assault') ? 2 : 1 }, { k: 'atk.mod', scope: 'melee', stat: 's', n: 1, nFn: (gg, un, m) => m === bm ? (doc(un, 'assault') ? 2 : 1) : 0 }] }));
+  add(/^fire discipline$/i, 'GLADIUS TASK FORCE', () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1' }, { k: 'unit.flag', flag: 'advReroll', val: true, cond: { fn: (gg, un) => doc(un, 'devastator') } }] }));
+  add(/^eye of the primarch$/i, 'BASTION TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'PRECISION', cond: { fn: (gg, un, m) => m === bm || bl(m) } }] }));
+  add(/^blades of valour$/i, 'BASTION TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 'ap', n: 1, nFn: (gg, un, m) => (m === bm || bl(m)) ? 1 : 0 }] }));
+  add(/^hero of the chapter$/i, 'BASTION TASK FORCE', (g, u) => { u.keywords = [...new Set([...(u.keywords || []), 'BATTLELINE'])]; return { ops: [] }; });
+  add(/^weapons of the first legion$/i, 'UNFORGIVEN TASK FORCE', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: bm, nFn: (gg, un) => un.battleShocked ? 2 : 1 }, { k: 'atk.mod', scope: 'melee', stat: 's', nFn: (gg, un, m) => m === bm ? (un.battleShocked ? 2 : 1) : 0, n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'd', nFn: (gg, un, m) => m === bm ? (un.battleShocked ? 2 : 1) : 0, n: 1 }] }));
+  add(/^feral rage$/i, 'SAGA OF THE HUNTER', (g, u, en, bm) => ({ ops: [{ k: 'wep.A', scope: 'melee', n: 1, onlyModel: bm, nFn: (gg, un) => 1 + (gg.tf(un).charged ? 1 : 0) }] }));
+  add(/^paragon of fury$/i, 'GODHAMMER ASSAULT FORCE', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 2, nFn: (gg, un, m) => m === bm ? 2 : 0 }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1, nFn: (gg, un, m) => (m === bm && gg.tf(un).disembarked) ? 1 : 0 }] }));
+})();
