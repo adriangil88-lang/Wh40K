@@ -125,3 +125,7 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Fallo real del motor: `phase_command` solo hacía tirar a unidades `battlefield`; el texto («units that are not on the battlefield… must make battle-shock rolls») exige también embarcadas y en reservas si están en battle-shock o a media fuerza. Corregido en game.js.
 - El oráculo ya incluía esas unidades en BS-REQ; con el motor antiguo salta (2 violaciones, 80 partidas, semilla 36000), con el corregido 0. Test `lote_bs_offfield.test.js`.
 - CLEANSE: ya tenía test (secondaries.test.js); la IA no lo ejecuta en partidas.
+
+## Lote PV — Lone Operative (24.24)
+- Oráculo LONE-OP: un ataque a distancia contra una unidad con Lone Operative no unida (X=12" o el valor de la hoja) desde más de X" es ilegal. 194 comprobaciones en 150 partidas, 0 violaciones; mutación en terrain.js (ignorar la distancia) → 24 violaciones.
+- Stealth (24.33): intentado, no verificable en partidas: el evento de impacto solo trae el modificador neto (hay muchas fuentes legítimas de +1 que compensan la cobertura), así que no se añadió comprobación. Pendiente un test dirigido.
