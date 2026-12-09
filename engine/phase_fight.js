@@ -47,7 +47,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   // 11.04 BEFORE MOVING: seleccionar objetivos de carga
   const radius = o.targetRange ?? 12;
   o.onlyTargets && (o._only = new Set(o.onlyTargets));
-  const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => m.keywords.includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack);
+  const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack);
   const poss = this.enemies(p).filter(e => canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, 'charge'));
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
@@ -158,7 +158,7 @@ P.pileIn = async function (u, p, overrun) {
 };
 // 12.04 Secuencia de lucha
 P.fightFirst = function (u) {
-  const f = this.tf(u), ff = f.fightsFirstTurn === this.turn || U.alive(u).every(m => m.keywords.includes('FIGHTS FIRST') || m.mods.fightsFirst) || u.flags.fightsFirstUntil === this.turn + ':fight';
+  const f = this.tf(u), ff = f.fightsFirstTurn === this.turn || U.alive(u).every(m => U.modelKw(m).includes('FIGHTS FIRST') || m.mods.fightsFirst) || u.flags.fightsFirstUntil === this.turn + ':fight';
   return !!ff;
 };
 P.eligibleToFight = function (u) { const f = this.pf(u); return !f.fought && u.location === 'battlefield' && U.alive(u).length && (this.engaged(u) || f.engagedAtStart || this.tf(u).charged); };
@@ -215,7 +215,7 @@ P.fight = async function (u, p, opts = {}) {
   }
   const meleeTargeted = new Set();   // unidades enemigas que esta unidad ya ha elegido como objetivo en esta activación
   for (const s of sel) {
-    const engagedEnemies = this.enemies(p).filter(e => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some(o => G.within(s.model, o, (u.flags.crushAll === this.turn + ':' + this.phase || u.flags.crushAll === true) && U.alive(u).some(um => U.alive(e).some(eo => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, 'AIRCRAFT') || s.model.keywords.includes('FLY')) && (!U.unitHas(u, 'AIRCRAFT') || U.unitHas(e, 'FLY') || U.alive(e).some(x => x.keywords.includes('FLY'))));
+    const engagedEnemies = this.enemies(p).filter(e => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some(o => G.within(s.model, o, (u.flags.crushAll === this.turn + ':' + this.phase || u.flags.crushAll === true) && U.alive(u).some(um => U.alive(e).some(eo => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, 'AIRCRAFT') || s.model.keywords.includes('FLY')) && (!U.unitHas(u, 'AIRCRAFT') || U.unitHas(e, 'FLY') || U.alive(e).some(x => U.modelKw(x).includes('FLY'))));
     { const tn = engagedEnemies.filter(e => e.flags && e.flags.taunt);                       // efecto: debe elegir a la unidad provocadora / solo si no hay otros objetivos elegibles
       const must = tn.filter(e => e.flags.taunt.mode === 'must'); if (must.length) engagedEnemies.splice(0, engagedEnemies.length, ...must);
       for (const e of tn.filter(e => e.flags.taunt.mode === 'unlessKw')) if (engagedEnemies.some(o => o !== e && U.unitKeywords(o).has(e.flags.taunt.kw))) engagedEnemies.splice(engagedEnemies.indexOf(e), 1); }
@@ -297,7 +297,7 @@ P.fightOnDeath = async function (attacker, p) {
     const fl = m.unit.flags;
     if (need > 0 || fl.fodRound) {
       let r = this.dice.d6(); const raw = r;
-      for (const md of (fl.fodMods || [])) if ((md.fav && this.isFavoured && this.isFavoured(m.unit)) || (md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit)) || (md.kw && (U.unitKeywords(m.unit).has(md.kw) || (m.keywords || []).includes(md.kw))) || (md.flag && fl[md.flag]) || (md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag]) || (md.fn && md.fn(this, m.unit))) r += md.n;
+      for (const md of (fl.fodMods || [])) if ((md.fav && this.isFavoured && this.isFavoured(m.unit)) || (md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit)) || (md.kw && (U.unitKeywords(m.unit).has(md.kw) || U.modelKw(m).includes(md.kw))) || (md.flag && fl[md.flag]) || (md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag]) || (md.fn && md.fn(this, m.unit))) r += md.n;
       const ok = fl.fodRound ? r > this.round : r >= need;
       await this.notify(`${m.unit.name}: tirada ${raw}${r !== raw ? ' (modificada: ' + r + ')' : ''} (${fl.fodRound ? 'debe superar la ronda ' + this.round : 'necesita ' + need + '+'}) para que el modelo destruido luche.`, m.unit.owner); if (!ok) continue; }
     m.destroyed = false; const wasW = m.wounds; m.wounds = Math.max(1, m.wounds);

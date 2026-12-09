@@ -28,7 +28,7 @@ const FIXED_ELIGIBLE = DECK.filter(isFixedCard);
 
 const isHome = (o, p) => o.role === 'home' + p;
 const alive = u => u.location === 'battlefield' && U.alive(u).length > 0;
-const hasKw = (m, k) => (m.keywords || []).includes(k) || ((m.unit && m.unit.keywords) || []).includes(k);
+const hasKw = (m, k) => U.modelKw(m).includes(k) || ((m.unit && m.unit.keywords) || []).includes(k);
 
 function shuffle(a, dice) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(((dice.d6() - 1) * 6 + (dice.d6() - 1)) / 36 * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 

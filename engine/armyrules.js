@@ -175,7 +175,7 @@ function install(game) {
     if (allHave(game, p, 'DRUKHARI') && /kabalite cartel/i.test((game.players[p].detachments || [game.players[p].detachment || '']).join(' | '))) {
       const CONTRACTS = {
         'Trophy Hunters': { ok: u => U.unitKeywords(u).has('CHARACTER'), abil: 'PRECISION', cond: u => ({ unitIs: u }), done: u => !U.alive(u).length },
-        'Sow Fear and Terror': { ok: u => { const k = U.unitKeywords(u); return (k.has('INFANTRY') || k.has('MOUNTED')) && !u.models.every(m => (m.keywords || []).includes('CHARACTER')); }, abil: 'SUSTAINED HITS 1', cond: () => ({ kw: ['INFANTRY', 'MOUNTED'] }), done: u => !U.alive(u).some(m => !(m.keywords || []).includes('CHARACTER')) },
+        'Sow Fear and Terror': { ok: u => { const k = U.unitKeywords(u); return (k.has('INFANTRY') || k.has('MOUNTED')) && !u.models.every(m => U.modelKw(m).includes('CHARACTER')); }, abil: 'SUSTAINED HITS 1', cond: () => ({ kw: ['INFANTRY', 'MOUNTED'] }), done: u => !U.alive(u).some(m => !U.modelKw(m).includes('CHARACTER')) },
         'Show of Strength': { ok: u => { const k = U.unitKeywords(u); return k.has('MONSTER') || k.has('VEHICLE'); }, abil: 'LETHAL HITS', cond: () => ({ kw: ['MONSTER', 'VEHICLE'] }), done: u => !U.alive(u).length },
       };
       const st = { name: null, unit: null, effs: [] }; game.players[p].contract = st;
@@ -277,7 +277,7 @@ function install(game) {
       // Scourges with Shardcarbines — Swooping Descent: «In your Movement phase, you can spend 1 Pain token to Empower this unit. While Empowered, each time a model in this unit is set up on the battlefield using the [Deep Strike] ability, it can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units. When doing so, if this unit is set up within 8" of one or more enemy units, until the end of the turn, it is not eligible to declare a charge.»
       game.on('beforeIngress', async (g, u, who, opts) => { if (who !== p || u.owner !== p || game.phase !== 'movement') return;
         if (!(u.components ? u.components.map(c => c.unit.sheet) : [u.sheet]).some(s => ((s && s.rules.abilities) || []).some(a => /^swooping descent$/i.test(a.name)))) return;
-        if (!U.alive(u).every(m => m.keywords.includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike)) && !(u.sheet && (u.sheet.rules.core || []).some(c => /^deep strike/i.test(c)))) return; const pl = game.players[p]; pl.res = pl.res || {}; if ((pl.res.PAIN || 0) < 1) return;
+        if (!U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike)) && !(u.sheet && (u.sheet.rules.core || []).some(c => /^deep strike/i.test(c)))) return; const pl = game.players[p]; pl.res = pl.res || {}; if ((pl.res.PAIN || 0) < 1) return;
         if (!(await game.ask('empower', p, { unit: u, abilities: ['Swooping Descent'], cost: 1, pool: pl.res.PAIN }, () => false))) return;
         pl.res.PAIN -= 1; u.flags.empoweredKey = game.turn + ':' + game.phase; if (game._painEngine) await game._painEngine(u); opts.awayDist = 6; opts.noChargeIfWithin = 8; await game.notify(`Swooping Descent: ${u.name} puede aparecer a más de 6" de todos los enemigos (1 Pain token; quedan ${pl.res.PAIN}).`, p); });
       // Raider — Splinter Racks: «While Empowered, if one or more units are embarked within this model, each time this model makes an attack with a ranged weapon that has the [ANTI] ability, you can re-roll the Hit roll.»
@@ -425,10 +425,10 @@ function install(game) {
         if (!(factionAb(src, 'Da Boss') || (factionAb(src, 'Waaagh!') && (U.unitKeywords(src).has('WARBOSS') || /^GHAZGHKULL/i.test(src.name))))) return; pl.cp += 1; await game.notify(`Da Boss: tu WARLORD (${wu.name}) tiene esta habilidad; ganas 1 CP.`, p); }); }
     // WARLORD (regla general: lo elige el jugador entre sus CHARACTER; SUPREME COMMANDER obliga)
     { const pl = game.players[p]; game.on('startOfBattle', async () => { if (pl.warlord) return;
-        const cands = game.units.filter(u => u.owner === p && U.alive(u).some(m => (m.keywords || []).includes('CHARACTER') || U.unitKeywords(u).has('CHARACTER'))); if (!cands.length) return;
+        const cands = game.units.filter(u => u.owner === p && U.alive(u).some(m => U.modelKw(m).includes('CHARACTER') || U.unitKeywords(u).has('CHARACTER'))); if (!cands.length) return;
         const noWl = u0 => (u0.sheet && (u0.sheet.rules.abilities || []).some(a => /cannot be selected to be your warlord/i.test(String(a.text || '').replace(/[\u2019]/g, "'")))); const cands2 = cands.filter(u0 => !noWl(u0)); const forced = cands2.filter(u => (u.sheet && (u.sheet.rules.abilities || []).some(a => /SUPREME COMMANDER/i.test(a.text)))); const pool = forced.length ? forced : (cands2.length ? cands2 : cands);   // «This model cannot be selected to be your WARLORD» (Jokaero Weaponsmith)
         const c = pool.length === 1 ? pool[0] : await game.ask('selectWarlord', p, { options: pool }, () => pool[0]); const u = pool.includes(c) ? c : pool[0];
-        pl.warlord = U.alive(u).find(m => (m.keywords || []).includes('CHARACTER')) || U.alive(u)[0]; pl.warlordUnit = u; await game.notify(`Tu WARLORD es ${u.name}.`, p); }); }
+        pl.warlord = U.alive(u).find(m => U.modelKw(m).includes('CHARACTER')) || U.alive(u)[0]; pl.warlordUnit = u; await game.notify(`Tu WARLORD es ${u.name}.`, p); }); }
     // AELDARI — Battle Focus (Agile Manoeuvres) y Strands of Fate
     if (game.units.some(u => u.owner === p && U.unitKeywords(u).has('ASURYANI')) && game.units.filter(u => u.owner === p).every(u => U.unitKeywords(u).has('AELDARI'))) {
       const G3 = require('./geom'), pl = game.players[p]; pl.res = pl.res || {}; const pk = () => game.turn + ':' + game.phase; const usedAM = {};
@@ -703,7 +703,7 @@ function install(game) {
     // TYRANIDS — Synapse / Shadow in the Warp (texto con errata)
     if (allHave(game, p, 'TYRANIDS')) {
       const G2 = require('./geom'); const isT = u => U.unitKeywords(u).has('TYRANIDS');
-      game.synapseRange = u => { if (!u || u.owner !== p || !isT(u)) return false; if (u.flags && u.flags.alwaysSynapse) return true; if ((game.synapseExt || []).some(f => f(u))) return true; return game.units.some(s => s.owner === p && s.location === 'battlefield' && U.alive(s).some(sm => (sm.keywords || []).includes('SYNAPSE') || U.unitKeywords(s).has('SYNAPSE')) && U.alive(s).some(sm => U.alive(u).some(um => G2.hdist(um, sm) <= 6 + 1e-9))); };
+      game.synapseRange = u => { if (!u || u.owner !== p || !isT(u)) return false; if (u.flags && u.flags.alwaysSynapse) return true; if ((game.synapseExt || []).some(f => f(u))) return true; return game.units.some(s => s.owner === p && s.location === 'battlefield' && U.alive(s).some(sm => U.modelKw(sm).includes('SYNAPSE') || U.unitKeywords(s).has('SYNAPSE')) && U.alive(s).some(sm => U.alive(u).some(um => G2.hdist(um, sm) <= 6 + 1e-9))); };
       (game.bsDiceFns ||= []).push(u => (u.owner === p && game.synapseRange(u) ? 3 : 0));
       game.on('startOfBattle', async () => { for (const u of game.units.filter(x => x.owner === p && isT(x))) { const eff = { ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, cond: { synapseSelf: true } }], target: u, player: p, stratagem: 'Synapse', undo: [], duration: 'battle', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); } });
       let shadowUsed = false;

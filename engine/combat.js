@@ -35,7 +35,7 @@ P.targetError = function (u, m, w, target, ctxShoot) {
 };
 // ---- 04.01 selección de armas válidas -----
 P.shootableWeapons = function (u, m, kind) {
-  const ws = (m.weapons || []).filter(w => !isMelee(w)); const mv = m.keywords.includes('MONSTER') || m.keywords.includes('VEHICLE');
+  const ws = (m.weapons || []).filter(w => !isMelee(w)); const mv = U.modelKw(m).includes('MONSTER') || U.modelKw(m).includes('VEHICLE');
   return ws.filter(w => {
     if (w.oneShotUsed) return false;
     if (kind === 'assault') return hasAb(w, 'ASSAULT');
@@ -129,7 +129,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   for (const k of Object.keys(abil)) if (abil[k].length > 1) { const pick = await this.ask('chooseAbilityInstance', u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]); abil[k] = [pick]; } // 24.02
   const skNum = v => { const q = /(\d+)/.exec(String(v ?? '')); return q ? +q[1] : 7; };   // «3+» -> 3 (BS/WS 'N/A' o '-' -> 7: solo impacta con crítico; las armas TORRENT impactan automáticamente)
   let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : (w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S), AP: w.AP || 0, D: (typeof w.D === 'string' && /^\d+$/.test(w.D.trim())) ? +w.D : w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };
-  const mv = m.keywords.includes('MONSTER') || m.keywords.includes('VEHICLE');
+  const mv = U.modelKw(m).includes('MONSTER') || U.modelKw(m).includes('VEHICLE');
   let halfRange = false, coverBenefit = false;
   if (!melee) {
     halfRange = U.alive(tgt).some(t => G.hdist(m, t) <= w.range / 2 + 1e-9);                           // evaluado en Select Targets
@@ -215,7 +215,7 @@ P.shoot = async function (u, kind, opts = {}) {
   for (const m of U.alive(u).filter(m => !opts.only || opts.only.includes(m))) {
     if (this.tf(u).fellBack && u.flags.fellBackShooters && !u.flags.fellBackShooters(m)) continue;   // Battlesuit Support System: solo los modelos con ese wargear disparan tras Fall Back
     let ws = this.shootableWeapons(u, m, kind); if (opts.onlyWeapon) ws = ws.filter(opts.onlyWeapon);   // p.ej. Servo-Sentry: solo el arma centinela
-    const mv = m.keywords.includes('MONSTER') || m.keywords.includes('VEHICLE');
+    const mv = U.modelKw(m).includes('MONSTER') || U.modelKw(m).includes('VEHICLE');
     const choice = await this.ask('selectWeapons', p, { unit: u, model: m, options: ws, kind }, () => ws);
     let sel = (choice || []).filter(w => ws.includes(w));
     if (kind !== 'closequarters' && !mv) { // 24.07: solo CQ o bien otras a distancia
@@ -282,7 +282,7 @@ P.snapShoot = async function (u, p, opts) {
 };
 // 15.05 Explosives
 P.explosives = async function (u, p) {
-  let ms = U.alive(u).filter(m => m.keywords.includes('EXPLOSIVES') || m.keywords.includes('GRENADES')); if (!ms.length && (u.keywords.includes('EXPLOSIVES') || u.keywords.includes('GRENADES'))) ms = U.alive(u); // palabra clave de la ficha (nivel unidad) = la tienen todos sus modelos
+  let ms = U.alive(u).filter(m => U.modelKw(m).includes('EXPLOSIVES') || U.modelKw(m).includes('GRENADES')); if (!ms.length && (u.keywords.includes('EXPLOSIVES') || u.keywords.includes('GRENADES'))) ms = U.alive(u); // palabra clave de la ficha (nivel unidad) = la tienen todos sus modelos
   if (!ms.length) return false;
   if (u.flags.noExplosivesTurn === this.turn) return false;   // Grenade Pack Flyover: hasta el final del turno no se puede apuntar a esta unidad con Explosives
   const m = await this.ask('explosivesModel', p, { models: ms }, () => ms[0]); const env = this.env();

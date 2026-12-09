@@ -31,9 +31,9 @@ function install(game, p) {
     const oath = { deed: d.item, quality: q.item, rand: d.rand || q.rand, additional: !!additional, fulfilled: false }; pl.oaths.push(oath);
     await game.notify(`Code Chivalric: tu Oath es «${oath.deed.name}» / «${oath.quality.name}». La Quality se aplica a tu ejército hasta el final de la batalla.`, p);
     applyQuality(oath.quality);
-    if (oath.deed.id === 'tyrant') { const foes = game.units.filter(e => e.owner !== p && e.location !== 'destroyed' && U.alive(e).some(m => (m.keywords || []).includes('CHARACTER') || U.unitKeywords(e).has('CHARACTER')));
+    if (oath.deed.id === 'tyrant') { const foes = game.units.filter(e => e.owner !== p && e.location !== 'destroyed' && U.alive(e).some(m => U.modelKw(m).includes('CHARACTER') || U.unitKeywords(e).has('CHARACTER')));
       if (foes.length) { const c = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', p, { units: foes, reason: 'Code Chivalric: elige un modelo CHARACTER enemigo', optional: false }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
-        oath.target = U.alive(t).find(m => (m.keywords || []).includes('CHARACTER')) || U.alive(t)[0]; await game.notify(`Code Chivalric: el modelo CHARACTER enemigo elegido es de ${t.name}.`, p); } }
+        oath.target = U.alive(t).find(m => U.modelKw(m).includes('CHARACTER')) || U.alive(t)[0]; await game.notify(`Code Chivalric: el modelo CHARACTER enemigo elegido es de ${t.name}.`, p); } }
     return oath; };
   const fulfil = async (oath) => { oath.fulfilled = true;
     if (oath.additional) { pl.cp += 1; await game.notify(`Code Chivalric: Deed de Oath adicional completado: ganas 1 CP.`, p); }
