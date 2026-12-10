@@ -22,9 +22,9 @@
 <div id="hud"><div class="r1"><span class="ph" id="ph">Cargando…</span><span style="display:flex;gap:6px"><button id="offbtn" class="wo-chip">⬇ Offline…</button><button id="setbtn" class="wo-chip" aria-label="Ajustes">⚙</button><button id="mbtn">☰ Menú</button></span></div><div class="r2" id="chips"></div></div>
 <div id="net"></div>
 <div id="stage"><canvas id="c"></canvas><canvas id="c3"></canvas></div>
-<div class="tools" id="tools"><button id="help">Cómo se juega</button><button id="pdfb">📖 Reglas (PDF)</button></div>
+<div class="tools" id="tools"><button id="help">Cómo se juega</button><button id="lyr">Capas</button><button id="pdfb">📖 Reglas (PDF)</button></div>
 <div id="log" aria-live="polite"></div>
-<script src="offline.js?v=1"></script><script src="save.js?v=1"></script><script src="settings.js?v=1"></script><script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=2"></script><script src="undo.js?v=1"></script>
+<script src="offline.js?v=1"></script><script src="save.js?v=1"></script><script src="settings.js?v=1"></script><script src="layers.js?v=1"></script><script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=2"></script><script src="undo.js?v=1"></script>
 <script>
 (async()=>{try{document.getElementById('setbtn').onclick=()=>WHSet.open();WHOffline.init();WHOffline.chip(document.getElementById('offbtn'))}catch(e){}const W=WH40K,K=18,N=W.net,AIc=W.AI.AI;
 const $=id=>document.getElementById(id),el=(t,s,x)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(x!=null)e.textContent=x;return e};
@@ -63,7 +63,7 @@ async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math
 if(SV){init=SV.init}else if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,edition:S.edition,dets:S.dets,scenery:S.scenery||null,theme:S.theme||null,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
 else await online(mode==='host'?'host':'join');
 // ---------- tablero ----------
-const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',scenery:init.scenery||null,theme:init.theme||null,meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;
+const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',scenery:init.scenery||null,theme:init.theme||null,meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;try{WHLayers.init({c3,stage:$('stage'),B3,game:()=>window.game,layout:()=>D[init.layout],pick:e=>window.__pick3d(e)});$('lyr').onclick=()=>WHLayers.menu()}catch(e){console.error(e)}
 // toque en la vista 3D -> coordenadas del tablero (rayo desde la cámara hasta el plano del suelo)
 window.__pick3d=e=>{const r=c3.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=-((e.clientY-r.top)/r.height*2-1),cam=B3.camera;cam.updateMatrixWorld();const P=cam.projectionMatrixInverse.elements,Mw=cam.matrixWorld.elements;
  const un=z=>{const v=[nx,ny,z,1],a=[0,0,0,0];for(let i=0;i<4;i++)a[i]=P[i]*v[0]+P[4+i]*v[1]+P[8+i]*v[2]+P[12+i]*v[3];const q=[a[0]/a[3],a[1]/a[3],a[2]/a[3],1],o=[0,0,0];for(let i=0;i<3;i++)o[i]=Mw[i]*q[0]+Mw[4+i]*q[1]+Mw[8+i]*q[2]+Mw[12+i];return o};

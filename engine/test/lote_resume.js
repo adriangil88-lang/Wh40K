@@ -12,7 +12,7 @@ const mk=(init,onAsk,onAnswer,nots)=>{let cur;const S=Runner({N,mine:0,
  const init=mkInit();let saved=null,fpAt={},stopAt=60;
  // sesión 1: se "cierra la pestaña" al llegar a la decisión nº 60
  try{const S1=mk(init,async(S,g)=>{const seq=S.rec.answers.length;fpAt[seq]=fp(g);if(seq===stopAt)throw new Error('CERRADA')},(rec,g)=>{if(rec.live&&!rec.broken)saved=JSON.parse(JSON.stringify({init,answers:rec.answers,nots:rec.nots,round:g.round}))},{n:0});await S1.run();assert.fail('debía cortarse')}catch(e){assert.strictEqual(e.message,'CERRADA')}
- assert(saved&&saved.answers.length===stopAt,'autoguardado con '+stopAt+' decisiones: '+(saved&&saved.answers.length));
+ if(process.env.DUMP)fs.writeFileSync(process.env.DUMP,JSON.stringify({v:1,savedAt:Date.now(),mode:'ai',init:saved.init,size:'1000',answers:saved.answers,nots:saved.nots,round:saved.round,phase:'Prueba',vp:[0,0]}));assert(saved&&saved.answers.length===stopAt,'autoguardado con '+stopAt+' decisiones: '+(saved&&saved.answers.length));
  // sesión 2: se reanuda desde el guardado (con JSON de ida y vuelta, como IndexedDB / archivo exportado)
  let first=null,nots={n:0};const S2=mk(saved.init,async(S,g)=>{const seq=S.rec.answers.length;if(first===null&&seq>=saved.answers.length){first={seq,f:fp(g)}}},null,nots);
  const g=await S2.run({answers:saved.answers,nots:saved.nots,reseed:false});
