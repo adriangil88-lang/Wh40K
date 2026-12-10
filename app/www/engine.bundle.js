@@ -60346,7 +60346,7 @@ Change first paragraph to:
             return markersOf(p).filter((k) => ids.has(k.objId)).length;
           }
           const destroyedEnemy = () => (M.destroyedThisTurn || []).filter((d) => d.owner === opp && d.unit);
-          if (t === "One or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives.") return destroyedEnemy().some((d) => d.killer && d.killer.owner === p && aliveOn(d.killer) && (sc.objectives || []).some((o) => U.alive(d.killer).some((m2) => TT2.inRange(m2, o, sc)))) ? 1 : 0;
+          if (t === "One or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives.") return destroyedEnemy().some((d) => d.killer && d.killer.owner === p && d.killerInRange) ? 1 : 0;
           if (t === "One or more enemy units that started the turn within range of one or more objectives were destroyed this turn.") return destroyedEnemy().some((d) => (M.startInRange || /* @__PURE__ */ new Set()).has(d.unit)) ? 1 : 0;
           if (t === "One or more enemy units that started the turn within range of one or more central objectives are destroyed.") return destroyedEnemy().some((d) => (M.startInRangeCentral || /* @__PURE__ */ new Set()).has(d.unit)) ? 1 : 0;
           if (t === "One or more enemy units that started the turn within a terrain area are destroyed.") return destroyedEnemy().some((d) => ((M.startAreas || /* @__PURE__ */ new Map()).get(d.unit) || []).length) ? 1 : 0;
@@ -60519,7 +60519,7 @@ Change first paragraph to:
         }
         game.on("unitDestroyed", async (g, u) => {
           const killer = u.lastAttackerUnit || null;
-          M.destroyedThisTurn.push({ owner: u.owner, name: u.name, round: g.round, unit: u, killer });
+          M.destroyedThisTurn.push({ owner: u.owner, name: u.name, round: g.round, unit: u, killer, killerInRange: !!(killer && killer.location === "battlefield" && U.alive(killer).some((m) => (g.scenario.objectives || []).some((o) => T.inRange(m, o, g.scenario)))) });
           if (primaryName === "CONSECRATE" && killer && killer.owner !== u.owner) (M.consecration ||= /* @__PURE__ */ new Set()).add(killer);
         });
         const C0 = () => CARDS[primaryName] || {};
@@ -87250,7 +87250,7 @@ Change first paragraph to:
           u.location = "setup";
           return u;
         }));
-        const sc = { areas: init.scenery ? [] : L.areas, objectives: L.objectives, board: { w: 60, h: 44 } };
+        const sc = { areas: init.scenery ? [] : JSON.parse(JSON.stringify(L.areas)), objectives: JSON.parse(JSON.stringify(L.objectives)), board: { w: 60, h: 44 } };
         if (init.scenery) sc.noAreas = true;
         let strats = stratagems || W.strat.core;
         if (!stratagems && init.dets) {

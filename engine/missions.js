@@ -98,7 +98,7 @@ function evalItem(g, p, text, snap) {
       const ids = new Set(C.mine.filter(o => o.role === 'central').map(o => o.id)); return markersOf(p).filter(k => ids.has(k.objId)).length;
     }
     const destroyedEnemy = () => (M.destroyedThisTurn || []).filter(d => d.owner === opp && d.unit);
-    if (t === 'One or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives.') return destroyedEnemy().some(d => d.killer && d.killer.owner === p && aliveOn(d.killer) && (sc.objectives || []).some(o => U.alive(d.killer).some(m => TT2.inRange(m, o, sc)))) ? 1 : 0;
+    if (t === 'One or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives.') return destroyedEnemy().some(d => d.killer && d.killer.owner === p && d.killerInRange) ? 1 : 0;
     if (t === 'One or more enemy units that started the turn within range of one or more objectives were destroyed this turn.') return destroyedEnemy().some(d => (M.startInRange || new Set()).has(d.unit)) ? 1 : 0;
     if (t === 'One or more enemy units that started the turn within range of one or more central objectives are destroyed.') return destroyedEnemy().some(d => (M.startInRangeCentral || new Set()).has(d.unit)) ? 1 : 0;
     if (t === 'One or more enemy units that started the turn within a terrain area are destroyed.') return destroyedEnemy().some(d => ((M.startAreas || new Map()).get(d.unit) || []).length) ? 1 : 0;
@@ -234,7 +234,7 @@ function install(game, primaryName, secondaryNames = []) {
   game.mission = { vp: [0, 0], primary: primaryName, secondary: secondaryNames, destroyedThisTurn: [], destroyedPrevTurn: [], snapCtl: [new Set(), new Set()], markers: [], turnFlags: [], manual: new Set(), log: [] };
   const M = game.mission; if (!game._init) { game._init = true; game.initDefaults(); }
   game.on('unitDestroyed', async (g, u) => {
-    const killer = u.lastAttackerUnit || null; M.destroyedThisTurn.push({ owner: u.owner, name: u.name, round: g.round, unit: u, killer });
+    const killer = u.lastAttackerUnit || null; M.destroyedThisTurn.push({ owner: u.owner, name: u.name, round: g.round, unit: u, killer, killerInRange: !!(killer && killer.location === 'battlefield' && U.alive(killer).some(m => (g.scenario.objectives || []).some(o => T.inRange(m, o, g.scenario)))) });   // «destroyed … by a friendly unit that was within range of one or more objectives»: se evalúa en el momento de la destrucción (tiempo pasado)
     if (primaryName === 'CONSECRATE' && killer && killer.owner !== u.owner) (M.consecration ||= new Set()).add(killer); // «Each time a friendly unit destroys a unit, that friendly unit becomes a consecration unit.»
   });
   const C0 = () => CARDS[primaryName] || {};

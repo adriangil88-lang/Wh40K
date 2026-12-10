@@ -84,11 +84,62 @@ function instrument(g, ctx) {
       const bad = []; if (u.location !== 'battlefield') bad.push('no está en el campo'); if (kw('AIRCRAFT') || kw('FORTIFICATION')) bad.push('AIRCRAFT/FORTIFICATION'); if (u.battleShocked && !fl.actionWhileShocked) bad.push('battle-shocked');
       if (oc.every(x => x == null || x === 0)) bad.push('OC 0'); if (g.engagedWith(u).length && !kw('TITANIC') && !fl.actionWhileEngaged) bad.push('enzarzada'); if ((tf.advanced && !fl.actionAfterAdvance) || (tf.fellBack && !fl.actionAfterMove)) bad.push('avance/retirada'); if (tf.actionStarted) bad.push('ya inició otra acción');
       const su0 = g.stratUse.length, r = await o0(u, act, p); if (r) { bump('action:' + act.name); if (bad.length && !exc) viol('ACT-ELIG', `${u.name} inició ${act.name} siendo no elegible: ${bad.join(', ')}`); if (!kw('TITANIC') && !(fl.shootAfterAction) && g.shootingTypes(u).length) { if (g.stratUse.length > su0) bump('action:shootExemptStrat'); else viol('ACT-NOSHOOT', `${u.name} puede disparar tras iniciar ${act.name}`); } if (!tf.noCharge) viol('ACT-NOCHARGE', `${u.name} puede cargar tras iniciar ${act.name}`); } return r; }; }
+
+  // ---- bloque MISS-ACT: libro mayor INDEPENDIENTE de las acciones de misión (16.01) y de las destrucciones; se recalcula desde el texto de la carta, no se lee el estado del motor ----
+  { const MI = require('../missions'), TT = require('../terrain'), UU = require('../unit'), sh = g.__sh = { acts: [], done: [], dec: new Map(), tri: new Map(), trapped: [], markers: [], surv: [], sweeps: 0, kills: [], killOf: new Map(), pend: null, startIn: new Set(), startInC: new Set(), startAr: new Map(), turnKills: [] };
+    if (!MI.__shWrapped) { MI.__shWrapped = true; const o1 = MI.startMissionAction;
+      MI.startMissionAction = async function (game, p, unit, target) { const r = await o1.apply(this, arguments); const L = game.__sh; if (r && L) { const sp = MI.ACTIONS[game.mission.primary]; L.acts.push({ p, turn: game.turn, round: game.round, unit, target: { type: target.type, id: target.id }, sp, cancelled: false, at: L.acts.length }); L.onStart && L.onStart(L.acts[L.acts.length - 1]); } return r; }; }
+    const onF = u => u.location === 'battlefield' && UU.alive(u).length > 0, sc = () => g.scenario, rng = (u, o) => UU.alive(u).some(m => TT.inRange(m, o, sc())), inArea = (u, a) => UU.alive(u).some(m => TT.inArea(m, a));
+    const objOf = id => (sc().objectives || []).find(x => x.id === id), areaOf = id => (sc().areas || []).find(x => x.id === id);
+    sh.onStart = a => {   // elegibilidad del objetivo al iniciar (texto UNITS de la carta)
+      const sp = a.sp, t = a.target; bump('mact:started:' + sp.name);
+      if (t.type === 'objective') { const o = objOf(t.id); if (!o) return viol('MACT-TGT', `${sp.name}: objetivo ${t.id} inexistente`); if (!rng(a.unit, o)) viol('MACT-TGT', `${sp.name}: ${a.unit.name} no está a alcance del objetivo ${t.id}`);
+        if (sp.exclHome && (o.role === 'home0' || o.role === 'home1') && (o.role === 'home' + a.p)) viol('MACT-TGT', `${sp.name}: objetivo propio de despliegue ${t.id} (excluido por la carta)`);
+        if (sp.central && o.role !== 'central') viol('MACT-TGT', `${sp.name}: ${t.id} no es central`);
+        if (sp.notState && o.states && o.states[sp.notState] != null) viol('MACT-TGT', `${sp.name}: ${t.id} ya está ${sp.notState}`);
+        if (sp.minRound && g.round < sp.minRound) viol('MACT-TGT', `${sp.name}: iniciada en la ronda ${g.round} (<${sp.minRound})`);
+        if (sp.noOwnMarker && sh.markers.some(k => k.owner === a.p && k.objId === o.id)) viol('MACT-TGT', `${sp.name}: ${t.id} ya tiene un marcador propio`);
+        if (sp.distinct && sh.acts.some(b => b !== a && b.p === a.p && b.turn === a.turn && b.sp === sp && b.target.type === t.type && b.target.id === t.id && b.phase === g.phase)) viol('MACT-DIST', `${sp.name}: dos unidades en el mismo objetivo ${t.id} en la misma fase`);
+        if (sp.once && sh.acts.some(b => b !== a && b.p === a.p && b.turn === a.turn && b.sp === sp)) viol('MACT-ONCE', `${sp.name}: iniciada dos veces en el turno`); }
+      else if (t.type === 'area') { const ar = areaOf(t.id); if (!ar) return viol('MACT-TGT', `${sp.name}: área ${t.id} inexistente`); if (sp.target === 'area' && !inArea(a.unit, ar) && !(sp.name === 'BOOBY TRAP' && (sc().objectives || []).some(o => rng(a.unit, o)))) viol('MACT-TGT', `${sp.name}: ${a.unit.name} no está en el área ${t.id}`); }
+      else if (t.type === 'unit') { const e = g.units.find(x => x.id === t.id); if (!e || e.owner === a.p || !onF(e)) viol('MACT-TGT', `${sp.name}: objetivo de vigilancia no es una unidad enemiga en el campo`); else if (g.dist && g.unitDist && g.unitDist(a.unit, e) > 18 + 1e-9) viol('MACT-TGT', `SURVEIL: unidad enemiga a más de 18" (${g.unitDist(a.unit, e).toFixed(1)})`); }
+      if (sp.completes === 'immediate') done(a); };
+    const done = a => {   // EFECTO de la acción completada
+      const sp = a.sp, e = sp.effect, t = a.target; a.done = true; sh.done.push(a); bump('mact:done:' + sp.name);
+      if (e === 'surveil') { sh.surv.push({ p: a.p, turn: a.turn, unit: g.units.find(x => x.id === t.id) }); return; }
+      if (e === 'sensorSweep') { sh.sweeps++; return; }
+      if (e === 'marker' || e.startsWith('state:')) { if (e.startsWith('state:')) { const st = e.slice(6), M = st === 'decoyed' ? sh.dec : st === 'triangulated' ? sh.tri : null; if (M) M.set(t.id, a.p); else if (st === 'trapped') sh.trapped.push({ id: t.id, p: a.p, turn: a.turn }); }
+        sh.markers.push({ owner: a.p, objId: t.type === 'objective' ? t.id : null, areaId: t.type === 'area' ? t.id : null }); } };
+    g.on('unitMoved', async (gg, u, type) => { if (['pilein', 'consolidate'].includes(type)) return; for (const a of sh.acts) if (a.unit === u && a.turn === gg.turn && !a.done) a.cancelled = true; });
+    // SURVEIL THE FOE (regla especial): quien termina un movimiento a alcance de un objetivo con marcadores rivales a su alcance los retira
+    g.on('unitMoved', async (gg, u, type) => { if (!g.mission || g.mission.primary !== 'SURVEIL THE FOE') return; for (const o of sc().objectives || []) { if (!rng(u, o)) continue; sh.markers = sh.markers.filter(k => !(k.objId === o.id && k.owner !== u.owner)); } });
+    g.on('endOfTurn', async (gg, p) => { for (const a of sh.acts.filter(x => x.turn === gg.turn && x.p === p && !x.done && !x.cancelled)) {
+      const u = a.unit, sp = a.sp, t = a.target; if (!onF(u) || (u.battleShocked && !(u.flags && u.flags.actionWhileShocked))) { a.cancelled = true; continue; }
+      if (sp.completes === 'endOfTurnControl') { const o = objOf(t.id); if (o && o.controller === p && rng(u, o)) done(a); else bump('mact:lost:' + sp.name); }
+      else if (sp.completes === 'endOfTurnNoEnemyInArea') { const ar = areaOf(t.id); if (ar && !g.units.some(e => e.owner !== p && onF(e) && inArea(e, ar))) done(a); }
+      else if (sp.completes === 'endOfTurn') done(a); } });
+    // destrucciones: atribución propia (último impacto con daño de una unidad enemiga) y fotos de inicio de turno
+    g.on('startOfTurn', async gg => { const fu = g.units.filter(onF); sh.startIn = new Set(fu.filter(u => (sc().objectives || []).some(o => rng(u, o)))); sh.startInC = new Set(fu.filter(u => (sc().objectives || []).some(o => o.role === 'central' && rng(u, o)))); sh.startAr = new Map(fu.map(u => [u, (sc().areas || []).filter(a => inArea(u, a)).map(a => a.id)])); });
+    sh.trace = function (e) { if (e.t === 'wound' && e.am && e.am.unit && e.tg) sh.pend = { a: e.am.unit, t: e.tg }; else if (e.t === 'save' && e.saved === false && sh.pend && e.tu === sh.pend.t) sh.killOf.set(e.tu, sh.pend.a); };
+
+    // CONSECRATE / PUNISHMENT: legalidad de las decisiones (texto de la carta) contra el libro mayor propio
+    sh.cons = new Set(); sh.consSeen = new Set();
+    g.on('unitDestroyed', async (gg, u) => { if (g.mission && g.mission.primary === 'CONSECRATE') { const k = sh.killOf.get(u); if (k && k.owner !== u.owner) sh.cons.add(k); } });
+    g.on('missionEndOfTurn', async (gg, p) => { if (!g.mission || g.mission.primary !== 'CONSECRATE') return;
+      for (const o of sc().objectives || []) { if (!(o.states && o.states.consecrated === p) || sh.consSeen.has(o.id)) continue; sh.consSeen.add(o.id); bump('cons:checked');
+        if (o.role === 'home' + p) viol('CONS', `J${p + 1} consagra su propio objetivo de despliegue ${o.id}`);
+        const c = [...sh.cons].find(u => u.owner === p && onF(u) && rng(u, o)); if (!c) viol('CONS', `J${p + 1} consagra ${o.id} sin una unidad de consagración (que haya destruido una unidad) a su alcance`); else sh.cons.delete(c); } });
+    g.on('startOfTurn', async (gg, p) => { if (!g.mission || g.mission.primary !== 'PUNISHMENT') return; const C = ((g.mission.condemned || {})[p] || []); bump('pun:checked');
+      const en = g.units.filter(e => e.owner !== p && onF(e)); const prevK = new Set(sh.kills.filter(k => k.turn === gg.turn - 1 && k.owner === p && k.killer).map(k => k.killer));
+      const elig = en.filter(e => (sc().objectives || []).some(o => rng(e, o)) || prevK.has(e)), eligAny = elig.length > 0;
+      if (!C.length && en.length) viol('PUN', `J${p + 1}: no condena a ninguna unidad habiendo ${en.length} enemigas en el campo`); if (C.length > (eligAny ? 3 : 1)) viol('PUN', `J${p + 1}: condena ${C.length} unidades (máx ${eligAny ? 3 : 1})`);
+      for (const u of C) { if (u.owner === p || !onF(u)) viol('PUN', `J${p + 1}: condena ${u.name} (no es enemiga en el campo)`); else if (eligAny && !elig.includes(u)) viol('PUN', `J${p + 1}: condena ${u.name} sin estar a alcance de un objetivo ni haber destruido unidades suyas en el turno anterior`); } });
+    g.on('unitDestroyed', async (gg, u) => { const k = sh.killOf.get(u) || null; sh.kills.push({ turn: gg.turn, owner: u.owner, unit: u, killer: k, killerInRange: !!(k && onF(k) && (sc().objectives || []).some(o => rng(k, o))), startIn: sh.startIn.has(u), startInC: sh.startInC.has(u), startAr: sh.startAr.get(u) || [] }); }); }
   const unitsAll = () => g.units, seq = [], snap = new Map();
   const PH = ['command', 'movement', 'shooting', 'charge', 'fight'];
   let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
   // ---- bloque ATK: recalcula desde el texto (05.01 impactar, 05.02 herir, 06 salvaciones) cada tirada que el motor registra ----
-  g.atkTrace = { push(e) { atkCheck(e, g); } };
+  g.atkTrace = { push(e) { if (g.__sh) g.__sh.trace(e); atkCheck(e, g); } };
   g.on('stratagemUsed', async (gg, def, player, target) => {   // 10.xx: el mismo estratagema una sola vez por fase y jugador; una unidad no es objetivo de más de un estratagema por fase (salvo que la regla lo diga)
     bump('strat'); const SU = (g.__su ||= new Map()), key = `${gg.round}:${gg.turn}:${gg.phase}`, k1 = `${key}:${player}:${def.name}`;
     if (SU.has(k1)) viol('STRAT-ONCE', `${def.name} usado dos veces por J${player + 1} en ${key}`); SU.set(k1, 1);
@@ -280,13 +331,58 @@ function missCheck(e, g, vps) {
     const unitWithin = (u, who) => liv(u).some(m => pts(m).some(([x, y]) => inZ(who, x, y))), wholly = (u, who) => liv(u).length && liv(u).every(m => pts(m).every(([x, y]) => inZ(who, x, y)));
     const mineU = g.units.filter(u => u.owner === p && u.location === 'battlefield' && liv(u).length && !U2kw(u).has('AIRCRAFT') && !u.battleShocked), theirU = g.units.filter(u => u.owner === opp && u.location === 'battlefield' && liv(u).length);
     const nOpp = mineU.filter(u => wholly(u, opp)).length;
+    T['For each of those objectives (excluding your home objective) if you control your home objective.'] = () => +0 + (obs.some(o => o.role === 'home' + p && o.controller === p) ? mineEx.length : 0);
+    T['One or more of those objectives is a central objective.'] = () => +mineEx.some(o => o.role === 'central');
+    { const UU2alive = u => require('../unit').alive(u), cx = g.scenario.board.w / 2, cy = g.scenario.board.h / 2, quad = (x, y) => (x < cx ? 0 : 1) + (y < cy ? 0 : 2);
+      const qn = () => { const qs = new Set(); for (const u of g.units) { if (u.owner !== p || u.location !== 'battlefield') continue; if (UU2alive(u).some(m => !circ(m))) { g.__ovalQ = true; continue; } const ms = liv(u); if (!ms.length) continue; if (ms.some(m => Math.hypot(m.x - cx, m.y - cy) - m.r <= 6)) continue;
+          const q = new Set(ms.flatMap(m => [[m.x, m.y], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [m.x + m.r * Math.cos(i * Math.PI / 4), m.y + m.r * Math.sin(i * Math.PI / 4)])]).map(([x, y]) => quad(x, y))); if (q.size === 1) qs.add([...q][0]); } return qs.size; };
+      T['Three or more friendly units are wholly within three different table quarters and not within 6" of the centre of the battlefield.'] = () => { g.__qdbg = g.units.filter(u => u.owner === p && u.location === 'battlefield').map(u => u.name + ':' + liv(u).length + '/' + UU2alive(u).length + ' ' + UU2alive(u).slice(0, 2).map(m => [m.x.toFixed(1), m.y.toFixed(1), m.r, m.onBattlefield ? 1 : 0, circ(m) ? 'c' : 'N'].join(',')).join(';')).join(' | '); g.__ovalQ = false; const n3 = qn(); return g.__ovalQ ? NaN : +(n3 >= 3); };
+      T['Four or more friendly units are wholly within four different table quarters and not within 6" of the centre of the battlefield.'] = () => { g.__ovalQ = false; const n4 = qn(); return g.__ovalQ ? NaN : +(n4 >= 4); }; }
     T['No enemy units are within your deployment zone.'] = () => +!theirU.some(u => unitWithin(u, p));
     T["One unit from your army (excluding AIRCRAFT and Battle-shocked units) is wholly within your opponent's deployment zone."] = () => +(nOpp >= 1);
     T["Two or more units from your army (excluding AIRCRAFT and Battle-shocked units) are wholly within your opponent's deployment zone."] = () => +(nOpp >= 2);
     T["For each friendly unit (excluding AIRCRAFT and battle-shocked units) wholly within your opponent's deployment zone."] = () => nOpp; }
-  const f = T[t]; if (!f) { bump('miss:sinOraculo'); bump('sin:' + t.slice(0, 140)); return; } bump('miss:checked'); if (/deployment zone/.test(t)) bump('miss:zona');
-  const n = f(), V = [...(vps.get(t) || [])];
-  if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}`);
+
+  // ---- estado generado por acciones y destrucciones: libro mayor independiente g.__sh (ver instrument) ----
+  const sh = g.__sh; if (sh) { const prim = g.mission.primary, UU2 = require('../unit'), TT3 = require('../terrain'), onF = u => u.location === 'battlefield' && UU2.alive(u).length > 0, rngO = (u, o) => UU2.alive(u).some(m => TT3.inRange(m, o, g.scenario));
+    const own = M => [...M.entries()].filter(([, w]) => w === p).length, kT = () => sh.kills.filter(k => k.turn === g.turn && k.owner === opp);
+    const doneT = nm => sh.done.filter(a => a.p === p && a.turn === g.turn && (!nm || a.sp.name === nm));
+    // territorio (Event Companion, Layouts Key): la mitad del campo que contiene la zona de despliegue; la recta L.line separa ambas mitades. Se calcula con el signo de TODOS los vértices de la zona (no con el centroide)
+    const LY2 = require('../layouts').LAYOUTS[g.layout && g.layout.id], ap2 = g.layout ? g.layout.attackerPlayer : 0;
+    const sgn = (x, y) => { const [[x0, y0], [x1, y1]] = LY2.line; return Math.sign((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)); };
+    const terrSign = who => { const vs = (LY2[who === ap2 ? 'attacker' : 'defender'] || []).flat(), sg = vs.map(v => sgn(v[0], v[1])).filter(x => x); if (!sg.length) return 0; const pos = sg.filter(x => x > 0).length; if (pos && pos < sg.length) bump('terr:mixedSide'); return pos * 2 >= sg.length ? 1 : -1; };
+    const inTerr = (who, x, y) => sgn(x, y) === terrSign(who), objInTerr = (who, o) => inTerr(who, o.y, o.x);
+    const ptsM = m => { const a = [[m.y, m.x]]; for (let i = 0; i < 8; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 4), m.x + m.r * Math.cos(i * Math.PI / 4)]); return a; };
+    const whollyT = (u, who) => { const ms = UU2.alive(u); return ms.length > 0 && ms.every(m => ptsM(m).every(([x, y]) => inTerr(who, x, y))); };
+    if (LY2) {
+      T["For each of those objectives that is within your opponent's territory."] = () => prim === 'SMOKE AND MIRRORS' ? [...sh.dec.entries()].filter(([id, w]) => w === p && objInTerr(opp, obs.find(o => o.id === id))).length : mine.filter(o => objInTerr(opp, o)).length;
+      T['No enemy units are wholly within your territory.'] = () => +!g.units.some(u => u.owner === opp && onF(u) && whollyT(u, p));
+      T['For each of those units that is within range of one or more objectives in your opponent\'s territory.'] = () => [...new Set(doneT('SABOTAGE').map(a => a.unit))].filter(u => onF(u) && obs.some(o => objInTerr(opp, o) && rngO(u, o))).length; }
+    T['For each objective that is decoyed (see reverse).'] = () => own(sh.dec); T['Four or more objectives are decoyed.'] = () => +(own(sh.dec) >= 4);
+    T['One objective is triangulated (see reverse).'] = () => +(own(sh.tri) === 1); T['Two objectives are triangulated.'] = () => +(own(sh.tri) === 2); T['Three or more objectives are triangulated.'] = () => +(own(sh.tri) >= 3);
+    T['A friendly unit secured the asset this turn (see reverse).'] = () => +(doneT('SECURE ASSET').length > 0);
+    T['For each friendly unit that committed sabotage this turn (see reverse).'] = () => new Set(doneT('SABOTAGE').map(a => a.unit)).size;
+    T['For each friendly unit that completed the Extract Intelligence action this turn.'] = () => new Set(doneT('EXTRACT INTELLIGENCE').map(a => a.unit)).size;
+    T['A friendly unit performed a vanguard operation this turn.'] = () => +(doneT('VANGUARD OPERATION').length > 0);
+    const mk = who => sh.markers.filter(k => k.owner === who);
+    if (!sh.sweeps) { T['Three or more of your operation markers are on the battlefield.'] = () => +(mk(p).length >= 3); T["None of your opponent's operation markers are on the battlefield."] = () => +!mk(opp).length;
+      T["One of your operation markers is within range of your opponent's home objective."] = () => { const h = obs.find(o => o.role === 'home' + opp); return +!!(h && mk(p).some(k => k.objId === h.id)); };
+      T['For each of your operation markers within range of one of those objectives (see reverse).'] = () => { const ids = new Set(mine.filter(o => o.role === 'central').map(o => o.id)); return mk(p).filter(k => ids.has(k.objId)).length; };
+      T['One or more enemy units were surveilled this turn (see reverse), unless each of those units is within range of one or more objectives that have one or more operation markers within range of them.'] = () => { const S = sh.surv.filter(x => x.p === p && x.turn === g.turn).map(x => x.unit); if (!S.length) return 0; return +!S.every(u => onF(u) && obs.some(o => sh.markers.some(k => k.objId === o.id) && rngO(u, o))); }; }
+    T['One or more enemy units that started the turn within range of one or more objectives were destroyed this turn.'] = T['One or more enemy units that started the turn within range of one or more objectives are destroyed.'] = () => +kT().some(k => k.startIn);
+    T['One or more enemy units that started the turn within range of one or more central objectives are destroyed.'] = () => +kT().some(k => k.startInC);
+    T['One or more enemy units that started the turn within a terrain area are destroyed.'] = () => +kT().some(k => k.startAr.length);
+    T['One or more enemy units that started the turn within a terrain area were destroyed, if that terrain area is trapped.'] = () => +kT().some(k => k.startAr.some(id => sh.trapped.some(t => t.p === p && t.id === id)));
+    T['One or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives.'] = () => +kT().some(k => k.killer && k.killer.owner === p && k.killerInRange);
+    T['More enemy units were destroyed this turn than friendly units were destroyed in the previous turn.'] = () => +(kT().length > sh.kills.filter(k => k.turn === g.turn - 1 && k.owner === p).length);
+    T['For each terrain area trapped this turn.'] = () => sh.trapped.filter(t => t.p === p && t.turn === g.turn).length;
+    T['For each of those terrain areas that is an objective.'] = () => sh.trapped.filter(t => t.p === p && t.turn === g.turn && obs.some(o => o.areaId === t.id)).length;
+    const cons = () => obs.filter(o => o.states && o.states.consecrated === p);
+    T['One or two objectives are consecrated.'] = () => +[1, 2].includes(cons().length); T['Three or more objectives are consecrated.'] = () => +(cons().length >= 3); T["Your opponent's home objective is consecrated."] = () => +cons().some(o => o.role === 'home' + opp);
+    T['One or more condemned enemy units left the battlefield this turn.'] = () => +(((g.mission.condemned || {})[p] || []).some(u => !onF(u))); }
+  const f = T[t]; if (!f) { bump('miss:sinOraculo'); bump('sin:' + t.slice(0, 140)); return; } bump('miss:checked'); bump('mt:' + t.slice(0, 90)); if (/deployment zone/.test(t)) bump('miss:zona');
+  const n = f(), V = [...(vps.get(t) || [])]; if (Number.isNaN(n)) { bump('miss:ovalSkip'); return; }
+  if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}` + (/quarters/.test(t) ? ' | ' + g.__qdbg : '') + (g.__sh ? ' | LEDGER acts T' + g.turn + ': ' + g.__sh.acts.filter(a => a.turn === g.turn).map(a => a.p + a.sp.name + '@' + a.target.id + (a.done ? ' done' : a.cancelled ? ' canc' : ' open') + ' ' + a.unit.name).join('; ') + ' dec=' + JSON.stringify([...g.__sh.dec]) + ' KILLS: ' + g.__sh.kills.filter(k => k.turn === g.turn).map(k => k.unit.name + '(J' + (k.owner + 1) + ') oráculo-killer=' + (k.killer ? k.killer.name + '/J' + (k.killer.owner + 1) + (k.killerInRange ? ' enRango' : ' fuera') : 'ninguno') + ' motor-killer=' + (k.unit.lastAttackerUnit ? k.unit.lastAttackerUnit.name + (k.unit.lastAttackerUnit.location === 'battlefield' ? ' vivo' : ' fuera/muerto') : 'ninguno')).join('; ') + ' motor=' + JSON.stringify(obs.filter(o => o.states).map(o => [o.id, o.states]))  : ''));
 }
 // ---- LOS (13.10 Obscuring): un impacto a distancia es ilegal si TODOS los rayos entre las peanas cruzan un área con terreno light/dense en la que no está ninguno de los dos ----
 const pipP = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
@@ -304,7 +400,7 @@ function losCheck(e, g) {
 function atkCheck(e, g) {
   const cl = x => Math.max(-1, Math.min(1, x));
   if (e.t === 'hazard') { bump('atk:hazard'); if (g.__sel && g.__sel.u === e.unit) g.__sel.hz.push(e.rolls.length); const u = e.unit, mons = U2kw, liv = (u.models || []).filter(m => !m.destroyed || true);
-    const allMV = liv.length && (u.models || []).filter(m => !m.destroyed).every(m => { const k = new Set((m.keywords || []).concat(u.keywords || []).map(x => String(x).toUpperCase())); return k.has('MONSTER') || k.has('VEHICLE'); });
+    const al0 = (u.models || []).filter(m => !m.destroyed), allMV = liv.length && (al0.length ? al0 : (u.models || [])).every(m => { const k = new Set((m.keywords || []).concat(u.keywords || []).map(x => String(x).toUpperCase())); return k.has('MONSTER') || k.has('VEHICLE'); });
     if (e.rolls.length !== e.n) viol('HAZ-N', `${u.name}: ${e.rolls.length} tiradas de peligro, debían ser ${e.n}`);
     const f = e.rolls.filter(r => r + e.mod <= 2).length; if (f !== e.fails) viol('HAZ-FAIL', `${u.name}: ${f} fallos esperados (1-2), motor ${e.fails} (rolls ${e.rolls}, mod ${e.mod})`);
     if (e.mortal !== f * (allMV ? 3 : 1) && !(u.flags && u.flags.ignoreHazard)) viol('HAZ-MW', `${u.name}: ${f} fallos → ${f * (allMV ? 3 : 1)} heridas mortales esperadas, motor ${e.mortal}`);

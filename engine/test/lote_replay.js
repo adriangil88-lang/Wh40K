@@ -1,7 +1,7 @@
 // #56/#57: el grabador de repetición registra fotogramas del turno rival y la cámara/velocidad funcionan (DOM simulado)
 const assert=require('assert');const W=require('../index'),R=require('../roster'),N=require('../net'),{AI}=require('../ai');
 const D=require('../../app/www/data/board_layouts.json'),db=R.loadDB();
-const mkEl=()=>({style:{},children:[],appendChild(c){this.children.push(c);return c},remove(){},set textContent(v){this._t=v},get textContent(){return this._t}});
+const mkEl=()=>({style:{},children:[],setAttribute(){},appendChild(c){this.children.push(c);return c},remove(){},set textContent(v){this._t=v},get textContent(){return this._t}});
 global.document={createElement:()=>mkEl()};global.performance=global.performance||{now:Date.now};global.requestAnimationFrame=f=>setTimeout(f,0);
 global.window={};require(require('fs').existsSync(__dirname+'/../../app/www/replay.js')?'../../app/www/replay.js':'../../wh40k/app/www/replay.js');
 function army(slug,seed){const pool=db.filter(u=>u.slug===slug&&!u.legends&&u.points&&u.role!=='LEADER');let pts=0,out=[],i=seed;while(pts<900&&out.length<8){const u=pool[(i=(i*31+7)%pool.length)];let sz;try{sz=R.sizeRange(u)}catch(e){continue}let c;try{c=R.unitCost(u,sz.min,1)}catch(e){continue}if(!c||pts+c>1000)continue;pts+=c;out.push({name:u.name,count:sz.min})}return out}
