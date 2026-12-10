@@ -21,6 +21,7 @@
         if (p === mine && g.active === mine) { let label = k; try { label = o.label(k, pl, g); } catch (e) {} rec.cps.push({ idx: seq, nots: rec.nots, turn: g.turn, round: g.round, phase: g.phase, label, dice: g.dice.n, snap: o.snapshot(g), trace: o.traceLen ? o.traceLen() : 0 }); }
         const r = await o.local(k, p, pl, def, g), ans = r === undefined ? def() : r;
         try { rec.answers.push({ k, p, a: N.encode(g, pl, ans) }); } catch (e) { rec.broken = true; rec.answers.push({ k, p, a: null }); }
+        if (o.onAnswer) { try { o.onAnswer(rec, g); } catch (e) {} }
         return ans;
       };
       g.notifyFn = async (m, who) => { const n = ++rec.nots; if (n <= pre.nots) return; return o.notify(m, g, who); };
@@ -31,7 +32,7 @@
     S.options = () => { const r = S.rec, g = S.g; if (!r || r.broken || !g) return []; return r.cps.filter(c => c.idx < r.answers.length && c.turn === g.turn).slice(-25).reverse(); };
     S.can = () => S.options().length > 0;
     S.request = cp => ({ undo: true, pre: { answers: S.rec.answers.slice(0, cp.idx), nots: cp.nots, reseed: true, trace: cp.trace } });
-    S.run = async () => { let pre = { answers: [], nots: 0, reseed: false }; for (;;) { try { return await once(pre); } catch (e) { if (e && e.undo) { pre = e.pre; S.undos++; if (o.onUndo) o.onUndo(pre); continue; } throw e; } } };
+    S.run = async pre0 => { let pre = pre0 || { answers: [], nots: 0, reseed: false }; for (;;) { try { return await once(pre); } catch (e) { if (e && e.undo) { pre = e.pre; S.undos++; if (o.onUndo) o.onUndo(pre); continue; } throw e; } } };
     return S;
   }
   const api = { Runner }; if (typeof module !== 'undefined') module.exports = api; else root.WHUndoCore = api;

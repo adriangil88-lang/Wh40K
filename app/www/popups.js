@@ -8,8 +8,8 @@
       const done = v => { bg.remove(); res(v); }, cancel = e => { bg.remove(); rej(e); }; build(box, done, cancel);
     });
   }
-  const btn = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'margin:4px 6px 4px 0;padding:10px 14px;font:inherit;border-radius:6px;border:1px solid #c9a24b;background:#14161a;color:#e8e6df'; b.onclick = f; return b; };
-  const title = (box, t) => { const h = document.createElement('p'); h.textContent = t; h.style.margin = '0 0 12px'; box.appendChild(h); };
+  const btn = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'margin:4px 6px 4px 0;padding:10px 14px;font:inherit;border-radius:6px;border:1px solid #c9a24b;background:#14161a;color:#e8e6df'; b.onclick = () => { if (root.WHFx) root.WHFx.play('click'); f(); }; return b; };
+  const title = (box, t) => { const h = document.createElement('p'); h.textContent = t; h.style.margin = '0 0 12px'; h.style.whiteSpace = 'pre-line'; box.appendChild(h); };
   // Aviso de acción automática del motor: texto + OK
   const notify = msg => modal((box, done) => { title(box, msg); box.appendChild(btn('OK', () => done(true))); });
   // Decisión: d = asks.describe(kind,payload) -> valor para el motor (sí/no, opción, lista o null)

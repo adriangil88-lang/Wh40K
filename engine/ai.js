@@ -3,7 +3,7 @@ const U = require('./unit'), G = require('./geom');
 // IA con autoaprendizaje: toda decisión opcional se elige por valores aprendidos (bandit contextual con exploración),
 // guardados en `memory` (JSON serializable) y actualizados al final de cada batalla con el resultado.
 class AI {
-  constructor(player, memory = {}, opts = {}) { this.p = player; this.mem = memory; this.eps = opts.eps ?? 0.15; this.lr = opts.lr ?? 0.2; this.trace = []; this.rng = opts.rng || Math.random; this.minEps = opts.minEps ?? 0.03; this.ctx = opts.ctx || null; }
+  constructor(player, memory = {}, opts = {}) { this.p = player; this.mem = memory; this.fixedEps = opts.fixedEps ?? null; this.eps = opts.eps ?? 0.15; this.lr = opts.lr ?? 0.2; this.trace = []; this.rng = opts.rng || Math.random; this.minEps = opts.minEps ?? 0.03; this.ctx = opts.ctx || null; }
   // Elección aprendida entre opciones etiquetadas; heurística inicial como prior
   // Elección aprendida entre opciones etiquetadas; heurística inicial como prior.
   // Adaptativa: el valor de cada opción mezcla lo aprendido contra CUALQUIER rival (tabla general) con lo aprendido contra
@@ -17,7 +17,7 @@ class AI {
     else for (const o of options) { const v = val(o); if (v > bv) { bv = v; best = o; } }
     this.trace.push([kind, label(best)]); return best;
   }
-  epsNow() { const n = (this.mem._meta && this.mem._meta.games) || 0; return Math.max(this.minEps, this.eps * Math.pow(0.97, n)); }
+  epsNow() { if (this.fixedEps != null) return this.fixedEps; const n = (this.mem._meta && this.mem._meta.games) || 0; return Math.max(this.minEps, this.eps * Math.pow(0.97, n)); }
   learn(reward) {
     const upd = (t, l) => { const e = (t[l] ||= { v: 0, n: 0 }); e.n++; e.v += Math.max(this.lr * 0.4, this.lr / Math.sqrt(1 + e.n / 8)) * (reward - e.v); };
     for (const [k, l] of this.trace) { upd(this.mem[k] ||= {}, l); if (this.ctx) upd(this.mem[k + '@' + this.ctx] ||= {}, l); } this.trace = [];

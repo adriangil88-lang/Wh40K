@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>WH40K Digital</title><body style="margin:0;background:#14161a;color:#e8e6df;font:16px system-ui;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center">
+<div style="max-width:420px;padding:20px"><h1 style="font:700 34px 'Arial Narrow',sans-serif;letter-spacing:.05em;text-transform:uppercase;margin:0 0 8px">Warhammer <span style="color:#c9a24b">40,000</span> Digital</h1>
+<p id="t" style="color:#9aa0ab">Preparando…</p><div style="height:8px;background:#2e333c;border-radius:5px;overflow:hidden"><i id="b" style="display:block;height:100%;width:0;background:#c9a24b"></i></div><p id="e" style="color:#ffb86b"></p></div>
+<script>
+const set=(t,p,e)=>{document.getElementById('t').textContent=t;if(p!=null)document.getElementById('b').style.width=(p*100)+'%';document.getElementById('e').textContent=e||''};
+window.addEventListener('message',e=>{const d=e.data||{};set(d.text||'',d.pct,d.err)});
+</script>

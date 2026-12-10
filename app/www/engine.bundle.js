@@ -61386,6 +61386,7 @@ Change first paragraph to:
         constructor(player, memory = {}, opts = {}) {
           this.p = player;
           this.mem = memory;
+          this.fixedEps = opts.fixedEps ?? null;
           this.eps = opts.eps ?? 0.15;
           this.lr = opts.lr ?? 0.2;
           this.trace = [];
@@ -61420,6 +61421,7 @@ Change first paragraph to:
           return best;
         }
         epsNow() {
+          if (this.fixedEps != null) return this.fixedEps;
           const n = this.mem._meta && this.mem._meta.games || 0;
           return Math.max(this.minEps, this.eps * Math.pow(0.97, n));
         }

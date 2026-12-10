@@ -19,14 +19,14 @@
 .scr input{display:block;width:100%;max-width:440px;padding:12px;margin:4px 0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}.scr label{display:block;color:var(--muted);font-size:13px;margin-top:8px}
 .scr a{color:var(--accent)}
 </style></head><body>
-<div id="hud"><div class="r1"><span class="ph" id="ph">Cargando…</span><button id="mbtn">☰ Menú</button></div><div class="r2" id="chips"></div></div>
+<div id="hud"><div class="r1"><span class="ph" id="ph">Cargando…</span><span style="display:flex;gap:6px"><button id="offbtn" class="wo-chip">⬇ Offline…</button><button id="setbtn" class="wo-chip" aria-label="Ajustes">⚙</button><button id="mbtn">☰ Menú</button></span></div><div class="r2" id="chips"></div></div>
 <div id="net"></div>
 <div id="stage"><canvas id="c"></canvas><canvas id="c3"></canvas></div>
 <div class="tools" id="tools"><button id="help">Cómo se juega</button><button id="pdfb">📖 Reglas (PDF)</button></div>
 <div id="log" aria-live="polite"></div>
-<script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=2"></script><script src="undo.js?v=1"></script>
+<script src="offline.js?v=1"></script><script src="save.js?v=1"></script><script src="settings.js?v=1"></script><script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=2"></script><script src="undo.js?v=1"></script>
 <script>
-(async()=>{const W=WH40K,K=18,N=W.net,AIc=W.AI.AI;
+(async()=>{try{document.getElementById('setbtn').onclick=()=>WHSet.open();WHOffline.init();WHOffline.chip(document.getElementById('offbtn'))}catch(e){}const W=WH40K,K=18,N=W.net,AIc=W.AI.AI;
 const $=id=>document.getElementById(id),el=(t,s,x)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(x!=null)e.textContent=x;return e};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const c=$('c'),g2=c.getContext('2d');c.width=60*K;c.height=44*K;
@@ -34,10 +34,12 @@ const PH={start:'Inicio de ronda',command:'Fase de mando',movement:'Fase de movi
 const logEl=$('log'),netEl=$('net');const logAdd=t=>{const d=el('div','',t);logEl.appendChild(d);while(logEl.children.length>40)logEl.firstChild.remove();logEl.scrollTop=1e9};
 const D=await (await fetch('data/board_layouts.json')).json();const db=W.roster.loadDB();
 // ---------- menú ----------
-function menu(){return new Promise(res=>{const r=el('div');r.className='scr';document.body.appendChild(r);
+function menu(saves){return new Promise(res=>{const r=el('div');r.className='scr';document.body.appendChild(r);
  r.appendChild(el('h1','','Warhammer 40,000'));r.appendChild(el('p','','Elige cómo quieres jugar.'));
  const B=(t,s,f,main)=>{const b=el('button');b.className='big'+(main?' main':'');b.innerHTML='<b></b><small></small>';b.firstChild.textContent=t;b.lastChild.textContent=s;b.onclick=()=>f();r.appendChild(b)};
  const st=AIc.restore(LS('wh40k_ai_mem')||'{}')._meta;
+ const SN={auto:'Autoguardado',slot1:'Ranura 1',slot2:'Ranura 2',slot3:'Ranura 3'};for(const x of saves||[]){const m=x.meta;B('Continuar: '+SN[x.key],`Ronda ${m.round||'?'} · ${m.phase||''} · PV ${(m.vp||[0,0]).join('-')} · ${WHSave.when(m.savedAt)}`,()=>{r.remove();res({mode:'resume',save:x.v})},x.key==='auto')}
+ B('Importar partida desde archivo','Carga un archivo .json exportado de otra sesión o dispositivo.',async()=>{const v=await WHSave.importFile();if(v){r.remove();res({mode:'resume',save:v})}});
  B('Jugar contra la IA','La IA aprende de tus partidas y se adapta a tu forma de jugar.',()=>{r.remove();res({mode:'ai'})},true);
  r.appendChild(el('p','font-size:13px',st?`La IA lleva ${st.games} decisiones registradas (${st.wins}V/${st.losses}D/${st.draws}E).`:'La IA empieza con la memoria de entrenamiento incluida y mejora con cada partida.'));
  r.appendChild(el('label','','Partida online (jugador contra jugador)'));
@@ -46,8 +48,9 @@ function menu(){return new Promise(res=>{const r=el('div');r.className='scr';doc
  const go=m=>{LS('wh40k_relay',u.value);r.remove();res({mode:m,code:code.value.trim().toUpperCase()})};
  B('Crear partida online','Tú eres el anfitrión: compartes el código con tu rival.',()=>go('host'));B('Unirse a una partida online','Introduce el código de sala que te ha pasado tu rival.',()=>go('join'));
  const a=el('a','display:block;margin-top:18px','‹ Volver al inicio');a.href='index.html';r.appendChild(a)})}
-const M0=await menu(),mode=M0.mode;
-const S=await WHSetup(db,Object.keys(D),{mode});
+const SAVES=await Promise.all((await WHSave.list().catch(()=>[])).map(async x=>({...x,v:await WHSave.get(x.key)})));
+const M0=await menu(SAVES),mode0=M0.mode;let mode=mode0==='resume'?'ai':mode0;const SV=M0.save||null;
+const S=SV?{size:SV.size}:await WHSetup(db,Object.keys(D),{mode});
 let init,sess=null,me=0;
 const myTok=()=>{let t=LS('wh40k_tok');if(!t){t='t'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS('wh40k_tok',t)}return t};
 async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math.random().toString(36).slice(2,7).toUpperCase();
@@ -57,7 +60,7 @@ async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math
    const first=Math.random()<.5?0:1;ini=N.makeInit({lists:[S.lists[0],guest.list],layout:S.layout,size:S.size,edition:S.edition,dets:S.dets,scenery:S.scenery||null,theme:S.theme||null,seed:1+Math.floor(Math.random()*1e9),first,maxRounds:5});ini.t='init';tr.send(ini);}
   else{ tr.send({t:'lobby',list:S.lists[1]});ini=await new Promise(r=>{tr.onmessage=m=>{if(m.t==='init')r(m)};netEl.textContent='Esperando al anfitrión…'});} }
  init=ini;sess=new N.NetSession(tr,me,log);sess.onStatus=s=>netEl.textContent=s==='waiting'?'Esperando la decisión del rival…':s==='bye'?'El rival se ha desconectado (recarga para reanudar)':'';sess.onDesync=e=>{netEl.textContent='⚠ '+e.message}}
-if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,edition:S.edition,dets:S.dets,scenery:S.scenery||null,theme:S.theme||null,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
+if(SV){init=SV.init}else if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,edition:S.edition,dets:S.dets,scenery:S.scenery||null,theme:S.theme||null,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:5})}
 else await online(mode==='host'?'host':'join');
 // ---------- tablero ----------
 const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',scenery:init.scenery||null,theme:init.theme||null,meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;
@@ -67,11 +70,16 @@ window.__pick3d=e=>{const r=c3.getBoundingClientRect(),nx=(e.clientX-r.left)/r.w
  const a=un(-1),b=un(1),dy=b[1]-a[1];if(Math.abs(dy)<1e-9)return null;const t=-a[1]/dy;if(t<0)return null;const x=a[0]+t*(b[0]-a[0]),y=a[2]+t*(b[2]-a[2]);return[Math.max(0,Math.min(60,x)),Math.max(0,Math.min(44,y))]};
 $('help').onclick=()=>WHPopups.notify('Cómo se juega: el motor te avisa de cada paso. Cuando te toque decidir, saldrá un panel inferior con las opciones (elige unidad, objetivo, estratagema…). Para desplegar o mover, toca el tablero donde quieras colocar la unidad. La IA juega con las miniaturas azules; tú con las rojas.');
 $('pdfb').onclick=()=>{let f=document.getElementById('pdfov');if(f){f.remove();return}f=document.createElement('iframe');f.id='pdfov';f.src='pdfviewer.html';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:120;background:#14161a';document.body.appendChild(f)};addEventListener('message',e=>{if(e.data&&e.data.t==='closePdf'){const f=document.getElementById('pdfov');if(f)f.remove()}});
-$('mbtn').onclick=()=>{if(confirm('¿Salir de la partida y volver al inicio?'))location.href='index.html'};
+$('mbtn').onclick=async()=>{const live=!sess&&window.WHRec&&WHRec();const o=[];if(live){o.push({label:'Guardar en ranura 1…',value:'s1'},{label:'Guardar en ranura 2…',value:'s2'},{label:'Guardar en ranura 3…',value:'s3'},{label:'Exportar partida a archivo',value:'exp'})}o.push({label:'Salir al inicio (el autoguardado se conserva)',value:'out'},{label:'Cancelar',value:null});
+ const c=await WHPopups.decide({type:'one',noUndo:true,title:'Menú de partida',options:o});if(!c)return;
+ if(c==='out'){svFlush();location.href='index.html';return}
+ const d=live();if(!d){await WHPopups.notify('Aún no hay nada que guardar: toma una decisión primero.');return}
+ if(c==='exp'){WHSave.exportFile(d);return}
+ await WHSave.put('slot'+c[1],d);await WHPopups.notify('Partida guardada en la ranura '+c[1]+'.')};
 const L=D[init.layout];const onMap=u=>u.location==='battlefield';
 let hl=new Set();   // unidades resaltadas mientras eliges
 const initials=n=>String(n).split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-function draw(g){if(B3)B3.setUnits(g.units.filter(onMap),hl);
+function draw(g){if(B3)B3.setUnits(g.units.filter(onMap),hl);try{if(g.active!==window.__la){const first=window.__la===undefined;window.__la=g.active;if(!first&&!R.replaying())WHFx.play('turn')}}catch(e){}
  g2.fillStyle='#2a2f28';g2.fillRect(0,0,c.width,c.height);g2.strokeStyle='#ffffff10';g2.lineWidth=1;for(let x=0;x<=60;x+=6){g2.beginPath();g2.moveTo(x*K,0);g2.lineTo(x*K,c.height);g2.stroke()}for(let y=0;y<=44;y+=6){g2.beginPath();g2.moveTo(0,y*K);g2.lineTo(c.width,y*K);g2.stroke()}
  const poly=(p,f,s)=>{g2.beginPath();p.forEach(([x,y],i)=>i?g2.lineTo(x*K,y*K):g2.moveTo(x*K,y*K));g2.closePath();if(f){g2.fillStyle=f;g2.fill()}if(s){g2.strokeStyle=s;g2.lineWidth=2;g2.stroke()}};
  for(const z of[0,1])(L.zones[z]||[]).forEach(p=>poly(p,z?'#2a4a7a55':'#7a2a2a55',z?'#78a6ff66':'#ff7b6b66'));
@@ -88,13 +96,24 @@ function draw(g){if(B3)B3.setUnits(g.units.filter(onMap),hl);
 // ---------- partida ----------
 let g;const humanAsk0=WHUI.makeAsk(W,c,K,null,()=>window.game);
 let humanAsk=async(k,p,pl)=>{hl=new Set([...(pl&&pl.units||[]),...(pl&&pl.options&&pl.options[0]&&pl.options[0].models?pl.options:[]),...(pl&&pl.unit?[pl.unit]:[])]);draw(g);try{return await humanAsk0(k,p,pl)}finally{hl=new Set()}};
-let ai=null;if(mode==='ai'){const mem=AIc.restore(LS('wh40k_ai_mem')||'null');let seeded=mem&&mem._meta;if(!seeded){try{const r=await fetch('data/ai_memory.json');if(r.ok)Object.assign(mem,AIc.restore(await r.text()))}catch(e){}}ai=new AIc(1,mem,{})}
+let ai=null;if(mode==='ai'){const mem=AIc.restore(LS('wh40k_ai_mem')||'null');let seeded=mem&&mem._meta;if(!seeded){try{const r=await fetch('data/ai_memory.json');if(r.ok)Object.assign(mem,AIc.restore(await r.text()))}catch(e){}}const LV=WHSet.get('aiLevel');ai=new AIc(1,mem,{fixedEps:LV==='recluta'?0.4:LV==='implacable'?0:null})}
 const local=async(k,p,pl,d)=>{draw(g);if(!sess&&p===1)return ai.handler(g)(k,p,pl,d);const r=await humanAsk(k,p,pl);draw(g);return r};
 // Deshacer (#58): solo contra la IA. Se reconstruye la partida reproduciendo las decisiones registradas hasta el punto elegido; el azar se re-siembra.
 const dKind=(k,pl,gg)=>{let t=k;try{const d=W.asks.describe(k,pl);if(d&&d.title)t=d.title}catch(e){}return `${PH[gg.phase]||gg.phase}: ${t}`};
 const cnt=(gg,o)=>gg.units.filter(u=>u.owner===o).reduce((t,u)=>t+u.models.filter(m=>!m.destroyed).length,0);
 const snapG=gg=>({me:cnt(gg,0),foe:cnt(gg,1),vp:((gg.mission&&gg.mission.vp)||[0,0]).slice(),cp:[gg.players[0].cp,gg.players[1].cp]});
-const R=WHUndoCore.Runner({N,mine:0,newGame(){g=N.createGame(init,{W,db,D,ask:null,notify:null});window.game=g;return g},
+let svTimer=null,svDirty=null;window.WHRec=()=>()=>(R&&R.rec&&R.rec.live&&!R.rec.broken)?mkSave(R.rec,R.g):null;const svFlush=()=>{if(!svDirty)return;const d=svDirty;svDirty=null;WHSave.put('auto',d).catch(()=>{})};
+const mkSave=(rec,gg)=>({v:1,ver:(window.WHOffline&&WHOffline.state().manifest||{}).version||null,savedAt:Date.now(),mode:'ai',init,size:S.size,answers:rec.answers.slice(),nots:rec.nots,round:gg.round,phase:PH[gg.phase]||gg.phase,vp:((gg.mission&&gg.mission.vp)||[0,0]).slice()});
+const autosave=(rec,gg)=>{if(sess||rec.broken||!rec.live)return;svDirty=mkSave(rec,gg);if(!svTimer)svTimer=setTimeout(()=>{svTimer=null;svFlush()},1200)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)svFlush()});window.addEventListener('pagehide',svFlush);
+const R=WHUndoCore.Runner({N,mine:0,newGame(){g=N.createGame(init,{W,db,D,ask:null,notify:null});window.game=g;g.atkTrace={push:e=>{if(!R.replaying())WHDice.push(e)}};g.on('unitDestroyed',async()=>{if(!R.replaying())WHFx.play('kill')});
+  { const ST=window.__stats={rounds:[],cur:null,kills:[0,0]}; const snap=()=>({vp:((g.mission&&g.mission.vp)||[0,0]).slice(),cp:[g.players[0].cp,g.players[1].cp],k:ST.kills.slice()});
+    g.on('startOfRound',async()=>{ST.cur={round:g.round,a:snap()}});
+    g.on('unitDestroyed',async(gg,u)=>{ST.kills[1-u.owner]++});
+    g.on('endOfRound',async()=>{if(!ST.cur)return;const b=snap(),a=ST.cur.a;ST.rounds.push({round:ST.cur.round,vp:b.vp,dvp:[b.vp[0]-a.vp[0],b.vp[1]-a.vp[1]],cp:b.cp,dk:[b.k[0]-a.k[0],b.k[1]-a.k[1]]});
+      if(!R.replaying()){const r=ST.rounds[ST.rounds.length-1];await WHPopups.notify(`Fin de la ronda ${r.round}\nPV: tú ${r.vp[0]} (${r.dvp[0]>=0?'+':''}${r.dvp[0]}) · IA ${r.vp[1]} (${r.dvp[1]>=0?'+':''}${r.dvp[1]})\nUnidades destruidas esta ronda: tú ${r.dk[0]} · IA ${r.dk[1]}\nPC: tú ${r.cp[0]} · IA ${r.cp[1]}`)}}) }
+  return g},
+ onAnswer:(rec,gg)=>autosave(rec,gg),
  local:(k,p,pl,d)=>local(k,p,pl,d),notify:async m=>{draw(g);logAdd(String(m));await WHPopups.notify(m)},label:dKind,snapshot:snapG,traceLen:()=>ai?ai.trace.length:0,
  onGame:(gg,pre)=>{ if(ai){if(pre.reseed)ai.trace.length=Math.min(ai.trace.length,pre.trace||0);else ai.startBattle(gg)}
    document.querySelectorAll('[data-rp]').forEach(e=>e.remove());window.__replay=WHReplay({game:gg,B3,draw,stage:$('stage'),bar:$('tools'),LS,mine:()=>sess?me:0,fast:()=>!!(sess&&sess.replaying())||R.replaying()});
@@ -108,7 +127,7 @@ const undoMenu=()=>{const now=snapG(g),opts=R.options();return WHPopups.decide({
 g=N.createGame(init,{W,db,D,ask:null,notify:null});window.game=g;
 if(sess){g.askFn=sess.wrapAsk(local,g);const notifyLocal=async m=>{draw(g);logAdd(String(m));await WHPopups.notify(m)};g.notifyFn=sess.wrapNotify(notifyLocal);
  if(ai)ai.startBattle(g);draw(g);window.__replay=WHReplay({game:g,B3,draw,stage:$('stage'),bar:$('tools'),LS,mine:()=>me,fast:()=>!!sess.replaying()});logAdd(`Escenario ${init.layout} · ${S.size}. ¡Que comience la batalla!`);await g.setupBattle(0);await g.playBattle()}
-else{draw(g);await R.run()}draw(g);
-if(ai){const r=ai.endBattle(g);LS('wh40k_ai_mem',AIc.serialize(ai.mem));const msg=r.win<0?'¡Has ganado!':r.win>0?'Gana la IA.':'Empate.';$('ph').textContent='Fin de la batalla';logAdd(msg+' La IA ha aprendido de esta partida.');await WHPopups.notify(msg+' La IA ha aprendido de esta partida.')}else{$('ph').textContent='Fin de la batalla'}
+else{draw(g);if(SV&&!sess){try{await R.run({answers:SV.answers,nots:SV.nots||0,reseed:false})}catch(e){if(/reproducción diverge|diverge/i.test(String(e&&e.message))){await WHSave.del('auto');await WHPopups.notify('La partida guardada no es compatible con esta versión del juego (el motor cambió). Se ha descartado; empieza una nueva.');location.reload();return}throw e}}else await R.run()}svDirty=null;if(svTimer){clearTimeout(svTimer);svTimer=null}WHSave.del('auto');draw(g);
+if(ai){const r=ai.endBattle(g);if(WHSet.get('aiLevel')!=='recluta')LS('wh40k_ai_mem',AIc.serialize(ai.mem));try{const ST=window.__stats;if(ST&&ST.rounds.length)await WHPopups.notify('Resumen de la batalla\n'+ST.rounds.map(x=>`Ronda ${x.round}: PV ${x.vp[0]}-${x.vp[1]} (${x.dvp[0]>=0?'+':''}${x.dvp[0]} / ${x.dvp[1]>=0?'+':''}${x.dvp[1]}) · destruidas ${x.dk[0]}-${x.dk[1]}`).join('\n')+`\nTotal destruidas: tú ${ST.kills[0]} · IA ${ST.kills[1]}`)}catch(e){}const msg=r.win<0?'¡Has ganado!':r.win>0?'Gana la IA.':'Empate.';WHFx.play(r.win<0?'win':r.win>0?'lose':'ok');$('ph').textContent='Fin de la batalla';logAdd(msg+' La IA ha aprendido de esta partida.');await WHPopups.notify(msg+' La IA ha aprendido de esta partida.')}else{$('ph').textContent='Fin de la batalla'}
 if(sess)sess.bye();})().catch(e=>{const h=document.getElementById('ph');if(h)h.textContent='ERROR: '+e.message;console.error(e.stack)});
 </script></body></html>

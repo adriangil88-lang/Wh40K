@@ -1,8 +1,32 @@
 {
   "name": "wh40k-digital",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "main.js",
-  "scripts": { "start": "electron .", "dist": "electron-builder" },
-  "build": { "appId": "local.wh40k.digital", "files": ["main.js", "www/**/*"], "win": { "target": "nsis" }, "mac": { "target": "dmg" }, "linux": { "target": "AppImage" } },
-  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" }
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "test": "node test_sync.js"
+  },
+  "build": {
+    "appId": "local.wh40k.digital",
+    "files": [
+      "main.js",
+      "preload.js",
+      "sync.js",
+      "splash.html"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  }
 }
