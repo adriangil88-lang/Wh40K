@@ -13,7 +13,7 @@ self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('message', e => { if (e.data && e.data.t === 'manifest-changed') manifestP = null; });
 async function remoteFallback(req, r) { const m = await manifest(); if (!m || !m.remote || !r) return null; try { const res = await fetch(m.remote + r, { mode: 'cors' }); return res.ok ? res : null; } catch (_) { return null; } }
 self.addEventListener('fetch', e => {
-  const req = e.request; if (req.method !== 'GET') return; const r = rel(req.url); if (r == null || r === 'sw.js') return;
+  const req = e.request; if (req.method !== 'GET') return; const r = rel(req.url); if (r == null || r === 'sw.js' || r === 'assets.json') return;
   e.respondWith((async () => {
     const cache = await caches.open(FILES), hit = await cache.match(r);
     const isShell = /\.(html|js|json)$/.test(r) && !/^(m|t|scn)\//.test(r);
