@@ -153,3 +153,7 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - ENH-KW acepta ahora «[X] model|models|unit only», «A or B», «A, B or C» y alternativas con «/»; los nombres de unidad/componente cuentan como palabra clave. 66 mejoras comprobadas (56 con restricción), 0 violaciones en 120 partidas.
 - Sin cubrir: restricciones con «LEADER: …», «equipped with», «excluding», «with the … ability» y texto descriptivo previo.
 - No hay en esta sesión una lista concreta de los «~40 puntos ambiguos» ni de la estatua corrupta de Ice Colony; quedan anotados como pendientes de revisión manual.
+
+## Lote QA — mejoras «LEADER:/SUPPORT:» y «(excluding …)»
+- Fallo real: `enhEligible` trataba como «texto sucio» (siempre válido) las restricciones «LEADER: A, B⏎KW model only», así que p. ej. Kill Kommanda podía asignarse a un Painboss con Beast Snagga Boyz. Ahora exige un líder/apoyo con KW unido a A o B (`u.components`). Test `lote_enh_leader.test.js`.
+- Oráculo: ENH-LEADER y ENH-EXCL; 72 mejoras comprobadas en 150 partidas.

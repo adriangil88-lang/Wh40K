@@ -2298,6 +2298,11 @@ const MAX_ENH = 3;
 function enhEligible(u, en) {
   const uk = U.unitKeywords(u), r = String(en.restriction || '');
   if (uk.has('EPIC HERO')) return false;
+  { const lm = /^(LEADER|SUPPORT):\s*([^\n]+)\n([\s\S]+)$/i.exec(r.trim());   // «LEADER: A, B⏎KW model only»: el portador es un líder (KW…) unido a una de las unidades A/B (exige unidades ya unidas)
+    if (lm) { const nm = x => String(x).toUpperCase().replace(/[‘’']/g, '’').trim(), lead = lm[2].split(/,\s*|\s+or\s+/i).map(nm), comps = u.components || [];
+      const body = comps.filter(c => c.role === 'bodyguard'), ldrs = comps.filter(c => c.role === lm[1].toLowerCase());
+      if (!body.some(c => lead.includes(nm(c.unit && c.unit.name || c.name || '')))) return false;
+      return ldrs.some(c => { const ck = new Set([...U.unitKeywords(c.unit || {}), nm(c.unit && c.unit.name || c.name || '')]); return plainRestrictionOk(ck, lm[3].trim()); }); } }
   const ukn = new Set([...uk, String(u.name || '').toUpperCase(), ...(u.components || []).map(c => String(c.unit && c.unit.name || '').toUpperCase())]);
   if (!/unit only/i.test(r) && !uk.has('CHARACTER')) return false;
   const [inc, exc] = r.replace(/\b(?:model|unit)s? only\.?/i, '').split(/\(excluding/i);
