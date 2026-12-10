@@ -172,6 +172,8 @@ function install(game, opts = {}) {
     }
     // SECURE NO MAN'S LAND
     if (t === "You control two or more objectives within No Man's Land (excluding your home objective).") return objsNml().filter(o => o.controller === p && !isHome(o, p)).length >= 2 ? 1 : 0;
+    // DEFEND STRONGHOLD (faltaba: evalItem devolvía null → la carta nunca puntuaba)
+    if (t === 'You control your home objective.') return (sc.objectives || []).some(o => isHome(o, p) && o.controller === p) ? 1 : 0;
     // A TEMPTING TARGET
     if (t === 'You control your tempting target.') return st.target && st.target.controller === p ? 1 : 0;
     // CLEANSE

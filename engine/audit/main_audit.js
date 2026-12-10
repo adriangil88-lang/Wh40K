@@ -67,6 +67,7 @@ async function oneGame(seed) {
   if (process.env.KWTRAP) { g.units.forEach(u => u.models.forEach(m => { let arr = m.keywords || []; Object.defineProperty(m, 'keywords', { configurable: true, enumerable: true, get() { const st = new Error().stack.split('\n').slice(2).map(l => /engine\/([\w]+\.js):(\d+)/.exec(l)).filter(Boolean); const f = st[0]; if (f && f[1] === 'unit.js') return arr; const key = f ? f[1] + ':' + f[2] : 'unknown'; (global.__kwtrap ||= {})[key] = (global.__kwtrap[key] || 0) + ((u.keywords || []).length ? 1 : 0); return arr; }, set(v) { arr = v; } }); })); }
   if (process.env.FFTEST) g.units.forEach((u, i) => { if (i % 2 === 0) u.models.forEach(m => { if (!(m.keywords || (m.keywords = [])).includes('FIGHTS FIRST')) m.keywords.push('FIGHTS FIRST'); }); });
   g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
+  const SECV = require('./secv').install(g, { viol, bump });
   const ctx = { seed, slugs, dsel: dsel.map(d => d.map(x => x.detachment)), lay };
   instrument(g, ctx);
   ais.forEach(a => a.startBattle && a.startBattle(g));
@@ -189,14 +190,14 @@ function instrument(g, ctx) {
     const isFF = kwFF(u) || (g.fightFirst && g.fightFirst(u)); if (kwFF(u)) bump('ff:staticFF'); if (g.units.some(x => x.owner === u.owner && x !== u && kwFF(x))) bump('ff:conFFpropia');
     if (!isFF) { const bad = g.units.find(x => kwFF(x) && eligible(x) && x.__engStart); if (bad) viol('FF-ORD', `J${u.owner + 1} eligió ${u.name} (no Fights First) con ${bad.name} (Fights First) aún elegible`); }
     done.add(u); });
-  g.on('unitSelectedToMove', async (gg, u) => { g.__sel = { u, shocked: !!u.battleShocked, n: u.models.filter(m => !m.destroyed).length, hz: [] }; });
+  g.on('unitSelectedToMove', async (gg, u) => { g.__sel = { u, ph: gg.turn + ':' + gg.phase, shocked: !!u.battleShocked, n: u.models.filter(m => !m.destroyed).length, hz: [] }; });
   g.on('unitSelectedToMove', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); u.__preLoc = u.location; });
   g.on('unitSetUp', async (gg, u) => { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); });
   g.on('unitMoved', async (gg, u, type) => {
     bump('unitMoved:' + type);
     if (u.location !== 'battlefield') return; if (['pilein', 'consolidate', 'fight', 'charge', 'setup'].includes(type)) { for (const m of u.models) if (!m.destroyed) snap.set(m, { x: m.x, y: m.y }); return; }
     if (!['normal', 'advance', 'fallback', 'remain'].includes(type)) return;
-    if (type === 'fallback' && g.__sel && g.__sel.u === u) { const S = g.__sel; bump('fb:checked'); const fl = u.flags || {};
+    if (type === 'fallback' && g.__sel && g.__sel.u === u && g.__sel.ph === gg.turn + ':' + gg.phase) { const S = g.__sel; bump('fb:checked'); const fl = u.flags || {};
       if (S.shocked && !fl.desperateAuto && !fl.mtm && !S.hz.length && !(g.fortEngaged && g.fortEngaged(u))) viol('FB-DESP', `${u.name} en battle-shock se retiró sin tiradas de peligro (09.07)`);
       if (S.hz.length && S.hz[0] !== S.n && !(fl.extraHazard)) viol('FB-DESP-N', `${u.name}: ${S.hz[0]} tiradas de peligro en escape desesperado, debían ser ${S.n} (una por modelo)`); }
     // 03.01: el desplazamiento de cada modelo no supera la distancia máxima del movimiento (M, +D6 en Advance)

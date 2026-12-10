@@ -62207,6 +62207,7 @@ Change first paragraph to:
             return my.filter(okU).some((u) => near(u, 3)) && !their.some((u) => near(u, d)) ? 1 : 0;
           }
           if (t === "You control two or more objectives within No Man's Land (excluding your home objective).") return objsNml().filter((o) => o.controller === p && !isHome(o, p)).length >= 2 ? 1 : 0;
+          if (t === "You control your home objective.") return (sc.objectives || []).some((o) => isHome(o, p) && o.controller === p) ? 1 : 0;
           if (t === "You control your tempting target.") return st.target && st.target.controller === p ? 1 : 0;
           if (t === "One objective was cleansed by your army this turn.") return cleansedThisTurn(p) === 1 ? 1 : 0;
           if (t === "Two or more objectives were cleansed by your army this turn.") return cleansedThisTurn(p) >= 2 ? 1 : 0;
