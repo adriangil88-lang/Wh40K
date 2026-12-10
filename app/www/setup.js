@@ -175,4 +175,10 @@
       render();
     });
   };
+  // Índice de miniaturas sin abrir la preparación (al reanudar una partida guardada): define window.WHThumbIdx igual que la pantalla de preparación.
+  root.WHSetup.loadThumbIdx = async function () {
+    if (root.WHThumbIdx) return; const idx = new Map(), idx2 = new Map(); let cat = [];
+    try { cat = await (await fetch('data/units.json')).json(); cat.forEach((x, i) => { if (!x.c) return; [x.n, ...(x.a || [])].forEach(n => { const k = norm(n); if (k && !idx.has(k)) idx.set(k, i); const k2 = sing(k); if (k2 && !idx2.has(k2)) idx2.set(k2, i); }); }); } catch (e) { }
+    const memo = new Map(); root.WHThumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
+  };
 })(window);

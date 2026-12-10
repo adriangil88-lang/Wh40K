@@ -17,13 +17,13 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
   const TX = makeTextures(R, opts.base || ''); S.add(buildTable(TX));
   const board = new THREE.Mesh(new THREE.PlaneGeometry(60, 44), groundMaterial(TX)); board.rotation.x = -Math.PI / 2; board.position.set(30, 0, 22); board.receiveShadow = true; S.add(board);
   const shape = p => new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)));
-  const flat = (p, col, y, op) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ShapeGeometry(shape(p)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m);
+  const flat = (p, col, y, op) => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.ShapeGeometry(shape(p)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = Math.PI / 2; m.position.y = y; g.add(m);
     if (op > .2) { const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(([x, z]) => new THREE.Vector3(x, y + .004, z))), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .9 })); g.add(ln); } return g; };
   const dyn = new THREE.Group(), stat = new THREE.Group(); S.add(stat, dyn);
   let lgen = 0;
   function setLayout(L) {
     stat.clear();
-    for (const z of [0, 1]) (L.zones[z] || []).forEach(p => stat.add(flat(p, z ? 0x3a6fd8 : 0xd03a3a, 0.03, 0.17)));
+    for (const z of [0, 1]) (L.zones[z] || []).forEach(p => stat.add(flat(p, z ? 0x3a6fd8 : 0xd03a3a, 0.11, 0.2)));
     const myL = ++lgen; board.material = groundMaterial(TX); stat.add(buildTerrain(L, TX, { skip: true }));
     if (opts.scenery || opts.theme) { board.visible = false; buildScenery(opts.scenery || ('theme_' + opts.theme), opts.base || '', R, opts.scenery ? null : L.k).then(sg => { if (myL === lgen) stat.add(sg); }).catch(e => { console.warn('scenery', e); board.visible = true; }); } else { board.visible = true;
     buildModPieces(L, opts.base || '', R).then(r => { if (myL !== lgen) return; if (r) { stat.add(r.group); if (r.mat) { const gm = new THREE.MeshStandardMaterial({ map: r.mat, roughness: .92, metalness: 0 }); board.material = gm; } } else stat.add(buildTerrain(L, TX)); }).catch(() => { if (myL === lgen) stat.add(buildTerrain(L, TX)); }); }
@@ -70,14 +70,15 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
     last = units; const HL = hl instanceof Set ? hl : new Set(hl || []); const my = ++gen; dyn.clear();
     for (const u of units) { const ci = opts.meshIndex ? opts.meshIndex(u.name) : -1, T = ci >= 0 ? await template(ci) : null; if (my !== gen) return;
       for (const m of u.models) { if (m.destroyed || m.x == null || m.onBattlefield === false) continue;
-        const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .06, m.y); ring.receiveShadow = true; dyn.add(ring);
+        const r = m.r || .6, team = u.owner ? 0x4488ff : 0xee4444, ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .08, 28), new THREE.MeshLambertMaterial({ color: team })); ring.position.set(m.x, (m.z || 0) + .04, m.y); ring.receiveShadow = true; dyn.add(ring);
         if (HL.has(u)) { const hr = new THREE.Mesh(new THREE.RingGeometry(r * 1.12, r * 1.5, 40), new THREE.MeshBasicMaterial({ color: 0xffe27a, side: THREE.DoubleSide, transparent: true, opacity: .95, depthTest: false })); hr.rotation.x = -Math.PI / 2; hr.position.set(m.x, (m.z || 0) + .16, m.y); hr.renderOrder = 10; dyn.add(hr); }
         if (T) { const bb = T.userData.bb, sz = new THREE.Vector3(); bb.getSize(sz); const k = (2 * r) / Math.max(sz.x, sz.z, 1e-6) * 1.1, o = T.clone(true); o.scale.setScalar(k);
           const c = new THREE.Vector3(); bb.getCenter(c); const pv = new THREE.Group(); pv.add(o); o.position.set(-c.x * k, .12 - bb.min.y * k, -c.z * k); pv.position.set(m.x, m.z || 0, m.y); pv.rotation.y = facingOf(u, m) - (r <= 1.05 && !((m.keywords || u.keywords || []).some(k => /^(VEHICLE|MONSTER|AIRCRAFT|WALKER|TITANIC)$/i.test(k))) ? (T.userData.yaw0 || 0) : 0) + (MY[T.userData.ci] || 0) * Math.PI / 2;  pv.traverse(x => { if (x.isMesh) { x.castShadow = true; x.receiveShadow = true; } }); dyn.add(pv); }
         else { const h = Math.max(0.6, Math.min(3, (m.h || 1.2))), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), new THREE.MeshLambertMaterial({ color: team })); c.position.set(m.x, (m.z || 0) + h / 2, m.y); dyn.add(c); } } }
   }
   function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-  function loop() { resize(); ctl.update(); R.render(S, cam); requestAnimationFrame(loop); }
+  /* plano cercano dinámico: con near fijo 0.1 la precisión de profundidad de móviles hundía las miniaturas y hacía desaparecer las zonas */
+  function loop() { resize(); ctl.update(); { const d = cam.position.distanceTo(ctl.target), nr = Math.min(10, Math.max(0.4, d * 0.08)); if (Math.abs(nr - cam.near) > 0.08 * cam.near) { cam.near = nr; cam.far = Math.max(220, d * 6); cam.updateProjectionMatrix(); } } R.render(S, cam); requestAnimationFrame(loop); }
   setLayout(layoutData); loop();
   return { setLayout, setUnits, scene: S, camera: cam, controls: ctl };
 }

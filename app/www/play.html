@@ -50,7 +50,7 @@ function menu(saves){return new Promise(res=>{const r=el('div');r.className='scr
  const a=el('a','display:block;margin-top:18px','‹ Volver al inicio');a.href='index.html';r.appendChild(a)})}
 const SAVES=await Promise.all((await WHSave.list().catch(()=>[])).map(async x=>({...x,v:await WHSave.get(x.key)})));
 const M0=await menu(SAVES),mode0=M0.mode;let mode=mode0==='resume'?'ai':mode0;const SV=M0.save||null;
-const S=SV?{size:SV.size}:await WHSetup(db,Object.keys(D),{mode});
+const S=SV?{size:SV.size}:await WHSetup(db,Object.keys(D),{mode});if(SV)await WHSetup.loadThumbIdx();
 let init,sess=null,me=0;
 const myTok=()=>{let t=LS('wh40k_tok');if(!t){t='t'+Math.random().toString(36).slice(2)+Date.now().toString(36);LS('wh40k_tok',t)}return t};
 function setupChat(sess){const log=[];const b=document.createElement('button');b.textContent='💬';b.setAttribute('aria-label','Chat');b.style.cssText='position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #c9a24b;background:#1d2026;color:#e8e6df;font-size:20px';document.body.appendChild(b);let unread=0,open=null;
@@ -70,7 +70,7 @@ async function online(role){const url=LS('wh40k_relay');const code=M0.code||Math
 if(SV){init=SV.init}else if(mode==='ai'){init=N.makeInit({lists:S.lists,layout:S.layout,size:S.size,edition:S.edition,dets:S.dets,scenery:S.scenery||null,theme:S.theme||null,seed:1+Math.floor(Math.random()*1e9),first:Math.random()<.5?0:1,maxRounds:(/[?&]demo=1/.test(location.search)&&+(/[?&]rounds=(\d)/.exec(location.search)||[])[1])||5})}
 else await online(mode==='host'?'host':'join');
 // ---------- tablero ----------
-const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',scenery:init.scenery||null,theme:init.theme||null,meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;try{WHLayers.init({c3,stage:$('stage'),B3,game:()=>window.game,layout:()=>D[init.layout],pick:e=>window.__pick3d(e)});$('lyr').onclick=()=>WHLayers.menu()}catch(e){console.error(e)}
+const c3=$('c3');const B3=WHBoard3D.createBoard3D(c3,D[init.layout],{base:'',scenery:init.scenery||null,theme:init.theme||null,meshIndex:n=>window.WHThumbIdx?window.WHThumbIdx(n):-1});window.__c3=c3;window.__B3=B3;try{WHLayers.init({c3,stage:$('stage'),B3,game:()=>window.game,layout:()=>D[init.layout],pick:e=>window.__pick3d(e)});$('lyr').onclick=()=>WHLayers.menu()}catch(e){console.error(e)}
 // toque en la vista 3D -> coordenadas del tablero (rayo desde la cámara hasta el plano del suelo)
 window.__pick3d=e=>{const r=c3.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width*2-1,ny=-((e.clientY-r.top)/r.height*2-1),cam=B3.camera;cam.updateMatrixWorld();const P=cam.projectionMatrixInverse.elements,Mw=cam.matrixWorld.elements;
  const un=z=>{const v=[nx,ny,z,1],a=[0,0,0,0];for(let i=0;i<4;i++)a[i]=P[i]*v[0]+P[4+i]*v[1]+P[8+i]*v[2]+P[12+i]*v[3];const q=[a[0]/a[3],a[1]/a[3],a[2]/a[3],1],o=[0,0,0];for(let i=0;i<3;i++)o[i]=Mw[i]*q[0]+Mw[4+i]*q[1]+Mw[8+i]*q[2]+Mw[12+i];return o};
