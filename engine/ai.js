@@ -157,6 +157,45 @@ class AI {
         case 'selectAmbushUnit': return self.pick('ambushUnit', [null].concat(pl.options), o => (o ? 'u' : 'none'), o => (o ? 0.03 : 0));
         case 'selectAreas': { const a = pl.options.slice(), out = []; while (out.length < (pl.count || 5) && a.length) { const c = self.pick('area', a, o => 'any'); out.push(c); a.splice(a.indexOf(c), 1); } return out; }
         case 'removeOperationMarker': return self.pick('removeMarker', pl.markers, (x, i) => String((x && (x.name || x.id || x.kind)) || 'm'), () => 0);
+        // ---- Decisiones opcionales restantes: todas por aprendizaje (bandit contextual); la salida por defecto del motor es el prior ----
+        case 'selectWeapons': {   // 04.01: qué armas del modelo disparar
+          const ws = pl.options || []; if (ws.length < 2) return def();
+          const hz = ws.filter(w => !/HAZARDOUS/i.test(JSON.stringify(w.abilities || w.ab || []))), est = w => (Number(String(w.A).replace(/\D.*/, '')) || 3) * (Number(String(w.S).replace(/\D.*/, '')) || 4) * (Number(String(w.D).replace(/\D.*/, '')) || 1);
+          const top = [ws.slice().sort((a, b) => est(b) - est(a))[0]];
+          const cands = [{ l: 'todas', v: ws }]; if (hz.length && hz.length < ws.length) cands.push({ l: 'sinHazardous', v: hz }); cands.push({ l: 'mejor', v: top });
+          return self.pick('weaponsSel', cands, c => c.l + ':' + (pl.kind || ''), c => (c.l === 'todas' ? 0.1 : 0)).v;
+        }
+        case 'cqOrOther': { const c = self.pick('cqOrOther', ['otras', 'cq'], x => x, x => (x === 'otras' ? 0.1 : 0)); return c === 'cq' ? pl.cq : pl.other; }
+        case 'selectMeleeWeapon': { const est = w => (Number(String(w.A).replace(/\D.*/, '')) || 3) * (Number(String(w.S).replace(/\D.*/, '')) || 4) * (Number(String(w.D).replace(/\D.*/, '')) || 1); return self.pick('meleeWeapon', pl.options, w => w.name, w => est(w) / 400); }
+        case 'selectWeaponGroup': { const gs = pl.groups; return self.pick('weaponGroup', gs, g => g.wName || String(g.S) + '/' + g.AP, g => ((g.S || 4) * Math.abs(g.AP || 0)) / 200); }
+        case 'takeToSkies': return self.pick('takeToSkies', [false, true], x => String(x), x => (x ? -0.02 : 0));
+        case 'selectFightType': return self.pick('fightType', pl.types, x => x, () => 0);
+        case 'selectSnapTarget': return self.pick('snapTarget', pl.options, o => o.name, o => 0);
+        case 'commandRerollCharge': case 'rerollCharge': case 'rerollAdvance': case 'rerollAttackCount': case 'desperatePact': { const d = !!def(); return self.pick(kind, [d, !d], x => String(x), x => (x === d ? 0.15 : 0)); }
+        case 'psychicIgnore': { const d = !!def(); return self.pick(kind, [d, !d], x => String(x), x => (x === d ? 0.2 : 0)); }
+        case 'explosivesModel': case 'epicChallengeModel': { const ms = pl.models || []; if (ms.length < 2) return def(); const d = def(); return self.pick(kind, ms, m => (U.modelKw(m).includes('CHARACTER') ? 'C' : '-') + 'W' + ((m.prof && m.prof.W) || 1), m => (m === d ? 0.1 : 0)); }
+        case 'selectModel': { const ms = (pl.group && pl.group.models) || pl.models || []; if (ms.length < 2) return def(); const d = def(); return self.pick('selectModel' + (pl.reason ? ':r' : ''), ms, m => (U.modelKw(m).includes('CHARACTER') ? 'C' : '-') + (m.prof && m.wounds < m.prof.W ? 'w' : '-') + 'W' + ((m.prof && m.prof.W) || 1), m => (m === d ? 0.2 : 0)); }
+        case 'heroicMode': return self.pick('heroicMode', pl.modes, x => x, x => (x === 'leap' ? 0.05 : 0));
+        case 'attachLeader': { const os = pl.options || []; if (!os.length) return def(); const d = def(); const cands = pl.mandatory ? os : [null, ...os]; return self.pick('attachLeader', cands, o => (o ? o.name : 'ninguno'), o => (o === d ? 0.2 : 0)); }
+        case 'selectConsolidateTargets': case 'selectPileInTargets': { const os = pl.options || []; if (os.length < 2) return def(); const cands = [{ l: 'todos', v: os }, ...os.map(o => ({ l: o.name, v: [o] }))]; return self.pick(kind, cands, c => c.l, c => (c.l === 'todos' ? 0.1 : 0)).v; }
+        case 'chooseAbilityInstance': { const os = pl.options || []; return os.length > 1 ? self.pick(kind, os, o => JSON.stringify([o.name, o.x, o.y]), () => 0) : def(); }
+        case 'selectAbility': { const os = pl.options || []; return os.length > 1 ? self.pick(kind, os, o => String(o && o.name || o), () => 0) : def(); }
+        case 'allocationOrder': {   // orden de asignación de salvaciones del defensor (el motor valida el orden y recurre al por defecto si no es válido)
+          const gs = pl.groups; if (gs.length < 2) return def(); const d = def(), rev = [...d.filter(g => !g.char).reverse(), ...d.filter(g => g.char)], big = [...gs.filter(g => !g.char)].sort((a, b) => b.models.length - a.models.length).concat(gs.filter(g => g.char));
+          return self.pick('allocOrder', [{ l: 'defecto', v: d }, { l: 'inverso', v: rev }, { l: 'grandesPrimero', v: big }], c => c.l, c => (c.l === 'defecto' ? 0.2 : 0)).v;
+        }
+        case 'declareFormations': {   // 20.01 reservas (≤50 % de puntos) y embarcar en TRANSPORTES (18.01: un transporte dedicado sin pasajeros se destruye); todo por aprendizaje
+          const mine = (pl.units || []).filter(x => x.owner === p && U.alive(x).length); if (!mine.length) return null;
+          const BS = require('./muster').BATTLE_SIZES[String(game.battleSize || '').toUpperCase()], cap = BS ? BS.points * 0.5 : 0, embark = [], used = new Set();
+          for (const t of mine.filter(x => x.capacity)) { const c = t.capacity, sl = x => (c.slots ? c.slots(x) : U.alive(x).length); let free = c.n;
+            for (let k = 0; k < 3; k++) { const fits = mine.filter(x => x !== t && !x.capacity && !used.has(x.id) && !U.unitHas(x, 'AIRCRAFT') && (!c.allow || c.allow(x)) && sl(x) <= free); if (!fits.length) break;
+              const ch = self.pick('embark', [null, ...fits], o => (o ? o.name + '>' + (t.name || '') : 'ninguno'), o => (o ? 0.3 : 0)); if (!ch) break; embark.push([ch.id, t.id]); used.add(ch.id); free -= sl(ch); } }
+          const reserves = []; let pts = 0; const ptsOf = x => (x.points || 0) + embark.filter(e => e[1] === x.id).reduce((a, e) => a + ((mine.find(y => y.id === e[0]) || {}).points || 0), 0);
+          for (const u of mine.filter(x => !used.has(x.id) && !U.unitHas(x, 'FORTIFICATION') && !U.unitHas(x, 'AIRCRAFT'))) { if (!cap || pts + ptsOf(u) > cap) continue;
+            const ds = U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike)) || !!(u.sheet && ((u.sheet.rules || {}).core || []).some(cc => /^deep strike/i.test(cc)));
+            if (self.pick('reserve', ['campo', 'reserva'], x => (ds ? 'DS:' : '') + u.name + ':' + x, x => (x === 'reserva' ? (ds ? 0.05 : -0.05) : 0)) === 'reserva') { reserves.push(u.id); pts += ptsOf(u); } }
+          return { reserves, embark };
+        }
         default: return def();
       }
     };

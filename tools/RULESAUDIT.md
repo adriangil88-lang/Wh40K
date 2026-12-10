@@ -157,3 +157,9 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 ## Lote QA — mejoras «LEADER:/SUPPORT:» y «(excluding …)»
 - Fallo real: `enhEligible` trataba como «texto sucio» (siempre válido) las restricciones «LEADER: A, B⏎KW model only», así que p. ej. Kill Kommanda podía asignarse a un Painboss con Beast Snagga Boyz. Ahora exige un líder/apoyo con KW unido a A o B (`u.components`). Test `lote_enh_leader.test.js`.
 - Oráculo: ENH-LEADER y ENH-EXCL; 72 mejoras comprobadas en 150 partidas.
+
+## Lote QB — IA por autoaprendizaje en las decisiones que seguían fijas + reservas 50 %
+- Medido con 60 partidas: 20 tipos de decisión opcional caían en `def()` (siempre lo mismo): selectWeapons (3321), selectModel, allocationOrder, cqOrOther, selectMeleeWeapon, selectWeaponGroup, takeToSkies, selectFightType, selectSnapTarget, commandRerollCharge, declareFormations, explosivesModel, psychicIgnore, heroicMode, attachLeader, rerollCharge/Advance/AttackCount, epicChallengeModel, selectConsolidate/PileInTargets, desperatePact, chooseAbilityInstance, selectAbility. Ahora todas pasan por `AI.pick` (bandit contextual con exploración y prior = lo que hacía el motor).
+- `declareFormations`: la IA decidía siempre «nada», así que perdía todo TRANSPORTE DEDICADO (18.01) y nunca usaba reservas. Ahora aprende qué embarcar y qué unidades van a reservas.
+- Motor (20.01): el límite del 50 % de puntos en reservas no se comprobaba; ahora se recortan las reservas que lo superen (test `lote_reserves50.test.js`, con mutación detectada).
+- Oráculo: 4 semillas × 50 partidas sin violaciones; 384+ tests pasan.
