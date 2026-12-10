@@ -195,3 +195,10 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Web/iPhone: `sw.js` + `offline.js` (panel «Modo sin conexión», chip de estado en el menú y el HUD, descarga por grupos con pausa, borrado, actualización del núcleo con aviso «Recargar»).
 - Escritorio (Electron, `app/desktop`): `sync.js` sincroniza con `assets.json` de raw.githubusercontent al arrancar y cada 10 min; solo ve cambios **después de un push**. `node test_sync.js` prueba la lógica.
 - Autoguardado/reanudación (`save.js`, ranuras 1–3, exportar/importar), ajustes (`settings.js`: nivel IA, sonido, vibración, texto, contraste, bandeja de dados) y capas/ficha de unidad (`layers.js`: pulsación larga o botón «Capas»).
+
+## Multijugador, tutorial y pruebas de interfaz
+- `server/relay.js` (ahora en el repo; `cd server && npm i && node relay.js 8787`): salas por código, registro de decisiones, `ping/pong`.
+- `engine/net.js`: `wsTransport` reconecta solo (backoff, mismo token → reanuda asiento y recibe el registro); `NetSession.resendOwn()`, chat (`sess.chat`, `onChat`) y `stateHash` ampliado (PV, modelos vivos, heridas, posiciones). Prueba: `node engine/test/net_reconnect.js` (corta el socket dos veces a mitad de partida) y `net.test.js`.
+- `app/www/tutorial.js`: tutorial de 8 pasos la primera vez (botón «Tutorial» para repetirlo).
+- IA en Web Worker: **no implementado a propósito**. Medido: 433 decisiones de IA en una partida = 76 ms en total (máx. 20 ms), así que no bloquea la interfaz; un worker obligaría a mover el motor entero fuera del hilo principal sin ganancia medible.
+- `app/tests/ui_full_game.py`: partida completa en navegador (modo `?demo=1&rounds=1`, ambos bandos con IA, clics reales en menú/preparación/avisos). Resultado: 56 avisos aceptados, resumen y resultado finales, 0 errores (~20 min con render por software).

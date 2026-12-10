@@ -87097,6 +87097,22 @@ Change first paragraph to:
         let h = g.round * 131 + g.turn * 17 + (g.dice.s >>> 0) >>> 0;
         h = h * 31 + (g.players[0].cp | 0) * 7 + (g.players[1].cp | 0) >>> 0;
         h = h * 31 + String(g.phase).length >>> 0;
+        try {
+          for (const p of g.players) h = h * 31 + ((p.vp | 0) + 1e3) >>> 0;
+          let a = 0;
+          for (const u of g.units || []) {
+            let n = 0, w = 0, xy = 0;
+            for (const m of u.models || []) {
+              if (m.destroyed) continue;
+              n++;
+              w += m.wounds | 0;
+              if (Number.isFinite(m.x)) xy += Math.round(m.x * 10) * 3 + Math.round(m.y * 10);
+            }
+            a = a * 31 + n * 7 + w + (xy | 0) + (u.location === "battlefield" ? 1 : 0) >>> 0;
+          }
+          h = h * 31 + a >>> 0;
+        } catch (e) {
+        }
         return h;
       }
       var NetSession = class {
@@ -87116,6 +87132,10 @@ Change first paragraph to:
           for (const m of log) this.receive(m, true);
         }
         receive(m, fromLog) {
+          if (m && m.t === "chat") {
+            if (this.onChat) this.onChat(m);
+            return;
+          }
           if (!m || m.t !== "ans") {
             if (m && m.t === "bye") {
               this.closed = true;
@@ -87188,6 +87208,13 @@ Change first paragraph to:
         bye() {
           this.t.send({ t: "bye" });
         }
+        chat(text) {
+          this.t.send({ t: "chat", text: String(text).slice(0, 300), at: Date.now() });
+        }
+        // tras una reconexión: reenvía todas las respuestas propias (el receptor ignora las que ya tiene por seq) y avisa
+        resendOwn() {
+          for (const m of this.buf.values()) if (m.p === this.me) this.t.send(m);
+        }
       };
       function memoryPair() {
         const a = { onmessage: null }, b = { onmessage: null };
@@ -87201,23 +87228,77 @@ Change first paragraph to:
         };
         return [a, b];
       }
-      function wsTransport(url, room, { WS = typeof WebSocket !== "undefined" ? WebSocket : null, role = "join", token = null } = {}) {
+      function wsTransport(url, room, { WS = typeof WebSocket !== "undefined" ? WebSocket : null, role = "join", token = null, retries = 12, delay = (n) => Math.min(8e3, 500 * 2 ** n), onState = null } = {}) {
         return new Promise((res, rej) => {
-          const ws = new WS(url);
-          const tr = { onmessage: null, send: (m) => ws.send(JSON.stringify({ t: "relay", room, m })), close: () => ws.close(), info: null };
-          ws.onopen = () => ws.send(JSON.stringify({ t: "hello", room, role, token }));
-          ws.onerror = (e) => rej(new Error("No se pudo conectar con el servidor"));
-          ws.onmessage = (ev) => {
-            const d = JSON.parse(typeof ev.data === "string" ? ev.data : String(ev.data));
-            if (d.t === "joined") {
-              tr.info = d;
-              res(tr);
-            } else if (d.t === "error") rej(new Error(d.msg));
-            else if (tr.onmessage) tr.onmessage(d);
+          let ws, first = true, closedByUs = false, tries = 0, timer = null, ping = null;
+          const st = (s) => {
+            if (onState) try {
+              onState(s);
+            } catch (e) {
+            }
           };
-          ws.onclose = () => {
-            if (tr.onmessage) tr.onmessage({ t: "bye" });
+          const tr = { onmessage: null, onreconnect: null, send: (m) => {
+            if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: "relay", room, m }));
+          }, close: () => {
+            closedByUs = true;
+            clearTimeout(timer);
+            clearInterval(ping);
+            try {
+              ws.close();
+            } catch (e) {
+            }
+          }, info: null };
+          const open = () => {
+            ws = new WS(url);
+            ws.onopen = () => ws.send(JSON.stringify({ t: "hello", room, role: first ? role : "join", token }));
+            ws.onerror = () => {
+              if (first && tries === 0) rej(new Error("No se pudo conectar con el servidor"));
+            };
+            ws.onmessage = (ev) => {
+              const d = JSON.parse(typeof ev.data === "string" ? ev.data : String(ev.data));
+              if (d.t === "joined") {
+                tries = 0;
+                const was = first;
+                tr.info = d;
+                if (first) {
+                  first = false;
+                  res(tr);
+                } else {
+                  st("ok");
+                  if (tr.onmessage) for (const m of d.log || []) tr.onmessage(m);
+                  if (tr.onreconnect) tr.onreconnect(d);
+                }
+                clearInterval(ping);
+                ping = setInterval(() => {
+                  try {
+                    if (ws.readyState === 1) ws.send(JSON.stringify({ t: "ping" }));
+                  } catch (e) {
+                  }
+                }, 2e4);
+                void was;
+              } else if (d.t === "error") {
+                if (first) rej(new Error(d.msg));
+                else st("error:" + d.msg);
+              } else if (d.t === "pong") {
+              } else if (tr.onmessage) tr.onmessage(d);
+            };
+            ws.onclose = () => {
+              clearInterval(ping);
+              if (closedByUs) return;
+              if (first) {
+                if (tries === 0) rej(new Error("Conexi\xF3n cerrada"));
+                return;
+              }
+              if (tries >= retries) {
+                st("lost");
+                if (tr.onmessage) tr.onmessage({ t: "bye" });
+                return;
+              }
+              st("reconnecting");
+              timer = setTimeout(open, delay(tries++));
+            };
           };
+          open();
         });
       }
       function detachmentList(edition) {
