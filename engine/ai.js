@@ -61,7 +61,7 @@ class AI {
         case 'setUpUnit': return pl.kind === 'deploy' ? self.planDeploy(game, pl) : self.planSetUp(game, pl);
         case 'fallbackMode': return self.pick('fallbackMode', pl.modes || ['ordered', 'desperate'], x => x, x => x === 'ordered' ? 0.2 : 0);
         case 'selectUnitToShoot': { const o = pl.units; return o.length ? self.pick('unitToShoot', o, x => x.name, x => 0) : null; }
-        case 'selectShootingType': return self.pick('shootType', pl.types, x => String(x), x => 0);
+        case 'selectShootingType': return self.pick('shootType', pl.types, x => x.key || String(x), x => (x.key ? 0.2 : 0));
         case 'selectTarget': { return self.pick('target', pl.options, o => 'any', o => -game.unitDist(pl.unit, o) / 100 + (U.alive(o).length ? 0 : -1) - U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200); }
         case 'explodingHorrors': { const n = pl.max || 0; const opts = []; for (let i = 0; i <= n; i++) opts.push(i); return self.pick('explodeN', opts, x => 'n' + x, x => (x === 0 ? 0 : 0.05 * x)); }
         case 'formlessHorror': return self.pick('formless', [true, false], x => x ? 'y' : 'n', x => (x ? 0.1 : 0));

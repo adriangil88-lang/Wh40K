@@ -83,6 +83,15 @@ P.canStartAction = function (u, act) {
   if (this.pf(u).noAction && !u.flags.actionAfterShoot) return false;                                                       // tras disparar en la fase (10.04...)
   return true;
 };
+// 16.01: acciones que la unidad puede iniciar ahora (misión principal y secundarias CLEANSE / PLUNDER); cada opción lleva su `start`
+P.availableActions = function (u, p) {
+  const out = []; if (this.phase !== 'shooting' || this.active !== p || !this.canStartAction(u, {})) return out;
+  const MI = require('./missions'), M = this.mission, S = this.secondaries, what = t => t.type === 'objective' ? 'objetivo ' : t.type === 'area' ? 'área ' : 'unidad enemiga ';
+  if (M && M.primary && MI.ACTIONS[M.primary]) for (const t of MI.actionTargets(this, p, u, M.primary)) out.push({ name: `Acción ${MI.ACTIONS[M.primary].name} (${what(t)}${t.id})`, key: 'acción:' + MI.ACTIONS[M.primary].name + ':' + t.id, start: () => MI.startMissionAction(this, p, u, t) });
+  if (S && S.cleanseTargets) for (const t of S.cleanseTargets(p, u)) out.push({ name: `Acción CLEANSE (${what(t)}${t.id})`, key: 'acción:CLEANSE:' + t.id, start: () => S.startCleanse(p, u, t) });
+  if (S && S.plunderTargets) for (const t of S.plunderTargets(p, u)) out.push({ name: `Acción PLUNDER (${what(t)}${t.id})`, key: 'acción:PLUNDER:' + t.id, start: () => S.startPlunder(p, u, t) });
+  return out;
+};
 P.startAction = async function (u, act, p) {
   if (!this.canStartAction(u, act)) return false;
   const used = (this.actionUses ||= {}); const key = act.name + ':' + p + ':' + this.turn; if (act.limit && (used[key] || 0) >= act.limit) return false;

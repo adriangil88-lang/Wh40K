@@ -64,6 +64,7 @@ async function oneGame(seed) {
   const ais = [new AI(0, {}, { rng }), new AI(1, {}, { rng })]; let hs;
   g = N.createGame(init, { W, db, D, ask: null, notify: null }); hs = ais.map(a => a.handler(g)); g.askFn = async (k, p, pl, d) => { if (process.env.FIXED) { const F = process.env.FIXED.split('|'); if (k === 'secondaryMode') return 'fixed'; if (k === 'selectFixedMissions') return F; } return hs[p](k, p, pl, d); }; g.notifyFn = process.env.DBGN ? async (m) => { if (/battle-shock/i.test(m)) console.log('N:', m.slice(0, 200)); } : async () => {};
   if (process.env.DECK && g.secondaries) g.secondaries.deckNames = process.env.DECK.split('|');
+  if (process.env.KWTRAP) { g.units.forEach(u => u.models.forEach(m => { let arr = m.keywords || []; Object.defineProperty(m, 'keywords', { configurable: true, enumerable: true, get() { const st = new Error().stack.split('\n').slice(2).map(l => /engine\/([\w]+\.js):(\d+)/.exec(l)).filter(Boolean); const f = st[0]; if (f && f[1] === 'unit.js') return arr; const key = f ? f[1] + ':' + f[2] : 'unknown'; (global.__kwtrap ||= {})[key] = (global.__kwtrap[key] || 0) + ((u.keywords || []).length ? 1 : 0); return arr; }, set(v) { arr = v; } }); })); }
   if (process.env.FFTEST) g.units.forEach((u, i) => { if (i % 2 === 0) u.models.forEach(m => { if (!(m.keywords || (m.keywords = [])).includes('FIGHTS FIRST')) m.keywords.push('FIGHTS FIRST'); }); });
   g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
   const ctx = { seed, slugs, dsel: dsel.map(d => d.map(x => x.detachment)), lay };
@@ -76,6 +77,13 @@ async function oneGame(seed) {
 
 // ---------- hooks del oráculo ----------
 function instrument(g, ctx) {
+  g.on('startOfTurn', async gg => { gg.__ctl0 = new Map((gg.scenario.objectives || []).map(o => [o.id, o.controller])); });
+  { const o0 = g.startAction.bind(g), UU = require('../unit');   // 16.01: elegibilidad para iniciar una acción, recalculada desde el texto de la regla
+    g.startAction = async function (u, act, p) { const tf = g.tf(u), kw = k => UU.unitHas(u, k), oc = u.models.filter(m => !m.destroyed).map(m => m.prof.OC), fl = u.flags || {};
+      const exc = fl.actionWhileShocked || fl.actionWhileEngaged || fl.actionAfterAdvance || fl.actionAfterMove || fl.actionAfterShoot;
+      const bad = []; if (u.location !== 'battlefield') bad.push('no está en el campo'); if (kw('AIRCRAFT') || kw('FORTIFICATION')) bad.push('AIRCRAFT/FORTIFICATION'); if (u.battleShocked && !fl.actionWhileShocked) bad.push('battle-shocked');
+      if (oc.every(x => x == null || x === 0)) bad.push('OC 0'); if (g.engagedWith(u).length && !kw('TITANIC') && !fl.actionWhileEngaged) bad.push('enzarzada'); if ((tf.advanced && !fl.actionAfterAdvance) || (tf.fellBack && !fl.actionAfterMove)) bad.push('avance/retirada'); if (tf.actionStarted) bad.push('ya inició otra acción');
+      const su0 = g.stratUse.length, r = await o0(u, act, p); if (r) { bump('action:' + act.name); if (bad.length && !exc) viol('ACT-ELIG', `${u.name} inició ${act.name} siendo no elegible: ${bad.join(', ')}`); if (!kw('TITANIC') && !(fl.shootAfterAction) && g.shootingTypes(u).length) { if (g.stratUse.length > su0) bump('action:shootExemptStrat'); else viol('ACT-NOSHOOT', `${u.name} puede disparar tras iniciar ${act.name}`); } if (!tf.noCharge) viol('ACT-NOCHARGE', `${u.name} puede cargar tras iniciar ${act.name}`); } return r; }; }
   const unitsAll = () => g.units, seq = [], snap = new Map();
   const PH = ['command', 'movement', 'shooting', 'charge', 'fight'];
   let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
@@ -98,7 +106,7 @@ function instrument(g, ctx) {
   g.on('startOfRound', async () => { if (enhDone) return; enhDone = true;   // bloque ENH (tras assignEnhancements, que corre en startOfBattle): mejoras solo en CHARACTER (salvo «unit only»), nunca en EPIC HERO, y la restricción de palabras clave se cumple
     const raw = require('../detachments_raw.json'), up = a => [...a].map(x => String(x).toUpperCase());
     for (const u of g.units) if (u.enhancement) { bump('enh:checked'); const kws = new Set([...(u.keywords || []), ...(u.models || []).flatMap(m => m.keywords || []), ...(u.sheet && u.sheet.keywords || []), ...(u.components || []).flatMap(c => (c.unit && c.unit.models || []).flatMap(m => m.keywords || []))].map(x => String(x).toUpperCase()));
-      const en = raw.flatMap(d => d.enhancements || []).find(e => String(e.name).toLowerCase() === String(u.enhancement.name).toLowerCase()), r = (en && en.restriction) || '';
+      const en = (raw.filter(d => String(d.detachment || d.name || '').toLowerCase() === String(u.enhancement.detachment || '').toLowerCase()).flatMap(d => d.enhancements || []).find(e => String(e.name).toLowerCase() === String(u.enhancement.name).toLowerCase())) || raw.flatMap(d => d.enhancements || []).find(e => String(e.name).toLowerCase() === String(u.enhancement.name).toLowerCase()), r = (en && en.restriction) || '';
       if (kws.has('EPIC HERO')) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} siendo EPIC HERO`);
       if (!/unit only/i.test(r) && !(g.units.some(x => x === u) && (kws.has('CHARACTER') || (u.components || []).some(c => c.unit && (c.unit.models || []).some(m => (m.keywords || []).map(k => String(k).toUpperCase()).includes('CHARACTER')))))) viol('ENH', `${u.name} lleva la mejora ${u.enhancement.name} sin ser CHARACTER`);
       { const lm = /^(?:LEADER|SUPPORT): ([^\n]+)\n([A-Z0-9’' \-\/,]+?)( \(excluding ([A-Z0-9’' \-\/,]+?) models?\))? (model|models|unit) only\.?$/.exec(r.trim());   // «LEADER: A, B⏎KW or KW model only»: el portador lidera alguna de A/B y tiene las palabras clave
@@ -256,6 +264,8 @@ function missCheck(e, g, vps) {
     'You control one or more objectives (excluding home objectives).': () => +(mine.some(o => !anyH(o))),
     'For each objective you control (excluding your home objective).': () => mineEx.length,
     'For each objective you control.': () => mine.length,
+    'You control one or more objectives you did not control at the start of the turn (excluding your home objective).': () => +mineEx.some(o => (g.__ctl0 || new Map()).get(o.id) !== p),
+    'For each objective you control that you did not control at the start of the turn (excluding your home objective).': () => mineEx.filter(o => (g.__ctl0 || new Map()).get(o.id) !== p).length,
     'You control more objectives than your opponent.': () => +(mine.length > th.length),
     "You control your opponent's home objective.": () => +obs.some(o => home(o, opp) && o.controller === p),
     'You control two or more objectives.': () => +(mine.length >= 2), 'You control three or more objectives.': () => +(mine.length >= 3), 'You control four or more objectives.': () => +(mine.length >= 4),
@@ -274,7 +284,7 @@ function missCheck(e, g, vps) {
     T["One unit from your army (excluding AIRCRAFT and Battle-shocked units) is wholly within your opponent's deployment zone."] = () => +(nOpp >= 1);
     T["Two or more units from your army (excluding AIRCRAFT and Battle-shocked units) are wholly within your opponent's deployment zone."] = () => +(nOpp >= 2);
     T["For each friendly unit (excluding AIRCRAFT and battle-shocked units) wholly within your opponent's deployment zone."] = () => nOpp; }
-  const f = T[t]; if (!f) { bump('miss:sinOraculo'); return; } bump('miss:checked'); if (/deployment zone/.test(t)) bump('miss:zona');
+  const f = T[t]; if (!f) { bump('miss:sinOraculo'); bump('sin:' + t.slice(0, 140)); return; } bump('miss:checked'); if (/deployment zone/.test(t)) bump('miss:zona');
   const n = f(), V = [...(vps.get(t) || [])];
   if (!V.some(v => v * n === e.vp)) viol('MISS-VP', `R${g.round} J${p + 1}: «${t.slice(0, 70)}» → motor +${e.vp} PV; oráculo n=${n} (valores de carta ${V.join('/')}) controlan J1/J2 ${obs.filter(o => o.controller === 0).length}/${obs.filter(o => o.controller === 1).length}`);
 }
@@ -341,5 +351,6 @@ function atkCheck(e, g) {
   const rep = {}; for (const [k, v] of VIOL) rep[k] = v;
   console.log(`\n=== Informe: ${played} partidas, ${((Date.now() - t0) / 1000).toFixed(0)}s ===`);
   if (!VIOL.size) console.log('Sin violaciones.'); else for (const [k, v] of VIOL) console.log(`${k}: ${v.n}\n   ` + v.ex.join('\n   '));
+  if (global.__kwtrap) { console.log('KWTRAP (lecturas de m.keywords fuera de modelKw; contador = con u.keywords no vacío):'); Object.entries(global.__kwtrap).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>console.log('  ',k,v)); }
   fs.writeFileSync(path.join(__dirname, 'main_audit_report.json'), JSON.stringify(rep, null, 1));
 })();

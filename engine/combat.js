@@ -188,9 +188,11 @@ P.phase_shooting = async function (p) {
     await this.offerStratagemWindow('shooting.select', p, { unit: u });
     await this.offerStratagemWindow('shooting.enemySelect', 1 - p, { attacker: u, active: p });   // Emp Grenades
     this.tf(u).shootSelected = true; await this.trigger('unitSelectedToShoot', u, p);
-    const types = this.shootingTypes(u);
-    const type = types.length ? await this.ask('selectShootingType', p, { unit: u, types }, () => types[0]) : null;
-    if (type && types.includes(type)) { await this.shoot(u, type, {}); await this.offerStratagemWindow('shooting.ownAfterShot', p, { active: p, unit: u }); await this.offerStratagemWindow('shooting.afterShot', 1 - p, { active: p, attacker: u }); }
+    const types = this.shootingTypes(u), acts = this.availableActions(u, p);   // 16.01: en vez de disparar, la unidad puede iniciar una acción (de misión / secundaria)
+    const all = types.concat(acts);
+    const type = all.length ? await this.ask('selectShootingType', p, { unit: u, types: all }, () => types[0] || null) : null;
+    if (type && type.start && acts.includes(type)) { await type.start(); }
+    else if (type && types.includes(type)) { await this.shoot(u, type, {}); await this.offerStratagemWindow('shooting.ownAfterShot', p, { active: p, unit: u }); await this.offerStratagemWindow('shooting.afterShot', 1 - p, { active: p, attacker: u }); }
     this.pf(u).noAction = true;                                                       // tras disparar: no elegible para iniciar acción en la fase
   }
   await this.trigger('endOfShooting', p);                                            // 10.03

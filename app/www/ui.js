@@ -35,7 +35,7 @@
         case 'selectEnemyUnit': return sel('Elige la unidad enemiga' + (pl.reason ? ' (' + pl.reason + ')' : ''), pl.units);
         case 'selectFriendlyUnit': return sel('Elige la unidad amiga', pl.units || pl.options);
         case 'selectMoveType': return WHPopups.decide({ type: 'one', title: `Movimiento de ${pl.unit.name}`, options: pl.types.map(t => ({ label: t, value: t })) });
-        case 'selectShootingType': return WHPopups.decide({ type: 'one', title: `Tipo de disparo de ${pl.unit.name}`, options: pl.types.map(t => ({ label: String(t.name || t), value: t })) });
+        case 'selectShootingType': return WHPopups.decide({ type: 'one', title: `Tipo de disparo o acción de ${pl.unit.name}`, options: pl.types.map(t => ({ label: String(t.name || t), value: t })) });
         case 'selectTarget': return sel('Elige el objetivo' + (pl.weapon ? ' de ' + (pl.weapon.name || 'el arma') : ''), pl.options);
         case 'selectChargeTargets': return WHPopups.decide({ type: 'many', title: 'Elige objetivos de la carga', max: pl.max, options: pl.options.map(u => ({ label: uname(u), value: u })) });
         case 'selectPileInTargets': case 'selectConsolidateTargets': return WHPopups.decide({ type: 'many', title: 'Elige las unidades enemigas', options: pl.options.map(u => ({ label: uname(u), value: u })) });

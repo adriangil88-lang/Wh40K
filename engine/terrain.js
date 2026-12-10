@@ -98,7 +98,7 @@ const unitFullyVisible = (A, Bu, env) => U.alive(Bu).every(b => modelFullyVisibl
 function hasCover(A, Tu, env, extra = {}) {
   if (extra.ignoresCover) return false; // [IGNORES COVER] 24.18 (incluye Stealth)
   if (extra.forcedCover) return true; // indirecto, Smokescreen
-  if (U.alive(Tu).every(m => U.unitHas(Tu, 'STEALTH') && Tu.models.every(x => x.keywords.includes('STEALTH') || Tu.stealthAll))) return true;
+  if (U.alive(Tu).length && U.alive(Tu).every(m => U.modelKw(m).includes('STEALTH') || Tu.stealthAll)) return true;   // 24.33: TODOS los modelos de la unidad tienen la habilidad (un líder sin Stealth la anula)
   return U.alive(Tu).every(m => (U.modelKw(m).some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) && areaOf(m, env.scenario).length > 0) || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
 }
 // 22.05 Plunging fire: mejora BS en 1

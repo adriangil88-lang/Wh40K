@@ -520,7 +520,7 @@ var WH40K = (() => {
       function hasCover(A, Tu, env, extra = {}) {
         if (extra.ignoresCover) return false;
         if (extra.forcedCover) return true;
-        if (U.alive(Tu).every((m) => U.unitHas(Tu, "STEALTH") && Tu.models.every((x) => x.keywords.includes("STEALTH") || Tu.stealthAll))) return true;
+        if (U.alive(Tu).length && U.alive(Tu).every((m) => U.modelKw(m).includes("STEALTH") || Tu.stealthAll)) return true;
         return U.alive(Tu).every((m) => U.modelKw(m).some((k) => ["INFANTRY", "BEASTS", "SWARM"].includes(k)) && areaOf(m, env.scenario).length > 0 || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
       }
       function plunging(A, Tu, env) {
@@ -57208,9 +57208,12 @@ Change first paragraph to:
           await this.offerStratagemWindow("shooting.enemySelect", 1 - p, { attacker: u, active: p });
           this.tf(u).shootSelected = true;
           await this.trigger("unitSelectedToShoot", u, p);
-          const types = this.shootingTypes(u);
-          const type = types.length ? await this.ask("selectShootingType", p, { unit: u, types }, () => types[0]) : null;
-          if (type && types.includes(type)) {
+          const types = this.shootingTypes(u), acts = this.availableActions(u, p);
+          const all = types.concat(acts);
+          const type = all.length ? await this.ask("selectShootingType", p, { unit: u, types: all }, () => types[0] || null) : null;
+          if (type && type.start && acts.includes(type)) {
+            await type.start();
+          } else if (type && types.includes(type)) {
             await this.shoot(u, type, {});
             await this.offerStratagemWindow("shooting.ownAfterShot", p, { active: p, unit: u });
             await this.offerStratagemWindow("shooting.afterShot", 1 - p, { active: p, attacker: u });
@@ -58240,1342 +58243,6 @@ Change first paragraph to:
           }
         };
       }
-    }
-  });
-
-  // phase_misc.js
-  var require_phase_misc = __commonJS({
-    "phase_misc.js"(exports, module) {
-      "use strict";
-      var U = require_unit();
-      var G = require_geom();
-      var A = require_attack();
-      var T = require_terrain();
-      var M = require_moves();
-      var { Game } = require_game();
-      var P = Game.prototype;
-      var origFlush = P.flushDestroyed;
-      P.flushDestroyed = async function() {
-        for (let guard = 0; guard < 50 && this.destroyedNow.length; guard++) {
-          const list = this.destroyedNow;
-          this.destroyedNow = [];
-          for (const { m } of list) {
-            m.pendingRemoval = true;
-            if (m.silent) continue;
-            const u = m.unit;
-            const lAura = u && !this.tf(u).fought && this.phase === "fight" ? (this.lingerAuras || []).find((x) => x.test(m)) : null;
-            if (u && u.flags && (u.flags.lingerOnDeath !== void 0 && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || this.phase === "fight" && !!m.killedByAtk && !!m.killedByAtk.melee) || lAura) && !this.tf(u).fought) {
-              const lOn = u.flags.lingerOnDeath !== void 0 && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || this.phase === "fight" && !!m.killedByAtk && !!m.killedByAtk.melee) ? u.flags.lingerOnDeath : lAura.th;
-              const raw = this.dice.d6();
-              const lb = u.flags.lingerBonus;
-              const r = raw + (lb && (u.flags.doctrines || []).includes(lb.doctrine) ? lb.n : 0) + (u.flags.lingerBonusFn ? u.flags.lingerBonusFn(m) : 0);
-              await this.notify(`${u.name}: tirada ${raw}${r !== raw ? " (+" + (r - raw) + ")" : ""} (necesita ${lOn}+) para no retirar el modelo destruido.`, u.owner);
-              if (u.flags.lingerMW && raw === 1 && m.killedByAtk && m.killedByAtk.attackerUnit && U.alive(m.killedByAtk.attackerUnit).length) {
-                await this.notify(`${u.name}: sac\xF3 1 \u2192 ${m.killedByAtk.attackerUnit.name} sufre 1 herida mortal.`, u.owner);
-                await require_attack().mortalWoundsA(this.ctx(), m.killedByAtk.attackerUnit, 1, false);
-              }
-              if (r >= lOn) {
-                m.lingering = true;
-              }
-            }
-            if (u && !m.silent && U.unitHas(u, "HEAVY TRANSPORT") && !m.noDeadlyDemise && (m.mods.deadlyDemise ?? m.deadlyDemise) != null && !m.mods.failSafe && !m.mods.ddAuto && !(u.flags && u.flags.ddSix) && this.stratagems.some((d) => (d.windows || []).includes("transport.ddSix"))) {
-              m.ddPre = this.dice.d6();
-              if (m.ddPre >= this.ddThr(m)) await this.offerStratagemWindow("transport.ddSix", u.owner, { unit: u, model: m, allowDead: true, active: this.active, ddSix: true });
-            }
-            if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
-            if (u && !m.silent) await this.offerStratagemWindow("model.destroyed", u.owner, { unit: u, model: m, attacker: m.killedByAtk && m.killedByAtk.attackerUnit || null, allowDead: true, active: this.active, last: !U.alive(u).length && list.filter((x) => x.m.unit === u).slice(-1)[0].m === m });
-            const dd = m.noDeadlyDemise ? void 0 : m.mods.deadlyDemise ?? m.deadlyDemise;
-            if (m.mods.failSafe) {
-              if (dd !== void 0 && dd !== null) {
-                const pick = await this.ask("failSafeChoice", m.unit.owner, { model: m }, () => 6);
-                const r = pick === 1 ? 1 : 6;
-                await this.notify(`${m.unit.name}: Fail-Safe Detonator \u2192 resultado ${r}.`, m.unit.owner);
-                if (r >= this.ddThr(m)) {
-                  const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6));
-                  for (const x of near) await A.mortalWoundsA(this.ctx(), x, this.dice.expr(dd));
-                }
-              } else {
-                const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6));
-                for (const x of near) {
-                  const r = this.dice.d6();
-                  await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner);
-                  if (r >= 4) await A.mortalWoundsA(this.ctx(), x, this.dice.expr("D3"));
-                }
-              }
-            } else if (dd !== void 0 && dd !== null) {
-              const r = m.mods.ddAuto || m.unit && m.unit.flags && m.unit.flags.ddSix ? 6 : m.ddPre != null ? m.ddPre : this.dice.d6();
-              if (r >= this.ddThr(m)) {
-                await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
-                const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6) || x === m.unit && false);
-                for (const x of near) {
-                  const n = this.dice.expr(dd);
-                  const done = await A.mortalWoundsA(this.ctx(), x, n);
-                  if (m.mods.ddAfflict && done > 0 && x.owner !== m.unit.owner) {
-                    const pa = m.mods.ddAfflict.player, st = this.players[pa] && this.players[pa].nurgle;
-                    if (st) {
-                      const set = st._ddAff ||= /* @__PURE__ */ new Set();
-                      if (!set.size) {
-                        const ent = { pred: (t) => set.has(t) };
-                        st.extra.push(ent);
-                        const t0 = this.turn;
-                        const off = async (g) => {
-                          if (g.active === pa && g.turn > t0) {
-                            st.extra = st.extra.filter((z) => z !== ent);
-                            set.clear();
-                            st.refresh && st.refresh();
-                          }
-                        };
-                        this.on("startOfTurn", off);
-                      }
-                      set.add(x);
-                      st.refresh && st.refresh();
-                      await this.notify(`${m.mods.ddAfflict.stratagem}: ${x.name} sufre heridas mortales y est\xE1 Afflicted hasta el inicio de tu pr\xF3ximo turno.`, pa);
-                    }
-                  }
-                }
-              }
-            }
-            await this.trigger("modelDestroyed", m);
-          }
-          for (const u of new Set(list.map((x) => x.m.unit))) if (u && !U.alive(u).length && !u.destroyedFired && !u.destroyWindowOffered) {
-            u.destroyWindowOffered = true;
-            await this.offerStratagemWindow("unit.destroyed", u.owner, { unit: u, allowDead: true, active: this.active });
-          }
-          for (const { m } of list) {
-            if (!m.lingering) m.onBattlefield = false;
-            m.pendingRemoval = false;
-          }
-          for (const u of new Set(list.map((x) => x.m.unit))) if (!U.alive(u).length && !u.destroyedFired) {
-            u.destroyedFired = true;
-            u.destroyed = true;
-            if (u.location === "battlefield") u.location = "gone";
-            await this.trigger("unitDestroyed", u);
-          }
-        }
-      };
-      P.surgeMove = async function(u, p, maxDist) {
-        if (u.flags.surgeFixed) maxDist = u.flags.surgeFixed;
-        if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;
-        const foes = this.enemies(p).filter((e) => !U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY")));
-        if (!foes.length) return false;
-        const d = Math.min(...foes.map((e) => this.unitDist(u, e)));
-        const target = foes.find((e) => this.unitDist(u, e) === d);
-        let objective = null;
-        if (u.flags.surgeObjective) {
-          const cx = U.alive(u).reduce((s, m) => s + m.x, 0) / U.alive(u).length, cy = U.alive(u).reduce((s, m) => s + m.y, 0) / U.alive(u).length;
-          const objs = (this.scenario.objectives || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-          if (objs.length && await this.ask("useUnitAbility", p, { unit: u, ability: "Surge hacia el objetivo", text: `${u.name}: en lugar de elegir un surge target, puedes elegir el objetivo m\xE1s cercano; cada modelo terminar\xE1 el movimiento lo m\xE1s cerca posible de \xE9l.` }, () => false)) objective = objs[0];
-        }
-        const all = this.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
-        const engT = (m, t) => U.alive(t).some((o) => G.within(m, o, 2, 5));
-        const spec = {
-          maxFor: () => maxDist,
-          passMVEnemies: true,
-          // WHILE MOVING: cada modelo debe terminar enganchado con el surge target si es posible; si no, lo más cerca posible de él (tolerancia de 1" por bloqueos de peana/terreno)
-          while: (saved) => {
-            for (const m of U.alive(u)) {
-              const s = saved.get(m.id);
-              if (!s) continue;
-              const st = { ...s, r: m.r, len: m.len, h: m.h };
-              if (objective) {
-                const d02 = Math.max(0, Math.hypot(st.x - objective.x, st.y - objective.y) - m.r), d12 = Math.max(0, Math.hypot(m.x - objective.x, m.y - objective.y) - m.r);
-                if (d12 > d02 - Math.min(maxDist, d02) + 1 + 1e-9) return "Cada modelo debe terminar el surge lo m\xE1s cerca posible del objetivo elegido";
-                continue;
-              }
-              if (engT(m, target)) continue;
-              const d0 = Math.min(...U.alive(target).map((o) => G.hdist(st, o))), d1 = Math.min(...U.alive(target).map((o) => G.hdist(m, o)));
-              if (d1 > Math.max(2, d0 - maxDist) + 1 + 1e-9) return "Cada modelo debe terminar el surge enganchado con el surge target si es posible, o lo m\xE1s cerca posible de \xE9l";
-            }
-            return null;
-          },
-          after: () => {
-            const e = U.enemiesEngagedWith(u, all);
-            if (objective ? e.length : e.some((x) => x !== target)) return "No puede quedar enganchada con unidades que no son el surge target";
-            return null;
-          }
-        };
-        const ok = await this.runMove(u, p, "surge", spec, objective ? { objective } : { target });
-        if (ok) {
-          this.tf(u).moved = true;
-          this.tf(u).noMoreMove = true;
-        }
-        return ok;
-      };
-      P.firingDeck = async function(t, p, X) {
-        const emb = (t.embarked || []).filter((u) => !this.pf(u).shotSel);
-        const models = emb.flatMap(U.alive);
-        if (!models.length) return [];
-        const picks = await this.ask("firingDeckModels", p, { models, max: X }, () => models.slice(0, X));
-        const chosen = (picks || []).slice(0, X);
-        const added = [];
-        for (const m of chosen) {
-          const ws = (m.weapons || []).filter((w2) => w2.range !== "Melee" && !(w2.abilities || []).some((a) => /ONE SHOT/i.test(a)));
-          const w = await this.ask("selectWeapon", p, { model: m, options: ws }, () => ws[0]);
-          if (w) {
-            added.push(w);
-            (t.models[0].weapons ||= []).push(w);
-            t.models[0].tempWeapons = (t.models[0].tempWeapons || []).concat(w);
-          }
-        }
-        for (const u of emb) this.tf(u).noShoot = true;
-        return added;
-      };
-      P.canStartAction = function(u, act) {
-        const f = this.tf(u);
-        if (u.location !== "battlefield") return false;
-        if (U.unitHas(u, "AIRCRAFT") || U.unitHas(u, "FORTIFICATION")) return false;
-        if (u.battleShocked && !u.flags.actionWhileShocked) return false;
-        const oc = U.alive(u).map((m) => m.prof.OC);
-        if (oc.every((x) => x == null || x === 0)) return false;
-        if (this.engaged(u) && !U.unitHas(u, "TITANIC") && !u.flags.actionWhileEngaged) return false;
-        if ((f.advanced && !u.flags.actionAfterAdvance || f.fellBack) && !u.flags.actionAfterMove) return false;
-        if (f.actionStarted || f.noAction) return false;
-        if (this.pf(u).noAction && !u.flags.actionAfterShoot) return false;
-        return true;
-      };
-      P.startAction = async function(u, act, p) {
-        if (!this.canStartAction(u, act)) return false;
-        const used = this.actionUses ||= {};
-        const key = act.name + ":" + p + ":" + this.turn;
-        if (act.limit && (used[key] || 0) >= act.limit) return false;
-        used[key] = (used[key] || 0) + 1;
-        const f = this.tf(u);
-        f.actionStarted = act;
-        f.actionMoved = false;
-        if (!U.unitHas(u, "TITANIC") && !u.flags.shootAfterAction) f.noShootAction = true;
-        f.noCharge = true;
-        await this.offerStratagemWindow("action.started", p, { unit: u, active: p });
-        return true;
-      };
-      P.initActions = function() {
-        this.on("unitMoved", async (g, u, type) => {
-          if (["pilein", "consolidate"].includes(type)) return;
-          const f = g.tf(u);
-          if (f.actionStarted) {
-            f.actionStarted = null;
-          }
-        });
-        this.on("endOfTurn", async (g) => {
-          for (const u of g.units) {
-            const a = g.tf(u).actionStarted;
-            if (a && a.completes === "endOfTurn" && u.location === "battlefield" && !(u.battleShocked && !u.flags.actionWhileShocked)) await a.effect(g, u);
-          }
-        });
-      };
-      P.initAircraft = function() {
-        this.on("endOfTurn", async (g, p) => {
-          for (const u of g.units) if (U.unitHas(u, "AIRCRAFT") && u.owner === 1 - p && u.location === "battlefield") {
-            u.location = "reserves";
-            U.alive(u).forEach((m) => m.onBattlefield = false);
-            u.repositioned = true;
-          }
-        });
-      };
-      P.splitUnit = function(u) {
-        const al = U.alive(u), k = Math.ceil(al.length / 2), A2 = al.slice(0, k), B = al.slice(k);
-        const o = { ...u };
-        delete o.id;
-        o.models = B;
-        o.flags = { ...u.flags };
-        o.startingStrength = void 0;
-        o.embarked = void 0;
-        o.embarkedIn = null;
-        const nu = U.mkUnit(o);
-        u.models = u.models.filter((m) => !B.includes(m));
-        u.startingStrength = u.models.length;
-        this.units.push(nu);
-        return nu;
-      };
-      P.immolatorSplit = async function(decl) {
-        for (const t of this.units.filter((x) => x.location === "setup" && /^YNNARI VENOM$/i.test(x.name))) {
-          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && U.alive(x).length >= 2);
-          if (!cands.length) continue;
-          const c = await this.ask("selectFriendlyUnit", t.owner, { units: cands, reason: "Ynnari Venom: dividir unidad" }, () => null);
-          if (!c || !cands.includes(c)) continue;
-          const nu = this.splitUnit(c);
-          c.flags.split = nu.flags.split = true;
-          await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
-          require_unitabil().install(this, [nu]);
-          (decl.embark ||= []).push([c.id, t.id]);
-        }
-        const NM = /^(BATTLE SISTERS SQUAD|DOMINION SQUAD|SISTERS NOVITIATE SQUAD)$/i;
-        for (const t of this.units.filter((x) => x.location === "setup" && (x.sheet && x.sheet.equipped || "").includes("At the start of the Declare Battle Formations step, you can select one BATTLE SISTERS SQUAD"))) {
-          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && NM.test(x.name) && U.alive(x).length >= 2);
-          if (!cands.length) continue;
-          const c = await this.ask("selectFriendlyUnit", t.owner, { units: cands, reason: "Immolator: dividir unidad" }, () => null);
-          if (!c || !cands.includes(c)) continue;
-          const nu = this.splitUnit(c);
-          await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
-          if ((c.sheet && c.sheet.rules && c.sheet.rules.abilities || []).some((a) => /^cherub/i.test(a.name) || /cherub token/i.test(a.text || ""))) {
-            const keep = await this.ask("selectFriendlyUnit", t.owner, { units: [c, nu], reason: "Cherub: \xBFqu\xE9 mitad conserva la habilidad?" }, () => c);
-            (keep === nu ? c : nu).flags.noCherub = true;
-          }
-          require_unitabil().install(this, [nu]);
-          (decl.embark ||= []).push([c.id, t.id]);
-        }
-      };
-      P.splitUnitBy = function(u, pred) {
-        const B = U.alive(u).filter(pred);
-        const o = { ...u };
-        delete o.id;
-        o.models = B;
-        o.flags = { ...u.flags };
-        o.startingStrength = void 0;
-        o.embarked = void 0;
-        o.embarkedIn = null;
-        const nu = U.mkUnit(o);
-        u.models = u.models.filter((m) => !B.includes(m));
-        u.startingStrength = u.models.length;
-        this.units.push(nu);
-        return nu;
-      };
-      P.letLooseTheWolves = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a) => /^let loose the wolves$/i.test(String(a.name).trim())))) {
-          const isW = (m) => /hunting wolves/i.test(String(m.compName || m.label || m.name || ""));
-          const al = U.alive(c);
-          if (!al.some(isW) || al.every(isW)) continue;
-          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Let Loose The Wolves", text: "Dividir la unidad en dos: una con los Wolf Guard Headtakers y los modelos de l\xEDder/apoyo, y otra con los Hunting Wolves" }, () => false);
-          if (!yes) continue;
-          const nu = this.splitUnitBy(c, isW);
-          await this.notify(`Let Loose The Wolves: ${c.name} se divide en dos unidades (${U.alive(c).length} Headtakers y ${U.alive(nu).length} Hunting Wolves).`, c.owner);
-          require_unitabil().install(this, [nu]);
-        }
-      };
-      P.combatSquadsSplit = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.combatSquads && U.alive(x).length === 10 && !x.embarkedIn)) {
-          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Combat Squads", text: "Dividir la unidad en dos unidades de cinco modelos antes de desplegar" }, () => false);
-          if (!yes) continue;
-          const nu = this.splitUnit(c);
-          nu.flags.combatSquads = false;
-          c.flags.combatSquads = false;
-          await this.notify(`Combat Squads: ${c.name} se divide en dos unidades de cinco modelos.`, c.owner);
-          require_unitabil().install(this, [nu]);
-        }
-      };
-      P.equalSplit = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.equalSplit && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
-          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Old Greymanes", text: "Dividir la unidad en dos unidades con un n\xFAmero de modelos lo m\xE1s igual posible" }, () => false);
-          if (!yes) continue;
-          const nu = this.splitUnit(c);
-          nu.flags.equalSplit = false;
-          c.flags.equalSplit = false;
-          await this.notify(`Old Greymanes: ${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos).`, c.owner);
-          require_unitabil().install(this, [nu]);
-        }
-      };
-      P.taktikalSplit = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.taktikalSplit && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
-          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Taktikal Know-wotz", text: "Dividir la unidad en dos unidades de 5 modelos: una tendr\xE1 Bomb Squig y la otra Found \u2019Em!" }, () => false);
-          if (!yes) continue;
-          const opts = ["La unidad original tendr\xE1 Bomb Squig (la nueva Found \u2019Em!)", "La unidad original tendr\xE1 Found \u2019Em! (la nueva Bomb Squig)"];
-          const pick = await this.ask("chooseAbilityOption", c.owner, { unit: c, ability: "Taktikal Know-wotz", options: opts }, () => 0);
-          const k = typeof pick === "number" ? pick : Math.max(0, opts.indexOf(pick));
-          const nu = this.splitUnit(c);
-          c.flags.taktikalSplit = false;
-          nu.flags.taktikalSplit = false;
-          if (k === 0) {
-            c.flags.noFoundEm = true;
-            nu.flags.noBombSquig = true;
-          } else {
-            c.flags.noBombSquig = true;
-            nu.flags.noFoundEm = true;
-          }
-          await this.notify(`Taktikal Know-wotz: ${c.name} se divide en dos unidades de cinco modelos; ${k === 0 ? "la original tiene Bomb Squig y la nueva Found \u2019Em!" : "la original tiene Found \u2019Em! y la nueva Bomb Squig"}.`, c.owner);
-          require_unitabil().install(this, [nu]);
-        }
-      };
-      P.chooseAttachments = async function(decl, order) {
-        decl.attach ||= [];
-        for (const p of order) {
-          const mine = () => this.units.filter((u) => u.owner === p && u.location === "setup" && U.alive(u).length && !u.merged);
-          const roleOf = (u) => u.sheet && /SUPPORT/i.test(u.sheet.role || "") ? "support" : u.sheet && /LEADER/i.test(u.sheet.role || "") ? "leader" : null;
-          const taken = (b, r) => decl.attach.some(([, bid, rr]) => bid === b.id && rr === r);
-          for (const l of mine().filter(roleOf)) {
-            if (decl.attach.some(([lid]) => lid === l.id)) continue;
-            const r = roleOf(l), leads = (l.sheet && l.sheet.leads || []).map((x) => String(x).toUpperCase());
-            const cands = mine().filter((b) => b !== l && !roleOf(b) && leads.includes(String(b.sheet && b.sheet.name || b.name).toUpperCase()) && !taken(b, r));
-            if (!cands.length) continue;
-            const c = await this.ask("attachLeader", p, { unit: l, options: cands, role: r, mandatory: r === "support" }, () => cands[0]);
-            if (c && cands.includes(c)) decl.attach.push([l.id, c.id, r]);
-          }
-        }
-      };
-      P.declareFormations = async function(decl) {
-        await this.combatSquadsSplit();
-        await this.equalSplit();
-        await this.taktikalSplit();
-        await this.letLooseTheWolves();
-        await this.trigger("declareFormations", decl);
-        await this.immolatorSplit(decl);
-        for (const [lid, bid, role] of decl.attach || []) {
-          const l = this.units.find((u) => u.id === lid), b = this.units.find((u) => u.id === bid);
-          if (l && b) this.attachUnits(b, l, role || "leader");
-        }
-        {
-          const BS = require_muster().BATTLE_SIZES[String(this.battleSize || "").toUpperCase()];
-          if (BS && decl.reserves && decl.reserves.length) {
-            const cap = BS.points * 0.5, byOwner = {}, keep = [];
-            for (const id of decl.reserves) {
-              const u = this.units.find((x) => x.id === id);
-              if (!u) continue;
-              const pass = (decl.embark || []).filter((e) => e[1] === id).map((e) => this.units.find((x) => x.id === e[0])).filter(Boolean);
-              const pts = (u.points || 0) + pass.reduce((a, x) => a + (x.points || 0), 0);
-              byOwner[u.owner] = byOwner[u.owner] || 0;
-              if (byOwner[u.owner] + pts > cap && !U.unitHas(u, "AIRCRAFT")) {
-                await this.notify(`${u.name} no puede ir a reservas: se superar\xEDa el 50 % de puntos (${cap}) del Ap\xE9ndice 20.01.`, u.owner);
-                continue;
-              }
-              byOwner[u.owner] += pts;
-              keep.push(id);
-            }
-            decl.reserves = keep;
-          }
-        }
-        for (const id of decl.reserves || []) {
-          const u = this.units.find((x) => x.id === id);
-          if (u && !U.unitHas(u, "FORTIFICATION")) {
-            u.location = "reserves";
-            U.alive(u).forEach((m) => m.onBattlefield = false);
-          }
-        }
-        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^(?:this model must start the battle in reserves, but neither it nor any units embarked within it are counted|(?:[•\-]\s*)?this unit must start the battle in strategic reserves\.)/i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
-          u.location = "reserves";
-          U.alive(u).forEach((m) => m.onBattlefield = false);
-          u.flags.ingressRound1 = true;
-          u.flags.termiteAssault = true;
-          u.flags.reserveExempt = true;
-        }
-        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^this model must start the battle in reserves, but it is not counted towards any limits placed on the maximum number of reserves units you can start the battle with\./i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
-          u.location = "reserves";
-          U.alive(u).forEach((m) => m.onBattlefield = false);
-          u.flags.ingressRound1 = true;
-          u.flags.reserveExempt = true;
-        }
-        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^this unit must start the battle in strategic reserves\.\s*in your first movement phase, this unit can make an ingress move\./i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
-          u.location = "reserves";
-          U.alive(u).forEach((m) => m.onBattlefield = false);
-          u.flags.ingressRound1 = true;
-          u.flags.dropPod = true;
-        }
-        for (const [uid, tid] of decl.embark || []) {
-          const u = this.units.find((x) => x.id === uid), t = this.units.find((x) => x.id === tid);
-          if (u && t && (t.capacity && (() => {
-            const c = t.capacity, sl = (x) => c.slots ? c.slots(x) : U.alive(x).length;
-            const bg = (u.components || []).find((z) => z.role === "bodyguard");
-            const okAllow = !c.allow || c.allow(u) || bg && (u.components || []).some((z) => z.role !== "bodyguard" && z.unit && (z.unit.sheet && z.unit.sheet.rules && z.unit.sheet.rules.abilities || []).some((a) => /while this model is leading a unit, it can embark within any transport/i.test(String(a.text || "")))) && c.allow({ ...u, keywords: bg.keywords, name: bg.name });
-            return okAllow && (!c.extra || c.extra(t.embarked || [], u)) && (t.embarked || []).reduce((s, x) => s + sl(x), 0) + sl(u) <= c.n;
-          })())) {
-            u.location = "embarked";
-            u.embarkedIn = t;
-            (t.embarked ||= []).push(u);
-            U.alive(u).forEach((m) => m.onBattlefield = false);
-          }
-        }
-        for (const u of this.units) if (U.unitHas(u, "DEDICATED TRANSPORT") && u.location !== "gone" && U.alive(u).length && !(u.embarked && u.embarked.length)) {
-          U.alive(u).forEach((m) => {
-            m.destroyed = true;
-            m.silent = true;
-            m.onBattlefield = false;
-          });
-          u.location = "gone";
-          await this.notify(`${u.name}: TRANSPORTE DEDICADO sin unidad embarcada; se destruye (sin disparar reglas de destrucci\xF3n).`, u.owner);
-        }
-        for (const u of this.units) if (U.unitHas(u, "AIRCRAFT") && u.location !== "gone") {
-          u.location = "reserves";
-          U.alive(u).forEach((m) => m.onBattlefield = false);
-        }
-        for (const pl of [0, 1]) {
-          const lim = (this.pointsLimit?.[pl] || Infinity) * 0.5;
-          const pts = this.units.filter((u) => u.owner === pl && (u.location === "reserves" || u.embarkedIn && u.embarkedIn.location === "reserves") && !u.flags.reserveExempt && !(u.embarkedIn && u.embarkedIn.flags.reserveExempt)).reduce((s, u) => s + (u.points || 0), 0);
-          if (pts > lim) throw new Error(`J${pl + 1}: las reservas estrat\xE9gicas superan el 50% del l\xEDmite de puntos`);
-        }
-      };
-      P.ddThr = function(m) {
-        let t = m.unit && m.unit.flags && m.unit.flags.ddThreshold || 6;
-        {
-          const df = m.unit && m.unit.flags && m.unit.flags.ddThresholdFn;
-          if (df) {
-            const v = df(m);
-            if (v) t = Math.min(t, v);
-          }
-        }
-        const k = m.killedByAtk;
-        if (k && k.indirectWeapon && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddIndirect5) t = Math.min(t, 5);
-        if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddLanced && /twin scorpion pulsar/i.test(String(k.wName || ""))) t = Math.min(t, 4);
-        if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddQuake && /quake cannon/i.test(String(k.wName || ""))) t = Math.min(t, 3);
-        if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddLifta && /lifta-droppa/i.test(String(k.wName || "")) && this.phase === "shooting" && m.unit && (U.unitKeywords(m.unit).has("MONSTER") || U.unitKeywords(m.unit).has("VEHICLE"))) t = Math.min(t, 3);
-        return t;
-      };
-      P.deployArmies = async function(defender) {
-        const left = (p2) => this.units.filter((u) => u.owner === p2 && u.location === "setup" && U.alive(u).length), skip = [0, 0];
-        let p = defender;
-        while (left(0).length || left(1).length) {
-          if (!left(p).length) {
-            p = 1 - p;
-            continue;
-          }
-          if (skip[p] > 0 && left(1 - p).length) {
-            skip[p]--;
-            p = 1 - p;
-            continue;
-          }
-          const opts = left(p), u0 = opts.length === 1 ? opts[0] : await this.ask("selectUnitToDeploy", p, { units: opts }, () => opts[0]);
-          const u = opts.includes(u0) ? u0 : opts[0];
-          let placed = false;
-          for (let t = 0; t < 8 && !placed; t++) {
-            const plan = await this.ask("setUpUnit", p, { unit: u, kind: "deploy" }, () => null);
-            if (!plan) break;
-            const r = this.validateSetUp(u, plan, { each: (m) => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : "Debe estar totalmente dentro de tu zona de despliegue" });
-            if (r.ok) {
-              u.location = "battlefield";
-              placed = true;
-            } else {
-              if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log("INVALID", r.errors, JSON.stringify(plan).slice(0, 200));
-              await this.notify("Despliegue no v\xE1lido: " + r.errors.join("; "), p);
-            }
-          }
-          if (!placed) {
-            u.location = "reserves";
-            U.alive(u).forEach((m) => m.onBattlefield = false);
-            await this.notify(`${u.name} no pudo desplegarse y queda en reservas.`, p);
-          } else if (U.unitHas(u, "TITANIC")) skip[p] = 1;
-          p = 1 - p;
-        }
-      };
-      P.setupBattle = async function(attacker = 0) {
-        const defender = 1 - attacker;
-        const decl = { attach: [], reserves: [], embark: [] };
-        for (const p of [attacker, defender]) {
-          const has = (x) => (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a2) => /^during the declare battle formations step, if your army includes this model, select one phobos, gravis or tacticus adeptus astartes infantry unit from your army\. that unit gains the \[ ?deep strike ?\] ability\.?$/i.test(String(a2.text || "").replace(/\s+/g, " ").trim()));
-          if (!this.units.some((x) => x.owner === p && (has(x) || (x.components || []).some((c2) => c2.unit && c2.unit !== x && has(c2.unit))))) continue;
-          const cands = this.units.filter((x) => x.owner === p && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("INFANTRY") && ["PHOBOS", "GRAVIS", "TACTICUS"].some((k) => U.unitKeywords(x).has(k)));
-          if (!cands.length) continue;
-          const c = await this.ask("selectFriendlyUnit", p, { units: cands, reason: "Master Of The Fleet: la unidad elegida gana Deep Strike" }, () => cands[0]);
-          const t = cands.includes(c) ? c : cands[0];
-          for (const mm of t.models) {
-            mm.mods = mm.mods || {};
-            mm.mods.deepStrike = true;
-          }
-          t.flags.deepStrikeGained = "Master Of The Fleet";
-          await this.notify(`Master Of The Fleet: ${t.name} gana la habilidad Deep Strike.`, p);
-        }
-        for (const p of [attacker, defender]) {
-          const mine = this.units.filter((u) => u.owner === p && u.location === "setup");
-          const d = await this.ask("declareFormations", p, { units: mine }, () => null);
-          if (d) {
-            decl.reserves.push(...d.reserves || []);
-            decl.embark.push(...d.embark || []);
-          }
-        }
-        await this.chooseAttachments(decl, [attacker, defender]);
-        await this.declareFormations(decl);
-        for (const p of [attacker, defender]) {
-          const has = (x) => (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a2) => /^if your army contains one or more units with this ability, during the declare battle formations step, select one of those units\. while the selected unit is leading a unit, models in that unit have the infiltrators ability/i.test(String(a2.text || "").replace(/\s+/g, " ").trim()));
-          const cands = [];
-          for (const u of this.units.filter((x) => x.owner === p)) {
-            if (has(u)) cands.push({ lead: u, host: u });
-            for (const c of u.components || []) if (c.role !== "bodyguard" && c.unit && has(c.unit)) cands.push({ lead: c.unit, host: u });
-          }
-          if (!cands.length) continue;
-          let ch = cands[0];
-          if (cands.length > 1) {
-            const names = cands.map((c) => c.lead.name);
-            const i = await this.ask("chooseAbilityOption", p, { unit: cands[0].host, ability: "Backroom Deals", options: names }, () => 0);
-            ch = cands[typeof i === "number" ? i : Math.max(0, names.indexOf(i))] || cands[0];
-          }
-          if (ch.host !== ch.lead) {
-            const E2 = require_effects();
-            const eff = { stratagem: "Backroom Deals", player: p, target: ch.host, round: 0, turn: 0, phase: "any", ops: [{ k: "unit.abil", abil: "INFILTRATORS" }], duration: "battle", undo: [], source: "datasheet" };
-            (this.activeEffects ||= []).push(eff);
-            E2.applyOps(this, eff);
-            await this.notify(`Backroom Deals: ${ch.host.name} (liderada por ${ch.lead.name}) tiene Infiltrators.`, p);
-          }
-        }
-        await this.deployArmies(defender);
-        await this.trigger("redeploy", attacker);
-        await this.trigger("redeploy", defender);
-        let a, b;
-        do {
-          a = this.dice.d6();
-          b = this.dice.d6();
-          await this.notify(`Tirada para el primer turno: J${attacker + 1} ${a} \xB7 J${defender + 1} ${b}`);
-        } while (a === b);
-        this.first = a > b ? attacker : defender;
-        this.active = this.first;
-        for (const p of [this.first, 1 - this.first]) {
-          await this.resolvePreBattle(p);
-          await this.trigger("preBattle", p);
-        }
-      };
-      P.infiltratorOk = function(u, p) {
-        if (!U.alive(u).every((m) => m.mods.infiltrators)) return false;
-        const z = (this.scenario.deployment || [])[1 - p];
-        return U.alive(u).every((m) => !(z && T.pip([m.x, m.y], z)) && !this.enemies(p).some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 8)));
-      };
-      P.resolvePreBattle = async function(p) {
-        for (const u of this.units.filter((x) => x.owner === p && U.alive(x).length && U.alive(x).every((m) => m.mods.scouts || m.scouts))) {
-          const X = Math.min(...U.alive(u).map((m) => m.mods.scouts ?? m.scouts));
-          const zone = (this.scenario.deployment || [])[p];
-          if (u.location === "reserves") {
-            const ok = await this.ask("scoutSetUp", p, { unit: u, zone }, () => false);
-            if (ok && ok.models) {
-              const r = this.validateSetUp(u, ok, { each: (m) => zone && !T.pip([m.x, m.y], zone) ? "Debe quedar totalmente dentro de tu zona de despliegue" : null });
-              if (r.ok) {
-                u.location = "battlefield";
-              }
-            }
-          } else if (u.location === "battlefield" && zone && U.alive(u).every((m) => T.pip([m.x, m.y], zone))) {
-            const enemies = this.enemies(p), all = this.units.filter((x) => x.location === "battlefield");
-            const spec = { maxFor: () => X, passMVEnemies: true, after: () => enemies.some((e) => this.unitDist(u, e) <= 8) ? 'Debe quedar a m\xE1s de 8" de todos los enemigos' : null };
-            await this.runMove(u, p, "scout", spec, { X });
-          }
-        }
-      };
-      P.normalizeStratagem = function(s) {
-        const fix = (t) => (t || "").replace(/(can only be selected as the target of a ranged attack if the attacking model is within|cannot be targeted by ranged attacks unless the attacking model is within) 12"/gi, '$1 18"');
-        s.text = fix(s.text);
-        if (/new unit to your army that is identical to your destroyed unit/i.test(s.text || "")) {
-          s.oncePerBattle = true;
-          s.restrictions = (s.restrictions || "") + " You can only use this stratagem once per battle.";
-        }
-        s.rangeTargetLimit = /18"/.test(s.text || "") ? 18 : s.rangeTargetLimit;
-        return s;
-      };
-      var baseCtor = Game.prototype.constructor;
-      P.initDefaults = function() {
-        this.initReserves();
-        this.initActions();
-        this.initAircraft();
-      };
-      module.exports = {};
-      P.clearLingering = function() {
-        for (const u of this.units) for (const m of u.models) if (m.lingering) {
-          m.lingering = false;
-          m.onBattlefield = false;
-        }
-      };
-    }
-  });
-
-  // asks.js
-  var require_asks = __commonJS({
-    "asks.js"(exports, module) {
-      "use strict";
-      var label = (o) => o && (o.name || o.id) || String(o);
-      var ASKS = {
-        secondaryMode: { type: "one", from: "options", title: "Misiones secundarias: \xBFTactical o Fixed? (se revela a la vez que el rival)" },
-        selectFixedMissions: { type: "many", from: "options", count: 2, title: "Elige exactamente dos misiones Fixed" },
-        whenDrawnDiscard: { type: "yesno", title: "When Drawn: \xBFdescartar esta carta y robar una nueva?" },
-        whenDrawnRedraw: { type: "yesno", title: "When Drawn: \xBFrobar una nueva y barajar esta carta de vuelta en el mazo?" },
-        selectAbilityMode: { type: "one", from: "options", title: "Elige una de las opciones de la habilidad" },
-        selectBeacon: { type: "one", from: "options", title: "Elige tu unidad baliza (Beacon)" },
-        selectTemptingTarget: { type: "one", from: "options", title: "Elige el objetivo tentador del rival (No Man\u2019s Land, sin hogares)" },
-        secondaryReplace: { type: "one", from: "options", optional: true, title: "Fin de tu fase de mando: \xBFgastar 1CP para descartar una secundaria activa y robar otra? (1 vez por batalla)" },
-        secondaryDiscard: { type: "many", from: "options", optional: true, title: "Puedes descartar secundarias activas (ganas 1CP)" },
-        selectGuard: { type: "one", from: "options", optional: true, title: "BURDEN OF TRUST: \xBFqu\xE9 unidad guarda este objetivo? (opcional)" },
-        useOnMySignal: { type: "yesno", title: 'ON MY SIGNAL: \xBFesta unidad hace un movimiento Normal de hasta D6"?' },
-        selectAmbushMarker: { type: "one", from: "options", title: "Elige un marcador de Cult Ambush" },
-        placeFleetMarker: { type: "point", title: 'FLEET COMMANDER: coloca el marcador en el campo de batalla (el segundo, a 12" o menos del centro del primero)' },
-        placeTunnelMarker: { type: "point", title: 'TUNNEL MARKER: col\xF3calo a 1" o menos de la unidad y a m\xE1s de 3" de enemigos' },
-        useTunnelIngress: { type: "yesno", title: 'TUNNEL: \xBFllegar de Reservas a 9" o menos de un Tunnel Marker?' },
-        useYpSwitch: { type: "yesno", title: "RUTHLESS REINVESTMENT: \xBFgastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?" },
-        useBaffling: { type: "yesno", title: 'BAFFLING DATA SCREED: \xBFusas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
-        operateHatchway: { type: "one", from: "options", optional: true, title: 'Boarding Actions: \xBFoperar un Hatchway (abrirlo o cerrarlo) con una unidad a 1"? (fin de Move Units)' },
-        preventHatchway: { type: "one", from: "units", optional: true, title: 'Boarding Actions: \xBFintentas impedir que operen el Hatchway con una unidad al otro lado a 1"? (tirada enfrentada + Resistencia)' },
-        selectEnemyUnit: { type: "one", from: "units", title: "Elige una unidad enemiga" },
-        selectFriendlyUnit: { type: "one", from: "units", optional: true, title: "Elige una unidad amiga" },
-        selectBaffleTarget: { type: "one", from: "options", title: 'BAFFLING DATA SCREED: elige el VEHICLE enemigo a 12"' },
-        throttleChoice: { type: "one", from: "options", title: "FULL THROTTLE: elige una habilidad Throttlerokkit Shokka Engine (hasta el inicio de tu pr\xF3ximo Mando)" },
-        selectWeaponProfile: { type: "one", from: "options", title: "Elige el perfil del arma con el que atacar (solo uno por arma)" },
-        useUnitAbility: { type: "yesno", title: "Habilidad de la unidad: \xBFla usas ahora? (el texto de la habilidad se muestra en el popup)" },
-        usePsychic: { type: "yesno", title: "Habilidad ps\xEDquica: \xBFhaces una tirada ps\xEDquica (D6, con un 1 la unidad queda en battle-shock) para usarla ahora?" },
-        useSurge: { type: "yesno", title: 'INSURMOUNTABLE ODDS: \xBFtu unidad ENDLESS MULTITUDE hace un movimiento de surge de hasta D6"?' },
-        changeRollSix: { type: "yesno", title: "CAMBIAR UNA TIRADA: \xBFcambias esta tirada fallida a un 6 sin modificar? (una vez por fase)" },
-        freeReroll: { type: "yesno", title: "REPETIR UNA TIRADA: \xBFrepites esta tirada fallida?" },
-        useYpReroll: { type: "yesno", title: "OPTIMAL APPLICATION: \xBFgastas 1 YP para repetir los impactos de 1 con esta unidad?" },
-        selectObjective: { type: "one", from: "options", title: "Elige un objetivo" },
-        consecrateObjective: { type: "one", from: "options", optional: true, title: "CONSECRATE: \xBFqu\xE9 objetivo a su alcance consagra la unidad?" },
-        selectCondemned: { type: "many", from: "options", title: "PUNISHMENT: elige las unidades enemigas condenadas" },
-        warCry: { type: "yesno", title: "WAAAGH! \u2013 War Cry (una vez por batalla): \xBFlo usas al inicio de la fase de Mando? Tus unidades ORKS con Waaagh! quedan riled up hasta el final del siguiente turno" },
-        righteousPurpose: { type: "many", from: "options", optional: true, title: "RIGHTEOUS PURPOSE: elige hasta 3 unidades ADEPTA SORORITAS; ser\xE1n Righteous hasta el inicio de tu siguiente fase de Mando" },
-        selectPlague: { type: "one", from: "options", title: "NURGLE\u2019S GIFT: elige una Plaga (hasta el final de la batalla afecta a las unidades enemigas Afflicted)" },
-        reanimateReroll: { type: "yesno", title: "THEIR NUMBER IS LEGION: \xBFrepetir el dado de heridas reanimadas?" },
-        selectObservers: { type: "many", from: "options", optional: true, title: "FOR THE GREATER GOOD: elige las unidades que ser\xE1n Observer" },
-        selectSpotted: { type: "one", from: "options", optional: true, title: "FOR THE GREATER GOOD: elige la unidad enemiga visible que marca este Observer como Spotted" },
-        selectContract: { type: "one", from: "options", title: "MURDEROUS AGENDA: elige un Contrato" },
-        selectContractUnit: { type: "one", from: "options", title: "MURDEROUS AGENDA: elige la unidad del ej\xE9rcito rival que ser\xE1 tu unidad Contract" },
-        actOfFaith: { type: "one", from: "options", optional: true, title: "ACTS OF FAITH: \xBFsustituyes un dado de esta tirada por un dado de milagro? (decide antes de tirar)" },
-        guerrillaAdepts: { type: "yesno", title: "GUERRILLA ADEPTS: \xBFusas esta habilidad? Elegir\xE1s una unidad enemiga (sin MONSTER ni VEHICLE); hasta el final de la fase solo podr\xE1s atacar a esa unidad" },
-        selectGuerrillaTarget: { type: "one", from: "options", title: "GUERRILLA ADEPTS: elige la unidad enemiga" },
-        empowerChoice: { type: "one", from: "options", title: "PAIN: elige la habilidad que obtiene la unidad Empowered" },
-        selectPainTarget: { type: "one", from: "options", title: "PAIN: elige la unidad enemiga impactada" },
-        selectKatah: { type: "one", from: "options", title: "MARTIAL KA\u2019TAH: elige una ka\u2019tah para la unidad readied" },
-        selectKatahTarget: { type: "one", from: "options", title: "FAVOURED KA\u2019TAH: elige la unidad enemiga objetivo" },
-        selectVoidMineModel: { type: "one", from: "options", optional: true, title: 'VOID MINE: elige el modelo enemigo visible a 24" o menos' },
-        selectRitualCaster: { type: "one", from: "options", optional: true, title: "CABAL OF SORCERERS: elige el modelo que intentar\xE1 un Ritual" },
-        selectRitual: { type: "one", from: "options", title: "CABAL OF SORCERERS: elige el Ritual" },
-        selectRitualTarget: { type: "one", from: "options", title: "RITUAL: elige la unidad objetivo" },
-        masterKatahs: { type: "yesno", title: "MASTER OF KA\u2019TAHS: \xBFusas la habilidad para dejar la unidad readied? (una vez por ronda)" },
-        selectShadowAreas: { type: "one", from: "options", title: "IMPOSSIBLE ECLIPSE: \xBFqu\xE9 zona(s) pasan a estar dentro de tu Shadow of Chaos? (BOTH gasta 1 ficha de Flux)" },
-        useOncePerBattle: { type: "yesno", title: "HABILIDAD (una vez por batalla): \xBFla usas ahora?" },
-        useCpReduce: { type: "yesno", title: "HABILIDAD: \xBFreduces en 1PC el coste de esta estratagema?" },
-        chooseAbilityOption: { type: "one", from: "options", title: "HABILIDAD: elige cu\xE1l ganas hasta el final de la fase" },
-        confirmAfterShootMove: { type: "yesno", title: "\xBFHaces ahora ese movimiento tras disparar?" },
-        rerollSurge: { type: "yesno", title: "MOVIMIENTO DE OLEADA: \xBFrepites los dados que determinan la distancia?" },
-        channelWarp: { type: "yesno", title: "CHANNEL THE WARP: \xBFtiras un D6 adicional?" },
-        selectBondsman: { type: "one", from: "options", optional: true, title: "BONDSMAN: elige el ARMIGER afectado" },
-        selectBondsmanTarget: { type: "one", from: "options", title: "BONDSMAN: elige la unidad enemiga impactada" },
-        selectDoctrine: { type: "one", from: "options", title: "COMBAT DOCTRINES: elige la doctrina activa" },
-        selectWarlord: { type: "one", from: "options", title: "Elige tu WARLORD" },
-        selectImperative: { type: "one", from: "options", title: "DOCTRINA IMPERATIVES: elige el imperativo activo esta ronda" },
-        issueOrder: { type: "one", from: "options", title: "VOICE OF COMMAND: elige una Orden para emitir" },
-        selectCtanPower: { type: "one", from: "options", title: "POWERS OF THE C\u2019TAN: elige un poder (hasta dos)" },
-        selectOrderTarget: { type: "one", from: "options", title: "VOICE OF COMMAND: elige la unidad que recibe la Orden" },
-        shadowInTheWarp: { type: "yesno", title: "SHADOW IN THE WARP: \xBFliberas la Sombra en el Warp (una vez por batalla)?" },
-        selectGateUnit: { type: "one", from: "options", optional: true, title: "GATE OF INFINITY: elige una unidad para pasar a Strategic Reserves" },
-        selectMwModel: { type: "one", from: "options", title: "HERIDAS MORTALES: elige qu\xE9 modelo de tu unidad pierde la herida (entre los que pueden recibirla)" },
-        bloodGodReroll: { type: "many", from: "options", optional: true, title: "THE BLOOD GOD\u2019S FAVOUR: elige hasta seis dados de la tirada de Blessings para repetir" },
-        blessingsRoll: { type: "yesno", title: "BLESSINGS OF KHORNE: \xBFhaces la tirada de Blessings (8D6)?" },
-        selectBlessing: { type: "one", from: "options", optional: true, title: "BLESSINGS OF KHORNE: elige una Blessing a activar con los dados" },
-        darkPact: { type: "yesno", title: "DARK PACT: \xBFhaces un Dark Pact con esta unidad?" },
-        distortionBoost: { type: "yesno", title: 'DISTORTION FIELDS: \xBFsufre este MONSTER 3 heridas mortales para ampliar su aura a 9" hasta el final de la fase?' },
-        rerollAttackCount: { type: "yesno", title: "\xBFRepites los dados que determinan cu\xE1ntos ataques hace esta arma?" },
-        advanceSix: { type: "yesno", title: "\xBFCambias tu tirada de avance a un 6?" },
-        selectPactAbility: { type: "one", from: "options", title: "DARK PACT: elige la habilidad que ganan sus armas" },
-        agileManoeuvre: { type: "yesno", title: "BATTLE FOCUS: \xBFgastas un token para la Agile Manoeuvre?" },
-        fateReroll: { type: "yesno", title: "STRANDS OF FATE: \xBFrepites todos los dados con un dado menos?" },
-        useFateDice: { type: "one", from: "options", optional: true, title: "STRANDS OF FATE: \xBFusas un dado de Destino para sustituir esta tirada?" },
-        empower: { type: "yesno", title: "PAIN: \xBFgastas Pain tokens para Empower esta unidad?" },
-        cultAmbush: { type: "yesno", title: "CULT AMBUSH: \xBFgastas Resurgence points para a\xF1adir una unidad id\xE9ntica en Cult Ambush y colocar un marcador?" },
-        placeDeathstrikeMarker: { type: "point", title: "DEATHSTRIKE: coloca el marcador Deathstrike Target en cualquier punto del campo" },
-        placeHomerToken: { type: "point", title: "TELEPORT HOMER: coloca la ficha en cualquier punto del campo que no est\xE9 en la zona de despliegue enemiga" },
-        placeAmbushMarker: { type: "point", title: 'CULT AMBUSH: coloca el marcador a m\xE1s de 8" de todas las unidades enemigas' },
-        selectAmbushUnit: { type: "one", from: "options", optional: true, title: "CULT AMBUSH: elige una unidad en Cult Ambush para hacer un ingress move en este marcador" },
-        selectAreas: { type: "many", from: "options", title: "LOCATE AND DENY: elige las \xE1reas de terreno para los marcadores" },
-        removeOperationMarker: { type: "one", from: "markers", title: "Sensor sweep: elige el marcador de operaci\xF3n a retirar" }
-      };
-      function describe(kind, payload = {}) {
-        const a = ASKS[kind];
-        if (!a) return null;
-        const opts = a.from ? (payload[a.from] || []).map((o, i) => ({ index: i, label: label(o), value: o })) : [];
-        return { kind, type: a.type, title: a.title, optional: !!a.optional, count: payload.count || a.count || null, max: payload.max || null, options: opts };
-      }
-      module.exports = { ASKS, describe };
-    }
-  });
-
-  // ai.js
-  var require_ai = __commonJS({
-    "ai.js"(exports, module) {
-      "use strict";
-      var U = require_unit();
-      var G = require_geom();
-      var AI = class {
-        constructor(player, memory = {}, opts = {}) {
-          this.p = player;
-          this.mem = memory;
-          this.eps = opts.eps ?? 0.15;
-          this.lr = opts.lr ?? 0.2;
-          this.trace = [];
-          this.rng = opts.rng || Math.random;
-          this.minEps = opts.minEps ?? 0.03;
-          this.ctx = opts.ctx || null;
-        }
-        // Elección aprendida entre opciones etiquetadas; heurística inicial como prior
-        // Elección aprendida entre opciones etiquetadas; heurística inicial como prior.
-        // Adaptativa: el valor de cada opción mezcla lo aprendido contra CUALQUIER rival (tabla general) con lo aprendido contra
-        // ESTE tipo de rival (tabla `kind@perfil`, perfil = facción + estilo ranged/melee + intensidad de estratagemas); contra un rival
-        // conocido pesa más su tabla. La exploración decrece con la experiencia (recocido) pero nunca desaparece.
-        pick(kind, options, label = (o) => String(o), prior = () => 0) {
-          if (!options.length) return null;
-          const tab = this.mem[kind] ||= {}, ctab = this.ctx ? this.mem[kind + "@" + this.ctx] ||= {} : null;
-          const val = (o) => {
-            const l = label(o), g = tab[l], c = ctab && ctab[l];
-            if (!c || !c.n) return (g?.v ?? 0) + prior(o);
-            const w = Math.min(0.8, c.n / (c.n + 3));
-            return (1 - w) * (g?.v ?? 0) + w * c.v + prior(o);
-          };
-          let best = null, bv = -Infinity;
-          if (this.rng() < this.epsNow()) best = options[Math.floor(this.rng() * options.length)];
-          else for (const o of options) {
-            const v = val(o);
-            if (v > bv) {
-              bv = v;
-              best = o;
-            }
-          }
-          this.trace.push([kind, label(best)]);
-          return best;
-        }
-        epsNow() {
-          const n = this.mem._meta && this.mem._meta.games || 0;
-          return Math.max(this.minEps, this.eps * Math.pow(0.97, n));
-        }
-        learn(reward) {
-          const upd = (t, l) => {
-            const e = t[l] ||= { v: 0, n: 0 };
-            e.n++;
-            e.v += Math.max(this.lr * 0.4, this.lr / Math.sqrt(1 + e.n / 8)) * (reward - e.v);
-          };
-          for (const [k, l] of this.trace) {
-            upd(this.mem[k] ||= {}, l);
-            if (this.ctx) upd(this.mem[k + "@" + this.ctx] ||= {}, l);
-          }
-          this.trace = [];
-        }
-        // Perfil del rival a partir de su lista (conocida al empezar): facción, reparto ranged/melee, nº de modelos
-        profileOf(game, opp) {
-          const us = game.units.filter((u) => u.owner === opp);
-          let rg = 0, ml = 0, mods = 0;
-          const fac = {};
-          for (const u of us) {
-            for (const k of u.keywords || []) fac[k] = (fac[k] || 0) + 1;
-            for (const m of u.models) {
-              mods++;
-              for (const w of m.weapons || []) {
-                const d = (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4);
-                if (w.melee) ml += d;
-                else rg += d;
-              }
-            }
-          }
-          const generic = /^(INFANTRY|VEHICLE|MONSTER|CHARACTER|BATTLELINE|IMPERIUM|CHAOS|XENOS|MOUNTED|WALKER|EPIC HERO|TRANSPORT|FLY|SMOKE|GRENADES|TITANIC|PSYKER|BEAST|SWARM|DEDICATED TRANSPORT|DEEP STRIKE|TOWERING)$/i;
-          const f = Object.entries(fac).filter(([k]) => !generic.test(k)).sort((a, b) => b[1] - a[1])[0];
-          return (f ? f[0] : "X") + ":" + (ml > rg ? "melee" : "ranged") + ":" + (mods > 45 ? "horda" : mods > 20 ? "media" : "elite");
-        }
-        startBattle(game) {
-          this.ctx = this.profileOf(game, 1 - this.p);
-          this.trace = [];
-          return this.ctx;
-        }
-        // Al terminar la batalla: recompensa = victoria/derrota y margen de VP; aprende y actualiza metadatos
-        endBattle(game) {
-          const vp = game.mission && game.mission.vp || [0, 0], me = vp[this.p] || 0, op = vp[1 - this.p] || 0;
-          const alive = (p) => game.units.filter((u) => u.owner === p).reduce((s, u) => s + u.models.filter((m) => !m.destroyed).length, 0), tot = (p) => game.units.filter((u) => u.owner === p).reduce((s, u) => s + u.models.length, 0) || 1;
-          const margin = Math.max(-1, Math.min(1, (me - op) / 40)), attr = alive(this.p) / tot(this.p) - alive(1 - this.p) / tot(1 - this.p);
-          const win = me > op ? 1 : me < op ? -1 : 0, reward = 0.6 * win + 0.25 * margin + 0.15 * attr;
-          this.learn(reward);
-          const mt = this.mem._meta ||= { games: 0, wins: 0, losses: 0, draws: 0, vs: {} };
-          mt.games++;
-          if (win > 0) mt.wins++;
-          else if (win < 0) mt.losses++;
-          else mt.draws++;
-          const v = mt.vs[this.ctx] ||= { g: 0, w: 0 };
-          v.g++;
-          if (win > 0) v.w++;
-          return { reward, win, vp: [me, op] };
-        }
-        static serialize(mem) {
-          return JSON.stringify(mem);
-        }
-        static restore(s) {
-          try {
-            const m = JSON.parse(s);
-            return m && typeof m === "object" ? m : {};
-          } catch (e) {
-            return {};
-          }
-        }
-        // Manejador de decisiones del motor
-        handler(game) {
-          const p = this.p, self = this;
-          return async (kind, player, pl, def) => {
-            if (player !== p) return def();
-            const enemies = () => game.enemies(p);
-            switch (kind) {
-              case "selectUnitToMove":
-                return self.pick("unitToMove", pl.units, (o) => o.name, (o) => 0);
-              case "selectMoveType": {
-                const t = pl.types;
-                const eng = t.includes("fallback") && !t.includes("normal");
-                return self.pick("moveType", t, (x) => x, (o) => o === "advance" ? 0.05 : o === "normal" ? 0.2 : o === "stationary" ? -0.1 : o === "fallback" ? -0.2 : 0.1);
-              }
-              case "moveUnit":
-                return self.planMove(game, pl);
-              case "selectUnitToDeploy":
-                return self.pick("unitToDeploy", pl.units, (o) => o.name, (o) => 0);
-              case "setUpUnit":
-                return pl.kind === "deploy" ? self.planDeploy(game, pl) : self.planSetUp(game, pl);
-              case "fallbackMode":
-                return self.pick("fallbackMode", pl.modes || ["ordered", "desperate"], (x) => x, (x) => x === "ordered" ? 0.2 : 0);
-              case "selectUnitToShoot": {
-                const o = pl.units;
-                return o.length ? self.pick("unitToShoot", o, (x) => x.name, (x) => 0) : null;
-              }
-              case "selectShootingType":
-                return self.pick("shootType", pl.types, (x) => String(x), (x) => 0);
-              case "selectTarget": {
-                return self.pick("target", pl.options, (o) => "any", (o) => -game.unitDist(pl.unit, o) / 100 + (U.alive(o).length ? 0 : -1) - U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
-              }
-              case "explodingHorrors": {
-                const n = pl.max || 0;
-                const opts = [];
-                for (let i = 0; i <= n; i++) opts.push(i);
-                return self.pick("explodeN", opts, (x) => "n" + x, (x) => x === 0 ? 0 : 0.05 * x);
-              }
-              case "formlessHorror":
-                return self.pick("formless", [true, false], (x) => x ? "y" : "n", (x) => x ? 0.1 : 0);
-              case "pickAbilityOption":
-                return self.pick("abilOpt:" + String(pl.ability || "").slice(0, 20), pl.options, (x) => String(x), (x) => 0);
-              case "operateHatchway":
-                return self.pick("operateHatch", [null, ...pl.options], (x) => x ? "h" + (x.hatch.open ? "c" : "o") : "none", (x) => x ? 0.05 : 0.1);
-              case "preventHatchway":
-                return self.pick("preventHatch", [null, ...pl.units], (x) => x ? "p" : "none", (x) => x ? 0.1 : 0);
-              case "selectEnemyUnit":
-                return self.pick("selEnemyUnit", pl.units, (o) => String(pl.reason || "e").slice(0, 24), (o) => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
-              case "selectFriendlyUnit":
-                return self.pick("selFriendlyUnit", pl.units, (o) => String(pl.reason || "f").slice(0, 24), (o) => 0.05);
-              case "selectUnitToCharge": {
-                const c = pl.units.filter((u) => enemies().some((e) => game.unitDist(u, e) <= 9));
-                return self.pick("charge", c.concat([null]), (o) => o ? "go" : "no", (o) => o ? 0.1 : 0);
-              }
-              case "selectChargeTargets":
-                return [self.pick("chargeTarget", pl.options, (o) => "any", (o) => -game.unitDist(pl.unit, o) / 100 - U.alive(o).reduce((s, m) => s + m.wounds, 0) / 400)];
-              case "selectUnitToFight":
-                return self.pick("unitToFight", pl.units, (o) => o.name, (o) => 0);
-              case "pileIn?":
-              case "consolidate?":
-                return self.pick(kind, [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.2 : 0);
-              case "selectMeleeTargets":
-                return [{ unit: self.pick("meleeTarget", pl.options, (o) => "any", (o) => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200) }];
-              case "useStratagem": {
-                const all = [];
-                for (const o of pl.options) for (const t of o.targets && o.targets.length ? o.targets : [null]) all.push({ o, t });
-                const ch = self.pick("strat:" + pl.window, [null, ...all], (x) => x ? x.o.name : "none", (x) => x ? 0.05 : 0);
-                if (!ch) return null;
-                const tgt = ch.t && all.filter((x) => x.o === ch.o).length > 1 ? self.pick("stratTarget:" + ch.o.name, all.filter((x) => x.o === ch.o), (x) => x.t && x.t.name ? String(x.t.name) : "any", (x) => 0).t : ch.t;
-                return { name: ch.o.name, target: tgt };
-              }
-              case "commandReroll": {
-                const w = pl.rolls ? pl.rolls.findIndex((r) => r <= 2) : -1;
-                return w >= 0 && self.pick("cr", [true, false], String, (o) => o ? 0.05 : 0) ? w : null;
-              }
-              case "lethalHits":
-                return self.pick("lethalHits", [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.2 : 0);
-              case "embark?":
-                return self.pick("embark", pl.options.concat([null]), (o) => o ? "yes" : "no", (o) => o ? -0.02 : 0);
-              // embarcar o no: aprendido
-              case "passFight":
-                return self.pick("passFight", [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.1 : 0);
-              // ---- misiones (decisiones opcionales aprendidas por autoaprendizaje) ----
-              case "secondaryMode":
-                return self.pick("secMode", pl.options, String, (o) => o === "tactical" ? 0.05 : 0);
-              case "selectFixedMissions": {
-                const a = pl.options.slice(), out = [];
-                while (out.length < (pl.count || 2) && a.length) {
-                  const c = self.pick("fixedCard", a, String);
-                  out.push(c);
-                  a.splice(a.indexOf(c), 1);
-                }
-                return out;
-              }
-              case "whenDrawnDiscard":
-              case "whenDrawnRedraw":
-                return self.pick("whenDrawn:" + kind, [true, false], String, (o) => o ? 0.1 : 0);
-              case "useTunnelIngress":
-                return self.pick("tunnelIngress", [true, false], String, (o) => o ? 0.05 : 0);
-              case "useYpSwitch":
-                return self.pick("ypSwitch", [true, false], String, (o) => o ? 0.05 : 0);
-              case "useBaffling":
-                return self.pick("baffling", [true, false], String, (o) => o ? 0.05 : 0);
-              case "selectBaffleTarget":
-                return self.pick("baffleT", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "placeDeathstrikeMarker":
-                return self.pick("dsMarker", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => c.score || 0);
-              case "placeHomerToken":
-                return self.pick("homerTok", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => 0);
-              case "useUnitAbility":
-                return self.pick("unitAbility", [true, false], String, (o) => o ? 0.1 : 0);
-              case "selectWeaponProfile":
-                return self.pick("weaponProfile", pl.options, (w) => w.name, (o) => 0);
-              case "throttleChoice":
-                return self.pick("throttle", pl.options, (x) => x, (o) => o === "Pulse Jet" ? 0.1 : 0);
-              case "usePsychic":
-                return self.pick("psychic", [true, false], String, (o) => o ? 0.1 : 0);
-              case "useSurge":
-                return self.pick("surge", [true, false], String, (o) => o ? 0.05 : 0);
-              case "changeRollSix":
-                return self.pick("rollSix", [true, false], String, (o) => o ? 0.1 : 0);
-              case "freeReroll":
-                return self.pick("freeRr", [true, false], String, (o) => o ? 0.1 : 0);
-              case "useYpReroll":
-                return self.pick("ypReroll", [true, false], String, (o) => o ? 0.05 : 0);
-              case "useOnMySignal":
-                return self.pick("onMySignal", [true, false], String, (o) => o ? 0.05 : 0);
-              case "useOncePerBattle":
-                return self.pick("opb:" + (pl.ability || ""), [true, false], String, (o) => o ? 0.05 : 0);
-              // decisión opcional → autoaprendizaje
-              case "useCpReduce":
-                return self.pick("cpred", [true, false], String, (o) => o ? 0.2 : 0);
-              case "confirmAfterShootMove":
-                return self.pick("afterShootMove:" + (pl.stratagem || ""), [true, false], String, (o) => o ? 0.05 : 0);
-              case "chooseAbilityOption":
-                return self.pick("abilOpt:" + (pl.ability || ""), pl.options, String, () => 0);
-              case "selectBeacon":
-                return self.pick("beacon", pl.options, (o) => o.name || "u", (o) => -U.alive(o).length / 100);
-              case "selectTemptingTarget":
-                return self.pick("temptingTarget", pl.options, (o) => o.role || "o", (o) => {
-                  const mine = pl.forPlayer;
-                  return 0;
-                });
-              case "secondaryReplace":
-                return self.pick("secReplace", [null].concat(pl.options), (o) => o || "none", (o) => o ? 0 : 0.01);
-              case "secondaryDiscard":
-                return pl.options.filter((o) => self.pick("secDiscard:" + o, [true, false], String, (x) => 0));
-              case "selectMwModel":
-                return self.pick("mwModel", pl.options, (o) => (o.wounds < o.prof.W ? "hurt" : "full") + ":" + (o.prof.W > 1 ? "multi" : "single"), (o) => o.wounds < o.prof.W ? 0.1 : 0);
-              // autoaprendizaje: qué modelo sacrifica la IA
-              case "selectGuard":
-                return self.pick("guard", [null].concat(pl.options), (o) => o ? "unit" : "none", (o) => o ? 0.05 : 0);
-              case "selectAbilityMode":
-                return self.pick("abilMode", pl.options, (o) => (pl.ability ? String(pl.ability).slice(0, 12) + ":" : "") + String(o).slice(0, 14), (o) => 0.05);
-              // el contexto (habilidad) entra en la clave de aprendizaje
-              case "selectObjective":
-                return self.pick("selObj", pl.options || pl.objectives || [], (o) => o.role || "o", (o) => 0.05);
-              case "consecrateObjective":
-                return self.pick("consecrate", pl.options, (o) => o.role || "o", (o) => 0.05);
-              case "selectCondemned": {
-                const n = pl.max || 1;
-                const a = pl.options.slice(), out = [];
-                while (out.length < n && a.length) {
-                  const c = self.pick("condemn", a, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
-                  out.push(c);
-                  a.splice(a.indexOf(c), 1);
-                }
-                return out;
-              }
-              case "warCry":
-                return self.pick("warCry", [true, false], String, (o) => o ? 0.05 : 0);
-              case "righteousPurpose": {
-                const a = pl.options.slice(), out = [];
-                while (out.length < 3 && a.length) {
-                  const c = self.pick("righteous", a.concat([null]), (o) => o ? "u" : "stop", (o) => o ? 0.03 : 0);
-                  if (!c) break;
-                  out.push(c);
-                  a.splice(a.indexOf(c), 1);
-                }
-                return out;
-              }
-              case "selectPlague":
-                return self.pick("plague", pl.options, String, (o) => 0);
-              case "selectObservers":
-                return pl.options.filter((o) => self.pick("observer:" + (o.name || "u"), [true, false], String, (x) => x ? 0.05 : 0));
-              case "selectSpotted":
-                return self.pick("spotted", pl.options, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
-              case "selectContract":
-                return self.pick("contract", pl.options, String, (o) => 0);
-              case "selectContractUnit":
-                return self.pick("contractUnit", pl.options, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
-              case "actOfFaith":
-                return self.pick("aof:" + pl.kind, [null].concat(pl.pool.map((v, i) => i)), (o) => o === null ? "no" : "yes", (o) => o === null ? 0 : 0.02);
-              case "guerrillaAdepts":
-                return self.pick("guerrilla", [true, false], String, (o) => o ? 0.03 : 0);
-              case "selectGuerrillaTarget":
-                return self.pick("guerrillaTgt", pl.options, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
-              case "empowerChoice":
-                return self.pick("empowerChoice", pl.options, String, (o) => 0);
-              case "selectPainTarget":
-                return self.pick("painTarget", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "selectKatah":
-                return self.pick("katah", pl.options, String, (o) => o === "(ninguno)" ? 0 : 0.05);
-              case "selectKatahTarget":
-                return self.pick("katahT", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "selectVoidMineModel":
-                return self.pick("voidMine", pl.options, (o) => o.id, (o) => (o.nearby || 0) * 0.05);
-              case "selectRitualCaster":
-                return self.pick("ritualCaster", [null].concat(pl.options), (o) => o ? o.id : "none", (o) => o ? 0.05 : 0);
-              case "selectRitual":
-                return self.pick("ritual", pl.options, String, (o) => o === "(ninguno)" ? 0 : 0.05);
-              case "selectRitualTarget":
-                return self.pick("ritualT", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "channelWarp":
-                return self.pick("channel", [true, false], String, (x) => x ? 0.03 : 0);
-              case "selectBondsman":
-                return self.pick("bondsman", [null].concat(pl.options), (o) => o ? o.id || o.name : "none", (o) => o ? 0.05 : 0);
-              case "selectBondsmanTarget":
-                return self.pick("bondsmanT", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "selectDoctrine":
-                return self.pick("doctrine", pl.options, String, (o) => 0);
-              case "assignEnhancement": {
-                const all = [];
-                for (const o of pl.options) for (const u of o.units) all.push({ enhancement: o.enhancement, unit: u });
-                const c = self.pick("enhance", [null].concat(all), (o) => o ? o.enhancement.name + "@" + (o.unit.name || o.unit.id) : "none", (o) => o ? 0.3 : 0);
-                return c || null;
-              }
-              case "selectWarlord":
-                return self.pick("warlord", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "selectImperative":
-                return self.pick("imperative", pl.options, String, (o) => 0);
-              case "issueOrder":
-                return self.pick("order", pl.options, String, (o) => 0);
-              case "selectOrderTarget":
-                return self.pick("orderTarget", pl.options, (o) => o.id || o.name, (o) => 0);
-              case "shadowInTheWarp":
-                return self.pick("shadow", [true, false], String, (o) => o ? 0.04 : 0);
-              case "selectGateUnit":
-                return self.pick("gate", [null].concat(pl.options), (o) => o ? o.id || o.name : "none", (o) => o ? 0.03 : 0);
-              case "blessingsRoll":
-                return self.pick("blessingsRoll", [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.2 : 0);
-              case "selectBlessing":
-                return self.pick("blessing", [null].concat(pl.options), (o) => o ? o.label : "none", (o) => o ? 0.05 : 0);
-              case "darkPact":
-                return self.pick("darkPact", [true, false], String, (o) => o ? 0.05 : 0);
-              case "selectPactAbility":
-                return self.pick("pactAbil", pl.options, String, (o) => 0);
-              case "agileManoeuvre":
-                return self.pick("agile", [true, false], String, (o) => o ? 0.05 : 0);
-              case "fateReroll":
-                return self.pick("fateReroll", [true, false], String, (o) => o ? 0.02 : 0);
-              case "useFateDice":
-                return self.pick("fateUse", [null].concat(pl.options), (o) => o === null ? "none" : String(o), (o) => o !== null ? 0.05 : 0);
-              case "empower":
-                return self.pick("empower", [true, false], String, (o) => o ? 0.06 : 0);
-              case "cultAmbush":
-                return self.pick("cultAmbush", [true, false], String, (o) => o ? 0.05 : 0);
-              case "selectAmbushUnit":
-                return self.pick("ambushUnit", [null].concat(pl.options), (o) => o ? "u" : "none", (o) => o ? 0.03 : 0);
-              case "selectAreas": {
-                const a = pl.options.slice(), out = [];
-                while (out.length < (pl.count || 5) && a.length) {
-                  const c = self.pick("area", a, (o) => "any");
-                  out.push(c);
-                  a.splice(a.indexOf(c), 1);
-                }
-                return out;
-              }
-              case "removeOperationMarker":
-                return self.pick("removeMarker", pl.markers, (x, i) => String(x && (x.name || x.id || x.kind) || "m"), () => 0);
-              // ---- Decisiones opcionales restantes: todas por aprendizaje (bandit contextual); la salida por defecto del motor es el prior ----
-              case "selectWeapons": {
-                const ws = pl.options || [];
-                if (ws.length < 2) return def();
-                const hz = ws.filter((w) => !/HAZARDOUS/i.test(JSON.stringify(w.abilities || w.ab || []))), est = (w) => (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4) * (Number(String(w.D).replace(/\D.*/, "")) || 1);
-                const top = [ws.slice().sort((a, b) => est(b) - est(a))[0]];
-                const cands = [{ l: "todas", v: ws }];
-                if (hz.length && hz.length < ws.length) cands.push({ l: "sinHazardous", v: hz });
-                cands.push({ l: "mejor", v: top });
-                return self.pick("weaponsSel", cands, (c) => c.l + ":" + (pl.kind || ""), (c) => c.l === "todas" ? 0.1 : 0).v;
-              }
-              case "cqOrOther": {
-                const c = self.pick("cqOrOther", ["otras", "cq"], (x) => x, (x) => x === "otras" ? 0.1 : 0);
-                return c === "cq" ? pl.cq : pl.other;
-              }
-              case "selectMeleeWeapon": {
-                const est = (w) => (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4) * (Number(String(w.D).replace(/\D.*/, "")) || 1);
-                return self.pick("meleeWeapon", pl.options, (w) => w.name, (w) => est(w) / 400);
-              }
-              case "selectWeaponGroup": {
-                const gs = pl.groups;
-                return self.pick("weaponGroup", gs, (g) => g.wName || String(g.S) + "/" + g.AP, (g) => (g.S || 4) * Math.abs(g.AP || 0) / 200);
-              }
-              case "takeToSkies":
-                return self.pick("takeToSkies", [false, true], (x) => String(x), (x) => x ? -0.02 : 0);
-              case "selectFightType":
-                return self.pick("fightType", pl.types, (x) => x, () => 0);
-              case "selectSnapTarget":
-                return self.pick("snapTarget", pl.options, (o) => o.name, (o) => 0);
-              case "commandRerollCharge":
-              case "rerollCharge":
-              case "rerollAdvance":
-              case "rerollAttackCount":
-              case "desperatePact": {
-                const d = !!def();
-                return self.pick(kind, [d, !d], (x) => String(x), (x) => x === d ? 0.15 : 0);
-              }
-              case "psychicIgnore": {
-                const d = !!def();
-                return self.pick(kind, [d, !d], (x) => String(x), (x) => x === d ? 0.2 : 0);
-              }
-              case "explosivesModel":
-              case "epicChallengeModel": {
-                const ms = pl.models || [];
-                if (ms.length < 2) return def();
-                const d = def();
-                return self.pick(kind, ms, (m) => (U.modelKw(m).includes("CHARACTER") ? "C" : "-") + "W" + (m.prof && m.prof.W || 1), (m) => m === d ? 0.1 : 0);
-              }
-              case "selectModel": {
-                const ms = pl.group && pl.group.models || pl.models || [];
-                if (ms.length < 2) return def();
-                const d = def();
-                return self.pick("selectModel" + (pl.reason ? ":r" : ""), ms, (m) => (U.modelKw(m).includes("CHARACTER") ? "C" : "-") + (m.prof && m.wounds < m.prof.W ? "w" : "-") + "W" + (m.prof && m.prof.W || 1), (m) => m === d ? 0.2 : 0);
-              }
-              case "heroicMode":
-                return self.pick("heroicMode", pl.modes, (x) => x, (x) => x === "leap" ? 0.05 : 0);
-              case "attachLeader": {
-                const os = pl.options || [];
-                if (!os.length) return def();
-                const d = def();
-                const cands = pl.mandatory ? os : [null, ...os];
-                return self.pick("attachLeader", cands, (o) => o ? o.name : "ninguno", (o) => o === d ? 0.2 : 0);
-              }
-              case "selectConsolidateTargets":
-              case "selectPileInTargets": {
-                const os = pl.options || [];
-                if (os.length < 2) return def();
-                const cands = [{ l: "todos", v: os }, ...os.map((o) => ({ l: o.name, v: [o] }))];
-                return self.pick(kind, cands, (c) => c.l, (c) => c.l === "todos" ? 0.1 : 0).v;
-              }
-              case "chooseAbilityInstance": {
-                const os = pl.options || [];
-                return os.length > 1 ? self.pick(kind, os, (o) => JSON.stringify([o.name, o.x, o.y]), () => 0) : def();
-              }
-              case "selectAbility": {
-                const os = pl.options || [];
-                return os.length > 1 ? self.pick(kind, os, (o) => String(o && o.name || o), () => 0) : def();
-              }
-              case "allocationOrder": {
-                const gs = pl.groups;
-                if (gs.length < 2) return def();
-                const d = def(), rev = [...d.filter((g) => !g.char).reverse(), ...d.filter((g) => g.char)], big = [...gs.filter((g) => !g.char)].sort((a, b) => b.models.length - a.models.length).concat(gs.filter((g) => g.char));
-                return self.pick("allocOrder", [{ l: "defecto", v: d }, { l: "inverso", v: rev }, { l: "grandesPrimero", v: big }], (c) => c.l, (c) => c.l === "defecto" ? 0.2 : 0).v;
-              }
-              case "declareFormations": {
-                const mine = (pl.units || []).filter((x) => x.owner === p && U.alive(x).length);
-                if (!mine.length) return null;
-                const BS = require_muster().BATTLE_SIZES[String(game.battleSize || "").toUpperCase()], cap = BS ? BS.points * 0.5 : 0, embark = [], used = /* @__PURE__ */ new Set();
-                for (const t of mine.filter((x) => x.capacity)) {
-                  const c = t.capacity, sl = (x) => c.slots ? c.slots(x) : U.alive(x).length;
-                  let free = c.n;
-                  for (let k = 0; k < 3; k++) {
-                    const fits = mine.filter((x) => x !== t && !x.capacity && !used.has(x.id) && !U.unitHas(x, "AIRCRAFT") && (!c.allow || c.allow(x)) && sl(x) <= free);
-                    if (!fits.length) break;
-                    const ch = self.pick("embark", [null, ...fits], (o) => o ? o.name + ">" + (t.name || "") : "ninguno", (o) => o ? 0.3 : 0);
-                    if (!ch) break;
-                    embark.push([ch.id, t.id]);
-                    used.add(ch.id);
-                    free -= sl(ch);
-                  }
-                }
-                const reserves = [];
-                let pts = 0;
-                const ptsOf = (x) => (x.points || 0) + embark.filter((e) => e[1] === x.id).reduce((a, e) => a + ((mine.find((y) => y.id === e[0]) || {}).points || 0), 0);
-                for (const u of mine.filter((x) => !used.has(x.id) && !U.unitHas(x, "FORTIFICATION") && !U.unitHas(x, "AIRCRAFT"))) {
-                  if (!cap || pts + ptsOf(u) > cap) continue;
-                  const ds = U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) || !!(u.sheet && ((u.sheet.rules || {}).core || []).some((cc) => /^deep strike/i.test(cc)));
-                  if (self.pick("reserve", ["campo", "reserva"], (x) => (ds ? "DS:" : "") + u.name + ":" + x, (x) => x === "reserva" ? ds ? 0.05 : -0.05 : 0) === "reserva") {
-                    reserves.push(u.id);
-                    pts += ptsOf(u);
-                  }
-                }
-                return { reserves, embark };
-              }
-              default:
-                return def();
-            }
-          };
-        }
-        // Mover todos los modelos hacia un punto (objetivo/enemigo), reduciendo el recorrido hasta que sea válido
-        planMove(game, pl) {
-          const u = pl.unit, p = u.owner, ms = U.alive(u);
-          const tgt = this.destination(game, u, pl);
-          if (!tgt) return null;
-          const maxById = new Map((pl.max || []).map((x) => [x.id, x.max]));
-          const cx = ms.reduce((s, m) => s + m.x, 0) / ms.length, cy = ms.reduce((s, m) => s + m.y, 0) / ms.length;
-          const dx = tgt[0] - cx, dy = tgt[1] - cy, L = Math.hypot(dx, dy) || 1;
-          const M = require_moves();
-          const tried = [];
-          for (const f of [1, 0.75, 0.5, 0.3, 0.15]) {
-            const models = ms.map((m) => {
-              const d = Math.min(maxById.get(m.id) ?? 6, L) * f;
-              return { id: m.id, path: [[m.x + dx / L * d, m.y + dy / L * d]] };
-            });
-            const key = JSON.stringify(models);
-            if (tried.includes(key)) continue;
-            tried.push(key);
-            const saved = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot }));
-            const spec = { maxFor: (m) => maxById.get(m.id) ?? 6, passMVEnemies: true, passEnemy: () => pl.type === "fallback" && pl.mode === "desperate", after: () => ["normal", "advance", "fallback"].includes(pl.type) && game.engagedNoAir(u).length ? "x" : null };
-            const r = M.tryMove(game, u, { models }, spec);
-            saved.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot }));
-            if (r.ok) return { models };
-          }
-          return null;
-        }
-        destination(game, u, pl) {
-          const p = u.owner, ms = U.alive(u), c = [ms.reduce((s, m) => s + m.x, 0) / ms.length, ms.reduce((s, m) => s + m.y, 0) / ms.length];
-          if (pl.type === "fallback") {
-            const e2 = game.enemies(p)[0];
-            if (!e2) return null;
-            const em2 = U.alive(e2)[0];
-            return [c[0] + (c[0] - em2.x), c[1] + (c[1] - em2.y)];
-          }
-          if (pl.type === "surge" && pl.objective) return [pl.objective.x, pl.objective.y];
-          if (pl.type === "charge" || pl.type === "pilein" || pl.type === "consolidate" || pl.type === "surge") {
-            const ts = pl.targets || (pl.target ? [pl.target] : game.enemies(p));
-            const o = ts.flatMap(U.alive).reduce((b, m) => !b || Math.hypot(m.x - c[0], m.y - c[1]) < b.d ? { m, d: Math.hypot(m.x - c[0], m.y - c[1]) } : b, null);
-            return o ? [o.m.x, o.m.y] : null;
-          }
-          const objs = (game.scenario.objectives || []).filter((o) => o.controller !== p);
-          const t = this.pick("dest", ["obj", "enemy"], (x) => x, (o) => o === "obj" && objs.length ? 0.1 : 0);
-          const B = game.scenario.board || { w: 60, h: 44 };
-          if (t === "obj" && objs.length) {
-            const near = objs.slice().sort((a, b) => Math.hypot(a.x - c[0], a.y - c[1]) - Math.hypot(b.x - c[0], b.y - c[1])).slice(0, 4);
-            const o = this.pick("destObj", near, (x) => (x.x < B.w / 2 ? "W" : "E") + (x.y < B.h / 2 ? "N" : "S"), (x) => -Math.hypot(x.x - c[0], x.y - c[1]) / 200);
-            return [o.x, o.y];
-          }
-          const es = game.enemies(p).filter((x) => U.alive(x).length).sort((a, b) => game.unitDist(u, a) - game.unitDist(u, b)).slice(0, 3);
-          const e = es.length ? this.pick("destEnemy", es, (x) => U.unitHas(x, "VEHICLE") || U.unitHas(x, "MONSTER") ? "big" : U.unitHas(x, "CHARACTER") ? "char" : "troop", (x) => -game.unitDist(u, x) / 200) : null;
-          const em = e && U.alive(e)[0];
-          return em ? [em.x, em.y] : null;
-        }
-        // Despliegue: busca una formación en rejilla totalmente dentro de la zona propia
-        planDeploy(game, pl) {
-          const u = pl.unit, p = u.owner, ms = U.alive(u), B = game.scenario.board || { w: 60, h: 44 }, step = 2 * Math.max(...ms.map((m) => m.r)) + 0.1, per = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
-          const cands = [];
-          for (let k = 0; k < 400 && cands.length < 10; k++) {
-            const bx = 1 + this.rng() * (B.w - 2), by = 1 + this.rng() * (B.h - 2);
-            const models = ms.map((m, i) => ({ id: m.id, x: bx + i % per * step, y: by + Math.floor(i / per) * step }));
-            if (!models.every((q, i) => game.inOwnZone({ x: q.x, y: q.y, r: ms[i].r }, p))) continue;
-            const sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield })), prev = u.location;
-            const r = game.validateSetUp(u, { models }, { each: (m) => game.inOwnZone(m, p) ? null : "zona" });
-            sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
-            u.location = prev;
-            if (r.ok) cands.push({ models, bx, by });
-          }
-          if (!cands.length) return null;
-          const mid = [B.w / 2, B.h / 2], my = game.inOwnZone ? ms[0] : null;
-          const lab = (c) => {
-            const d = Math.hypot(c.bx - mid[0], c.by - mid[1]), dep = d < Math.hypot(mid[0], mid[1]) / 3 ? "front" : d < 2 * Math.hypot(mid[0], mid[1]) / 3 ? "mid" : "back";
-            return dep + (c.by < B.h / 3 ? "N" : c.by > 2 * B.h / 3 ? "S" : "C") + (U.unitHas(u, "VEHICLE") || U.unitHas(u, "MONSTER") ? "#big" : U.unitHas(u, "CHARACTER") ? "#char" : "");
-          };
-          return { models: this.pick("deployPos", cands, lab, () => 0).models };
-        }
-        planSetUp(game, pl) {
-          const u = pl.unit, B = game.scenario.board || { w: 60, h: 44 }, ms = U.alive(u);
-          if (pl.transport) {
-            const tms = pl.transport.models.filter((x) => x.onBattlefield), prev = u.location, sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield }));
-            for (let k = 0; k < 160 && tms.length; k++) {
-              const t0 = tms[Math.floor(this.rng() * tms.length)], ang = this.rng() * Math.PI * 2, r0 = (t0.r || 1) + 0.6 + this.rng() * Math.max(0.5, (pl.dist || 3) - 1.5);
-              const cx = t0.x + Math.cos(ang) * r0, cy = t0.y + Math.sin(ang) * r0, rr = ms[0] ? (ms[0].r || 0.6) * 2 + 0.15 : 1.4, perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
-              const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B0(game).w - 1, Math.max(1, cx + i % perRow * rr)), y: Math.min(B0(game).h - 1, Math.max(1, cy + Math.floor(i / perRow) * rr)) }));
-              const wholly = (m) => tms.some((t) => G.hdist(m, t) + 2 * m.r <= (pl.dist || 3) + 1e-9);
-              const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === "emergency" || pl.mode === "combat" || pl.kind === "emergency", wholly, each: void 0 });
-              sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
-              u.location = prev;
-              if (r.ok) return { models };
-            }
-            return null;
-          }
-          const cands = [];
-          for (let k = 0; k < 60 && cands.length < 8; k++) {
-            const edge = Math.floor(this.rng() * 4), t = this.rng();
-            const bx = [t * B.w, t * B.w, 0.8, B.w - 0.8][edge], by = [0.8, B.h - 0.8, t * B.h, t * B.h][edge];
-            const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B.w - 1, Math.max(1, bx + (edge < 2 ? i * 1.3 : 0))), y: Math.min(B.h - 1, Math.max(1, by + (edge >= 2 ? i * 1.3 : 0))) }));
-            const sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield }));
-            const prev = u.location;
-            const wholly = pl.kind === "ingress" ? null : ((m) => game.units.filter((x) => x === pl.transport).flatMap((x) => x.models).some((t2) => G.hdist(m, t2) + 2 * m.r <= pl.dist));
-            const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === "combat" || pl.kind === "emergency", wholly: pl.kind === "ingress" ? (m) => Math.min(m.x, m.y, B.w - m.x, B.h - m.y) - m.r + 2 * m.r <= 6 + 1e-9 : wholly, each: (m) => game.enemies(u.owner).some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 8)) && pl.kind === "ingress" ? "x" : null });
-            sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
-            u.location = prev;
-            if (r.ok) cands.push({ models, edge, t });
-          }
-          if (!cands.length) return null;
-          return { models: this.pick("setUpEdge", cands, (c) => ["top", "bottom", "left", "right"][c.edge] + (c.t < 1 / 3 ? "1" : c.t < 2 / 3 ? "2" : "3") + (pl.kind || ""), () => 0).models };
-        }
-      };
-      function B0(game) {
-        return game.scenario.board || { w: 60, h: 44 };
-      }
-      module.exports = { AI };
     }
   });
 
@@ -61979,6 +60646,1351 @@ Change first paragraph to:
     }
   });
 
+  // phase_misc.js
+  var require_phase_misc = __commonJS({
+    "phase_misc.js"(exports, module) {
+      "use strict";
+      var U = require_unit();
+      var G = require_geom();
+      var A = require_attack();
+      var T = require_terrain();
+      var M = require_moves();
+      var { Game } = require_game();
+      var P = Game.prototype;
+      var origFlush = P.flushDestroyed;
+      P.flushDestroyed = async function() {
+        for (let guard = 0; guard < 50 && this.destroyedNow.length; guard++) {
+          const list = this.destroyedNow;
+          this.destroyedNow = [];
+          for (const { m } of list) {
+            m.pendingRemoval = true;
+            if (m.silent) continue;
+            const u = m.unit;
+            const lAura = u && !this.tf(u).fought && this.phase === "fight" ? (this.lingerAuras || []).find((x) => x.test(m)) : null;
+            if (u && u.flags && (u.flags.lingerOnDeath !== void 0 && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || this.phase === "fight" && !!m.killedByAtk && !!m.killedByAtk.melee) || lAura) && !this.tf(u).fought) {
+              const lOn = u.flags.lingerOnDeath !== void 0 && (!u.flags.lingerModelFn || u.flags.lingerModelFn(m)) && (!u.flags.lingerMeleeOnly || this.phase === "fight" && !!m.killedByAtk && !!m.killedByAtk.melee) ? u.flags.lingerOnDeath : lAura.th;
+              const raw = this.dice.d6();
+              const lb = u.flags.lingerBonus;
+              const r = raw + (lb && (u.flags.doctrines || []).includes(lb.doctrine) ? lb.n : 0) + (u.flags.lingerBonusFn ? u.flags.lingerBonusFn(m) : 0);
+              await this.notify(`${u.name}: tirada ${raw}${r !== raw ? " (+" + (r - raw) + ")" : ""} (necesita ${lOn}+) para no retirar el modelo destruido.`, u.owner);
+              if (u.flags.lingerMW && raw === 1 && m.killedByAtk && m.killedByAtk.attackerUnit && U.alive(m.killedByAtk.attackerUnit).length) {
+                await this.notify(`${u.name}: sac\xF3 1 \u2192 ${m.killedByAtk.attackerUnit.name} sufre 1 herida mortal.`, u.owner);
+                await require_attack().mortalWoundsA(this.ctx(), m.killedByAtk.attackerUnit, 1, false);
+              }
+              if (r >= lOn) {
+                m.lingering = true;
+              }
+            }
+            if (u && !m.silent && U.unitHas(u, "HEAVY TRANSPORT") && !m.noDeadlyDemise && (m.mods.deadlyDemise ?? m.deadlyDemise) != null && !m.mods.failSafe && !m.mods.ddAuto && !(u.flags && u.flags.ddSix) && this.stratagems.some((d) => (d.windows || []).includes("transport.ddSix"))) {
+              m.ddPre = this.dice.d6();
+              if (m.ddPre >= this.ddThr(m)) await this.offerStratagemWindow("transport.ddSix", u.owner, { unit: u, model: m, allowDead: true, active: this.active, ddSix: true });
+            }
+            if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
+            if (u && !m.silent) await this.offerStratagemWindow("model.destroyed", u.owner, { unit: u, model: m, attacker: m.killedByAtk && m.killedByAtk.attackerUnit || null, allowDead: true, active: this.active, last: !U.alive(u).length && list.filter((x) => x.m.unit === u).slice(-1)[0].m === m });
+            const dd = m.noDeadlyDemise ? void 0 : m.mods.deadlyDemise ?? m.deadlyDemise;
+            if (m.mods.failSafe) {
+              if (dd !== void 0 && dd !== null) {
+                const pick = await this.ask("failSafeChoice", m.unit.owner, { model: m }, () => 6);
+                const r = pick === 1 ? 1 : 6;
+                await this.notify(`${m.unit.name}: Fail-Safe Detonator \u2192 resultado ${r}.`, m.unit.owner);
+                if (r >= this.ddThr(m)) {
+                  const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6));
+                  for (const x of near) await A.mortalWoundsA(this.ctx(), x, this.dice.expr(dd));
+                }
+              } else {
+                const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6));
+                for (const x of near) {
+                  const r = this.dice.d6();
+                  await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner);
+                  if (r >= 4) await A.mortalWoundsA(this.ctx(), x, this.dice.expr("D3"));
+                }
+              }
+            } else if (dd !== void 0 && dd !== null) {
+              const r = m.mods.ddAuto || m.unit && m.unit.flags && m.unit.flags.ddSix ? 6 : m.ddPre != null ? m.ddPre : this.dice.d6();
+              if (r >= this.ddThr(m)) {
+                await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
+                const near = this.units.filter((x) => x.location === "battlefield" && U.alive(x).some((o) => o !== m && G.hdist(m, o) <= 6) || x === m.unit && false);
+                for (const x of near) {
+                  const n = this.dice.expr(dd);
+                  const done = await A.mortalWoundsA(this.ctx(), x, n);
+                  if (m.mods.ddAfflict && done > 0 && x.owner !== m.unit.owner) {
+                    const pa = m.mods.ddAfflict.player, st = this.players[pa] && this.players[pa].nurgle;
+                    if (st) {
+                      const set = st._ddAff ||= /* @__PURE__ */ new Set();
+                      if (!set.size) {
+                        const ent = { pred: (t) => set.has(t) };
+                        st.extra.push(ent);
+                        const t0 = this.turn;
+                        const off = async (g) => {
+                          if (g.active === pa && g.turn > t0) {
+                            st.extra = st.extra.filter((z) => z !== ent);
+                            set.clear();
+                            st.refresh && st.refresh();
+                          }
+                        };
+                        this.on("startOfTurn", off);
+                      }
+                      set.add(x);
+                      st.refresh && st.refresh();
+                      await this.notify(`${m.mods.ddAfflict.stratagem}: ${x.name} sufre heridas mortales y est\xE1 Afflicted hasta el inicio de tu pr\xF3ximo turno.`, pa);
+                    }
+                  }
+                }
+              }
+            }
+            await this.trigger("modelDestroyed", m);
+          }
+          for (const u of new Set(list.map((x) => x.m.unit))) if (u && !U.alive(u).length && !u.destroyedFired && !u.destroyWindowOffered) {
+            u.destroyWindowOffered = true;
+            await this.offerStratagemWindow("unit.destroyed", u.owner, { unit: u, allowDead: true, active: this.active });
+          }
+          for (const { m } of list) {
+            if (!m.lingering) m.onBattlefield = false;
+            m.pendingRemoval = false;
+          }
+          for (const u of new Set(list.map((x) => x.m.unit))) if (!U.alive(u).length && !u.destroyedFired) {
+            u.destroyedFired = true;
+            u.destroyed = true;
+            if (u.location === "battlefield") u.location = "gone";
+            await this.trigger("unitDestroyed", u);
+          }
+        }
+      };
+      P.surgeMove = async function(u, p, maxDist) {
+        if (u.flags.surgeFixed) maxDist = u.flags.surgeFixed;
+        if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;
+        const foes = this.enemies(p).filter((e) => !U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY")));
+        if (!foes.length) return false;
+        const d = Math.min(...foes.map((e) => this.unitDist(u, e)));
+        const target = foes.find((e) => this.unitDist(u, e) === d);
+        let objective = null;
+        if (u.flags.surgeObjective) {
+          const cx = U.alive(u).reduce((s, m) => s + m.x, 0) / U.alive(u).length, cy = U.alive(u).reduce((s, m) => s + m.y, 0) / U.alive(u).length;
+          const objs = (this.scenario.objectives || []).slice().sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+          if (objs.length && await this.ask("useUnitAbility", p, { unit: u, ability: "Surge hacia el objetivo", text: `${u.name}: en lugar de elegir un surge target, puedes elegir el objetivo m\xE1s cercano; cada modelo terminar\xE1 el movimiento lo m\xE1s cerca posible de \xE9l.` }, () => false)) objective = objs[0];
+        }
+        const all = this.units.filter((x) => x.location === "battlefield" && U.alive(x).length);
+        const engT = (m, t) => U.alive(t).some((o) => G.within(m, o, 2, 5));
+        const spec = {
+          maxFor: () => maxDist,
+          passMVEnemies: true,
+          // WHILE MOVING: cada modelo debe terminar enganchado con el surge target si es posible; si no, lo más cerca posible de él (tolerancia de 1" por bloqueos de peana/terreno)
+          while: (saved) => {
+            for (const m of U.alive(u)) {
+              const s = saved.get(m.id);
+              if (!s) continue;
+              const st = { ...s, r: m.r, len: m.len, h: m.h };
+              if (objective) {
+                const d02 = Math.max(0, Math.hypot(st.x - objective.x, st.y - objective.y) - m.r), d12 = Math.max(0, Math.hypot(m.x - objective.x, m.y - objective.y) - m.r);
+                if (d12 > d02 - Math.min(maxDist, d02) + 1 + 1e-9) return "Cada modelo debe terminar el surge lo m\xE1s cerca posible del objetivo elegido";
+                continue;
+              }
+              if (engT(m, target)) continue;
+              const d0 = Math.min(...U.alive(target).map((o) => G.hdist(st, o))), d1 = Math.min(...U.alive(target).map((o) => G.hdist(m, o)));
+              if (d1 > Math.max(2, d0 - maxDist) + 1 + 1e-9) return "Cada modelo debe terminar el surge enganchado con el surge target si es posible, o lo m\xE1s cerca posible de \xE9l";
+            }
+            return null;
+          },
+          after: () => {
+            const e = U.enemiesEngagedWith(u, all);
+            if (objective ? e.length : e.some((x) => x !== target)) return "No puede quedar enganchada con unidades que no son el surge target";
+            return null;
+          }
+        };
+        const ok = await this.runMove(u, p, "surge", spec, objective ? { objective } : { target });
+        if (ok) {
+          this.tf(u).moved = true;
+          this.tf(u).noMoreMove = true;
+        }
+        return ok;
+      };
+      P.firingDeck = async function(t, p, X) {
+        const emb = (t.embarked || []).filter((u) => !this.pf(u).shotSel);
+        const models = emb.flatMap(U.alive);
+        if (!models.length) return [];
+        const picks = await this.ask("firingDeckModels", p, { models, max: X }, () => models.slice(0, X));
+        const chosen = (picks || []).slice(0, X);
+        const added = [];
+        for (const m of chosen) {
+          const ws = (m.weapons || []).filter((w2) => w2.range !== "Melee" && !(w2.abilities || []).some((a) => /ONE SHOT/i.test(a)));
+          const w = await this.ask("selectWeapon", p, { model: m, options: ws }, () => ws[0]);
+          if (w) {
+            added.push(w);
+            (t.models[0].weapons ||= []).push(w);
+            t.models[0].tempWeapons = (t.models[0].tempWeapons || []).concat(w);
+          }
+        }
+        for (const u of emb) this.tf(u).noShoot = true;
+        return added;
+      };
+      P.canStartAction = function(u, act) {
+        const f = this.tf(u);
+        if (u.location !== "battlefield") return false;
+        if (U.unitHas(u, "AIRCRAFT") || U.unitHas(u, "FORTIFICATION")) return false;
+        if (u.battleShocked && !u.flags.actionWhileShocked) return false;
+        const oc = U.alive(u).map((m) => m.prof.OC);
+        if (oc.every((x) => x == null || x === 0)) return false;
+        if (this.engaged(u) && !U.unitHas(u, "TITANIC") && !u.flags.actionWhileEngaged) return false;
+        if ((f.advanced && !u.flags.actionAfterAdvance || f.fellBack) && !u.flags.actionAfterMove) return false;
+        if (f.actionStarted || f.noAction) return false;
+        if (this.pf(u).noAction && !u.flags.actionAfterShoot) return false;
+        return true;
+      };
+      P.availableActions = function(u, p) {
+        const out = [];
+        if (this.phase !== "shooting" || this.active !== p || !this.canStartAction(u, {})) return out;
+        const MI = require_missions(), M2 = this.mission, S = this.secondaries, what = (t) => t.type === "objective" ? "objetivo " : t.type === "area" ? "\xE1rea " : "unidad enemiga ";
+        if (M2 && M2.primary && MI.ACTIONS[M2.primary]) for (const t of MI.actionTargets(this, p, u, M2.primary)) out.push({ name: `Acci\xF3n ${MI.ACTIONS[M2.primary].name} (${what(t)}${t.id})`, key: "acci\xF3n:" + MI.ACTIONS[M2.primary].name + ":" + t.id, start: () => MI.startMissionAction(this, p, u, t) });
+        if (S && S.cleanseTargets) for (const t of S.cleanseTargets(p, u)) out.push({ name: `Acci\xF3n CLEANSE (${what(t)}${t.id})`, key: "acci\xF3n:CLEANSE:" + t.id, start: () => S.startCleanse(p, u, t) });
+        if (S && S.plunderTargets) for (const t of S.plunderTargets(p, u)) out.push({ name: `Acci\xF3n PLUNDER (${what(t)}${t.id})`, key: "acci\xF3n:PLUNDER:" + t.id, start: () => S.startPlunder(p, u, t) });
+        return out;
+      };
+      P.startAction = async function(u, act, p) {
+        if (!this.canStartAction(u, act)) return false;
+        const used = this.actionUses ||= {};
+        const key = act.name + ":" + p + ":" + this.turn;
+        if (act.limit && (used[key] || 0) >= act.limit) return false;
+        used[key] = (used[key] || 0) + 1;
+        const f = this.tf(u);
+        f.actionStarted = act;
+        f.actionMoved = false;
+        if (!U.unitHas(u, "TITANIC") && !u.flags.shootAfterAction) f.noShootAction = true;
+        f.noCharge = true;
+        await this.offerStratagemWindow("action.started", p, { unit: u, active: p });
+        return true;
+      };
+      P.initActions = function() {
+        this.on("unitMoved", async (g, u, type) => {
+          if (["pilein", "consolidate"].includes(type)) return;
+          const f = g.tf(u);
+          if (f.actionStarted) {
+            f.actionStarted = null;
+          }
+        });
+        this.on("endOfTurn", async (g) => {
+          for (const u of g.units) {
+            const a = g.tf(u).actionStarted;
+            if (a && a.completes === "endOfTurn" && u.location === "battlefield" && !(u.battleShocked && !u.flags.actionWhileShocked)) await a.effect(g, u);
+          }
+        });
+      };
+      P.initAircraft = function() {
+        this.on("endOfTurn", async (g, p) => {
+          for (const u of g.units) if (U.unitHas(u, "AIRCRAFT") && u.owner === 1 - p && u.location === "battlefield") {
+            u.location = "reserves";
+            U.alive(u).forEach((m) => m.onBattlefield = false);
+            u.repositioned = true;
+          }
+        });
+      };
+      P.splitUnit = function(u) {
+        const al = U.alive(u), k = Math.ceil(al.length / 2), A2 = al.slice(0, k), B = al.slice(k);
+        const o = { ...u };
+        delete o.id;
+        o.models = B;
+        o.flags = { ...u.flags };
+        o.startingStrength = void 0;
+        o.embarked = void 0;
+        o.embarkedIn = null;
+        const nu = U.mkUnit(o);
+        u.models = u.models.filter((m) => !B.includes(m));
+        u.startingStrength = u.models.length;
+        this.units.push(nu);
+        return nu;
+      };
+      P.immolatorSplit = async function(decl) {
+        for (const t of this.units.filter((x) => x.location === "setup" && /^YNNARI VENOM$/i.test(x.name))) {
+          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && U.alive(x).length >= 2);
+          if (!cands.length) continue;
+          const c = await this.ask("selectFriendlyUnit", t.owner, { units: cands, reason: "Ynnari Venom: dividir unidad" }, () => null);
+          if (!c || !cands.includes(c)) continue;
+          const nu = this.splitUnit(c);
+          c.flags.split = nu.flags.split = true;
+          await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
+          require_unitabil().install(this, [nu]);
+          (decl.embark ||= []).push([c.id, t.id]);
+        }
+        const NM = /^(BATTLE SISTERS SQUAD|DOMINION SQUAD|SISTERS NOVITIATE SQUAD)$/i;
+        for (const t of this.units.filter((x) => x.location === "setup" && (x.sheet && x.sheet.equipped || "").includes("At the start of the Declare Battle Formations step, you can select one BATTLE SISTERS SQUAD"))) {
+          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && NM.test(x.name) && U.alive(x).length >= 2);
+          if (!cands.length) continue;
+          const c = await this.ask("selectFriendlyUnit", t.owner, { units: cands, reason: "Immolator: dividir unidad" }, () => null);
+          if (!c || !cands.includes(c)) continue;
+          const nu = this.splitUnit(c);
+          await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
+          if ((c.sheet && c.sheet.rules && c.sheet.rules.abilities || []).some((a) => /^cherub/i.test(a.name) || /cherub token/i.test(a.text || ""))) {
+            const keep = await this.ask("selectFriendlyUnit", t.owner, { units: [c, nu], reason: "Cherub: \xBFqu\xE9 mitad conserva la habilidad?" }, () => c);
+            (keep === nu ? c : nu).flags.noCherub = true;
+          }
+          require_unitabil().install(this, [nu]);
+          (decl.embark ||= []).push([c.id, t.id]);
+        }
+      };
+      P.splitUnitBy = function(u, pred) {
+        const B = U.alive(u).filter(pred);
+        const o = { ...u };
+        delete o.id;
+        o.models = B;
+        o.flags = { ...u.flags };
+        o.startingStrength = void 0;
+        o.embarked = void 0;
+        o.embarkedIn = null;
+        const nu = U.mkUnit(o);
+        u.models = u.models.filter((m) => !B.includes(m));
+        u.startingStrength = u.models.length;
+        this.units.push(nu);
+        return nu;
+      };
+      P.letLooseTheWolves = async function() {
+        for (const c of this.units.filter((x) => x.location === "setup" && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a) => /^let loose the wolves$/i.test(String(a.name).trim())))) {
+          const isW = (m) => /hunting wolves/i.test(String(m.compName || m.label || m.name || ""));
+          const al = U.alive(c);
+          if (!al.some(isW) || al.every(isW)) continue;
+          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Let Loose The Wolves", text: "Dividir la unidad en dos: una con los Wolf Guard Headtakers y los modelos de l\xEDder/apoyo, y otra con los Hunting Wolves" }, () => false);
+          if (!yes) continue;
+          const nu = this.splitUnitBy(c, isW);
+          await this.notify(`Let Loose The Wolves: ${c.name} se divide en dos unidades (${U.alive(c).length} Headtakers y ${U.alive(nu).length} Hunting Wolves).`, c.owner);
+          require_unitabil().install(this, [nu]);
+        }
+      };
+      P.combatSquadsSplit = async function() {
+        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.combatSquads && U.alive(x).length === 10 && !x.embarkedIn)) {
+          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Combat Squads", text: "Dividir la unidad en dos unidades de cinco modelos antes de desplegar" }, () => false);
+          if (!yes) continue;
+          const nu = this.splitUnit(c);
+          nu.flags.combatSquads = false;
+          c.flags.combatSquads = false;
+          await this.notify(`Combat Squads: ${c.name} se divide en dos unidades de cinco modelos.`, c.owner);
+          require_unitabil().install(this, [nu]);
+        }
+      };
+      P.equalSplit = async function() {
+        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.equalSplit && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
+          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Old Greymanes", text: "Dividir la unidad en dos unidades con un n\xFAmero de modelos lo m\xE1s igual posible" }, () => false);
+          if (!yes) continue;
+          const nu = this.splitUnit(c);
+          nu.flags.equalSplit = false;
+          c.flags.equalSplit = false;
+          await this.notify(`Old Greymanes: ${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos).`, c.owner);
+          require_unitabil().install(this, [nu]);
+        }
+      };
+      P.taktikalSplit = async function() {
+        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.taktikalSplit && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
+          const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Taktikal Know-wotz", text: "Dividir la unidad en dos unidades de 5 modelos: una tendr\xE1 Bomb Squig y la otra Found \u2019Em!" }, () => false);
+          if (!yes) continue;
+          const opts = ["La unidad original tendr\xE1 Bomb Squig (la nueva Found \u2019Em!)", "La unidad original tendr\xE1 Found \u2019Em! (la nueva Bomb Squig)"];
+          const pick = await this.ask("chooseAbilityOption", c.owner, { unit: c, ability: "Taktikal Know-wotz", options: opts }, () => 0);
+          const k = typeof pick === "number" ? pick : Math.max(0, opts.indexOf(pick));
+          const nu = this.splitUnit(c);
+          c.flags.taktikalSplit = false;
+          nu.flags.taktikalSplit = false;
+          if (k === 0) {
+            c.flags.noFoundEm = true;
+            nu.flags.noBombSquig = true;
+          } else {
+            c.flags.noBombSquig = true;
+            nu.flags.noFoundEm = true;
+          }
+          await this.notify(`Taktikal Know-wotz: ${c.name} se divide en dos unidades de cinco modelos; ${k === 0 ? "la original tiene Bomb Squig y la nueva Found \u2019Em!" : "la original tiene Found \u2019Em! y la nueva Bomb Squig"}.`, c.owner);
+          require_unitabil().install(this, [nu]);
+        }
+      };
+      P.chooseAttachments = async function(decl, order) {
+        decl.attach ||= [];
+        for (const p of order) {
+          const mine = () => this.units.filter((u) => u.owner === p && u.location === "setup" && U.alive(u).length && !u.merged);
+          const roleOf = (u) => u.sheet && /SUPPORT/i.test(u.sheet.role || "") ? "support" : u.sheet && /LEADER/i.test(u.sheet.role || "") ? "leader" : null;
+          const taken = (b, r) => decl.attach.some(([, bid, rr]) => bid === b.id && rr === r);
+          for (const l of mine().filter(roleOf)) {
+            if (decl.attach.some(([lid]) => lid === l.id)) continue;
+            const r = roleOf(l), leads = (l.sheet && l.sheet.leads || []).map((x) => String(x).toUpperCase());
+            const cands = mine().filter((b) => b !== l && !roleOf(b) && leads.includes(String(b.sheet && b.sheet.name || b.name).toUpperCase()) && !taken(b, r));
+            if (!cands.length) continue;
+            const c = await this.ask("attachLeader", p, { unit: l, options: cands, role: r, mandatory: r === "support" }, () => cands[0]);
+            if (c && cands.includes(c)) decl.attach.push([l.id, c.id, r]);
+          }
+        }
+      };
+      P.declareFormations = async function(decl) {
+        await this.combatSquadsSplit();
+        await this.equalSplit();
+        await this.taktikalSplit();
+        await this.letLooseTheWolves();
+        await this.trigger("declareFormations", decl);
+        await this.immolatorSplit(decl);
+        for (const [lid, bid, role] of decl.attach || []) {
+          const l = this.units.find((u) => u.id === lid), b = this.units.find((u) => u.id === bid);
+          if (l && b) this.attachUnits(b, l, role || "leader");
+        }
+        {
+          const BS = require_muster().BATTLE_SIZES[String(this.battleSize || "").toUpperCase()];
+          if (BS && decl.reserves && decl.reserves.length) {
+            const cap = BS.points * 0.5, byOwner = {}, keep = [];
+            for (const id of decl.reserves) {
+              const u = this.units.find((x) => x.id === id);
+              if (!u) continue;
+              const pass = (decl.embark || []).filter((e) => e[1] === id).map((e) => this.units.find((x) => x.id === e[0])).filter(Boolean);
+              const pts = (u.points || 0) + pass.reduce((a, x) => a + (x.points || 0), 0);
+              byOwner[u.owner] = byOwner[u.owner] || 0;
+              if (byOwner[u.owner] + pts > cap && !U.unitHas(u, "AIRCRAFT")) {
+                await this.notify(`${u.name} no puede ir a reservas: se superar\xEDa el 50 % de puntos (${cap}) del Ap\xE9ndice 20.01.`, u.owner);
+                continue;
+              }
+              byOwner[u.owner] += pts;
+              keep.push(id);
+            }
+            decl.reserves = keep;
+          }
+        }
+        for (const id of decl.reserves || []) {
+          const u = this.units.find((x) => x.id === id);
+          if (u && !U.unitHas(u, "FORTIFICATION")) {
+            u.location = "reserves";
+            U.alive(u).forEach((m) => m.onBattlefield = false);
+          }
+        }
+        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^(?:this model must start the battle in reserves, but neither it nor any units embarked within it are counted|(?:[•\-]\s*)?this unit must start the battle in strategic reserves\.)/i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
+          u.location = "reserves";
+          U.alive(u).forEach((m) => m.onBattlefield = false);
+          u.flags.ingressRound1 = true;
+          u.flags.termiteAssault = true;
+          u.flags.reserveExempt = true;
+        }
+        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^this model must start the battle in reserves, but it is not counted towards any limits placed on the maximum number of reserves units you can start the battle with\./i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
+          u.location = "reserves";
+          U.alive(u).forEach((m) => m.onBattlefield = false);
+          u.flags.ingressRound1 = true;
+          u.flags.reserveExempt = true;
+        }
+        for (const u of this.units) if (u.location === "setup" && (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).some((a) => /^this unit must start the battle in strategic reserves\.\s*in your first movement phase, this unit can make an ingress move\./i.test(String(a.text || "").replace(/\s+/g, " ").trim()))) {
+          u.location = "reserves";
+          U.alive(u).forEach((m) => m.onBattlefield = false);
+          u.flags.ingressRound1 = true;
+          u.flags.dropPod = true;
+        }
+        for (const [uid, tid] of decl.embark || []) {
+          const u = this.units.find((x) => x.id === uid), t = this.units.find((x) => x.id === tid);
+          if (u && t && (t.capacity && (() => {
+            const c = t.capacity, sl = (x) => c.slots ? c.slots(x) : U.alive(x).length;
+            const bg = (u.components || []).find((z) => z.role === "bodyguard");
+            const okAllow = !c.allow || c.allow(u) || bg && (u.components || []).some((z) => z.role !== "bodyguard" && z.unit && (z.unit.sheet && z.unit.sheet.rules && z.unit.sheet.rules.abilities || []).some((a) => /while this model is leading a unit, it can embark within any transport/i.test(String(a.text || "")))) && c.allow({ ...u, keywords: bg.keywords, name: bg.name });
+            return okAllow && (!c.extra || c.extra(t.embarked || [], u)) && (t.embarked || []).reduce((s, x) => s + sl(x), 0) + sl(u) <= c.n;
+          })())) {
+            u.location = "embarked";
+            u.embarkedIn = t;
+            (t.embarked ||= []).push(u);
+            U.alive(u).forEach((m) => m.onBattlefield = false);
+          }
+        }
+        for (const u of this.units) if (U.unitHas(u, "DEDICATED TRANSPORT") && u.location !== "gone" && U.alive(u).length && !(u.embarked && u.embarked.length)) {
+          U.alive(u).forEach((m) => {
+            m.destroyed = true;
+            m.silent = true;
+            m.onBattlefield = false;
+          });
+          u.location = "gone";
+          await this.notify(`${u.name}: TRANSPORTE DEDICADO sin unidad embarcada; se destruye (sin disparar reglas de destrucci\xF3n).`, u.owner);
+        }
+        for (const u of this.units) if (U.unitHas(u, "AIRCRAFT") && u.location !== "gone") {
+          u.location = "reserves";
+          U.alive(u).forEach((m) => m.onBattlefield = false);
+        }
+        for (const pl of [0, 1]) {
+          const lim = (this.pointsLimit?.[pl] || Infinity) * 0.5;
+          const pts = this.units.filter((u) => u.owner === pl && (u.location === "reserves" || u.embarkedIn && u.embarkedIn.location === "reserves") && !u.flags.reserveExempt && !(u.embarkedIn && u.embarkedIn.flags.reserveExempt)).reduce((s, u) => s + (u.points || 0), 0);
+          if (pts > lim) throw new Error(`J${pl + 1}: las reservas estrat\xE9gicas superan el 50% del l\xEDmite de puntos`);
+        }
+      };
+      P.ddThr = function(m) {
+        let t = m.unit && m.unit.flags && m.unit.flags.ddThreshold || 6;
+        {
+          const df = m.unit && m.unit.flags && m.unit.flags.ddThresholdFn;
+          if (df) {
+            const v = df(m);
+            if (v) t = Math.min(t, v);
+          }
+        }
+        const k = m.killedByAtk;
+        if (k && k.indirectWeapon && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddIndirect5) t = Math.min(t, 5);
+        if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddLanced && /twin scorpion pulsar/i.test(String(k.wName || ""))) t = Math.min(t, 4);
+        if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddQuake && /quake cannon/i.test(String(k.wName || ""))) t = Math.min(t, 3);
+        if (k && k.attackerUnit && k.attackerUnit.flags && k.attackerUnit.flags.ddLifta && /lifta-droppa/i.test(String(k.wName || "")) && this.phase === "shooting" && m.unit && (U.unitKeywords(m.unit).has("MONSTER") || U.unitKeywords(m.unit).has("VEHICLE"))) t = Math.min(t, 3);
+        return t;
+      };
+      P.deployArmies = async function(defender) {
+        const left = (p2) => this.units.filter((u) => u.owner === p2 && u.location === "setup" && U.alive(u).length), skip = [0, 0];
+        let p = defender;
+        while (left(0).length || left(1).length) {
+          if (!left(p).length) {
+            p = 1 - p;
+            continue;
+          }
+          if (skip[p] > 0 && left(1 - p).length) {
+            skip[p]--;
+            p = 1 - p;
+            continue;
+          }
+          const opts = left(p), u0 = opts.length === 1 ? opts[0] : await this.ask("selectUnitToDeploy", p, { units: opts }, () => opts[0]);
+          const u = opts.includes(u0) ? u0 : opts[0];
+          let placed = false;
+          for (let t = 0; t < 8 && !placed; t++) {
+            const plan = await this.ask("setUpUnit", p, { unit: u, kind: "deploy" }, () => null);
+            if (!plan) break;
+            const r = this.validateSetUp(u, plan, { each: (m) => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : "Debe estar totalmente dentro de tu zona de despliegue" });
+            if (r.ok) {
+              u.location = "battlefield";
+              placed = true;
+            } else {
+              if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log("INVALID", r.errors, JSON.stringify(plan).slice(0, 200));
+              await this.notify("Despliegue no v\xE1lido: " + r.errors.join("; "), p);
+            }
+          }
+          if (!placed) {
+            u.location = "reserves";
+            U.alive(u).forEach((m) => m.onBattlefield = false);
+            await this.notify(`${u.name} no pudo desplegarse y queda en reservas.`, p);
+          } else if (U.unitHas(u, "TITANIC")) skip[p] = 1;
+          p = 1 - p;
+        }
+      };
+      P.setupBattle = async function(attacker = 0) {
+        const defender = 1 - attacker;
+        const decl = { attach: [], reserves: [], embark: [] };
+        for (const p of [attacker, defender]) {
+          const has = (x) => (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a2) => /^during the declare battle formations step, if your army includes this model, select one phobos, gravis or tacticus adeptus astartes infantry unit from your army\. that unit gains the \[ ?deep strike ?\] ability\.?$/i.test(String(a2.text || "").replace(/\s+/g, " ").trim()));
+          if (!this.units.some((x) => x.owner === p && (has(x) || (x.components || []).some((c2) => c2.unit && c2.unit !== x && has(c2.unit))))) continue;
+          const cands = this.units.filter((x) => x.owner === p && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("INFANTRY") && ["PHOBOS", "GRAVIS", "TACTICUS"].some((k) => U.unitKeywords(x).has(k)));
+          if (!cands.length) continue;
+          const c = await this.ask("selectFriendlyUnit", p, { units: cands, reason: "Master Of The Fleet: la unidad elegida gana Deep Strike" }, () => cands[0]);
+          const t = cands.includes(c) ? c : cands[0];
+          for (const mm of t.models) {
+            mm.mods = mm.mods || {};
+            mm.mods.deepStrike = true;
+          }
+          t.flags.deepStrikeGained = "Master Of The Fleet";
+          await this.notify(`Master Of The Fleet: ${t.name} gana la habilidad Deep Strike.`, p);
+        }
+        for (const p of [attacker, defender]) {
+          const mine = this.units.filter((u) => u.owner === p && u.location === "setup");
+          const d = await this.ask("declareFormations", p, { units: mine }, () => null);
+          if (d) {
+            decl.reserves.push(...d.reserves || []);
+            decl.embark.push(...d.embark || []);
+          }
+        }
+        await this.chooseAttachments(decl, [attacker, defender]);
+        await this.declareFormations(decl);
+        for (const p of [attacker, defender]) {
+          const has = (x) => (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a2) => /^if your army contains one or more units with this ability, during the declare battle formations step, select one of those units\. while the selected unit is leading a unit, models in that unit have the infiltrators ability/i.test(String(a2.text || "").replace(/\s+/g, " ").trim()));
+          const cands = [];
+          for (const u of this.units.filter((x) => x.owner === p)) {
+            if (has(u)) cands.push({ lead: u, host: u });
+            for (const c of u.components || []) if (c.role !== "bodyguard" && c.unit && has(c.unit)) cands.push({ lead: c.unit, host: u });
+          }
+          if (!cands.length) continue;
+          let ch = cands[0];
+          if (cands.length > 1) {
+            const names = cands.map((c) => c.lead.name);
+            const i = await this.ask("chooseAbilityOption", p, { unit: cands[0].host, ability: "Backroom Deals", options: names }, () => 0);
+            ch = cands[typeof i === "number" ? i : Math.max(0, names.indexOf(i))] || cands[0];
+          }
+          if (ch.host !== ch.lead) {
+            const E2 = require_effects();
+            const eff = { stratagem: "Backroom Deals", player: p, target: ch.host, round: 0, turn: 0, phase: "any", ops: [{ k: "unit.abil", abil: "INFILTRATORS" }], duration: "battle", undo: [], source: "datasheet" };
+            (this.activeEffects ||= []).push(eff);
+            E2.applyOps(this, eff);
+            await this.notify(`Backroom Deals: ${ch.host.name} (liderada por ${ch.lead.name}) tiene Infiltrators.`, p);
+          }
+        }
+        await this.deployArmies(defender);
+        await this.trigger("redeploy", attacker);
+        await this.trigger("redeploy", defender);
+        let a, b;
+        do {
+          a = this.dice.d6();
+          b = this.dice.d6();
+          await this.notify(`Tirada para el primer turno: J${attacker + 1} ${a} \xB7 J${defender + 1} ${b}`);
+        } while (a === b);
+        this.first = a > b ? attacker : defender;
+        this.active = this.first;
+        for (const p of [this.first, 1 - this.first]) {
+          await this.resolvePreBattle(p);
+          await this.trigger("preBattle", p);
+        }
+      };
+      P.infiltratorOk = function(u, p) {
+        if (!U.alive(u).every((m) => m.mods.infiltrators)) return false;
+        const z = (this.scenario.deployment || [])[1 - p];
+        return U.alive(u).every((m) => !(z && T.pip([m.x, m.y], z)) && !this.enemies(p).some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 8)));
+      };
+      P.resolvePreBattle = async function(p) {
+        for (const u of this.units.filter((x) => x.owner === p && U.alive(x).length && U.alive(x).every((m) => m.mods.scouts || m.scouts))) {
+          const X = Math.min(...U.alive(u).map((m) => m.mods.scouts ?? m.scouts));
+          const zone = (this.scenario.deployment || [])[p];
+          if (u.location === "reserves") {
+            const ok = await this.ask("scoutSetUp", p, { unit: u, zone }, () => false);
+            if (ok && ok.models) {
+              const r = this.validateSetUp(u, ok, { each: (m) => zone && !T.pip([m.x, m.y], zone) ? "Debe quedar totalmente dentro de tu zona de despliegue" : null });
+              if (r.ok) {
+                u.location = "battlefield";
+              }
+            }
+          } else if (u.location === "battlefield" && zone && U.alive(u).every((m) => T.pip([m.x, m.y], zone))) {
+            const enemies = this.enemies(p), all = this.units.filter((x) => x.location === "battlefield");
+            const spec = { maxFor: () => X, passMVEnemies: true, after: () => enemies.some((e) => this.unitDist(u, e) <= 8) ? 'Debe quedar a m\xE1s de 8" de todos los enemigos' : null };
+            await this.runMove(u, p, "scout", spec, { X });
+          }
+        }
+      };
+      P.normalizeStratagem = function(s) {
+        const fix = (t) => (t || "").replace(/(can only be selected as the target of a ranged attack if the attacking model is within|cannot be targeted by ranged attacks unless the attacking model is within) 12"/gi, '$1 18"');
+        s.text = fix(s.text);
+        if (/new unit to your army that is identical to your destroyed unit/i.test(s.text || "")) {
+          s.oncePerBattle = true;
+          s.restrictions = (s.restrictions || "") + " You can only use this stratagem once per battle.";
+        }
+        s.rangeTargetLimit = /18"/.test(s.text || "") ? 18 : s.rangeTargetLimit;
+        return s;
+      };
+      var baseCtor = Game.prototype.constructor;
+      P.initDefaults = function() {
+        this.initReserves();
+        this.initActions();
+        this.initAircraft();
+      };
+      module.exports = {};
+      P.clearLingering = function() {
+        for (const u of this.units) for (const m of u.models) if (m.lingering) {
+          m.lingering = false;
+          m.onBattlefield = false;
+        }
+      };
+    }
+  });
+
+  // asks.js
+  var require_asks = __commonJS({
+    "asks.js"(exports, module) {
+      "use strict";
+      var label = (o) => o && (o.name || o.id) || String(o);
+      var ASKS = {
+        secondaryMode: { type: "one", from: "options", title: "Misiones secundarias: \xBFTactical o Fixed? (se revela a la vez que el rival)" },
+        selectFixedMissions: { type: "many", from: "options", count: 2, title: "Elige exactamente dos misiones Fixed" },
+        whenDrawnDiscard: { type: "yesno", title: "When Drawn: \xBFdescartar esta carta y robar una nueva?" },
+        whenDrawnRedraw: { type: "yesno", title: "When Drawn: \xBFrobar una nueva y barajar esta carta de vuelta en el mazo?" },
+        selectAbilityMode: { type: "one", from: "options", title: "Elige una de las opciones de la habilidad" },
+        selectBeacon: { type: "one", from: "options", title: "Elige tu unidad baliza (Beacon)" },
+        selectTemptingTarget: { type: "one", from: "options", title: "Elige el objetivo tentador del rival (No Man\u2019s Land, sin hogares)" },
+        secondaryReplace: { type: "one", from: "options", optional: true, title: "Fin de tu fase de mando: \xBFgastar 1CP para descartar una secundaria activa y robar otra? (1 vez por batalla)" },
+        secondaryDiscard: { type: "many", from: "options", optional: true, title: "Puedes descartar secundarias activas (ganas 1CP)" },
+        selectGuard: { type: "one", from: "options", optional: true, title: "BURDEN OF TRUST: \xBFqu\xE9 unidad guarda este objetivo? (opcional)" },
+        useOnMySignal: { type: "yesno", title: 'ON MY SIGNAL: \xBFesta unidad hace un movimiento Normal de hasta D6"?' },
+        selectAmbushMarker: { type: "one", from: "options", title: "Elige un marcador de Cult Ambush" },
+        placeFleetMarker: { type: "point", title: 'FLEET COMMANDER: coloca el marcador en el campo de batalla (el segundo, a 12" o menos del centro del primero)' },
+        placeTunnelMarker: { type: "point", title: 'TUNNEL MARKER: col\xF3calo a 1" o menos de la unidad y a m\xE1s de 3" de enemigos' },
+        useTunnelIngress: { type: "yesno", title: 'TUNNEL: \xBFllegar de Reservas a 9" o menos de un Tunnel Marker?' },
+        useYpSwitch: { type: "yesno", title: "RUTHLESS REINVESTMENT: \xBFgastas 3 YP para cambiar entre Hostile Acquisition y Fortify Takeover?" },
+        useBaffling: { type: "yesno", title: 'BAFFLING DATA SCREED: \xBFusas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
+        operateHatchway: { type: "one", from: "options", optional: true, title: 'Boarding Actions: \xBFoperar un Hatchway (abrirlo o cerrarlo) con una unidad a 1"? (fin de Move Units)' },
+        preventHatchway: { type: "one", from: "units", optional: true, title: 'Boarding Actions: \xBFintentas impedir que operen el Hatchway con una unidad al otro lado a 1"? (tirada enfrentada + Resistencia)' },
+        selectEnemyUnit: { type: "one", from: "units", title: "Elige una unidad enemiga" },
+        selectFriendlyUnit: { type: "one", from: "units", optional: true, title: "Elige una unidad amiga" },
+        selectBaffleTarget: { type: "one", from: "options", title: 'BAFFLING DATA SCREED: elige el VEHICLE enemigo a 12"' },
+        throttleChoice: { type: "one", from: "options", title: "FULL THROTTLE: elige una habilidad Throttlerokkit Shokka Engine (hasta el inicio de tu pr\xF3ximo Mando)" },
+        selectWeaponProfile: { type: "one", from: "options", title: "Elige el perfil del arma con el que atacar (solo uno por arma)" },
+        useUnitAbility: { type: "yesno", title: "Habilidad de la unidad: \xBFla usas ahora? (el texto de la habilidad se muestra en el popup)" },
+        usePsychic: { type: "yesno", title: "Habilidad ps\xEDquica: \xBFhaces una tirada ps\xEDquica (D6, con un 1 la unidad queda en battle-shock) para usarla ahora?" },
+        useSurge: { type: "yesno", title: 'INSURMOUNTABLE ODDS: \xBFtu unidad ENDLESS MULTITUDE hace un movimiento de surge de hasta D6"?' },
+        changeRollSix: { type: "yesno", title: "CAMBIAR UNA TIRADA: \xBFcambias esta tirada fallida a un 6 sin modificar? (una vez por fase)" },
+        freeReroll: { type: "yesno", title: "REPETIR UNA TIRADA: \xBFrepites esta tirada fallida?" },
+        useYpReroll: { type: "yesno", title: "OPTIMAL APPLICATION: \xBFgastas 1 YP para repetir los impactos de 1 con esta unidad?" },
+        selectObjective: { type: "one", from: "options", title: "Elige un objetivo" },
+        consecrateObjective: { type: "one", from: "options", optional: true, title: "CONSECRATE: \xBFqu\xE9 objetivo a su alcance consagra la unidad?" },
+        selectCondemned: { type: "many", from: "options", title: "PUNISHMENT: elige las unidades enemigas condenadas" },
+        warCry: { type: "yesno", title: "WAAAGH! \u2013 War Cry (una vez por batalla): \xBFlo usas al inicio de la fase de Mando? Tus unidades ORKS con Waaagh! quedan riled up hasta el final del siguiente turno" },
+        righteousPurpose: { type: "many", from: "options", optional: true, title: "RIGHTEOUS PURPOSE: elige hasta 3 unidades ADEPTA SORORITAS; ser\xE1n Righteous hasta el inicio de tu siguiente fase de Mando" },
+        selectPlague: { type: "one", from: "options", title: "NURGLE\u2019S GIFT: elige una Plaga (hasta el final de la batalla afecta a las unidades enemigas Afflicted)" },
+        reanimateReroll: { type: "yesno", title: "THEIR NUMBER IS LEGION: \xBFrepetir el dado de heridas reanimadas?" },
+        selectObservers: { type: "many", from: "options", optional: true, title: "FOR THE GREATER GOOD: elige las unidades que ser\xE1n Observer" },
+        selectSpotted: { type: "one", from: "options", optional: true, title: "FOR THE GREATER GOOD: elige la unidad enemiga visible que marca este Observer como Spotted" },
+        selectContract: { type: "one", from: "options", title: "MURDEROUS AGENDA: elige un Contrato" },
+        selectContractUnit: { type: "one", from: "options", title: "MURDEROUS AGENDA: elige la unidad del ej\xE9rcito rival que ser\xE1 tu unidad Contract" },
+        actOfFaith: { type: "one", from: "options", optional: true, title: "ACTS OF FAITH: \xBFsustituyes un dado de esta tirada por un dado de milagro? (decide antes de tirar)" },
+        guerrillaAdepts: { type: "yesno", title: "GUERRILLA ADEPTS: \xBFusas esta habilidad? Elegir\xE1s una unidad enemiga (sin MONSTER ni VEHICLE); hasta el final de la fase solo podr\xE1s atacar a esa unidad" },
+        selectGuerrillaTarget: { type: "one", from: "options", title: "GUERRILLA ADEPTS: elige la unidad enemiga" },
+        empowerChoice: { type: "one", from: "options", title: "PAIN: elige la habilidad que obtiene la unidad Empowered" },
+        selectPainTarget: { type: "one", from: "options", title: "PAIN: elige la unidad enemiga impactada" },
+        selectKatah: { type: "one", from: "options", title: "MARTIAL KA\u2019TAH: elige una ka\u2019tah para la unidad readied" },
+        selectKatahTarget: { type: "one", from: "options", title: "FAVOURED KA\u2019TAH: elige la unidad enemiga objetivo" },
+        selectVoidMineModel: { type: "one", from: "options", optional: true, title: 'VOID MINE: elige el modelo enemigo visible a 24" o menos' },
+        selectRitualCaster: { type: "one", from: "options", optional: true, title: "CABAL OF SORCERERS: elige el modelo que intentar\xE1 un Ritual" },
+        selectRitual: { type: "one", from: "options", title: "CABAL OF SORCERERS: elige el Ritual" },
+        selectRitualTarget: { type: "one", from: "options", title: "RITUAL: elige la unidad objetivo" },
+        masterKatahs: { type: "yesno", title: "MASTER OF KA\u2019TAHS: \xBFusas la habilidad para dejar la unidad readied? (una vez por ronda)" },
+        selectShadowAreas: { type: "one", from: "options", title: "IMPOSSIBLE ECLIPSE: \xBFqu\xE9 zona(s) pasan a estar dentro de tu Shadow of Chaos? (BOTH gasta 1 ficha de Flux)" },
+        useOncePerBattle: { type: "yesno", title: "HABILIDAD (una vez por batalla): \xBFla usas ahora?" },
+        useCpReduce: { type: "yesno", title: "HABILIDAD: \xBFreduces en 1PC el coste de esta estratagema?" },
+        chooseAbilityOption: { type: "one", from: "options", title: "HABILIDAD: elige cu\xE1l ganas hasta el final de la fase" },
+        confirmAfterShootMove: { type: "yesno", title: "\xBFHaces ahora ese movimiento tras disparar?" },
+        rerollSurge: { type: "yesno", title: "MOVIMIENTO DE OLEADA: \xBFrepites los dados que determinan la distancia?" },
+        channelWarp: { type: "yesno", title: "CHANNEL THE WARP: \xBFtiras un D6 adicional?" },
+        selectBondsman: { type: "one", from: "options", optional: true, title: "BONDSMAN: elige el ARMIGER afectado" },
+        selectBondsmanTarget: { type: "one", from: "options", title: "BONDSMAN: elige la unidad enemiga impactada" },
+        selectDoctrine: { type: "one", from: "options", title: "COMBAT DOCTRINES: elige la doctrina activa" },
+        selectWarlord: { type: "one", from: "options", title: "Elige tu WARLORD" },
+        selectImperative: { type: "one", from: "options", title: "DOCTRINA IMPERATIVES: elige el imperativo activo esta ronda" },
+        issueOrder: { type: "one", from: "options", title: "VOICE OF COMMAND: elige una Orden para emitir" },
+        selectCtanPower: { type: "one", from: "options", title: "POWERS OF THE C\u2019TAN: elige un poder (hasta dos)" },
+        selectOrderTarget: { type: "one", from: "options", title: "VOICE OF COMMAND: elige la unidad que recibe la Orden" },
+        shadowInTheWarp: { type: "yesno", title: "SHADOW IN THE WARP: \xBFliberas la Sombra en el Warp (una vez por batalla)?" },
+        selectGateUnit: { type: "one", from: "options", optional: true, title: "GATE OF INFINITY: elige una unidad para pasar a Strategic Reserves" },
+        selectMwModel: { type: "one", from: "options", title: "HERIDAS MORTALES: elige qu\xE9 modelo de tu unidad pierde la herida (entre los que pueden recibirla)" },
+        bloodGodReroll: { type: "many", from: "options", optional: true, title: "THE BLOOD GOD\u2019S FAVOUR: elige hasta seis dados de la tirada de Blessings para repetir" },
+        blessingsRoll: { type: "yesno", title: "BLESSINGS OF KHORNE: \xBFhaces la tirada de Blessings (8D6)?" },
+        selectBlessing: { type: "one", from: "options", optional: true, title: "BLESSINGS OF KHORNE: elige una Blessing a activar con los dados" },
+        darkPact: { type: "yesno", title: "DARK PACT: \xBFhaces un Dark Pact con esta unidad?" },
+        distortionBoost: { type: "yesno", title: 'DISTORTION FIELDS: \xBFsufre este MONSTER 3 heridas mortales para ampliar su aura a 9" hasta el final de la fase?' },
+        rerollAttackCount: { type: "yesno", title: "\xBFRepites los dados que determinan cu\xE1ntos ataques hace esta arma?" },
+        advanceSix: { type: "yesno", title: "\xBFCambias tu tirada de avance a un 6?" },
+        selectPactAbility: { type: "one", from: "options", title: "DARK PACT: elige la habilidad que ganan sus armas" },
+        agileManoeuvre: { type: "yesno", title: "BATTLE FOCUS: \xBFgastas un token para la Agile Manoeuvre?" },
+        fateReroll: { type: "yesno", title: "STRANDS OF FATE: \xBFrepites todos los dados con un dado menos?" },
+        useFateDice: { type: "one", from: "options", optional: true, title: "STRANDS OF FATE: \xBFusas un dado de Destino para sustituir esta tirada?" },
+        empower: { type: "yesno", title: "PAIN: \xBFgastas Pain tokens para Empower esta unidad?" },
+        cultAmbush: { type: "yesno", title: "CULT AMBUSH: \xBFgastas Resurgence points para a\xF1adir una unidad id\xE9ntica en Cult Ambush y colocar un marcador?" },
+        placeDeathstrikeMarker: { type: "point", title: "DEATHSTRIKE: coloca el marcador Deathstrike Target en cualquier punto del campo" },
+        placeHomerToken: { type: "point", title: "TELEPORT HOMER: coloca la ficha en cualquier punto del campo que no est\xE9 en la zona de despliegue enemiga" },
+        placeAmbushMarker: { type: "point", title: 'CULT AMBUSH: coloca el marcador a m\xE1s de 8" de todas las unidades enemigas' },
+        selectAmbushUnit: { type: "one", from: "options", optional: true, title: "CULT AMBUSH: elige una unidad en Cult Ambush para hacer un ingress move en este marcador" },
+        selectAreas: { type: "many", from: "options", title: "LOCATE AND DENY: elige las \xE1reas de terreno para los marcadores" },
+        removeOperationMarker: { type: "one", from: "markers", title: "Sensor sweep: elige el marcador de operaci\xF3n a retirar" }
+      };
+      function describe(kind, payload = {}) {
+        const a = ASKS[kind];
+        if (!a) return null;
+        const opts = a.from ? (payload[a.from] || []).map((o, i) => ({ index: i, label: label(o), value: o })) : [];
+        return { kind, type: a.type, title: a.title, optional: !!a.optional, count: payload.count || a.count || null, max: payload.max || null, options: opts };
+      }
+      module.exports = { ASKS, describe };
+    }
+  });
+
+  // ai.js
+  var require_ai = __commonJS({
+    "ai.js"(exports, module) {
+      "use strict";
+      var U = require_unit();
+      var G = require_geom();
+      var AI = class {
+        constructor(player, memory = {}, opts = {}) {
+          this.p = player;
+          this.mem = memory;
+          this.eps = opts.eps ?? 0.15;
+          this.lr = opts.lr ?? 0.2;
+          this.trace = [];
+          this.rng = opts.rng || Math.random;
+          this.minEps = opts.minEps ?? 0.03;
+          this.ctx = opts.ctx || null;
+        }
+        // Elección aprendida entre opciones etiquetadas; heurística inicial como prior
+        // Elección aprendida entre opciones etiquetadas; heurística inicial como prior.
+        // Adaptativa: el valor de cada opción mezcla lo aprendido contra CUALQUIER rival (tabla general) con lo aprendido contra
+        // ESTE tipo de rival (tabla `kind@perfil`, perfil = facción + estilo ranged/melee + intensidad de estratagemas); contra un rival
+        // conocido pesa más su tabla. La exploración decrece con la experiencia (recocido) pero nunca desaparece.
+        pick(kind, options, label = (o) => String(o), prior = () => 0) {
+          if (!options.length) return null;
+          const tab = this.mem[kind] ||= {}, ctab = this.ctx ? this.mem[kind + "@" + this.ctx] ||= {} : null;
+          const val = (o) => {
+            const l = label(o), g = tab[l], c = ctab && ctab[l];
+            if (!c || !c.n) return (g?.v ?? 0) + prior(o);
+            const w = Math.min(0.8, c.n / (c.n + 3));
+            return (1 - w) * (g?.v ?? 0) + w * c.v + prior(o);
+          };
+          let best = null, bv = -Infinity;
+          if (this.rng() < this.epsNow()) best = options[Math.floor(this.rng() * options.length)];
+          else for (const o of options) {
+            const v = val(o);
+            if (v > bv) {
+              bv = v;
+              best = o;
+            }
+          }
+          this.trace.push([kind, label(best)]);
+          return best;
+        }
+        epsNow() {
+          const n = this.mem._meta && this.mem._meta.games || 0;
+          return Math.max(this.minEps, this.eps * Math.pow(0.97, n));
+        }
+        learn(reward) {
+          const upd = (t, l) => {
+            const e = t[l] ||= { v: 0, n: 0 };
+            e.n++;
+            e.v += Math.max(this.lr * 0.4, this.lr / Math.sqrt(1 + e.n / 8)) * (reward - e.v);
+          };
+          for (const [k, l] of this.trace) {
+            upd(this.mem[k] ||= {}, l);
+            if (this.ctx) upd(this.mem[k + "@" + this.ctx] ||= {}, l);
+          }
+          this.trace = [];
+        }
+        // Perfil del rival a partir de su lista (conocida al empezar): facción, reparto ranged/melee, nº de modelos
+        profileOf(game, opp) {
+          const us = game.units.filter((u) => u.owner === opp);
+          let rg = 0, ml = 0, mods = 0;
+          const fac = {};
+          for (const u of us) {
+            for (const k of u.keywords || []) fac[k] = (fac[k] || 0) + 1;
+            for (const m of u.models) {
+              mods++;
+              for (const w of m.weapons || []) {
+                const d = (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4);
+                if (w.melee) ml += d;
+                else rg += d;
+              }
+            }
+          }
+          const generic = /^(INFANTRY|VEHICLE|MONSTER|CHARACTER|BATTLELINE|IMPERIUM|CHAOS|XENOS|MOUNTED|WALKER|EPIC HERO|TRANSPORT|FLY|SMOKE|GRENADES|TITANIC|PSYKER|BEAST|SWARM|DEDICATED TRANSPORT|DEEP STRIKE|TOWERING)$/i;
+          const f = Object.entries(fac).filter(([k]) => !generic.test(k)).sort((a, b) => b[1] - a[1])[0];
+          return (f ? f[0] : "X") + ":" + (ml > rg ? "melee" : "ranged") + ":" + (mods > 45 ? "horda" : mods > 20 ? "media" : "elite");
+        }
+        startBattle(game) {
+          this.ctx = this.profileOf(game, 1 - this.p);
+          this.trace = [];
+          return this.ctx;
+        }
+        // Al terminar la batalla: recompensa = victoria/derrota y margen de VP; aprende y actualiza metadatos
+        endBattle(game) {
+          const vp = game.mission && game.mission.vp || [0, 0], me = vp[this.p] || 0, op = vp[1 - this.p] || 0;
+          const alive = (p) => game.units.filter((u) => u.owner === p).reduce((s, u) => s + u.models.filter((m) => !m.destroyed).length, 0), tot = (p) => game.units.filter((u) => u.owner === p).reduce((s, u) => s + u.models.length, 0) || 1;
+          const margin = Math.max(-1, Math.min(1, (me - op) / 40)), attr = alive(this.p) / tot(this.p) - alive(1 - this.p) / tot(1 - this.p);
+          const win = me > op ? 1 : me < op ? -1 : 0, reward = 0.6 * win + 0.25 * margin + 0.15 * attr;
+          this.learn(reward);
+          const mt = this.mem._meta ||= { games: 0, wins: 0, losses: 0, draws: 0, vs: {} };
+          mt.games++;
+          if (win > 0) mt.wins++;
+          else if (win < 0) mt.losses++;
+          else mt.draws++;
+          const v = mt.vs[this.ctx] ||= { g: 0, w: 0 };
+          v.g++;
+          if (win > 0) v.w++;
+          return { reward, win, vp: [me, op] };
+        }
+        static serialize(mem) {
+          return JSON.stringify(mem);
+        }
+        static restore(s) {
+          try {
+            const m = JSON.parse(s);
+            return m && typeof m === "object" ? m : {};
+          } catch (e) {
+            return {};
+          }
+        }
+        // Manejador de decisiones del motor
+        handler(game) {
+          const p = this.p, self = this;
+          return async (kind, player, pl, def) => {
+            if (player !== p) return def();
+            const enemies = () => game.enemies(p);
+            switch (kind) {
+              case "selectUnitToMove":
+                return self.pick("unitToMove", pl.units, (o) => o.name, (o) => 0);
+              case "selectMoveType": {
+                const t = pl.types;
+                const eng = t.includes("fallback") && !t.includes("normal");
+                return self.pick("moveType", t, (x) => x, (o) => o === "advance" ? 0.05 : o === "normal" ? 0.2 : o === "stationary" ? -0.1 : o === "fallback" ? -0.2 : 0.1);
+              }
+              case "moveUnit":
+                return self.planMove(game, pl);
+              case "selectUnitToDeploy":
+                return self.pick("unitToDeploy", pl.units, (o) => o.name, (o) => 0);
+              case "setUpUnit":
+                return pl.kind === "deploy" ? self.planDeploy(game, pl) : self.planSetUp(game, pl);
+              case "fallbackMode":
+                return self.pick("fallbackMode", pl.modes || ["ordered", "desperate"], (x) => x, (x) => x === "ordered" ? 0.2 : 0);
+              case "selectUnitToShoot": {
+                const o = pl.units;
+                return o.length ? self.pick("unitToShoot", o, (x) => x.name, (x) => 0) : null;
+              }
+              case "selectShootingType":
+                return self.pick("shootType", pl.types, (x) => x.key || String(x), (x) => x.key ? 0.2 : 0);
+              case "selectTarget": {
+                return self.pick("target", pl.options, (o) => "any", (o) => -game.unitDist(pl.unit, o) / 100 + (U.alive(o).length ? 0 : -1) - U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+              }
+              case "explodingHorrors": {
+                const n = pl.max || 0;
+                const opts = [];
+                for (let i = 0; i <= n; i++) opts.push(i);
+                return self.pick("explodeN", opts, (x) => "n" + x, (x) => x === 0 ? 0 : 0.05 * x);
+              }
+              case "formlessHorror":
+                return self.pick("formless", [true, false], (x) => x ? "y" : "n", (x) => x ? 0.1 : 0);
+              case "pickAbilityOption":
+                return self.pick("abilOpt:" + String(pl.ability || "").slice(0, 20), pl.options, (x) => String(x), (x) => 0);
+              case "operateHatchway":
+                return self.pick("operateHatch", [null, ...pl.options], (x) => x ? "h" + (x.hatch.open ? "c" : "o") : "none", (x) => x ? 0.05 : 0.1);
+              case "preventHatchway":
+                return self.pick("preventHatch", [null, ...pl.units], (x) => x ? "p" : "none", (x) => x ? 0.1 : 0);
+              case "selectEnemyUnit":
+                return self.pick("selEnemyUnit", pl.units, (o) => String(pl.reason || "e").slice(0, 24), (o) => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+              case "selectFriendlyUnit":
+                return self.pick("selFriendlyUnit", pl.units, (o) => String(pl.reason || "f").slice(0, 24), (o) => 0.05);
+              case "selectUnitToCharge": {
+                const c = pl.units.filter((u) => enemies().some((e) => game.unitDist(u, e) <= 9));
+                return self.pick("charge", c.concat([null]), (o) => o ? "go" : "no", (o) => o ? 0.1 : 0);
+              }
+              case "selectChargeTargets":
+                return [self.pick("chargeTarget", pl.options, (o) => "any", (o) => -game.unitDist(pl.unit, o) / 100 - U.alive(o).reduce((s, m) => s + m.wounds, 0) / 400)];
+              case "selectUnitToFight":
+                return self.pick("unitToFight", pl.units, (o) => o.name, (o) => 0);
+              case "pileIn?":
+              case "consolidate?":
+                return self.pick(kind, [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.2 : 0);
+              case "selectMeleeTargets":
+                return [{ unit: self.pick("meleeTarget", pl.options, (o) => "any", (o) => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200) }];
+              case "useStratagem": {
+                const all = [];
+                for (const o of pl.options) for (const t of o.targets && o.targets.length ? o.targets : [null]) all.push({ o, t });
+                const ch = self.pick("strat:" + pl.window, [null, ...all], (x) => x ? x.o.name : "none", (x) => x ? 0.05 : 0);
+                if (!ch) return null;
+                const tgt = ch.t && all.filter((x) => x.o === ch.o).length > 1 ? self.pick("stratTarget:" + ch.o.name, all.filter((x) => x.o === ch.o), (x) => x.t && x.t.name ? String(x.t.name) : "any", (x) => 0).t : ch.t;
+                return { name: ch.o.name, target: tgt };
+              }
+              case "commandReroll": {
+                const w = pl.rolls ? pl.rolls.findIndex((r) => r <= 2) : -1;
+                return w >= 0 && self.pick("cr", [true, false], String, (o) => o ? 0.05 : 0) ? w : null;
+              }
+              case "lethalHits":
+                return self.pick("lethalHits", [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.2 : 0);
+              case "embark?":
+                return self.pick("embark", pl.options.concat([null]), (o) => o ? "yes" : "no", (o) => o ? -0.02 : 0);
+              // embarcar o no: aprendido
+              case "passFight":
+                return self.pick("passFight", [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.1 : 0);
+              // ---- misiones (decisiones opcionales aprendidas por autoaprendizaje) ----
+              case "secondaryMode":
+                return self.pick("secMode", pl.options, String, (o) => o === "tactical" ? 0.05 : 0);
+              case "selectFixedMissions": {
+                const a = pl.options.slice(), out = [];
+                while (out.length < (pl.count || 2) && a.length) {
+                  const c = self.pick("fixedCard", a, String);
+                  out.push(c);
+                  a.splice(a.indexOf(c), 1);
+                }
+                return out;
+              }
+              case "whenDrawnDiscard":
+              case "whenDrawnRedraw":
+                return self.pick("whenDrawn:" + kind, [true, false], String, (o) => o ? 0.1 : 0);
+              case "useTunnelIngress":
+                return self.pick("tunnelIngress", [true, false], String, (o) => o ? 0.05 : 0);
+              case "useYpSwitch":
+                return self.pick("ypSwitch", [true, false], String, (o) => o ? 0.05 : 0);
+              case "useBaffling":
+                return self.pick("baffling", [true, false], String, (o) => o ? 0.05 : 0);
+              case "selectBaffleTarget":
+                return self.pick("baffleT", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "placeDeathstrikeMarker":
+                return self.pick("dsMarker", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => c.score || 0);
+              case "placeHomerToken":
+                return self.pick("homerTok", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => 0);
+              case "useUnitAbility":
+                return self.pick("unitAbility", [true, false], String, (o) => o ? 0.1 : 0);
+              case "selectWeaponProfile":
+                return self.pick("weaponProfile", pl.options, (w) => w.name, (o) => 0);
+              case "throttleChoice":
+                return self.pick("throttle", pl.options, (x) => x, (o) => o === "Pulse Jet" ? 0.1 : 0);
+              case "usePsychic":
+                return self.pick("psychic", [true, false], String, (o) => o ? 0.1 : 0);
+              case "useSurge":
+                return self.pick("surge", [true, false], String, (o) => o ? 0.05 : 0);
+              case "changeRollSix":
+                return self.pick("rollSix", [true, false], String, (o) => o ? 0.1 : 0);
+              case "freeReroll":
+                return self.pick("freeRr", [true, false], String, (o) => o ? 0.1 : 0);
+              case "useYpReroll":
+                return self.pick("ypReroll", [true, false], String, (o) => o ? 0.05 : 0);
+              case "useOnMySignal":
+                return self.pick("onMySignal", [true, false], String, (o) => o ? 0.05 : 0);
+              case "useOncePerBattle":
+                return self.pick("opb:" + (pl.ability || ""), [true, false], String, (o) => o ? 0.05 : 0);
+              // decisión opcional → autoaprendizaje
+              case "useCpReduce":
+                return self.pick("cpred", [true, false], String, (o) => o ? 0.2 : 0);
+              case "confirmAfterShootMove":
+                return self.pick("afterShootMove:" + (pl.stratagem || ""), [true, false], String, (o) => o ? 0.05 : 0);
+              case "chooseAbilityOption":
+                return self.pick("abilOpt:" + (pl.ability || ""), pl.options, String, () => 0);
+              case "selectBeacon":
+                return self.pick("beacon", pl.options, (o) => o.name || "u", (o) => -U.alive(o).length / 100);
+              case "selectTemptingTarget":
+                return self.pick("temptingTarget", pl.options, (o) => o.role || "o", (o) => {
+                  const mine = pl.forPlayer;
+                  return 0;
+                });
+              case "secondaryReplace":
+                return self.pick("secReplace", [null].concat(pl.options), (o) => o || "none", (o) => o ? 0 : 0.01);
+              case "secondaryDiscard":
+                return pl.options.filter((o) => self.pick("secDiscard:" + o, [true, false], String, (x) => 0));
+              case "selectMwModel":
+                return self.pick("mwModel", pl.options, (o) => (o.wounds < o.prof.W ? "hurt" : "full") + ":" + (o.prof.W > 1 ? "multi" : "single"), (o) => o.wounds < o.prof.W ? 0.1 : 0);
+              // autoaprendizaje: qué modelo sacrifica la IA
+              case "selectGuard":
+                return self.pick("guard", [null].concat(pl.options), (o) => o ? "unit" : "none", (o) => o ? 0.05 : 0);
+              case "selectAbilityMode":
+                return self.pick("abilMode", pl.options, (o) => (pl.ability ? String(pl.ability).slice(0, 12) + ":" : "") + String(o).slice(0, 14), (o) => 0.05);
+              // el contexto (habilidad) entra en la clave de aprendizaje
+              case "selectObjective":
+                return self.pick("selObj", pl.options || pl.objectives || [], (o) => o.role || "o", (o) => 0.05);
+              case "consecrateObjective":
+                return self.pick("consecrate", pl.options, (o) => o.role || "o", (o) => 0.05);
+              case "selectCondemned": {
+                const n = pl.max || 1;
+                const a = pl.options.slice(), out = [];
+                while (out.length < n && a.length) {
+                  const c = self.pick("condemn", a, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+                  out.push(c);
+                  a.splice(a.indexOf(c), 1);
+                }
+                return out;
+              }
+              case "warCry":
+                return self.pick("warCry", [true, false], String, (o) => o ? 0.05 : 0);
+              case "righteousPurpose": {
+                const a = pl.options.slice(), out = [];
+                while (out.length < 3 && a.length) {
+                  const c = self.pick("righteous", a.concat([null]), (o) => o ? "u" : "stop", (o) => o ? 0.03 : 0);
+                  if (!c) break;
+                  out.push(c);
+                  a.splice(a.indexOf(c), 1);
+                }
+                return out;
+              }
+              case "selectPlague":
+                return self.pick("plague", pl.options, String, (o) => 0);
+              case "selectObservers":
+                return pl.options.filter((o) => self.pick("observer:" + (o.name || "u"), [true, false], String, (x) => x ? 0.05 : 0));
+              case "selectSpotted":
+                return self.pick("spotted", pl.options, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+              case "selectContract":
+                return self.pick("contract", pl.options, String, (o) => 0);
+              case "selectContractUnit":
+                return self.pick("contractUnit", pl.options, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+              case "actOfFaith":
+                return self.pick("aof:" + pl.kind, [null].concat(pl.pool.map((v, i) => i)), (o) => o === null ? "no" : "yes", (o) => o === null ? 0 : 0.02);
+              case "guerrillaAdepts":
+                return self.pick("guerrilla", [true, false], String, (o) => o ? 0.03 : 0);
+              case "selectGuerrillaTarget":
+                return self.pick("guerrillaTgt", pl.options, (o) => "any", (o) => U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+              case "empowerChoice":
+                return self.pick("empowerChoice", pl.options, String, (o) => 0);
+              case "selectPainTarget":
+                return self.pick("painTarget", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "selectKatah":
+                return self.pick("katah", pl.options, String, (o) => o === "(ninguno)" ? 0 : 0.05);
+              case "selectKatahTarget":
+                return self.pick("katahT", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "selectVoidMineModel":
+                return self.pick("voidMine", pl.options, (o) => o.id, (o) => (o.nearby || 0) * 0.05);
+              case "selectRitualCaster":
+                return self.pick("ritualCaster", [null].concat(pl.options), (o) => o ? o.id : "none", (o) => o ? 0.05 : 0);
+              case "selectRitual":
+                return self.pick("ritual", pl.options, String, (o) => o === "(ninguno)" ? 0 : 0.05);
+              case "selectRitualTarget":
+                return self.pick("ritualT", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "channelWarp":
+                return self.pick("channel", [true, false], String, (x) => x ? 0.03 : 0);
+              case "selectBondsman":
+                return self.pick("bondsman", [null].concat(pl.options), (o) => o ? o.id || o.name : "none", (o) => o ? 0.05 : 0);
+              case "selectBondsmanTarget":
+                return self.pick("bondsmanT", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "selectDoctrine":
+                return self.pick("doctrine", pl.options, String, (o) => 0);
+              case "assignEnhancement": {
+                const all = [];
+                for (const o of pl.options) for (const u of o.units) all.push({ enhancement: o.enhancement, unit: u });
+                const c = self.pick("enhance", [null].concat(all), (o) => o ? o.enhancement.name + "@" + (o.unit.name || o.unit.id) : "none", (o) => o ? 0.3 : 0);
+                return c || null;
+              }
+              case "selectWarlord":
+                return self.pick("warlord", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "selectImperative":
+                return self.pick("imperative", pl.options, String, (o) => 0);
+              case "issueOrder":
+                return self.pick("order", pl.options, String, (o) => 0);
+              case "selectOrderTarget":
+                return self.pick("orderTarget", pl.options, (o) => o.id || o.name, (o) => 0);
+              case "shadowInTheWarp":
+                return self.pick("shadow", [true, false], String, (o) => o ? 0.04 : 0);
+              case "selectGateUnit":
+                return self.pick("gate", [null].concat(pl.options), (o) => o ? o.id || o.name : "none", (o) => o ? 0.03 : 0);
+              case "blessingsRoll":
+                return self.pick("blessingsRoll", [true, false], (o) => o ? "yes" : "no", (o) => o ? 0.2 : 0);
+              case "selectBlessing":
+                return self.pick("blessing", [null].concat(pl.options), (o) => o ? o.label : "none", (o) => o ? 0.05 : 0);
+              case "darkPact":
+                return self.pick("darkPact", [true, false], String, (o) => o ? 0.05 : 0);
+              case "selectPactAbility":
+                return self.pick("pactAbil", pl.options, String, (o) => 0);
+              case "agileManoeuvre":
+                return self.pick("agile", [true, false], String, (o) => o ? 0.05 : 0);
+              case "fateReroll":
+                return self.pick("fateReroll", [true, false], String, (o) => o ? 0.02 : 0);
+              case "useFateDice":
+                return self.pick("fateUse", [null].concat(pl.options), (o) => o === null ? "none" : String(o), (o) => o !== null ? 0.05 : 0);
+              case "empower":
+                return self.pick("empower", [true, false], String, (o) => o ? 0.06 : 0);
+              case "cultAmbush":
+                return self.pick("cultAmbush", [true, false], String, (o) => o ? 0.05 : 0);
+              case "selectAmbushUnit":
+                return self.pick("ambushUnit", [null].concat(pl.options), (o) => o ? "u" : "none", (o) => o ? 0.03 : 0);
+              case "selectAreas": {
+                const a = pl.options.slice(), out = [];
+                while (out.length < (pl.count || 5) && a.length) {
+                  const c = self.pick("area", a, (o) => "any");
+                  out.push(c);
+                  a.splice(a.indexOf(c), 1);
+                }
+                return out;
+              }
+              case "removeOperationMarker":
+                return self.pick("removeMarker", pl.markers, (x, i) => String(x && (x.name || x.id || x.kind) || "m"), () => 0);
+              // ---- Decisiones opcionales restantes: todas por aprendizaje (bandit contextual); la salida por defecto del motor es el prior ----
+              case "selectWeapons": {
+                const ws = pl.options || [];
+                if (ws.length < 2) return def();
+                const hz = ws.filter((w) => !/HAZARDOUS/i.test(JSON.stringify(w.abilities || w.ab || []))), est = (w) => (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4) * (Number(String(w.D).replace(/\D.*/, "")) || 1);
+                const top = [ws.slice().sort((a, b) => est(b) - est(a))[0]];
+                const cands = [{ l: "todas", v: ws }];
+                if (hz.length && hz.length < ws.length) cands.push({ l: "sinHazardous", v: hz });
+                cands.push({ l: "mejor", v: top });
+                return self.pick("weaponsSel", cands, (c) => c.l + ":" + (pl.kind || ""), (c) => c.l === "todas" ? 0.1 : 0).v;
+              }
+              case "cqOrOther": {
+                const c = self.pick("cqOrOther", ["otras", "cq"], (x) => x, (x) => x === "otras" ? 0.1 : 0);
+                return c === "cq" ? pl.cq : pl.other;
+              }
+              case "selectMeleeWeapon": {
+                const est = (w) => (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4) * (Number(String(w.D).replace(/\D.*/, "")) || 1);
+                return self.pick("meleeWeapon", pl.options, (w) => w.name, (w) => est(w) / 400);
+              }
+              case "selectWeaponGroup": {
+                const gs = pl.groups;
+                return self.pick("weaponGroup", gs, (g) => g.wName || String(g.S) + "/" + g.AP, (g) => (g.S || 4) * Math.abs(g.AP || 0) / 200);
+              }
+              case "takeToSkies":
+                return self.pick("takeToSkies", [false, true], (x) => String(x), (x) => x ? -0.02 : 0);
+              case "selectFightType":
+                return self.pick("fightType", pl.types, (x) => x, () => 0);
+              case "selectSnapTarget":
+                return self.pick("snapTarget", pl.options, (o) => o.name, (o) => 0);
+              case "commandRerollCharge":
+              case "rerollCharge":
+              case "rerollAdvance":
+              case "rerollAttackCount":
+              case "desperatePact": {
+                const d = !!def();
+                return self.pick(kind, [d, !d], (x) => String(x), (x) => x === d ? 0.15 : 0);
+              }
+              case "psychicIgnore": {
+                const d = !!def();
+                return self.pick(kind, [d, !d], (x) => String(x), (x) => x === d ? 0.2 : 0);
+              }
+              case "explosivesModel":
+              case "epicChallengeModel": {
+                const ms = pl.models || [];
+                if (ms.length < 2) return def();
+                const d = def();
+                return self.pick(kind, ms, (m) => (U.modelKw(m).includes("CHARACTER") ? "C" : "-") + "W" + (m.prof && m.prof.W || 1), (m) => m === d ? 0.1 : 0);
+              }
+              case "selectModel": {
+                const ms = pl.group && pl.group.models || pl.models || [];
+                if (ms.length < 2) return def();
+                const d = def();
+                return self.pick("selectModel" + (pl.reason ? ":r" : ""), ms, (m) => (U.modelKw(m).includes("CHARACTER") ? "C" : "-") + (m.prof && m.wounds < m.prof.W ? "w" : "-") + "W" + (m.prof && m.prof.W || 1), (m) => m === d ? 0.2 : 0);
+              }
+              case "heroicMode":
+                return self.pick("heroicMode", pl.modes, (x) => x, (x) => x === "leap" ? 0.05 : 0);
+              case "attachLeader": {
+                const os = pl.options || [];
+                if (!os.length) return def();
+                const d = def();
+                const cands = pl.mandatory ? os : [null, ...os];
+                return self.pick("attachLeader", cands, (o) => o ? o.name : "ninguno", (o) => o === d ? 0.2 : 0);
+              }
+              case "selectConsolidateTargets":
+              case "selectPileInTargets": {
+                const os = pl.options || [];
+                if (os.length < 2) return def();
+                const cands = [{ l: "todos", v: os }, ...os.map((o) => ({ l: o.name, v: [o] }))];
+                return self.pick(kind, cands, (c) => c.l, (c) => c.l === "todos" ? 0.1 : 0).v;
+              }
+              case "chooseAbilityInstance": {
+                const os = pl.options || [];
+                return os.length > 1 ? self.pick(kind, os, (o) => JSON.stringify([o.name, o.x, o.y]), () => 0) : def();
+              }
+              case "selectAbility": {
+                const os = pl.options || [];
+                return os.length > 1 ? self.pick(kind, os, (o) => String(o && o.name || o), () => 0) : def();
+              }
+              case "allocationOrder": {
+                const gs = pl.groups;
+                if (gs.length < 2) return def();
+                const d = def(), rev = [...d.filter((g) => !g.char).reverse(), ...d.filter((g) => g.char)], big = [...gs.filter((g) => !g.char)].sort((a, b) => b.models.length - a.models.length).concat(gs.filter((g) => g.char));
+                return self.pick("allocOrder", [{ l: "defecto", v: d }, { l: "inverso", v: rev }, { l: "grandesPrimero", v: big }], (c) => c.l, (c) => c.l === "defecto" ? 0.2 : 0).v;
+              }
+              case "declareFormations": {
+                const mine = (pl.units || []).filter((x) => x.owner === p && U.alive(x).length);
+                if (!mine.length) return null;
+                const BS = require_muster().BATTLE_SIZES[String(game.battleSize || "").toUpperCase()], cap = BS ? BS.points * 0.5 : 0, embark = [], used = /* @__PURE__ */ new Set();
+                for (const t of mine.filter((x) => x.capacity)) {
+                  const c = t.capacity, sl = (x) => c.slots ? c.slots(x) : U.alive(x).length;
+                  let free = c.n;
+                  for (let k = 0; k < 3; k++) {
+                    const fits = mine.filter((x) => x !== t && !x.capacity && !used.has(x.id) && !U.unitHas(x, "AIRCRAFT") && (!c.allow || c.allow(x)) && sl(x) <= free);
+                    if (!fits.length) break;
+                    const ch = self.pick("embark", [null, ...fits], (o) => o ? o.name + ">" + (t.name || "") : "ninguno", (o) => o ? 0.3 : 0);
+                    if (!ch) break;
+                    embark.push([ch.id, t.id]);
+                    used.add(ch.id);
+                    free -= sl(ch);
+                  }
+                }
+                const reserves = [];
+                let pts = 0;
+                const ptsOf = (x) => (x.points || 0) + embark.filter((e) => e[1] === x.id).reduce((a, e) => a + ((mine.find((y) => y.id === e[0]) || {}).points || 0), 0);
+                for (const u of mine.filter((x) => !used.has(x.id) && !U.unitHas(x, "FORTIFICATION") && !U.unitHas(x, "AIRCRAFT"))) {
+                  if (!cap || pts + ptsOf(u) > cap) continue;
+                  const ds = U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) || !!(u.sheet && ((u.sheet.rules || {}).core || []).some((cc) => /^deep strike/i.test(cc)));
+                  if (self.pick("reserve", ["campo", "reserva"], (x) => (ds ? "DS:" : "") + u.name + ":" + x, (x) => x === "reserva" ? ds ? 0.05 : -0.05 : 0) === "reserva") {
+                    reserves.push(u.id);
+                    pts += ptsOf(u);
+                  }
+                }
+                return { reserves, embark };
+              }
+              default:
+                return def();
+            }
+          };
+        }
+        // Mover todos los modelos hacia un punto (objetivo/enemigo), reduciendo el recorrido hasta que sea válido
+        planMove(game, pl) {
+          const u = pl.unit, p = u.owner, ms = U.alive(u);
+          const tgt = this.destination(game, u, pl);
+          if (!tgt) return null;
+          const maxById = new Map((pl.max || []).map((x) => [x.id, x.max]));
+          const cx = ms.reduce((s, m) => s + m.x, 0) / ms.length, cy = ms.reduce((s, m) => s + m.y, 0) / ms.length;
+          const dx = tgt[0] - cx, dy = tgt[1] - cy, L = Math.hypot(dx, dy) || 1;
+          const M = require_moves();
+          const tried = [];
+          for (const f of [1, 0.75, 0.5, 0.3, 0.15]) {
+            const models = ms.map((m) => {
+              const d = Math.min(maxById.get(m.id) ?? 6, L) * f;
+              return { id: m.id, path: [[m.x + dx / L * d, m.y + dy / L * d]] };
+            });
+            const key = JSON.stringify(models);
+            if (tried.includes(key)) continue;
+            tried.push(key);
+            const saved = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot }));
+            const spec = { maxFor: (m) => maxById.get(m.id) ?? 6, passMVEnemies: true, passEnemy: () => pl.type === "fallback" && pl.mode === "desperate", after: () => ["normal", "advance", "fallback"].includes(pl.type) && game.engagedNoAir(u).length ? "x" : null };
+            const r = M.tryMove(game, u, { models }, spec);
+            saved.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot }));
+            if (r.ok) return { models };
+          }
+          return null;
+        }
+        destination(game, u, pl) {
+          const p = u.owner, ms = U.alive(u), c = [ms.reduce((s, m) => s + m.x, 0) / ms.length, ms.reduce((s, m) => s + m.y, 0) / ms.length];
+          if (pl.type === "fallback") {
+            const e2 = game.enemies(p)[0];
+            if (!e2) return null;
+            const em2 = U.alive(e2)[0];
+            return [c[0] + (c[0] - em2.x), c[1] + (c[1] - em2.y)];
+          }
+          if (pl.type === "surge" && pl.objective) return [pl.objective.x, pl.objective.y];
+          if (pl.type === "charge" || pl.type === "pilein" || pl.type === "consolidate" || pl.type === "surge") {
+            const ts = pl.targets || (pl.target ? [pl.target] : game.enemies(p));
+            const o = ts.flatMap(U.alive).reduce((b, m) => !b || Math.hypot(m.x - c[0], m.y - c[1]) < b.d ? { m, d: Math.hypot(m.x - c[0], m.y - c[1]) } : b, null);
+            return o ? [o.m.x, o.m.y] : null;
+          }
+          const objs = (game.scenario.objectives || []).filter((o) => o.controller !== p);
+          const t = this.pick("dest", ["obj", "enemy"], (x) => x, (o) => o === "obj" && objs.length ? 0.1 : 0);
+          const B = game.scenario.board || { w: 60, h: 44 };
+          if (t === "obj" && objs.length) {
+            const near = objs.slice().sort((a, b) => Math.hypot(a.x - c[0], a.y - c[1]) - Math.hypot(b.x - c[0], b.y - c[1])).slice(0, 4);
+            const o = this.pick("destObj", near, (x) => (x.x < B.w / 2 ? "W" : "E") + (x.y < B.h / 2 ? "N" : "S"), (x) => -Math.hypot(x.x - c[0], x.y - c[1]) / 200);
+            return [o.x, o.y];
+          }
+          const es = game.enemies(p).filter((x) => U.alive(x).length).sort((a, b) => game.unitDist(u, a) - game.unitDist(u, b)).slice(0, 3);
+          const e = es.length ? this.pick("destEnemy", es, (x) => U.unitHas(x, "VEHICLE") || U.unitHas(x, "MONSTER") ? "big" : U.unitHas(x, "CHARACTER") ? "char" : "troop", (x) => -game.unitDist(u, x) / 200) : null;
+          const em = e && U.alive(e)[0];
+          return em ? [em.x, em.y] : null;
+        }
+        // Despliegue: busca una formación en rejilla totalmente dentro de la zona propia
+        planDeploy(game, pl) {
+          const u = pl.unit, p = u.owner, ms = U.alive(u), B = game.scenario.board || { w: 60, h: 44 }, step = 2 * Math.max(...ms.map((m) => m.r)) + 0.1, per = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
+          const cands = [];
+          for (let k = 0; k < 400 && cands.length < 10; k++) {
+            const bx = 1 + this.rng() * (B.w - 2), by = 1 + this.rng() * (B.h - 2);
+            const models = ms.map((m, i) => ({ id: m.id, x: bx + i % per * step, y: by + Math.floor(i / per) * step }));
+            if (!models.every((q, i) => game.inOwnZone({ x: q.x, y: q.y, r: ms[i].r }, p))) continue;
+            const sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield })), prev = u.location;
+            const r = game.validateSetUp(u, { models }, { each: (m) => game.inOwnZone(m, p) ? null : "zona" });
+            sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
+            u.location = prev;
+            if (r.ok) cands.push({ models, bx, by });
+          }
+          if (!cands.length) return null;
+          const mid = [B.w / 2, B.h / 2], my = game.inOwnZone ? ms[0] : null;
+          const lab = (c) => {
+            const d = Math.hypot(c.bx - mid[0], c.by - mid[1]), dep = d < Math.hypot(mid[0], mid[1]) / 3 ? "front" : d < 2 * Math.hypot(mid[0], mid[1]) / 3 ? "mid" : "back";
+            return dep + (c.by < B.h / 3 ? "N" : c.by > 2 * B.h / 3 ? "S" : "C") + (U.unitHas(u, "VEHICLE") || U.unitHas(u, "MONSTER") ? "#big" : U.unitHas(u, "CHARACTER") ? "#char" : "");
+          };
+          return { models: this.pick("deployPos", cands, lab, () => 0).models };
+        }
+        planSetUp(game, pl) {
+          const u = pl.unit, B = game.scenario.board || { w: 60, h: 44 }, ms = U.alive(u);
+          if (pl.transport) {
+            const tms = pl.transport.models.filter((x) => x.onBattlefield), prev = u.location, sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield }));
+            for (let k = 0; k < 160 && tms.length; k++) {
+              const t0 = tms[Math.floor(this.rng() * tms.length)], ang = this.rng() * Math.PI * 2, r0 = (t0.r || 1) + 0.6 + this.rng() * Math.max(0.5, (pl.dist || 3) - 1.5);
+              const cx = t0.x + Math.cos(ang) * r0, cy = t0.y + Math.sin(ang) * r0, rr = ms[0] ? (ms[0].r || 0.6) * 2 + 0.15 : 1.4, perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
+              const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B0(game).w - 1, Math.max(1, cx + i % perRow * rr)), y: Math.min(B0(game).h - 1, Math.max(1, cy + Math.floor(i / perRow) * rr)) }));
+              const wholly = (m) => tms.some((t) => G.hdist(m, t) + 2 * m.r <= (pl.dist || 3) + 1e-9);
+              const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === "emergency" || pl.mode === "combat" || pl.kind === "emergency", wholly, each: void 0 });
+              sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
+              u.location = prev;
+              if (r.ok) return { models };
+            }
+            return null;
+          }
+          const cands = [];
+          for (let k = 0; k < 60 && cands.length < 8; k++) {
+            const edge = Math.floor(this.rng() * 4), t = this.rng();
+            const bx = [t * B.w, t * B.w, 0.8, B.w - 0.8][edge], by = [0.8, B.h - 0.8, t * B.h, t * B.h][edge];
+            const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B.w - 1, Math.max(1, bx + (edge < 2 ? i * 1.3 : 0))), y: Math.min(B.h - 1, Math.max(1, by + (edge >= 2 ? i * 1.3 : 0))) }));
+            const sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield }));
+            const prev = u.location;
+            const wholly = pl.kind === "ingress" ? null : ((m) => game.units.filter((x) => x === pl.transport).flatMap((x) => x.models).some((t2) => G.hdist(m, t2) + 2 * m.r <= pl.dist));
+            const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === "combat" || pl.kind === "emergency", wholly: pl.kind === "ingress" ? (m) => Math.min(m.x, m.y, B.w - m.x, B.h - m.y) - m.r + 2 * m.r <= 6 + 1e-9 : wholly, each: (m) => game.enemies(u.owner).some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 8)) && pl.kind === "ingress" ? "x" : null });
+            sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
+            u.location = prev;
+            if (r.ok) cands.push({ models, edge, t });
+          }
+          if (!cands.length) return null;
+          return { models: this.pick("setUpEdge", cands, (c) => ["top", "bottom", "left", "right"][c.edge] + (c.t < 1 / 3 ? "1" : c.t < 2 / 3 ? "2" : "3") + (pl.kind || ""), () => 0).models };
+        }
+      };
+      function B0(game) {
+        return game.scenario.board || { w: 60, h: 44 };
+      }
+      module.exports = { AI };
+    }
+  });
+
   // secondaries.js
   var require_secondaries = __commonJS({
     "secondaries.js"(exports, module) {
@@ -62674,7 +62686,7 @@ Change first paragraph to:
               if (NM === "CURSE OF THE CRYPTEK") {
                 const at = ctx.attacker, m = ctx.model;
                 if (!at || at.owner === player) return [];
-                const dead = game.units.filter((x) => x.owner === player && x.models.some((mm) => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && (mm.keywords || []).includes("CRYPTEK") && mm.killedAt === game.turn + ":" + game.phase && !(mm.flags && mm.flags.curseCrypt)));
+                const dead = game.units.filter((x) => x.owner === player && x.models.some((mm) => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && U.modelKw(mm).includes("CRYPTEK") && mm.killedAt === game.turn + ":" + game.phase && !(mm.flags && mm.flags.curseCrypt)));
                 return dead;
               }
               {
