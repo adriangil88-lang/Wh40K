@@ -79,5 +79,5 @@ export function createBoard3D(canvas, layoutData, opts = {}) {
   function resize() { const w = canvas.clientWidth || 800, h = canvas.clientHeight || 500; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   function loop() { resize(); ctl.update(); R.render(S, cam); requestAnimationFrame(loop); }
   setLayout(layoutData); loop();
-  return { setLayout, setUnits, scene: S, camera: cam };
+  return { setLayout, setUnits, scene: S, camera: cam, controls: ctl };
 }

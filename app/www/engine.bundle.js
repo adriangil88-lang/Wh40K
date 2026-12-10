@@ -211,8 +211,18 @@ var WH40K = (() => {
       var alive = (u) => u.models.filter((m) => !m.destroyed);
       var unitKeywords = (u) => /* @__PURE__ */ new Set([...u.keywords, ...alive(u).flatMap((m) => m.keywords)]);
       var unitHas = (u, k) => unitKeywords(u).has(k);
-      var isChar = (m) => m.keywords.includes("CHARACTER");
-      var isMV = (m) => m.keywords.includes("MONSTER") || m.keywords.includes("VEHICLE");
+      var modelKw = (m) => {
+        const own = m.keywords || [], u = m.unit;
+        if (!u) return own;
+        const c = (u.components || []).find((x) => x && x.models && x.models.includes(m));
+        const src = c && c.keywords || u.keywords || [];
+        return own.length ? [.../* @__PURE__ */ new Set([...own, ...src])] : src;
+      };
+      var isChar = (m) => modelKw(m).includes("CHARACTER");
+      var isMV = (m) => {
+        const k = modelKw(m);
+        return k.includes("MONSTER") || k.includes("VEHICLE");
+      };
       function strengthState(u) {
         const S = u.startingStrength, a = alive(u);
         if (S === 1) {
@@ -315,7 +325,7 @@ var WH40K = (() => {
         }
         return removed;
       }
-      module.exports = { setBoardingScenario: (s) => {
+      module.exports = { modelKw, setBoardingScenario: (s) => {
         U_B.sc = s;
       }, cstat, ocHalvers, resetIds: (n) => {
         _id = n || 1;
@@ -456,7 +466,7 @@ var WH40K = (() => {
       }
       var isHidden = (m, sc, turnInfo) => {
         if (m.unit && m.unit.flags && m.unit.flags.cannotBeHidden) return false;
-        if (!(m.keywords.some((k) => ["INFANTRY", "BEASTS", "SWARM"].includes(k)) || m.unit && U.unitHas(m.unit, "INFANTRY") && false)) return false;
+        if (!(U.modelKw(m).some((k) => ["INFANTRY", "BEASTS", "SWARM"].includes(k)) || m.unit && U.unitHas(m.unit, "INFANTRY") && false)) return false;
         const ar = areaOf(m, sc).filter((a) => a.features.some((f2) => f2.category === "dense" || f2.category === "light"));
         if (!ar.length) return false;
         const f = m.unit.flags;
@@ -511,14 +521,14 @@ var WH40K = (() => {
         if (extra.ignoresCover) return false;
         if (extra.forcedCover) return true;
         if (U.alive(Tu).every((m) => U.unitHas(Tu, "STEALTH") && Tu.models.every((x) => x.keywords.includes("STEALTH") || Tu.stealthAll))) return true;
-        return U.alive(Tu).every((m) => m.keywords.some((k) => ["INFANTRY", "BEASTS", "SWARM"].includes(k)) && areaOf(m, env.scenario).length > 0 || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
+        return U.alive(Tu).every((m) => U.modelKw(m).some((k) => ["INFANTRY", "BEASTS", "SWARM"].includes(k)) && areaOf(m, env.scenario).length > 0 || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
       }
       function plunging(A, Tu, env) {
         if (U.unitHas(A.unit, "AIRCRAFT") || U.unitHas(Tu, "AIRCRAFT")) return false;
         const ground = U.alive(Tu).some((m) => (m.z || 0) === 0);
         if (!ground) return false;
         const onHigh = (A.mods.terrainSectionHeight || 0) >= 3;
-        const towering = A.keywords.includes("TOWERING") && U.alive(Tu).some((m) => G.hdist(A, m) <= 12);
+        const towering = U.modelKw(A).includes("TOWERING") && U.alive(Tu).some((m) => G.hdist(A, m) <= 12);
         return onHigh || towering;
       }
       function inRange(m, o, sc) {
@@ -587,7 +597,7 @@ var WH40K = (() => {
             const top = (fm.z || 0) + (fm.h || 0);
             if ((m.z || 0) < (fm.z || 0) + 0.05 || (m.z || 0) > top + 0.5) continue;
             const tx = (f.sheet && f.sheet.rules && f.sheet.rules.abilities || []).map((a) => String(a.text || "")).find((x) => /can be set up or end any type of move on (?:top of|the ramps or platform)/i.test(x));
-            const okOwner = f.owner === m.unit.owner, okInf = tx && /friendly infantry models\b/i.test(tx) && (m.keywords.includes("INFANTRY") || U.unitKeywords(m.unit).has("INFANTRY")), okFly = tx && /units that can fly/i.test(tx) && U.unitHas(m.unit, "FLY"), okAny = tx && /any friendly model can be set up or end any type of move on the ramps or platform/i.test(tx);
+            const okOwner = f.owner === m.unit.owner, okInf = tx && /friendly infantry models\b/i.test(tx) && (U.modelKw(m).includes("INFANTRY") || U.unitKeywords(m.unit).has("INFANTRY")), okFly = tx && /units that can fly/i.test(tx) && U.unitHas(m.unit, "FLY"), okAny = tx && /any friendly model can be set up or end any type of move on the ramps or platform/i.test(tx);
             if (!(tx && okOwner && (okInf || okFly || okAny))) return `${m.unit.name}: no puede estar sobre ${f.name} (solo ${tx ? "los modelos que su habilidad permite" : "ninguno"} pueden colocarse o terminar un movimiento encima).`;
           }
         }
@@ -791,6 +801,10 @@ var WH40K = (() => {
             unit.flags._hazardNow = false;
           }
         }
+        {
+          const TR = ctx.game && ctx.game.atkTrace;
+          if (TR) TR.push({ t: "hazard", rolls: rolls.slice(), mod, fails, mortal: mw, unit, n });
+        }
         return { rolls, fails, mortal: mw };
       }
       async function hazardRollsA(ctx, unit, n, mod = 0, rr = false) {
@@ -807,7 +821,14 @@ var WH40K = (() => {
         let lost = n;
         if (fnp) {
           lost = 0;
-          for (let i = 0; i < n; i++) if (ctx.dice.d6() < fnp) lost++;
+          const rl = [];
+          for (let i = 0; i < n; i++) {
+            const r = ctx.dice.d6();
+            rl.push(r);
+            if (r < fnp) lost++;
+          }
+          const TR = ctx.game && ctx.game.atkTrace;
+          if (TR) TR.push({ t: "fnp", fnp, rolls: rl, lost, n, mortal, tu: m.unit });
         }
         if (lost && m.unit.flags && m.unit.flags.woundRedirect) {
           const ru = m.unit.flags.woundRedirect;
@@ -922,6 +943,10 @@ ${rows.join("\n")}`, player);
           else if (a.minHit && roll < a.minHit) res = { result: "fail" };
           else res = hitRoll(roll, a.skill, a.hitMod || 0, a.critHit || 6, false);
           if (a.snapNoCrit && res.result === "crit") res = { result: "hit" };
+          {
+            const TR = ctx.game && ctx.game.atkTrace;
+            if (TR) TR.push({ t: "hit", roll, skill: a.skill, mod: a.hitMod || 0, crit: a.critHit || 6, auto: !!a.autoHit, res: res.result, forced: !!(a.failHitMax || a.minHit || a.snapNoCrit || target.flags && target.flags.hitStop), melee: !!a.melee, am: a.attModel, tg: target, wr: a.weapon && a.weapon.range, wn: a.wName });
+          }
           if (res.result === "fail") continue;
           out.hits++;
           {
@@ -1065,6 +1090,10 @@ ${rows.join("\n")}`, player);
             roll = dice.d6();
             r = woundRoll(roll, a.S, Tm, a.woundMod || 0, a.critWound || 6);
           }
+          {
+            const TR = ctx.game && ctx.game.atkTrace;
+            if (TR) TR.push({ t: "wound", roll, S: a.S, T: Tm, mod: a.woundMod || 0, crit: a.critWound || 6, res: r.result, am: a.attModel, tg: target, wn: a.wName });
+          }
           if (r.result === "fail") continue;
           out.wounds++;
           toSave.push({ a, crit: r.result === "crit" });
@@ -1141,8 +1170,8 @@ ${rows.join("\n")}`, player);
             if (!order.length) break;
             let g = order[0];
             const a = s.a;
-            if (a.precision && target.flags && target.flags.selflessBodyguard && g.models.some((x) => !x.destroyed && (x.keywords || []).includes("CHARACTER"))) {
-              const bg = order.filter((o) => o !== g && o.models.some((x) => !x.destroyed && !(x.keywords || []).includes("CHARACTER")));
+            if (a.precision && target.flags && target.flags.selflessBodyguard && g.models.some((x) => !x.destroyed && U.modelKw(x).includes("CHARACTER"))) {
+              const bg = order.filter((o) => o !== g && o.models.some((x) => !x.destroyed && !U.modelKw(x).includes("CHARACTER")));
               if (bg.length) {
                 const r = dice.d6();
                 if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner);
@@ -1199,7 +1228,7 @@ ${rows.join("\n")}`, player);
               const iv = m.unit.flags.invRangedFn(m);
               if (iv != null && (invS == null || iv < invS)) invS = iv;
             }
-            if (!a.melee && a.attModel && ctx.game && (m.keywords.includes("INFANTRY") || U.unitKeywords(m.unit).has("INFANTRY")) && !(m.unit.flags && m.unit.flags.noCover)) {
+            if (!a.melee && a.attModel && ctx.game && (U.modelKw(m).includes("INFANTRY") || U.unitKeywords(m.unit).has("INFANTRY")) && !(m.unit.flags && m.unit.flags.noCover)) {
               const dl = ctx.game.units.filter((f) => f.owner === m.unit.owner && f.location === "battlefield" && U.alive(f).length && (f.sheet && f.sheet.rules && f.sheet.rules.abilities || []).some((x) => {
                 const mm = /while an? ((?:[a-z]+ )*?)infantry model has the benefit of cover as a result of this (?:fortification|terrain feature)/i.exec(String(x.text || ""));
                 return !!mm && (!mm[1].trim() || mm[1].trim().toUpperCase().split(/ (?=[A-Z])/).every((k) => U.unitKeywords(m.unit).has(k)) || U.unitKeywords(m.unit).has(mm[1].trim().toUpperCase()));
@@ -1224,6 +1253,10 @@ ${rows.join("\n")}`, player);
                 s.roll = 6;
                 fails = invS != null && 6 >= invS || 6 + (a.AP || 0) + (!a.melee && m.unit.flags && m.unit.flags.svRangedBonus || 0) + (m.unit.flags && m.unit.flags.svBonus || 0) >= m.prof.Sv;
               }
+            }
+            {
+              const TR = ctx.game && ctx.game.atkTrace;
+              if (TR) TR.push({ t: "save", roll: s.roll, AP: a.AP || 0, Sv: m.prof.Sv, inv: invS == null ? null : invS, profInv: m.prof.InSv, profInvR: m.prof.InSvR, tu: m.unit, melee: !!a.melee, saved: !!fails, special: !!(swPox || m.unit.flags && (m.unit.flags.svBonus || m.unit.flags.svBonusFn || m.unit.flags.svRangedBonus) || m.mods && m.mods.invCond) });
             }
             if (fails) {
               out.saved++;
@@ -1269,7 +1302,7 @@ ${rows.join("\n")}`, player);
                 D = nd;
               }
             }
-            if (a.rrDmg && (!a.rrDmgModelKw || a.rrDmgModelKw.some((k) => (m.keywords || []).includes(k))) && typeof a.D !== "number" && a.dmgSet == null && !/^\d+$/.test(String(a.D).trim())) {
+            if (a.rrDmg && (!a.rrDmgModelKw || a.rrDmgModelKw.some((k) => U.modelKw(m).includes(k))) && typeof a.D !== "number" && a.dmgSet == null && !/^\d+$/.test(String(a.D).trim())) {
               const dmod = (/^D[36]([+-]\d+)?$/i.exec(String(a.D).trim()) || [])[1], base = D - (dmod ? +dmod : 0);
               const go = a.rrDmg === "all" ? ctx.game ? await ctx.game.ask("freeReroll", attOwner, { kind: "damage", roll: D, unit: a.attackerUnit }, () => base <= 2) : false : base === a.rrDmg;
               if (go) {
@@ -1280,7 +1313,7 @@ ${rows.join("\n")}`, player);
             }
             if (m.mods && m.mods.dmgTo1 && ctx.game && m.mods.dmgTo1 === ctx.game.turn + ":" + ctx.game.phase) D = 1;
             D = await offer(ctx, attOwner, "damage", { value: D, attack: a, unit: a.attackerUnit }) ?? D;
-            for (const x of a.damageModEx || []) if (!(m.keywords || []).includes(x.excl)) D += x.n;
+            for (const x of a.damageModEx || []) if (!U.modelKw(m).includes(x.excl)) D += x.n;
             D = Math.max(0, D + (a.damageMod || 0));
             if (a.dmgHalve) D = Math.ceil(D / 2);
             if (D > 0 && m.unit && m.unit.flags && m.unit.flags.adamantineMantle) {
@@ -1305,6 +1338,10 @@ ${rows.join("\n")}`, player);
               out.damaged++;
               if (ctx.game && ctx.game.notify) await ctx.game.notify(`Shambling Wall: no hay tirada de salvaci\xF3n; ${pk.length} Poxwalkers son destruidos.`, target.owner);
               continue;
+            }
+            {
+              const TR = ctx.game && ctx.game.atkTrace;
+              if (TR) TR.push({ t: "dmg", D, wBefore: m.wounds, formula: String(a.D) });
             }
             out.damaged++;
             ctx.lastAtk = a;
@@ -1356,7 +1393,7 @@ ${rows.join("\n")}`, player);
         t = Math.max(0, Math.min(1, t));
         return Math.hypot(p[0] - (a[0] + ab[0] * t), p[1] - (a[1] + ab[1] * t));
       }
-      var keyIn = (m, ks) => m.keywords.some((k) => ks.includes(k)) || m.unit && ks.some((k) => U.unitHas(m.unit, k)) && false;
+      var keyIn = (m, ks) => U.modelKw(m).some((k) => ks.includes(k));
       function pathLen(m, mv) {
         let p = [m.x, m.y], d = mv.vert || 0;
         for (const q of mv.path || []) {
@@ -1810,9 +1847,10 @@ ${rows.join("\n")}`, player);
         });
         for (const c of core) {
           if (m = /^deadly demise\s+(.+)$/i.exec(c)) {
-            const v = /^\d+$/.test(m[1]) ? +m[1] : m[1].toUpperCase().replace(/\s+/g, "");
+            const mo = /^(.+?)\s*\((.+?)\s+models?\s+only\)\s*$/i.exec(m[1]), raw = (mo ? mo[1] : m[1]).trim(), who = mo ? mo[2].trim().toUpperCase() : null;
+            const v = /^\d+$/.test(raw) ? +raw : raw.toUpperCase().replace(/\s+/g, "");
             unit.models.forEach((x) => {
-              x.deadlyDemise = v;
+              if (!who || String(x.label || "").toUpperCase() === who) x.deadlyDemise = v;
             });
           } else if (m = /^feel no pain\s+(\d)\+?/i.exec(c)) unit.models.forEach((x) => {
             x.fnp = +m[1];
@@ -2231,7 +2269,7 @@ ${rows.join("\n")}`, player);
           const c = { ...m0 };
           delete c.id;
           delete c.unit;
-          nu.models.push(U.mkModel({ ...c, prof: { ...m0.prof }, keywords: [...m0.keywords || []], weapons: (m0.weapons || []).map((w) => ({ ...w })), mods: {}, wounds: void 0, destroyed: false, onBattlefield: false }));
+          nu.models.push(U.mkModel({ ...c, prof: { ...m0.prof }, keywords: [...m0.keywords || []], weapons: (m0.weapons || []).map((w) => ({ ...w })), mods: {}, wounds: void 0, destroyed: false, onBattlefield: false, unit: nu }));
         }
         while (nu.models.length > count) nu.models.pop();
         nu.startingStrength = nu.models.length;
@@ -2542,7 +2580,7 @@ ${rows.join("\n")}`, player);
           const KW = m[1].toUpperCase();
           game.on("unitSelectedToFight", async (g, fu) => {
             if (fu !== u && !(fu.components || []).some((c) => c.unit === u)) return;
-            const has = [fu].concat((fu.components || []).map((c) => c.unit || {})).some((x) => (x.models || []).some((mm) => !mm.destroyed) && U.unitKeywords(x).has(KW)) || (fu.models || []).some((mm) => !mm.destroyed && (mm.keywords || []).includes(KW));
+            const has = [fu].concat((fu.components || []).map((c) => c.unit || {})).some((x) => (x.models || []).some((mm) => !mm.destroyed) && U.unitKeywords(x).has(KW)) || (fu.models || []).some((mm) => !mm.destroyed && U.modelKw(mm).includes(KW));
             if (!has) return;
             const eff = { ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }], target: fu, player: fu.owner, stratagem: "Ministorum Sermon", undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
             g.activeEffects = g.activeEffects || [];
@@ -3081,12 +3119,12 @@ ${rows.join("\n")}`, player);
         if (/in your command phase, select one friendly orks infantry unit within 6" of this model, and select one of the following: that unit heals 3 wounds\. or: if all models in that unit have their starting number of wounds, revive one character model in that unit/i.test(tn.replace(/[”“]/g, '"').replace(/\s*•\s*/g, " "))) {
           game.on("startOfCommand", async (g, who) => {
             if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length) return;
-            const cands = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("INFANTRY") && U.unitKeywords(f).has("ORKS") && g.unitDist(u, f) <= 6 + 1e-9 && (U.alive(f).some((m2) => m2.wounds < m2.prof.W) || U.alive(f).every((m2) => m2.wounds === m2.prof.W) && f.models.some((m2) => m2.destroyed && /character/i.test((m2.keywords || []).join(" ") + (U.unitKeywords(f).has("CHARACTER") ? " character" : "")))));
+            const cands = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("INFANTRY") && U.unitKeywords(f).has("ORKS") && g.unitDist(u, f) <= 6 + 1e-9 && (U.alive(f).some((m2) => m2.wounds < m2.prof.W) || U.alive(f).every((m2) => m2.wounds === m2.prof.W) && f.models.some((m2) => m2.destroyed && /character/i.test(U.modelKw(m2).join(" ") + (U.unitKeywords(f).has("CHARACTER") ? " character" : "")))));
             if (!cands.length) return;
             const c = await g.ask("selectFriendlyUnit", u.owner, { units: cands, reason: a.name, optional: true }, () => cands[0]);
             if (!c || !cands.includes(c)) return;
             const full = U.alive(c).every((m2) => m2.wounds === m2.prof.W);
-            const dead = c.models.find((m2) => m2.destroyed && /character/i.test((m2.keywords || []).join(" ") + (U.unitKeywords(c).has("CHARACTER") ? " character" : "")));
+            const dead = c.models.find((m2) => m2.destroyed && /character/i.test(U.modelKw(m2).join(" ") + (U.unitKeywords(c).has("CHARACTER") ? " character" : "")));
             const opts = [U.alive(c).some((m2) => m2.wounds < m2.prof.W) ? "Curar 3 heridas" : null, full && dead ? "Revivir un modelo CHARACTER" : null].filter(Boolean);
             if (!opts.length) return;
             const pk = opts.length === 1 ? opts[0] : await g.ask("chooseAbilityOption", u.owner, { unit: u, ability: a.name, options: opts }, () => opts[0]);
@@ -3462,9 +3500,9 @@ ${rows.join("\n")}`, player);
             for (const m2 of mine()) {
               const has = saved.has(m2);
               if (att && !has) {
-                saved.set(m2, { kw: (m2.keywords || []).slice(), M: m2.prof.M, ukw: (s.unit.keywords || []).slice() });
-                m2.keywords = (m2.keywords || []).filter((k) => k !== "INFANTRY");
-                for (const k of ["MOBILE", "MOUNTED"]) if (!m2.keywords.includes(k)) m2.keywords.push(k);
+                saved.set(m2, { kw: U.modelKw(m2).slice(), M: m2.prof.M, ukw: (s.unit.keywords || []).slice() });
+                m2.keywords = U.modelKw(m2).filter((k) => k !== "INFANTRY");
+                for (const k of ["MOBILE", "MOUNTED"]) if (!U.modelKw(m2).includes(k)) m2.keywords.push(k);
                 if (s.unit.keywords) {
                   s.unit.keywords = s.unit.keywords.filter((k) => String(k).toUpperCase() !== "INFANTRY");
                   for (const k of ["Mobile", "Mounted"]) if (!s.unit.keywords.some((x) => String(x).toUpperCase() === k.toUpperCase())) s.unit.keywords.push(k);
@@ -3488,7 +3526,7 @@ ${rows.join("\n")}`, player);
         if (/^in your movement phase, when this model is set up on the battlefield using the deep strike ability, it can perform an aetherstride\. if it does: it can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units\. until the end of the turn, its dark blessing has the \[sustained hits d3\] ability\. until the end of the turn, it is not eligible to declare a charge\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
           game.on("beforeIngress", async (g, su, p, opts) => {
             if (su !== u || g.phase !== "movement" || g.active !== u.owner || !opts || opts.awayDist != null) return;
-            if (!U.alive(u).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike || U.unitKeywords(u).has("DEEP STRIKE"))) return;
+            if (!U.alive(u).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike || U.unitKeywords(u).has("DEEP STRIKE"))) return;
             if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Aetherstride: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas; Dark Blessing con [SUSTAINED HITS D3] hasta fin de turno, pero no podr\xE1 declarar carga' }, () => false)) return;
             opts.awayDist = 6;
             opts.noCharge = true;
@@ -4184,7 +4222,7 @@ ${rows.join("\n")}`, player);
         if (/^in your movement phase, when this model is set up on the battlefield using the deep strike ability, it (?:can perform an etheric emergence|can use a subterranean tunnel)\. if it does, this model can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units, but until the end of the turn, it is not eligible to declare a charge\.?$/i.test(tn.replace(/\s*•\s*/g, " ").replace(/\s+/g, " ").replace(/[’”]/g, (m0) => m0 === "\u2019" ? "'" : '"').trim())) {
           game.on("beforeIngress", async (g, su, p, opts) => {
             if (su !== u || g.phase !== "movement" || g.active !== u.owner || !opts || opts.awayDist != null) return;
-            if (!(U.alive(u).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike) || U.unitKeywords(u).has("DEEP STRIKE"))) return;
+            if (!(U.alive(u).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike) || U.unitKeywords(u).has("DEEP STRIKE"))) return;
             if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas; no podr\xE1 declarar carga este turno` }, () => false)) return;
             opts.awayDist = 6;
             opts.noCharge = true;
@@ -4697,7 +4735,7 @@ ${rows.join("\n")}`, player);
               for (const h of game.units.filter((x) => x.owner === u.owner && x !== u && covers(x))) {
                 const inR = u.location === "battlefield" && U.alive(u).length && U.alive(u).some((um) => U.alive(h).some((hm) => G9.hdist(um, hm) <= rad + 1e-9));
                 for (const m2 of h.models) {
-                  if (inR && !m2.keywords.includes("STEALTH")) {
+                  if (inR && !U.modelKw(m2).includes("STEALTH")) {
                     m2.keywords.push("STEALTH");
                     given.add(m2);
                   } else if (!inR && given.has(m2)) {
@@ -4718,7 +4756,7 @@ ${rows.join("\n")}`, player);
             const prev = u.flags.fnpDyn;
             u.flags.fnpDyn = (m2) => {
               const p0 = prev ? prev(m2) : null;
-              const mine = (m2.keywords || []).includes("CHARACTER") && u.models.some((x) => !(x.keywords || []).includes("CHARACTER"));
+              const mine = U.modelKw(m2).includes("CHARACTER") && u.models.some((x) => !U.modelKw(x).includes("CHARACTER"));
               return mine ? p0 ? Math.min(p0, 4) : 4 : p0;
             };
             return true;
@@ -4743,7 +4781,7 @@ ${rows.join("\n")}`, player);
             const refresh = async () => {
               const inR = u.location === "battlefield" && game.units.some((o) => o !== u && o.owner === u.owner && o.location === "battlefield" && U.unitHas(o, kw) && U.alive(o).some((om) => U.alive(u).some((um) => G9.hdist(um, om) <= rad + 1e-9)));
               for (const m2 of u.models) {
-                const has = m2.keywords.includes("LONE OPERATIVE");
+                const has = U.modelKw(m2).includes("LONE OPERATIVE");
                 if (inR && !has) {
                   m2.keywords.push("LONE OPERATIVE");
                   m2._loneAura = true;
@@ -4790,7 +4828,7 @@ ${rows.join("\n")}`, player);
           if (/^while this unit contains an officer model and this unit is within range of an objective, this unit can re-roll battle-shock rolls\.?$/i.test(T7)) {
             let ev = false;
             const refresh7 = async () => {
-              u.flags.rrLeadership = !!(u.location === "battlefield" && U.alive(u).some((m2) => (m2.keywords || []).includes("OFFICER")) && game.inObjectiveRange && game.inObjectiveRange(u));
+              u.flags.rrLeadership = !!(u.location === "battlefield" && U.alive(u).some((m2) => U.modelKw(m2).includes("OFFICER")) && game.inObjectiveRange && game.inObjectiveRange(u));
             };
             for (const e of ["startOfBattle", "unitMoved", "modelDestroyed", "unitDestroyed", "startOfTurn", "startOfCommand", "endOfMovement"]) game.on(e, refresh7);
             return true;
@@ -4809,7 +4847,7 @@ ${rows.join("\n")}`, player);
         if (/^while this unit contains an officer, each time a ranged attack targets this unit, if this unit is within range of an objective marker you control, models in this unit have the benefit of cover against that attack\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim())) {
           let given7 = false;
           const refresh7b = async () => {
-            const ok = u.location === "battlefield" && U.alive(u).some((m2) => (m2.keywords || []).includes("OFFICER")) && (game.scenario.objectives || []).some((o) => o.controller === u.owner && U.alive(u).some((m2) => require_terrain().inRange(m2, o, game.scenario)));
+            const ok = u.location === "battlefield" && U.alive(u).some((m2) => U.modelKw(m2).includes("OFFICER")) && (game.scenario.objectives || []).some((o) => o.controller === u.owner && U.alive(u).some((m2) => require_terrain().inRange(m2, o, game.scenario)));
             if (ok && !u.flags.benefitCover) {
               u.flags.benefitCover = true;
               given7 = true;
@@ -4925,9 +4963,9 @@ ${rows.join("\n")}`, player);
           if (/^melee weapons equipped by models in this model's unit have the \[sustained hits 1\] ability\.?$/i.test(T4))
             return mk4([{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }]);
           if (/^while this unit contains a ministorum priest, melee weapons equipped by models in this unit have the \[sustained hits 1\] ability\.?$/i.test(T4))
-            return mk4([{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att) => U.alive(u).some((m2) => /MINISTORUM PRIEST/i.test(String(m2.compName || m2.label || m2.name || "") + " " + (m2.keywords || []).join(" "))) } }]);
+            return mk4([{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att) => U.alive(u).some((m2) => /MINISTORUM PRIEST/i.test(String(m2.compName || m2.label || m2.name || "") + " " + U.modelKw(m2).join(" "))) } }]);
           if (/^while this unit contains a ministorum priest, each time a model in this unit makes a melee attack, add 1 to the wound roll\.?$/i.test(T4))
-            return mk4([{ k: "atk.mod", scope: "melee", stat: "to wound", n: 1, cond: { fn: (g2, att, model) => ms4.has(model) && U.alive(u).some((m2) => /MINISTORUM PRIEST/i.test(String(m2.compName || m2.label || m2.name || "") + " " + (m2.keywords || []).join(" "))) } }]);
+            return mk4([{ k: "atk.mod", scope: "melee", stat: "to wound", n: 1, cond: { fn: (g2, att, model) => ms4.has(model) && U.alive(u).some((m2) => /MINISTORUM PRIEST/i.test(String(m2.compName || m2.label || m2.name || "") + " " + U.modelKw(m2).join(" "))) } }]);
           if (q4 = /^this model has the feel no pain (\d)\+ ability against psychic attacks\.?$/i.exec(T4)) {
             for (const m2 of s.models) {
               m2.mods = m2.mods || {};
@@ -4972,7 +5010,7 @@ ${rows.join("\n")}`, player);
           if (/^each time this unit makes a charge move, until the end of the turn, add 1 to the damage characteristic of melee weapons equipped by paladin squad models in this unit\.?$/i.test(T2)) {
             game.on("chargeMoveEnded", async (g, cu) => {
               if (cu !== u || !U.alive(u).length) return;
-              const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "d", n: 1, cond: { fn: (g2, att, model) => ms2.has(model) && /PALADIN SQUAD/i.test(String(model.compName || model.label || model.name || model.kind || "") + " " + (model.keywords || []).join(" ")) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn };
+              const eff = { ops: [{ k: "atk.mod", scope: "melee", stat: "d", n: 1, cond: { fn: (g2, att, model) => ms2.has(model) && /PALADIN SQUAD/i.test(String(model.compName || model.label || model.name || model.kind || "") + " " + U.modelKw(model).join(" ")) } }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "turn", turn: g.turn };
               (g.activeEffects ||= []).push(eff);
               E2.applyOps(g, eff);
               await g.notify(`${a.name}: las armas cuerpo a cuerpo de los PALADIN SQUAD suman 1 al Da\xF1o hasta el final del turno.`, u.owner);
@@ -4997,8 +5035,8 @@ ${rows.join("\n")}`, player);
           }
           if (q1 = /^while a (?:friendly )?([a-z' -]+?) model is leading this unit, improve the ballistic skill and weapon skill characteristics of ranged and melee weapons equipped by ([a-z' -]+?) models in this unit by 1\.?$/i.exec(T1)) {
             const lk = q1[1].toUpperCase(), sk = q1[2].toUpperCase();
-            const isServ = (m2) => (m2.keywords || []).includes(sk) || new RegExp(sk, "i").test(String(m2.compName || m2.label || m2.name || m2.kind || ""));
-            const led = () => U.alive(u).some((m2) => (m2.keywords || []).includes(lk) || new RegExp(lk.replace(/-/g, "[- ]"), "i").test(String(m2.compName || m2.label || m2.name || m2.kind || "")));
+            const isServ = (m2) => U.modelKw(m2).includes(sk) || new RegExp(sk, "i").test(String(m2.compName || m2.label || m2.name || m2.kind || ""));
+            const led = () => U.alive(u).some((m2) => U.modelKw(m2).includes(lk) || new RegExp(lk.replace(/-/g, "[- ]"), "i").test(String(m2.compName || m2.label || m2.name || m2.kind || "")));
             return mk1([{ k: "atk.mod", scope: "ranged", stat: "bs", n: 1, cond: { fn: (g2, att, model) => ms1.has(model) && isServ(model) && led() } }, { k: "atk.mod", scope: "melee", stat: "ws", n: 1, cond: { fn: (g2, att, model) => ms1.has(model) && isServ(model) && led() } }]);
           }
         }
@@ -5015,7 +5053,7 @@ ${rows.join("\n")}`, player);
             const refresh = async () => {
               const inR = u.location === "battlefield" && U.alive(u).length && test();
               for (const m2 of u.models) {
-                const has = m2.keywords.includes("LONE OPERATIVE");
+                const has = U.modelKw(m2).includes("LONE OPERATIVE");
                 if (inR && !has) {
                   m2.keywords.push("LONE OPERATIVE");
                   m2._loneAura = true;
@@ -5071,7 +5109,7 @@ ${rows.join("\n")}`, player);
             const refreshA = async () => {
               const inR = u.location === "battlefield" && U.alive(u).length && game.units.some((o) => o !== u && o.owner === u.owner && o.location === "battlefield" && U.alive(o).length && coversA(o, want) && !(ex && (String(o.name).toUpperCase() === ex.toUpperCase() || coversA(o, ex))) && U.alive(o).some((om) => U.alive(u).some((um) => GA.hdist(um, om) <= d + 1e-9)));
               for (const m2 of u.models) {
-                const has = m2.keywords.includes("LONE OPERATIVE");
+                const has = U.modelKw(m2).includes("LONE OPERATIVE");
                 if (inR && !has) {
                   m2.keywords.push("LONE OPERATIVE");
                   m2._loneAura = true;
@@ -5126,7 +5164,7 @@ ${rows.join("\n")}`, player);
           }
           if (/^(?:while this model is leading a unit, )?wraith construct models in (?:that|your) unit have the feel no pain 6\+ ability\.?$/i.test(TB)) {
             for (const m2 of u.models) {
-              if ((m2.keywords || []).includes("WRAITH CONSTRUCT")) {
+              if (U.modelKw(m2).includes("WRAITH CONSTRUCT")) {
                 m2.mods = m2.mods || {};
                 m2.mods.fnp = m2.mods.fnp ? Math.min(m2.mods.fnp, 6) : 6;
               }
@@ -5138,7 +5176,7 @@ ${rows.join("\n")}`, player);
           const TC = tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, " ").trim();
           let qc;
           const GC = require_geom();
-          const nameOf = (m2) => String(m2.compName || m2.label || m2.name || m2.kind || "") + " " + (m2.keywords || []).join(" ");
+          const nameOf = (m2) => String(m2.compName || m2.label || m2.name || m2.kind || "") + " " + U.modelKw(m2).join(" ");
           if (/^while this unit contains a beastmaster model, you can re-roll charge rolls made for this unit\.?$/i.test(TC)) {
             const refresh = async () => {
               u.flags.rrCharge = U.alive(u).some((m2) => /BEASTMASTER/i.test(nameOf(m2))) || void 0;
@@ -5152,7 +5190,7 @@ ${rows.join("\n")}`, player);
             const prev = u.flags.fnpDyn;
             u.flags.fnpDyn = (m2) => {
               const p0 = prev ? prev(m2) : null;
-              const isLead = (m2.keywords || []).includes("CHARACTER") && U.alive(u).some((o) => o !== m2 && names.some((nm) => new RegExp(nm.replace(/-/g, "[- ]"), "i").test(nameOf(o))));
+              const isLead = U.modelKw(m2).includes("CHARACTER") && U.alive(u).some((o) => o !== m2 && names.some((nm) => new RegExp(nm.replace(/-/g, "[- ]"), "i").test(nameOf(o))));
               return isLead ? p0 ? Math.min(p0, x4) : x4 : p0;
             };
             return true;
@@ -5201,7 +5239,7 @@ ${rows.join("\n")}`, player);
             const x1 = +qd[1];
             game.on("startOfBattle", async () => {
               const hu = hostUnit();
-              if (hu.models.some((m2) => (m2.keywords || []).includes("INQUISITOR"))) setInv(hu, x1);
+              if (hu.models.some((m2) => U.modelKw(m2).includes("INQUISITOR"))) setInv(hu, x1);
             });
             return true;
           }
@@ -5210,7 +5248,7 @@ ${rows.join("\n")}`, player);
           const TM = tn.replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
           if (/^(?:while this model is leading a unit, )?double the attacks characteristic of melee weapons equipped by daemonhost models in that unit\.?$/i.test(TM)) {
             const hu = game.units.find((x) => x.models && s.models.some((m2) => x.models.includes(m2))) || u;
-            const eff = { ops: [{ k: "wep.A", scope: "melee", nFn: (g2, un, model, w) => model && (model.keywords || []).includes("DAEMONHOST") && /^\d+$/.test(String(w.A)) ? +w.A : 0 }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn, source: "datasheet" };
+            const eff = { ops: [{ k: "wep.A", scope: "melee", nFn: (g2, un, model, w) => model && U.modelKw(model).includes("DAEMONHOST") && /^\d+$/.test(String(w.A)) ? +w.A : 0 }], target: hu, player: hu.owner, stratagem: a.name, undo: [], duration: "battle", turn: game.turn, source: "datasheet" };
             game.on("startOfBattle", async () => {
               game.activeEffects = game.activeEffects || [];
               if (!game.activeEffects.includes(eff)) game.activeEffects.push(eff);
@@ -6144,7 +6182,7 @@ ${rows.join("\n")}`, player);
           }
           if (yf) {
             const prev = u.flags.fnpDyn;
-            const has = (m2, k) => (m2.keywords || []).includes(k) || String(m2.name || "").toUpperCase().includes(k);
+            const has = (m2, k) => U.modelKw(m2).includes(k) || String(m2.name || "").toUpperCase().includes(k);
             u.flags.fnpDyn = (m2) => {
               const p = prev ? prev(m2) : null;
               if (!U.alive(u).some((q) => has(q, trig)) || !has(m2, tgt)) return p;
@@ -7534,7 +7572,7 @@ ${rows.join("\n")}`, player);
             });
             game.on("beforeIngress", async (g, hu, who, opts) => {
               if (who !== u.owner || g.phase !== "movement" || !opts || !hosts().includes(hu) || !U.alive(u).length) return;
-              if (!U.alive(hu).every((mm) => (mm.keywords || []).includes("DEEP STRIKE") || mm.mods && mm.mods.deepStrike)) return;
+              if (!U.alive(hu).every((mm) => U.modelKw(mm).includes("DEEP STRIKE") || mm.mods && mm.mods.deepStrike)) return;
               if (!await g.ask("useUnitAbility", u.owner, { unit: hu, ability: a.name, text: `${a.name}: aparecer a m\xE1s de 6" horizontales de todos los modelos enemigos (no podr\xE1 declarar carga este turno)` }, () => true)) return;
               opts.awayDist = 6;
               opts.noCharge = true;
@@ -7571,7 +7609,7 @@ ${rows.join("\n")}`, player);
             return true;
           }
           if (/^while this unit contains one or more tech-priest models, this unit is: eligible to perform an action in a turn in which it advanced\. eligible to shoot in a turn in which it started an action\.?$/i.test(t11)) {
-            const hasTP = () => U.alive(u).some((mm) => (mm.keywords || []).includes("TECH-PRIEST")) || (u.components || []).some((c) => c.unit && U.alive(c.unit).some((mm) => (mm.keywords || []).includes("TECH-PRIEST"))) || U.unitKeywords(u).has("TECH-PRIEST") && u.models[0] && !u.models[0].destroyed && u.models[0].wounds > 0;
+            const hasTP = () => U.alive(u).some((mm) => U.modelKw(mm).includes("TECH-PRIEST")) || (u.components || []).some((c) => c.unit && U.alive(c.unit).some((mm) => U.modelKw(mm).includes("TECH-PRIEST"))) || U.unitKeywords(u).has("TECH-PRIEST") && u.models[0] && !u.models[0].destroyed && u.models[0].wounds > 0;
             for (const key of ["actionAfterAdvance", "shootAfterAction"]) {
               let base = u.flags[key];
               Object.defineProperty(u.flags, key, { configurable: true, enumerable: true, get: () => !!base || hasTP(), set: (v) => {
@@ -7753,7 +7791,7 @@ ${rows.join("\n")}`, player);
           }
           if (/^in your movement phase when this model is set up on the battlefield using the \[deep strike\] ability, it can perform an etheric emergence\. if it does, this model can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units, but until the end of the turn, it is not eligible to declare a charge\.?$/i.test(t12.replace(/”/g, '"'))) {
             game.on("beforeIngress", async (g, su, p, opts) => {
-              if (su !== u || g.phase !== "movement" || !U.alive(u).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
+              if (su !== u || g.phase !== "movement" || !U.alive(u).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
               if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: colocarse a m\xE1s de 6" de todos los enemigos, pero no podr\xE1 declarar carga este turno` }, () => true)) return;
               opts.awayDist = 6;
               g.tf(u).noCharge = true;
@@ -8035,7 +8073,7 @@ ${rows.join("\n")}`, player);
             if (/^while this model is leading a unit, in your command phase, roll one d6: on a 2\+, d3\+1 destroyed bodyguard models \(excluding support weapon models\) are returned to that unit with their full wounds remaining\.?$/i.test(t16) || /^in your command phase, roll one d6: on a 2\+, d3\+1 destroyed bodyguard models \(excluding support weapon models\) are returned to that unit with their full wounds remaining\.?$/i.test(t16)) {
               game.on("startOfCommand", async (g, p) => {
                 if (p !== u.owner || !U.alive(s.unit).length) return;
-                const dead = u.models.filter((m2) => m2.destroyed && !(s.unit.models || []).includes(m2) && !/support weapon/i.test((m2.keywords || []).join()));
+                const dead = u.models.filter((m2) => m2.destroyed && !(s.unit.models || []).includes(m2) && !/support weapon/i.test(U.modelKw(m2).join()));
                 if (!dead.length) return;
                 const r = g.dice.d6();
                 await g.notify(`${a.name}: D6 = ${r}.`, u.owner);
@@ -9846,7 +9884,7 @@ ${rows.join("\n")}`, player);
             if (/^each time X is set up on the battlefield using the \[?deep strike\]? ability, roll one d6 for each enemy unit within 12" of X: on a 2-4, X suffers d3 mortal wounds; on a 5\+, X suffers 3 mortal wounds and must take a battle-shock test\.?$/i.test(tX.replace(/\[\s*deep strike\s*j?\s*\]/i, "deep strike"))) {
               const G3 = require_geom();
               game.on("unitSetUp", async (g, su) => {
-                if (su !== u || !U.alive(u).length || g.tf(u).movedKind !== "ingress" || !U.alive(u).every((m2) => m2.keywords.includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
+                if (su !== u || !U.alive(u).length || g.tf(u).movedKind !== "ingress" || !U.alive(u).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
                 for (const e of g.enemies(u.owner).filter((f) => f.location === "battlefield" && U.alive(f).length && U.alive(f).some((o) => U.alive(u).some((m2) => G3.hdist(m2, o) <= 12 + 1e-9)))) {
                   const r = g.dice.d6();
                   const mw = r >= 5 ? 3 : r >= 2 ? g.dice.expr("D3") : 0;
@@ -10235,7 +10273,7 @@ ${rows.join("\n")}`, player);
             }
             if (/^once per battle for each aspect shrine token this unit has, you can change the result of one hit roll or one wound roll made for a model in this unit \(excluding character models\) to an unmodified 6\./i.test(txQ)) {
               const pool = u.flags.shrinePool ||= { n: Math.floor((u.startingStrength || U.alive(u).length) / 5) };
-              (game.sixChangers ||= []).push({ id: u.id + ":" + a.name, name: a.name, owner: u.owner, unit: u, per: "none", pool, kinds: ["hit", "wound"], models: () => u.models.filter((m2) => !(m2.keywords || []).includes("CHARACTER") && !m2.isCharacter) });
+              (game.sixChangers ||= []).push({ id: u.id + ":" + a.name, name: a.name, owner: u.owner, unit: u, per: "none", pool, kinds: ["hit", "wound"], models: () => u.models.filter((m2) => !U.modelKw(m2).includes("CHARACTER") && !m2.isCharacter) });
               return true;
             }
             if (/^once per battle, after making a hit roll for a model in this unit, you can change that roll to an unmodified 6\.?$/i.test(txQ)) {
@@ -10461,7 +10499,7 @@ ${rows.join("\n")}`, player);
             };
             if (/^each time this model fights, after it has resolved its attacks, if one or more enemy models \(excluding vehicle models\) were destroyed as the result of those attacks, this model regains up to d3 wounds\.?$/i.test(txR)) {
               fightKills(async (g, kills) => {
-                if (!kills.some((dm) => !U.unitKeywords(dm.unit).has("VEHICLE") && !(dm.keywords || []).includes("VEHICLE"))) return;
+                if (!kills.some((dm) => !U.unitKeywords(dm.unit).has("VEHICLE") && !U.modelKw(dm).includes("VEHICLE"))) return;
                 const m2 = U.alive(u)[0];
                 if (!m2 || m2.wounds >= m2.prof.W) return;
                 const n = Math.min(g.dice.expr("D3"), m2.prof.W - m2.wounds);
@@ -10791,7 +10829,7 @@ ${rows.join("\n")}`, player);
                 const host = game.units.find((h) => h !== u && (h.components || []).some((c) => c.unit === u));
                 if (!host) return;
                 const bodyguard = (host.components || []).map((c) => c.unit).find((x) => x !== u);
-                if (!bodyguard || !bodyguard.models.some((m2) => m2.destroyed && !(m2.keywords || []).includes("CHARACTER"))) return;
+                if (!bodyguard || !bodyguard.models.some((m2) => m2.destroyed && !U.modelKw(m2).includes("CHARACTER"))) return;
                 if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Devolver 1 modelo destruido (no CHARACTER) a la unidad que lideras; si antes descartas 1 dado de milagro, hasta D3+1" }, () => true)) return;
                 const pl = g.players[u.owner];
                 let n = "1";
@@ -10916,7 +10954,7 @@ ${rows.join("\n")}`, player);
               const dead = [];
               game.on("modelDestroyed", async (g, dm) => {
                 const at = dm && dm.killedByAtk;
-                if (at && at.attModel && u.models.includes(at.attModel) && /barbed ovipositor/i.test(String(at.wName || at.weapon && at.weapon.name || "")) && dm.unit && dm.unit.owner !== u.owner && (dm.keywords || []).includes("INFANTRY") || at && at.attModel && u.models.includes(at.attModel) && /barbed ovipositor/i.test(String(at.wName || "")) && dm.unit && dm.unit.owner !== u.owner && U.unitKeywords(dm.unit).has("INFANTRY")) dead.push(dm);
+                if (at && at.attModel && u.models.includes(at.attModel) && /barbed ovipositor/i.test(String(at.wName || at.weapon && at.weapon.name || "")) && dm.unit && dm.unit.owner !== u.owner && U.modelKw(dm).includes("INFANTRY") || at && at.attModel && u.models.includes(at.attModel) && /barbed ovipositor/i.test(String(at.wName || "")) && dm.unit && dm.unit.owner !== u.owner && U.unitKeywords(dm.unit).has("INFANTRY")) dead.push(dm);
               });
               const proc = async (g, su) => {
                 if (su !== u && !(su.components || []).some((c) => c.unit === u)) return;
@@ -11446,7 +11484,7 @@ ${rows.join("\n")}`, player);
             if (/^at the start of the battle, if this model is leading a kastelan robots unit, (?:that|your) unit enters aegis protocols/i.test(txR)) {
               const S02 = s;
               const hostOf2 = () => S02 && S02.role === "leader" && u.components && u.components.some((c) => c.unit === S02.unit) ? (S02.models || []).some((m2) => !m2.destroyed && m2.wounds > 0) && u.location === "battlefield" && U.unitKeywords(u).has("KASTELAN ROBOTS") ? u : null : (U.alive(u).length ? game.units.find((h) => h !== u && h.owner === u.owner && (h.components || []).some((c) => c.unit === u) && U.unitKeywords(h).has("KASTELAN ROBOTS")) : null) || null;
-              const isK = (m2) => /^KASTELAN ROBOT/i.test(String(m2.label || "")) || (m2.keywords || []).includes("KASTELAN ROBOT");
+              const isK = (m2) => /^KASTELAN ROBOT/i.test(String(m2.label || "")) || U.modelKw(m2).includes("KASTELAN ROBOT");
               let cur = null, host0 = null, effA = null, tUndo = [];
               const clear = () => {
                 if (effA) {
@@ -11504,7 +11542,7 @@ ${rows.join("\n")}`, player);
                 game.on("modelDestroyed", async (g, dm) => {
                   if (!dm || !dm.unit) return;
                   const du = dm.unit;
-                  if (!(dm.keywords || []).concat([...U.unitKeywords(du)]).includes("THOUSAND SONS") || !(dm.keywords || []).concat([...U.unitKeywords(du)]).includes("PSYKER")) return;
+                  if (!U.modelKw(dm).concat([...U.unitKeywords(du)]).includes("THOUSAND SONS") || !U.modelKw(dm).concat([...U.unitKeywords(du)]).includes("PSYKER")) return;
                   if (!(du.sheet && du.sheet.rules && du.sheet.rules.faction || []).some((x) => /^cabal of sorcerers/i.test(x)) && !(du.sheet && du.sheet.rules && du.sheet.rules.abilities || []).some((x) => /cabal of sorcerers/i.test(x.name))) return;
                   const cand = [];
                   for (const x of g.units) {
@@ -12765,7 +12803,7 @@ ${rows.join("\n")}`, player);
             if (/^(?:while X is leading a unit, )?in your command phase, you can return 1 destroyed model \(excluding character models\) to X\.?$/i.test(tX)) {
               game.on("startOfCommand", async (g, p) => {
                 if (p !== u.owner || !U.alive(s.unit).length) return;
-                const dead = u.models.filter((m2) => m2.destroyed && !(s.unit.models || []).includes(m2) && !(m2.keywords || []).includes("CHARACTER"));
+                const dead = u.models.filter((m2) => m2.destroyed && !(s.unit.models || []).includes(m2) && !U.modelKw(m2).includes("CHARACTER"));
                 if (!dead.length) return;
                 if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Devuelve 1 modelo destruido (no CHARACTER) a la unidad" }, () => true)) return;
                 const nret = u.flags.narthecium3 ? Math.min(dead.length, g.dice.expr("D3")) : 1;
@@ -12874,7 +12912,7 @@ ${rows.join("\n")}`, player);
               game.on("modelDestroyed", async (g, dm) => {
                 if (!dm || dm.unit.owner === u.owner || !U.alive(u).length) return;
                 const att = dm.killedByAtk && dm.killedByAtk.attackerUnit;
-                if (att !== u || !(dm.keywords || []).includes("CHARACTER")) return;
+                if (att !== u || !U.modelKw(dm).includes("CHARACTER")) return;
                 await g.notify(`${a.name}: ${u.name} destruye un CHARACTER enemigo; su executioner relic blade tiene +1 Ataques hasta el final de la batalla.`, u.owner);
                 stEff(g, u, [{ k: "wep.A", scope: "all", n: 1, wname: "executioner relic blade" }]);
               });
@@ -12894,7 +12932,7 @@ ${rows.join("\n")}`, player);
             if (/^(?:while X is leading a unit, )?in your command phase, you can return 1 destroyed bodyguard model to X\.?$/i.test(tX)) {
               game.on("startOfCommand", async (g, p) => {
                 if (p !== u.owner || !U.alive(s.unit).length) return;
-                const dead = u.models.filter((m3) => m3.destroyed && !(s.unit.models || []).includes(m3) && !/support weapon/i.test((m3.keywords || []).join()));
+                const dead = u.models.filter((m3) => m3.destroyed && !(s.unit.models || []).includes(m3) && !/support weapon/i.test(U.modelKw(m3).join()));
                 if (!dead.length) return;
                 if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Devuelve 1 modelo Bodyguard destruido a la unidad" }, () => true)) return;
                 const m2 = dead[0], pos = E2.returnSlot(g, u, m2);
@@ -13072,7 +13110,7 @@ ${rows.join("\n")}`, player);
               game.on("modelDestroyed", async (g, dm) => {
                 if (!dm || dm.unit.owner === u.owner || g.phase !== "fight" || !U.alive(u).length) return;
                 const att = dm.killedByAtk && dm.killedByAtk.attackerUnit;
-                if (att !== u || !(dm.keywords || []).includes("CHARACTER")) return;
+                if (att !== u || !U.modelKw(dm).includes("CHARACTER")) return;
                 g.players[u.owner].cp += 1;
                 await g.notify(`${a.name}: ${u.name} destruye un CHARACTER enemigo: ganas 1PC y su Nemesis force weapon tiene +1 Ataques hasta el final de la batalla.`, u.owner);
                 const eff = { ops: [{ k: "wep.A", scope: "all", n: 1, wname: "nemesis force weapon" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "battle", turn: g.turn, phase: g.phase, round: g.round };
@@ -13808,7 +13846,7 @@ ${rows.join("\n")}`, player);
             if (!onceTurn(g, "gpf" + u.id)) return;
             const c = foes.length === 1 ? foes[0] : await g.ask("selectEnemyUnit", u.owner, { units: foes, reason: a.name }, () => foes[0]);
             const t = foes.includes(c) ? c : foes[0];
-            const n = U.alive(u).filter((m2) => (m2.keywords || []).includes("SWOOPING HAWKS") || /swooping hawk/i.test(String(m2.label || m2.name || ""))).length || U.alive(u).length;
+            const n = U.alive(u).filter((m2) => U.modelKw(m2).includes("SWOOPING HAWKS") || /swooping hawk/i.test(String(m2.label || m2.name || ""))).length || U.alive(u).length;
             const rolls = Array.from({ length: n }, () => g.dice.d6());
             const mw = Math.min(6, rolls.filter((r) => r >= 4).length);
             await g.notify(`${a.name}: ${rolls.join(",")} \u2192 ${mw} herida(s) mortal(es) a ${t.name}. Hasta fin de turno no puedes apuntar a esta unidad con el Stratagem Explosives.`, u.owner);
@@ -14072,7 +14110,7 @@ ${rows.join("\n")}`, player);
         }
         if (/^while this unit contains a ravenwing apothecary, in your command phase, this unit heals d3\+1 wounds\.?/i.test(tn)) {
           game.on("startOfCommand", async (g) => {
-            if (g.active !== u.owner || !U.alive(u).length || u.location !== "battlefield" || !U.alive(u).some((m2) => /apothecary/i.test(String(m2.label || m2.name || m2.model || "")) || (m2.keywords || []).includes("APOTHECARY")) || !U.alive(u).some((m2) => m2.wounds < m2.prof.W)) return;
+            if (g.active !== u.owner || !U.alive(u).length || u.location !== "battlefield" || !U.alive(u).some((m2) => /apothecary/i.test(String(m2.label || m2.name || m2.model || "")) || U.modelKw(m2).includes("APOTHECARY")) || !U.alive(u).some((m2) => m2.wounds < m2.prof.W)) return;
             const eff = { ops: [{ k: "heal", nExpr: "D3+1" }], target: u, player: u.owner, stratagem: a.name, undo: [], duration: "instant", turn: g.turn, phase: g.phase, round: g.round };
             await g.notify(`${a.name}: la unidad cura D3+1 heridas.`, u.owner);
             await E2.applyAsync(g, eff);
@@ -14410,7 +14448,7 @@ ${rows.join("\n")}`, player);
         if (/^each time a cryptothrall model in this unit is destroyed by a melee attack, if that model has not fought this phase, roll one d6: on a 2\+, do not remove it from play\./i.test(tn)) {
           u.flags.lingerOnDeath = 2;
           u.flags.lingerMeleeOnly = true;
-          u.flags.lingerModelFn = (m2) => (m2.keywords || []).includes("CRYPTOTHRALL") || /cryptothrall/i.test(String(m2.compName || m2.label || m2.name || ""));
+          u.flags.lingerModelFn = (m2) => U.modelKw(m2).includes("CRYPTOTHRALL") || /cryptothrall/i.test(String(m2.compName || m2.label || m2.name || ""));
           return true;
         }
         if (/^each time a model in this unit makes a ranged attack with a \[ ?torrent ?\] weapon that targets an enemy unit within 6["”], re-roll a wound roll of 1\. if the target of that attack is also within range of an objective marker, you can re-roll the wound roll instead\.?/i.test(tn)) {
@@ -15345,8 +15383,8 @@ ${rows.join("\n")}`, player);
               clearBL();
               u.flags.machineVengeance = null;
               for (const m2 of U.alive(u)) {
-                if (!(m2.keywords || []).includes("BATTLELINE")) {
-                  m2.keywords = [...m2.keywords || [], "BATTLELINE"];
+                if (!U.modelKw(m2).includes("BATTLELINE")) {
+                  m2.keywords = [...U.modelKw(m2), "BATTLELINE"];
                   battleline.push(() => {
                     m2.keywords = m2.keywords.filter((k) => k !== "BATTLELINE");
                   });
@@ -15732,7 +15770,7 @@ ${rows.join("\n")}`, player);
           game.on("startOfCommand", async (g) => {
             if (g.active !== u.owner || !U.alive(u).length || u.location !== "battlefield") return;
             if (!U.alive(u).some((m2) => /garreon/i.test(String(m2.compName || m2.label || "")))) return;
-            const canRet = u.models.some((m2) => m2.destroyed && !(m2.keywords || []).includes("CHARACTER") && !/garreon/i.test(String(m2.compName || m2.label || "")));
+            const canRet = u.models.some((m2) => m2.destroyed && !U.modelKw(m2).includes("CHARACTER") && !/garreon/i.test(String(m2.compName || m2.label || "")));
             const canCP = g.units.some((x) => x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && U.unitKeywords(x).has("INFANTRY") && U.strengthState(x).belowStart && g.unitDist(u, x) <= 3 + 1e-9);
             const opts = [];
             if (canRet) opts.push("Devolver 1 modelo destruido (no CHARACTER)");
@@ -15883,7 +15921,7 @@ ${rows.join("\n")}`, player);
             if (p === u.owner || !U.alive(u).length || u.location !== "battlefield") return;
             for (const e of (u.embarked || []).slice()) {
               if (!U.alive(e).length || e.embarkedIn !== u) continue;
-              if (!U.alive(e).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) continue;
+              if (!U.alive(e).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) continue;
               if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${e.name} puede desembarcar de ${u.name} al final de la fase de Movimiento del rival` }, () => false)) continue;
               const ok = await g.disembarkMove(e, u.owner, { dist: 3, allowEngaged: false });
               if (!ok) await g.notify(`${a.name}: ${e.name} no ha podido colocarse.`, u.owner);
@@ -15920,7 +15958,7 @@ ${rows.join("\n")}`, player);
         }
         if (/^in your movement phase, when this model is set up on the battlefield using the \[ deep strike \] ability, it can use a subterranean tunnel\. if it does, this model can be set up anywhere on the battlefield that is more than 6["”] horizontally away from all enemy units, but until the end of the turn, it is not eligible to declare a charge\.?$/i.test(tn)) {
           game.on("beforeIngress", async (g, su, p, opts) => {
-            if (su !== u || g.phase !== "movement" || !opts || opts.each || !U.alive(u).every((m2) => (m2.keywords || []).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
+            if (su !== u || g.phase !== "movement" || !opts || opts.each || !U.alive(u).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
             if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: `${a.name}: colocarse a m\xE1s de 6" horizontales de todas las unidades enemigas, pero no podr\xE1 declarar carga este turno` }, () => true)) return;
             opts.awayDist = 6;
             opts.noCharge = true;
@@ -16270,7 +16308,7 @@ ${rows.join("\n")}`, player);
         }
         if (/^while a friendly necrons unit \(excluding monster and titanic units\) is within 6["”] of this model, each time a model in that unit makes an attack, if that model has the destroyer cult keyword or that enemy unit is the closest eligible target, that attack has the \[ ?sustained hits 1 ?\] ability\.?$/i.test(tn)) {
           const fn = (g, att, model, tgt) => {
-            const mk = (model.keywords || []).map((k) => String(k).toUpperCase());
+            const mk = U.modelKw(model).map((k) => String(k).toUpperCase());
             if (mk.includes("DESTROYER CULT") || !mk.length && U.unitKeywords(att).has("DESTROYER CULT")) return true;
             const dist = (x) => Math.min(...U.alive(x).map((t) => G0.hdist(model, t)));
             const dt = dist(tgt);
@@ -16939,7 +16977,7 @@ ${rows.join("\n")}`, player);
                 game.on("modelDestroyed", async (g, dm2) => {
                   const k = g.curAttacker;
                   if (!k || !dm2 || !dm2.unit || dm2.unit.owner === u.owner || !(k === u || (k.components || []).some((c) => c.unit === u))) return;
-                  const isCh = (dm2.keywords || []).includes("CHARACTER") || U.unitKeywords(dm2.unit).has("CHARACTER") && dm2.unit.models.length === 1;
+                  const isCh = U.modelKw(dm2).includes("CHARACTER") || U.unitKeywords(dm2.unit).has("CHARACTER") && dm2.unit.models.length === 1;
                   if (!isCh) return;
                   g.players[u.owner].cp += 1;
                   await g.notify(`Bloody Spectacle: tu unidad destruye un modelo CHARACTER (${dm2.label || dm2.unit.name}): ganas 1CP.`, u.owner);
@@ -16968,7 +17006,7 @@ ${rows.join("\n")}`, player);
               direct = [{ k: "atk.rr", scope: "ranged", what: "wound", v: 1, cond: { closest: 1e9 } }];
             } else if (/^while a captain or chapter master model is leading (?:this|your) unit, each time an attack targets (?:this|your) unit, subtract 1 from the wound roll\.?$/i.test(tz)) {
               direct = [{ k: "def.mod", stat: "to wound", n: -1, scope: "all" }];
-              leadPred = () => (u.components || []).some((c) => c.unit !== u && U.alive(c.unit).length && (U.unitKeywords(c.unit).has("CAPTAIN") || U.unitKeywords(c.unit).has("CHAPTER MASTER"))) || U.alive(u).some((m2) => (m2.keywords || []).includes("CAPTAIN") || (m2.keywords || []).includes("CHAPTER MASTER"));
+              leadPred = () => (u.components || []).some((c) => c.unit !== u && U.alive(c.unit).length && (U.unitKeywords(c.unit).has("CAPTAIN") || U.unitKeywords(c.unit).has("CHAPTER MASTER"))) || U.alive(u).some((m2) => U.modelKw(m2).includes("CAPTAIN") || U.modelKw(m2).includes("CHAPTER MASTER"));
             } else if (/^while the waaagh! is active for your army, add 4 to the attacks characteristic of (?:this model|your unit)['’]s melee weapons\.?$/i.test(tz)) {
               direct = [{ k: "wep.A", scope: "melee", n: 0, onlyModel: u.models[0], nFn: (g, un) => un.flags.riledUp || u.flags.riledUp ? 4 : 0 }];
             }
@@ -17098,7 +17136,7 @@ ${rows.join("\n")}`, player);
           const wn = mm0[1].toLowerCase(), an = mm0[2];
           game.on("modelDestroyed", async (g, dm) => {
             if (!dm || !dm.unit || dm.unit.owner !== u.owner || dm.unit === u || u._vengeance) return;
-            const k = /* @__PURE__ */ new Set([...dm.keywords || [], ...U.unitKeywords(dm.unit) || []]);
+            const k = /* @__PURE__ */ new Set([...U.modelKw(dm), ...U.unitKeywords(dm.unit) || []]);
             if (!k.has("VEHICLE") || !k.has(fk)) return;
             const near = s.models.filter((x) => !x.destroyed && x.wounds > 0).some((x) => g.unitDist({ models: [dm] }, { models: [x] }) <= 12);
             if (!near) return;
@@ -17120,7 +17158,7 @@ ${rows.join("\n")}`, player);
             pend.delete(fu);
             const yes = await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: "Tira 1D6 (+2 si la unidad atacante contiene al WARLORD enemigo): 2-3 D3 heridas mortales, 4-5 3, 6+ D3+3" }, () => true);
             if (!yes) return;
-            const wl = U.alive(fu).some((x) => x.warlord || (x.keywords || []).includes("WARLORD")) || !!fu.warlord || U.unitHas(fu, "WARLORD");
+            const wl = U.alive(fu).some((x) => x.warlord || U.modelKw(x).includes("WARLORD")) || !!fu.warlord || U.unitHas(fu, "WARLORD");
             const r0 = g.dice.d6(), r = r0 + (wl ? 2 : 0);
             const n = r >= 6 ? Math.ceil(g.dice.d6() / 2) + 3 : r >= 4 ? 3 : r >= 2 ? Math.ceil(g.dice.d6() / 2) : 0;
             await g.notify(`${a.name}: D6 = ${r0}${wl ? " +2 (WARLORD)" : ""} = ${r} \u2192 ${n} herida(s) mortal(es) a ${fu.name}.`, u.owner);
@@ -17212,7 +17250,7 @@ ${rows.join("\n")}`, player);
           game.on("modelDestroyed", async (g, dm) => {
             const ka = dm && dm.killedByAtk;
             if (!ka || ka.attackerUnit !== u || !/gaping maw/i.test(String(ka.wName || "")) || !U.alive(u).length) return;
-            const dk = /* @__PURE__ */ new Set([...dm.keywords || [], ...U.unitKeywords(dm.unit)]);
+            const dk = /* @__PURE__ */ new Set([...U.modelKw(dm), ...U.unitKeywords(dm.unit)]);
             if (!KW.some((k) => dk.has(k))) return;
             const r = g.dice.d3() + 2;
             let left = r;
@@ -17364,7 +17402,7 @@ ${rows.join("\n")}`, player);
         if (/^this model has the psychic abilities listed in the (?:runic|psychic) abilities section(?: \(see above\))?\.?$/i.test(tn.replace(/\s+/g, " ").trim())) return true;
         if (/^each time you set up this model on the battlefield using the deep strike ability, you can select one friendly astra militarum infantry unit in strategic reserves\. if you do, set up that unit anywhere on the battlefield that is wholly within 9" of this model and more than 8" away from all enemy units\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, " ").trim())) {
           game.on("unitSetUp", async (g, su, pp) => {
-            if (su !== u || !U.alive(u).length || u.location !== "battlefield" || g.tf(u).movedKind !== "ingress" || !U.alive(u).every((m2) => m2.keywords.includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
+            if (su !== u || !U.alive(u).length || u.location !== "battlefield" || g.tf(u).movedKind !== "ingress" || !U.alive(u).every((m2) => U.modelKw(m2).includes("DEEP STRIKE") || m2.mods && m2.mods.deepStrike)) return;
             const c0 = g.units.filter((x) => x.owner === u.owner && x.location === "reserves" && U.alive(x).length && !x.embarkedIn && U.unitKeywords(x).has("ASTRA MILITARUM") && U.unitKeywords(x).has("INFANTRY"));
             if (!c0.length) return;
             if (!await g.ask("useUnitAbility", u.owner, { unit: u, ability: a.name, text: 'Colocar una unidad ASTRA MILITARUM INFANTRY en Reservas Estrat\xE9gicas totalmente a 9" de este modelo y a m\xE1s de 8" de los enemigos' }, () => true)) return;
@@ -17693,7 +17731,7 @@ ${rows.join("\n")}`, player);
             const c = cands.length === 1 ? cands[0] : await g.ask("selectEnemyUnit", u.owner, { units: cands, reason: a.name }, () => cands[0]);
             const t = cands.includes(c) ? c : cands[0];
             sel.add(g.turn + ":" + t.id);
-            const arts = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("ASTRA MILITARUM") && U.alive(f).some((m2) => (m2.keywords || []).includes("ARTILLERY") || U.unitHas(f, "ARTILLERY")));
+            const arts = g.units.filter((f) => f.owner === u.owner && f.location === "battlefield" && U.alive(f).length && U.unitKeywords(f).has("ASTRA MILITARUM") && U.alive(f).some((m2) => U.modelKw(m2).includes("ARTILLERY") || U.unitHas(f, "ARTILLERY")));
             for (const f of arts) {
               const eff = { ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { wAbil: "BLAST", fn: (gg, at, mm, tg) => tg === t } }], target: f, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn, phase: g.phase, round: g.round };
               (g.activeEffects ||= []).push(eff);
@@ -18952,6 +18990,16 @@ ${rows.join("\n")}`, player);
   var require_effects = __commonJS({
     "effects.js"(exports, module) {
       "use strict";
+      var addD = (d, x) => {
+        if (typeof d === "number") return d + x;
+        const m = /^(\d*D[36])([+-]\d+)?$/i.exec(String(d).trim());
+        if (m) {
+          const k = (m[2] ? +m[2] : 0) + x;
+          return k ? m[1] + (k > 0 ? "+" : "") + k : m[1];
+        }
+        const n = Number(d);
+        return Number.isFinite(n) ? n + x : String(d) + (x >= 0 ? "+" : "") + x;
+      };
       var T = require_terrain();
       var ABIL = "ASSAULT|HEAVY|RAPID FIRE \\d+|BLAST|TORRENT|IGNORES COVER|TWIN-LINKED|DEVASTATING WOUNDS|LETHAL HITS|SUSTAINED HITS \\d+|MELTA \\d+|LANCE|PRECISION|INDIRECT FIRE|HAZARDOUS|ONE SHOT|EXTRA ATTACKS|PSYCHIC|CONVERSION|PISTOL|CLOSE-QUARTERS|CLEAVE \\d+|ANTI-[A-Z\\- ]+ \\d\\+";
       var clean = (s) => s.replace(/\[\|GNORES/g, "[IGNORES").replace(/\[\[/g, "[").replace(/\]\]/g, "]").replace(/\[([^\]]*[a-z][^\]]*)\]/g, "$1").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
@@ -19618,7 +19666,7 @@ ${rows.join("\n")}`, player);
         if (c.notWep && w && c.notWep.test(String(w.name || ""))) return false;
         if (c.tgtObjNotMine && !(attacker && (game.scenario.objectives || []).some((o) => o.controller !== attacker.owner && U.alive(target).some((m) => T.inRange(m, o, game.scenario))))) return false;
         if (c.selfObjMine && !(attacker && (game.scenario.objectives || []).some((o) => o.controller === attacker.owner && U.alive(attacker).some((m) => T.inRange(m, o, game.scenario))))) return false;
-        if (c.tgtWarlord && !(U.alive(target).some((x) => x.warlord || (x.keywords || []).includes("WARLORD")) || target.warlord || game.players && game.players[target.owner] && game.players[target.owner].warlordUnit === target)) return false;
+        if (c.tgtWarlord && !(U.alive(target).some((x) => x.warlord || U.modelKw(x).includes("WARLORD")) || target.warlord || game.players && game.players[target.owner] && game.players[target.owner].warlordUnit === target)) return false;
         if (c.tgtObj && !(game.inObjectiveRange && game.inObjectiveRange(target))) return false;
         if (c.lootEither) {
           const lo = game._loot && attacker && game._loot[attacker.owner];
@@ -19683,7 +19731,7 @@ ${rows.join("\n")}`, player);
         }
         if (c.modelKw) {
           if (!model || !attacker) return false;
-          const comps = attacker.components || [], cc = comps.find((x) => x.unit && x.unit.models && x.unit.models.includes(model)), su = cc ? cc.unit : attacker, mk = /* @__PURE__ */ new Set([...U.unitKeywords(su), ...model.keywords || []]);
+          const comps = attacker.components || [], cc = comps.find((x) => x.unit && x.unit.models && x.unit.models.includes(model)), su = cc ? cc.unit : attacker, mk = /* @__PURE__ */ new Set([...U.unitKeywords(su), ...U.modelKw(model)]);
           if (!c.modelKw.every((k) => mk.has(k))) return false;
         }
         if (c.selfKw) {
@@ -20178,7 +20226,7 @@ ${rows.join("\n")}`, player);
         return String(t || "").replace(/\|GNORES/g, "IGNORES").replace(/\b(model|shoot|ina|turn|unit|in)(?= ina\b)/g, "$1").replace(/\bina\b/g, "in a").replace(/\b(a|an|the) ?(CULEXUS|CALLIDUS|EVERSOR|VINDICARE)\b/g, "$1 $2").replace(/\ba(?=[A-Z]{4,}\b)/g, "a ");
       }
       function mHas(u, m, kw) {
-        return (m.keywords || []).includes(kw) || (!(m.keywords || []).length ? U.unitKeywords(u).has(kw) && !U.alive(u).some((x) => (x.keywords || []).includes(kw)) || U.unitKeywords(u).has(kw) && !U.alive(u).some((x) => (x.keywords || []).length) : false);
+        return U.modelKw(m).includes(kw) || (!U.modelKw(m).length ? U.unitKeywords(u).has(kw) && !U.alive(u).some((x) => U.modelKw(x).includes(kw)) || U.unitKeywords(u).has(kw) && !U.alive(u).some((x) => U.modelKw(x).length) : false);
       }
       function parseEffect(text) {
         const r1 = parseEffect0(text);
@@ -20429,7 +20477,7 @@ ${rows.join("\n")}`, player);
         return g;
       }
       async function returnDead(game, p, q, n, opts = {}) {
-        const dead = q.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER") && (!opts.w1 || m.prof && m.prof.W === 1) && (opts.anyKw || U.unitKeywords(q).has("INFANTRY")));
+        const dead = q.models.filter((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER") && (!opts.w1 || m.prof && m.prof.W === 1) && (opts.anyKw || U.unitKeywords(q).has("INFANTRY")));
         let back = 0;
         for (const m of dead) {
           if (back >= n) break;
@@ -20447,7 +20495,7 @@ ${rows.join("\n")}`, player);
         return back;
       }
       async function regenerate(game, p, q, o = {}) {
-        const wnd = U.alive(q).filter((m) => m.wounds < m.prof.W), dead = q.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER") && U.unitKeywords(q).has("INFANTRY"));
+        const wnd = U.alive(q).filter((m) => m.wounds < m.prof.W), dead = q.models.filter((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER") && U.unitKeywords(q).has("INFANTRY"));
         const opts = [];
         if (wnd.length) opts.push("Un modelo recupera heridas");
         if (dead.length) opts.push(U.unitKeywords(q).has("ENDLESS MULTITUDE") ? "Devolver hasta 3 modelos destruidos" : "Devolver 1 modelo destruido");
@@ -20541,7 +20589,7 @@ ${rows.join("\n")}`, player);
               });
             });
             else if (A === "STEALTH" || A === "LONE OPERATIVE" || A === "HOVER" || A === "DEEP STRIKE") ms.forEach((m) => {
-              if (!m.keywords.includes(A)) {
+              if (!U.modelKw(m).includes(A)) {
                 m.keywords.push(A);
                 eff.undo.push(() => {
                   m.keywords = m.keywords.filter((k) => k !== A);
@@ -20747,14 +20795,14 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "unit.addKw") {
             const adds = [];
-            for (const m of u.models) if (!(m.keywords || []).includes(op.kw)) {
+            for (const m of u.models) if (!U.modelKw(m).includes(op.kw)) {
               (m.keywords ||= []).push(op.kw);
               adds.push(m);
             }
             const addedU = !!(u.keywords && !u.keywords.includes(op.kw));
             if (addedU) u.keywords.push(op.kw);
             eff.undo.push(() => {
-              for (const m of adds) m.keywords = (m.keywords || []).filter((k) => k !== op.kw);
+              for (const m of adds) m.keywords = U.modelKw(m).filter((k) => k !== op.kw);
               if (addedU && u.keywords) u.keywords = u.keywords.filter((k) => k !== op.kw);
             });
           }
@@ -20913,7 +20961,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "unit.lingerOnDeath" && op.modelKw) {
             u.flags.lingerOnDeath = op.need;
             u.flags.lingerBonus = null;
-            u.flags.lingerModelFn = (m) => (m.keywords || []).includes(op.modelKw);
+            u.flags.lingerModelFn = (m) => U.modelKw(m).includes(op.modelKw);
             eff.undo.push(() => {
               u.flags.lingerOnDeath = void 0;
               u.flags.lingerModelFn = null;
@@ -20925,7 +20973,7 @@ ${rows.join("\n")}`, player);
             u.flags.lingerBonus = null;
             u.flags.lingerBonusFn = (m) => {
               const comps = u.components || [], cc = comps.find((x) => x.unit && x.unit.models && x.unit.models.includes(m)), su = cc ? cc.unit : u;
-              return U.unitKeywords(su).has("CHARACTER") || (m.keywords || []).includes("CHARACTER") ? 1 : 0;
+              return U.unitKeywords(su).has("CHARACTER") || U.modelKw(m).includes("CHARACTER") ? 1 : 0;
             };
             eff.undo.push(() => {
               u.flags.lingerOnDeath = void 0;
@@ -21122,8 +21170,8 @@ ${rows.join("\n")}`, player);
       function grantedAbilities(game, unit, melee, model, w, tgt) {
         const W = require_weapons(), out = [];
         for (const op of effectsOn(game, unit, "atk.abil")) {
-          if (op.nonChar && model && (model.keywords || []).includes("CHARACTER")) continue;
-          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && [].concat(op.selfKw).some((k) => (model.keywords || []).includes(k))) || op.onlySel && !(op._eff && op._eff.selected === tgt) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
+          if (op.nonChar && model && U.modelKw(model).includes("CHARACTER")) continue;
+          if (op.onlyModel && op.onlyModel !== model || op.rounds && (game.round < op.rounds[0] || game.round > op.rounds[1]) || op.cond && !(tgt && condOk(game, op.cond, tgt, model, w, unit)) || op.self && op.self.flag && !(unit.flags && unit.flags[op.self.flag]) || op.selfKw && !(model && [].concat(op.selfKw).some((k) => U.modelKw(model).includes(k))) || op.onlySel && !(op._eff && op._eff.selected === tgt) || op.abil === "$SEL" || !(op.scope === "all" || op.scope === "melee" === melee)) continue;
           out.push(op.abil === "RAPID FIRE +1" ? { name: "RAPID FIRE", x: 1, plus: true, kw: null } : W.parseAbility(op.abil));
         }
         return out;
@@ -21141,7 +21189,7 @@ ${rows.join("\n")}`, player);
           if (op.abil && !W.has(w, op.abil).length) continue;
           if (op.wname && !new RegExp(op.wname, "i").test(w.name || "")) continue;
           if (op.scope && op.scope !== "all" && op.scope === "melee" !== (w.range === "Melee")) continue;
-          if (op.nonChar && model && (model.keywords || []).includes("CHARACTER")) continue;
+          if (op.nonChar && model && U.modelKw(model).includes("CHARACTER")) continue;
           v = op.n;
         }
         return v;
@@ -21171,7 +21219,7 @@ ${rows.join("\n")}`, player);
           if (op.onlySel && !(op._eff && op._eff.selected === target)) continue;
           if (op.onlyVsSrc && !(op._eff && op._eff.vs === target)) continue;
           if (op.needBsFailed && !(op._eff && op._eff.bsFailed)) continue;
-          if (op.selfKw && !(model && [].concat(op.selfKw).some((k) => (model.keywords || []).includes(k)))) continue;
+          if (op.selfKw && !(model && [].concat(op.selfKw).some((k) => U.modelKw(model).includes(k)))) continue;
           if (op.wname && !(w && new RegExp(op.wname, "i").test(w.name || ""))) continue;
           if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
           if (op.cond && op.cond.sLtT && !(atk.S < (game.targetToughness ? game.targetToughness(target) : 0))) continue;
@@ -21226,7 +21274,7 @@ ${rows.join("\n")}`, player);
                   if (nn > 0) atk._apOther = (atk._apOther || 0) + nn;
                 }
               } else if (op.stat === "dset") atk.D = nn;
-              else if (op.stat === "d") atk.D = typeof atk.D === "number" ? atk.D + nn : (String(atk.D) + "+" + nn).replace(/\+\+|\+-/g, "+");
+              else if (op.stat === "d") atk.D = addD(atk.D, nn);
             }
           }
           if (op.k === "atk.devCap") {
@@ -21556,7 +21604,7 @@ ${rows.join("\n")}`, player);
         const st = eff.ops.find((o) => o.k === "sel.auraStrong");
         const m = eff.ctx && eff.ctx.model;
         if (!st || !m) return false;
-        return st.kws.some((k) => (m.keywords || []).includes(k) || U.unitKeywords(m.unit || {}).has(k));
+        return st.kws.some((k) => U.modelKw(m).includes(k) || U.unitKeywords(m.unit || {}).has(k));
       }
       async function applyAsync(game, eff) {
         const u = eff.target, p = eff.player;
@@ -21910,7 +21958,7 @@ ${rows.join("\n")}`, player);
             eff.selObj = null;
             if (!obs.length) await game.notify(`${eff.stratagem}: ${u.name} no est\xE1 al alcance de ning\xFAn objetivo que controlas.`, p);
             else {
-              const c = obs.length > 1 ? await game.ask("selectObjective", p, { objectives: obs, reason: eff.stratagem }, () => obs[0]) : obs[0];
+              const c = obs.length > 1 ? await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0];
               eff.selObj = obs.includes(c) ? c : obs[0];
             }
             continue;
@@ -21958,7 +22006,7 @@ ${rows.join("\n")}`, player);
             u.flags.lingerOnDeath = 2;
             u.flags.lingerBonus = null;
             u.flags.lingerMW = true;
-            u.flags.lingerModelFn = (m) => (m.keywords || []).includes("KILLER") || U.unitKeywords(m.unit || u).has("KILLER");
+            u.flags.lingerModelFn = (m) => U.modelKw(m).includes("KILLER") || U.unitKeywords(m.unit || u).has("KILLER");
             eff.undo.push(() => {
               u.flags.lingerOnDeath = void 0;
               u.flags.lingerMW = false;
@@ -22227,7 +22275,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "curse.mark") {
-            const m0 = u.models.find((mm) => mm.destroyed && mm.killedAt === game.turn + ":" + game.phase && (mm.keywords || []).includes("CRYPTEK") && !(mm.flags && mm.flags.curseCrypt));
+            const m0 = u.models.find((mm) => mm.destroyed && mm.killedAt === game.turn + ":" + game.phase && U.modelKw(mm).includes("CRYPTEK") && !(mm.flags && mm.flags.curseCrypt));
             if (m0) (m0.flags ||= {}).curseCrypt = true;
             continue;
           }
@@ -22246,8 +22294,8 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "syn.select") {
-            const G = require_geom(), cry = U.alive(u).filter((m) => (m.keywords || []).includes("CRYPTEK") || U.unitKeywords(u).has("CRYPTEK"));
-            const cands = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("NECRONS")).flatMap((x) => U.alive(x).filter((m) => !(m.keywords || []).includes("MONSTER") && !(m.keywords || []).includes("VEHICLE") && !(m.keywords || []).includes("CRYPTEK") && cry.some((c2) => G.hdist(c2, m) <= 12 + 1e-9)));
+            const G = require_geom(), cry = U.alive(u).filter((m) => U.modelKw(m).includes("CRYPTEK") || U.unitKeywords(u).has("CRYPTEK"));
+            const cands = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("NECRONS")).flatMap((x) => U.alive(x).filter((m) => !U.modelKw(m).includes("MONSTER") && !U.modelKw(m).includes("VEHICLE") && !U.modelKw(m).includes("CRYPTEK") && cry.some((c2) => G.hdist(c2, m) <= 12 + 1e-9)));
             if (!cands.length) {
               await game.notify(`${eff.stratagem}: no hay modelo NECRONS elegible a \u226412".`, p);
               continue;
@@ -22265,7 +22313,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "sp.select") {
-            const T2 = require_terrain(), cm = U.alive(u).filter((m) => (m.keywords || []).includes("CRYPTEK") || U.unitKeywords(u).has("CRYPTEK")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => Math.hypot(m.x - ob2.x, m.y - ob2.y) - m.r - 0.79 <= 18 + 1e-9));
+            const T2 = require_terrain(), cm = U.alive(u).filter((m) => U.modelKw(m).includes("CRYPTEK") || U.unitKeywords(u).has("CRYPTEK")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => Math.hypot(m.x - ob2.x, m.y - ob2.y) - m.r - 0.79 <= 18 + 1e-9));
             if (!objs.length) {
               await game.notify(`${eff.stratagem}: no hay marcador de objetivo a \u226418" del modelo CRYPTEK.`, p);
               continue;
@@ -22383,7 +22431,7 @@ ${rows.join("\n")}`, player);
                 if (!f.flags.spider) return;
                 const key = g.turn + ":" + g.phase, killed = [];
                 for (const x of g.units) if (x.owner !== f.owner) {
-                  for (const m of x.models) if (m.destroyed && m.killedAt === key && m.killedByAtk && m.killedByAtk.attackerUnit === f && !m._spCnt && (m.keywords || []).includes("CHARACTER")) {
+                  for (const m of x.models) if (m.destroyed && m.killedAt === key && m.killedByAtk && m.killedByAtk.attackerUnit === f && !m._spCnt && U.modelKw(m).includes("CHARACTER")) {
                     m._spCnt = true;
                     killed.push(m);
                   }
@@ -22499,7 +22547,7 @@ ${rows.join("\n")}`, player);
               await game.notify(`${eff.stratagem}: no hay Acquisition objective marker en juego.`, p);
               continue;
             }
-            const cm = U.alive(u).filter((m) => (m.keywords || []).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => ob2 !== st.obj && cm.some((m) => objNear(m, ob2, 24)));
+            const cm = U.alive(u).filter((m) => U.modelKw(m).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => ob2 !== st.obj && cm.some((m) => objNear(m, ob2, 24)));
             if (!objs.length) {
               await game.notify(`${eff.stratagem}: no hay marcador de objetivo (distinto del de adquisici\xF3n) a \u226424" del modelo TECH-PRIEST.`, p);
               continue;
@@ -22531,7 +22579,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "eo.select") {
-            const T2 = require_terrain(), cm = U.alive(u).filter((m) => (m.keywords || []).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => objNear(m, ob2, 24)));
+            const T2 = require_terrain(), cm = U.alive(u).filter((m) => U.modelKw(m).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => objNear(m, ob2, 24)));
             if (!objs.length) {
               await game.notify(`${eff.stratagem}: no hay marcador de objetivo a \u226424" del modelo TECH-PRIEST.`, p);
               continue;
@@ -22679,7 +22727,7 @@ ${rows.join("\n")}`, player);
                 const rolls = g.dice.rollN(ms.length);
                 let k = 0;
                 ms.forEach((m, i) => {
-                  const wr = (m.keywords || []).includes("WRACKS") || U.unitKeywords(m.unit || {}).has("WRACKS");
+                  const wr = U.modelKw(m).includes("WRACKS") || U.unitKeywords(m.unit || {}).has("WRACKS");
                   if (rolls[i] + (wr ? 1 : 0) >= 5) k++;
                 });
                 k = Math.min(k, 6);
@@ -22739,7 +22787,7 @@ ${rows.join("\n")}`, player);
             const s0 = eff.selected || sel;
             if (!s0) continue;
             let nU = 0;
-            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).some((m) => (m.keywords || []).includes("ARMIGER")) || y.owner === p && U.unitKeywords(y).has("ARMIGER") && y.location === "battlefield" && U.alive(y).length)) {
+            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).some((m) => U.modelKw(m).includes("ARMIGER")) || y.owner === p && U.unitKeywords(y).has("ARMIGER") && y.location === "battlefield" && U.alive(y).length)) {
               const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: [{ k: "atk.mod", scope: "all", stat: "ap", n: 1, selfKw: ["ARMIGER"], onlySel: true }], duration: eff.duration || "phase", undo: [], selected: s0 };
               (game.activeEffects ||= []).push(ef);
               applyOps(game, ef);
@@ -22800,7 +22848,7 @@ ${rows.join("\n")}`, player);
             const G = require_geom();
             let n = 0;
             const edge = (m) => Math.min(m.x - m.r, 60 - m.x - m.r, m.y - m.r, 44 - m.y - m.r);
-            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && U.alive(y).every((m) => (m.keywords || []).includes("ARMIGER") || U.unitKeywords(y).has("ARMIGER")))) {
+            for (const x of game.units.filter((y) => y.owner === p && y.location === "battlefield" && U.alive(y).length && U.alive(y).every((m) => U.modelKw(m).includes("ARMIGER") || U.unitKeywords(y).has("ARMIGER")))) {
               const foes = game.enemies(p).filter((f) => f.location === "battlefield" && U.alive(f).length);
               if (!U.alive(x).every((m) => edge(m) <= 9 + 1e-9 && !foes.some((f) => U.alive(f).some((o) => G.within(m, o, 2, 5))))) continue;
               x.location = "reserves";
@@ -22831,7 +22879,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "reserves.allDS") {
-            if (!U.alive(u).every((m) => (m.keywords || []).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike)) {
+            if (!U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike)) {
               await game.notify(`${eff.stratagem}: no todos los modelos de ${u.name} tienen Deep Strike; no pasa a Reservas.`, p);
               continue;
             }
@@ -23565,7 +23613,7 @@ ${rows.join("\n")}`, player);
               const c = { ...m };
               delete c.id;
               delete c.unit;
-              return U.mkModel({ ...c, prof: { ...m.prof }, keywords: [...m.keywords || []], weapons: (m.weapons || []).map((w) => ({ ...w, oneShotUsed: false })), mods: {}, wounds: void 0, destroyed: false, onBattlefield: false });
+              return U.mkModel({ ...c, prof: { ...m.prof }, keywords: [...U.modelKw(m)], weapons: (m.weapons || []).map((w) => ({ ...w, oneShotUsed: false })), mods: {}, wounds: void 0, destroyed: false, onBattlefield: false });
             });
             const nu = U.mkUnit({ owner: u.owner, name: u.name, keywords: [...u.keywords || []], models, startingStrength: u.startingStrength, location: "reserves", flags: {} });
             game.units.push(nu);
@@ -23654,7 +23702,7 @@ ${rows.join("\n")}`, player);
             const t = foes.includes(c) ? c : foes[0];
             const uk = U.unitKeywords(u);
             const alt = op.alt.find((a) => uk.has(a.kw));
-            const nd = alt ? alt.n : U.alive(u).filter((m) => (m.keywords || []).includes(op.perModel) || uk.has(op.perModel) && !alt).length;
+            const nd = alt ? alt.n : U.alive(u).filter((m) => U.modelKw(m).includes(op.perModel) || uk.has(op.perModel) && !alt).length;
             await game.notify(`${eff.stratagem}: tiras ${nd} dado(s) contra ${t.name}; cada ${op.need}+ causa 1 herida mortal.`, p);
             const rolls = Array.from({ length: nd }, () => game.dice.d6());
             const n = rolls.filter((r) => r >= op.need).length;
@@ -23689,7 +23737,7 @@ ${rows.join("\n")}`, player);
             continue;
           }
           if (op.k === "eyeOfGods") {
-            const cm = U.alive(u).filter((m2) => (m2.keywords || []).includes("CHARACTER"));
+            const cm = U.alive(u).filter((m2) => U.modelKw(m2).includes("CHARACTER"));
             if (!cm.length) continue;
             const c = cm.length > 1 ? await game.ask("selectModel", p, { group: { models: cm } }, () => cm[0]) : cm[0];
             const m = cm.includes(c) ? c : cm[0];
@@ -24041,7 +24089,7 @@ ${rows.join("\n")}`, player);
               eff.objSel = null;
               continue;
             }
-            const c = await game.ask("selectObjective", p, { objectives: os, reason: eff.stratagem }, () => os[0]);
+            const c = await game.ask("selectObjective", p, { options: os, reason: eff.stratagem }, () => os[0]);
             eff.objSel = os.includes(c) ? c : os[0];
             await game.notify(`${eff.stratagem}: marcador de objetivo elegido ${eff.objSel.id || ""}.`, p);
             continue;
@@ -24371,7 +24419,7 @@ ${rows.join("\n")}`, player);
                 healed++;
                 continue;
               }
-              const dead = u.models.filter((m2) => m2.destroyed && !(m2.keywords || []).includes("CHARACTER"));
+              const dead = u.models.filter((m2) => m2.destroyed && !U.modelKw(m2).includes("CHARACTER"));
               if (!dead.length) break;
               const m = dead[0], pos = await game.ask("placeReturnedModel", p, { unit: u, model: m }, () => null) || returnSlot(game, u, m);
               if (!pos) break;
@@ -24725,7 +24773,7 @@ ${rows.join("\n")}`, player);
             if (op.alt && uk.has(op.alt.kw)) ne = op.alt.n;
             const cnt = op.all ? 999 : Math.min(game.dice.expr(String(ne)), 99);
             if (op.needReserved && u.location !== "reserves") continue;
-            const dead = u.models.filter((m) => m.destroyed && !(m.keywords || []).includes(op.excl) && (!op.only || new RegExp(op.only, "i").test(String(m.label || m.name || m.model || m.kind || ""))));
+            const dead = u.models.filter((m) => m.destroyed && !U.modelKw(m).includes(op.excl) && (!op.only || new RegExp(op.only, "i").test(String(m.label || m.name || m.model || m.kind || ""))));
             let back = 0;
             if (op.reserves) {
               let back2 = 0;
@@ -24777,7 +24825,7 @@ ${rows.join("\n")}`, player);
               const row = op.rows.find((x) => r >= x.lo && r <= x.hi);
               const up = eff.ops.find((o2) => o2.k === "rollTable.up");
               const mm = eff.ctx && eff.ctx.model;
-              const dice = row && up && mm && up.kws.some((k) => (mm.keywords || []).includes(k) || U.unitKeywords(mm.unit || {}).has(k)) ? up.dice : row && row.dice;
+              const dice = row && up && mm && up.kws.some((k) => U.modelKw(mm).includes(k) || U.unitKeywords(mm.unit || {}).has(k)) ? up.dice : row && row.dice;
               const n = row ? game.dice.expr(dice) : 0;
               await game.notify(`${u.name}: tirada ${r} \u2192 ${n} heridas mortales a ${tgt.name}.`, p);
               if (n) {
@@ -25023,7 +25071,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "selectObj") {
             const sc2 = game.scenario, obs = (sc2.objectives || []).filter((o) => (!op.mine || o.controller === p) && (!op.near || U.alive(u).some((m) => T.inRange(m, o, sc2))));
             if (obs.length) {
-              const c = await game.ask("selectObjective", p, { objectives: obs, reason: eff.stratagem }, () => obs[0]);
+              const c = await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]);
               eff.selObj = obs.includes(c) ? c : obs[0];
             }
           }
@@ -25035,7 +25083,7 @@ ${rows.join("\n")}`, player);
             const sc2 = game.scenario, f = eff.objFilter, subj = eff.ctx && eff.ctx.unit || u;
             const obs = (sc2.objectives || []).filter((o) => (!f.noEnemy || !game.enemies(p).some((e) => e.location === "battlefield" && U.alive(e).some((m) => (!f.exclKw || !U.unitKeywords(e).has(f.exclKw)) && T.inRange(m, o, sc2)))) && (!f.wasControlling || (o.controlling || []).includes(subj)));
             if (obs.length) {
-              const c = await game.ask("selectObjective", p, { objectives: obs, reason: eff.stratagem }, () => obs[0]);
+              const c = await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]);
               eff.selObj = obs.includes(c) ? c : obs[0];
             } else await game.notify("No hay ning\xFAn objetivo que cumpla las condiciones: el efecto no tiene lugar.", p);
           }
@@ -25048,7 +25096,7 @@ ${rows.join("\n")}`, player);
                 await game.notify(`${eff.stratagem}: no hay ning\xFAn objetivo bajo tu control a su alcance.`, p);
                 continue;
               }
-              const c = await game.ask("selectObjective", p, { objectives: obs, reason: eff.stratagem }, () => obs[0]);
+              const c = await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]);
               o = obs.includes(c) ? c : obs[0];
             }
             o.corrupted = p;
@@ -25106,7 +25154,7 @@ ${rows.join("\n")}`, player);
           if (op.k === "obj.secureTurn" && !eff.selObj) {
             const sc2 = game.scenario, obs = (sc2.objectives || []).filter((o) => o.controller === p && U.alive(u).some((m) => T.inRange(m, o, sc2)));
             if (obs.length) {
-              const c = await game.ask("selectObjective", p, { objectives: obs, reason: eff.stratagem }, () => obs[0]);
+              const c = await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]);
               eff.selObj = obs.includes(c) ? c : obs[0];
             } else await game.notify(`${eff.stratagem}: no hay ning\xFAn objetivo bajo tu control a su alcance.`, p);
           }
@@ -25323,7 +25371,7 @@ ${rows.join("\n")}`, player);
       add(/^each \[?visible\]? friendly \[?battle-shocked ([A-Z ]+?)\]? unit within (\d+)["”] of your unit is no longer battle-shocked\.?$/i, (m) => [{ k: "unit.unshockNear", kw: m[1].trim(), range: +m[2] }]);
       add(/^until the end of the turn, attacks that target your unit with a s greater than your unit['’]s t have -(\d) to wound rolls\.?$/i, (m) => [{ k: "def.mod", stat: "to wound", n: -m[1], cond: "S>T" }]);
       add(/^your unit['’]s \[?character\]? models['’] \[?melee attacks\]? have: \+1 a\. \+2 s\.?$/i, () => {
-        const ch = (m) => !!(m && (m.keywords || []).includes("CHARACTER"));
+        const ch = (m) => !!(m && U.modelKw(m).includes("CHARACTER"));
         return [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model) => ch(model) ? 1 : 0 }, { k: "atk.mod", scope: "melee", stat: "s", n: 2, cond: { fn: (g, att, model) => ch(model) } }];
       });
       add(/^until the end of the phase, each time an attack is allocated to a model in your unit \(excluding \[?psyker\]? models\), subtract (\d) from the damage characteristic of that attack\.?$/i, (m) => [{ k: "def.dmg", n: -m[1], excl: "PSYKER" }]);
@@ -25341,7 +25389,7 @@ ${rows.join("\n")}`, player);
       add(/^regenerate one friendly \[?tyranids\]? unit within (\d+)["”] of your \[?harvester\]? unit \(see \[?feed the swarm\]? \)\.?$/i, (m) => [{ k: "unit.regenNear", range: +m[1] }]);
       add(/^you can return up to (d3\+3) \[?destroyed\]? models to each of the selected units\.?$/i, (m) => [{ k: "unit.returnDead", expr: m[1].toUpperCase() }]);
       add(/^one model in your unit regains up to (d3\+1) lost wounds, or you can return up to d3\+1 destroyed models with a wounds characteristic of 1 to your unit, with their full wounds remaining, instead\.?$/i, (m) => [{ k: "unit.healOrReturn", expr: m[1].toUpperCase() }]);
-      add(/^your unit['’]s melee attacks \(excluding those made by \[?character\]? models\) have \+2 a\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 2, nFn: (g, u, model) => model && (model.keywords || []).includes("CHARACTER") ? 0 : 2 }]);
+      add(/^your unit['’]s melee attacks \(excluding those made by \[?character\]? models\) have \+2 a\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 2, nFn: (g, u, model) => model && U.modelKw(model).includes("CHARACTER") ? 0 : 2 }]);
       add(/^your unit['’]s melee attacks that target a unit with a t greater than this unit['’]s t have \+1 to wound rolls\.?$/i, () => [{ k: "atk.mod", scope: "melee", stat: "to wound", n: 1, cond: { fn: (g, att, model, tgt) => !!(att && tgt && U.alive(tgt).length && U.alive(att).length && Math.max(...U.alive(tgt).map((m) => m.prof.T)) > Math.max(...U.alive(att).map((m) => m.prof.T))) } }]);
       add(/^when making that pile-in move, your unit can move up to d3\+3["”]\.?$/i, () => [{ k: "unit.pileDist", expr: "D3+3" }]);
       add(/^until the end of the turn, your unit can ignore modifiers to your unit['’]s:? ?m\.? ?advance rolls and charge rolls\.?$/i, () => [{ k: "unit.flag", flag: "ignoreNegMods" }]);
@@ -25350,7 +25398,7 @@ ${rows.join("\n")}`, player);
       add(/^m\.?$/i, () => [{ k: "noop" }]);
       add(/^(?:until the end of the turn, your unit can ignore modifiers to your unit['’]s:\s*)?advance rolls and charge rolls\.?$/i, () => [{ k: "noop" }]);
       add(/^until the end of the phase, improve the attacks and weapon skill characteristics of melee weapons equipped by models \(excluding \[?characters?\]? ?\) in your unit by 1 and those weapons have the \[?hazardous\]? ability\.?$/i, () => {
-        const nc = (m) => !(m && (m.keywords || []).includes("CHARACTER"));
+        const nc = (m) => !(m && U.modelKw(m).includes("CHARACTER"));
         return [{ k: "wep.A", scope: "melee", n: 1, nFn: (g, u, model) => nc(model) ? 1 : 0 }, { k: "atk.mod", scope: "melee", stat: "ws", n: 1, cond: { fn: (g, att, model) => nc(model) } }, { k: "atk.abil", scope: "melee", abil: "HAZARDOUS", cond: { fn: (g, att, model) => nc(model) } }];
       });
       add(/^until the end of the battle, each time a \[?genestealer cults\]? model from your army makes an attack that targets that enemy unit, add 1 to the \[?hit roll\]? and add 1 to the \[?wound roll\]?\.?$/i, () => [{ k: "army.revenge", kw: "GENESTEALER CULTS", ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1 }, { k: "atk.mod", scope: "all", stat: "to wound", n: 1 }] }]);
@@ -25664,7 +25712,7 @@ ${rows.join("\n")}`, player);
       addB(/^until the end of the phase, melee weapons equipped by models in your unit have the lethal hits: character\/monster ability\.?$/i, () => [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS: CHARACTER/MONSTER" }]);
       addB(/^until the end of the phase, your unit has the fights first ability and must be the next unit you select to fight\.?$/i, () => [{ k: "unit.abil", abil: "FIGHTS FIRST" }, { k: "fight.next" }]);
       addB(/^until the end of the turn, your unit has the mobile ability\.?$/i, () => [{ k: "unit.abil", abil: "MOBILE" }]);
-      addB(/^until the end of the phase, add 2 to the attacks characteristic of melee weapons equipped by models in your unit \(excluding character models\)\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 2, nFn: (g, u, m) => m && (m.keywords || []).includes("CHARACTER") ? 0 : 2 }]);
+      addB(/^until the end of the phase, add 2 to the attacks characteristic of melee weapons equipped by models in your unit \(excluding character models\)\.?$/i, () => [{ k: "wep.A", scope: "melee", n: 2, nFn: (g, u, m) => m && U.modelKw(m).includes("CHARACTER") ? 0 : 2 }]);
       addB(/^if an attack targets a psyker or battle-shocked unit, add 2 instead\.?$/i, () => [{ k: "noop" }]);
       addB(/^until the end of the phase, add 1 to the attacks characteristic of torrent weapons equipped by models in your unit\.?$/i, () => [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT", nFn: (g, u, m, w, t) => t && (U.unitKeywords(t).has("PSYKER") || t.battleShocked) ? 2 : 1 }]);
       addB(/^until the end of the phase, when your unit shoots, you can re-roll one hit roll, one wound roll and one damage roll made for its ranged attacks\.?$/i, () => [{ k: "freeRr", hit: 1, wound: 1, dmg: 1 }]);
@@ -25817,11 +25865,11 @@ ${rows.join("\n")}`, player);
           await game.notify(`Code Chivalric: tu Oath es \xAB${oath.deed.name}\xBB / \xAB${oath.quality.name}\xBB. La Quality se aplica a tu ej\xE9rcito hasta el final de la batalla.`, p);
           applyQuality(oath.quality);
           if (oath.deed.id === "tyrant") {
-            const foes = game.units.filter((e) => e.owner !== p && e.location !== "destroyed" && U.alive(e).some((m) => (m.keywords || []).includes("CHARACTER") || U.unitKeywords(e).has("CHARACTER")));
+            const foes = game.units.filter((e) => e.owner !== p && e.location !== "destroyed" && U.alive(e).some((m) => U.modelKw(m).includes("CHARACTER") || U.unitKeywords(e).has("CHARACTER")));
             if (foes.length) {
               const c = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", p, { units: foes, reason: "Code Chivalric: elige un modelo CHARACTER enemigo", optional: false }, () => foes[0]);
               const t = foes.includes(c) ? c : foes[0];
-              oath.target = U.alive(t).find((m) => (m.keywords || []).includes("CHARACTER")) || U.alive(t)[0];
+              oath.target = U.alive(t).find((m) => U.modelKw(m).includes("CHARACTER")) || U.alive(t)[0];
               await game.notify(`Code Chivalric: el modelo CHARACTER enemigo elegido es de ${t.name}.`, p);
             }
           }
@@ -26325,8 +26373,8 @@ ${rows.join("\n")}`, player);
               "Trophy Hunters": { ok: (u) => U.unitKeywords(u).has("CHARACTER"), abil: "PRECISION", cond: (u) => ({ unitIs: u }), done: (u) => !U.alive(u).length },
               "Sow Fear and Terror": { ok: (u) => {
                 const k = U.unitKeywords(u);
-                return (k.has("INFANTRY") || k.has("MOUNTED")) && !u.models.every((m) => (m.keywords || []).includes("CHARACTER"));
-              }, abil: "SUSTAINED HITS 1", cond: () => ({ kw: ["INFANTRY", "MOUNTED"] }), done: (u) => !U.alive(u).some((m) => !(m.keywords || []).includes("CHARACTER")) },
+                return (k.has("INFANTRY") || k.has("MOUNTED")) && !u.models.every((m) => U.modelKw(m).includes("CHARACTER"));
+              }, abil: "SUSTAINED HITS 1", cond: () => ({ kw: ["INFANTRY", "MOUNTED"] }), done: (u) => !U.alive(u).some((m) => !U.modelKw(m).includes("CHARACTER")) },
               "Show of Strength": { ok: (u) => {
                 const k = U.unitKeywords(u);
                 return k.has("MONSTER") || k.has("VEHICLE");
@@ -26602,7 +26650,7 @@ ${rows.join("\n")}`, player);
             game.on("beforeIngress", async (g, u, who, opts) => {
               if (who !== p || u.owner !== p || game.phase !== "movement") return;
               if (!(u.components ? u.components.map((c) => c.unit.sheet) : [u.sheet]).some((s) => (s && s.rules.abilities || []).some((a) => /^swooping descent$/i.test(a.name)))) return;
-              if (!U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) && !(u.sheet && (u.sheet.rules.core || []).some((c) => /^deep strike/i.test(c)))) return;
+              if (!U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) && !(u.sheet && (u.sheet.rules.core || []).some((c) => /^deep strike/i.test(c)))) return;
               const pl2 = game.players[p];
               pl2.res = pl2.res || {};
               if ((pl2.res.PAIN || 0) < 1) return;
@@ -27014,7 +27062,7 @@ ${rows.join("\n")}`, player);
             const pl2 = game.players[p];
             game.on("startOfBattle", async () => {
               if (pl2.warlord) return;
-              const cands = game.units.filter((u2) => u2.owner === p && U.alive(u2).some((m) => (m.keywords || []).includes("CHARACTER") || U.unitKeywords(u2).has("CHARACTER")));
+              const cands = game.units.filter((u2) => u2.owner === p && U.alive(u2).some((m) => U.modelKw(m).includes("CHARACTER") || U.unitKeywords(u2).has("CHARACTER")));
               if (!cands.length) return;
               const noWl = (u0) => u0.sheet && (u0.sheet.rules.abilities || []).some((a) => /cannot be selected to be your warlord/i.test(String(a.text || "").replace(/[\u2019]/g, "'")));
               const cands2 = cands.filter((u0) => !noWl(u0));
@@ -27022,7 +27070,7 @@ ${rows.join("\n")}`, player);
               const pool = forced.length ? forced : cands2.length ? cands2 : cands;
               const c = pool.length === 1 ? pool[0] : await game.ask("selectWarlord", p, { options: pool }, () => pool[0]);
               const u = pool.includes(c) ? c : pool[0];
-              pl2.warlord = U.alive(u).find((m) => (m.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
+              pl2.warlord = U.alive(u).find((m) => U.modelKw(m).includes("CHARACTER")) || U.alive(u)[0];
               pl2.warlordUnit = u;
               await game.notify(`Tu WARLORD es ${u.name}.`, p);
             });
@@ -27468,7 +27516,7 @@ ${rows.join("\n")}`, player);
                   if (U.unitKeywords(u).has("BATTLELINE")) {
                     const n = game.dice.expr("D3");
                     let back = 0;
-                    for (const m of u.models.filter((x) => x.destroyed && !(x.keywords || []).includes("CHARACTER"))) {
+                    for (const m of u.models.filter((x) => x.destroyed && !U.modelKw(x).includes("CHARACTER"))) {
                       if (back >= n) break;
                       const pos = E2.returnSlot(game, u, m);
                       if (!pos) break;
@@ -27752,7 +27800,7 @@ ${rows.join("\n")}`, player);
               if (!u || u.owner !== p || !isT(u)) return false;
               if (u.flags && u.flags.alwaysSynapse) return true;
               if ((game.synapseExt || []).some((f) => f(u))) return true;
-              return game.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).some((sm) => (sm.keywords || []).includes("SYNAPSE") || U.unitKeywords(s).has("SYNAPSE")) && U.alive(s).some((sm) => U.alive(u).some((um) => G2.hdist(um, sm) <= 6 + 1e-9)));
+              return game.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).some((sm) => U.modelKw(sm).includes("SYNAPSE") || U.unitKeywords(s).has("SYNAPSE")) && U.alive(s).some((sm) => U.alive(u).some((um) => G2.hdist(um, sm) <= 6 + 1e-9)));
             };
             (game.bsDiceFns ||= []).push((u) => u.owner === p && game.synapseRange(u) ? 3 : 0);
             game.on("startOfBattle", async () => {
@@ -28120,6 +28168,10 @@ ${rows.join("\n")}`, player);
             game.on("startOfCommand", async (g, who) => {
               if (who !== p) return;
               const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && !f.embarkedIn && U.alive(f).length);
+              if (!foes.length) {
+                game.oathTarget[p] = null;
+                return;
+              }
               const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Oath of Moment" }, () => foes[0]);
               const t = foes.includes(c) ? c : foes[0];
               game.oathTarget[p] = t;
@@ -47628,7 +47680,15 @@ Change first paragraph to:
         const sh = (e) => D.find((u) => u.name === e.name) || {}, kw = (e) => (e.keywords || sh(e).keywords || []).map((k) => String(k).toUpperCase()), fk = (e) => (e.faction_keywords || sh(e).faction_keywords || []).map((k) => String(k).toUpperCase());
         if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
         const enh = roster.filter((e) => e.enhancement), names = {};
-        const counted = enh.filter((e) => !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
+        const exempt = /* @__PURE__ */ new Set();
+        {
+          const dl = [].concat(ctx.detachments || ctx.detachment || []).map((x) => String(x).toLowerCase());
+          try {
+            for (const d of require_detachments_raw()) if (dl.includes(String(d.name).toLowerCase()) && /Enhancements selected from this detachment do not count towards the total number of Enhancements/i.test(String(d.rule || ""))) (d.enhancements || []).forEach((x) => exempt.add(String(x.name).toLowerCase()));
+          } catch (e) {
+          }
+        }
+        const counted = enh.filter((e) => !exempt.has(String(e.enhancement.name).toLowerCase()) && !(e.enhancement.upgrade && (names[e.enhancement.name] = (names[e.enhancement.name] || 0) + 1) > 1));
         if (counted.length > B.enhancements) errors.push(`${counted.length} mejoras; el l\xEDmite de ${size} es ${B.enhancements}.`);
         const headhunter = /^HEADHUNTER TASK FORCE$/i.test(String(ctx.detachment || "").trim()), isAce = (e) => kw(e).includes("VEHICLE") && (fk(e).includes("ADEPTUS ASTARTES") || kw(e).includes("ADEPTUS ASTARTES")) && !["FORTIFICATION", "DROP POD", "WALKER", "FLY"].some((k) => kw(e).includes(k));
         const aceN = headhunter ? roster.filter((e) => (e.enhancement || e.warlord) && !kw(e).includes("CHARACTER") && isAce(e)).length : 0;
@@ -48357,7 +48417,7 @@ Change first paragraph to:
           game.on("startOfCommand", async (g, who) => {
             if (who !== p) return;
             const picked = /* @__PURE__ */ new Set();
-            for (const tp of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length)) for (const tm of U.alive(tp).filter((m) => (m.keywords || []).includes("TECH-PRIEST") || U.unitKeywords(tp).has("TECH-PRIEST"))) {
+            for (const tp of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length)) for (const tm of U.alive(tp).filter((m) => U.modelKw(m).includes("TECH-PRIEST") || U.unitKeywords(tp).has("TECH-PRIEST"))) {
               const cands = [];
               for (const k of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.unitKeywords(x).has("IMPERIAL KNIGHTS"))) for (const km of U.alive(k)) if (!picked.has(km) && km.wounds < km.prof.W && G2.hdist(tm, km) <= 3 + 1e-9) cands.push({ k, km });
               if (!cands.length) continue;
@@ -49289,7 +49349,7 @@ Change first paragraph to:
         });
       } };
       RULES[norm("Runt Swarm")] = battleEff("Runt Swarm", (u) => kwHas(u, "GRETCHIN"), [{ k: "unit.flag", flag: "actionAfterMove", val: true }]);
-      RULES[norm("Brute Bosses")] = battleEff("Brute Bosses", (u) => U.alive(u).some((m) => (m.keywords || []).some((k) => String(k).toUpperCase() === "WARBOSS")), [{ k: "fodMod", n: 1, flag: "riledUp" }, { k: "fightOnDeath", roll: 3, modelKw: "WARBOSS" }]);
+      RULES[norm("Brute Bosses")] = battleEff("Brute Bosses", (u) => U.alive(u).some((m) => U.modelKw(m).some((k) => String(k).toUpperCase() === "WARBOSS")), [{ k: "fodMod", n: 1, flag: "riledUp" }, { k: "fightOnDeath", roll: 3, modelKw: "WARBOSS" }]);
       RULES[norm("Wurrband")] = battleEff(
         "Powers of da Waaagh!",
         (u) => {
@@ -49541,12 +49601,12 @@ Change first paragraph to:
             const done = /* @__PURE__ */ new Set();
             for (const h of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HARVESTER"))) {
               const cands = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && !done.has(x) && U.unitKeywords(x).has("TYRANIDS") && g.unitDist(h, x) <= 6 + 1e-9);
-              const ok = cands.filter((x) => U.alive(x).some((m) => m.wounds < m.prof.W) || x.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER") && U.unitKeywords(x).has("INFANTRY")));
+              const ok = cands.filter((x) => U.alive(x).some((m) => m.wounds < m.prof.W) || x.models.some((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER") && U.unitKeywords(x).has("INFANTRY")));
               if (!ok.length) continue;
               const q = await g.ask("selectFriendlyUnit", p, { units: ok.concat([null]), reason: "Feed the Swarm (" + h.name + ")", optional: true }, () => ok[0]);
               if (!q || !ok.includes(q)) continue;
               done.add(q);
-              const wnd = U.alive(q).filter((m) => m.wounds < m.prof.W), dead = q.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER") && U.unitKeywords(q).has("INFANTRY"));
+              const wnd = U.alive(q).filter((m) => m.wounds < m.prof.W), dead = q.models.filter((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER") && U.unitKeywords(q).has("INFANTRY"));
               const opts = [];
               if (wnd.length) opts.push("Un modelo recupera hasta D3+1 heridas");
               if (dead.length) opts.push(U.unitKeywords(q).has("ENDLESS MULTITUDE") ? "Devolver hasta 3 modelos destruidos" : "Devolver 1 modelo destruido");
@@ -50993,7 +51053,7 @@ Change first paragraph to:
         install(game, p) {
           const { addState } = require_armyrules();
           const SPEC = ["BATTLE SISTERS SQUAD", "CELESTIAN INSIDIANTS", "CELESTIAN SACRESANTS", "PARAGON WARSUITS"];
-          const hasK = (m, k) => (m.keywords || []).includes(k) || m.unit && U.unitKeywords(m.unit).has(k);
+          const hasK = (m, k) => U.modelKw(m).includes(k) || m.unit && U.unitKeywords(m.unit).has(k);
           let prevOC = /* @__PURE__ */ new Map();
           game.on("startOfCommand", async (g, who) => {
             if (who !== p) return;
@@ -51025,7 +51085,7 @@ Change first paragraph to:
           const used = /* @__PURE__ */ new Set();
           let cur = null, mv = [];
           const pen = (u) => u.owner === p && kwHas(u, "PENITENT");
-          const isPen = (m) => (m.keywords || []).includes("PENITENT") || m.unit && U.unitKeywords(m.unit).has("PENITENT");
+          const isPen = (m) => U.modelKw(m).includes("PENITENT") || m.unit && U.unitKeywords(m.unit).has("PENITENT");
           for (const u of game.units.filter(pen)) {
             u.flags.lingerOnDeath = 2;
             u.flags.lingerMeleeOnly = true;
@@ -52135,7 +52195,7 @@ Change first paragraph to:
         add(/^malodraxian standard$/i, "EMPERORS SHIELD", () => ({ ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }));
         add(/^steel font$/i, "HAMMER OF AVERNII", (g, u, en, bm) => {
           g.on("startOfCommand", async (gg, who) => {
-            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !U.alive(u).includes(bm) || !u.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER"))) return;
+            if (who !== u.owner || u.location !== "battlefield" || !U.alive(u).length || !U.alive(u).includes(bm) || !u.models.some((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER"))) return;
             await g.notify(`Steel Font: ${bm.name || u.name} devuelve un modelo Bodyguard destruido a ${u.name}.`, u.owner);
             await E2.applyAsync(g, { ops: [{ k: "returnModels", n: 1, excl: "CHARACTER" }], target: u, player: u.owner, stratagem: en.name, undo: [], duration: "phase", turn: g.turn, round: g.round, phase: g.phase });
           });
@@ -53121,12 +53181,12 @@ Change first paragraph to:
             const pl = gg.players[u.owner];
             pl.res = pl.res || {};
             const env = gg.env();
-            const cands = gg.units.filter((f) => f.owner === u.owner && alive(gg, f) && U.unitKeywords(f).has("CTHONIAN BESERKS") && f.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER")) && U.alive(u).some((bm) => T9.unitVisible(bm, f, env)));
+            const cands = gg.units.filter((f) => f.owner === u.owner && alive(gg, f) && U.unitKeywords(f).has("CTHONIAN BESERKS") && f.models.some((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER")) && U.alive(u).some((bm) => T9.unitVisible(bm, f, env)));
             if (!cands.length) return;
             if (!await gg.ask("useUnitAbility", u.owner, { unit: u, ability: "D\xEAlvewerke Navigator", text: "Selecciona una unidad CTHONIAN BESERKS visible, gasta YP y devuelve un modelo destruido (+1 por cada 2 YP gastados)." }, () => false)) return;
             const c0 = cands.length === 1 ? cands[0] : await gg.ask("selectFriendlyUnit", u.owner, { units: cands, reason: "D\xEAlvewerke Navigator" }, () => cands[0]);
             const t = cands.includes(c0) ? c0 : cands[0];
-            const dead = t.models.filter((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER"));
+            const dead = t.models.filter((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER"));
             const maxYp = Math.min(pl.res.YP || 0, 2 * (dead.length - 1));
             const opts = [];
             for (let n2 = 0; n2 <= maxYp; n2 += 2) opts.push(n2 + " YP");
@@ -53181,7 +53241,7 @@ Change first paragraph to:
           const refresh = () => {
             const inR = alive(g, u) && g.units.some((a) => isArt(a) && near(a, 3));
             for (const m of u.models) {
-              const has = m.keywords.includes("LONE OPERATIVE");
+              const has = U.modelKw(m).includes("LONE OPERATIVE");
               if (inR && !has) {
                 m.keywords.push("LONE OPERATIVE");
                 m._loneAura = true;
@@ -53261,7 +53321,7 @@ Change first paragraph to:
           u._enhDone = true;
           if (bespFor(u, en)) {
             game._enhPending = (game._enhPending || []).concat([[u, en]]);
-            const bm0 = U.alive(u).find((x) => (x.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
+            const bm0 = U.alive(u).find((x) => U.modelKw(x).includes("CHARACTER")) || U.alive(u)[0];
             const pr = installEnhBesp(game, u, en, bm0).then((r2) => {
               if (r2 && r2.ops && r2.ops.length) {
                 const eff2 = { ops: r2.ops, target: u, player: u.owner, stratagem: "Mejora: " + en.name, undo: [], duration: "battle" };
@@ -53277,7 +53337,7 @@ Change first paragraph to:
             u.enhancement.pending = true;
             continue;
           }
-          const bm = U.alive(u).find((x) => (x.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
+          const bm = U.alive(u).find((x) => U.modelKw(x).includes("CHARACTER")) || U.alive(u)[0];
           const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
           const ops = r.ops.filter((o) => !o.k.startsWith("bearer.")).map((o) => ({ ...o, ...bearerOnly && bm && /^(?:atk\.|wep\.A)/.test(o.k) ? { onlyModel: bm } : {} }));
           const eff = { ops, target: u, player: u.owner, stratagem: "Mejora: " + en.name, undo: [], duration: "battle" };
@@ -53285,7 +53345,7 @@ Change first paragraph to:
           game.activeEffects.push(eff);
           E2.applyOps(game, eff);
           for (const o of r.ops) if (o.k.startsWith("bearer.")) {
-            const m = U.alive(u).find((x) => (x.keywords || []).includes("CHARACTER")) || U.alive(u)[0];
+            const m = U.alive(u).find((x) => U.modelKw(x).includes("CHARACTER")) || U.alive(u)[0];
             if (!m) continue;
             const st = o.k.slice(7);
             if (st === "W") {
@@ -53302,12 +53362,57 @@ Change first paragraph to:
       function enhEligible(u, en) {
         const uk = U.unitKeywords(u), r = String(en.restriction || "");
         if (uk.has("EPIC HERO")) return false;
+        {
+          const lm = /^(LEADER|SUPPORT):\s*([^\n]+)\n([\s\S]+)$/i.exec(r.trim());
+          if (lm) {
+            const nm = (x) => String(x).toUpperCase().replace(/[‘’']/g, "\u2019").trim(), lead = lm[2].split(/,\s*|\s+or\s+/i).map(nm), comps = u.components || [];
+            const body = comps.filter((c) => c.role === "bodyguard"), ldrs = comps.filter((c) => c.role === lm[1].toLowerCase());
+            if (!body.some((c) => lead.includes(nm(c.unit && c.unit.name || c.name || "")))) return false;
+            return ldrs.some((c) => {
+              const ck = /* @__PURE__ */ new Set([...U.unitKeywords(c.unit || {}), nm(c.unit && c.unit.name || c.name || "")]);
+              return plainRestrictionOk(ck, lm[3].trim());
+            });
+          }
+        }
+        const ukn = /* @__PURE__ */ new Set([...uk, String(u.name || "").toUpperCase(), ...(u.components || []).map((c) => String(c.unit && c.unit.name || "").toUpperCase())]);
         if (!/unit only/i.test(r) && !uk.has("CHARACTER")) return false;
         const [inc, exc] = r.replace(/\b(?:model|unit)s? only\.?/i, "").split(/\(excluding/i);
         const has = (k) => uk.has(k) || k.split(" ").every((w) => uk.has(w));
         const need = KW(inc || "");
         if (need.length && !need.some(has)) return false;
         if (exc && KW(exc).some(has)) return false;
+        if (!need.length) return plainRestrictionOk(ukn, r);
+        return true;
+      }
+      function plainRestrictionOk(uk, r) {
+        const norm2 = (x) => String(x).toUpperCase().replace(/[‘’']/g, "\u2019").replace(/[\u2010-\u2015]/g, "-").trim();
+        const U2 = new Set([...uk].map(norm2));
+        if (uk.__name) U2.add(norm2(uk.__name));
+        const phrase = (ph) => {
+          const w = norm2(ph).split(/\s+/).filter(Boolean);
+          if (!w.length) return true;
+          const memo = {};
+          const can = (i) => {
+            if (i === w.length) return true;
+            if (i in memo) return memo[i];
+            let ok = false;
+            for (let j = w.length; j > i && !ok; j--) if (U2.has(w.slice(i, j).join(" ")) && can(j)) ok = true;
+            return memo[i] = ok;
+          };
+          return can(0);
+        };
+        if (!/^[A-Z0-9’'\-\/, ]+(?:\s+or\s+[A-Z0-9’'\-\/ ]+)*\s+(?:(?:model|unit)s?\s+)?only\.?(?:\s*\(excluding [^)]*\))?$/.test(String(r || "").trim().replace(/[‘’]/g, "\u2019").replace(/'/g, "\u2019")) && !/^[A-Za-z’' \-\/,]+ only\.?$/.test(String(r || "").trim())) return true;
+        let t = String(r || "").replace(/\b(?:model|unit)s?\s+only\.?/i, "").replace(/\s+only\.?\s*$/i, "").trim();
+        if (!t) return true;
+        const m = /\((?:excluding|excludes?)\s+([^)]*)\)/i.exec(t);
+        let exc = [];
+        if (m) {
+          exc = m[1].split(/,\s*|\s+or\s+/i).map((x) => x.trim()).filter(Boolean);
+          t = t.replace(m[0], "").trim();
+        }
+        const alts = t.split(/\s*[,\/]\s*|\s+or\s+/i).map((x) => x.trim()).filter(Boolean);
+        if (alts.length && !alts.some((a) => phrase(a))) return false;
+        if (exc.some((x) => phrase(x))) return false;
         return true;
       }
       async function assignEnhancements(game) {
@@ -53520,7 +53625,7 @@ Change first paragraph to:
         });
         add(/^talisman of burgeoning$/i, "SHAMBLEROT VECTORIUM", (g, u) => {
           g.on("startOfBattle", async (gg) => {
-            const pw = U.alive(u).filter((m) => /poxwalker/i.test(m.name || m.prof && m.prof.name || "") || (m.keywords || []).includes("POXWALKERS"));
+            const pw = U.alive(u).filter((m) => /poxwalker/i.test(m.name || m.prof && m.prof.name || "") || U.modelKw(m).includes("POXWALKERS"));
             for (const m of pw) m.prof.T += 1;
             if (pw.length) await gg.notify("Talisman of Burgeoning: los POXWALKERS de la unidad tienen +1 Resistencia.", u.owner);
           });
@@ -53665,7 +53770,7 @@ Change first paragraph to:
         add(/^final ingredient$/i, "CHAMPIONS OF CONTAGION", (g, u) => {
           let used = false, chDied = false;
           g.on("modelDestroyed", async (gg, m) => {
-            if (gg.phase === "fight" && m && (m.keywords || []).includes("CHARACTER")) chDied = true;
+            if (gg.phase === "fight" && m && U.modelKw(m).includes("CHARACTER")) chDied = true;
           });
           g.on("endOfFight", async () => {
             if (used || !chDied) return;
@@ -54457,14 +54562,14 @@ Change first paragraph to:
         }
       } catch (e) {
       }
-      module.exports = { RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+      module.exports = { plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
       (function() {
         const add = (re, det, f) => ENH_BESP.push([re, f, det]);
         const doc = (u, d) => (u.flags.doctrines || []).includes(d);
         const mine = (g, u, en, ops, name) => g.on("startOfBattle", async (gg) => {
           mkEff(gg, u.owner, name, u, ops, "battle");
         });
-        const bl = (m) => (m.keywords || []).includes("BATTLELINE");
+        const bl = (m) => U.modelKw(m).includes("BATTLELINE");
         add(/^the honour vehement$/i, "GLADIUS TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "wep.A", scope: "melee", n: 1, onlyModel: bm, nFn: (gg, un) => doc(un, "assault") ? 2 : 1 }, { k: "atk.mod", scope: "melee", stat: "s", n: 1, nFn: (gg, un, m) => m === bm ? doc(un, "assault") ? 2 : 1 : 0 }] }));
         add(/^fire discipline$/i, "GLADIUS TASK FORCE", () => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }, { k: "unit.flag", flag: "advReroll", val: true, cond: { fn: (gg, un) => doc(un, "devastator") } }] }));
         add(/^eye of the primarch$/i, "BASTION TASK FORCE", (g, u, en, bm) => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "PRECISION", cond: { fn: (gg, un, m) => m === bm || bl(m) } }] }));
@@ -55106,9 +55211,10 @@ Change first paragraph to:
             used.set(u.id + ":" + g.round, (used.get(u.id + ":" + g.round) || 0) + ab.level);
             if (ab.oncePerArmyRound) army.add(u.owner + ":" + ab.key + ":" + g.round);
             let r = g.dice.d6();
-            if (r === 1 && u.enhancement && /^warphead$/i.test(String(u.enhancement.name))) {
-              await g.notify(`Warphead: ${u.name} repite la tirada ps\xEDquica (1).`, u.owner);
+            if (u.enhancement && /^warphead$/i.test(String(u.enhancement.name)) && await g.ask("freeReroll", u.owner, { kind: "psychic", roll: r, unit: u, reason: "Warphead: puedes repetir la tirada ps\xEDquica" }, () => r === 1)) {
+              const r0 = r;
               r = g.dice.d6();
+              await g.notify(`Warphead: ${u.name} repite la tirada ps\xEDquica (${r0} \u2192 ${r}).`, u.owner);
             }
             await g.notify(`${ab.name} (psychic level ${ab.level}): tirada ps\xEDquica de ${u.name} = ${r}${r === 1 ? " \u2192 la unidad queda en battle-shock" : ""}. Nivel ps\xEDquico usado esta ronda: ${level - left()}/${level}.`, u.owner);
             if (r === 1) u.battleShocked = true;
@@ -55247,7 +55353,7 @@ Change first paragraph to:
         if (!unit) return false;
         if (unit.battleShocked) {
           const RE_LEAD = /while this model is leading a unit, you can target that unit with stratagems even (?:while|when) it is battle-? ?shocked/i, RE_OFF = /while this unit contains an officer, you can target this unit with stratagems even (?:while|when) it is battle-? ?shocked/i;
-          const ok = hasAbilRe(unit, RE_OFF) && U.alive(unit).some((m) => (m.keywords || []).includes("OFFICER") || U.unitKeywords(unit).has("OFFICER")) || (unit.components || []).some((c) => c.unit !== unit && c.role === "leader" && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));
+          const ok = hasAbilRe(unit, RE_OFF) && U.alive(unit).some((m) => U.modelKw(m).includes("OFFICER") || U.unitKeywords(unit).has("OFFICER")) || (unit.components || []).some((c) => c.unit !== unit && c.role === "leader" && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));
           if (!ok) return false;
         }
         const ph = game.turn + ":" + game.phase;
@@ -55912,7 +56018,7 @@ Change first paragraph to:
           await this.notify("Fase de mando: ambos jugadores ganan 1 CP.", p);
           await this.trigger("gainCoreCP", p);
           await this.offerStratagemWindow("command.battleshockStep", p, { active: p });
-          const base = this.mine(p).filter((u) => u.location === "battlefield" && (u.battleShocked || U.atOrBelowHalf(u)));
+          const base = this.mine(p).filter((u) => ["battlefield", "embarked", "reserves"].includes(u.location) && U.alive(u).length && (u.battleShocked || U.atOrBelowHalf(u)));
           const units = [...base, ...[].concat(...(this.bsExtraFns || []).map((f) => f(p) || [])).filter((u) => !base.includes(u))];
           const wasShocked = new Map(units.map((u) => [u, u.battleShocked]));
           for (const u of units) {
@@ -55929,7 +56035,7 @@ Change first paragraph to:
               }
               const bmod = (this.bsModFns || []).reduce((a, f) => a + (f(u, p) || 0), 0);
               r = U.battleShockRoll(u, { twoD6: () => bs.reduce((a, b) => a + b, 0) }, bmod);
-              const pol = [u, ...(u.components || []).map((c) => c.unit)].some((x) => x && x.flags && x.flags.politicalOverwatch && U.alive(x).length) && U.alive(u).filter((m) => (m.keywords || []).includes("OFFICER")).length >= 2;
+              const pol = [u, ...(u.components || []).map((c) => c.unit)].some((x) => x && x.flags && x.flags.politicalOverwatch && U.alive(x).length) && U.alive(u).filter((m) => U.modelKw(m).includes("OFFICER")).length >= 2;
               const pol2 = pol || (this.bsRerollFns || []).some((f) => f(u));
               if (!r.success && pol2 && await this.ask("freeReroll", p, { kind: "battleshock", roll: r.roll, unit: u }, () => true)) {
                 const bs2 = Array.from({ length: bs.length }, () => this.dice.d6());
@@ -56068,7 +56174,7 @@ Change first paragraph to:
         return plan;
       }
       P.takeToSkies = async function(u, p) {
-        if (!u.models.some((m) => m.keywords.includes("FLY"))) return false;
+        if (!u.models.some((m) => U.modelKw(m).includes("FLY"))) return false;
         return !!await this.ask("takeToSkies", p, { unit: u }, () => false);
       };
       P.moveNormal = async function(u, p) {
@@ -56244,7 +56350,7 @@ Change first paragraph to:
           m.mods.superHeavy = true;
           if (mobile) m.mods.shTall = true;
         });
-        spec.passEnemyModel = (em) => !em.keywords.includes("TITANIC") && !U.unitHas(em.unit, "TITANIC");
+        spec.passEnemyModel = (em) => !U.modelKw(em).includes("TITANIC") && !U.unitHas(em.unit, "TITANIC");
         delete u.flags.shTallCrossed;
         return async () => {
           delete u.flags.shTallCrossed;
@@ -56531,7 +56637,7 @@ Change first paragraph to:
         this.tf(u).disembarkedKw = [...U.unitKeywords(t)];
         this.tf(u).disembarkedFrom = t;
         await this.trigger("unitDisembarked", u, p);
-        if ((mode === "rapid" || mode === "shock") && !(t.flags && t.flags.chargeAfterAnyDisembark) && !(t.flags && t.flags.chargeAfterNormalDisembark && tf.movedKind === "normal" && U.unitKeywords(u).has("ADEPTUS MECHANICUS")) && !(t.flags && t.flags.chargeAfterNormalDisembarkAny && tf.movedKind === "normal") && !(t.flags && t.flags.chargeAfterDisembark && U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods && m.mods.deepStrike))) this.tf(u).noCharge = true;
+        if ((mode === "rapid" || mode === "shock") && !(t.flags && t.flags.chargeAfterAnyDisembark) && !(t.flags && t.flags.chargeAfterNormalDisembark && tf.movedKind === "normal" && U.unitKeywords(u).has("ADEPTUS MECHANICUS")) && !(t.flags && t.flags.chargeAfterNormalDisembarkAny && tf.movedKind === "normal") && !(t.flags && t.flags.chargeAfterDisembark && U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike))) this.tf(u).noCharge = true;
         if (mode === "combat") {
           u.battleShocked = true;
           this.tf(u).noCharge = true;
@@ -56572,7 +56678,7 @@ Change first paragraph to:
       };
       P.ingressMove = async function(u, p, opts = {}) {
         const sc = this.scenario, B = sc.board || M.BF;
-        const deep = U.alive(u).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods.deepStrike);
+        const deep = U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods.deepStrike);
         await this.trigger("beforeIngress", u, p, opts);
         if (this.offerStratagemWindow) await this.offerStratagemWindow("movement.ingressSelected", p, { unit: u });
         if (u.flags.meteoricDescent && (u.flags.meteoricDescent === true || this.phase === "movement" && this.active === p) && opts.awayDist == null && deep && await this.ask("useUnitAbility", p, { unit: u, ability: "Meteoric Descent", text: 'Descenso mete\xF3rico: colocarse a m\xE1s de 6" (horizontal) de todas las unidades enemigas, pero no podr\xE1 declarar carga este turno' }, () => false)) {
@@ -56706,6 +56812,16 @@ Change first paragraph to:
   var require_combat = __commonJS({
     "combat.js"(exports, module) {
       "use strict";
+      var addD = (d, x) => {
+        if (typeof d === "number") return d + x;
+        const m = /^(\d*D[36])([+-]\d+)?$/i.exec(String(d).trim());
+        if (m) {
+          const k = (m[2] ? +m[2] : 0) + x;
+          return k ? m[1] + (k > 0 ? "+" : "") + k : m[1];
+        }
+        const n = Number(d);
+        return Number.isFinite(n) ? n + x : String(d) + (x >= 0 ? "+" : "") + x;
+      };
       var U = require_unit();
       var G = require_geom();
       var A = require_attack();
@@ -56781,7 +56897,7 @@ Change first paragraph to:
       };
       P.shootableWeapons = function(u, m, kind) {
         const ws = (m.weapons || []).filter((w) => !isMelee(w));
-        const mv = m.keywords.includes("MONSTER") || m.keywords.includes("VEHICLE");
+        const mv = U.modelKw(m).includes("MONSTER") || U.modelKw(m).includes("VEHICLE");
         return ws.filter((w) => {
           if (w.oneShotUsed) return false;
           if (kind === "assault") return hasAb(w, "ASSAULT");
@@ -56979,8 +57095,8 @@ Change first paragraph to:
           const q = /(\d+)/.exec(String(v ?? ""));
           return q ? +q[1] : 7;
         };
-        let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S, AP: w.AP || 0, D: w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, "INDIRECT FIRE") };
-        const mv = m.keywords.includes("MONSTER") || m.keywords.includes("VEHICLE");
+        let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S, AP: w.AP || 0, D: typeof w.D === "string" && /^\d+$/.test(w.D.trim()) ? +w.D : w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, "INDIRECT FIRE") };
+        const mv = U.modelKw(m).includes("MONSTER") || U.modelKw(m).includes("VEHICLE");
         let halfRange = false, coverBenefit = false;
         if (!melee) {
           halfRange = U.alive(tgt).some((t) => G.hdist(m, t) <= w.range / 2 + 1e-9);
@@ -57046,7 +57162,7 @@ Change first paragraph to:
           hitMod = Math.max(0, hitMod);
           if (skill > skNum(w.skill)) skill = skNum(w.skill);
         }
-        if (abil.MELTA && (!melee && halfRange)) atk.D = typeof w.D === "number" ? w.D + abil.MELTA[0].x : (String(w.D) + "+" + abil.MELTA[0].x).replace(/\+\+|\+-/g, "+");
+        if (abil.MELTA && (!melee && halfRange)) atk.D = addD(w.D, abil.MELTA[0].x);
         if (abil.TORRENT) atk.autoHit = true;
         if (abil.LETHAL) atk.lethal = true;
         if (abil.SUSTAINED) atk.sustained = abil.SUSTAINED[0].x;
@@ -57129,7 +57245,7 @@ Change first paragraph to:
           if (this.tf(u).fellBack && u.flags.fellBackShooters && !u.flags.fellBackShooters(m)) continue;
           let ws = this.shootableWeapons(u, m, kind);
           if (opts.onlyWeapon) ws = ws.filter(opts.onlyWeapon);
-          const mv = m.keywords.includes("MONSTER") || m.keywords.includes("VEHICLE");
+          const mv = U.modelKw(m).includes("MONSTER") || U.modelKw(m).includes("VEHICLE");
           const choice = await this.ask("selectWeapons", p, { unit: u, model: m, options: ws, kind }, () => ws);
           let sel = (choice || []).filter((w) => ws.includes(w));
           if (kind !== "closequarters" && !mv) {
@@ -57244,7 +57360,7 @@ Change first paragraph to:
         return true;
       };
       P.explosives = async function(u, p) {
-        let ms = U.alive(u).filter((m2) => m2.keywords.includes("EXPLOSIVES") || m2.keywords.includes("GRENADES"));
+        let ms = U.alive(u).filter((m2) => U.modelKw(m2).includes("EXPLOSIVES") || U.modelKw(m2).includes("GRENADES"));
         if (!ms.length && (u.keywords.includes("EXPLOSIVES") || u.keywords.includes("GRENADES"))) ms = U.alive(u);
         if (!ms.length) return false;
         if (u.flags.noExplosivesTurn === this.turn) return false;
@@ -57485,7 +57601,7 @@ Change first paragraph to:
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
-        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => m.keywords.includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack);
+        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack);
         const poss = this.enemies(p).filter((e) => canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
         if (!poss.length) {
           await this.notify("Carga fallida: sin objetivos posibles.", p);
@@ -57766,7 +57882,7 @@ Change first paragraph to:
         return this.runMove(u, p, "pilein", spec, { targets });
       };
       P.fightFirst = function(u) {
-        const f = this.tf(u), ff = f.fightsFirstTurn === this.turn || U.alive(u).every((m) => m.keywords.includes("FIGHTS FIRST") || m.mods.fightsFirst) || u.flags.fightsFirstUntil === this.turn + ":fight";
+        const f = this.tf(u), ff = f.fightsFirstTurn === this.turn || U.alive(u).every((m) => U.modelKw(m).includes("FIGHTS FIRST") || m.mods.fightsFirst) || u.flags.fightsFirstUntil === this.turn + ":fight";
         return !!ff;
       };
       P.eligibleToFight = function(u) {
@@ -57873,7 +57989,7 @@ Change first paragraph to:
         }
         const meleeTargeted = /* @__PURE__ */ new Set();
         for (const s of sel) {
-          const engagedEnemies = this.enemies(p).filter((e) => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some((o) => G.within(s.model, o, (u.flags.crushAll === this.turn + ":" + this.phase || u.flags.crushAll === true) && U.alive(u).some((um) => U.alive(e).some((eo) => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, "AIRCRAFT") || s.model.keywords.includes("FLY")) && (!U.unitHas(u, "AIRCRAFT") || U.unitHas(e, "FLY") || U.alive(e).some((x) => x.keywords.includes("FLY"))));
+          const engagedEnemies = this.enemies(p).filter((e) => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some((o) => G.within(s.model, o, (u.flags.crushAll === this.turn + ":" + this.phase || u.flags.crushAll === true) && U.alive(u).some((um) => U.alive(e).some((eo) => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, "AIRCRAFT") || s.model.keywords.includes("FLY")) && (!U.unitHas(u, "AIRCRAFT") || U.unitHas(e, "FLY") || U.alive(e).some((x) => U.modelKw(x).includes("FLY"))));
           {
             const tn = engagedEnemies.filter((e) => e.flags && e.flags.taunt);
             const must = tn.filter((e) => e.flags.taunt.mode === "must");
@@ -58071,7 +58187,7 @@ Change first paragraph to:
           if (need > 0 || fl.fodRound) {
             let r = this.dice.d6();
             const raw = r;
-            for (const md of fl.fodMods || []) if (md.fav && this.isFavoured && this.isFavoured(m.unit) || md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit) || md.kw && (U.unitKeywords(m.unit).has(md.kw) || (m.keywords || []).includes(md.kw)) || md.flag && fl[md.flag] || md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag] || md.fn && md.fn(this, m.unit)) r += md.n;
+            for (const md of fl.fodMods || []) if (md.fav && this.isFavoured && this.isFavoured(m.unit) || md.flow && this.flowOfMagic && this.flowOfMagic[m.unit.owner] && this.flowOfMagic[m.unit.owner].wholly(m.unit) || md.kw && (U.unitKeywords(m.unit).has(md.kw) || U.modelKw(m).includes(md.kw)) || md.flag && fl[md.flag] || md.attackerFlag && attacker && attacker.flags && attacker.flags[md.attackerFlag] || md.fn && md.fn(this, m.unit)) r += md.n;
             const ok = fl.fodRound ? r > this.round : r >= need;
             await this.notify(`${m.unit.name}: tirada ${raw}${r !== raw ? " (modificada: " + r + ")" : ""} (${fl.fodRound ? "debe superar la ronda " + this.round : "necesita " + need + "+"}) para que el modelo destruido luche.`, m.unit.owner);
             if (!ok) continue;
@@ -58240,7 +58356,7 @@ Change first paragraph to:
       P.surgeMove = async function(u, p, maxDist) {
         if (u.flags.surgeFixed) maxDist = u.flags.surgeFixed;
         if (u.battleShocked || this.engaged(u) || this.tf(u).moved) return false;
-        const foes = this.enemies(p).filter((e) => !U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => m.keywords.includes("FLY")));
+        const foes = this.enemies(p).filter((e) => !U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY")));
         if (!foes.length) return false;
         const d = Math.min(...foes.map((e) => this.unitDist(u, e)));
         const target = foes.find((e) => this.unitDist(u, e) === d);
@@ -58494,6 +58610,26 @@ Change first paragraph to:
         for (const [lid, bid, role] of decl.attach || []) {
           const l = this.units.find((u) => u.id === lid), b = this.units.find((u) => u.id === bid);
           if (l && b) this.attachUnits(b, l, role || "leader");
+        }
+        {
+          const BS = require_muster().BATTLE_SIZES[String(this.battleSize || "").toUpperCase()];
+          if (BS && decl.reserves && decl.reserves.length) {
+            const cap = BS.points * 0.5, byOwner = {}, keep = [];
+            for (const id of decl.reserves) {
+              const u = this.units.find((x) => x.id === id);
+              if (!u) continue;
+              const pass = (decl.embark || []).filter((e) => e[1] === id).map((e) => this.units.find((x) => x.id === e[0])).filter(Boolean);
+              const pts = (u.points || 0) + pass.reduce((a, x) => a + (x.points || 0), 0);
+              byOwner[u.owner] = byOwner[u.owner] || 0;
+              if (byOwner[u.owner] + pts > cap && !U.unitHas(u, "AIRCRAFT")) {
+                await this.notify(`${u.name} no puede ir a reservas: se superar\xEDa el 50 % de puntos (${cap}) del Ap\xE9ndice 20.01.`, u.owner);
+                continue;
+              }
+              byOwner[u.owner] += pts;
+              keep.push(id);
+            }
+            decl.reserves = keep;
+          }
         }
         for (const id of decl.reserves || []) {
           const u = this.units.find((x) => x.id === id);
@@ -59095,7 +59231,7 @@ Change first paragraph to:
                 return self.pick("abilMode", pl.options, (o) => (pl.ability ? String(pl.ability).slice(0, 12) + ":" : "") + String(o).slice(0, 14), (o) => 0.05);
               // el contexto (habilidad) entra en la clave de aprendizaje
               case "selectObjective":
-                return self.pick("selObj", pl.options, (o) => o.role || "o", (o) => 0.05);
+                return self.pick("selObj", pl.options || pl.objectives || [], (o) => o.role || "o", (o) => 0.05);
               case "consecrateObjective":
                 return self.pick("consecrate", pl.options, (o) => o.role || "o", (o) => 0.05);
               case "selectCondemned": {
@@ -59209,6 +59345,120 @@ Change first paragraph to:
               }
               case "removeOperationMarker":
                 return self.pick("removeMarker", pl.markers, (x, i) => String(x && (x.name || x.id || x.kind) || "m"), () => 0);
+              // ---- Decisiones opcionales restantes: todas por aprendizaje (bandit contextual); la salida por defecto del motor es el prior ----
+              case "selectWeapons": {
+                const ws = pl.options || [];
+                if (ws.length < 2) return def();
+                const hz = ws.filter((w) => !/HAZARDOUS/i.test(JSON.stringify(w.abilities || w.ab || []))), est = (w) => (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4) * (Number(String(w.D).replace(/\D.*/, "")) || 1);
+                const top = [ws.slice().sort((a, b) => est(b) - est(a))[0]];
+                const cands = [{ l: "todas", v: ws }];
+                if (hz.length && hz.length < ws.length) cands.push({ l: "sinHazardous", v: hz });
+                cands.push({ l: "mejor", v: top });
+                return self.pick("weaponsSel", cands, (c) => c.l + ":" + (pl.kind || ""), (c) => c.l === "todas" ? 0.1 : 0).v;
+              }
+              case "cqOrOther": {
+                const c = self.pick("cqOrOther", ["otras", "cq"], (x) => x, (x) => x === "otras" ? 0.1 : 0);
+                return c === "cq" ? pl.cq : pl.other;
+              }
+              case "selectMeleeWeapon": {
+                const est = (w) => (Number(String(w.A).replace(/\D.*/, "")) || 3) * (Number(String(w.S).replace(/\D.*/, "")) || 4) * (Number(String(w.D).replace(/\D.*/, "")) || 1);
+                return self.pick("meleeWeapon", pl.options, (w) => w.name, (w) => est(w) / 400);
+              }
+              case "selectWeaponGroup": {
+                const gs = pl.groups;
+                return self.pick("weaponGroup", gs, (g) => g.wName || String(g.S) + "/" + g.AP, (g) => (g.S || 4) * Math.abs(g.AP || 0) / 200);
+              }
+              case "takeToSkies":
+                return self.pick("takeToSkies", [false, true], (x) => String(x), (x) => x ? -0.02 : 0);
+              case "selectFightType":
+                return self.pick("fightType", pl.types, (x) => x, () => 0);
+              case "selectSnapTarget":
+                return self.pick("snapTarget", pl.options, (o) => o.name, (o) => 0);
+              case "commandRerollCharge":
+              case "rerollCharge":
+              case "rerollAdvance":
+              case "rerollAttackCount":
+              case "desperatePact": {
+                const d = !!def();
+                return self.pick(kind, [d, !d], (x) => String(x), (x) => x === d ? 0.15 : 0);
+              }
+              case "psychicIgnore": {
+                const d = !!def();
+                return self.pick(kind, [d, !d], (x) => String(x), (x) => x === d ? 0.2 : 0);
+              }
+              case "explosivesModel":
+              case "epicChallengeModel": {
+                const ms = pl.models || [];
+                if (ms.length < 2) return def();
+                const d = def();
+                return self.pick(kind, ms, (m) => (U.modelKw(m).includes("CHARACTER") ? "C" : "-") + "W" + (m.prof && m.prof.W || 1), (m) => m === d ? 0.1 : 0);
+              }
+              case "selectModel": {
+                const ms = pl.group && pl.group.models || pl.models || [];
+                if (ms.length < 2) return def();
+                const d = def();
+                return self.pick("selectModel" + (pl.reason ? ":r" : ""), ms, (m) => (U.modelKw(m).includes("CHARACTER") ? "C" : "-") + (m.prof && m.wounds < m.prof.W ? "w" : "-") + "W" + (m.prof && m.prof.W || 1), (m) => m === d ? 0.2 : 0);
+              }
+              case "heroicMode":
+                return self.pick("heroicMode", pl.modes, (x) => x, (x) => x === "leap" ? 0.05 : 0);
+              case "attachLeader": {
+                const os = pl.options || [];
+                if (!os.length) return def();
+                const d = def();
+                const cands = pl.mandatory ? os : [null, ...os];
+                return self.pick("attachLeader", cands, (o) => o ? o.name : "ninguno", (o) => o === d ? 0.2 : 0);
+              }
+              case "selectConsolidateTargets":
+              case "selectPileInTargets": {
+                const os = pl.options || [];
+                if (os.length < 2) return def();
+                const cands = [{ l: "todos", v: os }, ...os.map((o) => ({ l: o.name, v: [o] }))];
+                return self.pick(kind, cands, (c) => c.l, (c) => c.l === "todos" ? 0.1 : 0).v;
+              }
+              case "chooseAbilityInstance": {
+                const os = pl.options || [];
+                return os.length > 1 ? self.pick(kind, os, (o) => JSON.stringify([o.name, o.x, o.y]), () => 0) : def();
+              }
+              case "selectAbility": {
+                const os = pl.options || [];
+                return os.length > 1 ? self.pick(kind, os, (o) => String(o && o.name || o), () => 0) : def();
+              }
+              case "allocationOrder": {
+                const gs = pl.groups;
+                if (gs.length < 2) return def();
+                const d = def(), rev = [...d.filter((g) => !g.char).reverse(), ...d.filter((g) => g.char)], big = [...gs.filter((g) => !g.char)].sort((a, b) => b.models.length - a.models.length).concat(gs.filter((g) => g.char));
+                return self.pick("allocOrder", [{ l: "defecto", v: d }, { l: "inverso", v: rev }, { l: "grandesPrimero", v: big }], (c) => c.l, (c) => c.l === "defecto" ? 0.2 : 0).v;
+              }
+              case "declareFormations": {
+                const mine = (pl.units || []).filter((x) => x.owner === p && U.alive(x).length);
+                if (!mine.length) return null;
+                const BS = require_muster().BATTLE_SIZES[String(game.battleSize || "").toUpperCase()], cap = BS ? BS.points * 0.5 : 0, embark = [], used = /* @__PURE__ */ new Set();
+                for (const t of mine.filter((x) => x.capacity)) {
+                  const c = t.capacity, sl = (x) => c.slots ? c.slots(x) : U.alive(x).length;
+                  let free = c.n;
+                  for (let k = 0; k < 3; k++) {
+                    const fits = mine.filter((x) => x !== t && !x.capacity && !used.has(x.id) && !U.unitHas(x, "AIRCRAFT") && (!c.allow || c.allow(x)) && sl(x) <= free);
+                    if (!fits.length) break;
+                    const ch = self.pick("embark", [null, ...fits], (o) => o ? o.name + ">" + (t.name || "") : "ninguno", (o) => o ? 0.3 : 0);
+                    if (!ch) break;
+                    embark.push([ch.id, t.id]);
+                    used.add(ch.id);
+                    free -= sl(ch);
+                  }
+                }
+                const reserves = [];
+                let pts = 0;
+                const ptsOf = (x) => (x.points || 0) + embark.filter((e) => e[1] === x.id).reduce((a, e) => a + ((mine.find((y) => y.id === e[0]) || {}).points || 0), 0);
+                for (const u of mine.filter((x) => !used.has(x.id) && !U.unitHas(x, "FORTIFICATION") && !U.unitHas(x, "AIRCRAFT"))) {
+                  if (!cap || pts + ptsOf(u) > cap) continue;
+                  const ds = U.alive(u).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike) || !!(u.sheet && ((u.sheet.rules || {}).core || []).some((cc) => /^deep strike/i.test(cc)));
+                  if (self.pick("reserve", ["campo", "reserva"], (x) => (ds ? "DS:" : "") + u.name + ":" + x, (x) => x === "reserva" ? ds ? 0.05 : -0.05 : 0) === "reserva") {
+                    reserves.push(u.id);
+                    pts += ptsOf(u);
+                  }
+                }
+                return { reserves, embark };
+              }
               default:
                 return def();
             }
@@ -61764,7 +62014,7 @@ Change first paragraph to:
       var FIXED_ELIGIBLE = DECK.filter(isFixedCard);
       var isHome = (o, p) => o.role === "home" + p;
       var alive = (u) => u.location === "battlefield" && U.alive(u).length > 0;
-      var hasKw = (m, k) => (m.keywords || []).includes(k) || (m.unit && m.unit.keywords || []).includes(k);
+      var hasKw = (m, k) => U.modelKw(m).includes(k) || (m.unit && m.unit.keywords || []).includes(k);
       function shuffle(a, dice) {
         const r = a.slice();
         for (let i = r.length - 1; i > 0; i--) {
@@ -62406,11 +62656,11 @@ Change first paragraph to:
               return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("T\u2019AU EMPIRE") && U.unitKeywords(x).has("INFANTRY") && game.units.some((t) => t.owner === player && t.location === "battlefield" && t !== x && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(x, t, { dist: 3 })));
             }
             {
-              const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && ((m.keywords || []).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
+              const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && (U.modelKw(m).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
               if (NM === "PROTOCOL OF THE ETERNAL REVENANT") {
                 const m = ctx.model;
                 if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
-                const ks = /* @__PURE__ */ new Set([...m.keywords || [], ...U.unitKeywords(m.unit || ctx.unit)]);
+                const ks = /* @__PURE__ */ new Set([...U.modelKw(m), ...U.unitKeywords(m.unit || ctx.unit)]);
                 if (!ks.has("NECRONS") || !ks.has("INFANTRY") || !ks.has("CHARACTER") || m.flags && m.flags.eternalRev) return [];
                 return [ctx.unit];
               }
@@ -62436,7 +62686,7 @@ Change first paragraph to:
                 }
                 if (NMo === "DETONATOR") {
                   const dm = ctx.model;
-                  if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || (dm.keywords || []).includes("TITANIC") || U.unitKeywords(dm.unit).has("TITANIC")) return [];
+                  if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || U.modelKw(dm).includes("TITANIC") || U.unitKeywords(dm.unit).has("TITANIC")) return [];
                   const G3 = require_geom();
                   return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && U.unitKeywords(x).has("CHARACTER") && U.alive(x).some((o) => G3.hdist(dm, o) <= 18 + 1e-9));
                 }
@@ -62452,7 +62702,7 @@ Change first paragraph to:
                   const mu = ctx.unit;
                   return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has("WARP TALONS") ? [mu] : [];
                 }
-                if (NMo === "DIABOLIC REGENERATION") return pool.filter((x) => x.models.some((m) => m.destroyed && !(m.keywords || []).includes("CHARACTER")));
+                if (NMo === "DIABOLIC REGENERATION") return pool.filter((x) => x.models.some((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER")));
                 if (NMo === "PRECISION ONSLAUGHT") {
                   const cu = ctx.unit;
                   return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("SICARIAN") ? [cu] : [];
@@ -62461,7 +62711,7 @@ Change first paragraph to:
                   const cu = ctx.unit;
                   return cu && cu.owner === player && ctx.ownMove === "fallback" && U.alive(cu).length && U.unitKeywords(cu).has("ADEPTUS MECHANICUS") ? [cu] : [];
                 }
-                if (NMo === "INFOSLAVE SKULL" || NMo === "EXTINCTION ORDER") return pool.filter((x) => U.alive(x).some((m) => (m.keywords || []).includes("TECH-PRIEST")) || U.unitKeywords(x).has("TECH-PRIEST"));
+                if (NMo === "INFOSLAVE SKULL" || NMo === "EXTINCTION ORDER") return pool.filter((x) => U.alive(x).some((m) => U.modelKw(m).includes("TECH-PRIEST")) || U.unitKeywords(x).has("TECH-PRIEST"));
                 if (NMo === "AUTO-DIVINATORY TARGETING") return pool.filter((x) => U.unitKeywords(x).has("LEGIO CYBERNETICA") || U.unitKeywords(x).has("ADEPTUS MECHANICUS") && U.unitKeywords(x).has("VEHICLE"));
                 if (NMo === "POISONER'S ART") {
                   const cu = ctx.unit;
@@ -62509,15 +62759,15 @@ Change first paragraph to:
                 }
                 if (NMo === "DESTINED BY FATE") {
                   const cu = ctx.unit, m = ctx.model;
-                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && ((m.keywords || []).includes("PSYKER") || U.unitKeywords(cu).has("PSYKER")) ? [cu] : [];
+                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && (U.modelKw(m).includes("PSYKER") || U.unitKeywords(cu).has("PSYKER")) ? [cu] : [];
                 }
                 if (NMo === "GIFT OF CHANGE") {
                   const cu = ctx.unit, m = ctx.model;
-                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && ((m.keywords || []).includes("CHARACTER") || U.unitKeywords(cu).has("CHARACTER")) && !(m.keywords || []).includes("MONSTER") && !U.unitKeywords(cu).has("MONSTER") ? [cu] : [];
+                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && (U.modelKw(m).includes("CHARACTER") || U.unitKeywords(cu).has("CHARACTER")) && !U.modelKw(m).includes("MONSTER") && !U.unitKeywords(cu).has("MONSTER") ? [cu] : [];
                 }
                 if (NMo === "REVENGE OF THE RUBRICAE") {
                   const m = ctx.model, G9 = require_geom();
-                  if (!m || !ctx.unit || ctx.unit.owner !== player || game.phase !== "shooting" || game.active === player || !ctx.attacker || !U.unitKeywords(ctx.unit).has("THOUSAND SONS") || !((m.keywords || []).includes("PSYKER") || U.unitKeywords(ctx.unit).has("PSYKER"))) return [];
+                  if (!m || !ctx.unit || ctx.unit.owner !== player || game.phase !== "shooting" || game.active === player || !ctx.attacker || !U.unitKeywords(ctx.unit).has("THOUSAND SONS") || !(U.modelKw(m).includes("PSYKER") || U.unitKeywords(ctx.unit).has("PSYKER"))) return [];
                   return pool.filter((x) => x !== ctx.unit && U.unitKeywords(x).has("RUBRICAE") && U.alive(x).some((xm) => G9.hdist(xm, m) <= 6 + 1e-9));
                 }
                 if (NMo === "INFERNAL FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("PSYKER") && !game.tf(x).shot && !game.tf(x).shootSelected);
@@ -62573,7 +62823,7 @@ Change first paragraph to:
               if (NM === "DIVINE INTERVENTION") {
                 const m = ctx.model;
                 if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
-                const ks = /* @__PURE__ */ new Set([...m.keywords || [], ...U.unitKeywords(m.unit || ctx.unit)]);
+                const ks = /* @__PURE__ */ new Set([...U.modelKw(m), ...U.unitKeywords(m.unit || ctx.unit)]);
                 if (!ks.has("ADEPTA SORORITAS") || !ks.has("CHARACTER") || /saint celestine/i.test(String(m.name || m.unit && m.unit.name || "")) || m.flags && m.flags.divineInt || !(game.players[player].miracle || []).length) return [];
                 return [ctx.unit];
               }
@@ -62742,7 +62992,7 @@ Change first paragraph to:
             }
             if (this.detachment === "Librarius Conclave" && ["FIERY SHIELD", "IRON ARM"].includes(String(this.name).toUpperCase())) {
               const G = require_geom();
-              const ps = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("PSYKER")).flatMap((x) => U.alive(x).filter((m) => (m.keywords || []).includes("PSYKER") || U.unitKeywords(x).has("PSYKER")));
+              const ps = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("PSYKER")).flatMap((x) => U.alive(x).filter((m) => U.modelKw(m).includes("PSYKER") || U.unitKeywords(x).has("PSYKER")));
               const iron = String(this.name).toUpperCase() === "IRON ARM";
               return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && (iron ? U.unitKeywords(u).has("INFANTRY") && !game.pf(u).fought && !game.tf(u).selectedToFight : U.unitKeywords(u).has("INFANTRY") || U.unitKeywords(u).has("MOUNTED")) && U.alive(u).some((m) => ps.some((pm) => G.hdist(m, pm) <= 18 + 1e-9)));
             }
@@ -62757,7 +63007,7 @@ Change first paragraph to:
           async apply(game, player, target, ctx, choice) {
             if (this.detachment === "Librarius Conclave") {
               const NM = String(this.name).toUpperCase(), dis = (n) => !!(game.librarius && game.librarius[player] === n + " Discipline"), G = require_geom(), T = require_terrain(), env = game.env();
-              const psy = U.alive(target).filter((m) => (m.keywords || []).includes("PSYKER") || U.unitKeywords(target).has("PSYKER")), seen = (e) => U.alive(e).some((t) => psy.some((m) => T.visible(m, t, env)));
+              const psy = U.alive(target).filter((m) => U.modelKw(m).includes("PSYKER") || U.unitKeywords(target).has("PSYKER")), seen = (e) => U.alive(e).some((t) => psy.some((m) => T.visible(m, t, env)));
               const near = (e) => U.alive(e).some((em) => psy.some((m) => G.hdist(m, em) <= 18 + 1e-9));
               const push = (ops) => {
                 const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: [] };
@@ -86375,6 +86625,406 @@ Change first paragraph to:
     }
   });
 
+  // detachments_11e_vigentes.json
+  var require_detachments_11e_vigentes = __commonJS({
+    "detachments_11e_vigentes.json"(exports, module) {
+      module.exports = {
+        _fuente: "Munitorum Field Manual v1.7 (40k-rules.warhammer-community.com, 9-dic-2026): destacamentos vigentes en 11e por facci\xF3n",
+        vigentes: {
+          "adepta-sororitas": [
+            "ARMY OF FAITH",
+            "BRINGERS OF FLAME",
+            "CHAMPIONS OF FAITH",
+            "CHORUS OF CONDEMNATION",
+            "HALLOWED MARTYRS",
+            "PENITENT HOST",
+            "SACRED CHAMPIONS",
+            "SANCTIFIED ORATORS"
+          ],
+          "adeptus-custodes": [
+            "AQUILAN SHIELD",
+            "AURIC CHAMPIONS",
+            "DREAD HOST",
+            "EMISSARIES IMPERATUS",
+            "EMPEROR\u2019S CHOSEN",
+            "GRAV\u2011ASSAULT FORCE",
+            "GUARDIANS OF THE THRONE",
+            "HONOURED COMPANIONS",
+            "LIONS OF THE EMPEROR",
+            "MIGHT OF THE MORITOI",
+            "NULL MAIDEN VIGIL",
+            "SHADOWKEEPERS",
+            "SOLAR WATCH"
+          ],
+          "adeptus-mechanicus": [
+            "COHORT ACQUISITUS",
+            "COHORT CYBERNETICA",
+            "DATA-PSALM CONCLAVE",
+            "ERADICATION COHORT",
+            "EXPLORATOR MANIPLE",
+            "HALOSCREED BATTLE CLADE",
+            "LORDS OF THE FORGE",
+            "LUMINEN AUTO-CHOIR",
+            "RAD-ZONE CORPS",
+            "SKITARII HUNTER COHORT"
+          ],
+          aeldari: [
+            "ARMOURED WARHOST",
+            "ASPECT HOST",
+            "CORSAIR COTERIE",
+            "DEVOTED OF YNNEAD",
+            "ELDRITCH RAIDERS",
+            "FATEFUL PERFORMANCE",
+            "GHOSTS OF THE WEBWAY",
+            "GUARDIAN BATTLEHOST",
+            "PATH OF THE OUTCAST",
+            "SEER COUNCIL",
+            "SERPENT\u2019S BROOD",
+            "SPIRIT CONCLAVE",
+            "TWILIGHT FLICKERS",
+            "WARHOST",
+            "WINDRIDER HOST"
+          ],
+          "astra-militarum": [
+            "ABHUMAN AUXILIARIES",
+            "ARMOURED INFANTRY",
+            "BRIDGEHEAD STRIKE",
+            "COMBINED ARMS",
+            "DESIGNATION FORCE",
+            "GRIZZLED COMPANY",
+            "HAMMER OF THE EMPEROR",
+            "MECHANISED ASSAULT",
+            "RECON ELEMENT",
+            "SIEGE REGIMENT",
+            "STEEL HAMMER"
+          ],
+          "black-templars": [
+            "ASSAULT BRETHREN",
+            "DEATHWATCH SUPPORT",
+            "DEVASTATOR BRETHREN",
+            "FIST OF THE GOD-EMPEROR",
+            "GAUNTLET TASK FORCE",
+            "GLADIUS TASK FORCE",
+            "GRAVIS LINEBREAKER FORCE",
+            "GRAVIS SIEGE FORCE",
+            "IRONCLAD CHAMPIONS",
+            "IRONSTORM SPEARHEAD",
+            "MARSHAL'S HOUSEHOLD",
+            "PHOBOS SHADOW FORCE",
+            "PHOBOS SHOCK FORCE",
+            "STORMLANCE TASK FORCE",
+            "TACTICAL BRETHREN",
+            "TACTICUS ATTACK FORCE",
+            "TACTICUS FIRESTORM FORCE",
+            "TERMINATOR STORM FORCE",
+            "VOW-SWORN CRUSADERS"
+          ],
+          "blood-angels": [
+            "ANGELIC INHERITORS",
+            "ASSAULT BRETHREN",
+            "DEATHWATCH SUPPORT",
+            "DEVASTATOR BRETHREN",
+            "ENCARMINE SPEARTIP",
+            "GAUNTLET TASK FORCE",
+            "GLADIUS TASK FORCE",
+            "GRAVIS LINEBREAKER FORCE",
+            "GRAVIS SIEGE FORCE",
+            "IRONCLAD CHAMPIONS",
+            "IRONSTORM SPEARHEAD",
+            "PHOBOS SHADOW FORCE",
+            "PHOBOS SHOCK FORCE",
+            "STORMLANCE TASK FORCE",
+            "TACTICAL BRETHREN",
+            "TACTICUS ATTACK FORCE",
+            "TACTICUS FIRESTORM FORCE",
+            "TERMINATOR STORM FORCE",
+            "WRATH OF THE DOOMED"
+          ],
+          "chaos-daemons": [
+            "BLOOD LEGION",
+            "CAVALCADE OF CHAOS",
+            "DAEMONIC INCURSION",
+            "LEGION OF EXCESS",
+            "LORDS OF THE WARP",
+            "PLAGUE LEGION",
+            "SCINTILLATING LEGION",
+            "SHADOW LEGION",
+            "WARPTIDE"
+          ],
+          "chaos-knights": [
+            "BASTIONS OF TYRANNY",
+            "HELHUNT LANCE",
+            "HOUNDPACK LANCE",
+            "HUNTING WARPACK",
+            "ICONOCLAST FIEFDOM",
+            "INFERNAL LANCE",
+            "LORDS OF DREAD",
+            "TRAITORIS LANCE"
+          ],
+          "chaos-space-marines": [
+            "CABAL OF CHAOS",
+            "CHAOS CULT",
+            "CULT OF THE ARKIFANE",
+            "DECEPTORS",
+            "DEVOTEES OF DESTRUCTION",
+            "DREAD TALONS",
+            "FELLHAMMER SIEGE-HOST",
+            "MURDERTALON RAIDERS",
+            "NIGHTMARE HUNT",
+            "PACTBOUND ZEALOTS",
+            "RENEGADE WARBAND",
+            "SOULFORGED WARPACK",
+            "VETERANS OF THE LONG WAR",
+            "WARPSTRIKE CHAMPIONS"
+          ],
+          "dark-angels": [
+            "ASSAULT BRETHREN",
+            "DARKFLIGHT PURSUIT",
+            "DEATHWATCH SUPPORT",
+            "DEVASTATOR BRETHREN",
+            "GAUNTLET TASK FORCE",
+            "GLADIUS TASK FORCE",
+            "GRAVIS LINEBREAKER FORCE",
+            "GRAVIS SIEGE FORCE",
+            "INNER CIRCLE TASK FORCE",
+            "IRONCLAD CHAMPIONS",
+            "IRONSTORM SPEARHEAD",
+            "PHOBOS SHADOW FORCE",
+            "PHOBOS SHOCK FORCE",
+            "STORMLANCE TASK FORCE",
+            "TACTICAL BRETHREN",
+            "TACTICUS ATTACK FORCE",
+            "TACTICUS FIRESTORM FORCE",
+            "TERMINATOR STORM FORCE",
+            "WRATH OF THE ROCK"
+          ],
+          "death-guard": [
+            "CHAMPIONS OF CONTAGION",
+            "CONTAGION ENGINES",
+            "DEATH LORD\u2019S CHOSEN",
+            "FLYBLOWN HOST",
+            "MORTARION\u2019S HAMMER",
+            "PARAGONS OF PUTRESCENCE",
+            "SHAMBLEROT VECTORIUM",
+            "TALLYBAND SUMMONERS",
+            "VIRULENT VECTORIUM"
+          ],
+          deathwatch: [
+            "ASSAULT BRETHREN",
+            "BLACK SPEAR TASK FORCE",
+            "DEVASTATOR BRETHREN",
+            "GAUNTLET TASK FORCE",
+            "GLADIUS TASK FORCE",
+            "GRAVIS LINEBREAKER FORCE",
+            "GRAVIS SIEGE FORCE",
+            "IRONCLAD CHAMPIONS",
+            "IRONSTORM SPEARHEAD",
+            "PHOBOS SHADOW FORCE",
+            "PHOBOS SHOCK FORCE",
+            "STORMLANCE TASK FORCE",
+            "TACTICAL BRETHREN",
+            "TACTICUS ATTACK FORCE",
+            "TACTICUS FIRESTORM FORCE",
+            "TERMINATOR STORM FORCE"
+          ],
+          drukhari: [
+            "COVENITE COTERIE",
+            "EXHIBITION OF SLAUGHTER",
+            "KABALITE AGONYSTS",
+            "KABALITE CARTEL",
+            "REALSPACE RAIDERS",
+            "SKYSPLINTER ASSAULT",
+            "SPECTACLE OF SPITE",
+            "TOOLS OF TORMENT"
+          ],
+          "emperors-children": [
+            "CARNIVAL OF EXCESS",
+            "COTERIE OF THE CONCEITED",
+            "COURT OF THE PHOENICIAN",
+            "ELEGANT BRUTES",
+            "FRENZIED HOST",
+            "MERCURIAL HOST",
+            "PEERLESS BLADESMEN",
+            "RAPID EVISCERATION",
+            "SLAANESH\u2019S CHOSEN",
+            "SPECTACLE OF SLAUGHTER"
+          ],
+          "genestealer-cults": [
+            "BIOSANCTIC BROODSURGE",
+            "BROOD BROTHERS AUXILIA",
+            "FINAL DAY",
+            "HEROES OF THE UPRISING",
+            "HOST OF ASCENSION",
+            "OUTLANDER CLAW",
+            "PURESTRAIN BROODSWARM",
+            "XENOCREED CONGREGATION",
+            "XENOCULT MASSES",
+            "BROOD BROTHER AUXILIA"
+          ],
+          "grey-knights": [
+            "ARGENT ASSAULT",
+            "AUGURIUM TASK FORCE",
+            "BANISHERS",
+            "BROTHERHOOD STRIKE",
+            "FIRES OF PURGATION",
+            "HALLOWED CONCLAVE",
+            "IMMATERIAL INTERDICTION",
+            "SANCTIC SPEARHEAD",
+            "WARPBANE TASK FORCE"
+          ],
+          "imperial-agents": [
+            "IMPERIALIS FLEET",
+            "ORDO HERETICUS, PURGATION FORCE",
+            "ORDO MALLEUS, DAEMON HUNTERS",
+            "ORDO XENOS, ALIEN HUNTERS",
+            "VEILED BLADE ELIMINATION FORCE",
+            "DAEMON HUNTERS",
+            "ALIEN HUNTERS",
+            "PURGATION FORCE"
+          ],
+          "imperial-knights": [
+            "DOMINUS FOEBREAKERS",
+            "FREEBLADE COMPANY",
+            "GATE WARDEN LANCE",
+            "QUESTOR FORGEPACT",
+            "SPEARHEAD-AT-ARMS",
+            "THRONE-BONDED OUTRIDERS",
+            "VALOURSTRIKE LANCE"
+          ],
+          "leagues-of-votann": [
+            "ARMOURED TRAILBLAZERS",
+            "BRANDFAST OATHBAND",
+            "D\xCALVE ASSAULT SHIFT",
+            "FARSEEKERS",
+            "HEARTHBAND",
+            "HEARTHFYRE ARSENAL",
+            "HEARTHGUARD COVENANT",
+            "MERCENARY OATHBAND",
+            "NEEDGA\xC2RD OATHBAND",
+            "PERSECUTION PROSPECT",
+            "NEEDGAARD OATHBAND"
+          ],
+          necrons: [
+            "ANNIHILATION LEGION",
+            "AWAKENED DYNASTY",
+            "CANOPTEK COURT",
+            "CRYPTEK CONCLAVE",
+            "CURSED LEGION",
+            "HAND OF THE DYNASTY",
+            "HYPERCRYPT LEGION",
+            "OBEISANCE PHALANX",
+            "PANTHEON OF WOE",
+            "SKYSHROUD SPEARHEAD",
+            "STARSHATTER ARSENAL",
+            "THE PHAERON'S ARMOURY"
+          ],
+          orks: [
+            "BLITZ BRIGADE",
+            "BRUTE BOSSES",
+            "BULLY BOYZ",
+            "DA BIG HUNT",
+            "DREAD MOB",
+            "FLYBOYZ",
+            "GREEN TIDE",
+            "KULT OF SPEED",
+            "MADCAP MEKS",
+            "RUNT SWARM",
+            "SHOOTA BOYZ",
+            "TAKTIKAL BRIGADE",
+            "WAR HORDE",
+            "WRECKAS",
+            "WURRBAND"
+          ],
+          "space-marines": [
+            "ASSAULT BRETHREN",
+            "BLADE OF ULTRAMAR",
+            "CERAMITE SENTINELS",
+            "DEATHWATCH SUPPORT",
+            "DEVASTATOR BRETHREN",
+            "FORGEFATHER\u2019S SEEKERS",
+            "GAUNTLET TASK FORCE",
+            "GLADIUS TASK FORCE",
+            "GRAVIS LINEBREAKER FORCE",
+            "GRAVIS SIEGE FORCE",
+            "IRONCLAD CHAMPIONS",
+            "IRONSTORM SPEARHEAD",
+            "MEDUSA'S WRATH",
+            "PHOBOS SHADOW FORCE",
+            "PHOBOS SHOCK FORCE",
+            "SHADOWMARK TALON",
+            "SPEARPOINT TASK FORCE",
+            "STORMLANCE TASK FORCE",
+            "TACTICAL BRETHREN",
+            "TACTICUS ATTACK FORCE",
+            "TACTICUS FIRESTORM FORCE",
+            "TERMINATOR STORM FORCE"
+          ],
+          "space-wolves": [
+            "ASSAULT BRETHREN",
+            "CHAMPIONS OF FENRIS",
+            "DEATHWATCH SUPPORT",
+            "DEVASTATOR BRETHREN",
+            "GAUNTLET TASK FORCE",
+            "GLADIUS TASK FORCE",
+            "GRAVIS LINEBREAKER FORCE",
+            "GRAVIS SIEGE FORCE",
+            "IRONCLAD CHAMPIONS",
+            "IRONSTORM SPEARHEAD",
+            "PHOBOS SHADOW FORCE",
+            "PHOBOS SHOCK FORCE",
+            "SAGA OF THE BEASTSLAYER",
+            "SAGA OF THE GREAT WOLF",
+            "STORMLANCE TASK FORCE",
+            "TACTICAL BRETHREN",
+            "TACTICUS ATTACK FORCE",
+            "TACTICUS FIRESTORM FORCE",
+            "TERMINATOR STORM FORCE"
+          ],
+          "tau-empire": [
+            "ADVANCED ACQUISITION CADRE",
+            "AUXILIARY CADRE",
+            "EXPERIMENTAL PROTOTYPE CADRE",
+            "KAUYON",
+            "KROOT HUNTING PACK",
+            "MONT\u2019KA",
+            "RETALIATION CADRE"
+          ],
+          "thousand-sons": [
+            "CHANGEHOST OF DECEIT",
+            "GRAND COVEN",
+            "RITUAL OF REGENERATION",
+            "SEKHETAR COHORT",
+            "SERVANTS OF CHANGE",
+            "WARPFORGED CABAL",
+            "WARPMELD PACT"
+          ],
+          tyranids: [
+            "AMBUSH PREDATORS",
+            "ASSIMILATION SWARM",
+            "CRUSHER STAMPEDE",
+            "INVASION FLEET",
+            "SUBTERRANEAN ASSAULT",
+            "SYNAPTIC NEXUS",
+            "TALONS OF THE NORN QUEEN",
+            "VANGUARD ONSLAUGHT",
+            "WARRIOR BIOFORM ONSLAUGHT"
+          ],
+          "world-eaters": [
+            "BERZERKER WARBAND",
+            "BRAZEN ENGINES",
+            "BUTCHERS OF KHORNE",
+            "CULT OF BLOOD",
+            "GORETRACK ONSLAUGHT",
+            "KHORNE DAEMONKIN",
+            "POSSESSED SLAUGHTERBAND",
+            "VESSELS OF WRATH"
+          ]
+        },
+        _alias: "Se a\xF1aden variantes de nombre usadas por el motor (Agentes: sin \xABOrdo\xBB; Needgaard; Brood Brother)"
+      };
+    }
+  });
+
   // net.js
   var require_net = __commonJS({
     "net.js"(exports, module) {
@@ -86556,7 +87206,7 @@ Change first paragraph to:
           };
         });
       }
-      function detachmentList() {
+      function detachmentList(edition) {
         const C = require_strat_catalog(), cat = require_stratagems_11e(), raw = require_detachments_raw();
         const out = [], seen = /* @__PURE__ */ new Set();
         const D = C.detachments(cat);
@@ -86568,7 +87218,14 @@ Change first paragraph to:
           out.push({ faction: (/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header || "")) || [])[1] ? String(/^(.+?)\s*[—-]\s*DETACHMENT/i.exec(String(r.header))[1]).toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : "", detachment: r.name });
           seen.add(String(r.name).toLowerCase());
         }
-        return out.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));
+        let res = out;
+        if (edition !== "10e") {
+          const nz = (x) => String(x).toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]/g, ""), V = /* @__PURE__ */ new Set();
+          const J = require_detachments_11e_vigentes().vigentes;
+          for (const k in J) J[k].forEach((n) => V.add(nz(n)));
+          res = out.filter((x) => V.has(nz(x.detachment)));
+        }
+        return res.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));
       }
       function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition }) {
         return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || "11e", scenery: scenery || null, theme: theme || null };

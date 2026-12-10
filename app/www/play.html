@@ -10,7 +10,7 @@
 #mbtn{white-space:nowrap;border:1px solid var(--line);background:#14161a;color:var(--text);border-radius:8px;padding:6px 10px;font:inherit}
 #net{color:var(--accent);padding:4px 12px;min-height:22px;font-size:13px}
 #stage{position:relative;width:100%}canvas{display:block;width:100%;touch-action:manipulation}#c3{display:block;height:62vh;touch-action:none}#c{display:none!important}
-.tools{display:flex;gap:8px;padding:8px 12px}.tools button{flex:1;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+.tools{display:flex;gap:8px;padding:8px 12px;flex-wrap:wrap}.tools button{flex:1;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
 #log{margin:4px 12px 90px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-height:34vh;overflow:auto;font-size:13px;color:var(--muted)}#log div{padding:3px 0;border-bottom:1px solid #262a32}#log div:last-child{color:var(--text);border:0}
 .scr{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px 30px}
 .scr h1{margin:0 0 6px;font:700 32px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase}.scr p{color:var(--muted);margin:6px 0 16px}
@@ -22,9 +22,9 @@
 <div id="hud"><div class="r1"><span class="ph" id="ph">Cargando…</span><button id="mbtn">☰ Menú</button></div><div class="r2" id="chips"></div></div>
 <div id="net"></div>
 <div id="stage"><canvas id="c"></canvas><canvas id="c3"></canvas></div>
-<div class="tools"><button id="help">Cómo se juega</button></div>
+<div class="tools" id="tools"><button id="help">Cómo se juega</button></div>
 <div id="log" aria-live="polite"></div>
-<script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554060"></script>
+<script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=1"></script>
 <script>
 (async()=>{const W=WH40K,K=18,N=W.net,AIc=W.AI.AI;
 const $=id=>document.getElementById(id),el=(t,s,x)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(x!=null)e.textContent=x;return e};
@@ -91,7 +91,7 @@ let ai=null;if(mode==='ai'){const mem=AIc.restore(LS('wh40k_ai_mem')||'null');le
 const local=async(k,p,pl,d)=>{draw(g);if(!sess&&p===1)return ai.handler(g)(k,p,pl,d);const r=await humanAsk(k,p,pl);draw(g);return r};
 g=N.createGame(init,{W,db,D,ask:null,notify:null});window.game=g;
 g.askFn=sess?sess.wrapAsk(local,g):local;const notifyLocal=async m=>{draw(g);logAdd(String(m));await WHPopups.notify(m)};g.notifyFn=sess?sess.wrapNotify(notifyLocal):notifyLocal;
-if(ai)ai.startBattle(g);draw(g);logAdd(`Escenario ${init.layout} · ${S.size}. ¡Que comience la batalla!`);
+if(ai)ai.startBattle(g);draw(g);window.__replay=WHReplay({game:g,B3,draw,stage:$('stage'),bar:$('tools'),LS,mine:()=>sess?me:0,fast:()=>!!(sess&&sess.replaying())});logAdd(`Escenario ${init.layout} · ${S.size}. ¡Que comience la batalla!`);
 await g.setupBattle(0);await g.playBattle();draw(g);
 if(ai){const r=ai.endBattle(g);LS('wh40k_ai_mem',AIc.serialize(ai.mem));const msg=r.win<0?'¡Has ganado!':r.win>0?'Gana la IA.':'Empate.';$('ph').textContent='Fin de la batalla';logAdd(msg+' La IA ha aprendido de esta partida.');await WHPopups.notify(msg+' La IA ha aprendido de esta partida.')}else{$('ph').textContent='Fin de la batalla'}
 if(sess)sess.bye();})().catch(e=>{const h=document.getElementById('ph');if(h)h.textContent='ERROR: '+e.message;console.error(e.stack)});
