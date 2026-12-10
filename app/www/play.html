@@ -22,9 +22,9 @@
 <div id="hud"><div class="r1"><span class="ph" id="ph">Cargando…</span><button id="mbtn">☰ Menú</button></div><div class="r2" id="chips"></div></div>
 <div id="net"></div>
 <div id="stage"><canvas id="c"></canvas><canvas id="c3"></canvas></div>
-<div class="tools" id="tools"><button id="help">Cómo se juega</button></div>
+<div class="tools" id="tools"><button id="help">Cómo se juega</button><button id="pdfb">📖 Reglas (PDF)</button></div>
 <div id="log" aria-live="polite"></div>
-<script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=1"></script>
+<script src="popups.js"></script><script src="ui.js"></script><script src="setup.js"></script><script src="engine.bundle.js?v=1796587842"></script><script src="board3d.js?v=1796554061"></script><script src="replay.js?v=2"></script><script src="undo.js?v=1"></script>
 <script>
 (async()=>{const W=WH40K,K=18,N=W.net,AIc=W.AI.AI;
 const $=id=>document.getElementById(id),el=(t,s,x)=>{const e=document.createElement(t);if(s)e.style.cssText=s;if(x!=null)e.textContent=x;return e};
@@ -66,6 +66,7 @@ window.__pick3d=e=>{const r=c3.getBoundingClientRect(),nx=(e.clientX-r.left)/r.w
  const un=z=>{const v=[nx,ny,z,1],a=[0,0,0,0];for(let i=0;i<4;i++)a[i]=P[i]*v[0]+P[4+i]*v[1]+P[8+i]*v[2]+P[12+i]*v[3];const q=[a[0]/a[3],a[1]/a[3],a[2]/a[3],1],o=[0,0,0];for(let i=0;i<3;i++)o[i]=Mw[i]*q[0]+Mw[4+i]*q[1]+Mw[8+i]*q[2]+Mw[12+i];return o};
  const a=un(-1),b=un(1),dy=b[1]-a[1];if(Math.abs(dy)<1e-9)return null;const t=-a[1]/dy;if(t<0)return null;const x=a[0]+t*(b[0]-a[0]),y=a[2]+t*(b[2]-a[2]);return[Math.max(0,Math.min(60,x)),Math.max(0,Math.min(44,y))]};
 $('help').onclick=()=>WHPopups.notify('Cómo se juega: el motor te avisa de cada paso. Cuando te toque decidir, saldrá un panel inferior con las opciones (elige unidad, objetivo, estratagema…). Para desplegar o mover, toca el tablero donde quieras colocar la unidad. La IA juega con las miniaturas azules; tú con las rojas.');
+$('pdfb').onclick=()=>{let f=document.getElementById('pdfov');if(f){f.remove();return}f=document.createElement('iframe');f.id='pdfov';f.src='pdfviewer.html';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:120;background:#14161a';document.body.appendChild(f)};addEventListener('message',e=>{if(e.data&&e.data.t==='closePdf'){const f=document.getElementById('pdfov');if(f)f.remove()}});
 $('mbtn').onclick=()=>{if(confirm('¿Salir de la partida y volver al inicio?'))location.href='index.html'};
 const L=D[init.layout];const onMap=u=>u.location==='battlefield';
 let hl=new Set();   // unidades resaltadas mientras eliges
@@ -86,13 +87,28 @@ function draw(g){if(B3)B3.setUnits(g.units.filter(onMap),hl);
  $('chips').innerHTML=`<span class="chip">Turno: <b class="${g.active?'blu':'red'}">${sess?(g.active===me?'tú':'rival'):(g.active?'IA':'tú')}</b></span><span class="chip">CP <b class="red">${g.players[mine].cp}</b> / <b class="blu">${g.players[foe].cp}</b></span><span class="chip">VP <b class="red">${vp[mine]}</b> / <b class="blu">${vp[foe]}</b></span>`+(g.primaryName?`<span class="chip">${g.primaryName}</span>`:'')}
 // ---------- partida ----------
 let g;const humanAsk0=WHUI.makeAsk(W,c,K,null,()=>window.game);
-const humanAsk=async(k,p,pl)=>{hl=new Set([...(pl&&pl.units||[]),...(pl&&pl.options&&pl.options[0]&&pl.options[0].models?pl.options:[]),...(pl&&pl.unit?[pl.unit]:[])]);draw(g);try{return await humanAsk0(k,p,pl)}finally{hl=new Set()}};
+let humanAsk=async(k,p,pl)=>{hl=new Set([...(pl&&pl.units||[]),...(pl&&pl.options&&pl.options[0]&&pl.options[0].models?pl.options:[]),...(pl&&pl.unit?[pl.unit]:[])]);draw(g);try{return await humanAsk0(k,p,pl)}finally{hl=new Set()}};
 let ai=null;if(mode==='ai'){const mem=AIc.restore(LS('wh40k_ai_mem')||'null');let seeded=mem&&mem._meta;if(!seeded){try{const r=await fetch('data/ai_memory.json');if(r.ok)Object.assign(mem,AIc.restore(await r.text()))}catch(e){}}ai=new AIc(1,mem,{})}
 const local=async(k,p,pl,d)=>{draw(g);if(!sess&&p===1)return ai.handler(g)(k,p,pl,d);const r=await humanAsk(k,p,pl);draw(g);return r};
+// Deshacer (#58): solo contra la IA. Se reconstruye la partida reproduciendo las decisiones registradas hasta el punto elegido; el azar se re-siembra.
+const dKind=(k,pl,gg)=>{let t=k;try{const d=W.asks.describe(k,pl);if(d&&d.title)t=d.title}catch(e){}return `${PH[gg.phase]||gg.phase}: ${t}`};
+const cnt=(gg,o)=>gg.units.filter(u=>u.owner===o).reduce((t,u)=>t+u.models.filter(m=>!m.destroyed).length,0);
+const snapG=gg=>({me:cnt(gg,0),foe:cnt(gg,1),vp:((gg.mission&&gg.mission.vp)||[0,0]).slice(),cp:[gg.players[0].cp,gg.players[1].cp]});
+const R=WHUndoCore.Runner({N,mine:0,newGame(){g=N.createGame(init,{W,db,D,ask:null,notify:null});window.game=g;return g},
+ local:(k,p,pl,d)=>local(k,p,pl,d),notify:async m=>{draw(g);logAdd(String(m));await WHPopups.notify(m)},label:dKind,snapshot:snapG,traceLen:()=>ai?ai.trace.length:0,
+ onGame:(gg,pre)=>{ if(ai){if(pre.reseed)ai.trace.length=Math.min(ai.trace.length,pre.trace||0);else ai.startBattle(gg)}
+   document.querySelectorAll('[data-rp]').forEach(e=>e.remove());window.__replay=WHReplay({game:gg,B3,draw,stage:$('stage'),bar:$('tools'),LS,mine:()=>sess?me:0,fast:()=>!!(sess&&sess.replaying())||R.replaying()});
+   if(!pre.reseed)logAdd(`Escenario ${init.layout} · ${S.size}. ¡Que comience la batalla!`)},
+ onUndo:()=>{logAdd('↶ Has deshecho acciones de tu turno. El azar no se restaura: los resultados pueden cambiar.')}});
+window.WHUndo={REQ:R.REQ,can:()=>!sess&&R.can()};
+const undoMenu=()=>{const now=snapG(g),opts=R.options();return WHPopups.decide({type:'one',noUndo:true,title:'Deshacer hasta…',options:[...opts.map(c=>{const dm=now.me-c.snap.me,df=now.foe-c.snap.foe,dd=g.dice.n-c.dice,vp=((g.mission&&g.mission.vp)||[0,0])[1]-c.snap.vp[1],cp=now.cp[1]-c.snap.cp[1];
+  const bits=[];if(dm)bits.push(`tus bajas ${-dm}`);if(df)bits.push(`bajas rival ${-df}`);if(dd)bits.push(`${dd} dados`);if(vp>0)bits.push(`rival +${vp} PV`);if(cp>0)bits.push(`rival +${cp} PC`);
+  const rnd=dd>0&&(dm<0||vp>0||cp>0);return{label:`Ronda ${c.round} · ${c.label}`+(bits.length?` — ${bits.join(', ')}`:'')+(rnd?' ⚠ ventaja del rival por azar: al deshacer puede cambiar':''),value:c}}),{label:'Cancelar',value:null}]})};
+{const old=humanAsk;humanAsk=async(k,p,pl)=>{for(;;){try{return await old(k,p,pl)}catch(e){if(e!==R.REQ)throw e;const cp=await undoMenu();if(cp)throw R.request(cp)}}}}
 g=N.createGame(init,{W,db,D,ask:null,notify:null});window.game=g;
-g.askFn=sess?sess.wrapAsk(local,g):local;const notifyLocal=async m=>{draw(g);logAdd(String(m));await WHPopups.notify(m)};g.notifyFn=sess?sess.wrapNotify(notifyLocal):notifyLocal;
-if(ai)ai.startBattle(g);draw(g);window.__replay=WHReplay({game:g,B3,draw,stage:$('stage'),bar:$('tools'),LS,mine:()=>sess?me:0,fast:()=>!!(sess&&sess.replaying())});logAdd(`Escenario ${init.layout} · ${S.size}. ¡Que comience la batalla!`);
-await g.setupBattle(0);await g.playBattle();draw(g);
+if(sess){g.askFn=sess.wrapAsk(local,g);const notifyLocal=async m=>{draw(g);logAdd(String(m));await WHPopups.notify(m)};g.notifyFn=sess.wrapNotify(notifyLocal);
+ if(ai)ai.startBattle(g);draw(g);window.__replay=WHReplay({game:g,B3,draw,stage:$('stage'),bar:$('tools'),LS,mine:()=>me,fast:()=>!!sess.replaying()});logAdd(`Escenario ${init.layout} · ${S.size}. ¡Que comience la batalla!`);await g.setupBattle(0);await g.playBattle()}
+else{draw(g);await R.run()}draw(g);
 if(ai){const r=ai.endBattle(g);LS('wh40k_ai_mem',AIc.serialize(ai.mem));const msg=r.win<0?'¡Has ganado!':r.win>0?'Gana la IA.':'Empate.';$('ph').textContent='Fin de la batalla';logAdd(msg+' La IA ha aprendido de esta partida.');await WHPopups.notify(msg+' La IA ha aprendido de esta partida.')}else{$('ph').textContent='Fin de la batalla'}
 if(sess)sess.bye();})().catch(e=>{const h=document.getElementById('ph');if(h)h.textContent='ERROR: '+e.message;console.error(e.stack)});
 </script></body></html>

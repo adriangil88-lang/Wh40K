@@ -1,0 +1,219 @@
+[
+ {
+  "title": "Reglas básicas (Core Rules)",
+  "cat": "core",
+  "file": "reglas_b_sicas_core_rules.pdf",
+  "pages": 88,
+  "kb": 2321
+ },
+ {
+  "title": "Printed Product Updates · Adeptus Custodes (v1.0)",
+  "cat": "updates",
+  "file": "printed_product_updates_adeptus_custodes_v1_0.pdf",
+  "pages": 1,
+  "kb": 908
+ },
+ {
+  "title": "Printed Product Updates · Space Marines (v1.1)",
+  "cat": "updates",
+  "file": "printed_product_updates_space_marines_v1_1.pdf",
+  "pages": 1,
+  "kb": 911
+ },
+ {
+  "title": "Universal Rules Updates (v1.1)",
+  "cat": "updates",
+  "file": "universal_rules_updates_v1_1.pdf",
+  "pages": 1,
+  "kb": 151
+ },
+ {
+  "title": "Warhammer Event Companion (v1.2)",
+  "cat": "events",
+  "file": "warhammer_event_companion_v1_2.pdf",
+  "pages": 93,
+  "kb": 3282
+ },
+ {
+  "title": "Faction Pack · Adepta Sororitas (v1.4)",
+  "cat": "faction",
+  "file": "faction_pack_adepta_sororitas_v1_4.pdf",
+  "pages": 24,
+  "kb": 4707
+ },
+ {
+  "title": "Faction Pack · Adeptus Custodes (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_adeptus_custodes_v1_2.pdf",
+  "pages": 36,
+  "kb": 3749
+ },
+ {
+  "title": "Faction Pack · Adeptus Mechanicus (v1.4)",
+  "cat": "faction",
+  "file": "faction_pack_adeptus_mechanicus_v1_4.pdf",
+  "pages": 27,
+  "kb": 3997
+ },
+ {
+  "title": "Faction Pack · Adeptus Titanicus (v1.1)",
+  "cat": "faction",
+  "file": "faction_pack_adeptus_titanicus_v1_1.pdf",
+  "pages": 10,
+  "kb": 2983
+ },
+ {
+  "title": "Faction Pack · Aeldari (v1.4)",
+  "cat": "faction",
+  "file": "faction_pack_aeldari_v1_4.pdf",
+  "pages": 79,
+  "kb": 5928
+ },
+ {
+  "title": "Faction Pack · Astra Militarum (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_astra_militarum_v1_3.pdf",
+  "pages": 155,
+  "kb": 10987
+ },
+ {
+  "title": "Faction Pack · Blood Angels (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_blood_angels_v1_2.pdf",
+  "pages": 21,
+  "kb": 2641
+ },
+ {
+  "title": "Faction Pack · Chaos Daemons (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_chaos_daemons_v1_2.pdf",
+  "pages": 151,
+  "kb": 23372
+ },
+ {
+  "title": "Faction Pack · Chaos Knights (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_chaos_knights_v1_2.pdf",
+  "pages": 26,
+  "kb": 4302
+ },
+ {
+  "title": "Faction Pack · Chaos Space Marines (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_chaos_space_marines_v1_3.pdf",
+  "pages": 102,
+  "kb": 9681
+ },
+ {
+  "title": "Faction Pack · Dark Angels (v1.1)",
+  "cat": "faction",
+  "file": "faction_pack_dark_angels_v1_1.pdf",
+  "pages": 17,
+  "kb": 3069
+ },
+ {
+  "title": "Faction Pack · Death Guard (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_death_guard_v1_3.pdf",
+  "pages": 18,
+  "kb": 2775
+ },
+ {
+  "title": "Faction Pack · Drukhari (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_drukhari_v1_2.pdf",
+  "pages": 22,
+  "kb": 3418
+ },
+ {
+  "title": "Faction Pack · Emperor’s Children (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_emperor_s_children_v1_3.pdf",
+  "pages": 10,
+  "kb": 3827
+ },
+ {
+  "title": "Faction Pack · Genestealer Cults (v1.0)",
+  "cat": "faction",
+  "file": "faction_pack_genestealer_cults_v1_0.pdf",
+  "pages": 6,
+  "kb": 4228
+ },
+ {
+  "title": "Faction Pack · Grey Knights (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_grey_knights_v1_2.pdf",
+  "pages": 20,
+  "kb": 4683
+ },
+ {
+  "title": "Faction Pack · Imperial Agents (v1.1)",
+  "cat": "faction",
+  "file": "faction_pack_imperial_agents_v1_1.pdf",
+  "pages": 46,
+  "kb": 4667
+ },
+ {
+  "title": "Faction Pack · Imperial Knights (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_imperial_knights_v1_2.pdf",
+  "pages": 27,
+  "kb": 4799
+ },
+ {
+  "title": "Faction Pack · Leagues Of Votann (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_leagues_of_votann_v1_2.pdf",
+  "pages": 11,
+  "kb": 3927
+ },
+ {
+  "title": "Faction Pack · Necrons (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_necrons_v1_3.pdf",
+  "pages": 57,
+  "kb": 7617
+ },
+ {
+  "title": "Faction Pack · Space Marines (v1.8)",
+  "cat": "faction",
+  "file": "faction_pack_space_marines_v1_8.pdf",
+  "pages": 214,
+  "kb": 18134
+ },
+ {
+  "title": "Faction Pack · Space Wolves (v1.1)",
+  "cat": "faction",
+  "file": "faction_pack_space_wolves_v1_1.pdf",
+  "pages": 45,
+  "kb": 4758
+ },
+ {
+  "title": "Faction Pack · Thousand Sons (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_thousand_sons_v1_3.pdf",
+  "pages": 11,
+  "kb": 5536
+ },
+ {
+  "title": "Faction Pack · Tyranids (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_tyranids_v1_3.pdf",
+  "pages": 31,
+  "kb": 4434
+ },
+ {
+  "title": "Faction Pack · T’au Empire (v1.2)",
+  "cat": "faction",
+  "file": "faction_pack_t_au_empire_v1_2.pdf",
+  "pages": 61,
+  "kb": 4873
+ },
+ {
+  "title": "Faction Pack · World Eaters (v1.3)",
+  "cat": "faction",
+  "file": "faction_pack_world_eaters_v1_3.pdf",
+  "pages": 8,
+  "kb": 3925
+ }
+]

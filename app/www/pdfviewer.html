@@ -1,0 +1,67 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14161a"><title>40K · Reglas y ayudas (PDF)</title>
+<style>
+:root{--bg:#14161a;--panel:#1d2026;--line:#2e333c;--text:#e8e6df;--muted:#9aa0ab;--accent:#c9a24b;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:15px/1.35 system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar select,.bar input,.bar button{font:inherit;color:var(--text);background:#14161a;border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.bar select{flex:1 1 220px;min-width:0}.bar input[type=search]{flex:1 1 160px;min-width:0}.bar input[type=number]{width:64px}.bar button{white-space:nowrap}
+.bar button:disabled{opacity:.4}.bar .x{margin-left:auto;border-color:var(--accent)}
+#main{flex:1;display:flex;min-height:0}
+#res{width:290px;max-width:46%;overflow:auto;border-right:1px solid var(--line);background:var(--panel);display:none}
+#res div{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer;color:var(--muted)}#res div b{color:var(--accent)}#res div.on{background:#2a2410}#res mark{background:#c9a24b;color:#14161a;border-radius:2px}
+#res .h{cursor:default;color:var(--text);position:sticky;top:0;background:var(--panel)}
+#view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#0d0e10;text-align:center;padding:8px}
+#pg{position:relative;display:inline-block;background:#fff;box-shadow:0 0 12px #000a;text-align:left}
+canvas{display:block}
+.tl{position:absolute;inset:0;overflow:hidden;line-height:1;opacity:1;--scale-factor:1}.tl span,.tl br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}.tl .hit{background:#ffd23c99;border-radius:2px}.tl .cur{background:#ff8a3dcc}
+#msg{padding:24px;color:var(--muted)}
+@media(max-width:640px){#res{position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 100px);bottom:0;left:0;width:86%;max-width:none;box-shadow:4px 0 14px #000a}}
+</style></head><body>
+<div class="bar">
+ <select id="doc" aria-label="Documento"></select>
+ <button id="prev" aria-label="Página anterior">‹</button><input id="pn" type="number" min="1" value="1" aria-label="Página"><span id="np" style="color:var(--muted)">/ –</span><button id="next" aria-label="Página siguiente">›</button>
+ <button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button>
+ <input id="q" type="search" placeholder="Buscar palabra o frase…" aria-label="Buscar en el documento"><button id="go">Buscar</button><button id="pv" disabled>↑</button><button id="nx" disabled>↓</button>
+ <button class="x" id="close">✕ Cerrar</button>
+</div>
+<div id="main"><div id="res"></div><div id="view"><div id="msg">Cargando…</div><div id="pg" style="display:none"><canvas id="cv"></canvas><div class="tl" id="tl"></div></div></div></div>
+<script type="module">
+import * as pdfjs from './vendor/pdfjs/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdfjs/pdf.worker.min.mjs';
+const $=id=>document.getElementById(id);
+const idx=await (await fetch('pdfs/index.json')).json();
+const GR={core:'Reglas',updates:'Actualizaciones y erratas',events:'Competitivo',faction:'Packs de facción'};
+for(const k of Object.keys(GR)){const og=document.createElement('optgroup');og.label=GR[k];idx.filter(o=>o.cat===k).forEach(o=>{const op=document.createElement('option');op.value=o.file;op.textContent=`${o.title} · ${o.pages} p.`;og.appendChild(op)});if(og.children.length)$('doc').appendChild(og)}
+const qs=new URLSearchParams(location.search);const want=qs.get('doc');if(want){const o=[...$('doc').options].find(x=>x.textContent.toLowerCase().includes(want.toLowerCase()));if(o)$('doc').value=o.value}
+let pdf=null,page=1,scale=0,texts=null,hits=[],hi=-1,query='',token=0;
+const view=$('view');
+async function openDoc(file){const my=++token;$('msg').style.display='block';$('msg').textContent='Cargando…';$('pg').style.display='none';$('res').style.display='none';$('res').innerHTML='';texts=null;hits=[];hi=-1;$('pv').disabled=$('nx').disabled=true;
+ try{pdf=await pdfjs.getDocument({url:'pdfs/'+file}).promise}catch(e){$('msg').textContent='No se pudo abrir el PDF: '+e.message;return}
+ if(my!==token)return;$('np').textContent='/ '+pdf.numPages;$('pn').max=pdf.numPages;scale=0;await show(1);if(query)search(query)}
+async function show(n){if(!pdf)return;page=Math.max(1,Math.min(pdf.numPages,n));$('pn').value=page;const p=await pdf.getPage(page);
+ const vw=Math.max(280,view.clientWidth-16);if(!scale)scale=Math.min(2,vw/p.getViewport({scale:1}).width);const vp=p.getViewport({scale});const dpr=Math.min(2,window.devicePixelRatio||1);
+ const cv=$('cv');cv.width=Math.floor(vp.width*dpr);cv.height=Math.floor(vp.height*dpr);cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
+ $('msg').style.display='none';$('pg').style.display='inline-block';$('pg').style.width=vp.width+'px';$('pg').style.height=vp.height+'px';
+ const ctx=cv.getContext('2d');const rt=p.render({canvasContext:ctx,viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null});
+ const tl=$('tl');tl.innerHTML='';tl.style.setProperty('--scale-factor',String(scale));
+ const tc=await p.getTextContent();try{await new pdfjs.TextLayer({textContentSource:tc,container:tl,viewport:vp}).render()}catch(e){}
+ await rt.promise.catch(()=>{});mark();view.scrollTop=0;$('prev').disabled=page<=1;$('next').disabled=page>=pdf.numPages}
+function mark(){const q=query.toLowerCase();if(!q)return;const cur=hits[hi];[...$('tl').querySelectorAll('span')].forEach(s=>{if((s.textContent||'').toLowerCase().includes(q)){s.classList.add('hit');if(cur&&cur.p===page)s.classList.add('cur')}})}
+async function allText(){if(texts)return texts;texts=[];const my=token;for(let i=1;i<=pdf.numPages;i++){if(my!==token)return null;const p=await pdf.getPage(i);const c=await p.getTextContent();texts.push(c.items.map(x=>x.str).join(' ').replace(/\s+/g,' '));if(i%10===0)$('res').firstChild&&($('res').firstChild.textContent=`Indexando… ${i}/${pdf.numPages}`)}return texts}
+async function search(q){query=q.trim();hits=[];hi=-1;const R=$('res');if(!query||!pdf){R.style.display='none';mark();return}
+ R.style.display='block';R.innerHTML='<div class="h">Buscando…</div>';const T=await allText();if(!T)return;const lq=query.toLowerCase();
+ T.forEach((t,i)=>{const lt=t.toLowerCase();let at=0,k;while((k=lt.indexOf(lq,at))>=0&&hits.length<2000){hits.push({p:i+1,k,t});at=k+lq.length}});
+ R.innerHTML='';const h=document.createElement('div');h.className='h';h.textContent=hits.length?`${hits.length} resultado(s) en ${new Set(hits.map(x=>x.p)).size} página(s)`:'Sin resultados';R.appendChild(h);
+ hits.slice(0,400).forEach((x,i)=>{const d=document.createElement('div');const s=Math.max(0,x.k-45),e=Math.min(x.t.length,x.k+query.length+60);
+  d.innerHTML=`<b>p. ${x.p}</b> · `;const sp=document.createElement('span');sp.appendChild(document.createTextNode((s?'…':'')+x.t.slice(s,x.k)));const m=document.createElement('mark');m.textContent=x.t.slice(x.k,x.k+query.length);sp.appendChild(m);sp.appendChild(document.createTextNode(x.t.slice(x.k+query.length,e)+(e<x.t.length?'…':'')));d.appendChild(sp);d.onclick=()=>goHit(i);R.appendChild(d)});
+ $('pv').disabled=$('nx').disabled=!hits.length;if(hits.length)goHit(0)}
+async function goHit(i){hi=(i+hits.length)%hits.length;const x=hits[hi];[...$('res').querySelectorAll('div:not(.h)')].forEach((d,j)=>d.classList.toggle('on',j===hi));const on=$('res').querySelectorAll('div:not(.h)')[hi];if(on)on.scrollIntoView({block:'nearest'});await show(x.p);if(innerWidth<=640)$('res').style.display='none'}
+$('doc').onchange=()=>openDoc($('doc').value);$('prev').onclick=()=>show(page-1);$('next').onclick=()=>show(page+1);$('pn').onchange=()=>show(+$('pn').value||1);
+$('zi').onclick=()=>{scale=(scale||1)*1.2;show(page)};$('zo').onclick=()=>{scale=(scale||1)/1.2;show(page)};
+$('go').onclick=()=>search($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')search($('q').value)};$('nx').onclick=()=>{if(innerWidth<=640)$('res').style.display='block';goHit(hi+1)};$('pv').onclick=()=>goHit(hi-1);
+$('close').onclick=()=>{if(parent!==window)parent.postMessage({t:'closePdf'},'*');else history.length>1?history.back():(location.href='index.html')};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1)});
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{scale=0;show(page)},250)});
+openDoc($('doc').value);
+</script></body></html>

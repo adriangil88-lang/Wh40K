@@ -15,7 +15,7 @@ window.WHReplay=function(o){
  const nm=u=>u&&(u.name||(u.unit&&u.unit.name))||'?';
  const unitsOf=t=>[].concat(t||[]).map(x=>x&&x.unit&&x.models===undefined?x.unit:x).filter(x=>x&&x.models);
  // ---- subtítulo ----
- const cap=document.createElement('div');cap.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:6px 10px;background:#000b;border:1px solid #c9a24b;border-radius:8px;font-size:14px;color:#fff;display:none;pointer-events:none';stage.appendChild(cap);
+ const cap=document.createElement('div');cap.setAttribute('data-rp','1');cap.style.cssText='position:absolute;left:8px;right:8px;bottom:8px;z-index:4;padding:6px 10px;background:#000b;border:1px solid #c9a24b;border-radius:8px;font-size:14px;color:#fff;display:none;pointer-events:none';stage.appendChild(cap);
  const showCap=t=>{if(!t){cap.style.display='none';return}cap.textContent=t;cap.style.display='block'};
  // ---- cámara ----
  let tw=0;
@@ -49,14 +49,14 @@ window.WHReplay=function(o){
  on('stratagemUsed',async(d,pl,t)=>act(`Ardid: ${d&&d.name||'?'}${t&&t.name?` sobre ${t.name}`:''}`,[t&&t.models?cent(t):null].filter(Boolean)));
  // ---- reproducción ----
  async function play(){ if(replaying)return; if(!lastRival||!lastRival.frames.length){return}
-  replaying=true;stopReq=false;const ov=document.createElement('div');ov.style.cssText='position:absolute;top:8px;right:8px;z-index:5;display:flex;gap:6px';
+  replaying=true;stopReq=false;const ov=document.createElement('div');ov.setAttribute('data-rp','1');ov.style.cssText='position:absolute;top:8px;right:8px;z-index:5;display:flex;gap:6px';
   const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='padding:6px 10px;border-radius:8px;border:1px solid #c9a24b;background:#14161a;color:#fff;font:inherit';b.onclick=f;ov.appendChild(b);return b};
   const sp=mk(speed===.5?'x½':'x1',()=>{speed=speed===.5?1:.5;sp.textContent=speed===.5?'x½':'x1';o.LS(LSk,String(speed))});mk('✕ Cerrar',()=>{stopReq=true});stage.appendChild(ov);
   try{ const B=B3; for(const f of lastRival.frames){ if(stopReq)break; if(B)await B.setUnits(f.snap,new Set());showCap(f.label);if(f.pts.filter(Boolean).length)await look(f.pts.filter(Boolean),22);
      let w=900;while(w>0&&!stopReq){await sleep(50);w-=50*speed} } }
   finally{ov.remove();showCap('');replaying=false;draw(g)} }
  // ---- botones ----
- const bar=o.bar;const mkb=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.appendChild(b);return b};
+ const bar=o.bar;const mkb=(t,f)=>{const b=document.createElement('button');b.setAttribute('data-rp','1');b.textContent=t;b.onclick=f;bar.appendChild(b);return b};
  const bRep=mkb('⏪ Repetir turno rival',()=>play());
  const bSp=mkb('Velocidad: '+(speed===.5?'x½':'normal'),()=>{speed=speed===.5?1:.5;o.LS(LSk,String(speed));bSp.textContent='Velocidad: '+(speed===.5?'x½':'normal')});
  const bFo=mkb('Cámara guía: '+(follow?'sí':'no'),()=>{follow=!follow;o.LS('wh40k_follow',follow?'1':'0');bFo.textContent='Cámara guía: '+(follow?'sí':'no')});
