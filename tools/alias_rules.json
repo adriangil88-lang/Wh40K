@@ -1,0 +1,412 @@
+[
+[
+"\\|(DEATHWING TERMINATOR SQUAD)$",
+"^(Deathwing Terminator|Deathwing Knight|Terminator)",
+"Terminators de Deathwing"
+],
+[
+"\\|(SCORPION)$",
+"^(Striking Scorpion|Scorpion)",
+"Escorpión aeldari"
+],
+[
+"\\|(RAIDER)$",
+"^(Raider|Drukhari Raider|Venom|Ravager)",
+"Raider drukhari"
+],
+[
+"\\|(PHOENIX)$",
+"^(Phoenix|Crimson Hunter|Nightwing)",
+"Caza aeldari"
+],
+[
+"\\|(LORD)$",
+"^(Necron Overlord|Overlord)",
+"Noble necrón"
+],
+[
+"\\|(BASTION)$",
+"^(Bastion|Aegis|Bunker|Hammerfall|Battle Sanctum|Wall|Redoubt)",
+"Fortificación"
+],
+[
+"\\|(STRIKE TEAM)$",
+"^(Fire Warrior|Strike Team)",
+"Equipo de ataque T'au"
+],
+[
+"\\|(LOKHUST HEAVY DESTROYERS)$",
+"^(Lokhust Heavy Destroyer|Lokhust Destroyer|Heavy Destroyer)",
+"Destructores Lokhust"
+],
+[
+"\\|(SEEKERS)$",
+"^(Seeker|Daemonette)",
+"Seekers de Slaanesh"
+],
+[
+"\\|(ARCHAEOPTER STRATORAPTOR)$",
+"^(Archaeopter|Archeopter)",
+"Archaeopter"
+],
+[
+"\\|(FIRE RAPTOR GUNSHIP)$",
+"^(Fire Raptor|Thunderhawk|Storm Raven)",
+"Aeronave marine"
+],
+[
+"\\|(ADRAX AGATONE|KAIUS KONORIUS|AZRAEL|PEDRO KANTOR|IMPERIAL SPACE MARINE)$",
+"^(Captain|Primaris Captain|Captain w)",
+"Personaje de marines: modelo de Capitán"
+],
+[
+"\\|(CAANOK VAR)$",
+"^Ancient in Terminator Armou?r",
+"Personaje en armadura Tácticus"
+],
+[
+"\\|(ULTRAMARINES HONOUR GUARD|VIGILANT SQUAD)$",
+"^(Honou?r Guard|Company Veteran|Sternguard Veteran)",
+"Escuadra de élite"
+],
+[
+"\\|(LAND SPEEDER VENGEANCE)$",
+"^Landspeeder Vengeance",
+"Mismo modelo"
+],
+[
+"\\|(LAND SPEEDER TEMPEST|JAVELIN ATTACK SPEEDER)$",
+"^Land ?speeder",
+"Land Speeder base"
+],
+[
+"\\|(IRON PRIEST ON THUNDERWOLF)$",
+"^(Thunderwolf|Wolf Guard on Thunderwolf)",
+"Montura de Thunderwolf"
+],
+[
+"\\|(IRON PRIEST)$",
+"^(Techmarine|Iron Priest)",
+"Techmarine"
+],
+[
+"\\|((DECIMUS|FORTIS|INDOMITOR|SPECTRUS|TALONSTRIKE) KILL TEAM|KILL TEAM CASSIUS|PROTEUS KILL TEAM|AQUILA KILL TEAM)$",
+"^Deathwatch Kill Team",
+"Kill Team de Deathwatch"
+],
+[
+"\\|(TERRAX-PATTERN TERMITE|TARANTULA.*|RAPIER CARRIER)$",
+"^(Hunter|Stalker|Rapier|Tarantula|Land Raider)",
+"Vehículo de apoyo marine"
+],
+[
+"\\|(RHINO PRIMARIS|ANATHEMA PSYKANA RHINO|IMPERIAL RHINO)$",
+"^(Rhino|Imperial Fists Rhino)",
+"Rhino"
+],
+[
+"\\|(SCOUT BIKE SQUAD|COMPANY VETERANS ON BIKES|VETERAN BIKE SQUAD)$",
+"^(Deathwatch Veteran Biker|Outrider|Bike)",
+"Escuadra de motos marine"
+],
+[
+"\\|(FALCHION|MASTODON|TYPHON|CERBERUS|KRATOS|FELLBLADE|SPARTAN|TERMINUS ULTRA|DEREDEO DREADNOUGHT|LEVIATHAN DREADNOUGHT|MORTIS DREADNOUGHT|RELIC CONTEMPTOR DREADNOUGHT|CARAB CULLN THE RISEN)$",
+"^(Venerable Dreadnought|Dreadnought|Contemptor|Redemptor)",
+"Dreadnought/superpesado marine: modelo de Dreadnought (sustituto)"
+],
+[
+"\\|(SICARAN.*)$",
+"^(Predator|Vindicator|Whirlwind|Land Raider)",
+"Tanque marine: modelo de Predator/Land Raider"
+],
+[
+"\\|(CAESTUS ASSAULT RAM|STORM EAGLE GUNSHIP|XIPHON INTERCEPTOR|THUNDERHAWK TRANSPORTER|SOKAR-PATTERN STORMBIRD|CHAOS THUNDERHAWK)$",
+"^(Storm Raven|Raven Guard Storm Raven|Stormraven|Nephilim)",
+"Aeronave marine: modelo de Stormraven (sustituto)"
+],
+[
+"\\|(IRON HANDS|DEATH COMPANY MARINES WITH BOLT RIFLES)$",
+"^(Death Company|Assault Intercessor|Intercessor)",
+"Infantería marine"
+],
+[
+"\\|(VENATARI.*|AGAMATUS CUSTODIANS|AQUILON CUSTODIANS)$",
+"^(Custodian|Allarus|Vertus|Sagittarum|Custodes)",
+"Custodes: modelo de Custodian"
+],
+[
+"\\|(CALLIDUS ASSASSIN|JANUS DRAIK|NEYAM SHAI MURAD|UR-025|ESPERN LOCARNO|JOKAERO WEAPONSMITH|ROGUE TRADER ENTOURAGE|DAEMONHOST|DAMNED LEGIONNAIRES|IMPERIAL NAVY BREACHERS)$",
+"^(Inquisitor|Imperial Guard Veteran|Cadian|Guardsm|Sister|Rogue Trader|Assassin|Death Cult)",
+"Agente imperial: humano genérico (sustituto)"
+],
+[
+"\\|(RENEGADE ENFORCER|ROGUE PSYKER|RENEGADE OGRYN.*|RENEGADE PLAGUE OGRYNS|GELLERPOX INFECTED|FELLGOR BEASTMEN|MUTOID VERMIN)$",
+"^(Ogryn|Beastm|Chaos Cultist|Cultist|Traitor)",
+"Renegado/mutante: modelo humano/ogryn (sustituto)"
+],
+[
+"\\|(HELL BLADE|HELL TALON)$",
+"^(Heldrake|Hell ?[Bb]lade|Hell ?[Tt]alon|Storm Raven)",
+"Aeronave caótica"
+],
+[
+"\\|(KHARYBDIS ASSAULT CLAW|DECIMATOR|BLOOD SLAUGHTERER|GREATER BRASS SCORPION|CHAOS DEIMOS PREDATOR|SOUL GRINDER)$",
+"^(Defiler|Forgefiend|Maulerfiend|Helbrute|Predator|Chaos Predator|Land Raider)",
+"Vehículo caótico: modelo de Defiler/Helbrute (sustituto)"
+],
+[
+"\\|(TYPHUS|ANGRON)$",
+"^(Mortarion|Daemon Prince|Lord of Contagion|Typhus|Khorne Lord of Skulls)",
+"Epic hero caótico: modelo de Daemon Prince (sustituto)"
+],
+[
+"\\|(FOETID BLOAT-DRONE.*|GREATER BLIGHT DRONE)$",
+"^(Blight[ -]?[Dd]rone|Bloat[ -]?[Dd]rone|Plague Drone)",
+"Drone de plaga"
+],
+[
+"\\|(AETAOS.*|AN.GGRATH THE UNBOUND|SCABEIATHRAX THE BLOATED)$",
+"^(Great Unclean One|Bloodthirster|Lord of Change|Keeper of Secrets|Daemon Prince)",
+"Gran demonio: modelo de gran demonio (sustituto)"
+],
+[
+"\\|(TRANCEWEAVER|HERALD OF SLAANESH ON STEED OF SLAANESH|TORMENTBRINGER|SKULLMASTER|HELLFLAYERS|POX RIDERS|PLAGUE TOADS|SKULL ALTAR)$",
+"^(Herald|Seeker|Flesh Hound|Bloodcrusher|Plague ?[Tt]oad|Nurgling|Daemonette|Flamer|Screamer|Chaos Spawn|Daemon)",
+"Demonio menor (sustituto)"
+],
+[
+"\\|(CHAOS CERASTUS KNIGHT ATRAPOS|CHAOS QUESTORIS KNIGHT.*|QUESTORIS KNIGHT.*)$",
+"^(Questoris|Knight|Chaos Knight|Imperial Knight)",
+"Caballero (sustituto)"
+],
+[
+"\\|(AESTRED THURGA.*|DAEMONIFUGE|DOMINION SQUAD)$",
+"^(Battle Sister|Sister|Canoness|Celestian|Seraphim|Dominion|Astred)",
+"Hermanas de Batalla"
+],
+[
+"\\|(REPRESSOR)$",
+"^(Immolator|Rhino|Repressor)",
+"Transporte de Sororitas"
+],
+[
+"\\|(X-101)$",
+"^(Tech-?[Pp]riest|Skitarii|Archaeopter|Kastelan|Magos)",
+"Personaje mecánico (sustituto)"
+],
+[
+"\\|(BURI AEGNIRSSEN)$",
+"^(Kâhl|Kahl|Hearthkyn|Einhyr|Brôkhyr|Votann|Hearthguard)",
+"Personaje de Votann (sustituto)"
+],
+[
+"\\|(CIAPHAS CAIN|REIN AND RAUS|PROVISIONALLY PREPARED|SERGEANT HARKER|.IRON HAND. STRAKEN|QUARTERMASTER CADRE SQUAD|REGIMENTAL ATTACH.*|CADIAN RECON SQUAD)$",
+"^(Cadian|Guardsm|Imperial Guard|Veteran|Lord Castellan|Commissar|Officer)",
+"Guardia Imperial: humano (sustituto)"
+],
+[
+"\\|(LORD MARSHAL DREIR)$",
+"^(Lord Marshal Drier|Rough Rider|Cavalry|Lord Commissar)",
+"Mismo personaje"
+],
+[
+"\\|(OGRYN BODYGUARD)$",
+"^Ogryn",
+"Ogryn"
+],
+[
+"\\|(DEATH KORPS GRENADIER SQUAD)$",
+"^(Death Korp|Krieg|Guardsm)",
+"Death Korps"
+],
+[
+"\\|(FIELD ORDNANCE BATTERY|EARTHSHAKER CARRIAGE BATTERY|MEDUSA CARRIAGE BATTERY|RAPIER LASER DESTROYER BATTERY|HEAVY QUAD LAUNCHER TEAM)$",
+"^(Death Korp.*Field|Heavy Weapons|Basilisk|Cannon|Mortar)",
+"Batería de artillería ligera"
+],
+[
+"\\|(MUKAALI RIDERS|TAUROS.*)$",
+"^(Rough Rider|Cavalry|Sentinel|Chimera|Taurox)",
+"Montado/rápido (sustituto)"
+],
+[
+"\\|(MARAUDER.*|VOSS-PATTERN LIGHTNING|AQUILA LANDER|ARVUS LIGHTER)$",
+"^(Valkyrie|Vulture|Vendetta)",
+"Aeronave de Guardia: Valkyrie (sustituto)"
+],
+[
+"\\|(ARMAGEDDON-PATTERN MEDUSA|GRIFFON MORTAR CARRIER|COLOSSUS|MINOTAUR|ATLAS RECOVERY VEHICLE|CARNODON|HADES BREACHING DRILL|STYGIES DESTROYER TANK HUNTER|SALAMANDER.*|TROJAN SUPPORT VEHICLE|CENTAUR LIGHT CARRIER|CRASSUS|TARANTULA BATTERY)$",
+"^(Basilisk|Leman Russ|Chimera|Hellhound)",
+"Vehículo de Guardia: chasis Leman Russ/Chimera (sustituto)"
+],
+[
+"\\|(ARKURIAN STORMHAMMER|DOMINUS ARMOURED SIEGE BOMBARD|GORGON HEAVY TRANSPORT|MACHARIUS.*|STORMBLADE|VALDOR|MALCADOR.*)$",
+"^(Baneblade|Banehammer|Shadowsword|Stormlord|Macharius)",
+"Superpesado de Guardia: Baneblade (sustituto)"
+],
+[
+"\\|(ELYSIAN DROP SENTINEL|SENTINEL POWERLIFTER)$",
+"^(Armored Sentinel|Sentinel|Scout Sentinel)",
+"Sentinel"
+],
+[
+"\\|(AEGIS DEFENCE LINE.*|EARTHSHAKER PLATFORM|HYDRA PLATFORM|SABRE WEAPONS BATTERY)$",
+"^(Hydra|Basilisk|Aegis|Quad|Icarus|Emplacement)",
+"Plataforma de armas"
+],
+[
+"\\|(KALDOR DRAIGO|INTERCEPTOR SQUAD)$",
+"^(Lord Caldor Draigo|Grey Knight|Strike Squad|Interceptor)",
+"Caballeros Grises"
+],
+[
+"\\|(ANRAKYR THE TRAVELLER|NEMESOR ZAHNDREKH|VARGARD OBYRON)$",
+"^(Overlord|Lord|Immortal|Necron Lord|Lychguard)",
+"Noble necrón (sustituto)"
+],
+[
+"\\|(NIGHT SHROUD|TESSERACT ARK)$",
+"^(Doom Scythe|Night Scythe|Ghost Ark|Doomsday Ark|Annihilation Barge)",
+"Nave/ark necrona (sustituto)"
+],
+[
+"\\|(CANOPTEK ACANTHRITES)$",
+"^(Canoptek Wraith|Canoptek Spyder|Canoptek)",
+"Canoptek (sustituto)"
+],
+[
+"\\|(GAUSS PYLON|SENTRY PYLON|TOMB CITADEL WALLS)$",
+"^(Obelisk|Monolith|Pylon|Tomb)",
+"Estructura necrona (sustituto)"
+],
+[
+"\\|(BOSS ZAGSTRUK|KAPTIN BADRUKK|MAD DOK GROTSNIK|MEK 2)$",
+"^(Warboss|Big Mek|Painboy|Mek|Nob)",
+"Personaje orko"
+],
+[
+"\\|(BREAKA BOYZ|FLASH GITZ|BURNA BOYZ|LOOTAS|SKORCHAS|GROT BOMM LAUNCHA)$",
+"^(Flash Git|Burna Boy|Lootas|Tankbusta|Ork Boy|Boyz|Nob)",
+"Infantería orka"
+],
+[
+"\\|(BIG TRAKK|KILL TANK|MEK GUNZ|BIG GUNZ|WARBUGGIES|GROT MEGA-TANK|GROT TANKS|LIFTA WAGON|MEKBOY WORKSHOP|KUSTOM BOOSTA-BLASTA|MEGATRAKK SCRAPJET|SHOKKJUMP DRAGSTA|BOOMDAKKA SNAZZWAGON|KANNONWAGON)$",
+"^(Battlewagon|Trukk|Warbuggy|Wartrakk|Deff Dread|Killa Kan)",
+"Vehículo orko (sustituto)"
+],
+[
+"\\|(DEFF ROLLA BATTLE FORTRESS|KILL KRUSHA)$",
+"^(Battlewagon|Gargant|Stompa|Gorkanaut)",
+"Superpesado orko (sustituto)"
+],
+[
+"\\|(ATTACK FIGHTA|FIGHTA-BOMMER|CHINORK WARKOPTA)$",
+"^(Dakkajet|Blitza Bommer|Burna Bommer|Burna-Bomma|Wazbom)",
+"Aeronave orka"
+],
+[
+"\\|(AUN.VA|SHAS.O R.ALAI|COMMANDER IN .*)$",
+"^(Commander|Crisis Battlesuit|Aun'Shi|Ethereal|XV8|Crisis)",
+"Mando T'au (sustituto)"
+],
+[
+"\\|(LONGSTRIKE|HAMMERHEAD)$",
+"^(Hammerhead|Longstrike)",
+"Hammerhead"
+],
+[
+"\\|(CRISIS .*|R.VARNA BATTLESUIT|Y.VAHRA BATTLESUIT|XV9 HAZARD BATTLESUITS|TA.UNAR SUPREMACY ARMOUR)$",
+"^(Crisis Battlesuit|Crisis|XV8|Riptide|Broadside)",
+"Traje de combate T'au"
+],
+[
+"\\|(RAZORSHARK.*|AX-1-0 TIGER SHARK|TIGER SHARK|BARRACUDA|ORCA DROPSHIP|SKY RAY GUNSHIP)$",
+"^(Razorshark|Tigershark|Tiger Shark|Barracuda|Orion|Manta|Sun Shark|Sunshark|Hammerhead)",
+"Aeronave T'au (sustituto)"
+],
+[
+"\\|(GREAT KNARLOC|KNARLOC RIDERS)$",
+"^(Knarloc|Kroot|Krootox)",
+"Kroot"
+],
+[
+"\\|(HEAVY GUN DRONES|REMORA STEALTH DRONES|TETRAS|TX42 PIRANHA)$",
+"^(Gun Drone|Marker Drone|Drone|Piranha|Tetra|Pathfinder)",
+"Dron/skimmer T'au"
+],
+[
+"\\|(TIDEWALL GUNRIG|DRONE SENTRY TURRET|REMOTE SENSOR TOWER)$",
+"^(Tidewall|Sentry|Drone|Defence|Turret|Sensor)",
+"Estructura T'au"
+],
+[
+"\\|(MALANTHROPE)$",
+"^(Neurothrope|Zoanthrope|Neurotyrant|Hive Tyrant)",
+"Sinapsis (sustituto)"
+],
+[
+"\\|(BARBED HIERODULE|SCYTHED HIERODULE|DIMACHAERON)$",
+"^(Hierophant|Carnifex|Tyrannofex|Harridan|Hive Tyrant|Trygon|Mawloc)",
+"Monstruo tiránido (sustituto)"
+],
+[
+"\\|(SKY-SLASHER SWARMS)$",
+"^(Gargoyle|Hormagaunt|Ripper|Raveners?)",
+"Enjambre"
+],
+[
+"\\|(AMALLYN SHADOWGUIDE)$",
+"^(Ranger|Autarch|Farseer|Warlock)",
+"Ranger"
+],
+[
+"\\|(BONESINGER|YNNARI WYCHES|SHADOW SPECTRES|CORSAIR CLOUD DANCER BAND|D-CANNON PLATFORM|SHADOW WEAVER PLATFORM|VIBRO CANNON PLATFORM)$",
+"^(Wyches?|Wych|Dire Avenger|Corsair|Shadow Spectre|Support Weapon|Guardian|Fire Dragon)",
+"Infantería aeldari"
+],
+[
+"\\|(CRIMSON HUNTER|NIGHTWING|VAMPIRE HUNTER|VAMPIRE RAIDER|COBRA|HORNET|LYNX|WARP HUNTER|WASP ASSAULT WALKER|FIRESTORM|YNNARI RAIDER|YNNARI VENOM|STARWEAVER|RAVEN STRIKE FIGHTER|TANTALUS)$",
+"^(Venom|Raider|Falcon|Fire Prism|Night Spinner|Voidraven|Nightwing|Hemlock|Crimson Hunter|Wraithknight|Land Speeder|Support)",
+"Vehículo/aeronave aeldari-drukhari (sustituto)"
+],
+[
+"\\|(WEBWAY GATE)$",
+"^(Webway|Gate)",
+"Portal"
+],
+[
+"\\|(ELDRAD.*)$",
+"^(Eldrad|Farseer)",
+"Farseer"
+],
+[
+"\\|(PATRIARCH)$",
+"^(Magus|Patriarch|Genestealer|Brood Brother)",
+"GSC"
+],
+[
+"\\|(TECTONIC FRAGDRILL)$",
+"^(Goliath|Cult|Chimera|Hadess)",
+"GSC"
+],
+[
+"\\|(FIRESTORM REDOUBT|PRIMARIS REDOUBT|MACRO-CANNON AQUILA STRONGPOINT|VORTEX MISSILE STRONGPOINT|CASTELLUM STRONGHOLD|FORTRESS OF REDEMPTION|IMPERIAL FORTRESS WALLS|SKYSHIELD LANDING PAD|VOID SHIELD GENERATOR|WALL OF MARTYRS.*|VENGEANCE WEAPON BATTERY)$",
+"^(Bunker|Redoubt|Fortress|Bastion|Aegis|Defence|Emplacement|Hydra|Quad)",
+"Fortificación genérica"
+],
+[
+"\\|(AMBULL|THE ARCHIVIST)$",
+"^(Carnifex|Ambull|Monster|Trygon)",
+"Monstruo (sustituto)"
+],
+[
+"\\|(SPINDLE DRONES)$",
+"^(Drone|Servo|Gun Drone)",
+"Drones"
+],
+[
+"\\|(ADEPTUS ASTARTES LEGENDS ARMOURY)$",
+"^(Captain|Tactical)",
+"Ficha de objetos"
+]
+]

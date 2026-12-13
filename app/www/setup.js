@@ -48,9 +48,10 @@
       // miniaturas del catálogo: nombre de ficha -> índice de sprite
       let cat = []; const idx = new Map(), idx2 = new Map();
       try { cat = await (await fetch('data/units.json')).json(); cat.forEach((x, i) => { if (!x.c) return; [x.n, ...(x.a || [])].forEach(n => { const k = norm(n); if (k && !idx.has(k)) idx.set(k, i); const k2 = sing(k); if (k2 && !idx2.has(k2)) idx2.set(k2, i); }); }); } catch (e) { }
-      const memo = new Map(), thumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
+      const AL = new Map(); try { const al = await (await fetch('data/unit_alias.json')).json(); for (const [k, v] of Object.entries(al)) AL.set(norm(k), v.i); } catch (e) { }
+      const memo = new Map(), thumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = AL.get(k) ?? idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
       window.WHThumbIdx = thumbIdx;
-      const paint = (e, name) => { const i = thumbIdx(name); if (i < 0) { e.textContent = String(name).split(/\s+/).slice(0, 2).map(w => w[0]).join(''); return; } const s = Math.floor(i / 64), j = i % 64; e.style.backgroundImage = `url(thumbs/t${String(s).padStart(3, '0')}.jpg)`; e.style.backgroundSize = '800% 800%'; e.style.backgroundPosition = `${(j % 8) / 7 * 100}% ${Math.floor(j / 8) / 7 * 100}%`; };
+      const paint = (e, name) => { const i = thumbIdx(name); if (i < 0 || i >= 8300) {  /* 8300+: modelos añadidos después de generar las miniaturas */ e.textContent = String(name).split(/\s+/).slice(0, 2).map(w => w[0]).join(''); return; } const s = Math.floor(i / 64), j = i % 64; e.style.backgroundImage = `url(thumbs/t${String(s).padStart(3, '0')}.jpg)`; e.style.backgroundSize = '800% 800%'; e.style.backgroundPosition = `${(j % 8) / 7 * 100}% ${Math.floor(j / 8) / 7 * 100}%`; };
       const DL = (W.net && W.net.detachmentList) ? W.net.detachmentList('10e') : [];
       const K11 = new Set(((W.net && W.net.detachmentList) ? W.net.detachmentList('11e') : []).map(d => d.faction + '|' + d.detachment));   // 11e: solo destacamentos vigentes (MFM v1.7)
       let META = []; try { META = await (await fetch('data/detachment_meta.json')).json(); } catch (e) { }
@@ -179,6 +180,7 @@
   root.WHSetup.loadThumbIdx = async function () {
     if (root.WHThumbIdx) return; const idx = new Map(), idx2 = new Map(); let cat = [];
     try { cat = await (await fetch('data/units.json')).json(); cat.forEach((x, i) => { if (!x.c) return; [x.n, ...(x.a || [])].forEach(n => { const k = norm(n); if (k && !idx.has(k)) idx.set(k, i); const k2 = sing(k); if (k2 && !idx2.has(k2)) idx2.set(k2, i); }); }); } catch (e) { }
-    const memo = new Map(); root.WHThumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
+      const AL = new Map(); try { const al = await (await fetch('data/unit_alias.json')).json(); for (const [k, v] of Object.entries(al)) AL.set(norm(k), v.i); } catch (e) { }
+    const memo = new Map(); root.WHThumbIdx = name => { if (memo.has(name)) return memo.get(name); const k = norm(name); let r = AL.get(k) ?? idx.get(k) ?? idx2.get(sing(k)); if (r == null) { for (const [kk, i] of idx2) { if (kk.length > 5 && (kk.includes(sing(k)) || sing(k).includes(kk))) { r = i; break; } } } memo.set(name, r ?? -1); return r ?? -1; };
   };
 })(window);
