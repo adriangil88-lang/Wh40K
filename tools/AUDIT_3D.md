@@ -8,7 +8,7 @@
 | Necrons | 64 | 46 | 0 | 15 | 3 | 0 |
 | T’au Empire | 62 | 44 | 0 | 13 | 5 | 0 |
 | Tyranids | 57 | 47 | 0 | 10 | 0 | 0 |
-| Legiones Daemonica | 46 | 24 | 0 | 14 | 8 | 0 |
+| Legiones Daemonica | 46 | 26 | 0 | 14 | 6 | 0 |
 | Adeptus Mechanicus | 41 | 30 | 0 | 9 | 2 | 0 |
 | Adeptus Custodes | 39 | 28 | 0 | 9 | 2 | 0 |
 | Agents Of The Imperium | 38 | 16 | 1 | 12 | 9 | 0 |
@@ -20,7 +20,7 @@
 | Leagues Of Votann | 23 | 16 | 0 | 7 | 0 | 0 |
 | Grey Knights | 22 | 12 | 0 | 9 | 1 | 0 |
 | Chaos Knights | 20 | 13 | 0 | 7 | 0 | 0 |
-| Unaligned Forces | 20 | 5 | 0 | 3 | 12 | 0 |
+| Unaligned Forces | 20 | 6 | 0 | 3 | 11 | 0 |
 | Thousand Sons | 14 | 12 | 0 | 2 | 0 | 0 |
 | World Eaters | 12 | 11 | 0 | 1 | 0 | 0 |
 | YNNARI | 11 | 5 | 0 | 5 | 1 | 0 |
@@ -34,4 +34,4 @@
 | Adeptus Titanicus | 4 | 4 | 0 | 0 | 0 | 0 |
 | Titanicus Traitoris | 4 | 0 | 0 | 4 | 0 | 0 |
 | Aeldari | 1 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | 1288 | 852 | 6 | 317 | 113 | 0 |
+| **Total** | 1288 | 855 | 6 | 317 | 110 | 0 |
