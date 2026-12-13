@@ -1,9 +1,9 @@
 | Ejército | Fichas | Modelo propio (exacto) | Mismo modelo otro nombre | Aproximado por nombre | Sustituto | Sin modelo |
 |---|---|---|---|---|---|---|
-| Adeptus Astartes | 235 | 149 | 4 | 63 | 19 | 0 |
+| Adeptus Astartes | 235 | 150 | 4 | 63 | 18 | 0 |
 | Astra Militarum | 133 | 95 | 1 | 24 | 13 | 0 |
-| Heretic Astartes | 89 | 51 | 0 | 29 | 9 | 0 |
-| Orks | 87 | 71 | 0 | 8 | 8 | 0 |
+| Heretic Astartes | 89 | 52 | 0 | 29 | 8 | 0 |
+| Orks | 87 | 72 | 0 | 8 | 7 | 0 |
 | Asuryani | 81 | 57 | 0 | 20 | 4 | 0 |
 | Necrons | 64 | 47 | 0 | 15 | 2 | 0 |
 | T’au Empire | 62 | 45 | 0 | 13 | 4 | 0 |
@@ -34,4 +34,4 @@
 | Adeptus Titanicus | 4 | 4 | 0 | 0 | 0 | 0 |
 | Titanicus Traitoris | 4 | 0 | 0 | 4 | 0 | 0 |
 | Aeldari | 1 | 1 | 0 | 0 | 0 | 0 |
-| **Total** | 1288 | 873 | 6 | 317 | 92 | 0 |
+| **Total** | 1288 | 876 | 6 | 317 | 89 | 0 |
