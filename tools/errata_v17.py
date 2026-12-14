@@ -148,7 +148,7 @@ for k, (s, t) in enumerate(blocks):
 
 
 # 5) Habilidades de datasheet reemplazadas («<unidades>, <Habilidad> Ability / Replace with the following:»), incl. Tactical Leader
-HDR = re.compile(r"^(Adeptus Titanicus|Imperial Armour).*|(Ability|Datasheet Ability|Abilities Section|Detachment Rule|Enhancement|Stratagem|Army Rule|Keywords Section|Weapon Updates|Section|Replacement)$|^FAQs$|^Codex:|^Errata$")
+HDR = re.compile(r"^(Adeptus Titanicus|Imperial Armour).*|(Ability|Datasheet Ability|Abilities Section|Detachment Rule|Enhancement|Stratagem|Army Rule|Keywords Section|Weapon Updates|Section|Replacement)$|^FAQs$|^Codex( Supplement)?:|^Errata$")
 nrep = 0
 for k, (s_, t) in enumerate(blocks):
     if not (t.startswith('Replace with the following') or t.startswith('Change to:')) or k == 0: continue
@@ -158,8 +158,10 @@ for k, (s_, t) in enumerate(blocks):
     txt = []; j = k + 1
     while j < len(blocks) and blocks[j][1] and not (j + 1 < len(blocks) and blocks[j + 1][1].startswith(('Replace with the following', 'Replace this ability', 'Change to:')) and not re.search(r"[.’'\"]$", blocks[j][1])) and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
     text = ' '.join(txt).strip().strip('‘’\'"').strip()
+    _q = re.search(r"[.!][’'\"]\s", text)
+    if _q: text = text[:_q.start() + 1]   # el texto termina en la comilla de cierre; lo que sigue es otra entrada
     if not text: continue
-    IMPL = text.startswith('Tactical Leader') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    IMPL = text.startswith('Tactical Leader') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
     if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
     h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
     if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
