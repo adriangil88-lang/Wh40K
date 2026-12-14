@@ -47518,6 +47518,24 @@ Change first paragraph to:
         const B = BATTLE_SIZES[String(size).toUpperCase()] || BATTLE_SIZES[size], errors = [], D = Array.isArray(db) ? db : Object.values(db || {}), F = String(ctx.faction || "").toUpperCase();
         const sh = (e) => D.find((u) => u.name === e.name) || {}, kw = (e) => (e.keywords || sh(e).keywords || []).map((k) => String(k).toUpperCase()), fk = (e) => (e.faction_keywords || sh(e).faction_keywords || []).map((k) => String(k).toUpperCase());
         if (!B) return { ok: false, errors: ["Tama\xF1o de batalla desconocido: " + size] };
+        {
+          const dl = [].concat(ctx.detachments || ctx.detachment || []).filter(Boolean).map((x) => String(x).toLowerCase());
+          if (dl.length) {
+            let tot = 0;
+            const seenD = /* @__PURE__ */ new Set();
+            try {
+              const raw = require_detachments_raw();
+              for (const n of dl) {
+                if (seenD.has(n)) errors.push(`No puedes repetir el destacamento \xAB${n}\xBB.`);
+                seenD.add(n);
+                const d = raw.find((x) => String(x.name).toLowerCase() === n);
+                if (d && d.dp != null) tot += +d.dp;
+              }
+            } catch (e) {
+            }
+            if (tot > B.dp) errors.push(`Los destacamentos suman ${tot} DP; el l\xEDmite de ${size} es ${B.dp}.`);
+          }
+        }
         const enh = roster.filter((e) => e.enhancement), names = {};
         const exempt = /* @__PURE__ */ new Set();
         {

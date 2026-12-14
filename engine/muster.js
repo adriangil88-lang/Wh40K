@@ -73,6 +73,10 @@ function validateRoster(roster, size, db, ctx = {}) {
   const B = BATTLE_SIZES[String(size).toUpperCase()] || BATTLE_SIZES[size], errors = [], D = Array.isArray(db) ? db : Object.values(db || {}), F = String(ctx.faction || '').toUpperCase();
   const sh = e => D.find(u => u.name === e.name) || {}, kw = e => (e.keywords || sh(e).keywords || []).map(k => String(k).toUpperCase()), fk = e => (e.faction_keywords || sh(e).faction_keywords || []).map(k => String(k).toUpperCase());
   if (!B) return { ok: false, errors: ['Tamaño de batalla desconocido: ' + size] };
+  // 25.03/25.04: la suma de Detachment Points de los destacamentos elegidos no puede superar los DP del tamaño de batalla; no se repite destacamento
+  { const dl = [].concat(ctx.detachments || ctx.detachment || []).filter(Boolean).map(x => String(x).toLowerCase()); if (dl.length) { let tot = 0; const seenD = new Set();
+      try { const raw = require('./detachments_raw.json'); for (const n of dl) { if (seenD.has(n)) errors.push(`No puedes repetir el destacamento «${n}».`); seenD.add(n); const d = raw.find(x => String(x.name).toLowerCase() === n); if (d && d.dp != null) tot += +d.dp; } } catch (e) {}
+      if (tot > B.dp) errors.push(`Los destacamentos suman ${tot} DP; el límite de ${size} es ${B.dp}.`); } }
   const enh = roster.filter(e => e.enhancement), names = {};
   // «Enhancements selected from this detachment do not count towards the total number of enhancements in your army» (p. ej. Sanctified Orators)
   const exempt = new Set(); { const dl = [].concat(ctx.detachments || ctx.detachment || []).map(x => String(x).toLowerCase()); try { for (const d of require('./detachments_raw.json')) if (dl.includes(String(d.name).toLowerCase()) && /Enhancements selected from this detachment do not count towards the total number of Enhancements/i.test(String(d.rule || ''))) (d.enhancements || []).forEach(x => exempt.add(String(x.name).toLowerCase())); } catch (e) { /* sin datos */ } }
