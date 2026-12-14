@@ -252,3 +252,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 Lion El'Jonson: invulnerable 4+ y The Emperor's Shield (-1 herir si S>T + 3+ invulnerable una vez por batalla/ejército; mods.invOnce en attack.js; test lote_emperors_shield).
 - v1.7 Vyper Harassment Fire (normal D6" tras disparar, sin carga; test lote_harassment_fire).
 - v1.7 Starfangs Hallucinogen Grenades (hallucinating: −6" alcance, mín. 6"; test lote_hallucinogen; lote_abil_a adaptado).
+- v1.7 Dark Angels: Lion pierde The Watchers; DARK ANGELS→ADEPTUS ASTARTES en Bodyguard, Primarch (Martial Exemplar/No Hiding) e Icon of Old Caliban (test lote_dark_angels). Pendiente en DA: The Deathwing 1st bullet (Terminator units excl. Deathwatch Terminator Squad).

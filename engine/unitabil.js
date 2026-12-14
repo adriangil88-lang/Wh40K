@@ -5218,7 +5218,7 @@ function installEventAbil(game, u, s, a, tn) {
     // Lion El’Jonson — Primarch of the First Legion
     if (/^at the start of your command phase, you can select up to two of the abilities in the primarch of the first legion section/i.test(tn)) {
       const MS = 'Mist-wreathed Shadow Realms', ME = 'Martial Exemplar', NH = 'No Hiding from the Watchers';
-      const DA = f => KWs(f, 'DARK ANGELS');
+      const DA = f => KWs(f, 'ADEPTUS ASTARTES');   // v1.7: «Dark Angels keyword changed to Adeptus Astartes keyword»
       pickMode(game, u, a, 'command', [{ name: MS, onPick: async g => {
           if (g.engaged(u) || u.location !== 'battlefield') return;
           if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: MS, text: 'Colocar esta unidad en Reservas Estratégicas; podrá hacer un movimiento de Ingreso en tu próxima fase de Movimiento (también en tu primer turno)' }, () => false))) return;

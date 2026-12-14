@@ -192,6 +192,16 @@ for u in units:
         for a in u['rules']['abilities']:
             if a['name'] == 'Harassment Fire' and a['text'] != _ref: changes.append(f"VYPER: Harassment Fire -> v1.7"); a['text'] = _ref
 
+# 5d) Dark Angels (Codex Supplement, errata v1.7): Lion El'Jonson pierde The Watchers; «Dark Angels» -> «Adeptus Astartes» en Dark Angels Bodyguard, Primarch of the First Legion e Icon of Old Caliban
+for u in units:
+    if norm(u['name']) == norm("Lion El'Jonson"):
+        ab = u['rules']['abilities']; n0 = len(ab); ab[:] = [a for a in ab if a['name'] != 'The Watchers']
+        if len(ab) != n0: changes.append(f"{u['name']}: -The Watchers (v1.7)")
+        for a in ab:
+            if a['name'] == 'Dark Angels Bodyguard' and 'DARK ANGELS INFANTRY' in a['text']: a['text'] = a['text'].replace('DARK ANGELS INFANTRY', 'ADEPTUS ASTARTES INFANTRY'); changes.append(f"{u['name']}: Dark Angels Bodyguard -> ADEPTUS ASTARTES")
+    for a in u['rules']['abilities']:
+        if a['name'] == 'Icon of Old Caliban' and 'friendly DARK ANGELS unit' in a['text']: a['text'] = a['text'].replace('friendly DARK ANGELS unit', 'friendly ADEPTUS ASTARTES unit'); changes.append(f"{u['name']}: Icon of Old Caliban -> ADEPTUS ASTARTES")
+
 # 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
 DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0
 for k, (s_, t) in enumerate(blocks):
