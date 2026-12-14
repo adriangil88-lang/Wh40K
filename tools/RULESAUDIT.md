@@ -260,3 +260,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 Achilles Ridgerunners Crossfire: ahora se elige la unidad que fue OBJETIVO de sus armas a distancia (no la impactada) (test lote_crossfire_target). Spotter y Survey Augur no están en los datos (son de wargear/enhancement): pendientes.
 - v1.7 Bastions of Tyranny / Annihilate the Unworthy: +1 a impactar si el objetivo está por debajo de su fuerza inicial (antes: battle-shocked). Test lote_annihilate.
 - v1.7 Drukhari: Exacting Cruelty / Contracted Harvest / Darkest Artifice: +1 F en melé tras cargar; Darkest Artifice +2 R a CRONOS/TALOS; Contracted Harvest Sustained Hits 1 a distancia (no MONSTER/VEHICLE). Test lote_drukhari_det.
+- v1.7 Traitoris Lance / Paragons of Terror: al inicio de la ronda 1 todas las habilidades Dread quedan activas (sin elección). Test lote_dread adaptado.

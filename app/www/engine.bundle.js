@@ -26930,6 +26930,13 @@ ${rows.join("\n")}`, player);
             const heraldry = () => mine().some((u) => u.enhancement && /^malevolent heraldry$/i.test(u.enhancement.name));
             game.on("startOfRound", async (g, r) => {
               if (![1, 3, 5].includes(g.round)) return;
+              if (/^traitoris lance$/i.test(String(pl2.detachment || "").trim())) {
+                if (g.round === 1) {
+                  DREAD.forEach((d) => act.add(d));
+                  await g.notify("Paragons of Terror: todas las habilidades Dread quedan activas para tu ej\xE9rcito hasta el final de la batalla.", p);
+                }
+                return;
+              }
               const left = () => DREAD.filter((d) => !act.has(d));
               if (!left().length) return;
               const opts = left().concat(["(2D6 aleatorias)"]);
@@ -45231,7 +45238,7 @@ Change to:
         {
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "CHAOS KNIGHTS \u2014 DETACHMENT",
-          rule: "Paragons of Terror\n\nAt the start of the first battle round, after selecting one or more Dread abilities to be active for your army, you can select one additional Dread ability to be active for your army (this additional Dread ability cannot be randomly selected).",
+          rule: "Paragons of Terror\n\nInstead of selecting Dread abilities as part of the Harbingers of Dread army rule, at the start of the first battle round, all Dread abilities are active for your army.",
           errata: null,
           enh_raw: "Nightmare\u2019s Master 20 pts\nCHAOS KNIGHTS model only. At the start of the Fight phase, each enemy unit within Engagement Range of the bearer must take a Battle-shock test.\nTyrant\u2019s Shadow 25 pts\nCHAOS KNIGHTS model only. At the end of your Command phase, select one objective marker the bearer is within range of and that you control. That objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a CHAOS KNIGHTS model from your army.\nMalevolent Heraldry 30 pts\nCHAOS KNIGHTS model only. Each time you roll dice to randomly select which Dread abilities are active for your army, if the bearer is on the battlefield, you can re-roll one or both results rolled.\nVeil of Medrengard 35 pts\nCHAOS KNIGHTS model only. The bearer has a 4+ invulnerable save against ranged attacks, and a 5+ invulnerable save against melee attacks.",
           parsed: true,

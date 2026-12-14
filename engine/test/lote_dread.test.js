@@ -11,12 +11,13 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   const ld0 = U.alive(near)[0].prof.Ld;
   await g.trigger('startOfBattle'); g.round = 1; await g.trigger('startOfRound', 1);
   const d = g.players[0].dread;
-  ok(d.has('Deathly Terror') && d.has('Despair') && d.has('Doom'), 'activas: ' + [...d]);
-  ok(asked.length === 2, 'popup de elección + Paragons');
+  ok(d.size === 7, 'Paragons of Terror (v1.7): las 7 habilidades Dread activas: ' + [...d]);
+  ok(asked.length === 0, 'sin popup de elección con Paragons');
   ok(U.alive(near)[0].prof.Ld === ld0 + 2, 'Ld empeorado en 2 (Deathly Terror + Despair): ' + ld0 + ' → ' + U.alive(near)[0].prof.Ld);
   ok(U.alive(far)[0].prof.Ld === ld0, 'unidad lejana sin efecto');
-  g.round = 2; await g.trigger('startOfRound', 2); ok(asked.length === 2, 'ronda 2: sin elección');
-  g.round = 3; await g.trigger('startOfRound', 3); ok(asked.length === 3, 'ronda 3: elección');
+  g.round = 3; await g.trigger('startOfRound', 3); ok(asked.length === 0, 'ronda 3: sin elección');
+  { const kn2 = mk(0, 'KNIGHT DESPOILER', 10, 10), e2 = mk(1, 'INTERCESSOR SQUAD', 18, 10); const g2 = new Game({ units: [kn2, e2], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 4, stratagems: [] }); g2.notify = async () => {}; g2.players[0].detachment = 'Helhunt Lance'; let n = 0;
+    g2.ask = async (k, p, pl, f) => { if (k === 'chooseAbilityOption') { n++; return 'Despair'; } return f(); }; require('../armyrules').install(g2); await g2.trigger('startOfBattle'); g2.round = 1; await g2.trigger('startOfRound', 1); ok(n === 1 && g2.players[0].dread.size === 2, 'sin Traitoris Lance: elección normal'); }
   console.log('lote_dread OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
 // Pterrorshades: ventana tras un Battle-shock fallado

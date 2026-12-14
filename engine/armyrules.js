@@ -340,6 +340,7 @@ function install(game) {
       const prevAB = game.auraBonus; game.auraBonus = u => (prevAB ? prevAB(u) : 0) + (u.owner === p && act.has('Dominion') && hasH(u) ? 3 : 0);   // «Add 3" to the range of this model's Aura abilities»: vale para todas las Aura de la unidad con Harbingers   // Dominion: +3" al alcance de las habilidades de Aura del modelo
       const heraldry = () => mine().some(u => u.enhancement && /^malevolent heraldry$/i.test(u.enhancement.name));
       game.on('startOfRound', async (g, r) => { if (![1, 3, 5].includes(g.round)) return;
+        if (/^traitoris lance$/i.test(String(pl.detachment || '').trim())) { if (g.round === 1) { DREAD.forEach(d => act.add(d)); await g.notify('Paragons of Terror: todas las habilidades Dread quedan activas para tu ejército hasta el final de la batalla.', p); } return; }   // v1.7: en lugar de elegir Dread, todas activas al inicio de la 1.ª ronda
         const left = () => DREAD.filter(d => !act.has(d)); if (!left().length) return;
         const opts = left().concat(['(2D6 aleatorias)']);
         const c = await g.ask('chooseAbilityOption', p, { unit: null, ability: 'Harbingers of Dread: elige una habilidad Dread o tira 2D6 para dos al azar', options: opts }, () => opts[opts.length - 1]);
