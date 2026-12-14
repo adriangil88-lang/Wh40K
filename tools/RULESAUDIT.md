@@ -211,6 +211,9 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - Super-heavy Walker opción Mobile: 1 en D6 = D3 heridas mortales (no battle-shock), salvo Titanic Strides (pendiente de su texto).
 - 18.05 Desembarco de emergencia: dentro de 3" del transporte si es posible (validación y IA).
 - Orks «Da Boss»: sin PC si el Warlord está destruido.
+- [RAPID FIRE D6+3 / D3] (8 armas: Knights, Helbrute, Frag cannon…) no se interpretaba y nunca daba ataques extra: ahora se tira el dado (el +3 no es modificador) y se ofrece Command Re-roll (FAQ v1.7). Test lote_rapidfire_d6.
+- Take to the Skies en movimientos de CARGA no estaba implementado: ahora se declara antes de tirar y resta 2" a la distancia máxima (FAQ: tirada 9 → 7"); los modelos vuelan. Test lote_skies_charge.
+- Desperate Escape: «supera automáticamente el test» (Ceramite Sledgehammer, Imperious Advance, etc.) ahora salta las tiradas de peligro pero NO la tirada de battle-shock (FAQ v1.7).
 - Strategic Commander: +1 PC al inicio de ronda si el Warlord con la habilidad sigue vivo.
 - Tactical Leader (−1 PC una vez por ronda al objetivo de un ardid básico) y Defiler (Overwatch/Counteroffensive −1 PC) en strat.js (sin test directo aún).
 - El repo no era autónomo: faltaba `missions/missions_exact.json` (ahora incluido).

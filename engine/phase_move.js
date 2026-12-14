@@ -123,7 +123,7 @@ P.moveFallback = async function (u, p) {
   const fortF = this.fortEngaged(u);
   if (mode === 'desperate' && fortF && fortF.exempt === 'CLOSE-QUARTERS' && !u.battleShocked) await this.notify(`${u.name}: Fortification, tiradas de peligro superadas automáticamente.`, p);
   else if (mode === 'desperate' && fortF && u.battleShocked && fortF.exempt === 'PISTOL') await this.notify(`${u.name}: Fortification, sin tiradas de peligro por retirarse en battle-shock.`, p);
-  else if (mode === 'desperate' && u.flags.desperateAuto) await this.notify(`${u.name}: la prueba de Escape desesperado se supera automáticamente.`, p);
+  else if (mode === 'desperate' && (u.flags.desperateAuto || (u.flags.mtm && u.flags.mtm.autoDesp))) await this.notify(`${u.name}: las tiradas de peligro del escape desesperado se superan automáticamente (la tirada de battle-shock se hace igualmente).`, p);
   else if (mode === 'desperate') {
     const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, (u.battleShocked && (u.flags.hazMinusSelf || (this.engagedWith(u).some(e => e.flags.hazardMinusShocked) || auraD.some(e => e.flags.hazardMinusShocked)))) ? -1 : 0, !!u.flags.rrDesperate);                       // peligro por cada modelo
     { const ex = this.engagedWith(u).filter(e => e.flags.extraHazardVs && e.flags.extraHazardVs.kws.some(k => U.unitKeywords(u).has(k)) && U.unitKeywords(e).has(e.flags.extraHazardVs.forKw));   // Where D'Ya Fink You're Going?: «three additional hazard rolls for each BEAST SNAGGA unit it is engaged with»
@@ -138,7 +138,8 @@ P.moveFallback = async function (u, p) {
   const ok = await this.runMove(u, p, 'fallback', spec, { mode, skies });
   if (ok) {
     const f = this.tf(u); f.moved = true; f.fellBack = true;                         // no elegible para disparar, cargar ni acciones
-    if (mode === 'desperate' && !u.battleShocked && !(u.flags.mtm && u.flags.mtm.autoDesp)) { const r = U.battleShockRoll(u, this.dice); await this.notify(`${u.name}: battle-shock tras escape desesperado ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); }
+    if (mode === 'desperate' && !u.battleShocked) {   // FAQ v1.7: superar automáticamente el Desperate Escape test NO supera la tirada de battle-shock
+      const r = U.battleShockRoll(u, this.dice); await this.notify(`${u.name}: battle-shock tras escape desesperado ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); }
   }
   return ok;
 };

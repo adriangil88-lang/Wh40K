@@ -29,6 +29,7 @@ P.canDeclareCharge = function (u, o = {}) {
 P.resolveCharge = async function (u, p, o = {}) {
   this.tf(u).declaredCharge = true;
   await this.trigger('beforeChargeRoll', u, p);
+  const skies = await this.takeToSkies(u, p);   // 21.03 + FAQ v1.7: se declara ANTES de tirar los dados de carga; −2" a la distancia máxima, y los modelos vuelan
   let roll = [this.dice.d6(), this.dice.d6()];
   if (this.actOfFaith) { const ch = await this.actOfFaith('charge', p, { rolls: roll, unit: u }); if (ch) roll = ch; }   // Acts of Faith: sustituye un dado
   // Efectos que permiten repetir la tirada de carga (sin coste): una tirada nunca se repite más de una vez
@@ -41,7 +42,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   const calcMax = r => { let m = r[0] + r[1]; if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
     if (o.modifier) m += o.modifier;
     if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
-    if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u); return m; };
+    if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u); if (skies && !U.unitHas(u, 'HOVER')) m = Math.max(0, m - 2); return m; };
   let max = calcMax(roll), rerolled = freeRR || !!want;   // bonificadores dinámicos (From All Sides)                                       // efectos activos (-N a las tiradas de carga)
   await this.notify(`${u.name} declara una carga: tirada ${roll.join('+')} = ${max}".`, p);
   // 11.04 BEFORE MOVING: seleccionar objetivos de carga
@@ -93,7 +94,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   if (u.flags.chargeFriendEngBonus && targets.some(t => this.engagedWith(t).some(f => f.owner === u.owner && f !== u))) { max += u.flags.chargeFriendEngBonus; await this.notify(`${u.name}: +${u.flags.chargeFriendEngBonus} a la tirada de carga (un objetivo está enganchado con unidades amigas): ${max}".`, p); }   // Spreading Madness
   { const pen = targets.reduce((a, t) => Math.max(a, (t.flags && t.flags.chargePenalty) || 0), 0); if (pen) { max = Math.max(0, max - pen); await this.notify(`${targets.find(t => t.flags && t.flags.chargePenalty === pen).name}: −${pen} a la tirada de carga de ${u.name} (se aplica una sola vez aunque haya varias unidades con la habilidad).`, p); } }   // Runes Of Fortune
   const all = this.units.filter(x => x.location === 'battlefield' && U.alive(x).length);
-  const spec = { moveType: 'charge', maxFor: () => max, fly: m => false,
+  const spec = { moveType: 'charge', maxFor: () => max, fly: m => skies,
     passMVEnemies: true,
     while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, targets), after = nearestTarget(m, targets); if (!(after < before - 1e-9) && !(after <= 1e-9 && before <= 1e-9 && false)) return 'Cada modelo debe terminar más cerca de uno o más objetivos de carga'; } return null; },
     after: () => {

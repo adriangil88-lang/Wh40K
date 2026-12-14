@@ -116,7 +116,14 @@ P.attackCount = async function (it, params, tgt) {
   const nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;       // modelos en el objetivo en Select Targets
   const siegeUnit = (it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);   // Siege Shield (unidad): el arma puede perder [BLAST] contra una unidad enganchada con ella
   const bl = (siegeUnit || ((it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.noBlast)) ? null : params.abil.BLAST; if (bl) n += (bl[0].x || 1) * Math.floor((tgt.flags && tgt.flags.blastFewer ? Math.min(nT, 4) : nT) / 5);                         // 24.05
-  const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) n += rf[0].x === 'A' ? nA : rf[0].x;                         // 24.30
+  const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) {
+    if (rf[0].x === 'A') n += nA;
+    else if (typeof rf[0].x === 'string') {   // [RAPID FIRE D6+3] / [D3]: se tira (nº de ataques generados) y Command Re-roll puede repetir ese dado
+      const un = it.unit || (it.model && it.model.unit); let v = this.dice.expr(rf[0].x);
+      const rr = un ? await this.rerollOffer('attacks', un.owner, { value: v, expr: rf[0].x, unit: un }) : null; if (rr !== null && rr !== undefined) v = rr;
+      await this.notify(`${w.name}: [RAPID FIRE ${rf[0].x}] genera ${v} ataque(s) adicional(es) por modelo.`, un && un.owner); n += v;
+    } else n += rf[0].x;
+  }                         // 24.30
   let cl = params.abil.CLEAVE; { const ef = require('./effects'); const own = require('./weapons').has(w, 'CLEAVE'); if (ef.effectsOn(this, it.unit || (it.model && it.model.unit), 'atk.cleaveBonus').length && w.range === 'Melee') { const ox = own.length ? own[0].x : 0; cl = [{ x: ox ? ox + 1 : 1 }]; } }
   if (cl && it.singleTarget) n += cl[0].x * Math.floor(nT / 5);           // 24.06
   return n;
@@ -125,7 +132,7 @@ P.attackCount = async function (it, params, tgt) {
 P.attackParams = async function (u, it, tgt, o, env) {
   const w = it.weapon, m = it.model, melee = isMelee(w), kws = kwOf(tgt);
   const abil = W.applicableAbilities(w, kws);
-  for (const a of require('./effects').grantedAbilities(this, u, melee, m, w, tgt)) { if (a.plus) { abil['RAPID FIRE'] = abil['RAPID FIRE'] ? [{ ...abil['RAPID FIRE'][0], x: (abil['RAPID FIRE'][0].x === 'A' ? 'A' : abil['RAPID FIRE'][0].x + 1) }] : [{ name: 'RAPID FIRE', x: 1 }]; } else if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a]; }   // habilidades concedidas por efectos
+  for (const a of require('./effects').grantedAbilities(this, u, melee, m, w, tgt)) { if (a.plus) { abil['RAPID FIRE'] = abil['RAPID FIRE'] ? [{ ...abil['RAPID FIRE'][0], x: (typeof abil['RAPID FIRE'][0].x === 'string' ? abil['RAPID FIRE'][0].x : abil['RAPID FIRE'][0].x + 1) }] : [{ name: 'RAPID FIRE', x: 1 }]; } else if (W.applicable(a, kws) && !abil[a.name]) abil[a.name] = [a]; }   // habilidades concedidas por efectos
   for (const k of Object.keys(abil)) if (abil[k].length > 1) { const pick = await this.ask('chooseAbilityInstance', u.owner, { weapon: w, name: k, options: abil[k] }, () => abil[k][0]); abil[k] = [pick]; } // 24.02
   const skNum = v => { const q = /(\d+)/.exec(String(v ?? '')); return q ? +q[1] : 7; };   // «3+» -> 3 (BS/WS 'N/A' o '-' -> 7: solo impacta con crítico; las armas TORRENT impactan automáticamente)
   let skill = skNum(w.skill ?? w.BS ?? w.WS), hitMod = 0, atk = { S: /^\d+$/.test(String(w.S)) ? +w.S : (w.S == null || /^\s*[-–—]?\s*$/.test(String(w.S)) ? 1 : w.S), AP: w.AP || 0, D: (typeof w.D === 'string' && /^\d+$/.test(w.D.trim())) ? +w.D : w.D, wName: w.name, weapon: w, attModel: m, melee, indirectWeapon: !melee && hasAb(w, 'INDIRECT FIRE') };
