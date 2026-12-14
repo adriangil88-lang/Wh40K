@@ -30650,7 +30650,7 @@ EFFECT: After the attacking unit has shot, your unit can shoot as if it were you
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "DRUKHARI \u2014 DETACHMENT",
           name: "Exhibition of Slaughter",
-          rule: "Exacting Cruelty\n\nFriendly WYCH CULT units\u2019 melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE].\nThis detachment has the WYCH CULT tag and cannot be taken with another WYCH CULT detachment.",
+          rule: "Exacting Cruelty\n\nFriendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE]. If a friendly WYCH CULT unit made a charge move this turn, that unit's melee attacks have + 1 S.\nThis detachment has the WYCH CULT tag and cannot be taken with another WYCH CULT detachment.",
           errata: null,
           enh_raw: "Periapt of Torments 20 pts\nSUCCUBUS model only. Enemy units cannot target this unit with snap shooting attacks.\nHyperstimm Trafficker 20 pts\nSUCCUBUS model only. This unit has +1 T.",
           parsed: true,
@@ -33495,7 +33495,7 @@ EFFECT: Remove your unit from the battlefield and place it into Strategic Reserv
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "DRUKHARI \u2014 DETACHMENT",
           name: "Tools of Torment",
-          rule: "Darkest Artifice\n\nAttacks that target friendly CRONOS/TALOS units with a S greater than that unit\u2019s T have -1 to wound rolls.\nThis detachment has the COVENS tag and cannot be taken with another COVENS detachment.",
+          rule: "Darkest Artifice\n\nFriendly CRONOS/TALOS units have +2 T. If a friendly HAEMONCULUS COVENS unit made a charge move this turn, that unit's melee attacks have + 1 S.\nThis detachment has the COVENS tag and cannot be taken with another COVENS detachment.",
           errata: null,
           enh_raw: "Gnarlskin Experimentor 20 pts\nHAEMONCULUS model only. Attacks that target this unit with a S greater than your unit\u2019s T have -1 to wound rolls.\nElixir of the Corpse Courts 15 pts\nCRONOS/TALOS unit only. This unit has 5+ InSv.",
           parsed: true,
@@ -37333,7 +37333,7 @@ Change to:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "DRUKHARI \u2014 DETACHMENT",
           name: "Kabalite Agonysts",
-          rule: "Contracted Harvest\n\nFriendly BLADES FOR HIRE/KABAL units\u2019 ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE].\nThis detachment has the KABAL tag and cannot be taken with another KABAL detachment.",
+          rule: "Contracted Harvest\n\nFriendly BLADES FOR HIRE/KABAL units' ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE]. If a friendly BLADES FOR HIRE/KABAL unit made a charge move this turn, that unit's melee attacks have + 1 S.\nThis detachment has the KABAL tag and cannot be taken with another KABAL detachment.",
           errata: null,
           enh_raw: "Towering Arrogance 15 pts\nARCHON model only. This unit has:\n\u2022 +1 Ld and OC.\nContempt for Rivals 20 pts\nARCHON model only. This unit\u2019s attacks have [PRECISION].",
           parsed: true,
@@ -47798,6 +47798,8 @@ Change first paragraph to:
         [/^(?:\[?keywords\]? )?if you select this detachment, (\[[^\]]+\]) units from your army have the battleline keyword\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.addKw", kw: "BATTLELINE" }] })],
         [/^friendly (\[[^\]]+\]) units['’] attacks have \+1 bs and ws\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "bs", n: 1, cond: { fn: (g, att, mod, tg, w) => !!w && /^\s*[2-6]\s*\+?\s*$/.test(String(w.skill ?? w.BS ?? w.WS ?? "")) } }] })],
         [/^friendly (\[[^\]]+\]) units['’] \[?rapid fire\]? attacks benefit from \[?rapid fire\]? when targeting units up to that attack['’]s maximum range\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.flag", flag: "rapidFireMaxRange", val: true }] })],
+        [/^friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) units['’] \[?ranged attacks\]? have \[?sustained hits 1: non-monster\/vehicle\]?\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { notKw: ["MONSTER", "VEHICLE"] } }] })],
+        // Contracted Harvest
         [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "declare a charge", after: "fellback" }] })],
         [/^that move does not prevent that unit from being eligible to declare a charge\.?$/i, (m) => ({ kws: ["LEGIONES DAEMONICA BATTLELINE"], ops: [{ k: "unit.elig", do: "declare a charge", after: "advanced" }], note: "Warptide" })],
         [/^when a friendly (\[[^\]]+\]) unit is selected to make an advance\/fall-back move, that unit['’]s \[?battleline\]? models['’] attacks have \[?sustained hits 1\]? until the end of the turn\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g, att, mod) => {
@@ -47807,6 +47809,10 @@ Change first paragraph to:
         [/^ranged weapons equipped by (\[[^\]]+\]) models from your army have the \[?assault\]? ability, and each time an? \[[^\]]+\] model from your army makes an attack that targets a unit within range of an objective marker, improve the armour penetration characteristic of that attack by 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: { fn: (g, att, mod, tg) => !!(g.inObjectiveRange && g.inObjectiveRange(tg)) } }] })],
         [/^in a turn a friendly (\[[^\]]+\]) unit made a normal move, that unit['’]s ranged attacks:$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { fn: (g, att) => g.tf(att).movedKind === "normal" } }], note: "Gravis Linebreaker (+1 a impactar tras movimiento normal; la p\xE9rdida de Heavy se aplica en combate)" })],
         [/^that unit['’]s ranged attacks have \[?assault\]? until the end of the turn\.?$/i, (m) => ({ kws: ["LEGIONES DAEMONICA BATTLELINE"], ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT", cond: { fn: (g, att) => !!g.tf(att).advanced } }] })],
+        [/^if a friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) unit made a \[?charge move\]? this turn, that unit['’]s melee attacks have \+ ?1 s\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "melee", stat: "s", n: 1, cond: { fn: (g, att) => !!(att && g.tf(att).charged) } }] })],
+        // Exacting Cruelty / Contracted Harvest / Darkest Artifice (v1.7)
+        [/^friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) units have \+2 t\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "unit.stat", stat: "T", n: 2 }] })],
+        // Darkest Artifice (v1.7)
         [/^friendly (\[[^\]]+\]) units['’] attacks that target a unit below starting strength have \+1 to hit rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { start: true } }] })],
         // Bastions of Tyranny (v1.7)
         [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit have \+1 to the hit roll\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (g, att, mod, tg) => !!tg.battleShocked } }] })],

@@ -9,9 +9,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - Destacamento Houndpack Lance / Marked Prey: In your Command phase, select up to one enemy unit. That enemy unit is marked prey until the end of the turn:W
 - Destacamento Hunting Warpack / Scenting Fear: Friendly WAR DOG units have the following ability: Scenting Fear: In your Shooting phase, you can select one v
 - Destacamento Traitoris Lance / Paragons of Terror: Instead of selecting Dread abilities as part of the Harbingers of Dread army rule, at the start of the first b
-- Destacamento Exhibition of Slaughter / Exacting Cruelty: Friendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE]. If a friendly WYCH CULT unit 
-- Destacamento Kabalite Agonysts / Contracted Harvest: Friendly BLADES FOR HIRE/KABAL units' ranged attacks have [SUSTAINED HITS 1: non-MONSTER/VEHICLE]. If a friend
-- Destacamento Tools of Torment / Darkest Artifice: Friendly CRONOS/TALOS units have +2 T. If a friendly HAEMONCULUS COVENS unit made a charge move this turn, tha
 - Destacamento Biosanctic Broodsurge / Hypermorphic Fury: Add 1 to Charge rolls made for Aberrants, Biophagus and Purestrain Genestealers units from your army. In addit
 - Destacamento Hearthfyre Arsenal / Optimal Application: At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your d
 - Destacamento Persecution Prospect / Assailed From Every Angle: Friendly HERNKYN units have the following ability: Guerrilla Adepts: In your Shooting phase, when this unit ha

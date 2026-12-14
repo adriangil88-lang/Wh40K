@@ -50,6 +50,7 @@ const RULE_PATTERNS = [
 
   [/^friendly (\[[^\]]+\]) units['’] \[?rapid fire\]? attacks benefit from \[?rapid fire\]? when targeting units up to that attack['’]s maximum range\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.flag', flag: 'rapidFireMaxRange', val: true }] })],
 
+  [/^friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) units['’] \[?ranged attacks\]? have \[?sustained hits 1: non-monster\/vehicle\]?\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { notKw: ['MONSTER', 'VEHICLE'] } }] })],   // Contracted Harvest
   [/^if a friendly (\[[^\]]+\]) unit made a fall-back move this turn, that move does not prevent that unit from being eligible to shoot\/eligible to declare a charge\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }] })],
   [/^that move does not prevent that unit from being eligible to declare a charge\.?$/i, m => ({ kws: ['LEGIONES DAEMONICA BATTLELINE'], ops: [{ k: 'unit.elig', do: 'declare a charge', after: 'advanced' }], note: 'Warptide' })],
 
@@ -59,6 +60,8 @@ const RULE_PATTERNS = [
   [/^in a turn a friendly (\[[^\]]+\]) unit made a normal move, that unit['’]s ranged attacks:$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1, cond: { fn: (g, att) => g.tf(att).movedKind === 'normal' } }], note: 'Gravis Linebreaker (+1 a impactar tras movimiento normal; la pérdida de Heavy se aplica en combate)' })],
   [/^that unit['’]s ranged attacks have \[?assault\]? until the end of the turn\.?$/i, m => ({ kws: ['LEGIONES DAEMONICA BATTLELINE'], ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT', cond: { fn: (g, att) => !!g.tf(att).advanced } }] })],
 
+  [/^if a friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) unit made a \[?charge move\]? this turn, that unit['’]s melee attacks have \+ ?1 s\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1, cond: { fn: (g, att) => !!(att && g.tf(att).charged) } }] })],   // Exacting Cruelty / Contracted Harvest / Darkest Artifice (v1.7)
+  [/^friendly ((?:\[[^\]]+\](?:\s*\/\s*|,? and |, | )?)+) units have \+2 t\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'unit.stat', stat: 'T', n: 2 }] })],   // Darkest Artifice (v1.7)
   [/^friendly (\[[^\]]+\]) units['’] attacks that target a unit below starting strength have \+1 to hit rolls\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { start: true } }] })],   // Bastions of Tyranny (v1.7)
   [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit have \+1 to the hit roll\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g, att, mod, tg) => !!tg.battleShocked } }] })],   // Bastions of Tyranny
   [/^in a turn a friendly (\[[^\]]+\]) unit made an? \[?ingress\]? ?\/ ?\[?charge move\]?, that unit['’]s attacks can re-roll \[?hit rolls?\]? of 1\.?$/i, m => ({ kws: KW(m[1]), ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { fn: (g, att) => { const f = g.tf(att); return !!(f.charged || f.movedKind === 'ingress' || f.ingressDone); } } }] })],   // Vengeful Hosts
