@@ -781,11 +781,11 @@ RULES[norm('Flyboyz')] = {
 // ---- Hearthfyre Arsenal: Optimal Application ----
 RULES[norm('Hearthfyre Arsenal')] = {
   install(game, p) { const T = require('./terrain'); let effs = [];
-    game.on('endOfCommand', async (g, who) => { if (who !== p) return; if (g.updateObjectives) g.updateObjectives(); let n = 0;
-      for (const o of g.scenario.objectives || []) { if (o.controller !== p) continue; if (g.areaPred && g.unitWithin && g.unitWithin([{ x: o.x, y: o.y, r: 0 }], g.areaPred('zone', p))) continue;
-        if (g.units.some(u => u.owner === p && u.location === 'battlefield' && (U.unitKeywords(u).has('IRON-MASTER') || U.unitKeywords(u).has('MEMNYR STRATEGIST')) && U.alive(u).some(m => T.inRange(m, o, g.scenario)))) n++; }
-      n = Math.min(2, n); if (n) { const pl = g.players[p]; pl.res = pl.res || {}; pl.res.YP = (pl.res.YP || 0) + n; await g.notify(`Optimal Application: ganas ${n} YP (total ${pl.res.YP}).`, p); } });
-    game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p) return; const k = U.unitKeywords(u); if (!(k.has('BROKHYR') || k.has('IRONKIN STEELJACKS') || k.has('ARKANYST EVALUATOR'))) return;
+    game.on('endOfCommand', async (g, who) => { if (who !== p) return; if (g.updateObjectives) g.updateObjectives(); let n = 0;   // v1.7: 1 YP por cada objetivo que controlas fuera de tu zona de despliegue (sin Strategists ni tope)
+      for (const o of g.scenario.objectives || []) { if (o.controller !== p) continue; if (g.areaPred && g.unitWithin && g.unitWithin([{ x: o.x, y: o.y, r: 0 }], g.areaPred('zone', p))) continue; n++; }
+      if (n) { const pl = g.players[p]; pl.res = pl.res || {}; pl.res.YP = (pl.res.YP || 0) + n; await g.notify(`Optimal Application: ganas ${n} YP (total ${pl.res.YP}).`, p); } });
+    game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p)) { const k = U.unitKeywords(u); if (k.has('BROKHYR') || k.has('IRONKIN STEELJACKS') || k.has('ARKANYST EVALUATOR')) mkEff(g, p, 'Optimal Application', u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }], 'battle'); } });   // v1.7: siempre repiten impactos de 1
+    game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p) return; if (!U.unitKeywords(u).has('LEAGUES OF VOTANN')) return;   // v1.7: LEAGUES OF VOTANN gastan 1 YP
       const pl = g.players[p]; if (((pl.res || {}).YP || 0) < 1) return; const yes = await g.ask('useYpReroll', p, { unit: u }, () => false); if (!yes) return; pl.res.YP -= 1;
       await g.notify(`${u.name}: gastas 1 YP; hasta el final de la fase repite los impactos de 1.`, p); effs.push(mkEff(g, p, 'Optimal Application', u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }], 'phase')); });
     game.on('endOfPhase', async () => { for (const e of effs) endEff(e); effs = []; });

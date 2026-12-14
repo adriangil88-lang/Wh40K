@@ -30359,7 +30359,7 @@ Change to:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "LEAGUES OF VOTANN \u2014 DETACHMENT",
           name: "Hearthfyre Arsenal",
-          rule: "Optimal Application\n\nAt the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone and has one or more IRON-MASTER and/or MEMNYR STRATEGIST models from your army within range of it (to a maximum of 2YP gained from this Detachment rule per turn).\nIn your Shooting phase, each time a BR\xD4KHYR, IRONKIN STEELJACKS or ARKANYST EVALUATOR unit from your army is selected to shoot, you can spend 1YP. If you do, until the end of the phase, each time a model in that unit makes an attack, re-roll a Hit roll of 1.",
+          rule: "Optimal Application\n\nAt the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone. Friendly BR\xD4KHYR/IRONKIN STEELJACKS/ARKANYST EVALUATOR units' attacks can re-roll hit rolls of 1. In your Shooting phase, when a friendly LEAGUES OF VOTANN unit is selected to shoot, you can spend 1YP. If you do, that unit's attacks can re-roll hit rolls of 1.",
           errata: null,
           enh_raw: "F\xE2rstrydr Node 20 pts\nIRON-MASTER or MEMNYR STRATEGIST model only. Models in the bearer\u2019s unit have the Deep Strike ability.\nCalculated Tenacity 15 pts\nIRON-MASTER or MEMNYR STRATEGIST model only. While the bearer is leading a unit, add 1 to the Objective Control characteristic of models in that unit.\nMantle of Elders 10 pts\nMEMNYR STRATEGIST model only. Each time the bearer\u2019s unit is selected to shoot, if you spend YP using the Optimal Application Detachment rule when doing so, you can roll one D6: on a 2+, you gain 1YP.\nGraviton Vault 5 pts\nIRON-MASTER model only. In your Shooting phase, after the bearer has shot, and in the Fight phase, after the bearer has fought, select one enemy MONSTER or VEHICLE unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll.",
           parsed: true,
@@ -49090,9 +49090,8 @@ Change first paragraph to:
             for (const o of g.scenario.objectives || []) {
               if (o.controller !== p) continue;
               if (g.areaPred && g.unitWithin && g.unitWithin([{ x: o.x, y: o.y, r: 0 }], g.areaPred("zone", p))) continue;
-              if (g.units.some((u) => u.owner === p && u.location === "battlefield" && (U.unitKeywords(u).has("IRON-MASTER") || U.unitKeywords(u).has("MEMNYR STRATEGIST")) && U.alive(u).some((m) => T.inRange(m, o, g.scenario)))) n++;
+              n++;
             }
-            n = Math.min(2, n);
             if (n) {
               const pl = g.players[p];
               pl.res = pl.res || {};
@@ -49100,10 +49099,15 @@ Change first paragraph to:
               await g.notify(`Optimal Application: ganas ${n} YP (total ${pl.res.YP}).`, p);
             }
           });
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p)) {
+              const k = U.unitKeywords(u);
+              if (k.has("BROKHYR") || k.has("IRONKIN STEELJACKS") || k.has("ARKANYST EVALUATOR")) mkEff(g, p, "Optimal Application", u, [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }], "battle");
+            }
+          });
           game.on("unitSelectedToShoot", async (g, u, who) => {
             if (who !== p || u.owner !== p) return;
-            const k = U.unitKeywords(u);
-            if (!(k.has("BROKHYR") || k.has("IRONKIN STEELJACKS") || k.has("ARKANYST EVALUATOR"))) return;
+            if (!U.unitKeywords(u).has("LEAGUES OF VOTANN")) return;
             const pl = g.players[p];
             if (((pl.res || {}).YP || 0) < 1) return;
             const yes = await g.ask("useYpReroll", p, { unit: u }, () => false);
