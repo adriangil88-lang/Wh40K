@@ -97,7 +97,9 @@ const unitFullyVisible = (A, Bu, env) => U.alive(Bu).every(b => modelFullyVisibl
 // 13.08 Benefit of cover (ataque a distancia de modelo A a unidad objetivo)
 function hasCover(A, Tu, env, extra = {}) {
   if (extra.noCover) return false; // regla que impide la cobertura por otra causa (no es [IGNORES COVER])
-  const stealthy = U.alive(Tu).length && U.alive(Tu).every(m => U.modelKw(m).includes('STEALTH') || Tu.stealthAll);   // 24.33: TODOS los modelos de la unidad tienen la habilidad (un líder sin Stealth la anula)
+  // v1.7 «friendly … units more than 12" from that enemy unit have Stealth until that unit has shot» (Skitarii Hunter Cohort, Recon Element, Shadow Legion, shrouded: Prince of Darkness, Glamour of Tzeentch, Foul Spores)
+  const farStealth = !!(Tu.flags && Tu.flags.stealthFar && A && A.unit && U.alive(A.unit).length && U.alive(A.unit).every(a => U.alive(Tu).every(t => G.hdist(a, t) > 12 + 1e-9)));
+  const stealthy = U.alive(Tu).length && U.alive(Tu).every(m => U.modelKw(m).includes('STEALTH') || Tu.stealthAll || farStealth);   // 24.33: TODOS los modelos de la unidad tienen la habilidad (un líder sin Stealth la anula)
   if (extra.ignoresCover && !stealthy) return false; // [IGNORES COVER] 24.18 (errata v1.7, 9-dic-2026): si la unidad tiene Stealth, [IGNORES COVER] no tiene efecto
   if (extra.forcedCover) return true; // indirecto, Smokescreen
   if (stealthy) return true;

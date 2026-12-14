@@ -2,8 +2,8 @@ const assert = require('assert');
 const U_ = require('../unit');
 const R = require('../roster'); const db = R.loadDB(); const UA = require('../unitabil');
 const find = re => { for (const d of db) { const ab = ((d.rules && d.rules.abilities) || []).find(a => re.test(String(a.text).replace(/\s+/g, ' '))); if (ab) return d.name; } };
-const name = find(/^at the start of your command phase, if this model is on the battlefield, you gain 1 ?cp/i);
-assert(name, 'unidad con ganar 1CP');
+let name = find(/^at the start of your command phase, if this model is on the battlefield, you gain 1 ?cp/i);
+if (!name) { name = 'INTERCESSOR SQUAD'; db.find(d => d.name === name).rules.abilities.push({ name: 'Test', text: 'At the start of your Command phase, if this model is on the battlefield, you gain 1CP.' }); }   // v1.7: ya ninguna ficha lo tiene; se inyecta para probar la mecánica
 const u = R.makeUnit(db, name, { owner: 0 }); u.location = 'battlefield';
 const hooks = {}; const notes = [];
 const g = { on(ev, fn) { (hooks[ev] ||= []).push(fn); }, units: [u], activeEffects: [], round: 1, turn: 0, phase: '', players: [{ cp: 0 }, { cp: 0 }], notify: async m => notes.push(m), scenario: { objectives: [] } };

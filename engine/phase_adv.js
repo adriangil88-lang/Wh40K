@@ -68,6 +68,29 @@ P.canDisembark = function (u) {
 };
 // Efectos que cambian el tipo de desembarco (18.06 Assault / 18.07 Shock): reglas registradas en el transporte (flags.disembarkAs)
 P.disembarkRule = function (u, after) { const t = u.embarkedIn; if (!t) return null; const uk = U.unitKeywords(u); return ((t.flags && t.flags.disembarkAs) || []).find(r => r.after === after && (!r.kw || r.kw.split(' ').every(k => uk.has(k)))) || null; };
+// 18.04 Tactical Disembark: «si puedes colocar tu unidad como se describe, DEBES elegir este modo». Búsqueda voraz de una colocación válida (a 3" del transporte, sin solaparse, sin enganchar, en coherencia).
+// true = hay colocación (Tactical obligatorio); false = no se ha encontrado (el jugador decide si de verdad es imposible).
+P.tacticalFeasible = function (u, t, dist = 3) {
+  const B = this.scenario.board || M.BF, ms = U.alive(u), tm = U.alive(t); if (!tm.length) return false;
+  const foes = this.units.filter(x => x.owner !== u.owner && x.location === 'battlefield').flatMap(U.alive), fixed = this.units.filter(x => x !== u && x.location === 'battlefield').flatMap(U.alive);
+  const mk = (m, x, y) => Object.assign(Object.create(Object.getPrototypeOf(m)), m, { x, y, z: m.z || 0 });
+  const placed = []; const cx = tm.reduce((a, m) => a + m.x, 0) / tm.length, cy = tm.reduce((a, m) => a + m.y, 0) / tm.length;
+  const xs = tm.map(m => m.x), ys = tm.map(m => m.y), pad = dist + 3, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  for (const m of ms) {
+    let best = null, bd = Infinity;
+    for (let x = x0; x <= x1; x += 0.5) for (let y = y0; y <= y1; y += 0.5) {
+      if (x - m.r < 0 || y - m.r < 0 || x + m.r > B.w || y + m.r > B.h) continue; const c = mk(m, x, y);
+      if (!tm.some(q => G.hdist(c, q) + 2 * m.r <= dist + 1e-9)) continue;
+      if (fixed.some(q => G.sdist(c, q) < -1e-6) || placed.some(q => G.sdist(c, q) < -1e-6) || foes.some(f => G.within(c, f, 2, 5))) continue;
+      const d = placed.length ? Math.min(...placed.map(q => Math.hypot(q.x - x, q.y - y))) : Math.hypot(cx - x, cy - y);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (!best) return false; placed.push(best);
+  }
+  const saved = ms.map(m => ({ m, x: m.x, y: m.y, z: m.z, onBattlefield: m.onBattlefield })), prevLoc = u.location;
+  ms.forEach((m, i) => { m.x = placed[i].x; m.y = placed[i].y; m.onBattlefield = true; }); u.location = 'battlefield';
+  const ok = U.inCoherency(u); saved.forEach(s => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, onBattlefield: s.onBattlefield })); u.location = prevLoc; return ok;
+};
 P.disembarkMove = async function (u, p, opts = {}) {
   await this.trigger('unitSelectedToDisembark', u, p);
   if (this.offerStratagemWindow && this.stratagems) await this.offerStratagemWindow('disembark.selected', p, { unit: u, active: this.active });   // Aggressive Disembarkation
@@ -83,7 +106,7 @@ P.disembarkMove = async function (u, p, opts = {}) {
   const near = d => (m => U.alive(t).some(x => G.hdist(m, x) + 2 * m.r <= d + 1e-9));
   if (!mode) {
     // Tactical: si se puede colocar a 3"; si no, Combat
-    if (await this.ask('tacticalPossible', p, { unit: u }, () => true)) mode = 'tactical'; else mode = 'combat';
+    if (this.tacticalFeasible(u, t) || await this.ask('tacticalPossible', p, { unit: u }, () => false)) mode = 'tactical'; else mode = 'combat';   // 18.04: si se puede, es obligatorio
   }
   let dist = opts.dist ?? (mode === 'combat' ? 6 : 3); if (opts.dist == null && mode !== 'combat' && t.flags && t.flags.disembarkWhollyFn) { const dd = t.flags.disembarkWhollyFn(u); if (dd) dist = dd; }   // Speed Of The Kill (Raider)
   if (mode === 'combat') { const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length); await this.notify(`${u.name}: desembarco de combate, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); await this.flushDestroyed(); if (!U.alive(u).length) return false; }

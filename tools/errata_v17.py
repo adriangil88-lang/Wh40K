@@ -33,7 +33,7 @@ for l in LOG[start:]:
     blocks.append((sec, t))
 
 units = json.load(open(os.path.join(ROOT, 'engine/units_db.json'), encoding='utf8'))
-UALIAS = {'carnifex': 'carnifexes', 'exalted sorcerer on disk of tzeentch': 'exalted sorcerer on disc of tzeentch'}
+UALIAS = {'chaos acastus knight aterius': 'chaos acastus knight asterius', 'acastus knight aterius': 'acastus knight asterius', 'carnifex': 'carnifexes', 'exalted sorcerer on disk of tzeentch': 'exalted sorcerer on disc of tzeentch'}
 WALIAS = {('harpy', 'heavy venom cannon'): 'twin heavy venom cannon', ('harpy', 'stranglethorne cannon'): 'twin stranglethorn cannon',
           ('hive tyrant', 'stranglethorne cannon'): 'stranglethorn cannon', ('winged hive tyrant', 'stranglethorne cannon'): 'stranglethorn cannon',
           ('carnifexes', 'stranglethorne cannon'): 'stranglethorn cannon', ('carnifexes', 'monstrous crushing claws'): 'carnifex crushing claws'}
@@ -41,7 +41,7 @@ def find(name, slugs):
     n = UALIAS.get(norm(name), norm(name)); return [u for u in units if u.get('slug') in slugs and norm(u['name']) == n]
 
 WEAP = re.compile(r'^(?P<name>.+?)\s*(?:\[(?P<ab>[^\]]*)\])?\s*(?:-\s*|\s)(?P<rng>Melee|\d+\s*["”])\s+(?P<A>\S+)\s+(?P<sk>\S+)\s+(?P<S>\S+)\s+(?P<AP>\S+)\s+(?P<D>\S+)\s*$')
-changes = []; warns = []
+changes = []; warns = []; pending = []; seen_k = set()
 def abil_list(ab):
     if not ab: return []
     out = []
@@ -146,6 +146,69 @@ for k, (s, t) in enumerate(blocks):
                 f = u['rules'].setdefault('faction', [])
                 if 'Strategic Commander' not in [x if isinstance(x, str) else x.get('name') for x in f]: f.append('Strategic Commander'); sc += 1; changes.append(f"{u['name']} [{u['slug']}]: +Strategic Commander")
 
+
+# 5) Habilidades de datasheet reemplazadas («<unidades>, <Habilidad> Ability / Replace with the following:»), incl. Tactical Leader
+HDR = re.compile(r"^(Adeptus Titanicus|Imperial Armour).*|(Ability|Datasheet Ability|Abilities Section|Detachment Rule|Enhancement|Stratagem|Army Rule|Keywords Section|Weapon Updates|Section|Replacement)$|^FAQs$|^Codex:|^Errata$")
+nrep = 0
+for k, (s_, t) in enumerate(blocks):
+    if not (t.startswith('Replace with the following') or t.startswith('Change to:')) or k == 0: continue
+    head = blocks[k - 1][1]
+    seen_k.add(k)
+    if not re.search(r'(?<!Datasheet )Ability$|Datasheet Ability$|ability$', head) or re.search(r'Detachment|Stratagem|Army Rule|Enhancement', head): continue
+    txt = []; j = k + 1
+    while j < len(blocks) and blocks[j][1] and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
+    text = ' '.join(txt).strip().strip('‘’\'"').strip()
+    if not text: continue
+    IMPL = text.startswith('Tactical Leader') or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
+    h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
+    if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
+    else: parts = [x.strip() for x in h.split(',')]; names, abn = parts[:-1], parts[-1]
+    m = re.match(r'^Tactical Leader \(Once per battle round, per army\):\s*(.*)$', text)
+    for nm in names:
+        us = [u for u in find(nm, [x for l in SEC.values() for x in l])]
+        if not us: warns.append(f"Ability: unidad no encontrada {nm} ({abn})"); continue
+        for u in us:
+            ab = u['rules']['abilities']; hit = [a for a in ab if norm(re.sub(r'\s*\(.*?\)\s*$', '', a['name'])) == norm(abn)]
+            if not hit:
+                if m and any(a['name'] == 'Tactical Leader' for a in ab): continue
+                if not any(any(norm(re.sub(r'\s*\(.*?\)\s*$', '', x['name'])) == norm(abn) for x in y['rules']['abilities']) for y in units if y['name'] == u['name']): warns.append(f"Ability: {u['name']} [{u['slug']}] no tiene «{abn}»")
+                continue
+            a = hit[0]; newname = 'Tactical Leader' if m else a['name']
+            if a['text'] != text or a['name'] != newname:
+                changes.append(f"{u['name']} [{u['slug']}]: «{a['name']}» -> «{newname}»: {text[:70]}"); a['name'] = newname; a['label'] = newname; a['text'] = text; nrep += 1
+
+# 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
+DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0
+for k, (s_, t) in enumerate(blocks):
+    if not (t.startswith('Replace with the following') or t.startswith('Change to:')) or k == 0: continue
+    m = re.match(r'^(.+?) Detachment, (.+?) Detachment Rule$', fix(blocks[k - 1][1]))
+    if not m: continue
+    seen_k.add(k)
+    txt = []; j = k + 1
+    while j < len(blocks) and blocks[j][1] and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
+    text = fix(' '.join(txt)).strip("'\" ")
+    for d_ in dets:
+        if norm(d_['name']) != norm(m.group(1)): continue
+        parts = d_['rule'].split('\n\nErrata\n\n'); body = parts[0]; rn = body.split('\n\n')[0]
+        if norm(rn).replace('s', '') != norm(m.group(2)).replace('s', ''): continue     # regla con otro nombre: no es la misma
+        if 'more than 12" from that' not in text: pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
+        tail = ''; mt = re.search(r'\n(KEYWORDS|This detachment has)', body)
+        if mt: tail = body[mt.start():]
+        nb = rn + '\n\n' + text + tail
+        if body != nb: changes.append(f"Destacamento {d_['name']} / {rn}: {text[:80]}"); d_['rule'] = nb + ('\n\nErrata\n\n' + parts[1] if len(parts) > 1 else ''); ndet += 1
+if not DRY and ndet: json.dump(dets, open(DP, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+
+# 7) Resto de cambios de texto (estratagemas, mejoras, reglas de ejército, FAQ de facción…) -> informe de pendientes
+for k, (s_, t) in enumerate(blocks):
+    if k in seen_k or k == 0 or not re.match(r'^(Replace with the following|Change to|Add new ability|Add the following|Replace the|Change first paragraph|Remove errata|Remove Errata|Remove this ability|Add \d|Add 1 to|Remove the following)', t): continue
+    head = blocks[k - 1][1]
+    if re.search(r'Keywords Section|Faction Abilities|Weapon Updates|^Army Rules$', head) and t.startswith('Add the following') and 'Strategic Commander' in ' '.join(b[1] for b in blocks[k + 1:k + 3]): continue
+    body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
+    pending.append(f"[{s_}] {fix(head)[:120]} :: {t[:40]} {body}")
+
+if not DRY:
+    open(os.path.join(ROOT, 'docs/AUDIT_V17_PENDING.md'), 'w', encoding='utf8').write('# Erratas v1.7 de texto aún NO implementadas en el motor\n\nGenerado por tools/errata_v17.py. Cada línea es un cambio del registro oficial (9-dic-2026) cuyo texto nuevo todavía no tiene implementación; el motor sigue con la regla anterior hasta que se implemente.\n\n' + '\n'.join('- ' + x for x in pending) + '\n')
 print(f"{len(changes)} cambios, {sc} unidades con Strategic Commander, {len(warns)} avisos")
 for c in changes[:400]: print('  ', c[:230])
 for w in warns: print('  AVISO', w)

@@ -2,6 +2,7 @@ const assert=require('assert');const R=require('../roster'),{Game}=require('../i
 (async()=>{const mk=(n,o=0)=>R.makeUnit(db,n,{owner:o});
 const names={kf:'KAIROS FATEWEAVER',kd:'KNIGHT DESECRATOR',ld:'LORD DISCORDANT ON HELSTALKER',mp:'MASTER OF POSSESSION',nc:'NEMESIS CLAW',rr:'RED CORSAIRS REAVE-CAPTAIN',vc:'VENOMCRAWLER',ss:'SORCERER ON STEED OF SLAANESH',rp:'ROGUE PSYKER',ob:'RENEGADE OGRYN BRUTES'};const Us={};for(const k in names)Us[k]=mk(names[k]);
 const en=mk('LAND RAIDER',1),en2=mk('BATTLE SISTERS SQUAD',1);
+Us.kf.sheet.rules.abilities.push({name:'One Head Looks Forward',text:"At the end of your Command phase, if this model is on the battlefield, take a Leadership test for this model; if that test is passed, you gain 1CP."});   // v1.7 la sustituyó por Tactical Leader: se inyecta para seguir probando la mecánica
 const g=new Game({units:[...Object.values(Us),en,en2],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:3,stratagems:[]});const msgs=[];g.notify=async m=>msgs.push(m);g.ask=async(k,p,pl,d)=>k==='useUnitAbility'?true:d();UA.install(g);
 const place=(u,x,y)=>{u.location='battlefield';u.models.forEach((m,i)=>{m.x=x+(i%5)*1.5;m.y=y+Math.floor(i/5)*1.5;m.onBattlefield=true;});};
 let c=0;for(const k in Us){place(Us[k],3+(c%5)*10,3+Math.floor(c/5)*10);c++;}place(en,40,35);place(en2,50,20);
