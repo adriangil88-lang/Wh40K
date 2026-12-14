@@ -8256,7 +8256,7 @@ ${rows.join("\n")}`, player);
             const kws = (...ks) => (f) => ks.every((k) => U.unitKeywords(f).has(k));
             const applyAura = (kwf, ops) => {
               if (/^while a friendly war dog model is within \d+" of this model/i.test(t18) && U.unitKeywords(u).has("TITANIC") && U.unitKeywords(u).has("CHAOS KNIGHTS") && !kwf(u)) {
-                const dd = +/within (\d+)"/i.exec(t18)[1], hh = () => !!(game.helhunt && game.helhunt[u.owner]) && game.units.reduce((n, w) => n + (w.owner === u.owner && w !== u && w.location === "battlefield" && U.unitKeywords(w).has("WAR DOG") ? U.alive(w).filter((wm) => s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, wm) <= dd + 1e-9)).length : 0), 0) >= 2;
+                const dd = +/within (\d+)"/i.exec(t18)[1], hh = () => !!(game.helhunt && game.helhunt[u.owner]) && game.units.reduce((n, w) => n + (w.owner === u.owner && w !== u && w.location === "battlefield" && U.unitKeywords(w).has("WAR DOG") ? U.alive(w).filter((wm) => s.models.some((sm) => !sm.destroyed && sm.wounds > 0 && G0.hdist(sm, wm) <= dd + 1e-9)).length : 0), 0) >= 1;
                 const eff = { ops: ops.map((o) => {
                   const c = o.cond && o.cond.fn;
                   return { ...o, cond: { ...o.cond || {}, fn: (g, att, model, tgt, w) => hh() && (!c || c(g, att, model, tgt, w)) } };
@@ -45603,7 +45603,9 @@ Change to:
         {
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "CHAOS KNIGHTS \u2014 DETACHMENT",
-          rule: 'Masters of the Pack\n\nIf a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while two or more friendly WAR DOG models are within range of that TITANIC CHAOS KNIGHTS unit\u2019s Aura ability, that TITANIC CHAOS KNIGHTS unit is affected by that Aura ability as well.\nExample: Two friendly WAR DOG models are within 9" of a KNIGHT DESECRATOR when it is selected to shoot. As a result, the KNIGHT DESECRATOR\u2019s Taskmaster ability also affects itself, even though it does not have the WAR DOG keyword, so each time that KNIGHT DESECRATOR makes a ranged attack, Hit rolls of 1 are re-rolled.',
+          rule: `Masters of the Pack
+
+If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while one or more friendly WAR DOG models are within range of that TITANIC CHAOS KNIGHTS unit's Aura ability, that TITANIC CHAOS KNIGHTS unit is affected by that Aura ability as well. Example: One or more friendly WAR DOG models are within 9" of a KNIGHT DESECRATOR when it is selected to shoot. As a result, the KNIGHT DESECRATOR Taskmaster ability also affects itself, even though it does not have the WAR DOG keyword, so each time that KNIGHT DESECRATOR makes a ranged attack, Hit rolls of 1 are re-rolled.`,
           errata: null,
           enh_raw: 'Aspect of the Beast 30 pts\nCHAOS KNIGHTS model only. At the start of your Command phase, select one Dread ability to be active for the bearer until the start of your next Command phase, in addition to the Dread abilities active for your army\nHunter\u2019s Helm 15 pts\nCHAOS KNIGHTS model only. You can re-roll Advance and Charge rolls made for the bearer\u2019s unit.\nOctagram of Conjuration 40 pts\nKNIGHT ABOMINANT model only. The bearer has the following ability:\nOctagram of Conjuration (Aura): While a friendly WAR DOG model is within 9" of this model, after that WAR DOG model has shot, you can select one enemy unit hit by one or more of those attacks. That enemy unit must take a Battle-shock test.\nThrone Tyrannicus 25 pts\nTITANIC CHAOS KNIGHTS model only. In your Command phase, select one other CHAOS KNIGHTS CHARACTER model within 9" of the bearer. If the bearer has one or more Aura abilities that affect friendly WAR DOG units, until the start of your next Command phase, the selected CHAOS KNIGHTS CHARACTER model is affected by those Aura abilities as well.',
           parsed: true,
@@ -51513,7 +51515,7 @@ Change first paragraph to:
         }
       };
       COMBINE[norm("Helhunt Lance")] = {
-        covers: /^if a \[?titanic chaos knights\]? unit from your army has an aura ability that affects friendly \[?war dog\]? units|^example:?|^two friendly \[?war dog\]? models are within|^as a result, the \[?knight desecrator/i,
+        covers: /^if a \[?titanic chaos knights\]? unit from your army has an aura ability that affects friendly \[?war dog\]? units|^example:?|^(?:one or more|two) friendly \[?war dog\]? models are within|^as a result, the \[?knight desecrator/i,
         install(game, p) {
           (game.helhunt ||= {})[p] = true;
         }

@@ -263,3 +263,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 Traitoris Lance / Paragons of Terror: al inicio de la ronda 1 todas las habilidades Dread quedan activas (sin elección). Test lote_dread adaptado.
 - v1.7 Houndpack Lance / Marked Prey: fase de mando eliges hasta una enemiga (opcional) hasta fin de turno; al ser elegida para atacar, unidad WAR DOG elige [LETHAL HITS] o [SUSTAINED HITS 1] contra ella. errata_v17 ya no arrastra el bloque KEYWORDS del registro. Test lote_marked_prey.
 - v1.7 Hunting Warpack / Scenting Fear: cada WAR DOG elige una enemiga visible a ≤24" → scented (+3" detección, hasta tu siguiente fase de Disparo: duración no indicada, se usa la de las demás reglas de marcado). HDR del script reconoce «Update to Existing Errata». Test lote_scenting_fear.
+- v1.7 Helhunt Lance / Masters of the Pack: basta UN modelo WAR DOG dentro del alcance del Aura (antes dos). Test lote_masters_pack.

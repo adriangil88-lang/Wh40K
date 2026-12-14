@@ -1684,7 +1684,7 @@ COMBINE[norm('Deceptors')] = ({ covers: /^in the declare battle formations step,
           mkEff(g, p, 'Masters of Misdirection', c, [{ k: 'unit.abil', abil: 'INFILTRATORS' }], 'battle'); await g.notify(`Masters of Misdirection: ${c.name} (y personajes agregados) tiene Infiltrators hasta el final de la batalla.`, p); } } }); } });
 COMBINE[norm('Spearhead at Arms')] = ({ covers: /^each time a model from your army uses its bondsman ability|^until the start of your next command phase, those models are affected by that bondsman ability/i,
   install(game, p) { const prev = game.bondsmanFn; game.bondsmanFn = q => q === p ? { n: 3, range: game.players[p].honoured ? 15 : 12 } : (prev ? prev(q) : null); } });
-COMBINE[norm('Helhunt Lance')] = ({ covers: /^if a \[?titanic chaos knights\]? unit from your army has an aura ability that affects friendly \[?war dog\]? units|^example:?|^two friendly \[?war dog\]? models are within|^as a result, the \[?knight desecrator/i,
+COMBINE[norm('Helhunt Lance')] = ({ covers: /^if a \[?titanic chaos knights\]? unit from your army has an aura ability that affects friendly \[?war dog\]? units|^example:?|^(?:one or more|two) friendly \[?war dog\]? models are within|^as a result, the \[?knight desecrator/i,
   install(game, p) { (game.helhunt ||= {})[p] = true; } });
 COMBINE[norm('Veterans of the Fang')] = ({ covers: /^when a friendly \[?grey hunters?\]? unit \[?starts an action\]?|^in the declare battle formations step, you can split a friendly \[?grey hunters\]? unit|^errata show veterans of the fang|^old greymanes|^\]? ?when a friendly/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'GREY HUNTERS'))) u.flags.shootAfterAction = true; });

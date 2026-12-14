@@ -5,7 +5,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
 - Destacamento Designation Force / Designated Targets: Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In y
-- Destacamento Helhunt Lance / Masters of the Pack: If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while 
 - Destacamento Biosanctic Broodsurge / Hypermorphic Fury: Add 1 to Charge rolls made for Aberrants, Biophagus and Purestrain Genestealers units from your army. In addit
 - Destacamento Hearthfyre Arsenal / Optimal Application: At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your d
 - Destacamento Persecution Prospect / Assailed From Every Angle: Friendly HERNKYN units have the following ability: Guerrilla Adepts: In your Shooting phase, when this unit ha
