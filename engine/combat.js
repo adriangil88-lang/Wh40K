@@ -6,7 +6,9 @@ const isMelee = w => w.range === 'Melee' || w.range === 'melee';
 const hasAb = (w, n) => W.has(w, n).length > 0;
 const kwOf = u => U.unitKeywords(u);
 // ---- 04.02 validación de objetivo -----
-P.rangeOk = function (m, w, target) { if (isMelee(w)) return false; const rb = m.unit ? require('./effects').rangeBonus(this, m.unit, w) : 0; return U.alive(target).some(t => t.onBattlefield && G.hdist(m, t) <= w.range + rb + 1e-9); };
+// v1.7 hallucinating: −6" al alcance (mínimo 6")
+const halluc = (u, w) => (u && u.flags && u.flags.hallucinating && typeof w.range === 'number') ? -Math.min(6, Math.max(0, w.range - 6)) : 0;
+P.rangeOk = function (m, w, target) { if (isMelee(w)) return false; const rb = (m.unit ? require('./effects').rangeBonus(this, m.unit, w) : 0) + halluc(m.unit, w); return U.alive(target).some(t => t.onBattlefield && G.hdist(m, t) <= w.range + rb + 1e-9); };
 P.noteTargeted = function (u, targets) { const k = this.turn + ':' + this.phase; const h = (this.phaseTargets ||= {}); if (h.key !== k) { h.key = k; h.map = new Map(); } for (const t of targets) { if (!h.map.has(t)) h.map.set(t, new Set()); h.map.get(t).add(u); } };
 P.targetedByOthers = function (u, t) { const h = this.phaseTargets; if (!h || h.key !== this.turn + ':' + this.phase || !h.map.has(t)) return false; return [...h.map.get(t)].some(a => a !== u); };
 P.targetBanned = function (u, t, kind, ctx) { return (this.targetBans || []).some(f => f(u, t, kind, ctx)); };
@@ -139,7 +141,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   const mv = U.modelKw(m).includes('MONSTER') || U.modelKw(m).includes('VEHICLE');
   let halfRange = false, coverBenefit = false;
   if (!melee) {
-    halfRange = U.alive(tgt).some(t => G.hdist(m, t) <= w.range / 2 + 1e-9);                           // evaluado en Select Targets
+    halfRange = U.alive(tgt).some(t => G.hdist(m, t) <= (w.range + halluc(m.unit, w)) / 2 + 1e-9);                           // evaluado en Select Targets
     if (m.unit && m.unit.flags && m.unit.flags.rapidFireMaxRange && abil['RAPID FIRE']) halfRange = true;   // Tacticus Firestorm Force: Rapid Fire se aplica hasta el alcance máximo
     { const ah = m.unit && m.unit.flags && m.unit.flags.alwaysHalfRange; if (ah && ah.re.test(String(w.name || '')) && ah.kws.some(k => U.unitHas(tgt, k))) halfRange = true; }   // Close-Range Titan Killer
     // cobertura 13.08 / plunging 22.05

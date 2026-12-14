@@ -704,7 +704,7 @@ const k=R.makeUnit(db,find('KHARSETH','Fury of the Void'),{owner:0}),s=R.makeUni
 const g=new Game({units:[k,s,t],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});g.notify=async()=>{};g.ask=async(kk,p,pl,d)=>kk==='useUnitAbility'?true:d();[k,s,t].forEach((x,i)=>{x.location='battlefield';x.models.forEach(m=>{m.x=10+i*3;m.y=10;m.onBattlefield=true;});});UA.install(g);
 for(const ab of ['Fury of the Void','Hallucinogen'])if(!g.unitAbilReport.installed.some(x=>x[1].startsWith(ab)))throw new Error('abil_ck no instalada '+ab);
 g.active=0;k.flags.hitWeps=new Map([[t,new Set(['Dread of the Deep Void'])]]);await g.trigger('afterShooting',k);if(!(g.activeEffects||[]).some(e=>e.stratagem==='Fury of the Void'))throw new Error('abil_ck sin riven');
-g.active=1;s.owner=0;await g.trigger('startOfShooting');if(!(g.activeEffects||[]).some(e=>e.stratagem==='Hallucinogen Grenades'))throw new Error('abil_ck sin stealth');
+// v1.7: Hallucinogen Grenades ya no da Stealth (ahora hallucinating): ver lote_hallucinogen.test.js
 console.log('abil_ck ok');})().catch(e=>{console.error(e);process.exit(1)});
 // abil_cl: Panicked Quarry, Empowered by Death, Whispering Web
 (async()=>{const R=require('../roster'),{Game}=require('../index'),UA=require('../unitabil'),db=R.loadDB();const list=Array.isArray(db.units||db)?(db.units||db):Object.values(db.units||db);

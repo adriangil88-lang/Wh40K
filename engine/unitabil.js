@@ -314,6 +314,12 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: los ataques de melé de ${u.name} tienen +1 A y S y [HAZARDOUS] hasta el final de la fase.`, u.owner); });
     return true;
   }
+  if (/^in your shooting phase, when this unit has shot, select up to one enemy unit \(excluding monster\/vehicle units\) hit by those starfang grenade launcher attacks\. that enemy unit is hallucinating until the start of your next turn: ?while a unit is hallucinating, that unit's ranged attacks have -6" r \(to a minimum of 6" r\)\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/[\u2011\u2212]/g, '-').replace(/[”“]/g, '"').replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').trim())) {   // v1.7 Hallucinogen Grenades (Starfangs)
+    game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield') return;
+      const hit = [...(u.flags.hitUnits || [])].filter(t => t.owner !== u.owner && U.alive(t).length && !U.unitKeywords(t).has('MONSTER') && !U.unitKeywords(t).has('VEHICLE') && [...((u.flags.hitWeps && u.flags.hitWeps.get(t)) || [])].some(n => /starfang grenade launcher/i.test(n))); if (!hit.length) return;
+      const c = await g.ask('selectEnemyUnit', u.owner, { units: hit, reason: a.name, optional: true }, () => hit[0]); if (!c || !hit.includes(c)) return;
+      c.flags.hallucinating = { by: u.owner, src: a.name }; await g.notify(`${a.name}: ${c.name} está hallucinating hasta el inicio de tu próximo turno (−6" de alcance en sus ataques a distancia, mínimo 6").`, u.owner); });
+    game.on('startOfTurn', async (g, who) => { for (const x of g.units) if (x.flags && x.flags.hallucinating && x.flags.hallucinating.by === who) delete x.flags.hallucinating; }); return true; }
   if (/^in your shooting phase, when this unit has shot, (?:if this unit is unengaged, )?you can use this ability\. if you do: ?this unit can make a normal move of up to d6"\. this unit is not eligible to declare a charge until the end of the turn\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Purgation Run (Land Speeder)
     game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length || g.engaged(u)) return;
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Movimiento normal de hasta D6"; no podrá declarar una carga este turno' }, () => true))) return;
