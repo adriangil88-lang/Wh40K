@@ -227,3 +227,14 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - FAQ de núcleo sin revisar: Desperate Escape, Replacing One Model, Heroic Intervention tras rapid disembark, Upgrades vs enhancements, Rapid Fire D6+3, Fight on Death antes de Deadly Demise, snap shooting, etc.
 - Secciones 14.04+ y 16–25 línea a línea.
 - El bundle `app/www/engine.bundle.js` NO se ha regenerado (no se encontró el script de empaquetado en esta sesión).
+
+## Automatización (14-dic-2026)
+- `sh tools/audit_all.sh [partidas] [semillas]`: (1) oráculo IA vs IA con semillas distintas, (2) suite de tests contra `tools/known_failing_tests.txt` (solo los fallos NUEVOS cuentan), (3) erratas v1.7 aplicadas (`tools/errata_v17.py --dry` debe dar 0 cambios), (4) bundle de la app al día. Código de salida 1 si algo falla.
+- `sh tools/build_bundle.sh`: regenera `app/www/engine.bundle.js` (esbuild, global WH40K) y el manifiesto.
+- `python3 tools/errata_v17.py`: aplica el registro de cambios a `units_db.json` y `detachments_raw.json` y regenera `docs/AUDIT_V17_PENDING.md` (cambios de texto aún sin implementar en el motor).
+
+## Lote v1.7 (2): implementado
+- Tactical Leader en 37 fichas (test lote_tactical_leader); las habilidades antiguas sustituidas (Sacred Command, Spy Network, Dark Destiny, One Head Looks Forward, Will of the Hive Mind…) ya no existen en los datos; los tests que las usaban inyectan el texto antiguo para seguir probando la mecánica.
+- Stealth solo contra tiradores a más de 12" (flag `stealthFar`, terrain.hasCover): Skitarii Hunter Cohort, Recon Element, y «shrouded» (Venomthropes, Prince of Darkness, Glamour of Tzeentch). Shadow Legion/Penumbral Puppetry: el motor nunca interpretó esa habilidad (pendiente).
+- 18.04 Tactical Disembark: obligatorio si hay colocación posible (búsqueda voraz `tacticalFeasible`); antes se elegía siempre Tactical sin comprobar.
+- Secciones 18 (embarque/desembarque) y 20 (reservas estratégicas) revisadas frase a frase; 19, 21–25 pendientes.
