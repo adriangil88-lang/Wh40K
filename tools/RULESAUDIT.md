@@ -202,3 +202,11 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - `app/www/tutorial.js`: tutorial de 8 pasos la primera vez (botón «Tutorial» para repetirlo).
 - IA en Web Worker: **no implementado a propósito**. Medido: 433 decisiones de IA en una partida = 76 ms en total (máx. 20 ms), así que no bloquea la interfaz; un worker obligaría a mover el motor entero fuera del hilo principal sin ganancia medible.
 - `app/tests/ui_full_game.py`: partida completa en navegador (modo `?demo=1&rounds=1`, ambos bandos con IA, clics reales en menú/preparación/avisos). Resultado: 56 avisos aceptados, resumen y resultado finales, 0 errores (~20 min con render por software).
+
+## Lote PN (auditoría completa, línea base)
+- **Hallazgo real**: `missions/missions_exact.json` (requerido por `engine/missions.js`) nunca se había versionado: el oráculo y `engine/test/lote_resume.js` no arrancaban desde un clon limpio. Se recuperó de `app/www/engine.bundle.js` (módulo inlinado, 52 cartas) y se versiona.
+- Oráculo: 34 partidas (semillas 1, 11, 22, 33) → **0 violaciones**, ~0,3 s/partida, sin avisos SLOW.
+- Mutación: `woundNeeded` con `S > T` → 4+ ⇒ el oráculo marca DICE-W (450) y ATK-WOUND (9); restaurado.
+- Revisado a mano contra `core_rules_11e.txt`: Plunging Fire 22.05 (`terrain.js:plunging`) coincide con el texto (altura ≥3" o TOWERING a ≤12", objetivo con modelos a nivel de suelo; exclusión AIRCRAFT 23.03).
+- **Sin verificar aún por el oráculo**: Plunging Fire, Solid/altura 13.11, CLEANSE, objetivos de cuadrante/borde, acciones/marcadores, parte de territorio de BEACON, efectos por estratagema/mejora por familia.
+- **Deuda de tests**: 155 de 575 `engine/test/*.test.js` fallan de forma determinista (p. ej. lote104 «Warrant», lote129…, dg11 usa ruta `/home/claude/engine`). No se tocó el motor en este lote; son aserciones/datos desfasados y requieren triaje aparte.

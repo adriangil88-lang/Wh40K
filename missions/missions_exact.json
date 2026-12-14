@@ -1,0 +1,1991 @@
+{
+ "GATHER INTEL": {
+  "type": "primary",
+  "opponent_force_disposition": "RECONNAISSANCE – MIRROR",
+  "cardIds": [
+   "9B324EF55D",
+   "8E2FD477F9"
+  ],
+  "scoring": [
+   {
+    "section": "FIRST BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more central objectives.",
+      "vp": 6
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each friendly unit that completed the Extract Intelligence action this turn.",
+      "vp": 7
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "Three or more of your operation markers are on the battlefield.",
+      "vp": 5
+     },
+     {
+      "text": "One of your operation markers is within range of your opponent's home objective.",
+      "vp": 5,
+      "combine": "independent"
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "EXTRACT INTELLIGENCE",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase, from the second battle round onwards.",
+   "UNITS": "One unit within range of one objective (excluding your home objective) that does not have any of your operation markers within range of it.",
+   "USE LIMIT": "Unlimited. Each unit that starts this action this phase must be within range of a different objective.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "Place one of your operation markers within range of that objective."
+  }
+ },
+ "DEATH TRAP": {
+  "type": "primary",
+  "opponent_force_disposition": "TAKE AND HOLD",
+  "cardIds": [
+   "6CFFB8CCC2",
+   "F3E17B6AC7"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each terrain area trapped this turn.",
+      "vp": 2
+     },
+     {
+      "text": "For each of those terrain areas that is an objective.",
+      "vp": 3,
+      "cumulative": true,
+      "cumulative_with": "previous item"
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units that started the turn within a terrain area were destroyed, if that terrain area is trapped.",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "BOOBY TRAP",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one objective (excluding your home objective) or within one terrain area that is not within your deployment zone, that you have not yet trapped (see below).",
+   "USE LIMIT": "Unlimited. Each unit that starts this action this phase must be within a different terrain area.",
+   "COMPLETES": "Immediately.",
+   "EFFECT": "That terrain area is trapped: place one of your operation markers within that terrain area."
+  }
+ },
+ "IMMOVABLE OBJECT": {
+  "type": "primary",
+  "opponent_force_disposition": "PURGE THE FOE",
+  "cardIds": [
+   "99EBCB0B2B"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more central objectives.",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "SECOND TO FOURTH BATTLE ROUND",
+    "when": "End of your Command phase",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 5
+     }
+    ]
+   },
+   {
+    "section": "FIFTH BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "UNSTOPPABLE FORCE": {
+  "type": "primary",
+  "opponent_force_disposition": "TAKE AND HOLD",
+  "cardIds": [
+   "752F77FF47"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units were destroyed this turn.",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more objectives you did not control at the start of the turn (excluding your home objective).",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "You control one or more central objectives.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "DETERMINED ACQUISITION": {
+  "type": "primary",
+  "opponent_force_disposition": "DISRUPTION",
+  "cardIds": [
+   "451C35984E"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each objective you control that you did not control at the start of the turn (excluding your home objective).",
+      "vp": 2
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "For each objective you control.",
+      "vp": 3
+     },
+     {
+      "text": "For each of those objectives that is within your opponent's territory.",
+      "vp": 3,
+      "cumulative": true
+     }
+    ]
+   }
+  ]
+ },
+ "DELAYING ACTION": {
+  "type": "primary",
+  "opponent_force_disposition": "PURGE THE FOE",
+  "cardIds": [
+   "F39CF86094"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each enemy unit destroyed this turn.",
+      "vp": 2
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding home objectives).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more central objectives and one or more expansion objectives.",
+      "vp": 3
+     }
+    ]
+   }
+  ]
+ },
+ "OUTMANOEUVRE": {
+  "type": "primary",
+  "opponent_force_disposition": "DISRUPTION – MIRROR",
+  "cardIds": [
+   "26A68818B5"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control your opponent's home objective.",
+      "vp": 10
+     }
+    ]
+   },
+   {
+    "section": "FIRST BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND & THIRD BATTLE ROUND",
+    "when": "End of your Command phase",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 5
+     }
+    ]
+   },
+   {
+    "section": "FOURTH BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 6
+     }
+    ]
+   }
+  ]
+ },
+ "MEATGRINDER": {
+  "type": "primary",
+  "opponent_force_disposition": "PURGE THE FOE – MIRROR",
+  "cardIds": [
+   "19AFAADE2F"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units were destroyed this turn.",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "More enemy units were destroyed this turn than friendly units were destroyed in the previous turn.",
+      "vp": 5
+     },
+     {
+      "text": "You control your opponent's home objective.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "INESCAPABLE DOMINION": {
+  "type": "primary",
+  "opponent_force_disposition": "PRIORITY ASSETS",
+  "cardIds": [
+   "75C3302CB6"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control three or more objectives.",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control two or more objectives.",
+      "vp": 5
+     },
+     {
+      "text": "You control more objectives than your opponent.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "You control your opponent's home objective.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "SMOKE AND MIRRORS": {
+  "type": "primary",
+  "opponent_force_disposition": "RECONNAISSANCE",
+  "cardIds": [
+   "DDA0A2BBB1",
+   "83DE6F7D6D"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each objective that is decoyed (see reverse).",
+      "vp": 2
+     },
+     {
+      "text": "For each of those objectives that is within your opponent's territory.",
+      "vp": 2,
+      "cumulative": true
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "Four or more objectives are decoyed.",
+      "vp": 10
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "DECOY",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one objective (excluding your home objective) that is not decoyed (see below).",
+   "USE LIMIT": "Unlimited. Each unit that starts this action this phase must be within range of a different objective.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "That objective is decoyed: place one of your operation markers within range of that objective."
+  }
+ },
+ "PUNISHMENT": {
+  "type": "primary",
+  "opponent_force_disposition": "DISRUPTION",
+  "cardIds": [
+   "F422A07387"
+  ],
+  "start_of_turn": "START OF YOUR TURN: Select one to three enemy units that are on the battlefield and within range of objectives and/or that destroyed one or more friendly units in the previous turn. If you cannot, select one enemy unit that is on the battlefield. Until the start of your next turn, those units are condemned.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "One or more condemned enemy units left the battlefield this turn.",
+      "vp": 5
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     },
+     {
+      "text": "You control more objectives than your opponent.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "You control your opponent's home objective.",
+      "vp": 8
+     }
+    ]
+   }
+  ]
+ },
+ "PURGE AND SECURE": {
+  "type": "primary",
+  "opponent_force_disposition": "RECONNAISSANCE",
+  "cardIds": [
+   "DA753094E7"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units were destroyed this turn by a friendly unit that was within range of one or more objectives.",
+      "vp": 3
+     },
+     {
+      "text": "One or more enemy units that started the turn within range of one or more objectives were destroyed this turn.",
+      "vp": 3,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more objectives you did not control at the start of the turn (excluding your home objective).",
+      "vp": 3
+     }
+    ]
+   }
+  ]
+ },
+ "RECONNAISSANCE SWEEP": {
+  "type": "primary",
+  "opponent_force_disposition": "TAKE AND HOLD",
+  "cardIds": [
+   "EBB5EB5D2D"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "Three or more friendly units are wholly within three different table quarters and not within 6\" of the centre of the battlefield.",
+      "vp": 3
+     },
+     {
+      "text": "Four or more friendly units are wholly within four different table quarters and not within 6\" of the centre of the battlefield.",
+      "vp": 6,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each enemy unit destroyed this turn.",
+      "vp": 1
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 3
+     }
+    ]
+   }
+  ]
+ },
+ "BATTLEFIELD DOMINANCE": {
+  "type": "primary",
+  "opponent_force_disposition": "TAKE AND HOLD – MIRROR",
+  "cardIds": [
+   "F5A2C261C5"
+  ],
+  "scoring": [
+   {
+    "section": "FIRST & SECOND BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control more objectives than your opponent.",
+      "vp": 2
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "For each objective you control.",
+      "vp": 3
+     },
+     {
+      "text": "For each of those objectives (excluding your home objective) if you control your home objective.",
+      "vp": 2,
+      "cumulative": true
+     }
+    ]
+   }
+  ]
+ },
+ "CONSECRATE": {
+  "type": "primary",
+  "opponent_force_disposition": "RECONNAISSANCE",
+  "cardIds": [
+   "CA24DF5DC3"
+  ],
+  "special_rule": "Each time a friendly unit destroys a unit, that friendly unit becomes a consecration unit. At the end of your turn, for each of your consecration units, you can select one objective it is within range of (excluding your home objective) that has not been consecrated. If you do, place one of your operation markers within range of that objective – that objective is consecrated and that unit is no longer a consecration unit.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or two objectives are consecrated.",
+      "vp": 3
+     },
+     {
+      "text": "Three or more objectives are consecrated.",
+      "vp": 6,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     },
+     {
+      "text": "You control more objectives than your opponent.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "Your opponent's home objective is consecrated.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "DESTROYER'S WRATH": {
+  "type": "primary",
+  "opponent_force_disposition": "PRIORITY ASSETS",
+  "cardIds": [
+   "A52EA9F37E"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units were destroyed this turn.",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     },
+     {
+      "text": "You control more objectives than your opponent.",
+      "vp": 6,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "More enemy units were destroyed this turn than friendly units were destroyed in the previous turn.",
+      "vp": 4
+     }
+    ]
+   }
+  ]
+ },
+ "VITAL LINK": {
+  "type": "primary",
+  "opponent_force_disposition": "PURGE THE FOE",
+  "cardIds": [
+   "6A3BE3B303",
+   "8AB9F467B0"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more central objectives.",
+      "vp": 2
+     },
+     {
+      "text": "For each of your operation markers within range of one of those objectives (see reverse).",
+      "vp": 1,
+      "cumulative": true
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     },
+     {
+      "text": "One or more of those objectives is a central objective.",
+      "vp": 4,
+      "cumulative": true
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "You control your opponent's home objective.",
+      "vp": 10
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "MAINTAIN CONTROL",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one central objective.",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "Place one of your operation markers within range of that objective."
+  }
+ },
+ "EXTRACT RELIC": {
+  "type": "primary",
+  "opponent_force_disposition": "DISRUPTION",
+  "cardIds": [
+   "15C7799C4B",
+   "072B582927"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "A friendly unit performed a sensor sweep this turn.",
+      "vp": 4
+     },
+     {
+      "text": "One or more enemy units that started the turn within range of one or more objectives are destroyed.",
+      "vp": 3,
+      "combine": "OR"
+     },
+     {
+      "text": "Only one of your opponent's operation markers is on the battlefield, if one or more of your units are within the same terrain area as that operation marker, and no enemy units are within that terrain area.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "Only one of your opponent's operation markers is on the battlefield, if one or more of your units are within the same terrain area as that operation marker, and no enemy units are within that terrain area.",
+      "vp": 5
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "SENSOR SWEEP",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one central objective.",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "Your unit performs a sensor sweep: remove one operation marker from the battlefield.",
+   "RESTRICTIONS": "A unit cannot start this action if there is only one operation marker on the battlefield."
+  }
+ },
+ "LOCATE AND DENY": {
+  "type": "primary",
+  "opponent_force_disposition": "PRIORITY ASSETS",
+  "cardIds": [
+   "721CBCF2A2",
+   "8F556E81CC"
+  ],
+  "start_of_battle": "START OF THE BATTLE: Select five terrain areas not within your deployment zone; for each one, place one of your operation markers within it. If you cannot, do so for each terrain area that is not within your deployment zone.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units that started the turn within range of one or more objectives are destroyed.",
+      "vp": 4
+     },
+     {
+      "text": "Only one of your operation markers is on the battlefield, if one or more of your units are within the same terrain area as that marker, and no enemy units are within that terrain area.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "Only one of your operation markers is on the battlefield, if one or more of your units are within the same terrain area as that marker, and no enemy units are within that terrain area.",
+      "vp": 5
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "SENSOR SWEEP",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one central objective.",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "Your unit performs a sensor sweep: remove one operation marker from the battlefield.",
+   "RESTRICTION": "A unit cannot start this action if there is only one operation marker on the battlefield."
+  }
+ },
+ "SABOTAGE": {
+  "type": "primary",
+  "opponent_force_disposition": "PRIORITY ASSETS – MIRROR",
+  "cardIds": [
+   "1B4C4D50A3",
+   "D16743A7B5"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each friendly unit that committed sabotage this turn (see reverse).",
+      "vp": 3
+     },
+     {
+      "text": "For each of those units that is within range of one or more objectives in your opponent's territory.",
+      "vp": 2,
+      "cumulative": true
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "SABOTAGE",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One unit within range of one objective (excluding your home objective).",
+   "USE LIMIT": "Unlimited. Each unit that starts this action this phase must be within range of a different objective.",
+   "COMPLETES": "End of your turn, if that unit controls that objective.",
+   "EFFECT": "Your unit commits sabotage."
+  }
+ },
+ "SEARCH AND SCOUR": {
+  "type": "primary",
+  "opponent_force_disposition": "PRIORITY ASSETS",
+  "cardIds": [
+   "6A597EBBB9"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control one or more central objectives.",
+      "vp": 3
+     },
+     {
+      "text": "One or more enemy units that started the turn within a terrain area are destroyed.",
+      "vp": 2,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "For each objective you control (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "No enemy units are wholly within your territory.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "SECURE ASSET": {
+  "type": "primary",
+  "opponent_force_disposition": "TAKE AND HOLD",
+  "cardIds": [
+   "A7EA3A504D",
+   "37629ACE0F"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "A friendly unit secured the asset this turn (see reverse).",
+      "vp": 4
+     },
+     {
+      "text": "One or more enemy units that started the turn within range of one or more central objectives are destroyed.",
+      "vp": 2,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     },
+     {
+      "text": "You control three or more objectives.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "SECURE ASSET",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one objective (excluding your home objective).",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "Your unit secures the asset."
+  }
+ },
+ "SURVEIL THE FOE": {
+  "type": "primary",
+  "opponent_force_disposition": "DISRUPTION",
+  "cardIds": [
+   "2694ED41D2",
+   "C2F8725FFA"
+  ],
+  "special_rule": "Each time a friendly unit ends a move within range of one objective that has any of your opponent's operation markers within range of it, remove those operation markers from the battlefield.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more enemy units were surveilled this turn (see reverse), unless each of those units is within range of one or more objectives that have one or more operation markers within range of them.",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     },
+     {
+      "text": "You control more objectives than your opponent.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "None of your opponent's operation markers are on the battlefield.",
+      "vp": 5
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "SURVEIL THE FOE",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit.",
+   "USE LIMIT": "Unlimited.",
+   "COMPLETES": "Immediately.",
+   "EFFECT": "Select one enemy unit within 18\" of and visible to your unit that has not been surveilled this turn: until the end of the turn, that enemy unit is surveilled."
+  }
+ },
+ "TRIANGULATION": {
+  "type": "primary",
+  "opponent_force_disposition": "PURGE THE FOE",
+  "cardIds": [
+   "63817CC92A",
+   "416239F2D9"
+  ],
+  "scoring": [
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One objective is triangulated (see reverse).",
+      "vp": 3
+     },
+     {
+      "text": "Two objectives are triangulated.",
+      "vp": 6,
+      "combine": "OR"
+     },
+     {
+      "text": "Three or more objectives are triangulated.",
+      "vp": 10,
+      "combine": "OR"
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "You control four or more objectives.",
+      "vp": 10
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "TRIANGULATE",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase, from the second battle round onwards.",
+   "UNITS": "One friendly unit within range of one objective (excluding your home objective).",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "End of your turn, if your unit controls that objective.",
+   "EFFECT": "That objective is triangulated: place one of your operation markers within range of that objective."
+  }
+ },
+ "VANGUARD OPERATION": {
+  "type": "primary",
+  "opponent_force_disposition": "RECONNAISSANCE",
+  "cardIds": [
+   "F1ED9489D7",
+   "1AB756CC1D"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "A friendly unit performed a vanguard operation this turn.",
+      "vp": 4
+     },
+     {
+      "text": "One or more enemy units were destroyed this turn.",
+      "vp": 2,
+      "combine": "independent"
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your Command phase (or the end of your turn in the fifth battle round)",
+    "items": [
+     {
+      "text": "You control one or more objectives (excluding your home objective).",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "END OF BATTLE",
+    "items": [
+     {
+      "text": "You control your opponent's home objective.",
+      "vp": 10
+     }
+    ]
+   }
+  ],
+  "action": {
+   "name": "VANGUARD OPERATION",
+   "note": "Scoring is on the front (side 1/2). This side is the mission's Objective Action.",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within one terrain area that is within your opponent's territory.",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "End of your turn, if no enemy units are within that terrain area.",
+   "EFFECT": "Your unit performs a vanguard operation."
+  }
+ },
+ "ESTABLISH LOCUS": {
+  "type": "secondary",
+  "kind": "FIXED",
+  "cardIds": [
+   "4A4FCDB457"
+  ],
+  "action": {
+   "name": "ESTABLISH LOCUS (ACTION)",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One unit from your army.",
+   "COMPLETES": "End of your turn, if that unit is within your opponent's deployment zone or within 6\" of the centre of the battlefield.",
+   "IF COMPLETED": "Your unit establishes a locus."
+  },
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND",
+    "when": "End of your turn.",
+    "items": [
+     {
+      "text": "Your unit established a locus this turn and is within 6\" of the centre of the battlefield.",
+      "vp": 2
+     },
+     {
+      "text": "Your unit established a locus this turn and is within your opponent's deployment zone.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "STORM HOSTILE OBJECTIVE": {
+  "type": "secondary",
+  "kind": "FIXED",
+  "cardIds": [
+   "994DCC8291"
+  ],
+  "when_drawn": "If it is the first battle round, you can draw a new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND",
+    "when": "End of your turn.",
+    "items": [
+     {
+      "text": "You control one or more objective markers that were controlled by your opponent at the start of the turn.",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS",
+    "when": "End of your turn.",
+    "items": [
+     {
+      "text": "Your opponent did not control any objective markers at the start of the turn, and you control one or more objective markers that you did not control at the start of the turn.",
+      "vp": 4,
+      "combine": "OR with previous section"
+     }
+    ]
+   }
+  ]
+ },
+ "ASSASSINATION (FIXED/TACTICAL)": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "BFF69D137D"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND - FIXED",
+    "when": "While this card is active",
+    "items": [
+     {
+      "text": "Each time an enemy CHARACTER model with a Wounds characteristic of 4 or higher is destroyed.",
+      "vp": 4
+     },
+     {
+      "text": "Each time an enemy CHARACTER model with a Wounds characteristic of less then 4 is destroyed.",
+      "vp": 3
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLEROUND - TACTICAL",
+    "when": "End of either player's turn.",
+    "items": [
+     {
+      "text": "One or more enemy CHARACTER models were destroyed this turn.",
+      "vp": 5
+     },
+     {
+      "text": "All enemy CHARACTER models have been destroyed during the battle.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "CULL THE HORDE (FIXED/TACTICAL)": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "BB86798253"
+  ],
+  "when_drawn": "If there are no enemy units on the battlefield that satisfy the condition required to achieve this card, you can discard this card and draw a new Secondary Mission card.",
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND - FIXED",
+    "when": "While this card is active",
+    "items": [
+     {
+      "text": "Each time an enemy INFANTRY units with a Starting Strength of 13+ (including Attached units) is destroyed.",
+      "vp": 5
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLEROUND - TACTICAL",
+    "when": "End of either player's turn.",
+    "items": [
+     {
+      "text": "One or more enemy INFANTRY units with a Starting Strength of 13+ (including Attached units) were destroyed this turn.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "BEHIND ENEMY LINES (FIXED/TACTICAL)": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "78C9344E38"
+  ],
+  "when_drawn": "If it is the first battle round, you can draw a new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND",
+    "when": "End of your turn.",
+    "items": [
+     {
+      "text": "One unit from your army (excluding AIRCRAFT and Battle-shocked units) is wholly within your opponent's deployment zone.",
+      "vp": 3
+     },
+     {
+      "text": "Two or more units from your army (excluding AIRCRAFT and Battle-shocked units) are wholly within your opponent's deployment zone.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "ENGAGE ON ALL FRONTS (FIXED/TACTICAL)": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "980FB531E9"
+  ],
+  "special_rule": "If one or more units from your army (excluding AIRCRAFT and Battle-shocked units) are wholly within a table quarter, and those units are more than 6\" away from the centre of the battlefield, you have a presence in that table quarter.",
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND",
+    "when": "End of your turn.",
+    "items": [
+     {
+      "text": "You have a presence in two table quarters.",
+      "vp": 1
+     },
+     {
+      "text": "You have a presence in three table quarters.",
+      "vp": 2,
+      "combine": "OR"
+     },
+     {
+      "text": "You have a presence in four table quarters.",
+      "vp": 4,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "CLEANSE (FIXED/TACTICAL)": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "4D13E83252"
+  ],
+  "action": {
+   "name": "CLEANSE (ACTION)",
+   "WHEN": "Your Shooting phase.",
+   "UNITS": "One or more units from your army within range of an objective marker that is not within your deployment zone.",
+   "COMPLETES": "End of your turn, if the unit performing this Action is still within range of the same objective marker and you control that objective marker.",
+   "IF COMPLETED": "That objective marker is cleansed by your army."
+  },
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND",
+    "when": "End of your turn.",
+    "items": [
+     {
+      "text": "One objective marker was cleansed by your army this turn.",
+      "vp": 2
+     },
+     {
+      "text": "Two or more objective markers were cleansed by your army this turn.",
+      "vp": 4,
+      "vp_tactical": 5,
+      "vp_fixed": 4,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "BRING IT DOWN (FIXED/TACTICAL)": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "0664F998B2"
+  ],
+  "when_drawn": "If there are no enemy MONSTER or VEHICLE units on the battlefield, you can discard this card and draw a new Secondary Mission card.",
+  "scoring": [
+   {
+    "section": "ANY BATTLEROUND - FIXED",
+    "when": "While this card is active.",
+    "items": [
+     {
+      "text": "Each time an enemy MONSTER or VEHICLE unit is destroyed.",
+      "vp": 2
+     },
+     {
+      "text": "The total of the Wounds characteristics of the models in that destroyed unit was 15+ (at its Starting Strength).",
+      "vp": 2,
+      "cumulative": true,
+      "and": true
+     },
+     {
+      "text": "The total of the Wounds characteristics of the models in that destroyed unit was 20+ (at its Starting Strength).",
+      "vp": 2,
+      "cumulative": true,
+      "and": true
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLEROUND - TACTICAL",
+    "when": "End of either player's turn.",
+    "items": [
+     {
+      "text": "One or more enemy MONSTER or VEHICLE units were destroyed this turn.",
+      "vp": 4
+     }
+    ]
+   }
+  ]
+ },
+ "BRING IT DOWN [variante B: carta roja/azul]": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "6A11CAD41C"
+  ],
+  "when_drawn": "If there are no enemy models with a Wounds characteristic of 10 or more on the battlefield, you can discard this card and draw one new Secondary Mission card.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - FIXED",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "For each enemy model with a Wounds characteristic of 10 or more that is destroyed this turn.",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "One or more enemy models with a Wounds characteristic of 10 or more were destroyed this turn.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "ASSASSINATION [variante B: carta verde/azul]": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "cardIds": [
+   "D78896DF46",
+   "D1AEE302C5"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - FIXED",
+    "when": "While this card is active",
+    "items": [
+     {
+      "text": "For each enemy CHARACTER model destroyed this turn.",
+      "vp": 3
+     },
+     {
+      "text": "For each of those models with a W of 4 or more.",
+      "vp": 1,
+      "cumulative": true
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of either player's turn",
+    "items": [
+     {
+      "text": "One or more enemy CHARACTER models were destroyed this turn.",
+      "vp": 5
+     },
+     {
+      "text": "All enemy CHARACTER models have been destroyed during the battle.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "DEFEND STRONGHOLD": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "8499425FD4"
+  ],
+  "when_drawn": "If it is the first battle round, draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "scoring": [
+   {
+    "section": "SECOND BATTLE ROUND ONWARDS - TACTICAL",
+    "when": "End of your opponent's turn or the end of the fifth battle round (whichever comes first)",
+    "items": [
+     {
+      "text": "You control your home objective.",
+      "vp": 3
+     },
+     {
+      "text": "No enemy units are within your deployment zone.",
+      "vp": 2,
+      "cumulative": true
+     }
+    ]
+   }
+  ]
+ },
+ "CLEANSE [variante B: carta roja/azul]": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "8C69E64705",
+   "569DEA5079"
+  ],
+  "when_drawn": "If the Plunder Secondary Mission is active for you, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "action": {
+   "name": "CLEANSE",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One friendly unit within range of one objective (excluding your home objective).",
+   "USE LIMIT": "Unlimited. Each unit that starts this action this phase must be within range of a different objective.",
+   "COMPLETES": "End of your turn, if that unit is controlling that objective.",
+   "EFFECT": "That objective is cleansed by your army."
+  },
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One objective was cleansed by your army this turn.",
+      "vp": 2
+     },
+     {
+      "text": "Two or more objectives were cleansed by your army this turn.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "OUTFLANK": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "2A21E1D00B"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 6\" of one or more battlefield edges and not within your territory.",
+      "vp": 3
+     },
+     {
+      "text": "Two or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 6\" of opposite battlefield edges and one or more of those units is not within 5VP your territory.",
+      "vp": 5,
+      "combine": "OR",
+      "nota": "texto impreso tal cual; '5VP' parece errata de la carta, probablemente 'your'"
+     }
+    ]
+   }
+  ],
+  "designer_note": "Opposite battlefield edges are those parallel to each other."
+ },
+ "BEACON": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "137782D9F8",
+   "C3B60C9A4F"
+  ],
+  "when_drawn": "Select one friendly unit on the battlefield or embarked within a TRANSPORT on the battlefield to be your beacon unit.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your opponent's turn or the end of the fifth battle round (whichever comes first)",
+    "items": [
+     {
+      "text": "Your beacon unit is on the battlefield and not within your deployment zone.",
+      "vp": 3
+     },
+     {
+      "text": "Your beacon unit is on the battlefield and not within your territory.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "A TEMPTING TARGET": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "3CA088432A"
+  ],
+  "when_drawn": "Your opponent selects one objective (excluding home objectives) within No Man's Land to be your tempting target.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control your tempting target.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "FORWARD POSITION": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "96F7EC5D9D"
+  ],
+  "when_drawn": "If it is the first battle round, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control your opponent's home objective and/or each expansion objective.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "BEHIND ENEMY LINES [variante B: carta roja/azul]": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "00D1C8DE66"
+  ],
+  "when_drawn": "If it is the first battle round, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "For each friendly unit (excluding AIRCRAFT and battle-shocked units) wholly within your opponent's deployment zone.",
+      "vp": 3,
+      "max_vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "CENTRE GROUND": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "9EC70CD809"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "One or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 3\" of the centre of the battlefield, and no enemy units are within 3\" of the centre of the battlefield.",
+      "vp": 3
+     },
+     {
+      "text": "One or more friendly units (excluding AIRCRAFT and battle-shocked units) are within 3\" of the centre of the battlefield, and no enemy units are within 6\" of the centre of the battlefield.",
+      "vp": 5,
+      "combine": "OR"
+     }
+    ]
+   }
+  ]
+ },
+ "OVERWHELMING FORCE [variante A: carta roja]": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "88A9C574E0"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "For each enemy unit that started the turn within range of one or more objectives and is destroyed.",
+      "vp": 3,
+      "max_vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "SECURE NO MAN'S LAND": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "DCEE75C53C"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "You control two or more objectives within No Man's Land (excluding your home objective).",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "OVERWHELMING FORCE [variante B: carta verde]": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "cardIds": [
+   "1282A2FD1B"
+  ],
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "For each enemy unit that started the turn within range of one or more objectives and is destroyed.",
+      "vp": 3,
+      "max_vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "_mod_tables (no son cartas; ayudas del mod de TTS)": {
+  "ROUND SCORING (VP difference → player game points / opponent game points)": [
+   [
+    "0-5",
+    10,
+    10
+   ],
+   [
+    "6-10",
+    11,
+    9
+   ],
+   [
+    "11-15",
+    12,
+    8
+   ],
+   [
+    "16-20",
+    13,
+    7
+   ],
+   [
+    "21-25",
+    14,
+    6
+   ],
+   [
+    "26-30",
+    15,
+    5
+   ],
+   [
+    "31-35",
+    16,
+    4
+   ],
+   [
+    "36-40",
+    17,
+    3
+   ],
+   [
+    "41-45",
+    18,
+    2
+   ],
+   [
+    "46-50",
+    19,
+    1
+   ],
+   [
+    ">50",
+    20,
+    0
+   ]
+  ],
+  "CHARGE SUCCESS ODDS (2D6) % por distancia 3\"..12\"": {
+   "single_roll": [
+    97,
+    91,
+    83,
+    72,
+    58,
+    41,
+    27,
+    16,
+    8,
+    2
+   ],
+   "with_reroll": [
+    99,
+    99,
+    97,
+    92,
+    82,
+    65,
+    47,
+    30,
+    15,
+    5
+   ]
+  }
+ },
+ "A GRIEVOUS BLOW": {
+  "type": "secondary",
+  "kind": "FIXED / TACTICAL",
+  "source": "gdmissions.app card images 11th (attacker=defender text) cross-checked with Wahapedia Mission Deck 2026-27",
+  "when_drawn": "If there are no enemy units with a starting strength of 13 or more on the battlefield, you can discard this card and draw one new Secondary Mission card.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - FIXED",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "For each enemy unit with a starting strength of 13 or more that is destroyed this turn.",
+      "vp": 4
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "One or more enemy units with a starting strength of 13 or more were destroyed this turn.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "BURDEN OF TRUST": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "source": "gdmissions.app card images 11th (attacker=defender text) cross-checked with Wahapedia Mission Deck 2026-27",
+  "when_drawn": "WHEN DRAWN/START OF YOUR TURN: For each objective, you can select one friendly unit on the battlefield to guard that objective. Until the start of your next turn, while that unit is within range of that objective and while you control that objective, that objective is guarded by your army.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your opponent's turn or the end of the fifth battle round (whichever comes first)",
+    "items": [
+     {
+      "text": "For each objective guarded by your army.",
+      "vp": 2,
+      "max_vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "DISPLAY OF MIGHT": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "source": "gdmissions.app card images 11th (attacker=defender text) cross-checked with Wahapedia Mission Deck 2026-27",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "There are more friendly units than enemy units (excluding AIRCRAFT and battle-shocked units) wholly within No Man's Land.",
+      "vp": 2
+     }
+    ]
+   },
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your opponent's turn",
+    "items": [
+     {
+      "text": "There are more friendly units than enemy units (excluding AIRCRAFT and battle-shocked units) wholly within No Man's Land.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "NO PRISONERS": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "source": "gdmissions.app card images 11th (attacker=defender text) cross-checked with Wahapedia Mission Deck 2026-27",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of a turn",
+    "items": [
+     {
+      "text": "For each enemy unit destroyed this turn.",
+      "vp": 2,
+      "max_vp": 5
+     }
+    ]
+   }
+  ]
+ },
+ "PLUNDER": {
+  "type": "secondary",
+  "kind": "TACTICAL",
+  "source": "gdmissions.app card images 11th (attacker=defender text) cross-checked with Wahapedia Mission Deck 2026-27",
+  "when_drawn": "If the Cleanse Secondary Mission is active for you, you can draw one new Secondary Mission card and shuffle this card back into your Secondary Mission deck.",
+  "action": {
+   "name": "PLUNDER",
+   "STARTS": "Your Shooting phase.",
+   "UNITS": "One unit within a terrain area that is not within your territory.",
+   "USE LIMIT": "Once per turn.",
+   "COMPLETES": "Immediately.",
+   "EFFECT": "That terrain area is plundered."
+  },
+  "faq": "Q: ...'One unit within a terrain area that is not within your territory.' Is the requirement referring to the unit or the terrain area? A: The terrain area.",
+  "scoring": [
+   {
+    "section": "ANY BATTLE ROUND - TACTICAL",
+    "when": "End of your turn",
+    "items": [
+     {
+      "text": "A terrain area was plundered this turn.",
+      "vp": 5
+     }
+    ]
+   }
+  ]
+ }
+}
