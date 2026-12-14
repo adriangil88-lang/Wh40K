@@ -10,4 +10,3 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - [Asuryani] EFFECT: Until the end of the phase, add D6+1" to the Move characteristic of models in that unit. :: Change to Transport section This model has a transport capacity of 12 AELDARI INFANTRY models. It cannot transport JUMP PACK models, and it cannot transport YNNARI mode
 - [Chaos Knights] DOMINION :: Add 3" to the range of this model’s Aura Change to: CHAOS KNIGHTS model only. The bearer has the following ability:
 - [Dark Angels] The Deathwing, 1st bullet :: Change to 'Terminator units (excluding D DEATH GUARD Army Rules
-- [Genestealer Cults] Primus, Cult Demagogue Ability, Errata Removal :: Remove Errata and change back to: While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll. Change to:

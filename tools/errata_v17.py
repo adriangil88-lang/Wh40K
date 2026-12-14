@@ -216,6 +216,12 @@ for u in units:
         if not any(a['name'] == 'Acrobatic Escape' for a in ab):
             ab.append({'name': 'Acrobatic Escape', 'text': 'When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls.', 'label': 'Acrobatic Escape'}); changes.append(f"{u['name']} [{u['slug']}]: +Acrobatic Escape")
 
+# 5i) Primus · Cult Demagogue: se quita la errata y vuelve al Codex («you can re-roll the Hit roll»)
+for u in units:
+    if norm(u['name']) == 'primus':
+        for a in u['rules']['abilities']:
+            if a['name'] == 'Cult Demagogue' and 'you can add 1 to the Hit roll' in a['text']:
+                a['text'] = a['text'].replace('you can add 1 to the Hit roll', 'you can re-roll the Hit roll'); changes.append('PRIMUS: Cult Demagogue vuelve a «re-roll the Hit roll»')
 # 5h) Commissar Graves (v1.7): Mechanised Spearhead «within 6"» -> «within 12"»; nueva habilidad Rush Them! (también a Graves on Foot); keyword COMMISSAR; Vox-net no implementada (pendiente)
 RUSH = 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/charge rolls until the end of the turn.'
 for u in units:
@@ -296,6 +302,7 @@ for k, (s_, t) in enumerate(blocks):
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
+    if 'Primus, Cult Demagogue Ability' in head: continue   # implementado (5i)
     if re.search(r"Parting the Veil Stratagem|^Starweaver|Lion El.Jonson, (Invulnerable Save|The Watchers)", head) or 'A Class of Their Own' in (t + ' ' + body) or ('Rush Them!' in t + ' ' + body) or ('Add 1 to Charge rolls made for Aberrants' in t + ' ' + body): continue   # ya implementados (commits anteriores de esta auditoría)
     if re.search(r'(Annihilation Protocol|Cold Fervour) Detachment Rule', head) and 'NEKROSOR AMMENTAR' in body: continue   # implementado (6e)
     pending.append(f"[{s_}] {fix(head)[:120]} :: {t[:40]} {body}")
