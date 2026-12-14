@@ -227,18 +227,15 @@ function install(game) {
     // LEAGUES OF VOTANN — Persecution Prospect / Assailed From Every Angle / Guerrilla Adepts (texto: armyrules/detachment_sections_11e.json)
     if (allHave(game, p, 'LEAGUES OF VOTANN') && /persecution prospect/i.test((game.players[p].detachments || [game.players[p].detachment || '']).join(' | '))) {
       const marks = []; // efectos de pinned
-      const release = () => { for (const t of game.units) { if (t._assailed && t._assailed.owner === p) delete t._assailed; } for (const e of marks.splice(0)) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } };
+      const release = () => { for (const t of game.units) { if (t._assailed && t._assailed.owner === p) { delete t._assailed; t._icf = (t._icf || []).filter(f => f !== icf); } } for (const e of marks.splice(0)) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } };
       game.on('startOfShooting', async (g, who) => { if (who === p) release(); });   // «until the start of your next Shooting phase»
-      game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p || !U.unitKeywords(u).has('LEAGUES OF VOTANN')) return;
-        const opts = game.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && !U.unitKeywords(e).has('MONSTER') && !U.unitKeywords(e).has('VEHICLE')); if (!opts.length) return;
-        if (!(await game.ask('guerrillaAdepts', p, { unit: u }, () => false))) return;
-        const t = await game.ask('selectGuerrillaTarget', p, { unit: u, options: opts }, () => opts[0]); if (!t) return; u.flags.shootOnly = t; u.flags.guerrilla = true;
-        await game.notify(`${u.name} usa Guerrilla Adepts: hasta el final de la fase solo atacará a ${t.name}.`, p); });
-      game.on('afterShooting', async (g, u) => { if (!u.flags.guerrilla) return; const t = u.flags.shootOnly; delete u.flags.shootOnly; delete u.flags.guerrilla;
-        if (!t || !(u.flags.hitUnits && u.flags.hitUnits.has(t))) return;
-        const already = !!t._assailed; t._assailed = { owner: p };
-        if (already) { const eff = { ops: [{ k: 'unit.stat', stat: 'M', n: -2 }, { k: 'unit.chargeMod', n: -2 }], target: t, player: p, stratagem: 'Guerrilla Adepts (pinned)', undo: [], duration: 'battle', turn: game.turn }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); marks.push(eff); }
-        await game.notify(`${t.name} queda assailed${already ? ' y pinned (-2" Movimiento, -2 a las cargas)' : ''} hasta el inicio de tu siguiente fase de Disparo.`, p); });
+      // v1.7 (Assailed From Every Angle): solo las unidades HERNKYN tienen Guerrilla Adepts: cuando han disparado, eliges una unidad enemiga alcanzada por esos ataques → assailed;
+      // las unidades LEAGUES OF VOTANN tienen [IGNORES COVER] en sus ataques a distancia contra una unidad assailed. (Ya no hay restricción de objetivo ni pinned.)
+      const icf = u => u.owner === p && U.unitKeywords(u).has('LEAGUES OF VOTANN');   // [IGNORES COVER] de los LEAGUES OF VOTANN contra una unidad assailed (se consulta vía tgt._icf en combat.js)
+      game.on('afterShooting', async (g, u) => { if (u.owner !== p || !U.unitKeywords(u).has('HERNKYN') || !u.flags.hitUnits) return;
+        const hit = [...u.flags.hitUnits].filter(t => t.owner !== p && t.location === 'battlefield' && U.alive(t).length); if (!hit.length) return;
+        const c = hit.length === 1 ? hit[0] : await game.ask('selectGuerrillaTarget', p, { unit: u, options: hit }, () => hit[0]); const t = hit.includes(c) ? c : hit[0];
+        t._assailed = { owner: p }; if (!(t._icf || []).includes(icf)) (t._icf ||= []).push(icf); await game.notify(`Guerrilla Adepts: ${t.name} queda assailed hasta el inicio de tu siguiente fase de Disparo (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p); });
     }
 
 

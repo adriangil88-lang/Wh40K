@@ -26605,7 +26605,10 @@ ${rows.join("\n")}`, player);
             const marks = [];
             const release = () => {
               for (const t of game.units) {
-                if (t._assailed && t._assailed.owner === p) delete t._assailed;
+                if (t._assailed && t._assailed.owner === p) {
+                  delete t._assailed;
+                  t._icf = (t._icf || []).filter((f) => f !== icf);
+                }
               }
               for (const e of marks.splice(0)) {
                 e.undo.slice().reverse().forEach((f) => f());
@@ -26615,33 +26618,16 @@ ${rows.join("\n")}`, player);
             game.on("startOfShooting", async (g, who) => {
               if (who === p) release();
             });
-            game.on("unitSelectedToShoot", async (g, u, who) => {
-              if (who !== p || u.owner !== p || !U.unitKeywords(u).has("LEAGUES OF VOTANN")) return;
-              const opts = game.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !U.unitKeywords(e).has("MONSTER") && !U.unitKeywords(e).has("VEHICLE"));
-              if (!opts.length) return;
-              if (!await game.ask("guerrillaAdepts", p, { unit: u }, () => false)) return;
-              const t = await game.ask("selectGuerrillaTarget", p, { unit: u, options: opts }, () => opts[0]);
-              if (!t) return;
-              u.flags.shootOnly = t;
-              u.flags.guerrilla = true;
-              await game.notify(`${u.name} usa Guerrilla Adepts: hasta el final de la fase solo atacar\xE1 a ${t.name}.`, p);
-            });
+            const icf = (u) => u.owner === p && U.unitKeywords(u).has("LEAGUES OF VOTANN");
             game.on("afterShooting", async (g, u) => {
-              if (!u.flags.guerrilla) return;
-              const t = u.flags.shootOnly;
-              delete u.flags.shootOnly;
-              delete u.flags.guerrilla;
-              if (!t || !(u.flags.hitUnits && u.flags.hitUnits.has(t))) return;
-              const already = !!t._assailed;
+              if (u.owner !== p || !U.unitKeywords(u).has("HERNKYN") || !u.flags.hitUnits) return;
+              const hit = [...u.flags.hitUnits].filter((t2) => t2.owner !== p && t2.location === "battlefield" && U.alive(t2).length);
+              if (!hit.length) return;
+              const c = hit.length === 1 ? hit[0] : await game.ask("selectGuerrillaTarget", p, { unit: u, options: hit }, () => hit[0]);
+              const t = hit.includes(c) ? c : hit[0];
               t._assailed = { owner: p };
-              if (already) {
-                const eff = { ops: [{ k: "unit.stat", stat: "M", n: -2 }, { k: "unit.chargeMod", n: -2 }], target: t, player: p, stratagem: "Guerrilla Adepts (pinned)", undo: [], duration: "battle", turn: game.turn };
-                game.activeEffects = game.activeEffects || [];
-                game.activeEffects.push(eff);
-                E2.applyOps(game, eff);
-                marks.push(eff);
-              }
-              await game.notify(`${t.name} queda assailed${already ? ' y pinned (-2" Movimiento, -2 a las cargas)' : ""} hasta el inicio de tu siguiente fase de Disparo.`, p);
+              if (!(t._icf || []).includes(icf)) (t._icf ||= []).push(icf);
+              await game.notify(`Guerrilla Adepts: ${t.name} queda assailed hasta el inicio de tu siguiente fase de Disparo (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p);
             });
           }
           if (allHave(game, p, "DRUKHARI")) {
@@ -34832,7 +34818,7 @@ Change to:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "LEAGUES OF VOTANN \u2014 DETACHMENT",
           name: "Persecution Prospect",
-          rule: 'Assailed From Every Angle\n\nLEAGUES OF VOTANN units from your army have the following ability:\nGuerrilla Adepts: In your Shooting phase, just after this unit is selected to shoot, this unit can use this ability. If it does, select one enemy unit (excluding MONSTERS and VEHICLES). Until the end of the phase, attacks made by models in this unit can only target that enemy unit (and only if it is an eligible target) and, after resolving those attacks, if one or more of those attacks hit that enemy unit, until the start of your next Shooting phase, that enemy unit is assailed (this simply labels that unit for the purposes of this ability and some Enhancements and Stratagems). If that unit is already assailed, until the start of your next Shooting phase, it is also pinned. While a unit is pinned, subtract 2" from its Move characteristic and subtract 2 from Charge rolls made for it.',
+          rule: "Assailed From Every Angle\n\nFriendly HERNKYN units have the following ability: Guerrilla Adepts: In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. That enemy unit is assailed:Friendly LEAGUES OF VOTANN units' ranged attacks that target an assailed enemy unit have [IGNORES COVER].",
           errata: null,
           enh_raw: "Eye for Weakness 25 pts\nLEAGUES OF VOTANN model only. Each time a model in the bearer\u2019s unit makes an attack that targets an assailed unit, add 1 to the Wound roll.\nWrit of Acquisition 10 pts\nLEAGUES OF VOTANN model only. In your Shooting phase, after the bearer\u2019s unit has shot, you gain 1YP for each assailed enemy unit hit by one or more of those attacks (to a maximum of 3YP).\nSurgical Saboteur 10 pts\nLEAGUES OF VOTANN model only. In your Shooting phase, after the bearer\u2019s unit has shot, select one MONSTER or VEHICLE unit hit by one or more of those attacks; until the start of your next Shooting phase, that unit is pinned.\nNomad Strategist 20 pts\nLEAGUES OF VOTANN model only. Once per battle, at the end of your opponent\u2019s Fight phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, you can spend up to 4YP. Select one HERNKYN unit from your army, and, for every 2YP you just spent, select up to one additional HERNKYN unit from your army. You can remove those units from the battlefield and place them into Strategic Reserves. You cannot select a unit that is within Engagement Range of one or more enemy units (excluding assailed units).",
           parsed: true,

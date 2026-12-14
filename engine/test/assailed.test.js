@@ -1,12 +1,15 @@
-const assert=require('assert');const {Game,U}=require('../index');const R=require('../roster');
-(async()=>{const db=R.loadDB();const A=Array.isArray(db)?db:Object.values(db);
- const nm=A.find(x=>(x.faction_keywords||[]).some(k=>/Votann/i.test(k))&&!/VEHICLE|MONSTER/.test((x.keywords||[]).join())).name;
- const u=R.makeUnit(db,nm,{owner:0,count:3});u.location='battlefield';const en=R.makeUnit(db,'INTERCESSOR SQUAD',{owner:1,count:5});en.location='battlefield';
- const g=new Game({units:[u,en],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:5,stratagems:[]});
- g.players[0].detachment='Persecution Prospect'; g.askFn=async(k,p,pl,d)=>k==='guerrillaAdepts'?true:d(); g.unitWithin=()=>false; g.areaPred=()=>()=>false; require('../armyrules').install(g);
- const M0=en.models[0].prof.M;
- for(let i=0;i<2;i++){ await g.trigger('unitSelectedToShoot',u,0); assert.strictEqual(u.flags.shootOnly,en); u.flags.hitUnits=new Set([en]); await g.trigger('afterShooting',u,'ranged'); }
- assert(en._assailed); assert.strictEqual(en.models[0].prof.M,M0-2,'pinned: -2 M a la segunda');
- await g.trigger('startOfShooting',0); assert(!en._assailed&&en.models[0].prof.M===M0);
- console.log('assailed OK');
-})().catch(e=>{console.error(e);process.exit(1)});
+// Persecution Prospect · Assailed From Every Angle (v1.7): solo HERNKYN tienen Guerrilla Adepts → assailed; LEAGUES OF VOTANN ranged vs assailed: [IGNORES COVER]
+const assert = require('assert'); const { Game, U } = require('../index'); const R = require('../roster'), E = require('../effects');
+(async () => { const db = R.loadDB();
+  const hk = R.makeUnit(db, 'HERNKYN YAEGIRS', { owner: 0 }), other = R.makeUnit(db, 'HEARTHKYN WARRIORS', { owner: 0 }), en = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 1, count: 5 }), en2 = R.makeUnit(db, 'INTERCESSOR SQUAD', { owner: 1, count: 5 });
+  for (const [u, x] of [[hk, 10], [other, 14], [en, 30], [en2, 36]]) { u.location = 'battlefield'; U.alive(u).forEach((m, i) => { m.x = x + (i % 5) * 1.3; m.y = 10; m.onBattlefield = true; }); }
+  assert(U.unitKeywords(hk).has('HERNKYN') && U.unitKeywords(other).has('LEAGUES OF VOTANN'), 'keywords');
+  const g = new Game({ units: [hk, other, en, en2], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 5, stratagems: [] }); g.notify = async () => {};
+  g.players[0].detachment = 'Persecution Prospect'; g.ask = async (k, p, pl, d) => k === 'selectGuerrillaTarget' ? pl.options[1] : d(); g.unitWithin = () => false; g.areaPred = () => () => false; require('../armyrules').install(g); await g.trigger('startOfBattle');
+  const ic = u => [(en2._icf || []).some(f => f(u)), (en._icf || []).some(f => f(u))];
+  hk.flags.hitUnits = new Set([en, en2]); await g.trigger('afterShooting', other, 'ranged'); assert(!en._assailed && !en2._assailed, 'solo HERNKYN dispara Guerrilla Adepts');
+  await g.trigger('afterShooting', hk, 'ranged'); assert(en2._assailed && !en._assailed, 'HERNKYN: la unidad elegida entre las alcanzadas queda assailed');
+  const r = ic(other); assert(r[0] && !r[1], 'LEAGUES OF VOTANN: IGNORES COVER solo contra la assailed: ' + r);
+  await g.trigger('startOfShooting', 0); assert(!en2._assailed && !(en2._icf || []).some(f => f(other)), 'termina al inicio de tu siguiente fase de Disparo');
+  console.log('assailed OK');
+})().catch(e => { console.error(e); process.exit(1); });
