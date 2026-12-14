@@ -161,7 +161,7 @@ for k, (s_, t) in enumerate(blocks):
     _q = re.search(r"[.!][’'\"]\s", text)
     if _q: text = text[:_q.start() + 1]   # el texto termina en la comilla de cierre; lo que sigue es otra entrada
     if not text: continue
-    IMPL = text.startswith('Tactical Leader') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    IMPL = text.startswith('Tactical Leader') or head.startswith('Lion El') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
     if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
     h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
     if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
@@ -179,6 +179,11 @@ for k, (s_, t) in enumerate(blocks):
             a = hit[0]; newname = 'Tactical Leader' if m else a['name']
             if a['text'] != text or a['name'] != newname:
                 changes.append(f"{u['name']} [{u['slug']}]: «{a['name']}» -> «{newname}»: {text[:70]}"); a['name'] = newname; a['label'] = newname; a['text'] = text; nrep += 1
+
+# 5b) Salvación invulnerable (log: «Lion El'Jonson, Invulnerable Save / Change to '4+'»)
+for u in units:
+    if norm(u['name']) == norm("Lion El'Jonson") and u.get('invuln') != '4+':
+        changes.append(f"{u['name']} [{u['slug']}]: invulnerable {u.get('invuln')} -> 4+"); u['invuln'] = '4+'
 
 # 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
 DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0
