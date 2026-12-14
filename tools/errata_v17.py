@@ -309,6 +309,8 @@ for k, (s_, t) in enumerate(blocks):
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
+    if 'Commissar Graves' in head and 'Abilities Section' in head: continue   # implementado (Vox-net 12" en OFF de armyrules)
+    if 'ASSIGNED AGENTS' in head and 'Change first paragraph' in t: continue   # verificado: el motor permite varios destacamentos (muster); Strategic Commander/Tactical Leader de los datasheets ya aplicados
     if head.strip() == 'DOMINION' or 'Aspect of the Beast Enhancement' in head: continue   # Dominion ya correcto; Aspect of the Beast implementado (6f)
     if 'Primus, Cult Demagogue Ability' in head: continue   # implementado (5i)
     if 'Battle Focus Army Rule, Agile Manoeuvres, Star Engines' in head: continue   # implementado (Star Engines D6+1 en Normal move)

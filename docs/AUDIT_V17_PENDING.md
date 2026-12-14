@@ -4,7 +4,5 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
-- [Agents of the Imperium] ARMY RULE ASSIGNED AGENTS :: Change first paragraph to: If your Army  IMPERIAL AGENTS Army Rules Add the following: ‘Strategic Commander
-- [Astra Militarum] Commissar Graves, Abilities Section :: Add the following: 'Vox-net: Each time this model issues an Order, it can issue that Order to an eligible unit up to 12" away.' Add 'Commissar'.
 - [Asuryani] EFFECT: Until the end of the phase, add D6+1" to the Move characteristic of models in that unit. :: Change to Transport section This model has a transport capacity of 12 AELDARI INFANTRY models. It cannot transport JUMP PACK models, and it cannot transport YNNARI mode
 - [Dark Angels] The Deathwing, 1st bullet :: Change to 'Terminator units (excluding D DEATH GUARD Army Rules
