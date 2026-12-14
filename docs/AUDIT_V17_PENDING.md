@@ -6,7 +6,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
 - Destacamento Designation Force / Designated Targets: Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In y
 - Destacamento Helhunt Lance / Masters of the Pack: If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while 
-- Destacamento Hunting Warpack / Scenting Fear: Friendly WAR DOG units have the following ability: Scenting Fear: In your Shooting phase, you can select one v
 - Destacamento Biosanctic Broodsurge / Hypermorphic Fury: Add 1 to Charge rolls made for Aberrants, Biophagus and Purestrain Genestealers units from your army. In addit
 - Destacamento Hearthfyre Arsenal / Optimal Application: At the end of your Command phase, you gain 1YP for each objective marker you control that is not within your d
 - Destacamento Persecution Prospect / Assailed From Every Angle: Friendly HERNKYN units have the following ability: Guerrilla Adepts: In your Shooting phase, when this unit ha
@@ -27,7 +26,7 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - [Dark Angels] Lion El'Jonson, Invulnerable Save :: Change to '4+'. Change to: Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls.
 - [Dark Angels] Lion El'Jonson, The Watchers Ability :: Remove this ability. Dark Angels keyword changed to Adeptus Astartes keyword. The Deathwing, 1st bullet
 - [Dark Angels] The Deathwing, 1st bullet :: Change to 'Terminator units (excluding D DEATH GUARD Army Rules
-- [Genestealer Cults] Change to: :: Add 1 to Charge rolls made for Aberrants Cult Ambush Army Rule, Resurgence Points Section, Update to Existing Errata Change to: Aberrants
+- [Genestealer Cults] Change to: :: Add 1 to Charge rolls made for Aberrants Change to: Aberrants
 - [Genestealer Cults] Primus, Cult Demagogue Ability, Errata Removal :: Remove Errata and change back to: While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll. Change to:
 - [Imperial Knights] Acastus Knight Asterius, Abilities Section :: Add new ability: A Class of Their Own: This unit cannot be given an enhancement, unless otherwise stated. Add 'CHARACTER'.
 - [Imperial Knights] Acastus Knight Porphyrion, Abilities Section :: Add new ability: 'A Class of Their Own: This unit cannot be given an enhancement, unless otherwise stated.' Add 'CHARACTER'.

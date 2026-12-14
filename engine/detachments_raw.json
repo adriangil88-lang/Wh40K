@@ -9333,7 +9333,7 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "CHAOS KNIGHTS — DETACHMENT",
   "name": "Hunting Warpack",
-  "rule": "Scenting Fear\n\n(Once per battle round, per army) In your Shooting phase, you can select one visible enemy unit within 12\" of a friendly WAR DOG unit. That enemy unit has +6\" detection range.\nThis detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment.",
+  "rule": "Scenting Fear\n\nFriendly WAR DOG units have the following ability: Scenting Fear: In your Shooting phase, you can select one visible enemy unit within 24\" of this unit. That unit is scented:While a unit is scented, that unit has +3\" detection range.\nThis detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment.",
   "errata": null,
   "enh_raw": "Soul-Spoor Auspicator 15 pts\nHUNTSMAN unit only. This unit’s ranged attacks have +6\" R.\nSnarling Rivalry 10 pts\nEXECUTIONER unit only. This unit’s ranged attacks have [IGNORES COVER].",
   "parsed": true,

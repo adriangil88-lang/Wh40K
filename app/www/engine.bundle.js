@@ -38012,7 +38012,7 @@ Change to:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "CHAOS KNIGHTS \u2014 DETACHMENT",
           name: "Hunting Warpack",
-          rule: 'Scenting Fear\n\n(Once per battle round, per army) In your Shooting phase, you can select one visible enemy unit within 12" of a friendly WAR DOG unit. That enemy unit has +6" detection range.\nThis detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment.',
+          rule: 'Scenting Fear\n\nFriendly WAR DOG units have the following ability: Scenting Fear: In your Shooting phase, you can select one visible enemy unit within 24" of this unit. That unit is scented:While a unit is scented, that unit has +3" detection range.\nThis detachment has the WAR DOGS tag and cannot be taken with another WAR DOGS detachment.',
           errata: null,
           enh_raw: 'Soul-Spoor Auspicator 15 pts\nHUNTSMAN unit only. This unit\u2019s ranged attacks have +6" R.\nSnarling Rivalry 10 pts\nEXECUTIONER unit only. This unit\u2019s ranged attacks have [IGNORES COVER].',
           parsed: true,
@@ -48635,7 +48635,7 @@ Change first paragraph to:
           });
         }
       };
-      function reconRule(name, label, eligible) {
+      function reconRule(name, label, eligible, range = 12) {
         RULES[norm(name)] = {
           install(game, p) {
             const G2 = require_geom(), T = require_terrain();
@@ -48646,7 +48646,7 @@ Change first paragraph to:
               effs = [];
               const marked = /* @__PURE__ */ new Set();
               for (const u of g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && eligible(x))) {
-                const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !marked.has(e) && U.alive(e).some((em) => U.alive(u).some((m) => G2.hdist(m, em) <= 12 + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
+                const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length && !marked.has(e) && U.alive(e).some((em) => U.alive(u).some((m) => G2.hdist(m, em) <= range + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
                 if (!foes.length) continue;
                 const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: `${name}: ${u.name} marca una unidad (${label})`, optional: true }, () => foes[0]);
                 if (!c || !foes.includes(c)) continue;
@@ -48663,6 +48663,7 @@ Change first paragraph to:
         const k = U.unitKeywords(u);
         return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || k.has("ASTRA MILITARUM") && k.has("INFANTRY") && k.has("SMOKE");
       });
+      reconRule("Hunting Warpack", "scented", (u) => kwHas(u, "WAR DOG"), 24);
       reconRule("Cohort Acquisitus", "analysed", (u) => {
         const k = U.unitKeywords(u);
         return ["PTERAXII", "INFILTRATORS", "RANGERS", "SERBERYS RAIDERS", "SERBERYS SULPHURHOUNDS"].some((x) => k.has(x) || String(u.name).toUpperCase() === x);
@@ -49818,25 +49819,6 @@ Change first paragraph to:
         install(game, p) {
           game.on("startOfBattle", async (g) => {
             for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "ADEPTUS ASTARTES") && kwHas(x, "CHARACTER"))) stratRule(g, u, { names: ["HEROIC INTERVENTION"], per: "round", delta: 1, label: "Countercharge" });
-          });
-        }
-      };
-      COMBINE[norm("Hunting Warpack")] = {
-        covers: /once per battle round, per army\) in your shooting phase|enemy unit has \+6/i,
-        install(game, p) {
-          let last = -1, effs = [];
-          game.on("startOfShooting", async (g, who) => {
-            if (who !== p || last === g.round) return;
-            const G0 = require_geom(), T = require_terrain(), env = g.env();
-            const wd = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && kwHas(x, "WAR DOG"));
-            if (!wd.length) return;
-            const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && U.alive(f).length && wd.some((w) => U.alive(w).some((sm) => U.alive(f).some((t) => G0.hdist(sm, t) <= 12 + 1e-9 && T.unitVisible(sm, f, env)))));
-            if (!foes.length) return;
-            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: 'Scenting Fear: +6" de alcance de detecci\xF3n' }, () => foes[0]);
-            if (!foes.includes(c)) return;
-            last = g.round;
-            effs.push(mkEff(g, p, "Scenting Fear", c, [{ k: "unit.detection", n: 6 }], "phase"));
-            await g.notify(`Scenting Fear: ${c.name} tiene +6" de alcance de detecci\xF3n durante esta fase de Disparo.`, p);
           });
         }
       };

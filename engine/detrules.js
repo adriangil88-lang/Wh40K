@@ -504,13 +504,13 @@ RULES[norm('Warrior Bioform Onslaught')] = {
 };
 
 // ---- Detachments de reconocimiento: nulled / analysed / designated (+3" de rango de detección) ----
-function reconRule(name, label, eligible) {
+function reconRule(name, label, eligible, range = 12) {
   RULES[norm(name)] = {
     install(game, p) {
       const G = require('./geom'), T = require('./terrain'); let effs = [];
       game.on('startOfShooting', async (g, who) => { if (who !== p) return; for (const e of effs) endEff(e); effs = []; const marked = new Set();
         for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && eligible(x))) {
-          const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && !marked.has(e) && U.alive(e).some(em => U.alive(u).some(m => G.hdist(m, em) <= 12 + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
+          const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && !marked.has(e) && U.alive(e).some(em => U.alive(u).some(m => G.hdist(m, em) <= range + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
           if (!foes.length) continue; const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: `${name}: ${u.name} marca una unidad (${label})`, optional: true }, () => foes[0]); if (!c || !foes.includes(c)) continue;
           marked.add(c); effs.push(mkEff(g, p, label, c, [{ k: 'unit.detection', n: 3 }], 'battle')); await g.notify(`${c.name} queda ${label}: +3" a su rango de detección hasta el inicio de tu próxima fase de Disparo.`, p); } });
     },
@@ -518,6 +518,7 @@ function reconRule(name, label, eligible) {
 }
 reconRule('Silent Hunters', 'nulled', u => U.unitKeywords(u).has('ANATHEMA PSYKANA'));
 reconRule('Designation Force', 'designated', u => { const k = U.unitKeywords(u); return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || (k.has('ASTRA MILITARUM') && k.has('INFANTRY') && k.has('SMOKE')); });
+reconRule('Hunting Warpack', 'scented', u => kwHas(u, 'WAR DOG'), 24);   // v1.7: «Scenting Fear»: cada WAR DOG elige una enemiga visible a ≤24" → scented (+3" de rango de detección)
 reconRule('Cohort Acquisitus', 'analysed', u => { const k = U.unitKeywords(u); return ['PTERAXII', 'INFILTRATORS', 'RANGERS', 'SERBERYS RAIDERS', 'SERBERYS SULPHURHOUNDS'].some(x => k.has(x) || String(u.name).toUpperCase() === x); });
 // ---- Auric Champions: Assemblage of Might ----
 RULES[norm('Auric Champions')] = {
@@ -1060,13 +1061,6 @@ COMBINE[norm('Sekhetar Cohort')] = ({ covers: /while a friendly \[?sekhetar robo
       mkEff(g, p, 'Infusion (Aura)', u, [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1, cond: { fn: (gg, att) => gg.units.some(f => f !== att && f.owner === p && f.location === 'battlefield' && U.alive(f).length && kwHas(f, 'THOUSAND SONS') && kwHas(f, 'PSYKER') && gg.unitDist(att, f) <= 12 + 1e-9) } }], 'battle'); }); } });
 COMBINE[norm('Champions of Fenris')] = ({ covers: /countercharge|following ability/i,
   install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES') && kwHas(x, 'CHARACTER'))) stratRule(g, u, { names: ['HEROIC INTERVENTION'], per: 'round', delta: 1, label: 'Countercharge' }); }); } });   // (una vez por ronda, por unidad) Heroic Intervention sobre esta unidad: -1 PC
-COMBINE[norm('Hunting Warpack')] = ({ covers: /once per battle round, per army\) in your shooting phase|enemy unit has \+6/i,
-  install(game, p) { let last = -1, effs = [];
-    game.on('startOfShooting', async (g, who) => { if (who !== p || last === g.round) return; const G0 = require('./geom'), T = require('./terrain'), env = g.env();
-      const wd = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'WAR DOG')); if (!wd.length) return;
-      const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && U.alive(f).length && wd.some(w => U.alive(w).some(sm => U.alive(f).some(t => G0.hdist(sm, t) <= 12 + 1e-9 && T.unitVisible(sm, f, env))))); if (!foes.length) return;
-      const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Scenting Fear: +6" de alcance de detección' }, () => foes[0]); if (!foes.includes(c)) return; last = g.round;
-      effs.push(mkEff(g, p, 'Scenting Fear', c, [{ k: 'unit.detection', n: 6 }], 'phase')); await g.notify(`Scenting Fear: ${c.name} tiene +6" de alcance de detección durante esta fase de Disparo.`, p); }); } });
 COMBINE[norm('Marshals Household')] = ({ covers: /if a friendly \[?sword brethren squad\]? unit is within range of an objective/i,
   install(game, p) { game.on('unitSelectedToFight', async (g, u) => { if (u.owner !== p || !kwHas(u, 'SWORD BRETHREN SQUAD') || !(g.inObjectiveRange && g.inObjectiveRange(u))) return;
     mkEff(g, p, 'Marshal’s Household', u, [{ k: 'wep.A', scope: 'melee', n: 1 }], 'phase'); await g.notify(`Marshal’s Household: ${u.name} está en alcance de un objetivo; sus ataques cuerpo a cuerpo tienen +1 A en esta fase.`, p); }); } });
