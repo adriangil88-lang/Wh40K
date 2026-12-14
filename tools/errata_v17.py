@@ -236,12 +236,13 @@ for k, (s_, t) in enumerate(blocks):
     txt = []; j = k + 1
     while j < len(blocks) and blocks[j][1] and not (j + 1 < len(blocks) and blocks[j + 1][1].startswith(('Replace with the following', 'Replace this ability', 'Change to:')) and not re.search(r"[.’'\"]$", blocks[j][1])) and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
     text = fix(' '.join(txt)).strip("'\" ")
-    text = re.split(r'\s+KEYWORDS\s', text)[0].strip()   # el bloque KEYWORDS del registro se trata aparte (se conserva el de datos)
+    text = re.split(r'\s+KEYWORDS\s', text)[0].strip()
+    text = re.sub(r'\s*This detachment has the .*$', '', text).strip()   # la línea de etiqueta del destacamento se conserva de los datos   # el bloque KEYWORDS del registro se trata aparte (se conserva el de datos)
     for d_ in dets:
         if norm(d_['name']) != norm(m.group(1)): continue
         parts = d_['rule'].split('\n\nErrata\n\n'); body = parts[0]; rn = body.split('\n\n')[0]
         if norm(rn).replace('s', '') != norm(m.group(2)).replace('s', ''): continue     # regla con otro nombre: no es la misma
-        if 'more than 12" from that' not in text and not any(x in text.replace('’', "'").replace('’', "'") for x in ('target a unit below starting strength have +1 to hit', "made a charge move this turn, that unit's melee attacks have + 1 S", 'all Dread abilities are active for your army', 'select up to one enemy unit. That enemy unit is marked prey', 'That unit is scented', 'while one or more friendly WAR DOG models are within range', 'for each objective marker you control that is not within your deployment zone.', 'That enemy unit is assailed:Friendly LEAGUES OF VOTANN units', 'if it made a Charge move this turn, until the end of the phase, that unit\'s melee attacks have [SUSTAINED HITS 1]')): pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
+        if 'more than 12" from that' not in text and not any(x in text.replace('’', "'").replace('’', "'") for x in ('target a unit below starting strength have +1 to hit', "made a charge move this turn, that unit's melee attacks have + 1 S", 'all Dread abilities are active for your army', 'select up to one enemy unit. That enemy unit is marked prey', 'That unit is scented', 'while one or more friendly WAR DOG models are within range', 'for each objective marker you control that is not within your deployment zone.', 'That enemy unit is assailed:Friendly LEAGUES OF VOTANN units', 'Localised Stealth Projectors (Aura): When a friendly KROOT/VESPID STINGWINGS unit within 9', 'if it made a Charge move this turn, until the end of the phase, that unit\'s melee attacks have [SUSTAINED HITS 1]')): pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
         tail = ''; mt = re.search(r'\n(KEYWORDS|This detachment has)', body)
         if mt: tail = body[mt.start():]
         nb = rn + '\n\n' + text + tail

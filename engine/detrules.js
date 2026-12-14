@@ -928,11 +928,11 @@ RULES[norm('Cursed Legion')] = { install(game, p) { let turn = -1, done = false,
       mkEff(g, p, 'Cold Fervour', f, [{ k: 'atk.mod', scope: 'all', stat: 's', n: 2 }], 'turn'); };
   game.on('unitSelectedToShoot', snap); game.on('unitSelectedToFight', snap); game.on('afterShooting', chk); game.on('afterFight', chk); } };
 // ---- Auxiliary Cadre: Integrated Command Structure ----
-reconRule('Auxiliary Cadre', 'prey-marked', u => { const k = U.unitKeywords(u); return k.has('KROOT') || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()) || k.has('VESPID STINGWINGS'); });
+reconRule('Auxiliary Cadre', 'prey-marked', u => { const k = U.unitKeywords(u); return k.has('KROOT') || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()) || k.has('VESPID STINGWINGS'); }, 24);   // v1.7: 24" (antes 12")
 { const base = RULES[norm('Auxiliary Cadre')];
   RULES[norm('Auxiliary Cadre')] = { install(game, p) { base.install(game, p); const G = require('./geom');
     game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p) return; const k = U.unitKeywords(u); if (!(k.has('KROOT') || k.has('VESPID STINGWINGS') || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()))) return;
-      const near = g.units.some(s => s.owner === p && s.location === 'battlefield' && U.alive(s).length && (U.unitKeywords(s).has('GHOSTKEEL BATTLESUIT') || U.unitKeywords(s).has('STEALTH BATTLESUITS')) && U.alive(s).some(sm => U.alive(u).some(m => G.hdist(sm, m) <= 6 + 1e-9)));
+      const near = g.units.some(s => s.owner === p && s.location === 'battlefield' && U.alive(s).length && (U.unitKeywords(s).has('GHOSTKEEL BATTLESUIT') || U.unitKeywords(s).has('STEALTH BATTLESUITS') || U.unitKeywords(s).has('PATHFINDER TEAM') || /^PATHFINDER TEAM$/.test(String(s.name).toUpperCase())) && U.alive(s).some(sm => U.alive(u).some(m => G.hdist(sm, m) <= 9 + 1e-9)));   // v1.7: 9" y PATHFINDER TEAM
       if (!near) return; await g.notify(`Localised Stealth Projectors: los ataques de ${u.name} no le impiden estar hidden.`, p); mkEff(g, p, 'Localised Stealth Projectors', u, [{ k: 'unit.flag', flag: 'keepHidden', val: true }], 'phase'); }); } }; }
 // ---- Assimilation Swarm / Feed the Swarm ----
 RULES[norm('Assimilation Swarm')] = {

@@ -36886,7 +36886,7 @@ EFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable s
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "TAU EMPIRE \u2014 DETACHMENT",
           name: "Auxiliary Cadre",
-          rule: 'Integrated Command Structure\n\nFriendly KROOT/VESPID STINGWINGS units have the following ability:\nHarnessed Alien Instincts: In your Shooting phase, this unit can select one visible enemy unit within 12". That enemy unit is prey-marked:\n\u2022 While a unit is prey-marked, that unit has +3" detection range\nFriendly GHOSTKEEL BATTLESUIT/STEALTH BATTLESUITS units have the following ability: \nLocalised Stealth Projectors (Aura): When a friendly KROOT/VESPID STINGWINGS unit within 6" of this unit has shot, those attacks do not prevent that unit from being hidden.\nThis detachment has the AUXILIARIES tag and cannot be taken with another AUXILIARIES detachment.',
+          rule: 'Integrated Command Structure\n\nFriendly KROOT/VESPID STINGWINGS units have the following ability: Harnessed Alien Instincts: In your Shooting phase, this unit can select one visible enemy unit within 24". That enemy unit is prey-marked:While a unit is prey-marked, that unit has +3" detection range. Friendly GHOSTKEEL BATTLESUIT/PATHFINDER TEAM/STEALTH BATTLESUITS units have the following ability: Localised Stealth Projectors (Aura): When a friendly KROOT/VESPID STINGWINGS unit within 9" of this unit has shot, those attacks do not prevent that unit from being hidden.\nThis detachment has the AUXILIARIES tag and cannot be taken with another AUXILIARIES detachment.',
           errata: null,
           enh_raw: 'Student of Kauyon 20 pts\nKROOT SHAPER model only. In the Declare Battle Formations step, you can select up to three friendly KROOT CARNIVORES/FARSTALKERS units. Those units have Deep Strike.\nAdmired Leader 20 pts\n T\u2019AU EMPIRE model only (excluding KROOT models). In your Command phase, you can select one KROOT/VESPID STINGWINGS unit within 12" of this model. If you do, that unit has +1 Ld and OC until the start of your next Command phase.',
           parsed: true,
@@ -49518,7 +49518,7 @@ Change first paragraph to:
       reconRule("Auxiliary Cadre", "prey-marked", (u) => {
         const k = U.unitKeywords(u);
         return k.has("KROOT") || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()) || k.has("VESPID STINGWINGS");
-      });
+      }, 24);
       {
         const base = RULES[norm("Auxiliary Cadre")];
         RULES[norm("Auxiliary Cadre")] = { install(game, p) {
@@ -49528,7 +49528,7 @@ Change first paragraph to:
             if (who !== p || u.owner !== p) return;
             const k = U.unitKeywords(u);
             if (!(k.has("KROOT") || k.has("VESPID STINGWINGS") || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()))) return;
-            const near = g.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).length && (U.unitKeywords(s).has("GHOSTKEEL BATTLESUIT") || U.unitKeywords(s).has("STEALTH BATTLESUITS")) && U.alive(s).some((sm) => U.alive(u).some((m) => G2.hdist(sm, m) <= 6 + 1e-9)));
+            const near = g.units.some((s) => s.owner === p && s.location === "battlefield" && U.alive(s).length && (U.unitKeywords(s).has("GHOSTKEEL BATTLESUIT") || U.unitKeywords(s).has("STEALTH BATTLESUITS") || U.unitKeywords(s).has("PATHFINDER TEAM") || /^PATHFINDER TEAM$/.test(String(s.name).toUpperCase())) && U.alive(s).some((sm) => U.alive(u).some((m) => G2.hdist(sm, m) <= 9 + 1e-9)));
             if (!near) return;
             await g.notify(`Localised Stealth Projectors: los ataques de ${u.name} no le impiden estar hidden.`, p);
             mkEff(g, p, "Localised Stealth Projectors", u, [{ k: "unit.flag", flag: "keepHidden", val: true }], "phase");
