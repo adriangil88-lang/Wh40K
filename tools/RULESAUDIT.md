@@ -243,3 +243,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - 19.03 (FAQ): unitKeywords de una unidad adjunta ignora componentes sin modelos vivos (test lote_attached_kw).
 - 21 Surge, 22.05 Plunging Fire, 23 Aircraft revisadas frase a frase; corregido FLY por modelo (modelKw) en melé contra AIRCRAFT.
 - Pendiente: secciones 24–25 y textos de facción de docs/AUDIT_V17_PENDING.md.
+- Sección 24.01–24.27 revisada frase a frase (duplicadas, ANTI, BLAST, CLEAVE, DEVASTATING con un modelo por herida crítica, MELTA, ONE SHOT, INFILTRATORS…): sin discrepancias nuevas. Pendiente: 24.28–24.34 y sección 25 (muster).
