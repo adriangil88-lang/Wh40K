@@ -159,7 +159,7 @@ for k, (s_, t) in enumerate(blocks):
     while j < len(blocks) and blocks[j][1] and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
     text = ' '.join(txt).strip().strip('‘’\'"').strip()
     if not text: continue
-    IMPL = text.startswith('Tactical Leader') or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    IMPL = text.startswith('Tactical Leader') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
     if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
     h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
     if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
