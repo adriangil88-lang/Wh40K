@@ -256,3 +256,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 A Class of Their Own (Acastus Knights sin mejoras; muster reconoce «cannot be given an enhancement»; test lote_class_own). Pendientes: se filtran las altas de Strategic Commander ya implementadas.
 - v1.7 Starweaver Acrobatic Escape (+1 peligro en desembarco de emergencia) y Parting the Veil 1 CP (catálogos de estratagemas; test lote_acrobatic).
 - v1.7 Grinding Line-breaker (Goliath Rockgrinder): Crushing Impact −1 CP una vez por fase y unidad (strat.js: perPhase por «(Once per phase, per unit)»; test lote_line_breaker).
+- v1.7 Commissar Graves: Rush Them! (+1 avance/carga), Mechanised Spearhead a 12", keyword COMMISSAR (test lote_rush_them). Pendiente: Vox-net (emitir Orden a 12"). The Deathwing 1st bullet: la regla de ejército Dark Angels no está representada en los datos (no se puede aplicar).

@@ -216,6 +216,16 @@ for u in units:
         if not any(a['name'] == 'Acrobatic Escape' for a in ab):
             ab.append({'name': 'Acrobatic Escape', 'text': 'When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls.', 'label': 'Acrobatic Escape'}); changes.append(f"{u['name']} [{u['slug']}]: +Acrobatic Escape")
 
+# 5h) Commissar Graves (v1.7): Mechanised Spearhead «within 6"» -> «within 12"»; nueva habilidad Rush Them! (también a Graves on Foot); keyword COMMISSAR; Vox-net no implementada (pendiente)
+RUSH = 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/charge rolls until the end of the turn.'
+for u in units:
+    if norm(u['name']) in ('commissar graves', 'commissar graves on foot'):
+        ab = u['rules']['abilities']
+        for a in ab:
+            if a['name'] == 'Mechanised Spearhead' and 'that is within 6" of this model' in a['text']: a['text'] = a['text'].replace('that is within 6" of this model', 'that is within 12" of this model'); changes.append(f"{u['name']}: Mechanised Spearhead 6\" -> 12\"")
+        if not any(a['name'] == 'Rush Them!' for a in ab): ab.append({'name': 'Rush Them!', 'text': RUSH.split(': ', 1)[1], 'label': 'Rush Them!'}); changes.append(f"{u['name']}: +Rush Them!")
+        if 'COMMISSAR' not in [k_.upper() for k_ in u['keywords']]: u['keywords'].append('COMMISSAR'); changes.append(f"{u['name']}: +keyword COMMISSAR")
+
 # 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
 DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0
 for k, (s_, t) in enumerate(blocks):

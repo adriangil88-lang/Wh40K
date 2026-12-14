@@ -321,6 +321,14 @@ function installEventAbil(game, u, s, a, tn) {
       c.flags.hallucinating = { by: u.owner, src: a.name }; await g.notify(`${a.name}: ${c.name} está hallucinating hasta el inicio de tu próximo turno (−6" de alcance en sus ataques a distancia, mínimo 6").`, u.owner); });
     game.on('startOfTurn', async (g, who) => { for (const x of g.units) if (x.flags && x.flags.hallucinating && x.flags.hallucinating.by === who) delete x.flags.hallucinating; }); return true; }
   if (/^when a unit embarked within this unit is selected to make an emergency disembark move, \+1 to those hazard rolls\.?$/i.test(tn.replace(/\s+/g, ' ').trim())) { u.flags.embHazardMod = 1; return true; }   // v1.7 Acrobatic Escape (Starweaver)
+  if (/^(?:rush them!?: )?in your movement phase, select up to one visible friendly regiment unit within 9" of this model\. that unit has \+1 to advance\/charge rolls until the end of the turn\.?$/i.test(tn.replace(/[’‘]/g, "'").replace(/[”“]/g, '"').replace(/\s+/g, ' ').trim())) {   // v1.7 Rush Them! (Commissar Graves)
+    game.on('startOfMovement', async (g, who) => { if (who !== u.owner || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return;
+      const els = g.units.filter(f => f.owner === u.owner && f !== u && f.location === 'battlefield' && U.alive(f).length && U.unitKeywords(f).has('REGIMENT') && modelSees(g, u, f, 9)); if (!els.length) return;
+      const c = await g.ask('selectFriendlyUnit', u.owner, { units: els, reason: a.name, optional: true }, () => els[0]); if (!c || !els.includes(c)) return;
+      c.flags.advBonus = (c.flags.advBonus || 0) + 1; c.flags.chargeMod = (c.flags.chargeMod || 0) + 1;
+      await g.notify(`${a.name}: ${c.name} tiene +1 a las tiradas de avance y de carga hasta el final del turno.`, u.owner);
+      const undo = async () => { c.flags.advBonus = Math.max(0, (c.flags.advBonus || 0) - 1); c.flags.chargeMod = (c.flags.chargeMod || 0) - 1; g.off && g.off('endOfTurn', undo); }; g.once ? g.once('endOfTurn', undo) : g.on('endOfTurn', async () => { if (!undo.done) { undo.done = true; await undo(); } }); });
+    return true; }
   if (/^in your shooting phase, when this unit has shot, (?:if this unit is unengaged, )?you can use this ability\. if you do: ?this unit can make a normal move of up to d6"\. this unit is not eligible to declare a charge until the end of the turn\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Purgation Run (Land Speeder)
     game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length || g.engaged(u)) return;
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Movimiento normal de hasta D6"; no podrá declarar una carga este turno' }, () => true))) return;
