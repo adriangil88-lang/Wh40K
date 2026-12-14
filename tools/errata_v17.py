@@ -274,6 +274,13 @@ for d_ in dets:
         add_ = '\nFriendly NEKROSOR AMMENTAR models have Strategic Commander.'
         nb = (body[:mt.start()] + add_ + body[mt.start():]) if mt else body + add_
         d_['rule'] = nb + ('\n\nErrata\n\n' + parts[1] if len(parts) > 1 else ''); ndet += 1; changes.append(f"Destacamento {d_['name']}: NEKROSOR AMMENTAR tiene Strategic Commander")
+# 6f) Helhunt Lance · mejora Aspect of the Beast: pasa a un aura (WAR DOG repiten 1s para herir)
+AOB_T = 'The bearer has the following ability: Aspect of the Beast (Aura): While a friendly WAR DOG unit is within 9" of this unit, that unit’s attacks can re-roll wound rolls of 1.'
+for d_ in dets:
+    if d_['name'] == 'Helhunt Lance':
+        for e_ in d_['enhancements']:
+            if e_['name'] == 'Aspect of the Beast' and e_['text'] != AOB_T:
+                e_['text'] = AOB_T; e_['restriction'] = 'CHAOS KNIGHTS model only.'; ndet += 1; changes.append('Helhunt Lance: Aspect of the Beast -> aura WAR DOG re-roll 1s wound')
 # 6d) Medusa's Wrath · Methodical Brutality: se elimina «+1 to wound rolls» a VEHICLE (log: «Remove the following»)
 for d_ in dets:
     if d_['name'] in ("Medusa's Wrath", 'Medusas Wrath'):
@@ -302,6 +309,7 @@ for k, (s_, t) in enumerate(blocks):
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
+    if head.strip() == 'DOMINION' or 'Aspect of the Beast Enhancement' in head: continue   # Dominion ya correcto; Aspect of the Beast implementado (6f)
     if 'Primus, Cult Demagogue Ability' in head: continue   # implementado (5i)
     if 'Battle Focus Army Rule, Agile Manoeuvres, Star Engines' in head: continue   # implementado (Star Engines D6+1 en Normal move)
     if re.search(r"Parting the Veil Stratagem|^Starweaver|Lion El.Jonson, (Invulnerable Save|The Watchers)", head) or 'A Class of Their Own' in (t + ' ' + body) or ('Rush Them!' in t + ' ' + body) or ('Add 1 to Charge rolls made for Aberrants' in t + ' ' + body): continue   # ya implementados (commits anteriores de esta auditoría)

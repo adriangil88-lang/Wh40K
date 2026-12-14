@@ -275,3 +275,5 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 Primus · Cult Demagogue: errata retirada, vuelve a «re-roll the Hit roll» (unitabil.js + errata_v17.py 5i; test lote_cult_demagogue). Auditoría OK.
 
 - v1.7 Asuryani Star Engines: vuelve al Codex (VEHICLE, Normal move, +D6+1" a M hasta fin de fase); test lote_star_engines. Auditoría OK.
+
+- v1.7 Helhunt Lance · Aspect of the Beast: ahora aura 9" (WAR DOG repiten 1s para herir); DOMINION ya era correcto (falso pendiente). Test lote_aspect_beast. Auditoría OK.

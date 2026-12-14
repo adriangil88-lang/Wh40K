@@ -16709,7 +16709,7 @@
     "name": "Aspect of the Beast",
     "pts": 30,
     "restriction": "CHAOS KNIGHTS model only.",
-    "text": "At the start of your Command phase, select one Dread ability to be active for the bearer until the start of your next Command phase, in addition to the Dread abilities active for your army",
+    "text": "The bearer has the following ability: Aspect of the Beast (Aura): While a friendly WAR DOG unit is within 9\" of this unit, that unit’s attacks can re-roll wound rolls of 1.",
     "upgrade": false
    },
    {

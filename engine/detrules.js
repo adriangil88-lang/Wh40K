@@ -2294,6 +2294,12 @@ const stratRule = (game, bearer, o) => { const host = t => t === bearer || (t.co
     // Malevolent Heraldry: se aplica en armyrules (Harbingers of Dread).
   }
 })();
+// Helhunt Lance · Aspect of the Beast (v1.7): aura 9" del portador: las unidades WAR DOG amigas a ≤9" repiten las tiradas de herir de 1
+ENH_BESP.push([/^aspect of the beast$/i, async (g, u, en, bm) => {
+  const p = u.owner;
+  for (const w of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('WAR DOG'))) {
+    mkEff(g, p, 'Aspect of the Beast (Aura)', w, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, att) => att === w && U.alive(u).length > 0 && u.location === 'battlefield' && gg.unitDist(w, u) <= 9 + 1e-9 } }], 'battle'); }
+  return null; }, norm('Helhunt Lance')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

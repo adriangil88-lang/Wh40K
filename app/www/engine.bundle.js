@@ -45605,7 +45605,7 @@ If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects 
               name: "Aspect of the Beast",
               pts: 30,
               restriction: "CHAOS KNIGHTS model only.",
-              text: "At the start of your Command phase, select one Dread ability to be active for the bearer until the start of your next Command phase, in addition to the Dread abilities active for your army",
+              text: 'The bearer has the following ability: Aspect of the Beast (Aura): While a friendly WAR DOG unit is within 9" of this unit, that unit\u2019s attacks can re-roll wound rolls of 1.',
               upgrade: false
             },
             {
@@ -53295,6 +53295,13 @@ Change first paragraph to:
           });
         }
       })();
+      ENH_BESP.push([/^aspect of the beast$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        for (const w of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("WAR DOG"))) {
+          mkEff(g, p, "Aspect of the Beast (Aura)", w, [{ k: "atk.rr", scope: "all", what: "wound", v: 1, cond: { fn: (gg, att) => att === w && U.alive(u).length > 0 && u.location === "battlefield" && gg.unitDist(w, u) <= 9 + 1e-9 } }], "battle");
+        }
+        return null;
+      }, norm("Helhunt Lance")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
