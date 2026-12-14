@@ -216,7 +216,7 @@ P.fight = async function (u, p, opts = {}) {
   }
   const meleeTargeted = new Set();   // unidades enemigas que esta unidad ya ha elegido como objetivo en esta activación
   for (const s of sel) {
-    const engagedEnemies = this.enemies(p).filter(e => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some(o => G.within(s.model, o, (u.flags.crushAll === this.turn + ':' + this.phase || u.flags.crushAll === true) && U.alive(u).some(um => U.alive(e).some(eo => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, 'AIRCRAFT') || s.model.keywords.includes('FLY')) && (!U.unitHas(u, 'AIRCRAFT') || U.unitHas(e, 'FLY') || U.alive(e).some(x => U.modelKw(x).includes('FLY'))));
+    const engagedEnemies = this.enemies(p).filter(e => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some(o => G.within(s.model, o, (u.flags.crushAll === this.turn + ':' + this.phase || u.flags.crushAll === true) && U.alive(u).some(um => U.alive(e).some(eo => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, 'AIRCRAFT') || U.modelKw(s.model).includes('FLY')) && (!U.unitHas(u, 'AIRCRAFT') || U.unitHas(e, 'FLY') || U.alive(e).some(x => U.modelKw(x).includes('FLY'))));
     { const tn = engagedEnemies.filter(e => e.flags && e.flags.taunt);                       // efecto: debe elegir a la unidad provocadora / solo si no hay otros objetivos elegibles
       const must = tn.filter(e => e.flags.taunt.mode === 'must'); if (must.length) engagedEnemies.splice(0, engagedEnemies.length, ...must);
       for (const e of tn.filter(e => e.flags.taunt.mode === 'unlessKw')) if (engagedEnemies.some(o => o !== e && U.unitKeywords(o).has(e.flags.taunt.kw))) engagedEnemies.splice(engagedEnemies.indexOf(e), 1); }

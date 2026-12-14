@@ -209,7 +209,14 @@ var WH40K = (() => {
         return u;
       }
       var alive = (u) => u.models.filter((m) => !m.destroyed);
-      var unitKeywords = (u) => /* @__PURE__ */ new Set([...u.keywords, ...alive(u).flatMap((m) => m.keywords)]);
+      var unitKeywords = (u) => {
+        let base = u.keywords;
+        if (u.components && u.components.length) {
+          const live = u.components.filter((c) => c && c.keywords && c.models && c.models.some((m) => !m.destroyed));
+          if (live.length) base = live.flatMap((c) => c.keywords);
+        }
+        return /* @__PURE__ */ new Set([...base, ...alive(u).flatMap((m) => m.keywords)]);
+      };
       var unitHas = (u, k) => unitKeywords(u).has(k);
       var modelKw = (m) => {
         const own = m.keywords || [], u = m.unit;
@@ -57903,7 +57910,7 @@ Change first paragraph to:
         }
         const meleeTargeted = /* @__PURE__ */ new Set();
         for (const s of sel) {
-          const engagedEnemies = this.enemies(p).filter((e) => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some((o) => G.within(s.model, o, (u.flags.crushAll === this.turn + ":" + this.phase || u.flags.crushAll === true) && U.alive(u).some((um) => U.alive(e).some((eo) => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, "AIRCRAFT") || s.model.keywords.includes("FLY")) && (!U.unitHas(u, "AIRCRAFT") || U.unitHas(e, "FLY") || U.alive(e).some((x) => U.modelKw(x).includes("FLY"))));
+          const engagedEnemies = this.enemies(p).filter((e) => !(this.pf(u).formlessBan && this.pf(u).formlessBan.has(e)) && U.alive(e).some((o) => G.within(s.model, o, (u.flags.crushAll === this.turn + ":" + this.phase || u.flags.crushAll === true) && U.alive(u).some((um) => U.alive(e).some((eo) => G.within(um, eo, 2, 5))) ? 3 : 2, 5)) && (!U.unitHas(e, "AIRCRAFT") || U.modelKw(s.model).includes("FLY")) && (!U.unitHas(u, "AIRCRAFT") || U.unitHas(e, "FLY") || U.alive(e).some((x) => U.modelKw(x).includes("FLY"))));
           {
             const tn = engagedEnemies.filter((e) => e.flags && e.flags.taunt);
             const must = tn.filter((e) => e.flags.taunt.mode === "must");

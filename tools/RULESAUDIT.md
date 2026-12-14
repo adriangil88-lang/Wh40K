@@ -238,3 +238,8 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - Stealth solo contra tiradores a más de 12" (flag `stealthFar`, terrain.hasCover): Skitarii Hunter Cohort, Recon Element, y «shrouded» (Venomthropes, Prince of Darkness, Glamour of Tzeentch). Shadow Legion/Penumbral Puppetry: el motor nunca interpretó esa habilidad (pendiente).
 - 18.04 Tactical Disembark: obligatorio si hay colocación posible (búsqueda voraz `tacticalFeasible`); antes se elegía siempre Tactical sin comprobar.
 - Secciones 18 (embarque/desembarque) y 20 (reservas estratégicas) revisadas frase a frase; 19, 21–25 pendientes.
+
+## Lote v1.7 (3): secciones 19–23
+- 19.03 (FAQ): unitKeywords de una unidad adjunta ignora componentes sin modelos vivos (test lote_attached_kw).
+- 21 Surge, 22.05 Plunging Fire, 23 Aircraft revisadas frase a frase; corregido FLY por modelo (modelKw) en melé contra AIRCRAFT.
+- Pendiente: secciones 24–25 y textos de facción de docs/AUDIT_V17_PENDING.md.
