@@ -209,6 +209,13 @@ for u in units:
         if not any(a['name'] == 'A Class of Their Own' for a in ab):
             ab.append({'name': 'A Class of Their Own', 'text': 'This unit cannot be given an enhancement, unless otherwise stated.', 'label': 'A Class of Their Own'}); changes.append(f"{u['name']} [{u['slug']}]: +A Class of Their Own")
 
+# 5f) Starweaver: nueva habilidad Acrobatic Escape (+1 a las tiradas de peligro del desembarco de emergencia de unidades embarcadas)
+for u in units:
+    if norm(u['name']) == 'starweaver':
+        ab = u['rules']['abilities']
+        if not any(a['name'] == 'Acrobatic Escape' for a in ab):
+            ab.append({'name': 'Acrobatic Escape', 'text': 'When a unit embarked within this unit is selected to make an emergency disembark move, +1 to those hazard rolls.', 'label': 'Acrobatic Escape'}); changes.append(f"{u['name']} [{u['slug']}]: +Acrobatic Escape")
+
 # 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
 DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0
 for k, (s_, t) in enumerate(blocks):
@@ -228,6 +235,17 @@ for k, (s_, t) in enumerate(blocks):
         if mt: tail = body[mt.start():]
         nb = rn + '\n\n' + text + tail
         if body != nb: changes.append(f"Destacamento {d_['name']} / {rn}: {text[:80]}"); d_['rule'] = nb + ('\n\nErrata\n\n' + parts[1] if len(parts) > 1 else ''); ndet += 1
+# 6b) Devoted of Ynnead: Parting the Veil cuesta 1CP (log: «Change to '1CP'.»)
+for d_ in dets:
+    if d_['name'] == 'Devoted of Ynnead':
+        for st in d_.get('stratagems', []):
+            if st['name'] == 'PARTING THE VEIL' and st.get('cp') != '1CP': changes.append('Devoted of Ynnead: Parting the Veil 2CP -> 1CP'); st['cp'] = '1CP'; ndet += 1
+for _f in ('engine/stratagems_11e.json', 'engine/data_stratagems_11e.json'):   # catálogo que usa el motor: Parting the Veil 1 CP
+    _p = os.path.join(ROOT, _f); _c = json.load(open(_p, encoding='utf8')); _ch = False
+    for st in _c:
+        if st.get('name', '').lower() == 'parting the veil' and st.get('detachment') == 'Devoted of Ynnead' and st.get('cp') != 1:
+            st['cp'] = 1; _ch = True; changes.append(f'{_f}: Parting the Veil 2CP -> 1CP')
+    if _ch and not DRY: json.dump(_c, open(_p, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 if not DRY and ndet: json.dump(dets, open(DP, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 
 # 7) Resto de cambios de texto (estratagemas, mejoras, reglas de ejército, FAQ de facción…) -> informe de pendientes

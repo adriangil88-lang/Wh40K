@@ -254,3 +254,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 Starfangs Hallucinogen Grenades (hallucinating: −6" alcance, mín. 6"; test lote_hallucinogen; lote_abil_a adaptado).
 - v1.7 Dark Angels: Lion pierde The Watchers; DARK ANGELS→ADEPTUS ASTARTES en Bodyguard, Primarch (Martial Exemplar/No Hiding) e Icon of Old Caliban (test lote_dark_angels). Pendiente en DA: The Deathwing 1st bullet (Terminator units excl. Deathwatch Terminator Squad).
 - v1.7 A Class of Their Own (Acastus Knights sin mejoras; muster reconoce «cannot be given an enhancement»; test lote_class_own). Pendientes: se filtran las altas de Strategic Commander ya implementadas.
+- v1.7 Starweaver Acrobatic Escape (+1 peligro en desembarco de emergencia) y Parting the Veil 1 CP (catálogos de estratagemas; test lote_acrobatic).

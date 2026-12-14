@@ -15440,7 +15440,7 @@
 "detachment": "Devoted of Ynnead",
 "faction": "Aeldari",
 "type": "Strategic Ploy",
-"cp": 2,
+"cp": 1,
 "when": "[Fight phase], just after an enemy unit has selected its targets.",
 "target": "One [YNNARI] unit from your army that was selected as the target of one or more of the attacking unit’s attacks.",
 "effect": "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.",

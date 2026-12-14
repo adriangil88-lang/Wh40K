@@ -212,7 +212,7 @@
    },
    {
     "name": "PARTING THE VEIL",
-    "cp": "2CP",
+    "cp": "1CP",
     "type": "Devoted of Ynnead – Strategic Ploy Stratagem",
     "text": "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One YNNARI unit from your army that was selected as the target of one or more of the attacking unit’s attacks.\nEFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
    },
