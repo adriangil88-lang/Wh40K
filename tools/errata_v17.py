@@ -261,6 +261,25 @@ for d_ in dets:
         add_ = f'\nFriendly {who} units have the following ability:\n{_EPI}'
         nb = (body[:mt.start()] + add_ + body[mt.start():]) if mt else body + add_
         d_['rule'] = nb + ('\n\nErrata\n\n' + parts[1] if len(parts) > 1 else ''); ndet += 1; changes.append(f'Destacamento {dn} / {rn}: + Enemy Position Identified')
+# 6e) Necrons: Annihilation Legion / Cursed Legion: «Friendly NEKROSOR AMMENTAR models have Strategic Commander.»
+for d_ in dets:
+    if d_['name'] in ('Annihilation Legion', 'Cursed Legion') and 'NEKROSOR AMMENTAR models have Strategic Commander' not in d_['rule']:
+        parts = d_['rule'].split('\n\nErrata\n\n'); body = parts[0].rstrip('\n'); mt = re.search(r'\nThis detachment has|\nKEYWORDS', body)
+        add_ = '\nFriendly NEKROSOR AMMENTAR models have Strategic Commander.'
+        nb = (body[:mt.start()] + add_ + body[mt.start():]) if mt else body + add_
+        d_['rule'] = nb + ('\n\nErrata\n\n' + parts[1] if len(parts) > 1 else ''); ndet += 1; changes.append(f"Destacamento {d_['name']}: NEKROSOR AMMENTAR tiene Strategic Commander")
+# 6d) Medusa's Wrath · Methodical Brutality: se elimina «+1 to wound rolls» a VEHICLE (log: «Remove the following»)
+for d_ in dets:
+    if d_['name'] in ("Medusa's Wrath", 'Medusas Wrath'):
+        for st in d_.get('stratagems', []):
+            if st['name'] == 'METHODICAL BRUTALITY' and 'SECONDARY EFFECT' in st.get('text', ''):
+                st['text'] = re.sub(r'\nSECONDARY EFFECT:.*$', '', st['text'], flags=re.S); changes.append('Methodical Brutality: sin efecto secundario (VEHICLE +1 a herir)'); ndet += 1
+for _f in ('engine/stratagems_11e.json', 'engine/data_stratagems_11e.json'):
+    _p = os.path.join(ROOT, _f); _c = json.load(open(_p, encoding='utf8')); _ch = False
+    for st in _c:
+        if st.get('name', '').lower() == 'methodical brutality' and 'SECONDARY EFFECT' in (st.get('effect') or ''):
+            st['effect'] = re.sub(r'\s*SECONDARY EFFECT:.*$', '', st['effect'], flags=re.S); _ch = True; changes.append(f'{_f}: Methodical Brutality sin efecto secundario')
+    if _ch and not DRY: json.dump(_c, open(_p, 'w', encoding='utf8'), ensure_ascii=False, indent=0)
 for _f in ('engine/stratagems_11e.json', 'engine/data_stratagems_11e.json'):   # catálogo que usa el motor: Parting the Veil 1 CP
     _p = os.path.join(ROOT, _f); _c = json.load(open(_p, encoding='utf8')); _ch = False
     for st in _c:
@@ -276,6 +295,8 @@ for k, (s_, t) in enumerate(blocks):
     if re.search(r'Keywords Section|Faction Abilities|Weapon Updates|Army Rules$', head) and t.startswith('Add the following') and 'Strategic Commander' in ' '.join(b[1] for b in blocks[k + 1:k + 3]): continue
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
+    if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
+    if re.search(r'(Annihilation Protocol|Cold Fervour) Detachment Rule', head) and 'NEKROSOR AMMENTAR' in body: continue   # implementado (6e)
     pending.append(f"[{s_}] {fix(head)[:120]} :: {t[:40]} {body}")
 
 if not DRY:

@@ -937,6 +937,10 @@ RULES[norm('Cursed Legion')] = { install(game, p) { let turn = -1, done = false,
     for (const f of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('NECRONS') && !['DESTROYER CULT', 'MONSTER', 'TITANIC'].some(k => U.unitKeywords(x).has(k))))
       mkEff(g, p, 'Cold Fervour', f, [{ k: 'atk.mod', scope: 'all', stat: 's', n: 2 }], 'turn'); };
   game.on('unitSelectedToShoot', snap); game.on('unitSelectedToFight', snap); game.on('afterShooting', chk); game.on('afterFight', chk); } };
+// v1.7: «Friendly NEKROSOR AMMENTAR models have Strategic Commander.» (Annihilation Legion · Annihilation Protocol / Cursed Legion · Cold Fervour): el WARLORD con la habilidad da 1 CP al inicio de cada ronda (ver armyrules.js)
+for (const dn of ['Annihilation Legion', 'Cursed Legion']) { const base = RULES[norm(dn)]; RULES[norm(dn)] = Object.assign({}, base, { install(game, p) { base.install(game, p);
+  game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('NEKROSOR AMMENTAR'))) (u.flags ||= {}).strategicCommander = true; }); } }); }
+
 // ---- Auxiliary Cadre: Integrated Command Structure ----
 reconRule('Auxiliary Cadre', 'prey-marked', u => { const k = U.unitKeywords(u); return k.has('KROOT') || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()) || k.has('VESPID STINGWINGS'); }, 24);   // v1.7: 24" (antes 12")
 { const base = RULES[norm('Auxiliary Cadre')];

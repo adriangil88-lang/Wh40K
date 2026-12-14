@@ -9668,7 +9668,7 @@
 "cp": 1,
 "when": "Your [Shooting phase] or the [Fight phase] when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
 "target": "That [ADEPTUS ASTARTES] unit.",
-"effect": "Your unit's attacks have [SUSTAINED HITS 1]. SECONDARY EFFECT: If your unit is a [VEHICLE] unit, have +1 to [wound rolls].",
+"effect": "Your unit's attacks have [SUSTAINED HITS 1].",
 "restrictions": null,
 "file": "httpssteamusercontentaakamaihdnetugc17413150902159033974F5553A04838CD41C2ADC370A5A6B0950210C4633.png",
 "detachment_full": "Space Marines Medusas Wrath"

@@ -22,6 +22,3 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - [Genestealer Cults] Primus, Cult Demagogue Ability, Errata Removal :: Remove Errata and change back to: While this model is leading a unit, each time a model in that unit makes an attack, you can re-roll the Hit roll. Change to:
 - [Imperial Knights] Acastus Knight Asterius, Abilities Section :: Add new ability: A Class of Their Own: This unit cannot be given an enhancement, unless otherwise stated. Add 'CHARACTER'.
 - [Imperial Knights] Acastus Knight Porphyrion, Abilities Section :: Add new ability: 'A Class of Their Own: This unit cannot be given an enhancement, unless otherwise stated.' Add 'CHARACTER'.
-- [Iron Hands] Medusa's Wrath, Methodical Brutality Stratagem :: Remove the following: '+ If your unit is a VEHICLE unit, have +1 to wound rolls.' Restriction Added Restrictions: Your army can include Iron Hands units, but it c
-- [Necrons] Annihilation Legion Detachment, Annihilation Protocol Detachment Rule :: Add the following: Friendly NEKROSOR AMMENTAR models have Strategic Commander. Add the following:
-- [Necrons] Cursed Legion Detachment, Cold Fervour Detachment Rule :: Add the following: Friendly NEKROSOR AMMENTAR models have Strategic Commander. Malevolent Arcing In your Shooting phase, after this model has shot, select up t

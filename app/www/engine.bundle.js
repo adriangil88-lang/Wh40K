@@ -32857,7 +32857,7 @@ Change to:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "NECRONS \u2014 DETACHMENT",
           name: "Annihilation Legion",
-          rule: "Annihilation Protocol\n\nEach time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\n\nErrata\n\nShow\nAnnihilation Legion Detachment, Annihilation Protocol Detachment Rule\nAdd the following paragraph:\n\u2018Each time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\u2019",
+          rule: "Annihilation Protocol\n\nEach time a DESTROYER CULT or FLAYED ONES unit from your army declares a charge, you can re-roll the Charge roll. If one or more targets of that charge are Below Half-strength, add 1 to the Charge roll as well.\nEach time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\nFriendly NEKROSOR AMMENTAR models have Strategic Commander.\n\nErrata\n\nShow\nAnnihilation Legion Detachment, Annihilation Protocol Detachment Rule\nAdd the following paragraph:\n\u2018Each time a DESTROYER CULT unit from your army makes a ranged attack that targets the closest eligible target, add 1 to the Armour Penetration characteristic of that attack.\u2019",
           errata: null,
           enh_raw: "Eternal Madness 20 pts\nNECRONS model only. In the Fight phase, each time a model in the bearer\u2019s unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking models unit has finished making its attacks, and is then removed from play.\nIngrained Superiority 5 pts\nNECRONS model only. Each time a model in the bearer\u2019s unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1.\nSoulless Reaper 15 pts\nDESTROYER CULT model only. Each time an enemy unit within Engagement Range of the bearer\u2019s unit is selected to Fall Back, roll one D6: on a 3+, that unit cannot Fall Back this phase and must Remain Stationary.\nEldritch Nightmare 10 pts\nDESTROYER CULT model only. At the start of the Fight phase, each enemy unit within Engagement Range of the bearer must take a Battle-shock test.",
           parsed: true,
@@ -34237,7 +34237,7 @@ GENESTEALER CULTS INFANTRY model only. Each time you target the bearer\u2019s un
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "NECRONS \u2014 DETACHMENT",
           name: "Cursed Legion",
-          rule: "Cold Fervour\n\n\u2022 Add 2 to the Strength characteristic of weapons equipped by DESTROYER CULT models from your army.\n\u2022 The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, MONSTER and TITANIC models).",
+          rule: "Cold Fervour\n\n\u2022 Add 2 to the Strength characteristic of weapons equipped by DESTROYER CULT models from your army.\n\u2022 The first time each turn that a DESTROYER CULT unit from your army makes attacks that destroy a unit or cause it to become Below Half-strength, after that unit has finished resolving its attacks, until the end of the turn, add 2 to the Strength characteristic of weapons equipped by friendly NECRONS models (excluding DESTROYER CULT, MONSTER and TITANIC models).\nFriendly NEKROSOR AMMENTAR models have Strategic Commander.",
           errata: null,
           enh_raw: `Destroyer Ankh 20 pts
 CATACOMB COMMAND BARGE or OVERLORD model only. The bearer has the DESTROYER CULT keyword. Add 2" to the Move characteristic of models in the bearer\u2019s unit and add 2 to the Attacks characteristic of melee weapons equipped by the bearer.
@@ -39390,7 +39390,7 @@ unit. That unit is no longer battle-shocked.`
               name: "METHODICAL BRUTALITY",
               cp: "1CP",
               type: "Medusa's Wrath Stratagem",
-              text: "WHEN: Your Shooting phase or the Fight phase when a friendly ADEPTUS ASTARTES unit is selected to attack.\nTARGET: That ADEPTUS ASTARTES unit.\nEFFECT: Your unit\u2019s attacks have [SUSTAINED HITS 1].\nSECONDARY EFFECT:\n\u2022 If your unit is a VEHICLE unit, have +1 to wound rolls."
+              text: "WHEN: Your Shooting phase or the Fight phase when a friendly ADEPTUS ASTARTES unit is selected to attack.\nTARGET: That ADEPTUS ASTARTES unit.\nEFFECT: Your unit\u2019s attacks have [SUSTAINED HITS 1]."
             },
             {
               name: "SPIRITS OF IRON",
@@ -49562,6 +49562,15 @@ Change first paragraph to:
         game.on("afterShooting", chk);
         game.on("afterFight", chk);
       } };
+      for (const dn of ["Annihilation Legion", "Cursed Legion"]) {
+        const base = RULES[norm(dn)];
+        RULES[norm(dn)] = Object.assign({}, base, { install(game, p) {
+          base.install(game, p);
+          game.on("startOfBattle", async (g) => {
+            for (const u of g.units.filter((x) => x.owner === p && U.unitKeywords(x).has("NEKROSOR AMMENTAR"))) (u.flags ||= {}).strategicCommander = true;
+          });
+        } });
+      }
       reconRule("Auxiliary Cadre", "prey-marked", (u) => {
         const k = U.unitKeywords(u);
         return k.has("KROOT") || /^VESPID STINGWINGS$/.test(String(u.name).toUpperCase()) || k.has("VESPID STINGWINGS");
@@ -82891,7 +82900,7 @@ Change first paragraph to:
           type: null,
           when: "Your [Shooting phase] or the [Fight phase] when a friendly [ADEPTUS ASTARTES] unit is [selected to attack].",
           target: "That [ADEPTUS ASTARTES] unit.",
-          effect: "Your unit's attacks have [SUSTAINED HITS 1]. SECONDARY EFFECT: If your unit is a [VEHICLE] unit, have +1 to [wound rolls].",
+          effect: "Your unit's attacks have [SUSTAINED HITS 1].",
           restrictions: null,
           file: "steamusercontentaakamaihdnetugc1559896785205347683114AC2CEC28B48C704957EB78E2B1523063BFB7E7.png",
           detachment_full: "Space Marines Medusas Wrath"
