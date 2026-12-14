@@ -287,3 +287,8 @@ Pendientes que NO se pueden implementar con exactitud por falta de texto fuente 
 - Dark Angels «The Deathwing», 1er punto («Terminator units (excluding Deathwatch Terminator Squad)»): la regla no existe en los datos del repo (ni su texto original); hace falta el texto del Codex Supplement.
 - Achilles Ridgerunners, Spotter y Survey Augur: textos nuevos sin ficha equivalente en los datos.
 - Hipótesis de duraciones asumidas: Assailed From Every Angle, Scenting Fear, Enemy Position Identified (hasta próxima fase de Disparo / fin de fase).
+
+## Cierre completo v1.7 (15-dic-2026): pendientes resueltos con fuentes oficiales
+- Dark Angels · The Deathwing / The Ravenwing (reglas de ejército; fuente wahapedia 11ª + errata del log): DEATHWING = TERMINATOR (excl. DEATHWATCH TERMINATOR SQUAD), Bladeguard/Sternguard/Vanguard JP, Land Raiders, Repulsors y DREADNOUGHT; RAVENWING = MOUNTED y VEHICLE FLY. Faltaban DREADNOUGHT y VEHICLE FLY en el motor (armyrules.js; test lote_deathwing_rule).
+- Achilles Ridgerunners · Spotter / Survey Augur (textos del log v1.7): nuevo mecanismo de equipo opcional por modelo (`roster.makeUnit(..., {gear:[...]})`, `x.gear` en las listas, selector en setup.js); test lote_ridgerunner_wargear. Sin equipo elegido no hay efecto (flare launcher por defecto).
+- `docs/AUDIT_V17_PENDING.md`: 0 pendientes.

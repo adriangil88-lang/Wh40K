@@ -168,6 +168,7 @@ function makeUnit(db, name, opts = {}) {
     models[models.length - 1].compName = compNames[i] || null;   // nombre de línea de la composición (p. ej. «Ancient»)
   }
   const unit = mkUnit({ owner: opts.owner ?? 0, name: d.name, models, keywords, points: d.points, sheet: d });
+  if (opts.gear) { const gl = [].concat(opts.gear); unit.models.forEach((m, i) => { if (gl[i]) m.gear = String(gl[i]).toLowerCase(); }); }   // equipo opcional por modelo (p. ej. Achilles Ridgerunners: spotter / survey augur sustituyen al flare launcher)
   applyCoreAbilities(unit, d);                                                       // 24.xx habilidades núcleo de la ficha → ganchos del motor
   const cap = parseCapacity(d); if (cap && !unit.capacity) unit.capacity = cap;   // capacidad de transporte a partir del texto de la ficha
   return unit;

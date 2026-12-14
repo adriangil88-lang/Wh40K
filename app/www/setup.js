@@ -145,7 +145,8 @@
         if (L.length) { body.appendChild(el('label', '', `Lista (${L.length} unidades)`)); const lc = el('div', 'ws-list');
           L.forEach((x, i) => { const d = sheet(x.name), row = el('div', 'ws-unit'), th = el('div', 'ws-th'); paint(th, x.name); const un = el('div', 'ws-un'); un.append(el('b', '', x.name), el('small', '', `${UC(d, x.count, L.slice(0, i + 1).filter(y => y.name === x.name).length)} pts · ${x.count} mod.`));
             const al = allowed(d), step = el('div', 'ws-step'), mn = el('button', '', '−'), pl = el('button', '', '+'); mn.onclick = () => { const k = al.indexOf(x.count); if (k > 0) { x.count = al[k - 1]; render(); } }; pl.onclick = () => { const k = al.indexOf(x.count); if (k < al.length - 1) { x.count = al[k + 1]; render(); } }; if (al.length > 1) step.append(mn, pl);
-            const rm = el('button', 'ws-x', '✕'); rm.setAttribute('aria-label', 'Quitar'); rm.onclick = () => { L.splice(i, 1); render(); }; row.append(th, un, step, rm); lc.appendChild(row); }); body.appendChild(lc); }
+            const rm = el('button', 'ws-x', '✕'); rm.setAttribute('aria-label', 'Quitar'); rm.onclick = () => { L.splice(i, 1); render(); }; if (/^ACHILLES RIDGERUNNERS$/i.test(x.name)) { const gw = el('div', 'ws-gear'); x.gear = (x.gear || []).slice(0, x.count); for (let gi = 0; gi < x.count; gi++) { const sel = el('select', ''); [['', 'Flare launcher'], ['spotter', 'Spotter'], ['survey augur', 'Survey augur']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; if ((x.gear[gi] || '') === v) o.selected = true; sel.appendChild(o); }); sel.onchange = () => { x.gear[gi] = sel.value || null; }; gw.appendChild(sel); } un.append(gw); }   // Achilles Ridgerunners: equipo por modelo que sustituye al flare launcher (v1.7)
+            row.append(th, un, step, rm); lc.appendChild(row); }); body.appendChild(lc); }
         body.appendChild(el('label', '', 'Añadir unidades'));
         const q = el('input'); q.type = 'search'; q.placeholder = 'Buscar unidad'; q.value = S.q; body.appendChild(q);
         const box = el('div'); box.style.marginTop = '8px'; body.appendChild(box);
@@ -167,7 +168,7 @@
           if (errs.length && !confirm('Avisos de composición:\n\n' + errs.join('\n') + '\n\n¿Empezar de todos modos?')) return;
           const lay = S.layout === 'random' ? layouts[Math.floor(Math.random() * layouts.length)] : S.layout;
           root0.remove(); st.remove();
-          res({ lists: S.lists.map(l => l.map(x => ({ name: x.name, count: x.count }))), layout: lay, size: S.size, edition: S.edition || '11e', scenery: S.scenery || null, theme: S.scenery ? null : (S.theme || null), dets: [0, 1].map(p => detAll(p)) });
+          res({ lists: S.lists.map(l => l.map(x => (x.gear && x.gear.some(Boolean) ? { name: x.name, count: x.count, gear: x.gear } : { name: x.name, count: x.count }))), layout: lay, size: S.size, edition: S.edition || '11e', scenery: S.scenery || null, theme: S.scenery ? null : (S.theme || null), dets: [0, 1].map(p => detAll(p)) });
         };
         bar.appendChild(go);
       };

@@ -100,7 +100,7 @@ function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, 
 // Construye la partida idéntica en ambos clientes a partir de la configuración compartida.
 // D: board_layouts (id → {areas, objectives, zones}); hooks: {ask, notify}. El orden de creación fija los ids → mismo en los dos lados.
 function createGame(init, { W, db, D, ask, notify, stratagems }) {
-  W.U.resetIds(1); const L = D[init.layout]; const units = init.lists.flatMap((l, o) => l.map(x => { const u = W.roster.makeUnit(db, x.name, { owner: o, count: x.count }); u.location = 'setup'; return u; }));
+  W.U.resetIds(1); const L = D[init.layout]; const units = init.lists.flatMap((l, o) => l.map(x => { const u = W.roster.makeUnit(db, x.name, { owner: o, count: x.count, gear: x.gear }); u.location = 'setup'; return u; }));
   const sc = { areas: init.scenery ? [] : JSON.parse(JSON.stringify(L.areas)), objectives: JSON.parse(JSON.stringify(L.objectives)), board: { w: 60, h: 44 } }; if (init.scenery) sc.noAreas = true; // escenografía de campaña: aún sin huellas de reglas
   // destacamentos elegidos: reglas (detrules), mejoras y estratagemas del catálogo solo para quien los usa
   let strats = stratagems || W.strat.core;

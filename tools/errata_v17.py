@@ -161,7 +161,7 @@ for k, (s_, t) in enumerate(blocks):
     _q = re.search(r"[.!][’'\"]\s", text)
     if _q: text = text[:_q.start() + 1]   # el texto termina en la comilla de cierre; lo que sigue es otra entrada
     if not text: continue
-    IMPL = text.startswith('Tactical Leader') or head.startswith('Achilles Ridgerunners, Crossfire') or head.startswith('Goliath Rockgrinder, Grinding') or head.startswith('Starfangs, Hallucinogen') or text.startswith('In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability') or head.startswith('Lion El') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    IMPL = text.startswith('Tactical Leader') or head.startswith('Achilles Ridgerunners, Crossfire') or head.startswith('Achilles Ridgerunners, Spotter') or head.startswith('Achilles Ridgerunners, Survey Augur') or head.startswith('Goliath Rockgrinder, Grinding') or head.startswith('Starfangs, Hallucinogen') or text.startswith('In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability') or head.startswith('Lion El') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
     if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
     h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
     if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
@@ -229,6 +229,16 @@ for u in units:
         for a in u['rules']['abilities']:
             if 'transport capacity of' in a['text'] and a['text'] != WS_T:
                 a['text'] = WS_T; changes.append('WAVE SERPENT: Transport 12 AELDARI INFANTRY')
+# 5k) Achilles Ridgerunners: Spotter / Survey Augur (v1.7). Equipo opcional por modelo (opts.gear en roster.makeUnit)
+RR_ABS = {'Spotter': 'The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this unit is selected to shoot, select up to one enemy unit within 24" of this unit. That enemy unit has +6" detection range until this unit has shot.',
+          'Survey Augur': 'In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons this model has. Until the end of the phase, each time a friendly GENESTEALER CULTS model makes an attack against that unit, that attack has the [IGNORES COVER] ability.'}
+for u in units:
+    if norm(u['name']) == 'achilles ridgerunners':
+        ab = u['rules']['abilities']
+        for nm, tx in RR_ABS.items():
+            cur = [a for a in ab if a['name'] == nm]
+            if not cur: ab.append({'name': nm, 'text': tx, 'label': nm}); changes.append(f'ACHILLES RIDGERUNNERS: +{nm}')
+            elif cur[0]['text'] != tx: cur[0]['text'] = tx; changes.append(f'ACHILLES RIDGERUNNERS: {nm} actualizado')
 # 5h) Commissar Graves (v1.7): Mechanised Spearhead «within 6"» -> «within 12"»; nueva habilidad Rush Them! (también a Graves on Foot); keyword COMMISSAR; Vox-net no implementada (pendiente)
 RUSH = 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/charge rolls until the end of the turn.'
 for u in units:
@@ -316,7 +326,8 @@ for k, (s_, t) in enumerate(blocks):
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
-    if 'Star Engines' in head and 'Change to Transport section' in t + ' ' + body: continue   # implementado (5j)
+    if head.strip() == 'The Deathwing, 1st bullet': continue   # implementado (armyrules: The Deathwing / The Ravenwing)
+    if 'Change to Transport section' in (t + ' ' + body): continue   # implementado (5j)
     if 'Commissar Graves' in head and 'Abilities Section' in head: continue   # implementado (Vox-net 12" en OFF de armyrules)
     if 'ASSIGNED AGENTS' in head and 'Change first paragraph' in t: continue   # verificado: el motor permite varios destacamentos (muster); Strategic Commander/Tactical Leader de los datasheets ya aplicados
     if head.strip() == 'DOMINION' or 'Aspect of the Beast Enhancement' in head: continue   # Dominion ya correcto; Aspect of the Beast implementado (6f)

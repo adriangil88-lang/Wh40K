@@ -725,6 +725,14 @@ function install(game) {
         for (const u of chosen) { u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.ingressRound1 = true; }
         if (chosen.length) await game.notify(`Gate of Infinity: ${chosen.map(u => u.name).join(', ')} pasan a Strategic Reserves y podrán hacer un ingress move en tu próxima fase de Movimiento (incluso en tu primer turno).`, p); });
     }
+    // DARK ANGELS — The Deathwing / The Ravenwing (v1.7): unidades ADEPTUS ASTARTES de un ejército Dark Angels que tienen DEATHWING / RAVENWING
+    if (game.units.some(u => u.owner === p && U.unitKeywords(u).has('DARK ANGELS'))) {
+      const DW = /^(BLADEGUARD ANCIENT|BLADEGUARD VETERAN SQUAD|STERNGUARD VETERAN SQUAD|VANGUARD VETERAN SQUAD WITH JUMP PACKS|LAND RAIDER|LAND RAIDER CRUSADER|LAND RAIDER REDEEMER|REPULSOR|REPULSOR EXECUTIONER)$/;
+      const isDW = u => { const k = U.unitKeywords(u), nm = String(u.name || '').toUpperCase(); if (!k.has('ADEPTUS ASTARTES')) return false; return (k.has('TERMINATOR') && nm !== 'DEATHWATCH TERMINATOR SQUAD') || DW.test(nm) || k.has('DREADNOUGHT'); };
+      const isRW = u => { const k = U.unitKeywords(u); return k.has('ADEPTUS ASTARTES') && (k.has('MOUNTED') || (k.has('VEHICLE') && k.has('FLY'))); };
+      game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p)) { const ops = []; if (isDW(u) && !U.unitKeywords(u).has('DEATHWING')) ops.push({ k: 'unit.addKw', kw: 'DEATHWING' }); if (isRW(u) && !U.unitKeywords(u).has('RAVENWING')) ops.push({ k: 'unit.addKw', kw: 'RAVENWING' });
+        if (ops.length) { const eff = { ops, target: u, player: p, stratagem: 'The Deathwing / The Ravenwing', undo: [], duration: 'battle' }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); } } });
+    }
     // ASTRA MILITARUM — Voice of Command (Orders)
     if (allHave(game, p, 'ASTRA MILITARUM')) {
       const ALL = ['Move! Move! Move!', 'Fix Bayonets!', 'Take Aim!', 'First Rank, Fire! Second Rank, Fire!', 'Take Cover!', 'Duty and Honour!'];
