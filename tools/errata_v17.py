@@ -222,6 +222,13 @@ for u in units:
         for a in u['rules']['abilities']:
             if a['name'] == 'Cult Demagogue' and 'you can add 1 to the Hit roll' in a['text']:
                 a['text'] = a['text'].replace('you can add 1 to the Hit roll', 'you can re-roll the Hit roll'); changes.append('PRIMUS: Cult Demagogue vuelve a «re-roll the Hit roll»')
+# 5j) Wave Serpent: sección Transport (v1.7): 12 AELDARI INFANTRY, sin JUMP PACK ni YNNARI (salvo ASURYANI/YVRAINE/THE VISARCH)
+WS_T = 'This model has a transport capacity of 12 AELDARI INFANTRY models. It cannot transport JUMP PACK models, and it cannot transport YNNARI models (excluding ASURYANI/YVRAINE/THE VISARCH models). Each WRAITH CONSTRUCT model takes up the space of 2 models.'
+for u in units:
+    if norm(u['name']) == 'wave serpent':
+        for a in u['rules']['abilities']:
+            if 'transport capacity of' in a['text'] and a['text'] != WS_T:
+                a['text'] = WS_T; changes.append('WAVE SERPENT: Transport 12 AELDARI INFANTRY')
 # 5h) Commissar Graves (v1.7): Mechanised Spearhead «within 6"» -> «within 12"»; nueva habilidad Rush Them! (también a Graves on Foot); keyword COMMISSAR; Vox-net no implementada (pendiente)
 RUSH = 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/charge rolls until the end of the turn.'
 for u in units:
@@ -309,6 +316,7 @@ for k, (s_, t) in enumerate(blocks):
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
+    if 'Star Engines' in head and 'Change to Transport section' in t + ' ' + body: continue   # implementado (5j)
     if 'Commissar Graves' in head and 'Abilities Section' in head: continue   # implementado (Vox-net 12" en OFF de armyrules)
     if 'ASSIGNED AGENTS' in head and 'Change first paragraph' in t: continue   # verificado: el motor permite varios destacamentos (muster); Strategic Commander/Tactical Leader de los datasheets ya aplicados
     if head.strip() == 'DOMINION' or 'Aspect of the Beast Enhancement' in head: continue   # Dominion ya correcto; Aspect of the Beast implementado (6f)
