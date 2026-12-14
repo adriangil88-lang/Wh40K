@@ -241,7 +241,7 @@ for k, (s_, t) in enumerate(blocks):
         if norm(d_['name']) != norm(m.group(1)): continue
         parts = d_['rule'].split('\n\nErrata\n\n'); body = parts[0]; rn = body.split('\n\n')[0]
         if norm(rn).replace('s', '') != norm(m.group(2)).replace('s', ''): continue     # regla con otro nombre: no es la misma
-        if 'more than 12" from that' not in text and not any(x in text.replace('’', "'").replace('’', "'") for x in ('target a unit below starting strength have +1 to hit', "made a charge move this turn, that unit's melee attacks have + 1 S", 'all Dread abilities are active for your army', 'select up to one enemy unit. That enemy unit is marked prey', 'That unit is scented', 'while one or more friendly WAR DOG models are within range')): pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
+        if 'more than 12" from that' not in text and not any(x in text.replace('’', "'").replace('’', "'") for x in ('target a unit below starting strength have +1 to hit', "made a charge move this turn, that unit's melee attacks have + 1 S", 'all Dread abilities are active for your army', 'select up to one enemy unit. That enemy unit is marked prey', 'That unit is scented', 'while one or more friendly WAR DOG models are within range', 'if it made a Charge move this turn, until the end of the phase, that unit\'s melee attacks have [SUSTAINED HITS 1]')): pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
         tail = ''; mt = re.search(r'\n(KEYWORDS|This detachment has)', body)
         if mt: tail = body[mt.start():]
         nb = rn + '\n\n' + text + tail

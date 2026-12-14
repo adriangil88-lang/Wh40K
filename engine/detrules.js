@@ -797,8 +797,8 @@ const battleEff = (name, test, ops) => ({ install(game, p) { game.on('startOfBat
 RULES[norm('Biosanctic Broodsurge')] = { install(game, p) {
   game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && (kwHas(x, 'ABERRANTS') || kwHas(x, 'BIOPHAGUS') || /PURESTRAIN GENESTEALERS/i.test(x.name) || kwHas(x, 'PURESTRAIN GENESTEALERS')))) mkEff(g, p, 'Hypermorphic Fury', u, [{ k: 'unit.chargeMod', n: 1 }], 'battle'); });
   game.on('unitSelectedToFight', async (g, u, who) => { if (u.owner !== p || !(kwHas(u, 'ABERRANTS') || kwHas(u, 'BIOPHAGUS') || /PURESTRAIN GENESTEALERS/i.test(u.name) || kwHas(u, 'PURESTRAIN GENESTEALERS'))) return; if (!(g.tf && g.tf(u).charged)) return;
-    await g.notify(`Hypermorphic Fury: ${u.name} cargó este turno; +1 Ataques a sus armas cuerpo a cuerpo hasta el final de la fase.`, p);
-    const e = mkEff(g, p, 'Hypermorphic Fury (ataques)', u, [{ k: 'wep.A', scope: 'melee', n: 1 }], 'phase'); }); } };
+    await g.notify(`Hypermorphic Fury: ${u.name} cargó este turno; sus ataques cuerpo a cuerpo tienen [SUSTAINED HITS 1] hasta el final de la fase.`, p);
+    const e = mkEff(g, p, 'Hypermorphic Fury (ataques)', u, [{ k: 'atk.abil', scope: 'melee', abil: 'SUSTAINED HITS 1' }], 'phase'); }); } };   // v1.7: Sustained Hits 1 (antes +1 A)
 RULES[norm('Kabalite Agonysts')] = battleEff('Contracted Harvest', u => kwHas(u, 'BLADES FOR HIRE') || kwHas(u, 'KABAL'), [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { notKw: ['MONSTER', 'VEHICLE'] } }]);
 RULES[norm('Dominus Foebreakers')] = battleEff('Rain of Devastation', u => kwHas(u, 'IMPERIAL KNIGHTS', 'DOMINUS'),
   [{ k: 'atk.mod', scope: 'all', stat: 'to hit', n: 1, cond: { fn: (g, a, m, t) => { const T = require('./terrain'); return t && U.alive(t).some(mm => T.areaOf(mm, g.scenario).length > 0); } } }]);

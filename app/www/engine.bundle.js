@@ -34433,7 +34433,7 @@ Change to:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "GENESTEALER CULTS \u2014 DETACHMENT",
           name: "Biosanctic Broodsurge",
-          rule: "Hypermorphic Fury\n\nAdd 1 to Charge rolls made for ABERRANTS, BIOPHAGUS and PURESTRAIN GENESTEALERS units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by models in that unit.",
+          rule: "Hypermorphic Fury\n\nAdd 1 to Charge rolls made for Aberrants, Biophagus and Purestrain Genestealers units from your army. In addition, each time such a unit is selected to fight, if it made a Charge move this turn, until the end of the phase, that unit's melee attacks have [SUSTAINED HITS 1].",
           errata: null,
           enh_raw: "Predatory Instincts 20 pts\nABOMINANT, BIOPHAGUS or PATRIARCH model only. \u2022 Models in the bearer\u2019s unit have the Infiltrators ability.\n\u2022 You can target this unit with the Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do:\n\u2022 That use is -1 CP.\n\u2022 That use does not prevent any uses of that stratagem on other units this phase.\nErrata\nShow\nBiosantic Broodsurge Detachment, Predatory Instincts Enhancement\nChange to:\n\u2018ABOMINANT, BIOPHAGUS or PATRIARCH model only.\n\u2022 Models in the bearer\u2019s unit have the Infiltrators ability.\n\u2022 You can target this unit with the Heroic Intervention stratagem, regardless of any other uses of that stratagem this phase. If you do:\n\u2022 That use is -1 CP.\n\u2022 That use does not prevent any uses of that stratagem on other units this phase.\u2019\nBiomorph Adaptation 25 pts\nABOMINANT or PATRIARCH model only. Improve the Armour Penetration and Damage characteristics of melee weapons equipped by the bearer by 1.\nMutagenic Regeneration 10 pts\nABOMINANT, BIOPHAGUS or PATRIARCH model only. In each Command phase, one model in the bearer\u2019s unit regains 1 lost wound.\nAlien Majesty 15 pts\nABOMINANT, BIOPHAGUS or PATRIARCH model only. While an enemy unit is within Engagement Range of the bearer\u2019s unit, subtract 1 from the Objective Control characteristic of models in that enemy unit (to a minimum of 1).",
           parsed: true,
@@ -49134,8 +49134,8 @@ Change first paragraph to:
         game.on("unitSelectedToFight", async (g, u, who) => {
           if (u.owner !== p || !(kwHas(u, "ABERRANTS") || kwHas(u, "BIOPHAGUS") || /PURESTRAIN GENESTEALERS/i.test(u.name) || kwHas(u, "PURESTRAIN GENESTEALERS"))) return;
           if (!(g.tf && g.tf(u).charged)) return;
-          await g.notify(`Hypermorphic Fury: ${u.name} carg\xF3 este turno; +1 Ataques a sus armas cuerpo a cuerpo hasta el final de la fase.`, p);
-          const e = mkEff(g, p, "Hypermorphic Fury (ataques)", u, [{ k: "wep.A", scope: "melee", n: 1 }], "phase");
+          await g.notify(`Hypermorphic Fury: ${u.name} carg\xF3 este turno; sus ataques cuerpo a cuerpo tienen [SUSTAINED HITS 1] hasta el final de la fase.`, p);
+          const e = mkEff(g, p, "Hypermorphic Fury (ataques)", u, [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }], "phase");
         });
       } };
       RULES[norm("Kabalite Agonysts")] = battleEff("Contracted Harvest", (u) => kwHas(u, "BLADES FOR HIRE") || kwHas(u, "KABAL"), [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { notKw: ["MONSTER", "VEHICLE"] } }]);
