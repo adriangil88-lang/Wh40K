@@ -202,3 +202,25 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - `app/www/tutorial.js`: tutorial de 8 pasos la primera vez (botón «Tutorial» para repetirlo).
 - IA en Web Worker: **no implementado a propósito**. Medido: 433 decisiones de IA en una partida = 76 ms en total (máx. 20 ms), así que no bloquea la interfaz; un worker obligaría a mover el motor entero fuera del hilo principal sin ganancia medible.
 - `app/tests/ui_full_game.py`: partida completa en navegador (modo `?demo=1&rounds=1`, ambos bandos con IA, clics reales en menú/preparación/avisos). Resultado: 56 avisos aceptados, resumen y resultado finales, 0 errores (~20 min con render por software).
+
+## Lote v1.7 (14-dic-2026) — auditoría frente al registro de cambios oficial v1.7 (9-dic-2026)
+Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `units_db.json` estaban basados en el texto del 6-dic.
+
+**Violaciones reales corregidas (motor)**
+- 24.18 [IGNORES COVER] no anula Stealth (terrain.js/combat.js; test lote_stealth_all actualizado).
+- Super-heavy Walker opción Mobile: 1 en D6 = D3 heridas mortales (no battle-shock), salvo Titanic Strides (pendiente de su texto).
+- 18.05 Desembarco de emergencia: dentro de 3" del transporte si es posible (validación y IA).
+- Orks «Da Boss»: sin PC si el Warlord está destruido.
+- Strategic Commander: +1 PC al inicio de ronda si el Warlord con la habilidad sigue vivo.
+- Tactical Leader (−1 PC una vez por ronda al objetivo de un ardid básico) y Defiler (Overwatch/Counteroffensive −1 PC) en strat.js (sin test directo aún).
+- El repo no era autónomo: faltaba `missions/missions_exact.json` (ahora incluido).
+
+**Erratas de datos aplicadas** (`tools/errata_v17.py`, idempotente): 220 cambios en perfiles de armas, BLAST numerado, claves, 127 unidades con Strategic Commander. Test `lote_errata_v17`.
+
+**Pendiente / no verificado**
+- «Close Combat Weapon S5» de Heretic Astartes: el registro no indica unidad → no aplicado.
+- Tactical Leader: sustitución del texto de habilidades antiguas en las fichas; Strategic Commander concedido por destacamento (Necrons, Houndpack Lance); Stealth solo contra >12"; textos de ardides/mejoras/destacamentos de facciones.
+- Unidades no encontradas: Acastus Knight Aterius (Chaos e Imperial).
+- FAQ de núcleo sin revisar: Desperate Escape, Replacing One Model, Heroic Intervention tras rapid disembark, Upgrades vs enhancements, Rapid Fire D6+3, Fight on Death antes de Deadly Demise, snap shooting, etc.
+- Secciones 14.04+ y 16–25 línea a línea.
+- El bundle `app/www/engine.bundle.js` NO se ha regenerado (no se encontró el script de empaquetado en esta sesión).

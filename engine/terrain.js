@@ -96,9 +96,11 @@ const unitVisible = (A, Bu, env) => U.alive(Bu).some(b => visible(A, b, env));
 const unitFullyVisible = (A, Bu, env) => U.alive(Bu).every(b => modelFullyVisible(A, b, env));
 // 13.08 Benefit of cover (ataque a distancia de modelo A a unidad objetivo)
 function hasCover(A, Tu, env, extra = {}) {
-  if (extra.ignoresCover) return false; // [IGNORES COVER] 24.18 (incluye Stealth)
+  if (extra.noCover) return false; // regla que impide la cobertura por otra causa (no es [IGNORES COVER])
+  const stealthy = U.alive(Tu).length && U.alive(Tu).every(m => U.modelKw(m).includes('STEALTH') || Tu.stealthAll);   // 24.33: TODOS los modelos de la unidad tienen la habilidad (un líder sin Stealth la anula)
+  if (extra.ignoresCover && !stealthy) return false; // [IGNORES COVER] 24.18 (errata v1.7, 9-dic-2026): si la unidad tiene Stealth, [IGNORES COVER] no tiene efecto
   if (extra.forcedCover) return true; // indirecto, Smokescreen
-  if (U.alive(Tu).length && U.alive(Tu).every(m => U.modelKw(m).includes('STEALTH') || Tu.stealthAll)) return true;   // 24.33: TODOS los modelos de la unidad tienen la habilidad (un líder sin Stealth la anula)
+  if (stealthy) return true;
   return U.alive(Tu).every(m => (U.modelKw(m).some(k => ['INFANTRY', 'BEASTS', 'SWARM'].includes(k)) && areaOf(m, env.scenario).length > 0) || !modelFullyVisible(A, m, env) || fortBlocked(A, m, extra.fortModels));
 }
 // 22.05 Plunging fire: mejora BS en 1

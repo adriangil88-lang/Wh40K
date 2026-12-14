@@ -257,7 +257,7 @@ class AI {
         const cx = t0.x + Math.cos(ang) * r0, cy = t0.y + Math.sin(ang) * r0, rr = ms[0] ? (ms[0].r || 0.6) * 2 + 0.15 : 1.4, perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
         const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B0(game).w - 1, Math.max(1, cx + (i % perRow) * rr)), y: Math.min(B0(game).h - 1, Math.max(1, cy + Math.floor(i / perRow) * rr)) }));
         const wholly = m => tms.some(t => G.hdist(m, t) + 2 * m.r <= (pl.dist || 3) + 1e-9);
-        const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === 'emergency' || pl.mode === 'combat' || pl.kind === 'emergency', wholly, each: undefined });
+        const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === 'emergency' || pl.mode === 'combat' || pl.kind === 'emergency', wholly, prefer: pl.near ? (m => tms.some(t => G.hdist(m, t) <= pl.near + 1e-9)) : undefined, each: undefined });
         sv.forEach(s => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on })); u.location = prev;
         if (r.ok) return { models };
       }

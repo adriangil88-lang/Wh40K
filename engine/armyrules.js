@@ -26,6 +26,11 @@ async function reanimate(game, u, p, o = {}) {
 function install(game) {
   game.reanimate = (u, p, o) => reanimate(game, u, p, o);
   if (game._armyInstalled) return; game._armyInstalled = true;
+  // Strategic Commander (errata v1.7, 9-dic-2026): «At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.» (sin PC mientras el WARLORD esté destruido)
+  game.on('startOfRound', async g => { for (const p of [0, 1]) { const pl = g.players[p], w = pl.warlord, wu = pl.warlordUnit; if (!w || !wu || w.destroyed) continue;
+    const comp = wu.components && wu.components.find(c => c.models && c.models.includes(w)), src = comp && comp.unit ? comp.unit : wu;
+    const has = ((src.sheet && src.sheet.rules && src.sheet.rules.faction) || []).some(f => /^strategic commander$/i.test(String(f && f.name || f).trim())) || (src.flags && src.flags.strategicCommander);
+    if (has) { pl.cp += 1; await g.notify(`Strategic Commander: tu WARLORD (${wu.name}) tiene esta habilidad; ganas 1 CP.`, p); } } });
   game.on('startOfPhase', async g => { g._unravelSnap = new Set(g.units.filter(u => u.flags && u.flags.unravelling).map(u => u.id)); });   // «unravelling at the start of the phase» (Mass Transmogrification)
   game.on('unitDestroyed', async (g, dead) => { if (!dead || !g.offerStratagemWindow || !['shooting', 'fight'].includes(g.phase)) return; const mm = dead.models.find(m => m.killedByAtk && m.killedByAtk.attackerUnit); const k = mm && mm.killedByAtk.attackerUnit; if (!k || k.owner === dead.owner || k.owner !== g.active || !U.alive(k).length || !U.unitKeywords(k).has('MONSTER') || !U.unitKeywords(k).has('NECRONS')) return;
     await g.offerStratagemWindow('necrons.monsterKill', k.owner, { unit: k, dead, wasUnravelling: !!(g._unravelSnap && g._unravelSnap.has(dead.id)) }); });
@@ -421,7 +426,7 @@ function install(game) {
         } });
     }
     // ORKS — Da Boss: «At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.»
-    { const pl = game.players[p]; game.on('startOfRound', async () => { const w = pl.warlord, wu = pl.warlordUnit; if (!w || !wu) return; const comp = wu.components && wu.components.find(c => c.models && c.models.includes(w)); const src = comp && comp.unit ? comp.unit : wu;
+    { const pl = game.players[p]; game.on('startOfRound', async () => { const w = pl.warlord, wu = pl.warlordUnit; if (!w || !wu || w.destroyed) return; /* errata v1.7 (9-dic-2026): sin CP mientras el WARLORD esté destruido */ const comp = wu.components && wu.components.find(c => c.models && c.models.includes(w)); const src = comp && comp.unit ? comp.unit : wu;
         if (!(factionAb(src, 'Da Boss') || (factionAb(src, 'Waaagh!') && (U.unitKeywords(src).has('WARBOSS') || /^GHAZGHKULL/i.test(src.name))))) return; pl.cp += 1; await game.notify(`Da Boss: tu WARLORD (${wu.name}) tiene esta habilidad; ganas 1 CP.`, p); }); }
     // WARLORD (regla general: lo elige el jugador entre sus CHARACTER; SUPREME COMMANDER obliga)
     { const pl = game.players[p]; game.on('startOfBattle', async () => { if (pl.warlord) return;

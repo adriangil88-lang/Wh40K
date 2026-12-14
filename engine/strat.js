@@ -5,6 +5,8 @@ const G = require('./geom');
 
 // Habilidades de ficha que alteran estratagemas (Strategic Mastery/Sacred Command; Mysterious Saviours/Reckless Abandon)
 const sheetAbils = u => [u, ...(u.components || [])].flatMap(x => (x && x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []);
+const RE_TL = /once per battle round, per army\)?:? when you target this unit with a core stratagem, that use is -1 ?cp/i;
+const RE_DOF = /when you use the fire overwatch\/counter-?offensive stratagem, if you target this unit with that stratagem, that use is -1 ?cp/i;
 const RE_CPRED = /once per (battle round|turn), (?:one (?:unit|model) from your army with this ability can use it when (?:it|its unit) is targeted with a stratagem\. if it does, |you can target this model['’]s unit with a stratagem\. if it does, |when you target this model with a stratagem, you may )reduce the (?:cp )?cost of that (?:(?:usage|use) of that stratagem|stratagem) by 1 ?cp/i;
 const RE_TETHER = /each time you (?:select this unit as the target of|target (?:this unit|this model['’]s unit|the bearer['’]s unit) with) a stratagem, roll one d6(?:, adding 1 to the result if there are one or more friendly officer models within 6"|): on a ([35])\+, you gain 1 ?cp/i;
 const RE_OFFB = /adding 1 to the result if there are one or more friendly officer models within 6"/i;
@@ -55,6 +57,13 @@ async function use(game, player, def, target, ctx, choice = {}) {
   const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
   if (co && c > 0) { c -= 1; await game.notify(`${co.name}: ${target.name} puede ser objetivo de ${def.name} (−1PC).`, player); }
   if (hi && c > 0) { c -= 1; await game.notify(`${hasAbilRe(target, RE_HI).name}: ${target.name} puede ser objetivo de ${def.name} (−1PC).`, player); }
+  { // Tactical Leader (errata v1.7, 9-dic-2026): «(Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP.»
+    const nm = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''), isCore = core.some(x => nm(x.name) === nm(def.name));
+    const tl = c > 0 && isCore && target && hasAbilRe(target, RE_TL), kTL = 'tleader:' + player + ':' + game.round;
+    if (tl && !(game._abilUsed || new Set()).has(kTL)) { const yes = await game.ask('useCpReduce', player, { unit: target, ability: tl.name || 'Tactical Leader', stratagem: def.name }, () => true); if (yes) { (game._abilUsed ||= new Set()).add(kTL); c -= 1; await game.notify(`Tactical Leader: ${target.name} reduce en 1PC el coste de ${def.name} (una vez por ronda de batalla, por ejército).`, player); } }
+    const dd = c > 0 && /^(fire overwatch|counter-?offensive)$/i.test(def.name) && target && hasAbilRe(target, RE_DOF);   // Defiler, Destroyer of Futures (v1.7): sin límite de uso
+    if (dd) { c -= 1; await game.notify(`${dd.name || 'Destroyer of Futures'}: ${target.name} reduce en 1PC el coste de ${def.name}.`, player); }
+  }
   const red = c > 0 && target && hasAbilRe(target, RE_CPRED); const per = red && /once per turn/i.test(red.text.replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, '-')) ? 't' + game.turn : 'r' + game.round; const rk = red && ('cpred:' + target.id + ':' + red.name + ':' + per);
   if (red && !(game._abilUsed || new Set()).has(rk)) { const yes = await game.ask('useCpReduce', player, { unit: target, ability: red.name, stratagem: def.name }, () => true); if (yes) { (game._abilUsed ||= new Set()).add(rk); c -= 1; await game.notify(`${red.name}: ${target.name} reduce en 1PC el coste de ${def.name} (una vez por ronda).`, player); } }
   if (c > 0 && target) { const au = cpAuraSource(game, player, target); if (au) { const k2 = 'cpred:' + au.src.id + ':' + au.name + ':' + game.round; if (!(game._abilUsed || new Set()).has(k2)) { const yes = await game.ask('useCpReduce', player, { unit: au.src, ability: au.name, stratagem: def.name }, () => true); if (yes) { (game._abilUsed ||= new Set()).add(k2); c -= 1; await game.notify(`${au.name}: ${au.src.name} reduce en 1PC el coste de ${def.name} (una vez por ronda).`, player); } } } }
