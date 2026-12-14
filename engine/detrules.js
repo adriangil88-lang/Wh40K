@@ -479,6 +479,7 @@ RULES[norm('Abhuman Auxiliaries')] = {
   },
 };
 
+{ const base = RULES[norm('Abhuman Auxiliaries')]; RULES[norm('Abhuman Auxiliaries')] = Object.assign({}, base, { install(game, p) { base.install(game, p); epiInstall(game, p, u => { const k = U.unitKeywords(u); return k.has('COMMISSAR') || k.has('RATLINGS'); }); } }); }   // v1.7 Absolutist Principles: COMMISSAR/RATLINGS tienen Enemy Position Identified
 // ---- Needgaard Oathband: Martial Leverage / Mercenary Oathband: Ruthless Reinvestment (Yield Points) ----
 RULES[norm('Needgaard Oathband')] = {
   install(game, p) {
@@ -518,14 +519,15 @@ function reconRule(name, label, eligible, range = 12) {
 }
 reconRule('Silent Hunters', 'nulled', u => U.unitKeywords(u).has('ANATHEMA PSYKANA'));
 reconRule('Designation Force', 'designated', u => { const k = U.unitKeywords(u); return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || (k.has('ASTRA MILITARUM') && k.has('INFANTRY') && k.has('SMOKE')); }, 24);   // v1.7: Signal Flares a 24" (antes 12")
+// v1.7 Enemy Position Identified (una vez por fase, por ejército): en tu fase de Disparo eliges una enemiga visible a ≤18" de una unidad con la habilidad; los ataques a distancia de tus unidades ASTRA MILITARUM contra ella tienen [IGNORES COVER] hasta el final de la fase (duración supuesta)
+function epiInstall(game, p, elig) { const G = require('./geom'), T = require('./terrain'); let icf = null, tgt = null;
+  game.on('startOfShooting', async (g, who) => { if (who !== p || tgt) return; const src = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && elig(x)); if (!src.length) return;
+    const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && U.alive(f).length && src.some(sm => U.alive(sm).some(m => U.alive(f).some(fm => G.hdist(m, fm) <= 18 + 1e-9 && (!g.env || T.visible(m, fm, g.env())))))); if (!foes.length) return;
+    const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Enemy Position Identified: [IGNORES COVER] contra la unidad elegida', optional: true }, () => foes[0]); if (!c || !foes.includes(c)) return;
+    tgt = c; icf = u => u.owner === p && U.unitKeywords(u).has('ASTRA MILITARUM'); (c._icf ||= []).push(icf); await g.notify(`Enemy Position Identified: los ataques a distancia ASTRA MILITARUM contra ${c.name} tienen [IGNORES COVER] hasta el final de la fase.`, p); });
+  game.on('endOfPhase', async () => { if (tgt && icf) { tgt._icf = (tgt._icf || []).filter(f => f !== icf); } tgt = icf = null; }); }
 { const base = RULES[norm('Designation Force')]; const elig = u => { const k = U.unitKeywords(u); return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || (k.has('ASTRA MILITARUM') && k.has('INFANTRY') && k.has('SMOKE')); };
-  RULES[norm('Designation Force')] = { install(game, p) { base.install(game, p); const G = require('./geom'), T = require('./terrain'); let icf = null, tgt = null;
-    // v1.7 Enemy Position Identified (una vez por fase, por ejército): en tu fase de Disparo eliges una enemiga visible a ≤18" de la unidad; los ataques a distancia de tus unidades ASTRA MILITARUM contra ella tienen [IGNORES COVER] hasta el final de la fase
-    game.on('startOfShooting', async (g, who) => { if (who !== p) return; const src = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && elig(x)); if (!src.length) return;
-      const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && U.alive(f).length && src.some(sm => U.alive(sm).some(m => U.alive(f).some(fm => G.hdist(m, fm) <= 18 + 1e-9 && (!g.env || T.visible(m, fm, g.env())))))); if (!foes.length) return;
-      const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Enemy Position Identified: [IGNORES COVER] contra la unidad elegida', optional: true }, () => foes[0]); if (!c || !foes.includes(c)) return;
-      tgt = c; icf = u => u.owner === p && U.unitKeywords(u).has('ASTRA MILITARUM'); (c._icf ||= []).push(icf); await g.notify(`Enemy Position Identified: los ataques a distancia ASTRA MILITARUM contra ${c.name} tienen [IGNORES COVER] hasta el final de la fase.`, p); });
-    game.on('endOfPhase', async () => { if (tgt && icf) { tgt._icf = (tgt._icf || []).filter(f => f !== icf); } tgt = icf = null; }); } }; }
+  RULES[norm('Designation Force')] = { install(game, p) { base.install(game, p); epiInstall(game, p, elig); } }; }
 reconRule('Hunting Warpack', 'scented', u => kwHas(u, 'WAR DOG'), 24);   // v1.7: «Scenting Fear»: cada WAR DOG elige una enemiga visible a ≤24" → scented (+3" de rango de detección)
 reconRule('Cohort Acquisitus', 'analysed', u => { const k = U.unitKeywords(u); return ['PTERAXII', 'INFILTRATORS', 'RANGERS', 'SERBERYS RAIDERS', 'SERBERYS SULPHURHOUNDS'].some(x => k.has(x) || String(u.name).toUpperCase() === x); });
 // ---- Auric Champions: Assemblage of Might ----
@@ -1705,9 +1707,10 @@ COMBINE[norm('Elegant Brutes')] = ({ covers: /is set up, that unit has \+1 to ch
   install(game, p) {
     game.on('unitSetUp', async (g, u) => { if (u.owner !== p || !kwHas(u, 'EMPEROR’S CHILDREN') || !kwHas(u, 'TERMINATOR')) return;
       mkEff(g, p, 'Elegant Brutes', u, [{ k: 'unit.chargeMod', n: 1 }], 'turn'); await g.notify(`Elegant Brutes: ${u.name} fue colocada; +1 a las tiradas de carga hasta el final del turno.`, p); }); } });
-COMBINE[norm('Bridgehead Strike')] = ({ covers: /selected to shoot|^\[?battleline\]?\.?$|^\+1 oc\.?$/i,
+COMBINE[norm('Bridgehead Strike')] = ({ covers: /^friendly \[?militarum tempestus command squad\]? units have the following ability|^enemy position identified|^in your shooting phase, you can select one visible enemy unit within 18|^friendly \[?astra militarum\]? units.? ranged attacks that target that enemy unit|selected to shoot|^\[?battleline\]?\.?$|^\+1 oc\.?$/i,
   install(game, p) {
     BRIDGE_A.install(game, p);
+    epiInstall(game, p, u => /TEMPESTUS COMMAND SQUAD/.test(String(u.name).toUpperCase()));   // v1.7 Fire Zone Purge: MILITARUM TEMPESTUS COMMAND SQUAD tiene Enemy Position Identified
     game.on('unitSelectedToShoot', async (g, u, who) => { if (u.owner !== p || !U.unitKeywords(u).has('MILITARUM TEMPESTUS') || !g.tf(u).setUp) return;
       await g.notify(`Bridgehead Strike: ${u.name} fue puesta en juego este turno; sus ataques a distancia tienen +1 a impactar hasta el final de la fase.`, p);
       mkEff(g, p, 'Bridgehead Strike', u, [{ k: 'atk.mod', scope: 'ranged', stat: 'to hit', n: 1 }]); });

@@ -5,8 +5,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
 - [Agents of the Imperium] ARMY RULE ASSIGNED AGENTS :: Change first paragraph to: If your Army  IMPERIAL AGENTS Army Rules Add the following: ‘Strategic Commander
-- [Astra Militarum] Abhuman Auxiliaries Detachment, Absolutist Principles Detachment Rule :: Add the following: 'Friendly COMMISSAR/RATLINGS units have the following ability: Enemy Position Identified (Once per phase, per army): In your Shooting phase,
-- [Astra Militarum] Bridgehead Strike Detachment, Fire Zone Purge Detachment Rule :: Add the following: 'Friendly MILITARUM TEMPESTUS COMMAND SQUAD units have the following ability: Enemy Position Identified (Once per phase, per army): In your 
 - [Astra Militarum] Commissar Graves, Abilities Section :: Add the following: 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/ch
 - [Astra Militarum] Commissar Graves, Abilities Section :: Add the following: 'Vox-net: Each time this model issues an Order, it can issue that Order to an eligible unit up to 12" away.' Add 'Commissar'.
 - [Astra Militarum] Commissar Graves on Foot, Abilities Section :: Add the following: 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/ch

@@ -252,6 +252,15 @@ for d_ in dets:
     if d_['name'] == 'Devoted of Ynnead':
         for st in d_.get('stratagems', []):
             if st['name'] == 'PARTING THE VEIL' and st.get('cp') != '1CP': changes.append('Devoted of Ynnead: Parting the Veil 2CP -> 1CP'); st['cp'] = '1CP'; ndet += 1
+# 6c) «Add the following» a reglas de destacamento: Enemy Position Identified (Abhuman Auxiliaries, Bridgehead Strike)
+_EPI = 'Enemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18" of this unit. Friendly ASTRA MILITARUM units\u2019 ranged attacks that target that enemy unit have [IGNORES COVER].'
+for d_ in dets:
+    for dn, rn, who in (('Abhuman Auxiliaries', 'Absolutist Principles', 'COMMISSAR/RATLINGS'), ('Bridgehead Strike', 'Fire Zone Purge', 'MILITARUM TEMPESTUS COMMAND SQUAD')):
+        if d_['name'] != dn or 'Enemy Position Identified' in d_['rule']: continue
+        parts = d_['rule'].split('\n\nErrata\n\n'); body = parts[0]; mt = re.search(r'\nThis detachment has', body)
+        add_ = f'\nFriendly {who} units have the following ability:\n{_EPI}'
+        nb = (body[:mt.start()] + add_ + body[mt.start():]) if mt else body + add_
+        d_['rule'] = nb + ('\n\nErrata\n\n' + parts[1] if len(parts) > 1 else ''); ndet += 1; changes.append(f'Destacamento {dn} / {rn}: + Enemy Position Identified')
 for _f in ('engine/stratagems_11e.json', 'engine/data_stratagems_11e.json'):   # catálogo que usa el motor: Parting the Veil 1 CP
     _p = os.path.join(ROOT, _f); _c = json.load(open(_p, encoding='utf8')); _ch = False
     for st in _c:
@@ -266,6 +275,7 @@ for k, (s_, t) in enumerate(blocks):
     head = blocks[k - 1][1]
     if re.search(r'Keywords Section|Faction Abilities|Weapon Updates|Army Rules$', head) and t.startswith('Add the following') and 'Strategic Commander' in ' '.join(b[1] for b in blocks[k + 1:k + 3]): continue
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
+    if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     pending.append(f"[{s_}] {fix(head)[:120]} :: {t[:40]} {body}")
 
 if not DRY:
