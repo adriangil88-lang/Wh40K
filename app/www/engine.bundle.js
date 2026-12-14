@@ -27238,11 +27238,12 @@ ${rows.join("\n")}`, player);
             game.on("unitSelectedToMove", async (g, u, type, who) => {
               if (who !== p || u.owner !== p) return;
               if (await doIt(u, "Swift as the Wind", true, async () => pushEff(u, [{ k: "unit.stat", stat: "M", n: 2 + (pl2.swiftExtra || 0) }], "phase", "Swift as the Wind"))) return;
+              if (type === "normal" && U.unitKeywords(u).has("VEHICLE") && await doIt(u, "Star Engines", false, async () => {
+                const d = game.dice.expr("D6") + 1;
+                await game.notify(`Star Engines: +D6+1" al Movimiento de ${u.name} hasta el final de la fase (D6+1 = ${d}").`, p);
+                pushEff(u, [{ k: "unit.stat", stat: "M", n: d }], "phase", "Star Engines");
+              })) return;
               await flitting(u);
-            });
-            game.on("unitAdvancing", async (g, u, who) => {
-              if (who !== p || u.owner !== p || !U.unitKeywords(u).has("VEHICLE")) return;
-              await doIt(u, "Star Engines", false, async () => pushEff(u, [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }], "turn", "Star Engines"));
             });
             game.on("unitSetUp", async (g, u, who) => {
               if (u.owner === p) await flitting(u);

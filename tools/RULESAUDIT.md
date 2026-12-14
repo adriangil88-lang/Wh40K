@@ -273,3 +273,5 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 Necrons Annihilation Legion / Cursed Legion: NEKROSOR AMMENTAR tiene Strategic Commander (flag al inicio de batalla; +1 CP/ronda si es WARLORD). Iron Hands Medusa's Wrath / Methodical Brutality: eliminado el efecto secundario (+1 a herir VEHICLE) en datos y catálogos. Test lote_nekrosor_sc.
 
 - v1.7 Primus · Cult Demagogue: errata retirada, vuelve a «re-roll the Hit roll» (unitabil.js + errata_v17.py 5i; test lote_cult_demagogue). Auditoría OK.
+
+- v1.7 Asuryani Star Engines: vuelve al Codex (VEHICLE, Normal move, +D6+1" a M hasta fin de fase); test lote_star_engines. Auditoría OK.

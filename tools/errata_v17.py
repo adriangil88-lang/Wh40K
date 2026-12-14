@@ -303,6 +303,7 @@ for k, (s_, t) in enumerate(blocks):
     if re.search(r'(Absolutist Principles|Fire Zone Purge) Detachment Rule', head) and 'Enemy Position Identified' in body: continue   # implementado (6c)
     if 'Methodical Brutality Stratagem' in head: continue   # implementado (6d)
     if 'Primus, Cult Demagogue Ability' in head: continue   # implementado (5i)
+    if 'Battle Focus Army Rule, Agile Manoeuvres, Star Engines' in head: continue   # implementado (Star Engines D6+1 en Normal move)
     if re.search(r"Parting the Veil Stratagem|^Starweaver|Lion El.Jonson, (Invulnerable Save|The Watchers)", head) or 'A Class of Their Own' in (t + ' ' + body) or ('Rush Them!' in t + ' ' + body) or ('Add 1 to Charge rolls made for Aberrants' in t + ' ' + body): continue   # ya implementados (commits anteriores de esta auditoría)
     if re.search(r'(Annihilation Protocol|Cold Fervour) Detachment Rule', head) and 'NEKROSOR AMMENTAR' in body: continue   # implementado (6e)
     pending.append(f"[{s_}] {fix(head)[:120]} :: {t[:40]} {body}")
