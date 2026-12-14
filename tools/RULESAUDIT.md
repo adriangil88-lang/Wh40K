@@ -281,3 +281,9 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - v1.7 ASSIGNED AGENTS (varios destacamentos: ya permitido; test lote_assigned_agents_det) y Commissar Graves Vox-net (Órdenes a ≤12"; test lote_vox_net). Auditoría OK.
 
 - v1.7 Wave Serpent Transport: 12 AELDARI INFANTRY, sin JUMP PACK, sin YNNARI salvo ASURYANI/YVRAINE/THE VISARCH (roster.js parseCapacity + errata 5j); test lote_wave_serpent_transport. Auditoría OK.
+
+## Cierre auditoría v1.7 (14-dic-2026)
+Pendientes que NO se pueden implementar con exactitud por falta de texto fuente en los datos (documentados en docs/AUDIT_V17_PENDING.md):
+- Dark Angels «The Deathwing», 1er punto («Terminator units (excluding Deathwatch Terminator Squad)»): la regla no existe en los datos del repo (ni su texto original); hace falta el texto del Codex Supplement.
+- Achilles Ridgerunners, Spotter y Survey Augur: textos nuevos sin ficha equivalente en los datos.
+- Hipótesis de duraciones asumidas: Assailed From Every Angle, Scenting Fear, Enemy Position Identified (hasta próxima fase de Disparo / fin de fase).
