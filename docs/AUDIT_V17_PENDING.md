@@ -4,7 +4,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 
 - Habilidad de datasheet: Starfangs, Hallucinogen Grenades Ability -> In your Shooting phase, when this unit has shot, select up to one enemy unit (excluding MONSTER/VEHICLE units)
 - Habilidad de datasheet: Vyper, Harassment Fire Ability -> In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability. If you d
-- Habilidad de datasheet: Warlock, Runes of Fortune ability -> Each time an enemy unit declares a charge, if one or more units with this ability are selected as a target of 
 - Habilidad de datasheet: Yvraine, Herald of Ynnead Ability -> At the start of the Fight phase, select one enemy unit within Engagement Range of this model. Until the end of
 - Habilidad de datasheet: Lion El'Jonson, The Emperor's Shield Ability -> Attacks that target this unit with a S greater than this unit's T have -1 to wound rolls. (Once per battle, pe
 - Habilidad de datasheet: Achilles Ridgerunners, Crossfire Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons

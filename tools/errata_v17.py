@@ -156,10 +156,10 @@ for k, (s_, t) in enumerate(blocks):
     seen_k.add(k)
     if not re.search(r'(?<!Datasheet )Ability$|Datasheet Ability$|ability$', head) or re.search(r'Detachment|Stratagem|Army Rule|Enhancement', head): continue
     txt = []; j = k + 1
-    while j < len(blocks) and blocks[j][1] and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
+    while j < len(blocks) and blocks[j][1] and not (j + 1 < len(blocks) and blocks[j + 1][1].startswith(('Replace with the following', 'Replace this ability', 'Change to:')) and not re.search(r"[.’'\"]$", blocks[j][1])) and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
     text = ' '.join(txt).strip().strip('‘’\'"').strip()
     if not text: continue
-    IMPL = text.startswith('Tactical Leader') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    IMPL = text.startswith('Tactical Leader') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
     if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
     h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
     if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
@@ -186,7 +186,7 @@ for k, (s_, t) in enumerate(blocks):
     if not m: continue
     seen_k.add(k)
     txt = []; j = k + 1
-    while j < len(blocks) and blocks[j][1] and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
+    while j < len(blocks) and blocks[j][1] and not (j + 1 < len(blocks) and blocks[j + 1][1].startswith(('Replace with the following', 'Replace this ability', 'Change to:')) and not re.search(r"[.’'\"]$", blocks[j][1])) and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
     text = fix(' '.join(txt)).strip("'\" ")
     for d_ in dets:
         if norm(d_['name']) != norm(m.group(1)): continue

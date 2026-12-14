@@ -247,3 +247,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - 24.28.01 Precision + Devastating Wounds: los mortales se aplican primero al grupo CHARACTER elegido, también cuando no hay tiradas de salvación (test lote_prec_dev). 24.29–24.39 y 25 revisadas por texto; pendiente comprobar límites de muster (DP, límite de unidades/mejoras) contra roster.
 - Sección 25 (muster): validateRoster ahora valida los DP de los destacamentos (ctx.detachments) y que no se repitan (test lote_muster_dp). Ya cubiertos: puntos, límite de unidades (x2 BATTLELINE/DEDICATED TRANSPORT, EPIC HERO 1), límite de mejoras, Warlord, Support adjunta (24.34). Nota: 48 destacamentos sin dp en detachments_raw.json no suman.
 - v1.7 Ion Aegis/Infernal Aegis (FNP 6+ aura, test lote_ion_aegis).
+- v1.7 Runes of Fortune (-1 a la carga, test lote_runes_fortune); errata_v17.py ya no arrastra el texto de la entrada siguiente («Replace this ability with»).
