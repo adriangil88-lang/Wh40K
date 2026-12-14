@@ -6930,7 +6930,7 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "ASTRA MILITARUM — DETACHMENT",
   "name": "Designation Force",
-  "rule": "Designated Targets\n\nFriendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following ability:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 12\". That enemy unit is designated:\n• While a unit is designated, that unit has +3\" detection range.\nThis detachment has the RECON tag and cannot be taken with another RECON detachment.",
+  "rule": "Designated Targets\n\nFriendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In your Shooting phase, this unit can select one visible enemy unit within 24\". That enemy unit is designated:While a unit is designated, that unit has +3\" detection range. Enemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18\" of this unit. Friendly ASTRA MILITARUM units' ranged attacks that target that enemy unit have [IGNORES COVER].\nThis detachment has the RECON tag and cannot be taken with another RECON detachment.",
   "errata": null,
   "enh_raw": "Long-Range Scout 10 pts\nSCOUT SENTINEL unit only. This unit has Infiltrators\nRecon Star 10 pts\nASTRA MILITARUM INFANTRY PLATOON unit only. In your first Movement phase, this unit can make an ingress move.",
   "parsed": true,

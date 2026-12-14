@@ -35560,7 +35560,10 @@ ORKS model only. This unit has +2" M.`,
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "ASTRA MILITARUM \u2014 DETACHMENT",
           name: "Designation Force",
-          rule: 'Designated Targets\n\nFriendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following ability:\nSignal Flares: In your Shooting phase, this unit can select one visible enemy unit within 12". That enemy unit is designated:\n\u2022 While a unit is designated, that unit has +3" detection range.\nThis detachment has the RECON tag and cannot be taken with another RECON detachment.',
+          rule: `Designated Targets
+
+Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In your Shooting phase, this unit can select one visible enemy unit within 24". That enemy unit is designated:While a unit is designated, that unit has +3" detection range. Enemy Position Identified (Once per phase, per army): In your Shooting phase, you can select one visible enemy unit within 18" of this unit. Friendly ASTRA MILITARUM units' ranged attacks that target that enemy unit have [IGNORES COVER].
+This detachment has the RECON tag and cannot be taken with another RECON detachment.`,
           errata: null,
           enh_raw: "Long-Range Scout 10 pts\nSCOUT SENTINEL unit only. This unit has Infiltrators\nRecon Star 10 pts\nASTRA MILITARUM INFANTRY PLATOON unit only. In your first Movement phase, this unit can make an ingress move.",
           parsed: true,
@@ -48650,7 +48653,38 @@ Change first paragraph to:
       reconRule("Designation Force", "designated", (u) => {
         const k = U.unitKeywords(u);
         return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || k.has("ASTRA MILITARUM") && k.has("INFANTRY") && k.has("SMOKE");
-      });
+      }, 24);
+      {
+        const base = RULES[norm("Designation Force")];
+        const elig = (u) => {
+          const k = U.unitKeywords(u);
+          return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || k.has("ASTRA MILITARUM") && k.has("INFANTRY") && k.has("SMOKE");
+        };
+        RULES[norm("Designation Force")] = { install(game, p) {
+          base.install(game, p);
+          const G2 = require_geom(), T = require_terrain();
+          let icf = null, tgt = null;
+          game.on("startOfShooting", async (g, who) => {
+            if (who !== p) return;
+            const src = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && elig(x));
+            if (!src.length) return;
+            const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && U.alive(f).length && src.some((sm) => U.alive(sm).some((m) => U.alive(f).some((fm) => G2.hdist(m, fm) <= 18 + 1e-9 && (!g.env || T.visible(m, fm, g.env()))))));
+            if (!foes.length) return;
+            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Enemy Position Identified: [IGNORES COVER] contra la unidad elegida", optional: true }, () => foes[0]);
+            if (!c || !foes.includes(c)) return;
+            tgt = c;
+            icf = (u) => u.owner === p && U.unitKeywords(u).has("ASTRA MILITARUM");
+            (c._icf ||= []).push(icf);
+            await g.notify(`Enemy Position Identified: los ataques a distancia ASTRA MILITARUM contra ${c.name} tienen [IGNORES COVER] hasta el final de la fase.`, p);
+          });
+          game.on("endOfPhase", async () => {
+            if (tgt && icf) {
+              tgt._icf = (tgt._icf || []).filter((f) => f !== icf);
+            }
+            tgt = icf = null;
+          });
+        } };
+      }
       reconRule("Hunting Warpack", "scented", (u) => kwHas(u, "WAR DOG"), 24);
       reconRule("Cohort Acquisitus", "analysed", (u) => {
         const k = U.unitKeywords(u);

@@ -517,7 +517,15 @@ function reconRule(name, label, eligible, range = 12) {
   };
 }
 reconRule('Silent Hunters', 'nulled', u => U.unitKeywords(u).has('ANATHEMA PSYKANA'));
-reconRule('Designation Force', 'designated', u => { const k = U.unitKeywords(u); return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || (k.has('ASTRA MILITARUM') && k.has('INFANTRY') && k.has('SMOKE')); });
+reconRule('Designation Force', 'designated', u => { const k = U.unitKeywords(u); return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || (k.has('ASTRA MILITARUM') && k.has('INFANTRY') && k.has('SMOKE')); }, 24);   // v1.7: Signal Flares a 24" (antes 12")
+{ const base = RULES[norm('Designation Force')]; const elig = u => { const k = U.unitKeywords(u); return /^SCOUT SENTINELS?$/.test(String(u.name).toUpperCase()) || (k.has('ASTRA MILITARUM') && k.has('INFANTRY') && k.has('SMOKE')); };
+  RULES[norm('Designation Force')] = { install(game, p) { base.install(game, p); const G = require('./geom'), T = require('./terrain'); let icf = null, tgt = null;
+    // v1.7 Enemy Position Identified (una vez por fase, por ejército): en tu fase de Disparo eliges una enemiga visible a ≤18" de la unidad; los ataques a distancia de tus unidades ASTRA MILITARUM contra ella tienen [IGNORES COVER] hasta el final de la fase
+    game.on('startOfShooting', async (g, who) => { if (who !== p) return; const src = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && elig(x)); if (!src.length) return;
+      const foes = g.units.filter(f => f.owner !== p && f.location === 'battlefield' && U.alive(f).length && src.some(sm => U.alive(sm).some(m => U.alive(f).some(fm => G.hdist(m, fm) <= 18 + 1e-9 && (!g.env || T.visible(m, fm, g.env())))))); if (!foes.length) return;
+      const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Enemy Position Identified: [IGNORES COVER] contra la unidad elegida', optional: true }, () => foes[0]); if (!c || !foes.includes(c)) return;
+      tgt = c; icf = u => u.owner === p && U.unitKeywords(u).has('ASTRA MILITARUM'); (c._icf ||= []).push(icf); await g.notify(`Enemy Position Identified: los ataques a distancia ASTRA MILITARUM contra ${c.name} tienen [IGNORES COVER] hasta el final de la fase.`, p); });
+    game.on('endOfPhase', async () => { if (tgt && icf) { tgt._icf = (tgt._icf || []).filter(f => f !== icf); } tgt = icf = null; }); } }; }
 reconRule('Hunting Warpack', 'scented', u => kwHas(u, 'WAR DOG'), 24);   // v1.7: «Scenting Fear»: cada WAR DOG elige una enemiga visible a ≤24" → scented (+3" de rango de detección)
 reconRule('Cohort Acquisitus', 'analysed', u => { const k = U.unitKeywords(u); return ['PTERAXII', 'INFILTRATORS', 'RANGERS', 'SERBERYS RAIDERS', 'SERBERYS SULPHURHOUNDS'].some(x => k.has(x) || String(u.name).toUpperCase() === x); });
 // ---- Auric Champions: Assemblage of Might ----

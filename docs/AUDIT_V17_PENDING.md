@@ -4,7 +4,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
-- Destacamento Designation Force / Designated Targets: Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In y
 - [Agents of the Imperium] ARMY RULE ASSIGNED AGENTS :: Change first paragraph to: If your Army  IMPERIAL AGENTS Army Rules Add the following: ‘Strategic Commander
 - [Astra Militarum] Abhuman Auxiliaries Detachment, Absolutist Principles Detachment Rule :: Add the following: 'Friendly COMMISSAR/RATLINGS units have the following ability: Enemy Position Identified (Once per phase, per army): In your Shooting phase,
 - [Astra Militarum] Bridgehead Strike Detachment, Fire Zone Purge Detachment Rule :: Add the following: 'Friendly MILITARUM TEMPESTUS COMMAND SQUAD units have the following ability: Enemy Position Identified (Once per phase, per army): In your 
