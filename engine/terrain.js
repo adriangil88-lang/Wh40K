@@ -105,7 +105,9 @@ function hasCover(A, Tu, env, extra = {}) {
 function plunging(A, Tu, env) {
   if (U.unitHas(A.unit, 'AIRCRAFT') || U.unitHas(Tu, 'AIRCRAFT')) return false; // 23.03
   const ground = U.alive(Tu).some(m => (m.z || 0) === 0); if (!ground) return false;
-  const onHigh = (A.mods.terrainSectionHeight || 0) >= 3;
+  // 22.05: «on a section of a terrain feature that is 3" or more in height». Una sección está a la altura z en la que se apoya el modelo: z ≥ 3" (tolerancia 0,05" por la medición de los kits: 2,98") dentro de la huella de una característica de terreno con altura medida ≥ 3".
+  const sc = env && env.scenario, az = A.z || 0;
+  const onHigh = (A.mods.terrainSectionHeight || 0) >= 3 || (az >= 2.95 && !!sc && (sc.areas || []).some(ar => (ar.features || []).some(f => f.height != null && f.height >= 2.95 && az <= f.height + 0.5 && pip([A.x, A.y], f.poly))));
   const towering = U.modelKw(A).includes('TOWERING') && U.alive(Tu).some(m => G.hdist(A, m) <= 12);
   return onHigh || towering;
 }

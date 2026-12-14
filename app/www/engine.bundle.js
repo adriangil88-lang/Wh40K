@@ -527,7 +527,8 @@ var WH40K = (() => {
         if (U.unitHas(A.unit, "AIRCRAFT") || U.unitHas(Tu, "AIRCRAFT")) return false;
         const ground = U.alive(Tu).some((m) => (m.z || 0) === 0);
         if (!ground) return false;
-        const onHigh = (A.mods.terrainSectionHeight || 0) >= 3;
+        const sc = env && env.scenario, az = A.z || 0;
+      const onHigh = (A.mods.terrainSectionHeight || 0) >= 3 || (az >= 2.95 && !!sc && (sc.areas || []).some((ar) => (ar.features || []).some((f) => f.height != null && f.height >= 2.95 && az <= f.height + 0.5 && pip([A.x, A.y], f.poly))));
         const towering = U.modelKw(A).includes("TOWERING") && U.alive(Tu).some((m) => G.hdist(A, m) <= 12);
         return onHigh || towering;
       }

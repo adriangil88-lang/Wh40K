@@ -208,5 +208,14 @@ Salvaciones/AP/invulnerables y daño por ataque (la tirada interna no se expone)
 - Oráculo: 34 partidas (semillas 1, 11, 22, 33) → **0 violaciones**, ~0,3 s/partida, sin avisos SLOW.
 - Mutación: `woundNeeded` con `S > T` → 4+ ⇒ el oráculo marca DICE-W (450) y ATK-WOUND (9); restaurado.
 - Revisado a mano contra `core_rules_11e.txt`: Plunging Fire 22.05 (`terrain.js:plunging`) coincide con el texto (altura ≥3" o TOWERING a ≤12", objetivo con modelos a nivel de suelo; exclusión AIRCRAFT 23.03).
-- **Sin verificar aún por el oráculo**: Plunging Fire, Solid/altura 13.11, CLEANSE, objetivos de cuadrante/borde, acciones/marcadores, parte de territorio de BEACON, efectos por estratagema/mejora por familia.
-- **Deuda de tests**: 155 de 575 `engine/test/*.test.js` fallan de forma determinista (p. ej. lote104 «Warrant», lote129…, dg11 usa ruta `/home/claude/engine`). No se tocó el motor en este lote; son aserciones/datos desfasados y requieren triaje aparte.
+- Corrección a lo anterior: la lista de «pendientes» heredada estaba desfasada; CLEANSE (test dirigido), acciones/marcadores y cuartos de mesa ya tenían cobertura (lotes PU–QE).
+
+## Lote PN-2 — cierre de la auditoría completa
+- **Tests**: los «155 fallos» eran 153 copias duplicadas de tests 10e que `docs/AUDIT.md` ya había movido a `engine/test/legacy_10e/` (idénticas byte a byte; se eliminan de `test/`), más `dg11` (ruta `/home/claude/...`, ahora relativa) y `net` (faltaba `npm ci` en `server/`). Suite: **424/424** en verde (incluye 2 tests nuevos).
+- **Fallo real del motor — Plunging Fire 22.05**: `terrain.plunging` leía `A.mods.terrainSectionHeight`, que nadie asigna nunca, así que «atacante sobre una sección de terreno de ≥3" de altura» no se cumplía jamás (solo funcionaba TOWERING). Ahora se calcula a partir de la altura z del modelo (≥2,95", tolerancia de la medición de los kits: 2,98") dentro de la huella de un elemento con altura medida ≥2,95". Test `lote_plunging.test.js` (7 casos; sin el arreglo falla en el primero). Bundle parcheado en el mismo punto.
+- **Solid 13.11** fijado por `lote_solid.test.js`: ventana a ≤3" bloquea, hueco a >3" deja ver, terreno light sin Solid; mutación del 3" en `terrainBlocks` → el test falla.
+- **Estratagemas**: 1427/1464 parsean por completo con el parser genérico; las 37 restantes tienen manejador propio en `strat_catalog.js`/`armyrules.js`/`detrules.js` (verificado por nombre). `docs/estratagemas_11e_sin_automatizar.json` y `habilidades_11e_pendientes.json` están desfasados.
+- **Habilidades de ficha**: instalar las 1598 fichas da 2599 habilidades instaladas, 2 omitidas, 0 errores. Las 2 omitidas: *Swooping Descent* (la maneja `armyrules.js`) y *Loyal Protector* (la valida `muster.validateRoster`).
+- **Oráculo en partidas**: 216 partidas más a 5 rondas (semillas 100, 2000, 30000) → 0 violaciones, sin avisos SLOW (~0,4 s/partida).
+- **No verificable por texto**: «territorio» (BEACON 5 PV) se define por la línea divisoria de cada mapa de despliegue (`layouts.js`, medida de las páginas); las fuentes del repo no incluyen una definición textual, así que un oráculo independiente repetiría la misma geometría.
+- **Datos**: las 91 características de terreno con altura 2,98" (≈3") se tratan como 3" a efectos de Plunging Fire; la altura del terreno `light` es nula (no bloquea LOS por regla, no se inventa).
