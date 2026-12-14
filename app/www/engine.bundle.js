@@ -39901,7 +39901,7 @@ ADEPTUS ASTARTES model only. This unit has:
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "CHAOS KNIGHTS \u2014 DETACHMENT",
           name: "Bastions of Tyranny",
-          rule: "Annihilate the Unworthy\n\nFriendly KNIGHT TYRANT units\u2019 attacks that target a battle-shocked unit have +1 to the hit roll.",
+          rule: "Annihilate the Unworthy\n\nFriendly KNIGHT TYRANT units' attacks that target a unit below starting strength have +1 to hit rolls.",
           errata: null,
           enh_raw: 'Pterrorshade Rookery 20 pts\nKNIGHT TYRANT model only. When this unit is selected to shoot, select one enemy unit within 24" of this unit. That enemy unit has +6" detection range until this unit has shot.\nHate-Filled Dominion 20 pts\nKNIGHT TYRANT model only. This unit can re-roll rolls to determine the A of a weapon.',
           parsed: true,
@@ -47807,6 +47807,8 @@ Change first paragraph to:
         [/^ranged weapons equipped by (\[[^\]]+\]) models from your army have the \[?assault\]? ability, and each time an? \[[^\]]+\] model from your army makes an attack that targets a unit within range of an objective marker, improve the armour penetration characteristic of that attack by 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT" }, { k: "atk.mod", scope: "all", stat: "ap", n: 1, cond: { fn: (g, att, mod, tg) => !!(g.inObjectiveRange && g.inObjectiveRange(tg)) } }] })],
         [/^in a turn a friendly (\[[^\]]+\]) unit made a normal move, that unit['’]s ranged attacks:$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "ranged", stat: "to hit", n: 1, cond: { fn: (g, att) => g.tf(att).movedKind === "normal" } }], note: "Gravis Linebreaker (+1 a impactar tras movimiento normal; la p\xE9rdida de Heavy se aplica en combate)" })],
         [/^that unit['’]s ranged attacks have \[?assault\]? until the end of the turn\.?$/i, (m) => ({ kws: ["LEGIONES DAEMONICA BATTLELINE"], ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT", cond: { fn: (g, att) => !!g.tf(att).advanced } }] })],
+        [/^friendly (\[[^\]]+\]) units['’] attacks that target a unit below starting strength have \+1 to hit rolls\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { start: true } }] })],
+        // Bastions of Tyranny (v1.7)
         [/^friendly (\[[^\]]+\]) units['’] attacks that target a battle-shocked unit have \+1 to the hit roll\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.mod", scope: "all", stat: "to hit", n: 1, cond: { fn: (g, att, mod, tg) => !!tg.battleShocked } }] })],
         // Bastions of Tyranny
         [/^in a turn a friendly (\[[^\]]+\]) unit made an? \[?ingress\]? ?\/ ?\[?charge move\]?, that unit['’]s attacks can re-roll \[?hit rolls?\]? of 1\.?$/i, (m) => ({ kws: KW(m[1]), ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g, att) => {

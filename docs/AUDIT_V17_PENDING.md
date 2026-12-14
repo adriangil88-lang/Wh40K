@@ -5,7 +5,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
 - Destacamento Designation Force / Designated Targets: Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In y
-- Destacamento Bastions of Tyranny / Annihilate the Unworthy: Friendly KNIGHT TYRANT units' attacks that target a unit below starting strength have +1 to hit rolls.
 - Destacamento Helhunt Lance / Masters of the Pack: If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while 
 - Destacamento Houndpack Lance / Marked Prey: In your Command phase, select up to one enemy unit. That enemy unit is marked prey until the end of the turn:W
 - Destacamento Hunting Warpack / Scenting Fear: Friendly WAR DOG units have the following ability: Scenting Fear: In your Shooting phase, you can select one v

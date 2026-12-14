@@ -11205,7 +11205,7 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "CHAOS KNIGHTS — DETACHMENT",
   "name": "Bastions of Tyranny",
-  "rule": "Annihilate the Unworthy\n\nFriendly KNIGHT TYRANT units’ attacks that target a battle-shocked unit have +1 to the hit roll.",
+  "rule": "Annihilate the Unworthy\n\nFriendly KNIGHT TYRANT units' attacks that target a unit below starting strength have +1 to hit rolls.",
   "errata": null,
   "enh_raw": "Pterrorshade Rookery 20 pts\nKNIGHT TYRANT model only. When this unit is selected to shoot, select one enemy unit within 24\" of this unit. That enemy unit has +6\" detection range until this unit has shot.\nHate-Filled Dominion 20 pts\nKNIGHT TYRANT model only. This unit can re-roll rolls to determine the A of a weapon.",
   "parsed": true,
