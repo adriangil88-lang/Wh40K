@@ -33,7 +33,7 @@ for l in LOG[start:]:
     blocks.append((sec, t))
 
 units = json.load(open(os.path.join(ROOT, 'engine/units_db.json'), encoding='utf8'))
-UALIAS = {'chaos acastus knight aterius': 'chaos acastus knight asterius', 'acastus knight aterius': 'acastus knight asterius', 'carnifex': 'carnifexes', 'exalted sorcerer on disk of tzeentch': 'exalted sorcerer on disc of tzeentch'}
+UALIAS = {'vyper': 'vypers', 'chaos acastus knight aterius': 'chaos acastus knight asterius', 'acastus knight aterius': 'acastus knight asterius', 'carnifex': 'carnifexes', 'exalted sorcerer on disk of tzeentch': 'exalted sorcerer on disc of tzeentch'}
 WALIAS = {('harpy', 'heavy venom cannon'): 'twin heavy venom cannon', ('harpy', 'stranglethorne cannon'): 'twin stranglethorn cannon',
           ('hive tyrant', 'stranglethorne cannon'): 'stranglethorn cannon', ('winged hive tyrant', 'stranglethorne cannon'): 'stranglethorn cannon',
           ('carnifexes', 'stranglethorne cannon'): 'stranglethorn cannon', ('carnifexes', 'monstrous crushing claws'): 'carnifex crushing claws'}
@@ -161,7 +161,7 @@ for k, (s_, t) in enumerate(blocks):
     _q = re.search(r"[.!][’'\"]\s", text)
     if _q: text = text[:_q.start() + 1]   # el texto termina en la comilla de cierre; lo que sigue es otra entrada
     if not text: continue
-    IMPL = text.startswith('Tactical Leader') or head.startswith('Lion El') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
+    IMPL = text.startswith('Tactical Leader') or text.startswith('In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability') or head.startswith('Lion El') or head.startswith('Yvraine, Herald of Ynnead') or text.startswith('Each time an enemy unit declares a charge, if one or more units with this ability') or bool(re.match(r'^Friendly [A-Z ]+ units within \d+" of this (?:model|unit) have Feel No Pain \d\+\.?$', text.strip())) or 'more than 12" from that' in text or 'Destroyer of Futures' in head or 'fire overwatch/counteroffensive' in text.lower()
     if not IMPL: pending.append(f"Habilidad de datasheet: {fix(head)} -> {text[:110]}"); continue
     h = re.sub(r'^[A-Z’\' ]+ - ', '', fix(head)); h = re.sub(r'\s+(Datasheet )?[Aa]bility$', '', h)
     if ' - ' in h or ' – ' in h: parts = re.split(r'\s+[–-]\s+', h); names = [x.strip() for x in parts[0].split(',')]; abn = parts[-1].strip()
@@ -184,6 +184,13 @@ for k, (s_, t) in enumerate(blocks):
 for u in units:
     if norm(u['name']) == norm("Lion El'Jonson") and u.get('invuln') != '4+':
         changes.append(f"{u['name']} [{u['slug']}]: invulnerable {u.get('invuln')} -> 4+"); u['invuln'] = '4+'
+
+# 5c) VYPER (ficha sin slug) comparte el texto de Harassment Fire con VYPERS
+_ref = next((a['text'] for u in units if u['name'] == 'VYPERS' for a in u['rules']['abilities'] if a['name'] == 'Harassment Fire'), None)
+for u in units:
+    if u['name'] == 'VYPER' and _ref:
+        for a in u['rules']['abilities']:
+            if a['name'] == 'Harassment Fire' and a['text'] != _ref: changes.append(f"VYPER: Harassment Fire -> v1.7"); a['text'] = _ref
 
 # 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
 DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0

@@ -3,7 +3,6 @@
 Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial (9-dic-2026) cuyo texto nuevo todavía no tiene implementación; el motor sigue con la regla anterior hasta que se implemente.
 
 - Habilidad de datasheet: Starfangs, Hallucinogen Grenades Ability -> In your Shooting phase, when this unit has shot, select up to one enemy unit (excluding MONSTER/VEHICLE units)
-- Habilidad de datasheet: Vyper, Harassment Fire Ability -> In your Shooting phase, when this unit has shot, if this unit is unengaged, you can use this ability. If you d
 - Habilidad de datasheet: Achilles Ridgerunners, Crossfire Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons

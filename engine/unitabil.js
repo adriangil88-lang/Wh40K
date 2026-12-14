@@ -314,8 +314,8 @@ function installEventAbil(game, u, s, a, tn) {
       await g.notify(`${a.name}: los ataques de melé de ${u.name} tienen +1 A y S y [HAZARDOUS] hasta el final de la fase.`, u.owner); });
     return true;
   }
-  if (/^in your shooting phase, when this unit has shot, you can use this ability\. if you do: this unit can make a normal move of up to d6"\. this unit is not eligible to declare a charge until the end of the turn\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Purgation Run (Land Speeder)
-    game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return;
+  if (/^in your shooting phase, when this unit has shot, (?:if this unit is unengaged, )?you can use this ability\. if you do: ?this unit can make a normal move of up to d6"\. this unit is not eligible to declare a charge until the end of the turn\.?$/i.test(tn.replace(/’/g, "'").replace(/\s*•\s*/g, ' '))) {   // Purgation Run (Land Speeder)
+    game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length || g.engaged(u)) return;
       if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: 'Movimiento normal de hasta D6"; no podrá declarar una carga este turno' }, () => true))) return;
       const d = g.dice.d6(); await g.notify(`${a.name}: ${u.name} hace un movimiento normal de hasta ${d}" y no podrá declarar una carga este turno.`, u.owner);
       g.tf(u).noCharge = true; try { await g.runMove(u, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } });
