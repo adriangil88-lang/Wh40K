@@ -236,11 +236,12 @@ for k, (s_, t) in enumerate(blocks):
     txt = []; j = k + 1
     while j < len(blocks) and blocks[j][1] and not (j + 1 < len(blocks) and blocks[j + 1][1].startswith(('Replace with the following', 'Replace this ability', 'Change to:')) and not re.search(r"[.’'\"]$", blocks[j][1])) and not (HDR.search(blocks[j][1]) and not re.search(r"[.’'\"]$", blocks[j][1])): txt.append(blocks[j][1]); j += 1
     text = fix(' '.join(txt)).strip("'\" ")
+    text = re.split(r'\s+KEYWORDS\s', text)[0].strip()   # el bloque KEYWORDS del registro se trata aparte (se conserva el de datos)
     for d_ in dets:
         if norm(d_['name']) != norm(m.group(1)): continue
         parts = d_['rule'].split('\n\nErrata\n\n'); body = parts[0]; rn = body.split('\n\n')[0]
         if norm(rn).replace('s', '') != norm(m.group(2)).replace('s', ''): continue     # regla con otro nombre: no es la misma
-        if 'more than 12" from that' not in text and not any(x in text.replace('’', "'") for x in ('target a unit below starting strength have +1 to hit', "made a charge move this turn, that unit's melee attacks have + 1 S", 'all Dread abilities are active for your army')): pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
+        if 'more than 12" from that' not in text and not any(x in text.replace('’', "'") for x in ('target a unit below starting strength have +1 to hit', "made a charge move this turn, that unit's melee attacks have + 1 S", 'all Dread abilities are active for your army', 'select up to one enemy unit. That enemy unit is marked prey')): pending.append(f"Destacamento {d_['name']} / {rn}: {text[:110]}"); continue
         tail = ''; mt = re.search(r'\n(KEYWORDS|This detachment has)', body)
         if mt: tail = body[mt.start():]
         nb = rn + '\n\n' + text + tail

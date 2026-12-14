@@ -45521,7 +45521,7 @@ Change to:
         {
           file: "wahapedia 11e literal (curl, dic-2026)",
           header: "CHAOS KNIGHTS \u2014 DETACHMENT",
-          rule: "Marked Prey\n\nAt the start of your Command phase, select one unit from your opponent\u2019s army. Until the start of your next Command phase, each time a WAR DOG model from your army makes an attack that targets that enemy unit, if that unit is visible to the attacking model, that attack has the [SUSTAINED HITS 1] ability.\nKEYWORDS\nWhile using the Houndpack Lance Detachment, the following rules apply:\n\u2022 Your army must include three or more WAR DOG units.\n\u2022 WAR DOG units from your army have the BATTLELINE keyword.\n\u2022 When mustering your army, select three WAR DOG units from your army. Until the end of the battle, those units have the CHARACTER keyword.*\n*Designer\u2019s Note: This means that the selected units can be given Enhancements and one of them can be selected as your WARLORD.",
+          rule: "Marked Prey\n\nIn your Command phase, select up to one enemy unit. That enemy unit is marked prey until the end of the turn:When a friendly WAR DOGS unit is selected to attack, that unit's attacks that target a marked prey unit have:[LETHAL HITS]. Or: [SUSTAINED HITS 1].\nKEYWORDS\nWhile using the Houndpack Lance Detachment, the following rules apply:\n\u2022 Your army must include three or more WAR DOG units.\n\u2022 WAR DOG units from your army have the BATTLELINE keyword.\n\u2022 When mustering your army, select three WAR DOG units from your army. Until the end of the battle, those units have the CHARACTER keyword.*\n*Designer\u2019s Note: This means that the selected units can be given Enhancements and one of them can be selected as your WARLORD.",
           errata: null,
           enh_raw: 'Preyslayer\u2019s Mantle 15 pts\nWAR DOG model only. The bearer has the Super-heavy Walker ability.\nFinal Howl (Aura) 20 pts\nWAR DOG model only. While a friendly War Dog model is within 6" of the bearer, each time that model makes an attack, re-roll a Wound roll of 1.\nLoping Predator 10 pts\nWAR DOG model only. The bearer\u2019s ranged weapons have the [assault] ability.\nPanoply of the Cursed Knight 15 pts\nWAR DOG model only. Each time an attack targets the bearer, worsen the Armour Penetration characteristic of that attack by 1.',
           parsed: true,
@@ -50896,7 +50896,7 @@ Change first paragraph to:
         }
       };
       COMBINE[norm("Houndpack Lance")] = {
-        covers: /^at the start of your command phase, select one unit from your opponent.s army|^until the start of your next command phase, each time a \[?war dog\]? model|^\[?keywords\]? while using the houndpack|^your army must include three or more|^\[?war dog\]? units from your army have the \[?battleline\]?|^when mustering your army, select three|^until the end of the battle, those units have the \[?character\]?|^this means that the selected units can be given/i,
+        covers: /^in your command phase, select up to one enemy unit|^that enemy unit is marked prey|^or:\s*(\[?sustained hits 1\]?\.?)?$|^\[?sustained hits 1\]?\.?$|^when a friendly \[?war dogs?\]? unit is selected to attack|^at the start of your command phase, select one unit from your opponent.s army|^until the start of your next command phase, each time a \[?war dog\]? model|^\[?keywords\]? while using the houndpack|^your army must include three or more|^\[?war dog\]? units from your army have the \[?battleline\]?|^when mustering your army, select three|^until the end of the battle, those units have the \[?character\]?|^this means that the selected units can be given/i,
         install(game, p) {
           const G0 = require_geom(), T = require_terrain();
           const wd = (u) => u.owner === p && kwHas(u, "WAR DOG");
@@ -50906,22 +50906,27 @@ Change first paragraph to:
           let mark = null;
           game.on("startOfCommand", async (g, who) => {
             if (who !== p) return;
-            for (const e of g._hpEffs || []) {
-              endEff(e);
-              g.activeEffects = (g.activeEffects || []).filter((x) => x !== e);
-            }
-            g._hpEffs = [];
             mark = null;
             const foes = g.units.filter((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).length);
             if (!foes.length) return;
-            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Houndpack Lance" }, () => foes[0]);
-            mark = foes.includes(c) ? c : foes[0];
-            for (const u of g.units.filter(wd)) {
-              const e = mkEff(g, p, "Houndpack Lance", u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (gg, att, mod, tg) => tg === mark && (!mod || !gg.env || U.alive(mark).some((tm) => T.visible(mod, tm, gg.env()))) } }], "battle");
-              (g._hpEffs ||= []).push(e);
-            }
-            await g.notify(`Houndpack Lance: ${mark.name} queda marcada; los WAR DOG que la vean y la ataquen tienen [SUSTAINED HITS 1] hasta tu siguiente fase de mando.`, p);
+            const c = await g.ask("selectEnemyUnit", p, { units: foes, reason: "Marked Prey (opcional: hasta una unidad)", optional: true }, () => foes[0]);
+            mark = foes.includes(c) ? c : null;
+            if (mark) await g.notify(`Marked Prey: ${mark.name} queda marcada hasta el final del turno; cuando una unidad WAR DOG sea elegida para atacar, sus ataques contra ella tendr\xE1n [LETHAL HITS] o [SUSTAINED HITS 1] (a elegir).`, p);
           });
+          game.on("endOfTurn", async () => {
+            mark = null;
+          });
+          const go = async (g, u, who) => {
+            if (who !== p || !wd(u) || !mark || !U.alive(mark).length) return;
+            const t = mark;
+            const opts = ["[LETHAL HITS]", "[SUSTAINED HITS 1]"];
+            const c = await g.ask("selectAbilityMode", p, { unit: u, options: opts, reason: "Marked Prey" }, () => opts[0]);
+            const ab = (typeof c === "number" ? opts[c] : opts.find((o) => o === c)) || opts[0];
+            mkEff(g, p, "Marked Prey", u, [{ k: "atk.abil", scope: "all", abil: ab.replace(/[\[\]]/g, ""), cond: { fn: (gg, att, mod, tg) => tg === t } }], "phase");
+            await g.notify(`Marked Prey: los ataques de ${u.name} contra ${t.name} tienen ${ab} hasta el final de la fase.`, p);
+          };
+          game.on("unitSelectedToShoot", go);
+          game.on("unitSelectedToFight", go);
         }
       };
       COMBINE[norm("Carnival of Excess")] = {
