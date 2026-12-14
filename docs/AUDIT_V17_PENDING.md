@@ -5,7 +5,6 @@ Generado por tools/errata_v17.py. Cada línea es un cambio del registro oficial 
 - Habilidad de datasheet: Achilles Ridgerunners, Crossfire Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
 - Habilidad de datasheet: Achilles Ridgerunners, Spotter Ability -> The bearer’s ranged weapons have a Ballistic Skill characteristic of 3+. In your Shooting phase, when this uni
 - Habilidad de datasheet: Achilles Ridgerunners, Survey Augur Ability -> In your Shooting phase, after this unit has shot, select one enemy unit targeted by one or more ranged weapons
-- Habilidad de datasheet: Goliath Rockgrinder, Grinding Line-breaker Ability -> Grinding Line-breaker (Once per phase, per unit): You can target this unit with the Crushing Impact stratagem,
 - Destacamento Designation Force / Designated Targets: Friendly SCOUT SENTINEL/ASTRA MILITARUM INFANTRY SMOKE units have the following abilities: Signal Flares: In y
 - Destacamento Bastions of Tyranny / Annihilate the Unworthy: Friendly KNIGHT TYRANT units' attacks that target a unit below starting strength have +1 to hit rolls.
 - Destacamento Helhunt Lance / Masters of the Pack: If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects friendly WAR DOG units, while 
