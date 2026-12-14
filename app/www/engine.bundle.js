@@ -1113,6 +1113,7 @@ ${rows.join("\n")}`, player);
         for (const t of toSave) if (t.crit && t.a.apBonusOnCrit) t.a = { ...t.a, AP: t.a.AP - t.a.apBonusOnCrit };
         for (const t of toSave) if (t.crit && t.a.precisionOnCrit) t.a.precision = true;
         const mortalQueue = [], saves = [];
+        let precGroup = null;
         for (const t of toSave) {
           if (t.crit && t.a.devastating && t.a.devCap && t.a.attackerUnit && t.a.attackerUnit.flags) {
             const f = t.a.attackerUnit.flags, key = ctx.game ? ctx.game.round + ":" + ctx.game.turn : "0";
@@ -1147,15 +1148,26 @@ ${rows.join("\n")}`, player);
             }
           }
         }
+        if (!(saves.length && !saves.every((s) => s.a.noSave)) && mortalQueue.some((x) => x.precision) && ctx.precisionGroups && U.alive(target).length) {
+          const groups0 = makeGroups(target), cand = ctx.precisionGroups(defaultOrder(groups0), mortalQueue.find((x) => x.precision));
+          if (cand.length) {
+            const g = await ctx.ask("precisionGroup", attOwner, { groups: cand }, () => cand[0]);
+            if (g) precGroup = g;
+          }
+        }
         if (saves.length && !saves.every((s) => s.a.noSave)) {
           const groups = makeGroups(target);
           let order = await ctx.ask("allocationOrder", target.owner, { groups, attacks: saves.map((s) => s.a) }, () => defaultOrder(groups));
           if (!validOrder(order)) order = defaultOrder(groups);
-          if (saves.some((s) => s.a.precision) && ctx.precisionGroups) {
-            const cand = ctx.precisionGroups(order, saves[0].a);
+          const precAtks = [...saves.map((s) => s.a), ...mortalQueue].filter((x) => x.precision);
+          if (precAtks.length && ctx.precisionGroups) {
+            const cand = ctx.precisionGroups(order, precAtks[0]);
             if (cand.length) {
               const g = await ctx.ask("precisionGroup", attOwner, { groups: cand }, () => cand[0]);
-              if (g) order = [g, ...order.filter((x) => x !== g)];
+              if (g) {
+                order = [g, ...order.filter((x) => x !== g)];
+                precGroup = g;
+              }
             }
           }
           {
@@ -1364,7 +1376,8 @@ ${rows.join("\n")}`, player);
           if (!U.alive(target).length) break;
           let D = typeof a.D === "number" ? a.D : dice.expr(a.D);
           const al = U.alive(target), nonc = al.filter((m2) => !U.isChar(m2)), hn = nonc.filter((m2) => m2.wounds < m2.prof.W);
-          const pool = hn.length ? hn : nonc.length ? nonc : al.filter((m2) => m2.wounds < m2.prof.W).length ? al.filter((m2) => m2.wounds < m2.prof.W) : al;
+          const pg = a.precision && precGroup ? precGroup.models.filter((x) => !x.destroyed) : [];
+          const pool = pg.length ? pg : hn.length ? hn : nonc.length ? nonc : al.filter((m2) => m2.wounds < m2.prof.W).length ? al.filter((m2) => m2.wounds < m2.prof.W) : al;
           const m = pool[0];
           if (D > 0 && m.mods && dzOk(m.mods.dmgZeroOnce, ctx) && ctx.game && await ctx.game.ask("useUnitAbility", m.unit.owner, { unit: m.unit, ability: m.mods.dmgZeroOnce.name || "Resilient Organism", text: `Ataque con Da\xF1o ${D} asignado: \xBFcambiar su Da\xF1o a 0 (${m.mods.dmgZeroOnce.label || "una vez por batalla"})?` }, () => D >= 3)) {
             dzUse(m.mods.dmgZeroOnce, ctx);

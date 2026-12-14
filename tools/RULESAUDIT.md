@@ -244,3 +244,4 @@ Fuente guardada en `docs/sources/update_log_v1.7_2026-12-09.txt`. El motor y `un
 - 21 Surge, 22.05 Plunging Fire, 23 Aircraft revisadas frase a frase; corregido FLY por modelo (modelKw) en melé contra AIRCRAFT.
 - Pendiente: secciones 24–25 y textos de facción de docs/AUDIT_V17_PENDING.md.
 - Sección 24.01–24.27 revisada frase a frase (duplicadas, ANTI, BLAST, CLEAVE, DEVASTATING con un modelo por herida crítica, MELTA, ONE SHOT, INFILTRATORS…): sin discrepancias nuevas. Pendiente: 24.28–24.34 y sección 25 (muster).
+- 24.28.01 Precision + Devastating Wounds: los mortales se aplican primero al grupo CHARACTER elegido, también cuando no hay tiradas de salvación (test lote_prec_dev). 24.29–24.39 y 25 revisadas por texto; pendiente comprobar límites de muster (DP, límite de unidades/mejoras) contra roster.

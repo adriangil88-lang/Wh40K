@@ -216,7 +216,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   for (const t of toSave) if (t.crit && t.a.apOnCrit != null) t.a = { ...t.a, AP: -t.a.apOnCrit };   // «on a Critical Wound, that attack has an AP of -N»
   for (const t of toSave) if (t.crit && t.a.apBonusOnCrit) t.a = { ...t.a, AP: t.a.AP - t.a.apBonusOnCrit };   // «on a Critical Wound, improve the AP of that attack by N»
   for (const t of toSave) if (t.crit && t.a.precisionOnCrit) t.a.precision = true;       // «on a Critical Wound, that attack has the [PRECISION] ability»
-  const mortalQueue = [], saves = [];
+  const mortalQueue = [], saves = []; let precGroup = null;
   for (const t of toSave) {
     if (t.crit && t.a.devastating && t.a.devCap && t.a.attackerUnit && t.a.attackerUnit.flags) {   // límite de heridas por turno con DEVASTATING WOUNDS (Black Crusade)
       const f = t.a.attackerUnit.flags, key = ctx.game ? ctx.game.round + ':' + ctx.game.turn : '0'; if (f._devCapKey !== key) { f._devCapKey = key; f._devCapN = 0; }
@@ -230,15 +230,19 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
         saves.splice(i, 1); const nMW = typeof aa.D === 'number' ? aa.D : dice.expr(aa.D);
         if (ctx.notify) await ctx.notify(`${sh.name}: no hay tirada de salvación; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Daño del ataque).`, sh.owner);
         await mortalWoundsA(ctx, sh.drukhari, nMW); } } }
+  if (!(saves.length && !saves.every(s => s.a.noSave)) && mortalQueue.some(x => x.precision) && ctx.precisionGroups && U.alive(target).length) {   // 24.28.01 sin tiradas de salvación: igualmente se elige el grupo CHARACTER
+    const groups0 = makeGroups(target), cand = ctx.precisionGroups(defaultOrder(groups0), mortalQueue.find(x => x.precision));
+    if (cand.length) { const g = await ctx.ask('precisionGroup', attOwner, { groups: cand }, () => cand[0]); if (g) precGroup = g; } }
   if (saves.length && !saves.every(s => s.a.noSave)) {
     // 3. SAVE ROLLS
     const groups = makeGroups(target);
     let order = await ctx.ask('allocationOrder', target.owner, { groups, attacks: saves.map(s => s.a) }, () => defaultOrder(groups));
     if (!validOrder(order)) order = defaultOrder(groups);
     // [PRECISION] 24.28: al inicio del paso de orden de asignación
-    if (saves.some(s => s.a.precision) && ctx.precisionGroups) {
-      const cand = ctx.precisionGroups(order, saves[0].a); // grupos CHARACTER con modelo visible
-      if (cand.length) { const g = await ctx.ask('precisionGroup', attOwner, { groups: cand }, () => cand[0]); if (g) order = [g, ...order.filter(x => x !== g)]; }
+    const precAtks = [...saves.map(s => s.a), ...mortalQueue].filter(x => x.precision);   // 24.28.01: los ataques PRECISION+DEVASTATING (ya en mortalQueue) también eligen grupo
+    if (precAtks.length && ctx.precisionGroups) {
+      const cand = ctx.precisionGroups(order, precAtks[0]); // grupos CHARACTER con modelo visible
+      if (cand.length) { const g = await ctx.ask('precisionGroup', attOwner, { groups: cand }, () => cand[0]); if (g) { order = [g, ...order.filter(x => x !== g)]; precGroup = g; } }
     }
     { const rows = []; for (const g of groups) { const m0 = g.models.find(x => !x.destroyed) || g.models[0]; if (!m0) continue; const apSet = new Map(); for (const s of saves) apSet.set(s.a.AP || 0, (apSet.get(s.a.AP || 0) || 0) + 1);
         for (const [ap, n] of apSet) { const armour = m0.prof.Sv - ap; const best = m0.prof.InSv != null ? Math.min(armour, m0.prof.InSv) : armour; rows.push(`${n} salvación(es) de ${m0.unit.name}${groups.length > 1 ? ' (' + (m0.name || 'modelo') + ')' : ''}: Sv ${m0.prof.Sv}+, AP ${ap}${m0.prof.InSv != null ? ', invulnerable ' + m0.prof.InSv + '+' : ''} → necesitas ${reqStr(best)}. 1 natural siempre falla.`); } }
@@ -304,7 +308,8 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     let D = typeof a.D === 'number' ? a.D : dice.expr(a.D);
     // Un solo modelo por herida crítica: se elige según 06.02 y el resto se pierde
     const al = U.alive(target), nonc = al.filter(m => !U.isChar(m)), hn = nonc.filter(m => m.wounds < m.prof.W);
-    const pool = hn.length ? hn : nonc.length ? nonc : (al.filter(m => m.wounds < m.prof.W).length ? al.filter(m => m.wounds < m.prof.W) : al);
+    const pg = a.precision && precGroup ? precGroup.models.filter(x => !x.destroyed) : [];   // 24.28.01: primero al grupo CHARACTER elegido (si no está destruido)
+    const pool = pg.length ? pg : hn.length ? hn : nonc.length ? nonc : (al.filter(m => m.wounds < m.prof.W).length ? al.filter(m => m.wounds < m.prof.W) : al);
     const m = pool[0]; if (D > 0 && m.mods && dzOk(m.mods.dmgZeroOnce, ctx) && ctx.game && await ctx.game.ask('useUnitAbility', m.unit.owner, { unit: m.unit, ability: m.mods.dmgZeroOnce.name || 'Resilient Organism', text: `Ataque con Daño ${D} asignado: ¿cambiar su Daño a 0 (${m.mods.dmgZeroOnce.label || 'una vez por batalla'})?` }, () => D >= 3)) { dzUse(m.mods.dmgZeroOnce, ctx); D = 0; await ctx.game.notify(`${m.mods.dmgZeroOnce.name || 'Resilient Organism'}: el Daño del ataque pasa a 0.`, m.unit.owner); }
     ctx.lastAtk = a; if (a.attackerUnit) m.unit.lastAttackerUnit = a.attackerUnit; const lost = loseWounds(ctx, m, Math.min(D, m.wounds), true, true, false, !!a.psychic); out.devMortal += lost;
   }
