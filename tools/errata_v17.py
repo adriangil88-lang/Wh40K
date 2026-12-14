@@ -202,6 +202,13 @@ for u in units:
     for a in u['rules']['abilities']:
         if a['name'] == 'Icon of Old Caliban' and 'friendly DARK ANGELS unit' in a['text']: a['text'] = a['text'].replace('friendly DARK ANGELS unit', 'friendly ADEPTUS ASTARTES unit'); changes.append(f"{u['name']}: Icon of Old Caliban -> ADEPTUS ASTARTES")
 
+# 5e) A Class of Their Own (Acastus Knight Asterius/Porphyrion, Imperial y Chaos): no pueden recibir mejoras salvo que se indique lo contrario
+for u in units:
+    if norm(u['name']) in ('acastus knight asterius', 'acastus knight porphyrion', 'chaos acastus knight asterius', 'chaos acastus knight porphyrion'):
+        ab = u['rules']['abilities']
+        if not any(a['name'] == 'A Class of Their Own' for a in ab):
+            ab.append({'name': 'A Class of Their Own', 'text': 'This unit cannot be given an enhancement, unless otherwise stated.', 'label': 'A Class of Their Own'}); changes.append(f"{u['name']} [{u['slug']}]: +A Class of Their Own")
+
 # 6) Reglas de destacamento sustituidas («<Destacamento> Detachment, <Regla> Detachment Rule / Change to:|Replace with the following:») -> engine/detachments_raw.json
 DP = os.path.join(ROOT, 'engine/detachments_raw.json'); dets = json.load(open(DP, encoding='utf8')); ndet = 0
 for k, (s_, t) in enumerate(blocks):
@@ -227,7 +234,7 @@ if not DRY and ndet: json.dump(dets, open(DP, 'w', encoding='utf8'), ensure_asci
 for k, (s_, t) in enumerate(blocks):
     if k in seen_k or k == 0 or not re.match(r'^(Replace with the following|Change to|Add new ability|Add the following|Replace the|Change first paragraph|Remove errata|Remove Errata|Remove this ability|Add \d|Add 1 to|Remove the following)', t): continue
     head = blocks[k - 1][1]
-    if re.search(r'Keywords Section|Faction Abilities|Weapon Updates|^Army Rules$', head) and t.startswith('Add the following') and 'Strategic Commander' in ' '.join(b[1] for b in blocks[k + 1:k + 3]): continue
+    if re.search(r'Keywords Section|Faction Abilities|Weapon Updates|Army Rules$', head) and t.startswith('Add the following') and 'Strategic Commander' in ' '.join(b[1] for b in blocks[k + 1:k + 3]): continue
     body = ' '.join(b[1] for b in blocks[k + 1:k + 4] if b[1] and not HDR.search(b[1]))[:140]
     pending.append(f"[{s_}] {fix(head)[:120]} :: {t[:40]} {body}")
 
