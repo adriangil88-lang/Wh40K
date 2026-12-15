@@ -42,9 +42,15 @@ const rng0 = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 const FACS = ['space-marines', 'adeptus-custodes', 'chaos-space-marines', 'death-guard', 'thousand-sons', 'world-eaters', 'chaos-daemons', 'necrons', 'orks', 'tyranids', 'aeldari', 'astra-militarum', 'tau-empire', 'adepta-sororitas', 'grey-knights', 'drukhari', 'adeptus-mechanicus', 'imperial-knights', 'leagues-of-votann', 'genestealer-cults', 'emperor-s-children'];
 const FNAME = { 'tau-empire': 'T’au Empire', 'emperor-s-children': 'Emperor’s Children' };
 const title = s => FNAME[s] || s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-function army(slug, rng) {
+function army(slug, rng, forced) {
   const pool = db.filter(u => u.slug === slug && !u.legends && u.points && !/^(Aircraft)/i.test(u.name) && !(u.keywords || []).some(k => /^(aircraft|fortification)$/i.test(k)));
   const out = []; let pts = 0, tries = 0; const seenN = {};
+  // FORCE=«Nombre;Nombre»: barrido por unidades; las unidades indicadas salen siempre (un líder entra con una unidad que pueda liderar)
+  for (const fn of (forced || [])) {
+    const u = db.find(x => x.slug === slug && x.name === fn); if (!u) continue; let sz, c; try { sz = R.sizeRange(u); c = R.unitCost(u, sz.min, (seenN[u.name] || 0) + 1); } catch (e) { continue; }
+    seenN[u.name] = (seenN[u.name] || 0) + 1; pts += c || 0; out.push({ name: u.name, count: sz.min });
+    if (u.role === 'LEADER') { const bg = pool.find(b => b.role !== 'LEADER' && (u.leads || []).some(n => String(n).toUpperCase() === String(b.name).toUpperCase())); if (bg && !(seenN[bg.name])) { try { const bs = R.sizeRange(bg); const bc = R.unitCost(bg, bs.min, 1); seenN[bg.name] = 1; pts += bc || 0; out.push({ name: bg.name, count: bs.min }); } catch (e) {} } }
+  }
   while (pts < LIMIT * 0.85 && tries++ < 400) {
     const u = pool[Math.floor(rng() * pool.length)]; if (!u || u.role === 'LEADER') continue; if ((seenN[u.name] || 0) >= 2) continue;
     let sz; try { sz = R.sizeRange(u); } catch (e) { continue; } const cnt = sz.min; let c; try { c = R.unitCost(u, cnt, (seenN[u.name] || 0) + 1); } catch (e) { continue; }
@@ -56,7 +62,7 @@ const dets11 = N.detachmentList('11e');
 
 async function oneGame(seed) {
   const rng = rng0(seed * 7919 + 13), slugs = [FA || FACS[Math.floor(rng() * FACS.length)], FB || FACS[Math.floor(rng() * FACS.length)]];
-  const arm = slugs.map(s => army(s, rng)); if (arm.some(a => a.list.length < 2)) return null;
+  const arm = slugs.map((s, i) => army(s, rng, i === 0 && process.env.FORCE ? process.env.FORCE.split(';') : null)); if (arm.some(a => a.list.length < 2)) return null;
   const dsel = slugs.map(s => { const c = dets11.filter(d => d.faction === title(s)); return c.length ? [c[Math.floor(rng() * c.length)]] : []; });
   const lay = Object.keys(D)[seed % Object.keys(D).length];
   const init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: ROUNDS, dets: dsel, edition: '11e' }); if (process.env.PRIMARY) init.primary = process.env.PRIMARY;
@@ -121,21 +127,21 @@ function instrument(g, ctx) {
       else if (sp.completes === 'endOfTurn') done(a); } });
     // destrucciones: atribución propia (último impacto con daño de una unidad enemiga) y fotos de inicio de turno
     g.on('startOfTurn', async gg => { const fu = g.units.filter(onF); sh.startIn = new Set(fu.filter(u => (sc().objectives || []).some(o => rng(u, o)))); sh.startInC = new Set(fu.filter(u => (sc().objectives || []).some(o => o.role === 'central' && rng(u, o)))); sh.startAr = new Map(fu.map(u => [u, (sc().areas || []).filter(a => inArea(u, a)).map(a => a.id)])); });
-    sh.trace = function (e) { if (e.t === 'wound' && e.am && e.am.unit && e.tg) sh.pend = { a: e.am.unit, t: e.tg }; else if (e.t === 'save' && e.saved === false && sh.pend && e.tu === sh.pend.t) sh.killOf.set(e.tu, sh.pend.a); };
+    sh.trace = function (e) { if (e.t === 'wound' && e.am && e.am.unit && e.tg) sh.pend = { a: e.am.unit, t: e.tg }; else if (e.t === 'save' && e.saved === false && sh.pend && e.tu === sh.pend.t) sh.killOf.set(e.tu, sh.pend.a); else if (e.t === 'dmg' && sh.pend) sh.killOf.set(sh.pend.t, sh.pend.a); };   // daño sin salvación (Devastating Wounds / heridas mortales del propio ataque) también se atribuye al atacante
 
     // CONSECRATE / PUNISHMENT: legalidad de las decisiones (texto de la carta) contra el libro mayor propio
     sh.cons = new Set(); sh.consSeen = new Set();
-    g.on('unitDestroyed', async (gg, u) => { if (g.mission && g.mission.primary === 'CONSECRATE') { const k = sh.killOf.get(u); if (k && k.owner !== u.owner) sh.cons.add(k); } });
+    g.on('unitDestroyed', async (gg, u) => { if (g.mission && g.mission.primary === 'CONSECRATE') { const k = (sh.killOf.get(u) || (sh.pend && sh.pend.t === u ? sh.pend.a : undefined)); if (process.env.DBGC) console.log('DESTR', u.name, 'oráculo=', k && k.name, 'motor=', u.lastAttackerUnit && u.lastAttackerUnit.name, 'fase', g.phase, 'ronda', g.round); if (k && k.owner !== u.owner) sh.cons.add(k); } });
     g.on('missionEndOfTurn', async (gg, p) => { if (!g.mission || g.mission.primary !== 'CONSECRATE') return;
       for (const o of sc().objectives || []) { if (!(o.states && o.states.consecrated === p) || sh.consSeen.has(o.id)) continue; sh.consSeen.add(o.id); bump('cons:checked');
         if (o.role === 'home' + p) viol('CONS', `J${p + 1} consagra su propio objetivo de despliegue ${o.id}`);
-        const c = [...sh.cons].find(u => u.owner === p && onF(u) && rng(u, o)); if (!c) viol('CONS', `J${p + 1} consagra ${o.id} sin una unidad de consagración (que haya destruido una unidad) a su alcance`); else sh.cons.delete(c); } });
+        const c = [...sh.cons].find(u => u.owner === p && onF(u) && rng(u, o)); if (!c) viol('CONS', `J${p + 1} consagra ${o.id} sin una unidad de consagración a su alcance | motor=${[...(g.mission.consecration||[])].map(u=>u.name+'@'+u.owner+(onF(u)?'':'(fuera)')+(rng(u,o)?'(alcance)':'')).join(',')} oráculo=${[...sh.cons].map(u=>u.name+'@'+u.owner).join(',')} destruidas=${g.mission.destroyedThisTurn.slice(-4).map(d=>d.name+'<-'+(d.killer&&d.killer.name)).join(';')}`); else sh.cons.delete(c); } });
     g.on('startOfTurn', async (gg, p) => { if (!g.mission || g.mission.primary !== 'PUNISHMENT') return; const C = ((g.mission.condemned || {})[p] || []); bump('pun:checked');
       const en = g.units.filter(e => e.owner !== p && onF(e)); const prevK = new Set(sh.kills.filter(k => k.turn === gg.turn - 1 && k.owner === p && k.killer).map(k => k.killer));
       const elig = en.filter(e => (sc().objectives || []).some(o => rng(e, o)) || prevK.has(e)), eligAny = elig.length > 0;
       if (!C.length && en.length) viol('PUN', `J${p + 1}: no condena a ninguna unidad habiendo ${en.length} enemigas en el campo`); if (C.length > (eligAny ? 3 : 1)) viol('PUN', `J${p + 1}: condena ${C.length} unidades (máx ${eligAny ? 3 : 1})`);
       for (const u of C) { if (u.owner === p || !onF(u)) viol('PUN', `J${p + 1}: condena ${u.name} (no es enemiga en el campo)`); else if (eligAny && !elig.includes(u)) viol('PUN', `J${p + 1}: condena ${u.name} sin estar a alcance de un objetivo ni haber destruido unidades suyas en el turno anterior`); } });
-    g.on('unitDestroyed', async (gg, u) => { const k = sh.killOf.get(u) || null; sh.kills.push({ turn: gg.turn, owner: u.owner, unit: u, killer: k, killerInRange: !!(k && onF(k) && (sc().objectives || []).some(o => rng(k, o))), startIn: sh.startIn.has(u), startInC: sh.startInC.has(u), startAr: sh.startAr.get(u) || [] }); }); }
+    g.on('unitDestroyed', async (gg, u) => { const k = (sh.killOf.get(u) || (sh.pend && sh.pend.t === u ? sh.pend.a : undefined)) || null; sh.kills.push({ turn: gg.turn, owner: u.owner, unit: u, killer: k, killerInRange: !!(k && onF(k) && (sc().objectives || []).some(o => rng(k, o))), startIn: sh.startIn.has(u), startInC: sh.startInC.has(u), startAr: sh.startAr.get(u) || [] }); }); }
   const unitsAll = () => g.units, seq = [], snap = new Map();
   const PH = ['command', 'movement', 'shooting', 'charge', 'fight'];
   let lastTurn = 0, phIdx = -1, startRound = {}, reservesStart = null;
