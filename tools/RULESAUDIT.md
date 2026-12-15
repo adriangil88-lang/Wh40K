@@ -370,3 +370,10 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 - Acastus (Asterius/Porphyrion): palabras clave FRAME y CHARACTER ya correctas (CHARACTER por errata v1.7).
 - Surge move: FAQ «no hay que moverse la distancia máxima, sino terminar lo más cerca posible del surge target» ya implementada (`phase_misc.js surgeMove`).
 - Pendiente de texto fiable: estratagemas Drukhari concretas y Masters of the Pack (no hallado en línea; ambas se parsean sin frases pendientes en el censo).
+
+## Contraste con el repositorio de estratagemas de TTS (freddie316/tts_stratagems, 12-dic-2026)
+Fuente: repositorio que usa el mod «40k Stratagems – Trazyn's Tesseract of Tactics» (carpeta `11e`, 1419 cartas PNG). Se descargó con sparse-checkout, se pasó por OCR (`tools/ocr_tts_stratagems.sh`) y se comparó con `engine/stratagems_11e.json` y con `wahapedia_lit.json` (`tools/cmp_tts_stratagems.py`). Excluidas las carpetas `Deprecated`.
+- ~1175 cartas comparables: 1007 coinciden con el motor; 153 difieren de la carta pero el motor coincide con Wahapedia 11e literal (ruido de OCR, mayúsculas/espacios, «AP» vs «armour penetration»).
+- 11 cartas difieren del motor pero coinciden con Wahapedia (texto previo a las erratas v1.7): el motor ya aplica el errata oficial del log v1.7 (Double-Cross, Shambling Wall, Methodical Brutality, Merciless Fusillade, Urgent Metamorphosis, Photon Grenades…). Fecha del log oficial 9-dic prevalece sobre la transcripción del repo.
+- 4 cartas «Realspace Raiders» del repo (Alliance of Agony como estratagema, Prey on the Weak, Quicksilver Reactions, Strike and Fade) no existen en Wahapedia 11e ni en el log; el motor mantiene Eager for the Kill, Fighting Shadows, Raid and Fade, Instinctive Spite y Dark Harvest (Wahapedia 11e).
+- Resultado: sin cambios en el motor. No se halló ninguna estratagema 11e del repo que falte o difiera de las fuentes oficiales.
