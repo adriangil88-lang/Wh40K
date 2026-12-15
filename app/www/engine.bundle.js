@@ -28404,7 +28404,6 @@ ${rows.join("\n")}`, player);
             const weUsed = /* @__PURE__ */ new Map();
             for (const ev of ["startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
               for (const u of game.units.filter((x) => onField(x) && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a) => /^warrior elite$/i.test(String(a.name).trim())) && weUsed.get(x) !== game.round)) {
-                if (u.battleShocked) continue;
                 const o = await game.ask("issueOrder", p, { officer: u, options: ALL.concat(["(ninguna)"]), left: 1, reason: "Warrior Elite" }, () => "(ninguna)");
                 if (!OPS[o]) continue;
                 weUsed.set(u, game.round);

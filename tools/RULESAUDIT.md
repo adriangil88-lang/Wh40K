@@ -359,3 +359,5 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 - Instala las habilidades de todas las unidades 11e: 2371 instaladas, 45 omitidas (6 distintas). `docs/habilidades_11e_pendientes.json` está OBSOLETO (la mayoría se instalan por patrón, no por nombre).
 - Omitidas restantes: Tactical Leader (en strat.js), Mechanised Spearhead / Swooping Descent / Grinding Line-breaker (en armyrules/unitabil por evento), Loyal Protector y A Class of Their Own (restricciones de construcción: ahora validadas en muster.js y excluidas en la asignación de mejoras).
 - Daemonforge (Defiler) implementada: repetir heridas de 1 tras Dark Pact.
+- FAQ v1.7 (Kasrkin): Warrior Elite se puede usar estando en battle-shock (el motor lo impedía) → corregido; test `lote_warrior_elite_shock.test.js`. Estratagemas Primed and Readied, Flush the Quarry y similares se parsean sin frases pendientes (censo).
+- Colocación en tablero con popup: modelos que regresan (validados: tablero, sin solapar, coherencia ≤2") y Scouts.

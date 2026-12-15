@@ -822,7 +822,7 @@ function install(game) {
       const weUsed = new Map();
       for (const ev of ['startOfCommand', 'startOfMovement', 'startOfShooting', 'startOfCharge', 'startOfFight']) game.on(ev, async () => {
         for (const u of game.units.filter(x => onField(x) && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^warrior elite$/i.test(String(a.name).trim())) && weUsed.get(x) !== game.round)) {
-          if (u.battleShocked) continue; const o = await game.ask('issueOrder', p, { officer: u, options: ALL.concat(['(ninguna)']), left: 1, reason: 'Warrior Elite' }, () => '(ninguna)'); if (!OPS[o]) continue;
+          /* FAQ v1.7: una unidad Kasrkin en battle-shock SÍ puede usar Warrior Elite */ const o = await game.ask('issueOrder', p, { officer: u, options: ALL.concat(['(ninguna)']), left: 1, reason: 'Warrior Elite' }, () => '(ninguna)'); if (!OPS[o]) continue;
           weUsed.set(u, game.round); giveOrder(u, o, 'Order (Warrior Elite) – '); await game.notify(`Warrior Elite: ${u.name} recibe la Orden «${o}» hasta el inicio de tu siguiente fase de Mando.`, p); } });
       // COMMISSAR GRAVES — Mechanised Spearhead: «In your Movement phase, each time a friendly ASTRA MILITARUM REGIMENT unit disembarks from a TRANSPORT that is within 12" of this model, after that unit has been set up, this model can issue 1 Order to that Regiment unit, regardless of how many Orders this model has already issued this turn.»
       game.on('unitDisembarked', async (g, du) => { if (!du || du.owner !== p || game.phase !== 'movement' || game.active !== p || !onField(du) || du.battleShocked) return; if (!U.unitKeywords(du).has('REGIMENT') || !U.unitKeywords(du).has('ASTRA MILITARUM')) return;
