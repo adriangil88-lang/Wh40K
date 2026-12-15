@@ -561,7 +561,7 @@ var WH40K = (() => {
       function inRange(m, o, sc) {
         if (o.areaId) {
           const ar = sc.areas.find((a) => a.id === o.areaId);
-          return pip([m.x, m.y], ar.poly);
+          return inArea(m, ar);
         }
         const mk = { x: o.x, y: o.y, z: 0, h: 0, r: 20 * MM, len: 0, rot: 0 };
         return G.hdist(m, mk) <= 3 && G.vdist(m, mk) <= 5;
@@ -62743,6 +62743,7 @@ Change first paragraph to:
           return M.evalItem(game, p, text, MS.snapCtl ? MS.snapCtl[p] : /* @__PURE__ */ new Set());
         }
         const cleansedThisTurn = (p) => (MS.turnFlags || []).filter((x) => x.p === p && x.turn === game.turn && x.flag === "cleansed").length;
+        S.evalSec = evalSec;
         function sectionsFor(st, name) {
           const c = card(name);
           const modeTag = st.mode === "fixed" ? "FIXED" : "TACTICAL";

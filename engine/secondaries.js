@@ -184,6 +184,7 @@ function install(game, opts = {}) {
   }
   const cleansedThisTurn = p => (MS.turnFlags || []).filter(x => x.p === p && x.turn === game.turn && x.flag === 'cleansed').length;
 
+  S.evalSec = evalSec;   // expuesto para el censo/oráculo de misiones
   // ---- Puntuación ----
   function sectionsFor(st, name) {
     const c = card(name); const modeTag = st.mode === 'fixed' ? 'FIXED' : 'TACTICAL';
