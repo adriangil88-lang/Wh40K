@@ -126,7 +126,7 @@ P.disembarkMove = async function (u, p, opts = {}) {
 P.emergencyDisembark = async function (t, p) {
   for (const u of [...(t.embarked || [])]) {
     const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, (t.flags && t.flags.embHazardMod) || 0); await this.notify(`${u.name}: desembarco de emergencia, peligro ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, u.owner);
-    if (!U.alive(u).length) continue;
+    if (!U.alive(u).length) { u.location = 'gone'; continue; }   // aniquilada por las tiradas de peligro: unidad destruida, no embarcada
     const near = m => t.models.filter(x => x.onBattlefield).some(x => G.hdist(m, x) + 2 * m.r <= 6 + 1e-9);
     const near3 = m => t.models.filter(x => x.onBattlefield).some(x => G.hdist(m, x) <= 3 + 1e-9);   // 18.05 (errata v1.7): a 3" o menos del TRANSPORT si es posible
     u.location = 'battlefield'; const ok = await setUp(this, u, u.owner, 'emergency', { wholly: near, prefer: near3, allowEngaged: true, preferUnengaged: true, info: { mode: 'emergency', dist: 6, near: 3, transport: t } });

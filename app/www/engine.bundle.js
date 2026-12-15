@@ -57175,7 +57175,10 @@ Change first paragraph to:
         for (const u of [...t.embarked || []]) {
           const h = await A.hazardRollsA(this.ctx(), u, U.alive(u).length, t.flags && t.flags.embHazardMod || 0);
           await this.notify(`${u.name}: desembarco de emergencia, peligro ${h.rolls.join(",")} \u2192 ${h.mortal} mortal(es).`, u.owner);
-          if (!U.alive(u).length) continue;
+          if (!U.alive(u).length) {
+            u.location = "gone";
+            continue;
+          }
           const near = (m) => t.models.filter((x) => x.onBattlefield).some((x) => G.hdist(m, x) + 2 * m.r <= 6 + 1e-9);
           const near3 = (m) => t.models.filter((x) => x.onBattlefield).some((x) => G.hdist(m, x) <= 3 + 1e-9);
           u.location = "battlefield";
@@ -62602,6 +62605,15 @@ Change first paragraph to:
             for (let k = 0; k < 160 && tms.length; k++) {
               const t0 = tms[Math.floor(this.rng() * tms.length)], ang = this.rng() * Math.PI * 2, r0 = (t0.r || 1) + 0.6 + this.rng() * Math.max(0.5, (pl.dist || 3) - 1.5);
               const cx = t0.x + Math.cos(ang) * r0, cy = t0.y + Math.sin(ang) * r0, rr = ms[0] ? (ms[0].r || 0.6) * 2 + 0.15 : 1.4, perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
+              const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B0(game).w - 1, Math.max(1, cx + i % perRow * rr)), y: Math.min(B0(game).h - 1, Math.max(1, cy + Math.floor(i / perRow) * rr)) }));
+              const wholly = (m) => tms.some((t) => G.hdist(m, t) + 2 * m.r <= (pl.dist || 3) + 1e-9);
+              const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === "emergency" || pl.mode === "combat" || pl.kind === "emergency", wholly, prefer: pl.near ? ((m) => tms.some((t) => G.hdist(m, t) <= pl.near + 1e-9)) : void 0, each: void 0 });
+              sv.forEach((s) => Object.assign(s.m, { x: s.x, y: s.y, z: s.z, rot: s.rot, onBattlefield: s.on }));
+              u.location = prev;
+              if (r.ok) return { models };
+            }
+            for (const t0 of tms) for (let rad = (t0.r || 1) + (ms[0] ? ms[0].r || 0.6 : 0.6) + 0.05; rad <= (t0.r || 1) + (pl.dist || 3); rad += 0.5) for (let a = 0; a < 36; a++) {
+              const ang = a / 36 * Math.PI * 2, cx = t0.x + Math.cos(ang) * rad, cy = t0.y + Math.sin(ang) * rad, rr = ms[0] ? (ms[0].r || 0.6) * 2 + 0.15 : 1.4, perRow = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
               const models = ms.map((m, i) => ({ id: m.id, x: Math.min(B0(game).w - 1, Math.max(1, cx + i % perRow * rr)), y: Math.min(B0(game).h - 1, Math.max(1, cy + Math.floor(i / perRow) * rr)) }));
               const wholly = (m) => tms.some((t) => G.hdist(m, t) + 2 * m.r <= (pl.dist || 3) + 1e-9);
               const r = game.validateSetUp(u, { models }, { allowEngaged: pl.mode === "emergency" || pl.mode === "combat" || pl.kind === "emergency", wholly, prefer: pl.near ? ((m) => tms.some((t) => G.hdist(m, t) <= pl.near + 1e-9)) : void 0, each: void 0 });
