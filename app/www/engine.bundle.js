@@ -14843,6 +14843,17 @@ ${rows.join("\n")}`, player);
           });
           return true;
         }
+        if (/^each time this unit makes a dark pact, until the end of the phase, each time this model makes an attack, re-roll a wound roll of 1\.?$/i.test(tn)) {
+          game.on("darkPactMade", async (g, pu) => {
+            if (!(pu === u || (pu.components || []).some((c) => c.unit === u)) || !U.alive(u).length) return;
+            const eff = { ops: [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }], target: pu, player: u.owner, stratagem: a.name, undo: [], duration: "phase", turn: g.turn };
+            g.activeEffects = g.activeEffects || [];
+            g.activeEffects.push(eff);
+            E2.applyOps(g, eff);
+            await g.notify(`${a.name}: ${u.name} repite las tiradas para herir de 1 hasta el final de la fase.`, u.owner);
+          });
+          return true;
+        }
         if (/^each time this model['’]s unit makes a dark pact and does not fail the resulting leadership roll, if the result of that roll was 7\+, you gain 1cp\.?/i.test(tn)) {
           game.on("darkPactMade", async (g, pu) => {
             if (!(pu === u || (pu.components || []).some((c) => c.unit === u)) || !U.alive(u).length) return;

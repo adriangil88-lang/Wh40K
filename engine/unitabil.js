@@ -4126,6 +4126,10 @@ function installEventAbil(game, u, s, a, tn) {
       const host = g.units.find(h => h !== u && (h.components || []).some(c => c.unit === u)) || u; if (g.engagedWith(host).length) return;
       if (!(await g.ask('useOncePerBattle', u.owner, { unit: host, ability: a.name, text: 'Una vez por batalla: retirar la unidad del campo y colocarla en Reservas Estratégicas' }, () => false))) return; used = true;
       host.location = 'reserves'; U.alive(host).forEach(m => { m.onBattlefield = false; }); await g.notify(`${a.name}: ${host.name} pasa a Reservas Estratégicas.`, u.owner); }); return true; }
+  if (/^each time this unit makes a dark pact, until the end of the phase, each time this model makes an attack, re-roll a wound roll of 1\.?$/i.test(tn)) {   // Daemonforge
+    game.on('darkPactMade', async (g, pu) => { if (!(pu === u || (pu.components || []).some(c => c.unit === u)) || !U.alive(u).length) return;
+      const eff = { ops: [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }], target: pu, player: u.owner, stratagem: a.name, undo: [], duration: 'phase', turn: g.turn }; g.activeEffects = g.activeEffects || []; g.activeEffects.push(eff); E.applyOps(g, eff);
+      await g.notify(`${a.name}: ${u.name} repite las tiradas para herir de 1 hasta el final de la fase.`, u.owner); }); return true; }
   if (/^each time this model['’]s unit makes a dark pact and does not fail the resulting leadership roll, if the result of that roll was 7\+, you gain 1cp\.?/i.test(tn)) {   // Dark Destiny
     game.on('darkPactMade', async (g, pu) => { if (!(pu === u || (pu.components || []).some(c => c.unit === u)) || !U.alive(u).length) return; if (!pu.flags.pactOk || !(pu.flags.pactRoll >= 7)) return; g.players[u.owner].cp += 1; await g.notify(`${a.name}: el Pacto Oscuro sacó ${pu.flags.pactRoll}; ganas 1 CP.`, u.owner); }); return true; }
   if (/^once per turn, at the start of your command, movement, shooting, charge or fight phase, you can select one enemy unit within 18["”] of this model\. that unit must take a battle-shock test, subtracting 1 from the test when it does so\.?/i.test(tn)) {   // Harbinger Of Despair
