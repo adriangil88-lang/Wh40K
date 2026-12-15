@@ -51722,14 +51722,32 @@ Change first paragraph to:
         }
       };
       COMBINE[norm("Phobos Shadow Force")] = {
-        covers: /^those attacks do not prevent that unit from being hidden/i,
+        covers: /^those attacks do not prevent that unit from being hidden|^or:?$|^that unit can make a normal move of up to d6|^that unit is not eligible to declare a charge until the end of the turn|^when a friendly \[?phobos\]? or \[?scout squad\]? unit has shot:?$/i,
         install(game, p) {
+          let pick = null;
           game.on("unitSelectedToShoot", async (g, u, who) => {
+            pick = null;
             if (who !== p || u.owner !== p || !(kwHas(u, "PHOBOS") || kwHas(u, "SCOUT SQUAD"))) return;
-            const yes = await g.ask("useUnitAbility", p, { ability: "Shadow Masters: sus ataques no le impiden estar hidden", unit: u }, () => true);
-            if (!yes) return;
+            const OPT = ["Ninguna", "Sus ataques no le impiden estar hidden", 'Tras disparar: movimiento normal de hasta D6" (no podr\xE1 declarar carga)'];
+            const a = await g.ask("chooseAbilityOption", p, { unit: u, ability: "Shadow Masters (elige una)", options: OPT }, () => 1);
+            const k = typeof a === "number" ? a : OPT.indexOf(a);
+            if (k !== 1 && k !== 2) return;
+            if (k === 2) {
+              pick = u;
+              await g.notify(`Shadow Masters: ${u.name} har\xE1 un movimiento normal de hasta D6" cuando termine de disparar y no podr\xE1 declarar una carga este turno.`, p);
+              return;
+            }
             mkEff(g, p, "Shadow Masters", u, [{ k: "unit.flag", flag: "keepHidden", val: true }], "phase");
             await g.notify(`Shadow Masters: los ataques de ${u.name} no le impiden estar hidden.`, p);
+          });
+          game.on("afterShooting", async (g, u) => {
+            if (!pick || pick !== u) return;
+            pick = null;
+            if (u.location !== "battlefield" || !U.alive(u).length || g.engagedWith(u).length) return;
+            const d = g.dice.d6();
+            await g.notify(`Shadow Masters: tirada D6 = ${d}; ${u.name} hace un movimiento normal de hasta ${d}". No puede declarar una carga hasta el final del turno.`, p);
+            await g.runMove(u, p, "normal", { maxFor: () => d, passMVEnemies: false }, {});
+            g.tf(u).noCharge = true;
           });
         }
       };

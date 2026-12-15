@@ -1700,10 +1700,16 @@ COMBINE[norm('Ceramite Sentinels')] = ({ covers: /^while a friendly \[?adeptus a
       return kwHas(u, 'ADEPTUS ASTARTES') && inTerr(u) && !game.tf(u).setUp && !U.alive(u).some(m => m.movedTurn === game.turn && m.movedDist > 3); };
     const prev = game.isEntrenched; game.isEntrenched = u => (prev ? prev(u) : false) || ent(u);   // «entrenched» consultable por ardides del detachment
     game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && kwHas(x, 'ADEPTUS ASTARTES'))) mkEff(g, p, 'Adaptive Defence', u, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, a) => !!a && inTerr(a) } }], 'battle'); }); } });
-COMBINE[norm('Phobos Shadow Force')] = ({ covers: /^those attacks do not prevent that unit from being hidden/i,
-  install(game, p) { game.on('unitSelectedToShoot', async (g, u, who) => { if (who !== p || u.owner !== p || !(kwHas(u, 'PHOBOS') || kwHas(u, 'SCOUT SQUAD'))) return;
-      const yes = await g.ask('useUnitAbility', p, { ability: 'Shadow Masters: sus ataques no le impiden estar hidden', unit: u }, () => true); if (!yes) return;
-      mkEff(g, p, 'Shadow Masters', u, [{ k: 'unit.flag', flag: 'keepHidden', val: true }], 'phase'); await g.notify(`Shadow Masters: los ataques de ${u.name} no le impiden estar hidden.`, p); }); } });
+COMBINE[norm('Phobos Shadow Force')] = ({ covers: /^those attacks do not prevent that unit from being hidden|^or:?$|^that unit can make a normal move of up to d6|^that unit is not eligible to declare a charge until the end of the turn|^when a friendly \[?phobos\]? or \[?scout squad\]? unit has shot:?$/i,
+  install(game, p) { let pick = null;
+    game.on('unitSelectedToShoot', async (g, u, who) => { pick = null; if (who !== p || u.owner !== p || !(kwHas(u, 'PHOBOS') || kwHas(u, 'SCOUT SQUAD'))) return;
+      const OPT = ['Ninguna', 'Sus ataques no le impiden estar hidden', 'Tras disparar: movimiento normal de hasta D6" (no podrá declarar carga)'];
+      const a = await g.ask('chooseAbilityOption', p, { unit: u, ability: 'Shadow Masters (elige una)', options: OPT }, () => 1); const k = typeof a === 'number' ? a : OPT.indexOf(a); if (k !== 1 && k !== 2) return;
+      if (k === 2) { pick = u; await g.notify(`Shadow Masters: ${u.name} hará un movimiento normal de hasta D6" cuando termine de disparar y no podrá declarar una carga este turno.`, p); return; }
+      mkEff(g, p, 'Shadow Masters', u, [{ k: 'unit.flag', flag: 'keepHidden', val: true }], 'phase'); await g.notify(`Shadow Masters: los ataques de ${u.name} no le impiden estar hidden.`, p); });
+    game.on('afterShooting', async (g, u) => { if (!pick || pick !== u) return; pick = null; if (u.location !== 'battlefield' || !U.alive(u).length || g.engagedWith(u).length) return;
+      const d = g.dice.d6(); await g.notify(`Shadow Masters: tirada D6 = ${d}; ${u.name} hace un movimiento normal de hasta ${d}". No puede declarar una carga hasta el final del turno.`, p);
+      await g.runMove(u, p, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); g.tf(u).noCharge = true; }); } });
 COMBINE[norm('Augurium Task Force')] = ({ covers: /^from the second battle round onwards, at the start of your movement phase|^remove that unit from the battlefield and place it into strategic reserves|^designer.s note:?$|^this means that your unit can retain/i,
   install(game, p) { game.on('startOfMovement', async (g, who) => { if (who !== p || g.round < 2) return; const gl = g.gateLast && g.gateLast[p]; if (!gl || gl.n >= gl.max) return;
       const opts = g.units.filter(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && kwHas(u, 'GREY KNIGHTS') && !u.embarkedIn && !g.engagedWith(u).length && U.alive(u).every(m => m.unit === u)); if (!opts.length) return;

@@ -325,3 +325,7 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 - C-WPN-*: parámetros y nº de ataques derivados de las habilidades de arma (Blast X, Rapid Fire X, Melta X, Heavy, Lance, Torrent, Lethal/Sustained/Devastating con palabras clave, Twin-linked, Anti-X Y+ incl. exclusiones) con 400 armas sintéticas por ejecución.
 **Hallazgo real corregido (grave):** `combat.attackParams` leía `abil.LETHAL`, `abil.SUSTAINED` y `abil.DEVASTATING`, pero los datos y `weapons.js` usan «LETHAL HITS», «SUSTAINED HITS» y «DEVASTATING WOUNDS»: las habilidades de arma [LETHAL HITS], [SUSTAINED HITS X] y [DEVASTATING WOUNDS] de los perfiles NUNCA se aplicaban (solo las concedidas por estratagemas/efectos). Test de regresión `lote_wpn_names`.
 **Mutaciones comprobadas:** salvación `>` en vez de `≥` (11 violaciones C-ATK), Sustained Hits +1 (49), Lance sin efecto (84 C-WPN-LANCE).
+
+## Censo de cobertura (estratagemas y destacamentos)
+- `node tools/census_estratagemas.js`: estratagemas vigentes cuyo texto deja frases sin parsear (25 de 1125); las 25 tienen lógica a medida (strat_catalog/detrules/armyrules/combat). 
+- `node tools/census_destacamentos.js`: destacamentos vigentes sin regla (5, todos variantes de nombre) o con frases pendientes del parser genérico (20; todos con implementación a medida). Hueco real corregido: Shadow Masters (Phobos Shadow Force) opción «Or:» mover D6" tras disparar (`test/lote_shadow_masters.test.js`).
