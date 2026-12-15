@@ -57639,11 +57639,14 @@ Change first paragraph to:
         }
         if (abil.MELTA && (!melee && halfRange)) atk.D = addD(w.D, abil.MELTA[0].x);
         if (abil.TORRENT) atk.autoHit = true;
-        if (abil.LETHAL) atk.lethal = true;
-        if (abil.SUSTAINED) atk.sustained = abil.SUSTAINED[0].x;
+        {
+          const aL = abil["LETHAL HITS"] || abil.LETHAL, aS = abil["SUSTAINED HITS"] || abil.SUSTAINED;
+          if (aL) atk.lethal = true;
+          if (aS) atk.sustained = aS[0].x;
+        }
         if (abil.PSYCHIC && (this._psySyphon || []).some((s) => s.owner !== u.owner && s.unit.location === "battlefield" && U.alive(s.unit).some((x) => G.hdist(m, x) <= 12 + 1e-9))) atk.woundMod = (atk.woundMod || 0) - 1;
         if (abil.PSYCHIC) atk.psychic = true;
-        if (abil.DEVASTATING) atk.devastating = true;
+        if (abil["DEVASTATING WOUNDS"] || abil.DEVASTATING) atk.devastating = true;
         if (abil["TWIN-LINKED"]) atk.twinLinked = true;
         if (abil.PRECISION || it.model.mods.precisionMelee === this.turn + ":" + this.phase) atk.precision = true;
         if (abil.ANTI) atk.critWound = Math.min(...abil.ANTI.map((a) => a.y));

@@ -6,6 +6,8 @@ echo "== 1/6 Oráculo IA vs IA ($NS semillas x $G partidas)"
 i=0; while [ $i -lt $NS ]; do S=$((31000 + i * 7 + $(date +%j))); R=$(cd engine && node audit/main_audit.js $G $S 2>&1 | tail -40); echo "$R" | grep -q "Sin violaciones" && echo "  semilla $S: OK" || { echo "  semilla $S: VIOLACIONES"; echo "$R" | head -30; RC=1; }; i=$((i+1)); done
 echo "== 1b/6 Oráculo B (invariantes de estado + determinismo; independiente del oráculo 1)"
 i=0; while [ $i -lt $NS ]; do S=$((52000 + i * 11 + $(date +%j))); R=$(cd engine && ROUNDS=4 node audit/oracle_b.js $G $S 2>&1 | tail -25); echo "$R" | grep -q "sin violaciones" && echo "  semilla $S: OK" || { echo "  semilla $S: VIOLACIONES"; echo "$R" | grep -v "^g[0-9]" | head -8 | sed 's/^/    /'; RC=1; }; i=$((i+1)); done
+echo "== 1c/6 Oráculo C (analítico/estadístico: valores esperados exactos vs tubería de ataque, dados, armas)"
+R=$(cd engine && node audit/oracle_c.js $(( 77 + $(date +%j) )) 60 2500 2>&1 | tail -20); echo "$R" | grep -q "sin violaciones" && echo "  OK ($(echo "$R" | head -1))" || { echo "  VIOLACIONES"; echo "$R" | head -12 | sed 's/^/    /'; RC=1; }
 git checkout -q engine/audit/main_audit_report.json 2>/dev/null
 echo "== 2/6 Suite de tests (solo cuentan los que no estaban ya en tools/known_failing_tests.txt)"
 ( cd engine; for f in test/*.test.js; do timeout 120 node $f >/dev/null 2>&1 || basename $f; done | sort > $OUT/bad.txt )

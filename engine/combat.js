@@ -169,9 +169,9 @@ P.attackParams = async function (u, it, tgt, o, env) {
   if (u.flags.siegeShieldUnit && o.kind === 'closequarters' && this.engagedWith(u).includes(tgt)) { hitMod = Math.max(0, hitMod); if (skill > skNum(w.skill)) skill = skNum(w.skill); }   // Siege Shield (unidad): ignora modificadores a BS y a las tiradas de impactar
   if (abil.MELTA && ((!melee && halfRange) )) atk.D = addD(w.D, abil.MELTA[0].x);
   if (abil.TORRENT) atk.autoHit = true;                                                                 // 24.37
-  if (abil.LETHAL) atk.lethal = true; if (abil.SUSTAINED) atk.sustained = abil.SUSTAINED[0].x;
+  { const aL = abil['LETHAL HITS'] || abil.LETHAL, aS = abil['SUSTAINED HITS'] || abil.SUSTAINED; if (aL) atk.lethal = true; if (aS) atk.sustained = aS[0].x; }   // 24.23 / 24.36: los datos usan los nombres completos (hallazgo oráculo C: antes nunca se aplicaban)
   if (abil.PSYCHIC && (this._psySyphon || []).some(s => s.owner !== u.owner && s.unit.location === 'battlefield' && U.alive(s.unit).some(x => G.hdist(m, x) <= 12 + 1e-9))) atk.woundMod = (atk.woundMod || 0) - 1;   // P’tarix's Sorcerous Syphon (Aura)
-  if (abil.PSYCHIC) atk.psychic = true; if (abil.DEVASTATING) atk.devastating = true; if (abil['TWIN-LINKED']) atk.twinLinked = true; if (abil.PRECISION || it.model.mods.precisionMelee === this.turn + ':' + this.phase) atk.precision = true;
+  if (abil.PSYCHIC) atk.psychic = true; if (abil['DEVASTATING WOUNDS'] || abil.DEVASTATING) atk.devastating = true; if (abil['TWIN-LINKED']) atk.twinLinked = true; if (abil.PRECISION || it.model.mods.precisionMelee === this.turn + ':' + this.phase) atk.precision = true;
   if (abil.ANTI) atk.critWound = Math.min(...abil.ANTI.map(a => a.y));
   const critW = abil.ANTI ? abil.ANTI.filter(a => /^NON-/.test(a.x) ? !a.x.slice(4).split('/').some(k => kws.has(k.trim())) : a.x.split('/').some(k => kws.has(k.trim()))).map(a => a.y) : [];
   if (critW.length) atk.critWound = Math.min(...critW); else delete atk.critWound;
