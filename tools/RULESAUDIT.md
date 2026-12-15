@@ -347,3 +347,9 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 - Fallos reales corregidos: Defend Stronghold se roba obligatoriamente en ronda 1; Cleanse exige «controlling»; primarias con «OR» puntúan la mejor alternativa (antes la primera cumplida); en la 5ª ronda «fin de fase de mando / fin de turno» puntuaba dos veces; `NET.makeInit` descartaba `primary`.
 - Mutaciones detectadas: OR peor, doble ronda 5, anyTurn del rival, command en ronda 5, home incluido. (Mutación «cumulative sin condición» equivalente: las condiciones cumulative son subconjuntos de la previa.)
 - Test de regresión: `engine/test/lote_primary_or.test.js`.
+
+### Oráculo F (decisiones del jugador: popups)
+- F-REG: toda decisión `.ask('kind')` del motor tiene popup (`engine/asks.js`) o manejo propio en `ui.js` (excepciones documentadas: placeReturnedModel, scoutSetUp = colocación sobre el tablero; selectWeapon sin llamada).
+- F-DESC / F-SYN / F-ANS: con payloads reales de partidas IA vs IA y payloads sintéticos de cada llamada: título legible, etiquetas legibles, opciones no vacías y respuesta de la IA dentro de las opciones del popup.
+- Hallazgo real: 40 decisiones opcionales del jugador (Command Re-roll, repetir avance/carga, Lethal Hits, modo heroico, retirada ordenada/desesperada, orden de asignación, Precision, desembarco, estratagemas con opciones, etc.) se resolvían en silencio con el valor por defecto al jugar un humano; ahora salen como popup.
+- Pendiente: colocación sobre el tablero (placeReturnedModel, scoutSetUp) y que la IA decida las 34 decisiones sin rastro en `ai.js` desde el autoaprendizaje en vez de valor por defecto.

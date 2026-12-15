@@ -106,7 +106,7 @@
         const opts = []; for (const o of pl.options) for (const u of o.units) opts.push({ label: `${o.enhancement.name}${o.enhancement.pts != null ? ' (' + o.enhancement.pts + ' pts)' : ''} → ${uname(u)}${o.enhancement.text ? ' — ' + o.enhancement.text : ''}`, value: { enhancement: o.enhancement, unit: u } });
         return WHPopups.decide({ type: 'one', title: `Mejoras de ${pl.detachment}: asigna una (te quedan ${pl.remaining})`, optional: true, options: opts });
       }
-      if (W.asks.ASKS[kind]) return WHPopups.decide(W.asks.describe(kind, pl));
+      if (W.asks.ASKS[kind]) { const d = W.asks.describe(kind, pl); if (d.auto1 && d.type === 'one' && !d.optional && d.options.length <= 1) return d.options.length ? d.options[0].value : undefined; return WHPopups.decide(d); }
       return undefined;
     };
   }

@@ -95,9 +95,60 @@ const ASKS = {
   selectAreas:          { type: 'many',  from: 'options', title: 'LOCATE AND DENY: elige las áreas de terreno para los marcadores' },
   removeOperationMarker:{ type: 'one',   from: 'markers', title: 'Sensor sweep: elige el marcador de operación a retirar' },
 };
+
+// ---- Decisiones del jugador que antes se resolvían en silencio con el valor por defecto del motor (Oráculo F) ----
+const nm = o => { if (o == null) return '—'; if (typeof o !== 'object') return String(o); if (o.name) return o.name + (o.models ? ` (${o.models.filter(m => !m.destroyed).length})` : ''); if (o.prof && o.prof.name) return o.prof.name; if (o.id) return String(o.id); if (o.text) return String(o.text); try { return JSON.stringify(o).slice(0, 80); } catch (e) { return String(o); } };
+const yes = (title) => ({ type: 'yesno', title });
+const lst = (arr, f) => (arr || []).map((o, i) => ({ index: i, label: (f || nm)(o), value: o }));
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push({ index: i - a, label: String(i), value: i }); return r; };
+const MODES = { ordered: 'Retirada ordenada', desperate: 'Escape desesperado', leap: 'Salto heroico (leap)', fray: 'A la refriega (fray)', assault: 'Desembarco de asalto', rapid: 'Desembarco rápido', axe: 'Hacha', inv: 'Salvación invulnerable', no: 'Ninguna', none: 'Ninguna' };
+const mode = o => MODES[o] || (/^\d+$/.test(String(o)) ? String(o) + '"' : nm(o));
+const uw = p => (p.unit ? p.unit.name : '');
+Object.assign(ASKS, {
+  allocationOrder:     { type: 'one', auto1: true, title: p => 'Orden de asignación de ataques: elige el orden de los grupos de modelos', build: p => lst(p.orders, o => o.map(g => (g.char ? 'CHARACTER ' : '') + nm(g.models[0]) + ' ×' + g.models.length + (g.models.some(m => !m.destroyed && m.wounds < m.prof.W) ? ' (herido)' : '')).join(' → ') || 'Orden por defecto') },
+  chooseAbilityInstance: { type: 'one', auto1: true, title: p => `${p.name}: el arma tiene varias instancias; elige cuál se aplica (24.02)`, build: p => lst(p.options) },
+  commandReroll:       { type: 'one', optional: true, title: p => `COMMAND RE-ROLL (1 CP): ¿repites una tirada de ${p.kind}?`, build: p => p.rolls ? lst(p.rolls, (r, ) => '').map((x, i) => ({ index: i, label: `Repetir el dado ${i + 1} (resultado ${p.rolls[i]})`, value: i })) : [{ index: 0, label: `Repetir la tirada (${p.value})`, value: 0 }] },
+  commandRerollCharge: yes('COMMAND RE-ROLL (1 CP): ¿repites la tirada de carga?'),
+  cqOrOther:           { type: 'one', title: 'Elige con qué armas ataca este modelo (cuerpo a cuerpo cercano u otras)', build: p => [{ index: 0, label: 'Armas de combate cercano (CQ)', value: p.cq }, { index: 1, label: 'Otras armas', value: p.other }] },
+  desperatePact:       yes('DESPERATE PACT: ¿usas el pacto desesperado con esta unidad?'),
+  doubleCrossWound:    { type: 'one', title: p => `${p.reason || 'Escudo'}: elige el impacto/herida cuya secuencia de ataque termina`, build: p => lst(p.wounds, a => `${a.weaponName || a.weapon && a.weapon.name || 'ataque'} (D ${a.D})`) },
+  epicChallengeModel:  { type: 'one', title: 'EPIC CHALLENGE: elige el modelo CHARACTER que gana [PRECISION]', build: p => lst(p.models) },
+  explodingHorrors:    { type: 'one', title: p => `${p.ability}: ¿cuántos Horrors sacrificas? (0–${p.max})`, build: p => range(0, p.max) },
+  explosivesModel:     { type: 'one', title: 'Explosivos: elige el modelo que los usa', build: p => lst(p.models) },
+  failSafeChoice:      { type: 'one', title: 'Fail-Safe Detonator: elige el resultado de la tirada', build: () => [{ index: 0, label: 'Resultado 6', value: 6 }, { index: 1, label: 'Resultado 1', value: 1 }] },
+  fallbackMode:        { type: 'one', title: p => `${uw(p)}: ¿cómo se retira? (el escape desesperado no es obligatorio)`, build: p => lst(p.modes, mode) },
+  firingDeckModels:    { type: 'many', optional: true, title: p => `Firing Deck: elige hasta ${p.max} modelos embarcados cuyas armas disparan`, build: p => lst(p.models) },
+  formlessHorror:      yes('FORMLESS HORROR: ¿esta unidad sufre el efecto de la habilidad?'),
+  giveInRedThirst:     yes('GIVE IN TO THE RED THIRST: ¿lo usas con esta unidad?'),
+  heroicMode:          { type: 'one', title: p => `${uw(p)}: elige el modo heroico`, build: p => lst(p.modes, mode) },
+  lethalHits:          yes('LETHAL HITS: ¿esta impacto crítico hiere automáticamente (sin tirada para herir)?'),
+  passFight:           yes('FASE DE COMBATE: ninguna de tus unidades puede atacar (a más de 5" de enemigos): ¿pasas el turno de activación?'),
+  pickAbilityOption:   { type: 'one', title: p => `${p.ability}: elige una opción`, build: p => lst(p.options, mode) },
+  pickMomentShackle:   { type: 'one', title: p => `${p.ability}: ¿cuál activas?`, build: p => lst(p.options, mode) },
+  pickThermals:        { type: 'one', title: p => `${p.ability}: ¿radio de efecto?`, build: p => lst(p.options, mode) },
+  pledgeNumber:        { type: 'one', title: p => `${p.reason}: ¿cuántas unidades enemigas prometes? (0–${p.max})`, build: p => range(0, p.max) },
+  precisionGroup:      { type: 'one', auto1: true, title: 'PRECISION: elige el grupo CHARACTER al que se asignan los ataques', build: p => lst(p.groups, g => nm(g.models[0]) + ' ×' + g.models.length) },
+  psychicIgnore:       yes('PSYCHIC: ¿ignoras los modificadores negativos a impactar y la mejora de habilidad con esta arma?'),
+  rerollAdvance:       { type: 'yesno', title: p => `${uw(p)}: ¿repites la tirada de avance (${p.roll})?` },
+  rerollCharge:        { type: 'yesno', title: p => `${uw(p)}: ¿repites la tirada de carga (${(p.rolls || []).join('+')})?` },
+  selectAbility:       { type: 'one', title: p => `${p.reason || 'Estratagema'}: elige una opción`, build: p => lst(p.options, mode) },
+  selectDisembarkMode: { type: 'one', title: p => `${uw(p)}: ¿cómo desembarca?`, build: p => lst(p.options, mode) },
+  selectEmbarkedUnit:  { type: 'one', title: p => `${p.reason || 'Estratagema'}: elige la unidad embarcada en ${nm(p.transport)}`, build: p => lst(p.options) },
+  selectFightType:     { type: 'one', title: p => `${uw(p)}: elige el tipo de combate`, build: p => lst(p.types, mode) },
+  selectMeleeWeapon:   { type: 'one', auto1: true, title: p => `${nm(p.model)}: elige el arma cuerpo a cuerpo (24.11)`, build: p => lst(p.options, w => w.name || nm(w)) },
+  selectModelToDestroy: { type: 'one', auto1: true, title: p => `${p.reason}: elige el modelo que es destruido`, build: p => lst(p.options) },
+  selectOwnModel:      { type: 'one', auto1: true, title: p => `${nm(p.unit)}: ${p.reason}; elige qué modelo`, build: p => lst(p.models) },
+  selectSnapTarget:    { type: 'one', auto1: true, title: p => `${p.reason || 'Disparo de oportunidad'}: elige la unidad objetivo`, build: p => lst(p.options) },
+  selectTransport:     { type: 'one', auto1: true, title: p => `${p.reason || 'Estratagema'}: ¿en qué transporte embarca ${uw(p)}?`, build: p => lst(p.options) },
+  selectUnitsToReserves: { type: 'many', optional: true, title: p => `${p.reason}: elige hasta ${p.max} unidades que pasan a Reservas`, build: p => lst(p.options) },
+  spendResource:       { type: 'one', title: p => `${p.stratagem || ''}: ¿cuántos puntos de ${p.name} gastas?`, build: p => range(p.min || 1, p.max) },
+  tacticalPossible:    yes('Desembarco: ¿puede la unidad hacer la acción táctica?'),
+  takeToSkies:         yes('TAKE TO THE SKIES: ¿esta unidad despega?'),
+  upgradeStratagem:    { type: 'yesno', title: p => `${p.stratagem}: ¿pagas +${p.extraCP} CP para mejorarla? ${p.text || ''}` },
+});
 function describe(kind, payload = {}) {
   const a = ASKS[kind]; if (!a) return null;
-  const opts = a.from ? (payload[a.from] || []).map((o, i) => ({ index: i, label: label(o), value: o })) : [];
-  return { kind, type: a.type, title: a.title, optional: !!a.optional, count: payload.count || a.count || null, max: payload.max || null, options: opts };
+  const opts = a.build ? a.build(payload) : a.from ? (payload[a.from] || []).map((o, i) => ({ index: i, label: label(o), value: o })) : [];
+  return { kind, type: a.type, auto1: !!a.auto1, title: typeof a.title === 'function' ? a.title(payload) : a.title, optional: !!a.optional, count: payload.count || a.count || null, max: payload.max || null, options: opts };
 }
 module.exports = { ASKS, describe };

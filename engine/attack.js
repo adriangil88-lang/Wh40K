@@ -252,7 +252,8 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   if (saves.length && !saves.every(s => s.a.noSave)) {
     // 3. SAVE ROLLS
     const groups = makeGroups(target);
-    let order = await ctx.ask('allocationOrder', target.owner, { groups, attacks: saves.map(s => s.a) }, () => defaultOrder(groups));
+    const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(r => [x, ...r])); const orders = groups.length <= 6 ? perms(groups).filter(validOrder) : [defaultOrder(groups)];
+    let order = await ctx.ask('allocationOrder', target.owner, { groups, orders, attacks: saves.map(s => s.a) }, () => defaultOrder(groups));
     if (!validOrder(order)) order = defaultOrder(groups);
     // [PRECISION] 24.28: al inicio del paso de orden de asignación
     const precAtks = [...saves.map(s => s.a), ...mortalQueue].filter(x => x.precision);   // 24.28.01: los ataques PRECISION+DEVASTATING (ya en mortalQueue) también eligen grupo
