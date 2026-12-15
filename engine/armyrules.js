@@ -228,14 +228,15 @@ function install(game) {
     if (allHave(game, p, 'LEAGUES OF VOTANN') && /persecution prospect/i.test((game.players[p].detachments || [game.players[p].detachment || '']).join(' | '))) {
       const marks = []; // efectos de pinned
       const release = () => { for (const t of game.units) { if (t._assailed && t._assailed.owner === p) { delete t._assailed; t._icf = (t._icf || []).filter(f => f !== icf); } } for (const e of marks.splice(0)) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } };
-      game.on('startOfShooting', async (g, who) => { if (who === p) release(); });   // «until the start of your next Shooting phase»
+      game.on('startOfShooting', async (g, who) => { if (who === p) release(); });
+      game.on('endOfPhase', async () => { release(); });   // Core Rules 11e: un efecto dado a una unidad sin duración indicada solo dura la fase en la que se dio (assailed no indica duración)
       // v1.7 (Assailed From Every Angle): solo las unidades HERNKYN tienen Guerrilla Adepts: cuando han disparado, eliges una unidad enemiga alcanzada por esos ataques → assailed;
       // las unidades LEAGUES OF VOTANN tienen [IGNORES COVER] en sus ataques a distancia contra una unidad assailed. (Ya no hay restricción de objetivo ni pinned.)
       const icf = u => u.owner === p && U.unitKeywords(u).has('LEAGUES OF VOTANN');   // [IGNORES COVER] de los LEAGUES OF VOTANN contra una unidad assailed (se consulta vía tgt._icf en combat.js)
       game.on('afterShooting', async (g, u) => { if (u.owner !== p || !U.unitKeywords(u).has('HERNKYN') || !u.flags.hitUnits) return;
         const hit = [...u.flags.hitUnits].filter(t => t.owner !== p && t.location === 'battlefield' && U.alive(t).length); if (!hit.length) return;
         const c = hit.length === 1 ? hit[0] : await game.ask('selectGuerrillaTarget', p, { unit: u, options: hit }, () => hit[0]); const t = hit.includes(c) ? c : hit[0];
-        t._assailed = { owner: p }; if (!(t._icf || []).includes(icf)) (t._icf ||= []).push(icf); await game.notify(`Guerrilla Adepts: ${t.name} queda assailed hasta el inicio de tu siguiente fase de Disparo (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p); });
+        t._assailed = { owner: p }; if (!(t._icf || []).includes(icf)) (t._icf ||= []).push(icf); await game.notify(`Guerrilla Adepts: ${t.name} queda assailed hasta el final de la fase (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p); });
     }
 
 

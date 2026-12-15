@@ -100,6 +100,7 @@ class AI {
         case 'changeRollSix': return self.pick('rollSix', [true, false], String, o => (o ? 0.1 : 0));
         case 'freeReroll': return self.pick('freeRr', [true, false], String, o => (o ? 0.1 : 0));
         case 'useYpReroll': return self.pick('ypReroll', [true, false], String, o => (o ? 0.05 : 0));
+        case 'useYpWound': return self.pick('ypWound', [true, false], String, o => (o ? 0.05 : 0));
         case 'useOnMySignal': return self.pick('onMySignal', [true, false], String, o => (o ? 0.05 : 0));
         case 'useOncePerBattle': return self.pick('opb:' + (pl.ability || ''), [true, false], String, o => (o ? 0.05 : 0));       // decisión opcional → autoaprendizaje
         case 'useCpReduce': return self.pick('cpred', [true, false], String, o => (o ? 0.2 : 0));

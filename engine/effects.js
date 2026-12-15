@@ -776,6 +776,14 @@ add(/^when a model in your unit is \[?destroyed\]?, if your unit has not been \[
 add(/^your unit['’]s ballistus grenade launcher weapons have d3\+3 a\.?$/i, () => [{ k: 'wep.setA', scope: 'ranged', wname: 'ballistus grenade launcher', n: 'D3+3' }]);   // Electroexorcist Saturation
 add(/^your unit has the following ability: honoured interred \(aura\): friendly \[?adeptus custodes\]? units within 6["”] of this unit can re-roll hit rolls of 1\.?$/i, () => [{ k: 'unit.auraOps', kw: 'ADEPTUS CUSTODES', range: 6, ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }] }]);   // Honoured Interred
 add(/^your unit is split into separate units, each containing one model\.?$/i, () => [{ k: 'unit.splitAll' }]);   // Unleash The Lions
+add(/^your (?:unit|war dog units) (?:has|have) mobile\.?$/i, () => [{ k: 'unit.abil', abil: 'MOBILE' }]);   // Untrammelled Ferocity / Flush The Quarry (v1.7)
+add(/^your unit['’]s attacks can ignore modifiers to bs and hit rolls and, if you spend 1yp, to wound rolls\.?$/i, () => [{ k: 'atk.ignoreMods', scope: 'all', skill: true, hit: true }, { k: 'ypWound' }]);   // Unwavering Accuracy (v1.7)
+add(/^your unit['’]s ranged attacks that target an enemy unit within 18" have: \[?lethal hits\]? and \[?sustained hits 1\]?\.?$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'LETHAL HITS', cond: { within: 18 } }, { k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { within: 18 } }]);   // Close-Range Shoot-Out (v1.7)
+add(/^one model remains in your unit \(that model must be a \[?character\]? model if your unit is an attached unit\), and the remaining models in your unit are split into separate new units, each containing one model\.?$/i, () => [{ k: 'unit.splitAll' }]);   // Unleash The Lions (v1.7)
+add(/^these units \(including your original unit\) each have a starting strength of 1\.?$/i, () => []);
+add(/^any [‘'’]?once per battle[‘'’]? abilities your original unit has already used cannot be used again by the new units\.?$/i, () => []);
+add(/^the new units do not have any of the persisting effects of your original unit.*$/i, () => []);
+add(/^models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your warlord, that model is still your warlord\.?$/i, () => []);
 add(/^these new units each have a starting strength of 1\.?$/i, () => []);   // Unleash The Lions (el starting strength de cada nueva unidad es 1 al crearse)
 add(/^select one objective that: your unit was \[?controlling\]? when it was destroyed\.?$/i, () => [{ k: 'objFilter', wasControlling: true }]);   // Victory Before Death
 add(/^has no enemy units \(excluding \[?aircraft\]? units\) within range of it\.?$/i, () => [{ k: 'objFilter', noEnemy: true, exclKw: 'AIRCRAFT' }]);
@@ -997,6 +1005,7 @@ add(/^until the end of the phase, each time a model in your unit makes a pile-in
 add(/^your unit['’]s (ranged |melee )?(?:attacks|weapons):\s*have \+(\d+)(?:")? ?(s|a|r)\.?$/i, m => { const sc = m[1] ? m[1].trim().toLowerCase() : 'all', n = +m[2], st = m[3].toLowerCase();
   return [st === 's' ? { k: 'atk.mod', scope: sc, stat: 's', n } : st === 'a' ? { k: 'wep.A', scope: sc, n } : { k: 'wep.R', scope: sc, n }]; });
 add(/^until the end of the (?:phase|turn), add (\d+)" to the move characteristic of your models and add (\d+) to \[?advance rolls\]? made for those model[’']s units\.?$/i, m => [{ k: 'unit.moveBonus', n: +m[1] }, { k: 'unit.advRollBonus', n: +m[2] }]);
+add(/^that (?:fall-back |advance )?move does not prevent your unit from being \[?eligible to shoot\]? and \[?eligible to declare a charge\]?\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'any' }, { k: 'unit.elig', do: 'declare a charge', after: 'any' }]);
 add(/^that (?:fall-back |advance )?move does not prevent your unit from being \[?eligible to (shoot|declare a charge)\]?(?: ?\/ ?\[?(shoot|declare a charge)\]?)?\.?$/i, m => [m[1], m[2]].filter(Boolean).map(d => ({ k: 'unit.elig', do: d.toLowerCase(), after: 'any' })));
 add(/^that action does not prevent your unit from being \[?eligible to shoot\]?\.?$/i, m => [{ k: 'unit.shootAfterAction' }]);
 add(/^(?:those|that) (?:ranged )?(?:attacks?) (?:does|do) not prevent your unit from being \[?hidden\]?\.?$/i, m => [{ k: 'unit.keepHidden' }]);
@@ -1136,7 +1145,7 @@ function applyOps(game, eff) {
     if (op.k === 'unit.abil') {
       const A = op.abil; const ms = u.models;
       if (A === 'FIGHTS FIRST') ms.forEach(m => { const o = m.mods.fightsFirst; m.mods.fightsFirst = true; eff.undo.push(() => { m.mods.fightsFirst = o; }); });
-      else if (A === 'STEALTH' || A === 'LONE OPERATIVE' || A === 'HOVER' || A === 'DEEP STRIKE') ms.forEach(m => { if (!U.modelKw(m).includes(A)) { m.keywords.push(A); eff.undo.push(() => { m.keywords = m.keywords.filter(k => k !== A); }); } });
+      else if (A === 'STEALTH' || A === 'LONE OPERATIVE' || A === 'HOVER' || A === 'DEEP STRIKE' || A === 'MOBILE') ms.forEach(m => { if (!U.modelKw(m).includes(A)) { m.keywords.push(A); eff.undo.push(() => { m.keywords = m.keywords.filter(k => k !== A); }); } });
       else { u.flags.abils = u.flags.abils || []; u.flags.abils.push(A); eff.undo.push(() => { u.flags.abils = u.flags.abils.filter(x => x !== A); }); }
     }
     if (op.k === 'unit.advBonus') { const uk = U.unitKeywords(u); const n = op.alt && op.alt.kw.some(k => uk.has(k)) ? op.alt.n : op.n; u.flags.advBonus = n; eff.undo.push(() => { u.flags.advBonus = 0; }); }
@@ -1411,6 +1420,7 @@ add(/^instead, mortal wounds are automatically inflicted\.?$/i, () => [{ k: 'not
 add(/^if your unit is below its \[?starting strength\]?, you can re-roll the hit roll instead\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', self: 'start' }]);
 add(/^your unit is not (?:\[?eligible to declare a charge\]?|eligible to declare a charge) or embark within a \[?transport\]? until the end of the turn\.?$/i, () => [{ k: 'unit.noCharge' }, { k: 'unit.flag', flag: 'noEmbark' }]);
 add(/^your unit is not \[?eligible to declare a charge\]? until the end of the turn\.?$/i, () => [{ k: 'unit.noCharge' }]);
+add(/^select one enemy ([A-Za-z\/ ]+?) unit engaged with your unit and roll (one|two|three|four|five|six) d6: for each (\d)\+, that enemy unit suffers 1 \[?mortal wounds?\]?\.?$/i, m => [{ k: 'rollMWFixed', count: NUMW[m[2].toLowerCase()], need: +m[3], kw: m[1].toUpperCase().split('/').map(x => x.trim()), whole: true }]);
 add(/^select one enemy unit within \[?engagement range\]? of your model and roll (one|two|three|four|five|six) d6: for each (\d)\+, that enemy unit suffers 1 \[?mortal wound\]?\.?$/i, m => [{ k: 'rollMWFixed', count: NUMW[m[1].toLowerCase()], need: +m[2] }]);
 add(/^your unit['’]s melee attacks have: \[?cleave 1\]?\. or: if that attack already has \[?cleave\]?, \+1 to the value of that \[?cleave\]? \(e\.g\. \[?cleave 1\]? becomes \[?cleave 2\]? ?\)\.?$/i, () => [{ k: 'atk.cleaveBonus' }]);
 add(/^roll one d3: your unit suffers a number of \[?mortal wounds\]? equal to the result\.?$/i, () => [{ k: 'self.mortalExpr', dice: 'D3' }]);
@@ -1974,9 +1984,11 @@ async function applyAsync(game, eff) {
       await game.notify(`${eff.stratagem}: ${rolls.join(',')} → ${n} heridas mortales a ${t.name}.`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } continue;
     }
     if (op.k === 'unit.noCharge') { game.tf(u).noCharge = true; continue; }
+    if (op.k === 'ypWound') { const pl = game.players[p]; if (((pl.res || {}).YP || 0) >= 1) { const yes = await game.ask('useYpWound', p, { unit: u }, () => false); if (yes) { pl.res.YP -= 1; eff.ops.push({ k: 'atk.ignoreMods', scope: 'all', wound: true }); await game.notify(`${eff.stratagem}: gastas 1 YP; ${u.name} también puede ignorar modificadores a las tiradas para herir.`, p); } } continue; }
     if (op.k === 'rollMWFixed') {
       const G = require('./geom'), mdl = (eff.ctx && eff.ctx.model) || U.alive(u)[0] || u.models[0];
-      const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).some(o => mdl && G.within(mdl, o, 2, 5)));
+      const mm = op.whole ? U.alive(u) : [mdl];
+      const foes = game.enemies(p).filter(x => x.location === 'battlefield' && U.alive(x).some(o => mm.some(q => q && G.within(q, o, 2, 5))) && (!op.kw || op.kw.some(k => U.unitKeywords(x).has(k))));
       if (!foes.length) { await game.notify(`${eff.stratagem}: no hay unidad enemiga a Engagement Range.`, p); continue; }
       const c = await game.ask('selectEnemyUnit', p, { units: foes, reason: eff.stratagem }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
       await game.notify(`${eff.stratagem}: tiras ${op.count} dado(s) contra ${t.name}; cada ${op.need}+ causa 1 herida mortal.`, p); const rolls = Array.from({ length: op.count }, () => game.dice.d6()); const n = rolls.filter(r => r >= op.need).length;
@@ -2316,8 +2328,10 @@ async function applyAsync(game, eff) {
     if (op.k === 'gildedChampion') { const used = [...(game._abilUsed || [])].filter(k => String(k).includes(':' + u.id + ':') && !/^cpred|^strRule|^strd|^stcost/.test(String(k)));
       const opts = ['Ninguna', ...used.map(k => String(k))]; if (used.length) { const c = await game.ask('chooseAbilityOption', p, { unit: u, ability: eff.stratagem, options: opts }, () => 0), k = typeof c === 'number' ? c : opts.indexOf(c); if (k > 0) { game._abilUsed.delete(used[k - 1]); await game.notify(`${eff.stratagem}: ${u.name} puede volver a usar su habilidad de una vez por batalla (no en la misma fase).`, p); } }
       else await game.notify(`${eff.stratagem}: ${u.name} no ha usado ninguna habilidad de una vez por batalla registrada; aplica el efecto a mano si procede.`, p); }
-    if (op.k === 'splitAll') { const al = U.alive(u); if (al.length < 2) continue; const nus = [];
-      for (const m of al.slice(1)) { const nu = game.splitUnitBy(u, x => x === m); nu.startingStrength = 1; nus.push(nu); }
+    if (op.k === 'splitAll') { const al0 = U.alive(u); if (al0.length < 2) continue; const nus = [];
+      const keep = al0.find(m => U.modelKw(m).includes('CHARACTER')) || al0[0], al = [keep, ...al0.filter(m => m !== keep)];   // v1.7: si es unidad adjunta, el modelo que queda es el CHARACTER
+      for (const m of al.slice(1)) { const nu = game.splitUnitBy(u, x => x === m); nu.startingStrength = 1; nus.push(nu);
+        for (const k of [...(game._abilUsed || [])]) if (String(k).includes(':' + u.id + ':') && !/^cpred|^strRule|^strd|^stcost/.test(String(k))) game._abilUsed.add(String(k).split(':' + u.id + ':').join(':' + nu.id + ':')); }   // habilidades de una vez por batalla ya usadas no se reutilizan
       u.startingStrength = 1; require('./unitabil').install(game, nus); await game.notify(`${u.name}: se divide en ${nus.length + 1} unidades de un modelo (Starting Strength 1).`, p); }
     if (op.k === 'rtrelocate') {
       if (game.engaged(u)) { await game.notify(`${u.name}: está enganchada; no puede usar ${eff.stratagem}.`, p); continue; }
@@ -2723,7 +2737,7 @@ add(/^(?:until the (?:start of your next command phase|end of the (?:phase|turn)
 add(/^roll one d6 for each enemy unit (engaged with your unit|within (\d+)" of your unit|within engagement range of your unit)(?:, adding (\d) to the result if your unit (?:has the|includes) \[?([A-Z][A-Z \-’']+?)\]?(?: keyword)?)?:? ?on an? (\d)\+,? that enemy unit suffers (D3|D6|\d) mortal wounds?\.?$/i, m => [{ k: 'mwEach', engaged: !/within (\d+)"/.test(m[1]), within: m[2] ? +m[2] : null, bonus: m[3] ? { n: +m[3], kw: m[4].toUpperCase().replace(/’/g, "'") } : null, need: +m[5], dice: m[6].toUpperCase() }]);
 const kwL2 = s => String(s).replace(/[\[\]]/g, '').split(/\s*(?:,|\bor\b|\/)\s*/i).map(x => x.trim().toUpperCase()).filter(Boolean);
 const NUMOP = (stat, n) => /^s$/i.test(stat) ? [{ k: 'atk.mod', stat: 's', n }] : /^ap$/i.test(stat) ? [{ k: 'atk.mod', stat: 'ap', n }] : /^to hit rolls$/i.test(stat) ? [{ k: 'atk.mod', stat: 'to hit', n }] : /^to wound rolls$/i.test(stat) ? [{ k: 'atk.mod', stat: 'to wound', n }] : null;
-add(/^your unit['’]s (ranged |melee )?attacks(?: that target (?:an? (\[?[A-Za-z\/ ,\]\[]+?\]?) unit|(that (?:enemy )?unit)|a unit within (\d+)"),?)? have (?:\+(\d) (S|AP|to hit rolls|to wound rolls)|\+(\d) S and AP)\.?$/i, m => { const sc = (m[1] || 'all').trim().toLowerCase(); const cond = m[2] ? { kw: kwL2(m[2]) } : m[4] ? { within: +m[4] } : {}; const base = m[7] ? [...NUMOP('S', +m[7]), ...NUMOP('AP', +m[7])] : NUMOP(m[6], +m[5]); if (!base) return null; return base.map(o => ({ ...o, scope: sc, cond, ...(m[3] ? { onlySel: true } : {}) })); });
+add(/^your unit['’]s (ranged |melee )?attacks(?: that target (?:an? (\[?[A-Za-z\/ ,\]\[]+?\]?) unit|(that (?:enemy )?unit)|a unit within (\d+)"),?)? have (?:\+(\d) (S|AP|to hit rolls|to wound rolls)|\+(\d) (?:S and AP|AP and S))\.?$/i, m => { const sc = (m[1] || 'all').trim().toLowerCase(); const cond = m[2] ? { kw: kwL2(m[2]) } : m[4] ? { within: +m[4] } : {}; const base = m[7] ? [...NUMOP('S', +m[7]), ...NUMOP('AP', +m[7])] : NUMOP(m[6], +m[5]); if (!base) return null; return base.map(o => ({ ...o, scope: sc, cond, ...(m[3] ? { onlySel: true } : {}) })); });
 add(/^your unit['’]s attacks can re-roll (hit|wound) rolls of 1 and 2\.?$/i, m => [{ k: 'atk.rr', what: m[1].toLowerCase(), v: [1, 2], scope: 'all' }]);
 add(/^your unit['’]s (melee|ranged) attacks can re-roll hit rolls of 1 and wound rolls of 1\.?$/i, m => [{ k: 'atk.rr', what: 'hit', v: 1, scope: m[1].toLowerCase() }, { k: 'atk.rr', what: 'wound', v: 1, scope: m[1].toLowerCase() }]);
 add(/^your unit['’]s ranged attacks have: have \+(\d)" r\.?$/i, m => [{ k: 'wep.R', scope: 'ranged', n: +m[1] }]);

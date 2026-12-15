@@ -57,6 +57,8 @@ function windowsOf(when, target) {
   if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ['movement.afterEnemyMove'];
   if (/movement phase/i.test(t) && /(?:just after an enemy unit ends an? |when an enemy unit ends a move)/i.test(t)) return ['movement.afterEnemyMove'];
   if (/charge phase/i.test(t) && /just after an enemy unit ends a \[?charge move/i.test(t)) return ['charge.afterEnemyCharge'];
+  if (/movement\/charge phase/i.test(t) && /friendly .*unit is selected to move or declares a charge/i.test(t)) return ['movement.ownMoveSelected', 'charge.ownDeclared'];   // Untrammelled Ferocity (v1.7)
+  if (/charge phase/i.test(t) && /when a friendly .*unit ends a charge move/i.test(t) && !/enemy/i.test(t)) return ['charge.afterMove'];   // Archdisruptor Darts (v1.7)
   if (/movement phase/i.test(t) && /friendly .*unit is selected to make an? .*(?:advance|fall)/i.test(t) && !/enemy/i.test(t)) return ['movement.ownMoveSelected'];
   if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall|move)/i.test(t) && !/enemy/i.test(t)) return ['movement.afterOwnMove'];
   if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ['action.started'];
@@ -226,7 +228,7 @@ function toDef(c, factionKw) {
       if (String(this.name).toUpperCase() === 'ESTABLISH SUPREMACY') return ctx.unit && ctx.unit.owner === player && ctx.unit.location === 'battlefield' && U.alive(ctx.unit).length ? [ctx.unit] : [];
       if (['ALONG SHADOWED TRAILS', 'EVASIVE VANGUARD'].includes(String(this.name).toUpperCase())) { const m = (ctx.markers || []); const first = game.units.find(u => u.owner === player && u.location === 'battlefield' && U.alive(u).length); return m.length && first ? [first] : []; }   // sin objetivo unidad: se elige el marcador
       if (String(this.name).toUpperCase() === 'IN THE SHADOW OF IRON' && !(ctx.markers && ctx.markers.length)) return [];
-      if (ctx.ownMove) { const w = String(c.when || ''); const ok = ctx.ownMove === 'advance' ? /advance/i.test(w) : /fall/i.test(w); if (!ok) return []; }
+      if (ctx.ownMove) { const w = String(c.when || ''); const ok = /selected to move/i.test(w) || (ctx.ownMove === 'advance' ? /advance/i.test(w) : ctx.ownMove === 'fallback' ? /fall/i.test(w) : /normal/i.test(w)); if (!ok) return []; }
       if (ctx.mover && /just after an enemy unit \[?falls back/i.test(c.when) && ctx.moveType !== 'fallback') return [];
       if (ctx.mover) {                                                           // tras mover/cargar una unidad enemiga
         const tt = String(c.target || '') + ' ' + String(c.when || ''); const dm = /within (\d+)"/.exec(tt), dist = dm ? +dm[1] : null;
@@ -378,18 +380,18 @@ function toDef(c, factionKw) {
       }
       if (['FLUSH THE QUARRY', 'MERCILESS FUSILLADE'].includes(String(this.name).toUpperCase())) {   // Helhunt Lance
         const isF = String(this.name).toUpperCase() === 'FLUSH THE QUARRY', maxD = isF ? 3 : 2, key = game.round + ':' + game.turn + ':' + game.phase;
-        const cand = game.units.filter(x => x.owner === player && x !== target && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('WAR DOG') && (isF ? game.unitDist(x, target) <= 6 + 1e-9 : (!game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected)));
+        const cand = game.units.filter(x => x.owner === player && x !== target && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('WAR DOG') && (isF ? game.unitDist(x, target) <= 9 + 1e-9 : (!game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected)));
         const dogs = []; for (let i = 0; i < maxD && cand.length; i++) { const rest = cand.filter(x => !dogs.includes(x)); if (!rest.length) break; const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: this.name + ': unidad WAR DOG (' + (i + 1) + '/' + maxD + ')', optional: true }, () => rest[0]); if (!pk || !rest.includes(pk)) break; dogs.push(pk); }
         const mk = (u, ops, undo) => { const eff = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: 'phase', undo: undo || [] }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); };
-        if (isF) { if (!dogs.length) return false; for (const u of dogs) mk(u, [{ k: 'unit.mtm', types: ['normal', 'advance', 'fallback'], models: true, enemyOnly: false, excl: [], terrain: true, autoDesp: true }]);
-          await game.notify(`Flush The Quarry: ${dogs.map(d => d.name).join(', ')} pueden mover a través de modelos y elementos de terreno (sin terminar en Engagement Range) y superan automáticamente los Desperate Escape hasta el final de la fase.`, player); return true; }
+        if (isF) { if (!dogs.length) return false; for (const u of dogs) mk(u, [{ k: 'unit.abil', abil: 'MOBILE' }]);
+          await game.notify(`Flush The Quarry: ${dogs.map(d => d.name).join(', ')} tienen MOBILE hasta el final de la fase.`, player); return true; }
         const kn = [target, ...dogs]; const types = u => game.shootingTypes ? game.shootingTypes(u) : [];
         const elig = (u, e) => game.phase === 'fight' ? game.engagedWith(u).includes(e) : (types(u).length > 0 && U.alive(u).some(m => game.shootableWeapons(u, m, types(u)[0]).some(w => !game.targetError(u, m, w, e, { kind: types(u)[0] }))));
         const foes = game.enemies(player).filter(e => e.location === 'battlefield' && U.alive(e).length && kn.every(k => elig(k, e)));
         if (!foes.length) { await game.notify('Merciless Fusillade: ninguna unidad enemiga es objetivo elegible para todas esas unidades.', player); return false; }
         const foe = foes.length === 1 ? foes[0] : await game.ask('selectEnemyUnit', player, { units: foes, reason: 'Merciless Fusillade: unidad enemiga elegida', optional: false }, () => foes[0]);
-        for (const u of kn) { (u.flags ||= {}).onlyEnemy = { unit: foe, key }; mk(u, [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (g2, att, m2, tg) => tg === foe } }], [() => { if (u.flags.onlyEnemy && u.flags.onlyEnemy.key === key) delete u.flags.onlyEnemy; }]); }
-        await game.notify(`Merciless Fusillade: ${kn.map(k => k.name).join(', ')} solo pueden seleccionar como objetivo a ${foe.name} (si es objetivo elegible) y sus ataques tienen [SUSTAINED HITS 1] hasta el final de la fase.`, player); return true; }
+        for (const u of kn) mk(u, [{ k: 'atk.abil', scope: 'all', abil: 'SUSTAINED HITS 1', cond: { fn: (g2, att, m2, tg) => tg === foe } }]);
+        await game.notify(`Merciless Fusillade: ${kn.map(k => k.name).join(', ')} tienen [SUSTAINED HITS 1] en los ataques contra ${foe.name} hasta el final de la fase.`, player); return true; }
       if (String(this.name).toUpperCase() === 'DEVOTED DUELLISTS') {   // Emperor's Children: una o más unidades CHARACTER sin elegir para luchar; un enemigo; SUSTAINED HITS 1 en melee contra él
         const cand = game.units.filter(x => x.owner === player && x !== target && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CHARACTER') && (U.unitKeywords(x).has('EMPEROR’S CHILDREN') || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && !(game.pf && game.pf(x).fought));
         const us = [target]; while (cand.some(x => !us.includes(x))) { const rest = cand.filter(x => !us.includes(x)); const pk = await game.ask('selectFriendlyUnit', player, { units: rest, reason: 'Devoted Duellists: otra unidad CHARACTER (opcional)', optional: true }, () => null); if (!pk || !rest.includes(pk)) break; us.push(pk); }

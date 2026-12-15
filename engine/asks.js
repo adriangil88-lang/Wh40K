@@ -33,6 +33,7 @@ const ASKS = {
   changeRollSix:        { type: 'yesno', title: 'CAMBIAR UNA TIRADA: ¿cambias esta tirada fallida a un 6 sin modificar? (una vez por fase)' },
   freeReroll:           { type: 'yesno', title: 'REPETIR UNA TIRADA: ¿repites esta tirada fallida?' },
   useYpReroll:          { type: 'yesno', title: 'OPTIMAL APPLICATION: ¿gastas 1 YP para repetir los impactos de 1 con esta unidad?' },
+  useYpWound:           { type: 'yesno', title: 'UNWAVERING ACCURACY: ¿gastas 1 YP para ignorar también los modificadores a las tiradas para herir?' },
   selectObjective:      { type: 'one',   from: 'options', title: 'Elige un objetivo' },
   consecrateObjective:  { type: 'one',   from: 'options', optional: true, title: 'CONSECRATE: ¿qué objetivo a su alcance consagra la unidad?' },
   selectCondemned:      { type: 'many',  from: 'options', title: 'PUNISHMENT: elige las unidades enemigas condenadas' },

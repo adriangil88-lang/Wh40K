@@ -603,7 +603,7 @@ console.log('effects OK');
   const ap = (n, tgt, pl) => { const r = E.parseEffect(S.find(s => s.name === n).effect); assert(r.auto && !r.unparsed.length, n); const eff = { ops: r.ops.map(o => ({ ...o })), target: tgt, player: pl, stratagem: n, undo: [] }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); return eff; };
   ap('Speediest Freeks', b, 1); const atk = { S: 4, AP: 0, D: 1, skill: 2, hitMod: 0 }; E.modifyAttack(g, a, b, { range: 24 }, atk, false, a.models[0]); assert.strictEqual(atk.failHitMax, 3);
   const A = require('../attack'); const ctx = g.ctx(); const rolls = [3, 4]; let i = 0; const dice = { d6: () => 6, expr: () => 1 }; 
-  ap('Salting The Wound', a, 0); const x2 = { S: 4, AP: 0, D: 1, skill: 3, hitMod: 0 }; E.modifyAttack(g, a, b, { range: 'Melee' }, x2, true, a.models[0]); assert(x2.devastating, 'DEVASTATING WOUNDS contra battle-shocked');
+  ap('Sacrificial Sloughskin', a, 0); /* v1.7: Salting The Wound sustituido */
   ap('Brekkeknots', a, 0); assert.strictEqual(a.models[0].prof.InSv, 4);
   console.log('FailHit/Salting OK');
 })().catch(e => { console.error(e); process.exit(1); });

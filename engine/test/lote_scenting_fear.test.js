@@ -11,5 +11,7 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
   ok(offered && offered.length === 1 && offered[0] === mid, 'solo la enemiga a ≤24" (20" aquí) es elegible, no la de 45"');
   const eff = (g.activeEffects || []).find(e => e.target === mid && /scented/.test(e.stratagem)); ok(eff && eff.ops.some(o => o.k === 'unit.detection' && o.n === 3), '+3" de detección en la scented');
   ok(!(g.activeEffects || []).some(e => e.target === far && /scented/.test(e.stratagem)), 'la lejana no');
+  const d0 = (mid.models[0].mods.detectionRange ?? 15); ok(d0 === 18, '+3" mientras dura: ' + d0);
+  await g.trigger('endOfPhase'); ok((mid.models[0].mods.detectionRange ?? 15) === 15, 'Core Rules 11e: sin duración indicada solo dura la fase en que se dio (fin de la fase de Disparo)');
   console.log('scenting_fear ok');
 } catch (e) { console.error(e); process.exit(1); } })();

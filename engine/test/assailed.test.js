@@ -10,6 +10,6 @@ const assert = require('assert'); const { Game, U } = require('../index'); const
   hk.flags.hitUnits = new Set([en, en2]); await g.trigger('afterShooting', other, 'ranged'); assert(!en._assailed && !en2._assailed, 'solo HERNKYN dispara Guerrilla Adepts');
   await g.trigger('afterShooting', hk, 'ranged'); assert(en2._assailed && !en._assailed, 'HERNKYN: la unidad elegida entre las alcanzadas queda assailed');
   const r = ic(other); assert(r[0] && !r[1], 'LEAGUES OF VOTANN: IGNORES COVER solo contra la assailed: ' + r);
-  await g.trigger('startOfShooting', 0); assert(!en2._assailed && !(en2._icf || []).some(f => f(other)), 'termina al inicio de tu siguiente fase de Disparo');
+  await g.trigger('endOfPhase'); assert(!en2._assailed && !(en2._icf || []).some(f => f(other)), 'Core Rules 11e: sin duración indicada termina al final de la fase en que se dio');
   console.log('assailed OK');
 })().catch(e => { console.error(e); process.exit(1); });

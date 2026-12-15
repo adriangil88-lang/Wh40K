@@ -509,11 +509,12 @@ function reconRule(name, label, eligible, range = 12) {
   RULES[norm(name)] = {
     install(game, p) {
       const G = require('./geom'), T = require('./terrain'); let effs = [];
+      game.on('endOfPhase', async () => { for (const e of effs) endEff(e); effs = []; });   // Core Rules 11e: «If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.»
       game.on('startOfShooting', async (g, who) => { if (who !== p) return; for (const e of effs) endEff(e); effs = []; const marked = new Set();
         for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && eligible(x))) {
           const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && !marked.has(e) && U.alive(e).some(em => U.alive(u).some(m => G.hdist(m, em) <= range + 1e-9 && (!g.env || T.visible(m, em, g.env())))));
           if (!foes.length) continue; const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: `${name}: ${u.name} marca una unidad (${label})`, optional: true }, () => foes[0]); if (!c || !foes.includes(c)) continue;
-          marked.add(c); effs.push(mkEff(g, p, label, c, [{ k: 'unit.detection', n: 3 }], 'battle')); await g.notify(`${c.name} queda ${label}: +3" a su rango de detección hasta el inicio de tu próxima fase de Disparo.`, p); } });
+          marked.add(c); effs.push(mkEff(g, p, label, c, [{ k: 'unit.detection', n: 3 }], 'battle')); await g.notify(`${c.name} queda ${label}: +3" a su rango de detección hasta el final de la fase.`, p); } });
     },
   };
 }

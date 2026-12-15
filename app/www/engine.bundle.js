@@ -20102,6 +20102,14 @@ ${rows.join("\n")}`, player);
       add(/^your unit['’]s ballistus grenade launcher weapons have d3\+3 a\.?$/i, () => [{ k: "wep.setA", scope: "ranged", wname: "ballistus grenade launcher", n: "D3+3" }]);
       add(/^your unit has the following ability: honoured interred \(aura\): friendly \[?adeptus custodes\]? units within 6["”] of this unit can re-roll hit rolls of 1\.?$/i, () => [{ k: "unit.auraOps", kw: "ADEPTUS CUSTODES", range: 6, ops: [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }] }]);
       add(/^your unit is split into separate units, each containing one model\.?$/i, () => [{ k: "unit.splitAll" }]);
+      add(/^your (?:unit|war dog units) (?:has|have) mobile\.?$/i, () => [{ k: "unit.abil", abil: "MOBILE" }]);
+      add(/^your unit['’]s attacks can ignore modifiers to bs and hit rolls and, if you spend 1yp, to wound rolls\.?$/i, () => [{ k: "atk.ignoreMods", scope: "all", skill: true, hit: true }, { k: "ypWound" }]);
+      add(/^your unit['’]s ranged attacks that target an enemy unit within 18" have: \[?lethal hits\]? and \[?sustained hits 1\]?\.?$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "LETHAL HITS", cond: { within: 18 } }, { k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { within: 18 } }]);
+      add(/^one model remains in your unit \(that model must be a \[?character\]? model if your unit is an attached unit\), and the remaining models in your unit are split into separate new units, each containing one model\.?$/i, () => [{ k: "unit.splitAll" }]);
+      add(/^these units \(including your original unit\) each have a starting strength of 1\.?$/i, () => []);
+      add(/^any [‘'’]?once per battle[‘'’]? abilities your original unit has already used cannot be used again by the new units\.?$/i, () => []);
+      add(/^the new units do not have any of the persisting effects of your original unit.*$/i, () => []);
+      add(/^models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your warlord, that model is still your warlord\.?$/i, () => []);
       add(/^these new units each have a starting strength of 1\.?$/i, () => []);
       add(/^select one objective that: your unit was \[?controlling\]? when it was destroyed\.?$/i, () => [{ k: "objFilter", wasControlling: true }]);
       add(/^has no enemy units \(excluding \[?aircraft\]? units\) within range of it\.?$/i, () => [{ k: "objFilter", noEnemy: true, exclKw: "AIRCRAFT" }]);
@@ -20319,6 +20327,7 @@ ${rows.join("\n")}`, player);
         return [st === "s" ? { k: "atk.mod", scope: sc2, stat: "s", n } : st === "a" ? { k: "wep.A", scope: sc2, n } : { k: "wep.R", scope: sc2, n }];
       });
       add(/^until the end of the (?:phase|turn), add (\d+)" to the move characteristic of your models and add (\d+) to \[?advance rolls\]? made for those model[’']s units\.?$/i, (m) => [{ k: "unit.moveBonus", n: +m[1] }, { k: "unit.advRollBonus", n: +m[2] }]);
+      add(/^that (?:fall-back |advance )?move does not prevent your unit from being \[?eligible to shoot\]? and \[?eligible to declare a charge\]?\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "any" }, { k: "unit.elig", do: "declare a charge", after: "any" }]);
       add(/^that (?:fall-back |advance )?move does not prevent your unit from being \[?eligible to (shoot|declare a charge)\]?(?: ?\/ ?\[?(shoot|declare a charge)\]?)?\.?$/i, (m) => [m[1], m[2]].filter(Boolean).map((d) => ({ k: "unit.elig", do: d.toLowerCase(), after: "any" })));
       add(/^that action does not prevent your unit from being \[?eligible to shoot\]?\.?$/i, (m) => [{ k: "unit.shootAfterAction" }]);
       add(/^(?:those|that) (?:ranged )?(?:attacks?) (?:does|do) not prevent your unit from being \[?hidden\]?\.?$/i, (m) => [{ k: "unit.keepHidden" }]);
@@ -20746,7 +20755,7 @@ ${rows.join("\n")}`, player);
                 m.mods.fightsFirst = o;
               });
             });
-            else if (A === "STEALTH" || A === "LONE OPERATIVE" || A === "HOVER" || A === "DEEP STRIKE") ms.forEach((m) => {
+            else if (A === "STEALTH" || A === "LONE OPERATIVE" || A === "HOVER" || A === "DEEP STRIKE" || A === "MOBILE") ms.forEach((m) => {
               if (!U.modelKw(m).includes(A)) {
                 m.keywords.push(A);
                 eff.undo.push(() => {
@@ -21658,6 +21667,7 @@ ${rows.join("\n")}`, player);
       add(/^if your unit is below its \[?starting strength\]?, you can re-roll the hit roll instead\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all", self: "start" }]);
       add(/^your unit is not (?:\[?eligible to declare a charge\]?|eligible to declare a charge) or embark within a \[?transport\]? until the end of the turn\.?$/i, () => [{ k: "unit.noCharge" }, { k: "unit.flag", flag: "noEmbark" }]);
       add(/^your unit is not \[?eligible to declare a charge\]? until the end of the turn\.?$/i, () => [{ k: "unit.noCharge" }]);
+      add(/^select one enemy ([A-Za-z\/ ]+?) unit engaged with your unit and roll (one|two|three|four|five|six) d6: for each (\d)\+, that enemy unit suffers 1 \[?mortal wounds?\]?\.?$/i, (m) => [{ k: "rollMWFixed", count: NUMW[m[2].toLowerCase()], need: +m[3], kw: m[1].toUpperCase().split("/").map((x) => x.trim()), whole: true }]);
       add(/^select one enemy unit within \[?engagement range\]? of your model and roll (one|two|three|four|five|six) d6: for each (\d)\+, that enemy unit suffers 1 \[?mortal wound\]?\.?$/i, (m) => [{ k: "rollMWFixed", count: NUMW[m[1].toLowerCase()], need: +m[2] }]);
       add(/^your unit['’]s melee attacks have: \[?cleave 1\]?\. or: if that attack already has \[?cleave\]?, \+1 to the value of that \[?cleave\]? \(e\.g\. \[?cleave 1\]? becomes \[?cleave 2\]? ?\)\.?$/i, () => [{ k: "atk.cleaveBonus" }]);
       add(/^roll one d3: your unit suffers a number of \[?mortal wounds\]? equal to the result\.?$/i, () => [{ k: "self.mortalExpr", dice: "D3" }]);
@@ -23875,9 +23885,22 @@ ${rows.join("\n")}`, player);
             game.tf(u).noCharge = true;
             continue;
           }
+          if (op.k === "ypWound") {
+            const pl = game.players[p];
+            if (((pl.res || {}).YP || 0) >= 1) {
+              const yes = await game.ask("useYpWound", p, { unit: u }, () => false);
+              if (yes) {
+                pl.res.YP -= 1;
+                eff.ops.push({ k: "atk.ignoreMods", scope: "all", wound: true });
+                await game.notify(`${eff.stratagem}: gastas 1 YP; ${u.name} tambi\xE9n puede ignorar modificadores a las tiradas para herir.`, p);
+              }
+            }
+            continue;
+          }
           if (op.k === "rollMWFixed") {
             const G = require_geom(), mdl = eff.ctx && eff.ctx.model || U.alive(u)[0] || u.models[0];
-            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).some((o) => mdl && G.within(mdl, o, 2, 5)));
+            const mm = op.whole ? U.alive(u) : [mdl];
+            const foes = game.enemies(p).filter((x) => x.location === "battlefield" && U.alive(x).some((o) => mm.some((q) => q && G.within(q, o, 2, 5))) && (!op.kw || op.kw.some((k) => U.unitKeywords(x).has(k))));
             if (!foes.length) {
               await game.notify(`${eff.stratagem}: no hay unidad enemiga a Engagement Range.`, p);
               continue;
@@ -24787,13 +24810,15 @@ ${rows.join("\n")}`, player);
             } else await game.notify(`${eff.stratagem}: ${u.name} no ha usado ninguna habilidad de una vez por batalla registrada; aplica el efecto a mano si procede.`, p);
           }
           if (op.k === "splitAll") {
-            const al = U.alive(u);
-            if (al.length < 2) continue;
+            const al0 = U.alive(u);
+            if (al0.length < 2) continue;
             const nus = [];
+            const keep = al0.find((m) => U.modelKw(m).includes("CHARACTER")) || al0[0], al = [keep, ...al0.filter((m) => m !== keep)];
             for (const m of al.slice(1)) {
               const nu = game.splitUnitBy(u, (x) => x === m);
               nu.startingStrength = 1;
               nus.push(nu);
+              for (const k of [...game._abilUsed || []]) if (String(k).includes(":" + u.id + ":") && !/^cpred|^strRule|^strd|^stcost/.test(String(k))) game._abilUsed.add(String(k).split(":" + u.id + ":").join(":" + nu.id + ":"));
             }
             u.startingStrength = 1;
             require_unitabil().install(game, nus);
@@ -25663,7 +25688,7 @@ ${rows.join("\n")}`, player);
       add(/^roll one d6 for each enemy unit (engaged with your unit|within (\d+)" of your unit|within engagement range of your unit)(?:, adding (\d) to the result if your unit (?:has the|includes) \[?([A-Z][A-Z \-’']+?)\]?(?: keyword)?)?:? ?on an? (\d)\+,? that enemy unit suffers (D3|D6|\d) mortal wounds?\.?$/i, (m) => [{ k: "mwEach", engaged: !/within (\d+)"/.test(m[1]), within: m[2] ? +m[2] : null, bonus: m[3] ? { n: +m[3], kw: m[4].toUpperCase().replace(/’/g, "'") } : null, need: +m[5], dice: m[6].toUpperCase() }]);
       var kwL2 = (s) => String(s).replace(/[\[\]]/g, "").split(/\s*(?:,|\bor\b|\/)\s*/i).map((x) => x.trim().toUpperCase()).filter(Boolean);
       var NUMOP = (stat, n) => /^s$/i.test(stat) ? [{ k: "atk.mod", stat: "s", n }] : /^ap$/i.test(stat) ? [{ k: "atk.mod", stat: "ap", n }] : /^to hit rolls$/i.test(stat) ? [{ k: "atk.mod", stat: "to hit", n }] : /^to wound rolls$/i.test(stat) ? [{ k: "atk.mod", stat: "to wound", n }] : null;
-      add(/^your unit['’]s (ranged |melee )?attacks(?: that target (?:an? (\[?[A-Za-z\/ ,\]\[]+?\]?) unit|(that (?:enemy )?unit)|a unit within (\d+)"),?)? have (?:\+(\d) (S|AP|to hit rolls|to wound rolls)|\+(\d) S and AP)\.?$/i, (m) => {
+      add(/^your unit['’]s (ranged |melee )?attacks(?: that target (?:an? (\[?[A-Za-z\/ ,\]\[]+?\]?) unit|(that (?:enemy )?unit)|a unit within (\d+)"),?)? have (?:\+(\d) (S|AP|to hit rolls|to wound rolls)|\+(\d) (?:S and AP|AP and S))\.?$/i, (m) => {
         const sc2 = (m[1] || "all").trim().toLowerCase();
         const cond = m[2] ? { kw: kwL2(m[2]) } : m[4] ? { within: +m[4] } : {};
         const base = m[7] ? [...NUMOP("S", +m[7]), ...NUMOP("AP", +m[7])] : NUMOP(m[6], +m[5]);
@@ -26670,6 +26695,9 @@ ${rows.join("\n")}`, player);
             game.on("startOfShooting", async (g, who) => {
               if (who === p) release();
             });
+            game.on("endOfPhase", async () => {
+              release();
+            });
             const icf = (u) => u.owner === p && U.unitKeywords(u).has("LEAGUES OF VOTANN");
             game.on("afterShooting", async (g, u) => {
               if (u.owner !== p || !U.unitKeywords(u).has("HERNKYN") || !u.flags.hitUnits) return;
@@ -26679,7 +26707,7 @@ ${rows.join("\n")}`, player);
               const t = hit.includes(c) ? c : hit[0];
               t._assailed = { owner: p };
               if (!(t._icf || []).includes(icf)) (t._icf ||= []).push(icf);
-              await game.notify(`Guerrilla Adepts: ${t.name} queda assailed hasta el inicio de tu siguiente fase de Disparo (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p);
+              await game.notify(`Guerrilla Adepts: ${t.name} queda assailed hasta el final de la fase (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p);
             });
           }
           if (allHave(game, p, "DRUKHARI")) {
@@ -30007,9 +30035,9 @@ Change to:
             },
             {
               name: "PRIMED AND READIED",
-              cp: "2CP",
+              cp: "1CP",
               type: "Host of Ascension \u2013 Battle Tactic Stratagem",
-              text: "WHEN: Your Shooting phase or the Fight phase.\nTARGET: One GENESTEALER CULTS units from your army that has not been selected to shoot or fight this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6."
+              text: "WHEN: Your Shooting phase or the Fight phase, when a friendly GENESTEALER CULTS unit is selected to attack.\nTARGET: That GENESTEALER CULTS unit.\nEFFECT: Your unit\u2019s attacks have +1 S."
             },
             {
               name: "TUNNEL CRAWLERS",
@@ -30424,7 +30452,7 @@ Change to:
           name: "Hearthfyre Arsenal",
           rule: "Optimal Application\n\nAt the end of your Command phase, you gain 1YP for each objective marker you control that is not within your deployment zone. Friendly BR\xD4KHYR/IRONKIN STEELJACKS/ARKANYST EVALUATOR units' attacks can re-roll hit rolls of 1. In your Shooting phase, when a friendly LEAGUES OF VOTANN unit is selected to shoot, you can spend 1YP. If you do, that unit's attacks can re-roll hit rolls of 1.",
           errata: null,
-          enh_raw: "F\xE2rstrydr Node 20 pts\nIRON-MASTER or MEMNYR STRATEGIST model only. Models in the bearer\u2019s unit have the Deep Strike ability.\nCalculated Tenacity 15 pts\nIRON-MASTER or MEMNYR STRATEGIST model only. While the bearer is leading a unit, add 1 to the Objective Control characteristic of models in that unit.\nMantle of Elders 10 pts\nMEMNYR STRATEGIST model only. Each time the bearer\u2019s unit is selected to shoot, if you spend YP using the Optimal Application Detachment rule when doing so, you can roll one D6: on a 2+, you gain 1YP.\nGraviton Vault 5 pts\nIRON-MASTER model only. In your Shooting phase, after the bearer has shot, and in the Fight phase, after the bearer has fought, select one enemy MONSTER or VEHICLE unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll.",
+          enh_raw: "F\xE2rstrydr Node 20 pts\nIRON-MASTER or MEMNYR STRATEGIST model only. Models in the bearer\u2019s unit have the Deep Strike ability.\nCalculated Tenacity 15 pts\nIRON-MASTER or MEMNYR STRATEGIST model only. While the bearer is leading a unit, add 1 to the Objective Control characteristic of models in that unit.\nMantle of Elders 10 pts\nIRON-MASTER/MEMNYR STRATEGIST model only. This unit\u2019s ranged attacks have [IGNORES COVER].\nGraviton Vault 5 pts\nLEAGUES OF VOTANN model only. In any phase, when this unit has attacked, you can select one enemy unit hit by those attacks. That enemy unit is suppressed until the start of your next Command phase: While a unit is suppressed, that unit has -1 to hit rolls.",
           parsed: true,
           enhancements: [
             {
@@ -30444,15 +30472,15 @@ Change to:
             {
               name: "Mantle of Elders",
               pts: 10,
-              restriction: "MEMNYR STRATEGIST model only.",
-              text: "Each time the bearer\u2019s unit is selected to shoot, if you spend YP using the Optimal Application Detachment rule when doing so, you can roll one D6: on a 2+, you gain 1YP.",
+              restriction: "IRON-MASTER/MEMNYR STRATEGIST model only.",
+              text: "This unit\u2019s ranged attacks have [IGNORES COVER].",
               upgrade: false
             },
             {
               name: "Graviton Vault",
               pts: 5,
-              restriction: "IRON-MASTER model only.",
-              text: "In your Shooting phase, after the bearer has shot, and in the Fight phase, after the bearer has fought, select one enemy MONSTER or VEHICLE unit hit by one or more of those attacks. Until the start of your next turn, that enemy unit is suppressed. While a unit is suppressed, each time a model in that unit makes an attack, subtract 1 from the Hit roll.",
+              restriction: "LEAGUES OF VOTANN model only.",
+              text: "In any phase, when this unit has attacked, you can select one enemy unit hit by those attacks. That enemy unit is suppressed until the start of your next Command phase: While a unit is suppressed, that unit has -1 to hit rolls.",
               upgrade: false
             }
           ],
@@ -30463,15 +30491,15 @@ Change to:
           stratagems: [
             {
               name: "UNWAVERING ACCURACY",
-              cp: "2CP",
+              cp: "1CP",
               type: "Hearthfyre Arsenal \u2013 Battle Tactic Stratagem",
-              text: "WHEN: Your Shooting phase.\nTARGET: One BR\xD4KHYR THUNDERKYN unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack\u2019s Ballistic Skill characteristic; the Hit roll; the Wound roll; that attack\u2019s Armour Penetration characteristic."
+              text: "WHEN: Your Shooting phase, when a friendly BR\xD4KHYR/IRONKIN STEELJACKS unit is selected to shoot.\nTARGET: That BR\xD4KHYR/IRONKIN STEELJACKS unit.\nEFFECT: Your unit\u2019s attacks can ignore modifiers to BS and hit rolls and, if you spend 1YP, to wound rolls."
             },
             {
               name: "FIRST CONCERN",
               cp: "1CP",
               type: "Hearthfyre Arsenal \u2013 Strategic Ploy Stratagem",
-              text: "WHEN: Your Shooting phase, just after a BR\xD4KHYR, IRONKIN STEELJACKS or ARKANYST EVALUATOR unit from your army has shot.\nTARGET: That BR\xD4KHYR, IRONKIN STEELJACKS or ARKANYST EVALUATOR unit.\nEFFECT: If your unit Remained Stationary in your Movement phase this turn, it can make a Normal move."
+              text: 'WHEN: Your Shooting phase, when a friendly BR\xD4KHYR/IRONKIN STEELJACKS unit has shot.\nTARGET: That BR\xD4KHYR/IRONKIN STEELJACKS unit.\nEFFECT: If your unit is unengaged, your unit can make a normal move of up to 5", and must end that move within range of an objective. Your unit is not eligible to declare a charge or embark within a TRANSPORT until the end of the turn.'
             },
             {
               name: "DELAYED-FIRE ROUNDS",
@@ -30722,14 +30750,14 @@ EFFECT: After the attacking unit has shot, your unit can shoot as if it were you
           name: "Exhibition of Slaughter",
           rule: "Exacting Cruelty\n\nFriendly WYCH CULT units' melee attacks have [LETHAL HITS: non-MONSTER/VEHICLE]. If a friendly WYCH CULT unit made a charge move this turn, that unit's melee attacks have + 1 S.\nThis detachment has the WYCH CULT tag and cannot be taken with another WYCH CULT detachment.",
           errata: null,
-          enh_raw: "Periapt of Torments 20 pts\nSUCCUBUS model only. Enemy units cannot target this unit with snap shooting attacks.\nHyperstimm Trafficker 20 pts\nSUCCUBUS model only. This unit has +1 T.",
+          enh_raw: 'Prelude Performer 20 pts\nSUCCUBUS model only. This unit has Scouts 8".\nHyperstimm Trafficker 20 pts\nSUCCUBUS model only. This unit has +1 T.',
           parsed: true,
           enhancements: [
             {
-              name: "Periapt of Torments",
+              name: "Prelude Performer",
               pts: 20,
               restriction: "SUCCUBUS model only.",
-              text: "Enemy units cannot target this unit with snap shooting attacks.",
+              text: 'This unit has Scouts 8".',
               upgrade: false
             },
             {
@@ -31565,7 +31593,7 @@ Change to:
               name: "GRAB IT",
               cp: "1CP",
               type: "Wreckas Stratagem",
-              text: 'WHEN: Your Shooting phase, when a friendly unengaged BREAKA BOYZ/FLASH GITZ/TANKBUSTAS unit has shot.\nTARGET: That BREAKA BOYZ/FLASH GITZ/TANKBUSTAS unit.\nEFFECT: \n\u2022 Your unit can make a normal move of up to 6", and must end that move within range of an objective.\n\u2022 Your unit is not eligible to declare a charge until the end of the turn.'
+              text: 'WHEN: Your Shooting phase, when a friendly unengaged BREAKA BOYZ/FLASH GITZ/TANKBUSTAS unit has shot.\nTARGET: That BREAKA BOYZ/FLASH GITZ/TANKBUSTAS unit.\nEFFECT: Your unit can make a normal move of up to 6", and must end that move within range of an objective. Your unit is not eligible to declare a charge or embark within a Transport until the end of the turn.'
             },
             {
               name: "GUN-CRAZY SHOW-OFFS",
@@ -33071,7 +33099,7 @@ Change to:
               name: "CLOSE-RANGE SHOOT-OUT",
               cp: "1CP",
               type: "Outlander Claw \u2013 Battle Tactic Stratagem",
-              text: 'WHEN: Your Shooting phase.\nTARGET: One GENESTEALER CULTS MOUNTED or GENESTEALER CULTS VEHICLE unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [LETHAL HITS] ability while targeting an enemy unit within 18".'
+              text: 'WHEN: Your Shooting phase, when a friendly GENESTEALER CULTS MOUNTED/VEHICLE unit is selected to shoot.\nTARGET: That GENESTEALER CULTS MOUNTED/VEHICLE unit.\nEFFECT: Your unit\u2019s ranged attacks that target an enemy unit within 18" have: [LETHAL HITS] and [SUSTAINED HITS 1].'
             },
             {
               name: "RAPID FEINT",
@@ -33591,10 +33619,10 @@ EFFECT: Remove your unit from the battlefield and place it into Strategic Reserv
           ],
           stratagems: [
             {
-              name: "SALTING THE WOUND",
+              name: "SACRIFICIAL SLOUGHSKIN",
               cp: "1CP",
               type: "Tools of Torment Stratagem",
-              text: "WHEN: Fight phase, when a friendly CRONOS/TALOS unit is selected to fight.\nTARGET: That CRONOS/TALOS unit.\nEFFECT: Your unit\u2019s attacks that target a battle-shocked unit have [DEVASTATING WOUNDS]."
+              text: "WHEN: Your opponent\u2019s Shooting phase or the Fight phase, when an enemy unit targets a friendly HAEMONCULUS COVENS unit.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: Attacks that target your unit have -1 AP until that enemy unit has attacked."
             },
             {
               name: "DIVIDENDS OF AGONY",
@@ -33606,7 +33634,7 @@ EFFECT: Remove your unit from the battlefield and place it into Strategic Reserv
               name: "URGENT METAMORPHOSIS",
               cp: "1CP",
               type: "Tools of Torment Stratagem",
-              text: "WHEN: Your Movement phase, when a friendly HAEMONCULUS COVENS unit is selected to make a fall-back move.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: That move does not prevent your unit from being eligible to declare a charge."
+              text: "WHEN: Your Movement phase, when a friendly HAEMONCULUS COVENS unit is selected to make a fall-back move.\nTARGET: That HAEMONCULUS COVENS unit.\nEFFECT: That move does not prevent your unit from being eligible to shoot and eligible to declare a charge."
             }
           ],
           wahapedia_name: "Tools of Torment"
@@ -33751,7 +33779,7 @@ EFFECT: Your unit can make a move of up to D6", but it unit must end that move a
           name: "Purestrain Broodswarm",
           rule: "Enemy Within\n\nAt the end of your opponent\u2019s Fight phase, friendly unengaged PURESTRAIN GENESTEALER units can be placed in strategic reserves.\nThis detachment has the PURESTRAIN tag and cannot be taken with another PURESTRAIN detachment.",
           errata: null,
-          enh_raw: "Mark of the Star Children 30 pts\nPURESTRAIN GENESTEALERS unit only. This unit has:\n\u2022 +1 T.\n\u2022 4+ Sv.\n\u2022 This unit\u2019s melee attacks have +1 S.\nTalons of the Sire 15 pts\nPATRIARCH model only. This unit\u2019s attacks can re-roll wound rolls of 1.",
+          enh_raw: "Mark of the Star Children 30 pts\nPURESTRAIN GENESTEALERS unit only. This unit has:\n\u2022 +1 T.\n\u2022 4+ Sv.\n\u2022 This unit\u2019s melee attacks have +1 S.\nTalons of the Sire 15 pts\nPATRIARCH model only. This unit\u2019s attacks can: Re-roll hit rolls of 1. Re-roll wound rolls of 1.",
           parsed: true,
           enhancements: [
             {
@@ -33765,7 +33793,7 @@ EFFECT: Your unit can make a move of up to D6", but it unit must end that move a
               name: "Talons of the Sire",
               pts: 15,
               restriction: "PATRIARCH model only.",
-              text: "This unit\u2019s attacks can re-roll wound rolls of 1.",
+              text: "This unit\u2019s attacks can: Re-roll hit rolls of 1. Re-roll wound rolls of 1.",
               upgrade: false
             }
           ],
@@ -34184,7 +34212,7 @@ GENESTEALER CULTS INFANTRY model only. Each time you target the bearer\u2019s un
           name: "Realspace Raiders",
           rule: "Alliance of Agony\n\nAt the start of the battle, you gain 2 Pain tokens for each of the following combinations your army contains (these do not need to be in the same Attached unit):\n\u2022 One or more ARCHON models and one or more KABALITE WARRIORS units.\n\u2022 One or more SUCCUBUS models and one or more WYCHES units.\n\u2022 One or more HAEMONCULUS models and one or more WRACKS units.\nDesigner\u2019s Note: These are all cumulative, so if your army contains at least one of all of the combinations listed above, you start the battle with 6 Pain tokens.",
           errata: null,
-          enh_raw: 'Dark Vitality 20 pts\nDRUKHARI model only. The bearer\u2019s unit is always Empowered - you do not need to spend any Pain tokens to activate that unit\u2019s Pain abilities.\nLabyrinthine Cunning 25 pts\nARCHON model only. At the start of your Command phase, if the bearer is on the battlefield, you can do one of the following:\n\u2022 Spend 1 Pain token and gain 1CP.\n\u2022 Roll one D6: on a 4+, you gain 1CP.\nEye of Spite 15 pts\nSUCCUBUS model only. Improve the Attacks and Armour Penetration characteristics of the bearer\u2019s melee weapons by 1. Each time the bearer\u2019s unit is selected to fight, you can spend 1 Pain token; if you do, until the end of the phase, improve the Attacks and Armour Penetration characteristics of the bearer\u2019s melee weapons by 2 instead.\nCrucible of Malediction 15 pts\nHAEMONCULUS model only. Once per battle, in your Shooting phase, the bearer can use this Enhancement. If it does, you can spend 1 Pain token. Then, each enemy unit within 12" of the bearer must take a Battle-shock test, subtracting 1 from that test if you spent 1 Pain token. Each time a PSYKER unit fails that test, it suffers 3 mortal wounds.',
+          enh_raw: 'Dark Vitality 20 pts\nDRUKHARI model only. The bearer\u2019s unit is always Empowered - you do not need to spend any Pain tokens to activate that unit\u2019s Pain abilities.\nLabyrinthine Cunning 25 pts\nARCHON model only. This unit\u2019s ranged attacks have [ASSAULT]. When this unit is selected to make an advance/fall-back move, that advance/fall-back move does not prevent this unit from being: Eligible to shoot. Eligible to declare a charge. Eligible to start an action.\n\u2022 Spend 1 Pain token and gain 1CP.\n\u2022 Roll one D6: on a 4+, you gain 1CP.\nEye of Spite 15 pts\nSUCCUBUS model only. Improve the Attacks and Armour Penetration characteristics of the bearer\u2019s melee weapons by 1. Each time the bearer\u2019s unit is selected to fight, you can spend 1 Pain token; if you do, until the end of the phase, improve the Attacks and Armour Penetration characteristics of the bearer\u2019s melee weapons by 2 instead.\nCrucible of Malediction 15 pts\nHAEMONCULUS model only. Once per battle, in your Shooting phase, the bearer can use this Enhancement. If it does, you can spend 1 Pain token. Then, each enemy unit within 12" of the bearer must take a Battle-shock test, subtracting 1 from that test if you spent 1 Pain token. Each time a PSYKER unit fails that test, it suffers 3 mortal wounds.',
           parsed: true,
           enhancements: [
             {
@@ -34198,7 +34226,7 @@ GENESTEALER CULTS INFANTRY model only. Each time you target the bearer\u2019s un
               name: "Labyrinthine Cunning",
               pts: 25,
               restriction: "ARCHON model only.",
-              text: "At the start of your Command phase, if the bearer is on the battlefield, you can do one of the following:\n\u2022 Spend 1 Pain token and gain 1CP.\n\u2022 Roll one D6: on a 4+, you gain 1CP.",
+              text: "This unit\u2019s ranged attacks have [ASSAULT]. When this unit is selected to make an advance/fall-back move, that advance/fall-back move does not prevent this unit from being: Eligible to shoot. Eligible to declare a charge. Eligible to start an action.",
               upgrade: false
             },
             {
@@ -34897,7 +34925,7 @@ Change to:
           name: "Persecution Prospect",
           rule: "Assailed From Every Angle\n\nFriendly HERNKYN units have the following ability: Guerrilla Adepts: In your Shooting phase, when this unit has shot, select one enemy unit hit by those attacks. That enemy unit is assailed:Friendly LEAGUES OF VOTANN units' ranged attacks that target an assailed enemy unit have [IGNORES COVER].",
           errata: null,
-          enh_raw: "Eye for Weakness 25 pts\nLEAGUES OF VOTANN model only. Each time a model in the bearer\u2019s unit makes an attack that targets an assailed unit, add 1 to the Wound roll.\nWrit of Acquisition 10 pts\nLEAGUES OF VOTANN model only. In your Shooting phase, after the bearer\u2019s unit has shot, you gain 1YP for each assailed enemy unit hit by one or more of those attacks (to a maximum of 3YP).\nSurgical Saboteur 10 pts\nLEAGUES OF VOTANN model only. In your Shooting phase, after the bearer\u2019s unit has shot, select one MONSTER or VEHICLE unit hit by one or more of those attacks; until the start of your next Shooting phase, that unit is pinned.\nNomad Strategist 20 pts\nLEAGUES OF VOTANN model only. Once per battle, at the end of your opponent\u2019s Fight phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, you can spend up to 4YP. Select one HERNKYN unit from your army, and, for every 2YP you just spent, select up to one additional HERNKYN unit from your army. You can remove those units from the battlefield and place them into Strategic Reserves. You cannot select a unit that is within Engagement Range of one or more enemy units (excluding assailed units).",
+          enh_raw: "Eye for Weakness 25 pts\nLEAGUES OF VOTANN model only. Each time a model in the bearer\u2019s unit makes an attack that targets an assailed unit, add 1 to the Wound roll.\nWrit of Acquisition 10 pts\nLEAGUES OF VOTANN model only. While your army is in Hostile Acquisition, this unit\u2019s ranged attacks have [ASSAULT].\nSurgical Saboteur 10 pts\nLEAGUES OF VOTANN model only. In your Shooting phase, after the bearer\u2019s unit has shot, select one enemy unit hit by those attacks. That enemy unit is assailed.\nNomad Strategist 20 pts\nLEAGUES OF VOTANN model only. Once per battle, at the end of your opponent\u2019s Fight phase, if the bearer is on the battlefield, it can use this Enhancement. If it does, you can spend up to 4YP. Select one HERNKYN unit from your army, and, for every 2YP you just spent, select up to one additional HERNKYN unit from your army. You can remove those units from the battlefield and place them into Strategic Reserves. You cannot select a unit that is within Engagement Range of one or more enemy units (excluding assailed units).",
           parsed: true,
           enhancements: [
             {
@@ -34911,14 +34939,14 @@ Change to:
               name: "Writ of Acquisition",
               pts: 10,
               restriction: "LEAGUES OF VOTANN model only.",
-              text: "In your Shooting phase, after the bearer\u2019s unit has shot, you gain 1YP for each assailed enemy unit hit by one or more of those attacks (to a maximum of 3YP).",
+              text: "While your army is in Hostile Acquisition, this unit\u2019s ranged attacks have [ASSAULT].",
               upgrade: false
             },
             {
               name: "Surgical Saboteur",
               pts: 10,
               restriction: "LEAGUES OF VOTANN model only.",
-              text: "In your Shooting phase, after the bearer\u2019s unit has shot, select one MONSTER or VEHICLE unit hit by one or more of those attacks; until the start of your next Shooting phase, that unit is pinned.",
+              text: "In your Shooting phase, after the bearer\u2019s unit has shot, select one enemy unit hit by those attacks. That enemy unit is assailed.",
               upgrade: false
             },
             {
@@ -34968,7 +34996,7 @@ Change to:
               name: "DISPERSED FORMATION",
               cp: "1CP",
               type: "Persecution Prospect \u2013 Strategic Ploy Stratagem",
-              text: "WHEN: Your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.\nTARGET: One LEAGUES OF VOTANN INFANTRY or LEAGUES OF VOTANN MOUNTED unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.\nEFFECT: Until the end of the phase, your unit has the Stealth ability and each time a ranged attack targets your unit, models in your unit have the Benefit of Cover against that attack."
+              text: "WHEN: Your Shooting phase, when a friendly LEAGUES OF VOTANN unit has shot.\nTARGET: That LEAGUES OF VOTANN unit.\nEFFECT: Those attacks do not prevent your unit from being eligible to start an action."
             }
           ],
           wahapedia_name: "Persecution Prospect"
@@ -34979,7 +35007,7 @@ Change to:
           name: "Combined Arms",
           rule: "Born Soldiers\n\nEach time a model in a REGIMENT unit from your army makes a ranged attack that targets a visible unit (excluding MONSTERS and VEHICLES), that attack has the [LETHAL HITS] ability.\nEach time a model in a SQUADRON unit from your army makes a ranged attack that targets a visible MONSTER or VEHICLE unit, that attack has the [LETHAL HITS] ability.",
           errata: null,
-          enh_raw: 'Death Mask of Ollanius 10 pts\nOFFICER model only. While the bearer\u2019s unit is Battle-shocked, subtract 1 from the Objective Control characteristic of models in that unit, instead of changing it to 0.\nDrill Commander 20 pts\nOFFICER model only. While the bearer is leading a unit, each time a model in that unit makes a ranged attack, if that unit Remained Stationary this turn, a Critical Hit is scored on a successful unmodified Hit roll of 5+.\nGrand Strategist 15 pts\nOFFICER model only. In your Command phase, the bearer can issue one additional Order.\nReactive Command 15 pts\nOFFICER model only. Each time an enemy unit is set up within 8" of the bearer\u2019s unit, the bearer can issue one Order. This is not counted towards the number of Orders the bearer can issue in a battle round.\nErrata\nShow\nCombined Arms Detachment, Reactive Command Enhancement\nChange 9" to 8".',
+          enh_raw: 'Death Mask of Ollanius 10 pts\nOFFICER model only. While the bearer\u2019s unit is Battle-shocked, subtract 1 from the Objective Control characteristic of models in that unit, instead of changing it to 0.\nDrill Commander 20 pts\nOFFICER model only. Add 1 to the number of Orders this OFFICER can issue and this OFFICER can issue Orders to: REGIMENT units. SQUADRON units. TITANIC units.\nGrand Strategist 15 pts\nOFFICER model only. In your Command phase, the bearer can issue one additional Order.\nReactive Command 15 pts\nOFFICER model only. Each time an enemy unit is set up within 8" of the bearer\u2019s unit, the bearer can issue one Order. This is not counted towards the number of Orders the bearer can issue in a battle round.\nErrata\nShow\nCombined Arms Detachment, Reactive Command Enhancement\nChange 9" to 8".',
           parsed: true,
           enhancements: [
             {
@@ -34993,7 +35021,7 @@ Change to:
               name: "Drill Commander",
               pts: 20,
               restriction: "OFFICER model only.",
-              text: "While the bearer is leading a unit, each time a model in that unit makes a ranged attack, if that unit Remained Stationary this turn, a Critical Hit is scored on a successful unmodified Hit roll of 5+.",
+              text: "Add 1 to the number of Orders this OFFICER can issue and this OFFICER can issue Orders to: REGIMENT units. SQUADRON units. TITANIC units.",
               upgrade: false
             },
             {
@@ -36995,13 +37023,13 @@ EFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable s
               name: "EXPERIMENTAL MODIFICATIONS",
               cp: "1CP",
               type: "Auxiliary Cadre Stratagem",
-              text: "WHEN: Your Shooting phase or the Fight phase, when a friendly KROOT/VESPID STINGWINGS unit is selected to attack.\nTARGET: That KROOT/VESPID STINGWINGS unit.\nEFFECT: Your unit\u2019s attacks have +1 AP."
+              text: "WHEN: Your Shooting phase or the Fight phase, when a friendly KROOT/VESPID STINGWINGS unit is selected to attack.\nTARGET: That KROOT/VESPID STINGWINGS unit.\nEFFECT: Your unit\u2019s attacks have +1 AP and S."
             },
             {
               name: "ALIEN EXPERTISE",
               cp: "1CP",
               type: "Auxiliary Cadre Stratagem",
-              text: "WHEN: Your Movement phase, when a friendly KROOT/VESPID STINGWINGS unit is selected to make an advance move.\nTARGET: That KROOT/VESPID STINGWINGS unit.\nEFFECT: That move does not prevent your unit from being eligible to declare a charge."
+              text: "WHEN: Your Movement phase, when a friendly KROOT/VESPID STINGWINGS unit ends an advance move.\nTARGET: That KROOT/VESPID STINGWINGS unit.\nEFFECT: That move does not prevent your unit from being eligible to declare a charge."
             },
             {
               name: "GUIDED BY UNITY",
@@ -37391,7 +37419,7 @@ Change to:
               name: "PHOTON GRENADES",
               cp: "1CP",
               type: "Kauyon \u2013 Wargear Stratagem",
-              text: "WHEN: Your opponent's charge phase, just after an enemy unit has selected its charge target.\nTARGET: One T\u2019AU EMPIRE GRENADES unit from your army that was selected as one of the targets of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test, and until the end of the phase, subtract 2 from Charge rolls made for that enemy unit. \nRESTRICTION: You cannot target a unit that is within Engagement Range of one or more enemy units."
+              text: "WHEN: Your opponent's charge phase, just after an enemy unit has selected its charge target.\nTARGET: One T\u2019AU EMPIRE GRENADES unit from your army that was selected as one of the targets of that charge.\nEFFECT: That enemy unit must immediately take a Battle-shock test, and until the end of the phase, subtract 1 from Charge rolls made for that enemy unit."
             },
             {
               name: "WALL OF MIRRORS",
@@ -41988,7 +42016,7 @@ RANGED WEAPONS`,
               name: "UNLEASH THE LIONS",
               cp: "1CP",
               type: "Lions of the Emperor Stratagem",
-              text: "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: Your unit is split into separate units, each containing one model. These new units each have a starting strength of 1."
+              text: "WHEN: Your Command phase.\nTARGET: One friendly ADEPTUS CUSTODES TERMINATOR unit that has 2+ models.\nEFFECT: One model remains in your unit (that model must be a CHARACTER model if your unit is an attached unit), and the remaining models in your unit are split into separate new units, each containing one model. These units (including your original unit) each have a starting strength of 1. Any \u2018once per battle\u2019 abilities your original unit has already used cannot be used again by the new units.\nThe new units do not have any of the persisting effects of your original unit (e.g. if your unit was selected as an enemy Blade Champion\u2019s mark, only your original unit is that unit's mark). Models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your WARLORD, that model is still your WARLORD."
             },
             {
               name: "FURY OF THE EMPEROR",
@@ -44230,7 +44258,7 @@ Change to:
           header: "CHAOS SPACE MARINES \u2014 DETACHMENT",
           rule: "Masters of Misdirection\n\nIn the Declare Battle Formations step, you can select a number of LEGIONARIES and CULTIST MOB units from your army: \nuntil the end of the battle, those units, and any CHARACTER units attached to them (excluding EPIC HEROES), have the Infiltrators ability. The maximum number of units you can select in this way depends on the battle size, as shown below.\nBATTLE SIZENUMBER OF UNITS\nLEGIONARIESCULTIST MOBS\nIncursion Up to 2 units Up to 2 units \nStrike ForceUp to 3 units Up to 3 units \nOnslaughtUp to 4 units Up to 4 units",
           errata: null,
-          enh_raw: "Cursed Fang 10 pts\nHERETIC ASTARTES INFANTRY model only. Improve the Armour Penetration characteristic of the bearer\u2019s melee weapons by 1, and the bearer\u2019s melee weapons have the [PRECISION] ability.\nFalsehood 10 pts\n CHAOS LORD model only (excluding TERMINATOR and JUMP PACK models). In the Declare Battle Formations step, you can set the bearer up in Reserves instead of setting it up on the battlefield. If you do, in one of your Movement phases, you can select one model in a friendly LEGIONARIES or CHOSEN unit that has two or more models remaining and is on the battlefield (excluding Attached units). The selected model is destroyed (ignoring any rules that are triggered when a model is destroyed) and the bearer is set up as close as possible to where that model was destroyed and only within Engagement Range of any enemy units if the destroyed model was within Engagement Range of those units. The bearer now attaches to that unit as its Leader.\nErrata\nShow\nDeceptors Detachment, Falsehood Enhancement, third sentence\nChange to:\n\u2018If you do, in one of your Movement phases, you can select one model in a friendly LEGIONARIES or CHOSEN unit that has two or more models remaining and is on the battlefield (excluding Attached units).\u2019\nShroud of Obfuscation 15 pts\nHERETIC ASTARTES INFANTRY model only. The bearer has the Stealth and Lone Operative abilities.\nSoul Link 5 pts\nHERETIC ASTARTES INFANTRY model only. At the start of your Command phase, you can select one other HERETIC ASTARTES INFANTRY CHARACTER model from your army (excluding EPIC HEROES). Until the start of your next Command phase, the bearer gains the PSYKER keyword, and replace the bearer\u2019s datasheet abilities with the datasheet abilities of the CHARACTER you selected.\nFAQ\nShow\nQ:",
+          enh_raw: "Cursed Fang 10 pts\nHERETIC ASTARTES INFANTRY model only. Improve the Armour Penetration characteristic of the bearer\u2019s melee weapons by 1, and the bearer\u2019s melee weapons have the [PRECISION] ability.\nFalsehood 10 pts\n CHAOS LORD model only (excluding TERMINATOR and JUMP PACK models). In the Declare Battle Formations step, you can set the bearer up in Reserves instead of setting it up on the battlefield. If you do, in one of your Movement phases, you can select one model in a friendly LEGIONARIES or CHOSEN unit that has two or more models remaining and is on the battlefield (excluding Attached units). The selected model is destroyed (ignoring any rules that are triggered when a model is destroyed) and the bearer is set up as close as possible to where that model was destroyed and only within Engagement Range of any enemy units if the destroyed model was within Engagement Range of those units. The bearer now attaches to that unit as its Leader.\nErrata\nShow\nDeceptors Detachment, Falsehood Enhancement, third sentence\nChange to:\n\u2018If you do, in one of your Movement phases, you can select one model in a friendly LEGIONARIES or CHOSEN unit that has two or more models remaining and is on the battlefield (excluding Attached units).\u2019\nShroud of Obfuscation 15 pts\nHERETIC ASTARTES INFANTRY model only. The bearer has the Stealth and Lone Operative abilities.\nSoul Link 5 pts\nHeretic Astartes Infantry model only. (Once per battle, per army) At the start of the first battle round, you can use this ability. If you do, select one other friendly Heretic Astartes Character model: that model is soul-linked until the end of the battle. When this model is destroyed, if a friendly soul-linked model is on the battlefield, at the end of the phase, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining, and that friendly model is no longer soul-linked.\nFAQ\nShow\nQ:",
           parsed: true,
           enhancements: [
             {
@@ -44257,8 +44285,8 @@ Change to:
             {
               name: "Soul Link",
               pts: 5,
-              restriction: "HERETIC ASTARTES INFANTRY model only.",
-              text: "At the start of your Command phase, you can select one other HERETIC ASTARTES INFANTRY CHARACTER model from your army (excluding EPIC HEROES). Until the start of your next Command phase, the bearer gains the PSYKER keyword, and replace the bearer\u2019s datasheet abilities with the datasheet abilities of the CHARACTER you selected.\nFAQ\nShow\nQ:",
+              restriction: "Heretic Astartes Infantry model only.",
+              text: "(Once per battle, per army) At the start of the first battle round, you can use this ability. If you do, select one other friendly Heretic Astartes Character model: that model is soul-linked until the end of the battle. When this model is destroyed, if a friendly soul-linked model is on the battlefield, at the end of the phase, set this model back up on the battlefield as close as possible to where it was destroyed, unengaged, with 3 wounds remaining, and that friendly model is no longer soul-linked.",
               upgrade: false
             }
           ],
@@ -44301,7 +44329,9 @@ Change to:
               name: "SCRAMBLED COORDINATES",
               cp: "1CP",
               type: "Deceptors \u2013 Strategic Ploy Stratagem",
-              text: 'WHEN: Start of the Reinforcements step of your opponent\u2019s Movement phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, enemy units that are set up on the battlefield from Reserves cannot be set up within 12" horizontally of your unit.'
+              text: `WHEN: Start of your opponent's Movement phase.
+TARGET: One HERETIC ASTARTES unit from your army.
+EFFECT: Until the end of the phase, enemy units that are set up on the battlefield from Reserves cannot be set up within 12" horizontally of your unit.`
             }
           ],
           wahapedia_name: "Deceptors",
@@ -44549,7 +44579,7 @@ Change to:
               name: "SIEGECRAFT",
               cp: "1CP",
               type: "Fellhammer Siege-Host \u2013 Strategic Ploy Stratagem",
-              text: "WHEN: Start of your opponents Charge phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 2 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
+              text: "WHEN: Start of your opponents Charge phase.\nTARGET: One HERETIC ASTARTES unit from your army.\nEFFECT: Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 1 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll)."
             }
           ],
           wahapedia_name: "Fellhammer Siege-host",
@@ -45306,7 +45336,7 @@ Change to:
           header: "CHAOS KNIGHTS \u2014 DETACHMENT",
           rule: "Paragons of Terror\n\nInstead of selecting Dread abilities as part of the Harbingers of Dread army rule, at the start of the first battle round, all Dread abilities are active for your army.",
           errata: null,
-          enh_raw: "Nightmare\u2019s Master 20 pts\nCHAOS KNIGHTS model only. At the start of the Fight phase, each enemy unit within Engagement Range of the bearer must take a Battle-shock test.\nTyrant\u2019s Shadow 25 pts\nCHAOS KNIGHTS model only. At the end of your Command phase, select one objective marker the bearer is within range of and that you control. That objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a CHAOS KNIGHTS model from your army.\nMalevolent Heraldry 30 pts\nCHAOS KNIGHTS model only. Each time you roll dice to randomly select which Dread abilities are active for your army, if the bearer is on the battlefield, you can re-roll one or both results rolled.\nVeil of Medrengard 35 pts\nCHAOS KNIGHTS model only. The bearer has a 4+ invulnerable save against ranged attacks, and a 5+ invulnerable save against melee attacks.",
+          enh_raw: 'Nightmare\u2019s Master 20 pts\nCHAOS KNIGHTS model only. At the start of the Fight phase, each enemy unit within Engagement Range of the bearer must take a Battle-shock test.\nTyrant\u2019s Shadow 25 pts\nCHAOS KNIGHTS model only. At the end of your Command phase, select one objective marker the bearer is within range of and that you control. That objective marker remains under your control until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase. In addition, until you lose control of that objective marker, it has the Deathly Terror ability as if it were a CHAOS KNIGHTS model from your army.\nMalevolent Heraldry 30 pts\nCHAOS KNIGHTS model only. While an enemy unit is within 9" of this unit, that enemy unit has -1 Ld.\nVeil of Medrengard 35 pts\nCHAOS KNIGHTS model only. The bearer has a 4+ invulnerable save against ranged attacks, and a 5+ invulnerable save against melee attacks.',
           parsed: true,
           enhancements: [
             {
@@ -45327,7 +45357,7 @@ Change to:
               name: "Malevolent Heraldry",
               pts: 30,
               restriction: "CHAOS KNIGHTS model only.",
-              text: "Each time you roll dice to randomly select which Dread abilities are active for your army, if the bearer is on the battlefield, you can re-roll one or both results rolled.",
+              text: 'While an enemy unit is within 9" of this unit, that enemy unit has -1 Ld.',
               upgrade: false
             },
             {
@@ -45548,7 +45578,7 @@ Change to:
               name: "CLAIMED FOR THE DARK GODS",
               cp: "1CP",
               type: "Lords of Dread \u2013 Epic Deed Stratagem",
-              text: "WHEN: Start of your Command phase.\nTARGET: One CHAOS KNIGHTS CHARACTER unit from your army that is within range of one or more objective markers you control.\nEFFECT: Select one of those objective markers. That objective marker remains under your control, with a Level of Control of 5 (unless it would otherwise be higher), until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase."
+              text: "WHEN: End of your Movement phase.\nTARGET: One CHAOS KNIGHTS CHARACTER unit from your army that is within range of one or more objective markers you control.\nEFFECT: Select one of those objective markers. That objective marker remains under your control, with a Level of Control of 5 (unless it would otherwise be higher), until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase."
             },
             {
               name: "SPITEFUL DEMISE",
@@ -45720,7 +45750,7 @@ If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects 
               name: "MERCILESS FUSILLADE",
               cp: "1CP",
               type: "Helhunt Lance \u2013 Battle Tactic Stratagem",
-              text: "WHEN: Start of your Shooting phase or the start of the Fight phase.\nTARGET: One TITANIC CHAOS KNIGHTS unit from your army, and up to two friendly WAR DOG units, that have not been selected to shoot or fight this phase.\nEFFECT: Select one enemy unit that is an eligible target for each of those CHAOS KNIGHTS units. Until the end of the phase, each time one of those Chaos Knights units is selected to shoot or fight, if that enemy unit is an eligible target, you can only select that enemy unit as the target for all of those attacks and those attacks have the [SUSTAINED HITS 1] ability."
+              text: "WHEN: Start of your Shooting phase or the start of the Fight phase.\nTARGET: One TITANIC CHAOS KNIGHTS unit from your army, and up to two friendly WAR DOG units, that have not been selected to shoot or fight this phase.\nEFFECT: Select one enemy unit that is an eligible target for each of those CHAOS KNIGHTS units. Until the end of the phase, each time one of those CHAOS KNIGHTS units is selected to shoot or fight, attacks that target that enemy unit have [SUSTAINED HITS 1]."
             },
             {
               name: "BEASTHIDE MANIFESTATION",
@@ -45732,7 +45762,7 @@ If a TITANIC CHAOS KNIGHTS unit from your army has an Aura ability that affects 
               name: "FLUSH THE QUARRY",
               cp: "1CP",
               type: "Helhunt Lance \u2013 Battle Tactic Stratagem",
-              text: 'WHEN: Start of your Movement phase.\nTARGET: One TITANIC CHAOS KNIGHTS unit from your army and up to three friendly WAR DOG units within 6" of that Titanic Chaos Knights unit.\nEFFECT: Until the end of the phase, each time one of those War Dog units makes a Normal, Advance or Fall Back move, its models can move through models and terrain features. When doing so, they can move within Engagement Range of such models but cannot end that move within Engagement Range of them, and any Desperate Escape test is automatically passed.'
+              text: 'WHEN: Start of your Movement phase.\nTARGET: One TITANIC CHAOS KNIGHTS unit from your army and up to three friendly WAR DOG units within 9" of that TITANIC CHAOS KNIGHTS unit.\nEFFECT: Your WAR DOG units have MOBILE.'
             },
             {
               name: "CONTEMPTUOUS VOLLEYS",
@@ -46762,7 +46792,7 @@ Change first paragraph to:
           header: "TYRANIDS \u2014 DETACHMENT",
           rule: "Enraged Behemoths\n\nEach time a TYRANIDS MONSTER model from your army makes an attack, add 1 to the Hit roll if that model\u2019s unit is below its Starting Strength, and add 1 to the Wound roll as well if that model\u2019s unit is Below Half-strength. In addition, while a TYRANIDS MONSTER unit from your army (excluding Battle-shocked units) is at its Starting Strength, add 2 to the Objective Control characteristic of models in that unit.\n\nErrata\n\nShow\nEnraged Behemoths Detachment Rule\nChange to:\n\u2018Each time a TYRANIDS MONSTER model from your army makes an attack, add 1 to the Hit roll if that model\u2019s unit is below its Starting Strength, and add 1 to the Wound roll as well if that model\u2019s unit is Below Half-strength. In addition, while a TYRANIDS MONSTER unit from your army (excluding Battle-shocked units) is at its Starting Strength, add 2 to the Objective Control characteristic of models in that unit.\u2019",
           errata: null,
-          enh_raw: "Ominous Presence 15 pts\nTYRANIDS MONSTER model only. Add 3 to the bearer\u2019s Objective Control characteristic.\nEnraged Reserves 20 pts\nTYRANIDS MONSTER model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. It can fight after the attacking model\u2019s unit has finished making its attacks, and is then removed from play.\nNull Nodules 10 pts\nTYRANIDS MONSTER model only. Once per battle, when a Psychic Attack is allocated to the bearer, it can use this ability. If it does, until the end of the phase, the bearer has the Feel No Pain 5+ ability against Psychic Attacks.\nMonstrous Nemesis 25 pts\nTYRANIDS MONSTER model only. Each time the bearer makes a melee attack that targets a MONSTER or VEHICLE unit, add 1 to the Wound roll.",
+          enh_raw: "Ominous Presence 15 pts\nTYRANIDS MONSTER model only. Add 3 to the bearer\u2019s Objective Control characteristic.\nEnraged Reserves 20 pts\nTYRANIDS MONSTER model only. If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model\u2019s unit has finished making its attacks, and is then removed from play.\nEnhanced Senses (Upgrade) 10 pts\nCARNIFEXES unit only. This unit has +1 BS.\nMonstrous Nemesis 25 pts\nTYRANIDS MONSTER model only. Each time the bearer makes a melee attack that targets a MONSTER or VEHICLE unit, add 1 to the Wound roll.",
           parsed: true,
           enhancements: [
             {
@@ -46776,15 +46806,15 @@ Change first paragraph to:
               name: "Enraged Reserves",
               pts: 20,
               restriction: "TYRANIDS MONSTER model only.",
-              text: "If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. It can fight after the attacking model\u2019s unit has finished making its attacks, and is then removed from play.",
+              text: "If the bearer is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. It can fight after the attacking model\u2019s unit has finished making its attacks, and is then removed from play.",
               upgrade: false
             },
             {
-              name: "Null Nodules",
+              name: "Enhanced Senses",
               pts: 10,
-              restriction: "TYRANIDS MONSTER model only.",
-              text: "Once per battle, when a Psychic Attack is allocated to the bearer, it can use this ability. If it does, until the end of the phase, the bearer has the Feel No Pain 5+ ability against Psychic Attacks.",
-              upgrade: false
+              restriction: "CARNIFEXES unit only.",
+              text: "This unit has +1 BS.",
+              upgrade: true
             },
             {
               name: "Monstrous Nemesis",
@@ -46821,7 +46851,7 @@ Change first paragraph to:
               name: "UNTRAMMELLED FEROCITY",
               cp: "1CP",
               type: "Crusher Stampede \u2013 Strategic Ploy Stratagem",
-              text: 'WHEN: Your Movement phase.\nTARGET: One TYRANIDS MONSTER unit from your army that has not been selected to move this phase.\nEFFECT: Until the end of the phase, each time a model in your unit makes a Normal, Advance or Fall Back move, it can move through models (excluding TITANIC models) and sections of terrain features that are 4" or less in height. When doing so: \n\u2022 It can move within Engagement Range of enemy models, but cannot end that move within Engagement Range of them. \n\u2022 It can also move through sections of terrain features that are more than 4" in height, but if it does, after its unit has moved, roll one D6: on a 1, your unit is Battle-shocked.'
+              text: "WHEN: Your Movement/Charge phase, when a friendly TYRANIDS MONSTER unit is selected to move or declares a charge.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Your unit has MOBILE."
             },
             {
               name: "SWARM-GUIDED SALVOES",
@@ -46830,10 +46860,10 @@ Change first paragraph to:
               text: "WHEN: Your Shooting phase.\nTARGET: One TYRANIDS MONSTER unit from your army that has not been selected to shoot this phase.\nEFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability, and until the end of the phase each time a model in your unit makes an attack, you can ignore any or all modifiers to that model\u2019s Ballistic Skill characteristic and any or all modifiers to the Hit roll."
             },
             {
-              name: "MASSIVE IMPACT",
-              cp: "1CP",
+              name: "SUBDERMAL CYSTS",
+              cp: "2CP",
               type: "Crusher Stampede \u2013 Epic Deed Stratagem",
-              text: "WHEN: Your Charge phase, just after a TYRANIDS MONSTER model from your army ends a Charge move.\nTARGET: That TYRANIDS MONSTER model.\nEFFECT: Select one enemy unit within Engagement Range of your model and roll six D6: for each 4+, that enemy unit suffers 1 mortal wound."
+              text: "WHEN: Your opponent\u2019s Shooting phase or the Fight phase, when an enemy unit targets a friendly TYRANIDS MONSTER unit.\nTARGET: That TYRANIDS MONSTER unit.\nEFFECT: Attacks that target your unit have -1 D until that enemy unit has attacked."
             }
           ],
           wahapedia_name: "Crusher Stampede",
@@ -48718,6 +48748,10 @@ Change first paragraph to:
           install(game, p) {
             const G2 = require_geom(), T = require_terrain();
             let effs = [];
+            game.on("endOfPhase", async () => {
+              for (const e of effs) endEff(e);
+              effs = [];
+            });
             game.on("startOfShooting", async (g, who) => {
               if (who !== p) return;
               for (const e of effs) endEff(e);
@@ -48730,7 +48764,7 @@ Change first paragraph to:
                 if (!c || !foes.includes(c)) continue;
                 marked.add(c);
                 effs.push(mkEff(g, p, label, c, [{ k: "unit.detection", n: 3 }], "battle"));
-                await g.notify(`${c.name} queda ${label}: +3" a su rango de detecci\xF3n hasta el inicio de tu pr\xF3xima fase de Disparo.`, p);
+                await g.notify(`${c.name} queda ${label}: +3" a su rango de detecci\xF3n hasta el final de la fase.`, p);
               }
             });
           }
@@ -56265,6 +56299,7 @@ Change first paragraph to:
         return !!await this.ask("takeToSkies", p, { unit: u }, () => false);
       };
       P.moveNormal = async function(u, p) {
+        await this.offerStratagemWindow("movement.ownMoveSelected", p, { unit: u, active: p, ownMove: "normal" });
         await this.trigger("unitNormalMoving", u, p);
         const skies = await this.takeToSkies(u, p);
         const flying = skies;
@@ -61464,6 +61499,7 @@ Change first paragraph to:
         changeRollSix: { type: "yesno", title: "CAMBIAR UNA TIRADA: \xBFcambias esta tirada fallida a un 6 sin modificar? (una vez por fase)" },
         freeReroll: { type: "yesno", title: "REPETIR UNA TIRADA: \xBFrepites esta tirada fallida?" },
         useYpReroll: { type: "yesno", title: "OPTIMAL APPLICATION: \xBFgastas 1 YP para repetir los impactos de 1 con esta unidad?" },
+        useYpWound: { type: "yesno", title: "UNWAVERING ACCURACY: \xBFgastas 1 YP para ignorar tambi\xE9n los modificadores a las tiradas para herir?" },
         selectObjective: { type: "one", from: "options", title: "Elige un objetivo" },
         consecrateObjective: { type: "one", from: "options", optional: true, title: "CONSECRATE: \xBFqu\xE9 objetivo a su alcance consagra la unidad?" },
         selectCondemned: { type: "many", from: "options", title: "PUNISHMENT: elige las unidades enemigas condenadas" },
@@ -61773,6 +61809,8 @@ Change first paragraph to:
                 return self.pick("freeRr", [true, false], String, (o) => o ? 0.1 : 0);
               case "useYpReroll":
                 return self.pick("ypReroll", [true, false], String, (o) => o ? 0.05 : 0);
+              case "useYpWound":
+                return self.pick("ypWound", [true, false], String, (o) => o ? 0.05 : 0);
               case "useOnMySignal":
                 return self.pick("onMySignal", [true, false], String, (o) => o ? 0.05 : 0);
               case "useOncePerBattle":
@@ -62695,6 +62733,8 @@ Change first paragraph to:
         if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ["movement.afterEnemyMove"];
         if (/movement phase/i.test(t) && /(?:just after an enemy unit ends an? |when an enemy unit ends a move)/i.test(t)) return ["movement.afterEnemyMove"];
         if (/charge phase/i.test(t) && /just after an enemy unit ends a \[?charge move/i.test(t)) return ["charge.afterEnemyCharge"];
+        if (/movement\/charge phase/i.test(t) && /friendly .*unit is selected to move or declares a charge/i.test(t)) return ["movement.ownMoveSelected", "charge.ownDeclared"];
+        if (/charge phase/i.test(t) && /when a friendly .*unit ends a charge move/i.test(t) && !/enemy/i.test(t)) return ["charge.afterMove"];
         if (/movement phase/i.test(t) && /friendly .*unit is selected to make an? .*(?:advance|fall)/i.test(t) && !/enemy/i.test(t)) return ["movement.ownMoveSelected"];
         if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall|move)/i.test(t) && !/enemy/i.test(t)) return ["movement.afterOwnMove"];
         if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ["action.started"];
@@ -63095,7 +63135,7 @@ Change first paragraph to:
             if (String(this.name).toUpperCase() === "IN THE SHADOW OF IRON" && !(ctx.markers && ctx.markers.length)) return [];
             if (ctx.ownMove) {
               const w = String(c.when || "");
-              const ok = ctx.ownMove === "advance" ? /advance/i.test(w) : /fall/i.test(w);
+              const ok = /selected to move/i.test(w) || (ctx.ownMove === "advance" ? /advance/i.test(w) : ctx.ownMove === "fallback" ? /fall/i.test(w) : /normal/i.test(w));
               if (!ok) return [];
             }
             if (ctx.mover && /just after an enemy unit \[?falls back/i.test(c.when) && ctx.moveType !== "fallback") return [];
@@ -63516,7 +63556,7 @@ Change first paragraph to:
             }
             if (["FLUSH THE QUARRY", "MERCILESS FUSILLADE"].includes(String(this.name).toUpperCase())) {
               const isF = String(this.name).toUpperCase() === "FLUSH THE QUARRY", maxD = isF ? 3 : 2, key = game.round + ":" + game.turn + ":" + game.phase;
-              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("WAR DOG") && (isF ? game.unitDist(x, target) <= 6 + 1e-9 : !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected));
+              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("WAR DOG") && (isF ? game.unitDist(x, target) <= 9 + 1e-9 : !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected));
               const dogs = [];
               for (let i = 0; i < maxD && cand.length; i++) {
                 const rest = cand.filter((x) => !dogs.includes(x));
@@ -63532,8 +63572,8 @@ Change first paragraph to:
               };
               if (isF) {
                 if (!dogs.length) return false;
-                for (const u of dogs) mk(u, [{ k: "unit.mtm", types: ["normal", "advance", "fallback"], models: true, enemyOnly: false, excl: [], terrain: true, autoDesp: true }]);
-                await game.notify(`Flush The Quarry: ${dogs.map((d) => d.name).join(", ")} pueden mover a trav\xE9s de modelos y elementos de terreno (sin terminar en Engagement Range) y superan autom\xE1ticamente los Desperate Escape hasta el final de la fase.`, player);
+                for (const u of dogs) mk(u, [{ k: "unit.abil", abil: "MOBILE" }]);
+                await game.notify(`Flush The Quarry: ${dogs.map((d) => d.name).join(", ")} tienen MOBILE hasta el final de la fase.`, player);
                 return true;
               }
               const kn = [target, ...dogs];
@@ -63545,13 +63585,8 @@ Change first paragraph to:
                 return false;
               }
               const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Merciless Fusillade: unidad enemiga elegida", optional: false }, () => foes[0]);
-              for (const u of kn) {
-                (u.flags ||= {}).onlyEnemy = { unit: foe, key };
-                mk(u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }], [() => {
-                  if (u.flags.onlyEnemy && u.flags.onlyEnemy.key === key) delete u.flags.onlyEnemy;
-                }]);
-              }
-              await game.notify(`Merciless Fusillade: ${kn.map((k) => k.name).join(", ")} solo pueden seleccionar como objetivo a ${foe.name} (si es objetivo elegible) y sus ataques tienen [SUSTAINED HITS 1] hasta el final de la fase.`, player);
+              for (const u of kn) mk(u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }]);
+              await game.notify(`Merciless Fusillade: ${kn.map((k) => k.name).join(", ")} tienen [SUSTAINED HITS 1] en los ataques contra ${foe.name} hasta el final de la fase.`, player);
               return true;
             }
             if (String(this.name).toUpperCase() === "DEVOTED DUELLISTS") {
@@ -66871,7 +66906,7 @@ Change first paragraph to:
           cp: 1,
           when: "Start of your [Shooting phase] or the start of the [Fight phase].",
           target: "One [TITANIC CHAOS KNIGHTS] unit from your army, and up to two friendly [WAR DOG] units, that have not been selected to shoot or fight this phase.",
-          effect: "Select one enemy unit that is an eligible target for each of those [CHAOS KNIGHTS] units. Until the end of the phase, each time one of those Chaos Knights units is selected to shoot or fight, if that enemy unit is an eligible target, you can only select that enemy unit as the target for all of those attacks and those attacks have the [SUSTAINED HITS 1] ability.",
+          effect: "Select one enemy unit that is an eligible target for each of those CHAOS KNIGHTS units. Until the end of the phase, each time one of those CHAOS KNIGHTS units is selected to shoot or fight, attacks that target that enemy unit have [SUSTAINED HITS 1].",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc11961174808028403387DF92CE51789734E009D9B8FB3670C46E892A8C81.png",
           group: [
@@ -67990,7 +68025,7 @@ Change first paragraph to:
           faction: "Chaos Knights",
           type: "Epic Deed",
           cp: 1,
-          when: "Start of your [Command phase].",
+          when: "End of your Movement phase.",
           target: "One [CHAOS KNIGHTS CHARACTER] unit from your army that is within range of one or more objective markers you control.",
           effect: "Select one of those objective markers. That objective marker remains under your control, with a Level of Control of 5 (unless it would otherwise be higher), until your opponent\u2019s Level of Control over that objective marker is greater than yours at the end of a phase.",
           restrictions: null,
@@ -68543,7 +68578,7 @@ Change first paragraph to:
           cp: 1,
           when: "Start of your opponents [Charge phase].",
           target: "One [HERETIC ASTARTES] unit from your army.",
-          effect: "Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 2 from the [Charge roll] (this is not cumulative with any other negative modifiers to that Charge roll).",
+          effect: "Until the end of the phase, each time an enemy unit selects your unit as a target of a charge, subtract 1 from the Charge roll (this is not cumulative with any other negative modifiers to that Charge roll).",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc184129631881974506681618823A40D9AD11ECB4E96B85E04C4AB4555A19.png",
           group: [
@@ -68656,8 +68691,8 @@ Change first paragraph to:
           type: "Battle Tactic",
           cp: 1,
           when: "Start of your [Movement phase].",
-          target: 'One [TITANIC CHAOS KNIGHTS] unit from your army and up to three friendly [WAR DOG] units within 6" of that Titanic Chaos Knights unit.',
-          effect: "Until the end of the phase, each time one of those War Dog units makes a [Normal], [Advance] or [Fall Back move], its models can move through models and [terrain features]. When doing so, they can move within [Engagement Range] of such models but cannot end that move within Engagement Range of them, and any [Desperate Escape test] is automatically passed.",
+          target: 'One TITANIC CHAOS KNIGHTS unit from your army and up to three friendly WAR DOG units within 9" of that TITANIC CHAOS KNIGHTS unit.',
+          effect: "Your WAR DOG units have MOBILE.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc9396014276358961332B83A6E381303D936255A24A07B418742DE7F68B8.png",
           group: [
@@ -73959,14 +73994,14 @@ Change first paragraph to:
           detachment_full: "Space Marines Headhunter Task Force"
         },
         {
-          name: "Salting The Wound",
+          name: "Sacrificial Sloughskin",
           detachment: "Tools of Torment",
           faction: "Drukhari",
           type: null,
           cp: 1,
-          when: "[Fight phase], when a friendly [CRONOS] / [TALOS] unit is [selected to fight].",
-          target: "That [CRONOS/TALOS] unit.",
-          effect: "Your unit\u2019s attacks that target a [battle-shocked] unit have [DEVASTATING WOUNDS].",
+          when: "Your opponent\u2019s Shooting phase or the Fight phase, when an enemy unit targets a friendly HAEMONCULUS COVENS unit.",
+          target: "That HAEMONCULUS COVENS unit.",
+          effect: "Attacks that target your unit have -1 AP until that enemy unit has attacked.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc100055564811200505322AF9114D129A7BCFC1DB68D73A04125A888C216F.png",
           group: [
@@ -74249,9 +74284,9 @@ Change first paragraph to:
           faction: "Leagues of Votann",
           type: "Strategic Ploy",
           cp: 1,
-          when: "Your [Shooting phase], just after a [BROKHYR], [IRONKIN STEELJACKS] or [ARKANYST EVALUATOR] unit from your army has shot.",
-          target: "That [BROKHYR], [IRONKIN STEELJACKS] or [ARKANYST EVALUATOR] unit.",
-          effect: "If your unit [Remained Stationary] in your [Movement phase] this turn, it can make a [Normal move].",
+          when: "Your Shooting phase, when a friendly BR\xD4KHYR/IRONKIN STEELJACKS unit has shot.",
+          target: "That BR\xD4KHYR/IRONKIN STEELJACKS unit.",
+          effect: 'If your unit is unengaged, your unit can make a normal move of up to 5", and must end that move within range of an objective. Your unit is not eligible to declare a charge or embark within a TRANSPORT until the end of the turn.',
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1075056924886312054370E61F361E6732815D99650FFE727C5AE6AA2BF4.png",
           group: [
@@ -75236,10 +75271,10 @@ Change first paragraph to:
           detachment: "Hearthfyre Arsenal",
           faction: "Leagues of Votann",
           type: "Battle Tactic",
-          cp: 2,
-          when: "Your [Shooting phase].",
-          target: "One [BROKHYR THUNDERKYN] unit from your army that has not been selected to shoot this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack, you can ignore any or all modifiers to the following: that attack\u2019s Ballistic Skill characteristic; the [Hit roll]; the [Wound roll]; that attack\u2019s Armour Penetration characteristic.",
+          cp: 1,
+          when: "Your Shooting phase, when a friendly BR\xD4KHYR/IRONKIN STEELJACKS unit is selected to shoot.",
+          target: "That BR\xD4KHYR/IRONKIN STEELJACKS unit.",
+          effect: "Your unit\u2019s attacks can ignore modifiers to BS and hit rolls and, if you spend 1YP, to wound rolls.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc131393514233713610966203198D94F0C929667076EE9DA7DD82123FB2DE.png",
           group: [
@@ -75555,14 +75590,14 @@ Change first paragraph to:
           detachment_full: "Orks Shoota Boyz"
         },
         {
-          name: "Acrobatic Display",
+          name: "Archdisruptor Darts",
           detachment: "Exhibition of Slaughter",
           faction: "Drukhari",
           type: null,
           cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], when an enemy unit targets a friendly [WYCH CULT] unit.",
-          target: "That [WYCH CULT] unit.",
-          effect: "Your unit has 5+ [InSv].",
+          when: "Your Charge phase, when a friendly WYCH CULT unit ends a charge move.",
+          target: "That WYCH CULT unit.",
+          effect: "Select one enemy MONSTER/VEHICLE unit engaged with your unit and roll six D6: For each 4+, that enemy unit suffers 1 mortal wound.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc143252557177728817498A9D4C4F75A7F165D74332CD7F820DA978E5AD52.png",
           group: [
@@ -75902,7 +75937,7 @@ Change first paragraph to:
           faction: "T\u2019au Empire",
           type: null,
           cp: 1,
-          when: "Your [Movement phase], when a friendly [KROOT] / [VESPID STINGWINGS] unit is selected to make an [advance move].",
+          when: "Your Movement phase, when a friendly KROOT/VESPID STINGWINGS unit ends an advance move.",
           target: "That [KROOT/VESPID STINGWINGS] unit.",
           effect: "That move does not prevent your unit from being [eligible to declare a charge].",
           restrictions: null,
@@ -76170,7 +76205,7 @@ Change first paragraph to:
           cp: 1,
           when: "Your [Shooting phase], when a friendly [unengaged BREAKA BOYZ] / [FLASH GITZ] / [TANKBUSTAS] unit has shot.",
           target: "That [BREAKA BOYZ] / [FLASH GITZ] / [TANKBUSTAS] unit.",
-          effect: 'Your unit can make a [normal move] of up to 6", and must end that move within range of an [objective]. Your unit is not [eligible to declare a charge] until the end of the turn.',
+          effect: 'Your unit can make a normal move of up to 6", and must end that move within range of an objective. Your unit is not eligible to declare a charge or embark within a Transport until the end of the turn.',
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc15478778358246712061AAE81AE9C95FCB38E9892C947240CD99111D74AD.png",
           group: [
@@ -76201,14 +76236,14 @@ Change first paragraph to:
           detachment_full: "Genestealer Cults Host of Ascension"
         },
         {
-          name: "Massive Impact",
+          name: "Subdermal Cysts",
           detachment: "Crusher Stampede",
           faction: "Tyranids",
           type: "Epic Deed",
-          cp: 1,
-          when: "Your [Charge phase], just after a [TYRANIDS MONSTER] model from your army ends a [Charge move].",
-          target: "That [TYRANIDS MONSTER] model.",
-          effect: "Select one enemy unit within [Engagement Range] of your model and roll six D6: for each 4+, that enemy unit suffers 1 [mortal wound].",
+          cp: 2,
+          when: "Your opponent\u2019s Shooting phase or the Fight phase, when an enemy unit targets a friendly TYRANIDS MONSTER unit.",
+          target: "That TYRANIDS MONSTER unit.",
+          effect: "Attacks that target your unit have -1 D until that enemy unit has attacked.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc155375466426317084052A84D40085F521D438C75A1056EAC8B9C611758B.png",
           group: [
@@ -76398,7 +76433,7 @@ Change first paragraph to:
           cp: 1,
           when: "Your [Movement phase], when a friendly [HAEMONCULUS COVENS] unit is selected to make a [fall-back move].",
           target: "That [HAEMONCULUS COVENS] unit.",
-          effect: "That move does not prevent your unit from being [eligible to declare a charge].",
+          effect: "That move does not prevent your unit from being eligible to shoot and eligible to declare a charge.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc158831967518350273431360F91A886912587C50D11A47FE38E4901ACE0A.png",
           group: [
@@ -77213,9 +77248,9 @@ Change first paragraph to:
           faction: "Genestealer Cults",
           type: "Battle Tactic",
           cp: 1,
-          when: "Your [Shooting phase].",
-          target: "One [GENESTEALER CULTS MOUNTED] or [GENESTEALER CULTS VEHICLE] unit from your army that has not been selected to shoot this phase.",
-          effect: 'Until the end of the phase, ranged weapons equipped by models in your unit have the [LETHAL HITS] ability while targeting an enemy unit within 18".',
+          when: "Your Shooting phase, when a friendly GENESTEALER CULTS MOUNTED/VEHICLE unit is selected to shoot.",
+          target: "That GENESTEALER CULTS MOUNTED/VEHICLE unit.",
+          effect: 'Your unit\u2019s ranged attacks that target an enemy unit within 18" have: [LETHAL HITS] and [SUSTAINED HITS 1].',
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc9257419802907826785F4F952ED196DD75CBFD1FE4925E687E438DB6ADE.png",
           group: [
@@ -77595,7 +77630,7 @@ Change first paragraph to:
           cp: 1,
           when: "Your [Shooting phase] or the [Fight phase], when a friendly [KROOT] / [VESPID STINGWINGS] unit is [selected to attack].",
           target: "That [KROOT/VESPID STINGWINGS] unit.",
-          effect: "Your unit\u2019s attacks have +1 AP.",
+          effect: "Your unit\u2019s attacks have +1 AP and S.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc102351024597550995950E7D6415ACC0A2D2E6C6D2776D524217C6838799.png",
           group: [
@@ -77726,9 +77761,9 @@ Change first paragraph to:
           faction: "Leagues of Votann",
           type: "Strategic Ploy",
           cp: 1,
-          when: "Your opponent\u2019s [Shooting phase], just after an enemy unit has selected its targets.",
-          target: "One [LEAGUES OF VOTANN INFANTRY] or [LEAGUES OF VOTANN MOUNTED] unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
-          effect: "Until the end of the phase, your unit has the [Stealth] ability and each time a ranged attack targets your unit, models in your unit have the [Benefit of Cover] against that attack.",
+          when: "Your Shooting phase, when a friendly LEAGUES OF VOTANN unit has shot.",
+          target: "That LEAGUES OF VOTANN unit.",
+          effect: "Those attacks do not prevent your unit from being eligible to start an action.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc10520172419884327181F75EE136CFA01BF082873D501EAD51E29BD557AE.png",
           group: [
@@ -79151,9 +79186,9 @@ Change first paragraph to:
           faction: "Tyranids",
           type: "Strategic Ploy",
           cp: 1,
-          when: "Your [Movement phase].",
-          target: "One [TYRANIDS MONSTER] unit from your army that has not been selected to move this phase.",
-          effect: 'Until the end of the phase, each time a model in your unit makes a [Normal], [Advance] or [Fall Back move], it can move through models (excluding [TITANIC] models) and sections of [terrain features] that are 4" or less in height. When doing so: It can move within [Engagement Range] of enemy models, but cannot end that move within Engagement Range of them. It can also move through sections of terrain features that are more than 4" in height, but if it does, after its unit has moved, roll one D6: on a 1, your unit is [Battle-shocked].',
+          when: "Your Movement/Charge phase, when a friendly TYRANIDS MONSTER unit is selected to move or declares a charge.",
+          target: "That TYRANIDS MONSTER unit.",
+          effect: "Your unit has MOBILE.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc1436201071417590580770B91CB711750C9537B780EF342F31D3229DA634.png",
           group: [
@@ -80008,7 +80043,7 @@ Change first paragraph to:
           cp: 1,
           when: "Your opponent's [charge phase], just after an enemy unit has selected its charge target.",
           target: "One [TAU EMPIRE GRENADES] unit from your army that was selected as one of the targets of that charge.",
-          effect: "That enemy unit must immediately take a [Battle-shock test], and until the end of the phase, subtract 2 from [Charge rolls] made for that enemy unit. RESTRICTION: You cannot target a unit that is within [Engagement Range] of one or more enemy units.",
+          effect: "That enemy unit must immediately take a Battle-shock test, and until the end of the phase, subtract 1 from Charge rolls made for that enemy unit. RESTRICTION: You cannot target a unit that is within [Engagement Range] of one or more enemy units.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc16398284211154561437F883C1205A8BE7A6E84E3BA4B5A791BFE38544EA.png",
           group: [
@@ -80556,10 +80591,10 @@ Change first paragraph to:
           detachment: "Host of Ascension",
           faction: "Genestealer Cults",
           type: "Battle Tactic",
-          cp: 2,
-          when: "Your [Shooting phase] or the [Fight phase].",
-          target: "One [GENESTEALER CULTS] units from your army that has not been selected to shoot or fight this phase.",
-          effect: "Until the end of the phase, each time a model in your unit makes an attack, a [Critical Hit] is scored on an unmodified [Hit roll] of 5+, instead of only a 6.",
+          cp: 1,
+          when: "Your Shooting phase or the Fight phase, when a friendly GENESTEALER CULTS unit is selected to attack.",
+          target: "That GENESTEALER CULTS unit.",
+          effect: "Your unit\u2019s attacks have +1 S.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc17727654399155921259C98B1EFB9BDD6035A06A1A4BB86C2225B3BA66AB.png",
           group: [
@@ -85338,7 +85373,7 @@ Change first paragraph to:
           cp: 1,
           when: "Your [Command phase].",
           target: "One friendly [ADEPTUS CUSTODES TERMINATOR] unit that has 2+ models.",
-          effect: "Your unit is split into separate units, each containing one model. These new units each have a starting strength of 1.",
+          effect: "One model remains in your unit (that model must be a CHARACTER model if your unit is an attached unit), and the remaining models in your unit are split into separate new units, each containing one model. These units (including your original unit) each have a starting strength of 1. Any \u2018once per battle\u2019 abilities your original unit has already used cannot be used again by the new units.\nThe new units do not have any of the persisting effects of your original unit (e.g. if your unit was selected as an enemy Blade Champion\u2019s mark, only your original unit is that unit's mark). Models from your original unit that had lost any wounds do not regain any lost wounds, models with enhancements still have those enhancements, and if one of those models was your WARLORD, that model is still your WARLORD.",
           restrictions: null,
           file: "codex_custodes_11e (Wahapedia v1.x, 5-dic-2026; resumen, no literal)",
           detachment_full: "Adeptus Custodes Lions of the Emperor"
@@ -86467,7 +86502,7 @@ Change first paragraph to:
           faction: "Chaos Space Marines",
           type: "Strategic Ploy",
           cp: 1,
-          when: "Start of the Reinforcements step of your opponent\u2019s Movement phase.",
+          when: "Start of your opponent's Movement phase.",
           target: "One [HERETIC ASTARTES] unit from your army.",
           effect: 'Until the end of the phase, enemy units that are set up on the battlefield from Reserves cannot be set up within 12" horizontally of your unit.',
           restrictions: null,
