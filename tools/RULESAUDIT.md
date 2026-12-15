@@ -361,3 +361,12 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 - Daemonforge (Defiler) implementada: repetir heridas de 1 tras Dark Pact.
 - FAQ v1.7 (Kasrkin): Warrior Elite se puede usar estando en battle-shock (el motor lo impedía) → corregido; test `lote_warrior_elite_shock.test.js`. Estratagemas Primed and Readied, Flush the Quarry y similares se parsean sin frases pendientes (censo).
 - Colocación en tablero con popup: modelos que regresan (validados: tablero, sin solapar, coherencia ≤2") y Scouts.
+
+### Dudas abiertas resueltas con fuentes de internet (wahapedia 11e, Warhammer Community, 15-dic-2026)
+- Maleceptor: el «(15) cannot target that unit with stratagems» de su página es la regla de battle-shock (Shadow in the Warp), no una duda propia; su FAQ (Encephalic Diffusion tras destruirlo a mitad de ataques) coincide con el motor.
+- Fellhammer Siegecraft: texto implementado (−2 a la tirada de carga, no acumulable) en `effects.js`.
+- Crusher Stampede (Enraged Behemoths): texto oficial coincide con la implementación.
+- Grinding Line-breaker (Goliath Rockgrinder): texto de wahapedia 11e v1.1 sin el −1 por battle-shock que cita una web de terceros; se mantiene el texto de wahapedia.
+- Acastus (Asterius/Porphyrion): palabras clave FRAME y CHARACTER ya correctas (CHARACTER por errata v1.7).
+- Surge move: FAQ «no hay que moverse la distancia máxima, sino terminar lo más cerca posible del surge target» ya implementada (`phase_misc.js surgeMove`).
+- Pendiente de texto fiable: estratagemas Drukhari concretas y Masters of the Pack (no hallado en línea; ambas se parsean sin frases pendientes en el censo).
