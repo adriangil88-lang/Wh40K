@@ -16,4 +16,4 @@ function hdist(m1, m2) { const [a, b] = segPts(m1), [c, d] = segPts(m2); return 
 function vdist(m1, m2) { const a0 = m1.z || 0, a1 = a0 + (m1.h || 0), b0 = m2.z || 0, b1 = b0 + (m2.h || 0); return Math.max(0, Math.max(a0, b0) - Math.min(a1, b1)); }
 const sdist = (m1, m2) => { const [a, b] = segPts(m1), [c, d] = segPts(m2); return segSeg(a, b, c, d) - m1.r - m2.r; };
 const within = (m1, m2, H, V) => hdist(m1, m2) <= H + 1e-9 && vdist(m1, m2) <= V + 1e-9;
-module.exports = { sdist, hdist, vdist, within };
+module.exports = { sdist, hdist, vdist, within, segPts, segSeg };

@@ -8,7 +8,11 @@ function segSeg(p, q, a, b) { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] - 
 // parámetros t en [0,1] donde el segmento p->q entra/sale del polígono
 function polyCross(p, q, poly) { const ts = []; for (let i = 0; i < poly.length; i++) { const t = segSeg(p, q, poly[i], poly[(i + 1) % poly.length]); if (t !== null) ts.push(t); } return ts.sort((a, b) => a - b); }
 const polysOf = area => area.polys || [area.poly];
-const inArea = (m, area) => polysOf(area).some(p => pip([m.x, m.y], p)); // modelo "dentro" del área: su centro (aprox. de la peana)
+// 01.04.01: un modelo está «within» si cualquier parte de su peana lo está → centro dentro del polígono, o la peana (cápsula) toca algún lado del polígono.
+const inPoly = (m, poly) => { if (pip([m.x, m.y], poly)) return true; const r = m.r || 0, ex = (m.len || 0) / 2 + r; let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9; for (const [x, y] of poly) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; }
+  if (m.x < mnx - ex || m.x > mxx + ex || m.y < mny - ex || m.y > mxy + ex) return false; const [a, b] = G.segPts ? G.segPts(m) : [[m.x, m.y], [m.x, m.y]];
+  for (let i = 0; i < poly.length; i++) if (G.segSeg(a, b, poly[i], poly[(i + 1) % poly.length]) <= r + 1e-9) return true; return false; };
+const inArea = (m, area) => polysOf(area).some(p => inPoly(m, p));
 const areaOf = (m, sc) => sc.areas.filter(a => inArea(m, a));
 function samples(m) {
   const h = m.h || 1, z = m.z || 0, pts = [];

@@ -391,7 +391,8 @@ const segX = (p, q, a, b) => { const d = (q[0] - p[0]) * (b[1] - a[1]) - (q[1] -
 const polyHit = (p, q, poly) => pipP(p, poly) || pipP(q, poly) || poly.some((v, i) => segX(p, q, v, poly[(i + 1) % poly.length]));
 function losCheck(e, g) {
   const areas = ((g.scenario && g.scenario.areas) || []).filter(a => (a.features || []).some(f => f.category === 'light' || f.category === 'dense')); if (!areas.length) return;
-  const polysOf = a => a.polys || [a.poly], inA = (m, a) => polysOf(a).some(pl => pipP([m.x, m.y], pl));
+  const polysOf = a => a.polys || [a.poly], dSeg = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy; let t = L ? ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t); },
+    inA = (m, a) => polysOf(a).some(pl => pipP([m.x, m.y], pl) || pl.some((v, i) => dSeg([m.x, m.y], v, pl[(i + 1) % pl.length]) <= (m.r || 0) + 1e-9));   // 01.04.01: «within» = cualquier parte de la peana (peana redonda)
   const tms = e.tg.models.filter(m => Number.isFinite(m.x)); if (!tms.length || !circ(e.am) || tms.some(m => !circ(m))) return;
   const ring = m => { const pts = [[m.x, m.y]]; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; pts.push([m.x + Math.cos(a) * (m.r || 0), m.y + Math.sin(a) * (m.r || 0)]); } return pts; };   // centro + 12 puntos del borde de la peana: cualquier línea de visión entre las peanas
   const blocked = (A, B) => { const cr = areas.filter(ar => !inA(A, ar) && !inA(B, ar)); if (!cr.length) return false; const PA = ring(A), PB = ring(B);

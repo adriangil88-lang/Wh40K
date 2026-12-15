@@ -49,7 +49,7 @@ var WH40K = (() => {
         return segSeg(a, b, c, d) - m1.r - m2.r;
       };
       var within = (m1, m2, H, V) => hdist(m1, m2) <= H + 1e-9 && vdist(m1, m2) <= V + 1e-9;
-      module.exports = { sdist, hdist, vdist, within };
+      module.exports = { sdist, hdist, vdist, within, segPts, segSeg };
     }
   });
 
@@ -407,7 +407,22 @@ var WH40K = (() => {
         return ts.sort((a, b) => a - b);
       }
       var polysOf = (area) => area.polys || [area.poly];
-      var inArea = (m, area) => polysOf(area).some((p) => pip([m.x, m.y], p));
+      var inPoly = (m, poly) => {
+        if (pip([m.x, m.y], poly)) return true;
+        const r = m.r || 0, ex = (m.len || 0) / 2 + r;
+        let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+        for (const [x, y] of poly) {
+          if (x < mnx) mnx = x;
+          if (x > mxx) mxx = x;
+          if (y < mny) mny = y;
+          if (y > mxy) mxy = y;
+        }
+        if (m.x < mnx - ex || m.x > mxx + ex || m.y < mny - ex || m.y > mxy + ex) return false;
+        const [a, b] = G.segPts ? G.segPts(m) : [[m.x, m.y], [m.x, m.y]];
+        for (let i = 0; i < poly.length; i++) if (G.segSeg(a, b, poly[i], poly[(i + 1) % poly.length]) <= r + 1e-9) return true;
+        return false;
+      };
+      var inArea = (m, area) => polysOf(area).some((p) => inPoly(m, p));
       var areaOf = (m, sc) => sc.areas.filter((a) => inArea(m, a));
       function samples(m) {
         const h = m.h || 1, z = m.z || 0, pts = [];
