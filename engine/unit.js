@@ -83,7 +83,7 @@ function regainCoherency(u, choose) {
   const removed = [];
   while (!inCoherency(u)) {
     const m = choose ? choose(alive(u)) : alive(u)[alive(u).length - 1];
-    m.destroyed = true; m.silent = true; removed.push(m);
+    m.destroyed = true; m.silent = true; m.onBattlefield = false; removed.push(m);
   }
   return removed;
 }

@@ -328,6 +328,7 @@ var WH40K = (() => {
           const m = choose ? choose(alive(u)) : alive(u)[alive(u).length - 1];
           m.destroyed = true;
           m.silent = true;
+          m.onBattlefield = false;
           removed.push(m);
         }
         return removed;
@@ -2361,8 +2362,8 @@ ${rows.join("\n")}`, player);
           const B = g.scenario.board || { w: 60, h: 44 };
           outer: for (let rad = xo.victim ? 1 : maxDist >= 12 ? 9 : 2; rad <= (xo.victim ? maxDist : maxDist >= 12 ? maxDist - 2 : maxDist - 2.5); rad += xo.victim ? 1 : maxDist >= 12 ? 3 : 1) for (let k = 0; k < 16; k++) {
             const ang = k * Math.PI / 8, cx = c0.x + Math.cos(ang) * rad, cy = c0.y + Math.sin(ang) * rad;
-            const plan = { models: nu.models.map((m, i) => ({ id: m.id, x: cx + i % 3 * 1.5, y: cy + Math.floor(i / 3) * 1.5, z: 0, rot: 0 })) };
-            if (plan.models.some((q) => q.x < 1 || q.y < 1 || q.x > (B.w || 60) - 1 || q.y > (B.h || 44) - 1)) continue;
+            const stp = Math.max(1.5, 2 * Math.max(...nu.models.map((m) => m.r || 0)) + 0.15);
+            const plan = { models: nu.models.map((m, i) => ({ id: m.id, x: cx + i % 3 * stp, y: cy + Math.floor(i / 3) * stp, z: 0, rot: 0 })) };
             const r = g.validateSetUp(nu, plan, { each, allowEngaged: !!xo.victim, after: xo.victim ? () => g.engagedWith(nu).some((x) => x !== xo.victim) ? "x" : null : void 0 });
             if (r.ok) {
               ok = true;
@@ -56393,6 +56394,7 @@ Change first paragraph to:
               const m = ms.includes(c) ? c : ms[ms.length - 1];
               m.destroyed = true;
               m.silent = true;
+              m.onBattlefield = false;
               removed.push(m);
             }
             await this.notify(`${u.name}: fuera de coherencia; se retiran ${removed.length} modelo(s) (destruidos sin disparar reglas de destrucci\xF3n).`, u.owner);
@@ -56872,7 +56874,7 @@ Change first paragraph to:
         const all = this.units.filter((x) => x !== u && x.location === "battlefield").flatMap(U.alive);
         for (const m of U.alive(u)) {
           if (m.x - m.r < 0 || m.y - m.r < 0 || m.x + m.r > B.w || m.y + m.r > B.h) errs.push("Fuera del campo");
-          if (all.some((o2) => G.sdist(m, o2) < -1e-6 && G.vdist(m, o2) <= 0)) errs.push("Peanas solapadas");
+          if (all.some((o2) => G.sdist(m, o2) < -1e-6 && G.vdist(m, o2) <= 0) || U.alive(u).some((o2) => o2 !== m && G.sdist(m, o2) < -1e-6 && G.vdist(m, o2) <= 0)) errs.push("Peanas solapadas");
           {
             const pe = T.perchError(m, this.units);
             if (pe) errs.push(pe);
@@ -57669,7 +57671,7 @@ Change first paragraph to:
       P.phase_shooting = async function(p) {
         await this.trigger("startOfShooting", p);
         await this.offerStratagemWindow("shooting.startOpp", 1 - p, {});
-        const eligible = () => this.bf(p).filter((u) => !this.pf(u).shotSel);
+        const eligible = () => this.bf(p).filter((u) => !this.pf(u).shotSel && !(this.tf(u).fellBack && !require_effects().eligible(u, "shoot", "fellback")));
         for (; ; ) {
           const opts = eligible();
           if (!opts.length) break;
@@ -62024,7 +62026,8 @@ Change first paragraph to:
               case "preventHatchway":
                 return self.pick("preventHatch", [null, ...pl.units], (x) => x ? "p" : "none", (x) => x ? 0.1 : 0);
               case "selectEnemyUnit":
-                return self.pick("selEnemyUnit", pl.units, (o) => String(pl.reason || "e").slice(0, 24), (o) => -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200);
+                return self.pick("selEnemyUnit", pl.units, (o) => String(pl.reason || "e").slice(0, 24), (o) => o && o.models ? -U.alive(o).reduce((s, m) => s + m.wounds, 0) / 200 : 0);
+              // opciones centinela («— ninguna —», hallazgo oráculo B)
               case "selectFriendlyUnit":
                 return self.pick("selFriendlyUnit", pl.units, (o) => String(pl.reason || "f").slice(0, 24), (o) => 0.05);
               case "selectUnitToCharge": {

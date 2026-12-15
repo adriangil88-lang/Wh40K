@@ -305,3 +305,15 @@ Pendientes que NO se pueden implementar con exactitud por falta de texto fuente 
 - Power from Pain: 2 Pain tokens al inicio de la batalla. Code Chivalric: 1 CP (2 CP si Deed/Quality aleatorios). Flow of Magic: repetir 1s; +1 a herir EN SU LUGAR si el modelo (no VEHICLE) está wholly within. Obsessive Ruthlessness (BS y WS). 09.07.02: con habilidad de atravesar todo tipo de modelos no hace falta Desperate Escape para atravesar enemigos.
 - Verificados sin cambios: Voice of Command 3.er párrafo, Tactical Leader (Ursula Creed), Grinding Line-breaker (regex genérico de strat.js).
 - Sin implementar (no hay mecánica que lo use): regla 01.02.06 «dividir una unidad en dos mitades» (solo aplica a reglas que dividan unidades en dos).
+
+## Oráculo B (engine/audit/oracle_b.js) — segundo oráculo independiente
+Método distinto al oráculo 1: no recalcula tiradas, sino que comprueba **invariantes de estado** por instantáneas (fin de fase, tras cada movimiento/set up) y una prueba **metamórfica** (misma semilla ⇒ mismo resultado). Fuente: `docs/literal/core_rules_11e.txt`. Uso: `node audit/oracle_b.js <partidas> <semilla>` (`ROUNDS`, `PTS`, `DET=0`).
+- B-OVERLAP / B-OVERLAP-SELF / -MOVE / -SETUP: peanas circulares no se solapan (03.01; 03.02.x «place one model on top of another»); B-BOARD: dentro del tablero.
+- B-GHOST / B-WOUNDS / B-UNIT / B-GROW: modelos con 0 heridas destruidos y fuera del campo, heridas ≤ W, unidades sin modelos fuera del campo, nunca más modelos que la fuerza inicial.
+- B-SHOCK / -CLEAR / -FAIL: 08.03 el jugador activo hace una tirada por cada unidad battle-shocked o a ≤ mitad de fuerza (01.02.01: 1 modelo → heridas; ≥2 → modelos); aprobar quita el estado, fallar lo pone.
+- B-CP-GAIN / B-CP: +1 Core CP exacto para ambos jugadores al ganar Core CP; PC nunca negativos.
+- B-SHOOT-ONCE / B-SHOOT-FB / B-FIGHT-ONCE / B-FIGHT-ELIG: una selección por unidad y fase; tras Fall Back no se dispara salvo regla expresa (09.07); combate solo si enzarzada (ahora o al inicio del paso) o cargó (12.01).
+- B-INGRESS-*: ingreso a >8" de enemigos, ≤6" de un borde y desde la ronda 2. B-DETERM: determinismo por semilla.
+**Hallazgos reales corregidos:** (1) `validateSetUp` no comprobaba solape entre modelos de la propia unidad (Raveners, Tzaangors, Ophydian Destroyers acababan con peanas superpuestas al entrar de reservas); (2) las unidades que se retiraron (Fall Back) eran seleccionables para disparar (disparaban sus triggers de «seleccionada para disparar»); ahora no lo son salvo regla expresa; (3) los modelos retirados por falta de coherencia (fin de turno) seguían con `onBattlefield=true`; (4) la IA se caía con la opción centinela «— ninguna —» en `selectEnemyUnit` (Malevolent Arcing).
+**Mutaciones comprobadas:** +2 CP (24 B-CP-GAIN), sin comprobación de solape en set up (B-OVERLAP-SELF 22), disparo tras Fall Back permitido (B-SHOOT-FB).
+**Lote final:** 100 partidas a 5 rondas (semillas 101–501) + 48 a 3 rondas: sin violaciones.

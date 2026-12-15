@@ -188,7 +188,7 @@ P.visibleToAnyFriendly = function (t, owner) { const env = this.env(); return th
 P.phase_shooting = async function (p) {
   await this.trigger('startOfShooting', p);                                          // 10.01
   await this.offerStratagemWindow('shooting.startOpp', 1 - p, {});                    // Smokescreen
-  const eligible = () => this.bf(p).filter(u => !this.pf(u).shotSel);
+  const eligible = () => this.bf(p).filter(u => !this.pf(u).shotSel && !(this.tf(u).fellBack && !require('./effects').eligible(u, 'shoot', 'fellback')));   // 09.07: tras Fall Back la unidad NO es elegible para disparar (ni seleccionable) salvo regla expresa (hallazgo oráculo B)
   for (;;) {
     const opts = eligible(); if (!opts.length) break;
     const u = await this.ask('selectUnitToShoot', p, { units: opts, canStop: true }, () => null); if (!u) break;

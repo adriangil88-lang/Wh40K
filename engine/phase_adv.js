@@ -11,7 +11,7 @@ P.validateSetUp = function (u, plan, o = {}) {
   const all = this.units.filter(x => x !== u && x.location === 'battlefield').flatMap(U.alive);
   for (const m of U.alive(u)) {
     if (m.x - m.r < 0 || m.y - m.r < 0 || m.x + m.r > B.w || m.y + m.r > B.h) errs.push('Fuera del campo');
-    if (all.some(o => G.sdist(m, o) < -1e-6 && G.vdist(m, o) <= 0)) errs.push('Peanas solapadas');
+    if (all.some(o => G.sdist(m, o) < -1e-6 && G.vdist(m, o) <= 0) || U.alive(u).some(o => o !== m && G.sdist(m, o) < -1e-6 && G.vdist(m, o) <= 0)) errs.push('Peanas solapadas');   // incluye solapes entre modelos de la propia unidad (hallazgo oráculo B)
     { const pe = T.perchError(m, this.units); if (pe) errs.push(pe); }
     if (o.wholly && !o.wholly(m)) errs.push('Un modelo no está totalmente dentro de la distancia de colocación');
     if (o.each) { const e = o.each(m); if (e) errs.push(e); }
