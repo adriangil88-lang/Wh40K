@@ -20,19 +20,13 @@ P.flushDestroyed = async function () {
       if (u && u.embarked && u.embarked.length && !U.alive(u).length) await this.emergencyDisembark(u, u.owner);
       if (u && !m.silent) await this.offerStratagemWindow('model.destroyed', u.owner, { unit: u, model: m, attacker: (m.killedByAtk && m.killedByAtk.attackerUnit) || null, allowDead: true, active: this.active, last: !U.alive(u).length && list.filter(x => x.m.unit === u).slice(-1)[0].m === m });   // «last»: último modelo de la unidad en destruirse
       // 24.08: tras los desembarcos de emergencia
-      const dd = m.noDeadlyDemise ? undefined : (m.mods.deadlyDemise ?? m.deadlyDemise);
+      const dd0 = m.noDeadlyDemise ? undefined : (m.mods.deadlyDemise ?? m.deadlyDemise); if (m.lingering && dd0 !== undefined && dd0 !== null && !m.mods.failSafe) (this._ddWait ||= []).push({ m, dd: dd0 }); const dd = (m.lingering && !m.mods.failSafe) ? undefined : dd0;   // FAQ v1.7: Fight on Death se resuelve antes que Deadly Demise (esta se resuelve tras luchar, ya retirado el modelo)
       if (m.mods.failSafe) {
         if (dd !== undefined && dd !== null) { const pick = await this.ask('failSafeChoice', m.unit.owner, { model: m }, () => 6); const r = pick === 1 ? 1 : 6; await this.notify(`${m.unit.name}: Fail-Safe Detonator → resultado ${r}.`, m.unit.owner);
           if (r >= this.ddThr(m)) { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) await A.mortalWoundsA(this.ctx(), x, this.dice.expr(dd)); } }
         else { const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6)); for (const x of near) { const r = this.dice.d6(); await this.notify(`Fail-Safe Detonator: ${x.name} tirada ${r}.`, x.owner); if (r >= 4) await A.mortalWoundsA(this.ctx(), x, this.dice.expr('D3')); } }
       } else
-      if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : (m.ddPre != null ? m.ddPre : this.dice.d6()); if (r >= this.ddThr(m)) {
-        await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
-        const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6) || (x === m.unit && false));
-        for (const x of near) { const n = this.dice.expr(dd); const done = await A.mortalWoundsA(this.ctx(), x, n);
-          if (m.mods.ddAfflict && done > 0 && x.owner !== m.unit.owner) { const pa = m.mods.ddAfflict.player, st = this.players[pa] && this.players[pa].nurgle;   // Putrid Detonation
-            if (st) { const set = (st._ddAff ||= new Set()); if (!set.size) { const ent = { pred: t => set.has(t) }; st.extra.push(ent); const t0 = this.turn; const off = async g => { if (g.active === pa && g.turn > t0) { st.extra = st.extra.filter(z => z !== ent); set.clear(); st.refresh && st.refresh(); } }; this.on('startOfTurn', off); }
-              set.add(x); st.refresh && st.refresh(); await this.notify(`${m.mods.ddAfflict.stratagem}: ${x.name} sufre heridas mortales y está Afflicted hasta el inicio de tu próximo turno.`, pa); } } } } }
+      if (dd !== undefined && dd !== null) await this.ddResolve(m, dd);
       await this.trigger('modelDestroyed', m);
     }
     for (const u of new Set(list.map(x => x.m.unit))) if (u && !U.alive(u).length && !u.destroyedFired && !u.destroyWindowOffered) { u.destroyWindowOffered = true; await this.offerStratagemWindow('unit.destroyed', u.owner, { unit: u, allowDead: true, active: this.active }); }   // "just after a unit is destroyed"
@@ -276,7 +270,17 @@ P.normalizeStratagem = function (s) {
 // Hooks por defecto (se llama al construir)
 const baseCtor = Game.prototype.constructor;
 P.initDefaults = function () { this.initReserves(); this.initActions(); this.initAircraft(); };
+P.ddResolve = async function (m, dd) {
+      if (dd !== undefined && dd !== null) { const r = (m.mods.ddAuto || (m.unit && m.unit.flags && m.unit.flags.ddSix)) ? 6 : (m.ddPre != null ? m.ddPre : this.dice.d6()); if (r >= this.ddThr(m)) {
+        await this.notify(`${m.unit.name}: DEADLY DEMISE.`, m.unit.owner);
+        const near = this.units.filter(x => x.location === 'battlefield' && U.alive(x).some(o => o !== m && G.hdist(m, o) <= 6) || (x === m.unit && false));
+        for (const x of near) { const n = this.dice.expr(dd); const done = await A.mortalWoundsA(this.ctx(), x, n);
+          if (m.mods.ddAfflict && done > 0 && x.owner !== m.unit.owner) { const pa = m.mods.ddAfflict.player, st = this.players[pa] && this.players[pa].nurgle;   // Putrid Detonation
+            if (st) { const set = (st._ddAff ||= new Set()); if (!set.size) { const ent = { pred: t => set.has(t) }; st.extra.push(ent); const t0 = this.turn; const off = async g => { if (g.active === pa && g.turn > t0) { st.extra = st.extra.filter(z => z !== ent); set.clear(); st.refresh && st.refresh(); } }; this.on('startOfTurn', off); }
+              set.add(x); st.refresh && st.refresh(); await this.notify(`${m.mods.ddAfflict.stratagem}: ${x.name} sufre heridas mortales y está Afflicted hasta el inicio de tu próximo turno.`, pa); } } } } }
+};
 module.exports = {};
 
 // Modelos conservados en el campo (efecto "do not remove that model"): se retiran cuando su unidad ha luchado o al final de la fase
+P.resolveDeferredDD = async function () { const w = (this._ddWait || []).filter(x => !x.m.lingering); this._ddWait = (this._ddWait || []).filter(x => x.m.lingering); for (const x of w) await this.ddResolve(x.m, x.dd); };
 P.clearLingering = function () { for (const u of this.units) for (const m of u.models) if (m.lingering) { m.lingering = false; m.onBattlefield = false; } };

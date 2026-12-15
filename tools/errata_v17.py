@@ -241,6 +241,12 @@ for u in units:
             if a['name'] == 'Faithful Cenobytes' and 'Chaplain Grimaldus model is destroyed' in a['text']:
                 a['text'] = _re.sub(r"^\s*•?\s*If this unit.s Chaplain Grimaldus model is destroyed[^\n]*\n?", '', a['text']).strip(); changes.append(u['name'] + ': Faithful Cenobytes sin 1.er punto (v1.7)')
 
+# 5b7) Commissar Graves (v1.7): nueva habilidad Vox-net (solo la versión con vehículo)
+_VN = "Each time this model issues an Order, it can issue that Order to an eligible unit up to 12\" away."
+for u in units:
+    if u['name'] == 'COMMISSAR GRAVES' and u['slug'] == 'astra-militarum' and not any(a['name'] == 'Vox-net' for a in u['rules']['abilities']):
+        u['rules']['abilities'].append({'name': 'Vox-net', 'text': _VN, 'label': 'Vox-net'}); changes.append('COMMISSAR GRAVES: Vox-net (v1.7)')
+
 # 5c) VYPER (ficha sin slug) comparte el texto de Harassment Fire con VYPERS
 _ref = next((a['text'] for u in units if u['name'] == 'VYPERS' for a in u['rules']['abilities'] if a['name'] == 'Harassment Fire'), None)
 for u in units:

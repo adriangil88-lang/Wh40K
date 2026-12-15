@@ -245,7 +245,7 @@ P.fight = async function (u, p, opts = {}) {
   await this.resolveEntries(u, entries, { kind: 'fight' });
   if (hazardous) { const h = await A.hazardRollsA(this.ctx(), u, hazardous); await this.notify(`${u.name}: [HAZARDOUS] ${h.rolls.join(',')} → ${h.mortal} mortal(es).`, p); }
   if (!opts.only) await this.fightOnDeath(u, p);
-  if (!opts.only) for (const m of u.models) if (m.lingering) { m.lingering = false; m.onBattlefield = false; }   // 'when your unit has fought … that model is removed'
+  if (!opts.only) for (const m of u.models) if (m.lingering) { m.lingering = false; m.onBattlefield = false; } if (!opts.only && this.resolveDeferredDD) await this.resolveDeferredDD();   // 'when your unit has fought … that model is removed'
   await this.flushDestroyed();
   if (!opts.only) await this.trigger('afterFight', u);
   if (!opts.only) await this.offerStratagemWindow('fight.ownAfterFought', p, { unit: u, active: this.active });   // «just after a friendly unit has fought»
