@@ -61116,29 +61116,34 @@ Change first paragraph to:
             if (slot === "end") {
               if (sec.when) continue;
             } else if (when !== slot && !(slot === "turn" && when === "command" && game.round === 5)) continue;
-            let first = true, group = 0, picked = false, prevScored = false;
+            let prevScored = false;
+            const groups = [];
             for (const it of sec.items) {
-              const key = c.cardIds?.[0] + "|" + it.text;
-              const n = evalItem(game, p, it.text, M.snapCtl[p]);
-              if (n === null) {
-                if (!M.manual.has(key)) {
-                  M.manual.add(key);
-                  await game.notify(`Misi\xF3n ${primaryName}: condici\xF3n sin automatizar \u2192 \xAB${it.text}\xBB (${it.vp} PV). Revisi\xF3n manual.`, p);
+              if (it.combine === "OR" && groups.length) groups[groups.length - 1].push(it);
+              else groups.push([it]);
+            }
+            for (const grp of groups) {
+              const cands = [];
+              for (const it of grp) {
+                const key = c.cardIds?.[0] + "|" + it.text;
+                const n = evalItem(game, p, it.text, M.snapCtl[p]);
+                if (n === null) {
+                  if (!M.manual.has(key)) {
+                    M.manual.add(key);
+                    await game.notify(`Misi\xF3n ${primaryName}: condici\xF3n sin automatizar \u2192 \xAB${it.text}\xBB (${it.vp} PV). Revisi\xF3n manual.`, p);
+                  }
+                  continue;
                 }
-                continue;
+                if (it.cumulative && !prevScored) continue;
+                if (n > 0) cands.push({ it, vp: n * it.vp });
               }
-              if (it.cumulative && !prevScored) {
-                continue;
+              const best = cands.sort((x, y) => y.vp - x.vp)[0];
+              prevScored = !!best;
+              if (best) {
+                M.vp[p] += best.vp;
+                M.log.push({ round: game.round, p, text: best.it.text, vp: best.vp });
+                await game.notify(`Misi\xF3n ${primaryName}: +${best.vp} PV (${best.it.text})`, p);
               }
-              if (it.combine === "OR" && picked) continue;
-              prevScored = n > 0;
-              if (n > 0) {
-                let vp = n * it.vp;
-                M.vp[p] += vp;
-                M.log.push({ round: game.round, p, text: it.text, vp });
-                picked = true;
-                await game.notify(`Misi\xF3n ${primaryName}: +${vp} PV (${it.text})`, p);
-              } else if (it.combine !== "OR" && !it.cumulative) picked = false;
             }
           }
         }
@@ -61147,7 +61152,6 @@ Change first paragraph to:
         });
         game.on("missionEndOfTurn", async (g, p) => {
           await score("turn", p);
-          if (g.round === 5) await score("command", p);
           await score("anyTurn", p);
           await score("anyTurn", 1 - p);
         });
@@ -62631,7 +62635,10 @@ Change first paragraph to:
               await note("Descartas \xABBRING IT DOWN\xBB y robas una nueva (When Drawn).", p);
               await redraw(false);
             }
-          } else if (["BEHIND ENEMY LINES", "DEFEND STRONGHOLD", "FORWARD POSITION"].includes(c) && game.round === 1) {
+          } else if (c === "DEFEND STRONGHOLD" && game.round === 1) {
+            await note("\xABDEFEND STRONGHOLD\xBB en la primera ronda: robas una nueva carta y barajas esta de nuevo en el mazo (When Drawn, obligatorio).", p);
+            await redraw(true);
+          } else if (["BEHIND ENEMY LINES", "FORWARD POSITION"].includes(c) && game.round === 1) {
             if (await game.ask("whenDrawnRedraw", p, { card: c, text: card(c).when_drawn }, () => true)) {
               await note(`Robas una nueva carta y barajas \xAB${c}\xBB de nuevo en el mazo (When Drawn).`, p);
               await redraw(true);
@@ -62888,7 +62895,7 @@ Change first paragraph to:
           if (!S.cleanseTargets(p, unit).some((t) => t.id === target.id)) return false;
           const act = { name: "CLEANSE", limit: 0, completes: "endOfTurn", effect: async (g, u) => {
             const o = g.scenario.objectives.find((x) => x.id === target.id);
-            if (!(o.controller === p && U.alive(u).some((m) => T.inRange(m, o, g.scenario)))) return;
+            if (!(o.controller === p && T.controlLevels(o, g.units, g.scenario).ctl[p].has(u))) return;
             (o.states ||= {}).cleansed = p;
             (MS.turnFlags ||= []).push({ p, turn: g.turn, flag: "cleansed", unit: u });
             await note(`${u.name} limpia el objetivo ${o.id}.`, p);
@@ -87850,8 +87857,8 @@ Change first paragraph to:
         }
         return res.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment));
       }
-      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition }) {
-        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || "11e", scenery: scenery || null, theme: theme || null };
+      function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition, primary }) {
+        return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || "11e", scenery: scenery || null, theme: theme || null, primary: primary || null };
       }
       function createGame(init, { W, db, D, ask, notify, stratagems }) {
         W.U.resetIds(1);

@@ -340,3 +340,10 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 **Correcciones que destapó:** `terrain.inRange` de objetivos de terreno usaba solo el centro (ahora cualquier parte de la peana, 14.02 + 01.04.01).
 **Censo de misiones:** las 18 secundarias vigentes y todas las primarias están automatizadas (308 mensajes de puntuación en partidas reales, 0 «sin automatizar»); las 14 condiciones nulas son variantes antiguas excluidas en `secondaries.KEYS`.
 **Sin verificar aún:** puntuación de las demás secundarias (Behind Enemy Lines, Outflank, Beacon, Tempting Target, Burden of Trust, Cleanse, Plunder, Forward Position, Overwhelming Force, No Prisoners, A Grievous Blow) y las primarias carta a carta (solo cubiertas por el oráculo 1).
+
+### Oráculo E, partes 3 y 4 (secundarias y primarias de extremo a extremo)
+- Parte 3: puntuación de cada secundaria vía `missionEndOfTurn` (PV, máximos por carta, topes 15/ronda y 45 total, 20 por carta Fixed, Outflank/Beacon/Defend Stronghold, etc.).
+- Parte 4: las 25 primarias × rondas 1–5 × ranuras (fin de tu mando, fin de tu turno, turno del rival, fin de batalla); cada texto de condición reimplementado aparte. Cobertura: toda condición de primaria tiene evaluador independiente (E-PRIM-COVER).
+- Fallos reales corregidos: Defend Stronghold se roba obligatoriamente en ronda 1; Cleanse exige «controlling»; primarias con «OR» puntúan la mejor alternativa (antes la primera cumplida); en la 5ª ronda «fin de fase de mando / fin de turno» puntuaba dos veces; `NET.makeInit` descartaba `primary`.
+- Mutaciones detectadas: OR peor, doble ronda 5, anyTurn del rival, command en ronda 5, home incluido. (Mutación «cumulative sin condición» equivalente: las condiciones cumulative son subconjuntos de la previa.)
+- Test de regresión: `engine/test/lote_primary_or.test.js`.

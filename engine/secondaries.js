@@ -84,7 +84,9 @@ function install(game, opts = {}) {
     };
     if (c === 'BRING IT DOWN' && !enemyBig(p)) {
       if (await game.ask('whenDrawnDiscard', p, { card: c, text: card(c).when_drawn }, () => true)) { await note('Descartas «BRING IT DOWN» y robas una nueva (When Drawn).', p); await redraw(false); }
-    } else if (['BEHIND ENEMY LINES', 'DEFEND STRONGHOLD', 'FORWARD POSITION'].includes(c) && game.round === 1) {
+    } else if (c === 'DEFEND STRONGHOLD' && game.round === 1) {   // la carta dice «draw one new Secondary Mission card» (sin «you can»): obligatorio
+      await note('«DEFEND STRONGHOLD» en la primera ronda: robas una nueva carta y barajas esta de nuevo en el mazo (When Drawn, obligatorio).', p); await redraw(true);
+    } else if (['BEHIND ENEMY LINES', 'FORWARD POSITION'].includes(c) && game.round === 1) {
       if (await game.ask('whenDrawnRedraw', p, { card: c, text: card(c).when_drawn }, () => true)) { await note(`Robas una nueva carta y barajas «${c}» de nuevo en el mazo (When Drawn).`, p); await redraw(true); }
     } else if ((c === 'CLEANSE' && st.active.includes('PLUNDER')) || (c === 'PLUNDER' && st.active.includes('CLEANSE'))) {
       if (await game.ask('whenDrawnRedraw', p, { card: c, text: card(c).when_drawn }, () => true)) { await redraw(true); }
@@ -281,7 +283,7 @@ function install(game, opts = {}) {
     if (!S.cleanseTargets(p, unit).some(t => t.id === target.id)) return false;
     const act = { name: 'CLEANSE', limit: 0, completes: 'endOfTurn', effect: async (g, u) => {
       const o = g.scenario.objectives.find(x => x.id === target.id);
-      if (!(o.controller === p && U.alive(u).some(m => T.inRange(m, o, g.scenario)))) return;         // COMPLETES: fin de tu turno, si esa unidad controla ese objetivo
+      if (!(o.controller === p && T.controlLevels(o, g.units, g.scenario).ctl[p].has(u))) return;         // COMPLETES: fin de tu turno, si esa unidad está «controlling» ese objetivo (14.02: en rango y con algún modelo OC≥1)
       (o.states ||= {}).cleansed = p; (MS.turnFlags ||= []).push({ p, turn: g.turn, flag: 'cleansed', unit: u }); await note(`${u.name} limpia el objetivo ${o.id}.`, p);
     } };
     const ok = await game.startAction(unit, act, p); if (ok) (MS.cleanseUsed ||= {})[p + ':' + game.turn + ':' + target.id] = true; return ok;

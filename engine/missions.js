@@ -302,21 +302,25 @@ function install(game, primaryName, secondaryNames = []) {
       const when = sec.when ? whenSlot(sec.when) : 'end';
       if (slot === 'end') { if (sec.when) continue; } else if (when !== slot && !(slot === 'turn' && when === 'command' && game.round === 5)) continue;
       // 5ª ronda: la puntuación de 'command' se hace al final del turno
-      let first = true, group = 0, picked = false, prevScored = false;
-      for (const it of sec.items) {
-        const key = c.cardIds?.[0] + '|' + it.text; const n = evalItem(game, p, it.text, M.snapCtl[p]);
-        if (n === null) { if (!M.manual.has(key)) { M.manual.add(key); await game.notify(`Misión ${primaryName}: condición sin automatizar → «${it.text}» (${it.vp} PV). Revisión manual.`, p); } continue; }
-        if (it.cumulative && !prevScored) { continue; }
-        if (it.combine === 'OR' && picked) continue;           // alternativas: solo la primera que se cumpla
-        prevScored = n > 0;
-        if (n > 0) { let vp = n * it.vp; M.vp[p] += vp; M.log.push({ round: game.round, p, text: it.text, vp }); picked = true; await game.notify(`Misión ${primaryName}: +${vp} PV (${it.text})`, p); }
-        else if (it.combine !== 'OR' && !it.cumulative) picked = false;
+      // «OR» = alternativas excluyentes: se puntúa solo la mejor de las que se cumplen (grupo = ítem base + sus «OR»); los ítems «cumulative» suman si el anterior puntuó.
+      let prevScored = false; const groups = [];
+      for (const it of sec.items) { if (it.combine === 'OR' && groups.length) groups[groups.length - 1].push(it); else groups.push([it]); }
+      for (const grp of groups) {
+        const cands = [];
+        for (const it of grp) {
+          const key = c.cardIds?.[0] + '|' + it.text; const n = evalItem(game, p, it.text, M.snapCtl[p]);
+          if (n === null) { if (!M.manual.has(key)) { M.manual.add(key); await game.notify(`Misión ${primaryName}: condición sin automatizar → «${it.text}» (${it.vp} PV). Revisión manual.`, p); } continue; }
+          if (it.cumulative && !prevScored) continue;
+          if (n > 0) cands.push({ it, vp: n * it.vp });
+        }
+        const best = cands.sort((x, y) => y.vp - x.vp)[0]; prevScored = !!best;
+        if (best) { M.vp[p] += best.vp; M.log.push({ round: game.round, p, text: best.it.text, vp: best.vp }); await game.notify(`Misión ${primaryName}: +${best.vp} PV (${best.it.text})`, p); }
       }
     }
   }
   game.on('missionEndOfCommand', async (g, p) => { if (g.round < 5) await score('command', p); });
   game.on('missionEndOfTurn', async (g, p) => {
-    await score('turn', p); if (g.round === 5) await score('command', p); await score('anyTurn', p); await score('anyTurn', 1 - p); // «End of a turn»: puntúa también el rival en el turno ajeno
+    await score('turn', p); await score('anyTurn', p); await score('anyTurn', 1 - p); // «End of a turn»: puntúa también el rival en el turno ajeno
   });
   game.on('endOfBattle', async g => { g.updateObjectives(); for (const p of [0, 1]) await score('end', p); });
   return M;

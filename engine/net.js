@@ -95,7 +95,7 @@ function detachmentList(edition) { const C = require('./strat_catalog'), cat = r
   let res = out;
   if (edition !== '10e') { const nz = x => String(x).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, ''), V = new Set(); const J = require('./detachments_11e_vigentes.json').vigentes; for (const k in J) J[k].forEach(n => V.add(nz(n))); res = out.filter(x => V.has(nz(x.detachment))); }   // 11e: solo los destacamentos vigentes del Munitorum Field Manual v1.7
   return res.sort((a, b) => (a.faction + a.detachment).localeCompare(b.faction + b.detachment)); }
-function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || '11e', scenery: scenery || null, theme: theme || null }; }
+function makeInit({ lists, layout, seed, first, maxRounds, dets, size, scenery, theme, edition, primary }) { return { lists, layout, seed, first, maxRounds, dets: dets || null, size: size || null, edition: edition || '11e', scenery: scenery || null, theme: theme || null, primary: primary || null }; }
 
 // Construye la partida idéntica en ambos clientes a partir de la configuración compartida.
 // D: board_layouts (id → {areas, objectives, zones}); hooks: {ask, notify}. El orden de creación fija los ids → mismo en los dos lados.
