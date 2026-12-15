@@ -2,14 +2,18 @@
 # Auditoría automática completa (oráculo de reglas + suite + erratas + bundle). Uso: sh tools/audit_all.sh [partidas] [semillas]
 # Sale con código 1 si hay violaciones del oráculo, tests nuevos que fallan, erratas v1.7 sin aplicar o bundle desactualizado.
 cd "$(dirname "$0")/.."; G=${1:-6}; NS=${2:-5}; RC=0; OUT=/tmp/audit_all; mkdir -p $OUT
-echo "== 1/4 Oráculo IA vs IA ($NS semillas x $G partidas)"
+echo "== 1/6 Oráculo IA vs IA ($NS semillas x $G partidas)"
 i=0; while [ $i -lt $NS ]; do S=$((31000 + i * 7 + $(date +%j))); R=$(cd engine && node audit/main_audit.js $G $S 2>&1 | tail -40); echo "$R" | grep -q "Sin violaciones" && echo "  semilla $S: OK" || { echo "  semilla $S: VIOLACIONES"; echo "$R" | head -30; RC=1; }; i=$((i+1)); done
 git checkout -q engine/audit/main_audit_report.json 2>/dev/null
-echo "== 2/4 Suite de tests (solo cuentan los que no estaban ya en tools/known_failing_tests.txt)"
+echo "== 2/6 Suite de tests (solo cuentan los que no estaban ya en tools/known_failing_tests.txt)"
 ( cd engine; for f in test/*.test.js; do timeout 120 node $f >/dev/null 2>&1 || basename $f; done | sort > $OUT/bad.txt )
 NEW=$(comm -13 tools/known_failing_tests.txt $OUT/bad.txt); [ -n "$NEW" ] && { echo "  FALLAN (nuevos):"; echo "$NEW" | sed 's/^/    /'; RC=1; } || echo "  sin tests nuevos fallando ($(wc -l < $OUT/bad.txt) conocidos de 10e/entorno)"
-echo "== 3/4 Erratas v1.7 aplicadas a units_db.json"
+echo "== 3/6 Erratas v1.7 aplicadas a units_db.json"
 python3 tools/errata_v17.py --dry 2>&1 | head -1 | grep -q "^0 cambios" && echo "  OK (0 cambios pendientes)" || { echo "  HAY CAMBIOS PENDIENTES:"; python3 tools/errata_v17.py --dry 2>&1 | head -3; RC=1; }
-echo "== 4/4 Bundle de la app al día"
+echo "== 4/6 Bundle de la app al día"
 ( cd engine && ${ESBUILD:-/tmp/esb/node_modules/.bin/esbuild} index.js --bundle --global-name=WH40K --platform=browser --format=iife --outfile=$OUT/b.js --log-level=warning 2>/dev/null ); cmp -s $OUT/b.js app/www/engine.bundle.js && echo "  OK" || { echo "  DESACTUALIZADO: ejecuta sh tools/build_bundle.sh"; RC=1; }
+echo "== 5/6 Estratagemas/mejoras v1.7 aplicadas a los datos"
+python3 tools/errata_v17_strat.py --dry 2>&1 | head -1 | grep -q "^0 ficheros" && echo "  OK (0 cambios pendientes)" || { echo "  HAY CAMBIOS PENDIENTES: python3 tools/errata_v17_strat.py"; RC=1; }
+echo "== 6/6 Cobertura del registro v1.7 (informativo: lo que queda son títulos/lore/FAQ sin regla)"
+python3 tools/check_v17_coverage.py 2>&1 | head -1
 [ $RC = 0 ] && echo "AUDITORÍA OK" || echo "AUDITORÍA CON PROBLEMAS"; exit $RC

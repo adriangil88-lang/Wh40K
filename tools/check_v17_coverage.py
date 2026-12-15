@@ -16,7 +16,7 @@ import collections
 WORDS = collections.Counter(C.split())
 def fuzzy(t):
     toks = [w for w in dict.fromkeys(t.split()) if len(w) >= 5][:14]
-    if len(toks) < 3: return False
+    if len(toks) < 3 or len(t) < 200: return False   # solo textos largos: los cortos deben aparecer literalmente
     rare = min(toks, key=lambda w: WORDS.get(w, 0))
     if WORDS.get(rare, 0) == 0: return False
     need = max(3, int(len(toks) * 0.7)); seen = 0
