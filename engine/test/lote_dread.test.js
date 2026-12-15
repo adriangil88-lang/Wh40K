@@ -13,7 +13,7 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   const d = g.players[0].dread;
   ok(d.size === 7, 'Paragons of Terror (v1.7): las 7 habilidades Dread activas: ' + [...d]);
   ok(asked.length === 0, 'sin popup de elección con Paragons');
-  ok(U.alive(near)[0].prof.Ld === ld0 + 2, 'Ld empeorado en 2 (Deathly Terror + Despair): ' + ld0 + ' → ' + U.alive(near)[0].prof.Ld);
+  ok(U.alive(near)[0].prof.Ld === ld0 + 1, 'Ld empeorado en 1 (Deathly Terror; Despair v1.7 ya no empeora Ld): ' + ld0 + ' → ' + U.alive(near)[0].prof.Ld);
   ok(U.alive(far)[0].prof.Ld === ld0, 'unidad lejana sin efecto');
   g.round = 3; await g.trigger('startOfRound', 3); ok(asked.length === 0, 'ronda 3: sin elección');
   { const kn2 = mk(0, 'KNIGHT DESPOILER', 10, 10), e2 = mk(1, 'INTERCESSOR SQUAD', 18, 10); const g2 = new Game({ units: [kn2, e2], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 4, stratagems: [] }); g2.notify = async () => {}; g2.players[0].detachment = 'Helhunt Lance'; let n = 0;

@@ -209,6 +209,38 @@ for u in units:
         for a in u['rules']['abilities']:
             if a['name'] == 'Point-blank Devastation': changes.append('WRAITHKNIGHT: Point-blank Devastation -> Relentless Fusillade (v1.7)'); a['name'] = 'Relentless Fusillade'; a['label'] = 'Relentless Fusillade'; a['text'] = _RF
 
+# 5b5) Unholy Resilience (Lord of Contagion, v1.7): una vez por batalla y unidad; unengaged; sin la limitación «primera vez por ronda»
+_UR = "(Once per battle, per unit) When a friendly model with this ability is destroyed, roll one D6 at the end of the phase. On a 2+, set that model back up on the battlefield, as close as possible to where it was destroyed, unengaged, with 3 wounds remaining."
+for u in units:
+    for a in u['rules']['abilities']:
+        if a['name'] == 'Unholy Resilience' and a['text'] != _UR: changes.append(u['name'] + ': Unholy Resilience (v1.7)'); a['text'] = _UR
+
+# 5b6) Codex Supplement Deathwatch / Black Templars / Blood Angels (v1.7)
+import re as _re
+for u in units:
+    n = u['name'].upper()
+    for w in u['ranged']:
+        wn = w['name'].lower()
+        if 'combi-weapon' in wn and 'damnatus' in wn and 'MELTA 2' not in w['abilities']: w['abilities'].append('MELTA 2'); changes.append(u['name'] + ': Combi-weapon Damnatus [MELTA 2] (v1.7)')
+        if 'combi-weapon' in wn and 'purgatus' in wn and 'MELTA 2' in w['abilities']: w['abilities'].remove('MELTA 2'); changes.append(u['name'] + ': Combi-weapon Purgatus sin [MELTA 2] (v1.7)')
+    if n == 'DEATHWATCH TERMINATOR SQUAD':
+        for w in u['ranged']:
+            if w['name'].lower().startswith('plasma cannon'):
+                ns = '7' if 'standard' in w['name'].lower() else '8'
+                if w['S'] != ns: w['S'] = ns; changes.append(u['name'] + ': ' + w['name'] + ' S ' + ns + ' (v1.7)')
+    if n == 'TALONSTRIKE KILL TEAM':
+        for c in u['composition']:
+            if c['model'].startswith('Kill Team Intercessor with Jump Pack') and c['n'] != '4': c['n'] = '4'; changes.append(u['name'] + ': composición Intercessor con Jump Pack = 4 (v1.7)')
+            if c['model'].startswith('Kill Team Heavy Intercessor with Jump Pack') and c['n'] != '5': c['n'] = '5'; changes.append(u['name'] + ': composición Heavy Intercessor con Jump Pack = 5 (v1.7)')
+        km = u.setdefault('kw_models', {})
+        for mn, kk in (('KILL TEAM INTERCESSOR WITH JUMP PACK', 'Tacticus'), ('KILL TEAM HEAVY INTERCESSOR WITH JUMP PACK', 'Gravis')):
+            if kk not in km.get(mn, []): km.setdefault(mn, []).append(kk); changes.append(u['name'] + ': ' + mn + ' gana ' + kk + ' (v1.7)')
+    if n == 'DEATH COMPANY CAPTAIN WITH JUMP PACK' and 'Imperium' not in u['keywords']: u['keywords'].append('Imperium'); changes.append(u['name'] + ': keyword Imperium (v1.7)')
+    if 'GRIMALDUS' in n:
+        for a in u['rules']['abilities']:
+            if a['name'] == 'Faithful Cenobytes' and 'Chaplain Grimaldus model is destroyed' in a['text']:
+                a['text'] = _re.sub(r"^\s*•?\s*If this unit.s Chaplain Grimaldus model is destroyed[^\n]*\n?", '', a['text']).strip(); changes.append(u['name'] + ': Faithful Cenobytes sin 1.er punto (v1.7)')
+
 # 5c) VYPER (ficha sin slug) comparte el texto de Harassment Fire con VYPERS
 _ref = next((a['text'] for u in units if u['name'] == 'VYPERS' for a in u['rules']['abilities'] if a['name'] == 'Harassment Fire'), None)
 for u in units:

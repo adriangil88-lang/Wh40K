@@ -9699,7 +9699,7 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "SPACE MARINES — DETACHMENT",
   "name": "Shadowmark Talon",
-  "rule": "Shadow Tactics\n\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ADEPTUS ASTARTES units more than 12\" from that enemy unit have Stealth until that unit has shot.\nFriendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\nFriendly AETHON SHAAN units have the following ability:\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.",
+  "rule": "Shadow Tactics\n\nIn your opponent's Shooting phase, when an enemy unit is selected to shoot, friendly ADEPTUS ASTARTES units more than 12\" from that enemy unit have Stealth until that unit has shot.\nFriendly PHOBOS/SCOUT SQUAD units have -3\" detection range.\nFriendly AETHON SHAAN units have the following ability:\nUnparalleled Tactician: (Once per battle round, per army) When you use the Into Darkness stratagem, that use is -1CP.\n\nRestrictions: Your army can include Raven Guard units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
   "errata": null,
   "enh_raw": "Blackwing Shroud 25 pts\nADEPTUS ASTARTES INFANTRY model only. This unit has Infiltrators.\nUmbral Raptor 15 pts\nADEPTUS ASTARTES INFANTRY model only. This model has:\n• Fights First.\n• Lone Operative.\nHunter's Instincts 25 pts\nADEPTUS ASTARTES model only. In your first Movement phase, this unit can make an ingress move.\nCoronal Susurrant 30 pts\nPHOBOS model only. Each enemy unit (excluding MONSTER/VEHICLE units) engaged with this unit cannot be targeted by controlling player stratagems.",
   "parsed": true,
@@ -10074,7 +10074,7 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "SPACE MARINES — DETACHMENT",
   "name": "Blade of Ultramar",
-  "rule": "Mastered Doctrines\n\nIf your army includes a MARNEUS CALGAR unit, you can select the assault doctrine/devastator doctrine/tactical doctrine each one additional time per battle.",
+  "rule": "Mastered Doctrines\n\nIf your army includes a MARNEUS CALGAR unit, you can select the assault doctrine/devastator doctrine/tactical doctrine each one additional time per battle.\n\nRestrictions: Your army can include Ultramarines units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
   "errata": null,
   "enh_raw": "Student of the Codex 20 pts\nCAPTAIN model only. The tactical doctrine is active for this unit in addition to any other combat doctrine.\nArmour of Antoninus 15 pts\nADEPTUS ASTARTES model only. This model has:\n• 2+ Sv.\n• Feel No Pain 5+.\nOath of Macragge 20 pts\nADEPTUS ASTARTES model only. This model’s melee attacks have:\n• +1 S and AP. \n• Or: If the assault doctrine is active for this unit, +2 S and AP.\nVeteran of Behemoth 20 pts\nADEPTUS ASTARTES model only. This unit’s ranged attacks have [Sustained Hits 1].",
   "parsed": true,
@@ -10661,7 +10661,7 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "SPACE MARINES — DETACHMENT",
   "name": "Medusas Wrath",
-  "rule": "Armoured Wrath\n\nEach time a friendly ADEPTUS ASTARTES unit is selected to shoot or selected to fight apply one of the following when resolving those attacks:\n• If that unit is within 6\" of a friendly CANNOK VAR/IRON FATHER FEIRROS unit you can:\n• Re-roll one hit roll.\n• Re-roll one wound roll.\n• Re-roll one damage roll.\n• Otherwise you can:\n• Re-roll one hit roll.\n• Or: Re-roll one wound roll.\n• Or: Re-roll one damage roll.",
+  "rule": "Armoured Wrath\n\nEach time a friendly ADEPTUS ASTARTES unit is selected to shoot or selected to fight apply one of the following when resolving those attacks:\n• If that unit is within 6\" of a friendly CANNOK VAR/IRON FATHER FEIRROS unit you can:\n• Re-roll one hit roll.\n• Re-roll one wound roll.\n• Re-roll one damage roll.\n• Otherwise you can:\n• Re-roll one hit roll.\n• Or: Re-roll one wound roll.\n• Or: Re-roll one damage roll.\n\nRestrictions: Your army can include Iron Hands units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
   "errata": null,
   "enh_raw": "Target Augury Web 30 pts\nTECHMARINE model only. In your movement phase, at the start or end of this unit’s move, you can select one friendly ADEPTUS ASTARTES VEHICLE model within 3\" of this unit. That VEHICLE model’s attacks have [LETHAL HITS] until the start of your next Command phase\nAdept of the Omnissiah 25 pts\nTECHMARINE model only. (Once per battle round, per army) When an enemy unit targets a friendly ADEPTUS ASTARTES VEHICLE unit within 6\" of this unit, you can use this ability. If you do, that VEHICLE unit has Feel No Pain 5+ until that enemy unit has attacked.\nMaster of the Machine War 25 pts\nADEPTUS ASTARTES model only. In your Movement phase, you can select one visible friendly ADEPTUS ASTARTES VEHICLE unit within 6\" of this model and then select the devastator doctrine or tactical doctrine. That doctrine is active for that VEHICLE unit until the start of your next Command phase.\nThe Flesh is Weak 15 pts\nADEPTUS ASTARTES model only. This model:\n• Has +1 T.\n• Has Feel No Pain 5+.",
   "parsed": true,
@@ -10828,9 +10828,9 @@
   "file": "wahapedia 11e literal (curl, dic-2026)",
   "header": "SPACE MARINES — DETACHMENT",
   "name": "Saga of the Beastslayer",
-  "rule": "Legendary Slayers\n\nAttacks made by friendly BLOOD CLAWS/THUNDERWOLF CAVALRY/WULFEN units have [Lethal Hits: Character/Monster/Vehicle].",
+  "rule": "Legendary Slayers\n\nAttacks made by friendly BLOOD CLAWS/THUNDERWOLF CAVALRY/WULFEN units have [Lethal Hits: Character/Monster/Vehicle].\n\nRestrictions: Your army can include Space Wolves units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
   "errata": null,
-  "enh_raw": "Hunter's Guile 20 pts\nADEPTUS ASTARTES model only. When both players have deployed their armies, you can redeploy up to three friendly BLOOD CLAWS/Thunderwolf Cavalry/WULFEN units. When doing so, you can set those units up in strategic reserves, regardless of how many units are already in strategic reserves.\nWolf-Touched 15 pts\nLEADER: WULFEN WITH STORM SHIELDS, WULFEN\nADEPTUS ASTARTES model only. This unit has:\n• WULFEN.\n• +2\" M.",
+  "enh_raw": "Hunter's Guile 20 pts\nADEPTUS ASTARTES model only. When both players have deployed their armies, you can redeploy up to three friendly BLOOD CLAWS/Thunderwolf Cavalry/WULFEN units. When doing so, you can set those units up in strategic reserves, regardless of how many units are already in strategic reserves.\nWolf-Touched 15 pts\nADEPTUS ASTARTES INFANTRY model only. This model has: • WULFEN. • +2\" M.\nADEPTUS ASTARTES model only. This unit has:\n• WULFEN.\n• +2\" M.",
   "parsed": true,
   "enhancements": [
    {
@@ -10843,8 +10843,8 @@
    {
     "name": "Wolf-Touched",
     "pts": 15,
-    "restriction": "LEADER: WULFEN WITH STORM SHIELDS, WULFEN\nADEPTUS ASTARTES model only.",
-    "text": "This unit has:\n• WULFEN.\n• +2\" M.",
+    "restriction": "ADEPTUS ASTARTES INFANTRY model only.",
+    "text": "This model has:\n• WULFEN.\n• +2\" M.",
     "upgrade": false
    }
   ],
@@ -17989,7 +17989,7 @@
   "file": "New Recruit 11e (BSData) – Codex-only, tercera fuente; pendiente de contrastar con Faction Pack",
   "header": "SPACE MARINES — DETACHMENT",
   "name": "Saga of the Hunter",
-  "rule": "Pack’s Quarry\n\nEach time a model in a SPACE WOLVES unit from your army makes a melee attack that targets an enemy unit, if that enemy unit is within Engagement Range of one or more other ADEPTUS ASTARTES units from your army, or if the attacking unit contains more models than that enemy unit:\n• Add 1 to the Hit roll.\n• If your Saga is completed (see below), add 1 to the Wound roll as well.\nSaga of the Hunter\nAt the start of the first battle round your Quarry tally is 0. Each time an ADEPTUS ASTARTES unit from your army fights, after all those attacks have been resolved, add 1 to your Quarry tally for each enemy unit destroyed by those attacks. Once your Quarry tally is equal to or greater than the number shown in the table below (depending on the battle size), your Saga is completed. Incursion – 2, Strike Force – 3, Onslaught – 4.",
+  "rule": "Pack’s Quarry\n\nEach time a model in a SPACE WOLVES unit from your army makes a melee attack that targets an enemy unit, if that enemy unit is within Engagement Range of one or more other ADEPTUS ASTARTES units from your army, or if the attacking unit contains more models than that enemy unit:\n• Add 1 to the Hit roll.\n• If your Saga is completed (see below), add 1 to the Wound roll as well.\nSaga of the Hunter\nAt the start of the first battle round your Quarry tally is 0. Each time an ADEPTUS ASTARTES unit from your army fights, after all those attacks have been resolved, add 1 to your Quarry tally for each enemy unit destroyed by those attacks. Once your Quarry tally is equal to or greater than the number shown in the table below (depending on the battle size), your Saga is completed. Incursion – 2, Strike Force – 3, Onslaught – 4.\n\nRestrictions: Your army can include Space Wolves units, but it cannot include any Adeptus Astartes units drawn from any other Chapter.",
   "errata": null,
   "enh_raw": "",
   "enhancements": []

@@ -234,6 +234,7 @@ function install(game, primaryName, secondaryNames = []) {
   game.mission = { vp: [0, 0], primary: primaryName, secondary: secondaryNames, destroyedThisTurn: [], destroyedPrevTurn: [], snapCtl: [new Set(), new Set()], markers: [], turnFlags: [], manual: new Set(), log: [] };
   const M = game.mission; if (!game._init) { game._init = true; game.initDefaults(); }
   game.on('unitDestroyed', async (g, u) => {
+    if (u.name === 'CANIS REX' && g.units.some(x => x.name === 'SIR HEKHTUR' && x.owner === u.owner && x !== u && U.alive(x).length)) return;   // v1.7 «Using Sir Hekhtur»: Canis Rex no se considera destruido hasta que Sir Hekhtur también lo esté (se contabiliza entonces con la destrucción de Sir Hekhtur)
     const killer = u.lastAttackerUnit || null; M.destroyedThisTurn.push({ owner: u.owner, name: u.name, round: g.round, unit: u, killer, killerInRange: !!(killer && killer.location === 'battlefield' && U.alive(killer).some(m => (g.scenario.objectives || []).some(o => T.inRange(m, o, g.scenario)))) });   // «destroyed … by a friendly unit that was within range of one or more objectives»: se evalúa en el momento de la destrucción (tiempo pasado)
     if (primaryName === 'CONSECRATE' && killer && killer.owner !== u.owner) (M.consecration ||= new Set()).add(killer); // «Each time a friendly unit destroys a unit, that friendly unit becomes a consecration unit.»
   });

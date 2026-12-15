@@ -352,7 +352,7 @@ function install(game) {
           const o2 = left(); const c2 = await g.ask('chooseAbilityOption', p, { unit: null, ability: 'Paragons of Terror: elige una habilidad Dread adicional', options: o2 }, () => o2[0]); const d2 = o2.includes(c2) ? c2 : o2[0]; act.add(d2); await g.notify(`Paragons of Terror: queda activa ${d2} hasta el final de la batalla.`, p); } });
       // Deathly Terror / Despair (Aura): −1 Ld (−2 con Despair) a enemigas a ≤9" (12" con Dominion)
       const live = new Map();
-      const refresh = g => { const want = new Map(); const n = 1 + (act.has('Despair') ? 1 : 0);
+      const refresh = g => { const want = new Map(); const n = 1;   // v1.7: Despair ya no empeora Ld; es una tirada de Battle-shock en la fase de Mando
         for (const e of g.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length)) { let k = 0; for (const su of mine()) if (U.alive(su).some(sm => U.alive(e).some(em => G.hdist(sm, em) <= rng() + 1e-9))) k += n;
           for (const ob of g.scenario.objectives || []) if (ob.dreadMarker === p && ob.secured === p && ob.controller === p && U.alive(e).some(em => G.hdist({ x: ob.x, y: ob.y, r: 0 }, em) <= rng() + 1e-9)) k += n;   // Tyrant's Shadow: el marcador tiene Deathly Terror
           if (k) want.set(e, k); }
@@ -362,13 +362,21 @@ function install(game) {
       // Doom: +1 a la tirada de herir contra objetivos en Battle-shock; Darkness: Stealth
       game.on('startOfBattle', async g => { const eff = { ctx: null, stratagem: 'Harbingers of Dread (Doom)', player: p, target: null, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { fn: (gg, att, mm, tg) => act.has('Doom') && !!att && att.owner === p && hasH(att) && !!tg && tg.battleShocked } }], undo: [], duration: 'battle' };
         for (const u of g.units.filter(x => x.owner === p && ((x.sheet && x.sheet.rules && x.sheet.rules.faction) || []).some(f => /^harbingers of dread$/i.test(String(f))))) { const e2 = { ...eff, target: u, ops: eff.ops.map(o => ({ ...o })), undo: [] }; (g.activeEffects ||= []).push(e2); E.applyOps(g, e2); } });
-      const stealth = new Set(); const syncDark = g => { const on = act.has('Darkness'); for (const u of mine()) { if (on && !stealth.has(u)) { stealth.add(u); const eff = { ctx: null, stratagem: 'Harbingers of Dread (Darkness)', player: p, target: u, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'unit.abil', abil: 'STEALTH' }], duration: 'battle', undo: [], source: 'datasheet' }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); } } };
-      for (const ev of ['startOfRound', 'startOfCommand', 'startOfBattle']) game.on(ev, async g => { syncDark(g); });
+      // Darkness (v1.7): en la fase de Disparo rival, cuando una unidad enemiga es seleccionada para disparar, tus unidades CHAOS KNIGHTS a más de 12" de ella tienen Stealth hasta que dispare
+      game.on('unitSelectedToShoot', async (g, shooter) => { if (!act.has('Darkness') || shooter.owner === p || g.active === p) return; const effs = [];
+        for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitHas(x, 'CHAOS KNIGHTS') && g.unitDist(x, shooter) > 12 + 1e-9)) { const eff = { ctx: null, stratagem: 'Harbingers of Dread (Darkness)', player: p, target: u, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'unit.abil', abil: 'STEALTH' }], duration: 'phase', undo: [], source: 'datasheet' }; (g.activeEffects ||= []).push(eff); E.applyOps(g, eff); effs.push(eff); }
+        if (effs.length) { let fin = false; g.on('afterShooting', async (g2, u2) => { if (fin || u2 !== shooter) return; fin = true; for (const e of effs) { e.undo.slice().reverse().forEach(f => f()); e.ended = true; } }); } });
+      // Despair (v1.7): en tu fase de Mando, selecciona una unidad enemiga a ≤12" de una unidad CHARACTER amiga con la habilidad; hace un test de Battle-shock
+      game.on('startOfCommand', async (g, who) => { if (who !== p || !act.has('Despair')) return;
+        const chars = mine().filter(u => U.unitHas(u, 'CHARACTER')); if (!chars.length) return;
+        const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length && chars.some(c => U.alive(c).some(cm => U.alive(e).some(em => G.hdist(cm, em) <= 12 + 1e-9)))); if (!foes.length) return;
+        const c = await g.ask('selectEnemyUnit', p, { units: foes, reason: 'Despair (Harbingers of Dread)' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0];
+        const bs = U.battleShockRoll(t, g.dice); await g.notify(`Despair: ${t.name} hace un test de Battle-shock (${bs.roll}) → ${bs.success ? 'superado' : 'fallado'}.`, p); if (!bs.success) { t.battleShocked = true; await g.trigger('battleShockFailed', t); } });
       // Dismay: en el paso de Battle-shock del Mando rival, cada unidad enemiga bajo Starting Strength a ≤9" hace un test
       (game.bsExtraFns ||= []).push(actP => (actP === p || !act.has('Dismay')) ? [] : game.units.filter(u => u.owner === actP && u.location === 'battlefield' && U.alive(u).length && U.strengthState(u).belowStart && mine().some(su => U.alive(su).some(sm => U.alive(u).some(um => G.hdist(sm, um) <= rng() + 1e-9)))));
       // Delirium: unidad enemiga Below Half-strength a ≤9" que falla un test de Battle-shock sufre D3 heridas mortales
-      game.on('battleShockFailed', async (g, u) => { if (!act.has('Delirium') || !u || u.owner === p || !U.alive(u).length || false) return; const half = U.strengthState(u).belowHalf; if (!half) return; if (!mine().some(su => U.alive(su).some(sm => U.alive(u).some(um => G.hdist(sm, um) <= rng() + 1e-9)))) return;
-        const n = Math.ceil(g.dice.d6() / 2); await g.notify(`Delirium: ${u.name} (por debajo de la mitad) falla el test de Battle-shock y sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(g.ctx(), u, n); await g.flushDestroyed(); });
+      game.on('battleShockFailed', async (g, u) => { if (!act.has('Delirium') || !u || u.owner === p || !U.alive(u).length || false) return; if (!mine().some(su => U.alive(su).some(sm => U.alive(u).some(um => G.hdist(sm, um) <= rng() + 1e-9)))) return;
+        const n = Math.ceil(g.dice.d6() / 2); await g.notify(`Delirium: ${u.name} falla el test de Battle-shock y sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(g.ctx(), u, n); await g.flushDestroyed(); });
     }
     // GENESTEALER CULTS — Cult Ambush (texto: armyrules/army_rules_11e.json)
     if (allHave(game, p, 'GENESTEALER CULTS')) {
@@ -682,11 +690,13 @@ function install(game) {
       game.on('startOfRound', async () => { if (!game.units.some(u => u.owner === p && u.location === 'battlefield' && U.alive(u).length && (factionAb(u, 'Blessings Of Khorne') || u.flags.grantedBlessings))) return; if (!(await game.ask('blessingsRoll', p, {}, () => true))) return; await runBlessings(2); });
     }
     // HERETIC ASTARTES — Dark Pacts
-    if (allHave(game, p, 'HERETIC ASTARTES')) { const A2 = require('./attack');
-      const darkPact = async (u, who) => { if (who !== p || u.owner !== p || !factionAb(u, 'Dark Pacts') || u.location !== 'battlefield') return;
+    // Shadow Legion · Disciples of Be'lakor (v1.7): las unidades SHADOW LEGION UNDIVIDED tienen Dark Pacts aunque la Facción del ejército no sea HERETIC ASTARTES (BE'LAKOR supera automáticamente el test de Liderazgo)
+    const shadowDP = /^shadow legion$/i.test(String((game.players[p] || {}).detachment || '').trim());
+    if (allHave(game, p, 'HERETIC ASTARTES') || shadowDP) { const A2 = require('./attack');
+      const darkPact = async (u, who) => { if (who !== p || u.owner !== p || !(factionAb(u, 'Dark Pacts') || (shadowDP && u.flags.darkPactsGranted)) || u.location !== 'battlefield') return;
         if (!(await game.ask('darkPact', p, { unit: u }, () => false))) return;
         let ldMod = 0; const post = []; for (const f of (game.pactInvokeFns || [])) { const iv = await f(u); if (iv) { ldMod += iv.ldMod || 0; if (iv.post) post.push(iv.post); } }
-        const d = [game.dice.d6(), game.dice.d6()]; const r = U.leadershipRoll(u, { twoD6: () => d[0] + d[1] + ldMod }); await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
+        const autoPass = shadowDP && u.flags.darkPactsGranted && /^be.?lakor$/i.test(String(u.name)); const d = autoPass ? [0, 0] : [game.dice.d6(), game.dice.d6()]; const r = autoPass ? { roll: 0, success: true } : U.leadershipRoll(u, { twoD6: () => d[0] + d[1] + ldMod }); await game.notify(`Dark Pact de ${u.name}: test de Liderazgo ${r.roll} → ${r.success ? 'superado' : 'fallado'}.`, p);
         if (!r.success) { const mw = game.dice.expr('D3'); await game.notify(`${u.name} sufre ${mw} heridas mortales.`, p); await A2.mortalWoundsA(game.ctx(), u, mw); await game.flushDestroyed(); if (!U.alive(u).length) return; }
         for (const f of post) await f();
         u.flags.pactMade = game.turn + ':' + game.phase; u.flags.pactRoll = r.roll; u.flags.pactOk = !!r.success;

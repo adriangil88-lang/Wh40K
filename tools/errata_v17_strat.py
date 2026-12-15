@@ -32,6 +32,7 @@ S = [
 ]
 # (detachment, nombre actual, {name?, restriction, text, upgrade?})
 E = [
+ ('Saga of the Beastslayer', 'Wolf-Touched', dict(restriction='ADEPTUS ASTARTES INFANTRY model only.', text='This model has:\n• WULFEN.\n• +2" M.')),
  ('Combined Arms', 'Drill Commander', dict(restriction='OFFICER model only.', text='Add 1 to the number of Orders this OFFICER can issue and this OFFICER can issue Orders to: REGIMENT units. SQUADRON units. TITANIC units.')),
  ('Traitoris Lance', 'Malevolent Heraldry', dict(restriction='CHAOS KNIGHTS model only.', text='While an enemy unit is within 9" of this unit, that enemy unit has -1 Ld.')),
  ('Exhibition of Slaughter', 'Periapt of Torments', dict(name='Prelude Performer', restriction='SUCCUBUS model only.', text='This unit has Scouts 8".')),
@@ -101,5 +102,10 @@ for det, old, new in R:
         if fz(x['name']) != fz(det): continue
         for k in ('rule', 'enh_raw'):
             if isinstance(x.get(k), str) and old in x[k]: x[k] = x[k].replace(old, new); ch += 1
+# Restricciones de Capítulo añadidas en v1.7 (suplementos Iron Hands, Raven Guard, Space Wolves, Ultramarines)
+for det, chap in (('Medusas Wrath', 'Iron Hands'), ('Shadowmark Talon', 'Raven Guard'), ('Saga of the Hunter', 'Space Wolves'), ('Saga of the Beastslayer', 'Space Wolves'), ('Blade of Ultramar', 'Ultramarines')):
+    for x in raw:
+        if fz(x['name']) == fz(det) and isinstance(x.get('rule'), str) and 'cannot include any' not in x['rule'].lower():
+            x['rule'] = x['rule'].rstrip() + "\n\nRestrictions: Your army can include %s units, but it cannot include any Adeptus Astartes units drawn from any other Chapter." % chap; ch += 1
 if ch: changes.append(f'detachments_raw.json: {ch} campos'); save('detachments_raw.json', raw, 1)
 print(f'{len(changes)} ficheros con cambios'); [print('  ' + c) for c in changes]

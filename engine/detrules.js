@@ -149,7 +149,7 @@ function addDataRule(name, ruleText) {
     else if (subj && /^(?:have |re-roll |\d\+ \[|\[feel no pain)/i.test(s)) s = subj + ' ' + (/^re-roll/i.test(s) ? 'can ' : /^have/i.test(s) ? '' : 'have ') + s;
     else if (!/^(?:have |re-roll )/i.test(s)) subj = subj && /:$/.test(s0) ? subj : null;
     { const la = /(friendly (?:\[[^\]]+\]\s*)+models['’] attacks can):?/i.exec(s); if (la) lastAtk = la[1]; else if (lastAtk && /^re-roll /i.test(s)) s = lastAtk + ': ' + s; else if (!/^re-roll /i.test(s)) lastAtk = null; }
-    const r = parseArmyRule(s.replace(/^.*?(?:Change to:|Add the following paragraph:)\s*[‘']/i, '')); if (r) { const i = parsed.findIndex(x => sig(x) === sig(r)); if (i < 0) parsed.push(r); } else pending.push(s); }
+    const r = parseArmyRule(s.replace(/^.*?(?:Change to:|Add the following paragraph:)\s*[‘']/i, '')); if (r) { const i = parsed.findIndex(x => sig(x) === sig(r)); if (i < 0) parsed.push(r); } else if (!/^\[?restrictions?\]?:?$|^your army can include .{1,40} units, but it cannot include any .{1,40} units drawn from any .{0,8}other chapter/i.test(s.replace(/[\u2019\u2018]/g, "'").trim())) pending.push(s); }   // Restricciones de Capítulo: las comprueba muster.js (validateRoster)
   RULES[norm(name)] = {
     parsed, pending,
     install(game, p) {
@@ -929,7 +929,7 @@ RULES[norm('Unending Swarm')] = { install(game, p) { let lost = new Set();
   game.on('afterShooting', async (g, e) => { if (e.owner === p) return; const us = [...lost]; lost = new Set(); for (const u of us) { if (!U.alive(u).length || u.location !== 'battlefield') continue;
     if (!(await g.ask('useSurge', p, { unit: u }, () => true))) continue; if (g.offerStratagemWindow) await g.offerStratagemWindow('surge.before', p, { unit: u, active: g.active }); let d = g.dice.d6(); if (u.flags.surgeRR && await g.ask('rerollSurge', p, { unit: u, value: d }, () => d < 4)) { const d2 = g.dice.d6(); await g.notify(`${u.name}: repites la tirada de surge (${d} → ${d2}).`, p); d = d2; } await g.notify(`Insurmountable Odds: ${u.name} hace un movimiento de surge de hasta ${d}".`, p); await g.surgeMove(u, p, d); } }); } };
 // ---- Shadow Legion: Thralls of the First Prince (keywords) y First Prince of Chaos (marcas por unidad) ----
-// Disciples of Be'lakor: Deep Strike sí; «Dark Pacts aunque tu Facción no sea HERETIC ASTARTES» queda pendiente (el motor lo instala solo por la Facción del ejército)
+// Disciples of Be'lakor: Deep Strike (solo modelos HERETIC ASTARTES) y Dark Pacts (ver armyrules.js, shadowDP)
 RULES[norm('Shadow Legion')] = { install(game, p) {
   game.on('startOfBattle', async g => {
     const mine = g.units.filter(x => x.owner === p);
@@ -940,7 +940,8 @@ RULES[norm('Shadow Legion')] = { install(game, p) {
       if (kwHas(u, 'NURGLE')) ops.push({ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' });   // Gloam Rot
       if (kwHas(u, 'SLAANESH')) ops.push({ k: 'unit.flag', flag: 'noSnapTarget', val: true });   // Shadow's Caress
       if (kwHas(u, 'TZEENTCH')) ops.push({ k: 'def.mod', stat: 'to hit', n: -1, scope: 'melee' });   // Penumbral Puppetry (v1.7): -1 a impactar los ataques cuerpo a cuerpo
-      if (kwHas(u, 'UNDIVIDED')) ops.push({ k: 'unit.abil', abil: 'DEEP STRIKE' });   // Disciples of Be'lakor (HERETIC ASTARTES)
+      if (kwHas(u, 'UNDIVIDED')) { (u.flags ||= {}).darkPactsGranted = true;   // Disciples of Be'lakor: Dark Pacts aunque la Facción no sea HERETIC ASTARTES (BE'LAKOR supera el test automáticamente)
+        if (kwHas(u, 'HERETIC ASTARTES')) ops.push({ k: 'unit.abil', abil: 'DEEP STRIKE' }); }   // «SHADOW LEGION HERETIC ASTARTES models in this unit have the Deep Strike ability»
       if (ops.length) mkEff(g, p, 'First Prince of Chaos', u, ops, 'battle'); } });
   // Penumbral Puppetry (v1.7): en la fase de Disparo rival, cuando una unidad enemiga es seleccionada para disparar, tus unidades SHADOW LEGION TZEENTCH a más de 12" de ella tienen Stealth hasta que haya disparado
   game.on('unitSelectedToShoot', async (g, shooter, who) => { if (shooter.owner === p || g.active === p) return; const eff = [];
@@ -1536,7 +1537,11 @@ COMBINE[norm('Infernal Lance')] = ({ covers: /malefic surge|^each one that does 
       mkEff(g, p, 'Unnatural Fortitude', t, [inv ? { k: 'unit.inv', x: 5 } : { k: 'unit.fnp', x: 6 }], 'phase'); await g.notify(`Unnatural Fortitude: ${t.name} tiene ${inv ? 'invulnerable 5+' : 'Feel No Pain 6+'} hasta el final de la fase.`, p); } }); } });
 COMBINE[norm('Houndpack Lance')] = ({ covers: /^in your command phase, select up to one enemy unit|^that enemy unit is marked prey|^or:\s*(\[?sustained hits 1\]?\.?)?$|^\[?sustained hits 1\]?\.?$|^when a friendly \[?war dogs?\]? unit is selected to attack|^at the start of your command phase, select one unit from your opponent.s army|^until the start of your next command phase, each time a \[?war dog\]? model|^\[?keywords\]? while using the houndpack|^your army must include three or more|^\[?war dog\]? units from your army have the \[?battleline\]?|^when mustering your army, select three|^until the end of the battle, those units have the \[?character\]?|^this means that the selected units can be given/i,
   install(game, p) { const G0 = require('./geom'), T = require('./terrain'); const wd = u => u.owner === p && kwHas(u, 'WAR DOG');
-    game.on('startOfBattle', async (g) => { for (const u of g.units.filter(wd)) mkEff(g, p, 'Houndpack Lance', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle'); });
+    game.on('startOfBattle', async (g) => { const pl = g.players[p]; const dogs = g.units.filter(wd); for (const u of dogs) mkEff(g, p, 'Houndpack Lance', u, [{ k: 'unit.addKw', kw: 'BATTLELINE' }], 'battle');
+      // v1.7: al reunir el ejército se eligen tres unidades WAR DOG: hasta el final de la batalla tienen CHARACTER y Strategic Commander (pueden llevar mejoras y ser WARLORD)
+      const isSel = u => !!(u.enhancement || pl.warlordUnit === u || (pl.warlord && u.models && u.models.includes(pl.warlord)));
+      const sel = dogs.filter(isSel).concat(dogs.filter(u => !isSel(u))).slice(0, 3);
+      for (const u of sel) { if (!kwHas(u, 'CHARACTER')) mkEff(g, p, 'Houndpack Lance', u, [{ k: 'unit.addKw', kw: 'CHARACTER' }], 'battle'); (u.flags ||= {}).strategicCommander = true; } });
     let mark = null;   // v1.7: en tu fase de mando eliges hasta una unidad enemiga («marked prey») hasta el final del turno; al ser elegida para atacar, una unidad WAR DOG elige [LETHAL HITS] o [SUSTAINED HITS 1] contra ella
     game.on('startOfCommand', async (g, who) => { if (who !== p) return; mark = null;
       const foes = g.units.filter(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).length); if (!foes.length) return;
@@ -2640,6 +2645,7 @@ RULES[norm('Hexwarp Thrallband')] = {
     g.on('startOfMovement', async gg => { if (gg.active !== u.owner || !u.flags.mustIngress || u.location !== 'reserves' || !U.alive(u).length) return; if (!gg.canIngress(u)) return; u.flags.mustIngress = false; await gg.notify(`Umbralefic Crystal: ${u.name} debe hacer ahora su ingress move.`, u.owner); await gg.ingressMove(u, u.owner); });
     g.on('startOfShooting', async (gg, who) => { if (!ds || who !== u.owner) return; ds = false; U.alive(u).forEach(m => { if (m.mods) delete m.mods.deepStrike; }); });
     return { ops: [] }; });
+  add(/^wolf.touched$/i, 'SAGA OF THE BEASTSLAYER', (g, u, en, bm) => { if (bm && !(bm.keywords || []).some(k => String(k).toUpperCase() === 'WULFEN')) bm.keywords = [...(bm.keywords || []), 'WULFEN']; return { ops: [{ k: 'unit.stat', stat: 'M', n: 2 }] }; });   // v1.7: «This model has: Wulfen. +2" M.»
   add(/^eldritch vortex of e.taph$/i, 'GRAND COVEN', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'psychic', stat: 's', n: 1, onlyModel: bm }, { k: 'atk.mod', scope: 'psychic', stat: 'd', n: 1, onlyModel: bm }] }));
   add(/^nethershriek mind-eater$/i, 'CHANGEHOST OF DECEIT', (g, u) => { g.on('startOfShooting', async (gg, who) => { if (who !== u.owner || !U.alive(u).length || u.location !== 'battlefield') return; const G2 = require('./geom'); const foes = gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.alive(u).some(m => U.alive(e).some(t => G2.hdist(m, t) <= 12 + 1e-9))); if (!foes.length) return; const c = await gg.ask('selectEnemyUnit', who, { units: foes, reason: 'Nethershriek Mind-eater' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0]; const r = U.battleShockRoll(t, gg.dice); await gg.notify(`Nethershriek: ${t.name} Battle-shock ${r.roll} → ${r.success ? 'superado' : 'fallado: 3 heridas mortales'}.`, who); if (!r.success) require('./attack').mortalWounds(gg.ctx(), t, 3); }); return { ops: [] }; });
   add(/^diabolic savant$/i, 'CHANGEHOST OF DECEIT', (g, u) => { u.flags.diabolicSavant = true; (g.psyTestBonusFns ||= []).push(m => m.unit === u && g.units.some(x => x.owner === u.owner && U.unitHas(x, 'SCINTILLATING LEGIONS') && x.location === 'battlefield' && U.alive(x).some(a => U.alive(u).some(b => require('./geom').hdist(a, b) <= 12)))); return { ops: [] }; });

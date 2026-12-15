@@ -23,6 +23,7 @@ function freeRepeatAbil(game, unit, name) {
 }
 const canTarget = (game, player, unit, name) => {
   if (!unit) return false;
+  if (unit.name === 'SIR HEKHTUR' && !core.some(x => String(x.name).toLowerCase() === String(name).toLowerCase())) return false;   // v1.7 «Using Sir Hekhtur»: no puede ser objetivo de Estratagemas salvo las Core
   if (unit.battleShocked) {                                                          // 01.07: no se puede apuntar a unidades en battle-shock (salvo The Lord's Will / Grim Determination)
     const RE_LEAD = /while this model is leading a unit, you can target that unit with stratagems even (?:while|when) it is battle-? ?shocked/i, RE_OFF = /while this unit contains an officer, you can target this unit with stratagems even (?:while|when) it is battle-? ?shocked/i;
     const ok = (hasAbilRe(unit, RE_OFF) && U.alive(unit).some(m => U.modelKw(m).includes('OFFICER') || U.unitKeywords(unit).has('OFFICER'))) || (unit.components || []).some(c => c.unit !== unit && c.role === 'leader' && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));

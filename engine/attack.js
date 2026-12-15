@@ -177,9 +177,10 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
   }
   // Grot Shields (v1.7): al final del paso Hit Rolls, si esos ataques apuntan a la unidad ORKS INFANTRY, el oponente repite: elige un impacto, termina su secuencia de ataque y tu unidad GRETCHIN sufre 1 herida mortal; hasta que no queden impactos o la unidad GRETCHIN sea destruida (los impactos restantes continúan; los extra de [Sustained Hits] también se resuelven uno a uno; un impacto crítico con [Lethal Hits] terminado no genera herida automática)
   { const gs = ctx.game && (ctx.game.hitShields || []).find(s => !s.ended && s.targets.includes(target) && s.attacker === (attacks[0] && (attacks[0].attackerUnit || (attacks[0].attModel && attacks[0].attModel.unit))) && U.alive(s.shield).length);
-    if (gs) while (woundsPending.length && U.alive(gs.shield).length) {
-      const pr = x => (x.auto ? 2 : 0) + (x.crit ? 1 : 0); const c = woundsPending.length === 1 ? woundsPending[0] : await ctx.ask('doubleCrossWound', attOwner, { wounds: woundsPending.map(x => x.a), drukhari: gs.shield, reason: gs.name }, () => woundsPending.reduce((m, x) => pr(x) > pr(m) ? x : m));
-      const pick = woundsPending.find(x => x === c || x.a === c) || woundsPending[0]; woundsPending.splice(woundsPending.indexOf(pick), 1);
+    if (gs) while (woundsPending.some(x => !x.a.autoHit) && U.alive(gs.shield).length) {   // FAQ v1.7: los impactos de armas [TORRENT] (automáticos) no son «hit rolls that result in a hit»
+      const elig = woundsPending.filter(x => !x.a.autoHit);
+      const pr = x => (x.auto ? 2 : 0) + (x.crit ? 1 : 0); const c = elig.length === 1 ? elig[0] : await ctx.ask('doubleCrossWound', attOwner, { wounds: elig.map(x => x.a), drukhari: gs.shield, reason: gs.name }, () => elig.reduce((m, x) => pr(x) > pr(m) ? x : m));
+      const pick = elig.find(x => x === c || x.a === c) || elig[0]; woundsPending.splice(woundsPending.indexOf(pick), 1);
       if (ctx.notify) await ctx.notify(`${gs.name}: termina la secuencia de ataque de un impacto; ${gs.shield.name} sufre 1 herida mortal.`, gs.owner); await mortalWoundsA(ctx, gs.shield, 1); } }
   // 2. WOUND ROLLS
   { const ws = ctx.game && (ctx.game.woundShields || []).filter(s => !s.ended && s.target === target && s.damned.location === 'battlefield' && U.alive(s.damned).length);   // Mortal Thralls: «no roll is made; instead your DAMNED unit suffers a number of mortal wounds equal to the Damage characteristic»
