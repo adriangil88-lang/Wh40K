@@ -29,7 +29,7 @@ const dets11 = N.detachmentList('11e');
   const kinds = new Set(); for (const f of fs.readdirSync(path.join(__dirname, '..')).filter(f => /\.js$/.test(f))) for (const m of fs.readFileSync(path.join(__dirname, '..', f), 'utf8').matchAll(/\.ask\('([A-Za-z0-9_]+)'/g)) kinds.add(m[1]);
   const ui = fs.readFileSync(path.join(__dirname, '../../app/www/ui.js'), 'utf8');
   // excepciones documentadas: colocación sobre el tablero que gestiona otra capa o sin llamada en el motor actual
-  const EXC = new Set(['placeReturnedModel', 'scoutSetUp', 'selectWeapon']);
+  const EXC = new Set(['selectWeapon']);
   const miss = [...kinds].filter(k => !A.ASKS[k] && !ui.includes("'" + k + "'") && !EXC.has(k));
   if (miss.length) viol('F-REG', `decisiones sin popup ni manejo en la UI: ${miss.join(', ')}`);
   console.log(`Oráculo F: ${kinds.size} tipos de decisión (${kinds.size - miss.length} con popup/manejo, ${EXC.size} excepciones documentadas)`);

@@ -1455,6 +1455,12 @@ function reviveSpot(game, u, m) {
     if (foes.some(f => G.within(t, f, 2, 5))) continue;
     return { x, y }; }
   return null; }
+function validReturn(game, u, m, pos) {   // posición elegida por el jugador: en el tablero, sin solapar peanas y en coherencia (≤2") con un modelo vivo de la unidad
+  if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') return false; const B = (game.scenario.board) || { w: 60, h: 44 };
+  if (pos.x < m.r || pos.y < m.r || pos.x > B.w - m.r || pos.y > B.h - m.r) return false;
+  if (game.units.flatMap(x => U.alive(x).filter(o => o.onBattlefield)).some(q => q !== m && Math.hypot(q.x - pos.x, q.y - pos.y) < q.r + m.r)) return false;
+  return U.alive(u).filter(o => o.onBattlefield && o !== m).some(o => Math.hypot(o.x - pos.x, o.y - pos.y) - o.r - m.r <= 2);
+}
 function returnSlot(game, u, m) {
   const G = require('./geom'), B = (game.scenario.board) || { w: 60, h: 44 }; const live = U.alive(u).filter(o => o.onBattlefield); const foes = game.enemies(u.owner).flatMap(e => U.alive(e));
   const all = game.units.flatMap(x => U.alive(x).filter(o => o.onBattlefield));
@@ -2249,7 +2255,7 @@ async function applyAsync(game, eff) {
         const ms = U.alive(u).filter(m => m.wounds < m.prof.W);
         if (ms.length) { const m = await game.ask('selectModel', p, { group: { models: ms } }, () => ms[0]); const mm = ms.includes(m) ? m : ms[0]; mm.wounds++; healed++; continue; }
         const dead = u.models.filter(m => m.destroyed && !U.modelKw(m).includes('CHARACTER')); if (!dead.length) break;
-        const m = dead[0], pos = await game.ask('placeReturnedModel', p, { unit: u, model: m }, () => null) || returnSlot(game, u, m); if (!pos) break;
+        const m = dead[0], pk = await game.ask('placeReturnedModel', p, { unit: u, model: m }, () => null), pos = (validReturn(game, u, m, pk) ? pk : null) || returnSlot(game, u, m); if (!pos) break;
         m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = 1; m.onBattlefield = true; m.pendingRemoval = false; revived++; }
       await game.notify(`${u.name}: cura ${healed} herida(s)${revived ? ' y revive ' + revived + ' modelo(s) con 1 herida' : ''}.`, p); continue; }
     if (op.k === 'heal') { const hn = op.nExpr ? game.dice.expr(op.nExpr) : op.n; const ms = U.alive(u).filter(m => m.wounds < m.prof.W); if (ms.length) { const m = await game.ask('selectModel', p, { group: { models: ms } }, () => ms[0]); const mm = ms.includes(m) ? m : ms[0]; mm.wounds = Math.min(mm.prof.W, mm.wounds + hn); } }
@@ -2409,7 +2415,7 @@ async function applyAsync(game, eff) {
       if (op.needReserved && u.location !== 'reserves') continue;
       const dead = u.models.filter(m => m.destroyed && !U.modelKw(m).includes(op.excl) && (!op.only || new RegExp(op.only, 'i').test(String(m.label || m.name || m.model || m.kind || '')))); let back = 0;
       if (op.reserves) { let back = 0; for (const m of dead.slice(0, cnt)) { m.destroyed = false; m.wounds = m.prof.W; m.onBattlefield = false; m.pendingRemoval = false; back++; } await game.notify(`${u.name}: vuelven ${back} modelos destruidos (la unidad está en Strategic Reserves).`, p); continue; }
-      for (const m of dead.slice(0, cnt)) { const pos = await game.ask('placeReturnedModel', p, { unit: u, model: m }, () => null) || returnSlot(game, u, m); if (!pos) continue;
+      for (const m of dead.slice(0, cnt)) { const pk = await game.ask('placeReturnedModel', p, { unit: u, model: m }, () => null), pos = (validReturn(game, u, m, pk) ? pk : null) || returnSlot(game, u, m); if (!pos) continue;
         m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = m.prof.W; m.onBattlefield = true; m.pendingRemoval = false; back++; }
       await game.notify(`${u.name}: vuelven ${back} modelos destruidos con todas sus heridas.`, p);
     }

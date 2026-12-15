@@ -70,10 +70,11 @@
           if (!pt) return null; let x = pt[0], y = pt[1];
           if (from) { const d = Math.hypot(x - from.x, y - from.y); if (d > (pl.within || 12)) { x = from.x + (x - from.x) / d * (pl.within || 12); y = from.y + (y - from.y) / d * (pl.within || 12); } }
           return { x, y }; }
+        case 'placeReturnedModel': { const pt = await pickPoint(canvas, K, `${pl.unit.name}: toca dónde colocar el modelo que regresa (a 2" o menos de un modelo de la unidad, sin solapar)`); return pt ? { x: pt[0], y: pt[1] } : null; }
         case 'placeTunnelMarker': { const pt = await pickPoint(canvas, K, `Tunnel Marker: toca dónde colocarlo (a 1" o menos de ${pl.unit.name} y a más de 3" de enemigos)`); return pt ? { x: pt[0], y: pt[1] } : null; }
-        case 'setUpUnit': {
+        case 'setUpUnit': case 'scoutSetUp': {
           const u = pl.unit, ms = W.U.alive(u), step = 2 * Math.max(...ms.map(m => m.r)) + 0.1; let per = Math.ceil(Math.sqrt(ms.length));
-          const pt = await pickPoint(canvas, K, pl.kind === 'deploy' ? `Toca dónde desplegar ${u.name} (dentro de tu zona)` : pl.transport ? `Toca dónde colocar ${u.name} al desembarcar (cerca de ${pl.transport.name})` : `Toca dónde colocar ${u.name} (${pl.kind === 'ingress' ? 'llegada desde reservas: a menos de 6" de un borde y a más de 8" de enemigos' : pl.kind || 'colocación'})`); if (!pt) return null;
+          const pt = await pickPoint(canvas, K, pl.kind === 'deploy' || kind === 'scoutSetUp' ? `Toca dónde desplegar ${u.name}${kind === 'scoutSetUp' ? ' (Scouts: totalmente dentro de tu zona de despliegue)' : ' (dentro de tu zona)'}` : pl.transport ? `Toca dónde colocar ${u.name} al desembarcar (cerca de ${pl.transport.name})` : `Toca dónde colocar ${u.name} (${pl.kind === 'ingress' ? 'llegada desde reservas: a menos de 6" de un borde y a más de 8" de enemigos' : pl.kind || 'colocación'})`); if (!pt) return null;
           const BW = (getGame() && getGame().scenario && getGame().scenario.board) || { w: 60, h: 44 };
           // ingress sin Deep Strike: la formación se pega al borde más cercano al toque (todo el modelo a ≤ 6" del borde) y se extiende a lo largo de él
           const edge = pl.kind === 'ingress' && !pl.deep ? [pt[0], pt[1], BW.w - pt[0], BW.h - pt[1]].reduce((b, v, i, a) => v < a[b] ? i : b, 0) : -1, r0 = ms[0].r;

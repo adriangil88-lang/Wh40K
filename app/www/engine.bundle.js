@@ -21726,6 +21726,13 @@ ${rows.join("\n")}`, player);
         }
         return null;
       }
+      function validReturn(game, u, m, pos) {
+        if (!pos || typeof pos.x !== "number" || typeof pos.y !== "number") return false;
+        const B = game.scenario.board || { w: 60, h: 44 };
+        if (pos.x < m.r || pos.y < m.r || pos.x > B.w - m.r || pos.y > B.h - m.r) return false;
+        if (game.units.flatMap((x) => U.alive(x).filter((o) => o.onBattlefield)).some((q) => q !== m && Math.hypot(q.x - pos.x, q.y - pos.y) < q.r + m.r)) return false;
+        return U.alive(u).filter((o) => o.onBattlefield && o !== m).some((o) => Math.hypot(o.x - pos.x, o.y - pos.y) - o.r - m.r <= 2);
+      }
       function returnSlot(game, u, m) {
         const G = require_geom(), B = game.scenario.board || { w: 60, h: 44 };
         const live = U.alive(u).filter((o) => o.onBattlefield);
@@ -24636,7 +24643,7 @@ ${rows.join("\n")}`, player);
               }
               const dead = u.models.filter((m2) => m2.destroyed && !U.modelKw(m2).includes("CHARACTER"));
               if (!dead.length) break;
-              const m = dead[0], pos = await game.ask("placeReturnedModel", p, { unit: u, model: m }, () => null) || returnSlot(game, u, m);
+              const m = dead[0], pk = await game.ask("placeReturnedModel", p, { unit: u, model: m }, () => null), pos = (validReturn(game, u, m, pk) ? pk : null) || returnSlot(game, u, m);
               if (!pos) break;
               m.x = pos.x;
               m.y = pos.y;
@@ -25005,7 +25012,7 @@ ${rows.join("\n")}`, player);
               continue;
             }
             for (const m of dead.slice(0, cnt)) {
-              const pos = await game.ask("placeReturnedModel", p, { unit: u, model: m }, () => null) || returnSlot(game, u, m);
+              const pk = await game.ask("placeReturnedModel", p, { unit: u, model: m }, () => null), pos = (validReturn(game, u, m, pk) ? pk : null) || returnSlot(game, u, m);
               if (!pos) continue;
               m.x = pos.x;
               m.y = pos.y;
