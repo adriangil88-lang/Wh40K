@@ -11,7 +11,7 @@ const mkG = async (ed, det, names) => { const us = names.map(([o, n, x, y]) => m
   { const { g, us } = await mkG('10e', 'Stormlance Task Force', [[0, 'INTERCESSOR SQUAD', 10, 10], [1, 'INTERCESSOR SQUAD', 40, 10]]);
     ok(!(g.activeEffects || []).some(e => e.ops.some(o => o.k === 'unit.elig' && o.after === 'advanced')), '10e Stormlance: sin carga tras Advance'); }
   // Shadowmark Talon 11e: Masters of Shadow marca a tus A.A.; en 10e no
-  { const { us } = await mkG('11e', 'Shadowmark Talon', [[0, 'INTERCESSOR SQUAD', 10, 10], [1, 'INTERCESSOR SQUAD', 40, 10]]); ok(us[0].flags.mastersOfShadow, '11e Masters of Shadow'); }
+  { const { us } = await mkG('11e', 'Shadowmark Talon', [[0, 'INTERCESSOR SQUAD', 10, 10], [1, 'INTERCESSOR SQUAD', 40, 10]]); ok(D.RULES11[D.norm('Shadowmark Talon')], '11e Shadow Tactics (v1.7)'); }
   { const { us } = await mkG('10e', 'Shadowmark Talon', [[0, 'INTERCESSOR SQUAD', 10, 10], [1, 'INTERCESSOR SQUAD', 40, 10]]); ok(!us[0].flags.mastersOfShadow, '10e sin Masters of Shadow'); }
   // Angelic Inheritors 11e: dos Angelic Legacy para CHARACTER
   { const { g, us } = await mkG('11e', 'Angelic Inheritors', [[0, 'CAPTAIN', 10, 10], [0, 'INTERCESSOR SQUAD', 12, 10], [1, 'INTERCESSOR SQUAD', 40, 10]]);

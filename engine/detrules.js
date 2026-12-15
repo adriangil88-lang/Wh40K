@@ -928,6 +928,24 @@ RULES[norm('Unending Swarm')] = { install(game, p) { let lost = new Set();
   game.on('modelDestroyed', async (g, m) => { const u = m && m.unit; if (u && u.owner === p && g.phase === 'shooting' && g.active !== p && U.unitKeywords(u).has('ENDLESS MULTITUDE')) lost.add(u); });
   game.on('afterShooting', async (g, e) => { if (e.owner === p) return; const us = [...lost]; lost = new Set(); for (const u of us) { if (!U.alive(u).length || u.location !== 'battlefield') continue;
     if (!(await g.ask('useSurge', p, { unit: u }, () => true))) continue; if (g.offerStratagemWindow) await g.offerStratagemWindow('surge.before', p, { unit: u, active: g.active }); let d = g.dice.d6(); if (u.flags.surgeRR && await g.ask('rerollSurge', p, { unit: u, value: d }, () => d < 4)) { const d2 = g.dice.d6(); await g.notify(`${u.name}: repites la tirada de surge (${d} → ${d2}).`, p); d = d2; } await g.notify(`Insurmountable Odds: ${u.name} hace un movimiento de surge de hasta ${d}".`, p); await g.surgeMove(u, p, d); } }); } };
+// ---- Shadow Legion: Thralls of the First Prince (keywords) y First Prince of Chaos (marcas por unidad) ----
+// Disciples of Be'lakor: Deep Strike sí; «Dark Pacts aunque tu Facción no sea HERETIC ASTARTES» queda pendiente (el motor lo instala solo por la Facción del ejército)
+RULES[norm('Shadow Legion')] = { install(game, p) {
+  game.on('startOfBattle', async g => {
+    const mine = g.units.filter(x => x.owner === p);
+    for (const u of mine) { const isH = kwHas(u, 'HERETIC ASTARTES') || /^be.?lakor$/i.test(String(u.name)), isD = kwHas(u, 'LEGIONES DAEMONICA'); const ops = [];
+      if ((isH || isD) && !kwHas(u, 'SHADOW LEGION')) ops.push({ k: 'unit.addKw', kw: 'SHADOW LEGION' }); if (isH && !kwHas(u, 'UNDIVIDED')) ops.push({ k: 'unit.addKw', kw: 'UNDIVIDED' }); if (ops.length) mkEff(g, p, 'Thralls of the First Prince', u, ops, 'battle'); }
+    for (const u of mine.filter(x => kwHas(x, 'SHADOW LEGION'))) { const ops = [];
+      if (kwHas(u, 'KHORNE')) { ops.push({ k: 'unit.elig', do: 'shoot', after: 'advanced' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }); }   // Murderer's Cowl
+      if (kwHas(u, 'NURGLE')) ops.push({ k: 'def.mod', stat: 'to wound', n: -1, cond: 'S>T' });   // Gloam Rot
+      if (kwHas(u, 'SLAANESH')) ops.push({ k: 'unit.flag', flag: 'noSnapTarget', val: true });   // Shadow's Caress
+      if (kwHas(u, 'TZEENTCH')) ops.push({ k: 'def.mod', stat: 'to hit', n: -1, scope: 'melee' });   // Penumbral Puppetry (v1.7): -1 a impactar los ataques cuerpo a cuerpo
+      if (kwHas(u, 'UNDIVIDED')) ops.push({ k: 'unit.abil', abil: 'DEEP STRIKE' });   // Disciples of Be'lakor (HERETIC ASTARTES)
+      if (ops.length) mkEff(g, p, 'First Prince of Chaos', u, ops, 'battle'); } });
+  // Penumbral Puppetry (v1.7): en la fase de Disparo rival, cuando una unidad enemiga es seleccionada para disparar, tus unidades SHADOW LEGION TZEENTCH a más de 12" de ella tienen Stealth hasta que haya disparado
+  game.on('unitSelectedToShoot', async (g, shooter, who) => { if (shooter.owner === p || g.active === p) return; const eff = [];
+    for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && kwHas(x, 'SHADOW LEGION', 'TZEENTCH') && g.unitDist(x, shooter) > 12 + 1e-9)) eff.push(mkEff(g, p, 'Penumbral Puppetry', u, [{ k: 'unit.abil', abil: 'STEALTH' }], 'phase'));
+    if (eff.length) { let fin = false; g.on('afterShooting', async (g2, u2) => { if (fin || u2 !== shooter) return; fin = true; eff.forEach(endEff); }); } }); } };
 // ---- Cursed Legion: Cold Fervour (2ª frase) ----
 RULES[norm('Cursed Legion')] = { install(game, p) { let turn = -1, done = false, pre = new Map();
   const isDC = u => u.owner === p && U.unitKeywords(u).has('DESTROYER CULT');
@@ -1736,8 +1754,8 @@ RULES[norm('Devoted of Ynnead')] = Object.assign({}, { install(game, p) {
   game.on('endOfPhase', async (g, ph, who) => { if (ph !== 'shooting' || who === p || !lost.length) return; const G = require('./geom');
     const cands = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('YNNARI') && (U.unitKeywords(x).has('INFANTRY') || U.unitKeywords(x).has('MOUNTED')) && lost.some(l => l.pts.some(pt => U.alive(x).some(m => Math.hypot(m.x - pt.x, m.y - pt.y) - (m.r || 0) - pt.r <= 6 + 1e-9)))); lost.length = 0; if (!cands.length) return;
     const c = await g.ask('selectFriendlyUnit', p, { units: cands.concat([null]), reason: 'Lethal Intent', optional: true }, () => cands[0]); if (!c || !cands.includes(c)) return;
-    await g.notify(`Lethal Intent: ${c.name} va a hacer un movimiento Normal de hasta D6+1".`, p);
-    await require('./effects').applyAsync(g, { ctx: null, stratagem: 'Lethal Intent', player: p, target: c, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'move', type: 'normal', dist: 'D6+1' }], duration: 'turn', undo: [], source: 'detachment' }); });
+    await g.notify(`Lethal Intent: ${c.name} va a hacer un movimiento Normal de hasta 7".`, p);
+    await require('./effects').applyAsync(g, { ctx: null, stratagem: 'Lethal Intent', player: p, target: c, round: g.round, turn: g.turn, phase: g.phase, ops: [{ k: 'move', type: 'normal', dist: 7 }], duration: 'turn', undo: [], source: 'detachment' }); });
   game.on('startOfFight', async g => { const cands = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('YNNARI') && !U.unitKeywords(x).has('TITANIC') && U.alive(x).length < (x.startingStrength || x.models.length)); if (!cands.length) return;
     const c = await g.ask('selectFriendlyUnit', p, { units: cands.concat([null]), reason: 'Lethal Reprisal', optional: true }, () => cands[0]); if (!c || !cands.includes(c)) return;
     await g.notify(`Lethal Reprisal: ${c.name} tiene [FIGHTS FIRST] hasta el final de la fase.`, p); mkEff(g, p, 'Lethal Reprisal', c, [{ k: 'unit.abil', abil: 'FIGHTS FIRST' }]); }); } });
@@ -2616,7 +2634,12 @@ RULES[norm('Hexwarp Thrallband')] = {
   } };
   add(/^lord of forbidden lore$/i, 'GRAND COVEN', (g, u) => { u.flags.ritualRangeBonus = 6; return { ops: [] }; });
   add(/^incandaeum$/i, 'GRAND COVEN', (g, u) => { u.flags.incandaeum = true; return { ops: [] }; });
-  add(/^umbralefic crystal$/i, 'GRAND COVEN', (g, u) => { let used = false; g.on('startOfMovement', async (gg, who) => { if (used || who !== u.owner || !U.alive(u).length || u.location !== 'battlefield' || gg.engagedWith(u).length) return; const a = await gg.ask('useOncePerBattle', who, { unit: u, ability: 'Umbralefic Crystal', text: 'La unidad pasa a Reservas estratégicas y gana Deep Strike.' }, () => false); if (!a) return; used = true; u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; }); u.flags.deepStrike = true; await gg.notify(`Umbralefic Crystal: ${u.name} pasa a Reservas estratégicas.`, who); }); return { ops: [] }; });
+  add(/^umbralefic crystal$/i, 'GRAND COVEN', (g, u) => { const eo = g.opbEnh(u, 'Umbralefic Crystal'); let ds = false;   // v1.7: (Once per battle, per army) en tu fase de Mando, si está unengaged: Reservas estratégicas; Deep Strike hasta el inicio de tu siguiente fase de Disparo; ingress move obligatorio en tu próxima fase de Movimiento (también el primer turno)
+    g.on('startOfCommand', async (gg, who) => { if (who !== u.owner || !U.alive(u).length || u.location !== 'battlefield' || gg.engagedWith(u).length || !gg.opbAvail(eo.key)) return; const a = await gg.ask('useOncePerBattle', who, { unit: u, ability: 'Umbralefic Crystal', text: 'La unidad pasa a Reservas estratégicas, tiene Deep Strike hasta el inicio de tu siguiente fase de Disparo y debe hacer un ingress move en tu próxima fase de Movimiento.' }, () => false); if (!a) return; await gg.opbUse(eo);
+      u.location = 'reserves'; U.alive(u).forEach(m => { m.onBattlefield = false; (m.mods ||= {}).deepStrike = true; }); u.flags.ingressRound1 = true; u.flags.mustIngress = true; ds = true; await gg.notify(`Umbralefic Crystal: ${u.name} pasa a Reservas estratégicas y debe hacer un ingress move en tu próxima fase de Movimiento.`, who); });
+    g.on('startOfMovement', async gg => { if (gg.active !== u.owner || !u.flags.mustIngress || u.location !== 'reserves' || !U.alive(u).length) return; if (!gg.canIngress(u)) return; u.flags.mustIngress = false; await gg.notify(`Umbralefic Crystal: ${u.name} debe hacer ahora su ingress move.`, u.owner); await gg.ingressMove(u, u.owner); });
+    g.on('startOfShooting', async (gg, who) => { if (!ds || who !== u.owner) return; ds = false; U.alive(u).forEach(m => { if (m.mods) delete m.mods.deepStrike; }); });
+    return { ops: [] }; });
   add(/^eldritch vortex of e.taph$/i, 'GRAND COVEN', (g, u, en, bm) => ({ ops: [{ k: 'atk.mod', scope: 'psychic', stat: 's', n: 1, onlyModel: bm }, { k: 'atk.mod', scope: 'psychic', stat: 'd', n: 1, onlyModel: bm }] }));
   add(/^nethershriek mind-eater$/i, 'CHANGEHOST OF DECEIT', (g, u) => { g.on('startOfShooting', async (gg, who) => { if (who !== u.owner || !U.alive(u).length || u.location !== 'battlefield') return; const G2 = require('./geom'); const foes = gg.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.alive(u).some(m => U.alive(e).some(t => G2.hdist(m, t) <= 12 + 1e-9))); if (!foes.length) return; const c = await gg.ask('selectEnemyUnit', who, { units: foes, reason: 'Nethershriek Mind-eater' }, () => foes[0]); const t = foes.includes(c) ? c : foes[0]; const r = U.battleShockRoll(t, gg.dice); await gg.notify(`Nethershriek: ${t.name} Battle-shock ${r.roll} → ${r.success ? 'superado' : 'fallado: 3 heridas mortales'}.`, who); if (!r.success) require('./attack').mortalWounds(gg.ctx(), t, 3); }); return { ops: [] }; });
   add(/^diabolic savant$/i, 'CHANGEHOST OF DECEIT', (g, u) => { u.flags.diabolicSavant = true; (g.psyTestBonusFns ||= []).push(m => m.unit === u && g.units.some(x => x.owner === u.owner && U.unitHas(x, 'SCINTILLATING LEGIONS') && x.location === 'battlefield' && U.alive(x).some(a => U.alive(u).some(b => require('./geom').hdist(a, b) <= 12)))); return { ops: [] }; });
@@ -2773,8 +2796,10 @@ module.exports = { plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEn
       u.flags.freeRr = { [k]: 1 }; await g.notify(`Armoured Wrath: ${u.name} puede repetir una tirada de ${opt === 'damage' ? 'daño' : opt === 'wound' ? 'herida' : 'impacto'}.`, p); };
     game.on('unitSelectedToShoot', set); game.on('unitSelectedToFight', set);
     for (const ev of ['afterShooting', 'afterFight']) game.on(ev, async (g, su) => { if (su.owner === p && su.flags.freeRr && (su.flags.freeRr.hit || su.flags.freeRr.wound || su.flags.freeRr.dmg)) su.flags.freeRr = null; }); } };
-  // Shadowmark Talon — Masters of Shadow: los ataques a distancia contra tus A.A. desde más de 12" dan Benefit of Cover
-  RULES11[norm('Shadowmark Talon')] = { install(game, p) { game.on('startOfBattle', async g => { for (const u of g.units.filter(x => x.owner === p && AA(x))) u.flags.mastersOfShadow = true; }); } };
+  // Shadowmark Talon — Shadow Tactics (v1.7): en la fase de Disparo rival, cuando una unidad enemiga es seleccionada para disparar, tus unidades ADEPTUS ASTARTES a más de 12" de ella tienen Stealth hasta que haya disparado
+  RULES11[norm('Shadowmark Talon')] = { install(game, p) { game.on('unitSelectedToShoot', async (g, shooter) => { if (shooter.owner === p || g.active === p) return; const eff = [];
+    for (const u of g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && AA(x) && g.unitDist(x, shooter) > 12 + 1e-9)) eff.push(mkEff(g, p, 'Shadow Tactics', u, [{ k: 'unit.abil', abil: 'STEALTH' }], 'phase'));
+    if (eff.length) { let fin = false; g.on('afterShooting', async (g2, u2) => { if (fin || u2 !== shooter) return; fin = true; eff.forEach(endEff); }); } }); } };
   // Angelic Inheritors — Legacy of the Angel: al inicio de la 1.ª ronda, dos de tres Angelic Legacy para tus A.A. CHARACTER
   RULES11[norm('Angelic Inheritors')] = { install(game, p) {
     game.on('startOfBattle', async g => { let left = ['Sanguinary Grace', 'Carmine Wrath', 'Their Appointed Hour']; const chosen = [];

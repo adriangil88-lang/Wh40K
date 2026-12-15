@@ -42,30 +42,31 @@ const ok = (c, m) => { if (!c) throw new Error(m); };
     globalThis.__th = 'Adaptive Tactics'; await g.trigger('startOfCommand', 0); ok(!E.eligible(sk, 'shoot', 'advanced') && E.eligible(sk, 'shoot', 'fellback'), 'thulia: el efecto anterior termina al inicio de la próxima Mando'); delete globalThis.__th; }
   // Yarrick: Inspiring Hero (repetir tests de Liderazgo/Battle-shock a ASTRA MILITARUM a 6")
   { const ya = mk(0, 'COMMISSAR YARRICK', 10, 10), am = mk(0, 'CADIAN SHOCK TROOPS', 14, 10), far = mk(0, 'CADIAN SHOCK TROOPS', 40, 10), en = mk(1, 'INTERCESSOR SQUAD', 30, 30);
-    const g = mkGame([ya, am, far, en], { chooseAbilityOption: pl => 'Inspiring Hero (Aura)' }); UA.install(g); await g.trigger('startOfCommand', 0);
+    const g = mkGame([ya, am, far, en], {}); UA.install(g); await g.trigger('startOfCommand', 0);
     ok(am.flags.rrLeadership && !far.flags.rrLeadership, 'yarrick Inspiring Hero'); }
   // Yarrick — Will of Iron: la primera vez que es destruido se programa la reaparición (2+, 3 heridas)
   { const ya = mk(0, 'COMMISSAR YARRICK', 10, 10), en = mk(1, 'INTERCESSOR SQUAD', 30, 30), g = mkGame([ya, en]); UA.install(g); const m = ya.models[0]; m.destroyed = true; m.wounds = 0; await g.trigger('modelDestroyed', m);
     ok((g.endPhaseGains || []).some(x => x.revive === m && x.th === 2 && +x.wounds === 3), 'will of iron programado (2+, 3 heridas)'); }
-  // Yarrick — Decisive Command: la Orden llega a una unidad a 12" y, siendo la primera del Mando, a las elegibles a 6" de ella
-  { const ya = mk(0, 'COMMISSAR YARRICK', 10, 10), A = mk(0, 'CADIAN SHOCK TROOPS', 21, 10), B = mk(0, 'CADIAN SHOCK TROOPS', 21, 16), C = mk(0, 'CADIAN SHOCK TROOPS', 21, 40), en = mk(1, 'INTERCESSOR SQUAD', 50, 40);
+  // Yarrick — Decisive Command (v1.7): la Orden también se emite a cada unidad elegible a 6" de la unidad receptora (una vez por ronda de batalla, por ejército)
+  { const ya = mk(0, 'COMMISSAR YARRICK', 10, 10), A = mk(0, 'CADIAN SHOCK TROOPS', 14, 10), B = mk(0, 'CADIAN SHOCK TROOPS', 14, 15), C = mk(0, 'CADIAN SHOCK TROOPS', 14, 40), en = mk(1, 'INTERCESSOR SQUAD', 50, 40);
     const g = mkGame([ya, A, B, C, en]); delete g.ask; g.players[0].detachment = 'Combined Regiment';
     g.askFn = async (k, p, pl, d) => { if (k === 'chooseAbilityOption') return 'Decisive Command'; if (k === 'issueOrder') return pl.options[0]; if (k === 'selectOrderTarget') return pl.options.find(x => x === A) || pl.options[0]; return d(); };
     require('../detrules').install(g); require('../armyrules').install(g); UA.install(g); await g.trigger('startOfBattle'); await g.trigger('startOfCommand', 0);
     const has = t => (g.activeEffects || []).some(e => e.target === t && /^Order – /.test(e.stratagem || '') && e.duration !== 'expired');
-    ok(has(A) && has(B) && !has(C), 'decisive command: A (a 11") y B (a 6" de A), no C'); }
+    ok(has(A) && has(B) && !has(C), 'decisive command: A y B (a 6" de A), no C'); }
   // Angron — The Blood God’s Favour: repite hasta seis dados de la tirada de Blessings
   { const an = mk(0, 'ANGRON', 10, 10), we = mk(0, 'ANGRON', 20, 10), en = mk(1, 'INTERCESSOR SQUAD', 50, 40); const seen = [];
     const g = mkGame([an, en], { chooseAbilityOption: pl => 'The Blood God’s Favour', bloodGodReroll: pl => { seen.push(pl.dice.length); return pl.options.slice(0, 7); }, blessingsRoll: true, selectBlessing: () => null });
     require('../detrules').install(g); require('../armyrules').install(g); UA.install(g); await g.trigger('startOfBattle'); const msgs = []; g.notify = async t => { msgs.push(t); };
     await g.trigger('startOfRound'); ok(seen.length === 1 && seen[0] >= 8, 'angron: se ofrece repetir dados de Blessings (' + seen + ')'); ok(msgs.some(m => /repite 6 dado/.test(m)), 'angron: máximo seis dados repetidos'); }
-  // Counterstrategist: «unmodified Hit roll of 6» (flag hitOnly6 → minHit 6) y sin movimiento normal ni Fire Overwatch
-  { const ya = mk(0, 'COMMISSAR YARRICK', 10, 10), am = mk(0, 'CADIAN SHOCK TROOPS', 14, 10), en = mk(1, 'INTERCESSOR SQUAD', 10, 16); const calls = [];
-    const g = mkGame([ya, am, en], { chooseAbilityOption: pl => (pl.options.includes('Counterstrategist') ? 'Counterstrategist' : pl.options.find(o => /^Disparar/.test(o))), useUnitAbility: true });
-    UA.install(g); g.shoot = async (u, ty, o) => { calls.push([u === am, o && o.onlyTarget === en, !!u.flags.hitOnly6]); }; g.shootingTypes = () => ['ranged']; await g.trigger('startOfCommand', 0);
-    g.turn = 1; await g.trigger('startOfMovement', 1); await g.trigger('unitMoved', en, 'normal'); await g.trigger('endOfMovement', 1);
-    ok(calls.length === 1 && calls[0].every(Boolean), 'counterstrategist dispara con hitOnly6 al objetivo elegido ' + JSON.stringify(calls)); ok(!am.flags.hitOnly6, 'hitOnly6 se retira');
-    calls.length = 0; await g.trigger('startOfMovement', 1); await g.trigger('unitMoved', en, 'normal'); await g.trigger('unitMoved', am, 'normal'); await g.trigger('endOfMovement', 1); ok(!calls.length, 'una unidad que movió no puede ser elegida'); }
+  // Counterstrategist (v1.7): permanente; si está unengaged y una unidad enemiga termina un movimiento a 8" en la fase de Movimiento rival, puede snap shooting / normal D3+3" / surge D6"
+  { const ya = mk(0, 'COMMISSAR YARRICK', 10, 10), en = mk(1, 'INTERCESSOR SQUAD', 10, 16), far = mk(1, 'INTERCESSOR SQUAD', 10, 30); const calls = [];
+    const g = mkGame([ya, en, far], { chooseAbilityOption: pl => pl.options.find(o => /^Snap/.test(o)), useUnitAbility: true });
+    UA.install(g); g.snapShoot = async (u, p, o) => { calls.push([u === ya, o && o.onlyTarget === en]); }; g.shootingTypes = () => ['ranged']; g.engaged = () => false;
+    g.phase = 'movement'; g.active = 1; await g.trigger('unitMoved', en, 'normal');
+    ok(calls.length === 1 && calls[0].every(Boolean), 'counterstrategist: snap shooting contra la unidad que terminó el movimiento a 8" ' + JSON.stringify(calls));
+    calls.length = 0; await g.trigger('unitMoved', far, 'normal'); ok(!calls.length, 'counterstrategist: no si termina a más de 8"');
+    g.engaged = () => true; await g.trigger('unitMoved', en, 'normal'); ok(!calls.length, 'counterstrategist: no si está engaged'); }
   // Skyshield Landing Pad: invulnerable 5+ (flag) y detección de modelo sobre la plataforma; Fortress de Imperial Fortress Walls reconocida
   { const T2 = require('../terrain'); const pad = mk(0, 'SKYSHIELD LANDING PAD', 20, 20), inf = mk(0, 'INTERCESSOR SQUAD', 20, 20), fw = mk(0, 'IMPERIAL FORTRESS WALLS', 40, 20), en = mk(1, 'INTERCESSOR SQUAD', 50, 40);
     const g = mkGame([pad, inf, fw, en]); UA.install(g); ok(pad.flags.skyshieldInv === 5, 'skyshield flag 5+'); ok(fw.flags.fortressContiguous, 'fortress reconocida');

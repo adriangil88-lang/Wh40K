@@ -634,7 +634,7 @@
 "cp": 1,
 "when": "Your opponent’s [Shooting phase], just after an enemy unit has selected its targets.",
 "target": "One [DEATH GUARD] unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly [POXWALKERS] unit within 3\" of your unit and [visible] to both your unit and the attacking unit.",
-"effect": "Until the end of the phase, each time you would allocate an attack to a model in your [DEATH GUARD] unit, if your [POXWALKERS] unit is visible to the attacking model and is an eligible target for that attack, no [saving throw] is made for that attack; instead a number of [POXWALKERS] from your [POXWALKERS] unit equal to the Damage characteristic of that attack are destroyed.",
+"effect": "When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following: Select one wound. End the attack sequence for that wound. A number of models in your POXWALKERS unit equal to that attack's D are destroyed. Your opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks.",
 "restrictions": null,
 "file": "httpssteamusercontentaakamaihdnetugc12286096849899241979F9B01DFE9202A28E4A4E9F3DAD81CE3B4C8107DE.png",
 "group": [
@@ -15405,7 +15405,7 @@
 "cp": 1,
 "when": "Your opponent’s [Shooting phase], when an enemy unit targets a friendly [ORKS INFANTRY] unit (excluding [GRETCHIN] units).",
 "target": "One friendly [GRETCHIN] unit within 3\" of that [ORKS INFANTRY] unit.",
-"effect": "When a [hit roll] for that enemy unit’s ranged attacks that target that [ORKS] unit results in a hit, if a model in your [GRETCHIN] unit is on the battlefield, end the [attack sequence] for that attack and your [GRETCHIN] unit suffers 1 [mortal wound].",
+"effect": "When an enemy unit is making attacks, at the end of the Hit Rolls step, if those attacks target that ORKS INFANTRY unit, your opponent does the following: Select one hit. End the attack sequence for that hit. Your GRETCHIN unit suffers one mortal wound. Your opponent repeats these steps until there are no hits to resolve, or until your GRETCHIN unit is destroyed (whichever happens first). When your GRETCHIN unit is destroyed, the attack sequence continues for any remaining hits.",
 "restrictions": null,
 "file": "httpssteamusercontentaakamaihdnetugc14343757185064382027DF9A510E1C37F5944FE7B66EC2EB88959620984E.png",
 "group": [

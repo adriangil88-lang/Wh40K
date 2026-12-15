@@ -2,6 +2,7 @@
 """Cobertura del registro v1.7: para cada entrada «Change to / Replace with / Add» busca el texto nuevo (normalizado) en los datos y el código del motor.
 Uso: python3 tools/check_v17_coverage.py [--all]   → lista las entradas cuyo texto NO aparece (candidatas a falta de implementación)."""
 import re, glob, sys, os
+STRICT = '--strict' in sys.argv   # frase completa literal, sin coincidencia aproximada
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def norm(t): return re.sub(r'[^a-z0-9+\[\]]+', ' ', t.lower().replace('’', "'").replace('‑', '-')).strip()
 corpus = ''
@@ -40,9 +41,19 @@ while i < len(L):
             t = norm(b)
             if len(t) < 30: continue
             total += 1
-            probe = t[:70]
-            if probe not in C and not fuzzy(t): miss.append((i + 1, head.strip()[:90], b.strip()[:140]))
+            probe = t if STRICT else t[:70]
+            if probe not in C and (STRICT or not fuzzy(t)): miss.append((i + 1, head.strip()[:90], b.strip()[:140]))
         i = j
     else: i += 1
 print(f'{total} textos comprobados; {len(miss)} sin rastro (ni literal ni aproximado) en datos/motor')
 for n, h, b in miss: print(f'L{n} [{h}] {b}')
+
+if '--lines' in sys.argv:   # TODAS las líneas del registro (no solo las 3 primeras de cada entrada): frase completa literal en datos/motor
+    seen = set(); n = 0; bad = []
+    for i in range(start, len(L)):
+        t = norm(L[i])
+        if len(t) < 40 or t in seen: continue
+        seen.add(t); n += 1
+        if t not in C: bad.append((i + 1, L[i].strip()[:150]))
+    print(f'--lines: {n} líneas comprobadas, {len(bad)} sin coincidencia literal')
+    for i, b in bad: print(f'  L{i}: {b}')

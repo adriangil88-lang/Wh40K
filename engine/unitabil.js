@@ -4711,12 +4711,14 @@ function installEventAbil(game, u, s, a, tn) {
   if (/^start of your opponent['’]s movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one d6\./i.test(tn)) return true;   // Transfixing Gaze (psychic.js)
   if (/^once per battle round, you can target one model with this ability with the rapid ingress stratagem for [0o]cp\.?$/i.test(tn)) return true;   // Pheromone Trail (coste en strat.js)
   if (/^each time an enemy unit ends a charge move engaged with one or more friendly [a-z ]+ units and within \d+["”] of this unit, you can target this unit with the heroic intervention stratagem, regardless of any other uses of that stratagem this phase\./i.test(tn)) return true;   // Guardians Of The Machine (coste y repetición en strat.js)
-  if (/^in your shooting phase, each time you select a target for this model['’]s twin tesla destructor, roll one d6 for the target unit and one d6 for every other enemy unit within 3["”] of the target unit\./i.test(tn)) {   // Malevolent Arcing
-    const struck = new Map();
-    game.on('targetsSelected', async (g, su, targets, o, entries) => { if (su !== u || !entries) return; struck.clear(); const tg = new Set(); for (const e of entries) if (/twin tesla destructor/i.test(String((e.weapon && e.weapon.name) || ''))) for (const t of (e.targets || [])) tg.add(t.unit);
-      for (const t of tg) { const L = []; const all = [t, ...g.units.filter(e => e !== t && e.owner === t.owner && e.location === 'battlefield' && U.alive(e).length && g.unitDist(t, e) <= 3 + 1e-9)];
-        for (const x of all) { const r = g.dice.d6(); await g.notify(`${a.name}: ${x.name} D6 = ${r}${r >= 5 ? ' → alcanzada por arcos de energía' : ''}.`, u.owner); if (r >= 5) L.push(x); } struck.set(t, L); } });
-    game.on('attacksResolved', async (g, su, tgt) => { if (su !== u || !struck.has(tgt)) return; const L = struck.get(tgt); struck.delete(tgt); for (const x of L) { if (!U.alive(x).length) continue; const n = g.dice.expr('D3'); await g.notify(`${a.name}: ${x.name} sufre ${n} herida(s) mortal(es).`, u.owner); await A0.mortalWoundsA(g.ctx(), x, n); } await g.flushDestroyed(); }); return true; }
+  if (/^in your shooting phase, after this model has shot, select up to one enemy unit hit by an attack made by this model['’]s twin tesla destructor this phase\. roll one d6 for that enemy unit and one d6 for every other enemy unit within 3["”] of the target unit\./i.test(tn)) {   // Malevolent Arcing (v1.7)
+    game.on('afterShooting', async (g, su) => { if (su !== u || g.phase !== 'shooting' || g.active !== u.owner) return;
+      const cand = [...((u.flags.hitUnits) || [])].filter(t => U.alive(t).length && t.location === 'battlefield' && [...((u.flags.hitWeps && u.flags.hitWeps.get(t)) || [])].some(n => /twin tesla destructor/i.test(String(n))));
+      if (!cand.length) return; const none = { id: 'none', name: '— ninguna —', _none: true };
+      const c = cand.length === 1 && false ? cand[0] : await g.ask('selectEnemyUnit', u.owner, { units: [...cand, none], reason: a.name, optional: true }, () => cand[0]); if (!c || c._none || !cand.includes(c)) return; const t = c;
+      const all = [t, ...g.units.filter(e => e !== t && e.owner === t.owner && e.location === 'battlefield' && U.alive(e).length && g.unitDist(t, e) <= 3 + 1e-9)]; const L = [];
+      for (const x of all) { const r = g.dice.d6(); await g.notify(`${a.name}: ${x.name} D6 = ${r}${r >= 5 ? ' → alcanzada por arcos de energía' : ''}.`, u.owner); if (r >= 5) L.push(x); }
+      for (const x of L) { if (!U.alive(x).length) continue; const n = g.dice.expr('D3'); await g.notify(`${a.name}: ${x.name} sufre ${n} herida(s) mortal(es).`, u.owner); await A0.mortalWoundsA(g.ctx(), x, n); } await g.flushDestroyed(); }); return true; }
   if (/^if this model is equipped with a cult sniper rifle, in your opponent['’]s movement phase, if an enemy unit ends a move within 8["”] of this unit, if this unit is not within engagement range of one or more enemy units, this unit can make a normal move of up to 6["”]\.?$/i.test(tn)) {   // Creeping Shadow
     game.on('unitMoved', async (g, mu) => { if (!mu || mu.owner === u.owner || g.phase !== 'movement' || g.active === u.owner || u.location !== 'battlefield' || !U.alive(u).length || !U.alive(mu).length || mu.location !== 'battlefield' || g.engagedWith(u).length || g.unitDist(u, mu) > 8 + 1e-9) return;
       if (!U.alive(u).some(m => (m.weapons || []).some(w => /cult sniper rifle/i.test(String(w.name))))) return;
@@ -5076,6 +5078,7 @@ function installEventAbil(game, u, s, a, tn) {
     if (/^friendly (?:genestealer cult )?infantry models can be set up or end any type of move on top of the (?:floor|roof) sections? of this fortification\.?(?: any friendly model can be set up or end any type of move on the ramp or platform section of this fortification\.?)?$/i.test(tz)) { u.flags.floorPlacement = true; return true; }   // Tectonic Fragdrill / Castellum Stronghold: permiso de colocación sobre suelos (el motor es 2D y no restringe la colocación)
     if (/^when this fortification is set up, all parts of it must be set up in contact with another part\./i.test(tz)) { u.flags.fortressContiguous = true; return true; }   // Imperial Fortress Walls · Fortress: el motor representa la fortaleza como un único modelo ya ensamblado (todas las partes en contacto por construcción); el DAMAGED 1-30 lo instala el bloque genérico de DAMAGED
     if (/^friendly infantry models and friendly units that can fly can be set up or end any type of move on top of the platform section of this fortification\./i.test(tz)) { u.flags.floorPlacement = true; const sk = /while such a model is on the platform section of this fortification, that model has a (\d)\+ invulnerable save against ranged attacks/i.exec(tz); if (sk) u.flags.skyshieldInv = +sk[1]; return true; } }   // Skyshield: invulnerable en attack.js (terrain.perchedOn)   // Skyshield Landing Pad: permiso de plataforma; el invulnerable 5+ sobre la plataforma requiere modelar la plataforma (límite documentado en AUDIT)
+  if (/^when this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot\.?$/i.test(tn.replace(/\s+/g, ' ').trim())) { (u.flags.elig ||= []).push({ do: 'shoot', after: 'fellback' }); return true; }   // Relentless Fusillade (Wraithknight, v1.7)
   if (/^when this unit is selected to make an advance\/fall-back move, that advance\/fall-back move does not prevent this unit from being eligible to start an action\.?$/i.test(tn.replace(/\s+/g, ' ').trim())) { u.flags.actionAfterAdvance = true; u.flags.actionAfterMove = true; return true; }   // Flexible Asset (Scout Squad)
   if (/^in your command phase, you can use this ability\. if you do, select one combat doctrine to be active for this unit until the start of your next command phase, in addition to any other combat doctrine\.?$/i.test(tn.replace(/\s*•\s*/g, ' ').replace(/\s+/g, ' ').replace(/[’”]/g, m0 => m0 === '’' ? "'" : '"').trim())) {   // Master Strategist (Lion El'Jonson): doctrina adicional a las demás
     game.on('startOfCommand', async (g, who) => { if (who !== u.owner || u.location !== 'battlefield' || !U.alive(u).length || !g.combatDoctrineOps) return;
@@ -5208,30 +5211,20 @@ function installEventAbil(game, u, s, a, tn) {
   { const KWs = (f, ...ks) => ks.some(k => U.unitKeywords(f).has(k)); const A = a.name;
     const nearU = (f, r) => U.alive(u).length && u.location === 'battlefield' && U.alive(f).some(fm => U.alive(u).some(um => G0.hdist(fm, um) <= r + 1e-9));
     const fbForce = (name, active) => { (game._fbForce ||= []).push({ src: u, name, active }); };
-    // Commissar Yarrick — Hero of Hades Hive
-    if (/^in your command phase, you can select one of the abilities in the hero of hades hive section/i.test(tn)) {
-      const CS = 'Counterstrategist', DC = 'Decisive Command', IH = 'Inspiring Hero (Aura)';
-      pickMode(game, u, a, 'command', [{ name: CS }, { name: DC }, { name: IH }], { optional: true, alsoBefore: 'beforeOrders' });
-      auraSync(game, u, { side: 'friend', range: 6, name: IH, skipSelf: false, cond: (g, f) => KWs(f, 'ASTRA MILITARUM'), when: g => modeOn(u, A, IH), ops: [{ k: 'unit.flag', flag: 'rrLeadership', val: true }] });
-      const moved = new Set(), normalMoved = new Set(), overw = new Set();
-      game.on('startOfMovement', async () => { moved.clear(); normalMoved.clear(); overw.clear(); });
-      game.on('unitMoved', async (g, mu, type) => { if (mu.owner !== u.owner) moved.add(mu); else if (type === 'normal') normalMoved.add(mu); });
-      game.on('unitSetUp', async (g, su) => { if (su.owner !== u.owner) moved.add(su); });
-      game.on('stratagemUsed', async (g, def, player, target) => { if (target && String(def.name).toUpperCase() === 'FIRE OVERWATCH') overw.add(target); });
-      game.on('endOfMovement', async (g, who) => {
-        if (who === u.owner || !modeOn(u, A, CS) || !U.alive(u).length || u.location !== 'battlefield') return;
-        const foes = [...moved].filter(e => e.location === 'battlefield' && U.alive(e).length && nearU(e, 8));
-        const mine = g.units.filter(f => f.owner === u.owner && f.location === 'battlefield' && U.alive(f).length && KWs(f, 'REGIMENT') && nearU(f, 6) && !normalMoved.has(f) && !overw.has(f) && U.alive(f).some(fm => U.alive(u).some(um => T.visible(um, fm, g.env()))));
-        if (!foes.length || !mine.length) return;
-        if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: CS, text: 'Al final de la fase de Movimiento rival: elige una unidad enemiga que se desplegó o terminó un movimiento a 8" y una unidad REGIMENT amiga a 6" y visible; esa unidad podrá mover D6", disparar a la enemiga (impactos solo con 6 sin modificar) o declarar una carga contra ella' }, () => true))) return;
-        const fe = foes.length === 1 ? foes[0] : await g.ask('selectEnemyUnit', u.owner, { units: foes, reason: CS }, () => foes[0]); const foe = foes.includes(fe) ? fe : foes[0];
-        const ff = mine.length === 1 ? mine[0] : await g.ask('selectFriendlyUnit', u.owner, { units: mine, reason: CS }, () => mine[0]); const fr = mine.includes(ff) ? ff : mine[0];
-        const types = g.shootingTypes(fr); const canCh = (() => { try { return g.canDeclareCharge(fr) && g.unitDist(fr, foe) <= 12; } catch (e) { return false; } })();
-        const opts = ['Movimiento normal de hasta D6"']; if (types.length) opts.push('Disparar (impacta solo con 6 sin modificar)'); if (canCh) opts.push('Declarar una carga'); 
-        const c = await g.ask('chooseAbilityOption', u.owner, { unit: fr, ability: CS, options: opts }, () => opts[opts.length - 1]); const pk = opts.includes(c) ? c : opts[0];
-        if (pk === opts[0]) { const d = g.dice.expr('D6'); await g.notify(`${CS}: ${fr.name} hace un movimiento normal de hasta ${d}".`, u.owner); try { await g.runMove(fr, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } }
-        else if (/^Disparar/.test(pk)) { const ty = await g.ask('selectShootingType', u.owner, { unit: fr, types }, () => types[0]); fr.flags.hitOnly6 = true; try { await g.shoot(fr, types.includes(ty) ? ty : types[0], { onlyTarget: foe }); } finally { delete fr.flags.hitOnly6; } }
-        else { fr.flags.chargeEngageOne = [foe]; try { await g.resolveCharge(fr, u.owner, { onlyTargets: [foe], noBonus: true }); } finally { delete fr.flags.chargeEngageOne; } } });
+    // Commissar Yarrick (v1.7): Counterstrategist, Decisive Command e Inspiring Hero son habilidades permanentes (se borra «Hero of the Hades Hive»)
+    if (/^\(?once per battle round, per army\)? when this model issues an order to a friendly unit, you can use this ability\. if you do, that order is also issued to each eligible unit within 6" of that friendly unit\.?$/i.test(tn.replace(/”/g, '"'))) { u.flags.decisiveCommand = true; return true; }   // lo resuelve armyrules.issue
+    if (/^friendly astra militarum units within 6" of this model can re-roll leadership rolls\.?$/i.test(tn.replace(/”/g, '"').replace(/‑/g, '-'))) {
+      auraSync(game, u, { side: 'friend', range: 6, name: 'Inspiring Hero (Aura)', skipSelf: false, cond: (g, f) => KWs(f, 'ASTRA MILITARUM'), when: g => true, ops: [{ k: 'unit.flag', flag: 'rrLeadership', val: true }] }); return true; }
+    if (/^in your opponent['’]s movement phase, if this unit is unengaged, when an enemy unit ends a move within 8" of this unit, you can use this ability\./i.test(tn.replace(/”/g, '"'))) {
+      const CS = 'Counterstrategist';
+      game.on('unitMoved', async (g, mu, type) => {
+        if (g.phase !== 'movement' || mu.owner === u.owner || g.active === u.owner || !U.alive(mu).length || mu.location !== 'battlefield' || !U.alive(u).length || u.location !== 'battlefield' || g.engaged(u) || !nearU(mu, 8)) return;
+        const types = g.shootingTypes(u); const opts = ['Movimiento normal de hasta D3+3"', 'Movimiento de surge de hasta D6"']; if (types.length) opts.push('Snap shooting contra esa unidad');
+        if (!(await g.ask('useUnitAbility', u.owner, { unit: u, ability: CS, text: `${mu.name} terminó un movimiento a 8" de ${u.name}: puede mover D3+3", hacer un surge de D6" o disparar a esa unidad con snap shooting` }, () => true))) return;
+        const c = await g.ask('chooseAbilityOption', u.owner, { unit: u, ability: CS, options: opts }, () => opts[opts.length - 1]); const pk = opts.includes(c) ? c : opts[0];
+        if (pk === opts[0]) { const d = g.dice.expr('D3') + 3; await g.notify(`${CS}: ${u.name} hace un movimiento normal de hasta ${d}".`, u.owner); try { await g.runMove(u, u.owner, 'normal', { maxFor: () => d, passMVEnemies: false }, {}); } catch (e) { /* sin movimiento posible */ } }
+        else if (pk === opts[1]) { const d = g.dice.d6(); await g.notify(`${CS}: ${u.name} hace un movimiento de surge de hasta ${d}".`, u.owner); await g.surgeMove(u, u.owner, d); }
+        else { await g.snapShoot(u, u.owner, { onlyTarget: mu }); } });
       return true; }
     // Abaddon the Despoiler — The Warmaster
     if (/^in your command phase, select one warmaster ability/i.test(tn)) {
@@ -5386,7 +5379,7 @@ function installEventAbil(game, u, s, a, tn) {
   tn = tn.replace(/^in your movement phase, when this unit ends a (normal(?: or advance)?) move, select up to one enemy unit this unit moved over during that move and roll six d6: for each (\d)\+, that unit suffers 1 mortal wound\.?$/i, (x, k, n) => `Each time this unit ends a ${k} move, you can select one enemy unit that it moved over during that move and roll six D6: for each ${n}+, that enemy unit suffers 1 mortal wound.`);
   { const bs = /^in your movement phase, when this unit ends a normal move, select up to one enemy unit this unit moved over during that move and roll six d6:\s*•?\s*for each (\d)\+, that unit suffers 1 mortal wound\.?$/i.exec(tn); if (bs) tn = `each time this unit ends a normal move, you can select one enemy unit it moved over during that move, then roll six D6: for each ${bs[1]}+, that unit suffers 1 mortal wound.`; }   // Blackstar Cluster Launcher
   if ((m = EV_MWMOVE.exec(tn))) { const ex = m[2] ? m[2].split(/ and |\//i).map(k => k.trim().toUpperCase().replace(/S$/, '')) : []; const six = /six d6/i.test(m[4]); const th = +m[5]; const kinds = /advance/i.test(m[1]) ? ['normal', 'advance'] : ['normal'];
-    game.on('unitMoved', async (g, mu, type) => { if (mu !== u || !kinds.includes(type) || !U.alive(u).length || !s.models.some(x => !x.destroyed && x.wounds > 0)) return;
+    game.on('unitMoved', async (g, mu, type) => { if (mu !== u || g._noEndMoveAbil === mu || !kinds.includes(type) || !U.alive(u).length || !s.models.some(x => !x.destroyed && x.wounds > 0)) return;
       const cands = (u.flags.movedOver || []).filter(x => x.location === 'battlefield' && U.alive(x).length && !ex.some(k => U.unitKeywords(x).has(k))); if (!cands.length) return;
       const yes = await g.ask('useUnitAbility', u.owner, { unit: u, ability: a.name, text: a.text }, () => true); if (!yes) return;
       const c = cands.length === 1 ? cands[0] : await g.ask('selectEnemyUnit', u.owner, { units: cands, reason: a.name }, () => cands[0]); const t = cands.includes(c) ? c : cands[0];

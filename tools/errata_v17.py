@@ -185,6 +185,30 @@ for u in units:
     if norm(u['name']) == norm("Lion El'Jonson") and u.get('invuln') != '4+':
         changes.append(f"{u['name']} [{u['slug']}]: invulnerable {u.get('invuln')} -> 4+"); u['invuln'] = '4+'
 
+# 5b2) Commissar Yarrick (log v1.7): se borra «Hero of the Hades Hive» y quedan sus tres habilidades como permanentes
+_YAR = [('Counterstrategist', 'In your opponent\'s Movement phase, if this unit is unengaged, when an enemy unit ends a move within 8" of this unit, you can use this ability. If you do, this unit can: Make a normal move of up to D3+3". Or: Make a surge move of up to D6". Or: Shoot at that enemy unit using snap shooting.'),
+        ('Decisive Command', '(Once per battle round, per army) When this model issues an Order to a friendly unit, you can use this ability. If you do, that Order is also issued to each eligible unit within 6" of that friendly unit.'),
+        ('Inspiring Hero (Aura)', 'Friendly ASTRA MILITARUM units within 6" of this model can re-roll leadership rolls.')]
+for u in units:
+    if u['name'] == 'COMMISSAR YARRICK':
+        ab = u['rules']['abilities']; names = [a['name'] for a in ab]
+        if 'Hero of Hades Hive' in names or any(n not in names for n, _ in _YAR):
+            changes.append('COMMISSAR YARRICK: Hero of Hades Hive -> Counterstrategist/Decisive Command/Inspiring Hero (v1.7)')
+            ab[:] = [a for a in ab if a['name'] != 'Hero of Hades Hive' and a['name'] not in [n for n, _ in _YAR]] + [{'name': n, 'text': t, 'label': n} for n, t in _YAR]
+
+# 5b3) Malevolent Arcing (Annihilation Barge): texto v1.7 (se resuelve después de disparar, sobre una unidad impactada por la Twin Tesla Destructor)
+_MA = "In your Shooting phase, after this model has shot, select up to one enemy unit hit by an attack made by this model's Twin Tesla Destructor this phase. Roll one D6 for that enemy unit and one D6 for every other enemy unit within 3\" of the target unit. On a 5+, the unit being rolled for is struck by arcing energies; after resolving all of this model\u2019s attacks against the target unit, each unit struck by arcing energies suffers D3 mortal wounds."
+for u in units:
+    for a in (u.get('rules') or {}).get('abilities', []):
+        if a['name'] == 'Malevolent Arcing' and a['text'] != _MA: changes.append(f"{u['name']}: Malevolent Arcing -> v1.7"); a['text'] = _MA
+
+# 5b4) Wraithknight (v1.7): «Point-blank Devastation» se reemplaza por «Relentless Fusillade»
+_RF = "When this unit is selected to make a fall-back move, that fall-back move does not prevent this unit from being eligible to shoot."
+for u in units:
+    if u['name'] == 'WRAITHKNIGHT':
+        for a in u['rules']['abilities']:
+            if a['name'] == 'Point-blank Devastation': changes.append('WRAITHKNIGHT: Point-blank Devastation -> Relentless Fusillade (v1.7)'); a['name'] = 'Relentless Fusillade'; a['label'] = 'Relentless Fusillade'; a['text'] = _RF
+
 # 5c) VYPER (ficha sin slug) comparte el texto de Harassment Fire con VYPERS
 _ref = next((a['text'] for u in units if u['name'] == 'VYPERS' for a in u['rules']['abilities'] if a['name'] == 'Harassment Fire'), None)
 for u in units:

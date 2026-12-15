@@ -165,8 +165,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     { const TR = ctx.game && ctx.game.atkTrace; if (TR) TR.push({ t: 'hit', roll, skill: a.skill, mod: a.hitMod || 0, crit: a.critHit || 6, auto: !!a.autoHit, res: res.result, forced: !!(a.failHitMax || a.minHit || a.snapNoCrit || (target.flags && target.flags.hitStop)), melee: !!a.melee, am: a.attModel, tg: target, wr: a.weapon && a.weapon.range, wn: a.wName }); }
     if (res.result === 'fail') continue;
     out.hits++;
-    { const gs = ctx.game && (ctx.game.hitShields || []).find(s => !s.ended && !a.melee && s.targets.includes(target) && s.attacker === (a.attackerUnit || (a.attModel && a.attModel.unit)) && U.alive(s.shield).length);   // Grot Shields: «end the attack sequence for that attack and your GRETCHIN unit suffers 1 mortal wound»
-      if (gs) { if (ctx.notify) await ctx.notify(`${gs.name}: ${gs.shield.name} recibe el impacto; termina la secuencia de ataque y sufre 1 herida mortal.`, gs.owner); await mortalWoundsA(ctx, gs.shield, 1); continue; } }
+    // Grot Shields (v1.7): se resuelve tras el bucle de impactos (final del paso Hit Rolls), no impacto a impacto
     { const hu = a.attackerUnit || (a.attModel && a.attModel.unit); if (a.attModel && hu && hu.flags) { const mm = (hu.flags.hitModelWeps ||= new Map()); const st = mm.get(a.attModel) || new Set(); st.add(String(a.wName || '')); mm.set(a.attModel, st); } }   // «este modelo ha impactado con esa arma» (por modelo, no por unidad)
     if (a.psychic && a.attModel && ctx.game && target.flags) (target.flags.psyHits ||= []).push({ k: ctx.game.turn + ':' + ctx.game.phase, model: a.attModel, unit: a.attackerUnit || a.attModel.unit });   // Ensorcelled Destruction/Annihilation: unidad alcanzada por ataques psíquicos esta fase
     if (res.result === 'crit' && !a.autoHit && a.precisionOnCritHit) a.precision = true;   // «on a Critical Hit, that attack has the [PRECISION] ability»
@@ -176,6 +175,12 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     }
     woundsPending.push({ a, crit: res.result === 'crit' });
   }
+  // Grot Shields (v1.7): al final del paso Hit Rolls, si esos ataques apuntan a la unidad ORKS INFANTRY, el oponente repite: elige un impacto, termina su secuencia de ataque y tu unidad GRETCHIN sufre 1 herida mortal; hasta que no queden impactos o la unidad GRETCHIN sea destruida (los impactos restantes continúan; los extra de [Sustained Hits] también se resuelven uno a uno; un impacto crítico con [Lethal Hits] terminado no genera herida automática)
+  { const gs = ctx.game && (ctx.game.hitShields || []).find(s => !s.ended && s.targets.includes(target) && s.attacker === (attacks[0] && (attacks[0].attackerUnit || (attacks[0].attModel && attacks[0].attModel.unit))) && U.alive(s.shield).length);
+    if (gs) while (woundsPending.length && U.alive(gs.shield).length) {
+      const pr = x => (x.auto ? 2 : 0) + (x.crit ? 1 : 0); const c = woundsPending.length === 1 ? woundsPending[0] : await ctx.ask('doubleCrossWound', attOwner, { wounds: woundsPending.map(x => x.a), drukhari: gs.shield, reason: gs.name }, () => woundsPending.reduce((m, x) => pr(x) > pr(m) ? x : m));
+      const pick = woundsPending.find(x => x === c || x.a === c) || woundsPending[0]; woundsPending.splice(woundsPending.indexOf(pick), 1);
+      if (ctx.notify) await ctx.notify(`${gs.name}: termina la secuencia de ataque de un impacto; ${gs.shield.name} sufre 1 herida mortal.`, gs.owner); await mortalWoundsA(ctx, gs.shield, 1); } }
   // 2. WOUND ROLLS
   { const ws = ctx.game && (ctx.game.woundShields || []).filter(s => !s.ended && s.target === target && s.damned.location === 'battlefield' && U.alive(s.damned).length);   // Mortal Thralls: «no roll is made; instead your DAMNED unit suffers a number of mortal wounds equal to the Damage characteristic»
     if (ws && ws.length) { const T2 = require('./terrain');
@@ -233,6 +238,13 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
           const nMW = typeof pick.a.D === 'number' ? pick.a.D : dice.expr(pick.a.D);
           if (ctx.notify) await ctx.notify(`${sh.name}: termina la secuencia de ataque de una herida; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Daño del ataque).`, sh.owner);
           await mortalWoundsA(ctx, sh.drukhari, nMW); } } } }
+  { const sw = target.flags && target.flags.shamblingWall;   // Shambling Wall (v1.7): al final del paso Wound Rolls, si tu unidad POXWALKERS es visible para la unidad atacante, el oponente repite: elige una herida, termina su secuencia de ataque y se destruyen tantos POXWALKERS como el Daño; hasta que no queden heridas o la unidad POXWALKERS sea destruida (el daño sobrante se pierde)
+    if (sw && sw.unit && ctx.game && ctx.game.env) { const T = require('./terrain'), env = ctx.game.env(), dN = a => typeof a.D === 'number' ? a.D : 3.5, vis = a => a.attModel && U.alive(sw.unit).some(o => T.visible(a.attModel, o, env));
+      while (U.alive(sw.unit).length) { const pool = saves.filter(x => vis(x.a)); if (!pool.length) break;
+        const c = pool.length === 1 ? pool[0] : await ctx.ask('doubleCrossWound', attOwner, { wounds: pool.map(x => x.a), drukhari: sw.unit, reason: 'Shambling Wall' }, () => pool.reduce((m, x) => dN(x.a) < dN(m.a) ? x : m));
+        const pick = pool.find(x => x === c || x.a === c) || pool[0]; saves.splice(saves.indexOf(pick), 1);
+        const nD = typeof pick.a.D === 'number' ? pick.a.D : dice.expr(pick.a.D), pk = U.alive(sw.unit).slice(0, nD); pk.forEach(x => { x.wounds = 0; destroyModel(ctx, x, true); });
+        if (ctx.notify) await ctx.notify(`Shambling Wall: termina la secuencia de ataque de una herida; ${pk.length} Poxwalkers son destruidos.`, target.owner); } } }
   if (!(saves.length && !saves.every(s => s.a.noSave)) && mortalQueue.some(x => x.precision) && ctx.precisionGroups && U.alive(target).length) {   // 24.28.01 sin tiradas de salvación: igualmente se elige el grupo CHARACTER
     const groups0 = makeGroups(target), cand = ctx.precisionGroups(defaultOrder(groups0), mortalQueue.find(x => x.precision));
     if (cand.length) { const g = await ctx.ask('precisionGroup', attOwner, { groups: cand }, () => cand[0]); if (g) precGroup = g; } }
@@ -267,7 +279,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
       if (a.melee && m.unit.flags && m.unit.flags.lethalIchor && a.attackerUnit && a.attackerUnit.flags) { const li = (m.unit.flags.ichorHits ||= new Map()); li.set(a.attackerUnit, (li.get(a.attackerUnit) || 0) + 1); }   // Lethal Ichor: ataque cuerpo a cuerpo asignado a esta unidad
       if (!a.melee && s.roll === 6 && m.unit.flags && m.unit.flags.repulsorGrid && a.attackerUnit && a.attackerUnit.flags) a.attackerUnit.flags._rgMW = (a.attackerUnit.flags._rgMW || 0) + 1;   // Repulsor Grid: salvación sin modificar de 6 → 1 mortal al atacante tras disparar
       let fails, swPox = null;
-      { const sw = m.unit.flags && m.unit.flags.shamblingWall; if (sw && sw.unit && U.alive(sw.unit).length && a.attModel && ctx.game && ctx.game.env) { const T = require('./terrain'), env = ctx.game.env(); if (U.alive(sw.unit).some(o => T.visible(a.attModel, o, env))) swPox = sw.unit; } }
+      // Shambling Wall (v1.7): se resuelve ahora por bucle de heridas al final del paso Wound Rolls (ver más arriba), no ataque a ataque
       if (!swPox && s.roll === 1 && m.unit.flags && m.unit.flags.invRr1 && m.prof.InSv != null && m.prof.InSv < m.prof.Sv - (a.AP || 0)) { const r2 = dice.d6(); if (ctx.game) await ctx.game.notify(`${m.unit.name}: salvación invulnerable de 1 repetida → ${r2}.`, target.owner); s.roll = r2; }
       { const ee = m.eagleEye; if (ee && ctx.game) { const k = ctx.game.turn + ':' + ctx.game.phase; const eo = ctx.game.opbEnh(m.unit, 'Eagle’s Eye'); if (ctx.game.opbAvail(eo.key)) { await ctx.game.opbUse(eo); ee.key = k; if (ctx.notify) await ctx.notify(`Eagle’s Eye: ${m.unit.name} tiene salvación invulnerable 3+ hasta el final de la fase (una vez por batalla).`, m.unit.owner); } } }
       { const io = m.mods && m.mods.invOnce; if (io && ctx.game) {   // v1.7 The Emperor's Shield: una vez por batalla (por ejército), 3+ invulnerable mientras se asignan estos ataques
