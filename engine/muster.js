@@ -34,6 +34,15 @@ function validateArmy(list, size, db, ctx = {}) {
   const noWE = (arr, why) => arr.forEach(i => { if (i.e.warlord) errors.push(`${i.e.name}: ${why} no puede ser tu WARLORD.`); if (i.e.enhancement) errors.push(`${i.e.name}: ${why} no puede recibir Mejoras.`); });
   if (['SCINTILLATING LEGIONS', 'PLAGUE LEGIONS', 'LEGIONS OF EXCESS', 'BLOOD LEGIONS', 'ANATHEMA PSYKANA', 'HARLEQUINS', 'YNNARI'].includes(F)) errors.push(`No puedes seleccionar ${F} como Facción del Ejército.`);
   for (const i of info) if (i.fk.includes('ANATHEMA PSYKANA') || i.has('ANATHEMA PSYKANA')) { if (i.e.warlord) errors.push(`${i.e.name}: un modelo ANATHEMA PSYKANA no puede ser tu WARLORD.`); }
+  // Deathwatch Support · Mission Tactics · Deathwatch Allies (v1.7): hasta 1 KILL TEAM y 1 CHARACTER DEATHWATCH aunque no compartan la Facción de Capítulo; ningún DEATHWATCH puede ser WARLORD; solo llevan mejoras de este destacamento
+  { const dl = [].concat(ctx.detachments || ctx.detachment || []).filter(Boolean).map(x => String(x).toLowerCase()); if (dl.includes('deathwatch support') && F !== 'DEATHWATCH') {
+      const dw = info.filter(i => i.fk.includes('DEATHWATCH') && !i.fk.includes(F)); const isK = i => i.has('KILL TEAM'), isC = i => i.has('CHARACTER');   // una unidad KILL TEAM y CHARACTER ocupa el hueco que quede libre
+      const kOnly = dw.filter(i => isK(i) && !isC(i)), cOnly = dw.filter(i => isC(i) && !isK(i)), both = dw.filter(i => isK(i) && isC(i)), none = dw.filter(i => !isK(i) && !isC(i));
+      if (kOnly.length > 1) errors.push(`Deathwatch Allies: ${kOnly.length} unidades DEATHWATCH KILL TEAM; el máximo es 1.`); if (cOnly.length > 1) errors.push(`Deathwatch Allies: ${cOnly.length} unidades DEATHWATCH CHARACTER; el máximo es 1.`);
+      if (kOnly.length <= 1 && cOnly.length <= 1 && kOnly.length + cOnly.length + both.length > 2) errors.push('Deathwatch Allies: solo se permite una unidad DEATHWATCH KILL TEAM y una DEATHWATCH CHARACTER.');
+      for (const i of none) errors.push(`${i.e.name}: Deathwatch Allies solo permite una unidad DEATHWATCH KILL TEAM y una DEATHWATCH CHARACTER.`);
+      for (const i of dw) if (i.e.warlord) errors.push(`${i.e.name}: un modelo DEATHWATCH no puede ser tu WARLORD.`); }
+    if (dl.length) for (const i of info) if (i.fk.includes('DEATHWATCH') && i.e.enhancement && i.e.enhancement.detachment && String(i.e.enhancement.detachment).toLowerCase() !== 'deathwatch support' && dl.includes('deathwatch support') && F !== 'DEATHWATCH') errors.push(`${i.e.name}: las unidades DEATHWATCH solo pueden llevar mejoras del destacamento Deathwatch Support.`); }
   const ex = foreign.filter(i => !(F === 'ADEPTUS CUSTODES' && i.has('ANATHEMA PSYKANA')) && !(F === 'ASURYANI' && i.has('HARLEQUINS')) && !(F === 'AELDARI' && i.has('HARLEQUINS')));
   const allHas = k => info.length > 0 && info.every(i => i.has(k));
   // Freeblades / Dreadblades

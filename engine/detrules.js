@@ -1799,6 +1799,7 @@ for (const [k, b] of Object.entries(COMBINE)) { const d = RULES[k]; if (!d) { RU
 // ---- mejoras (enhancements): u.enhancement = { detachment, name } ----
 const ENH_NORM = t => String(t || '').replace(/\s+/g, ' ').replace(/\[bearer\]\s*(?:’|')s/gi, 'bearer’s').replace(/\b(?:the bearer|this model|this unit)(?:’s|'s) unit\b/gi, 'your unit').replace(/\b(?:the bearer|this model|this unit)(?:’s|'s)/gi, 'your unit’s').replace(/\b(?:the bearer|this model|this unit)\b/gi, 'your unit').replace(/^your unit/, 'Your unit').trim();
 const ENH_PATTERNS = [
+  [/^your unit has \+(\d) BS\.?$/i, m => [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: +m[1] }]],   // Enhanced Senses (v1.7)
   [/^your unit has \+(\d+) W\.?$/i, m => [{ k: 'bearer.W', n: +m[1] }]],
   [/^your unit['’]s \[?(melee|ranged) attacks\]? have \+(\d) to \[?(hit|wound) rolls?\]?\.?$/i, m => [{ k: 'atk.mod', scope: m[1].toLowerCase(), stat: 'to ' + m[3].toLowerCase(), n: +m[2] }]],
   [/^each time your unit makes an? (melee|ranged) attack, you can re-roll the \[?(hit|wound) roll\]?\.?$/i, m => [{ k: 'atk.rr', scope: m[1].toLowerCase(), what: m[2].toLowerCase(), v: 'all' }]],
@@ -2301,6 +2302,38 @@ ENH_BESP.push([/^aspect of the beast$/i, async (g, u, en, bm) => {
   for (const w of g.units.filter(x => x.owner === p && U.unitKeywords(x).has('WAR DOG'))) {
     mkEff(g, p, 'Aspect of the Beast (Aura)', w, [{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { fn: (gg, att) => att === w && U.alive(u).length > 0 && u.location === 'battlefield' && gg.unitDist(w, u) <= 9 + 1e-9 } }], 'battle'); }
   return null; }, norm('Helhunt Lance')]);
+// ---- v1.7: mejoras nuevas o reescritas (registro de cambios 9-dic-2026) ----
+const bearerOk = (u, bm) => !!bm && !bm.destroyed && bm.onBattlefield !== false && u.location === 'battlefield' && U.alive(u).includes(bm);
+ENH_BESP.push([/^drill commander$/i, async (g, u, en, bm) => { u.flags.drillCommander = true; return null; }, norm('Combined Arms')]);   // armyrules.issue: +1 Orden y REGIMENT/SQUADRON/TITANIC
+ENH_BESP.push([/^malevolent heraldry$/i, async (g, u, en, bm) => {   // «While an enemy unit is within 9" of this unit, that enemy unit has -1 Ld» (−1 Ld = peor, mismo criterio que Sower of Dread: −1 a la tirada de battle-shock)
+  (g.bsModFns ||= []).push((x) => (x.owner !== u.owner && bearerOk(u, bm) && g.unitDist(x, u) <= 9 + 1e-9) ? -1 : 0); return null; }, norm('Traitoris Lance')]);
+ENH_BESP.push([/^enraged reserves$/i, async (g, u, en, bm) => { u.flags.lingerOnDeath = 2; u.flags.lingerMeleeOnly = true; const prev = u.flags.lingerModelFn; u.flags.lingerModelFn = m => m === bm || (prev ? prev(m) : false); return null; }, norm('Crusher Stampede')]);   // 2+ (v1.7)
+ENH_BESP.push([/^labyrinthine cunning$/i, async () => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT' },
+  { k: 'unit.elig', do: 'shoot', after: 'advanced' }, { k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'declare a charge', after: 'advanced' }, { k: 'unit.elig', do: 'declare a charge', after: 'fellback' }, { k: 'unit.actionAfterMove' }] }), norm('Realspace Raiders')]);
+ENH_BESP.push([/^writ of acquisition$/i, async (g, u) => ({ ops: [{ k: 'atk.abil', scope: 'ranged', abil: 'ASSAULT', cond: { fn: (gg, att) => att === u && ((gg.players[u.owner].votann || {}).mode === 'Hostile Acquisition') } }] }), norm('Persecution Prospect')]);
+ENH_BESP.push([/^surgical saboteur$/i, async (g, u, en, bm) => {   // tras disparar la unidad portadora: una unidad enemiga alcanzada queda assailed
+  g.on('afterShooting', async (gg, x) => { if (x !== u || !bearerOk(u, bm) || !x.flags.hitUnits) return; const hit = [...x.flags.hitUnits].filter(t => t.owner !== u.owner && t.location === 'battlefield' && U.alive(t).length); if (!hit.length || !g.assailUnit) return;
+    const c = hit.length === 1 ? hit[0] : await g.ask('selectEnemyUnit', u.owner, { units: hit, reason: 'Surgical Saboteur' }, () => hit[0]); await g.assailUnit(hit.includes(c) ? c : hit[0], 'Surgical Saboteur'); }); return null; }, norm('Persecution Prospect')]);
+ENH_BESP.push([/^graviton vault$/i, async (g, u, en, bm) => {   // en cualquier fase tras atacar: una unidad enemiga alcanzada queda suppressed hasta tu próxima fase de Mando (−1 a impactar)
+  const f = async (gg, x) => { if (x !== u || !bearerOk(u, bm) || !x.flags.hitUnits) return; const hit = [...x.flags.hitUnits].filter(t => t.owner !== u.owner && t.location === 'battlefield' && U.alive(t).length); if (!hit.length) return;
+    const c = hit.length === 1 ? hit[0] : await g.ask('selectEnemyUnit', u.owner, { units: hit, reason: 'Graviton Vault' }, () => hit[0]); const t = hit.includes(c) ? c : hit[0];
+    t.flags.suppressed = { by: u.owner, ranged: false, src: 'Graviton Vault' }; await g.notify(`Graviton Vault: ${t.name} queda suppressed hasta el inicio de tu próxima fase de Mando (−1 a impactar en sus ataques).`, u.owner); };
+  g.on('afterShooting', f); g.on('afterFight', f); return null; }, norm('Hearthfyre Arsenal')]);
+ENH_BESP.push([/^soul link$/i, async (g, u, en, bm) => {   // (una vez por batalla y ejército) al inicio de la 1.ª ronda: otro CHARACTER HERETIC ASTARTES queda soul-linked; si este modelo muere y hay uno en mesa, al final de la fase vuelve con 3 heridas
+  const p = u.owner; let linked = null, used = false;
+  g.on('startOfRound', async () => { if (used || g.round !== 1) return; used = true;
+    const cands = g.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length).flatMap(x => U.alive(x).filter(m => m !== bm && U.modelKw(m).includes('CHARACTER') && U.modelKw(m).includes('HERETIC ASTARTES')));
+    if (!cands.length) return; const us = [...new Set(cands.map(m => m.unit))];
+    const c = us.length === 1 ? us[0] : await g.ask('selectFriendlyUnit', p, { units: us, reason: 'Soul Link: modelo CHARACTER soul-linked', optional: true }, () => us[0]); const cu = us.includes(c) ? c : us[0];
+    linked = cands.find(m => m.unit === cu); if (linked) await g.notify(`Soul Link: ${linked.name || cu.name} queda soul-linked hasta el final de la batalla.`, p); });
+  g.on('modelDestroyed', async (gg, m) => { if (m !== bm || !linked || linked.destroyed || linked.onBattlefield === false) return; const lk = linked, x0 = m.x, y0 = m.y; linked = null;
+    let done = false; const once = async () => { if (done) return; done = true; const G0 = require('./geom'), B = (g.scenario && g.scenario.board) || { w: 60, h: 44 }; const foes = g.enemies(p).flatMap(e => U.alive(e)); const others = g.units.flatMap(x => U.alive(x).filter(o => o !== m && o.onBattlefield));
+      let pos = null; for (let ring = 0; ring < 40 && !pos; ring++) for (let k = 0; k < 16 && !pos; k++) { const ang = k * Math.PI / 8, d = ring * 0.4, x = x0 + Math.cos(ang) * d, y = y0 + Math.sin(ang) * d, t = { ...m, x, y };
+        if (x < m.r || y < m.r || x > B.w - m.r || y > B.h - m.r) continue; if (others.some(q => Math.hypot(q.x - x, q.y - y) < q.r + m.r)) continue; if (foes.some(f => G0.within(t, f, 2, 5))) continue; pos = { x, y }; }
+      if (!pos) { await g.notify('Soul Link: no hay hueco para volver a colocar el modelo.', p); return; }
+      m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = Math.min(3, m.prof.W); m.onBattlefield = true; m.pendingRemoval = false; m.silent = false; if (u.location !== 'battlefield') { u.location = 'battlefield'; u.destroyed = false; }
+      await g.notify(`Soul Link: ${m.name || u.name} vuelve a la mesa con ${m.wounds} heridas y el otro modelo deja de estar soul-linked.`, p); };
+    g.on('endOfPhase', once); }); return null; }, norm('Deceptors')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

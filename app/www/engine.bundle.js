@@ -26699,6 +26699,11 @@ ${rows.join("\n")}`, player);
               release();
             });
             const icf = (u) => u.owner === p && U.unitKeywords(u).has("LEAGUES OF VOTANN");
+            game.assailUnit = async (t, src) => {
+              t._assailed = { owner: p };
+              if (!(t._icf || []).includes(icf)) (t._icf ||= []).push(icf);
+              await game.notify(`${src}: ${t.name} queda assailed hasta el final de la fase (tus ataques a distancia LEAGUES OF VOTANN contra ella tienen [IGNORES COVER]).`, p);
+            };
             game.on("afterShooting", async (g, u) => {
               if (u.owner !== p || !U.unitKeywords(u).has("HERNKYN") || !u.flags.hitUnits) return;
               const hit = [...u.flags.hitUnits].filter((t2) => t2.owner !== p && t2.location === "battlefield" && U.alive(t2).length);
@@ -28181,9 +28186,10 @@ ${rows.join("\n")}`, player);
             const G2 = require_geom();
             const issue = async (off, s, origin, xopt = {}) => {
               const [n0, kws0, only, vox] = s.spec;
-              const n = n0 + (ext().extraN || 0);
+              const dcm = !!(off.flags && off.flags.drillCommander) || (off.components || []).some((c) => c.unit && c.unit.flags && c.unit.flags.drillCommander);
+              const n = n0 + (ext().extraN || 0) + (dcm ? 1 : 0);
               const by = (ext().by || {})[String(off.name).toUpperCase()] || {};
-              const kws = kws0.concat(ext().kws || [], by.kws || []);
+              const kws = kws0.concat(ext().kws || [], by.kws || [], dcm ? ["REGIMENT", "SQUADRON", "TITANIC"] : []);
               let rng = vox || 6;
               for (let i = 0; i < n; i++) {
                 const dcKey = game.round + ":" + game.turn;
@@ -47628,6 +47634,22 @@ Change first paragraph to:
         for (const i of info) if (i.fk.includes("ANATHEMA PSYKANA") || i.has("ANATHEMA PSYKANA")) {
           if (i.e.warlord) errors.push(`${i.e.name}: un modelo ANATHEMA PSYKANA no puede ser tu WARLORD.`);
         }
+        {
+          const dl = [].concat(ctx.detachments || ctx.detachment || []).filter(Boolean).map((x) => String(x).toLowerCase());
+          if (dl.includes("deathwatch support") && F !== "DEATHWATCH") {
+            const dw = info.filter((i) => i.fk.includes("DEATHWATCH") && !i.fk.includes(F));
+            const isK = (i) => i.has("KILL TEAM"), isC = (i) => i.has("CHARACTER");
+            const kOnly = dw.filter((i) => isK(i) && !isC(i)), cOnly = dw.filter((i) => isC(i) && !isK(i)), both = dw.filter((i) => isK(i) && isC(i)), none = dw.filter((i) => !isK(i) && !isC(i));
+            if (kOnly.length > 1) errors.push(`Deathwatch Allies: ${kOnly.length} unidades DEATHWATCH KILL TEAM; el m\xE1ximo es 1.`);
+            if (cOnly.length > 1) errors.push(`Deathwatch Allies: ${cOnly.length} unidades DEATHWATCH CHARACTER; el m\xE1ximo es 1.`);
+            if (kOnly.length <= 1 && cOnly.length <= 1 && kOnly.length + cOnly.length + both.length > 2) errors.push("Deathwatch Allies: solo se permite una unidad DEATHWATCH KILL TEAM y una DEATHWATCH CHARACTER.");
+            for (const i of none) errors.push(`${i.e.name}: Deathwatch Allies solo permite una unidad DEATHWATCH KILL TEAM y una DEATHWATCH CHARACTER.`);
+            for (const i of dw) if (i.e.warlord) errors.push(`${i.e.name}: un modelo DEATHWATCH no puede ser tu WARLORD.`);
+          }
+          if (dl.length) {
+            for (const i of info) if (i.fk.includes("DEATHWATCH") && i.e.enhancement && i.e.enhancement.detachment && String(i.e.enhancement.detachment).toLowerCase() !== "deathwatch support" && dl.includes("deathwatch support") && F !== "DEATHWATCH") errors.push(`${i.e.name}: las unidades DEATHWATCH solo pueden llevar mejoras del destacamento Deathwatch Support.`);
+          }
+        }
         const ex = foreign.filter((i) => !(F === "ADEPTUS CUSTODES" && i.has("ANATHEMA PSYKANA")) && !(F === "ASURYANI" && i.has("HARLEQUINS")) && !(F === "AELDARI" && i.has("HARLEQUINS")));
         const allHas = (k) => info.length > 0 && info.every((i) => i.has(k));
         const knights = (kind, army, big, small, n) => {
@@ -50010,12 +50032,12 @@ Change first paragraph to:
           });
         }
       };
-      var detectMark = (name, bearerOk, label, status) => ({
+      var detectMark = (name, bearerOk2, label, status) => ({
         covers: new RegExp("this unit can select one \\[?visible\\]? enemy unit within 12|(?:while a unit|enemy unit) is " + status + "|have the following ability|^" + label + ":?", "i"),
         install(game, p) {
           const marked = /* @__PURE__ */ new Set();
           game.on("unitSelectedToShoot", async (g, u, who) => {
-            if (who !== p || u.owner !== p || !bearerOk(u) || !U.alive(u).length) return;
+            if (who !== p || u.owner !== p || !bearerOk2(u) || !U.alive(u).length) return;
             const G0 = require_geom(), T = require_terrain(), env = g.env();
             const foes = g.units.filter((f) => f.owner !== p && f.location === "battlefield" && U.alive(f).length && !marked.has(f.id + ":" + g.turn) && U.alive(u).some((sm) => U.alive(f).some((t) => G0.hdist(sm, t) <= 12 + 1e-9 && T.unitVisible(sm, f, env))));
             if (!foes.length) return;
@@ -51903,6 +51925,8 @@ Change first paragraph to:
       }
       var ENH_NORM = (t) => String(t || "").replace(/\s+/g, " ").replace(/\[bearer\]\s*(?:’|')s/gi, "bearer\u2019s").replace(/\b(?:the bearer|this model|this unit)(?:’s|'s) unit\b/gi, "your unit").replace(/\b(?:the bearer|this model|this unit)(?:’s|'s)/gi, "your unit\u2019s").replace(/\b(?:the bearer|this model|this unit)\b/gi, "your unit").replace(/^your unit/, "Your unit").trim();
       var ENH_PATTERNS = [
+        [/^your unit has \+(\d) BS\.?$/i, (m) => [{ k: "atk.mod", scope: "ranged", stat: "bs", n: +m[1] }]],
+        // Enhanced Senses (v1.7)
         [/^your unit has \+(\d+) W\.?$/i, (m) => [{ k: "bearer.W", n: +m[1] }]],
         [/^your unit['’]s \[?(melee|ranged) attacks\]? have \+(\d) to \[?(hit|wound) rolls?\]?\.?$/i, (m) => [{ k: "atk.mod", scope: m[1].toLowerCase(), stat: "to " + m[3].toLowerCase(), n: +m[2] }]],
         [/^each time your unit makes an? (melee|ranged) attack, you can re-roll the \[?(hit|wound) roll\]?\.?$/i, (m) => [{ k: "atk.rr", scope: m[1].toLowerCase(), what: m[2].toLowerCase(), v: "all" }]],
@@ -53411,6 +53435,109 @@ Change first paragraph to:
         }
         return null;
       }, norm("Helhunt Lance")]);
+      var bearerOk = (u, bm) => !!bm && !bm.destroyed && bm.onBattlefield !== false && u.location === "battlefield" && U.alive(u).includes(bm);
+      ENH_BESP.push([/^drill commander$/i, async (g, u, en, bm) => {
+        u.flags.drillCommander = true;
+        return null;
+      }, norm("Combined Arms")]);
+      ENH_BESP.push([/^malevolent heraldry$/i, async (g, u, en, bm) => {
+        (g.bsModFns ||= []).push((x) => x.owner !== u.owner && bearerOk(u, bm) && g.unitDist(x, u) <= 9 + 1e-9 ? -1 : 0);
+        return null;
+      }, norm("Traitoris Lance")]);
+      ENH_BESP.push([/^enraged reserves$/i, async (g, u, en, bm) => {
+        u.flags.lingerOnDeath = 2;
+        u.flags.lingerMeleeOnly = true;
+        const prev = u.flags.lingerModelFn;
+        u.flags.lingerModelFn = (m) => m === bm || (prev ? prev(m) : false);
+        return null;
+      }, norm("Crusher Stampede")]);
+      ENH_BESP.push([/^labyrinthine cunning$/i, async () => ({ ops: [
+        { k: "atk.abil", scope: "ranged", abil: "ASSAULT" },
+        { k: "unit.elig", do: "shoot", after: "advanced" },
+        { k: "unit.elig", do: "shoot", after: "fellback" },
+        { k: "unit.elig", do: "declare a charge", after: "advanced" },
+        { k: "unit.elig", do: "declare a charge", after: "fellback" },
+        { k: "unit.actionAfterMove" }
+      ] }), norm("Realspace Raiders")]);
+      ENH_BESP.push([/^writ of acquisition$/i, async (g, u) => ({ ops: [{ k: "atk.abil", scope: "ranged", abil: "ASSAULT", cond: { fn: (gg, att) => att === u && (gg.players[u.owner].votann || {}).mode === "Hostile Acquisition" } }] }), norm("Persecution Prospect")]);
+      ENH_BESP.push([/^surgical saboteur$/i, async (g, u, en, bm) => {
+        g.on("afterShooting", async (gg, x) => {
+          if (x !== u || !bearerOk(u, bm) || !x.flags.hitUnits) return;
+          const hit = [...x.flags.hitUnits].filter((t) => t.owner !== u.owner && t.location === "battlefield" && U.alive(t).length);
+          if (!hit.length || !g.assailUnit) return;
+          const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: "Surgical Saboteur" }, () => hit[0]);
+          await g.assailUnit(hit.includes(c) ? c : hit[0], "Surgical Saboteur");
+        });
+        return null;
+      }, norm("Persecution Prospect")]);
+      ENH_BESP.push([/^graviton vault$/i, async (g, u, en, bm) => {
+        const f = async (gg, x) => {
+          if (x !== u || !bearerOk(u, bm) || !x.flags.hitUnits) return;
+          const hit = [...x.flags.hitUnits].filter((t2) => t2.owner !== u.owner && t2.location === "battlefield" && U.alive(t2).length);
+          if (!hit.length) return;
+          const c = hit.length === 1 ? hit[0] : await g.ask("selectEnemyUnit", u.owner, { units: hit, reason: "Graviton Vault" }, () => hit[0]);
+          const t = hit.includes(c) ? c : hit[0];
+          t.flags.suppressed = { by: u.owner, ranged: false, src: "Graviton Vault" };
+          await g.notify(`Graviton Vault: ${t.name} queda suppressed hasta el inicio de tu pr\xF3xima fase de Mando (\u22121 a impactar en sus ataques).`, u.owner);
+        };
+        g.on("afterShooting", f);
+        g.on("afterFight", f);
+        return null;
+      }, norm("Hearthfyre Arsenal")]);
+      ENH_BESP.push([/^soul link$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let linked = null, used = false;
+        g.on("startOfRound", async () => {
+          if (used || g.round !== 1) return;
+          used = true;
+          const cands = g.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length).flatMap((x) => U.alive(x).filter((m) => m !== bm && U.modelKw(m).includes("CHARACTER") && U.modelKw(m).includes("HERETIC ASTARTES")));
+          if (!cands.length) return;
+          const us = [...new Set(cands.map((m) => m.unit))];
+          const c = us.length === 1 ? us[0] : await g.ask("selectFriendlyUnit", p, { units: us, reason: "Soul Link: modelo CHARACTER soul-linked", optional: true }, () => us[0]);
+          const cu = us.includes(c) ? c : us[0];
+          linked = cands.find((m) => m.unit === cu);
+          if (linked) await g.notify(`Soul Link: ${linked.name || cu.name} queda soul-linked hasta el final de la batalla.`, p);
+        });
+        g.on("modelDestroyed", async (gg, m) => {
+          if (m !== bm || !linked || linked.destroyed || linked.onBattlefield === false) return;
+          const lk = linked, x0 = m.x, y0 = m.y;
+          linked = null;
+          let done = false;
+          const once = async () => {
+            if (done) return;
+            done = true;
+            const G0 = require_geom(), B = g.scenario && g.scenario.board || { w: 60, h: 44 };
+            const foes = g.enemies(p).flatMap((e) => U.alive(e));
+            const others = g.units.flatMap((x) => U.alive(x).filter((o) => o !== m && o.onBattlefield));
+            let pos = null;
+            for (let ring = 0; ring < 40 && !pos; ring++) for (let k = 0; k < 16 && !pos; k++) {
+              const ang = k * Math.PI / 8, d = ring * 0.4, x = x0 + Math.cos(ang) * d, y = y0 + Math.sin(ang) * d, t = { ...m, x, y };
+              if (x < m.r || y < m.r || x > B.w - m.r || y > B.h - m.r) continue;
+              if (others.some((q) => Math.hypot(q.x - x, q.y - y) < q.r + m.r)) continue;
+              if (foes.some((f) => G0.within(t, f, 2, 5))) continue;
+              pos = { x, y };
+            }
+            if (!pos) {
+              await g.notify("Soul Link: no hay hueco para volver a colocar el modelo.", p);
+              return;
+            }
+            m.x = pos.x;
+            m.y = pos.y;
+            m.destroyed = false;
+            m.wounds = Math.min(3, m.prof.W);
+            m.onBattlefield = true;
+            m.pendingRemoval = false;
+            m.silent = false;
+            if (u.location !== "battlefield") {
+              u.location = "battlefield";
+              u.destroyed = false;
+            }
+            await g.notify(`Soul Link: ${m.name || u.name} vuelve a la mesa con ${m.wounds} heridas y el otro modelo deja de estar soul-linked.`, p);
+          };
+          g.on("endOfPhase", once);
+        });
+        return null;
+      }, norm("Deceptors")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
