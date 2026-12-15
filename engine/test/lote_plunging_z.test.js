@@ -1,0 +1,11 @@
+const assert=require('assert');const T=require('../terrain'),U=require('../unit');
+const mk=(o)=>({x:0,y:0,r:0.5,mods:{},unit:{keywords:[],flags:{}},keywords:[],...o});
+const A=mk({x:0,z:3}),A2=mk({x:0,z:2.9}),A0=mk({z:0});
+const tg=(z)=>{const m=mk({x:20,z});const u={keywords:[],flags:{},models:[m],location:'battlefield'};m.unit=u;return u;};
+const env={scenario:{areas:[]}};
+const A_=(m)=>{m.unit={models:[m],keywords:[],flags:{}};return m;};
+assert.strictEqual(T.plunging(A_(A),tg(0),env),true,'atacante a z=3 con objetivo a ras de suelo');
+assert.strictEqual(T.plunging(A_(A2),tg(0),env),false,'z=2.9 no llega a 3"');
+assert.strictEqual(T.plunging(A_(A),tg(1),env),false,'objetivo sin modelos a nivel del suelo');
+assert.strictEqual(T.plunging(A_(A0),tg(0),env),false,'ambos a nivel del suelo y sin TOWERING');
+console.log('OK');

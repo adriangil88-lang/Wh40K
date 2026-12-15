@@ -552,9 +552,9 @@ var WH40K = (() => {
       }
       function plunging(A, Tu, env) {
         if (U.unitHas(A.unit, "AIRCRAFT") || U.unitHas(Tu, "AIRCRAFT")) return false;
-        const ground = U.alive(Tu).some((m) => (m.z || 0) === 0);
+        const ground = U.alive(Tu).some((m) => (m.z || 0) <= 0.05);
         if (!ground) return false;
-        const onHigh = (A.mods.terrainSectionHeight || 0) >= 3;
+        const onHigh = (A.mods.terrainSectionHeight || 0) >= 3 || (A.z || 0) >= 3 - 1e-9;
         const towering = U.modelKw(A).includes("TOWERING") && U.alive(Tu).some((m) => G.hdist(A, m) <= 12);
         return onHigh || towering;
       }
@@ -1468,7 +1468,7 @@ ${rows.join("\n")}`, player);
       }
       var keyIn = (m, ks) => U.modelKw(m).some((k) => ks.includes(k));
       function pathLen(m, mv) {
-        let p = [m.x, m.y], d = mv.vert || 0;
+        let p = [m.x, m.y], d = mv.noVertCheck ? mv.vert || 0 : Math.max(mv.vert || 0, Math.abs((mv.z ?? m.z ?? 0) - (m.z || 0)));
         for (const q of mv.path || []) {
           d += segDist(p, q);
           p = q;
@@ -1496,7 +1496,7 @@ ${rows.join("\n")}`, player);
         for (const m of U.alive(unit)) {
           const mv = mvs.get(m.id);
           if (!mv) continue;
-          const max = spec.maxFor ? spec.maxFor(m) : Infinity, d = pathLen(m, spec.ignoreVert || unit.flags && unit.flags.ignoreVert ? { ...mv, vert: 0 } : mv);
+          const max = spec.maxFor ? spec.maxFor(m) : Infinity, d = pathLen(m, spec.ignoreVert || unit.flags && unit.flags.ignoreVert ? { ...mv, vert: 0, noVertCheck: true } : mv);
           if (d > max + 1e-6) errs.push(`El modelo ${m.id} se mueve ${d.toFixed(2)}" (m\xE1x. ${max}")`);
           let p = [m.x, m.y];
           const flying = spec.fly && spec.fly(m);
@@ -1535,7 +1535,7 @@ ${rows.join("\n")}`, player);
               m.movedTurn = game.turn;
               m.movedDist = 0;
             }
-            m.movedDist += pathLen(m, spec.ignoreVert || unit.flags && unit.flags.ignoreVert ? { ...mv, vert: 0 } : mv);
+            m.movedDist += pathLen(m, spec.ignoreVert || unit.flags && unit.flags.ignoreVert ? { ...mv, vert: 0, noVertCheck: true } : mv);
             Object.assign(m, endPos(m, mv));
           }
         }
@@ -51876,7 +51876,7 @@ Change first paragraph to:
             for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTERS"))) u.flags.shootAfterAction = true;
           });
           game.on("declareFormations", async (g) => {
-            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTERS") && U.alive(x).length >= 2 && !x.embarkedIn)) {
+            for (const u of g.units.filter((x) => x.owner === p && kwHas(x, "GREY HUNTERS") && U.alive(x).length >= 2 && !x.embarkedIn && !x.flags.splitOnce)) {
               const yes = await g.ask("useUnitAbility", p, { ability: "Old Greymanes: dividir en dos unidades", unit: u }, () => false);
               if (!yes) continue;
               const nu = g.splitUnit(u);
@@ -61401,24 +61401,37 @@ Change first paragraph to:
           }
         });
       };
+      P.fixSplitComponents = function(orig, halves) {
+        const comps = orig.components;
+        if (!comps) return;
+        for (const x of halves) {
+          const mine = comps.map((c) => ({ ...c, models: c.models.filter((m) => x.models.includes(m)), unit: c.role === "bodyguard" ? x : c.unit })).filter((c) => c.models.length);
+          x.components = mine;
+          x.attached = mine.length > 1;
+          x.keywords = [...new Set(mine.flatMap((c) => c.keywords))];
+        }
+      };
       P.splitUnit = function(u) {
         const al = U.alive(u), k = Math.ceil(al.length / 2), A2 = al.slice(0, k), B = al.slice(k);
+        const comps = u.components;
         const o = { ...u };
         delete o.id;
         o.models = B;
-        o.flags = { ...u.flags };
+        o.flags = { ...u.flags, splitOnce: true };
         o.startingStrength = void 0;
         o.embarked = void 0;
         o.embarkedIn = null;
         const nu = U.mkUnit(o);
         u.models = u.models.filter((m) => !B.includes(m));
         u.startingStrength = u.models.length;
+        u.flags.splitOnce = true;
         this.units.push(nu);
+        this.fixSplitComponents({ components: comps }, [u, nu]);
         return nu;
       };
       P.immolatorSplit = async function(decl) {
         for (const t of this.units.filter((x) => x.location === "setup" && /^YNNARI VENOM$/i.test(x.name))) {
-          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && U.alive(x).length >= 2);
+          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && !x.flags.splitOnce && U.alive(x).length >= 2);
           if (!cands.length) continue;
           const c = await this.ask("selectFriendlyUnit", t.owner, { units: cands, reason: "Ynnari Venom: dividir unidad" }, () => null);
           if (!c || !cands.includes(c)) continue;
@@ -61430,7 +61443,7 @@ Change first paragraph to:
         }
         const NM = /^(BATTLE SISTERS SQUAD|DOMINION SQUAD|SISTERS NOVITIATE SQUAD)$/i;
         for (const t of this.units.filter((x) => x.location === "setup" && (x.sheet && x.sheet.equipped || "").includes("At the start of the Declare Battle Formations step, you can select one BATTLE SISTERS SQUAD"))) {
-          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && NM.test(x.name) && U.alive(x).length >= 2);
+          const cands = this.units.filter((x) => x.owner === t.owner && x.location === "setup" && x !== t && NM.test(x.name) && !x.flags.splitOnce && U.alive(x).length >= 2);
           if (!cands.length) continue;
           const c = await this.ask("selectFriendlyUnit", t.owner, { units: cands, reason: "Immolator: dividir unidad" }, () => null);
           if (!c || !cands.includes(c)) continue;
@@ -61446,21 +61459,25 @@ Change first paragraph to:
       };
       P.splitUnitBy = function(u, pred) {
         const B = U.alive(u).filter(pred);
+        const comps = u.components;
         const o = { ...u };
         delete o.id;
         o.models = B;
-        o.flags = { ...u.flags };
+        o.flags = { ...u.flags, splitOnce: true };
         o.startingStrength = void 0;
         o.embarked = void 0;
         o.embarkedIn = null;
         const nu = U.mkUnit(o);
         u.models = u.models.filter((m) => !B.includes(m));
         u.startingStrength = u.models.length;
+        u.flags.splitOnce = true;
         this.units.push(nu);
+        this.fixSplitComponents({ components: comps }, [u, nu]);
         return nu;
       };
       P.letLooseTheWolves = async function() {
         for (const c of this.units.filter((x) => x.location === "setup" && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((a) => /^let loose the wolves$/i.test(String(a.name).trim())))) {
+          if (c.flags.splitOnce) continue;
           const isW = (m) => /hunting wolves/i.test(String(m.compName || m.label || m.name || ""));
           const al = U.alive(c);
           if (!al.some(isW) || al.every(isW)) continue;
@@ -61472,7 +61489,7 @@ Change first paragraph to:
         }
       };
       P.combatSquadsSplit = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.combatSquads && U.alive(x).length === 10 && !x.embarkedIn)) {
+        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.combatSquads && !x.flags.splitOnce && U.alive(x).length === 10 && !x.embarkedIn)) {
           const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Combat Squads", text: "Dividir la unidad en dos unidades de cinco modelos antes de desplegar" }, () => false);
           if (!yes) continue;
           const nu = this.splitUnit(c);
@@ -61483,7 +61500,7 @@ Change first paragraph to:
         }
       };
       P.equalSplit = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.equalSplit && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
+        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.equalSplit && !x.flags.splitOnce && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
           const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Old Greymanes", text: "Dividir la unidad en dos unidades con un n\xFAmero de modelos lo m\xE1s igual posible" }, () => false);
           if (!yes) continue;
           const nu = this.splitUnit(c);
@@ -61494,7 +61511,7 @@ Change first paragraph to:
         }
       };
       P.taktikalSplit = async function() {
-        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.taktikalSplit && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
+        for (const c of this.units.filter((x) => x.location === "setup" && x.flags && x.flags.taktikalSplit && !x.flags.splitOnce && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
           const yes = await this.ask("useUnitAbility", c.owner, { unit: c, ability: "Taktikal Know-wotz", text: "Dividir la unidad en dos unidades de 5 modelos: una tendr\xE1 Bomb Squig y la otra Found \u2019Em!" }, () => false);
           if (!yes) continue;
           const opts = ["La unidad original tendr\xE1 Bomb Squig (la nueva Found \u2019Em!)", "La unidad original tendr\xE1 Found \u2019Em! (la nueva Bomb Squig)"];

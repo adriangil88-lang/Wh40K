@@ -101,21 +101,30 @@ P.initAircraft = function () { this.on('endOfTurn', async (g, p) => { for (const
 // ===== Despliegue / preparación de la batalla =====
 // Pasos: Muster Armies (adjuntar líderes) → Declare Battle Formations (reservas, embarcados) → Deploy → Resolve Pre-battle Abilities (Scouts) → Begin the Battle
 // Immolator: al inicio de Declare Battle Formations se divide una unidad en dos mitades; una empieza embarcada en este TRANSPORT
+// 01.02.06 Splitting Units: (1) los mismos modelos solo pueden dividirse una vez; (2) la fuerza inicial de cada unidad = sus modelos; (3) dos unidades con un nº de modelos lo más igual posible.
+// Tras dividir, cada mitad conserva solo los componentes (bodyguard/líder/apoyo) que tengan modelos en ella: así no hereda las palabras clave de un líder que quedó en la otra mitad.
+P.fixSplitComponents = function (orig, halves) {
+  const comps = orig.components; if (!comps) return;
+  for (const x of halves) {
+    const mine = comps.map(c => ({ ...c, models: c.models.filter(m => x.models.includes(m)), unit: c.role === 'bodyguard' ? x : c.unit })).filter(c => c.models.length);
+    x.components = mine; x.attached = mine.length > 1; x.keywords = [...new Set(mine.flatMap(c => c.keywords))];
+  }
+};
 P.splitUnit = function (u) {
-  const al = U.alive(u), k = Math.ceil(al.length / 2), A = al.slice(0, k), B = al.slice(k); const o = { ...u }; delete o.id; o.models = B; o.flags = { ...u.flags }; o.startingStrength = undefined; o.embarked = undefined; o.embarkedIn = null;
-  const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; this.units.push(nu); return nu;
+  const al = U.alive(u), k = Math.ceil(al.length / 2), A = al.slice(0, k), B = al.slice(k); const comps = u.components; const o = { ...u }; delete o.id; o.models = B; o.flags = { ...u.flags, splitOnce: true }; o.startingStrength = undefined; o.embarked = undefined; o.embarkedIn = null;
+  const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; u.flags.splitOnce = true; this.units.push(nu); this.fixSplitComponents({ components: comps }, [u, nu]); return nu;
 };
 P.immolatorSplit = async function (decl) {
   // Ynnari Venom (Updates Aeldari 14-10): al inicio de Declare Battle Formations, dividir una unidad YNNARI KABALITE WARRIORS / YNNARI WYCHES que no haya sido dividida
   for (const t of this.units.filter(x => x.location === 'setup' && /^YNNARI VENOM$/i.test(x.name))) {
-    const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && U.alive(x).length >= 2); if (!cands.length) continue;
+    const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && /^YNNARI (KABALITE WARRIORS|WYCHES)$/i.test(x.name) && !x.flags.split && !x.flags.splitOnce && U.alive(x).length >= 2); if (!cands.length) continue;
     const c = await this.ask('selectFriendlyUnit', t.owner, { units: cands, reason: 'Ynnari Venom: dividir unidad' }, () => null); if (!c || !cands.includes(c)) continue;
     const nu = this.splitUnit(c); c.flags.split = nu.flags.split = true; await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
     require('./unitabil').install(this, [nu]); (decl.embark ||= []).push([c.id, t.id]);
   }
   const NM = /^(BATTLE SISTERS SQUAD|DOMINION SQUAD|SISTERS NOVITIATE SQUAD)$/i;
   for (const t of this.units.filter(x => x.location === 'setup' && ((x.sheet && x.sheet.equipped) || '').includes('At the start of the Declare Battle Formations step, you can select one BATTLE SISTERS SQUAD'))) {
-    const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && NM.test(x.name) && U.alive(x).length >= 2); if (!cands.length) continue;
+    const cands = this.units.filter(x => x.owner === t.owner && x.location === 'setup' && x !== t && NM.test(x.name) && !x.flags.splitOnce && U.alive(x).length >= 2); if (!cands.length) continue;
     const c = await this.ask('selectFriendlyUnit', t.owner, { units: cands, reason: 'Immolator: dividir unidad' }, () => null); if (!c || !cands.includes(c)) continue;
     const nu = this.splitUnit(c); await this.notify(`${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos); una empieza embarcada en ${t.name}.`, t.owner);
     if (((c.sheet && c.sheet.rules && c.sheet.rules.abilities) || []).some(a => /^cherub/i.test(a.name) || /cherub token/i.test(a.text || ''))) { const keep = await this.ask('selectFriendlyUnit', t.owner, { units: [c, nu], reason: 'Cherub: ¿qué mitad conserva la habilidad?' }, () => c); (keep === nu ? c : nu).flags.noCherub = true; }
@@ -123,30 +132,30 @@ P.immolatorSplit = async function (decl) {
   }
 };
 P.splitUnitBy = function (u, pred) {   // reparte los modelos según pred: los que cumplen pasan a una unidad nueva
-  const B = U.alive(u).filter(pred); const o = { ...u }; delete o.id; o.models = B; o.flags = { ...u.flags }; o.startingStrength = undefined; o.embarked = undefined; o.embarkedIn = null;
-  const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; this.units.push(nu); return nu;
+  const B = U.alive(u).filter(pred); const comps = u.components; const o = { ...u }; delete o.id; o.models = B; o.flags = { ...u.flags, splitOnce: true }; o.startingStrength = undefined; o.embarked = undefined; o.embarkedIn = null;
+  const nu = U.mkUnit(o); u.models = u.models.filter(m => !B.includes(m)); u.startingStrength = u.models.length; u.flags.splitOnce = true; this.units.push(nu); this.fixSplitComponents({ components: comps }, [u, nu]); return nu;
 };
 P.letLooseTheWolves = async function () {   // Wolf Guard Headtakers: al inicio de Declare Battle Formations, dividir Headtakers / Hunting Wolves
   for (const c of this.units.filter(x => x.location === 'setup' && ((x.sheet && x.sheet.rules && x.sheet.rules.abilities) || []).some(a => /^let loose the wolves$/i.test(String(a.name).trim())))) {
-    const isW = m => /hunting wolves/i.test(String(m.compName || m.label || m.name || '')); const al = U.alive(c); if (!al.some(isW) || al.every(isW)) continue;
+    if (c.flags.splitOnce) continue; const isW = m => /hunting wolves/i.test(String(m.compName || m.label || m.name || '')); const al = U.alive(c); if (!al.some(isW) || al.every(isW)) continue;
     const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Let Loose The Wolves', text: 'Dividir la unidad en dos: una con los Wolf Guard Headtakers y los modelos de líder/apoyo, y otra con los Hunting Wolves' }, () => false); if (!yes) continue;
     const nu = this.splitUnitBy(c, isW); await this.notify(`Let Loose The Wolves: ${c.name} se divide en dos unidades (${U.alive(c).length} Headtakers y ${U.alive(nu).length} Hunting Wolves).`, c.owner); require('./unitabil').install(this, [nu]);
   }
 };
 P.combatSquadsSplit = async function () {
-  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.combatSquads && U.alive(x).length === 10 && !x.embarkedIn)) {
+  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.combatSquads && !x.flags.splitOnce && U.alive(x).length === 10 && !x.embarkedIn)) {
     const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Combat Squads', text: 'Dividir la unidad en dos unidades de cinco modelos antes de desplegar' }, () => false); if (!yes) continue;
     const nu = this.splitUnit(c); nu.flags.combatSquads = false; c.flags.combatSquads = false; await this.notify(`Combat Squads: ${c.name} se divide en dos unidades de cinco modelos.`, c.owner); require('./unitabil').install(this, [nu]);
   }
 };
 P.equalSplit = async function () {   // Old Greymanes (Grey Hunters): dividir en dos unidades con un número de modelos lo más igual posible
-  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.equalSplit && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
+  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.equalSplit && !x.flags.splitOnce && U.alive(x).length >= 2 && !x.embarkedIn && !x.merged)) {
     const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Old Greymanes', text: 'Dividir la unidad en dos unidades con un número de modelos lo más igual posible' }, () => false); if (!yes) continue;
     const nu = this.splitUnit(c); nu.flags.equalSplit = false; c.flags.equalSplit = false; await this.notify(`Old Greymanes: ${c.name} se divide en dos unidades (${U.alive(c).length} y ${U.alive(nu).length} modelos).`, c.owner); require('./unitabil').install(this, [nu]);
   }
 };
 P.taktikalSplit = async function () {   // Kommandos · Taktikal Know-wotz: dividir 10 modelos en dos unidades de 5; una con Bomb Squig y otra con Found 'Em!
-  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.taktikalSplit && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
+  for (const c of this.units.filter(x => x.location === 'setup' && x.flags && x.flags.taktikalSplit && !x.flags.splitOnce && U.alive(x).length === 10 && !x.embarkedIn && !x.merged)) {
     const yes = await this.ask('useUnitAbility', c.owner, { unit: c, ability: 'Taktikal Know-wotz', text: 'Dividir la unidad en dos unidades de 5 modelos: una tendrá Bomb Squig y la otra Found \u2019Em!' }, () => false); if (!yes) continue;
     const opts = ['La unidad original tendrá Bomb Squig (la nueva Found \u2019Em!)', 'La unidad original tendrá Found \u2019Em! (la nueva Bomb Squig)'];
     const pick = await this.ask('chooseAbilityOption', c.owner, { unit: c, ability: 'Taktikal Know-wotz', options: opts }, () => 0); const k = typeof pick === 'number' ? pick : Math.max(0, opts.indexOf(pick));

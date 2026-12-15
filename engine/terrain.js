@@ -112,8 +112,8 @@ function hasCover(A, Tu, env, extra = {}) {
 // 22.05 Plunging fire: mejora BS en 1
 function plunging(A, Tu, env) {
   if (U.unitHas(A.unit, 'AIRCRAFT') || U.unitHas(Tu, 'AIRCRAFT')) return false; // 23.03
-  const ground = U.alive(Tu).some(m => (m.z || 0) === 0); if (!ground) return false;
-  const onHigh = (A.mods.terrainSectionHeight || 0) >= 3;
+  const ground = U.alive(Tu).some(m => (m.z || 0) <= 0.05); if (!ground) return false;   // «models on ground level»
+  const onHigh = (A.mods.terrainSectionHeight || 0) >= 3 || (A.z || 0) >= 3 - 1e-9;   // 22.05: el atacante está sobre una sección de terreno de 3" o más de altura (su peana está a esa altura)
   const towering = U.modelKw(A).includes('TOWERING') && U.alive(Tu).some(m => G.hdist(A, m) <= 12);
   return onHigh || towering;
 }

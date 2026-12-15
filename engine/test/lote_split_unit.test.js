@@ -1,0 +1,12 @@
+const assert=require('assert');const R=require('../roster'),{Game}=require('../index'),U=require('../unit');const db=R.loadDB();
+(async()=>{const bg=R.makeUnit(db,'GREY HUNTERS',{owner:0,count:10}),ld=R.makeUnit(db,'WOLF GUARD BATTLE LEADER',{owner:0});
+const g=new Game({units:[bg,ld],scenario:{areas:[],objectives:[],board:{w:60,h:44}},seed:1,stratagems:[]});
+g.attachUnits(bg,ld,'leader');assert.ok(U.unitKeywords(bg).has('CHARACTER'));const n0=U.alive(bg).length;
+const nu=g.splitUnit(bg);const a=U.alive(bg).length,b=U.alive(nu).length;
+assert.strictEqual(a+b,n0);assert.ok(Math.abs(a-b)<=1,'equal as possible');
+assert.strictEqual(bg.startingStrength,a);assert.strictEqual(nu.startingStrength,b);
+const half=[bg,nu];const withLeader=half.filter(x=>U.unitKeywords(x).has('CHARACTER'));
+assert.strictEqual(withLeader.length,1,'solo la mitad con el líder tiene CHARACTER');
+assert.ok(half.every(x=>x.components.every(c=>c.models.every(m=>x.models.includes(m)))),'componentes solo con modelos propios');
+assert.ok(bg.flags.splitOnce&&nu.flags.splitOnce,'una sola división');
+console.log('OK',a,b,half.map(x=>x.attached));})().catch(e=>{console.error(e.message);process.exit(1)});
