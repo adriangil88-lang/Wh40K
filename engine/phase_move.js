@@ -133,8 +133,9 @@ P.moveFallback = async function (u, p) {
     await this.flushDestroyed();
     if (!U.alive(u).length) return false;
   }
+  const mt = u.flags.mtm, mtmAll = !!(mt && mt.models && !(mt.excl && mt.excl.length) && !mt.enemyOnly && (!mt.types || mt.types.includes('fallback')));
   const skies = await this.takeToSkies(u, p);
-  const spec = { maxFor: m => Math.max(0, mvOf(m) - (skies && !U.unitHas(u, 'HOVER') ? 2 : 0)), fly: () => skies, passEnemy: () => mode === 'desperate', passMVEnemies: true,
+  const spec = { maxFor: m => Math.max(0, mvOf(m) - (skies && !U.unitHas(u, 'HOVER') ? 2 : 0)), fly: () => skies, passEnemy: () => mode === 'desperate' || mtmAll, passMVEnemies: true,   // 09.07.02 (v1.7): con una habilidad que permite atravesar todo tipo de modelos no hace falta elegir escape desesperado para atravesar enemigos
     after: () => this.engagedNoAir(u).length ? 'Tras mover, la unidad debe estar sin enganchar' : null };
   const ok = await this.runMove(u, p, 'fallback', spec, { mode, skies });
   if (ok) {

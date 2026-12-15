@@ -7,5 +7,5 @@ const assert=require('assert'); const {Game}=require('../index'); const R=requir
   await g.trigger('startOfBattle'); const o=g.players[0].oaths; assert.strictEqual(o.length,1); assert.strictEqual(o[0].deed.id,'tyrant'); assert.strictEqual(o[0].quality.id,'eager');
   assert((g.activeEffects||[]).some(x=>/eager/.test(x.stratagem)&&x.target===k),'quality');
   // completar deed: destruir al CHARACTER
-  assert(o[0].target,'objetivo'); o[0].target.destroyed=true; const cp=g.players[0].cp; await g.trigger('endOfTurn',0); assert(o[0].fulfilled&&g.players[0].honoured&&g.players[0].cp===cp+2,'honoured +2CP');
+  assert(o[0].target,'objetivo'); o[0].target.destroyed=true; const cp=g.players[0].cp; await g.trigger('endOfTurn',0); assert(o[0].fulfilled&&g.players[0].honoured&&g.players[0].cp===cp+1,'honoured +1CP (v1.7: elegido, no aleatorio)');
   console.log('chivalric OK'); })().catch(x=>{console.error(x.message);process.exit(1)});

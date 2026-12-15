@@ -18,6 +18,10 @@ const mk = (o, n, x, y) => { const u = R.makeUnit(db, n, { owner: o }); u.locati
   g.round = 3; await g.trigger('startOfRound', 3); ok(asked.length === 0, 'ronda 3: sin elección');
   { const kn2 = mk(0, 'KNIGHT DESPOILER', 10, 10), e2 = mk(1, 'INTERCESSOR SQUAD', 18, 10); const g2 = new Game({ units: [kn2, e2], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 4, stratagems: [] }); g2.notify = async () => {}; g2.players[0].detachment = 'Helhunt Lance'; let n = 0;
     g2.ask = async (k, p, pl, f) => { if (k === 'chooseAbilityOption') { n++; return 'Despair'; } return f(); }; require('../armyrules').install(g2); await g2.trigger('startOfBattle'); g2.round = 1; await g2.trigger('startOfRound', 1); ok(n === 1 && g2.players[0].dread.size === 2, 'sin Traitoris Lance: elección normal'); }
+  { const kn3 = mk(0, 'KNIGHT DESPOILER', 10, 10), e3 = mk(1, 'INTERCESSOR SQUAD', 18, 10); const g3 = new Game({ units: [kn3, e3], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 } }, seed: 9, stratagems: [] }); g3.notify = async () => {}; g3.players[0].detachment = 'Helhunt Lance'; const rounds = [];
+    g3.ask = async (k, p, pl, f) => { if (k === 'chooseAbilityOption') { rounds.push(g3.round); return '(2D6 aleatorias)'; } return f(); }; require('../armyrules').install(g3); await g3.trigger('startOfBattle');
+    for (let r = 1; r <= 5; r++) { g3.round = r; await g3.trigger('startOfRound', r); }
+    ok(JSON.stringify(rounds) === '[1,2,4]', 'v1.7: Dread solo al inicio de las rondas 1, 2 y 4: ' + rounds); ok(g3.players[0].dread.size === 7, 'dos al azar sin duplicados en 3 rondas: Deathly Terror + 6 = 7 (' + g3.players[0].dread.size + ')'); }
   console.log('lote_dread OK');
 } catch (e) { console.error('FALLA', e.message); process.exit(1); } })();
 // Pterrorshades: ventana tras un Battle-shock fallado

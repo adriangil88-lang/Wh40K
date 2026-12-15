@@ -2334,6 +2334,7 @@ ENH_BESP.push([/^soul link$/i, async (g, u, en, bm) => {   // (una vez por batal
       m.x = pos.x; m.y = pos.y; m.destroyed = false; m.wounds = Math.min(3, m.prof.W); m.onBattlefield = true; m.pendingRemoval = false; m.silent = false; if (u.location !== 'battlefield') { u.location = 'battlefield'; u.destroyed = false; }
       await g.notify(`Soul Link: ${m.name || u.name} vuelve a la mesa con ${m.wounds} heridas y el otro modelo deja de estar soul-linked.`, p); };
     g.on('endOfPhase', once); }); return null; }, norm('Deceptors')]);
+ENH_BESP.push([/^deeds that speak to the masses$/i, async (g, u) => { const pl = g.players[u.owner]; if (pl.res && pl.res.RESURGENCE != null) pl.res.RESURGENCE += 2; else pl.resurgenceExtra = (pl.resurgenceExtra || 0) + 2; return null; }, norm('Xenocreed Congregation')]);   // «You start the battle with 2 additional Resurgence points» (aplica el armyrules en startOfBattle)
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {
@@ -2466,7 +2467,8 @@ RULES[norm('Hexwarp Thrallband')] = {
     game.on('startOfBattle', async () => {
       for (const u of game.units) if (u.owner === p && U.unitKeywords(u).has('THOUSAND SONS')) {
         const mk = ops => { const eff = { ctx: null, stratagem: 'Flow of Magic', player: p, target: u, round: game.round, turn: game.turn, phase: game.phase, text: 'Flow of Magic', ops, duration: 'battle', undo: [] }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); };
-        mk([{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { wAbil: 'PSYCHIC', fn: (g, att, model) => !fm[p].wholly(att, model ? [model] : null) } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { wAbil: 'PSYCHIC', fn: (g, att, model) => fm[p].wholly(att, model ? [model] : null) } }]);
+        const isVeh = (att, model) => model ? U.modelKw(model).includes('VEHICLE') : U.unitKeywords(att).has('VEHICLE'), plus1 = (att, model) => !isVeh(att, model) && fm[p].wholly(att, model ? [model] : null);   // v1.7: re-roll de 1s; si el modelo (excluyendo VEHICLE) está wholly within Flow of Magic, +1 a herir EN SU LUGAR
+        mk([{ k: 'atk.rr', scope: 'all', what: 'wound', v: 1, cond: { wAbil: 'PSYCHIC', fn: (g, att, model) => !plus1(att, model) } }, { k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { wAbil: 'PSYCHIC', fn: (g, att, model) => plus1(att, model) } }]);
       } });
   },
 };

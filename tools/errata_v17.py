@@ -239,6 +239,12 @@ for u in units:
             cur = [a for a in ab if a['name'] == nm]
             if not cur: ab.append({'name': nm, 'text': tx, 'label': nm}); changes.append(f'ACHILLES RIDGERUNNERS: +{nm}')
             elif cur[0]['text'] != tx: cur[0]['text'] = tx; changes.append(f'ACHILLES RIDGERUNNERS: {nm} actualizado')
+# 5l) Knight Desecrator · Obsessive Ruthlessness (v1.7): «BS and WS. / Hit rolls and wound rolls.»
+OBS = 'This unit’s ranged attacks that target a MONSTER/VEHICLE unit can ignore modifiers to this unit’s:\n• BS and WS.\n• Hit rolls and wound rolls.'
+for u in units:
+    if norm(u['name']) == 'knight desecrator':
+        for a in u['rules']['abilities']:
+            if a['name'] == 'Obsessive Ruthlessness' and a['text'] != OBS: a['text'] = OBS; changes.append('KNIGHT DESECRATOR: Obsessive Ruthlessness actualizada (BS y WS)')
 # 5h) Commissar Graves (v1.7): Mechanised Spearhead «within 6"» -> «within 12"»; nueva habilidad Rush Them! (también a Graves on Foot); keyword COMMISSAR; Vox-net no implementada (pendiente)
 RUSH = 'Rush Them!: In your Movement phase, select up to one visible friendly REGIMENT unit within 9" of this model. That unit has +1 to advance/charge rolls until the end of the turn.'
 for u in units:

@@ -23,5 +23,7 @@ const game = (units, det) => { const g = new Game({ units, scenario: { areas: []
   g = game([sl, lord, foe], 'Deceptors'); await g.trigger('startOfBattle'); g.round = 1; await g.trigger('startOfRound', 1);
   const bm = sl.models[0]; bm.wounds = 0; bm.destroyed = true; bm.pendingRemoval = true; g.destroyedNow = [{ m: bm }]; await g.flushDestroyed(); ok(!bm.onBattlefield, 'muerto');
   await g.trigger('endOfPhase'); ok(bm.onBattlefield && !bm.destroyed && bm.wounds === Math.min(3, bm.prof.W), 'Soul Link: vuelve con 3 heridas (' + bm.wounds + ')');
+  // Power from Pain (v1.7): 2 Pain tokens al inicio de la batalla
+  { const ar = mk(0, 'ARCHON', 10, 10), fo = mk(1, 'INTERCESSOR SQUAD', 40, 30); const gp = game([ar, fo], 'Realspace Raiders'); require('../armyrules').install(gp); await gp.trigger('startOfBattle'); ok(gp.players[0].res.PAIN === 2, 'Pain tokens al inicio: ' + gp.players[0].res.PAIN); }
   console.log('lote_enh_v17 OK');
 } catch (e) { console.error(e); process.exit(1); } })();

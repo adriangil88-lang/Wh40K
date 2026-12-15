@@ -136,7 +136,7 @@ P.emergencyDisembark = async function (t, p) {
   t.embarked = [];
 };
 // ===== 20 Reservas estratégicas =====
-P.canIngress = function (u) { if (u.embarkedIn) return false; if (u.location !== 'reserves') return false; return this.round + (u.flags.roundPlus1 ? 1 : 0) >= 2 || !!u.flags.ingressRound1; };
+P.canIngress = function (u) { if (u.embarkedIn) return false; if (u.location !== 'reserves') return false; return this.round + (u.flags.roundPlus1 ? 1 : 0) >= 2 || !!u.flags.ingressRound1 || !!u.flags.inAmbush; };   // Cult Ambush (v1.7): las unidades en Cult Ambush pueden entrar por las reglas de Strategic Reserves en un turno posterior, incluso en tu primer turno
 P.ingressMove = async function (u, p, opts = {}) {
   const sc = this.scenario, B = sc.board || M.BF; const deep = U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || m.mods.deepStrike);
   await this.trigger('beforeIngress', u, p, opts);

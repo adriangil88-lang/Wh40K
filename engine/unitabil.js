@@ -2427,7 +2427,7 @@ function installEventAbil(game, u, s, a, tn) {
       const mdl = (g2, att, model) => !model || s.models.includes(model);
       if (/^at the end of your command phase, if this model is on the battlefield, take a leadership test for this model; if that test is passed, you gain 1cp\.?$/i.test(t19)) {   // One Head Looks Forward
         game.on('endOfCommand', async g => { if (g.active !== u.owner || u.location !== 'battlefield' || !U.alive(u).length) return; const r = U.leadershipRoll(u, g.dice); await g.notify(`${a.name}: test de Liderazgo ${r.roll}: ${r.success ? 'superado, ganas 1 PC' : 'fallado'}.`, u.owner); if (r.success) g.players[u.owner].cp += 1; }); return true; }
-      if (/^this unit['’]s ranged attacks that target a monster\/vehicle unit can ignore modifiers to this unit['’]s: bs\. hit rolls and wound rolls\.?$/i.test(t19)) {   // Obsessive Ruthlessness
+      if (/^this unit['’]s ranged attacks that target a monster\/vehicle unit can ignore modifiers to this unit['’]s: bs(?: and ws)?\. hit rolls and wound rolls\.?$/i.test(t19)) {   // Obsessive Ruthlessness
         return reg([{ k: 'atk.ignoreMods', scope: 'ranged', skill: true, hit: true, wound: true, cond: { kw: ['MONSTER', 'VEHICLE'] } }]); }
       if (/^at the start of your shooting phase, select one visible enemy vehicle unit\. until the end of the phase, each time a friendly heretic astartes model makes an attack that targets that unit, re-roll a wound roll of 1\.?$/i.test(t19)) {   // Spirit Thief
         game.on('startOfShooting', async g => { if (g.active !== u.owner || u.location !== 'battlefield') return; const src = s.models.filter(x => !x.destroyed && x.wounds > 0 && x.onBattlefield !== false); if (!src.length) return; const env = g.env();

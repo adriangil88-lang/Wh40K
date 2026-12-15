@@ -37,7 +37,8 @@ function install(game, p) {
     return oath; };
   const fulfil = async (oath) => { oath.fulfilled = true;
     if (oath.additional) { pl.cp += 1; await game.notify(`Code Chivalric: Deed de Oath adicional completado: ganas 1 CP.`, p); }
-    else { pl.honoured = true; const n = oath.rand ? 3 : 2; pl.cp += n; await game.notify(`Code Chivalric: Deed completado; tu ejército es Honoured hasta el final de la batalla y ganas ${n} CP.`, p); } };
+    else { pl.honoured = true; const n = oath.rand ? 2 : 1; pl.cp += n;   // v1.7: 1CP, o 2CP si el Deed y/o la Quality se eligieron al azar (excepción al límite de CP por ronda)
+     await game.notify(`Code Chivalric: Deed completado; tu ejército es Honoured hasta el final de la batalla y ganas ${n} CP.`, p); } };
   const open = () => pl.oaths.filter(o => !o.fulfilled);
   game.on('startOfBattle', async () => { if (!pl.oaths.length) await determine(false); });
   game.on('unitDestroyed', async (g, u) => { if (u.owner !== p) destroyedRound++; });

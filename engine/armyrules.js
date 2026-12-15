@@ -165,6 +165,7 @@ function install(game) {
     // DRUKHARI — Power from Pain: «1 Pain token at the start of your Command phase. 1 Pain token each time an enemy unit is destroyed. 1 Pain token each time an enemy unit fails a Battle-shock test.»
     if (allHave(game, p, 'DRUKHARI')) {
       const gain = async why => { const pl = game.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + 1; await game.notify(`Power from Pain: ganas 1 Pain token (${why}); reserva: ${pl.res.PAIN}.`, p); };
+      game.on('startOfBattle', async () => { const pl = game.players[p]; pl.res = pl.res || {}; pl.res.PAIN = (pl.res.PAIN || 0) + 2; await game.notify(`Power from Pain: empiezas la batalla con 2 Pain tokens (reserva: ${pl.res.PAIN}).`, p); });   // v1.7: 2 Pain tokens al inicio de la batalla
       game.on('startOfCommand', async (g, who) => { if (who === p) await gain('inicio de tu fase de Mando'); });
       game.on('unitDestroyed', async (g, dead) => { if (dead.owner !== p) await gain('unidad enemiga destruida'); });
       game.on('battleShockFailed', async (g, u) => { if (u.owner !== p) { if (game._painCap) { if (game._painCap.n <= 0) return; game._painCap.n--; } await gain('unidad enemiga falla un test de Battle-shock'); } });
@@ -337,15 +338,14 @@ function install(game) {
       const mine = () => game.units.filter(u => u.owner === p && hasH(u));
       const rng = () => 9 + (act.has('Dominion') ? 3 : 0);
       const prevAB = game.auraBonus; game.auraBonus = u => (prevAB ? prevAB(u) : 0) + (u.owner === p && act.has('Dominion') && hasH(u) ? 3 : 0);   // «Add 3" to the range of this model's Aura abilities»: vale para todas las Aura de la unidad con Harbingers   // Dominion: +3" al alcance de las habilidades de Aura del modelo
-      const heraldry = () => mine().some(u => u.enhancement && /^malevolent heraldry$/i.test(u.enhancement.name));
-      game.on('startOfRound', async (g, r) => { if (![1, 3, 5].includes(g.round)) return;
+      game.on('startOfRound', async (g, r) => { if (![1, 2, 4].includes(g.round)) return;   // v1.7: al inicio de las rondas 1.ª, 2.ª y 4.ª
         if (/^traitoris lance$/i.test(String(pl.detachment || '').trim())) { if (g.round === 1) { DREAD.forEach(d => act.add(d)); await g.notify('Paragons of Terror: todas las habilidades Dread quedan activas para tu ejército hasta el final de la batalla.', p); } return; }   // v1.7: en lugar de elegir Dread, todas activas al inicio de la 1.ª ronda
         const left = () => DREAD.filter(d => !act.has(d)); if (!left().length) return;
         const opts = left().concat(['(2D6 aleatorias)']);
         const c = await g.ask('chooseAbilityOption', p, { unit: null, ability: 'Harbingers of Dread: elige una habilidad Dread o tira 2D6 para dos al azar', options: opts }, () => opts[opts.length - 1]);
         if (c && c !== '(2D6 aleatorias)' && left().includes(c)) { act.add(c); await g.notify(`Harbingers of Dread: queda activa ${c} hasta el final de la batalla.`, p); }
-        else { let rolls = [g.dice.d6(), g.dice.d6()];
-          if (heraldry()) { const ds = rolls.map((x, i) => i).filter(i => act.has(TABLE[rolls[i]]) || !TABLE[rolls[i]]); const yes = await g.ask('useUnitAbility', p, { unit: mine()[0], ability: 'Malevolent Heraldry', text: `Tiradas ${rolls.join(' y ')}: ¿repetir uno o ambos resultados?` }, () => ds.length > 0); if (yes) { const old = rolls.slice(); rolls = rolls.map((x, i) => (ds.includes(i) || ds.length === 0) ? g.dice.d6() : x); await g.notify(`Malevolent Heraldry: tiradas ${old.join('+')} repetidas → ${rolls.join('+')}.`, p); } }
+        else { const rolls = [], free = () => Object.keys(TABLE).map(Number).filter(n => !act.has(TABLE[n]) && !rolls.includes(n));   // v1.7: 2D6 repitiendo los resultados duplicados (o ya activos): no se repite una habilidad Dread en la batalla
+          for (let k = 0; k < 2 && free().length; k++) { let x = g.dice.d6(); while (!free().includes(x)) x = g.dice.d6(); rolls.push(x); }
           const got = []; for (const x of rolls) { const d = TABLE[x]; if (d && !act.has(d)) { act.add(d); got.push(d); } }
           await g.notify(`Harbingers of Dread: tiradas ${rolls.join(' y ')} → ${got.length ? got.join(' y ') + ' activa(s) hasta el final de la batalla' : 'sin efecto (duplicadas)'}.`, p); }
         if (g.round === 1 && /^traitoris lance$/i.test(String(pl.detachment || '').trim()) && left().length) {   // Paragons of Terror: una habilidad Dread adicional (no aleatoria)
@@ -373,29 +373,28 @@ function install(game) {
     // GENESTEALER CULTS — Cult Ambush (texto: armyrules/army_rules_11e.json)
     if (allHave(game, p, 'GENESTEALER CULTS')) {
       const G = require('./geom'), R = require('./roster');
-      const COST = { 'ABERRANTS': { 5: 4, 10: 8 }, 'ACOLYTE HYBRIDS WITH AUTOPISTOLS': { 5: 2, 10: 4 }, 'ACOLYTE HYBRIDS WITH HAND FLAMERS': { 5: 2, 10: 4 }, 'HYBRID METAMORPHS': { 5: 2, 10: 4 }, 'ATALAN JACKALS': { 5: 2, 10: 6 }, 'NEOPHYTE HYBRIDS': { 10: 3, 20: 6 }, 'PURESTRAIN GENESTEALERS': { 5: 2, 10: 6 } };
+      const COST = { 'ABERRANTS': { 5: 3, 10: 6 }, 'ACOLYTE HYBRIDS WITH AUTOPISTOLS': { 5: 2, 10: 3 }, 'ACOLYTE HYBRIDS WITH HAND FLAMERS': { 5: 2, 10: 3 }, 'HYBRID METAMORPHS': { 5: 2, 10: 3 }, 'ATALAN JACKALS': { 5: 2, 9: 5, 10: 5 }, 'NEOPHYTE HYBRIDS': { 10: 2, 20: 5 }, 'PURESTRAIN GENESTEALERS': { 5: 2, 10: 5 } };   // v1.7 (Resurgence Points, Update to Existing Errata)
       const pl = game.players[p]; pl.res = pl.res || {}; pl.ambushMarkers = [];
-      game.on('startOfBattle', async () => { const lim = (game.pointsLimit && game.pointsLimit[p]) || 2000; void lim; });
-      const farFromEnemies = (x, y) => game.units.every(e => e.owner === p || e.location !== 'battlefield' || U.alive(e).every(m => G.hdist(m, { x, y, r: 0 }) > 9 + 1e-9));
+      const farFromEnemies = (x, y) => game.units.every(e => e.owner === p || e.location !== 'battlefield' || U.alive(e).every(m => G.hdist(m, { x, y, r: 0 }) > 8 + 1e-9));   // «more than 8" horizontally away from all enemy units»
       game.addAmbushUnit = async (pp, dead, label) => { if (pp !== p) return null; const body = (dead.components || []).find(c => c.role === 'bodyguard'), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
         let pt = await game.ask('placeAmbushMarker', p, { radius: 9, reason: label }, () => null); if (pt && !farFromEnemies(pt.x, pt.y)) pt = null;
         if (!pt) { const B = game.scenario.board || { w: 60, h: 44 }; for (let x = 2; x < B.w && !pt; x += 3) for (let y = 2; y < B.h && !pt; y += 3) if (farFromEnemies(x, y)) pt = { x, y }; }
         if (!pt) await game.notify(`${label}: no hay sitio para el marcador de Cult Ambush; no se coloca marcador (la unidad se añade igualmente).`, p);
         const nu = R.makeUnit(R.loadDB(), sheetName, { owner: p, count: ss }); nu.location = 'reserves'; nu.flags.inAmbush = true; nu.models.forEach(m => { m.onBattlefield = false; }); game.units.push(nu); if (pt) pl.ambushMarkers.push({ x: pt.x, y: pt.y }); return { nu, pt }; };
+      // v1.7 (Cult Ambush · Resurgence Points, Update to Existing Errata): se empieza con 6/10/14 Resurgence points (Incursion/Strike Force/Onslaught) y, cuando una unidad con esta habilidad es destruida, se pueden gastar los puntos de la tabla según su Starting Strength para añadir una unidad idéntica en Cult Ambush y colocar un marcador (a más de 8" horizontales de todo enemigo)
+      game.on('startOfBattle', async () => { const sz = String(game.battleSize || (game.scenario && game.scenario.battleSize) || 'STRIKE FORCE').toUpperCase(); pl.res.RESURGENCE = ({ INCURSION: 6, 'STRIKE FORCE': 10, ONSLAUGHT: 14 }[sz] || 10) + (pl.resurgenceExtra || 0); await game.notify(`Cult Ambush: empiezas la batalla con ${pl.res.RESURGENCE} Resurgence points.`, p); });
       game.on('unitDestroyed', async (g, dead) => { if (dead.owner !== p || !factionAb(dead, 'Cult Ambush') && !(dead.components || []).some(c => c.role === 'bodyguard' && factionAb(c.unit, 'Cult Ambush'))) return;
         const body = (dead.components || []).find(c => c.role === 'bodyguard'), sheetName = String((body ? body.unit.sheet : dead.sheet).name || dead.name).toUpperCase(), ss = body ? body.models.length : dead.startingStrength;
-        // Errata (Faction Pack 22-10, p.69): tira un D6 (+1 en las rondas 1 y 2); con 5+ se añade una unidad idéntica en Cult Ambush
-        const d6 = game.dice.d6(), bonus = game.round <= 2 ? 1 : 0, tot = d6 + bonus;
-        await game.notify(`Cult Ambush: ${dead.name} destruida. Tirada D6 = ${d6}${bonus ? ' +1 (ronda 1 o 2)' : ''} = ${tot}; ${tot >= 5 ? 'éxito (5+): se añade una unidad idéntica en Cult Ambush' : 'fallo (se necesita 5+)'}.`, p);
-        if (tot < 5) return; const cost = 0;
+        const cost = (COST[sheetName] || {})[ss]; if (cost == null) return; if ((pl.res.RESURGENCE || 0) < cost) { await game.notify(`Cult Ambush: ${dead.name} destruida; cuesta ${cost} Resurgence points y solo tienes ${pl.res.RESURGENCE || 0}.`, p); return; }
+        if (!(await game.ask('cultAmbush', p, { unit: dead, cost, pool: pl.res.RESURGENCE }, () => false))) return; pl.res.RESURGENCE -= cost;
         const nu = R.makeUnit(R.loadDB(), sheetName, { owner: p, count: ss }); nu.location = 'reserves'; nu.flags.inAmbush = true; nu.models.forEach(m => { m.onBattlefield = false; }); game.units.push(nu);
-        let pt = await game.ask('placeAmbushMarker', p, { radius: 9 }, () => null);
+        let pt = await game.ask('placeAmbushMarker', p, { radius: 8 }, () => null);
         if (!pt || !farFromEnemies(pt.x, pt.y)) { pt = null; const B = game.scenario.board || { w: 60, h: 44 }; for (let x = 2; x < B.w && !pt; x += 3) for (let y = 2; y < B.h && !pt; y += 3) if (farFromEnemies(x, y)) pt = { x, y }; }
         if (pt) pl.ambushMarkers.push({ x: pt.x, y: pt.y });
-        await game.notify(`Cult Ambush: ${nu.name} vuelve en Cult Ambush (errata: tirada de 5+)${pt ? ' y se coloca un marcador' : '; no hay sitio para el marcador'}.`, p); });
+        await game.notify(`Cult Ambush: ${dead.name} destruida; gastas ${cost} Resurgence points (quedan ${pl.res.RESURGENCE}) y ${nu.name} vuelve en Cult Ambush${pt ? ' con un marcador' : '; no hay sitio para el marcador'}.`, p); });
       game.on('unitMoved', async (g, u) => { if (u.owner === p || U.unitKeywords(u).has('AIRCRAFT')) return;
         { const near8 = pl.ambushMarkers.filter(k => U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9)); if (near8.length && g.offerStratagemWindow) await g.offerStratagemWindow('cultAmbush.enemyMoved', p, { active: u.owner, mover: u, markers: near8 }); }   // «just after an enemy unit ends a move within 8" of one or more of your Cult Ambush markers»
-        const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => !k._keep && U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 9 + 1e-9)); pl.ambushMarkers.forEach(k => { delete k._keep; delete k.exempt; }); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
+        const before = pl.ambushMarkers.length; const hit = pl.ambushMarkers.filter(k => !k._keep && U.alive(u).some(m => G.hdist(m, { x: k.x, y: k.y, r: 0 }) <= 8 + 1e-9)); pl.ambushMarkers.forEach(k => { delete k._keep; delete k.exempt; }); const keep = pl.ambushMarkers.filter(k => !hit.includes(k));
         for (const k of hit) {   // Underground Egress (TECTONIC FRAGDRILL): en vez de retirarlo, se mueve a 9" o menos de la fortificación y a más de 9" horizontales de todos los enemigos
           const fd = game.units.find(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && x.flags.undergroundEgress); if (!fd) continue;
           const foes = game.units.filter(x => x.owner !== p && x.location === 'battlefield' && U.alive(x).length).flatMap(U.alive); const c0 = U.alive(fd)[0];
@@ -415,7 +414,7 @@ function install(game) {
           const sel = await game.ask('placeAmbushMarker', p, { radius: 12, reason: 'Summon The Cult' }, () => null); if (sel && okPt(sel.x, sel.y)) pt = sel;
           (game._abilUsed ||= new Set()).add(key); k.x = pt.x; k.y = pt.y; keep.push(k); hit.splice(hit.indexOf(k), 1); await game.notify(`Summon The Cult: un marcador de Cult Ambush se coloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) en vez de retirarse.`, p); }
         pl.ambushMarkers = keep;
-        if (hit.length || pl.ambushMarkers.length < before) await game.notify('Un marcador de Cult Ambush es retirado (un modelo enemigo terminó un movimiento a 9" o menos).', p); });
+        if (hit.length || pl.ambushMarkers.length < before) await game.notify('Un marcador de Cult Ambush es retirado (un modelo enemigo terminó un movimiento a 8" o menos).', p); });
       game.on('endOfMovement', async (g, who) => { if (who !== 1 - p) return;
         for (const k of pl.ambushMarkers.slice()) {
           const opts = game.units.filter(u => u.owner === p && u.location === 'reserves' && u.flags.inAmbush); if (!opts.length) break;

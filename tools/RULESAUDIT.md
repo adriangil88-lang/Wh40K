@@ -298,3 +298,10 @@ Pendientes que NO se pueden implementar con exactitud por falta de texto fuente 
 - Motor: parsers nuevos (Unleash The Lions con CHARACTER y habilidades de una vez por batalla, MOBILE, Unwavering Accuracy con 1 YP, Close-Range Shoot-Out, Archdisruptor Darts, +1 AP y S), ventanas `movement.ownMoveSelected` (normal) y `charge.afterMove`; Flush The Quarry 9"; Merciless Fusillade sin restricción de objetivo; duración por defecto = fase (reconRule, Persecution Prospect).
 - Mejoras v1.7 implementadas en `detrules.js` (ENH_BESP/patrones) y `armyrules.js`: Drill Commander, Malevolent Heraldry (−1 Ld ⇒ −1 al battle-shock), Enraged Reserves 2+, Labyrinthine Cunning, Writ of Acquisition, Surgical Saboteur (assailed), Graviton Vault (suppressed), Soul Link, Enhanced Senses, Prelude Performer, Talons of the Sire, Mantle of Elders. Deathwatch Allies validado en `muster.js`.
 - Tests: `lote_strat_v17`, `lote_enh_v17`, `lote_deathwatch_allies`.
+
+## v1.7 — reglas de ejército y varios (segunda pasada de cobertura)
+- Harbingers of Dread: rondas 1.ª, 2.ª y 4.ª; 2D6 repitiendo duplicados/ya activas; Malevolent Heraldry ya no repite dados (ahora aura −1 Ld).
+- Cult Ambush: vuelve el sistema de Resurgence points (6/10/14 + 2 de «Deeds That Speak to the Masses») con la tabla v1.7; marcador a >8"; las unidades en Cult Ambush pueden entrar por Strategic Reserves también en tu primer turno. (Sustituye la variante D6 5+ del Faction Pack 1.0, anterior.)
+- Power from Pain: 2 Pain tokens al inicio de la batalla. Code Chivalric: 1 CP (2 CP si Deed/Quality aleatorios). Flow of Magic: repetir 1s; +1 a herir EN SU LUGAR si el modelo (no VEHICLE) está wholly within. Obsessive Ruthlessness (BS y WS). 09.07.02: con habilidad de atravesar todo tipo de modelos no hace falta Desperate Escape para atravesar enemigos.
+- Verificados sin cambios: Voice of Command 3.er párrafo, Tactical Leader (Ursula Creed), Grinding Line-breaker (regex genérico de strat.js).
+- Sin implementar (no hay mecánica que lo use): regla 01.02.06 «dividir una unidad en dos mitades» (solo aplica a reglas que dividan unidades en dos).
