@@ -224,12 +224,15 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
     if (t.crit && t.a.devastating) mortalQueue.push(t.a); else saves.push(t); }
   for (const t of toSave) if (t.a.mwWound) for (let i = 0; i < t.a.mwWound; i++) mortalQueue.push({ ...t.a, D: 1, devastating: false });   // Rapturous Blows: 1 mortal por herida, además del daño normal
   const normal = [];
-  { const ds = ctx.game && (ctx.game.saveShields || []).filter(s => !s.ended && s.target === target && U.alive(s.drukhari).length);   // Double-Cross: «no saving throw is made; instead your DRUKHARI unit suffers mortal wounds equal to the Damage characteristic»
-    if (ds && ds.length) { const G2 = require('./geom');
-      for (let i = saves.length - 1; i >= 0; i--) { const aa = saves[i].a; if (!aa.attModel) continue; const sh = ds.find(s => U.alive(s.drukhari).length && U.alive(s.drukhari).some(o => G2.within(aa.attModel, o, 2, 5))); if (!sh) continue;
-        saves.splice(i, 1); const nMW = typeof aa.D === 'number' ? aa.D : dice.expr(aa.D);
-        if (ctx.notify) await ctx.notify(`${sh.name}: no hay tirada de salvación; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Daño del ataque).`, sh.owner);
-        await mortalWoundsA(ctx, sh.drukhari, nMW); } } }
+  { const ds = ctx.game && (ctx.game.saveShields || []).filter(s => !s.ended && s.target === target && U.alive(s.drukhari).length);   // Double-cross (v1.7, 9-dic-2026): al final del paso Wound Rolls, si tu unidad DRUKHARI está engaged con la unidad atacante, el oponente repite: elige una herida, termina su secuencia de ataque y tu unidad DRUKHARI sufre heridas mortales = D; hasta que no queden heridas o la unidad DRUKHARI sea destruida (el daño sobrante se pierde; las heridas críticas [Devastating Wounds] ya no están en el «pool»)
+    if (ds && ds.length) { const dN = a => typeof a.D === 'number' ? a.D : 3.5;
+      for (const sh of ds) { const eng = a => a.attackerUnit && ctx.game.engagedWith(a.attackerUnit).includes(sh.drukhari);
+        while (U.alive(sh.drukhari).length) { const pool = saves.filter(x => eng(x.a)); if (!pool.length) break;
+          const c = pool.length === 1 ? pool[0] : await ctx.ask('doubleCrossWound', attOwner, { wounds: pool.map(x => x.a), drukhari: sh.drukhari, reason: sh.name }, () => pool.reduce((m, x) => dN(x.a) < dN(m.a) ? x : m));
+          const pick = pool.find(x => x === c || x.a === c) || pool[0]; saves.splice(saves.indexOf(pick), 1);
+          const nMW = typeof pick.a.D === 'number' ? pick.a.D : dice.expr(pick.a.D);
+          if (ctx.notify) await ctx.notify(`${sh.name}: termina la secuencia de ataque de una herida; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Daño del ataque).`, sh.owner);
+          await mortalWoundsA(ctx, sh.drukhari, nMW); } } } }
   if (!(saves.length && !saves.every(s => s.a.noSave)) && mortalQueue.some(x => x.precision) && ctx.precisionGroups && U.alive(target).length) {   // 24.28.01 sin tiradas de salvación: igualmente se elige el grupo CHARACTER
     const groups0 = makeGroups(target), cand = ctx.precisionGroups(defaultOrder(groups0), mortalQueue.find(x => x.precision));
     if (cand.length) { const g = await ctx.ask('precisionGroup', attOwner, { groups: cand }, () => cand[0]); if (g) precGroup = g; } }

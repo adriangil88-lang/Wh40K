@@ -14132,7 +14132,7 @@
 "cp": 1,
 "when": "[Fight phase], just after an enemy unit has selected its targets.",
 "target": "One [KABAL] or [BLADES FOR HIRE] unit from your army that was selected as the target of one or more of the attacking unit's attacks, and one friendly [DRUKHARI] unit (excluding [VEHICLES] ).",
-"effect": "Until the end of the phase, each time you would allocate an attack to a model in your [KABAL] or [BLADES FOR HIRE] unit, if your [DRUKHARI] unit is within [Engagement Range] of the attacking model, no [saving throw] is made for that attack; instead, your [DRUKHARI] unit suffers a number of [mortal wounds] equal to the Damage characteristic of that attack.",
+"effect": "When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following: Select one wound. End the attack sequence for that wound. Your DRUKHARI unit suffers a number of mortal wounds equal to that attack's D. Your opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks.",
 "restrictions": null,
 "file": "httpssteamusercontentaakamaihdnetugc10797310116542771066B9821671C7214EAA834206A4682F47F1BBF4FAD5.png",
 "group": [

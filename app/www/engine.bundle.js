@@ -1136,16 +1136,19 @@ ${rows.join("\n")}`, player);
         {
           const ds = ctx.game && (ctx.game.saveShields || []).filter((s) => !s.ended && s.target === target && U.alive(s.drukhari).length);
           if (ds && ds.length) {
-            const G2 = require_geom();
-            for (let i = saves.length - 1; i >= 0; i--) {
-              const aa = saves[i].a;
-              if (!aa.attModel) continue;
-              const sh = ds.find((s) => U.alive(s.drukhari).length && U.alive(s.drukhari).some((o) => G2.within(aa.attModel, o, 2, 5)));
-              if (!sh) continue;
-              saves.splice(i, 1);
-              const nMW = typeof aa.D === "number" ? aa.D : dice.expr(aa.D);
-              if (ctx.notify) await ctx.notify(`${sh.name}: no hay tirada de salvaci\xF3n; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Da\xF1o del ataque).`, sh.owner);
-              await mortalWoundsA(ctx, sh.drukhari, nMW);
+            const dN = (a) => typeof a.D === "number" ? a.D : 3.5;
+            for (const sh of ds) {
+              const eng = (a) => a.attackerUnit && ctx.game.engagedWith(a.attackerUnit).includes(sh.drukhari);
+              while (U.alive(sh.drukhari).length) {
+                const pool = saves.filter((x) => eng(x.a));
+                if (!pool.length) break;
+                const c = pool.length === 1 ? pool[0] : await ctx.ask("doubleCrossWound", attOwner, { wounds: pool.map((x) => x.a), drukhari: sh.drukhari, reason: sh.name }, () => pool.reduce((m, x) => dN(x.a) < dN(m.a) ? x : m));
+                const pick = pool.find((x) => x === c || x.a === c) || pool[0];
+                saves.splice(saves.indexOf(pick), 1);
+                const nMW = typeof pick.a.D === "number" ? pick.a.D : dice.expr(pick.a.D);
+                if (ctx.notify) await ctx.notify(`${sh.name}: termina la secuencia de ataque de una herida; ${sh.drukhari.name} sufre ${nMW} herida(s) mortal(es) (Da\xF1o del ataque).`, sh.owner);
+                await mortalWoundsA(ctx, sh.drukhari, nMW);
+              }
             }
           }
         }
@@ -19247,6 +19250,11 @@ ${rows.join("\n")}`, player);
       add(/^instead, until the end of the phase, add 6["”] to the move characteristic of models in that unit \(this is not cumulative with the \[?reavers\]?['’] matchless swiftness ability\)\.?$/i, () => [{ k: "unit.advMoveBonus", n: 6, skipAbil: "Matchless Swiftness" }]);
       add(/^your unit can make a \[?normal\]? or \[?fall back move\]?, but unless it is a \[?wyches\]? unit, it must end that move wholly within 3["”] horizontally and 5["”] vertically of a friendly \[?drukhari transport\]? and must \[?embark\]? within that \[?transport\]? at the end of that move \(otherwise, it cannot make that move\)\.?$/i, () => [{ k: "wr.move" }]);
       add(/^until the end of the phase, each time you would allocate an attack to a model in your \[?kabal\]? or \[?blades for hire\]? unit, if your \[?drukhari\]? unit is within \[?engagement range\]? of the attacking model, no \[?saving throw\]? is made for that attack; instead, your \[?drukhari\]? unit suffers a number of \[?mortal wounds\]? equal to the damage characteristic of that attack\.?$/i, () => [{ k: "dc.arm" }]);
+      add(/^when an enemy unit is making attacks, at the end of the wound rolls step, if those attacks target that \[?kabal\]? or \[?blades for hire\]? unit and if your \[?drukhari\]? unit is \[?engaged\]? with the attacking unit, your opponent does the following: select one wound\.?$/i, () => [{ k: "dc.arm" }]);
+      add(/^end the attack sequence for that wound\.?$/i, () => []);
+      add(/^your \[?drukhari\]? unit suffers a number of \[?mortal wounds\]? equal to that attack['’]s d\.?$/i, () => []);
+      add(/^your opponent repeats these steps until there are no wounds to resolve, or until your \[?drukhari\]? unit is destroyed \(whichever happens first\)\.?$/i, () => []);
+      add(/^when your \[?drukhari\]? unit is destroyed, the attack sequence continues for any remaining attacks\.?$/i, () => []);
       add(/^after your \[?transport\]? has fought, select one enemy unit that was the target of one or more of those attacks and roll one d6 for each model \[?embarked\]? within your \[?transport\]?, adding 1 to the result if that embarked model is a \[?wracks\]? model: for each 5\+, that enemy unit suffers 1 \[?mortal wound\]? \(to a maximum of 6 mortal wounds\)\.?$/i, () => [{ k: "vb.arm" }]);
       add(/^if your contract unit is destroyed as a result of those attacks, every unit in your opponent['’]s army must take a \[?battle-shock test\]?\.?$/i, () => [{ k: "ta.arm" }]);
       add(/^you cannot gain more than 3 \[?pain tokens\]? as a result of failed \[?battle-shock tests\]? caused by this stratagem\.?$/i, () => []);
@@ -30671,7 +30679,7 @@ EFFECT: After the attacking unit has shot, your unit can shoot as if it were you
               name: "DOUBLE-CROSS",
               cp: "1CP",
               type: "Kabalite Cartel \u2013 Strategic Ploy Stratagem",
-              text: "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One KABAL or BLADES FOR HIRE unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks, and one friendly DRUKHARI unit (excluding VEHICLES).\nEFFECT: Until the end of the phase, each time you would allocate an attack to a model in your KABAL or BLADES FOR HIRE unit, if your DRUKHARI unit is within Engagement Range of the attacking model, no saving throw is made for that attack; instead, your DRUKHARI unit suffers a number of mortal wounds equal to the Damage characteristic of that attack."
+              text: "WHEN: Fight phase, just after an enemy unit has selected its targets.\nTARGET: One KABAL or BLADES FOR HIRE unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks, and one friendly DRUKHARI unit (excluding VEHICLES).\nEFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following: Select one wound. End the attack sequence for that wound. Your DRUKHARI unit suffers a number of mortal wounds equal to that attack's D. Your opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks."
             },
             {
               name: "TAKEN ALIVE",
@@ -78038,7 +78046,7 @@ Change first paragraph to:
           cp: 1,
           when: "[Fight phase], just after an enemy unit has selected its targets.",
           target: "One [KABAL] or [BLADES FOR HIRE] unit from your army that was selected as the target of one or more of the attacking unit's attacks, and one friendly [DRUKHARI] unit (excluding [VEHICLES] ).",
-          effect: "Until the end of the phase, each time you would allocate an attack to a model in your [KABAL] or [BLADES FOR HIRE] unit, if your [DRUKHARI] unit is within [Engagement Range] of the attacking model, no [saving throw] is made for that attack; instead, your [DRUKHARI] unit suffers a number of [mortal wounds] equal to the Damage characteristic of that attack.",
+          effect: "When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following: Select one wound. End the attack sequence for that wound. Your DRUKHARI unit suffers a number of mortal wounds equal to that attack's D. Your opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks.",
           restrictions: null,
           file: "httpssteamusercontentaakamaihdnetugc10797310116542771066B9821671C7214EAA834206A4682F47F1BBF4FAD5.png",
           group: [
