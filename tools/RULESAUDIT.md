@@ -354,3 +354,8 @@ Método distinto a los oráculos 1 y B: **modelo de referencia analítico** (val
 - Hallazgo real: 40 decisiones opcionales del jugador (Command Re-roll, repetir avance/carga, Lethal Hits, modo heroico, retirada ordenada/desesperada, orden de asignación, Precision, desembarco, estratagemas con opciones, etc.) se resolvían en silencio con el valor por defecto al jugar un humano; ahora salen como popup.
 - Pendiente: colocación sobre el tablero (placeReturnedModel, scoutSetUp) y que la IA decida las 34 decisiones sin rastro en `ai.js` desde el autoaprendizaje en vez de valor por defecto.
 - IA: las decisiones del registro `asks.js` sin caso propio en `ai.js` ahora se eligen por autoaprendizaje (`pick('ask:<kind>')`), con el valor por defecto del motor solo como prior (+0.15). Test: `engine/test/lote_ai_generic_ask.test.js`.
+
+### Censo de habilidades de unidad (tools/census_habilidades.js)
+- Instala las habilidades de todas las unidades 11e: 2371 instaladas, 45 omitidas (6 distintas). `docs/habilidades_11e_pendientes.json` está OBSOLETO (la mayoría se instalan por patrón, no por nombre).
+- Omitidas restantes: Tactical Leader (en strat.js), Mechanised Spearhead / Swooping Descent / Grinding Line-breaker (en armyrules/unitabil por evento), Loyal Protector y A Class of Their Own (restricciones de construcción: ahora validadas en muster.js y excluidas en la asignación de mejoras).
+- Daemonforge (Defiler) implementada: repetir heridas de 1 tras Dark Pact.

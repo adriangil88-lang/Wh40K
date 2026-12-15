@@ -2386,6 +2386,7 @@ const MAX_ENH = 3;
 function enhEligible(u, en) {
   const uk = U.unitKeywords(u), r = String(en.restriction || '');
   if (uk.has('EPIC HERO')) return false;
+  if (((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || (u.rules && u.rules.abilities) || []).some(a => /cannot be given (?:an )?enhancements?/i.test(String(a && a.text || '')))) return false;   // A Class of Their Own, Loyal Protector…
   { const lm = /^(LEADER|SUPPORT):\s*([^\n]+)\n([\s\S]+)$/i.exec(r.trim());   // «LEADER: A, B⏎KW model only»: el portador es un líder (KW…) unido a una de las unidades A/B (exige unidades ya unidas)
     if (lm) { const nm = x => String(x).toUpperCase().replace(/[‘’']/g, '’').trim(), lead = lm[2].split(/,\s*|\s+or\s+/i).map(nm), comps = u.components || [];
       const body = comps.filter(c => c.role === 'bodyguard'), ldrs = comps.filter(c => c.role === lm[1].toLowerCase());

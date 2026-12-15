@@ -47691,6 +47691,12 @@ Change first paragraph to:
           const fk = up(sh.faction_keywords), kk = up(e.keywords || sh.keywords), all = fk.concat(kk).join("|");
           return { e, fk, kk, all, pts: e.points != null ? e.points : sh.points || 0, has: (k) => fk.includes(k) || kk.includes(k) || new RegExp("(^|[^A-Z])" + k + "([^A-Z]|$)").test(all) };
         });
+        for (const i of info) {
+          const sh = D.find((u) => u.name === i.e.name) || {};
+          const tx = (sh.rules && sh.rules.abilities || []).map((a) => String(a && a.text || "")).join(" ");
+          if (i.e.warlord && /cannot be selected as your warlord/i.test(tx)) errors.push(`${i.e.name}: no puede ser tu WARLORD.`);
+          if (i.e.enhancement && /cannot be given (?:an )?enhancements?/i.test(tx)) errors.push(`${i.e.name}: no puede recibir Mejoras.`);
+        }
         const cap = { INCURSION: 250, "STRIKE FORCE": 500, ONSLAUGHT: 750 }[String(size).toUpperCase()];
         const unal = info.filter((i) => i.fk.includes("UNALIGNED FORCES"));
         const unCap = { INCURSION: 250, "STRIKE FORCE": 500, ONSLAUGHT: 1e3 }[String(size).toUpperCase()];
@@ -53755,6 +53761,7 @@ Change first paragraph to:
       function enhEligible(u, en) {
         const uk = U.unitKeywords(u), r = String(en.restriction || "");
         if (uk.has("EPIC HERO")) return false;
+        if ((u.sheet && u.sheet.rules && u.sheet.rules.abilities || u.rules && u.rules.abilities || []).some((a) => /cannot be given (?:an )?enhancements?/i.test(String(a && a.text || "")))) return false;
         {
           const lm = /^(LEADER|SUPPORT):\s*([^\n]+)\n([\s\S]+)$/i.exec(r.trim());
           if (lm) {

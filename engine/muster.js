@@ -25,6 +25,10 @@ function validateArmy(list, size, db, ctx = {}) {
   const D = Array.isArray(db) ? db : Object.values(db || {}), errors = [], F = String(ctx.faction || '').toUpperCase();
   const info = list.map(e => { const sh = D.find(u => u.name === e.name) || {}; const fk = up(sh.faction_keywords), kk = up(e.keywords || sh.keywords), all = fk.concat(kk).join('|');
     return { e, fk, kk, all, pts: e.points != null ? e.points : (sh.points || 0), has: k => fk.includes(k) || kk.includes(k) || new RegExp('(^|[^A-Z])' + k + '([^A-Z]|$)').test(all) }; });
+  // Habilidades de construcción de ejército: «cannot be selected as your WARLORD» / «cannot be given Enhancements» (Loyal Protector, A Class of Their Own…)
+  for (const i of info) { const sh = D.find(u => u.name === i.e.name) || {}; const tx = ((sh.rules && sh.rules.abilities) || []).map(a => String(a && a.text || '')).join(' ');
+    if (i.e.warlord && /cannot be selected as your warlord/i.test(tx)) errors.push(`${i.e.name}: no puede ser tu WARLORD.`);
+    if (i.e.enhancement && /cannot be given (?:an )?enhancements?/i.test(tx)) errors.push(`${i.e.name}: no puede recibir Mejoras.`); }
   const cap = { INCURSION: 250, 'STRIKE FORCE': 500, ONSLAUGHT: 750 }[String(size).toUpperCase()];
   const unal = info.filter(i => i.fk.includes('UNALIGNED FORCES'));   // Unaligned Forces: se pueden incluir aunque no tengan la Facción elegida; tope combinado por tamaño; ninguno puede ser WARLORD
   const unCap = { INCURSION: 250, 'STRIKE FORCE': 500, ONSLAUGHT: 1000 }[String(size).toUpperCase()];
