@@ -61977,6 +61977,7 @@ Change first paragraph to:
   var require_ai = __commonJS({
     "ai.js"(exports, module) {
       "use strict";
+      var { ASKS, describe } = require_asks();
       var U = require_unit();
       var G = require_geom();
       var AI = class {
@@ -62473,8 +62474,25 @@ Change first paragraph to:
                 }
                 return { reserves, embark };
               }
-              default:
-                return def();
+              default: {
+                const reg = ASKS[kind];
+                if (!reg || !(reg.type === "yesno" || reg.type === "one")) return def();
+                let d0 = def();
+                if (d0 && typeof d0.then === "function") d0 = await d0;
+                let desc;
+                try {
+                  desc = describe(kind, pl);
+                } catch (e) {
+                  return d0;
+                }
+                if (reg.type === "yesno") return self.pick("ask:" + kind, [true, false], (x) => x ? "si" : "no", (x) => x === !!d0 ? 0.15 : 0);
+                const opts = desc.options.map((o) => o.value);
+                if (desc.optional) opts.push(null);
+                if (!opts.length) return d0;
+                const lab = new Map(desc.options.map((o) => [o.value, o.label]));
+                const same = (a, b) => a === b || Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]);
+                return self.pick("ask:" + kind, opts, (o) => o === null ? "ninguna" : lab.get(o), (o) => same(o, d0) ? 0.15 : 0);
+              }
             }
           };
         }

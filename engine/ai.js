@@ -1,4 +1,5 @@
 'use strict';
+const { ASKS, describe } = require('./asks');
 const U = require('./unit'), G = require('./geom');
 // IA con autoaprendizaje: toda decisión opcional se elige por valores aprendidos (bandit contextual con exploración),
 // guardados en `memory` (JSON serializable) y actualizados al final de cada batalla con el resultado.
@@ -197,7 +198,16 @@ class AI {
             if (self.pick('reserve', ['campo', 'reserva'], x => (ds ? 'DS:' : '') + u.name + ':' + x, x => (x === 'reserva' ? (ds ? 0.05 : -0.05) : 0)) === 'reserva') { reserves.push(u.id); pts += ptsOf(u); } }
           return { reserves, embark };
         }
-        default: return def();
+        default: {   // decisión genérica del jugador (registro asks.js): elige por autoaprendizaje; el valor por defecto del motor solo actúa de prior
+          const reg = ASKS[kind]; if (!reg || !(reg.type === 'yesno' || reg.type === 'one')) return def();
+          let d0 = def(); if (d0 && typeof d0.then === 'function') d0 = await d0;
+          let desc; try { desc = describe(kind, pl); } catch (e) { return d0; }
+          if (reg.type === 'yesno') return self.pick('ask:' + kind, [true, false], x => (x ? 'si' : 'no'), x => (x === !!d0 ? 0.15 : 0));
+          const opts = desc.options.map(o => o.value); if (desc.optional) opts.push(null); if (!opts.length) return d0;
+          const lab = new Map(desc.options.map(o => [o.value, o.label]));
+          const same = (a, b) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]));
+          return self.pick('ask:' + kind, opts, o => (o === null ? 'ninguna' : lab.get(o)), o => (same(o, d0) ? 0.15 : 0));
+        }
       }
     };
   }
