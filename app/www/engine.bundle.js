@@ -58138,6 +58138,7 @@ Change first paragraph to:
         // Boarding Actions 11e: mejoras (lote 23)
         [/^add 1 to the toughness and wounds characteristics of your unit\. your unit has a 4\+ invulnerable save\.?$/i, () => [{ k: "bearer.T", n: 1 }, { k: "bearer.W", n: 1 }, { k: "bearer.Inv", v: 4 }]],
         [/^add 1 to the strength and damage characteristics of your unit['’]s melee weapons and improve the armour penetration characteristic of those weapons by 2\.?$/i, () => [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }, { k: "atk.mod", scope: "melee", stat: "d", n: 1 }, { k: "atk.mod", scope: "melee", stat: "ap", n: 2 }]],
+        [/^add (\d)["”″] to the contagion range of your unit\.?$/i, (m) => [{ k: "unit.flag", flag: "contagionBonus", val: +m[1] }]],
         [/^your unit has an objective control characteristic of 5 and you can re-roll battle-shock tests taken for your unit\.?$/i, () => [{ k: "bearer.OCset", v: 5 }, { k: "unit.flag", flag: "rrLeadership", val: true }]]
       );
       var fuzz = (x) => norm(x).replace(/L/g, "I");
@@ -61042,7 +61043,7 @@ Change first paragraph to:
         }
       } catch (e) {
       }
-      module.exports = { plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+      module.exports = { bespFor, plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
       (function() {
         const add = (re, det, f) => ENH_BESP.push([re, f, det]);
         const doc = (u, d) => (u.flags.doctrines || []).includes(d);

@@ -123,3 +123,10 @@ console.log('lote_boarding_rules ok');
     if (!R[D.norm(n)]) throw new Error('falta regla BA ' + n);
   const fs = require('fs'); const m = fs.readFileSync(require('path').join(__dirname, '../moves.js'), 'utf8'); if (!/mtm\.ltT/.test(m)) throw new Error('ltT');
   console.log('lote 10 reglas BA registradas'); }
+
+// lote 25: las mejoras bespoke de BA se resuelven por nombre y destacamento
+{ const DR = require('../detrules'), BD = require('../boarding_det');
+  for (const [det, name] of [['Canoptek Harvesters', 'Nanoscarab Reconstitution'], ['Genespawn Onslaught', 'Spiteful Imp'], ['Painbringers', 'Rending Chain-Flails']]) {
+    const d = BD.J.find(x => x.name === det), en = d && d.enhancements.find(e => e.name === name); if (!en) throw new Error('falta mejora ' + name);
+    if (!DR.bespFor({ enhancement: { detachment: det, name } }, en)) throw new Error('mejora bespoke no registrada: ' + name); }
+  console.log('lote 25 mejoras bespoke registradas'); }

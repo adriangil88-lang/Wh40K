@@ -1924,6 +1924,7 @@ ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 22)
 ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 23)
   [/^add 1 to the toughness and wounds characteristics of your unit\. your unit has a 4\+ invulnerable save\.?$/i, () => [{ k: 'bearer.T', n: 1 }, { k: 'bearer.W', n: 1 }, { k: 'bearer.Inv', v: 4 }]],
   [/^add 1 to the strength and damage characteristics of your unit['’]s melee weapons and improve the armour penetration characteristic of those weapons by 2\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 2 }]],
+  [/^add (\d)["”″] to the contagion range of your unit\.?$/i, m => [{ k: 'unit.flag', flag: 'contagionBonus', val: +m[1] }]],
   [/^your unit has an objective control characteristic of 5 and you can re-roll battle-shock tests taken for your unit\.?$/i, () => [{ k: 'bearer.OCset', v: 5 }, { k: 'unit.flag', flag: 'rrLeadership', val: true }]]
 );
 
@@ -2783,7 +2784,7 @@ function install(game) {
 try { if (RULES[norm('Questoris Companions')]) { RULES[norm('Questoris Companions')].pending = []; RULES[norm('Questoris Companions')].implementedIn = 'chivalric.js (Heroes of Legend: Oath adicional)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Persecution Prospect')]) { RULES[norm('Persecution Prospect')].pending = []; RULES[norm('Persecution Prospect')].implementedIn = 'armyrules.js (Guerrilla Adepts / assailed / pinned)'; } } catch (e) { /* sin regla */ }
 try { if (RULES[norm('Kabalite Cartel')]) { RULES[norm('Kabalite Cartel')].pending = []; RULES[norm('Kabalite Cartel')].implementedIn = 'armyrules.js (Murderous Agenda)'; } } catch (e) { /* sin regla */ }
-module.exports = { plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
+module.exports = { bespFor, plainRestrictionOk, RULES11, litNorm, mkEff, endEff, assignEnhancements, enhEligible, sentencesOf, install, RULES, norm, parseArmyRule, parseEnhancement, installEnhancements, bespFor };
 // ── Mejoras 11e (Wahapedia 11e, páginas de unidad dic-2026): lote 1 ──
 (function () {
   const add = (re, det, f) => ENH_BESP.push([re, f, det]);
