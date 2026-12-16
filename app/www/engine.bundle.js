@@ -60042,6 +60042,38 @@ Change first paragraph to:
         });
         return null;
       }, norm("Unclean Uprising")]);
+      ENH_BESP.push([/^daemonshrieker$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        g.on("startOfPhase", async (gg, ph, who) => {
+          if (ph !== "shooting" || who !== p || u.location !== "battlefield" || !U.alive(u).includes(bm) || !gg.hatchesNear) return;
+          const BAm = require_boarding();
+          const hs = gg.hatchesNear(u, 12).filter((h) => !h.open && BAm.hatchVisibleTo(u, h, gg.scenario));
+          if (!hs.length) return;
+          const names = ["No usar"].concat(hs.map((x, i2) => "Hatchway " + (x.id ?? i2))), c = await gg.ask("selectAbilityMode", p, { options: names, reason: en.name + ': Hatchway cerrado a \u226412" y visible' }, () => "No usar");
+          const i = names.indexOf(c);
+          if (i < 1) return;
+          const r = gg.dice.d6();
+          await gg.notify(`${en.name}: tirada ${r}.`, p);
+          if (r >= 2) {
+            await gg.openHatch(hs[i - 1], p, null);
+            hs[i - 1].noClose = true;
+            await gg.notify(`${en.name}: el Hatchway queda abierto hasta el final de la batalla.`, p);
+          }
+        });
+        return null;
+      }, norm("Sublime Strike")]);
+      ENH_BESP.push([/^path of eldanesh$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        g.on("startOfBattle", async (gg) => {
+          mkEff(gg, p, en.name, u, [{ k: "unit.abil", abil: "FIGHTS FIRST" }], "battle");
+        });
+        g.on("hatchwayOpened", async (gg, ou, h, pl) => {
+          if (ou !== u || !U.alive(u).includes(bm)) return;
+          mkEff(gg, p, en.name, u, [{ k: "atk.mod", scope: "melee", stat: "ap", n: 1 }], "turn");
+          await gg.notify(`${en.name}: +1 AP en cuerpo a cuerpo hasta el final del turno.`, p);
+        });
+        return null;
+      }, norm("Star-dancer Masque")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
