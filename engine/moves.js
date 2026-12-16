@@ -17,7 +17,8 @@ function tryMove(game, unit, plan, spec) {
   const env = game.env(), sc = game.scenario, B = sc.board || BF; const saved = new Map();
   const mvs = new Map((plan.models || []).map(x => [x.id, x]));
   const enemies = game.units.filter(u => u.owner !== unit.owner && u.location === 'battlefield');
-  const errs = []; let tall = false;
+  const friends = (game.scenario && game.scenario.boarding) ? game.units.filter(u => u !== unit && u.owner === unit.owner && u.location === 'battlefield') : [];
+  const errs = []; let tall = false; const thruEnemy = new Set();
   for (const m of U.alive(unit)) saved.set(m.id, clone(m));
   const restore = () => { for (const m of U.alive(unit)) Object.assign(m, saved.get(m.id)); };
   for (const m of U.alive(unit)) {
@@ -34,7 +35,12 @@ function tryMove(game, unit, plan, spec) {
         const pass = flying || spec.passAllModels || mtmOk || (m.mods.moveOverNonTitanic && ['normal', 'advance', 'fallback'].includes(spec.moveType) && !keyIn(em, ['TITANIC'])) || ((m.mods.moveThroughAll && ['normal', 'advance', 'fallback'].includes(spec.moveType)) || (m.mods.moveThroughAllC && ['normal', 'advance', 'fallback', 'charge'].includes(spec.moveType))) || (spec.moveType === 'charge' && m.mods.chargeThroughNonMV && !keyIn(em, ['MONSTER', 'VEHICLE'])) || (spec.passEnemyModel && spec.passEnemyModel(em)) || (spec.passEnemy && spec.passEnemy(m)) || (keyIn(m, ['MONSTER', 'VEHICLE']) && spec.passMV !== false && spec.passMVEnemies && !keyIn(em, ['MONSTER', 'VEHICLE']));
         const air = U.unitHas(em.unit, 'AIRCRAFT'); // 23.02: se puede mover a través de AIRCRAFT
         if (pass || air) continue;
+        if (unit.flags.baPassModels && unit.flags.baPassModels(m, em, spec.moveType)) { if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) thruEnemy.add(m.id + ':' + em.id); continue; }
         if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo enemigo`);
+      }
+      if (sc.boarding && !flying) for (const fu of friends) for (const fm of U.alive(fu)) {   // Boarding Actions: «Walls, closed Hatchways and other models are considered impassable»
+        if (!fm.onBattlefield || (unit.flags.baPassModels && unit.flags.baPassModels(m, fm, spec.moveType))) continue;
+        if (ptSeg([fm.x, fm.y], p, q) < m.r + fm.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo amigo (Boarding Actions: los demás modelos son infranqueables)`);
       }
       if (sc.boarding) { const be = require('./boarding').moveError(m, p, q, sc); if (be) errs.push(be); }   // Boarding Actions: Walls y Hatchways
       // 13.06 terreno denso
@@ -60,6 +66,7 @@ function tryMove(game, unit, plan, spec) {
   if (spec.after) { const e = spec.after(saved); if (e) errs.push(e); }
   if (errs.length) { restore(); return { ok: false, errors: [...new Set(errs)] }; }
   if (tall) unit.flags.shTallCrossed = true;
+  unit.flags.baThruEnemy = new Set([...thruEnemy].map(x => x.split(':')[0])).size;   // modelos propios que atravesaron modelos enemigos
   return { ok: true, saved };
 }
 function segInter(a, b, c, d) { const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); return ((o(a, b, c) > 0) !== (o(a, b, d) > 0)) && ((o(c, d, a) > 0) !== (o(c, d, b) > 0)); }

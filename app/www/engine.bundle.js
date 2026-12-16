@@ -61465,10 +61465,34 @@ Change first paragraph to:
         });
       } });
       reg("Unstoppable Swarm", { install(g, p) {
-        persistent("Unstoppable Swarm", (u) => kw(u, "TYRANIDS"), [{ k: "unit.moveThrough" }]).install(g, p);
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "TYRANIDS"))) u.flags.baPassModels = (m, o) => o.unit && o.unit.owner === p && kw(o.unit, "TYRANIDS") && o.unit !== u || false;
+        });
+        g.baHatchRollBonus = g.baHatchRollBonus || {};
+        g.baHatchRollBonus[p] = (u) => kw(u, "TYRANIDS") ? 1 : 0;
       } });
       reg("Lithe Killers", { install(g, p) {
-        persistent("Lithe Killers", (u) => allKw(u, "SLAANESH", "INFANTRY", "LEGIONES DAEMONICA"), [{ k: "unit.moveThrough" }]).install(g, p);
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => allKw(x, "SLAANESH", "INFANTRY", "LEGIONES DAEMONICA"))) u.flags.baPassModels = () => true;
+        });
+        g.on("unitMoved", async (gg, u, type) => {
+          if (u.owner !== p || !u.flags.baPassModels || !["normal", "advance", "fallback"].includes(type) || !allKw(u, "SLAANESH", "INFANTRY", "LEGIONES DAEMONICA")) return;
+          const n = u.flags.baThruEnemy || 0;
+          u.flags.baThruEnemy = 0;
+          let mw = 0, rolls = [];
+          for (let i = 0; i < n; i++) {
+            const r = gg.dice.d6();
+            rolls.push(r);
+            if (r <= 2) mw++;
+          }
+          if (n) {
+            await gg.notify(`Lithe Killers: ${u.name} atraviesa modelos enemigos con ${n} modelo(s); tiradas ${rolls.join(",")} \u2192 ${mw} herida(s) mortal(es).`, p);
+            if (mw) {
+              await require_attack().mortalWoundsA(gg.ctx(), u, mw);
+              await gg.flushDestroyed();
+            }
+          }
+        });
       } });
       var chain = (u, key, fn, combine) => {
         const prev = u.flags[key];
@@ -61481,7 +61505,8 @@ Change first paragraph to:
         g.on("startOfBattle", async (gg) => {
           for (const u of ownerUnits(gg, p).filter((x) => kw(x, "ADEPTA SORORITAS") && !kw(x, "ARCO-FLAGELLANTS", "REPENTIA SQUAD"))) chain(u, "invFn", () => {
             if (!(gg.inObjectiveRange && gg.inObjectiveRange(u))) return null;
-            return u.flags.baSecureSiteTurn != null && u.flags.baSecureSiteTurn >= gg.turn - 1 && u.flags.baSecureSiteTurn !== void 0 && gg.turn - u.flags.baSecureSiteTurn <= 1 ? 3 : 4;
+            const inOwnShoot = gg.phase === "shooting" && gg.active === p;
+            return (inOwnShoot ? u.flags.baSSPrev : u.flags.baSSCur) ? 3 : 4;
           }, (x, y) => x == null ? y : y == null ? x : Math.min(x, y));
         });
       } });
@@ -61515,6 +61540,8 @@ Change first paragraph to:
         g.on("startOfBattle", async (gg) => {
           for (const u of ownerUnits(gg, p).filter((x) => kw(x, "THOUSAND SONS"))) u.flags.baOwHit5 = true;
         });
+        const prev = g.baTMDual;
+        g.baTMDual = (u, who) => prev && prev(u, who) || who === p && u.owner === p && kw(u, "SCARAB OCCULT TERMINATORS");
       } });
       reg("Guerrilla Ambushers", { install(g, p) {
         const prev = g.baOverwatchBlocked;
@@ -62365,6 +62392,10 @@ Change first paragraph to:
         };
         P.tacticalManoeuvres = async function(p) {
           if (!ba(this)) return;
+          for (const x of this.bf(p)) {
+            x.flags.baSSPrev = !!x.flags.baSSCur;
+            x.flags.baSSCur = false;
+          }
           const allowedTM = (u) => {
             const f = this.tf(u);
             let al = null;
@@ -62387,6 +62418,7 @@ Change first paragraph to:
             const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
             if (!u || !units.includes(u)) return;
             used.add(u);
+            const dual = !!(this.baTMDual && this.baTMDual(u, p)), prevModes = u.flags.baTMModes && u.flags.baTMModes.t === this.turn ? u.flags.baTMModes.m : [];
             if (this.baTMGate && !await this.baTMGate(u, p)) continue;
             const opts = this.baGravity && this.baGravity() ? [] : ["Set to Defend", "Set Overwatch"];
             const bl = (U.unitKeywords(u).has("BATTLELINE") || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
@@ -62398,6 +62430,9 @@ Change first paragraph to:
                 for (let i = opts.length - 1; i >= 0; i--) if (!al.includes(opts[i])) opts.splice(i, 1);
               }
             }
+            if (prevModes.length) {
+              for (let i = opts.length - 1; i >= 0; i--) if (prevModes.includes(opts[i]) || !["Secure Site", "Set Overwatch"].includes(opts[i])) opts.splice(i, 1);
+            }
             if (!opts.length) continue;
             const mode = await this.ask("tacticalManoeuvre", p, { unit: u, options: opts }, () => opts[0]);
             if (!mode || !opts.includes(mode)) continue;
@@ -62405,6 +62440,8 @@ Change first paragraph to:
             f.noShoot = true;
             f.noCharge = true;
             f.tacticalManoeuvre = mode;
+            u.flags.baTMModes = { t: this.turn, m: [...prevModes, mode] };
+            if (dual && !prevModes.length && ["Secure Site", "Set Overwatch"].includes(mode)) used.delete(u);
             if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
             if (mode === "Set to Defend") u.flags.setToDefend = true;
             if (mode === "Set Overwatch") u.flags.boardingOverwatch = this.turn;
@@ -62412,6 +62449,7 @@ Change first paragraph to:
               const o = objs.length > 1 ? await this.ask("selectObjective", p, { options: objs }, () => objs[0]) : objs[0];
               u.flags.secureSite = o;
               u.flags.baSecureSiteTurn = this.turn;
+              u.flags.baSSCur = true;
             }
             if (mode === "Secure Site" && u.flags.baImperialInsights && u.flags.secureSite) {
               const o = u.flags.secureSite;
@@ -62666,8 +62704,8 @@ Change first paragraph to:
             if (c && blockers.includes(c)) {
               let a, b;
               do {
-                a = this.dice.d6() + toughness(u);
-                b = this.dice.d6() + toughness(c);
+                a = this.dice.d6() + toughness(u) + (this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u) || 0);
+                b = this.dice.d6() + toughness(c) + (this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c) || 0);
               } while (a === b);
               await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
               prevented = b > a;
@@ -62901,8 +62939,10 @@ Change first paragraph to:
         const saved = /* @__PURE__ */ new Map();
         const mvs = new Map((plan.models || []).map((x) => [x.id, x]));
         const enemies = game.units.filter((u) => u.owner !== unit.owner && u.location === "battlefield");
+        const friends = game.scenario && game.scenario.boarding ? game.units.filter((u) => u !== unit && u.owner === unit.owner && u.location === "battlefield") : [];
         const errs = [];
         let tall = false;
+        const thruEnemy = /* @__PURE__ */ new Set();
         for (const m of U.alive(unit)) saved.set(m.id, clone(m));
         const restore = () => {
           for (const m of U.alive(unit)) Object.assign(m, saved.get(m.id));
@@ -62923,7 +62963,15 @@ Change first paragraph to:
               const pass = flying || spec.passAllModels || mtmOk || m.mods.moveOverNonTitanic && ["normal", "advance", "fallback"].includes(spec.moveType) && !keyIn(em, ["TITANIC"]) || (m.mods.moveThroughAll && ["normal", "advance", "fallback"].includes(spec.moveType) || m.mods.moveThroughAllC && ["normal", "advance", "fallback", "charge"].includes(spec.moveType)) || spec.moveType === "charge" && m.mods.chargeThroughNonMV && !keyIn(em, ["MONSTER", "VEHICLE"]) || spec.passEnemyModel && spec.passEnemyModel(em) || spec.passEnemy && spec.passEnemy(m) || keyIn(m, ["MONSTER", "VEHICLE"]) && spec.passMV !== false && spec.passMVEnemies && !keyIn(em, ["MONSTER", "VEHICLE"]);
               const air = U.unitHas(em.unit, "AIRCRAFT");
               if (pass || air) continue;
+              if (unit.flags.baPassModels && unit.flags.baPassModels(m, em, spec.moveType)) {
+                if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) thruEnemy.add(m.id + ":" + em.id);
+                continue;
+              }
               if (ptSeg([em.x, em.y], p, q) < m.r + em.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo enemigo`);
+            }
+            if (sc.boarding && !flying) for (const fu of friends) for (const fm of U.alive(fu)) {
+              if (!fm.onBattlefield || unit.flags.baPassModels && unit.flags.baPassModels(m, fm, spec.moveType)) continue;
+              if (ptSeg([fm.x, fm.y], p, q) < m.r + fm.r - 1e-6) errs.push(`El modelo ${m.id} atraviesa un modelo amigo (Boarding Actions: los dem\xE1s modelos son infranqueables)`);
             }
             if (sc.boarding) {
               const be = require_boarding().moveError(m, p, q, sc);
@@ -62979,6 +63027,7 @@ Change first paragraph to:
           return { ok: false, errors: [...new Set(errs)] };
         }
         if (tall) unit.flags.shTallCrossed = true;
+        unit.flags.baThruEnemy = new Set([...thruEnemy].map((x) => x.split(":")[0])).size;
         return { ok: true, saved };
       }
       function segInter(a, b, c, d) {

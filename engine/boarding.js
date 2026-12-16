@@ -124,24 +124,27 @@ function install(P, T) {
   P.ezCommit = function (u) { if (u._ezPending) { (u._ezPending._deployed ||= []).push(u); delete u._ezPending; } };
   // Tactical Manoeuvres (inicio de la fase de Disparo)
   P.tacticalManoeuvres = async function (p) {
-    if (!ba(this)) return; const allowedTM = u => { const f = this.tf(u); let al = null; if (f.advanced) al = u.flags.baTMAdv || []; if (f.fellBack) { const b = u.flags.baTMFB || []; al = al ? al.filter(x => b.includes(x)) : b; } return al; };   // BA: Unnatural Energies / Musk of Torpidity / Void Combat Discipline (Manoeuvres permitidas tras Advance/Fall Back)
+    if (!ba(this)) return; for (const x of this.bf(p)) { x.flags.baSSPrev = !!x.flags.baSSCur; x.flags.baSSCur = false; }   // Secure Site de «tu Shooting phase anterior»
+    const allowedTM = u => { const f = this.tf(u); let al = null; if (f.advanced) al = u.flags.baTMAdv || []; if (f.fellBack) { const b = u.flags.baTMFB || []; al = al ? al.filter(x => b.includes(x)) : b; } return al; };   // BA: Unnatural Energies / Musk of Torpidity / Void Combat Discipline (Manoeuvres permitidas tras Advance/Fall Back)
     const cand = this.bf(p).filter(u => { const f = this.tf(u); const al = allowedTM(u); return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && !f.setUp && !f.arrivedNow; });
     const used = new Set();
     for (;;) {
       const units = cand.filter(u => !used.has(u)); if (!units.length) return;
       const u = await this.ask('tacticalUnit', p, { units, optional: true }, () => null); if (!u || !units.includes(u)) return; used.add(u);
+      const dual = !!(this.baTMDual && this.baTMDual(u, p)), prevModes = (u.flags.baTMModes && u.flags.baTMModes.t === this.turn) ? u.flags.baTMModes.m : [];
       if (this.baTMGate && !(await this.baTMGate(u, p))) continue;   // BA Inescapable Corruption
       const opts = this.baGravity && this.baGravity() ? [] : ['Set to Defend', 'Set Overwatch'];   // Gravitational Systems: sin Set to Defend ni Set Overwatch
       const bl = (U.unitKeywords(u).has('BATTLELINE') || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter(o => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
       if (objs.length) opts.unshift('Secure Site');
       if (this.baMissionManoeuvres) opts.push(...this.baMissionManoeuvres(u, p));
       { const al = allowedTM(u); if (al) for (let i = opts.length - 1; i >= 0; i--) if (!al.includes(opts[i])) opts.splice(i, 1); }
+      if (prevModes.length) for (let i = opts.length - 1; i >= 0; i--) if (prevModes.includes(opts[i]) || !['Secure Site', 'Set Overwatch'].includes(opts[i])) opts.splice(i, 1);
       if (!opts.length) continue;
       const mode = await this.ask('tacticalManoeuvre', p, { unit: u, options: opts }, () => opts[0]); if (!mode || !opts.includes(mode)) continue;
-      const f = this.tf(u); f.noShoot = true; f.noCharge = true; f.tacticalManoeuvre = mode; if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
+      const f = this.tf(u); f.noShoot = true; f.noCharge = true; f.tacticalManoeuvre = mode; u.flags.baTMModes = { t: this.turn, m: [...prevModes, mode] }; if (dual && !prevModes.length && ['Secure Site', 'Set Overwatch'].includes(mode)) used.delete(u); if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
       if (mode === 'Set to Defend') u.flags.setToDefend = true;
       if (mode === 'Set Overwatch') u.flags.boardingOverwatch = this.turn;
-      if (mode === 'Secure Site') { const o = objs.length > 1 ? await this.ask('selectObjective', p, { options: objs }, () => objs[0]) : objs[0]; (u.flags.secureSite = o); u.flags.baSecureSiteTurn = this.turn; }
+      if (mode === 'Secure Site') { const o = objs.length > 1 ? await this.ask('selectObjective', p, { options: objs }, () => objs[0]) : objs[0]; (u.flags.secureSite = o); u.flags.baSecureSiteTurn = this.turn; u.flags.baSSCur = true; }
       if (mode === 'Secure Site' && u.flags.baImperialInsights && u.flags.secureSite) { const o = u.flags.secureSite; delete u.flags.secureSite; o.secured = p; await this.notify(`Imperial Insights: ${o.name || o.id} queda Secured de inmediato; ${u.name} puede hacer un movimiento Normal de hasta D6".`, p); const d = this.dice.d6(); await this.notify(`Imperial Insights: D6 = ${d}"`, p); const f0 = this.tf(u), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack }; await this.runMove(u, p, 'normal', { maxFor: () => d, passMVEnemies: true, after: () => (this.engagedNoAir && this.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false }); Object.assign(this.tf(u), keep); }
       await this.notify(`Maniobra táctica: ${u.name} → ${mode}. No podrá disparar ni declarar cargas este turno.`, p);
     }
@@ -252,7 +255,7 @@ function install(P, T) {
     let prevented = false;
     if (this.baHatchRoll && !(await this.baHatchRoll(u, h, p))) return false;
     if (blockers.length) { const c = await this.ask('preventHatchway', opp, { hatch: h, units: blockers }, () => blockers[0]);
-      if (c && blockers.includes(c)) { let a, b; do { a = this.dice.d6() + toughness(u); b = this.dice.d6() + toughness(c); } while (a === b);
+      if (c && blockers.includes(c)) { let a, b; do { a = this.dice.d6() + toughness(u) + ((this.baHatchRollBonus && this.baHatchRollBonus[p] && this.baHatchRollBonus[p](u)) || 0); b = this.dice.d6() + toughness(c) + ((this.baHatchRollBonus && this.baHatchRollBonus[c.owner] && this.baHatchRollBonus[c.owner](c)) || 0); } while (a === b);
         await this.notify(`Hatchway ${h.id || ''}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p); prevented = b > a; } }
     if (prevented) { await this.notify(`Hatchway ${h.id || ''}: ${u.name} no consigue operarlo.`, p); return false; }
     return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
