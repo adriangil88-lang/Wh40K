@@ -61784,6 +61784,76 @@ Change first paragraph to:
           await gg.notify(`Priority Quarry: presas de J${p + 1}: ${[...q].map((x) => x.name).join(", ")}.`, p);
         });
       } });
+      reg("Void WAAAGH!", { install(g, p) {
+        let used = false, active = -1;
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => hasFaction(x, "Waaagh!"))) chain(u, "invFn", () => active === gg.round ? 5 : null, (x, y) => x == null ? y : y == null ? x : Math.min(x, y));
+        });
+        g.on("startOfRound", async (gg) => {
+          if (used) return;
+          const mine = ownerUnits(gg, p).filter((x) => hasFaction(x, "Waaagh!") && x.location === "battlefield" && U.alive(x).length);
+          if (!mine.length) return;
+          if (await choose(gg, p, ["No usar", "Llamar un Void Waaagh! (una vez por batalla)"], "Void WAAAGH!") === "No usar") return;
+          used = true;
+          active = gg.round;
+          for (const u of mine) D.mkEff(gg, p, "Void WAAAGH!", u, [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }, { k: "atk.mod", scope: "melee", stat: "a", n: 1 }, { k: "unit.flag", flag: "riledUp" }], "round");
+          await gg.notify("Void WAAAGH!: hasta el inicio de la siguiente ronda, +1 a Fuerza y Ataques en mel\xE9, salvaci\xF3n invulnerable 5+ y cuenta como Waaagh!.", p);
+        });
+      } });
+      reg("Soul Hunters", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (hasFaction(u, "Shadow of Chaos")) {
+          BD.loseAbility(u, "Shadow of Chaos");
+          const hunted = (e) => e.owner !== p && e.location === "battlefield" && near(u, e, 7);
+          u.flags.baHuntFn = hunted;
+          g.on("startOfBattle", async (gg) => D.mkEff(gg, p, "Soul Hunters", u, [{ k: "atk.abil", scope: "ranged", abil: "IGNORES COVER", cond: { fn: (g3, a, m, t) => !!t && hunted(t) } }], "battle"));
+        }
+      } });
+      reg("Arcanoscientific Expertise", { install(g, p) {
+        const OPTS = ["Hyperlocation Stutter", "Transharmonic Disruption", "Quantum Interface"];
+        const sel = /* @__PURE__ */ new Map();
+        const aura = (u, name) => ownerUnits(g, p).some((c) => kw(c, "CRYPTEK") && sel.get(c) === name && c.location === "battlefield" && U.alive(c).length && (c === u || near(c, u, 6)));
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p) return;
+          for (const c of ownerUnits(gg, p).filter((x) => kw(x, "CRYPTEK") && x.location === "battlefield" && U.alive(x).length)) {
+            const o = await choose(gg, p, OPTS, `Arcanoscientific Expertise: habilidad para ${c.name}`);
+            sel.set(c, o);
+            await gg.notify(`Arcanoscientific Expertise: ${c.name} tiene ${o} hasta tu pr\xF3xima fase de Mando.`, p);
+          }
+        });
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "NECRONS"))) {
+            D.mkEff(gg, p, "Transharmonic Disruption", u, [{ k: "atk.mod", scope: "all", stat: "s", n: 1, cond: { fn: (g3, a) => a === u && aura(u, "Transharmonic Disruption") } }], "battle");
+            chain(u, "invFn", () => aura(u, "Quantum Interface") ? 5 : null, (x, y) => x == null ? y : y == null ? x : Math.min(x, y));
+          }
+        });
+        g.on("unitSelectedToMove", async (gg, u, type) => {
+          if (u.owner !== p || type !== "advance" || !aura(u, "Hyperlocation Stutter")) return;
+          u.flags.advRollBonus = (u.flags.advRollBonus || 0) + 2;
+          (gg._arcUndo ||= []).push(() => {
+            u.flags.advRollBonus -= 2;
+          });
+          await gg.notify(`Hyperlocation Stutter: +2 a la tirada de Advance de ${u.name}.`, p);
+        });
+        g.on("endOfPhase", async (gg) => {
+          for (const f of gg._arcUndo || []) f();
+          gg._arcUndo = [];
+        });
+      } });
+      reg("Harassing Fire", { install(g, p) {
+        g.on("endOfPhase", async (gg, ph, who) => {
+          if (ph !== "shooting" || who !== p) return;
+          const cand = ownerUnits(gg, p).filter((u2) => kw(u2, "GENESTEALER CULTS") && u2.location === "battlefield" && U.alive(u2).length && !gg.engaged(u2));
+          if (!cand.length) return;
+          const u = await gg.ask("selectFriendlyUnit", p, { units: cand, reason: 'Harassing Fire: unidad GENESTEALER CULTS para operar un Hatchway abierto y mover 3" (opcional)' }, () => null);
+          if (!u || !cand.includes(u)) return;
+          const hs = gg.hatchesNear ? gg.hatchesNear(u, 1).filter((h) => h.open) : [];
+          if (hs.length) await gg.operateHatchway(u, p, hs[0]);
+          const f0 = gg.tf(u), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack };
+          await gg.runMove(u, p, "normal", { maxFor: () => 3, passMVEnemies: true, after: () => gg.engagedNoAir && gg.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
+          Object.assign(gg.tf(u), keep);
+          gg.tf(u).noCharge = true;
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -62283,6 +62353,9 @@ Change first paragraph to:
             un.add(c.unit);
             await this.operateHatchway(c.unit, p, c.hatch);
           }
+        };
+        P.hatchesNear = function(u, d) {
+          return hs(this.scenario).filter((h) => U.alive(u).some((m) => dist(m, h) <= d + 1e-9));
         };
         P.operateHatchway = async function(u, p, h, opts = {}) {
           const sc = this.scenario, opp = 1 - p;
@@ -66266,7 +66339,7 @@ Change first paragraph to:
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
-        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || u.flags.baQuarrySet && u.flags.baQuarrySet.has(e) || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
+        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || u.flags.baQuarrySet && u.flags.baQuarrySet.has(e) || u.flags.baHuntFn && u.flags.baHuntFn(e) || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
         const poss = this.enemies(p).filter((e) => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
         if (!poss.length) {
           await this.notify("Carga fallida: sin objetivos posibles.", p);
