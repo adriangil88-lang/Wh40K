@@ -146,6 +146,26 @@ reg('Musk of Torpidity', { install(g, p) { for (const u of ownerUnits(g, p)) if 
   g.on('startOfBattle', async gg => D.mkEff(gg, p, 'Musk of Torpidity', u, [{ k: 'unit.elig', do: 'shoot and declare a charge', after: 'fellback' }], 'battle')); } } });
 reg('Dark Purpose', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'HERETIC ASTARTES'))) u.flags.baDarkPurpose = true; }); } });
 
+// ---- Lote 11 ----
+reg('The Forsaken', { install(g, p) { const had = new Set(); g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p)) if (hasFaction(u, 'Dark Pacts')) had.add(u); });
+  g.on('darkPactMade', async (gg, u) => { if (!had.has(u) || u.flags.pactOk) return; BD.loseAbility(u, 'Dark Pacts'); had.delete(u); await gg.notify(`The Forsaken: ${u.name} falla el test de Dark Pacts y queda Forsaken: pierde Dark Pacts hasta el final de la batalla.`, p); }); } });
+reg('Inescapable Corruption', { install(g, p) { const prev = g.baTMGate;
+  g.baTMGate = async (u, who) => { if (prev && !(await prev(u, who))) return false; if (who === p) return true; const rf = g.contagionFns && g.contagionFns[p]; if (!rf) return true;
+    const G2 = require('./geom'), inR = ownerUnits(g, p).some(c => kw(c, 'DEATH GUARD') && c.location === 'battlefield' && U.alive(c).some(m => U.alive(u).some(t => G2.hdist(m, t) <= rf(m) + 1e-9))); if (!inR) return true;
+    const ok = await ldTest(g, u, 'Inescapable Corruption'); if (!ok) await g.notify(`Inescapable Corruption: la maniobra táctica de ${u.name} no tiene efecto (sigue siendo elegible para disparar y cargar).`, p); return ok; };
+  g.on('startOfCommand', async (gg, who) => { if (who !== p) return; gg.updateObjectives(); const rf = gg.contagionFns && gg.contagionFns[p]; if (!rf) return; const G2 = require('./geom');
+    for (const o of gg.scenario.objectives || []) { if (o.secured !== 1 - p) continue; const inR = ownerUnits(gg, p).some(c => kw(c, 'DEATH GUARD') && c.location === 'battlefield' && U.alive(c).some(m => G2.hdist(m, o) <= rf(m) + (o.r || 0) + 1e-9)); if (!inR) continue;
+      const r = gg.dice.d6(); await gg.notify(`Inescapable Corruption: objetivo ${o.name || o.id} D6 = ${r}${r >= 5 ? ' → deja de estar Secured por el oponente' : ''}.`, p); if (r >= 5) o.secured = null; } }); } });
+reg('Imperial Insights', { install(g, p) { for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Assigned Agents')) { BD.loseAbility(u, 'Assigned Agents'); u.flags.baImperialInsights = true; } } });
+
+reg('Priority Quarry', { install(g, p) { const q = new Set();
+  g.on('startOfRound', async gg => { if (gg.round !== 1 || q.size) return; const en = gg.units.filter(u => u.owner !== p && u.location !== 'destroyed' && U.alive(u).length);
+    const isWl = x => gg.players[x.owner].warlordUnit === x || U.alive(x).some(y => y.warlord) || !!x.warlord || U.unitHas(x, 'WARLORD'); const wls = en.filter(isWl);
+    if (wls.length) { const w = wls.length > 1 ? await gg.ask('selectEnemyUnit', p, { units: wls, reason: 'Priority Quarry: el WARLORD enemigo (obligatorio)' }, () => wls[0]) : wls[0]; q.add(wls.includes(w) ? w : wls[0]); }
+    const rest = en.filter(x => !q.has(x)); if (rest.length) { const c = await gg.ask('selectEnemyUnit', p, { units: rest, reason: 'Priority Quarry: segunda presa (opcional)' }, () => null); if (c && rest.includes(c)) q.add(c); }
+    for (const u of ownerUnits(gg, p).filter(x => kw(x, 'ANATHEMA PSYKANA'))) { u.flags.baQuarrySet = q; D.mkEff(gg, p, 'Priority Quarry', u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1, cond: { fn: (g3, a, m, t) => q.has(t) } }], 'battle'); }
+    await gg.notify(`Priority Quarry: presas de J${p + 1}: ${[...q].map(x => x.name).join(', ')}.`, p); }); } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

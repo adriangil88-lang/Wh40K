@@ -49,7 +49,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   // 11.04 BEFORE MOVING: seleccionar objetivos de carga
   const radius = o.targetRange ?? 12;
   o.onlyTargets && (o._only = new Set(o.onlyTargets));
-  const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || U.alive(u).some(m => U.alive(e).some(t2 => require('./terrain').visible(m, t2, this.env()))));   // Boarding Actions: solo se puede cargar a una unidad visible
+  const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || (u.flags.baQuarrySet && u.flags.baQuarrySet.has(e)) || U.alive(u).some(m => U.alive(e).some(t2 => require('./terrain').visible(m, t2, this.env()))));   // Boarding Actions: solo se puede cargar a una unidad visible
   const poss = this.enemies(p).filter(e => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, 'charge'));
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);

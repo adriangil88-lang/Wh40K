@@ -32203,6 +32203,7 @@ ${rows.join("\n")}`, player);
             const G = require_geom();
             st.armyBonus = 0;
             const rangeFor = (s) => Math.min(12, range() + (st.armyBonus || 0) + (game._baSevenBonus && game._baSevenBonus[p] || 0) + (s.unit && s.unit.flags && s.unit.flags.contagionBonus || 0));
+            (game.contagionFns ||= {})[p] = rangeFor;
             const undoAffl = (u) => {
               const a = st.applied.get(u);
               if (a) {
@@ -61713,6 +61714,76 @@ Change first paragraph to:
           for (const u of ownerUnits(gg, p).filter((x) => kw(x, "HERETIC ASTARTES"))) u.flags.baDarkPurpose = true;
         });
       } });
+      reg("The Forsaken", { install(g, p) {
+        const had = /* @__PURE__ */ new Set();
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p)) if (hasFaction(u, "Dark Pacts")) had.add(u);
+        });
+        g.on("darkPactMade", async (gg, u) => {
+          if (!had.has(u) || u.flags.pactOk) return;
+          BD.loseAbility(u, "Dark Pacts");
+          had.delete(u);
+          await gg.notify(`The Forsaken: ${u.name} falla el test de Dark Pacts y queda Forsaken: pierde Dark Pacts hasta el final de la batalla.`, p);
+        });
+      } });
+      reg("Inescapable Corruption", { install(g, p) {
+        const prev = g.baTMGate;
+        g.baTMGate = async (u, who) => {
+          if (prev && !await prev(u, who)) return false;
+          if (who === p) return true;
+          const rf = g.contagionFns && g.contagionFns[p];
+          if (!rf) return true;
+          const G2 = require_geom(), inR = ownerUnits(g, p).some((c) => kw(c, "DEATH GUARD") && c.location === "battlefield" && U.alive(c).some((m) => U.alive(u).some((t) => G2.hdist(m, t) <= rf(m) + 1e-9)));
+          if (!inR) return true;
+          const ok = await ldTest(g, u, "Inescapable Corruption");
+          if (!ok) await g.notify(`Inescapable Corruption: la maniobra t\xE1ctica de ${u.name} no tiene efecto (sigue siendo elegible para disparar y cargar).`, p);
+          return ok;
+        };
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p) return;
+          gg.updateObjectives();
+          const rf = gg.contagionFns && gg.contagionFns[p];
+          if (!rf) return;
+          const G2 = require_geom();
+          for (const o of gg.scenario.objectives || []) {
+            if (o.secured !== 1 - p) continue;
+            const inR = ownerUnits(gg, p).some((c) => kw(c, "DEATH GUARD") && c.location === "battlefield" && U.alive(c).some((m) => G2.hdist(m, o) <= rf(m) + (o.r || 0) + 1e-9));
+            if (!inR) continue;
+            const r = gg.dice.d6();
+            await gg.notify(`Inescapable Corruption: objetivo ${o.name || o.id} D6 = ${r}${r >= 5 ? " \u2192 deja de estar Secured por el oponente" : ""}.`, p);
+            if (r >= 5) o.secured = null;
+          }
+        });
+      } });
+      reg("Imperial Insights", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (hasFaction(u, "Assigned Agents")) {
+          BD.loseAbility(u, "Assigned Agents");
+          u.flags.baImperialInsights = true;
+        }
+      } });
+      reg("Priority Quarry", { install(g, p) {
+        const q = /* @__PURE__ */ new Set();
+        g.on("startOfRound", async (gg) => {
+          if (gg.round !== 1 || q.size) return;
+          const en = gg.units.filter((u) => u.owner !== p && u.location !== "destroyed" && U.alive(u).length);
+          const isWl = (x) => gg.players[x.owner].warlordUnit === x || U.alive(x).some((y) => y.warlord) || !!x.warlord || U.unitHas(x, "WARLORD");
+          const wls = en.filter(isWl);
+          if (wls.length) {
+            const w = wls.length > 1 ? await gg.ask("selectEnemyUnit", p, { units: wls, reason: "Priority Quarry: el WARLORD enemigo (obligatorio)" }, () => wls[0]) : wls[0];
+            q.add(wls.includes(w) ? w : wls[0]);
+          }
+          const rest = en.filter((x) => !q.has(x));
+          if (rest.length) {
+            const c = await gg.ask("selectEnemyUnit", p, { units: rest, reason: "Priority Quarry: segunda presa (opcional)" }, () => null);
+            if (c && rest.includes(c)) q.add(c);
+          }
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "ANATHEMA PSYKANA"))) {
+            u.flags.baQuarrySet = q;
+            D.mkEff(gg, p, "Priority Quarry", u, [{ k: "atk.rr", scope: "all", what: "hit", v: 1, cond: { fn: (g3, a, m, t) => q.has(t) } }], "battle");
+          }
+          await gg.notify(`Priority Quarry: presas de J${p + 1}: ${[...q].map((x) => x.name).join(", ")}.`, p);
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -61991,6 +62062,7 @@ Change first paragraph to:
             const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
             if (!u || !units.includes(u)) return;
             used.add(u);
+            if (this.baTMGate && !await this.baTMGate(u, p)) continue;
             const opts = this.baGravity && this.baGravity() ? [] : ["Set to Defend", "Set Overwatch"];
             const bl = (U.unitKeywords(u).has("BATTLELINE") || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
             if (objs.length) opts.unshift("Secure Site");
@@ -62015,6 +62087,17 @@ Change first paragraph to:
               const o = objs.length > 1 ? await this.ask("selectObjective", p, { options: objs }, () => objs[0]) : objs[0];
               u.flags.secureSite = o;
               u.flags.baSecureSiteTurn = this.turn;
+            }
+            if (mode === "Secure Site" && u.flags.baImperialInsights && u.flags.secureSite) {
+              const o = u.flags.secureSite;
+              delete u.flags.secureSite;
+              o.secured = p;
+              await this.notify(`Imperial Insights: ${o.name || o.id} queda Secured de inmediato; ${u.name} puede hacer un movimiento Normal de hasta D6".`, p);
+              const d = this.dice.d6();
+              await this.notify(`Imperial Insights: D6 = ${d}"`, p);
+              const f0 = this.tf(u), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack };
+              await this.runMove(u, p, "normal", { maxFor: () => d, passMVEnemies: true, after: () => this.engagedNoAir && this.engagedNoAir(u).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
+              Object.assign(this.tf(u), keep);
             }
             await this.notify(`Maniobra t\xE1ctica: ${u.name} \u2192 ${mode}. No podr\xE1 disparar ni declarar cargas este turno.`, p);
           }
@@ -66183,7 +66266,7 @@ Change first paragraph to:
         await this.notify(`${u.name} declara una carga: tirada ${roll.join("+")} = ${max}".`, p);
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
-        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
+        const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || u.flags.baQuarrySet && u.flags.baQuarrySet.has(e) || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
         const poss = this.enemies(p).filter((e) => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
         if (!poss.length) {
           await this.notify("Carga fallida: sin objetivos posibles.", p);

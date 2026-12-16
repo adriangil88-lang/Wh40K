@@ -130,6 +130,7 @@ function install(P, T) {
     for (;;) {
       const units = cand.filter(u => !used.has(u)); if (!units.length) return;
       const u = await this.ask('tacticalUnit', p, { units, optional: true }, () => null); if (!u || !units.includes(u)) return; used.add(u);
+      if (this.baTMGate && !(await this.baTMGate(u, p))) continue;   // BA Inescapable Corruption
       const opts = this.baGravity && this.baGravity() ? [] : ['Set to Defend', 'Set Overwatch'];   // Gravitational Systems: sin Set to Defend ni Set Overwatch
       const bl = (U.unitKeywords(u).has('BATTLELINE') || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter(o => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
       if (objs.length) opts.unshift('Secure Site');
@@ -141,6 +142,7 @@ function install(P, T) {
       if (mode === 'Set to Defend') u.flags.setToDefend = true;
       if (mode === 'Set Overwatch') u.flags.boardingOverwatch = this.turn;
       if (mode === 'Secure Site') { const o = objs.length > 1 ? await this.ask('selectObjective', p, { options: objs }, () => objs[0]) : objs[0]; (u.flags.secureSite = o); u.flags.baSecureSiteTurn = this.turn; }
+      if (mode === 'Secure Site' && u.flags.baImperialInsights && u.flags.secureSite) { const o = u.flags.secureSite; delete u.flags.secureSite; o.secured = p; await this.notify(`Imperial Insights: ${o.name || o.id} queda Secured de inmediato; ${u.name} puede hacer un movimiento Normal de hasta D6".`, p); const d = this.dice.d6(); await this.notify(`Imperial Insights: D6 = ${d}"`, p); const f0 = this.tf(u), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack }; await this.runMove(u, p, 'normal', { maxFor: () => d, passMVEnemies: true, after: () => (this.engagedNoAir && this.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false }); Object.assign(this.tf(u), keep); }
       await this.notify(`Maniobra táctica: ${u.name} → ${mode}. No podrá disparar ni declarar cargas este turno.`, p);
     }
   };
