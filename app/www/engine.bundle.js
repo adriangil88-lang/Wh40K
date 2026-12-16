@@ -29631,6 +29631,14 @@ ${rows.join("\n")}`, player);
             });
             continue;
           }
+          if (op.k === "fod.grot") {
+            const old = u.flags.fightOnDeath;
+            u.flags.fightOnDeath = U.unitKeywords(u).has("GROTESQUES") ? 3 : 4;
+            eff.undo.push(() => {
+              u.flags.fightOnDeath = old;
+            });
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -32092,6 +32100,7 @@ ${rows.join("\n")}`, player);
       add(/^if you discarded a miracle dice, you can re-roll the hit roll instead\.$/i, () => [{ k: "mir.rrHit" }]);
       add(/^if you discarded a miracle dice, subtract 2 from charge rolls made for ?that enemy unit instead\.$/i, () => [{ k: "sel.chargeMod", n: -1, needMir: true }]);
       add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if you discarded a miracle dice: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.$/i, () => [{ k: "mir.fod" }]);
+      add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 if your unit has the \[?grotesques\]? keyword: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => [{ k: "fod.grot" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -60301,6 +60310,28 @@ Change first paragraph to:
         bm.mods.rrAttCountPsy = true;
         return null;
       }, norm("Chosen Cabal")]);
+      ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("startOfBattle", async (gg) => {
+          for (const ob of gg.scenario && gg.scenario.objectives || []) {
+            if (ob._msHooked) continue;
+            ob._msHooked = true;
+            let val = ob.secured;
+            const prevDesc = Object.getOwnPropertyDescriptor(ob, "secured");
+            Object.defineProperty(ob, "secured", { configurable: true, enumerable: true, get: () => val, set: (v) => {
+              if (!used && v === 1 - p && val !== v && U.alive(u).includes(bm) && u.location === "battlefield") {
+                used = true;
+                const r = gg.dice.d6();
+                gg.notify(`${en.name}: tirada ${r} (${r >= 3 ? "el marcador no queda Secured" : "sin efecto"}).`, p);
+                if (r >= 3) return;
+              }
+              val = v;
+            } });
+          }
+        });
+        return null;
+      }, norm("Cult Unveiled")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);

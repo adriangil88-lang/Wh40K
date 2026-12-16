@@ -1982,6 +1982,8 @@ async function applyAsync(game, eff) {
       (game.activeEffects ||= []).push(e2); applyOps(game, e2); continue; }
     if (op.k === 'mir.fod') {   // Final Testament: 4+ (3+ si descartaste el dado, que suma 1)
       const old = u.flags.fightOnDeath; u.flags.fightOnDeath = eff.mirD ? 3 : 4; eff.undo.push(() => { u.flags.fightOnDeath = old; }); continue; }
+    if (op.k === 'fod.grot') {   // Unfeeling Abominations: 4+ (3+ si la unidad tiene GROTESQUES, que suma 1)
+      const old = u.flags.fightOnDeath; u.flags.fightOnDeath = U.unitKeywords(u).has('GROTESQUES') ? 3 : 4; eff.undo.push(() => { u.flags.fightOnDeath = old; }); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3107,6 +3109,7 @@ add(/^you can discard 1 miracle dice\.$/i, () => [{ k: 'mir.discard' }]);   // P
 add(/^if you discarded a miracle dice, you can re-roll the hit roll instead\.$/i, () => [{ k: 'mir.rrHit' }]);   // Prayer of Precision (BA)
 add(/^if you discarded a miracle dice, subtract 2 from charge rolls made for ?that enemy unit instead\.$/i, () => [{ k: 'sel.chargeMod', n: -1, needMir: true }]);   // Radiant Illumination (BA): −1 base + −1 extra
 add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if you discarded a miracle dice: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.$/i, () => [{ k: 'mir.fod' }]);   // Final Testament (BA)
+add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 if your unit has the \[?grotesques\]? keyword: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => [{ k: 'fod.grot' }]);   // Unfeeling Abominations (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

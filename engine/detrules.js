@@ -2480,6 +2480,9 @@ ENH_BESP.push([/^seal of indomitability$/i, async (g, u, en, bm) => {   // una v
   g.on('targetsSelected', async (gg, att, targets) => { if ((targets || []).includes(u)) await ask(gg, att); });
   g.on('meleeTargeted', async (gg, att, tu) => { if (tu === u) await ask(gg, att); }); return null; }, norm('Terminator Assault')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
+ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
+  const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');
+    Object.defineProperty(ob, 'secured', { configurable: true, enumerable: true, get: () => val, set: v => { if (!used && v === 1 - p && val !== v && U.alive(u).includes(bm) && u.location === 'battlefield') { used = true; const r = gg.dice.d6(); gg.notify(`${en.name}: tirada ${r} (${r >= 3 ? 'el marcador no queda Secured' : 'sin efecto'}).`, p); if (r >= 3) return; } val = v; } }); } }); return null; }, norm('Cult Unveiled')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {
