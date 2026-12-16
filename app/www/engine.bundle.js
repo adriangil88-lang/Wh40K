@@ -27650,6 +27650,7 @@ ${rows.join("\n")}`, player);
         const cx = eff.ctx || {};
         const ctxEnemy = cx.mover || cx.attacker || cx.enemy || null;
         for (const op of eff.ops) {
+          if (op.needMir && !eff.mirD) continue;
           if (!sel && (op.k.startsWith("sel.") || op.k === "state" && op.onSel) && ctxEnemy && ctxEnemy.owner !== p && U.alive(ctxEnemy).length) {
             sel = ctxEnemy;
             eff.selected = sel;
@@ -29596,6 +29597,37 @@ ${rows.join("\n")}`, player);
             game.on("endOfTurn", fn);
             eff.undo.push(() => {
               on = false;
+            });
+            continue;
+          }
+          if (op.k === "mir.discard") {
+            const pl = game.players[p];
+            eff.mirD = false;
+            if (!pl || !pl.miracle || !pl.miracle.length) {
+              await game.notify(`${eff.stratagem}: no tienes dados de milagro que descartar.`, p);
+              continue;
+            }
+            const names = ["No descartar"].concat(pl.miracle.map((v, i2) => `Descartar el dado de milagro ${i2 + 1} (valor ${v})`)), c = await game.ask("selectAbilityMode", p, { options: names, reason: eff.stratagem + ": \xBFdescartar 1 dado de milagro?" }, () => "No descartar");
+            const i = names.indexOf(c);
+            if (i > 0) {
+              const v = pl.miracle.splice(i - 1, 1)[0];
+              eff.mirD = true;
+              await game.notify(`${eff.stratagem}: descartas un dado de milagro (${v}). Reserva: ${pl.miracle.join(", ") || "\u2014"}.`, p);
+            }
+            continue;
+          }
+          if (op.k === "mir.rrHit") {
+            if (!eff.mirD) continue;
+            const e2 = { ops: [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || "phase", turn: game.turn, round: game.round, phase: game.phase };
+            (game.activeEffects ||= []).push(e2);
+            applyOps(game, e2);
+            continue;
+          }
+          if (op.k === "mir.fod") {
+            const old = u.flags.fightOnDeath;
+            u.flags.fightOnDeath = eff.mirD ? 3 : 4;
+            eff.undo.push(() => {
+              u.flags.fightOnDeath = old;
             });
             continue;
           }
@@ -32056,6 +32088,10 @@ ${rows.join("\n")}`, player);
       add(/^your unit suffers d3 \[?mortal wounds?\]? and that objective marker is secured by your army\.$/i, () => [{ k: "sec.mw" }]);
       add(/^if your unit is a \[?plaguebearers\]? unit, it only suffers 1 \[?mortal wound\]?, instead of d3\.$/i, () => []);
       add(/^in addition, at the end of your turn, select one objective marker you control that your unit is within range of\.$/i, () => [{ k: "sec.endTurn" }]);
+      add(/^you can discard 1 miracle dice\.$/i, () => [{ k: "mir.discard" }]);
+      add(/^if you discarded a miracle dice, you can re-roll the hit roll instead\.$/i, () => [{ k: "mir.rrHit" }]);
+      add(/^if you discarded a miracle dice, subtract 2 from charge rolls made for ?that enemy unit instead\.$/i, () => [{ k: "sel.chargeMod", n: -1, needMir: true }]);
+      add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if you discarded a miracle dice: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.$/i, () => [{ k: "mir.fod" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

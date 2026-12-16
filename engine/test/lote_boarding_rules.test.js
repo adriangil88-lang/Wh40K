@@ -205,3 +205,8 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^(CLOYING CORRUPTION|CORROSIVE CURSE|SICKLY CONTAMINANTS|CRITICAL CAPTURE)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => /^sec\./.test(o.k) || o.k === 'selectObj')) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 4) throw new Error('esperaba 4, hay ' + n);
   console.log('lote 48 ok'); }
+// lote 49: Miracle dice (Prayer of Precision, Radiant Illumination, Final Testament)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(PRAYER OF PRECISION|RADIANT ILLUMINATION|FINAL TESTAMENT)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || r.ops[0].k !== 'mir.discard') throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 3) throw new Error('esperaba 3, hay ' + n);
+  console.log('lote 49 ok'); }

@@ -1519,6 +1519,7 @@ async function applyAsync(game, eff) {
   const noteOps = ['note'];
   let sel = null; const cx = eff.ctx || {}; const ctxEnemy = cx.mover || cx.attacker || cx.enemy || null;
   for (const op of eff.ops) {
+    if (op.needMir && !eff.mirD) continue;   // «If you discarded a Miracle dice…»
     if (!sel && (op.k.startsWith('sel.') || (op.k === 'state' && op.onSel)) && ctxEnemy && ctxEnemy.owner !== p && U.alive(ctxEnemy).length) { sel = ctxEnemy; eff.selected = sel; }
     if (op.k === 'army.units') {   // efecto hijo sobre cada unidad del ejército que cumpla las palabras clave (mismo objetivo seleccionado y misma duración)
       for (const x of game.units.filter(y => y.owner === p && y.location === 'battlefield' && U.alive(y).length && op.kw.every(k => U.unitKeywords(y).has(k)))) { const ef = { ctx: eff.ctx, stratagem: eff.stratagem, player: p, target: x, round: game.round, turn: game.turn, phase: game.phase, ops: op.ops.map(o2 => ({ ...o2 })), duration: eff.duration || 'phase', selected: eff.selected, undo: [] }; (game.activeEffects ||= []).push(ef); applyOps(game, ef); }
@@ -1972,6 +1973,15 @@ async function applyAsync(game, eff) {
       const sc = game.scenario, T2 = require('./terrain'); let on = true; const fn = async (g, pl) => { if (!on || pl !== p) return; on = false; if (!U.alive(u).length) return; if (g.updateObjectives) g.updateObjectives();
         const obs = ((sc && sc.objectives) || []).filter(o => o.controller === p && U.alive(u).some(m => T2.inRange(m, o, sc))); if (!obs.length) return; const c = obs.length > 1 ? await g.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; const ob = obs.includes(c) ? c : obs[0]; ob.secured = p; await g.notify(`${eff.stratagem}: ${ob.name || ob.id || 'el marcador'} queda Secured por tu ejército.`, p); };
       game.on('endOfTurn', fn); eff.undo.push(() => { on = false; }); continue; }
+    if (op.k === 'mir.discard') {   // Sororitas: «You can discard 1 Miracle dice.»
+      const pl = game.players[p]; eff.mirD = false; if (!pl || !pl.miracle || !pl.miracle.length) { await game.notify(`${eff.stratagem}: no tienes dados de milagro que descartar.`, p); continue; }
+      const names = ['No descartar'].concat(pl.miracle.map((v, i) => `Descartar el dado de milagro ${i + 1} (valor ${v})`)), c = await game.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem + ': ¿descartar 1 dado de milagro?' }, () => 'No descartar'); const i = names.indexOf(c);
+      if (i > 0) { const v = pl.miracle.splice(i - 1, 1)[0]; eff.mirD = true; await game.notify(`${eff.stratagem}: descartas un dado de milagro (${v}). Reserva: ${pl.miracle.join(', ') || '—'}.`, p); } continue; }
+    if (op.k === 'mir.rrHit') {   // Prayer of Precision: si descartaste un dado de milagro, repites la tirada de impactar (cualquier valor)
+      if (!eff.mirD) continue; const e2 = { ops: [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all' }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: eff.duration || 'phase', turn: game.turn, round: game.round, phase: game.phase };
+      (game.activeEffects ||= []).push(e2); applyOps(game, e2); continue; }
+    if (op.k === 'mir.fod') {   // Final Testament: 4+ (3+ si descartaste el dado, que suma 1)
+      const old = u.flags.fightOnDeath; u.flags.fightOnDeath = eff.mirD ? 3 : 4; eff.undo.push(() => { u.flags.fightOnDeath = old; }); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3093,6 +3103,10 @@ add(/^that objective marker is secured by your army\.$/i, () => [{ k: 'sec.sel' 
 add(/^your unit suffers d3 \[?mortal wounds?\]? and that objective marker is secured by your army\.$/i, () => [{ k: 'sec.mw' }]);   // Sickly Contaminants (BA)
 add(/^if your unit is a \[?plaguebearers\]? unit, it only suffers 1 \[?mortal wound\]?, instead of d3\.$/i, () => []);
 add(/^in addition, at the end of your turn, select one objective marker you control that your unit is within range of\.$/i, () => [{ k: 'sec.endTurn' }]);   // Critical Capture (BA)
+add(/^you can discard 1 miracle dice\.$/i, () => [{ k: 'mir.discard' }]);   // Prayer of Precision / Radiant Illumination / Final Testament (BA)
+add(/^if you discarded a miracle dice, you can re-roll the hit roll instead\.$/i, () => [{ k: 'mir.rrHit' }]);   // Prayer of Precision (BA)
+add(/^if you discarded a miracle dice, subtract 2 from charge rolls made for ?that enemy unit instead\.$/i, () => [{ k: 'sel.chargeMod', n: -1, needMir: true }]);   // Radiant Illumination (BA): −1 base + −1 extra
+add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if you discarded a miracle dice: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.$/i, () => [{ k: 'mir.fod' }]);   // Final Testament (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
