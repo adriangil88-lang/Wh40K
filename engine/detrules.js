@@ -2436,6 +2436,12 @@ ENH_BESP.push([/^impromptu translocation$/i, async (g, u, en, bm) => {   // una 
 ENH_BESP.push([/^worthier skulls$/i, async (g, u, en, bm) => {   // una unidad enemiga en Engagement Range se retira: tras moverse, si la unidad no está en Engagement Range, movimiento normal de hasta 6"
   const was = new Set(); g.on('unitSelectedToMove', async (gg, mv, type) => { if (type === 'fallback' && mv.owner !== u.owner && U.alive(u).length && gg.engagedWith(u).includes(mv)) was.add(mv); });
   g.on('unitFellBack', async (gg, mv) => { if (!was.delete(mv) || u.location !== 'battlefield' || !U.alive(u).length || gg.engagedWith(u).length) return; await baFreeMove(gg, u, 6, en.name); }); return null; }, norm('Infernal Onslaught')]);
+ENH_BESP.push([/^martial discipline$/i, async (g, u, en, bm) => {   // inicio de tu Shooting phase: una unidad ADEPTA SORORITAS amiga a ≤6" del portador puede disparar aunque haya avanzado o se haya retirado
+  const p = u.owner; g.on('startOfPhase', async (gg, ph, who) => { if (ph !== 'shooting' || who !== p || u.location !== 'battlefield' || !U.alive(u).includes(bm)) return; const G = require('./geom');
+    const cs = gg.units.filter(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('ADEPTA SORORITAS') && U.alive(x).some(m => U.alive(u).some(b => G.hdist(m, b) <= 6 + 1e-9)));
+    if (!cs.length) return; const c = await gg.ask('selectFriendlyUnit', p, { units: cs, reason: 'Martial Discipline: unidad que puede disparar aunque avanzara o se retirara', optional: true }, () => null); if (!c || !cs.includes(c)) return;
+    mkEff(gg, p, 'Martial Discipline', c, [{ k: 'unit.elig', do: 'shoot', after: 'advanced' }, { k: 'unit.elig', do: 'shoot', after: 'fellback' }], 'phase');
+    await gg.notify(`Martial Discipline: ${c.name} puede disparar este turno aunque haya avanzado o se haya retirado.`, p); }); return null; }, norm('Pious Protectors')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

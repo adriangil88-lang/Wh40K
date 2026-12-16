@@ -59837,6 +59837,20 @@ Change first paragraph to:
         });
         return null;
       }, norm("Infernal Onslaught")]);
+      ENH_BESP.push([/^martial discipline$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        g.on("startOfPhase", async (gg, ph, who) => {
+          if (ph !== "shooting" || who !== p || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const G2 = require_geom();
+          const cs = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.alive(x).some((m) => U.alive(u).some((b) => G2.hdist(m, b) <= 6 + 1e-9)));
+          if (!cs.length) return;
+          const c = await gg.ask("selectFriendlyUnit", p, { units: cs, reason: "Martial Discipline: unidad que puede disparar aunque avanzara o se retirara", optional: true }, () => null);
+          if (!c || !cs.includes(c)) return;
+          mkEff(gg, p, "Martial Discipline", c, [{ k: "unit.elig", do: "shoot", after: "advanced" }, { k: "unit.elig", do: "shoot", after: "fellback" }], "phase");
+          await gg.notify(`Martial Discipline: ${c.name} puede disparar este turno aunque haya avanzado o se haya retirado.`, p);
+        });
+        return null;
+      }, norm("Pious Protectors")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
