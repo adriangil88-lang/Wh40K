@@ -29482,6 +29482,50 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "ad.move") {
+            if (u.location !== "battlefield" || !U.alive(u).length) continue;
+            await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento de Advance.`, p);
+            await game.moveAdvance(u, p);
+            continue;
+          }
+          if (op.k === "iw.hook") {
+            const fn = async (g, sh) => {
+              if (sh !== u || eff.ended || !U.alive(u).length || g.engaged(u)) return;
+              const hs = g.hatchesNear(u, 1).filter((h) => h.open);
+              if (!hs.length) return;
+              const names = ["No cerrar"].concat(hs.map((x, i2) => "Hatchway " + (x.id ?? i2))), c = await g.ask("selectAbilityMode", p, { options: names, reason: eff.stratagem }, () => names[1]);
+              const i = names.indexOf(c);
+              if (i > 0) await g.closeHatch(hs[i - 1], p);
+            };
+            game.on("afterShooting", fn);
+            eff.undo.push(() => {
+              eff.ended = true;
+            });
+            continue;
+          }
+          if (op.k === "ra.mw") {
+            const T2 = require_terrain(), en = ctxEnemy;
+            eff.raHit = false;
+            if (!en || !U.alive(en).length || !U.alive(en).some((m) => U.alive(u).some((o) => require_geom().hdist(m, o) <= 9 + 1e-9 && T2.visible(o, m, game.env())))) {
+              await game.notify(`${eff.stratagem}: la unidad enemiga no est\xE1 a \u22649" y visible.`, p);
+              continue;
+            }
+            const r = game.dice.d6(), n = r === 6 ? 2 : r >= 2 ? 1 : 0;
+            await game.notify(`${eff.stratagem}: tirada ${r} \u2192 ${en.name} sufre ${n} herida(s) mortal(es).`, p);
+            if (n) {
+              await require_attack().mortalWoundsA(game.ctx(), en, n);
+              await game.flushDestroyed();
+              eff.raHit = true;
+            }
+            continue;
+          }
+          if (op.k === "ra.move") {
+            if (!eff.raHit || u.location !== "battlefield" || !U.alive(u).length) continue;
+            const mx = game.dice.d6();
+            await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento Normal de hasta ${mx}" (D6).`, p);
+            await game.runMove(u, p, game.engaged(u) ? "fallback" : "normal", { maxFor: () => mx, passMVEnemies: false }, {});
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31928,6 +31972,10 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, improve the strength and armour penetration characteristics of melee weapons equipped by models in your unit by 1\.$/i, () => [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1 }]);
       add(/^until the end of the phase, add 1 to the strength characteristic of avenger shuriken catapults, shuriken catapults, shuriken pistols and shuriken cannons equipped by models in your unit\.$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { fn: (g, a, m, t, w) => !!w && /^(avenger )?shuriken (catapult|pistol|cannon)/i.test(String(w.name || "").trim()) } }]);
       add(/^until the end of the phase, each time your model makes an attack, you can re-roll the hit roll and you can re-roll the wound roll\.$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }, { k: "atk.rr", scope: "all", what: "wound", v: "all" }]);
+      add(/^your unit can make an advance move\.$/i, () => [{ k: "ad.move" }]);
+      add(/^in addition, after your unit has shot this phase, if it is within 1["”″] of an open hatchway and is not within engagement range of one or more enemy units, you can close that hatchway\.$/i, () => [{ k: "iw.hook" }]);
+      add(/^if that enemy unit is within 9["”″] of and visible to your unit, roll one d6: on a 2-5, that enemy unit suffers 1 \[?mortal wound\]?; on a 6, that enemy unit suffers 2 \[?mortal wounds\]?\.$/i, () => [{ k: "ra.mw" }]);
+      add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: "ra.move" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

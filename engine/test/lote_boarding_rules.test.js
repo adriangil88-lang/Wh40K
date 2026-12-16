@@ -183,3 +183,8 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^(FIGHTING RETREAT|KNIFE WORK|SHURIKEN STORM|TARGETING ALGORITHMS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 4) throw new Error('esperaba 4, hay ' + n);
   console.log('lote 44 ok'); }
+// lote 45: Eager to Fight, Integrative Withdrawal, Rapid Ambush
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(EAGER TO FIGHT|INTEGRATIVE WITHDRAWAL|RAPID AMBUSH)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 3) throw new Error('esperaba 3, hay ' + n);
+  console.log('lote 45 ok'); }
