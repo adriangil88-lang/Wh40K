@@ -149,7 +149,7 @@ console.log('lote_boarding_rules ok');
 { const BD = require('../boarding_det'), E = require('../effects'), D = require('../detrules'); let n = 0;
   for (const d of BD.J) for (const s of d.stratagems) if (/^(VOIDSHIP GLADIATORS|GLEEFUL INVASION|PRECOGNITATED FIREFIELDS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 3) throw new Error('esperaba 3, hay ' + n);
-  for (const [nm, det] of [['Speartip of the Chapter', 'Shield of the Void'], ['Thrallmaster', 'Devoted Thralls'], ['Limitless Resolve', 'Pious Protectors'], ['Pox-Bearer', 'Unclean Uprising'], ['Daemonshrieker', 'Sublime Strike'], ['Path of Eldanesh', 'Star-dancer Masque'], ['Seal of Indomitability', 'Terminator Assault'], ['Warp Mastery', 'Chosen Cabal'], ['Master Saboteur', 'Cult Unveiled'], ['Tactical Haruspexy', 'Void Purge Force']]) { if (!D.bespFor({ enhancement: { detachment: det } }, { name: nm })) throw new Error('mejora sin registrar: ' + nm); }
+  for (const [nm, det] of [['Speartip of the Chapter', 'Shield of the Void'], ['Thrallmaster', 'Devoted Thralls'], ['Limitless Resolve', 'Pious Protectors'], ['Pox-Bearer', 'Unclean Uprising'], ['Daemonshrieker', 'Sublime Strike'], ['Path of Eldanesh', 'Star-dancer Masque'], ['Seal of Indomitability', 'Terminator Assault'], ['Warp Mastery', 'Chosen Cabal'], ['Master Saboteur', 'Cult Unveiled'], ['Tactical Haruspexy', 'Void Purge Force'], ['Hypersurge Gland', 'Biotide']]) { if (!D.bespFor({ enhancement: { detachment: det } }, { name: nm })) throw new Error('mejora sin registrar: ' + nm); }
   console.log('lote 35 estratagemas y mejoras ok'); }
 // lote 36: Soporific Scent, Acrobatic Leaps, Deckplate Sweepers + Frenzied
 { const BD = require('../boarding_det'), E = require('../effects'), D = require('../detrules'); let n = 0;
@@ -231,3 +231,5 @@ console.log('lote 52 ok');
   unit.flags.baBreak = { h: null }; if (B.moveError(m, [4, 1], [7, 1], sc)) throw new Error('con Brutes debe poder cruzar');
   sc.hatchways.push({ x1: 6, y1: 0, x2: 6, y2: 2, open: false }); if (!B.moveError(m, [4, 1], [8, 1], sc)) throw new Error('un solo Hatchway');
   console.log('lote 53 ok'); }
+// lote 54: Hypersurge Gland (bespoke registrada)
+console.log('lote 54 ok');

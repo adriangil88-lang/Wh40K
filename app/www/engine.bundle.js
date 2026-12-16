@@ -60349,6 +60349,19 @@ Change first paragraph to:
         });
         return null;
       }, norm("Void Purge Force")]);
+      ENH_BESP.push([/^hypersurge gland$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("endOfCharge", async (gg, who) => {
+          if (used || who === p || u.location !== "battlefield" || !U.alive(u).includes(bm) || !gg.canDeclareCharge(u)) return;
+          const yes = await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: "Declarar una carga como si fuera tu fase de Carga." }, () => true);
+          if (!yes) return;
+          used = true;
+          await gg.notify(`${en.name}: ${u.name} declara una carga al final de la fase de Carga del oponente.`, p);
+          await gg.resolveCharge(u, p, {});
+        });
+        return null;
+      }, norm("Biotide")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
@@ -73340,9 +73353,24 @@ Change first paragraph to:
         return c;
       }
       var inZone = (L, who, x, y) => (L[who] || []).some((p) => pip(x, y, p)) && !(L.cut || []).some((d) => Math.hypot(x - d.c[0], y - d.c[1]) < d.r);
+      var edgeDist = (x, y, poly) => {
+        let d = Infinity;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const [xi, yi] = poly[j], [xj, yj] = poly[i], dx = xj - xi, dy = yj - yi, l2 = dx * dx + dy * dy;
+          let t = l2 ? ((x - xi) * dx + (y - yi) * dy) / l2 : 0;
+          t = Math.max(0, Math.min(1, t));
+          d = Math.min(d, Math.hypot(x - (xi + t * dx), y - (yi + t * dy)));
+        }
+        return d;
+      };
       function modelWithin(L, who, m) {
+        const polys = L[who] || [], cut = L.cut || [];
+        if (cut.some((d) => Math.hypot(m.x - d.c[0], m.y - d.c[1]) < d.r + m.r - 1e-9)) {
+          if (cut.some((d) => Math.hypot(m.x - d.c[0], m.y - d.c[1]) < d.r)) return false;
+        }
+        if (!cut.some((d) => Math.hypot(m.x - d.c[0], m.y - d.c[1]) < d.r + m.r - 1e-9) && polys.some((pl) => pip(m.x, m.y, pl) && edgeDist(m.x, m.y, pl) >= m.r - 1e-9)) return true;
         const pts = [[m.x, m.y]];
-        for (let a = 0; a < 8; a++) pts.push([m.x + m.r * Math.cos(a * Math.PI / 4), m.y + m.r * Math.sin(a * Math.PI / 4)]);
+        for (let a = 0; a < 128; a++) pts.push([m.x + m.r * Math.cos(a * Math.PI / 64), m.y + m.r * Math.sin(a * Math.PI / 64)]);
         return pts.every(([x, y]) => inZone(L, who, x, y));
       }
       function attach(game, id, attackerPlayer = 0) {
@@ -73357,7 +73385,7 @@ Change first paragraph to:
         game.inTerritory = (m, p) => inTerritory(L, who(p), m.y, m.x);
         const pts = (m) => {
           const a = [[m.y, m.x]];
-          for (let i = 0; i < 8; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 4), m.x + m.r * Math.cos(i * Math.PI / 4)]);
+          for (let i = 0; i < 128; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 64), m.x + m.r * Math.cos(i * Math.PI / 64)]);
           return a;
         };
         const zone = (p) => (x, y) => inZone(L, who(p), x, y), terr = (p) => (x, y) => inTerritory(L, who(p), x, y);

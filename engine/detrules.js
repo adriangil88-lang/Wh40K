@@ -2484,6 +2484,12 @@ ENH_BESP.push([/^tactical haruspexy$/i, async (g, u, en, bm) => {   // una vez p
   const prev = u.flags.baHuntFn; u.flags.baHuntFn = e => (prev ? prev(e) : false) || (!used && U.alive(bm ? [bm] : []).length > 0 && g.unitDist(u, e) <= 9 + 1e-9);
   g.on('chargeTargetsSelected', async (gg, cu, targets) => { if (cu !== u || used) return; const nv = (targets || []).filter(t => !vis(t) && !(prev && prev(t))); if (!nv.length) return; used = true; await gg.notify(`${en.name}: ${u.name} elige como objetivo de carga a ${nv.map(t => t.name).join(', ')} sin visibilidad (a ≤9"). Una vez por batalla: ya usada.`, u.owner); });
   return null; }, norm('Void Purge Force')]);
+ENH_BESP.push([/^hypersurge gland$/i, async (g, u, en, bm) => {   // una vez por batalla, al final de la fase de Carga del oponente: la unidad del portador puede declarar una carga como si fuera tu fase de Carga
+  const p = u.owner; let used = false;
+  g.on('endOfCharge', async (gg, who) => { if (used || who === p || u.location !== 'battlefield' || !U.alive(u).includes(bm) || !gg.canDeclareCharge(u)) return;
+    const yes = await gg.ask('useOncePerBattle', p, { unit: u, ability: en.name, text: 'Declarar una carga como si fuera tu fase de Carga.' }, () => true); if (!yes) return; used = true;
+    await gg.notify(`${en.name}: ${u.name} declara una carga al final de la fase de Carga del oponente.`, p); await gg.resolveCharge(u, p, {}); });
+  return null; }, norm('Biotide')]);
 ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => { bm.mods = bm.mods || {}; bm.mods.rrAttCountPsy = true; return null; }, norm('Chosen Cabal')]);   // repetir la tirada del nº de ataques de las armas [PSYCHIC] del portador
 ENH_BESP.push([/^master saboteur$/i, async (g, u, en, bm) => {   // la primera vez en la batalla que el ejército rival hace Secure un marcador (con el portador en el campo): D6, 3+ → no queda Secured
   const p = u.owner; let used = false; g.on('startOfBattle', async gg => { for (const ob of ((gg.scenario && gg.scenario.objectives) || [])) { if (ob._msHooked) continue; ob._msHooked = true; let val = ob.secured; const prevDesc = Object.getOwnPropertyDescriptor(ob, 'secured');

@@ -42,8 +42,14 @@ function centroid(poly) { return [poly.reduce((a, p) => a + p[0], 0) / poly.leng
 function inTerritory(L, who, x, y) { const [cx, cy] = centroid((L[who] || [])[0]); return side(L, x, y) * side(L, cx, cy) > 0; }
 function pip(x, y, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 const inZone = (L, who, x, y) => (L[who] || []).some(p => pip(x, y, p)) && !(L.cut || []).some(d => Math.hypot(x - d.c[0], y - d.c[1]) < d.r);
-// "Wholly within": todos los puntos de la peana dentro (aprox. por 8 puntos del borde + centro).
-function modelWithin(L, who, m) { const pts = [[m.x, m.y]]; for (let a = 0; a < 8; a++) pts.push([m.x + m.r * Math.cos(a * Math.PI / 4), m.y + m.r * Math.sin(a * Math.PI / 4)]); return pts.every(([x, y]) => inZone(L, who, x, y)); }
+// "Wholly within": toda la peana (círculo) dentro. Exacto para un polígono (centro dentro y distancia a cada arista ≥ radio, sin solapar los círculos recortados); si la peana abarca una unión de polígonos, se comprueban 128 puntos del borde.
+const edgeDist = (x, y, poly) => { let d = Infinity; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[j], [xj, yj] = poly[i], dx = xj - xi, dy = yj - yi, l2 = dx * dx + dy * dy; let t = l2 ? ((x - xi) * dx + (y - yi) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); d = Math.min(d, Math.hypot(x - (xi + t * dx), y - (yi + t * dy))); } return d; };
+function modelWithin(L, who, m) {
+  const polys = L[who] || [], cut = L.cut || [];
+  if (cut.some(d => Math.hypot(m.x - d.c[0], m.y - d.c[1]) < d.r + m.r - 1e-9)) { if (cut.some(d => Math.hypot(m.x - d.c[0], m.y - d.c[1]) < d.r)) return false; }
+  if (!cut.some(d => Math.hypot(m.x - d.c[0], m.y - d.c[1]) < d.r + m.r - 1e-9) && polys.some(pl => pip(m.x, m.y, pl) && edgeDist(m.x, m.y, pl) >= m.r - 1e-9)) return true;
+  const pts = [[m.x, m.y]]; for (let a = 0; a < 128; a++) pts.push([m.x + m.r * Math.cos(a * Math.PI / 64), m.y + m.r * Math.sin(a * Math.PI / 64)]); return pts.every(([x, y]) => inZone(L, who, x, y));
+}
 function attach(game, id, attackerPlayer = 0) {
   const L = LAYOUTS[id]; if (!L) throw new Error('layout no codificado: ' + id);
   const who = p => p === attackerPlayer ? 'attacker' : 'defender';
@@ -53,7 +59,7 @@ function attach(game, id, attackerPlayer = 0) {
   const tr = m => ({ x: m.y, y: m.x, r: m.r }); // el motor usa tablero 60x44 (x largo); las páginas del EC son 44x60: se transpone
   game.inOwnZone = (m, p) => modelWithin(L, who(p), tr(m));
   game.inTerritory = (m, p) => inTerritory(L, who(p), m.y, m.x);
-  const pts = m => { const a = [[m.y, m.x]]; for (let i = 0; i < 8; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 4), m.x + m.r * Math.cos(i * Math.PI / 4)]); return a; };
+  const pts = m => { const a = [[m.y, m.x]]; for (let i = 0; i < 128; i++) a.push([m.y + m.r * Math.sin(i * Math.PI / 64), m.x + m.r * Math.cos(i * Math.PI / 64)]); return a; };
   const zone = p => (x, y) => inZone(L, who(p), x, y), terr = p => (x, y) => inTerritory(L, who(p), x, y);
   game.areaPred = (kind, p) => kind === 'zone' ? zone(p) : terr(p);
   // "within" = alguna parte de alguna peana dentro; "wholly within" = todas las peanas enteras dentro.
