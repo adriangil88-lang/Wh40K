@@ -149,7 +149,7 @@ console.log('lote_boarding_rules ok');
 { const BD = require('../boarding_det'), E = require('../effects'), D = require('../detrules'); let n = 0;
   for (const d of BD.J) for (const s of d.stratagems) if (/^(VOIDSHIP GLADIATORS|GLEEFUL INVASION|PRECOGNITATED FIREFIELDS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 3) throw new Error('esperaba 3, hay ' + n);
-  for (const [nm, det] of [['Speartip of the Chapter', 'Shield of the Void'], ['Thrallmaster', 'Devoted Thralls'], ['Limitless Resolve', 'Pious Protectors'], ['Pox-Bearer', 'Unclean Uprising'], ['Daemonshrieker', 'Sublime Strike'], ['Path of Eldanesh', 'Star-dancer Masque'], ['Seal of Indomitability', 'Terminator Assault'], ['Warp Mastery', 'Chosen Cabal'], ['Master Saboteur', 'Cult Unveiled']]) { if (!D.bespFor({ enhancement: { detachment: det } }, { name: nm })) throw new Error('mejora sin registrar: ' + nm); }
+  for (const [nm, det] of [['Speartip of the Chapter', 'Shield of the Void'], ['Thrallmaster', 'Devoted Thralls'], ['Limitless Resolve', 'Pious Protectors'], ['Pox-Bearer', 'Unclean Uprising'], ['Daemonshrieker', 'Sublime Strike'], ['Path of Eldanesh', 'Star-dancer Masque'], ['Seal of Indomitability', 'Terminator Assault'], ['Warp Mastery', 'Chosen Cabal'], ['Master Saboteur', 'Cult Unveiled'], ['Tactical Haruspexy', 'Void Purge Force']]) { if (!D.bespFor({ enhancement: { detachment: det } }, { name: nm })) throw new Error('mejora sin registrar: ' + nm); }
   console.log('lote 35 estratagemas y mejoras ok'); }
 // lote 36: Soporific Scent, Acrobatic Leaps, Deckplate Sweepers + Frenzied
 { const BD = require('../boarding_det'), E = require('../effects'), D = require('../detrules'); let n = 0;
@@ -220,3 +220,5 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^NO OBSTACLE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'noob.arm')) throw new Error('No Obstacle mal'); n++; }
   if (n !== 1) throw new Error('No Obstacle no encontrada');
   console.log('lote 51 ok'); }
+// lote 52: Tactical Haruspexy (bespoke, registrada en la lista de mejoras)
+console.log('lote 52 ok');

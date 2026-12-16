@@ -60320,6 +60320,21 @@ Change first paragraph to:
         });
         return null;
       }, norm("Terminator Assault")]);
+      ENH_BESP.push([/^tactical haruspexy$/i, async (g, u, en, bm) => {
+        const T = require_terrain();
+        let used = false;
+        const vis = (e) => U.alive(u).some((m) => U.alive(e).some((t) => T.visible(m, t, g.env())));
+        const prev = u.flags.baHuntFn;
+        u.flags.baHuntFn = (e) => (prev ? prev(e) : false) || !used && U.alive(bm ? [bm] : []).length > 0 && g.unitDist(u, e) <= 9 + 1e-9;
+        g.on("chargeTargetsSelected", async (gg, cu, targets) => {
+          if (cu !== u || used) return;
+          const nv = (targets || []).filter((t) => !vis(t) && !(prev && prev(t)));
+          if (!nv.length) return;
+          used = true;
+          await gg.notify(`${en.name}: ${u.name} elige como objetivo de carga a ${nv.map((t) => t.name).join(", ")} sin visibilidad (a \u22649"). Una vez por batalla: ya usada.`, u.owner);
+        });
+        return null;
+      }, norm("Void Purge Force")]);
       ENH_BESP.push([/^warp mastery$/i, async (g, u, en, bm) => {
         bm.mods = bm.mods || {};
         bm.mods.rrAttCountPsy = true;
