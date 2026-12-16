@@ -58127,6 +58127,13 @@ Change first paragraph to:
         [/^each time your unit makes an attack, re-roll a hit roll of 1, re-roll a wound roll of 1 and re-roll a damage roll of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 }, { k: "atk.rr", scope: "all", what: "damage", v: 1 }]],
         [/^each time your unit makes a melee attack, a critical wound is scored on an unmodified wound roll of 5\+\.?$/i, () => [{ k: "atk.crit", scope: "melee", what: "wound", n: 5 }]]
       );
+      ENH_PATTERNS.push(
+        // Boarding Actions 11e: mejoras (lote 22)
+        [/^(?:in addition, )?your unit is eligible to declare a charge in a turn in which it advanced\.?$/i, () => [{ k: "unit.elig", do: "declare a charge", after: "advanced" }]],
+        [/^each time an attack targets your unit, subtract 1 from the hit roll and subtract 1 from the wound roll\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1 }, { k: "def.mod", stat: "to wound", n: -1 }]],
+        [/^each time a melee attack targets your unit, subtract 1 from the hit roll\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1, scope: "melee" }]],
+        [/^each time an attack is allocated to your unit, subtract 1 from the damage characteristic of that attack(?: \([^)]*\))?\.?$/i, () => [{ k: "def.dmg", n: -1 }]]
+      );
       var fuzz = (x) => norm(x).replace(/L/g, "I");
       var BA_ENH_GENERIC = [
         { name: "Superior Boarding Tactics", text: "You start the battle with 2CP." },
