@@ -2442,6 +2442,11 @@ ENH_BESP.push([/^martial discipline$/i, async (g, u, en, bm) => {   // inicio de
     if (!cs.length) return; const c = await gg.ask('selectFriendlyUnit', p, { units: cs, reason: 'Martial Discipline: unidad que puede disparar aunque avanzara o se retirara', optional: true }, () => null); if (!c || !cs.includes(c)) return;
     mkEff(gg, p, 'Martial Discipline', c, [{ k: 'unit.elig', do: 'shoot', after: 'advanced' }, { k: 'unit.elig', do: 'shoot', after: 'fellback' }], 'phase');
     await gg.notify(`Martial Discipline: ${c.name} puede disparar este turno aunque haya avanzado o se haya retirado.`, p); }); return null; }, norm('Pious Protectors')]);
+ENH_BESP.push([/^shieldmaster$/i, async (g, u, en, bm) => {   // una vez por turno, en tu Movement phase, tras mover el portador: cierra un Hatchway abierto que atravesó en esta fase
+  const p = u.owner, usedTurn = { t: -1 }; (g.baAfterMoveFns ||= []).push(async (gg, mu, mp, type, starts) => { if (mu !== u || mp !== p || gg.phase !== 'movement' || usedTurn.t === gg.turn || !U.alive(u).includes(bm) || !gg.baHatchesMovedThrough) return;
+    const hs = gg.baHatchesMovedThrough(u, starts); if (!hs.length) return; const names = hs.map((x, i) => 'Hatchway ' + (x.id ?? i));
+    const c = await gg.ask('selectAbilityMode', p, { options: ['No cerrar', ...names], reason: 'Shieldmaster: Hatchway abierto que atravesó el portador' }, () => names[0]); const ix = names.indexOf(c); if (ix < 0) return;
+    usedTurn.t = gg.turn; await gg.closeHatch(hs[ix], p); await gg.notify(`Shieldmaster: ${u.name} cierra el ${names[ix]}.`, p); }); return null; }, norm('Khaine’s Arrow')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {

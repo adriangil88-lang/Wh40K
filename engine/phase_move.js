@@ -176,6 +176,7 @@ P.runMove = async function (u, p, type, spec, extra = {}) {
   if (u.flags.mtm && u.flags.mtm.tallRisk) delete u.flags.shTallCrossed;
   const ok = await this._runMove(u, p, type, spec, extra);
   if (ok && bmh) await this.baMoveHatchAfter(u, p, starts, bmh);
+  if (ok && this.baAfterMoveFns && this.baAfterMoveFns.length) for (const fn of this.baAfterMoveFns) await fn(this, u, p, type, starts);   // BA: mejoras/reglas tras mover (p. ej. cerrar Hatchways atravesados)
   if (ok && u.flags.mtm && u.flags.mtm.tallRisk && u.flags.shTallCrossed && ['normal', 'advance', 'fallback'].includes(type)) { delete u.flags.shTallCrossed; const r = this.dice.d6(); await this.notify(`${u.name}: ha atravesado terreno de más de 4" de altura → D6 = ${r}${r === 1 ? ': queda en battle-shock' : ''}.`, p); if (r === 1) u.battleShocked = true; }
   try {   // unidades enemigas sobre las que pasó este movimiento (registro para efectos "moved over")
     const G = require('./geom'); const over = new Set();

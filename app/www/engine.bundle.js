@@ -59851,6 +59851,22 @@ Change first paragraph to:
         });
         return null;
       }, norm("Pious Protectors")]);
+      ENH_BESP.push([/^shieldmaster$/i, async (g, u, en, bm) => {
+        const p = u.owner, usedTurn = { t: -1 };
+        (g.baAfterMoveFns ||= []).push(async (gg, mu, mp, type, starts) => {
+          if (mu !== u || mp !== p || gg.phase !== "movement" || usedTurn.t === gg.turn || !U.alive(u).includes(bm) || !gg.baHatchesMovedThrough) return;
+          const hs = gg.baHatchesMovedThrough(u, starts);
+          if (!hs.length) return;
+          const names = hs.map((x, i) => "Hatchway " + (x.id ?? i));
+          const c = await gg.ask("selectAbilityMode", p, { options: ["No cerrar", ...names], reason: "Shieldmaster: Hatchway abierto que atraves\xF3 el portador" }, () => names[0]);
+          const ix = names.indexOf(c);
+          if (ix < 0) return;
+          usedTurn.t = gg.turn;
+          await gg.closeHatch(hs[ix], p);
+          await gg.notify(`Shieldmaster: ${u.name} cierra el ${names[ix]}.`, p);
+        });
+        return null;
+      }, norm("Khaine\u2019s Arrow")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
@@ -62846,6 +62862,10 @@ Change first paragraph to:
           }
           return { cand };
         };
+        P.baHatchesMovedThrough = function(u, starts) {
+          const sc = this.scenario;
+          return hs(sc).filter((h) => h.open && [...starts].some(([m, s0]) => U.alive(u).includes(m) && segInter([s0.x, s0.y], [m.x, m.y], A(h), B(h))));
+        };
         P.baMoveHatchAfter = async function(u, p, starts, b) {
           const used = this._hatchUsed ||= {};
           used[u.id] = 1;
@@ -65512,6 +65532,7 @@ Change first paragraph to:
         if (u.flags.mtm && u.flags.mtm.tallRisk) delete u.flags.shTallCrossed;
         const ok = await this._runMove(u, p, type, spec, extra);
         if (ok && bmh) await this.baMoveHatchAfter(u, p, starts, bmh);
+        if (ok && this.baAfterMoveFns && this.baAfterMoveFns.length) for (const fn of this.baAfterMoveFns) await fn(this, u, p, type, starts);
         if (ok && u.flags.mtm && u.flags.mtm.tallRisk && u.flags.shTallCrossed && ["normal", "advance", "fallback"].includes(type)) {
           delete u.flags.shTallCrossed;
           const r = this.dice.d6();

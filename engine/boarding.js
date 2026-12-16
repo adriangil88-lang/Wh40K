@@ -242,6 +242,9 @@ function install(P, T) {
     if (cfg.reduce) { const old = spec.maxFor; spec.maxFor = m => Math.max(0, old(m) - cfg.reduce); }
     return { cand };
   };
+  P.baHatchesMovedThrough = function (u, starts) {   // Hatchways abiertos atravesados por algún modelo de la unidad en este movimiento (trayectoria recta)
+    const sc = this.scenario; return hs(sc).filter(h => h.open && [...starts].some(([m, s0]) => U.alive(u).includes(m) && segInter([s0.x, s0.y], [m.x, m.y], A(h), B(h))));
+  };
   P.baMoveHatchAfter = async function (u, p, starts, b) {
     const used = (this._hatchUsed ||= {}); used[u.id] = 1;   // «cannot operate a Hatchway again this turn»
     const reach = b.cand.filter(h => [...starts].some(([m, s0]) => { if (!U.alive(u).includes(m)) return false; for (let i = 0; i <= 12; i++) { const k = i / 12; if (dist({ ...m, x: s0.x + (m.x - s0.x) * k, y: s0.y + (m.y - s0.y) * k }, h) <= 1 + 1e-9) return true; } return false; }));
