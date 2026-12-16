@@ -1277,6 +1277,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.wname && !(w && new RegExp(op.wname, 'i').test(w.name || ''))) continue;
     if (op.cond && !condOk(game, op.cond, target, model, w, attacker)) continue;
     if (op.cond && op.cond.sLtT && !(atk.S < (game.targetToughness ? game.targetToughness(target) : 0))) continue;
+    if (op.cond && op.cond.sLeT && !(atk.S <= (game.targetToughness ? game.targetToughness(target) : 0))) continue;
     if (op.self) { const st = U.strengthState(attacker), sf = op.self;
       if (sf === 'half' && !st.belowHalf) continue; if (sf === 'start' && !st.belowStart) continue;
       if (typeof sf === 'object') { if (sf.flag && !attacker.flags[sf.flag]) continue; if (sf.unitKw && !sf.unitKw.some(k => U.unitKeywords(attacker).has(k))) continue; if (sf.led && !(attacker.components || []).some(c => c.role === 'leader' && sf.led.every(k => (c.keywords || []).includes(k)))) continue;
@@ -1324,6 +1325,7 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod' && op.cond === 'S>T' && !(atk.S > (game.targetToughness ? game.targetToughness(target) : 0))) continue;
     if (op.k === 'def.mod' && op.cond === 'S>=T' && !(atk.S >= (game.targetToughness ? game.targetToughness(target) : 0))) continue;
     if (op.k === 'def.mod' && op.psyOnly && !(w && require('./weapons').has(w, 'PSYCHIC').length)) continue;   // solo contra ataques Psychic
+    if (op.k === 'def.mod' && op.maxDistAtk && !(model && U.alive(target).some(tm => require('./geom').hdist(model, tm) <= op.maxDistAtk + 1e-9))) continue;   // atacante a N" o menos
     if (op.k === 'def.mod' && op.minDistAtk && model && U.alive(target).some(tm => require('./geom').hdist(model, tm) <= op.minDistAtk + 1e-9)) continue;   // atacante a mas de N pulgadas (Harker)
     if (op.k === 'def.mod') { if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'ap') atk.AP = (atk.AP || 0) - op.n; else if (op.stat === 's') atk.S += op.n; else atk.woundMod = (atk.woundMod || 0) + op.n; }
     if (op.k === 'def.ap' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;   // solo si el objetivo está en alcance de un objetivo
@@ -2982,6 +2984,18 @@ const OVERRIDES = { 'Electromotive Energisation': [{ k: 'unit.stat', stat: 'M', 
 async function bsTest(game, v, label, mod = 0) { const roll = game.dice.twoD6() + mod; const lds = U.alive(v).map(m => m.prof.Ld).filter(y => y != null); const ok = lds.some(l => roll >= l); if (!ok) { v.battleShocked = true; await game.trigger('battleShockFailed', v); } await game.notify(`${label}: ${v.name} test de battle-shock ${roll} → ${ok ? 'superado' : 'fallado'}.`, v.owner); return ok; }
 const objNear = (m, ob, d) => Math.hypot(m.x - ob.x, m.y - ob.y) - m.r - 0.79 <= d + 1e-9;   // marcador de objetivo de 40 mm
 const AUGMENTATIONS = [['Cholinergic Accelerants', [{ k: 'wep.A', scope: 'melee', n: 1 }]], ['Hyperadrenal Infusion', [{ k: 'unit.stat', stat: 'M', n: 2 }]], ['Paraneural Reactions', [{ k: 'atk.mod', scope: 'melee', stat: 'ws', n: 1 }]], ['Supracutaneous Chitination', [{ k: 'unit.stat', stat: 'T', n: 1 }]], ['Macrotensile Sinews', [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }]], ['Ophthalmic Enhancement', [{ k: 'atk.mod', scope: 'ranged', stat: 'bs', n: 1 }]]];
+// ---- Boarding Actions 11e: estratagemas de destacamento (texto literal Wahapedia) ----
+add(/^until the end of the phase, add (\d)["”″] to the move characteristic of models in your unit\.?$/i, m => [{ k: 'unit.stat', stat: 'M', n: +m[1] }]);
+add(/^until the end of the phase, each time a model in your unit makes an attack, on a \[?critical wound\]?, improve the armour penetration characteristic of that attack by (\d)\.?$/i, m => [{ k: 'atk.apCrit', scope: 'all', n: +m[1] }]);
+add(/^until the end of the phase, each time an attack targets your unit, if the attacking model is within (\d+)["”″] of your unit, subtract 1 from the hit roll\.?$/i, m => [{ k: 'def.mod', stat: 'to hit', n: -1, maxDistAtk: +m[1] }]);
+add(/^until the end of the phase, each time an attack targets your unit, if the attacking model is not within (\d+)["”″], subtract 1 from the hit roll\.?$/i, m => [{ k: 'def.mod', stat: 'to hit', n: -1, minDistAtk: +m[1] }]);
+add(/^until the end of the phase, each time a model in your unit makes an attack, if the strength characteristic of that attack is less than or equal to the toughness characteristic of the target, add 1 to the wound roll\.?$/i, () => [{ k: 'atk.mod', scope: 'all', stat: 'to wound', n: 1, cond: { sLeT: true } }]);
+add(/^until the end of the phase, each time a model in your unit makes an attack, if it made a charge move this turn, you can re-roll the hit roll\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { charged: true } }]);
+add(/^until the end of the phase, each time a model in your unit makes an attack, you can re-roll the hit roll and you can re-roll the wound roll\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all' }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 'all' }]);
+add(/^until the end of the phase, your model has the feel no pain 4\+ ability\.?$/i, () => [{ k: 'unit.fnp', x: 4, vs: 'all' }]);
+add(/^until the end of the phase, your model has a 4\+ invulnerable save\.?$/i, () => [{ k: 'unit.inv', x: 4 }]);
+add(/^until the end of the phase, your unit is eligible to shoot or perform a tactical manoeuvre in a turn in which it fell back\.?$/i, () => [{ k: 'unit.elig', do: 'shoot', after: 'fellback' }, { k: 'unit.elig', do: 'tactical', after: 'fellback' }]);
+
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
