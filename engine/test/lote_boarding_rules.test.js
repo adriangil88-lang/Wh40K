@@ -200,3 +200,8 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^PHANTASM GRENADES$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'pg.test')) throw new Error('Phantasm Grenades mal'); n++; }
   if (n !== 1) throw new Error('Phantasm Grenades no encontrada');
   console.log('lote 47 ok'); }
+// lote 48: objetivos Secured por efecto (Cloying Corruption, Corrosive Curse, Sickly Contaminants, Critical Capture)
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(CLOYING CORRUPTION|CORROSIVE CURSE|SICKLY CONTAMINANTS|CRITICAL CAPTURE)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => /^sec\./.test(o.k) || o.k === 'selectObj')) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 4) throw new Error('esperaba 4, hay ' + n);
+  console.log('lote 48 ok'); }

@@ -29547,6 +29547,58 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "sec.contagion") {
+            const sc2 = game.scenario, BAm = require_boarding(), cf = game.contagionFns && game.contagionFns[p], rng = cf ? cf({ unit: u }) : 6;
+            const obs = (sc2 && sc2.objectives || []).filter((o) => U.alive(u).some((m) => objNear(m, o, rng) && !BAm.blocks([m.x, m.y], [o.x, o.y], sc2)));
+            eff.selObj = null;
+            if (!obs.length) {
+              await game.notify(`${eff.stratagem}: no hay ning\xFAn marcador de objetivo a ${rng}" y visible.`, p);
+              continue;
+            }
+            const c = obs.length > 1 ? await game.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0];
+            eff.selObj = obs.includes(c) ? c : obs[0];
+            continue;
+          }
+          if (op.k === "sec.sel") {
+            const ob = eff.selObj;
+            if (!ob) continue;
+            ob.secured = p;
+            await game.notify(`${eff.stratagem}: ${ob.name || ob.id || "el marcador"} queda Secured por tu ej\xE9rcito.`, p);
+            continue;
+          }
+          if (op.k === "sec.mw") {
+            const ob = eff.selObj;
+            const n = U.unitKeywords(u).has("PLAGUEBEARERS") ? 1 : game.dice.d3();
+            await game.notify(`${eff.stratagem}: ${u.name} sufre ${n} herida(s) mortal(es).`, p);
+            await require_attack().mortalWoundsA(game.ctx(), u, n);
+            await game.flushDestroyed();
+            if (ob) {
+              ob.secured = p;
+              await game.notify(`${eff.stratagem}: ${ob.name || ob.id || "el marcador"} queda Secured por tu ej\xE9rcito.`, p);
+            }
+            continue;
+          }
+          if (op.k === "sec.endTurn") {
+            const sc2 = game.scenario, T2 = require_terrain();
+            let on = true;
+            const fn = async (g, pl) => {
+              if (!on || pl !== p) return;
+              on = false;
+              if (!U.alive(u).length) return;
+              if (g.updateObjectives) g.updateObjectives();
+              const obs = (sc2 && sc2.objectives || []).filter((o) => o.controller === p && U.alive(u).some((m) => T2.inRange(m, o, sc2)));
+              if (!obs.length) return;
+              const c = obs.length > 1 ? await g.ask("selectObjective", p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0];
+              const ob = obs.includes(c) ? c : obs[0];
+              ob.secured = p;
+              await g.notify(`${eff.stratagem}: ${ob.name || ob.id || "el marcador"} queda Secured por tu ej\xE9rcito.`, p);
+            };
+            game.on("endOfTurn", fn);
+            eff.undo.push(() => {
+              on = false;
+            });
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31999,6 +32051,11 @@ ${rows.join("\n")}`, player);
       add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: "ra.move" }]);
       add(/^until the end of your next \[?command phase\]?, add (\d) to the objective control characteristic of models in your unit\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
       add(/^that enemy unit must take a battle-shock test, subtracting 1 from the result: if failed, until the end of the turn, that enemy unit cannot fire overwatch\.$/i, () => [{ k: "pg.test" }]);
+      add(/^select one objective marker within contagion range of and visible to your unit\.$/i, () => [{ k: "sec.contagion" }]);
+      add(/^that objective marker is secured by your army\.$/i, () => [{ k: "sec.sel" }]);
+      add(/^your unit suffers d3 \[?mortal wounds?\]? and that objective marker is secured by your army\.$/i, () => [{ k: "sec.mw" }]);
+      add(/^if your unit is a \[?plaguebearers\]? unit, it only suffers 1 \[?mortal wound\]?, instead of d3\.$/i, () => []);
+      add(/^in addition, at the end of your turn, select one objective marker you control that your unit is within range of\.$/i, () => [{ k: "sec.endTurn" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

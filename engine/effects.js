@@ -1958,6 +1958,20 @@ async function applyAsync(game, eff) {
     if (op.k === 'pg.test') {   // Phantasm Grenades: test de Battle-shock (−1) a la unidad enemiga; si falla, no puede disparar Overwatch hasta final del turno
       const en = ctxEnemy; if (!en || !U.alive(en).length) { await game.notify(`${eff.stratagem}: no hay unidad enemiga a la que aplicar el efecto.`, p); continue; }
       const ok = await bsTest(game, en, eff.stratagem, -1); if (!ok) { en.flags.baNoOwTurn = game.turn; await game.notify(`${eff.stratagem}: ${en.name} no puede disparar Overwatch hasta el final del turno.`, p); } continue; }
+    if (op.k === 'sec.contagion') {   // Corrosive Curse: marcador de objetivo dentro de Contagion Range y visible (no cruza Walls ni Hatchways cerrados)
+      const sc = game.scenario, BAm = require('./boarding'), cf = game.contagionFns && game.contagionFns[p], rng = cf ? cf({ unit: u }) : 6;
+      const obs = ((sc && sc.objectives) || []).filter(o => U.alive(u).some(m => objNear(m, o, rng) && !BAm.blocks([m.x, m.y], [o.x, o.y], sc))); eff.selObj = null;
+      if (!obs.length) { await game.notify(`${eff.stratagem}: no hay ningún marcador de objetivo a ${rng}" y visible.`, p); continue; }
+      const c = obs.length > 1 ? await game.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; eff.selObj = obs.includes(c) ? c : obs[0]; continue; }
+    if (op.k === 'sec.sel') {   // «That objective marker is Secured by your army.» (marcador elegido antes)
+      const ob = eff.selObj; if (!ob) continue; ob.secured = p; await game.notify(`${eff.stratagem}: ${ob.name || ob.id || 'el marcador'} queda Secured por tu ejército.`, p); continue; }
+    if (op.k === 'sec.mw') {   // Sickly Contaminants: D3 heridas mortales (1 si PLAGUEBEARERS) y el marcador queda Secured
+      const ob = eff.selObj; const n = U.unitKeywords(u).has('PLAGUEBEARERS') ? 1 : game.dice.d3(); await game.notify(`${eff.stratagem}: ${u.name} sufre ${n} herida(s) mortal(es).`, p); await require('./attack').mortalWoundsA(game.ctx(), u, n); await game.flushDestroyed();
+      if (ob) { ob.secured = p; await game.notify(`${eff.stratagem}: ${ob.name || ob.id || 'el marcador'} queda Secured por tu ejército.`, p); } continue; }
+    if (op.k === 'sec.endTurn') {   // Critical Capture: al final de tu turno, marcador que controlas y al alcance de la unidad queda Secured
+      const sc = game.scenario, T2 = require('./terrain'); let on = true; const fn = async (g, pl) => { if (!on || pl !== p) return; on = false; if (!U.alive(u).length) return; if (g.updateObjectives) g.updateObjectives();
+        const obs = ((sc && sc.objectives) || []).filter(o => o.controller === p && U.alive(u).some(m => T2.inRange(m, o, sc))); if (!obs.length) return; const c = obs.length > 1 ? await g.ask('selectObjective', p, { options: obs, reason: eff.stratagem }, () => obs[0]) : obs[0]; const ob = obs.includes(c) ? c : obs[0]; ob.secured = p; await g.notify(`${eff.stratagem}: ${ob.name || ob.id || 'el marcador'} queda Secured por tu ejército.`, p); };
+      game.on('endOfTurn', fn); eff.undo.push(() => { on = false; }); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3074,6 +3088,11 @@ add(/^if that enemy unit is within 9["”″] of and visible to your unit, roll 
 add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: 'ra.move' }]);
 add(/^until the end of your next \[?command phase\]?, add (\d) to the objective control characteristic of models in your unit\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);   // Tower of Strength (BA): duración 'endNextCommand'
 add(/^that enemy unit must take a battle-shock test, subtracting 1 from the result: if failed, until the end of the turn, that enemy unit cannot fire overwatch\.$/i, () => [{ k: 'pg.test' }]);   // Phantasm Grenades (BA)
+add(/^select one objective marker within contagion range of and visible to your unit\.$/i, () => [{ k: 'sec.contagion' }]);   // Corrosive Curse (BA)
+add(/^that objective marker is secured by your army\.$/i, () => [{ k: 'sec.sel' }]);   // Cloying Corruption / Corrosive Curse (BA)
+add(/^your unit suffers d3 \[?mortal wounds?\]? and that objective marker is secured by your army\.$/i, () => [{ k: 'sec.mw' }]);   // Sickly Contaminants (BA)
+add(/^if your unit is a \[?plaguebearers\]? unit, it only suffers 1 \[?mortal wound\]?, instead of d3\.$/i, () => []);
+add(/^in addition, at the end of your turn, select one objective marker you control that your unit is within range of\.$/i, () => [{ k: 'sec.endTurn' }]);   // Critical Capture (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
