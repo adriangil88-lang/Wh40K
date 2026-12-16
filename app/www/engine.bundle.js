@@ -29534,6 +29534,19 @@ ${rows.join("\n")}`, player);
             await game.runMove(u, p, game.engaged(u) ? "fallback" : "normal", { maxFor: () => mx, passMVEnemies: false }, {});
             continue;
           }
+          if (op.k === "pg.test") {
+            const en = ctxEnemy;
+            if (!en || !U.alive(en).length) {
+              await game.notify(`${eff.stratagem}: no hay unidad enemiga a la que aplicar el efecto.`, p);
+              continue;
+            }
+            const ok = await bsTest(game, en, eff.stratagem, -1);
+            if (!ok) {
+              en.flags.baNoOwTurn = game.turn;
+              await game.notify(`${eff.stratagem}: ${en.name} no puede disparar Overwatch hasta el final del turno.`, p);
+            }
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31985,6 +31998,7 @@ ${rows.join("\n")}`, player);
       add(/^if that enemy unit is within 9["”″] of and visible to your unit, roll one d6: on a 2-5, that enemy unit suffers 1 \[?mortal wound\]?; on a 6, that enemy unit suffers 2 \[?mortal wounds\]?\.$/i, () => [{ k: "ra.mw" }]);
       add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: "ra.move" }]);
       add(/^until the end of your next \[?command phase\]?, add (\d) to the objective control characteristic of models in your unit\.?$/i, (m) => [{ k: "unit.stat", stat: "OC", n: +m[1] }]);
+      add(/^that enemy unit must take a battle-shock test, subtracting 1 from the result: if failed, until the end of the turn, that enemy unit cannot fire overwatch\.$/i, () => [{ k: "pg.test" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

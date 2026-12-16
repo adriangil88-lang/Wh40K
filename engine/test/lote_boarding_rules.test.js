@@ -195,3 +195,8 @@ console.log('lote_boarding_rules ok');
   let undone = 0; const g = { turn: 3, activeEffects: [{ duration: 'endNextCommand', player: 0, turn: 2, undo: [() => { undone++; }] }, { duration: 'endNextCommand', player: 0, turn: 3, undo: [() => { undone += 10; }] }] };
   E.expire(g, 'endNextCommand', 0); if (undone !== 1 || g.activeEffects.length !== 1) throw new Error('expiración endNextCommand incorrecta: ' + undone);
   console.log('lote 46 ok'); }
+// lote 47: Phantasm Grenades
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^PHANTASM GRENADES$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'pg.test')) throw new Error('Phantasm Grenades mal'); n++; }
+  if (n !== 1) throw new Error('Phantasm Grenades no encontrada');
+  console.log('lote 47 ok'); }

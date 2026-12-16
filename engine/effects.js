@@ -1955,6 +1955,9 @@ async function applyAsync(game, eff) {
       const T = require('./terrain'), en = ctxEnemy; eff.raHit = false; if (!en || !U.alive(en).length || !U.alive(en).some(m => U.alive(u).some(o => require('./geom').hdist(m, o) <= 9 + 1e-9 && T.visible(o, m, game.env())))) { await game.notify(`${eff.stratagem}: la unidad enemiga no está a ≤9" y visible.`, p); continue; }
       const r = game.dice.d6(), n = r === 6 ? 2 : r >= 2 ? 1 : 0; await game.notify(`${eff.stratagem}: tirada ${r} → ${en.name} sufre ${n} herida(s) mortal(es).`, p); if (n) { await require('./attack').mortalWoundsA(game.ctx(), en, n); await game.flushDestroyed(); eff.raHit = true; } continue; }
     if (op.k === 'ra.move') { if (!eff.raHit || u.location !== 'battlefield' || !U.alive(u).length) continue; const mx = game.dice.d6(); await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento Normal de hasta ${mx}" (D6).`, p); await game.runMove(u, p, game.engaged(u) ? 'fallback' : 'normal', { maxFor: () => mx, passMVEnemies: false }, {}); continue; }
+    if (op.k === 'pg.test') {   // Phantasm Grenades: test de Battle-shock (−1) a la unidad enemiga; si falla, no puede disparar Overwatch hasta final del turno
+      const en = ctxEnemy; if (!en || !U.alive(en).length) { await game.notify(`${eff.stratagem}: no hay unidad enemiga a la que aplicar el efecto.`, p); continue; }
+      const ok = await bsTest(game, en, eff.stratagem, -1); if (!ok) { en.flags.baNoOwTurn = game.turn; await game.notify(`${eff.stratagem}: ${en.name} no puede disparar Overwatch hasta el final del turno.`, p); } continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3070,6 +3073,7 @@ add(/^in addition, after your unit has shot this phase, if it is within 1["”�
 add(/^if that enemy unit is within 9["”″] of and visible to your unit, roll one d6: on a 2-5, that enemy unit suffers 1 \[?mortal wound\]?; on a 6, that enemy unit suffers 2 \[?mortal wounds\]?\.$/i, () => [{ k: 'ra.mw' }]);   // Rapid Ambush (BA)
 add(/^if that enemy unit suffers one or more \[?mortal wounds\]? in this way, your unit can then make a normal move of up to d6["”″]\.$/i, () => [{ k: 'ra.move' }]);
 add(/^until the end of your next \[?command phase\]?, add (\d) to the objective control characteristic of models in your unit\.?$/i, m => [{ k: 'unit.stat', stat: 'OC', n: +m[1] }]);   // Tower of Strength (BA): duración 'endNextCommand'
+add(/^that enemy unit must take a battle-shock test, subtracting 1 from the result: if failed, until the end of the turn, that enemy unit cannot fire overwatch\.$/i, () => [{ k: 'pg.test' }]);   // Phantasm Grenades (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
