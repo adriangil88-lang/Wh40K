@@ -61484,6 +61484,37 @@ Change first paragraph to:
           if (t >= 5) gg.players[p].cp += 1;
         });
       } });
+      reg("Focused Response", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "ADEPTUS ASTARTES"))) {
+            u.flags.baOwHit5 = true;
+            D.mkEff(gg, p, "Focused Response", u, [{ k: "def.mod", stat: "to hit", n: -1, fn: () => !!u.flags.setToDefend }], "battle");
+          }
+        });
+      } });
+      reg("Methodical Conquest", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "THOUSAND SONS"))) u.flags.baOwHit5 = true;
+        });
+      } });
+      reg("Guerrilla Ambushers", { install(g, p) {
+        const prev = g.baOverwatchBlocked;
+        g.baOverwatchBlocked = async (w, target, opp) => {
+          let blocked = prev ? await prev(w, target, opp) : false;
+          if (w.owner !== p && !blocked) {
+            if (w.flags.baNoOwKroot === g.turn) blocked = kw(target, "KROOT") && target.owner === p;
+            else {
+              const r = g.dice.d6();
+              await g.notify(`Guerrilla Ambushers: ${w.name} selecciona Overwatch; tirada ${r}${r >= 4 ? ": no puede hacer ataques de Overwatch contra KROOT este turno" : ""}.`, p);
+              if (r >= 4) {
+                w.flags.baNoOwKroot = g.turn;
+                blocked = kw(target, "KROOT") && target.owner === p;
+              }
+            }
+          }
+          return blocked;
+        };
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -61797,6 +61828,7 @@ Change first paragraph to:
             if (used.has(this.turn)) continue;
             if (!await this.ask("useOverwatchBA", opp, { unit: w, target }, () => true)) continue;
             used.add(this.turn);
+            if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;
             if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true });
           }
         };
@@ -65461,7 +65493,7 @@ Change first paragraph to:
             }
           }
           if (o.kind === "snap" && o.ba) {
-            atk.minHit = 6;
+            atk.minHit = u.flags.baOwHit5 ? 5 : 6;
           } else if (o.kind === "snap") {
             let cf = 0;
             const cfa = (u.sheet && u.sheet.rules && u.sheet.rules.abilities || []).find((a) => /hits are scored on unmodified hit rolls of 5\+, or on unmodified hit rolls of 4\+ instead if this unit is within 6" of one or more friendly platoon units/i.test(String(a.text || "").replace(/[’‘]/g, "'").replace(/\s+/g, " ")));

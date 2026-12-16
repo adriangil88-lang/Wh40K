@@ -85,6 +85,13 @@ reg('Eye of the Prognosticars', { install(g, p) { for (const u of ownerUnits(g, 
   g.on('stratagemUsed', async (gg, def, player, target) => { if (player !== p || !target || !target.flags || !target.flags.baEyeProg) return; const inObj = (gg.scenario.objectives || []).some(o => o.controller === p && gg.objectivesInRange(target).includes(o)); const r = gg.dice.d6(), t = r + (inObj ? 1 : 0);
     await gg.notify(`Eye of the Prognosticars: ${target.name} sacó ${r}${inObj ? ' +1' : ''} = ${t}${t >= 5 ? '; ganas 1 CP' : ''}.`, p); if (t >= 5) gg.players[p].cp += 1; }); } });
 
+// ---- Lote 7: Overwatch ----
+reg('Focused Response', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'ADEPTUS ASTARTES'))) { u.flags.baOwHit5 = true; D.mkEff(gg, p, 'Focused Response', u, [{ k: 'def.mod', stat: 'to hit', n: -1, fn: () => !!u.flags.setToDefend }], 'battle'); } }); } });
+reg('Methodical Conquest', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'THOUSAND SONS'))) u.flags.baOwHit5 = true; }); } });   // pendiente: SCARAB OCCULT TERMINATORS con Set Overwatch junto a otra maniobra
+reg('Guerrilla Ambushers', { install(g, p) { const prev = g.baOverwatchBlocked; g.baOverwatchBlocked = async (w, target, opp) => { let blocked = prev ? await prev(w, target, opp) : false;
+  if (w.owner !== p && !blocked) { if (w.flags.baNoOwKroot === g.turn) blocked = kw(target, 'KROOT') && target.owner === p; else { const r = g.dice.d6(); await g.notify(`Guerrilla Ambushers: ${w.name} selecciona Overwatch; tirada ${r}${r >= 4 ? ': no puede hacer ataques de Overwatch contra KROOT este turno' : ''}.`, p); if (r >= 4) { w.flags.baNoOwKroot = g.turn; blocked = kw(target, 'KROOT') && target.owner === p; } } }
+  return blocked; }; } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

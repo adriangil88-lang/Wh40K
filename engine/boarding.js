@@ -153,6 +153,7 @@ function install(P, T) {
     for (const w of this.bf(opp)) { if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue; if (this.turn !== w.flags.boardingOverwatch + 1) continue;
       const used = (w.flags._owUsed ||= new Set()); if (used.has(this.turn)) continue;
       if (!(await this.ask('useOverwatchBA', opp, { unit: w, target }, () => true))) continue; used.add(this.turn);
+      if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;   // BA Guerrilla Ambushers
       if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true }); }
   };
   P.boardingClearOverwatch = function (p) { for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch; };
