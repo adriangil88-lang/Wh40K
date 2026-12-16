@@ -8,17 +8,18 @@ const hs = sc => (sc && sc.hatchways) || [];
 const ptSeg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy)); };
 const A = h => [h.x1, h.y1], B = h => [h.x2, h.y2];
 // ¿el segmento p→q cruza un Wall o un Hatchway cerrado?
-function blocks(p, q, sc) {
+function blocks(p, q, sc, unit) {
   if (!sc || !(sc.walls || sc.hatchways)) return false;
   for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
-  for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) return true;
+  const bb = unit && unit.flags && unit.flags.baBreak;   // Unstoppable Brutes: atraviesa «un solo» Hatchway cerrado como si estuviera abierto
+  for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) { if (bb && (!bb.h || bb.h === h)) { bb.h = h; continue; } return true; }
   return false;
 }
 // Walls, Hatchways cerrados: infranqueables; no se puede terminar un movimiento con la peana solapándolos ni en medio de un Hatchway abierto
 function moveError(m, p, q, sc) {
   if (!sc || !sc.boarding) return null;
   if (sc.baBlocked && sc.baBlocked(q[0], q[1], m, p)) return `El modelo ${m.id} no puede entrar en el Inaccessible Area`;
-  if (blocks(p, q, sc) && !(m.unit && m.unit.flags && m.unit.flags.baGhostMove)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;   // INSUBSTANTIAL ENTITIES y similares: atraviesa Walls y Hatchways cerrados (máx. 6")
+  if (blocks(p, q, sc, m.unit) && !(m.unit && m.unit.flags && m.unit.flags.baGhostMove)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;   // INSUBSTANTIAL ENTITIES y similares: atraviesa Walls y Hatchways cerrados (máx. 6")
   for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
   for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
   return null;
@@ -270,6 +271,10 @@ function install(P, T) {
     if (h.noClose) { await this.notify(`Hatchway ${h.id || ''}: no puede cerrarse (Brutal Entrance).`, p); return false; }
     for (const x of this.units) if (x.location === 'battlefield' && U.alive(x).some(m => U.alive(x).some(o => opposite(m, o, h)))) { await this.notify(`Hatchway ${h.id || ''}: no puede cerrarse, hay modelos de la misma unidad a ambos lados.`, p); return false; }
     h.open = false; await this.notify(`Hatchway ${h.id || ''}: cerrado.`, p); return true;
+  };
+  P.baBreakFinish = async function (u, p, ok, starts) {   // Unstoppable Brutes: el Hatchway atravesado queda abierto y no puede cerrarse más
+    const bb = u.flags.baBreak; if (!bb || !bb.h) return; const h = bb.h; bb.h = null;
+    if (!ok || h.open || (starts && ![...starts].some(([m, s0]) => U.alive(u).includes(m) && segInter([s0.x, s0.y], [m.x, m.y], A(h), B(h))))) return; h.noClose = true; await this.notify(`${u.name} atraviesa el Hatchway ${h.id || ''}: queda abierto y no puede cerrarse el resto de la batalla.`, p); await this.openHatch(h, p, u);
   };
   P.openHatch = async function (h, p, u) {
     h.open = true; await this.notify(`Hatchway ${h.id || ''}: abierto.`, p);

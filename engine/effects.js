@@ -1984,6 +1984,10 @@ async function applyAsync(game, eff) {
       const old = u.flags.fightOnDeath; u.flags.fightOnDeath = eff.mirD ? 3 : 4; eff.undo.push(() => { u.flags.fightOnDeath = old; }); continue; }
     if (op.k === 'fod.grot') {   // Unfeeling Abominations: 4+ (3+ si la unidad tiene GROTESQUES, que suma 1)
       const old = u.flags.fightOnDeath; u.flags.fightOnDeath = U.unitKeywords(u).has('GROTESQUES') ? 3 : 4; eff.undo.push(() => { u.flags.fightOnDeath = old; }); continue; }
+    if (op.k === 'brute.arm') {   // Unstoppable Brutes: atraviesa un solo Hatchway cerrado (queda abierto para siempre); puede cargar a unidades no visibles a ≤1" del Hatchway y totalmente al otro lado
+      const B = require('./boarding'), prevH = u.flags.baHuntFn, prevB = u.flags.baBreak; u.flags.baBreak = { h: null };
+      u.flags.baHuntFn = e2 => (prevH ? prevH(e2) : false) || (U.alive(e2).length > 0 && (game.scenario.hatchways || []).some(h => !h.open && U.alive(e2).every(t => B.dist(t, h) <= 1 + 1e-9) && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, h)))));
+      eff.undo.push(() => { u.flags.baHuntFn = prevH; u.flags.baBreak = prevB; }); await game.notify(`${eff.stratagem}: ${u.name} puede atravesar un Hatchway cerrado (quedará abierto para siempre).`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3115,6 +3119,9 @@ add(/^if you discarded a miracle dice, subtract 2 from charge rolls made for ?th
 add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if you discarded a miracle dice: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.$/i, () => [{ k: 'mir.fod' }]);   // Final Testament (BA)
 add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 if your unit has the \[?grotesques\]? keyword: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => [{ k: 'fod.grot' }]);   // Unfeeling Abominations (BA)
 add(/^until the end of the phase, your unit can declare a charge that includes one or more targets that are not visible to it, provided each of those units that are not visible to it are wholly on the opposite side of that hatchway from your unit\.$/i, () => [{ k: 'noob.arm' }]);   // No Obstacle (BA)
+add(/^until the end of the phase, when making ?a normal, advance or charge move, your unit can move through a single closed hatchway as if it was open\.$/i, () => [{ k: 'brute.arm' }]);   // Unstoppable Brutes (BA)
+add(/^when doing so, that hatchway is opened and cannot be closed for the rest of the battle\.$/i, () => []);
+add(/^this can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1["”″] of that hatchway and wholly on the opposite side of it from your unit\.$/i, () => []);
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

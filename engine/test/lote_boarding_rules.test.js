@@ -222,3 +222,12 @@ console.log('lote_boarding_rules ok');
   console.log('lote 51 ok'); }
 // lote 52: Tactical Haruspexy (bespoke, registrada en la lista de mejoras)
 console.log('lote 52 ok');
+// lote 53: Unstoppable Brutes (parseo + cruce de un Hatchway cerrado)
+{ const BD = require('../boarding_det'), E = require('../effects'), B = require('../boarding'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^UNSTOPPABLE BRUTES$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'brute.arm')) throw new Error('Unstoppable Brutes sin parsear: ' + JSON.stringify(r.unparsed)); n++; }
+  if (n !== 1) throw new Error('Unstoppable Brutes no encontrada');
+  const sc = { boarding: true, walls: [], hatchways: [{ x1: 5, y1: 0, x2: 5, y2: 2, open: false }] }, unit = { flags: {} }, m = { id: 1, r: 0.5, unit };
+  if (!B.moveError(m, [4, 1], [7, 1], sc)) throw new Error('sin Brutes debe bloquear');
+  unit.flags.baBreak = { h: null }; if (B.moveError(m, [4, 1], [7, 1], sc)) throw new Error('con Brutes debe poder cruzar');
+  sc.hatchways.push({ x1: 6, y1: 0, x2: 6, y2: 2, open: false }); if (!B.moveError(m, [4, 1], [8, 1], sc)) throw new Error('un solo Hatchway');
+  console.log('lote 53 ok'); }

@@ -29639,6 +29639,17 @@ ${rows.join("\n")}`, player);
             });
             continue;
           }
+          if (op.k === "brute.arm") {
+            const B = require_boarding(), prevH = u.flags.baHuntFn, prevB = u.flags.baBreak;
+            u.flags.baBreak = { h: null };
+            u.flags.baHuntFn = (e2) => (prevH ? prevH(e2) : false) || U.alive(e2).length > 0 && (game.scenario.hatchways || []).some((h) => !h.open && U.alive(e2).every((t) => B.dist(t, h) <= 1 + 1e-9) && U.alive(e2).every((t) => U.alive(u).every((m) => B.opposite(m, t, h))));
+            eff.undo.push(() => {
+              u.flags.baHuntFn = prevH;
+              u.flags.baBreak = prevB;
+            });
+            await game.notify(`${eff.stratagem}: ${u.name} puede atravesar un Hatchway cerrado (quedar\xE1 abierto para siempre).`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32116,6 +32127,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 to the result if you discarded a miracle dice: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.$/i, () => [{ k: "mir.fod" }]);
       add(/^until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one d6, adding 1 if your unit has the \[?grotesques\]? keyword: on a 4\+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play\.?$/i, () => [{ k: "fod.grot" }]);
       add(/^until the end of the phase, your unit can declare a charge that includes one or more targets that are not visible to it, provided each of those units that are not visible to it are wholly on the opposite side of that hatchway from your unit\.$/i, () => [{ k: "noob.arm" }]);
+      add(/^until the end of the phase, when making ?a normal, advance or charge move, your unit can move through a single closed hatchway as if it was open\.$/i, () => [{ k: "brute.arm" }]);
+      add(/^when doing so, that hatchway is opened and cannot be closed for the rest of the battle\.$/i, () => []);
+      add(/^this can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1["”″] of that hatchway and wholly on the opposite side of it from your unit\.$/i, () => []);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -62857,16 +62871,23 @@ Change first paragraph to:
       };
       var A = (h) => [h.x1, h.y1];
       var B = (h) => [h.x2, h.y2];
-      function blocks(p, q, sc) {
+      function blocks(p, q, sc, unit) {
         if (!sc || !(sc.walls || sc.hatchways)) return false;
         for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
-        for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) return true;
+        const bb = unit && unit.flags && unit.flags.baBreak;
+        for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) {
+          if (bb && (!bb.h || bb.h === h)) {
+            bb.h = h;
+            continue;
+          }
+          return true;
+        }
         return false;
       }
       function moveError(m, p, q, sc) {
         if (!sc || !sc.boarding) return null;
         if (sc.baBlocked && sc.baBlocked(q[0], q[1], m, p)) return `El modelo ${m.id} no puede entrar en el Inaccessible Area`;
-        if (blocks(p, q, sc) && !(m.unit && m.unit.flags && m.unit.flags.baGhostMove)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
+        if (blocks(p, q, sc, m.unit) && !(m.unit && m.unit.flags && m.unit.flags.baGhostMove)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
         for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
         for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
         return null;
@@ -63427,6 +63448,16 @@ Change first paragraph to:
           h.open = false;
           await this.notify(`Hatchway ${h.id || ""}: cerrado.`, p);
           return true;
+        };
+        P.baBreakFinish = async function(u, p, ok, starts) {
+          const bb = u.flags.baBreak;
+          if (!bb || !bb.h) return;
+          const h = bb.h;
+          bb.h = null;
+          if (!ok || h.open || starts && ![...starts].some(([m, s0]) => U.alive(u).includes(m) && segInter([s0.x, s0.y], [m.x, m.y], A(h), B(h)))) return;
+          h.noClose = true;
+          await this.notify(`${u.name} atraviesa el Hatchway ${h.id || ""}: queda abierto y no puede cerrarse el resto de la batalla.`, p);
+          await this.openHatch(h, p, u);
         };
         P.openHatch = async function(h, p, u) {
           h.open = true;
@@ -66044,6 +66075,7 @@ Change first paragraph to:
         const starts = new Map(U.alive(u).map((m) => [m, { x: m.x, y: m.y }]));
         if (u.flags.mtm && u.flags.mtm.tallRisk) delete u.flags.shTallCrossed;
         const ok = await this._runMove(u, p, type, spec, extra);
+        if (this.baBreakFinish) await this.baBreakFinish(u, p, ok, starts);
         if (u.flags.baGhostMove) u.flags.baGhostMove = false;
         if (ok && bmh) await this.baMoveHatchAfter(u, p, starts, bmh);
         if (ok && this.baAfterMoveFns && this.baAfterMoveFns.length) for (const fn of this.baAfterMoveFns) await fn(this, u, p, type, starts);
@@ -67589,7 +67621,9 @@ Change first paragraph to:
           }
         };
         await this.trigger("chargeMoveStarted", u, p);
+        const _bst = new Map(U.alive(u).map((m) => [m, { x: m.x, y: m.y }]));
         const ok = await this.runChargeMove(u, p, spec, max, targets);
+        if (this.baBreakFinish) await this.baBreakFinish(u, p, ok, _bst);
         if (!ok) {
           await this.notify(`${u.name}: la carga falla.`, p);
           return false;

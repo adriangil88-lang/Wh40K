@@ -108,7 +108,9 @@ P.resolveCharge = async function (u, p, o = {}) {
       if (u.flags.chargeEngageOne && !u.flags.chargeEngageOne.some(e => eng.includes(e))) return 'Debe terminar la carga enganchada con una de las unidades enemigas indicadas';
       return null; } };
   await this.trigger('chargeMoveStarted', u, p);   // antes de mover (posición inicial de la carga)
+  const _bst = new Map(U.alive(u).map(m => [m, { x: m.x, y: m.y }]));
   const ok = await this.runChargeMove(u, p, spec, max, targets);
+  if (this.baBreakFinish) await this.baBreakFinish(u, p, ok, _bst);
   if (!ok) { await this.notify(`${u.name}: la carga falla.`, p); return false; }
   const f = this.tf(u); f.charged = true; f.movedKind = 'charge';
   await this.trigger('chargeMoveEnded', u, p);
