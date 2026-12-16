@@ -135,7 +135,7 @@ MANUAL = {
  'VOID_THE_SHIP': dict(obj=[], cells=[(4,4,'patrol')], rects={'Inaccessible Area': [(0,0,2,1),(0,2,0,3),(0,4,1,5)]}, airlocks=[(335,181),(182,248),(222,625),(70,720)]),
  'PULL_THEIR_TEETH': dict(obj=[(402,182,'Loader'),(402,1210,'Loader'),(236,693,'Control Node')]),
  'STRONGROOMS': dict(obj=[(72,625),(182,989)], rects={'Strongroom 1': [(0,3,2,5)], 'Strongroom 2': [(2,7,3,7),(1,8,2,9)]}),
- 'JAILBREAK': dict(obj=[], cells=[(3,0,'backup'),(2,2,'guard'),(5,3,'patrol'),(6,7,'backup'),(2,8,'guard')], rects={'Prison Cells': [(4,1,5,2)]}, prison=(4,2)),
+ 'JAILBREAK': dict(obj=[], cells=[(3,0,'backup'),(2,2,'patrol'),(5,3,'guard'),(6,7,'backup'),(2,8,'patrol')], rects={'Prison Cells': [(4,1,5,2)]}, prison=(4,2)),
  'POWER_THE_GENERATORS': dict(obj=[(404,396,None,'terminal'),(307,288,None,'terminal'),(503,288,None,'terminal'),(503,880,None,'generator'),(206,986,None,'generator'),(404,1203,None,'generator')],
     px={'Access Zone A': [(553,127,650,235),(553,825,650,932)], 'Access Zone B': [(553,455,650,560),(553,1150,650,1255)], 'Access Zone C': [(355,235,455,340),(355,930,455,1040)], 'Access Zone D': [(157,127,255,235),(157,825,255,932)], 'Access Zone E': [(157,455,255,563),(157,1150,255,1255)]}),
  'CORRUPT_THE_MACHINE_SPIRIT': dict(obj=[(623,183),(292,513),(512,625),(292,875),(512,1208)]),

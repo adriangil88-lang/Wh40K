@@ -14,6 +14,8 @@ P.targetedByOthers = function (u, t) { const h = this.phaseTargets; if (!h || h.
 P.targetBanned = function (u, t, kind, ctx) { return (this.targetBans || []).some(f => f(u, t, kind, ctx)); };
 P.targetError = function (u, m, w, target, ctxShoot) {
   if (this.targetBanned(u, target, 'shoot', ctxShoot)) return 'Un efecto impide elegir a esta unidad como objetivo';
+  if (this.baLights) { const L = this.baLights(u, target); if (L && L.blocked) return 'Lights Out: con las luces apagadas no se puede disparar a más de 9"'; }
+  if (this.baRangedError && !(typeof w.range === 'string' && /melee/i.test(w.range))) { const e = this.baRangedError(u, m, w, target); if (e) return e; }
   const env = this.env(); const ownEng = this.engagedWith(u).includes(target);
   const eng = u.flags.noEngRange && !isMelee(w) ? this.engagedWith(target).some(x => x !== u) : this.engaged(target);   // efecto: enemigos enganchados con tu unidad no cuentan como enganchados para tus armas a distancia
   if (ctxShoot.kind === 'indirect' && hasAb(w, 'INDIRECT FIRE')) { /* puede no ser visible */ }
@@ -158,6 +160,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
     const fort = this.fortEngaged(tgt); if (fort && !isMelee(w) && !(this.engagedWith(u).includes(tgt)) && !hasAb(w, fort.exempt)) hitMod -= 1;   // Fortification
     if (tEng && mvT && !(hasAb(w, 'CLOSE-QUARTERS') && attackerEng && this.engagedWith(u).includes(tgt))) hitMod -= 1;
     else if (o.kind === 'closequarters' && mv && !u.flags.noEngHitPenalty && !(m.mods && m.mods.noEngHitPenalty) && !(hasAb(w, 'CLOSE-QUARTERS') && this.engagedWith(u).includes(tgt))) hitMod -= 1;
+    if (this.baLights && !isMelee(w)) { const L = this.baLights(u, tgt); if (L && L.hit) hitMod += L.hit; }   // Lights Out: -1 al impacto a ≤9"
     if (this.scenario.boarding && u.flags.setToDefend && isMelee(w)) hitMod += 1;   // Boarding Actions: Set to Defend
     if (abil.HEAVY && this.heavyOk(u)) hitMod += 1;                                                    // 24.16
     if (o.kind === 'indirect' && hasAb(w, 'INDIRECT FIRE')) { if ((u.flags.indirectNoPenaltyOath && this.oathTarget && this.oathTarget[u.owner] === tgt) || (u.flags.indirectNoPenaltyFn && u.flags.indirectNoPenaltyFn(w))) { /* Specialised Weapon System: ignora la penalización a las tiradas de impacto */ } else { atk.minHit = (u.turn && this.tf(u).stationary && U.alive(tgt).some(t => this.visibleToAnyFriendly(t, u.owner))) ? 4 : 6; atk.noRerollHit = true; } }

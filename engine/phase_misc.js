@@ -228,6 +228,7 @@ P.deployArmies = async function (defender) {
 // Pasos 8-11 del EC: despliegue, redespliegue (alternan, empieza el Atacante), primer turno (roll-off; gana quien lo obtiene) y reglas previas (alternan, empieza quien jugará primero)
 P.setupBattle = async function (attacker = 0) {
   const defender = 1 - attacker; if (this.scenario && this.scenario.boarding && this.boardingStart) this.boardingStart();
+  if (this.scenario && this.scenario.baMission) { const bd = require('./boarding_det'); if (!this._baAdapted) { this._baAdapted = true; bd.applyAdaptations(this); } }
   if (this.scenario && this.scenario.baMission) await require('./boarding_missions').assign(this, attacker);
   const decl = { attach: [], reserves: [], embark: [] };                                    // 7: cada jugador anota en secreto y luego se revelan
   for (const p of [attacker, defender]) {   // Master Of The Fleet (Uriel Ventris): durante Declare Battle Formations, una unidad PHOBOS/GRAVIS/TACTICUS ADEPTUS ASTARTES INFANTRY gana Deep Strike (antes de anotar las reservas)

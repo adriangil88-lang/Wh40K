@@ -954,7 +954,7 @@ ${rows.join("\n")}`, player);
             while (order.length && order[0].models.every((m2) => m2.destroyed)) order.shift();
             if (!order.length) break;
             let g = order[0];
-            const a = s.a;
+            let a = s.a;
             let visOnly = null;
             if (ctx.game && ctx.game.scenario && ctx.game.scenario.boarding && !a.melee && !a.explosiveClearance && a.attackerUnit && U.alive(target).every((x) => x.wounds >= x.prof.W)) {
               const Tt = require_terrain(), env = ctx.game.env(), shooters = U.alive(a.attackerUnit), vis = (x) => shooters.some((sm) => Tt.visible(sm, x, env));
@@ -979,6 +979,7 @@ ${rows.join("\n")}`, player);
             }
             const gSel = visOnly || g, pick = await ctx.ask("selectModel", target.owner, { group: gSel }, () => pickModel(gSel));
             const m = pick && !pick.destroyed && (!visOnly || visOnly.models.includes(pick)) ? pick : pickModel(gSel);
+            if (ctx.game && ctx.game.baApBonus && ctx.game.baApBonus(m)) a = { ...a, AP: (a.AP || 0) - 1 };
             if (a.melee && a.attackerUnit && m.unit.flags && m.unit.flags.brutalAttr) {
               const bc = m.unit.flags.brutalAttr.counts;
               bc.set(a.attackerUnit, (bc.get(a.attackerUnit) || 0) + 1);
@@ -1709,6 +1710,7 @@ ${rows.join("\n")}`, player);
       }
       function moveError(m, p, q, sc) {
         if (!sc || !sc.boarding) return null;
+        if (sc.baBlocked && sc.baBlocked(q[0], q[1], m, p)) return `El modelo ${m.id} no puede entrar en el Inaccessible Area`;
         if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
         for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
         for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
@@ -1719,6 +1721,7 @@ ${rows.join("\n")}`, player);
       var unitsWhollyOpposite = (u, v, h) => U.alive(u).length && U.alive(v).length && U.alive(u).every((m) => U.alive(v).every((o) => opposite(m, o, h)));
       var dist = (m, h) => Math.max(0, ptSeg([m.x, m.y], A(h), B(h)) - m.r);
       function engagedThrough(m, o, sc) {
+        if (sc && sc.baCross && sc.baCross(m, o)) return true;
         for (const h of hs(sc)) if (h.open && opposite(m, o, h) && G.hdist(m, o) <= 2 + 1e-9) return true;
         return false;
       }
@@ -1736,32 +1739,58 @@ ${rows.join("\n")}`, player);
         for (const h of hs(sc)) if (!h.open) o.push([A(h), B(h)]);
         return o;
       }
-      function pathLen(p, q, sc) {
-        const obs = obstacles(sc), o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]), onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9, incl = (a, b, c, d) => {
-          const d1 = o3(a, b, c), d2 = o3(a, b, d), d3 = o3(c, d, a), d4 = o3(c, d, b);
-          if ((d1 > 1e-12 && d2 < -1e-12 || d1 < -1e-12 && d2 > 1e-12) && (d3 > 1e-12 && d4 < -1e-12 || d3 < -1e-12 && d4 > 1e-12)) return true;
-          return Math.abs(d1) <= 1e-12 && onS(a, b, c) || Math.abs(d2) <= 1e-12 && onS(a, b, d) || Math.abs(d3) <= 1e-12 && onS(c, d, a) || Math.abs(d4) <= 1e-12 && onS(c, d, b);
-        }, cross = (a, b) => obs.some(([c, d]) => incl(a, b, c, d));
-        if (!cross(p, q)) return Math.hypot(p[0] - q[0], p[1] - q[1]);
-        const nodes = [p, q], E2 = 0.02;
+      var _o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]);
+      var _onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9;
+      var _incl = (a, b, c, d) => {
+        const d1 = _o3(a, b, c), d2 = _o3(a, b, d), d3 = _o3(c, d, a), d4 = _o3(c, d, b);
+        if ((d1 > 1e-12 && d2 < -1e-12 || d1 < -1e-12 && d2 > 1e-12) && (d3 > 1e-12 && d4 < -1e-12 || d3 < -1e-12 && d4 > 1e-12)) return true;
+        return Math.abs(d1) <= 1e-12 && _onS(a, b, c) || Math.abs(d2) <= 1e-12 && _onS(a, b, d) || Math.abs(d3) <= 1e-12 && _onS(c, d, a) || Math.abs(d4) <= 1e-12 && _onS(c, d, b);
+      };
+      var _crossObs = (a, b, obs) => {
+        for (let k = 0; k < obs.length; k++) if (_incl(a, b, obs[k][0], obs[k][1])) return true;
+        return false;
+      };
+      function pgraph(sc) {
+        const sig = (sc.walls || []).length + ":" + hs(sc).map((h) => h.open ? 1 : 0).join("");
+        if (sc._pg && sc._pg.sig === sig) return sc._pg;
+        const obs = obstacles(sc), nodes = [], E2 = 0.02;
         for (const [c, d] of obs) {
           const l = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1, ux = (d[0] - c[0]) / l, uy = (d[1] - c[1]) / l;
           for (const [pt, s] of [[c, -1], [d, 1]]) for (const k of [0, 1]) nodes.push([pt[0] + ux * E2 * s - uy * E2 * (k ? 1 : -1), pt[1] + uy * E2 * s + ux * E2 * (k ? 1 : -1)]);
         }
-        const n = nodes.length, dist2 = new Array(n).fill(Infinity), done = new Array(n).fill(false);
-        dist2[0] = 0;
-        for (let it = 0; it < n; it++) {
-          let i = -1;
-          for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist2[k] < dist2[i])) i = k;
-          if (i < 0 || dist2[i] === Infinity) break;
-          if (i === 1) break;
-          done[i] = true;
-          for (let k = 0; k < n; k++) if (!done[k]) {
-            const w = Math.hypot(nodes[i][0] - nodes[k][0], nodes[i][1] - nodes[k][1]);
-            if (dist2[i] + w < dist2[k] && !cross(nodes[i], nodes[k])) dist2[k] = dist2[i] + w;
-          }
+        const n = nodes.length, adj = Array.from({ length: n }, () => []);
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!_crossObs(nodes[i], nodes[j], obs)) {
+          const w = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
+          adj[i].push([j, w]);
+          adj[j].push([i, w]);
         }
-        return dist2[1];
+        Object.defineProperty(sc, "_pg", { value: { sig, obs, nodes, adj, memo: /* @__PURE__ */ new Map() }, writable: true, configurable: true, enumerable: false });
+        return sc._pg;
+      }
+      function pathLen(p, q, sc) {
+        const G_ = pgraph(sc), { obs, nodes, adj, memo } = G_, key = p[0].toFixed(3) + "," + p[1].toFixed(3) + "," + q[0].toFixed(3) + "," + q[1].toFixed(3);
+        if (memo.has(key)) return memo.get(key);
+        let res;
+        if (!_crossObs(p, q, obs)) res = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        else {
+          const n = nodes.length, dist2 = new Array(n).fill(Infinity), done = new Array(n).fill(false), vq = new Array(n);
+          for (let k = 0; k < n; k++) {
+            if (!_crossObs(p, nodes[k], obs)) dist2[k] = Math.hypot(p[0] - nodes[k][0], p[1] - nodes[k][1]);
+            vq[k] = !_crossObs(nodes[k], q, obs);
+          }
+          for (let it = 0; it < n; it++) {
+            let i = -1;
+            for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist2[k] < dist2[i])) i = k;
+            if (i < 0 || dist2[i] === Infinity) break;
+            done[i] = true;
+            for (const [k, w] of adj[i]) if (!done[k] && dist2[i] + w < dist2[k]) dist2[k] = dist2[i] + w;
+          }
+          res = Infinity;
+          for (let k = 0; k < n; k++) if (vq[k] && dist2[k] < Infinity) res = Math.min(res, dist2[k] + Math.hypot(nodes[k][0] - q[0], nodes[k][1] - q[1]));
+        }
+        if (memo.size > 2e5) memo.clear();
+        memo.set(key, res);
+        return res;
       }
       function measure(m1, m2, d) {
         const sc = G.hooks.sc;
@@ -1805,7 +1834,7 @@ ${rows.join("\n")}`, player);
           }
         };
         P.entryZones = function(p) {
-          return (this.scenario && this.scenario.entryZones || []).filter((z) => p == null || z.owner === p);
+          return (this.scenario && this.scenario.entryZones || []).filter((z) => (p == null || z.owner === p) && !((z.deployOnly || z.underdog) && this.battleStarted) && !(this.baEZAllowed && !this.baEZAllowed(z)));
         };
         P.boardingOverlapError = function(u) {
           for (const m of U.alive(u)) {
@@ -1836,7 +1865,11 @@ ${rows.join("\n")}`, player);
         };
         P.ezFree = function(p, u) {
           const isC = U.alive(u).some((m) => U.modelKw(m).includes("CHARACTER"));
-          return this.entryZones(p).filter((z) => this.phase === "deploy" || !this.battleStarted ? !(z._deployed || []).some((x) => x !== u && U.alive(x).length && U.alive(x).some((m) => U.modelKw(m).includes("CHARACTER")) === isC) : !this.boardingZoneOccupied(z));
+          const alone = (z) => {
+            const dep = (z._deployed || []).filter((x) => x !== u && U.alive(x).length);
+            return u.flags.baEZAlone ? !dep.length && (this.phase === "deploy" || !this.battleStarted || !this.boardingZoneOccupied(z)) : !dep.some((x) => x.flags.baEZAlone);
+          };
+          return this.entryZones(p).filter(alone).filter((z) => this.phase === "deploy" || !this.battleStarted ? !(z._deployed || []).some((x) => x !== u && U.alive(x).length && U.alive(x).some((m) => U.modelKw(m).includes("CHARACTER")) === isC) : !this.boardingZoneOccupied(z));
         };
         P.boardingSetUpError = function(u, o = {}) {
           if (!ba(this)) return null;
@@ -1893,15 +1926,18 @@ ${rows.join("\n")}`, player);
             const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
             if (!u || !units.includes(u)) return;
             used.add(u);
-            const opts = ["Set to Defend", "Set Overwatch"];
-            const bl = U.unitKeywords(u).has("BATTLELINE"), objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p);
-            if (bl && objs.length) opts.unshift("Secure Site");
+            const opts = this.baGravity && this.baGravity() ? [] : ["Set to Defend", "Set Overwatch"];
+            const bl = (U.unitKeywords(u).has("BATTLELINE") || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
+            if (objs.length) opts.unshift("Secure Site");
+            if (this.baMissionManoeuvres) opts.push(...this.baMissionManoeuvres(u, p));
+            if (!opts.length) continue;
             const mode = await this.ask("tacticalManoeuvre", p, { unit: u, options: opts }, () => opts[0]);
             if (!mode || !opts.includes(mode)) continue;
             const f = this.tf(u);
             f.noShoot = true;
             f.noCharge = true;
             f.tacticalManoeuvre = mode;
+            if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
             if (mode === "Set to Defend") u.flags.setToDefend = true;
             if (mode === "Set Overwatch") u.flags.boardingOverwatch = this.turn;
             if (mode === "Secure Site") {
@@ -1951,16 +1987,23 @@ ${rows.join("\n")}`, player);
           this.updateObjectives();
           for (const o of sc.objectives || []) delete o._turnEval;
         };
+        const leaderAbils = (l) => (l.sheet && l.sheet.rules && l.sheet.rules.abilities || []).filter((a) => /^while this (?:model|unit) is leading a unit/i.test(String(a.text || "").trim())).map((a) => a.name);
         P.battlefieldCommand = async function(body, p) {
           const SM = require_strat();
-          const ls = SM.baLeaderOf(this, p, body).filter((l2) => !(l2.flags._bcFrom === this.turn));
+          const ls = SM.baLeaderOf(this, p, body).filter((l2) => !(l2.flags._bcFrom === this.turn) && leaderAbils(l2).length);
           if (!ls.length) return false;
           const l = ls.length > 1 ? await this.ask("battlefieldCommandLeader", p, { unit: body, units: ls, options: ls }, () => ls[0]) || ls[0] : ls[0];
-          (body.components ||= []).push({ unit: l, role: "leader", virtual: true, models: [], keywords: [] });
+          const names = [...new Set(leaderAbils(l))];
+          const ab0 = names.length > 1 ? await this.ask("battlefieldCommandAbility", p, { unit: body, leader: l, options: names }, () => names[0]) : names[0], abil = names.includes(ab0) ? ab0 : names[0];
+          const g = this, comp = { role: "leader", virtual: true, abil, models: [], keywords: [] }, NOUNIT = { name: "\u2014", owner: -1, models: [], flags: {}, components: [], location: "gone", keywords: [] };
+          Object.defineProperty(comp, "unit", { enumerable: true, get() {
+            return g._leadCtx && g._leadCtx !== abil ? NOUNIT : l;
+          } });
+          (body.components ||= []).push(comp);
           body.flags.bcLink = l;
           body.flags.bcLock = this.turn;
           await this.trigger("leaderLink");
-          await this.notify(`Battlefield Command: ${body.name} se trata como liderada por ${l.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+          await this.notify(`Battlefield Command: ${body.name} se trata como liderada por ${l.name} solo para la habilidad \xAB${abil}\xBB, hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
           return true;
         };
         P.boardingExpireBC = async function(p) {
@@ -2074,7 +2117,7 @@ ${rows.join("\n")}`, player);
             for (const u of this.mine(p)) {
               if (un.has(u) || u.location !== "battlefield" || !U.alive(u).length || this.engaged(u)) continue;
               if (when === "start" && !(u.flags && u.flags.expertBreacher)) continue;
-              for (const h of hs(sc)) if (U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
+              for (const h of hs(sc)) if (!(this.baHatchError && this.baHatchError(h, u, p)) && U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
             }
             if (!opts.length) return;
             const c = await this.ask("operateHatchway", p, { options: opts }, () => null);
@@ -2087,6 +2130,7 @@ ${rows.join("\n")}`, player);
           const sc = this.scenario, opp = 1 - p;
           const blockers = opts.explicit ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
           let prevented = false;
+          if (this.baHatchRoll && !await this.baHatchRoll(u, h, p)) return false;
           if (blockers.length) {
             const c = await this.ask("preventHatchway", opp, { hatch: h, units: blockers }, () => blockers[0]);
             if (c && blockers.includes(c)) {
@@ -19839,11 +19883,27 @@ ${rows.join("\n")}`, player);
             await link(g);
           });
         }
+        const __onOrig = game.on, __onOwn = Object.prototype.hasOwnProperty.call(game, "on");
+        game.on = function(ev, h) {
+          const nm = game._installAbil;
+          if (!nm) return __onOrig.call(this, ev, h);
+          return __onOrig.call(this, ev, function(...a) {
+            const prev = game._leadCtx;
+            game._leadCtx = nm;
+            try {
+              return h.apply(this, a);
+            } finally {
+              game._leadCtx = prev;
+            }
+          });
+        };
         for (const u of only || game.units) {
           for (const s of srcs(u)) {
             CUR_S = s;
             const abs = (s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.abilities || []).concat((s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.wargear || []).filter((w) => /^aspect shrine token$/i.test(String(w.name))));
             abilLoop: for (const a of abs) {
+              game._installAbil = a.name;
+              game._leadCtx = a.name;
               const text = String((ABIL_OVR[(s.unit.name || "") + "|" + a.name] ?? a.text) || "").trim();
               if (!text || a.name === "CORE") continue;
               const leader = /^while this model is leading a unit,/i.test(text) || s.role === "leader" && /^(?:this unit\b|if this unit is attached to a unit at the start of the battle|the first time this unit['’]s|at the start of the battle, if this model is leading)/i.test(text);
@@ -19973,6 +20033,10 @@ ${rows.join("\n")}`, player);
             }
           }
         }
+        game._installAbil = null;
+        game._leadCtx = null;
+        if (__onOwn) game.on = __onOrig;
+        else delete game.on;
         if (!PROXY_PASS) for (const h of (only || game.units).slice()) for (const c of h.components || []) {
           const L = c.unit;
           if (c.role !== "leader" || !L || L === h || L._proxyHost === h || game.units.includes(L)) continue;
@@ -63381,6 +63445,7 @@ Change first paragraph to:
           this.players.forEach((pl, pi) => {
             let v = pl.cp || 0;
             Object.defineProperty(pl, "cp", { configurable: true, enumerable: true, get: () => v, set: (nv) => {
+              if (nv > v && this.baNoCP && this.baNoCP(pi)) return;
               const d = nv - v;
               v = nv;
               if (d > 0 && !this._cpRule && this._cpSpies.length) for (const s of this._cpSpies) s(pi, d);
@@ -63544,6 +63609,7 @@ Change first paragraph to:
             this._init = true;
             this.initDefaults();
           }
+          this.battleStarted = true;
           this.startBattle();
           require_detrules().install(this);
           require_armyrules().install(this);
@@ -63744,6 +63810,7 @@ Change first paragraph to:
           this.tf(u).selectedToMove = true;
           const types = this.eligibleMoveTypes(u, p);
           const type = await this.ask("selectMoveType", p, { unit: u, types }, () => "stationary");
+          if (this.baOnMoveType) await this.baOnMoveType(u, types.includes(type) ? type : "stationary", p);
           await this.doMove(u, types.includes(type) ? type : "stationary", p);
         }
         if (this.operateHatchways) await this.operateHatchways(p);
@@ -64592,6 +64659,14 @@ Change first paragraph to:
       };
       P.targetError = function(u, m, w, target, ctxShoot) {
         if (this.targetBanned(u, target, "shoot", ctxShoot)) return "Un efecto impide elegir a esta unidad como objetivo";
+        if (this.baLights) {
+          const L = this.baLights(u, target);
+          if (L && L.blocked) return 'Lights Out: con las luces apagadas no se puede disparar a m\xE1s de 9"';
+        }
+        if (this.baRangedError && !(typeof w.range === "string" && /melee/i.test(w.range))) {
+          const e = this.baRangedError(u, m, w, target);
+          if (e) return e;
+        }
         const env = this.env();
         const ownEng = this.engagedWith(u).includes(target);
         const eng = u.flags.noEngRange && !isMelee(w) ? this.engagedWith(target).some((x) => x !== u) : this.engaged(target);
@@ -64879,6 +64954,10 @@ Change first paragraph to:
           if (fort && !isMelee(w) && !this.engagedWith(u).includes(tgt) && !hasAb(w, fort.exempt)) hitMod -= 1;
           if (tEng && mvT && !(hasAb(w, "CLOSE-QUARTERS") && attackerEng && this.engagedWith(u).includes(tgt))) hitMod -= 1;
           else if (o.kind === "closequarters" && mv && !u.flags.noEngHitPenalty && !(m.mods && m.mods.noEngHitPenalty) && !(hasAb(w, "CLOSE-QUARTERS") && this.engagedWith(u).includes(tgt))) hitMod -= 1;
+          if (this.baLights && !isMelee(w)) {
+            const L = this.baLights(u, tgt);
+            if (L && L.hit) hitMod += L.hit;
+          }
           if (this.scenario.boarding && u.flags.setToDefend && isMelee(w)) hitMod += 1;
           if (abil.HEAVY && this.heavyOk(u)) hitMod += 1;
           if (o.kind === "indirect" && hasAb(w, "INDIRECT FIRE")) {
@@ -65347,8 +65426,10 @@ Change first paragraph to:
             roll = [this.dice.d6(), this.dice.d6()];
           }
         }
+        let _baT = [];
         const calcMax = (r) => {
           let m = r[0] + r[1];
+          if (this.baChargeMod) m += this.baChargeMod(u, _baT);
           if (u.flags.halveRolls) m = Math.ceil(m / 2);
           if (o.cap6) m = Math.min(6, m);
           if (o.modifier) m += o.modifier;
@@ -65362,7 +65443,7 @@ Change first paragraph to:
         const radius = o.targetRange ?? 12;
         o.onlyTargets && (o._only = new Set(o.onlyTargets));
         const canTarget = (e) => (!U.unitHas(e, "AIRCRAFT") || U.alive(u).some((m) => U.modelKw(m).includes("FLY"))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || U.alive(u).some((m) => U.alive(e).some((t2) => require_terrain().visible(m, t2, this.env()))));
-        const poss = this.enemies(p).filter((e) => canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
+        const poss = this.enemies(p).filter((e) => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, "charge"));
         if (!poss.length) {
           await this.notify("Carga fallida: sin objetivos posibles.", p);
           return false;
@@ -65370,6 +65451,8 @@ Change first paragraph to:
         const ts = await this.ask("selectChargeTargets", p, { unit: u, options: poss, max }, () => [poss[0]]);
         const targets = (ts || []).filter((t) => poss.includes(t));
         if (!targets.length) return false;
+        _baT = targets;
+        max = calcMax(roll);
         {
           const so = u.flags.surgeElig;
           if (so && so.turn === this.turn) {
@@ -65638,6 +65721,7 @@ Change first paragraph to:
             return null;
           }
         };
+        if (this.baPileSpec) this.baPileSpec(u, spec);
         if (this.boardingGuard) this.boardingGuard(u, spec, "pilein");
         return this.runMove(u, p, "pilein", spec, { targets });
       };
@@ -65927,6 +66011,7 @@ Change first paragraph to:
             return null;
           }
         };
+        if (this.baPileSpec) this.baPileSpec(u, spec);
         if (this.boardingGuard) this.boardingGuard(u, spec, "consolidate");
         const ok = await this.runMove(u, p, "consolidate", spec, { mode, targets, obj });
         if (ok && (mode === "engaging" || mode === "ongoing")) for (const e of this.engagedWith(u).filter((e2) => !this.pf(e2).fought)) {
@@ -68409,10 +68494,120 @@ Change first paragraph to:
     }
   });
 
+  // boarding_det.js
+  var require_boarding_det = __commonJS({
+    "boarding_det.js"(exports, module) {
+      "use strict";
+      var U = require_unit();
+      var J = require_boarding_detachments_11e();
+      var norm = (s) => String(s || "").toUpperCase().replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
+      var words = (s) => norm(s).replace(/\b(WITH|THE|UNIT|UNITS|MODEL|MODELS)\b/g, "").split(" ").filter(Boolean).sort().join(" ");
+      var sameName = (a, b) => words(a) === words(b);
+      function detOf(g, p) {
+        const pl = g.players[p], names = (pl.detachments && pl.detachments.length ? pl.detachments : [pl.detachment]).filter(Boolean);
+        for (const n of names) {
+          const c = J.find((d) => norm(d.name) === norm(n) && (!pl.detFaction || !d.faction || norm(d.faction).replace(/-/g, " ") === norm(pl.detFaction).replace(/-/g, " ") || true));
+          if (c) return c;
+        }
+        return null;
+      }
+      var lines = (d, sec) => (d && d.sections && d.sections[sec] || []).map((x) => x.trim()).filter(Boolean);
+      var CORE_KW = { "DEEP STRIKE": "DEEP STRIKE", "STEALTH": "STEALTH", "FIGHTS FIRST": "FIGHTS FIRST", "HOVER": "HOVER", "LONE OPERATIVE": "LONE OPERATIVE" };
+      function parseAdapt(t) {
+        let m;
+        if (m = /^(?:The |Each )?(.+?) (?:unit|model|units|models) loses? the (.+?) abilit(?:y|ies) and loses? the ([A-Z ]+) keyword\.?$/i.exec(t)) return { op: "lose", who: m[1], abil: [m[2]], kw: m[3] };
+        if ((m = /^(?:The |Each )?(.+?) (?:unit|model|units|models) loses? the (.+?) abilit(?:y|ies)[.;]?$/i.exec(t)) || (m = /^(?:The |Each )?(.+?) (?:unit|model|units|models) loses? the (.+?) (?:rule)[.;]?$/i.exec(t))) return { op: "lose", who: m[1], abil: m[2].split(/,\s*|\s+and\s+/).map((x) => x.replace(/^the /i, "").trim()).filter(Boolean) };
+        if (m = /^(?:The |Each )?(.+?) (?:units?|models?) lose the (.+?) (?:rule|abilit(?:y|ies))\.?$/i.exec(t)) return { op: "lose", who: m[1], abil: [m[2]] };
+        if ((m = /^All units with the (.+?) ability lose it\.?$/i.exec(t)) || (m = /^Units with the (.+?) ability lose it\.?$/i.exec(t))) return { op: "lose", who: null, abil: [m[1]] };
+        if (m = /^(.+?) units? can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword(?:, and models in those units have an Objective Control characteristic of (\d))?\.?$/i.exec(t)) return { op: "battleline", who: m[1].split(/\s+and\s+/), oc: m[2] ? +m[2] : null };
+        if (m = /^(.+?) units? cannot perform the Secure Site Tactical Manoeuvre\.?$/i.exec(t)) return { op: "nosecure", who: m[1].split(/\s+and\s+/) };
+        if (m = /^When setting up (.+?) on the battlefield, no other units can be set up within the same Entry Zone they are set up in\.?$/i.exec(t)) return { op: "ezAlone", who: m[1].split(/\s+or\s+an?\s+|\s+and\s+/).map((x) => x.replace(/^an? /i, "")) };
+        return null;
+      }
+      var unitsNamed = (g, p, who) => g.units.filter((u) => u.owner === p && (!who || (Array.isArray(who) ? who : [who]).some((w) => sameName(u.name, w) || (u.models || []).some((mm) => mm.label && sameName(mm.label, w)) || U.unitKeywords(u).has(norm(w)))));
+      function loseAbility(u, name) {
+        let hit = false;
+        const nn = norm(name), sh = u.sheet;
+        if (!sh) return false;
+        const rl = sh.rules || {}, nr = { ...rl };
+        if (CORE_KW[nn] && (rl.core || []).some((c) => norm(c).startsWith(nn))) {
+          nr.core = (rl.core || []).filter((c) => !norm(c).startsWith(nn));
+          for (const m of u.models) m.keywords = (m.keywords || []).filter((k) => norm(k) !== CORE_KW[nn]);
+          if (nn === "DEEP STRIKE") {
+            for (const m of u.models) if (m.mods) delete m.mods.deepStrike;
+          }
+          hit = true;
+        }
+        for (const key of ["abilities", "wargear"]) {
+          const L = rl[key] || [];
+          const f = L.filter((a) => norm(a.name) !== nn);
+          if (f.length !== L.length) {
+            nr[key] = f;
+            hit = true;
+          }
+        }
+        const F = (rl.faction || []).filter((a) => norm(a) !== nn);
+        if (F.length !== (rl.faction || []).length) {
+          nr.faction = F;
+          hit = true;
+        }
+        if (hit) {
+          u.sheet = { ...sh, rules: nr };
+          (u.flags.lostAbils ||= []).push(nn);
+        }
+        return hit;
+      }
+      function applyAdaptations(g) {
+        const rep = g._baAdaptReport ||= [];
+        for (const p of [0, 1]) {
+          const d = detOf(g, p);
+          if (!d) continue;
+          for (const t of lines(d, "Rules Adaptations")) {
+            if (/^none\.?$/i.test(t)) continue;
+            const o = parseAdapt(t);
+            if (!o) {
+              if (!BESPOKE[norm(t)]) rep.push(`sin automatizar: ${d.name}: ${t}`);
+              else BESPOKE[norm(t)](g, p);
+              continue;
+            }
+            if (o.op === "lose") {
+              const us = o.who ? unitsNamed(g, p, o.who) : g.units.filter((u) => u.owner === p);
+              if (o.who && !us.length) rep.push(`sin unidad: ${d.name}: ${t}`);
+              for (const u of us) {
+                const lost = /* @__PURE__ */ new Set();
+                for (const a of o.abil) {
+                  const ok = loseAbility(u, a);
+                  if (ok) lost.add(norm(a));
+                  else if (o.who) rep.push(`habilidad ausente: ${d.name}: ${u.name} \u2192 ${a}`);
+                }
+                for (const ab of [...u.sheet && u.sheet.rules && u.sheet.rules.abilities || []]) {
+                  const parts = norm(ab.name).split(/ AND /);
+                  if (parts.length > 1 && parts.every((x) => o.abil.some((a) => norm(a) === x))) loseAbility(u, ab.name);
+                }
+              }
+              if (o.kw) for (const u of us) for (const m of u.models) m.keywords = (m.keywords || []).filter((k) => norm(k) !== norm(o.kw));
+            } else if (o.op === "battleline") {
+              for (const u of unitsNamed(g, p, o.who)) {
+                u.flags.baBattleline = true;
+                if (o.oc != null) for (const m of u.models) m.prof = { ...m.prof, OC: o.oc };
+              }
+            } else if (o.op === "nosecure") {
+              for (const u of unitsNamed(g, p, o.who)) u.flags.baNoSecure = true;
+            } else if (o.op === "ezAlone") {
+              for (const u of unitsNamed(g, p, o.who)) u.flags.baEZAlone = true;
+            }
+          }
+        }
+      }
+      var BESPOKE = {};
+      module.exports = { J, detOf, lines, norm, sameName, parseAdapt, applyAdaptations, loseAbility, unitsNamed, BESPOKE };
+    }
+  });
+
   // boarding_maps_11e.json
   var require_boarding_maps_11e = __commonJS({
     "boarding_maps_11e.json"(exports, module) {
-      module.exports = { ACCESS_JUNCTION_PRIMUS: { size: { w: 27.7, h: 47.8 }, walls: [[8.14, 0.52, 11.95, 0.52], [15.75, 0.52, 19.56, 0.52], [0.52, 4.33, 4.33, 4.33], [23.37, 4.33, 27.18, 4.33], [0.52, 11.95, 1.58, 11.95], [3.33, 11.95, 8.14, 11.95], [19.56, 11.95, 24.37, 11.95], [26.08, 11.95, 27.18, 11.95], [8.14, 15.76, 11.95, 15.76], [15.75, 15.76, 19.56, 15.76], [0.52, 19.57, 1.55, 19.57], [3.33, 19.57, 5.36, 19.57], [7.11, 19.57, 8.14, 19.57], [19.56, 19.57, 20.59, 19.57], [22.27, 19.57, 24.33, 19.57], [26.08, 19.57, 27.18, 19.57], [0.52, 28.23, 1.55, 28.23], [3.3, 28.23, 5.36, 28.23], [7.08, 28.23, 8.14, 28.23], [19.56, 28.23, 20.55, 28.23], [22.27, 28.23, 24.33, 28.23], [26.08, 28.23, 27.18, 28.23], [8.14, 32.04, 11.95, 32.04], [15.75, 32.04, 19.56, 32.04], [0.52, 35.85, 1.55, 35.85], [3.3, 35.85, 8.14, 35.85], [19.56, 35.85, 24.33, 35.85], [26.05, 35.85, 27.18, 35.85], [0.52, 39.66, 4.33, 39.66], [0.52, 43.47, 4.33, 43.47], [8.14, 43.47, 11.95, 43.47], [15.75, 43.47, 19.56, 43.47], [8.14, 47.28, 11.95, 47.28], [8.14, 0.52, 8.14, 9], [8.14, 10.71, 8.14, 12.81], [8.14, 14.49, 8.14, 19.57], [8.14, 28.23, 8.14, 32.97], [8.14, 34.75, 8.14, 36.88], [8.14, 38.6, 8.14, 47.28], [11.95, 0.52, 11.95, 4.33], [15.75, 0.52, 15.75, 4.33], [15.75, 43.47, 15.75, 47.28], [19.56, 0.52, 19.56, 9.03], [19.56, 10.78, 19.56, 12.84], [19.56, 14.56, 19.56, 19.57], [19.56, 28.23, 19.56, 33], [19.56, 34.72, 19.56, 36.85], [19.56, 38.63, 19.56, 47.28], [0.52, 4.33, 0.52, 8.14], [4.33, 4.33, 4.33, 8.14], [4.33, 11.95, 4.33, 19.57], [4.33, 39.66, 4.33, 43.47], [23.37, 4.33, 23.37, 8.14], [23.37, 28.23, 23.37, 35.85], [23.37, 39.66, 23.37, 43.47], [27.18, 4.33, 27.18, 8.14]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 9, y2: 10.71 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 9.03, y2: 10.78 }, { id: "h3", open: false, x1: 24.37, x2: 26.08, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 1.58, x2: 3.33, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 8.14, x2: 8.14, y1: 12.81, y2: 14.49 }, { id: "h6", open: false, x1: 19.56, x2: 19.56, y1: 12.84, y2: 14.56 }, { id: "h7", open: false, x1: 1.55, x2: 3.33, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 5.36, x2: 7.11, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 20.59, x2: 22.27, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 24.33, x2: 26.08, y1: 19.57, y2: 19.57 }, { id: "h11", open: false, x1: 1.55, x2: 3.3, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 5.36, x2: 7.08, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 20.55, x2: 22.27, y1: 28.23, y2: 28.23 }, { id: "h14", open: false, x1: 24.33, x2: 26.08, y1: 28.23, y2: 28.23 }, { id: "h15", open: false, x1: 8.14, x2: 8.14, y1: 32.97, y2: 34.75 }, { id: "h16", open: false, x1: 19.56, x2: 19.56, y1: 33, y2: 34.72 }, { id: "h17", open: false, x1: 24.33, x2: 26.05, y1: 35.85, y2: 35.85 }, { id: "h18", open: false, x1: 1.55, x2: 3.3, y1: 35.85, y2: 35.85 }, { id: "h19", open: false, x1: 19.56, x2: 19.56, y1: 36.85, y2: 38.63 }, { id: "h20", open: false, x1: 8.14, x2: 8.14, y1: 36.88, y2: 38.6 }], entryZones: [{ role: "defender", x: 8.14, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 15.75, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 8.14, y: 43.47, w: 3.81, h: 3.81 }, { role: "attacker", x: 15.75, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 11.78, label: null, kind: null }, { id: "o2", x: 2.41, y: 23.76, label: null, kind: null }, { id: "o3", x: 25.19, y: 23.8, label: null, kind: null }, { id: "o4", x: 13.82, y: 35.82, label: null, kind: null }], regions: {} }, CONTROL_CENTRE: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 4.33, 4.33, 4.33], [23.37, 4.33, 27.18, 4.33], [0.52, 8.14, 4.33, 8.14], [11.95, 11.95, 13.03, 11.95], [14.67, 11.95, 15.75, 11.95], [0.52, 19.57, 5.4, 19.57], [7.08, 19.57, 9.21, 19.57], [10.86, 19.57, 11.95, 19.57], [15.75, 19.57, 16.84, 19.57], [18.49, 19.57, 20.62, 19.57], [22.3, 19.57, 27.18, 19.57], [0.52, 23.38, 4.33, 23.38], [4.33, 24.42, 5.4, 24.42], [7.05, 24.42, 8.14, 24.42], [19.56, 24.42, 20.62, 24.42], [22.27, 24.42, 23.37, 24.42], [0.52, 32.04, 5.36, 32.04], [7.08, 32.04, 8.14, 32.04], [11.95, 32.04, 12.99, 32.04], [14.71, 32.04, 15.75, 32.04], [19.56, 32.04, 20.59, 32.04], [22.27, 32.04, 27.18, 32.04], [0.52, 35.85, 4.33, 35.85], [23.37, 35.85, 27.18, 35.85], [0.52, 39.66, 9.21, 39.66], [10.86, 39.66, 11.95, 39.66], [15.75, 39.66, 16.81, 39.66], [18.49, 39.66, 27.18, 39.66], [0.52, 43.47, 4.33, 43.47], [8.14, 0.52, 8.14, 1.61], [8.14, 3.26, 8.14, 8.14], [8.14, 24.42, 8.14, 29.26], [8.14, 30.97, 8.14, 32.04], [19.56, 0.52, 19.56, 1.61], [19.56, 3.26, 19.56, 8.14], [19.56, 24.42, 19.56, 29.22], [19.56, 30.97, 19.56, 32.04], [0.52, 4.33, 0.52, 8.14], [0.52, 19.57, 0.52, 23.38], [0.52, 32.04, 0.52, 35.85], [0.52, 39.66, 0.52, 43.47], [4.33, 4.33, 4.33, 8.14], [4.33, 11.95, 4.33, 23.38], [4.33, 32.04, 4.33, 43.47], [11.95, 11.95, 11.95, 12.95], [11.95, 14.66, 11.95, 15.76], [11.95, 19.57, 11.95, 23.38], [11.95, 39.66, 11.95, 44.54], [11.95, 46.22, 11.95, 47.28], [15.75, 11.95, 15.75, 12.98], [15.75, 14.66, 15.75, 15.76], [15.75, 19.57, 15.75, 23.38], [15.75, 39.66, 15.75, 44.57], [15.75, 46.22, 15.75, 47.28], [23.37, 11.95, 23.37, 23.38], [23.37, 32.04, 23.37, 39.66], [27.18, 32.04, 27.18, 35.85]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 1.61, y2: 3.26 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 1.61, y2: 3.26 }, { id: "h3", open: false, x1: 13.03, x2: 14.67, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 11.95, x2: 11.95, y1: 12.95, y2: 14.66 }, { id: "h5", open: false, x1: 15.75, x2: 15.75, y1: 12.98, y2: 14.66 }, { id: "h6", open: false, x1: 9.21, x2: 10.86, y1: 19.57, y2: 19.57 }, { id: "h7", open: false, x1: 16.84, x2: 18.49, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 5.4, x2: 7.08, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 20.62, x2: 22.3, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 20.62, x2: 22.27, y1: 24.42, y2: 24.42 }, { id: "h11", open: false, x1: 5.4, x2: 7.05, y1: 24.42, y2: 24.42 }, { id: "h12", open: false, x1: 19.56, x2: 19.56, y1: 29.22, y2: 30.97 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 29.26, y2: 30.97 }, { id: "h14", open: false, x1: 12.99, x2: 14.71, y1: 32.04, y2: 32.04 }, { id: "h15", open: false, x1: 5.36, x2: 7.08, y1: 32.04, y2: 32.04 }, { id: "h16", open: false, x1: 20.59, x2: 22.27, y1: 32.04, y2: 32.04 }, { id: "h17", open: false, x1: 9.21, x2: 10.86, y1: 39.66, y2: 39.66 }, { id: "h18", open: false, x1: 16.81, x2: 18.49, y1: 39.66, y2: 39.66 }, { id: "h19", open: false, x1: 11.95, x2: 11.95, y1: 44.54, y2: 46.22 }, { id: "h20", open: false, x1: 15.75, x2: 15.75, y1: 44.57, y2: 46.22 }], entryZones: [{ role: "defender", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 32.04, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 32.04, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 13.74, label: "A", kind: null }, { id: "o2", x: 13.82, y: 41.55, label: "B", kind: null }, { id: "o3", x: 6.25, y: 30.08, label: null, kind: null }, { id: "o4", x: 21.41, y: 30.08, label: null, kind: null }], regions: {} }, CORRUPT_THE_MACHINE_SPIRIT: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 0.52, 4.33, 0.52], [0.52, 4.33, 4.33, 4.33], [0.52, 8.14, 11.95, 8.14], [19.56, 8.14, 24.37, 8.14], [26.12, 8.14, 27.18, 8.14], [0.52, 11.95, 4.33, 11.95], [11.95, 11.95, 13.03, 11.95], [14.67, 11.95, 15.75, 11.95], [19.56, 11.95, 20.59, 11.95], [22.3, 11.95, 27.18, 11.95], [8.14, 19.57, 12.99, 19.57], [14.67, 19.57, 16.77, 19.57], [18.49, 19.57, 19.56, 19.57], [4.33, 23.38, 5.4, 23.38], [7.11, 23.38, 8.14, 23.38], [0.52, 28.23, 4.33, 28.23], [15.75, 28.23, 24.37, 28.23], [26.08, 28.23, 27.18, 28.23], [0.52, 32.04, 4.33, 32.04], [4.33, 35.85, 5.43, 35.85], [7.08, 35.85, 9.18, 35.85], [10.89, 35.85, 15.75, 35.85], [23.37, 39.66, 24.37, 39.66], [26.12, 39.66, 27.18, 39.66], [0.52, 43.47, 4.33, 43.47], [11.95, 43.47, 19.56, 43.47], [0.52, 47.28, 4.33, 47.28], [0.52, 0.52, 0.52, 4.33], [0.52, 8.14, 0.52, 11.95], [0.52, 28.23, 0.52, 32.04], [0.52, 43.47, 0.52, 47.28], [11.95, 0.52, 11.95, 1.61], [11.95, 3.33, 11.95, 8.14], [11.95, 24.42, 11.95, 29.19], [11.95, 30.97, 11.95, 39.66], [11.95, 43.47, 11.95, 47.28], [19.56, 4.33, 19.56, 5.43], [19.56, 7.14, 19.56, 8.14], [19.56, 11.95, 19.56, 12.98], [19.56, 14.7, 19.56, 15.76], [19.56, 19.57, 19.56, 23.38], [19.56, 28.23, 19.56, 35.85], [4.33, 8.14, 4.33, 9.17], [4.33, 10.89, 4.33, 11.95], [4.33, 15.76, 4.33, 23.38], [4.33, 35.85, 4.33, 43.47], [15.75, 11.95, 15.75, 19.57], [8.14, 19.57, 8.14, 20.6], [8.14, 22.32, 8.14, 23.38], [8.14, 28.23, 8.14, 33.03], [8.14, 34.75, 8.14, 35.85], [23.37, 32.04, 23.37, 39.66]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 1.61, y2: 3.33 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 5.43, y2: 7.14 }, { id: "h3", open: false, x1: 24.37, x2: 26.12, y1: 8.14, y2: 8.14 }, { id: "h4", open: false, x1: 4.33, x2: 4.33, y1: 9.17, y2: 10.89 }, { id: "h5", open: false, x1: 20.59, x2: 22.3, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 13.03, x2: 14.67, y1: 11.95, y2: 11.95 }, { id: "h7", open: false, x1: 19.56, x2: 19.56, y1: 12.98, y2: 14.7 }, { id: "h8", open: false, x1: 16.77, x2: 18.49, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 12.99, x2: 14.67, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 8.14, x2: 8.14, y1: 20.6, y2: 22.32 }, { id: "h11", open: false, x1: 5.4, x2: 7.11, y1: 23.38, y2: 23.38 }, { id: "h12", open: false, x1: 24.37, x2: 26.08, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 11.95, x2: 11.95, y1: 29.19, y2: 30.97 }, { id: "h14", open: false, x1: 8.14, x2: 8.14, y1: 33.03, y2: 34.75 }, { id: "h15", open: false, x1: 5.43, x2: 7.08, y1: 35.85, y2: 35.85 }, { id: "h16", open: false, x1: 9.18, x2: 10.89, y1: 35.85, y2: 35.85 }, { id: "h17", open: false, x1: 24.37, x2: 26.12, y1: 39.66, y2: 39.66 }], entryZones: [{ role: "defender", x: 0.52, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "attacker", x: 19.56, y: 19.57, w: 7.62, h: 8.66 }, { role: "defender", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 43.47, w: 3.81, h: 3.81 }, { role: "defender", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }], objectives: [{ id: "o1", x: 21.41, y: 6.28, label: null, kind: null }, { id: "o2", x: 10.04, y: 17.62, label: null, kind: null }, { id: "o3", x: 17.6, y: 21.46, label: null, kind: null }, { id: "o4", x: 10.04, y: 30.05, label: null, kind: null }, { id: "o5", x: 17.6, y: 41.48, label: null, kind: null }], regions: {} }, DEATH_IN_THE_DARK: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 0.52, 4.33, 0.52], [0.52, 4.33, 4.33, 4.33], [11.95, 4.33, 12.96, 4.33], [14.66, 4.33, 15.75, 4.33], [23.37, 4.33, 27.18, 4.33], [11.95, 8.14, 12.96, 8.14], [14.66, 8.14, 15.75, 8.14], [11.95, 11.95, 13, 11.95], [14.63, 11.95, 15.75, 11.95], [11.95, 15.76, 13, 15.76], [14.63, 15.76, 15.75, 15.76], [4.33, 24.42, 9.16, 24.42], [10.82, 24.42, 12.92, 24.42], [14.63, 24.42, 16.72, 24.42], [18.43, 24.42, 23.37, 24.42], [0.52, 28.23, 4.33, 28.23], [8.14, 35.85, 9.12, 35.85], [10.79, 35.85, 16.76, 35.85], [18.39, 35.85, 19.56, 35.85], [4.33, 39.66, 5.31, 39.66], [6.98, 39.66, 8.14, 39.66], [19.56, 39.66, 20.52, 39.66], [22.19, 39.66, 23.37, 39.66], [0.52, 43.47, 4.33, 43.47], [23.37, 43.47, 27.18, 43.47], [0.52, 47.28, 4.33, 47.28], [23.37, 47.28, 27.18, 47.28], [4.33, 0.52, 4.33, 4.33], [4.33, 11.95, 4.33, 19.57], [4.33, 24.42, 4.33, 32.04], [8.14, 0.52, 8.14, 1.6], [8.14, 3.27, 8.14, 8.14], [8.14, 32.04, 8.14, 39.66], [19.56, 0.52, 19.56, 1.64], [19.56, 3.34, 19.56, 8.14], [19.56, 32.04, 19.56, 39.66], [23.37, 0.52, 23.37, 4.33], [23.37, 11.95, 23.37, 19.57], [23.37, 24.42, 23.37, 32.04], [23.37, 43.47, 23.37, 47.28], [27.18, 0.52, 27.18, 4.33], [11.95, 4.33, 11.95, 8.14], [11.95, 11.95, 11.95, 15.76], [11.95, 39.66, 11.95, 47.28], [15.75, 4.33, 15.75, 8.14], [15.75, 11.95, 15.75, 15.76], [15.75, 39.66, 15.75, 47.28]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 1.6, y2: 3.27 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 1.64, y2: 3.34 }, { id: "h3", open: false, x1: 12.96, x2: 14.66, y1: 4.33, y2: 4.33 }, { id: "h4", open: false, x1: 12.96, x2: 14.66, y1: 8.14, y2: 8.14 }, { id: "h5", open: false, x1: 13, x2: 14.63, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 13, x2: 14.63, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 12.92, x2: 14.63, y1: 24.42, y2: 24.42 }, { id: "h8", open: false, x1: 9.16, x2: 10.82, y1: 24.42, y2: 24.42 }, { id: "h9", open: false, x1: 16.72, x2: 18.43, y1: 24.42, y2: 24.42 }, { id: "h10", open: false, x1: 9.12, x2: 10.79, y1: 35.85, y2: 35.85 }, { id: "h11", open: false, x1: 16.76, x2: 18.39, y1: 35.85, y2: 35.85 }, { id: "h12", open: false, x1: 5.31, x2: 6.98, y1: 39.66, y2: 39.66 }, { id: "h13", open: false, x1: 20.52, x2: 22.19, y1: 39.66, y2: 39.66 }], entryZones: [{ role: "attacker", x: 0.52, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 43.47, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 6.21, y: 9.93, label: null, kind: null }, { id: "o2", x: 21.34, y: 10, label: null, kind: null }, { id: "o3", x: 13.81, y: 26.27, label: null, kind: null }, { id: "o4", x: 13.73, y: 37.61, label: null, kind: null }], regions: { "Lighting Area 1": [{ x1: 0, y1: 0, x2: 27.7, y2: 23.9 }], "Lighting Area 2": [{ x1: 0, y1: 23.9, x2: 27.7, y2: 47.8 }] } }, DECK_SWEEPERS: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 4.33, 4.33, 4.33], [0.52, 8.14, 4.33, 8.14], [11.95, 8.14, 12.96, 8.14], [14.71, 8.14, 15.75, 8.14], [0.52, 11.95, 5.33, 11.95], [7.08, 11.95, 9.18, 11.95], [10.86, 11.95, 12.96, 11.95], [14.64, 11.95, 16.77, 11.95], [18.49, 11.95, 20.59, 11.95], [22.27, 11.95, 27.18, 11.95], [0.52, 15.76, 4.33, 15.76], [0.52, 19.57, 4.33, 19.57], [0.52, 23.38, 5.33, 23.38], [7.05, 23.38, 8.14, 23.38], [19.56, 23.38, 20.59, 23.38], [22.27, 23.38, 27.18, 23.38], [0.52, 28.23, 1.51, 28.23], [3.26, 28.23, 5.33, 28.23], [7.01, 28.23, 12.92, 28.23], [14.64, 28.23, 20.55, 28.23], [22.24, 28.23, 24.37, 28.23], [26.08, 28.23, 27.18, 28.23], [0.52, 32.04, 4.33, 32.04], [0.52, 35.85, 5.33, 35.85], [7.01, 35.85, 8.14, 35.85], [19.56, 35.85, 20.55, 35.85], [22.27, 35.85, 27.18, 35.85], [0.52, 39.66, 4.33, 39.66], [0.52, 43.47, 4.33, 43.47], [0.52, 4.33, 0.52, 8.14], [0.52, 15.76, 0.52, 19.57], [0.52, 28.23, 0.52, 32.04], [0.52, 39.66, 0.52, 43.47], [4.33, 4.33, 4.33, 8.14], [4.33, 15.76, 4.33, 19.57], [4.33, 28.23, 4.33, 32.04], [4.33, 39.66, 4.33, 43.47], [8.14, 4.33, 8.14, 12.88], [8.14, 14.66, 8.14, 23.38], [8.14, 35.85, 8.14, 44.5], [8.14, 46.22, 8.14, 47.28], [19.56, 4.33, 19.56, 12.91], [19.56, 14.66, 19.56, 23.38], [19.56, 35.85, 19.56, 44.47], [19.56, 46.22, 19.56, 47.28], [11.95, 28.23, 11.95, 35.85], [15.75, 28.23, 15.75, 35.85]], hatchways: [{ id: "h1", open: false, x1: 12.96, x2: 14.71, y1: 8.14, y2: 8.14 }, { id: "h2", open: false, x1: 9.18, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h3", open: false, x1: 20.59, x2: 22.27, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 5.33, x2: 7.08, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 12.96, x2: 14.64, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 16.77, x2: 18.49, y1: 11.95, y2: 11.95 }, { id: "h7", open: false, x1: 8.14, x2: 8.14, y1: 12.88, y2: 14.66 }, { id: "h8", open: false, x1: 19.56, x2: 19.56, y1: 12.91, y2: 14.66 }, { id: "h9", open: false, x1: 20.59, x2: 22.27, y1: 23.38, y2: 23.38 }, { id: "h10", open: false, x1: 5.33, x2: 7.05, y1: 23.38, y2: 23.38 }, { id: "h11", open: false, x1: 1.51, x2: 3.26, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 24.37, x2: 26.08, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 5.33, x2: 7.01, y1: 28.23, y2: 28.23 }, { id: "h14", open: false, x1: 12.92, x2: 14.64, y1: 28.23, y2: 28.23 }, { id: "h15", open: false, x1: 20.55, x2: 22.24, y1: 28.23, y2: 28.23 }, { id: "h16", open: false, x1: 5.33, x2: 7.01, y1: 35.85, y2: 35.85 }, { id: "h17", open: false, x1: 20.55, x2: 22.27, y1: 35.85, y2: 35.85 }, { id: "h18", open: false, x1: 19.56, x2: 19.56, y1: 44.47, y2: 46.22 }, { id: "h19", open: false, x1: 8.14, x2: 8.14, y1: 44.5, y2: 46.22 }], entryZones: [{ role: "defender", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 15.76, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }, { role: "underdog", x: 11.95, y: 8.14, w: 3.8, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 6.25, label: null, kind: null }, { id: "o2", x: 13.82, y: 30.08, label: null, kind: null }, { id: "o3", x: 13.82, y: 41.55, label: null, kind: null }], regions: {} }, HULL_BREACH: { size: { w: 27.7, h: 47.8 }, walls: [[8.14, 4.33, 15.75, 4.33], [0.52, 8.14, 4.33, 8.14], [8.14, 11.95, 9.18, 11.95], [10.86, 11.95, 16.81, 11.95], [18.49, 11.95, 19.56, 11.95], [19.56, 15.76, 20.62, 15.76], [22.27, 15.76, 23.37, 15.76], [0.52, 19.57, 8.14, 19.57], [23.37, 19.57, 24.4, 19.57], [26.08, 19.57, 27.18, 19.57], [11.95, 23.38, 16.81, 23.38], [18.46, 23.38, 19.56, 23.38], [0.52, 24.42, 4.33, 24.42], [8.14, 24.42, 9.18, 24.42], [10.86, 24.42, 15.75, 24.42], [0.52, 28.23, 1.55, 28.23], [3.23, 28.23, 4.33, 28.23], [19.56, 28.23, 27.18, 28.23], [4.33, 32.04, 5.36, 32.04], [7.05, 32.04, 8.14, 32.04], [0.52, 35.85, 4.33, 35.85], [8.14, 35.85, 9.14, 35.85], [10.86, 35.85, 16.81, 35.85], [18.49, 35.85, 19.56, 35.85], [0.52, 39.66, 4.33, 39.66], [11.95, 43.47, 19.56, 43.47], [8.14, 0.52, 8.14, 1.55], [8.14, 3.26, 8.14, 4.33], [8.14, 11.95, 8.14, 16.79], [8.14, 18.44, 8.14, 19.57], [8.14, 24.42, 8.14, 33], [8.14, 34.75, 8.14, 35.85], [15.75, 4.33, 15.75, 9.17], [15.75, 10.85, 15.75, 11.95], [0.52, 8.14, 0.52, 11.95], [0.52, 24.42, 0.52, 28.23], [0.52, 35.85, 0.52, 39.66], [4.33, 8.14, 4.33, 11.95], [4.33, 24.42, 4.33, 32.04], [4.33, 35.85, 4.33, 39.66], [19.56, 11.95, 19.56, 12.95], [19.56, 14.66, 19.56, 23.38], [19.56, 28.23, 19.56, 29.22], [19.56, 30.91, 19.56, 35.85], [19.56, 43.47, 19.56, 44.5], [19.56, 46.22, 19.56, 47.28], [23.37, 15.76, 23.37, 19.57], [11.95, 35.85, 11.95, 36.88], [11.95, 38.56, 11.95, 43.47]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 1.55, y2: 3.26 }, { id: "h2", open: false, x1: 15.75, x2: 15.75, y1: 9.17, y2: 10.85 }, { id: "h3", open: false, x1: 16.81, x2: 18.49, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 9.18, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 19.56, x2: 19.56, y1: 12.95, y2: 14.66 }, { id: "h6", open: false, x1: 20.62, x2: 22.27, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 8.14, x2: 8.14, y1: 16.79, y2: 18.44 }, { id: "h8", open: false, x1: 24.4, x2: 26.08, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 16.81, x2: 18.46, y1: 23.38, y2: 23.38 }, { id: "h10", open: false, x1: 9.18, x2: 10.86, y1: 24.42, y2: 24.42 }, { id: "h11", open: false, x1: 1.55, x2: 3.23, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 19.56, x2: 19.56, y1: 29.22, y2: 30.91 }, { id: "h13", open: false, x1: 5.36, x2: 7.05, y1: 32.04, y2: 32.04 }, { id: "h14", open: false, x1: 8.14, x2: 8.14, y1: 33, y2: 34.75 }, { id: "h15", open: false, x1: 16.81, x2: 18.49, y1: 35.85, y2: 35.85 }, { id: "h16", open: false, x1: 9.14, x2: 10.86, y1: 35.85, y2: 35.85 }, { id: "h17", open: false, x1: 11.95, x2: 11.95, y1: 36.88, y2: 38.56 }, { id: "h18", open: false, x1: 19.56, x2: 19.56, y1: 44.5, y2: 46.22 }], entryZones: [{ role: "attacker", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 8.14, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 35.85, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.85, y: 6.18, label: null, kind: null }, { id: "o2", x: 13.85, y: 17.58, label: null, kind: null }, { id: "o3", x: 13.82, y: 30.05, label: null, kind: null }, { id: "o4", x: 13.82, y: 41.48, label: null, kind: null }], regions: {}, compartments: { "Compartment 1": { res: 0.5, runs: [[0, 9, 28], [0.5, 9, 28], [1, 9, 28], [1.5, 9, 28], [2, 9, 28], [2.5, 9, 28], [3, 9, 28], [3.5, 9, 28], [4, 16.5, 28], [4.5, 16.5, 28], [5, 16.5, 28], [5.5, 16.5, 28], [6, 16.5, 28], [6.5, 16.5, 28], [7, 16.5, 28], [7.5, 16.5, 28], [8, 16.5, 28], [8.5, 16.5, 28], [9, 16.5, 28], [9.5, 16.5, 28], [10, 16.5, 28], [10.5, 16.5, 28], [11, 16.5, 28], [11.5, 20.5, 28], [12, 20.5, 28], [12.5, 20.5, 28], [13, 20.5, 28], [13.5, 20.5, 28], [14, 20.5, 28], [14.5, 20.5, 28], [15, 20.5, 28], [15.5, 24.5, 28], [16, 24.5, 28], [16.5, 24.5, 28], [17, 24.5, 28], [17.5, 24.5, 28], [18, 24.5, 28], [18.5, 24.5, 28]], cells: 818 }, "Compartment 2": { res: 0.5, runs: [[17, 20.5, 23], [17.5, 20.5, 23], [18, 20.5, 23], [18.5, 20.5, 23], [19, 20.5, 23], [19.5, 20.5, 23], [20, 20.5, 23], [20.5, 20.5, 28], [21, 20.5, 28], [21.5, 20.5, 28], [22, 20.5, 28], [22.5, 20.5, 28], [23, 20.5, 28], [23.5, 20.5, 28], [24, 20.5, 28], [24.5, 16.5, 28], [25, 16.5, 28], [25.5, 9, 28], [26, 9, 28], [26.5, 9, 28], [27, 9, 28], [27.5, 9, 19], [28, 9, 19], [28.5, 9, 19], [29, 9, 19], [29.5, 9, 19], [30, 9, 19], [30.5, 9, 19], [31, 9, 19], [31.5, 9, 19], [32, 9, 19], [32.5, 9, 19], [33, 9, 19], [33.5, 9, 19], [34, 9, 19], [34.5, 9, 19], [35, 9, 19]], cells: 673 }, "Compartment 3": { res: 0.5, runs: [[29, 20.5, 28], [29.5, 20.5, 28], [30, 20.5, 28], [30.5, 20.5, 28], [31, 20.5, 28], [31.5, 20.5, 28], [32, 20.5, 28], [32.5, 20.5, 28], [33, 20.5, 28], [33.5, 20.5, 28], [34, 20.5, 28], [34.5, 20.5, 28], [35, 20.5, 28], [35.5, 20.5, 28], [36, 20.5, 28], [36.5, 20.5, 28], [37, 13, 28], [37.5, 13, 28], [38, 13, 28], [38.5, 13, 28], [39, 13, 28], [39.5, 13, 28], [40, 13, 28], [40.5, 13, 28], [41, 13, 28], [41.5, 13, 28], [42, 13, 28], [42.5, 13, 28], [43, 20.5, 28], [43.5, 20.5, 28], [44, 20.5, 28], [44.5, 20.5, 28], [45, 20.5, 28], [45.5, 20.5, 28], [46, 20.5, 28], [46.5, 20.5, 28], [47, 20.5, 28], [47.5, 20.5, 28]], cells: 750 }, "Compartment 4": { res: 0.5, runs: [[0, 0, 7.5], [0.5, 0, 7.5], [1, 0, 7.5], [1.5, 0, 7.5], [2, 0, 7.5], [2.5, 0, 7.5], [3, 0, 7.5], [3.5, 0, 7.5], [4, 0, 7.5], [4.5, 0, 7.5], [5, 0, 7.5], [5.5, 0, 15], [6, 0, 15], [6.5, 0, 15], [7, 0, 15], [7.5, 5.5, 15], [8, 5.5, 15], [8.5, 5.5, 15], [9, 1.5, 4], [9, 5.5, 15], [9.5, 1.5, 4], [9.5, 5.5, 15], [10, 1.5, 4], [10, 5.5, 15], [10.5, 1.5, 4], [10.5, 5.5, 15], [11, 1.5, 4], [11, 5.5, 15], [11.5, 1.5, 4], [11.5, 5.5, 7.5], [12, 1.5, 4], [12, 5.5, 7.5], [12.5, 1.5, 4], [12.5, 5.5, 7.5], [13, 0, 7.5], [13.5, 0, 7.5], [14, 0, 7.5], [14.5, 0, 7.5], [15, 0, 7.5], [15.5, 0, 7.5], [16, 0, 7.5], [16.5, 0, 7.5], [17, 0, 7.5], [17.5, 0, 7.5], [18, 0, 7.5], [18.5, 0, 7.5]], cells: 669 }, "Compartment 5": { res: 0.5, runs: [[13, 9, 19], [13.5, 9, 19], [14, 9, 19], [14.5, 9, 19], [15, 9, 19], [15.5, 9, 19], [16, 9, 19], [16.5, 9, 19], [17, 9, 19], [17.5, 9, 19], [18, 9, 19], [18.5, 9, 19], [19, 9, 19], [19.5, 9, 19], [20, 9, 19], [20.5, 0, 19], [21, 0, 19], [21.5, 0, 19], [22, 0, 19], [22.5, 0, 19], [23, 0, 11.5], [23.5, 0, 11.5], [24, 5.5, 7.5], [24.5, 5.5, 7.5], [25, 5.5, 7.5], [25.5, 5.5, 7.5], [26, 5.5, 7.5], [26.5, 5.5, 7.5], [27, 5.5, 7.5], [27.5, 5.5, 7.5], [28, 5.5, 7.5], [28.5, 5.5, 7.5], [29, 5.5, 7.5], [29.5, 5.5, 7.5], [30, 5.5, 7.5], [30.5, 5.5, 7.5], [31, 5.5, 7.5]], cells: 596 }, "Compartment 6": { res: 0.5, runs: [[29, 0, 4], [29.5, 0, 4], [30, 0, 4], [30.5, 0, 4], [31, 0, 4], [31.5, 0, 4], [32, 0, 4], [32.5, 0, 4], [33, 0, 7.5], [33.5, 0, 7.5], [34, 0, 7.5], [34.5, 0, 7.5], [35, 0, 7.5], [35.5, 5.5, 7.5], [36, 5.5, 7.5], [36.5, 5.5, 7.5], [37, 5.5, 11.5], [37.5, 5.5, 11.5], [38, 5.5, 11.5], [38.5, 5.5, 11.5], [39, 5.5, 11.5], [39.5, 5.5, 11.5], [40, 5.5, 11.5], [40.5, 0, 11.5], [41, 0, 11.5], [41.5, 0, 11.5], [42, 0, 11.5], [42.5, 0, 11.5], [43, 0, 11.5], [43.5, 0, 11.5], [44, 0, 11.5], [44.5, 0, 19], [45, 0, 19], [45.5, 0, 19], [46, 0, 19], [46.5, 0, 19], [47, 0, 19], [47.5, 0, 19]], cells: 685 } } }, JAILBREAK: { size: { w: 27.7, h: 47.8 }, walls: [[11.95, 0.52, 15.75, 0.52], [11.95, 4.33, 23.37, 4.33], [8.14, 8.14, 11.95, 8.14], [8.14, 11.95, 9.14, 11.95], [10.86, 11.95, 11.95, 11.95], [15.75, 11.95, 20.59, 11.95], [22.24, 11.95, 23.37, 11.95], [0.52, 19.57, 4.33, 19.57], [15.75, 23.38, 20.55, 23.38], [22.27, 23.38, 23.37, 23.38], [23.37, 28.23, 27.18, 28.23], [0.52, 32.04, 5.4, 32.04], [7.11, 32.04, 11.95, 32.04], [23.37, 32.04, 27.18, 32.04], [8.14, 35.85, 11.95, 35.85], [8.14, 39.66, 15.75, 39.66], [23.37, 39.66, 24.37, 39.66], [26.08, 39.66, 27.18, 39.66], [0.52, 43.47, 1.58, 43.47], [3.33, 43.47, 5.4, 43.47], [7.11, 43.47, 8.14, 43.47], [11.95, 43.47, 15.75, 43.47], [19.56, 43.47, 23.37, 43.47], [11.95, 0.52, 11.95, 1.58], [11.95, 3.26, 11.95, 23.38], [11.95, 32.04, 11.95, 35.85], [15.75, 0.52, 15.75, 11.95], [15.75, 15.76, 15.75, 20.57], [15.75, 22.25, 15.75, 23.38], [15.75, 32.04, 15.75, 39.66], [4.33, 4.33, 4.33, 5.39], [4.33, 7.07, 4.33, 19.57], [4.33, 28.23, 4.33, 29.22], [4.33, 30.94, 4.33, 32.04], [23.37, 4.33, 23.37, 15.76], [23.37, 24.42, 23.37, 25.38], [23.37, 27.09, 23.37, 33.03], [23.37, 34.75, 23.37, 39.66], [23.37, 43.47, 23.37, 47.28], [0.52, 8.14, 0.52, 11.95], [0.52, 15.76, 0.52, 19.57], [0.52, 32.04, 0.52, 35.85], [8.14, 8.14, 8.14, 11.95], [8.14, 32.04, 8.14, 39.66], [8.14, 43.47, 8.14, 44.54], [8.14, 46.25, 8.14, 47.28], [19.56, 11.95, 19.56, 15.76], [19.56, 39.66, 19.56, 47.28]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 1.58, y2: 3.26 }, { id: "h2", open: false, x1: 4.33, x2: 4.33, y1: 5.39, y2: 7.07 }, { id: "h3", open: false, x1: 9.14, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 20.59, x2: 22.24, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 15.75, x2: 15.75, y1: 20.57, y2: 22.25 }, { id: "h6", open: false, x1: 20.55, x2: 22.27, y1: 23.38, y2: 23.38 }, { id: "h7", open: false, x1: 23.37, x2: 23.37, y1: 25.38, y2: 27.09 }, { id: "h8", open: false, x1: 4.33, x2: 4.33, y1: 29.22, y2: 30.94 }, { id: "h9", open: false, x1: 5.4, x2: 7.11, y1: 32.04, y2: 32.04 }, { id: "h10", open: false, x1: 23.37, x2: 23.37, y1: 33.03, y2: 34.75 }, { id: "h11", open: false, x1: 24.37, x2: 26.08, y1: 39.66, y2: 39.66 }, { id: "h12", open: false, x1: 5.4, x2: 7.11, y1: 43.47, y2: 43.47 }, { id: "h13", open: false, x1: 1.58, x2: 3.33, y1: 43.47, y2: 43.47 }, { id: "h14", open: false, x1: 8.14, x2: 8.14, y1: 44.54, y2: 46.25 }], entryZones: [{ role: "attacker", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 32.04, w: 3.81, h: 3.81 }, { role: "attacker", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }, { role: "attacker", x: 19.56, y: 43.47, w: 3.81, h: 3.81 }, { role: "backup", x: 11.95, y: 0.52, w: 3.8, h: 3.81 }, { role: "guard", x: 8.14, y: 8.14, w: 3.81, h: 3.81 }, { role: "patrol", x: 19.56, y: 11.95, w: 3.81, h: 3.81 }, { role: "backup", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "guard", x: 8.14, y: 32.04, w: 3.81, h: 3.81 }], objectives: [], regions: { "Prison Cells": [{ x1: 15.75, y1: 4.33, x2: 23.37, y2: 11.95 }] } }, POWER_STRUGGLE: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 0.52, 4.33, 0.52], [11.95, 0.52, 15.75, 0.52], [0.52, 4.33, 4.33, 4.33], [11.95, 4.33, 12.96, 4.33], [14.71, 4.33, 16.77, 4.33], [18.49, 4.33, 23.37, 4.33], [23.37, 8.14, 27.18, 8.14], [15.75, 11.95, 16.81, 11.95], [18.49, 11.95, 19.56, 11.95], [8.14, 15.76, 11.95, 15.76], [0.52, 19.57, 5.36, 19.57], [7.01, 19.57, 8.14, 19.57], [15.75, 19.57, 20.52, 19.57], [22.27, 19.57, 24.33, 19.57], [26.08, 19.57, 27.18, 19.57], [0.52, 23.38, 1.55, 23.38], [3.23, 23.38, 8.14, 23.38], [19.56, 24.42, 27.18, 24.42], [0.52, 28.23, 1.58, 28.23], [3.2, 28.23, 5.33, 28.23], [7.01, 28.23, 11.95, 28.23], [19.56, 28.23, 20.52, 28.23], [22.24, 28.23, 23.37, 28.23], [15.75, 32.04, 19.56, 32.04], [0.52, 35.85, 4.33, 35.85], [8.14, 35.85, 9.11, 35.85], [10.83, 35.85, 11.95, 35.85], [4.33, 43.47, 9.14, 43.47], [10.83, 43.47, 12.92, 43.47], [14.67, 43.47, 15.75, 43.47], [0.52, 0.52, 0.52, 4.33], [0.52, 19.57, 0.52, 23.38], [0.52, 35.85, 0.52, 39.66], [4.33, 0.52, 4.33, 8.14], [4.33, 19.57, 4.33, 23.38], [4.33, 35.85, 4.33, 39.66], [4.33, 43.47, 4.33, 44.47], [4.33, 46.19, 4.33, 47.28], [23.37, 0.52, 23.37, 1.58], [23.37, 3.33, 23.37, 4.33], [23.37, 39.66, 23.37, 47.28], [11.95, 4.33, 11.95, 5.36], [11.95, 7.04, 11.95, 15.76], [11.95, 28.23, 11.95, 35.85], [11.95, 43.47, 11.95, 47.28], [15.75, 11.95, 15.75, 19.57], [15.75, 32.04, 15.75, 40.62], [15.75, 42.34, 15.75, 43.47], [8.14, 19.57, 8.14, 23.38], [19.56, 24.42, 19.56, 28.23]], hatchways: [{ id: "h1", open: false, x1: 23.37, x2: 23.37, y1: 1.58, y2: 3.33 }, { id: "h2", open: false, x1: 12.96, x2: 14.71, y1: 4.33, y2: 4.33 }, { id: "h3", open: false, x1: 16.77, x2: 18.49, y1: 4.33, y2: 4.33 }, { id: "h4", open: false, x1: 11.95, x2: 11.95, y1: 5.36, y2: 7.04 }, { id: "h5", open: false, x1: 16.81, x2: 18.49, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 5.36, x2: 7.01, y1: 19.57, y2: 19.57 }, { id: "h7", open: false, x1: 24.33, x2: 26.08, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 20.52, x2: 22.27, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 1.55, x2: 3.23, y1: 23.38, y2: 23.38 }, { id: "h10", open: false, x1: 5.33, x2: 7.01, y1: 28.23, y2: 28.23 }, { id: "h11", open: false, x1: 1.58, x2: 3.2, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 20.52, x2: 22.24, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 9.11, x2: 10.83, y1: 35.85, y2: 35.85 }, { id: "h14", open: false, x1: 15.75, x2: 15.75, y1: 40.62, y2: 42.34 }, { id: "h15", open: false, x1: 9.14, x2: 10.83, y1: 43.47, y2: 43.47 }, { id: "h16", open: false, x1: 12.92, x2: 14.67, y1: 43.47, y2: 43.47 }, { id: "h17", open: false, x1: 4.33, x2: 4.33, y1: 44.47, y2: 46.19 }], entryZones: [{ role: "defender", x: 0.52, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 11.95, y: 0.52, w: 3.8, h: 3.81 }, { role: "defender", x: 23.37, y: 8.14, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }, { role: "attacker", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }, { role: "attacker", x: 23.37, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 8.15, y: 11.92, label: null, kind: null }, { id: "o2", x: 19.52, y: 15.73, label: null, kind: null }, { id: "o3", x: 19.52, y: 35.82, label: null, kind: null }, { id: "o4", x: 8.15, y: 31.94, label: null, kind: null }, { id: "o5", x: 13.82, y: 23.8, label: null, kind: null }], powerLinks: [["o1", "o2"], ["o2", "o3"], ["o3", "o4"], ["o4", "o1"]], regions: {} }, POWER_THE_GENERATORS: { size: { w: 27.7, h: 51.8 }, walls: [[23.37, 0.52, 27.18, 0.52], [0.52, 4.33, 4.33, 4.33], [15.75, 4.33, 27.18, 4.33], [0.52, 8.14, 4.33, 8.14], [11.95, 8.14, 13, 8.14], [14.7, 8.14, 15.75, 8.14], [0.52, 11.95, 4.33, 11.95], [8.14, 11.95, 20.68, 11.95], [22.39, 11.95, 27.18, 11.95], [4.33, 15.76, 5.28, 15.76], [7.02, 15.76, 8.14, 15.76], [19.56, 15.76, 23.37, 15.76], [4.33, 19.57, 11.95, 19.57], [15.75, 19.57, 23.37, 19.57], [0.52, 32.23, 9.12, 32.23], [10.86, 32.23, 11.95, 32.23], [0.52, 36.04, 4.33, 36.04], [11.95, 36.04, 12.96, 36.04], [14.66, 36.04, 15.75, 36.04], [4.33, 39.85, 5.28, 39.85], [6.94, 39.85, 11.95, 39.85], [19.56, 39.85, 27.18, 39.85], [4.33, 47.47, 9.08, 47.47], [10.82, 47.47, 12.92, 47.47], [14.66, 47.47, 16.76, 47.47], [18.51, 47.47, 23.37, 47.47], [4.33, 4.33, 4.33, 15.76], [4.33, 32.23, 4.33, 39.85], [4.33, 43.66, 4.33, 44.66], [4.33, 46.34, 4.33, 51.28], [11.95, 4.33, 11.95, 8.14], [11.95, 11.95, 11.95, 20.55], [11.95, 22.28, 11.95, 23.38], [11.95, 36.04, 11.95, 37.1], [11.95, 38.78, 11.95, 39.85], [15.75, 4.33, 15.75, 5.36], [15.75, 7.09, 15.75, 12.9], [15.75, 14.66, 15.75, 15.76], [15.75, 36.04, 15.75, 37.1], [15.75, 38.82, 15.75, 44.66], [15.75, 46.38, 15.75, 47.47], [0.52, 11.95, 0.52, 15.76], [0.52, 32.23, 0.52, 36.04], [23.37, 15.76, 23.37, 19.57], [23.37, 43.66, 23.37, 44.66], [23.37, 46.34, 23.37, 51.28], [19.56, 32.23, 19.56, 37.1], [19.56, 38.78, 19.56, 39.85], [19.56, 47.47, 19.56, 51.28]], hatchways: [{ id: "h1", open: false, x1: 15.75, x2: 15.75, y1: 5.36, y2: 7.09 }, { id: "h2", open: false, x1: 13, x2: 14.7, y1: 8.14, y2: 8.14 }, { id: "h3", open: false, x1: 20.68, x2: 22.39, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 15.75, x2: 15.75, y1: 12.9, y2: 14.66 }, { id: "h5", open: false, x1: 5.28, x2: 7.02, y1: 15.76, y2: 15.76 }, { id: "h6", open: false, x1: 11.95, x2: 11.95, y1: 20.55, y2: 22.28 }, { id: "h7", open: false, x1: 9.12, x2: 10.86, y1: 32.23, y2: 32.23 }, { id: "h8", open: false, x1: 12.96, x2: 14.66, y1: 36.04, y2: 36.04 }, { id: "h9", open: false, x1: 11.95, x2: 11.95, y1: 37.1, y2: 38.78 }, { id: "h10", open: false, x1: 15.75, x2: 15.75, y1: 37.1, y2: 38.82 }, { id: "h11", open: false, x1: 19.56, x2: 19.56, y1: 37.1, y2: 38.78 }, { id: "h12", open: false, x1: 5.28, x2: 6.94, y1: 39.85, y2: 39.85 }, { id: "h13", open: false, x1: 4.33, x2: 4.33, y1: 44.66, y2: 46.34 }, { id: "h14", open: false, x1: 15.75, x2: 15.75, y1: 44.66, y2: 46.38 }, { id: "h15", open: false, x1: 23.37, x2: 23.37, y1: 44.66, y2: 46.34 }, { id: "h16", open: false, x1: 9.08, x2: 10.82, y1: 47.47, y2: 47.47 }, { id: "h17", open: false, x1: 12.92, x2: 14.66, y1: 47.47, y2: 47.47 }, { id: "h18", open: false, x1: 16.76, x2: 18.51, y1: 47.47, y2: 47.47 }], entryZones: [{ role: "attacker", x: 15.75, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 11.95, w: 3.81, h: 3.81 }, { role: "attacker", x: 8.14, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 19.56, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 32.23, w: 3.81, h: 3.81 }, { role: "defender", x: 4.33, y: 47.47, w: 3.81, h: 3.81 }, { role: "defender", x: 19.56, y: 47.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.81, y: 13.78, label: null, kind: "terminal" }, { id: "o2", x: 10.05, y: 9.98, label: null, kind: "terminal" }, { id: "o3", x: 17.65, y: 9.98, label: null, kind: "terminal" }, { id: "o4", x: 17.65, y: 34.2, label: null, kind: "generator" }, { id: "o5", x: 6.13, y: 37.91, label: null, kind: "generator" }, { id: "o6", x: 13.81, y: 45.5, label: null, kind: "generator" }], regions: { "Access Zone A": [{ x1: 19.59, y1: 4.3, x2: 23.35, y2: 8.11 }, { x1: 19.59, y1: 32.27, x2: 23.35, y2: 36.02 }], "Access Zone B": [{ x1: 19.59, y1: 15.86, x2: 23.35, y2: 19.56 }, { x1: 19.59, y1: 43.65, x2: 23.35, y2: 47.32 }], "Access Zone C": [{ x1: 11.91, y1: 8.11, x2: 15.79, y2: 11.81 }, { x1: 11.91, y1: 35.95, x2: 15.79, y2: 39.8 }], "Access Zone D": [{ x1: 4.23, y1: 4.3, x2: 8.03, y2: 8.11 }, { x1: 4.23, y1: 32.27, x2: 8.03, y2: 36.02 }], "Access Zone E": [{ x1: 4.23, y1: 15.86, x2: 8.03, y2: 19.67 }, { x1: 4.23, y1: 43.65, x2: 8.03, y2: 47.32 }] } }, PULL_THEIR_TEETH: { size: { w: 27.7, h: 47.8 }, walls: [[11.95, 4.33, 12.99, 4.33], [14.71, 4.33, 19.56, 4.33], [0.52, 8.14, 11.95, 8.14], [0.52, 11.95, 4.33, 11.95], [8.14, 15.76, 9.14, 15.76], [10.89, 15.76, 16.77, 15.76], [18.52, 15.76, 19.56, 15.76], [0.52, 19.57, 5.33, 19.57], [7.08, 19.57, 8.14, 19.57], [15.75, 19.57, 23.37, 19.57], [0.52, 23.38, 4.33, 23.38], [0.52, 24.42, 4.33, 24.42], [0.52, 28.23, 5.33, 28.23], [7.05, 28.23, 8.14, 28.23], [15.75, 28.23, 23.37, 28.23], [8.14, 32.04, 9.14, 32.04], [10.86, 32.04, 16.74, 32.04], [18.46, 32.04, 19.56, 32.04], [0.52, 35.85, 4.33, 35.85], [0.52, 39.66, 11.95, 39.66], [11.95, 43.47, 12.92, 43.47], [14.64, 43.47, 19.56, 43.47], [19.56, 4.33, 19.56, 9.17], [19.56, 10.89, 19.56, 15.76], [19.56, 32.04, 19.56, 36.91], [19.56, 38.6, 19.56, 43.47], [0.52, 8.14, 0.52, 11.95], [0.52, 19.57, 0.52, 23.38], [0.52, 24.42, 0.52, 28.23], [0.52, 35.85, 0.52, 39.66], [4.33, 8.14, 4.33, 11.95], [4.33, 19.57, 4.33, 23.38], [4.33, 24.42, 4.33, 28.23], [4.33, 35.85, 4.33, 39.66], [11.95, 8.14, 11.95, 9.17], [11.95, 10.85, 11.95, 11.95], [11.95, 35.85, 11.95, 36.85], [11.95, 38.6, 11.95, 39.66], [23.37, 8.14, 23.37, 15.76], [23.37, 32.04, 23.37, 39.66], [8.14, 11.95, 8.14, 12.95], [8.14, 14.66, 8.14, 15.76], [8.14, 32.04, 8.14, 33], [8.14, 34.72, 8.14, 35.85], [15.75, 15.76, 15.75, 16.76], [15.75, 18.51, 15.75, 19.57], [15.75, 28.23, 15.75, 29.26], [15.75, 30.97, 15.75, 32.04]], hatchways: [{ id: "h1", open: false, x1: 12.99, x2: 14.71, y1: 4.33, y2: 4.33 }, { id: "h2", open: false, x1: 11.95, x2: 11.95, y1: 9.17, y2: 10.85 }, { id: "h3", open: false, x1: 19.56, x2: 19.56, y1: 9.17, y2: 10.89 }, { id: "h4", open: false, x1: 8.14, x2: 8.14, y1: 12.95, y2: 14.66 }, { id: "h5", open: false, x1: 16.77, x2: 18.52, y1: 15.76, y2: 15.76 }, { id: "h6", open: false, x1: 9.14, x2: 10.89, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 15.75, x2: 15.75, y1: 16.76, y2: 18.51 }, { id: "h8", open: false, x1: 5.33, x2: 7.08, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 5.33, x2: 7.05, y1: 28.23, y2: 28.23 }, { id: "h10", open: false, x1: 15.75, x2: 15.75, y1: 29.26, y2: 30.97 }, { id: "h11", open: false, x1: 9.14, x2: 10.86, y1: 32.04, y2: 32.04 }, { id: "h12", open: false, x1: 16.74, x2: 18.46, y1: 32.04, y2: 32.04 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 33, y2: 34.72 }, { id: "h14", open: false, x1: 11.95, x2: 11.95, y1: 36.85, y2: 38.6 }, { id: "h15", open: false, x1: 19.56, x2: 19.56, y1: 36.91, y2: 38.6 }, { id: "h16", open: false, x1: 12.92, x2: 14.64, y1: 43.47, y2: 43.47 }], entryZones: [{ role: "defender", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 8.14, w: 3.81, h: 7.62 }, { role: "defender", x: 0.52, y: 19.57, w: 3.81, h: 8.66 }, { role: "attacker", x: 23.37, y: 32.04, w: 3.81, h: 7.62 }, { role: "defender", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 6.25, label: "Loader", kind: null }, { id: "o2", x: 13.82, y: 41.55, label: "Loader", kind: null }, { id: "o3", x: 8.11, y: 23.8, label: "Control Node", kind: null }], regions: {} }, RAD_LEAK: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 4.33, 4.33, 4.33], [23.37, 4.33, 27.18, 4.33], [11.95, 8.14, 15.75, 8.14], [4.33, 11.95, 5.35, 11.95], [6.98, 11.95, 12.96, 11.95], [14.63, 11.95, 20.52, 11.95], [22.19, 11.95, 23.37, 11.95], [11.95, 15.76, 12.96, 15.76], [14.66, 15.76, 15.75, 15.76], [23.37, 15.76, 27.18, 15.76], [0.52, 19.57, 5.35, 19.57], [6.98, 19.57, 8.14, 19.57], [19.56, 19.57, 20.52, 19.57], [22.19, 19.57, 23.37, 19.57], [0.52, 24.42, 1.55, 24.42], [3.22, 24.42, 4.33, 24.42], [23.37, 24.42, 24.32, 24.42], [26.03, 24.42, 27.18, 24.42], [4.33, 32.04, 11.95, 32.04], [15.75, 32.04, 23.37, 32.04], [0.52, 35.85, 4.33, 35.85], [11.95, 35.85, 15.75, 35.85], [23.37, 35.85, 27.18, 35.85], [11.95, 0.52, 11.95, 9.09], [11.95, 10.8, 11.95, 11.95], [11.95, 24.42, 11.95, 28.23], [11.95, 35.85, 11.95, 36.95], [11.95, 38.62, 11.95, 43.47], [15.75, 0.52, 15.75, 9.16], [15.75, 10.8, 15.75, 11.95], [15.75, 24.42, 15.75, 28.23], [15.75, 35.85, 15.75, 36.95], [15.75, 38.62, 15.75, 43.47], [0.52, 4.33, 0.52, 8.14], [0.52, 15.76, 0.52, 19.57], [0.52, 24.42, 0.52, 28.23], [0.52, 35.85, 0.52, 39.66], [4.33, 4.33, 4.33, 8.14], [4.33, 24.42, 4.33, 29.29], [4.33, 30.96, 4.33, 32.04], [4.33, 35.85, 4.33, 43.47], [23.37, 4.33, 23.37, 8.14], [23.37, 24.42, 23.37, 29.26], [23.37, 30.96, 23.37, 32.04], [23.37, 35.85, 23.37, 43.47], [8.14, 11.95, 8.14, 16.79], [8.14, 18.43, 8.14, 19.57], [19.56, 11.95, 19.56, 16.79], [19.56, 18.5, 19.56, 19.57]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 9.09, y2: 10.8 }, { id: "h2", open: false, x1: 15.75, x2: 15.75, y1: 9.16, y2: 10.8 }, { id: "h3", open: false, x1: 20.52, x2: 22.19, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 5.35, x2: 6.98, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 12.96, x2: 14.63, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 12.96, x2: 14.66, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 8.14, x2: 8.14, y1: 16.79, y2: 18.43 }, { id: "h8", open: false, x1: 19.56, x2: 19.56, y1: 16.79, y2: 18.5 }, { id: "h9", open: false, x1: 5.35, x2: 6.98, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 20.52, x2: 22.19, y1: 19.57, y2: 19.57 }, { id: "h11", open: false, x1: 24.32, x2: 26.03, y1: 24.42, y2: 24.42 }, { id: "h12", open: false, x1: 1.55, x2: 3.22, y1: 24.42, y2: 24.42 }, { id: "h13", open: false, x1: 23.37, x2: 23.37, y1: 29.26, y2: 30.96 }, { id: "h14", open: false, x1: 4.33, x2: 4.33, y1: 29.29, y2: 30.96 }, { id: "h15", open: false, x1: 11.95, x2: 11.95, y1: 36.95, y2: 38.62 }, { id: "h16", open: false, x1: 15.75, x2: 15.75, y1: 36.95, y2: 38.62 }], entryZones: [{ role: "attacker", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 35.85, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 9.85, y: 2.44, label: "Critical", kind: null }, { id: "o2", x: 17.54, y: 2.44, label: "Critical", kind: null }, { id: "o3", x: 13.73, y: 26.2, label: null, kind: null }, { id: "o4", x: 13.73, y: 37.68, label: null, kind: null }], regions: { "Sector A": [{ x1: 0, y1: 0, x2: 27.7, y2: 11.95 }], "Sector B": [{ x1: 0, y1: 11.95, x2: 27.7, y2: 23.9 }], "Sector C": [{ x1: 0, y1: 23.9, x2: 27.7, y2: 35.85 }], "Sector D": [{ x1: 0, y1: 35.85, x2: 27.7, y2: 47.8 }] } }, STRONGROOMS: { size: { w: 27.7, h: 47.8 }, walls: [[4.33, 0.52, 8.14, 0.52], [4.33, 4.33, 8.14, 4.33], [15.75, 4.33, 27.18, 4.33], [11.95, 8.14, 12.92, 8.14], [14.64, 8.14, 15.75, 8.14], [0.52, 11.95, 1.58, 11.95], [3.3, 11.95, 9.14, 11.95], [10.86, 11.95, 11.95, 11.95], [8.14, 19.57, 9.14, 19.57], [10.86, 19.57, 11.95, 19.57], [15.75, 19.57, 16.74, 19.57], [18.42, 19.57, 23.37, 19.57], [0.52, 23.38, 8.14, 23.38], [0.52, 24.42, 4.33, 24.42], [0.52, 28.23, 4.33, 28.23], [8.14, 28.23, 15.75, 28.23], [19.56, 28.23, 27.18, 28.23], [4.33, 32.04, 5.43, 32.04], [7.08, 32.04, 8.14, 32.04], [11.95, 32.04, 12.96, 32.04], [14.67, 32.04, 15.75, 32.04], [23.37, 32.04, 27.18, 32.04], [23.37, 35.85, 27.18, 35.85], [4.33, 39.66, 9.21, 39.66], [10.89, 39.66, 11.95, 39.66], [11.95, 0.52, 11.95, 1.55], [11.95, 3.3, 11.95, 8.14], [11.95, 11.95, 11.95, 19.57], [11.95, 32.04, 11.95, 39.66], [19.56, 4.33, 19.56, 11.95], [19.56, 19.57, 19.56, 23.38], [19.56, 24.42, 19.56, 25.38], [19.56, 27.13, 19.56, 29.22], [19.56, 30.94, 19.56, 35.85], [15.75, 8.14, 15.75, 12.95], [15.75, 14.66, 15.75, 16.76], [15.75, 18.47, 15.75, 19.57], [15.75, 28.23, 15.75, 32.04], [15.75, 35.85, 15.75, 36.91], [15.75, 38.63, 15.75, 44.54], [15.75, 46.29, 15.75, 47.28], [23.37, 11.95, 23.37, 15.76], [23.37, 35.85, 23.37, 43.47], [8.14, 19.57, 8.14, 23.38], [8.14, 24.42, 8.14, 25.45], [8.14, 27.16, 8.14, 32.04], [8.14, 43.47, 8.14, 47.28], [0.52, 24.42, 0.52, 28.23], [4.33, 24.42, 4.33, 28.23], [4.33, 32.04, 4.33, 36.95], [4.33, 38.67, 4.33, 39.66], [4.33, 43.47, 4.33, 47.28]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 1.55, y2: 3.3 }, { id: "h2", open: false, x1: 12.92, x2: 14.64, y1: 8.14, y2: 8.14 }, { id: "h3", open: false, x1: 9.14, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 1.58, x2: 3.3, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 15.75, x2: 15.75, y1: 12.95, y2: 14.66 }, { id: "h6", open: false, x1: 15.75, x2: 15.75, y1: 16.76, y2: 18.47 }, { id: "h7", open: false, x1: 9.14, x2: 10.86, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 16.74, x2: 18.42, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 19.56, x2: 19.56, y1: 25.38, y2: 27.13 }, { id: "h10", open: false, x1: 8.14, x2: 8.14, y1: 25.45, y2: 27.16 }, { id: "h11", open: false, x1: 19.56, x2: 19.56, y1: 29.22, y2: 30.94 }, { id: "h12", open: false, x1: 5.43, x2: 7.08, y1: 32.04, y2: 32.04 }, { id: "h13", open: false, x1: 12.96, x2: 14.67, y1: 32.04, y2: 32.04 }, { id: "h14", open: false, x1: 15.75, x2: 15.75, y1: 36.91, y2: 38.63 }, { id: "h15", open: false, x1: 4.33, x2: 4.33, y1: 36.95, y2: 38.67 }, { id: "h16", open: false, x1: 9.21, x2: 10.89, y1: 39.66, y2: 39.66 }, { id: "h17", open: false, x1: 15.75, x2: 15.75, y1: 44.54, y2: 46.29 }], entryZones: [{ role: "defender", x: 4.33, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 11.95, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 35.85, w: 3.81, h: 7.62 }, { role: "defender", x: 4.33, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 2.47, y: 21.46, label: null, kind: null }, { id: "o2", x: 6.25, y: 33.96, label: null, kind: null }], regions: { "Strongroom 1": [{ x1: 0.52, y1: 11.95, x2: 11.95, y2: 23.38 }], "Strongroom 2": [{ x1: 8.14, y1: 28.23, x2: 15.75, y2: 32.04 }, { x1: 4.33, y1: 32.04, x2: 11.95, y2: 39.66 }] } }, THE_FURNACE: { size: { w: 27.7, h: 47.8 }, walls: [[19.56, 0.52, 23.37, 0.52], [4.33, 4.33, 8.14, 4.33], [8.14, 8.14, 12.96, 8.14], [14.64, 8.14, 19.56, 8.14], [4.33, 15.76, 5.33, 15.76], [7.01, 15.76, 8.14, 15.76], [19.56, 15.76, 20.59, 15.76], [22.24, 15.76, 23.37, 15.76], [0.52, 19.57, 4.33, 19.57], [23.37, 19.57, 27.18, 19.57], [8.14, 24.42, 19.56, 24.42], [4.33, 28.23, 5.33, 28.23], [7.01, 28.23, 8.14, 28.23], [19.56, 28.23, 20.59, 28.23], [22.24, 28.23, 23.37, 28.23], [23.37, 32.04, 27.18, 32.04], [0.52, 35.85, 5.36, 35.85], [7.05, 35.85, 8.14, 35.85], [19.56, 35.85, 20.52, 35.85], [22.2, 35.85, 27.18, 35.85], [8.14, 39.66, 19.56, 39.66], [0.52, 43.47, 5.36, 43.47], [7.05, 43.47, 8.14, 43.47], [11.95, 43.47, 15.75, 43.47], [19.56, 43.47, 20.59, 43.47], [22.27, 43.47, 27.18, 43.47], [4.33, 0.52, 4.33, 4.33], [4.33, 19.57, 4.33, 23.38], [4.33, 28.23, 4.33, 35.85], [8.14, 0.52, 8.14, 5.29], [8.14, 6.97, 8.14, 8.14], [8.14, 15.76, 8.14, 20.53], [8.14, 22.25, 8.14, 23.38], [8.14, 24.42, 8.14, 32.04], [8.14, 35.85, 8.14, 36.85], [8.14, 38.53, 8.14, 40.69], [8.14, 42.41, 8.14, 43.47], [19.56, 0.52, 19.56, 5.32], [19.56, 7.04, 19.56, 8.14], [19.56, 15.76, 19.56, 20.57], [19.56, 22.25, 19.56, 23.38], [19.56, 24.42, 19.56, 25.34], [19.56, 27.09, 19.56, 28.23], [19.56, 32.04, 19.56, 40.66], [19.56, 42.34, 19.56, 43.47], [23.37, 0.52, 23.37, 4.33], [23.37, 28.23, 23.37, 35.85], [11.95, 24.42, 11.95, 32.04], [0.52, 32.04, 0.52, 35.85], [15.75, 32.04, 15.75, 39.66]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 5.29, y2: 6.97 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 5.32, y2: 7.04 }, { id: "h3", open: false, x1: 12.96, x2: 14.64, y1: 8.14, y2: 8.14 }, { id: "h4", open: false, x1: 5.33, x2: 7.01, y1: 15.76, y2: 15.76 }, { id: "h5", open: false, x1: 20.59, x2: 22.24, y1: 15.76, y2: 15.76 }, { id: "h6", open: false, x1: 8.14, x2: 8.14, y1: 20.53, y2: 22.25 }, { id: "h7", open: false, x1: 19.56, x2: 19.56, y1: 20.57, y2: 22.25 }, { id: "h8", open: false, x1: 19.56, x2: 19.56, y1: 25.34, y2: 27.09 }, { id: "h9", open: false, x1: 5.33, x2: 7.01, y1: 28.23, y2: 28.23 }, { id: "h10", open: false, x1: 20.59, x2: 22.24, y1: 28.23, y2: 28.23 }, { id: "h11", open: false, x1: 5.36, x2: 7.05, y1: 35.85, y2: 35.85 }, { id: "h12", open: false, x1: 20.52, x2: 22.2, y1: 35.85, y2: 35.85 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 36.85, y2: 38.53 }, { id: "h14", open: false, x1: 19.56, x2: 19.56, y1: 40.66, y2: 42.34 }, { id: "h15", open: false, x1: 8.14, x2: 8.14, y1: 40.69, y2: 42.41 }, { id: "h16", open: false, x1: 5.36, x2: 7.05, y1: 43.47, y2: 43.47 }, { id: "h17", open: false, x1: 20.59, x2: 22.27, y1: 43.47, y2: 43.47 }], entryZones: [{ role: "attacker", x: 4.33, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 19.56, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 32.04, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 32.04, w: 3.81, h: 3.81 }, { role: "furnaceControl", x: 11.95, y: 4.33, w: 3.8, h: 3.81 }, { role: "furnaceControl", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }], objectives: [{ id: "o1", x: 6.19, y: 13.74, label: null, kind: null }, { id: "o2", x: 21.41, y: 13.77, label: null, kind: null }, { id: "o3", x: 9.97, y: 26.2, label: null, kind: null }, { id: "o4", x: 17.6, y: 37.67, label: null, kind: null }], regions: { Furnace: [{ x1: 8.14, y1: 24.42, x2: 19.56, y2: 28.23 }, { x1: 4.33, y1: 28.23, x2: 23.37, y2: 35.85 }, { x1: 8.14, y1: 35.85, x2: 19.56, y2: 39.66 }] } }, THE_PIPELINE: { size: { w: 27.7, h: 47.8 }, walls: [[8.14, 0.52, 11.95, 0.52], [23.37, 0.52, 27.18, 0.52], [0.52, 4.33, 1.58, 4.33], [3.26, 4.33, 4.33, 4.33], [8.14, 4.33, 11.95, 4.33], [23.37, 4.33, 27.18, 4.33], [19.56, 8.14, 23.37, 8.14], [4.33, 11.95, 5.4, 11.95], [7.05, 11.95, 9.18, 11.95], [10.83, 11.95, 15.75, 11.95], [19.56, 15.76, 24.4, 15.76], [26.05, 15.76, 27.18, 15.76], [8.14, 19.57, 15.75, 19.57], [23.37, 19.57, 27.18, 19.57], [15.75, 23.38, 19.56, 23.38], [0.52, 24.42, 4.33, 24.42], [8.14, 24.42, 11.95, 24.42], [11.95, 28.23, 19.56, 28.23], [0.52, 32.04, 1.58, 32.04], [3.2, 32.04, 8.14, 32.04], [11.95, 35.85, 16.81, 35.85], [18.46, 35.85, 20.59, 35.85], [22.24, 35.85, 23.37, 35.85], [4.33, 39.66, 8.14, 39.66], [0.52, 43.47, 4.33, 43.47], [15.75, 43.47, 19.56, 43.47], [23.37, 43.47, 24.37, 43.47], [26.05, 43.47, 27.18, 43.47], [8.14, 0.52, 8.14, 4.33], [8.14, 11.95, 8.14, 19.57], [8.14, 24.42, 8.14, 29.15], [8.14, 30.87, 8.14, 32.04], [8.14, 39.66, 8.14, 40.66], [8.14, 42.31, 8.14, 47.28], [11.95, 0.52, 11.95, 4.33], [11.95, 35.85, 11.95, 36.78], [11.95, 38.49, 11.95, 47.28], [15.75, 0.52, 15.75, 9.13], [15.75, 10.78, 15.75, 11.95], [15.75, 43.47, 15.75, 47.28], [19.56, 0.52, 19.56, 5.43], [19.56, 7.07, 19.56, 8.14], [19.56, 15.76, 19.56, 16.69], [19.56, 18.41, 19.56, 23.38], [19.56, 28.23, 19.56, 35.85], [19.56, 43.47, 19.56, 47.28], [23.37, 0.52, 23.37, 4.33], [23.37, 19.57, 23.37, 23.38], [23.37, 35.85, 23.37, 43.47], [27.18, 0.52, 27.18, 4.33], [27.18, 19.57, 27.18, 23.38], [4.33, 4.33, 4.33, 11.95], [4.33, 24.42, 4.33, 28.23], [4.33, 43.47, 4.33, 47.28], [0.52, 24.42, 0.52, 28.23], [0.52, 43.47, 0.52, 47.28]], hatchways: [{ id: "h1", open: false, x1: 1.58, x2: 3.26, y1: 4.33, y2: 4.33 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 5.43, y2: 7.07 }, { id: "h3", open: false, x1: 15.75, x2: 15.75, y1: 9.13, y2: 10.78 }, { id: "h4", open: false, x1: 5.4, x2: 7.05, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 9.18, x2: 10.83, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 24.4, x2: 26.05, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 19.56, x2: 19.56, y1: 16.69, y2: 18.41 }, { id: "h8", open: false, x1: 8.14, x2: 8.14, y1: 29.15, y2: 30.87 }, { id: "h9", open: false, x1: 1.58, x2: 3.2, y1: 32.04, y2: 32.04 }, { id: "h10", open: false, x1: 16.81, x2: 18.46, y1: 35.85, y2: 35.85 }, { id: "h11", open: false, x1: 20.59, x2: 22.24, y1: 35.85, y2: 35.85 }, { id: "h12", open: false, x1: 11.95, x2: 11.95, y1: 36.78, y2: 38.49 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 40.66, y2: 42.31 }, { id: "h14", open: false, x1: 24.37, x2: 26.05, y1: 43.47, y2: 43.47 }], entryZones: [{ role: "attacker", x: 8.14, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 43.47, w: 3.81, h: 3.81 }, { role: "defender", x: 15.75, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 13.74, label: "A", kind: null }, { id: "o2", x: 6.19, y: 17.51, label: "B", kind: null }, { id: "o3", x: 13.82, y: 33.82, label: "A", kind: null }, { id: "o4", x: 21.41, y: 30.01, label: "B", kind: null }], regions: {} }, VOID_THE_SHIP: { size: { w: 27.7, h: 47.8 }, walls: [[15.75, 4.33, 19.56, 4.33], [4.33, 8.14, 5.36, 8.14], [7.08, 8.14, 11.95, 8.14], [19.56, 11.95, 20.59, 11.95], [22.3, 11.95, 24.4, 11.95], [26.08, 11.95, 27.18, 11.95], [4.33, 15.76, 8.14, 15.76], [8.14, 19.57, 11.95, 19.57], [15.75, 19.57, 23.37, 19.57], [8.14, 23.38, 9.14, 23.38], [10.86, 23.38, 15.75, 23.38], [0.52, 24.42, 1.55, 24.42], [3.26, 24.42, 8.14, 24.42], [0.52, 28.23, 4.33, 28.23], [0.52, 32.04, 4.33, 32.04], [11.95, 32.04, 16.74, 32.04], [18.46, 32.04, 27.18, 32.04], [0.52, 35.85, 1.51, 35.85], [3.23, 35.85, 8.14, 35.85], [0.52, 39.66, 4.33, 39.66], [11.95, 39.66, 12.92, 39.66], [14.64, 39.66, 16.74, 39.66], [18.46, 39.66, 20.52, 39.66], [22.2, 39.66, 23.37, 39.66], [0.52, 43.47, 4.33, 43.47], [11.95, 0.52, 11.95, 5.39], [11.95, 7.11, 11.95, 15.76], [11.95, 32.04, 11.95, 39.66], [15.75, 0.52, 15.75, 4.33], [15.75, 19.57, 15.75, 20.57], [15.75, 22.29, 15.75, 23.38], [19.56, 0.52, 19.56, 1.61], [19.56, 3.3, 19.56, 11.95], [19.56, 24.42, 19.56, 32.04], [4.33, 8.14, 4.33, 15.76], [4.33, 28.23, 4.33, 32.04], [4.33, 35.85, 4.33, 36.85], [4.33, 38.56, 4.33, 44.5], [4.33, 46.22, 4.33, 47.28], [23.37, 11.95, 23.37, 19.57], [8.14, 15.76, 8.14, 20.53], [8.14, 22.25, 8.14, 23.38], [8.14, 24.42, 8.14, 29.19], [8.14, 30.94, 8.14, 35.85], [0.52, 28.23, 0.52, 32.04], [0.52, 39.66, 0.52, 43.47]], hatchways: [{ id: "h1", open: false, x1: 19.56, x2: 19.56, y1: 1.61, y2: 3.3 }, { id: "h2", open: false, x1: 11.95, x2: 11.95, y1: 5.39, y2: 7.11 }, { id: "h3", open: false, x1: 5.36, x2: 7.08, y1: 8.14, y2: 8.14 }, { id: "h4", open: false, x1: 20.59, x2: 22.3, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 24.4, x2: 26.08, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 8.14, x2: 8.14, y1: 20.53, y2: 22.25 }, { id: "h7", open: false, x1: 15.75, x2: 15.75, y1: 20.57, y2: 22.29 }, { id: "h8", open: false, x1: 9.14, x2: 10.86, y1: 23.38, y2: 23.38 }, { id: "h9", open: false, x1: 1.55, x2: 3.26, y1: 24.42, y2: 24.42 }, { id: "h10", open: false, x1: 8.14, x2: 8.14, y1: 29.19, y2: 30.94 }, { id: "h11", open: false, x1: 16.74, x2: 18.46, y1: 32.04, y2: 32.04 }, { id: "h12", open: false, x1: 1.51, x2: 3.23, y1: 35.85, y2: 35.85 }, { id: "h13", open: false, x1: 4.33, x2: 4.33, y1: 36.85, y2: 38.56 }, { id: "h14", open: false, x1: 12.92, x2: 14.64, y1: 39.66, y2: 39.66 }, { id: "h15", open: false, x1: 20.52, x2: 22.2, y1: 39.66, y2: 39.66 }, { id: "h16", open: false, x1: 16.74, x2: 18.46, y1: 39.66, y2: 39.66 }, { id: "h17", open: false, x1: 4.33, x2: 4.33, y1: 44.5, y2: 46.22 }], entryZones: [{ role: "defender", x: 15.75, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 24.42, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }, { role: "patrol", x: 15.75, y: 15.76, w: 3.81, h: 3.81 }], objectives: [], regions: { "Inaccessible Area": [{ x1: 0.52, y1: 0.52, x2: 11.95, y2: 8.14 }, { x1: 0.52, y1: 8.14, x2: 4.33, y2: 15.76 }, { x1: 0.52, y1: 15.76, x2: 8.14, y2: 23.38 }] }, airlocks: ["h2", "h3", "h6", "h9"] } };
+      module.exports = { ACCESS_JUNCTION_PRIMUS: { size: { w: 27.7, h: 47.8 }, walls: [[8.14, 0.52, 11.95, 0.52], [15.75, 0.52, 19.56, 0.52], [0.52, 4.33, 4.33, 4.33], [23.37, 4.33, 27.18, 4.33], [0.52, 11.95, 1.58, 11.95], [3.33, 11.95, 8.14, 11.95], [19.56, 11.95, 24.37, 11.95], [26.08, 11.95, 27.18, 11.95], [8.14, 15.76, 11.95, 15.76], [15.75, 15.76, 19.56, 15.76], [0.52, 19.57, 1.55, 19.57], [3.33, 19.57, 5.36, 19.57], [7.11, 19.57, 8.14, 19.57], [19.56, 19.57, 20.59, 19.57], [22.27, 19.57, 24.33, 19.57], [26.08, 19.57, 27.18, 19.57], [0.52, 28.23, 1.55, 28.23], [3.3, 28.23, 5.36, 28.23], [7.08, 28.23, 8.14, 28.23], [19.56, 28.23, 20.55, 28.23], [22.27, 28.23, 24.33, 28.23], [26.08, 28.23, 27.18, 28.23], [8.14, 32.04, 11.95, 32.04], [15.75, 32.04, 19.56, 32.04], [0.52, 35.85, 1.55, 35.85], [3.3, 35.85, 8.14, 35.85], [19.56, 35.85, 24.33, 35.85], [26.05, 35.85, 27.18, 35.85], [0.52, 39.66, 4.33, 39.66], [0.52, 43.47, 4.33, 43.47], [8.14, 43.47, 11.95, 43.47], [15.75, 43.47, 19.56, 43.47], [8.14, 47.28, 11.95, 47.28], [8.14, 0.52, 8.14, 9], [8.14, 10.71, 8.14, 12.81], [8.14, 14.49, 8.14, 19.57], [8.14, 28.23, 8.14, 32.97], [8.14, 34.75, 8.14, 36.88], [8.14, 38.6, 8.14, 47.28], [11.95, 0.52, 11.95, 4.33], [15.75, 0.52, 15.75, 4.33], [15.75, 43.47, 15.75, 47.28], [19.56, 0.52, 19.56, 9.03], [19.56, 10.78, 19.56, 12.84], [19.56, 14.56, 19.56, 19.57], [19.56, 28.23, 19.56, 33], [19.56, 34.72, 19.56, 36.85], [19.56, 38.63, 19.56, 47.28], [0.52, 4.33, 0.52, 8.14], [4.33, 4.33, 4.33, 8.14], [4.33, 11.95, 4.33, 19.57], [4.33, 39.66, 4.33, 43.47], [23.37, 4.33, 23.37, 8.14], [23.37, 28.23, 23.37, 35.85], [23.37, 39.66, 23.37, 43.47], [27.18, 4.33, 27.18, 8.14]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 9, y2: 10.71 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 9.03, y2: 10.78 }, { id: "h3", open: false, x1: 24.37, x2: 26.08, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 1.58, x2: 3.33, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 8.14, x2: 8.14, y1: 12.81, y2: 14.49 }, { id: "h6", open: false, x1: 19.56, x2: 19.56, y1: 12.84, y2: 14.56 }, { id: "h7", open: false, x1: 1.55, x2: 3.33, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 5.36, x2: 7.11, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 20.59, x2: 22.27, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 24.33, x2: 26.08, y1: 19.57, y2: 19.57 }, { id: "h11", open: false, x1: 1.55, x2: 3.3, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 5.36, x2: 7.08, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 20.55, x2: 22.27, y1: 28.23, y2: 28.23 }, { id: "h14", open: false, x1: 24.33, x2: 26.08, y1: 28.23, y2: 28.23 }, { id: "h15", open: false, x1: 8.14, x2: 8.14, y1: 32.97, y2: 34.75 }, { id: "h16", open: false, x1: 19.56, x2: 19.56, y1: 33, y2: 34.72 }, { id: "h17", open: false, x1: 24.33, x2: 26.05, y1: 35.85, y2: 35.85 }, { id: "h18", open: false, x1: 1.55, x2: 3.3, y1: 35.85, y2: 35.85 }, { id: "h19", open: false, x1: 19.56, x2: 19.56, y1: 36.85, y2: 38.63 }, { id: "h20", open: false, x1: 8.14, x2: 8.14, y1: 36.88, y2: 38.6 }], entryZones: [{ role: "defender", x: 8.14, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 15.75, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 8.14, y: 43.47, w: 3.81, h: 3.81 }, { role: "attacker", x: 15.75, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 11.78, label: null, kind: null }, { id: "o2", x: 2.41, y: 23.76, label: null, kind: null }, { id: "o3", x: 25.19, y: 23.8, label: null, kind: null }, { id: "o4", x: 13.82, y: 35.82, label: null, kind: null }], regions: {} }, CONTROL_CENTRE: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 4.33, 4.33, 4.33], [23.37, 4.33, 27.18, 4.33], [0.52, 8.14, 4.33, 8.14], [11.95, 11.95, 13.03, 11.95], [14.67, 11.95, 15.75, 11.95], [0.52, 19.57, 5.4, 19.57], [7.08, 19.57, 9.21, 19.57], [10.86, 19.57, 11.95, 19.57], [15.75, 19.57, 16.84, 19.57], [18.49, 19.57, 20.62, 19.57], [22.3, 19.57, 27.18, 19.57], [0.52, 23.38, 4.33, 23.38], [4.33, 24.42, 5.4, 24.42], [7.05, 24.42, 8.14, 24.42], [19.56, 24.42, 20.62, 24.42], [22.27, 24.42, 23.37, 24.42], [0.52, 32.04, 5.36, 32.04], [7.08, 32.04, 8.14, 32.04], [11.95, 32.04, 12.99, 32.04], [14.71, 32.04, 15.75, 32.04], [19.56, 32.04, 20.59, 32.04], [22.27, 32.04, 27.18, 32.04], [0.52, 35.85, 4.33, 35.85], [23.37, 35.85, 27.18, 35.85], [0.52, 39.66, 9.21, 39.66], [10.86, 39.66, 11.95, 39.66], [15.75, 39.66, 16.81, 39.66], [18.49, 39.66, 27.18, 39.66], [0.52, 43.47, 4.33, 43.47], [8.14, 0.52, 8.14, 1.61], [8.14, 3.26, 8.14, 8.14], [8.14, 24.42, 8.14, 29.26], [8.14, 30.97, 8.14, 32.04], [19.56, 0.52, 19.56, 1.61], [19.56, 3.26, 19.56, 8.14], [19.56, 24.42, 19.56, 29.22], [19.56, 30.97, 19.56, 32.04], [0.52, 4.33, 0.52, 8.14], [0.52, 19.57, 0.52, 23.38], [0.52, 32.04, 0.52, 35.85], [0.52, 39.66, 0.52, 43.47], [4.33, 4.33, 4.33, 8.14], [4.33, 11.95, 4.33, 23.38], [4.33, 32.04, 4.33, 43.47], [11.95, 11.95, 11.95, 12.95], [11.95, 14.66, 11.95, 15.76], [11.95, 19.57, 11.95, 23.38], [11.95, 39.66, 11.95, 44.54], [11.95, 46.22, 11.95, 47.28], [15.75, 11.95, 15.75, 12.98], [15.75, 14.66, 15.75, 15.76], [15.75, 19.57, 15.75, 23.38], [15.75, 39.66, 15.75, 44.57], [15.75, 46.22, 15.75, 47.28], [23.37, 11.95, 23.37, 23.38], [23.37, 32.04, 23.37, 39.66], [27.18, 32.04, 27.18, 35.85]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 1.61, y2: 3.26 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 1.61, y2: 3.26 }, { id: "h3", open: false, x1: 13.03, x2: 14.67, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 11.95, x2: 11.95, y1: 12.95, y2: 14.66 }, { id: "h5", open: false, x1: 15.75, x2: 15.75, y1: 12.98, y2: 14.66 }, { id: "h6", open: false, x1: 9.21, x2: 10.86, y1: 19.57, y2: 19.57 }, { id: "h7", open: false, x1: 16.84, x2: 18.49, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 5.4, x2: 7.08, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 20.62, x2: 22.3, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 20.62, x2: 22.27, y1: 24.42, y2: 24.42 }, { id: "h11", open: false, x1: 5.4, x2: 7.05, y1: 24.42, y2: 24.42 }, { id: "h12", open: false, x1: 19.56, x2: 19.56, y1: 29.22, y2: 30.97 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 29.26, y2: 30.97 }, { id: "h14", open: false, x1: 12.99, x2: 14.71, y1: 32.04, y2: 32.04 }, { id: "h15", open: false, x1: 5.36, x2: 7.08, y1: 32.04, y2: 32.04 }, { id: "h16", open: false, x1: 20.59, x2: 22.27, y1: 32.04, y2: 32.04 }, { id: "h17", open: false, x1: 9.21, x2: 10.86, y1: 39.66, y2: 39.66 }, { id: "h18", open: false, x1: 16.81, x2: 18.49, y1: 39.66, y2: 39.66 }, { id: "h19", open: false, x1: 11.95, x2: 11.95, y1: 44.54, y2: 46.22 }, { id: "h20", open: false, x1: 15.75, x2: 15.75, y1: 44.57, y2: 46.22 }], entryZones: [{ role: "defender", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 32.04, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 32.04, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 13.74, label: "A", kind: null }, { id: "o2", x: 13.82, y: 41.55, label: "B", kind: null }, { id: "o3", x: 6.25, y: 30.08, label: null, kind: null }, { id: "o4", x: 21.41, y: 30.08, label: null, kind: null }], regions: {} }, CORRUPT_THE_MACHINE_SPIRIT: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 0.52, 4.33, 0.52], [0.52, 4.33, 4.33, 4.33], [0.52, 8.14, 11.95, 8.14], [19.56, 8.14, 24.37, 8.14], [26.12, 8.14, 27.18, 8.14], [0.52, 11.95, 4.33, 11.95], [11.95, 11.95, 13.03, 11.95], [14.67, 11.95, 15.75, 11.95], [19.56, 11.95, 20.59, 11.95], [22.3, 11.95, 27.18, 11.95], [8.14, 19.57, 12.99, 19.57], [14.67, 19.57, 16.77, 19.57], [18.49, 19.57, 19.56, 19.57], [4.33, 23.38, 5.4, 23.38], [7.11, 23.38, 8.14, 23.38], [0.52, 28.23, 4.33, 28.23], [15.75, 28.23, 24.37, 28.23], [26.08, 28.23, 27.18, 28.23], [0.52, 32.04, 4.33, 32.04], [4.33, 35.85, 5.43, 35.85], [7.08, 35.85, 9.18, 35.85], [10.89, 35.85, 15.75, 35.85], [23.37, 39.66, 24.37, 39.66], [26.12, 39.66, 27.18, 39.66], [0.52, 43.47, 4.33, 43.47], [11.95, 43.47, 19.56, 43.47], [0.52, 47.28, 4.33, 47.28], [0.52, 0.52, 0.52, 4.33], [0.52, 8.14, 0.52, 11.95], [0.52, 28.23, 0.52, 32.04], [0.52, 43.47, 0.52, 47.28], [11.95, 0.52, 11.95, 1.61], [11.95, 3.33, 11.95, 8.14], [11.95, 24.42, 11.95, 29.19], [11.95, 30.97, 11.95, 39.66], [11.95, 43.47, 11.95, 47.28], [19.56, 4.33, 19.56, 5.43], [19.56, 7.14, 19.56, 8.14], [19.56, 11.95, 19.56, 12.98], [19.56, 14.7, 19.56, 15.76], [19.56, 19.57, 19.56, 23.38], [19.56, 28.23, 19.56, 35.85], [4.33, 8.14, 4.33, 9.17], [4.33, 10.89, 4.33, 11.95], [4.33, 15.76, 4.33, 23.38], [4.33, 35.85, 4.33, 43.47], [15.75, 11.95, 15.75, 19.57], [8.14, 19.57, 8.14, 20.6], [8.14, 22.32, 8.14, 23.38], [8.14, 28.23, 8.14, 33.03], [8.14, 34.75, 8.14, 35.85], [23.37, 32.04, 23.37, 39.66]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 1.61, y2: 3.33 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 5.43, y2: 7.14 }, { id: "h3", open: false, x1: 24.37, x2: 26.12, y1: 8.14, y2: 8.14 }, { id: "h4", open: false, x1: 4.33, x2: 4.33, y1: 9.17, y2: 10.89 }, { id: "h5", open: false, x1: 20.59, x2: 22.3, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 13.03, x2: 14.67, y1: 11.95, y2: 11.95 }, { id: "h7", open: false, x1: 19.56, x2: 19.56, y1: 12.98, y2: 14.7 }, { id: "h8", open: false, x1: 16.77, x2: 18.49, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 12.99, x2: 14.67, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 8.14, x2: 8.14, y1: 20.6, y2: 22.32 }, { id: "h11", open: false, x1: 5.4, x2: 7.11, y1: 23.38, y2: 23.38 }, { id: "h12", open: false, x1: 24.37, x2: 26.08, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 11.95, x2: 11.95, y1: 29.19, y2: 30.97 }, { id: "h14", open: false, x1: 8.14, x2: 8.14, y1: 33.03, y2: 34.75 }, { id: "h15", open: false, x1: 5.43, x2: 7.08, y1: 35.85, y2: 35.85 }, { id: "h16", open: false, x1: 9.18, x2: 10.89, y1: 35.85, y2: 35.85 }, { id: "h17", open: false, x1: 24.37, x2: 26.12, y1: 39.66, y2: 39.66 }], entryZones: [{ role: "defender", x: 0.52, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "attacker", x: 19.56, y: 19.57, w: 7.62, h: 8.66 }, { role: "defender", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 43.47, w: 3.81, h: 3.81 }, { role: "defender", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }], objectives: [{ id: "o1", x: 21.41, y: 6.28, label: null, kind: null }, { id: "o2", x: 10.04, y: 17.62, label: null, kind: null }, { id: "o3", x: 17.6, y: 21.46, label: null, kind: null }, { id: "o4", x: 10.04, y: 30.05, label: null, kind: null }, { id: "o5", x: 17.6, y: 41.48, label: null, kind: null }], regions: {} }, DEATH_IN_THE_DARK: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 0.52, 4.33, 0.52], [0.52, 4.33, 4.33, 4.33], [11.95, 4.33, 12.96, 4.33], [14.66, 4.33, 15.75, 4.33], [23.37, 4.33, 27.18, 4.33], [11.95, 8.14, 12.96, 8.14], [14.66, 8.14, 15.75, 8.14], [11.95, 11.95, 13, 11.95], [14.63, 11.95, 15.75, 11.95], [11.95, 15.76, 13, 15.76], [14.63, 15.76, 15.75, 15.76], [4.33, 24.42, 9.16, 24.42], [10.82, 24.42, 12.92, 24.42], [14.63, 24.42, 16.72, 24.42], [18.43, 24.42, 23.37, 24.42], [0.52, 28.23, 4.33, 28.23], [8.14, 35.85, 9.12, 35.85], [10.79, 35.85, 16.76, 35.85], [18.39, 35.85, 19.56, 35.85], [4.33, 39.66, 5.31, 39.66], [6.98, 39.66, 8.14, 39.66], [19.56, 39.66, 20.52, 39.66], [22.19, 39.66, 23.37, 39.66], [0.52, 43.47, 4.33, 43.47], [23.37, 43.47, 27.18, 43.47], [0.52, 47.28, 4.33, 47.28], [23.37, 47.28, 27.18, 47.28], [4.33, 0.52, 4.33, 4.33], [4.33, 11.95, 4.33, 19.57], [4.33, 24.42, 4.33, 32.04], [8.14, 0.52, 8.14, 1.6], [8.14, 3.27, 8.14, 8.14], [8.14, 32.04, 8.14, 39.66], [19.56, 0.52, 19.56, 1.64], [19.56, 3.34, 19.56, 8.14], [19.56, 32.04, 19.56, 39.66], [23.37, 0.52, 23.37, 4.33], [23.37, 11.95, 23.37, 19.57], [23.37, 24.42, 23.37, 32.04], [23.37, 43.47, 23.37, 47.28], [27.18, 0.52, 27.18, 4.33], [11.95, 4.33, 11.95, 8.14], [11.95, 11.95, 11.95, 15.76], [11.95, 39.66, 11.95, 47.28], [15.75, 4.33, 15.75, 8.14], [15.75, 11.95, 15.75, 15.76], [15.75, 39.66, 15.75, 47.28]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 1.6, y2: 3.27 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 1.64, y2: 3.34 }, { id: "h3", open: false, x1: 12.96, x2: 14.66, y1: 4.33, y2: 4.33 }, { id: "h4", open: false, x1: 12.96, x2: 14.66, y1: 8.14, y2: 8.14 }, { id: "h5", open: false, x1: 13, x2: 14.63, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 13, x2: 14.63, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 12.92, x2: 14.63, y1: 24.42, y2: 24.42 }, { id: "h8", open: false, x1: 9.16, x2: 10.82, y1: 24.42, y2: 24.42 }, { id: "h9", open: false, x1: 16.72, x2: 18.43, y1: 24.42, y2: 24.42 }, { id: "h10", open: false, x1: 9.12, x2: 10.79, y1: 35.85, y2: 35.85 }, { id: "h11", open: false, x1: 16.76, x2: 18.39, y1: 35.85, y2: 35.85 }, { id: "h12", open: false, x1: 5.31, x2: 6.98, y1: 39.66, y2: 39.66 }, { id: "h13", open: false, x1: 20.52, x2: 22.19, y1: 39.66, y2: 39.66 }], entryZones: [{ role: "attacker", x: 0.52, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 43.47, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 6.21, y: 9.93, label: null, kind: null }, { id: "o2", x: 21.34, y: 10, label: null, kind: null }, { id: "o3", x: 13.81, y: 26.27, label: null, kind: null }, { id: "o4", x: 13.73, y: 37.61, label: null, kind: null }], regions: { "Lighting Area 1": [{ x1: 0, y1: 0, x2: 27.7, y2: 23.9 }], "Lighting Area 2": [{ x1: 0, y1: 23.9, x2: 27.7, y2: 47.8 }] } }, DECK_SWEEPERS: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 4.33, 4.33, 4.33], [0.52, 8.14, 4.33, 8.14], [11.95, 8.14, 12.96, 8.14], [14.71, 8.14, 15.75, 8.14], [0.52, 11.95, 5.33, 11.95], [7.08, 11.95, 9.18, 11.95], [10.86, 11.95, 12.96, 11.95], [14.64, 11.95, 16.77, 11.95], [18.49, 11.95, 20.59, 11.95], [22.27, 11.95, 27.18, 11.95], [0.52, 15.76, 4.33, 15.76], [0.52, 19.57, 4.33, 19.57], [0.52, 23.38, 5.33, 23.38], [7.05, 23.38, 8.14, 23.38], [19.56, 23.38, 20.59, 23.38], [22.27, 23.38, 27.18, 23.38], [0.52, 28.23, 1.51, 28.23], [3.26, 28.23, 5.33, 28.23], [7.01, 28.23, 12.92, 28.23], [14.64, 28.23, 20.55, 28.23], [22.24, 28.23, 24.37, 28.23], [26.08, 28.23, 27.18, 28.23], [0.52, 32.04, 4.33, 32.04], [0.52, 35.85, 5.33, 35.85], [7.01, 35.85, 8.14, 35.85], [19.56, 35.85, 20.55, 35.85], [22.27, 35.85, 27.18, 35.85], [0.52, 39.66, 4.33, 39.66], [0.52, 43.47, 4.33, 43.47], [0.52, 4.33, 0.52, 8.14], [0.52, 15.76, 0.52, 19.57], [0.52, 28.23, 0.52, 32.04], [0.52, 39.66, 0.52, 43.47], [4.33, 4.33, 4.33, 8.14], [4.33, 15.76, 4.33, 19.57], [4.33, 28.23, 4.33, 32.04], [4.33, 39.66, 4.33, 43.47], [8.14, 4.33, 8.14, 12.88], [8.14, 14.66, 8.14, 23.38], [8.14, 35.85, 8.14, 44.5], [8.14, 46.22, 8.14, 47.28], [19.56, 4.33, 19.56, 12.91], [19.56, 14.66, 19.56, 23.38], [19.56, 35.85, 19.56, 44.47], [19.56, 46.22, 19.56, 47.28], [11.95, 28.23, 11.95, 35.85], [15.75, 28.23, 15.75, 35.85]], hatchways: [{ id: "h1", open: false, x1: 12.96, x2: 14.71, y1: 8.14, y2: 8.14 }, { id: "h2", open: false, x1: 9.18, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h3", open: false, x1: 20.59, x2: 22.27, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 5.33, x2: 7.08, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 12.96, x2: 14.64, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 16.77, x2: 18.49, y1: 11.95, y2: 11.95 }, { id: "h7", open: false, x1: 8.14, x2: 8.14, y1: 12.88, y2: 14.66 }, { id: "h8", open: false, x1: 19.56, x2: 19.56, y1: 12.91, y2: 14.66 }, { id: "h9", open: false, x1: 20.59, x2: 22.27, y1: 23.38, y2: 23.38 }, { id: "h10", open: false, x1: 5.33, x2: 7.05, y1: 23.38, y2: 23.38 }, { id: "h11", open: false, x1: 1.51, x2: 3.26, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 24.37, x2: 26.08, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 5.33, x2: 7.01, y1: 28.23, y2: 28.23 }, { id: "h14", open: false, x1: 12.92, x2: 14.64, y1: 28.23, y2: 28.23 }, { id: "h15", open: false, x1: 20.55, x2: 22.24, y1: 28.23, y2: 28.23 }, { id: "h16", open: false, x1: 5.33, x2: 7.01, y1: 35.85, y2: 35.85 }, { id: "h17", open: false, x1: 20.55, x2: 22.27, y1: 35.85, y2: 35.85 }, { id: "h18", open: false, x1: 19.56, x2: 19.56, y1: 44.47, y2: 46.22 }, { id: "h19", open: false, x1: 8.14, x2: 8.14, y1: 44.5, y2: 46.22 }], entryZones: [{ role: "defender", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 15.76, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }, { role: "underdog", x: 11.95, y: 8.14, w: 3.8, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 6.25, label: null, kind: null }, { id: "o2", x: 13.82, y: 30.08, label: null, kind: null }, { id: "o3", x: 13.82, y: 41.55, label: null, kind: null }], regions: {} }, HULL_BREACH: { size: { w: 27.7, h: 47.8 }, walls: [[8.14, 4.33, 15.75, 4.33], [0.52, 8.14, 4.33, 8.14], [8.14, 11.95, 9.18, 11.95], [10.86, 11.95, 16.81, 11.95], [18.49, 11.95, 19.56, 11.95], [19.56, 15.76, 20.62, 15.76], [22.27, 15.76, 23.37, 15.76], [0.52, 19.57, 8.14, 19.57], [23.37, 19.57, 24.4, 19.57], [26.08, 19.57, 27.18, 19.57], [11.95, 23.38, 16.81, 23.38], [18.46, 23.38, 19.56, 23.38], [0.52, 24.42, 4.33, 24.42], [8.14, 24.42, 9.18, 24.42], [10.86, 24.42, 15.75, 24.42], [0.52, 28.23, 1.55, 28.23], [3.23, 28.23, 4.33, 28.23], [19.56, 28.23, 27.18, 28.23], [4.33, 32.04, 5.36, 32.04], [7.05, 32.04, 8.14, 32.04], [0.52, 35.85, 4.33, 35.85], [8.14, 35.85, 9.14, 35.85], [10.86, 35.85, 16.81, 35.85], [18.49, 35.85, 19.56, 35.85], [0.52, 39.66, 4.33, 39.66], [11.95, 43.47, 19.56, 43.47], [8.14, 0.52, 8.14, 1.55], [8.14, 3.26, 8.14, 4.33], [8.14, 11.95, 8.14, 16.79], [8.14, 18.44, 8.14, 19.57], [8.14, 24.42, 8.14, 33], [8.14, 34.75, 8.14, 35.85], [15.75, 4.33, 15.75, 9.17], [15.75, 10.85, 15.75, 11.95], [0.52, 8.14, 0.52, 11.95], [0.52, 24.42, 0.52, 28.23], [0.52, 35.85, 0.52, 39.66], [4.33, 8.14, 4.33, 11.95], [4.33, 24.42, 4.33, 32.04], [4.33, 35.85, 4.33, 39.66], [19.56, 11.95, 19.56, 12.95], [19.56, 14.66, 19.56, 23.38], [19.56, 28.23, 19.56, 29.22], [19.56, 30.91, 19.56, 35.85], [19.56, 43.47, 19.56, 44.5], [19.56, 46.22, 19.56, 47.28], [23.37, 15.76, 23.37, 19.57], [11.95, 35.85, 11.95, 36.88], [11.95, 38.56, 11.95, 43.47]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 1.55, y2: 3.26 }, { id: "h2", open: false, x1: 15.75, x2: 15.75, y1: 9.17, y2: 10.85 }, { id: "h3", open: false, x1: 16.81, x2: 18.49, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 9.18, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 19.56, x2: 19.56, y1: 12.95, y2: 14.66 }, { id: "h6", open: false, x1: 20.62, x2: 22.27, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 8.14, x2: 8.14, y1: 16.79, y2: 18.44 }, { id: "h8", open: false, x1: 24.4, x2: 26.08, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 16.81, x2: 18.46, y1: 23.38, y2: 23.38 }, { id: "h10", open: false, x1: 9.18, x2: 10.86, y1: 24.42, y2: 24.42 }, { id: "h11", open: false, x1: 1.55, x2: 3.23, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 19.56, x2: 19.56, y1: 29.22, y2: 30.91 }, { id: "h13", open: false, x1: 5.36, x2: 7.05, y1: 32.04, y2: 32.04 }, { id: "h14", open: false, x1: 8.14, x2: 8.14, y1: 33, y2: 34.75 }, { id: "h15", open: false, x1: 16.81, x2: 18.49, y1: 35.85, y2: 35.85 }, { id: "h16", open: false, x1: 9.14, x2: 10.86, y1: 35.85, y2: 35.85 }, { id: "h17", open: false, x1: 11.95, x2: 11.95, y1: 36.88, y2: 38.56 }, { id: "h18", open: false, x1: 19.56, x2: 19.56, y1: 44.5, y2: 46.22 }], entryZones: [{ role: "attacker", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 8.14, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 35.85, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.85, y: 6.18, label: null, kind: null }, { id: "o2", x: 13.85, y: 17.58, label: null, kind: null }, { id: "o3", x: 13.82, y: 30.05, label: null, kind: null }, { id: "o4", x: 13.82, y: 41.48, label: null, kind: null }], regions: {}, compartments: { "Compartment 1": { res: 0.5, runs: [[0, 9, 28], [0.5, 9, 28], [1, 9, 28], [1.5, 9, 28], [2, 9, 28], [2.5, 9, 28], [3, 9, 28], [3.5, 9, 28], [4, 16.5, 28], [4.5, 16.5, 28], [5, 16.5, 28], [5.5, 16.5, 28], [6, 16.5, 28], [6.5, 16.5, 28], [7, 16.5, 28], [7.5, 16.5, 28], [8, 16.5, 28], [8.5, 16.5, 28], [9, 16.5, 28], [9.5, 16.5, 28], [10, 16.5, 28], [10.5, 16.5, 28], [11, 16.5, 28], [11.5, 20.5, 28], [12, 20.5, 28], [12.5, 20.5, 28], [13, 20.5, 28], [13.5, 20.5, 28], [14, 20.5, 28], [14.5, 20.5, 28], [15, 20.5, 28], [15.5, 24.5, 28], [16, 24.5, 28], [16.5, 24.5, 28], [17, 24.5, 28], [17.5, 24.5, 28], [18, 24.5, 28], [18.5, 24.5, 28]], cells: 818 }, "Compartment 2": { res: 0.5, runs: [[17, 20.5, 23], [17.5, 20.5, 23], [18, 20.5, 23], [18.5, 20.5, 23], [19, 20.5, 23], [19.5, 20.5, 23], [20, 20.5, 23], [20.5, 20.5, 28], [21, 20.5, 28], [21.5, 20.5, 28], [22, 20.5, 28], [22.5, 20.5, 28], [23, 20.5, 28], [23.5, 20.5, 28], [24, 20.5, 28], [24.5, 16.5, 28], [25, 16.5, 28], [25.5, 9, 28], [26, 9, 28], [26.5, 9, 28], [27, 9, 28], [27.5, 9, 19], [28, 9, 19], [28.5, 9, 19], [29, 9, 19], [29.5, 9, 19], [30, 9, 19], [30.5, 9, 19], [31, 9, 19], [31.5, 9, 19], [32, 9, 19], [32.5, 9, 19], [33, 9, 19], [33.5, 9, 19], [34, 9, 19], [34.5, 9, 19], [35, 9, 19]], cells: 673 }, "Compartment 3": { res: 0.5, runs: [[29, 20.5, 28], [29.5, 20.5, 28], [30, 20.5, 28], [30.5, 20.5, 28], [31, 20.5, 28], [31.5, 20.5, 28], [32, 20.5, 28], [32.5, 20.5, 28], [33, 20.5, 28], [33.5, 20.5, 28], [34, 20.5, 28], [34.5, 20.5, 28], [35, 20.5, 28], [35.5, 20.5, 28], [36, 20.5, 28], [36.5, 20.5, 28], [37, 13, 28], [37.5, 13, 28], [38, 13, 28], [38.5, 13, 28], [39, 13, 28], [39.5, 13, 28], [40, 13, 28], [40.5, 13, 28], [41, 13, 28], [41.5, 13, 28], [42, 13, 28], [42.5, 13, 28], [43, 20.5, 28], [43.5, 20.5, 28], [44, 20.5, 28], [44.5, 20.5, 28], [45, 20.5, 28], [45.5, 20.5, 28], [46, 20.5, 28], [46.5, 20.5, 28], [47, 20.5, 28], [47.5, 20.5, 28]], cells: 750 }, "Compartment 4": { res: 0.5, runs: [[0, 0, 7.5], [0.5, 0, 7.5], [1, 0, 7.5], [1.5, 0, 7.5], [2, 0, 7.5], [2.5, 0, 7.5], [3, 0, 7.5], [3.5, 0, 7.5], [4, 0, 7.5], [4.5, 0, 7.5], [5, 0, 7.5], [5.5, 0, 15], [6, 0, 15], [6.5, 0, 15], [7, 0, 15], [7.5, 5.5, 15], [8, 5.5, 15], [8.5, 5.5, 15], [9, 1.5, 4], [9, 5.5, 15], [9.5, 1.5, 4], [9.5, 5.5, 15], [10, 1.5, 4], [10, 5.5, 15], [10.5, 1.5, 4], [10.5, 5.5, 15], [11, 1.5, 4], [11, 5.5, 15], [11.5, 1.5, 4], [11.5, 5.5, 7.5], [12, 1.5, 4], [12, 5.5, 7.5], [12.5, 1.5, 4], [12.5, 5.5, 7.5], [13, 0, 7.5], [13.5, 0, 7.5], [14, 0, 7.5], [14.5, 0, 7.5], [15, 0, 7.5], [15.5, 0, 7.5], [16, 0, 7.5], [16.5, 0, 7.5], [17, 0, 7.5], [17.5, 0, 7.5], [18, 0, 7.5], [18.5, 0, 7.5]], cells: 669 }, "Compartment 5": { res: 0.5, runs: [[13, 9, 19], [13.5, 9, 19], [14, 9, 19], [14.5, 9, 19], [15, 9, 19], [15.5, 9, 19], [16, 9, 19], [16.5, 9, 19], [17, 9, 19], [17.5, 9, 19], [18, 9, 19], [18.5, 9, 19], [19, 9, 19], [19.5, 9, 19], [20, 9, 19], [20.5, 0, 19], [21, 0, 19], [21.5, 0, 19], [22, 0, 19], [22.5, 0, 19], [23, 0, 11.5], [23.5, 0, 11.5], [24, 5.5, 7.5], [24.5, 5.5, 7.5], [25, 5.5, 7.5], [25.5, 5.5, 7.5], [26, 5.5, 7.5], [26.5, 5.5, 7.5], [27, 5.5, 7.5], [27.5, 5.5, 7.5], [28, 5.5, 7.5], [28.5, 5.5, 7.5], [29, 5.5, 7.5], [29.5, 5.5, 7.5], [30, 5.5, 7.5], [30.5, 5.5, 7.5], [31, 5.5, 7.5]], cells: 596 }, "Compartment 6": { res: 0.5, runs: [[29, 0, 4], [29.5, 0, 4], [30, 0, 4], [30.5, 0, 4], [31, 0, 4], [31.5, 0, 4], [32, 0, 4], [32.5, 0, 4], [33, 0, 7.5], [33.5, 0, 7.5], [34, 0, 7.5], [34.5, 0, 7.5], [35, 0, 7.5], [35.5, 5.5, 7.5], [36, 5.5, 7.5], [36.5, 5.5, 7.5], [37, 5.5, 11.5], [37.5, 5.5, 11.5], [38, 5.5, 11.5], [38.5, 5.5, 11.5], [39, 5.5, 11.5], [39.5, 5.5, 11.5], [40, 5.5, 11.5], [40.5, 0, 11.5], [41, 0, 11.5], [41.5, 0, 11.5], [42, 0, 11.5], [42.5, 0, 11.5], [43, 0, 11.5], [43.5, 0, 11.5], [44, 0, 11.5], [44.5, 0, 19], [45, 0, 19], [45.5, 0, 19], [46, 0, 19], [46.5, 0, 19], [47, 0, 19], [47.5, 0, 19]], cells: 685 } } }, JAILBREAK: { size: { w: 27.7, h: 47.8 }, walls: [[11.95, 0.52, 15.75, 0.52], [11.95, 4.33, 23.37, 4.33], [8.14, 8.14, 11.95, 8.14], [8.14, 11.95, 9.14, 11.95], [10.86, 11.95, 11.95, 11.95], [15.75, 11.95, 20.59, 11.95], [22.24, 11.95, 23.37, 11.95], [0.52, 19.57, 4.33, 19.57], [15.75, 23.38, 20.55, 23.38], [22.27, 23.38, 23.37, 23.38], [23.37, 28.23, 27.18, 28.23], [0.52, 32.04, 5.4, 32.04], [7.11, 32.04, 11.95, 32.04], [23.37, 32.04, 27.18, 32.04], [8.14, 35.85, 11.95, 35.85], [8.14, 39.66, 15.75, 39.66], [23.37, 39.66, 24.37, 39.66], [26.08, 39.66, 27.18, 39.66], [0.52, 43.47, 1.58, 43.47], [3.33, 43.47, 5.4, 43.47], [7.11, 43.47, 8.14, 43.47], [11.95, 43.47, 15.75, 43.47], [19.56, 43.47, 23.37, 43.47], [11.95, 0.52, 11.95, 1.58], [11.95, 3.26, 11.95, 23.38], [11.95, 32.04, 11.95, 35.85], [15.75, 0.52, 15.75, 11.95], [15.75, 15.76, 15.75, 20.57], [15.75, 22.25, 15.75, 23.38], [15.75, 32.04, 15.75, 39.66], [4.33, 4.33, 4.33, 5.39], [4.33, 7.07, 4.33, 19.57], [4.33, 28.23, 4.33, 29.22], [4.33, 30.94, 4.33, 32.04], [23.37, 4.33, 23.37, 15.76], [23.37, 24.42, 23.37, 25.38], [23.37, 27.09, 23.37, 33.03], [23.37, 34.75, 23.37, 39.66], [23.37, 43.47, 23.37, 47.28], [0.52, 8.14, 0.52, 11.95], [0.52, 15.76, 0.52, 19.57], [0.52, 32.04, 0.52, 35.85], [8.14, 8.14, 8.14, 11.95], [8.14, 32.04, 8.14, 39.66], [8.14, 43.47, 8.14, 44.54], [8.14, 46.25, 8.14, 47.28], [19.56, 11.95, 19.56, 15.76], [19.56, 39.66, 19.56, 47.28]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 1.58, y2: 3.26 }, { id: "h2", open: false, x1: 4.33, x2: 4.33, y1: 5.39, y2: 7.07 }, { id: "h3", open: false, x1: 9.14, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 20.59, x2: 22.24, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 15.75, x2: 15.75, y1: 20.57, y2: 22.25 }, { id: "h6", open: false, x1: 20.55, x2: 22.27, y1: 23.38, y2: 23.38 }, { id: "h7", open: false, x1: 23.37, x2: 23.37, y1: 25.38, y2: 27.09 }, { id: "h8", open: false, x1: 4.33, x2: 4.33, y1: 29.22, y2: 30.94 }, { id: "h9", open: false, x1: 5.4, x2: 7.11, y1: 32.04, y2: 32.04 }, { id: "h10", open: false, x1: 23.37, x2: 23.37, y1: 33.03, y2: 34.75 }, { id: "h11", open: false, x1: 24.37, x2: 26.08, y1: 39.66, y2: 39.66 }, { id: "h12", open: false, x1: 5.4, x2: 7.11, y1: 43.47, y2: 43.47 }, { id: "h13", open: false, x1: 1.58, x2: 3.33, y1: 43.47, y2: 43.47 }, { id: "h14", open: false, x1: 8.14, x2: 8.14, y1: 44.54, y2: 46.25 }], entryZones: [{ role: "attacker", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 32.04, w: 3.81, h: 3.81 }, { role: "attacker", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }, { role: "attacker", x: 19.56, y: 43.47, w: 3.81, h: 3.81 }, { role: "backup", x: 11.95, y: 0.52, w: 3.8, h: 3.81 }, { role: "patrol", x: 8.14, y: 8.14, w: 3.81, h: 3.81 }, { role: "guard", x: 19.56, y: 11.95, w: 3.81, h: 3.81 }, { role: "backup", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "patrol", x: 8.14, y: 32.04, w: 3.81, h: 3.81 }], objectives: [], regions: { "Prison Cells": [{ x1: 15.75, y1: 4.33, x2: 23.37, y2: 11.95 }] } }, POWER_STRUGGLE: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 0.52, 4.33, 0.52], [11.95, 0.52, 15.75, 0.52], [0.52, 4.33, 4.33, 4.33], [11.95, 4.33, 12.96, 4.33], [14.71, 4.33, 16.77, 4.33], [18.49, 4.33, 23.37, 4.33], [23.37, 8.14, 27.18, 8.14], [15.75, 11.95, 16.81, 11.95], [18.49, 11.95, 19.56, 11.95], [8.14, 15.76, 11.95, 15.76], [0.52, 19.57, 5.36, 19.57], [7.01, 19.57, 8.14, 19.57], [15.75, 19.57, 20.52, 19.57], [22.27, 19.57, 24.33, 19.57], [26.08, 19.57, 27.18, 19.57], [0.52, 23.38, 1.55, 23.38], [3.23, 23.38, 8.14, 23.38], [19.56, 24.42, 27.18, 24.42], [0.52, 28.23, 1.58, 28.23], [3.2, 28.23, 5.33, 28.23], [7.01, 28.23, 11.95, 28.23], [19.56, 28.23, 20.52, 28.23], [22.24, 28.23, 23.37, 28.23], [15.75, 32.04, 19.56, 32.04], [0.52, 35.85, 4.33, 35.85], [8.14, 35.85, 9.11, 35.85], [10.83, 35.85, 11.95, 35.85], [4.33, 43.47, 9.14, 43.47], [10.83, 43.47, 12.92, 43.47], [14.67, 43.47, 15.75, 43.47], [0.52, 0.52, 0.52, 4.33], [0.52, 19.57, 0.52, 23.38], [0.52, 35.85, 0.52, 39.66], [4.33, 0.52, 4.33, 8.14], [4.33, 19.57, 4.33, 23.38], [4.33, 35.85, 4.33, 39.66], [4.33, 43.47, 4.33, 44.47], [4.33, 46.19, 4.33, 47.28], [23.37, 0.52, 23.37, 1.58], [23.37, 3.33, 23.37, 4.33], [23.37, 39.66, 23.37, 47.28], [11.95, 4.33, 11.95, 5.36], [11.95, 7.04, 11.95, 15.76], [11.95, 28.23, 11.95, 35.85], [11.95, 43.47, 11.95, 47.28], [15.75, 11.95, 15.75, 19.57], [15.75, 32.04, 15.75, 40.62], [15.75, 42.34, 15.75, 43.47], [8.14, 19.57, 8.14, 23.38], [19.56, 24.42, 19.56, 28.23]], hatchways: [{ id: "h1", open: false, x1: 23.37, x2: 23.37, y1: 1.58, y2: 3.33 }, { id: "h2", open: false, x1: 12.96, x2: 14.71, y1: 4.33, y2: 4.33 }, { id: "h3", open: false, x1: 16.77, x2: 18.49, y1: 4.33, y2: 4.33 }, { id: "h4", open: false, x1: 11.95, x2: 11.95, y1: 5.36, y2: 7.04 }, { id: "h5", open: false, x1: 16.81, x2: 18.49, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 5.36, x2: 7.01, y1: 19.57, y2: 19.57 }, { id: "h7", open: false, x1: 24.33, x2: 26.08, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 20.52, x2: 22.27, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 1.55, x2: 3.23, y1: 23.38, y2: 23.38 }, { id: "h10", open: false, x1: 5.33, x2: 7.01, y1: 28.23, y2: 28.23 }, { id: "h11", open: false, x1: 1.58, x2: 3.2, y1: 28.23, y2: 28.23 }, { id: "h12", open: false, x1: 20.52, x2: 22.24, y1: 28.23, y2: 28.23 }, { id: "h13", open: false, x1: 9.11, x2: 10.83, y1: 35.85, y2: 35.85 }, { id: "h14", open: false, x1: 15.75, x2: 15.75, y1: 40.62, y2: 42.34 }, { id: "h15", open: false, x1: 9.14, x2: 10.83, y1: 43.47, y2: 43.47 }, { id: "h16", open: false, x1: 12.92, x2: 14.67, y1: 43.47, y2: 43.47 }, { id: "h17", open: false, x1: 4.33, x2: 4.33, y1: 44.47, y2: 46.19 }], entryZones: [{ role: "defender", x: 0.52, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 11.95, y: 0.52, w: 3.8, h: 3.81 }, { role: "defender", x: 23.37, y: 8.14, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }, { role: "attacker", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }, { role: "attacker", x: 23.37, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 8.15, y: 11.92, label: null, kind: null }, { id: "o2", x: 19.52, y: 15.73, label: null, kind: null }, { id: "o3", x: 19.52, y: 35.82, label: null, kind: null }, { id: "o4", x: 8.15, y: 31.94, label: null, kind: null }, { id: "o5", x: 13.82, y: 23.8, label: null, kind: null }], powerLinks: [["o1", "o2"], ["o2", "o3"], ["o3", "o4"], ["o4", "o1"]], regions: {} }, POWER_THE_GENERATORS: { size: { w: 27.7, h: 51.8 }, walls: [[23.37, 0.52, 27.18, 0.52], [0.52, 4.33, 4.33, 4.33], [15.75, 4.33, 27.18, 4.33], [0.52, 8.14, 4.33, 8.14], [11.95, 8.14, 13, 8.14], [14.7, 8.14, 15.75, 8.14], [0.52, 11.95, 4.33, 11.95], [8.14, 11.95, 20.68, 11.95], [22.39, 11.95, 27.18, 11.95], [4.33, 15.76, 5.28, 15.76], [7.02, 15.76, 8.14, 15.76], [19.56, 15.76, 23.37, 15.76], [4.33, 19.57, 11.95, 19.57], [15.75, 19.57, 23.37, 19.57], [0.52, 32.23, 9.12, 32.23], [10.86, 32.23, 11.95, 32.23], [0.52, 36.04, 4.33, 36.04], [11.95, 36.04, 12.96, 36.04], [14.66, 36.04, 15.75, 36.04], [4.33, 39.85, 5.28, 39.85], [6.94, 39.85, 11.95, 39.85], [19.56, 39.85, 27.18, 39.85], [4.33, 47.47, 9.08, 47.47], [10.82, 47.47, 12.92, 47.47], [14.66, 47.47, 16.76, 47.47], [18.51, 47.47, 23.37, 47.47], [4.33, 4.33, 4.33, 15.76], [4.33, 32.23, 4.33, 39.85], [4.33, 43.66, 4.33, 44.66], [4.33, 46.34, 4.33, 51.28], [11.95, 4.33, 11.95, 8.14], [11.95, 11.95, 11.95, 20.55], [11.95, 22.28, 11.95, 23.38], [11.95, 36.04, 11.95, 37.1], [11.95, 38.78, 11.95, 39.85], [15.75, 4.33, 15.75, 5.36], [15.75, 7.09, 15.75, 12.9], [15.75, 14.66, 15.75, 15.76], [15.75, 36.04, 15.75, 37.1], [15.75, 38.82, 15.75, 44.66], [15.75, 46.38, 15.75, 47.47], [0.52, 11.95, 0.52, 15.76], [0.52, 32.23, 0.52, 36.04], [23.37, 15.76, 23.37, 19.57], [23.37, 43.66, 23.37, 44.66], [23.37, 46.34, 23.37, 51.28], [19.56, 32.23, 19.56, 37.1], [19.56, 38.78, 19.56, 39.85], [19.56, 47.47, 19.56, 51.28]], hatchways: [{ id: "h1", open: false, x1: 15.75, x2: 15.75, y1: 5.36, y2: 7.09 }, { id: "h2", open: false, x1: 13, x2: 14.7, y1: 8.14, y2: 8.14 }, { id: "h3", open: false, x1: 20.68, x2: 22.39, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 15.75, x2: 15.75, y1: 12.9, y2: 14.66 }, { id: "h5", open: false, x1: 5.28, x2: 7.02, y1: 15.76, y2: 15.76 }, { id: "h6", open: false, x1: 11.95, x2: 11.95, y1: 20.55, y2: 22.28 }, { id: "h7", open: false, x1: 9.12, x2: 10.86, y1: 32.23, y2: 32.23 }, { id: "h8", open: false, x1: 12.96, x2: 14.66, y1: 36.04, y2: 36.04 }, { id: "h9", open: false, x1: 11.95, x2: 11.95, y1: 37.1, y2: 38.78 }, { id: "h10", open: false, x1: 15.75, x2: 15.75, y1: 37.1, y2: 38.82 }, { id: "h11", open: false, x1: 19.56, x2: 19.56, y1: 37.1, y2: 38.78 }, { id: "h12", open: false, x1: 5.28, x2: 6.94, y1: 39.85, y2: 39.85 }, { id: "h13", open: false, x1: 4.33, x2: 4.33, y1: 44.66, y2: 46.34 }, { id: "h14", open: false, x1: 15.75, x2: 15.75, y1: 44.66, y2: 46.38 }, { id: "h15", open: false, x1: 23.37, x2: 23.37, y1: 44.66, y2: 46.34 }, { id: "h16", open: false, x1: 9.08, x2: 10.82, y1: 47.47, y2: 47.47 }, { id: "h17", open: false, x1: 12.92, x2: 14.66, y1: 47.47, y2: 47.47 }, { id: "h18", open: false, x1: 16.76, x2: 18.51, y1: 47.47, y2: 47.47 }], entryZones: [{ role: "attacker", x: 15.75, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 11.95, w: 3.81, h: 3.81 }, { role: "attacker", x: 8.14, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 19.56, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 32.23, w: 3.81, h: 3.81 }, { role: "defender", x: 4.33, y: 47.47, w: 3.81, h: 3.81 }, { role: "defender", x: 19.56, y: 47.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.81, y: 13.78, label: null, kind: "terminal" }, { id: "o2", x: 10.05, y: 9.98, label: null, kind: "terminal" }, { id: "o3", x: 17.65, y: 9.98, label: null, kind: "terminal" }, { id: "o4", x: 17.65, y: 34.2, label: null, kind: "generator" }, { id: "o5", x: 6.13, y: 37.91, label: null, kind: "generator" }, { id: "o6", x: 13.81, y: 45.5, label: null, kind: "generator" }], regions: { "Access Zone A": [{ x1: 19.59, y1: 4.3, x2: 23.35, y2: 8.11 }, { x1: 19.59, y1: 32.27, x2: 23.35, y2: 36.02 }], "Access Zone B": [{ x1: 19.59, y1: 15.86, x2: 23.35, y2: 19.56 }, { x1: 19.59, y1: 43.65, x2: 23.35, y2: 47.32 }], "Access Zone C": [{ x1: 11.91, y1: 8.11, x2: 15.79, y2: 11.81 }, { x1: 11.91, y1: 35.95, x2: 15.79, y2: 39.8 }], "Access Zone D": [{ x1: 4.23, y1: 4.3, x2: 8.03, y2: 8.11 }, { x1: 4.23, y1: 32.27, x2: 8.03, y2: 36.02 }], "Access Zone E": [{ x1: 4.23, y1: 15.86, x2: 8.03, y2: 19.67 }, { x1: 4.23, y1: 43.65, x2: 8.03, y2: 47.32 }] } }, PULL_THEIR_TEETH: { size: { w: 27.7, h: 47.8 }, walls: [[11.95, 4.33, 12.99, 4.33], [14.71, 4.33, 19.56, 4.33], [0.52, 8.14, 11.95, 8.14], [0.52, 11.95, 4.33, 11.95], [8.14, 15.76, 9.14, 15.76], [10.89, 15.76, 16.77, 15.76], [18.52, 15.76, 19.56, 15.76], [0.52, 19.57, 5.33, 19.57], [7.08, 19.57, 8.14, 19.57], [15.75, 19.57, 23.37, 19.57], [0.52, 23.38, 4.33, 23.38], [0.52, 24.42, 4.33, 24.42], [0.52, 28.23, 5.33, 28.23], [7.05, 28.23, 8.14, 28.23], [15.75, 28.23, 23.37, 28.23], [8.14, 32.04, 9.14, 32.04], [10.86, 32.04, 16.74, 32.04], [18.46, 32.04, 19.56, 32.04], [0.52, 35.85, 4.33, 35.85], [0.52, 39.66, 11.95, 39.66], [11.95, 43.47, 12.92, 43.47], [14.64, 43.47, 19.56, 43.47], [19.56, 4.33, 19.56, 9.17], [19.56, 10.89, 19.56, 15.76], [19.56, 32.04, 19.56, 36.91], [19.56, 38.6, 19.56, 43.47], [0.52, 8.14, 0.52, 11.95], [0.52, 19.57, 0.52, 23.38], [0.52, 24.42, 0.52, 28.23], [0.52, 35.85, 0.52, 39.66], [4.33, 8.14, 4.33, 11.95], [4.33, 19.57, 4.33, 23.38], [4.33, 24.42, 4.33, 28.23], [4.33, 35.85, 4.33, 39.66], [11.95, 8.14, 11.95, 9.17], [11.95, 10.85, 11.95, 11.95], [11.95, 35.85, 11.95, 36.85], [11.95, 38.6, 11.95, 39.66], [23.37, 8.14, 23.37, 15.76], [23.37, 32.04, 23.37, 39.66], [8.14, 11.95, 8.14, 12.95], [8.14, 14.66, 8.14, 15.76], [8.14, 32.04, 8.14, 33], [8.14, 34.72, 8.14, 35.85], [15.75, 15.76, 15.75, 16.76], [15.75, 18.51, 15.75, 19.57], [15.75, 28.23, 15.75, 29.26], [15.75, 30.97, 15.75, 32.04]], hatchways: [{ id: "h1", open: false, x1: 12.99, x2: 14.71, y1: 4.33, y2: 4.33 }, { id: "h2", open: false, x1: 11.95, x2: 11.95, y1: 9.17, y2: 10.85 }, { id: "h3", open: false, x1: 19.56, x2: 19.56, y1: 9.17, y2: 10.89 }, { id: "h4", open: false, x1: 8.14, x2: 8.14, y1: 12.95, y2: 14.66 }, { id: "h5", open: false, x1: 16.77, x2: 18.52, y1: 15.76, y2: 15.76 }, { id: "h6", open: false, x1: 9.14, x2: 10.89, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 15.75, x2: 15.75, y1: 16.76, y2: 18.51 }, { id: "h8", open: false, x1: 5.33, x2: 7.08, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 5.33, x2: 7.05, y1: 28.23, y2: 28.23 }, { id: "h10", open: false, x1: 15.75, x2: 15.75, y1: 29.26, y2: 30.97 }, { id: "h11", open: false, x1: 9.14, x2: 10.86, y1: 32.04, y2: 32.04 }, { id: "h12", open: false, x1: 16.74, x2: 18.46, y1: 32.04, y2: 32.04 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 33, y2: 34.72 }, { id: "h14", open: false, x1: 11.95, x2: 11.95, y1: 36.85, y2: 38.6 }, { id: "h15", open: false, x1: 19.56, x2: 19.56, y1: 36.91, y2: 38.6 }, { id: "h16", open: false, x1: 12.92, x2: 14.64, y1: 43.47, y2: 43.47 }], entryZones: [{ role: "defender", x: 0.52, y: 8.14, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 8.14, w: 3.81, h: 7.62 }, { role: "defender", x: 0.52, y: 19.57, w: 3.81, h: 8.66 }, { role: "attacker", x: 23.37, y: 32.04, w: 3.81, h: 7.62 }, { role: "defender", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 6.25, label: "Loader", kind: null }, { id: "o2", x: 13.82, y: 41.55, label: "Loader", kind: null }, { id: "o3", x: 8.11, y: 23.8, label: "Control Node", kind: null }], regions: {} }, RAD_LEAK: { size: { w: 27.7, h: 47.8 }, walls: [[0.52, 4.33, 4.33, 4.33], [23.37, 4.33, 27.18, 4.33], [11.95, 8.14, 15.75, 8.14], [4.33, 11.95, 5.35, 11.95], [6.98, 11.95, 12.96, 11.95], [14.63, 11.95, 20.52, 11.95], [22.19, 11.95, 23.37, 11.95], [11.95, 15.76, 12.96, 15.76], [14.66, 15.76, 15.75, 15.76], [23.37, 15.76, 27.18, 15.76], [0.52, 19.57, 5.35, 19.57], [6.98, 19.57, 8.14, 19.57], [19.56, 19.57, 20.52, 19.57], [22.19, 19.57, 23.37, 19.57], [0.52, 24.42, 1.55, 24.42], [3.22, 24.42, 4.33, 24.42], [23.37, 24.42, 24.32, 24.42], [26.03, 24.42, 27.18, 24.42], [4.33, 32.04, 11.95, 32.04], [15.75, 32.04, 23.37, 32.04], [0.52, 35.85, 4.33, 35.85], [11.95, 35.85, 15.75, 35.85], [23.37, 35.85, 27.18, 35.85], [11.95, 0.52, 11.95, 9.09], [11.95, 10.8, 11.95, 11.95], [11.95, 24.42, 11.95, 28.23], [11.95, 35.85, 11.95, 36.95], [11.95, 38.62, 11.95, 43.47], [15.75, 0.52, 15.75, 9.16], [15.75, 10.8, 15.75, 11.95], [15.75, 24.42, 15.75, 28.23], [15.75, 35.85, 15.75, 36.95], [15.75, 38.62, 15.75, 43.47], [0.52, 4.33, 0.52, 8.14], [0.52, 15.76, 0.52, 19.57], [0.52, 24.42, 0.52, 28.23], [0.52, 35.85, 0.52, 39.66], [4.33, 4.33, 4.33, 8.14], [4.33, 24.42, 4.33, 29.29], [4.33, 30.96, 4.33, 32.04], [4.33, 35.85, 4.33, 43.47], [23.37, 4.33, 23.37, 8.14], [23.37, 24.42, 23.37, 29.26], [23.37, 30.96, 23.37, 32.04], [23.37, 35.85, 23.37, 43.47], [8.14, 11.95, 8.14, 16.79], [8.14, 18.43, 8.14, 19.57], [19.56, 11.95, 19.56, 16.79], [19.56, 18.5, 19.56, 19.57]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 9.09, y2: 10.8 }, { id: "h2", open: false, x1: 15.75, x2: 15.75, y1: 9.16, y2: 10.8 }, { id: "h3", open: false, x1: 20.52, x2: 22.19, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 5.35, x2: 6.98, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 12.96, x2: 14.63, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 12.96, x2: 14.66, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 8.14, x2: 8.14, y1: 16.79, y2: 18.43 }, { id: "h8", open: false, x1: 19.56, x2: 19.56, y1: 16.79, y2: 18.5 }, { id: "h9", open: false, x1: 5.35, x2: 6.98, y1: 19.57, y2: 19.57 }, { id: "h10", open: false, x1: 20.52, x2: 22.19, y1: 19.57, y2: 19.57 }, { id: "h11", open: false, x1: 24.32, x2: 26.03, y1: 24.42, y2: 24.42 }, { id: "h12", open: false, x1: 1.55, x2: 3.22, y1: 24.42, y2: 24.42 }, { id: "h13", open: false, x1: 23.37, x2: 23.37, y1: 29.26, y2: 30.96 }, { id: "h14", open: false, x1: 4.33, x2: 4.33, y1: 29.29, y2: 30.96 }, { id: "h15", open: false, x1: 11.95, x2: 11.95, y1: 36.95, y2: 38.62 }, { id: "h16", open: false, x1: 15.75, x2: 15.75, y1: 36.95, y2: 38.62 }], entryZones: [{ role: "attacker", x: 0.52, y: 4.33, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 15.76, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 15.76, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 35.85, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 35.85, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 9.85, y: 2.44, label: "Critical", kind: null }, { id: "o2", x: 17.54, y: 2.44, label: "Critical", kind: null }, { id: "o3", x: 13.73, y: 26.2, label: null, kind: null }, { id: "o4", x: 13.73, y: 37.68, label: null, kind: null }], regions: { "Sector A": [{ x1: 0, y1: 0, x2: 27.7, y2: 11.95 }], "Sector B": [{ x1: 0, y1: 11.95, x2: 27.7, y2: 23.9 }], "Sector C": [{ x1: 0, y1: 23.9, x2: 27.7, y2: 35.85 }], "Sector D": [{ x1: 0, y1: 35.85, x2: 27.7, y2: 47.8 }] } }, STRONGROOMS: { size: { w: 27.7, h: 47.8 }, walls: [[4.33, 0.52, 8.14, 0.52], [4.33, 4.33, 8.14, 4.33], [15.75, 4.33, 27.18, 4.33], [11.95, 8.14, 12.92, 8.14], [14.64, 8.14, 15.75, 8.14], [0.52, 11.95, 1.58, 11.95], [3.3, 11.95, 9.14, 11.95], [10.86, 11.95, 11.95, 11.95], [8.14, 19.57, 9.14, 19.57], [10.86, 19.57, 11.95, 19.57], [15.75, 19.57, 16.74, 19.57], [18.42, 19.57, 23.37, 19.57], [0.52, 23.38, 8.14, 23.38], [0.52, 24.42, 4.33, 24.42], [0.52, 28.23, 4.33, 28.23], [8.14, 28.23, 15.75, 28.23], [19.56, 28.23, 27.18, 28.23], [4.33, 32.04, 5.43, 32.04], [7.08, 32.04, 8.14, 32.04], [11.95, 32.04, 12.96, 32.04], [14.67, 32.04, 15.75, 32.04], [23.37, 32.04, 27.18, 32.04], [23.37, 35.85, 27.18, 35.85], [4.33, 39.66, 9.21, 39.66], [10.89, 39.66, 11.95, 39.66], [11.95, 0.52, 11.95, 1.55], [11.95, 3.3, 11.95, 8.14], [11.95, 11.95, 11.95, 19.57], [11.95, 32.04, 11.95, 39.66], [19.56, 4.33, 19.56, 11.95], [19.56, 19.57, 19.56, 23.38], [19.56, 24.42, 19.56, 25.38], [19.56, 27.13, 19.56, 29.22], [19.56, 30.94, 19.56, 35.85], [15.75, 8.14, 15.75, 12.95], [15.75, 14.66, 15.75, 16.76], [15.75, 18.47, 15.75, 19.57], [15.75, 28.23, 15.75, 32.04], [15.75, 35.85, 15.75, 36.91], [15.75, 38.63, 15.75, 44.54], [15.75, 46.29, 15.75, 47.28], [23.37, 11.95, 23.37, 15.76], [23.37, 35.85, 23.37, 43.47], [8.14, 19.57, 8.14, 23.38], [8.14, 24.42, 8.14, 25.45], [8.14, 27.16, 8.14, 32.04], [8.14, 43.47, 8.14, 47.28], [0.52, 24.42, 0.52, 28.23], [4.33, 24.42, 4.33, 28.23], [4.33, 32.04, 4.33, 36.95], [4.33, 38.67, 4.33, 39.66], [4.33, 43.47, 4.33, 47.28]], hatchways: [{ id: "h1", open: false, x1: 11.95, x2: 11.95, y1: 1.55, y2: 3.3 }, { id: "h2", open: false, x1: 12.92, x2: 14.64, y1: 8.14, y2: 8.14 }, { id: "h3", open: false, x1: 9.14, x2: 10.86, y1: 11.95, y2: 11.95 }, { id: "h4", open: false, x1: 1.58, x2: 3.3, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 15.75, x2: 15.75, y1: 12.95, y2: 14.66 }, { id: "h6", open: false, x1: 15.75, x2: 15.75, y1: 16.76, y2: 18.47 }, { id: "h7", open: false, x1: 9.14, x2: 10.86, y1: 19.57, y2: 19.57 }, { id: "h8", open: false, x1: 16.74, x2: 18.42, y1: 19.57, y2: 19.57 }, { id: "h9", open: false, x1: 19.56, x2: 19.56, y1: 25.38, y2: 27.13 }, { id: "h10", open: false, x1: 8.14, x2: 8.14, y1: 25.45, y2: 27.16 }, { id: "h11", open: false, x1: 19.56, x2: 19.56, y1: 29.22, y2: 30.94 }, { id: "h12", open: false, x1: 5.43, x2: 7.08, y1: 32.04, y2: 32.04 }, { id: "h13", open: false, x1: 12.96, x2: 14.67, y1: 32.04, y2: 32.04 }, { id: "h14", open: false, x1: 15.75, x2: 15.75, y1: 36.91, y2: 38.63 }, { id: "h15", open: false, x1: 4.33, x2: 4.33, y1: 36.95, y2: 38.67 }, { id: "h16", open: false, x1: 9.21, x2: 10.89, y1: 39.66, y2: 39.66 }, { id: "h17", open: false, x1: 15.75, x2: 15.75, y1: 44.54, y2: 46.29 }], entryZones: [{ role: "defender", x: 4.33, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 4.33, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 11.95, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 28.23, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 35.85, w: 3.81, h: 7.62 }, { role: "defender", x: 4.33, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 2.47, y: 21.46, label: null, kind: null }, { id: "o2", x: 6.25, y: 33.96, label: null, kind: null }], regions: { "Strongroom 1": [{ x1: 0.52, y1: 11.95, x2: 11.95, y2: 23.38 }], "Strongroom 2": [{ x1: 8.14, y1: 28.23, x2: 15.75, y2: 32.04 }, { x1: 4.33, y1: 32.04, x2: 11.95, y2: 39.66 }] } }, THE_FURNACE: { size: { w: 27.7, h: 47.8 }, walls: [[19.56, 0.52, 23.37, 0.52], [4.33, 4.33, 8.14, 4.33], [8.14, 8.14, 12.96, 8.14], [14.64, 8.14, 19.56, 8.14], [4.33, 15.76, 5.33, 15.76], [7.01, 15.76, 8.14, 15.76], [19.56, 15.76, 20.59, 15.76], [22.24, 15.76, 23.37, 15.76], [0.52, 19.57, 4.33, 19.57], [23.37, 19.57, 27.18, 19.57], [8.14, 24.42, 19.56, 24.42], [4.33, 28.23, 5.33, 28.23], [7.01, 28.23, 8.14, 28.23], [19.56, 28.23, 20.59, 28.23], [22.24, 28.23, 23.37, 28.23], [23.37, 32.04, 27.18, 32.04], [0.52, 35.85, 5.36, 35.85], [7.05, 35.85, 8.14, 35.85], [19.56, 35.85, 20.52, 35.85], [22.2, 35.85, 27.18, 35.85], [8.14, 39.66, 19.56, 39.66], [0.52, 43.47, 5.36, 43.47], [7.05, 43.47, 8.14, 43.47], [11.95, 43.47, 15.75, 43.47], [19.56, 43.47, 20.59, 43.47], [22.27, 43.47, 27.18, 43.47], [4.33, 0.52, 4.33, 4.33], [4.33, 19.57, 4.33, 23.38], [4.33, 28.23, 4.33, 35.85], [8.14, 0.52, 8.14, 5.29], [8.14, 6.97, 8.14, 8.14], [8.14, 15.76, 8.14, 20.53], [8.14, 22.25, 8.14, 23.38], [8.14, 24.42, 8.14, 32.04], [8.14, 35.85, 8.14, 36.85], [8.14, 38.53, 8.14, 40.69], [8.14, 42.41, 8.14, 43.47], [19.56, 0.52, 19.56, 5.32], [19.56, 7.04, 19.56, 8.14], [19.56, 15.76, 19.56, 20.57], [19.56, 22.25, 19.56, 23.38], [19.56, 24.42, 19.56, 25.34], [19.56, 27.09, 19.56, 28.23], [19.56, 32.04, 19.56, 40.66], [19.56, 42.34, 19.56, 43.47], [23.37, 0.52, 23.37, 4.33], [23.37, 28.23, 23.37, 35.85], [11.95, 24.42, 11.95, 32.04], [0.52, 32.04, 0.52, 35.85], [15.75, 32.04, 15.75, 39.66]], hatchways: [{ id: "h1", open: false, x1: 8.14, x2: 8.14, y1: 5.29, y2: 6.97 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 5.32, y2: 7.04 }, { id: "h3", open: false, x1: 12.96, x2: 14.64, y1: 8.14, y2: 8.14 }, { id: "h4", open: false, x1: 5.33, x2: 7.01, y1: 15.76, y2: 15.76 }, { id: "h5", open: false, x1: 20.59, x2: 22.24, y1: 15.76, y2: 15.76 }, { id: "h6", open: false, x1: 8.14, x2: 8.14, y1: 20.53, y2: 22.25 }, { id: "h7", open: false, x1: 19.56, x2: 19.56, y1: 20.57, y2: 22.25 }, { id: "h8", open: false, x1: 19.56, x2: 19.56, y1: 25.34, y2: 27.09 }, { id: "h9", open: false, x1: 5.33, x2: 7.01, y1: 28.23, y2: 28.23 }, { id: "h10", open: false, x1: 20.59, x2: 22.24, y1: 28.23, y2: 28.23 }, { id: "h11", open: false, x1: 5.36, x2: 7.05, y1: 35.85, y2: 35.85 }, { id: "h12", open: false, x1: 20.52, x2: 22.2, y1: 35.85, y2: 35.85 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 36.85, y2: 38.53 }, { id: "h14", open: false, x1: 19.56, x2: 19.56, y1: 40.66, y2: 42.34 }, { id: "h15", open: false, x1: 8.14, x2: 8.14, y1: 40.69, y2: 42.41 }, { id: "h16", open: false, x1: 5.36, x2: 7.05, y1: 43.47, y2: 43.47 }, { id: "h17", open: false, x1: 20.59, x2: 22.27, y1: 43.47, y2: 43.47 }], entryZones: [{ role: "attacker", x: 4.33, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 19.56, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 19.57, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 32.04, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 32.04, w: 3.81, h: 3.81 }, { role: "furnaceControl", x: 11.95, y: 4.33, w: 3.8, h: 3.81 }, { role: "furnaceControl", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }], objectives: [{ id: "o1", x: 6.19, y: 13.74, label: null, kind: null }, { id: "o2", x: 21.41, y: 13.77, label: null, kind: null }, { id: "o3", x: 9.97, y: 26.2, label: null, kind: null }, { id: "o4", x: 17.6, y: 37.67, label: null, kind: null }], regions: { Furnace: [{ x1: 8.14, y1: 24.42, x2: 19.56, y2: 28.23 }, { x1: 4.33, y1: 28.23, x2: 23.37, y2: 35.85 }, { x1: 8.14, y1: 35.85, x2: 19.56, y2: 39.66 }] } }, THE_PIPELINE: { size: { w: 27.7, h: 47.8 }, walls: [[8.14, 0.52, 11.95, 0.52], [23.37, 0.52, 27.18, 0.52], [0.52, 4.33, 1.58, 4.33], [3.26, 4.33, 4.33, 4.33], [8.14, 4.33, 11.95, 4.33], [23.37, 4.33, 27.18, 4.33], [19.56, 8.14, 23.37, 8.14], [4.33, 11.95, 5.4, 11.95], [7.05, 11.95, 9.18, 11.95], [10.83, 11.95, 15.75, 11.95], [19.56, 15.76, 24.4, 15.76], [26.05, 15.76, 27.18, 15.76], [8.14, 19.57, 15.75, 19.57], [23.37, 19.57, 27.18, 19.57], [15.75, 23.38, 19.56, 23.38], [0.52, 24.42, 4.33, 24.42], [8.14, 24.42, 11.95, 24.42], [11.95, 28.23, 19.56, 28.23], [0.52, 32.04, 1.58, 32.04], [3.2, 32.04, 8.14, 32.04], [11.95, 35.85, 16.81, 35.85], [18.46, 35.85, 20.59, 35.85], [22.24, 35.85, 23.37, 35.85], [4.33, 39.66, 8.14, 39.66], [0.52, 43.47, 4.33, 43.47], [15.75, 43.47, 19.56, 43.47], [23.37, 43.47, 24.37, 43.47], [26.05, 43.47, 27.18, 43.47], [8.14, 0.52, 8.14, 4.33], [8.14, 11.95, 8.14, 19.57], [8.14, 24.42, 8.14, 29.15], [8.14, 30.87, 8.14, 32.04], [8.14, 39.66, 8.14, 40.66], [8.14, 42.31, 8.14, 47.28], [11.95, 0.52, 11.95, 4.33], [11.95, 35.85, 11.95, 36.78], [11.95, 38.49, 11.95, 47.28], [15.75, 0.52, 15.75, 9.13], [15.75, 10.78, 15.75, 11.95], [15.75, 43.47, 15.75, 47.28], [19.56, 0.52, 19.56, 5.43], [19.56, 7.07, 19.56, 8.14], [19.56, 15.76, 19.56, 16.69], [19.56, 18.41, 19.56, 23.38], [19.56, 28.23, 19.56, 35.85], [19.56, 43.47, 19.56, 47.28], [23.37, 0.52, 23.37, 4.33], [23.37, 19.57, 23.37, 23.38], [23.37, 35.85, 23.37, 43.47], [27.18, 0.52, 27.18, 4.33], [27.18, 19.57, 27.18, 23.38], [4.33, 4.33, 4.33, 11.95], [4.33, 24.42, 4.33, 28.23], [4.33, 43.47, 4.33, 47.28], [0.52, 24.42, 0.52, 28.23], [0.52, 43.47, 0.52, 47.28]], hatchways: [{ id: "h1", open: false, x1: 1.58, x2: 3.26, y1: 4.33, y2: 4.33 }, { id: "h2", open: false, x1: 19.56, x2: 19.56, y1: 5.43, y2: 7.07 }, { id: "h3", open: false, x1: 15.75, x2: 15.75, y1: 9.13, y2: 10.78 }, { id: "h4", open: false, x1: 5.4, x2: 7.05, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 9.18, x2: 10.83, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 24.4, x2: 26.05, y1: 15.76, y2: 15.76 }, { id: "h7", open: false, x1: 19.56, x2: 19.56, y1: 16.69, y2: 18.41 }, { id: "h8", open: false, x1: 8.14, x2: 8.14, y1: 29.15, y2: 30.87 }, { id: "h9", open: false, x1: 1.58, x2: 3.2, y1: 32.04, y2: 32.04 }, { id: "h10", open: false, x1: 16.81, x2: 18.46, y1: 35.85, y2: 35.85 }, { id: "h11", open: false, x1: 20.59, x2: 22.24, y1: 35.85, y2: 35.85 }, { id: "h12", open: false, x1: 11.95, x2: 11.95, y1: 36.78, y2: 38.49 }, { id: "h13", open: false, x1: 8.14, x2: 8.14, y1: 40.66, y2: 42.31 }, { id: "h14", open: false, x1: 24.37, x2: 26.05, y1: 43.47, y2: 43.47 }], entryZones: [{ role: "attacker", x: 8.14, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 0.52, w: 3.81, h: 3.81 }, { role: "defender", x: 23.37, y: 19.57, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 24.42, w: 3.81, h: 3.81 }, { role: "attacker", x: 0.52, y: 43.47, w: 3.81, h: 3.81 }, { role: "defender", x: 15.75, y: 43.47, w: 3.81, h: 3.81 }], objectives: [{ id: "o1", x: 13.82, y: 13.74, label: "A", kind: null }, { id: "o2", x: 6.19, y: 17.51, label: "B", kind: null }, { id: "o3", x: 13.82, y: 33.82, label: "A", kind: null }, { id: "o4", x: 21.41, y: 30.01, label: "B", kind: null }], regions: {} }, VOID_THE_SHIP: { size: { w: 27.7, h: 47.8 }, walls: [[15.75, 4.33, 19.56, 4.33], [4.33, 8.14, 5.36, 8.14], [7.08, 8.14, 11.95, 8.14], [19.56, 11.95, 20.59, 11.95], [22.3, 11.95, 24.4, 11.95], [26.08, 11.95, 27.18, 11.95], [4.33, 15.76, 8.14, 15.76], [8.14, 19.57, 11.95, 19.57], [15.75, 19.57, 23.37, 19.57], [8.14, 23.38, 9.14, 23.38], [10.86, 23.38, 15.75, 23.38], [0.52, 24.42, 1.55, 24.42], [3.26, 24.42, 8.14, 24.42], [0.52, 28.23, 4.33, 28.23], [0.52, 32.04, 4.33, 32.04], [11.95, 32.04, 16.74, 32.04], [18.46, 32.04, 27.18, 32.04], [0.52, 35.85, 1.51, 35.85], [3.23, 35.85, 8.14, 35.85], [0.52, 39.66, 4.33, 39.66], [11.95, 39.66, 12.92, 39.66], [14.64, 39.66, 16.74, 39.66], [18.46, 39.66, 20.52, 39.66], [22.2, 39.66, 23.37, 39.66], [0.52, 43.47, 4.33, 43.47], [11.95, 0.52, 11.95, 5.39], [11.95, 7.11, 11.95, 15.76], [11.95, 32.04, 11.95, 39.66], [15.75, 0.52, 15.75, 4.33], [15.75, 19.57, 15.75, 20.57], [15.75, 22.29, 15.75, 23.38], [19.56, 0.52, 19.56, 1.61], [19.56, 3.3, 19.56, 11.95], [19.56, 24.42, 19.56, 32.04], [4.33, 8.14, 4.33, 15.76], [4.33, 28.23, 4.33, 32.04], [4.33, 35.85, 4.33, 36.85], [4.33, 38.56, 4.33, 44.5], [4.33, 46.22, 4.33, 47.28], [23.37, 11.95, 23.37, 19.57], [8.14, 15.76, 8.14, 20.53], [8.14, 22.25, 8.14, 23.38], [8.14, 24.42, 8.14, 29.19], [8.14, 30.94, 8.14, 35.85], [0.52, 28.23, 0.52, 32.04], [0.52, 39.66, 0.52, 43.47]], hatchways: [{ id: "h1", open: false, x1: 19.56, x2: 19.56, y1: 1.61, y2: 3.3 }, { id: "h2", open: false, x1: 11.95, x2: 11.95, y1: 5.39, y2: 7.11 }, { id: "h3", open: false, x1: 5.36, x2: 7.08, y1: 8.14, y2: 8.14 }, { id: "h4", open: false, x1: 20.59, x2: 22.3, y1: 11.95, y2: 11.95 }, { id: "h5", open: false, x1: 24.4, x2: 26.08, y1: 11.95, y2: 11.95 }, { id: "h6", open: false, x1: 8.14, x2: 8.14, y1: 20.53, y2: 22.25 }, { id: "h7", open: false, x1: 15.75, x2: 15.75, y1: 20.57, y2: 22.29 }, { id: "h8", open: false, x1: 9.14, x2: 10.86, y1: 23.38, y2: 23.38 }, { id: "h9", open: false, x1: 1.55, x2: 3.26, y1: 24.42, y2: 24.42 }, { id: "h10", open: false, x1: 8.14, x2: 8.14, y1: 29.19, y2: 30.94 }, { id: "h11", open: false, x1: 16.74, x2: 18.46, y1: 32.04, y2: 32.04 }, { id: "h12", open: false, x1: 1.51, x2: 3.23, y1: 35.85, y2: 35.85 }, { id: "h13", open: false, x1: 4.33, x2: 4.33, y1: 36.85, y2: 38.56 }, { id: "h14", open: false, x1: 12.92, x2: 14.64, y1: 39.66, y2: 39.66 }, { id: "h15", open: false, x1: 20.52, x2: 22.2, y1: 39.66, y2: 39.66 }, { id: "h16", open: false, x1: 16.74, x2: 18.46, y1: 39.66, y2: 39.66 }, { id: "h17", open: false, x1: 4.33, x2: 4.33, y1: 44.5, y2: 46.22 }], entryZones: [{ role: "defender", x: 15.75, y: 0.52, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 24.42, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 28.23, w: 3.81, h: 3.81 }, { role: "defender", x: 0.52, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 23.37, y: 39.66, w: 3.81, h: 3.81 }, { role: "attacker", x: 11.95, y: 43.47, w: 3.8, h: 3.81 }, { role: "patrol", x: 15.75, y: 15.76, w: 3.81, h: 3.81 }], objectives: [], regions: { "Inaccessible Area": [{ x1: 0.52, y1: 0.52, x2: 11.95, y2: 8.14 }, { x1: 0.52, y1: 8.14, x2: 4.33, y2: 15.76 }, { x1: 0.52, y1: 15.76, x2: 8.14, y2: 23.38 }] }, airlocks: ["h2", "h3", "h6", "h9"] } };
     }
   });
 
@@ -68470,14 +68665,6 @@ Change first paragraph to:
         for (const h of sc.hatchways) if (sc.airlocks && sc.airlocks.includes(h.id)) h.airlock = true;
         return sc;
       }
-      var inRect = (x, y, r) => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2;
-      var inRegion = (sc, name, m) => ((sc.regions || {})[name] || []).some((r) => inRect(m.x, m.y, r));
-      var inCompartment = (sc, name, m) => {
-        const c = sc.compartments && sc.compartments[name];
-        if (!c) return false;
-        const y = Math.round(m.y / c.res) * c.res;
-        return c.runs.some((r) => Math.abs(r[0] - y) < 1e-6 && m.x >= r[1] - c.res / 2 && m.x <= r[2] + c.res / 2);
-      };
       var pts = (u) => u.points != null ? u.points : u.pts || 0;
       var gone = (u) => u.destroyed || U.alive(u).length === 0 || u.location === "gone";
       var destroyedPts = (g, owner) => g.units.filter((u) => u.owner === owner && gone(u)).reduce((s, u) => s + pts(u), 0);
@@ -68574,7 +68761,7 @@ Change first paragraph to:
             z.owner = 1 - attacker;
           } else if (z.role === "underdog") z.owner = null;
         }
-        if (M.rules.assign) M.rules.assign(g, M, sc, attacker);
+        if (M.rules.assign) await M.rules.assign(g, M, sc, attacker);
         const ft = firstTurn(g, attacker);
         if (ft != null) {
           g.first = ft;
@@ -68590,6 +68777,60 @@ Change first paragraph to:
       var mw = async (g, u, n) => {
         await require_attack().mortalWoundsA(g.ctx(), u, n);
         await g.flushDestroyed();
+      };
+      var touchR = (m, r) => Math.hypot(Math.max(r.x1 - m.x, 0, m.x - r.x2), Math.max(r.y1 - m.y, 0, m.y - r.y2)) <= (m.r || 0) + 1e-9;
+      var ptIn = (x, y, rs) => rs.some((r) => x >= r.x1 - 1e-9 && x <= r.x2 + 1e-9 && y >= r.y1 - 1e-9 && y <= r.y2 + 1e-9);
+      var basePts = (m) => {
+        const r = m.r || 0, o = [[m.x, m.y]];
+        for (let k = 0; k < 8; k++) o.push([m.x + r * Math.cos(k * Math.PI / 4), m.y + r * Math.sin(k * Math.PI / 4)]);
+        return o;
+      };
+      var wholeU = (m, rs) => basePts(m).every(([x, y]) => ptIn(x, y, rs));
+      var regs = (sc, n) => (sc.regions || {})[n] || [];
+      var mTouch = (sc, n, m) => regs(sc, n).some((r) => touchR(m, r));
+      var mWhole = (sc, n, m) => wholeU(m, regs(sc, n));
+      var uWithin = (sc, n, u) => U.alive(u).some((m) => mTouch(sc, n, m));
+      var uWholly = (sc, n, u) => U.alive(u).length > 0 && U.alive(u).every((m) => mWhole(sc, n, m));
+      var cptIn = (sc, name, x, y) => {
+        const c = sc.compartments && sc.compartments[name];
+        if (!c) return false;
+        const yy = Math.round(y / c.res) * c.res;
+        return c.runs.some((r) => Math.abs(r[0] - yy) < 1e-6 && x >= r[1] - c.res / 2 && x <= r[2] + c.res / 2);
+      };
+      var mInC = (sc, name, m) => basePts(m).some(([x, y]) => cptIn(sc, name, x, y));
+      var uInC = (sc, name, u) => U.alive(u).some((m) => mInC(sc, name, m));
+      var hatchInC = (sc, name, h) => {
+        const mx = (h.x1 + h.x2) / 2, my = (h.y1 + h.y2) / 2, dx = h.x2 - h.x1, dy = h.y2 - h.y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+        return [-0.8, 0.8, 0].some((k) => cptIn(sc, name, mx + nx * k, my + ny * k));
+      };
+      var rectOf = (r) => ({ x: r.x1, y: r.y1, w: r.x2 - r.x1, h: r.y2 - r.y1 });
+      var wholeRect = (z, m) => m.x - m.r >= z.x - 1e-9 && m.x + m.r <= z.x + z.w + 1e-9 && m.y - m.r >= z.y - 1e-9 && m.y + m.r <= z.y + z.h + 1e-9;
+      async function placeIn(g, p, u, test, centreRect) {
+        for (let t = 0; t < 8; t++) {
+          const plan = await g.ask("setUpUnit", p, { unit: u, kind: "deploy" }, () => null);
+          if (!plan) break;
+          const r = g.validateSetUp(u, plan, { each: (m) => test(m) ? null : "Debe quedar totalmente dentro de la zona que fija la misi\xF3n", ez: false, deploy: true });
+          if (r.ok) {
+            u.location = "battlefield";
+            return true;
+          }
+        }
+        const R = g.ezCentrePlan(u, centreRect);
+        for (const q of R.models) {
+          const m = u.models.find((x) => x.id === q.id);
+          m.x = q.x;
+          m.y = q.y;
+          m.onBattlefield = true;
+        }
+        u.location = "battlefield";
+        return U.alive(u).every(test);
+      }
+      var toughOf = (u) => {
+        const m = U.alive(u)[0];
+        return m ? m.prof.T : 0;
+      };
+      var addStat = (u, k, d) => {
+        for (const m of U.alive(u)) if (typeof m.prof[k] === "number") m.prof = { ...m.prof, [k]: m.prof[k] + d };
       };
       var MISSION_RULES = {
         ACCESS_JUNCTION_PRIMUS: { install(g) {
@@ -68625,16 +68866,19 @@ Change first paragraph to:
         } },
         DEATH_IN_THE_DARK: { install(g, M, sc) {
           M.lightsOff = { "Lighting Area 1": false, "Lighting Area 2": false };
-          g.lightsOffFor = (m) => {
-            for (const a of Object.keys(M.lightsOff)) if (M.lightsOff[a] && inRegion(sc, a, m)) return a;
-            return null;
+          const off = (u) => Object.keys(M.lightsOff).some((a) => M.lightsOff[a] && uWholly(sc, a, u));
+          g.baLights = (a, t) => {
+            if (!(off(a) || off(t))) return null;
+            return g.unitDist(a, t) > 9 + 1e-9 ? { blocked: true } : { hit: -1 };
           };
+          g.baChargeBlocked = (u, e) => (off(u) || off(e)) && g.unitDist(u, e) > 9 + 1e-9;
+          g.baChargeMod = (u, ts) => (ts || []).some((t) => (off(u) || off(t)) && g.unitDist(u, t) <= 9 + 1e-9) ? -1 : 0;
           g.on("endOfPhase", async (gg, ph, p) => {
             if (ph !== "movement") return;
             for (const a of Object.keys(M.lightsOff)) {
               const r = roll(gg);
               M.lightsOff[a] = r <= 3;
-              await gg.notify(`Lights Out (${a}): D6 = ${r} \u2192 ${r <= 3 ? "se apagan las luces hasta el final del turno" : "luces encendidas"}.`, p);
+              await gg.notify(`Lights Out (${a}): D6 = ${r} \u2192 ${r <= 3 ? "las luces se apagan hasta el final del turno" : "las luces siguen encendidas"}.`, p);
             }
           });
           g.on("endOfTurn", async () => {
@@ -68644,7 +68888,7 @@ Change first paragraph to:
           g.on("endOfBattle", async (gg) => {
             gg.updateObjectives();
             for (const p of [0, 1]) for (const a of ["Lighting Area 1", "Lighting Area 2"]) {
-              const os = sc.objectives.filter((o) => (sc.regions[a] || []).some((r) => inRect(o.x, o.y, r)));
+              const os = sc.objectives.filter((o) => ptIn(o.x, o.y, regs(sc, a)));
               if (os.length && os.every((o) => o.controller === p)) await add(gg, p, 15, `Seek Sanctuary: ${a}`);
             }
           });
@@ -68652,39 +68896,52 @@ Change first paragraph to:
         HULL_BREACH: { install(g, M, sc) {
           M.vented = null;
           M.downloaded = /* @__PURE__ */ new Set();
+          M.pend = [];
+          M.dlUsed = {};
           g.on("startOfRound", async (gg) => {
             M.vented = null;
             if (gg.round < 2) return;
             const att = M.attacker ?? 0, r = roll(gg);
-            await gg.notify(`Deadly Decompression: el Atacante tira D6 = ${r}.`, att);
+            await gg.notify(`Deadly Decompression: el Atacante tira D6 = ${r} (3+).`, att);
             if (r < 3) return;
             const d = roll(gg), name = "Compartment " + d;
             M.vented = name;
-            await gg.notify(`Deadly Decompression: el Defensor tira D6 = ${d}: ${name} queda expuesto al vac\xEDo hasta el final de la ronda.`, 1 - att);
-            for (const h of sc.hatchways) if (h.open && inCompartment(sc, name, { x: (h.x1 + h.x2) / 2, y: (h.y1 + h.y2) / 2 })) h.open = false;
-            for (const u of gg.units) if (u.location === "battlefield" && U.alive(u).length && whollyInC(sc, name, u)) {
-              const w = Math.floor((roll(gg) - 1) / 2) + 1;
+            await gg.notify(`Deadly Decompression: el Defensor tira D6 = ${d}: ${name} queda venteado al vac\xEDo hasta el final de la ronda.`, 1 - att);
+            for (const h of sc.hatchways) if (h.open && hatchInC(sc, name, h)) h.open = false;
+            for (const u of gg.units.slice()) if (u.location === "battlefield" && U.alive(u).length && uInC(sc, name, u)) {
+              const w = Math.ceil(roll(gg) / 2);
+              await gg.notify(`Deadly Decompression: ${u.name} sufre ${w} herida(s) mortal(es).`, u.owner);
               await mw(gg, u, w);
             }
           });
           g.on("endOfRound", async () => {
             M.vented = null;
           });
-          g.baVentedModel = (m) => !!(M.vented && inCompartment(sc, M.vented, m));
-          g.baMissionManoeuvres = (u, p) => {
-            const o = g.objectivesInRange(u).filter((x) => x.controller === p && !M.downloaded.has(x.id) && !(M.pend || []).some((q) => q.obj === x));
-            return (M.dlUsed || {})[g.turn] ? [] : o.length ? ["Download Data"] : [];
+          g.baApBonus = (m) => !!(M.vented && mInC(sc, M.vented, m));
+          g.baOnMoveType = async (u, type, p) => {
+            if (!M.vented || !/^(normal|advance)$/.test(type) || !uInC(sc, M.vented, u)) return;
+            addStat(u, "M", -1);
+            (u._hbM ||= []).push(g.turn);
+            await g.notify(`Deadly Decompression: ${u.name} resta 1" a su Movimiento este turno.`, p);
           };
+          g.on("endOfTurn", async (gg) => {
+            for (const u of gg.units) if (u._hbM && u._hbM.length) {
+              for (const t of u._hbM) addStat(u, "M", 1);
+              u._hbM = [];
+            }
+          });
+          g.baMissionManoeuvres = (u, p) => M.dlUsed[g.turn + ":" + p] ? [] : g.objectivesInRange(u).some((o) => o.controller === p && !M.downloaded.has(o.id)) ? ["Download Data"] : [];
           g.baManoeuvreSet = async (u, p, mode) => {
             if (mode !== "Download Data") return;
             const o = g.objectivesInRange(u).filter((x) => x.controller === p && !M.downloaded.has(x.id));
             const t = o.length > 1 ? await g.ask("selectObjective", p, { options: o }, () => o[0]) : o[0];
-            (M.pend ||= []).push({ p, unit: u, obj: t, turn: g.turn });
-            (M.dlUsed ||= {})[g.turn] = true;
+            M.pend.push({ p, unit: u, obj: o.includes(t) ? t : o[0] });
+            M.dlUsed[g.turn + ":" + p] = true;
           };
           g.on("startOfCommand", async (gg, p) => {
-            for (const q of (M.pend || []).filter((x) => x.p === p)) {
+            for (const q of M.pend.filter((x) => x.p === p)) {
               M.pend.splice(M.pend.indexOf(q), 1);
+              gg.updateObjectives();
               if (!q.unit.flags.battleShocked && U.alive(q.unit).length && gg.objectivesInRange(q.unit).includes(q.obj)) {
                 M.downloaded.add(q.obj.id);
                 await add(gg, p, 15, `Data Retrieval: datos descargados de ${q.obj.name}`);
@@ -68708,26 +68965,23 @@ Change first paragraph to:
           });
         } },
         THE_FURNACE: { install(g, M, sc) {
-          const inF = (m) => inRegion(sc, "Furnace", m);
           sc.objectives.forEach((o) => {
-            o.inFurnace = inF(o);
+            o.inFurnace = ptIn(o.x, o.y, regs(sc, "Furnace"));
             if (o.inFurnace) o.secureAny = true;
           });
-          g.baMissionManoeuvres = (u, p) => {
-            if (!(M.burn ||= {})[g.turn + ":" + p] && sc.entryZones.some((z) => z.role === "furnaceControl" && U.alive(u).some((m) => m.x >= z.x && m.x <= z.x + z.w && m.y >= z.y && m.y <= z.y + z.h))) return ["Turn on the Burners"];
-            return [];
-          };
+          const zones = sc.entryZones.filter((z) => z.role === "furnaceControl"), inCtl = (u) => U.alive(u).some((m) => zones.some((z) => touchR(m, { x1: z.x, y1: z.y, x2: z.x + z.w, y2: z.y + z.h })));
+          g.baMissionManoeuvres = (u, p) => !(M.burn ||= {})[g.turn + ":" + p] && inCtl(u) ? ["Turn on the Burners"] : [];
           g.baManoeuvreSet = async (u, p, mode) => {
             if (mode === "Turn on the Burners") {
               (M.burn ||= {})[g.turn + ":" + p] = true;
               M.burning = g.turn;
             }
           };
-          g.on("endOfTurn", async (gg, p) => {
+          g.on("endOfTurn", async (gg) => {
             if (M.burning !== gg.turn) return;
             M.burning = null;
-            for (const u of gg.units) {
-              if (u.location !== "battlefield" || !U.alive(u).length || !U.alive(u).every(inF)) continue;
+            for (const u of gg.units.slice()) {
+              if (u.location !== "battlefield" || !U.alive(u).length || !uWithin(sc, "Furnace", u)) continue;
               let w = 0;
               for (const m of U.alive(u)) if (roll(gg) >= 4) w++;
               w = Math.min(3, w);
@@ -68741,9 +68995,10 @@ Change first paragraph to:
             gg.updateObjectives();
             if (!sc.objectives.some((o) => o.inFurnace && o.controller === p)) return;
             const r = roll(gg);
+            await gg.notify(`Desperate Measures: D6 = ${r}${r >= 5 ? " \u2192 ganas 1PC" : ""}.`, p);
             if (r >= 5) {
+              gg._cpRule = false;
               gg.players[p].cp = (gg.players[p].cp || 0) + 1;
-              await gg.notify(`Desperate Measures: D6 = ${r} \u2192 ganas 1PC.`, p);
             }
           });
           progressive(g, { name: "Promethium Exchangers", rounds: [2, 3, 4], round5: true, conds: [C1, C2, CM, ["controlas un objetivo dentro de la Furnace", (gg, p) => ctl(gg, p).some((o) => o.inFurnace)]] });
@@ -68757,22 +69012,34 @@ Change first paragraph to:
           const level = (secs, round) => {
             let lv = 0;
             for (const s of secs) {
-              const t = TBL[s];
-              const l = round >= t[2] ? 3 : round >= t[1] ? 2 : round >= t[0] ? 1 : 0;
+              const t = TBL[s], l = round >= t[2] ? 3 : round >= t[1] ? 2 : round >= t[0] ? 1 : 0;
               if (l > lv) lv = l;
             }
             return lv;
           };
-          g.radLevelOf = (u) => u._rad || 0;
-          g.on("startOfRound", async (gg) => {
-            for (const u of gg.units) {
+          const restore = () => {
+            for (const u of g.units) if (u._rad) {
+              if (u._rad >= 1) addStat(u, "Ld", -1);
+              if (u._rad >= 2) addStat(u, "M", 1);
+              if (u._rad >= 3) addStat(u, "T", 1);
               u._rad = 0;
+            }
+          };
+          g.on("startOfRound", async (gg) => {
+            restore();
+            for (const u of gg.units) {
               if (u.location !== "battlefield" || !U.alive(u).length) continue;
-              const secs = SEC.filter((s) => U.alive(u).some((m) => inRegion(sc, s, m)));
-              u._rad = level(secs, gg.round);
-              if (u._rad) await gg.notify(`Rad Exposure: ${u.name} sufre radiaci\xF3n ${["", "Mild", "High", "Extreme"][u._rad]} esta ronda.`, u.owner);
+              const secs = SEC.filter((s) => uWithin(sc, s, u));
+              const lv = level(secs, gg.round);
+              if (!lv) continue;
+              u._rad = lv;
+              addStat(u, "Ld", 1);
+              if (lv >= 2) addStat(u, "M", -1);
+              if (lv >= 3) addStat(u, "T", -1);
+              await gg.notify(`Rad Exposure: ${u.name} sufre radiaci\xF3n ${["", "Mild", "High", "Extreme"][lv]} (${secs.join(", ")}) esta ronda.`, u.owner);
             }
           });
+          g.on("endOfRound", async () => restore());
           progressive(g, { name: "Urgent Takeover", rounds: [2, 3, 4], round5: true, conds: [C1, C2, CM] });
           g.on("endOfBattle", async (gg) => {
             gg.updateObjectives();
@@ -68784,8 +69051,8 @@ Change first paragraph to:
         VOID_THE_SHIP: {
           first: "defender",
           install(g, M, sc) {
-            g.baAirlockError = (h, p) => h.airlock ? p !== M.attacker ? "Un Airlock solo puede abrirlo el Atacante" : h.open ? "Un Airlock abierto no puede cerrarse" : null : null;
-            g.baInaccessible = (m) => inRegion(sc, "Inaccessible Area", m);
+            sc.baBlocked = (x, y, m) => regs(sc, "Inaccessible Area").some((r) => Math.hypot(Math.max(r.x1 - x, 0, x - r.x2), Math.max(r.y1 - y, 0, y - r.y2)) < (m.r || 0) - 1e-6);
+            g.baHatchError = (h, u, p) => h.airlock ? p !== M.attacker ? "Un Airlock solo puede abrirlo el Atacante" : h.open ? "Un Airlock abierto no puede cerrarse" : null : null;
             g.on("endOfBattle", async (gg) => {
               const air = sc.hatchways.filter((h) => h.airlock);
               const op = air.filter((h) => h.open).length, cl = air.length - op;
@@ -68817,8 +69084,9 @@ Change first paragraph to:
             if (p === 1 - att) {
               const c = loaders.filter((o) => o.controller === p).length, per = n && n.controller === p ? 10 : 5;
               if (c) {
+                const before = M.raw[att];
                 sub(gg, att, per * c);
-                await add(gg, p, per * c, `Destroy Ground Targets: ${c} Loader(s)`);
+                await add(gg, p, per * c, `Destroy Ground Targets: ${c} Loader(s) (Atacante pierde ${Math.min(before, per * c)} PV)`);
               }
             } else if (n && n.controller === p) await add(gg, p, 5, "Seize the Guns");
           });
@@ -68835,38 +69103,85 @@ Change first paragraph to:
               if (v) await add(gg, 1 - att, v, `Purge the Thieves: ${d} puntos destruidos`);
             });
           },
-          assign(g, M, sc, att) {
-            M.guardDuty = true;
+          async assign(g, M, sc, att) {
+            const def = 1 - att;
+            for (const nm of ["Strongroom 1", "Strongroom 2"]) {
+              const cands = g.units.filter((u2) => u2.owner === def && u2.location === "setup" && U.alive(u2).length && !U.unitHas(u2, "AIRCRAFT"));
+              if (!cands.length) break;
+              const c = await g.ask("guardUnit", def, { units: cands, reason: `Guard Duty: unidad que defiende ${nm}` }, () => cands[0]), u = cands.includes(c) ? c : cands[0], rs = regs(sc, nm);
+              const ok = await placeIn(g, def, u, (m) => wholeU(m, rs), rectOf(rs[0]));
+              await g.notify(`Guard Duty: ${u.name} se coloca en ${nm}${ok ? "" : " (no cabe \xEDntegramente; colocaci\xF3n m\xE1s cercana al centro)"}.`, def);
+            }
           }
         },
         JAILBREAK: {
           first: "attacker",
           install(g, M, sc) {
-            const cells = sc.regions["Prison Cells"][0], inCells = (m) => inRect(m.x, m.y, cells);
+            const cells = sc.regions["Prison Cells"][0];
             M.prisonHatch = sc.hatchways.reduce((b, h) => {
               const d = Math.hypot((h.x1 + h.x2) / 2 - (cells.x1 + cells.x2) / 2, (h.y1 + h.y2) / 2 - cells.y2);
               return !b || d < b[0] ? [d, h] : b;
             }, null)[1];
             M.prisonHatch.prison = true;
-            g.baPrisonHatchError = (h, u, p) => {
+            const guardsIn = () => {
+              const gz = sc.entryZones.filter((z) => z.role === "guard");
+              return g.units.some((x) => x.owner === 1 - M.attacker && x.location === "battlefield" && U.alive(x).length && gz.some((z) => U.alive(x).every((m) => wholeRect(z, m))));
+            };
+            g.baHatchError = (h, u, p) => {
               if (!h.prison) return null;
               if (p === 1 - M.attacker) return "Los Defensores no pueden operar el Hatchway de las Prison Cells";
               if (h.open) return "Una vez abierto, el Hatchway de las Prison Cells no puede cerrarse";
+              if (u === M.prisoner && guardsIn()) return "La unidad encarcelada no puede operar el Hatchway con una unidad Defensora \xEDntegramente en la Guard Entry Zone";
               return null;
             };
-            g.baPrisonRoll = (u) => {
-              const guards = sc.entryZones.filter((z) => z.role === "guard");
-              const occ = g.units.some((x) => x.owner === 1 - M.attacker && x.location === "battlefield" && U.alive(x).length && guards.some((z) => U.alive(x).every((m) => m.x >= z.x && m.x <= z.x + z.w && m.y >= z.y && m.y <= z.y + z.h)));
-              return occ ? "no" : "roll";
+            g.baHatchRoll = async (u, h, p) => {
+              if (!h.prison || h.open || u !== M.prisoner) return true;
+              const r = roll(g), T2 = toughOf(u);
+              await g.notify(`Imprisoned: ${u.name} intenta abrir el Hatchway de las Prison Cells: D6 = ${r} (Toughness ${T2}).`, p);
+              if (r >= T2) {
+                await g.notify("El Hatchway permanece cerrado.", p);
+                return false;
+              }
+              return true;
             };
+            g.baEZAllowed = (z) => {
+              if (z.owner !== 1 - M.attacker) return true;
+              return g.battleStarted ? z.role === "backup" : z.role === "guard" || z.role === "patrol";
+            };
+            sc.baBlocked = (x, y, m, from) => !!(from && from[0] === x && from[1] === y && m.unit !== M.prisoner && Math.hypot(Math.max(cells.x1 - x, 0, x - cells.x2), Math.max(cells.y1 - y, 0, y - cells.y2)) < (m.r || 0) - 1e-6);
+            g.on("startOfRound", async (gg) => {
+              if (gg.round !== 1) return;
+              const att = M.attacker;
+              let mod = 0;
+              const used = /* @__PURE__ */ new Set();
+              for (; ; ) {
+                const cands = gg.units.filter((u) => u.owner === att && u.location === "battlefield" && U.alive(u).length && !used.has(u) && !gg.engaged(u));
+                if (!cands.length) return;
+                const c = await gg.ask("silentInfiltrationUnit", att, { units: cands, optional: true }, () => null);
+                if (!c || !cands.includes(c)) return;
+                used.add(c);
+                const r = roll(gg), res = r - mod;
+                await gg.notify(`Silent Infiltration: ${c.name} tira D6 = ${r}${mod ? " \u2212" + mod : ""} = ${res}.`, att);
+                if (res < 2) {
+                  await gg.notify("\xA1Salta la alarma! Termina la infiltraci\xF3n.", att);
+                  return;
+                }
+                c.flags.moveSet = 6;
+                try {
+                  await gg.doMove(c, "normal", att);
+                } finally {
+                  delete c.flags.moveSet;
+                }
+                mod++;
+              }
+            });
             g.on("endOfBattle", async (gg) => {
               const u = M.prisoner;
               if (!u) return;
-              const att = M.attacker;
-              const within = U.alive(u).length && U.alive(u).every(inCells);
+              const att = M.attacker, inCells = uWithin(sc, "Prison Cells", u);
               let a = 0, d = 0;
-              const eng = U.alive(u).length && g.engagedWith(u).some((x) => x.owner === 1 - att);
-              if (within) {
+              const eng = U.alive(u).length && gg.engagedWith(u).some((x) => x.owner === 1 - att);
+              if (inCells) {
                 a = 0;
                 d = 90;
               } else if (gone(u)) {
@@ -68883,34 +69198,86 @@ Change first paragraph to:
               if (d) await add(gg, 1 - att, d, "Escape");
             });
           },
-          assign(g, M, sc, att) {
-            M.jail = true;
+          async assign(g, M, sc, att) {
+            const def = 1 - att, cells = sc.regions["Prison Cells"][0], cr = rectOf(cells);
+            const c1 = g.units.filter((u) => u.owner === att && u.location === "setup" && U.alive(u).length && pts(u) >= 60 && !U.unitHas(u, "AIRCRAFT") && g.ezFits(u, cr));
+            if (c1.length) {
+              const c = await g.ask("imprisonedUnit", att, { units: c1, reason: "Imprisoned: unidad (\u226560 puntos) encarcelada en las Prison Cells" }, () => c1[0]), u = c1.includes(c) ? c : c1[0];
+              M.prisoner = u;
+              await placeIn(g, att, u, (m) => wholeU(m, [cells]), cr);
+              u.flags.imprisoned = true;
+              await g.notify(`Imprisoned: ${u.name} empieza encarcelada en las Prison Cells.`, att);
+            }
+            const gz = sc.entryZones.filter((z) => z.role === "guard");
+            const c2 = g.units.filter((u) => u.owner === def && u.location === "setup" && U.alive(u).length && !U.unitHas(u, "AIRCRAFT"));
+            if (gz.length && c2.length) {
+              const c = await g.ask("guardUnit", def, { units: c2, reason: "Prison Guards: una unidad debe colocarse en la Guard Entry Zone" }, () => c2[0]), u = c2.includes(c) ? c : c2[0], z = gz[0];
+              const ok = await placeIn(g, def, u, (m) => wholeRect(z, m), z);
+              if (g.ezCommit) g.ezCommit(u);
+              await g.notify(`Prison Guards: ${u.name} se coloca en la Guard Entry Zone${ok ? "" : " (lo m\xE1s cerca posible del centro)"}.`, def);
+            }
           }
         },
         POWER_THE_GENERATORS: { first: "defender", install(g, M, sc) {
           sc.secureAny = true;
-          M.powered = /* @__PURE__ */ new Set();
-          g.baLevelOf = (m) => m.y > BH + 2 ? 1 : 0;
-          const acc = () => sc.regions;
+          sc.levels = 2;
+          const names = ["A", "B", "C", "D", "E"].map((l) => "Access Zone " + l);
+          const zoneOfModel = (m) => names.map((n) => [n, regs(sc, n).findIndex((r) => touchR(m, r))]).find((x) => x[1] >= 0);
+          const zoneRectOf = (m, s0) => {
+            const z = zoneOfModel({ x: s0.x, y: s0.y, r: m.r });
+            return z ? regs(sc, z[0])[z[1]] : null;
+          };
+          sc.baCross = (m, o, probe) => {
+            if (g.phase !== "fight" || !m.unit) return false;
+            const a = zoneOfModel(m);
+            if (!a) return false;
+            if (probe) {
+              const mate = regs(sc, a[0])[1 - a[1]];
+              return g.units.some((e) => e.owner !== m.unit.owner && e.location === "battlefield" && U.alive(e).some((x) => touchR(x, mate)));
+            }
+            if (!o.unit || m.unit.owner === o.unit.owner) return false;
+            const b = zoneOfModel(o);
+            return !!(b && a[0] === b[0] && a[1] !== b[1]);
+          };
+          g.baPileSpec = (u, spec) => {
+            const w0 = spec.while;
+            if (!w0) return;
+            spec.while = (saved) => {
+              const sv = new Map(saved), crossM = [];
+              for (const m of U.alive(u)) {
+                const s0 = saved.get(m.id);
+                if (s0 && sc.baCross({ x: s0.x, y: s0.y, r: m.r, unit: u }, null, true)) {
+                  crossM.push([m, s0]);
+                  sv.set(m.id, { x: m.x, y: m.y });
+                }
+              }
+              for (const [m, s0] of crossM) {
+                const zr = zoneRectOf(m, s0);
+                if (!zr) continue;
+                const c = [(zr.x1 + zr.x2) / 2, (zr.y1 + zr.y2) / 2];
+                if (!(Math.hypot(m.x - c[0], m.y - c[1]) < Math.hypot(s0.x - c[0], s0.y - c[1]) - 1e-9) && (m.x !== s0.x || m.y !== s0.y)) return "Fighting Between Decks: el modelo debe terminar m\xE1s cerca del centro de la Access Zone";
+              }
+              return w0(sv);
+            };
+          };
           g.on("endOfPhase", async (gg, ph, p) => {
             if (ph !== "movement") return;
-            const names = ["A", "B", "C", "D", "E"].map((l) => "Access Zone " + l);
-            const cand = gg.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !gg.engaged(u) || u.owner === p && u.location === "battlefield" && U.alive(u).length).filter((u) => names.some((n) => U.alive(u).every((m) => (sc.regions[n] || []).some((r) => inRect(m.x, m.y, r)))));
+            const cand = () => gg.units.filter((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && !u._lvl && names.some((n) => uWholly(sc, n, u)));
             for (; ; ) {
-              const left = cand.filter((u2) => !u2._lvl || u2._lvl !== gg.turn);
+              const left = cand();
               if (!left.length) break;
               const u = await gg.ask("changeLevelUnit", p, { units: left, optional: true }, () => null);
               if (!u || !left.includes(u)) break;
-              u._lvl = gg.turn;
+              u._lvl = true;
               await changeLevel(gg, sc, u, p, names);
             }
+            for (const u of gg.units) delete u._lvl;
           });
           g.on("endOfPhase", async (gg, ph, p) => {
-            if (ph !== "command" || p !== M.attacker) return;
-            await powerUp(gg, M, sc, p);
+            if (ph === "command" && p === M.attacker && gg.round < 5) await powerUp(gg, M, sc, p);
           });
           g.on("missionEndOfTurn", async (gg, p) => {
-            if (gg.round === 5 && p === M.attacker) await powerUp(gg, M, sc, p, true);
+            if (gg.round === 5 && p === M.attacker) await powerUp(gg, M, sc, p);
           });
           g.on("endOfBattle", async (gg) => {
             const att = M.attacker, d = destroyedPts(gg, att);
@@ -68922,12 +69289,26 @@ Change first paragraph to:
         CORRUPT_THE_MACHINE_SPIRIT: { first: "defender", install(g, M, sc) {
           M.corrupted = 0;
           M.cons = /* @__PURE__ */ new Set();
-          M.noCPUntil = -1;
+          M.steam = null;
+          M.grav = null;
+          M.comms = null;
+          g.baRangedError = (u, m, w, t) => {
+            if (!M.steam) return null;
+            const d = Math.min(...U.alive(t).map((o) => require_geom().hdist(m, o)));
+            return d > 6 + 1e-9 ? 'Steam Venting Overrides: no se puede disparar a m\xE1s de 6" del modelo atacante' : null;
+          };
+          g.baGravity = () => !!M.grav;
+          g.baNoCP = (p) => !!M.comms && p === 1 - M.attacker;
+          g.on("startOfPhase", async (gg, ph, p) => {
+            if (ph !== "command" || p !== M.attacker) return;
+            if (M.steam && gg.turn > M.steam) M.steam = null;
+            if (M.grav && gg.turn > M.grav) M.grav = null;
+          });
           g.on("endOfPhase", async (gg, ph, p) => {
             if (ph !== "command" || p !== M.attacker) return;
+            if (M.comms && gg.turn > M.comms) M.comms = null;
             gg.updateObjectives();
-            const mine = ctl(gg, p).slice();
-            for (const o of mine) {
+            for (const o of ctl(gg, p).slice()) {
               if (!await gg.ask("corruptObjective", p, { objective: o }, () => true)) continue;
               const r = roll(gg);
               await gg.notify(`Corrupt the Machine Spirit: D6 = ${r} en ${o.name}.`, p);
@@ -68940,29 +69321,25 @@ Change first paragraph to:
               const c = opts.length > 1 ? await gg.ask("corruptConsequence", p, { options: opts }, () => opts[0]) : opts[0];
               const pick = opts.includes(c) ? c : opts[0];
               M.cons.add(pick);
-              await gg.notify(`Consecuencia elegida: ${pick}.`, p);
+              await gg.notify(`Objetivo corrompido y retirado. Consecuencia: ${pick}.`, p);
               if (pick === "Door Controls") {
                 for (let k = 0; k < 3; k++) {
-                  const hs = sc.hatchways;
-                  const h = await gg.ask("selectHatchway", p, { options: hs, optional: true }, () => null);
-                  if (!h || !hs.includes(h)) break;
+                  const h = await gg.ask("selectHatchway", p, { options: sc.hatchways, optional: true }, () => null);
+                  if (!h || !sc.hatchways.includes(h)) break;
                   h.open = !h.open;
                 }
               }
-              if (pick === "Steam Venting Overrides") M.steamUntil = gg.turn + 1;
+              if (pick === "Steam Venting Overrides") M.steam = gg.turn;
               if (pick === "Gravitational Systems") {
-                M.gravUntil = gg.turn + 1;
+                M.grav = gg.turn;
                 for (const u of gg.units) {
                   delete u.flags.setToDefend;
                   delete u.flags.boardingOverwatch;
                 }
               }
-              if (pick === "Communications Network") M.noCPUntil = gg.turn + 1;
+              if (pick === "Communications Network") M.comms = gg.turn;
             }
           });
-          g.baSteamLimit = () => M.steamUntil != null && g.turn <= M.steamUntil ? 6 : null;
-          g.baGravity = () => M.gravUntil != null && g.turn <= M.gravUntil;
-          g.baNoCP = (p) => p === 1 - M.attacker && M.noCPUntil >= g.turn;
           g.on("endOfBattle", async (gg) => {
             gg.updateObjectives();
             const att = M.attacker;
@@ -68972,21 +69349,37 @@ Change first paragraph to:
           });
         } }
       };
-      var whollyInC = (sc, name, u) => U.alive(u).length > 0 && U.alive(u).every((m) => inCompartment(sc, name, m));
       async function changeLevel(g, sc, u, p, names) {
-        const zn = names.find((n) => U.alive(u).every((m) => (sc.regions[n] || []).some((r) => inRect(m.x, m.y, r))));
+        const ms = U.alive(u), zn = names.find((n) => uWholly(sc, n, u));
         if (!zn) return;
-        const R = sc.regions[zn], from = R.find((r) => inRect(U.alive(u)[0].x, U.alive(u)[0].y, r)), to = R.find((r) => r !== from);
-        if (!from || !to) return;
-        const dx = to.x1 - from.x1, dy = to.y1 - from.y1;
-        for (const m of U.alive(u)) {
-          m.x += dx;
-          m.y += dy;
+        const R = regs(sc, zn), fi = R.findIndex((r) => ms.every((m) => wholeU(m, [r])));
+        if (fi < 0) return;
+        const from = R[fi], to = R[1 - fi], dx = to.x1 - from.x1, dy = to.y1 - from.y1, others = g.units.filter((x) => x !== u && x.location === "battlefield").flatMap((x) => U.alive(x));
+        const placed = [], free = (m, x, y) => !others.concat(placed).some((o) => Math.hypot(o.x - x, o.y - y) < (o.r || 0) + m.r - 1e-6) && x - m.r >= to.x1 && x + m.r <= to.x2 && y - m.r >= to.y1 && y + m.r <= to.y2;
+        const order = ms.slice().sort((a, b) => (b.r || 0) - (a.r || 0)), plan = [];
+        for (const m of order) {
+          const bx = m.x + dx, by = m.y + dy;
+          let best = null;
+          for (let rr = 0; rr <= 8 && !best; rr += 0.25) for (let k = 0; k < Math.max(1, Math.round(rr * 8)) && !best; k++) {
+            const a = k / Math.max(1, Math.round(rr * 8)) * 2 * Math.PI, x = bx + rr * Math.cos(a), y = by + rr * Math.sin(a);
+            if (free(m, x, y)) best = [x, y];
+          }
+          if (!best) {
+            await g.notify(`Change Level: ${u.name} no cabe en la Access Zone del otro nivel.`, p);
+            return;
+          }
+          plan.push([m, best]);
+          placed.push({ x: best[0], y: best[1], r: m.r });
         }
+        for (const [m, [x, y]] of plan) {
+          m.x = x;
+          m.y = y;
+        }
+        g.tf(u).hatchOpenedNoCharge = true;
         await g.notify(`Change Level: ${u.name} cambia de nivel por la ${zn}.`, p);
         await g.trigger("unitSetUp", u, p);
       }
-      async function powerUp(g, M, sc, p, end) {
+      async function powerUp(g, M, sc, p) {
         g.updateObjectives();
         const gens = sc.objectives.filter((o) => o.kind === "generator" && o.controller === p), terms = sc.objectives.filter((o) => o.kind === "terminal");
         const powered = /* @__PURE__ */ new Set();
@@ -68994,12 +69387,12 @@ Change first paragraph to:
           const left = terms.filter((t2) => !powered.has(t2));
           if (!left.length) break;
           const t = left.length > 1 ? await g.ask("selectObjective", p, { options: left }, () => left[0]) : left[0];
-          powered.add(t && left.includes(t) ? t : left[0]);
+          powered.add(left.includes(t) ? t : left[0]);
         }
         const n = [...powered].filter((t) => t.controller === p).length;
         if (n) await add(g, p, 10 * n, `Access the Data: ${n} Terminal(es) alimentado(s)`);
       }
-      module.exports = { MISSIONS, MAPS, scenarioFor, install, assign, firstTurn, byD33, byD6, inRegion, inCompartment, destroyedPts, underdog };
+      module.exports = { MISSIONS, MAPS, scenarioFor, install, assign, firstTurn, byD33, byD6, destroyedPts, underdog };
     }
   });
 
@@ -69516,6 +69909,13 @@ Change first paragraph to:
       P.setupBattle = async function(attacker = 0) {
         const defender = 1 - attacker;
         if (this.scenario && this.scenario.boarding && this.boardingStart) this.boardingStart();
+        if (this.scenario && this.scenario.baMission) {
+          const bd = require_boarding_det();
+          if (!this._baAdapted) {
+            this._baAdapted = true;
+            bd.applyAdaptations(this);
+          }
+        }
         if (this.scenario && this.scenario.baMission) await require_boarding_missions().assign(this, attacker);
         const decl = { attach: [], reserves: [], embark: [] };
         for (const p of [attacker, defender]) {
@@ -69708,6 +70108,10 @@ Change first paragraph to:
         boardingIngressMode: { type: "one", from: "options", title: "Boarding Actions: \xBFllegar de Reservas por una Entry Zone o con Deep Strike?" },
         explosiveClearanceModel: { type: "one", from: "options", title: "EXPLOSIVE CLEARANCE: elige el modelo con arma [BLAST]" },
         explosiveClearanceWeapon: { type: "one", from: "options", title: "EXPLOSIVE CLEARANCE: elige el arma [BLAST]" },
+        battlefieldCommandAbility: { type: "one", from: "options", title: "Battlefield Command: elige UNA habilidad de Leader que recibir\xE1 la unidad" },
+        imprisonedUnit: { type: "one", from: "units", title: "Jailbreak: elige la unidad (\u226560 puntos) que empieza encarcelada" },
+        guardUnit: { type: "one", from: "units", title: "Misi\xF3n: elige la unidad que se coloca de guardia" },
+        silentInfiltrationUnit: { type: "one", from: "units", optional: true, title: "Jailbreak \u2014 Silent Infiltration: \xBFinfiltrar otra unidad (D6, resta 1 por unidad previa)?" },
         unlockOverrides: { type: "yesno", title: "Control Centre: \xBFUnlock Overrides? (abre todos los Hatchways del campo)" },
         corruptObjective: { type: "yesno", title: "Corrupt the Machine Spirit: \xBFintentar corromper este objetivo? (D6, 2+)" },
         corruptConsequence: { type: "one", from: "options", title: "Corrupt the Machine Spirit: elige la consecuencia" },
@@ -70100,6 +70504,14 @@ Change first paragraph to:
                 return self.pick("tacUnit", [null, ...pl.units], (x) => x ? "u" : "none", (x) => x ? 0.05 : 0);
               case "tacticalManoeuvre":
                 return self.pick("tacMan", pl.options, (x) => x, (x) => 0);
+              case "battlefieldCommandAbility":
+                return self.pick("bcAbil", pl.options, (x) => x, (x) => 0);
+              case "imprisonedUnit":
+                return self.pick("imprison", pl.units, (x) => "u", (x) => 0);
+              case "guardUnit":
+                return self.pick("guardU", pl.units, (x) => "u", (x) => 0);
+              case "silentInfiltrationUnit":
+                return self.pick("silentInf", [null, ...pl.units], (x) => x ? "u" : "none", (x) => x ? 0.05 : 0);
               case "unlockOverrides":
                 return self.pick("unlockOv", [true, false], String, (o) => o ? 0.1 : 0);
               case "corruptObjective":

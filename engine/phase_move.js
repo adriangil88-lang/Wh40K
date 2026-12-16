@@ -20,6 +20,7 @@ P.phase_movement = async function (p) {
     this.tf(u).selectedToMove = true;
     const types = this.eligibleMoveTypes(u, p);
     const type = await this.ask('selectMoveType', p, { unit: u, types }, () => 'stationary');
+    if (this.baOnMoveType) await this.baOnMoveType(u, types.includes(type) ? type : 'stationary', p);
     await this.doMove(u, types.includes(type) ? type : 'stationary', p);
   }
   if (this.operateHatchways) await this.operateHatchways(p);                           // Boarding Actions: Operating Hatchways (final de Move Units)

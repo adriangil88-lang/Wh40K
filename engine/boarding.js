@@ -17,6 +17,7 @@ function blocks(p, q, sc) {
 // Walls, Hatchways cerrados: infranqueables; no se puede terminar un movimiento con la peana solapándolos ni en medio de un Hatchway abierto
 function moveError(m, p, q, sc) {
   if (!sc || !sc.boarding) return null;
+  if (sc.baBlocked && sc.baBlocked(q[0], q[1], m, p)) return `El modelo ${m.id} no puede entrar en el Inaccessible Area`;
   if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
   for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
   for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
@@ -29,7 +30,7 @@ const opposite = (m, o, h) => segInter([m.x, m.y], [o.x, o.y], A(h), B(h));
 const unitsWhollyOpposite = (u, v, h) => U.alive(u).length && U.alive(v).length && U.alive(u).every(m => U.alive(v).every(o => opposite(m, o, h)));
 const dist = (m, h) => Math.max(0, ptSeg([m.x, m.y], A(h), B(h)) - m.r);
 // Engagement Range a través de un Hatchway abierto: 2" en horizontal
-function engagedThrough(m, o, sc) { for (const h of hs(sc)) if (h.open && opposite(m, o, h) && G.hdist(m, o) <= 2 + 1e-9) return true; return false; }
+function engagedThrough(m, o, sc) { if (sc && sc.baCross && sc.baCross(m, o)) return true; for (const h of hs(sc)) if (h.open && opposite(m, o, h) && G.hdist(m, o) <= 2 + 1e-9) return true; return false; }
 // un Hatchway es visible para una unidad si desde alguno de sus modelos se traza una línea al Hatchway sin cruzar Walls ni Hatchways cerrados
 function hatchVisibleTo(u, h, sc) { const mid = [(h.x1 + h.x2) / 2, (h.y1 + h.y2) / 2]; return U.alive(u).some(m => !blocks([m.x, m.y], mid, { ...sc, hatchways: hs(sc).filter(x => x !== h) })); }
 const toughness = u => { const m = U.alive(u)[0]; return m ? (m.prof.T || 0) : 0; };
@@ -37,18 +38,30 @@ const toughness = u => { const m = U.alive(u)[0]; return m ? (m.prof.T || 0) : 0
 
 // ---- Measurement (Boarding Actions): no se puede medir a través de Walls ni Hatchways cerrados; se mide por el camino más corto que los rodea (infinito si no hay camino)
 function obstacles(sc) { const o = []; for (const w of sc.walls || []) o.push([[w.x1, w.y1], [w.x2, w.y2]]); for (const h of hs(sc)) if (!h.open) o.push([A(h), B(h)]); return o; }
-function pathLen(p, q, sc) {
-  const obs = obstacles(sc), o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]), onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9,
-    incl = (a, b, c, d) => { const d1 = o3(a, b, c), d2 = o3(a, b, d), d3 = o3(c, d, a), d4 = o3(c, d, b); if (((d1 > 1e-12 && d2 < -1e-12) || (d1 < -1e-12 && d2 > 1e-12)) && ((d3 > 1e-12 && d4 < -1e-12) || (d3 < -1e-12 && d4 > 1e-12))) return true; return (Math.abs(d1) <= 1e-12 && onS(a, b, c)) || (Math.abs(d2) <= 1e-12 && onS(a, b, d)) || (Math.abs(d3) <= 1e-12 && onS(c, d, a)) || (Math.abs(d4) <= 1e-12 && onS(c, d, b)); },
-    cross = (a, b) => obs.some(([c, d]) => incl(a, b, c, d));
-  if (!cross(p, q)) return Math.hypot(p[0] - q[0], p[1] - q[1]);
-  const nodes = [p, q], E = 0.02;
+const _o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]);
+const _onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9;
+const _incl = (a, b, c, d) => { const d1 = _o3(a, b, c), d2 = _o3(a, b, d), d3 = _o3(c, d, a), d4 = _o3(c, d, b); if (((d1 > 1e-12 && d2 < -1e-12) || (d1 < -1e-12 && d2 > 1e-12)) && ((d3 > 1e-12 && d4 < -1e-12) || (d3 < -1e-12 && d4 > 1e-12))) return true; return (Math.abs(d1) <= 1e-12 && _onS(a, b, c)) || (Math.abs(d2) <= 1e-12 && _onS(a, b, d)) || (Math.abs(d3) <= 1e-12 && _onS(c, d, a)) || (Math.abs(d4) <= 1e-12 && _onS(c, d, b)); };
+const _crossObs = (a, b, obs) => { for (let k = 0; k < obs.length; k++) if (_incl(a, b, obs[k][0], obs[k][1])) return true; return false; };
+// grafo de visibilidad estático (extremos de Walls/Hatchways cerrados): se recalcula solo cuando cambia el estado de los Hatchways
+function pgraph(sc) {
+  const sig = (sc.walls || []).length + ':' + hs(sc).map(h => (h.open ? 1 : 0)).join(''); if (sc._pg && sc._pg.sig === sig) return sc._pg;
+  const obs = obstacles(sc), nodes = [], E = 0.02;
   for (const [c, d] of obs) { const l = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1, ux = (d[0] - c[0]) / l, uy = (d[1] - c[1]) / l;
     for (const [pt, s] of [[c, -1], [d, 1]]) for (const k of [0, 1]) nodes.push([pt[0] + ux * E * s - uy * E * (k ? 1 : -1), pt[1] + uy * E * s + ux * E * (k ? 1 : -1)]); }
-  const n = nodes.length, dist = new Array(n).fill(Infinity), done = new Array(n).fill(false); dist[0] = 0;
-  for (let it = 0; it < n; it++) { let i = -1; for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist[k] < dist[i])) i = k; if (i < 0 || dist[i] === Infinity) break; if (i === 1) break; done[i] = true;
-    for (let k = 0; k < n; k++) if (!done[k]) { const w = Math.hypot(nodes[i][0] - nodes[k][0], nodes[i][1] - nodes[k][1]); if (dist[i] + w < dist[k] && !cross(nodes[i], nodes[k])) dist[k] = dist[i] + w; } }
-  return dist[1];
+  const n = nodes.length, adj = Array.from({ length: n }, () => []);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!_crossObs(nodes[i], nodes[j], obs)) { const w = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]); adj[i].push([j, w]); adj[j].push([i, w]); }
+  Object.defineProperty(sc, '_pg', { value: { sig, obs, nodes, adj, memo: new Map() }, writable: true, configurable: true, enumerable: false }); return sc._pg;
+}
+function pathLen(p, q, sc) {
+  const G_ = pgraph(sc), { obs, nodes, adj, memo } = G_, key = p[0].toFixed(3) + ',' + p[1].toFixed(3) + ',' + q[0].toFixed(3) + ',' + q[1].toFixed(3);
+  if (memo.has(key)) return memo.get(key);
+  let res;
+  if (!_crossObs(p, q, obs)) res = Math.hypot(p[0] - q[0], p[1] - q[1]);
+  else { const n = nodes.length, dist = new Array(n).fill(Infinity), done = new Array(n).fill(false), vq = new Array(n);
+    for (let k = 0; k < n; k++) { if (!_crossObs(p, nodes[k], obs)) dist[k] = Math.hypot(p[0] - nodes[k][0], p[1] - nodes[k][1]); vq[k] = !_crossObs(nodes[k], q, obs); }
+    for (let it = 0; it < n; it++) { let i = -1; for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist[k] < dist[i])) i = k; if (i < 0 || dist[i] === Infinity) break; done[i] = true; for (const [k, w] of adj[i]) if (!done[k] && dist[i] + w < dist[k]) dist[k] = dist[i] + w; }
+    res = Infinity; for (let k = 0; k < n; k++) if (vq[k] && dist[k] < Infinity) res = Math.min(res, dist[k] + Math.hypot(nodes[k][0] - q[0], nodes[k][1] - q[1])); }
+  if (memo.size > 200000) memo.clear(); memo.set(key, res); return res;
 }
 function measure(m1, m2, d) { const sc = G.hooks.sc; if (!sc || !sc.boarding || !(sc.walls || sc.hatchways)) return d; const pl = pathLen([m1.x, m1.y], [m2.x, m2.y], sc); return pl === Infinity ? Infinity : Math.max(0, pl - m1.r - m2.r); }
 G.hooks.measure = measure;
@@ -70,7 +83,7 @@ function install(P, T) {
       if (pts != null && nu) { const h = Math.ceil(pts / 2); for (const x of [u, nu]) { if (u.points != null) x.points = h; else x.pts = h; } } }
   };
   // Entry Zones: scenario.entryZones = [{id, owner, x,y,w,h | poly}]
-  P.entryZones = function (p) { return ((this.scenario && this.scenario.entryZones) || []).filter(z => p == null || z.owner === p); };
+  P.entryZones = function (p) { return ((this.scenario && this.scenario.entryZones) || []).filter(z => (p == null || z.owner === p) && !((z.deployOnly || z.underdog) && this.battleStarted) && !(this.baEZAllowed && !this.baEZAllowed(z))); };
   P.boardingOverlapError = function (u) { for (const m of U.alive(u)) { const e = moveError(m, [m.x, m.y], [m.x, m.y], this.scenario); if (e) return e.replace('terminar el movimiento', 'colocarse'); } return null; };
   P.boardingZoneOccupied = function (z) { return zoneUnits(this, z).length > 0; };
   const zCentre = z => z.poly ? [z.poly.reduce((s, q) => s + q[0], 0) / z.poly.length, z.poly.reduce((s, q) => s + q[1], 0) / z.poly.length] : [z.x + z.w / 2, z.y + z.h / 2];
@@ -87,7 +100,8 @@ function install(P, T) {
   P.ezFits = function (u, z) { const R = this.ezCentrePlan(u, z), by = new Map(U.alive(u).map(m => [m.id, m])); return R.models.every(q => whollyIn({ x: q.x, y: q.y, r: by.get(q.id).r || 0.6 }, z)); };
   P.ezFree = function (p, u) {   // ¿hay una Entry Zone propia con hueco para esta unidad? (despliegue: 1 no-CHARACTER + 1 CHARACTER por zona; batalla: zona sin unidades)
     const isC = U.alive(u).some(m => U.modelKw(m).includes('CHARACTER'));
-    return this.entryZones(p).filter(z => this.phase === 'deploy' || !this.battleStarted ? !(z._deployed || []).some(x => x !== u && U.alive(x).length && U.alive(x).some(m => U.modelKw(m).includes('CHARACTER')) === isC) : !this.boardingZoneOccupied(z));
+    const alone = z => { const dep = (z._deployed || []).filter(x => x !== u && U.alive(x).length); return u.flags.baEZAlone ? !dep.length && (this.phase === 'deploy' || !this.battleStarted || !this.boardingZoneOccupied(z)) : !dep.some(x => x.flags.baEZAlone); };   // «no other units can be set up within the same Entry Zone» (BA Rules Adaptations)
+    return this.entryZones(p).filter(alone).filter(z => this.phase === 'deploy' || !this.battleStarted ? !(z._deployed || []).some(x => x !== u && U.alive(x).length && U.alive(x).some(m => U.modelKw(m).includes('CHARACTER')) === isC) : !this.boardingZoneOccupied(z));
   };
   P.boardingSetUpError = function (u, o = {}) {
     if (!ba(this)) return null; const zs = this.entryZones(u.owner); if (!zs.length) return null;
@@ -113,11 +127,13 @@ function install(P, T) {
     for (;;) {
       const units = cand.filter(u => !used.has(u)); if (!units.length) return;
       const u = await this.ask('tacticalUnit', p, { units, optional: true }, () => null); if (!u || !units.includes(u)) return; used.add(u);
-      const opts = ['Set to Defend', 'Set Overwatch'];
-      const bl = U.unitKeywords(u).has('BATTLELINE'), objs = this.objectivesInRange(u).filter(o => o.controller === p && o.secured !== p);
-      if (bl && objs.length) opts.unshift('Secure Site');
+      const opts = this.baGravity && this.baGravity() ? [] : ['Set to Defend', 'Set Overwatch'];   // Gravitational Systems: sin Set to Defend ni Set Overwatch
+      const bl = (U.unitKeywords(u).has('BATTLELINE') || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter(o => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
+      if (objs.length) opts.unshift('Secure Site');
+      if (this.baMissionManoeuvres) opts.push(...this.baMissionManoeuvres(u, p));
+      if (!opts.length) continue;
       const mode = await this.ask('tacticalManoeuvre', p, { unit: u, options: opts }, () => opts[0]); if (!mode || !opts.includes(mode)) continue;
-      const f = this.tf(u); f.noShoot = true; f.noCharge = true; f.tacticalManoeuvre = mode;
+      const f = this.tf(u); f.noShoot = true; f.noCharge = true; f.tacticalManoeuvre = mode; if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
       if (mode === 'Set to Defend') u.flags.setToDefend = true;
       if (mode === 'Set Overwatch') u.flags.boardingOverwatch = this.turn;
       if (mode === 'Secure Site') { const o = objs.length > 1 ? await this.ask('selectObjective', p, { options: objs }, () => objs[0]) : objs[0]; (u.flags.secureSite = o); }
@@ -142,11 +158,16 @@ function install(P, T) {
   P.boardingTurnCheck = function () { const sc = this.scenario; for (const o of sc.objectives || []) o._turnEval = true; this.updateObjectives(); for (const o of sc.objectives || []) delete o._turnEval; };
 
   // Battlefield Command (Boarding Actions): la unidad Bodyguard se trata como liderada por ese Leader (enlace virtual) hasta el inicio de tu próxima fase de Mando
+  // Battlefield Command: «Select one of your Leader unit's Leader abilities» (las que empiezan por «While this model/unit is leading a unit»); solo esa habilidad se aplica al Bodyguard
+  const leaderAbils = l => ((l.sheet && l.sheet.rules && l.sheet.rules.abilities) || []).filter(a => /^while this (?:model|unit) is leading a unit/i.test(String(a.text || '').trim())).map(a => a.name);
   P.battlefieldCommand = async function (body, p) {
-    const SM = require('./strat'); const ls = SM.baLeaderOf(this, p, body).filter(l => !(l.flags._bcFrom === this.turn)); if (!ls.length) return false;
+    const SM = require('./strat'); const ls = SM.baLeaderOf(this, p, body).filter(l => !(l.flags._bcFrom === this.turn) && leaderAbils(l).length); if (!ls.length) return false;
     const l = ls.length > 1 ? (await this.ask('battlefieldCommandLeader', p, { unit: body, units: ls, options: ls }, () => ls[0])) || ls[0] : ls[0];
-    (body.components ||= []).push({ unit: l, role: 'leader', virtual: true, models: [], keywords: [] }); body.flags.bcLink = l; body.flags.bcLock = this.turn;
-    await this.trigger('leaderLink'); await this.notify(`Battlefield Command: ${body.name} se trata como liderada por ${l.name} hasta el inicio de tu próxima fase de Mando.`, p); return true;
+    const names = [...new Set(leaderAbils(l))]; const ab0 = names.length > 1 ? await this.ask('battlefieldCommandAbility', p, { unit: body, leader: l, options: names }, () => names[0]) : names[0], abil = names.includes(ab0) ? ab0 : names[0];
+    const g = this, comp = { role: 'leader', virtual: true, abil, models: [], keywords: [] }, NOUNIT = { name: '—', owner: -1, models: [], flags: {}, components: [], location: 'gone', keywords: [] };
+    Object.defineProperty(comp, 'unit', { enumerable: true, get() { return g._leadCtx && g._leadCtx !== abil ? NOUNIT : l; } });
+    (body.components ||= []).push(comp); body.flags.bcLink = l; body.flags.bcLock = this.turn;
+    await this.trigger('leaderLink'); await this.notify(`Battlefield Command: ${body.name} se trata como liderada por ${l.name} solo para la habilidad «${abil}», hasta el inicio de tu próxima fase de Mando.`, p); return true;
   };
   P.boardingExpireBC = async function (p) {
     let ch = false; for (const u of this.units) if (u.owner === p && u.flags.bcLink) { u.components = (u.components || []).filter(c => !c.virtual); delete u.flags.bcLink; delete u.flags.bcLock; ch = true; }
@@ -192,7 +213,7 @@ function install(P, T) {
     const used = (this._hatchUsed ||= {}), key = this.round + ':' + this.turn; if (used._k !== key) { for (const k of Object.keys(used)) delete used[k]; used._k = key; }   // «cannot attempt to operate more than one Hatchway per turn»
     const un = { has: u => !!used[u.id], add: u => { used[u.id] = 1; } };
     for (;;) {
-      const opts = []; for (const u of this.mine(p)) { if (un.has(u) || u.location !== 'battlefield' || !U.alive(u).length || this.engaged(u)) continue; if (when === 'start' && !(u.flags && u.flags.expertBreacher)) continue;  /* Expert Breacher: también al inicio de Move Units */ for (const h of hs(sc)) if (U.alive(u).some(m => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ':' + (h.id || ''), name: `${u.name} → ${h.open ? 'cerrar' : 'abrir'} Hatchway ${h.id || ''}` }); }
+      const opts = []; for (const u of this.mine(p)) { if (un.has(u) || u.location !== 'battlefield' || !U.alive(u).length || this.engaged(u)) continue; if (when === 'start' && !(u.flags && u.flags.expertBreacher)) continue;  /* Expert Breacher: también al inicio de Move Units */ for (const h of hs(sc)) if (!(this.baHatchError && this.baHatchError(h, u, p)) && U.alive(u).some(m => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ':' + (h.id || ''), name: `${u.name} → ${h.open ? 'cerrar' : 'abrir'} Hatchway ${h.id || ''}` }); }
       if (!opts.length) return;
       const c = await this.ask('operateHatchway', p, { options: opts }, () => null); if (!c || !opts.includes(c)) return;
       un.add(c.unit); await this.operateHatchway(c.unit, p, c.hatch);
@@ -202,6 +223,7 @@ function install(P, T) {
     const sc = this.scenario, opp = 1 - p;
     const blockers = opts.explicit ? [] : this.units.filter(e => e.owner === opp && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(m => dist(m, h) <= 1 + 1e-9) && U.alive(e).some(m => U.alive(u).some(o => opposite(m, o, h))));
     let prevented = false;
+    if (this.baHatchRoll && !(await this.baHatchRoll(u, h, p))) return false;
     if (blockers.length) { const c = await this.ask('preventHatchway', opp, { hatch: h, units: blockers }, () => blockers[0]);
       if (c && blockers.includes(c)) { let a, b; do { a = this.dice.d6() + toughness(u); b = this.dice.d6() + toughness(c); } while (a === b);
         await this.notify(`Hatchway ${h.id || ''}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p); prevented = b > a; } }

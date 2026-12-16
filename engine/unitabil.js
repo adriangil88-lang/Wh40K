@@ -5520,11 +5520,15 @@ function install(game, only) {
     report.installed.push([hk.name, 'Using Sir Hekhtur (evento)']);
     if (game.round >= 1 && game.started) link(game); else game.on('startOfBattle', async g => { await link(g); });
   }
+  // Battlefield Command (Boarding Actions): cada manejador registrado durante la instalación de una habilidad recuerda su nombre, para poder activar UNA sola habilidad de Leader por enlace virtual
+  const __onOrig = game.on, __onOwn = Object.prototype.hasOwnProperty.call(game, 'on');
+  game.on = function (ev, h) { const nm = game._installAbil; if (!nm) return __onOrig.call(this, ev, h); return __onOrig.call(this, ev, function (...a) { const prev = game._leadCtx; game._leadCtx = nm; try { return h.apply(this, a); } finally { game._leadCtx = prev; } }); };
   for (const u of (only || game.units)) {
     for (const s of srcs(u)) {
       CUR_S = s;
       const abs = ((s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.abilities) || []).concat(((s.unit.sheet && s.unit.sheet.rules && s.unit.sheet.rules.wargear) || []).filter(w => /^aspect shrine token$/i.test(String(w.name))));   // la ficha Aspect Shrine es wargear con regla propia
       abilLoop: for (const a of abs) {
+        game._installAbil = a.name; game._leadCtx = a.name;
         const text = String((ABIL_OVR[(s.unit.name || '') + '|' + a.name] ?? a.text) || '').trim(); if (!text || a.name === 'CORE') continue;
         const leader = /^while this model is leading a unit,/i.test(text) || (s.role === 'leader' && /^(?:this unit\b|if this unit is attached to a unit at the start of the battle|the first time this unit['’]s|at the start of the battle, if this model is leading)/i.test(text));   // 11ª ed.: en un CHARACTER, "This unit" = la unidad combinada mientras él viva
         if (s.role === 'leader' && /^(?:protector|conqueror|aegis|miaegis) protocol$/i.test(a.name) && /datasmith/i.test(String(s.unit && s.unit.name))) { report.installed.push([u.name, a.name + ' (vía Battle Protocols)']); continue; }
@@ -5559,6 +5563,7 @@ function install(game, only) {
       }
     }
   }
+  game._installAbil = null; game._leadCtx = null; if (__onOwn) game.on = __onOrig; else delete game.on;
   // Pasada «líder adjuntado»: las habilidades propias del líder (no «while this model is leading…») se instalan sobre la unidad del líder, que sigue existiendo como proxy de la unidad combinada
   if (!PROXY_PASS) for (const h of (only || game.units).slice()) for (const c of (h.components || [])) {
     const L = c.unit; if (c.role !== 'leader' || !L || L === h || L._proxyHost === h || game.units.includes(L)) continue; L._proxyHost = h; (game.activeEffects ||= []);

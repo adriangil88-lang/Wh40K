@@ -39,7 +39,8 @@ P.resolveCharge = async function (u, p, o = {}) {
   // Command Re-roll: la tirada de carga se repite entera
   const want = !freeRR && await this.ask('commandRerollCharge', p, { unit: u, rolls: roll }, () => false);
   if (want) { const def = this.stratagems.find(s => s.name === 'COMMAND RE-ROLL'); const strat = require('./strat'); if (def && this.players[p].cp >= def.cp && strat.canTarget(this, p, u, def.name)) { await strat.use(this, p, def, u, null, {}); roll = [this.dice.d6(), this.dice.d6()]; } }
-  const calcMax = r => { let m = r[0] + r[1]; if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
+  let _baT = [];
+  const calcMax = r => { let m = r[0] + r[1]; if (this.baChargeMod) m += this.baChargeMod(u, _baT); if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
     if (o.modifier) m += o.modifier;
     if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
     if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u); if (skies && !U.unitHas(u, 'HOVER')) m = Math.max(0, m - 2); return m; };
@@ -49,10 +50,11 @@ P.resolveCharge = async function (u, p, o = {}) {
   const radius = o.targetRange ?? 12;
   o.onlyTargets && (o._only = new Set(o.onlyTargets));
   const canTarget = e => (!U.unitHas(e, 'AIRCRAFT') || U.alive(u).some(m => U.modelKw(m).includes('FLY'))) && this.unitDist(u, e) <= radius && this.unitDist(u, e) <= max + 2 + 1e-9 && (!o.leap || this.tf(e).charged) && (!o.onlyFellBack || this.tf(e).fellBack) && (!this.scenario.boarding || U.alive(u).some(m => U.alive(e).some(t2 => require('./terrain').visible(m, t2, this.env()))));   // Boarding Actions: solo se puede cargar a una unidad visible
-  const poss = this.enemies(p).filter(e => canTarget(e) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, 'charge'));
+  const poss = this.enemies(p).filter(e => canTarget(e) && !(this.baChargeBlocked && this.baChargeBlocked(u, e)) && (!o._only || o._only.has(e)) && (!u.flags.chargeOnly || u.flags.chargeOnly.has(e)) && !this.targetBanned(u, e, 'charge'));
   if (!poss.length) { await this.notify('Carga fallida: sin objetivos posibles.', p); return false; }
   const ts = await this.ask('selectChargeTargets', p, { unit: u, options: poss, max }, () => [poss[0]]);
   const targets = (ts || []).filter(t => poss.includes(t)); if (!targets.length) return false;
+  _baT = targets; max = calcMax(roll);
   { const so = u.flags.surgeElig; if (so && so.turn === this.turn) { const fl = this.tf(u), EF = require('./effects'), saved = u.flags.elig; u.flags.elig = (saved || []).filter(o => o !== so.a && o !== so.b);
       const needs = (fl.advanced && !EF.eligible(u, 'declare a charge', 'advanced')) || (fl.fellBack && !EF.eligible(u, 'declare a charge', 'fellback')); u.flags.elig = saved;
       if (needs && !targets.some(e => this.units.some(x => x.owner === p && x.location === 'battlefield' && U.alive(x).length && (U.unitKeywords(x).has('EMPEROR’S CHILDREN') || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && this.engagedWith(x).includes(e)))) { await this.notify(`Sycophantic Surge: al menos uno de los objetivos de la carga debe estar en Engagement Range de una unidad EMPEROR'S CHILDREN; la carga no se declara.`, p); return false; } } }   // Sycophantic Surge
@@ -154,6 +156,7 @@ P.pileIn = async function (u, p, overrun) {
     while: saved => { for (const m of U.alive(u)) { const s = saved.get(m.id); if (s.x === m.x && s.y === m.y) continue; const cl = targets.reduce((b, t) => { const d = nearestTarget(m, [t]); return !b || d < b.d ? { t, d } : b; }, null).t; const before = nearestTarget({ ...s, r: m.r, len: m.len, h: m.h }, [cl]), after = nearestTarget(m, [cl]); if (!(after < before - 1e-9) && !(lc('pilein') && (!lc('pilein').strict || after <= before + 1e-9))) return 'Cada modelo movido debe terminar más cerca del objetivo de pile-in más cercano'; } return null; },
     after: () => { if (!this.engaged(u)) return 'La unidad debe quedar enganchada';
       if (u.flags.pileFO && U.alive(u).some(m => { const s0 = startPosP.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; }) && !this.engaged(u)) return 'Furious Onslaught: para mover más de 3" debe terminar enganchada con alguna unidad enemiga'; for (const m of U.alive(u)) for (const id of startEng.get(m.id)) { const t = targets.find(x => x.id === id); if (t && !U.alive(t).some(o => G.within(m, o, 2, 5))) return 'Cada modelo que empezó enganchado debe seguir enganchado con esa unidad'; } return null; } };
+  if (this.baPileSpec) this.baPileSpec(u, spec);
   if (this.boardingGuard) this.boardingGuard(u, spec, 'pilein');
   return this.runMove(u, p, 'pilein', spec, { targets });
 };
@@ -280,6 +283,7 @@ P.consolidate = async function (u, p) {
       if (mode === 'objective' && !U.alive(u).some(m => T.inRange(m, obj, this.scenario))) return 'La unidad debe quedar al alcance del objetivo';
       if (u.flags.consolEngage && U.alive(u).some(m => { const s0 = startPos.get(m.id); return s0 && Math.hypot(m.x - s0.x, m.y - s0.y) > 3 + 1e-9; }) && !this.engagedWith(u).length) return 'Para mover más de 3" la unidad debe terminar enganchada con alguna unidad enemiga';
       return null; } };
+  if (this.baPileSpec) this.baPileSpec(u, spec);
   if (this.boardingGuard) this.boardingGuard(u, spec, 'consolidate');
   const ok = await this.runMove(u, p, 'consolidate', spec, { mode, targets, obj });
   if (ok && (mode === 'engaging' || mode === 'ongoing')) for (const e of this.engagedWith(u).filter(e => !this.pf(e).fought)) { // el oponente debe seleccionarlas: pasan a ser elegibles y luchan

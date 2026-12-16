@@ -11,7 +11,7 @@ class Game {
     this.players = o.players || [{ cp: 0, name: 'J1' }, { cp: 0, name: 'J2' }];
     // Hook central de PC: toda subida de CP fuera de reglas base (game._cpRule) es "como resultado de una habilidad" (Spy Network)
     this._cpSpies = [];
-    this.players.forEach((pl, pi) => { let v = pl.cp || 0; Object.defineProperty(pl, 'cp', { configurable: true, enumerable: true, get: () => v, set: nv => { const d = nv - v; v = nv; if (d > 0 && !this._cpRule && this._cpSpies.length) for (const s of this._cpSpies) s(pi, d); } }); });
+    this.players.forEach((pl, pi) => { let v = pl.cp || 0; Object.defineProperty(pl, 'cp', { configurable: true, enumerable: true, get: () => v, set: nv => { if (nv > v && this.baNoCP && this.baNoCP(pi)) return; const d = nv - v; v = nv; if (d > 0 && !this._cpRule && this._cpSpies.length) for (const s of this._cpSpies) s(pi, d); } }); });
     this.first = o.first ?? 0; this.round = 0; this.turn = 0; this.active = this.first; this.phase = null; this.step = null;
     this.maxRounds = o.maxRounds || 5; this.hooks = {}; this.log = []; this.stratUse = []; this.over = false; this.destroyedNow = [];
     this.stratagems = o.stratagems || []; if (o.scenario && o.scenario.boarding) { const BS = require('./strat').boardingCore; this.stratagems = [...BS, ...this.stratagems.filter(s => s.boarding && !BS.some(b => b.name === s.name))]; } this.turnFlags = {}; this.battleFlags = { insaneBravery: [false, false] };
@@ -67,6 +67,7 @@ class Game {
   startBattle() { this.units.forEach(u => { u.startingStrength = U.alive(u).length; }); }
   async playBattle() {
     if (!this._init) { this._init = true; this.initDefaults(); }
+    this.battleStarted = true;
     this.startBattle(); require('./detrules').install(this); require('./armyrules').install(this); require('./unitabil').install(this); require('./psychic').install(this); require('./wazdakka').install(this); if (this.secondaries && !this.secondaries.setup) await this.secondaries.choose(); await this.trigger('startOfBattle');
     for (this.round = 1; this.round <= this.maxRounds && !this.over; this.round++) await this.battleRound();
     await this.trigger('endOfBattle');

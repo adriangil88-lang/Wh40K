@@ -99,6 +99,10 @@ class AI {
         case 'boardingIngressMode': return self.pick('baIngressMode', pl.options, x => x, x => 0);
         case 'tacticalUnit': return self.pick('tacUnit', [null, ...pl.units], x => x ? 'u' : 'none', x => x ? 0.05 : 0);
         case 'tacticalManoeuvre': return self.pick('tacMan', pl.options, x => x, x => 0);
+        case 'battlefieldCommandAbility': return self.pick('bcAbil', pl.options, x => x, x => 0);
+        case 'imprisonedUnit': return self.pick('imprison', pl.units, x => 'u', x => 0);
+        case 'guardUnit': return self.pick('guardU', pl.units, x => 'u', x => 0);
+        case 'silentInfiltrationUnit': return self.pick('silentInf', [null, ...pl.units], x => x ? 'u' : 'none', x => x ? 0.05 : 0);
         case 'unlockOverrides': return self.pick('unlockOv', [true, false], String, o => (o ? 0.1 : 0));
         case 'corruptObjective': return self.pick('corruptObj', [true, false], String, o => (o ? 0.2 : 0));
         case 'corruptConsequence': return self.pick('corruptCons', pl.options, x => x, x => 0);
