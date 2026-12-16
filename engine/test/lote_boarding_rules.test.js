@@ -173,3 +173,8 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^REPEL BOARDERS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || r.ops.length < 2) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 1) throw new Error('esperaba 1, hay ' + n);
   console.log('lote 41 ok'); }
+// lote 42: Hexbane Wards, Wraithsight
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(HEXBANE WARDS|WRAITHSIGHT)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 2) throw new Error('esperaba 2, hay ' + n);
+  console.log('lote 42 ok'); }
