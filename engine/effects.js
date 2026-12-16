@@ -2999,6 +2999,7 @@ add(/^until the end of the phase, your unit is eligible to shoot or perform a ta
 
 add(/^until the end of the phase, ranged weapons equipped by models in your unit \(excluding ballistus grenade launchers\) have the \[?sustained hits 1\]? ability while targeting units within (\d+)["”″]\.?$/i, m => [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 1', cond: { within: +m[1], noWName: 'ballistus grenade launcher' } }]);
 add(/^until the end of the phase, each time an attack targets your unit, subtract 1 from the hit roll and, if your unit has the incubi keyword, models in your unit have a 4\+ invulnerable save\.?$/i, () => [{ k: 'def.mod', stat: 'to hit', n: -1 }, { k: 'unit.inv', x: 4, needKw: 'INCUBI' }]);
+add(/^in addition, each time a model in your unit makes a ranged attack, on a \[?critical wound\]?, improve the armour penetration characteristic of that attack by an additional 1\.?$/i, () => [{ k: 'atk.apCrit', scope: 'ranged', n: 1 }]);
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99
