@@ -1923,7 +1923,8 @@ ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 22)
 );
 ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras (lote 23)
   [/^add 1 to the toughness and wounds characteristics of your unit\. your unit has a 4\+ invulnerable save\.?$/i, () => [{ k: 'bearer.T', n: 1 }, { k: 'bearer.W', n: 1 }, { k: 'bearer.Inv', v: 4 }]],
-  [/^add 1 to the strength and damage characteristics of your unit['’]s melee weapons and improve the armour penetration characteristic of those weapons by 2\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 2 }]]
+  [/^add 1 to the strength and damage characteristics of your unit['’]s melee weapons and improve the armour penetration characteristic of those weapons by 2\.?$/i, () => [{ k: 'atk.mod', scope: 'melee', stat: 's', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'd', n: 1 }, { k: 'atk.mod', scope: 'melee', stat: 'ap', n: 2 }]],
+  [/^your unit has an objective control characteristic of 5 and you can re-roll battle-shock tests taken for your unit\.?$/i, () => [{ k: 'bearer.OCset', v: 5 }, { k: 'unit.flag', flag: 'rrLeadership', val: true }]]
 );
 const fuzz = x => norm(x).replace(/L/g, 'I');   // el OCR confunde I/l
 const BA_ENH_GENERIC = [
