@@ -58119,6 +58119,14 @@ Change first paragraph to:
         const r = E2.parseEffect(t2);
         return { ops: r.ops || [], unparsed: r.unparsed || [], duration: r.duration };
       }
+      ENH_PATTERNS.push(
+        // Boarding Actions 11e: mejoras de destacamento (texto literal Wahapedia)
+        [/^add (\d)["”″] to your unit['’]s move characteristic\.?$/i, (m) => [{ k: "bearer.M", n: +m[1] }]],
+        [/^add (\d+) to the bearers? wounds characteristic\.?$/i, (m) => [{ k: "bearer.W", n: +m[1] }]],
+        [/^enemy units cannot fire overwatch at your unit\.?$/i, () => [{ k: "unit.flag", flag: "baNoOverwatchAt", val: true }]],
+        [/^each time your unit makes an attack, re-roll a hit roll of 1, re-roll a wound roll of 1 and re-roll a damage roll of 1\.?$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: 1 }, { k: "atk.rr", scope: "all", what: "wound", v: 1 }, { k: "atk.rr", scope: "all", what: "damage", v: 1 }]],
+        [/^each time your unit makes a melee attack, a critical wound is scored on an unmodified wound roll of 5\+\.?$/i, () => [{ k: "atk.crit", scope: "melee", what: "wound", n: 5 }]]
+      );
       var fuzz = (x) => norm(x).replace(/L/g, "I");
       var BA_ENH_GENERIC = [
         { name: "Superior Boarding Tactics", text: "You start the battle with 2CP." },
@@ -62503,6 +62511,7 @@ Change first paragraph to:
             if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue;
             if (this.turn !== w.flags.boardingOverwatch + 1) continue;
             if (w.flags.baNoOwTurn === this.turn) continue;
+            if (target.flags.baNoOverwatchAt) continue;
             const used = w.flags._owUsed ||= /* @__PURE__ */ new Set();
             if (used.has(this.turn)) continue;
             if (!await this.ask("useOverwatchBA", opp, { unit: w, target }, () => true)) continue;

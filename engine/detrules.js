@@ -1908,6 +1908,13 @@ function parseEnhancement(text) {
   for (const [re, f] of ENH_PATTERNS) { const m = re.exec(t2); if (m) return { ops: f(m), unparsed: [] }; }
   const r = E.parseEffect(t2); return { ops: r.ops || [], unparsed: r.unparsed || [], duration: r.duration };
 }
+ENH_PATTERNS.push(   // Boarding Actions 11e: mejoras de destacamento (texto literal Wahapedia)
+  [/^add (\d)["”″] to your unit['’]s move characteristic\.?$/i, m => [{ k: 'bearer.M', n: +m[1] }]],
+  [/^add (\d+) to the bearers? wounds characteristic\.?$/i, m => [{ k: 'bearer.W', n: +m[1] }]],
+  [/^enemy units cannot fire overwatch at your unit\.?$/i, () => [{ k: 'unit.flag', flag: 'baNoOverwatchAt', val: true }]],
+  [/^each time your unit makes an attack, re-roll a hit roll of 1, re-roll a wound roll of 1 and re-roll a damage roll of 1\.?$/i, () => [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'wound', v: 1 }, { k: 'atk.rr', scope: 'all', what: 'damage', v: 1 }]],
+  [/^each time your unit makes a melee attack, a critical wound is scored on an unmodified wound roll of 5\+\.?$/i, () => [{ k: 'atk.crit', scope: 'melee', what: 'wound', n: 5 }]]
+);
 const fuzz = x => norm(x).replace(/L/g, 'I');   // el OCR confunde I/l
 const BA_ENH_GENERIC = [
   { name: 'Superior Boarding Tactics', text: 'You start the battle with 2CP.' },
