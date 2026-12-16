@@ -133,6 +133,7 @@ Object.assign(ASKS, {
   explosivesModel:     { type: 'one', title: 'Explosivos: elige el modelo que los usa', build: p => lst(p.models) },
   failSafeChoice:      { type: 'one', title: 'Fail-Safe Detonator: elige el resultado de la tirada', build: () => [{ index: 0, label: 'Resultado 6', value: 6 }, { index: 1, label: 'Resultado 1', value: 1 }] },
   fallbackMode:        { type: 'one', title: p => `${uw(p)}: ¿cómo se retira? (el escape desesperado no es obligatorio)`, build: p => lst(p.modes, mode) },
+  selectModelSubset:   { type: 'many', optional: true, title: p => `${p.reason || 'Elige modelos'}: elige cualquier número de modelos de la unidad`, build: p => lst(p.models) },
   firingDeckModels:    { type: 'many', optional: true, title: p => `Firing Deck: elige hasta ${p.max} modelos embarcados cuyas armas disparan`, build: p => lst(p.models) },
   formlessHorror:      yes('FORMLESS HORROR: ¿esta unidad sufre el efecto de la habilidad?'),
   giveInRedThirst:     yes('GIVE IN TO THE RED THIRST: ¿lo usas con esta unidad?'),

@@ -29687,6 +29687,33 @@ ${rows.join("\n")}`, player);
             }
             continue;
           }
+          if (op.k === "mm.cfg") continue;
+          if (op.k === "mm.sel") {
+            const cfg = eff.ops.find((o) => o.k === "mm.cfg") || {}, B = require_boarding();
+            const models = U.alive(u);
+            const picked = await game.ask("selectModelSubset", p, { models, reason: eff.stratagem }, () => models);
+            const sel2 = (picked || []).filter((m) => models.includes(m));
+            if (!sel2.length) {
+              await game.notify(`${eff.stratagem}: no se ha seleccionado ning\xFAn modelo.`, p);
+              continue;
+            }
+            const ops2 = [];
+            for (const m of sel2) {
+              if (cfg.a) ops2.push({ k: "wep.A", scope: "melee", n: cfg.a, onlyModel: m });
+              if (cfg.s) ops2.push({ k: "atk.mod", scope: "melee", stat: "s", n: cfg.s, cond: { fn: (g, a, mm) => mm === m } });
+              if (cfg.ap) ops2.push({ k: "atk.mod", scope: "melee", stat: "ap", n: cfg.ap, cond: { fn: (g, a, mm) => mm === m } });
+            }
+            const e2 = { ops: ops2, target: u, player: p, stratagem: eff.stratagem, undo: [], duration: "phase", turn: game.turn, round: game.round, phase: game.phase };
+            (game.activeEffects ||= []).push(e2);
+            applyOps(game, e2);
+            const S = game.baMustOpp ||= /* @__PURE__ */ new Set();
+            sel2.forEach((m) => S.add(m));
+            eff.undo.push(() => {
+              sel2.forEach((m) => S.delete(m));
+            });
+            await game.notify(`${eff.stratagem}: ${sel2.length} modelo(s) de ${u.name} mejoran sus armas cuerpo a cuerpo y solo pueden atacar a unidades totalmente al otro lado de un Hatchway.`, p);
+            continue;
+          }
           if (op.k === "noob.arm") {
             const oh = u.flags.baOpenedHatch;
             if (!oh || oh.turn !== game.turn) {
@@ -32170,6 +32197,8 @@ ${rows.join("\n")}`, player);
       add(/^select one enemy unit within 1["”″] of your unit and on the opposite side of that hatchway from your unit, and roll one d6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.$/i, () => [{ k: "sc.mw" }]);
       add(/^until the end of the phase, if an enemy unit attempts to prevent that hatchway from being opened, when rolling off, you can re-roll your result\.$/i, () => [{ k: "sc.rr" }]);
       add(/^that enemy unit must take a leadership test, subtracting 1 if it is within 3["”″] of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified hit roll of 6 is required to score a hit, irrespective of the attacking weapon['’]s ballistic skill or any modifiers\.$/i, () => [{ k: "ta.test" }]);
+      add(/^select any number of models in your unit\.$/i, () => [{ k: "mm.sel" }]);
+      add(/^until the end of the phase, (add 1 to the attacks characteristic of|improve the strength and armour penetration characteristics of|add 1 to the attacks and strength characteristics of) melee weapons equipped by the selected models(?: by 1)?,? and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a hatchway from them\.$/i, (m) => [{ k: "mm.cfg", a: /attacks/i.test(m[1]) ? 1 : 0, s: /strength/i.test(m[1]) ? 1 : 0, ap: /armour penetration/i.test(m[1]) ? 1 : 0 }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -67942,6 +67971,12 @@ Change first paragraph to:
             const ue = this.engagedWith(u);
             engagedEnemies.push(...this.enemies(p).filter((e) => ue.includes(e) && U.alive(e).some((o) => G.within(s.model, o, u.flags.fightReach, 5))));
           }
+          if (this.baMustOpp && this.baMustOpp.has(s.model)) {
+            const Bo = require_boarding(), hh = this.scenario && this.scenario.hatchways || [];
+            const keep = engagedEnemies.filter((e) => hh.some((h) => U.alive(e).every((o) => Bo.opposite(s.model, o, h))));
+            engagedEnemies.length = 0;
+            engagedEnemies.push(...keep);
+          }
           if (!engagedEnemies.length) continue;
           const A0 = typeof s.weapon.A === "number" ? s.weapon.A : null;
           const picks = await this.ask("selectMeleeTargets", p, { model: s.model, weapon: s.weapon, options: engagedEnemies }, () => [{ unit: engagedEnemies[0] }]);
@@ -72230,6 +72265,7 @@ Change first paragraph to:
         explosivesModel: { type: "one", title: "Explosivos: elige el modelo que los usa", build: (p) => lst(p.models) },
         failSafeChoice: { type: "one", title: "Fail-Safe Detonator: elige el resultado de la tirada", build: () => [{ index: 0, label: "Resultado 6", value: 6 }, { index: 1, label: "Resultado 1", value: 1 }] },
         fallbackMode: { type: "one", title: (p) => `${uw(p)}: \xBFc\xF3mo se retira? (el escape desesperado no es obligatorio)`, build: (p) => lst(p.modes, mode) },
+        selectModelSubset: { type: "many", optional: true, title: (p) => `${p.reason || "Elige modelos"}: elige cualquier n\xFAmero de modelos de la unidad`, build: (p) => lst(p.models) },
         firingDeckModels: { type: "many", optional: true, title: (p) => `Firing Deck: elige hasta ${p.max} modelos embarcados cuyas armas disparan`, build: (p) => lst(p.models) },
         formlessHorror: yes("FORMLESS HORROR: \xBFesta unidad sufre el efecto de la habilidad?"),
         giveInRedThirst: yes("GIVE IN TO THE RED THIRST: \xBFlo usas con esta unidad?"),

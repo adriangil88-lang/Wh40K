@@ -1998,6 +1998,15 @@ async function applyAsync(game, eff) {
       const at = cx.attacker; if (!at || !U.alive(at).length) continue; const mod = game.unitDist(at, u) <= 3 + 1e-9 ? -1 : 0, roll = game.dice.twoD6() + mod, lds = U.alive(at).map(m => m.prof.Ld).filter(v => v != null), ok = lds.some(l => roll >= l);
       await game.notify(`${eff.stratagem}: ${at.name} hace un test de Liderazgo${mod ? ' con −1' : ''}: ${roll} → ${ok ? 'superado' : 'fallado; solo impacta con 6 sin modificar contra ' + u.name}.`, p);
       if (!ok) { (at.flags.hitOnly6Vs ||= new Set()).add(u); eff.undo.push(() => { if (at.flags.hitOnly6Vs) at.flags.hitOnly6Vs.delete(u); }); } continue; }
+    if (op.k === 'mm.cfg') continue;
+    if (op.k === 'mm.sel') {   // Imperious Advance / Ceramite Bulwark / Moulded Musculature: elige cualquier número de modelos; +A/+S/+AP en cuerpo a cuerpo y solo pueden atacar a unidades totalmente al otro lado de un Hatchway
+      const cfg = eff.ops.find(o => o.k === 'mm.cfg') || {}, B = require('./boarding'); const models = U.alive(u);
+      const picked = await game.ask('selectModelSubset', p, { models, reason: eff.stratagem }, () => models); const sel = (picked || []).filter(m => models.includes(m));
+      if (!sel.length) { await game.notify(`${eff.stratagem}: no se ha seleccionado ningún modelo.`, p); continue; }
+      const ops2 = []; for (const m of sel) { if (cfg.a) ops2.push({ k: 'wep.A', scope: 'melee', n: cfg.a, onlyModel: m }); if (cfg.s) ops2.push({ k: 'atk.mod', scope: 'melee', stat: 's', n: cfg.s, cond: { fn: (g, a, mm) => mm === m } }); if (cfg.ap) ops2.push({ k: 'atk.mod', scope: 'melee', stat: 'ap', n: cfg.ap, cond: { fn: (g, a, mm) => mm === m } }); }
+      const e2 = { ops: ops2, target: u, player: p, stratagem: eff.stratagem, undo: [], duration: 'phase', turn: game.turn, round: game.round, phase: game.phase }; (game.activeEffects ||= []).push(e2); applyOps(game, e2);
+      const S = (game.baMustOpp ||= new Set()); sel.forEach(m => S.add(m)); eff.undo.push(() => { sel.forEach(m => S.delete(m)); });
+      await game.notify(`${eff.stratagem}: ${sel.length} modelo(s) de ${u.name} mejoran sus armas cuerpo a cuerpo y solo pueden atacar a unidades totalmente al otro lado de un Hatchway.`, p); continue; }
     if (op.k === 'noob.arm') {   // No Obstacle: puede declarar una carga contra unidades no visibles totalmente al otro lado del Hatchway que abrió este turno
       const oh = u.flags.baOpenedHatch; if (!oh || oh.turn !== game.turn) { await game.notify(`${eff.stratagem}: ${u.name} no ha abierto ningún Hatchway este turno.`, p); continue; }
       const B = require('./boarding'), prev = u.flags.baHuntFn; u.flags.baHuntFn = e2 => (prev ? prev(e2) : false) || (U.alive(e2).length > 0 && U.alive(e2).every(t => U.alive(u).every(m => B.opposite(m, t, oh.h))));
@@ -3135,6 +3144,8 @@ add(/^this can allow that unit to declare a charge against enemy units that are 
 add(/^select one enemy unit within 1["”″] of your unit and on the opposite side of that hatchway from your unit, and roll one d6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5\+, that enemy unit suffers 2 mortal wounds\.$/i, () => [{ k: 'sc.mw' }]);   // Seeping Corrosion (BA)
 add(/^until the end of the phase, if an enemy unit attempts to prevent that hatchway from being opened, when rolling off, you can re-roll your result\.$/i, () => [{ k: 'sc.rr' }]);
 add(/^that enemy unit must take a leadership test, subtracting 1 if it is within 3["”″] of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified hit roll of 6 is required to score a hit, irrespective of the attacking weapon['’]s ballistic skill or any modifiers\.$/i, () => [{ k: 'ta.test' }]);   // Terrifying Aura (BA)
+add(/^select any number of models in your unit\.$/i, () => [{ k: 'mm.sel' }]);
+add(/^until the end of the phase, (add 1 to the attacks characteristic of|improve the strength and armour penetration characteristics of|add 1 to the attacks and strength characteristics of) melee weapons equipped by the selected models(?: by 1)?,? and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a hatchway from them\.$/i, m => [{ k: 'mm.cfg', a: /attacks/i.test(m[1]) ? 1 : 0, s: /strength/i.test(m[1]) ? 1 : 0, ap: /armour penetration/i.test(m[1]) ? 1 : 0 }]);   // Imperious Advance / Ceramite Bulwark / Moulded Musculature (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

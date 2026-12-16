@@ -228,6 +228,7 @@ P.fight = async function (u, p, opts = {}) {
     { const oe = u.flags.onlyEnemy; if (oe && oe.key === this.round + ':' + this.turn + ':' + this.phase && engagedEnemies.includes(oe.unit)) engagedEnemies.splice(0, engagedEnemies.length, oe.unit); }   // Hungry For Combat
     if (u.flags.fightOnly) { const keep = engagedEnemies.filter(e => e === u.flags.fightOnly); engagedEnemies.length = 0; engagedEnemies.push(...keep); }   // Engine Of Wrath: «can only target that enemy unit»
     if (!engagedEnemies.length && u.flags.fightReach) { const ue = this.engagedWith(u); engagedEnemies.push(...this.enemies(p).filter(e => ue.includes(e) && U.alive(e).some(o => G.within(s.model, o, u.flags.fightReach, 5)))); }   // Bloodthirsty Horde / Deranged Ferocity
+    if (this.baMustOpp && this.baMustOpp.has(s.model)) { const Bo = require('./boarding'), hh = (this.scenario && this.scenario.hatchways) || []; const keep = engagedEnemies.filter(e => hh.some(h => U.alive(e).every(o => Bo.opposite(s.model, o, h)))); engagedEnemies.length = 0; engagedEnemies.push(...keep); }   // Imperious Advance / Ceramite Bulwark / Moulded Musculature: solo unidades totalmente al otro lado de un Hatchway
     if (!engagedEnemies.length) continue;
     const A0 = typeof s.weapon.A === 'number' ? s.weapon.A : null;
     const picks = await this.ask('selectMeleeTargets', p, { model: s.model, weapon: s.weapon, options: engagedEnemies }, () => [{ unit: engagedEnemies[0] }]);

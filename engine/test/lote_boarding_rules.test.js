@@ -245,3 +245,9 @@ console.log('lote 54 ok');
   if (n !== 1) throw new Error('Terrifying Aura no encontrada');
   if (!/hitOnly6Vs/.test(require('fs').readFileSync(require('path').join(__dirname, '../combat.js'), 'utf8'))) throw new Error('hitOnly6Vs no aplicado en combat.js');
   console.log('lote 56 ok'); }
+// lote 57: Imperious Advance / Ceramite Bulwark / Moulded Musculature (selección de modelos)
+{ const BD = require('../boarding_det'), E = require('../effects'); const want = { 'IMPERIOUS ADVANCE': [1, 0, 0], 'CERAMITE BULWARK': [1, 1, 0], 'MOULDED MUSCULATURE': [0, 1, 1] }; let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) { const w = want[String(s.name).toUpperCase()]; if (!w) continue; const r = E.parseEffect(s.effect), c = r.ops.find(o => o.k === 'mm.cfg');
+    if (r.unparsed.length || !r.ops.some(o => o.k === 'mm.sel') || !c || c.a !== w[0] || c.s !== w[1] || c.ap !== w[2]) throw new Error('mm mal parseada: ' + s.name); n++; }
+  if (n !== 3) throw new Error('faltan estratagemas mm: ' + n);
+  console.log('lote 57 ok'); }

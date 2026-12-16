@@ -43,7 +43,7 @@ const dets11 = N.detachmentList('11e');
     allocationOrder: { groups: [grp, grp2], orders: [[grp, grp2]], attacks: [] }, chooseAbilityInstance: { weapon: w, name: 'MELTA', options: ['MELTA 2', 'MELTA 4'] },
     commandReroll: { kind: 'hit', rolls: [2, 5], unit: u }, commandRerollCharge: { unit: u, rolls: [1, 2] }, cqOrOther: { model: m, cq: [w], other: [w] },
     desperatePact: { unit: u, reason: 'x' }, doubleCrossWound: { wounds: [w], drukhari: u, reason: 'Shield' }, epicChallengeModel: { models: [m] }, explodingHorrors: { unit: u, max: 3, ability: 'X' },
-    explosivesModel: { models: [m] }, failSafeChoice: { model: m }, fallbackMode: { unit: u, modes: ['ordered', 'desperate'] }, firingDeckModels: { models: [m], max: 2 }, formlessHorror: { unit: u, ability: 'X' },
+    explosivesModel: { models: [m] }, failSafeChoice: { model: m }, fallbackMode: { unit: u, modes: ['ordered', 'desperate'] }, firingDeckModels: { models: [m], max: 2 }, selectModelSubset: { models: [m], reason: 'x' }, formlessHorror: { unit: u, ability: 'X' },
     giveInRedThirst: { unit: u, reason: 'x' }, heroicMode: { unit: u, modes: ['leap', 'fray'] }, lethalHits: { attack: w }, passFight: { units: [u] }, pickAbilityOption: { unit: u, ability: 'X', options: ['a', 'b'] },
     pickMomentShackle: { unit: u, ability: 'X', options: ['no', 'axe', 'inv'] }, pickThermals: { unit: u, ability: 'X', options: ['no', '6', '12'] }, pledgeNumber: { max: 3, reason: 'x' }, precisionGroup: { groups: [grp, grp2] },
     psychicIgnore: { weapon: w }, rerollAdvance: { unit: u, roll: 2 }, rerollCharge: { unit: u, rolls: [1, 2] }, selectAbility: { options: ['a', 'b'], reason: 'x' }, selectDisembarkMode: { unit: u, options: ['assault', 'rapid'] },
