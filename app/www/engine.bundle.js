@@ -32197,10 +32197,10 @@ ${rows.join("\n")}`, player);
           }
           if (allHave(game, p, "DEATH GUARD")) {
             const st = { plague: null, applied: /* @__PURE__ */ new Map(), extra: [] };
-            const range = () => Math.min(12, game.round <= 1 ? 3 : game.round === 2 ? 6 : 9);
+            const range = () => game.baSlowDecay && game.baSlowDecay[p] ? game.round <= 1 ? 1 : game.round === 2 ? 3 : 6 : Math.min(12, game.round <= 1 ? 3 : game.round === 2 ? 6 : 9);
             const G = require_geom();
             st.armyBonus = 0;
-            const rangeFor = (s) => Math.min(12, range() + (st.armyBonus || 0) + (s.unit && s.unit.flags && s.unit.flags.contagionBonus || 0));
+            const rangeFor = (s) => Math.min(12, range() + (st.armyBonus || 0) + (game._baSevenBonus && game._baSevenBonus[p] || 0) + (s.unit && s.unit.flags && s.unit.flags.contagionBonus || 0));
             const undoAffl = (u) => {
               const a = st.applied.get(u);
               if (a) {
@@ -61603,6 +61603,31 @@ Change first paragraph to:
           (g._abilUsed ||= /* @__PURE__ */ new Set()).add(k);
           await g.notify("Seers\u2019 Guidance: Command Re-roll cuesta 0CP (1 vez por ronda).", p);
           return -(def.cp || 1);
+        });
+      } });
+      reg("Slow Decay", { install(g, p) {
+        (g.baSlowDecay ||= {})[p] = true;
+      } });
+      reg("Sevenfold Offerings", { install(g, p) {
+        const upd = async (gg) => {
+          const dead = gg.units.filter((u) => u.owner !== p).reduce((n, u) => n + u.models.filter((m) => m.destroyed).length, 0);
+          (gg._baSevenBonus ||= {})[p] = 2 * Math.floor(dead / 7);
+        };
+        for (const ev of ["startOfPhase", "afterShooting", "afterFight"]) g.on(ev, upd);
+      } });
+      reg("Retribution Protocols", { install(g, p) {
+        const marked = /* @__PURE__ */ new Set();
+        g.on("modelDestroyed", async (gg, m) => {
+          const u = m && m.unit;
+          if (!u || u.owner !== p || !U.modelKw(m).includes("CRYPTEK")) return;
+          const k = m.killedByAtk && m.killedByAtk.attackerUnit;
+          if (k && k.owner !== p) {
+            marked.add(k);
+            await gg.notify(`Retribution Protocols: tus NECRONS pueden repetir la tirada de impacto contra ${k.name} hasta el final de la batalla.`, p);
+          }
+        });
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "NECRONS"))) D.mkEff(gg, p, "Retribution Protocols", u, [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g3, a, m, t) => marked.has(t) } }], "battle");
         });
       } });
       function install(g) {

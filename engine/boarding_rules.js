@@ -111,6 +111,14 @@ reg('Appetite for Adulation', { install(g, p) { let n = 0, key = null;
 reg('Seers’ Guidance', { install(g, p) { for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Strands of Fate')) { BD.loseAbility(u, 'Strands of Fate'); u.flags.baSeers = true; }
   (g.stratDiscountFns ||= []).push(async (player, def, target) => { if (player !== p || !/^command re-roll$/i.test(def.name) || !target || !target.flags || !target.flags.baSeers) return 0; const k = 'seers:' + p + ':' + g.round; if ((g._abilUsed || new Set()).has(k)) return 0; (g._abilUsed ||= new Set()).add(k); await g.notify('Seers’ Guidance: Command Re-roll cuesta 0CP (1 vez por ronda).', p); return -(def.cp || 1); }); } });
 
+// ---- Lote 9: Contagion, Retribution ----
+reg('Slow Decay', { install(g, p) { (g.baSlowDecay ||= {})[p] = true; } });   // Contagion Range 1"/3"/6" (los Walls y Hatchways cerrados no se tienen en cuenta: distancia directa)
+reg('Sevenfold Offerings', { install(g, p) { const upd = async gg => { const dead = gg.units.filter(u => u.owner !== p).reduce((n, u) => n + u.models.filter(m => m.destroyed).length, 0); (gg._baSevenBonus ||= {})[p] = 2 * Math.floor(dead / 7); };   // el aumento se aplica tras terminar los ataques, no durante ellos
+  for (const ev of ['startOfPhase', 'afterShooting', 'afterFight']) g.on(ev, upd); } });
+reg('Retribution Protocols', { install(g, p) { const marked = new Set();
+  g.on('modelDestroyed', async (gg, m) => { const u = m && m.unit; if (!u || u.owner !== p || !U.modelKw(m).includes('CRYPTEK')) return; const k = m.killedByAtk && m.killedByAtk.attackerUnit; if (k && k.owner !== p) { marked.add(k); await gg.notify(`Retribution Protocols: tus NECRONS pueden repetir la tirada de impacto contra ${k.name} hasta el final de la batalla.`, p); } });
+  g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'NECRONS'))) D.mkEff(gg, p, 'Retribution Protocols', u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (g3, a, m, t) => marked.has(t) } }], 'battle'); }); } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

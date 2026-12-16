@@ -74,9 +74,9 @@ function install(game) {
     // Contagion Range: 1.ª ronda 3", 2.ª 6", desde la 3.ª 9"; nunca más de 12" tras modificadores. Afflicted: -1 a la Resistencia + efecto de la Plaga elegida (Declare Battle Formations → aquí, inicio de batalla).
     if (allHave(game, p, 'DEATH GUARD')) {
       const st = { plague: null, applied: new Map(), extra: [] };
-      const range = () => Math.min(12, game.round <= 1 ? 3 : game.round === 2 ? 6 : 9);
+      const range = () => (game.baSlowDecay && game.baSlowDecay[p]) ? (game.round <= 1 ? 1 : game.round === 2 ? 3 : 6) : Math.min(12, game.round <= 1 ? 3 : game.round === 2 ? 6 : 9);   // BA Slow Decay: 1"/3"/6"
       const G = require('./geom');
-      st.armyBonus = 0; const rangeFor = s => Math.min(12, range() + (st.armyBonus || 0) + ((s.unit && s.unit.flags && s.unit.flags.contagionBonus) || 0));
+      st.armyBonus = 0; const rangeFor = s => Math.min(12, range() + (st.armyBonus || 0) + ((game._baSevenBonus && game._baSevenBonus[p]) || 0) + ((s.unit && s.unit.flags && s.unit.flags.contagionBonus) || 0));
       const undoAffl = u => { const a = st.applied.get(u); if (a) { a.undo.forEach(f => f()); st.applied.delete(u); u._affl = false; } };
       const PL = ['Skullsquirm Blight', 'Rattlejoint Ague', 'Scabrous Soulrot'];
       const doAffl = (u, base = true, all = false) => {
