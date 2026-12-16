@@ -228,6 +228,23 @@ function install(P, T) {
   };
   P.hatchSameSide = function (u, h) { return !U.alive(u).some(m => U.alive(u).some(o => opposite(m, o, h))); };
   P.hatchOppositeEnemies = function (u, h) { return this.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(t => U.alive(u).some(m => opposite(m, t, h)))); };
+  // Operar un Hatchway durante un movimiento Normal (BA Unerring Strike / Beseechment Codes)
+  P.baMoveHatchBefore = async function (u, p, spec) {
+    const cfg = u.flags.baMoveHatch, sc = this.scenario; if (!cfg || !ba(this) || this.phase !== 'movement' || u.owner !== p) return null;
+    const used = (this._hatchUsed ||= {}); if (used[u.id]) return null;
+    const clear = h => !this.units.some(e => e.owner !== p && e.location === 'battlefield' && U.alive(e).some(m => dist(m, h) <= 1 + 1e-9));
+    const cand = hs(sc).filter(h => !h.open && clear(h) && U.alive(u).some(m => dist(m, h) <= Math.max(0, spec.maxFor(m) - (cfg.reduce || 0)) + 1 + 1e-9)); if (!cand.length) return null;
+    const c = await this.ask('selectAbilityMode', p, { options: ['No intentar', 'Intentar operar un Hatchway cerrado durante el movimiento'], reason: cfg.name }, () => 'No intentar'); if (!String(c).startsWith('Intentar')) return null;
+    if (cfg.reduce) { const old = spec.maxFor; spec.maxFor = m => Math.max(0, old(m) - cfg.reduce); }
+    return { cand };
+  };
+  P.baMoveHatchAfter = async function (u, p, starts, b) {
+    const used = (this._hatchUsed ||= {}); used[u.id] = 1;   // «cannot operate a Hatchway again this turn»
+    const reach = b.cand.filter(h => [...starts].some(([m, s0]) => { if (!U.alive(u).includes(m)) return false; for (let i = 0; i <= 12; i++) { const k = i / 12; if (dist({ ...m, x: s0.x + (m.x - s0.x) * k, y: s0.y + (m.y - s0.y) * k }, h) <= 1 + 1e-9) return true; } return false; }));
+    if (!reach.length) { await this.notify(`${u.name}: no pasó a 1" de ningún Hatchway cerrado; no puede operarlo.`, p); return; }
+    let h = reach[0]; if (reach.length > 1) { const names = reach.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await this.ask('selectAbilityMode', p, { options: names, reason: 'Hatchway a operar' }, () => names[0]); h = reach[Math.max(0, names.indexOf(c))]; }
+    await this.operateHatchway(u, p, h);
+  };
   P.hatchesNear = function (u, d) { return hs(this.scenario).filter(h => U.alive(u).some(m => dist(m, h) <= d + 1e-9)); };
   P.operateHatchway = async function (u, p, h, opts = {}) {
     const sc = this.scenario, opp = 1 - p;

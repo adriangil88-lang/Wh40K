@@ -61910,6 +61910,48 @@ Change first paragraph to:
           await gg.notify(`Brutal Entrance: el Hatchway abierto por ${u.name} no podr\xE1 cerrarse el resto de la batalla.`, p);
         });
       } });
+      reg("Units from your army with the Oath of Moment ability retain that ability.", { install() {
+      } });
+      reg("Fanatical Onslaught", { install(g, p) {
+        const before = /* @__PURE__ */ new Map(), rushed = /* @__PURE__ */ new Set();
+        g.on("startOfTurn", async () => rushed.clear());
+        g.on("unitSelectedToShoot", async (gg, u, who) => {
+          if (u.owner === p || gg.phase !== "shooting") return;
+          before.clear();
+          for (const t of ownerUnits(gg, p).filter((x) => kw(x, "HERETIC ASTARTES"))) before.set(t, U.alive(t).length);
+        });
+        g.on("afterShooting", async (gg, u) => {
+          if (u.owner === p || gg.phase !== "shooting" || gg.active === p) return;
+          const G2 = require_geom();
+          for (const t of ownerUnits(gg, p).filter((x) => kw(x, "HERETIC ASTARTES"))) {
+            if (!before.has(t) || !(U.alive(t).length < before.get(t)) || !U.alive(t).length || t.location !== "battlefield" || t.battleShocked || rushed.has(t)) continue;
+            if (!U.alive(u).length || u.location !== "battlefield") continue;
+            rushed.add(t);
+            if ((await choose(gg, p, ["No mover", 'Rush move de 3"'], `Fanatical Onslaught: ${t.name} puede hacer un Rush move de hasta 3" hacia ${u.name}`)).startsWith("No")) continue;
+            const nd = (m) => Math.min(...U.alive(u).map((a) => G2.hdist(m, a)));
+            await gg.runMove(t, p, "normal", { maxFor: () => 3, passMVEnemies: true, while: (saved) => {
+              for (const m of U.alive(t)) {
+                const s = saved.get(m.id);
+                if (!s || s.x === m.x && s.y === m.y) continue;
+                const d0 = Math.min(...U.alive(u).map((a) => Math.hypot(s.x - a.x, s.y - a.y) - (m.r || 0) - (a.r || 0))), d1 = nd(m);
+                if (d1 > d0 + 1e-9) return "Cada modelo debe terminar lo m\xE1s cerca posible de la unidad atacante";
+              }
+              return null;
+            } }, { mode: "normal", skies: false });
+          }
+          before.clear();
+        });
+      } });
+      reg("Unerring Strike", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "AELDARI"))) u.flags.baMoveHatch = { reduce: 2, name: 'Unerring Strike: \u22122" al movimiento de cada modelo' };
+        });
+      } });
+      reg("Beseechment Codes", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "VOIDFARERS"))) u.flags.baMoveHatch = { reduce: 0, name: "Beseechment Codes" };
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -62415,6 +62457,44 @@ Change first paragraph to:
         };
         P.hatchOppositeEnemies = function(u, h) {
           return this.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((t) => U.alive(u).some((m) => opposite(m, t, h))));
+        };
+        P.baMoveHatchBefore = async function(u, p, spec) {
+          const cfg = u.flags.baMoveHatch, sc = this.scenario;
+          if (!cfg || !ba(this) || this.phase !== "movement" || u.owner !== p) return null;
+          const used = this._hatchUsed ||= {};
+          if (used[u.id]) return null;
+          const clear = (h) => !this.units.some((e) => e.owner !== p && e.location === "battlefield" && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9));
+          const cand = hs(sc).filter((h) => !h.open && clear(h) && U.alive(u).some((m) => dist(m, h) <= Math.max(0, spec.maxFor(m) - (cfg.reduce || 0)) + 1 + 1e-9));
+          if (!cand.length) return null;
+          const c = await this.ask("selectAbilityMode", p, { options: ["No intentar", "Intentar operar un Hatchway cerrado durante el movimiento"], reason: cfg.name }, () => "No intentar");
+          if (!String(c).startsWith("Intentar")) return null;
+          if (cfg.reduce) {
+            const old = spec.maxFor;
+            spec.maxFor = (m) => Math.max(0, old(m) - cfg.reduce);
+          }
+          return { cand };
+        };
+        P.baMoveHatchAfter = async function(u, p, starts, b) {
+          const used = this._hatchUsed ||= {};
+          used[u.id] = 1;
+          const reach = b.cand.filter((h2) => [...starts].some(([m, s0]) => {
+            if (!U.alive(u).includes(m)) return false;
+            for (let i = 0; i <= 12; i++) {
+              const k = i / 12;
+              if (dist({ ...m, x: s0.x + (m.x - s0.x) * k, y: s0.y + (m.y - s0.y) * k }, h2) <= 1 + 1e-9) return true;
+            }
+            return false;
+          }));
+          if (!reach.length) {
+            await this.notify(`${u.name}: no pas\xF3 a 1" de ning\xFAn Hatchway cerrado; no puede operarlo.`, p);
+            return;
+          }
+          let h = reach[0];
+          if (reach.length > 1) {
+            const names = reach.map((x, i) => "Hatchway " + (x.id ?? i)), c = await this.ask("selectAbilityMode", p, { options: names, reason: "Hatchway a operar" }, () => names[0]);
+            h = reach[Math.max(0, names.indexOf(c))];
+          }
+          await this.operateHatchway(u, p, h);
         };
         P.hatchesNear = function(u, d) {
           return hs(this.scenario).filter((h) => U.alive(u).some((m) => dist(m, h) <= d + 1e-9));
@@ -65044,9 +65124,11 @@ Change first paragraph to:
       P.runMove = async function(u, p, type, spec, extra = {}) {
         spec.moveType = type;
         const done = ["normal", "advance", "fallback"].includes(type) ? await this.superHeavyPrep(u, p, spec) : null;
+        const bmh = type === "normal" && this.baMoveHatchBefore ? await this.baMoveHatchBefore(u, p, spec) : null;
         const starts = new Map(U.alive(u).map((m) => [m, { x: m.x, y: m.y }]));
         if (u.flags.mtm && u.flags.mtm.tallRisk) delete u.flags.shTallCrossed;
         const ok = await this._runMove(u, p, type, spec, extra);
+        if (ok && bmh) await this.baMoveHatchAfter(u, p, starts, bmh);
         if (ok && u.flags.mtm && u.flags.mtm.tallRisk && u.flags.shTallCrossed && ["normal", "advance", "fallback"].includes(type)) {
           delete u.flags.shTallCrossed;
           const r = this.dice.d6();

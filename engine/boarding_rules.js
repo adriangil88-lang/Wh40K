@@ -211,6 +211,18 @@ hatchStrike('Drive Home the Blade', u => kw(u, 'ADEPTUS ASTARTES'), 'SUSTAINED H
 
 reg('Brutal Entrance', { install(g, p) { (g.baChargeModFns ||= []).push((u, ts) => { const hh = u.owner === p && u.flags.baBrutal && u.flags.baBrutal.turn === g.turn ? u.flags.baBrutal.h : null; return hh && (ts || []).length && ts.every(t => g.hatchOppositeEnemies(u, hh).includes(t)) ? 1 : 0; });
   g.on('hatchwayOpened', async (gg, u, h, who) => { if (u.owner !== p || !allKw(u, 'KHORNE', 'LEGIONES DAEMONICA')) return; h.noClose = true; u.flags.baBrutal = { turn: gg.turn, h }; await gg.notify(`Brutal Entrance: el Hatchway abierto por ${u.name} no podrá cerrarse el resto de la batalla.`, p); }); } });
+reg('Units from your army with the Oath of Moment ability retain that ability.', { install() { /* «retain»: sin cambios (la habilidad base de Oath of Moment se mantiene) */ } });
+reg('Fanatical Onslaught', { install(g, p) { const before = new Map(), rushed = new Set();
+  g.on('startOfTurn', async () => rushed.clear());
+  g.on('unitSelectedToShoot', async (gg, u, who) => { if (u.owner === p || gg.phase !== 'shooting') return; before.clear(); for (const t of ownerUnits(gg, p).filter(x => kw(x, 'HERETIC ASTARTES'))) before.set(t, U.alive(t).length); });
+  g.on('afterShooting', async (gg, u) => { if (u.owner === p || gg.phase !== 'shooting' || gg.active === p) return; const G2 = require('./geom');
+    for (const t of ownerUnits(gg, p).filter(x => kw(x, 'HERETIC ASTARTES'))) { if (!before.has(t) || !(U.alive(t).length < before.get(t)) || !U.alive(t).length || t.location !== 'battlefield' || t.battleShocked || rushed.has(t)) continue;
+      if (!U.alive(u).length || u.location !== 'battlefield') continue; rushed.add(t);
+      if ((await choose(gg, p, ['No mover', 'Rush move de 3"'], `Fanatical Onslaught: ${t.name} puede hacer un Rush move de hasta 3" hacia ${u.name}`)).startsWith('No')) continue;
+      const nd = m => Math.min(...U.alive(u).map(a => G2.hdist(m, a)));
+      await gg.runMove(t, p, 'normal', { maxFor: () => 3, passMVEnemies: true, while: saved => { for (const m of U.alive(t)) { const s = saved.get(m.id); if (!s || (s.x === m.x && s.y === m.y)) continue; const d0 = Math.min(...U.alive(u).map(a => Math.hypot(s.x - a.x, s.y - a.y) - (m.r || 0) - (a.r || 0))), d1 = nd(m); if (d1 > d0 + 1e-9) return 'Cada modelo debe terminar lo más cerca posible de la unidad atacante'; } return null; } }, { mode: 'normal', skies: false }); } before.clear(); }); } });
+reg('Unerring Strike', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'AELDARI'))) u.flags.baMoveHatch = { reduce: 2, name: 'Unerring Strike: −2" al movimiento de cada modelo' }; }); } });
+reg('Beseechment Codes', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'VOIDFARERS'))) u.flags.baMoveHatch = { reduce: 0, name: 'Beseechment Codes' }; }); } });
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);
