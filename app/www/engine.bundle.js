@@ -26642,6 +26642,7 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "fightOnDeath") {
             u.flags.fightOnDeath = op.roll;
+            if (op.onlyModel) u.flags.fodOnly = op.onlyModel;
             if (op.modelKw) u.flags.fodModelKw = op.modelKw;
             if (op.exclKw) u.flags.fodExclKw = op.exclKw;
             if (op.shoot) u.flags.sofOnDeath = op.roll;
@@ -26651,6 +26652,7 @@ ${rows.join("\n")}`, player);
               u.flags.fodMelee = false;
               u.flags.sofOnDeath = void 0;
               u.flags.fightOnDeath = void 0;
+              u.flags.fodOnly = void 0;
               u.flags.fodRound = false;
               u.flags.fodMods = void 0;
               u.flags.fodModelKw = void 0;
@@ -59795,6 +59797,11 @@ Change first paragraph to:
         });
         return null;
       }, norm("Arch-Contaminators")]);
+      for (const [rx, det, melee] of [[/^spiteful demise$/i, "Space Lane Raiders", false], [/^unholy fury$/i, "Infernal Onslaught", true]]) ENH_BESP.push([rx, async (g, u, en, bm) => ({ ops: [{ k: "fightOnDeath", roll: 2, onlyModel: bm, ...melee ? { meleeOnly: true } : {} }] }), norm(det)]);
+      ENH_BESP.push([/^sanctification rituals$/i, async (g, u, en, bm) => {
+        u.flags.baBattleline = true;
+        return null;
+      }, norm("Penitents and Pilgrims")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
@@ -67418,7 +67425,7 @@ Change first paragraph to:
         return this.turn + ":" + this.phase;
       };
       P.fightOnDeath = async function(attacker, p) {
-        const cand = (this.destroyedNow || []).filter((x) => x.m.unit && x.m.unit.flags && x.m.unit.flags.fightOnDeath !== void 0 && x.m.unit.owner !== p && x.m.fought !== this.phaseKey() && !x.m.fodDone && !(x.m.unit.flags.fodExclKw && (x.m.keywords || []).some((k) => String(k).toUpperCase() === x.m.unit.flags.fodExclKw)) && (!x.m.unit.flags.fodModelKw || (x.m.keywords || []).some((k) => String(k).toUpperCase() === x.m.unit.flags.fodModelKw)) && (!x.m.unit.flags.fodMelee || x.byAttack));
+        const cand = (this.destroyedNow || []).filter((x) => x.m.unit && x.m.unit.flags && x.m.unit.flags.fightOnDeath !== void 0 && (!x.m.unit.flags.fodOnly || x.m.unit.flags.fodOnly === x.m) && x.m.unit.owner !== p && x.m.fought !== this.phaseKey() && !x.m.fodDone && !(x.m.unit.flags.fodExclKw && (x.m.keywords || []).some((k) => String(k).toUpperCase() === x.m.unit.flags.fodExclKw)) && (!x.m.unit.flags.fodModelKw || (x.m.keywords || []).some((k) => String(k).toUpperCase() === x.m.unit.flags.fodModelKw)) && (!x.m.unit.flags.fodMelee || x.byAttack));
         for (const x of cand) {
           const m = x.m, need = m.unit.flags.fightOnDeath;
           m.fodDone = true;

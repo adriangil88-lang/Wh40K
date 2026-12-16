@@ -2425,6 +2425,8 @@ ENH_BESP.push([/^disgusting reinvigoration$/i, async (g, u, en, bm) => {   // ca
   let key = null, n = 0;
   g.on('modelDestroyed', async (gg, m) => { const a = m.killedByAtk; if (!a || !a.melee || a.attackerModel !== bm || m.unit.owner === u.owner || bm.destroyed) return; const k = gg.turn + ':' + gg.phase; if (k !== key) { key = k; n = 0; }
     const r = gg.dice.d6(); await gg.notify(`Disgusting Reinvigoration: D6 = ${r}.`, u.owner); if (r >= 5 && n < 2 && bm.wounds < bm.prof.W) { bm.wounds += 1; n++; await gg.notify(`Disgusting Reinvigoration: ${u.name} recupera 1 herida.`, u.owner); } }); return null; }, norm('Arch-Contaminators')]);
+for (const [rx, det, melee] of [[/^spiteful demise$/i, 'Space Lane Raiders', false], [/^unholy fury$/i, 'Infernal Onslaught', true]]) ENH_BESP.push([rx, async (g, u, en, bm) => ({ ops: [{ k: 'fightOnDeath', roll: 2, onlyModel: bm, ...(melee ? { meleeOnly: true } : {}) }] }), norm(det)]);   // el portador destruido (sin haber luchado) conserva la peana con 2+ y lucha tras el atacante
+ENH_BESP.push([/^sanctification rituals$/i, async (g, u, en, bm) => { u.flags.baBattleline = true; return null; }, norm('Penitents and Pilgrims')]);   // puede hacer Secure Site como si tuviera BATTLELINE
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {
