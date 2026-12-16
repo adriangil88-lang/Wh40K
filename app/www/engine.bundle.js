@@ -60074,6 +60074,25 @@ Change first paragraph to:
         });
         return null;
       }, norm("Star-dancer Masque")]);
+      ENH_BESP.push([/^seal of indomitability$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        const ask = async (gg, att) => {
+          if (used || !att || att.owner === p || !U.alive(u).includes(bm)) return;
+          const yes = await gg.ask("useOncePerBattle", p, { unit: u, ability: en.name, text: "El portador tiene una salvaci\xF3n invulnerable 3+ hasta el final de la fase." }, () => true);
+          if (!yes) return;
+          used = true;
+          mkEff(gg, p, en.name, u, [{ k: "unit.inv", x: 3, models: [bm] }], "phase");
+          await gg.notify(`${en.name}: ${bm.label || "el portador"} tiene salvaci\xF3n invulnerable 3+ hasta el final de la fase.`, p);
+        };
+        g.on("targetsSelected", async (gg, att, targets) => {
+          if ((targets || []).includes(u)) await ask(gg, att);
+        });
+        g.on("meleeTargeted", async (gg, att, tu) => {
+          if (tu === u) await ask(gg, att);
+        });
+        return null;
+      }, norm("Terminator Assault")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
