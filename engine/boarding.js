@@ -226,6 +226,8 @@ function install(P, T) {
       un.add(c.unit); await this.operateHatchway(c.unit, p, c.hatch);
     }
   };
+  P.hatchSameSide = function (u, h) { return !U.alive(u).some(m => U.alive(u).some(o => opposite(m, o, h))); };
+  P.hatchOppositeEnemies = function (u, h) { return this.units.filter(e => e.owner !== u.owner && e.location === 'battlefield' && U.alive(e).length && U.alive(e).some(t => U.alive(u).some(m => opposite(m, t, h)))); };
   P.hatchesNear = function (u, d) { return hs(this.scenario).filter(h => U.alive(u).some(m => dist(m, h) <= d + 1e-9)); };
   P.operateHatchway = async function (u, p, h, opts = {}) {
     const sc = this.scenario, opp = 1 - p;
@@ -239,6 +241,7 @@ function install(P, T) {
     return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
   };
   P.closeHatch = async function (h, p) {
+    if (h.noClose) { await this.notify(`Hatchway ${h.id || ''}: no puede cerrarse (Brutal Entrance).`, p); return false; }
     for (const x of this.units) if (x.location === 'battlefield' && U.alive(x).some(m => U.alive(x).some(o => opposite(m, o, h)))) { await this.notify(`Hatchway ${h.id || ''}: no puede cerrarse, hay modelos de la misma unidad a ambos lados.`, p); return false; }
     h.open = false; await this.notify(`Hatchway ${h.id || ''}: cerrado.`, p); return true;
   };

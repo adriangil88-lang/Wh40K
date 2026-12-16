@@ -190,6 +190,27 @@ reg('Harassing Fire', { install(g, p) { g.on('endOfPhase', async (gg, ph, who) =
   const f0 = gg.tf(u), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack };
   await gg.runMove(u, p, 'normal', { maxFor: () => 3, passMVEnemies: true, after: () => (gg.engagedNoAir && gg.engagedNoAir(u).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false }); Object.assign(gg.tf(u), keep); gg.tf(u).noCharge = true; }); } });
 
+// ---- Lote 13 ----
+reg('Slaughterers’ Glory', { install(g, p) { (g.baSlaughter ||= {})[p] = true; } });   // Blessings of Khorne: 4D6 y solo una Blessing por ronda (armyrules.js)
+reg('Direct Orders', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => hasFaction(x, 'Voice of Command'))) u.flags.baDirectOrders = true; }); } });
+reg('Synaptic Web', { install(g, p) { /* Synapse Range se mide con distancia directa: Walls y Hatchways cerrados no influyen (armyrules.js synapseRange) */ } });
+reg('Priority Predation', { install(g, p) { const eng = new Map();
+  g.on('unitSelectedToMove', async (gg, u, type) => { if (type !== 'fallback' || u.owner === p) return; eng.set(u, ownerUnits(gg, p).filter(t => kw(t, 'TYRANIDS') && gg.engagedWith(t).includes(u))); });
+  g.on('unitFellBack', async (gg, u) => { const list = eng.get(u); eng.delete(u); if (!list || u.owner === p) return;
+    for (const t of list) { if (!U.alive(t).length || t.location !== 'battlefield' || gg.engagedWith(t).length) continue;
+      if (!(await choose(gg, p, ['No mover', 'Mover 3"'], `Priority Predation: ${t.name} puede hacer un movimiento Normal de hasta 3"`)).startsWith('Mover')) continue;
+      const f0 = gg.tf(t), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack };
+      await gg.runMove(t, p, 'normal', { maxFor: () => 3, passMVEnemies: true, after: () => (gg.engagedNoAir && gg.engagedNoAir(t).length) ? 'Tras mover, la unidad debe estar sin enganchar' : null }, { mode: 'normal', skies: false }); Object.assign(gg.tf(t), keep); } }); } });
+
+const hatchStrike = (name, selKw, abil) => reg(name, { install(g, p) { g.on('unitSelectedToShoot', async (gg, u, who) => { if (who !== p || u.owner !== p || !selKw(u) || !gg.hatchesNear) return;
+  const hs = gg.hatchesNear(u, 1).filter(h => h.open && gg.hatchSameSide(u, h)); if (!hs.length) return; const en = [...new Set(hs.flatMap(h => gg.hatchOppositeEnemies(u, h)))]; if (!en.length) return;
+  const t = await gg.ask('selectEnemyUnit', p, { units: en, reason: `${name}: unidad enemiga al otro lado del Hatchway (las armas a distancia ganan [${abil}] contra ella)` }, () => en[0]); const tg = en.includes(t) ? t : en[0];
+  D.mkEff(gg, p, name, u, [{ k: 'atk.abil', scope: 'ranged', abil, cond: { fn: (g3, a, m, tt) => tt === tg } }], 'phase'); await gg.notify(`${name}: las armas a distancia de ${u.name} tienen [${abil}] contra ${tg.name} hasta el final de la fase.`, p); }); } });
+hatchStrike('Purge-Sweep Protocols', u => kw(u, 'MILITARUM TEMPESTUS'), 'LETHAL HITS');
+hatchStrike('Drive Home the Blade', u => kw(u, 'ADEPTUS ASTARTES'), 'SUSTAINED HITS 1');
+
+reg('Brutal Entrance', { install(g, p) { (g.baChargeModFns ||= []).push((u, ts) => { const hh = u.owner === p && u.flags.baBrutal && u.flags.baBrutal.turn === g.turn ? u.flags.baBrutal.h : null; return hh && (ts || []).length && ts.every(t => g.hatchOppositeEnemies(u, hh).includes(t)) ? 1 : 0; });
+  g.on('hatchwayOpened', async (gg, u, h, who) => { if (u.owner !== p || !allKw(u, 'KHORNE', 'LEGIONES DAEMONICA')) return; h.noClose = true; u.flags.baBrutal = { turn: gg.turn, h }; await gg.notify(`Brutal Entrance: el Hatchway abierto por ${u.name} no podrá cerrarse el resto de la batalla.`, p); }); } });
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

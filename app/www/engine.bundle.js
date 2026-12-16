@@ -33736,7 +33736,7 @@ ${rows.join("\n")}`, player);
               const bs = game.players[p].bloodshed || 0;
               game.players[p].bloodshed = 0;
               const extraD6 = game.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags && x.flags.blessingsExtraD6).reduce((q, x) => q + x.flags.blessingsExtraD6, 0);
-              let dice = Array.from({ length: 8 + bs + extraD6 }, () => game.dice.d6());
+              let dice = Array.from({ length: (game.baSlaughter && game.baSlaughter[p] ? 4 : 8) + bs + extraD6 }, () => game.dice.d6());
               await game.notify(`Blessings of Khorne: tirada de ${dice.length}D6${bs ? ` (incluye ${bs} por puntos de Bloodshed de Icon Of Khorne)` : ""} = ${dice.join(", ")}.`, p);
               {
                 const an = game.units.find((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && x.flags.mode && x.flags.mode["Wrathful Presence"] === "The Blood God\u2019s Favour");
@@ -33804,7 +33804,7 @@ ${rows.join("\n")}`, player);
             game.on("startOfRound", async () => {
               if (!game.units.some((u) => u.owner === p && u.location === "battlefield" && U.alive(u).length && (factionAb(u, "Blessings Of Khorne") || u.flags.grantedBlessings))) return;
               if (!await game.ask("blessingsRoll", p, {}, () => true)) return;
-              await runBlessings(2);
+              await runBlessings(game.baSlaughter && game.baSlaughter[p] ? 1 : 2);
             });
           }
           const shadowDP = /^shadow legion$/i.test(String((game.players[p] || {}).detachment || "").trim());
@@ -34090,7 +34090,7 @@ ${rows.join("\n")}`, player);
               for (let i = 0; i < n; i++) {
                 const dcKey = game.round + ":" + game.turn;
                 const dc = !!(off.flags && off.flags.decisiveCommand) && game.players[p]._dcRound !== game.round;
-                const eligAll = game.units.filter((t2) => t2.owner === p && t2.location === "battlefield" && U.alive(t2).length && !t2.battleShocked && (kws.some((k) => U.unitKeywords(t2).has(k)) && U.alive(t2).some((m) => origin.some((om) => G2.hdist(m, om) <= rng + 1e-9)) || xopt.freeKw && U.unitKeywords(t2).has(xopt.freeKw) && U.unitKeywords(t2).has("ASTRA MILITARUM") && !U.unitKeywords(t2).has("TITANIC")));
+                const eligAll = game.units.filter((t2) => t2.owner === p && t2.location === "battlefield" && U.alive(t2).length && !t2.battleShocked && ((kws.some((k) => U.unitKeywords(t2).has(k)) || off.flags && off.flags.baDirectOrders && U.unitKeywords(t2).has("ASTRA MILITARUM")) && U.alive(t2).some((m) => origin.some((om) => G2.hdist(m, om) <= rng + 1e-9)) || xopt.freeKw && U.unitKeywords(t2).has(xopt.freeKw) && U.unitKeywords(t2).has("ASTRA MILITARUM") && !U.unitKeywords(t2).has("TITANIC")));
                 if (!eligAll.length) break;
                 const opts = only ? only.concat(by.orders || []) : ALLX();
                 const o = await game.ask("issueOrder", p, { officer: off, options: opts.concat(["(ninguna)"]), left: n - i }, () => opts[0]);
@@ -61854,6 +61854,62 @@ Change first paragraph to:
           gg.tf(u).noCharge = true;
         });
       } });
+      reg("Slaughterers\u2019 Glory", { install(g, p) {
+        (g.baSlaughter ||= {})[p] = true;
+      } });
+      reg("Direct Orders", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => hasFaction(x, "Voice of Command"))) u.flags.baDirectOrders = true;
+        });
+      } });
+      reg("Synaptic Web", { install(g, p) {
+      } });
+      reg("Priority Predation", { install(g, p) {
+        const eng = /* @__PURE__ */ new Map();
+        g.on("unitSelectedToMove", async (gg, u, type) => {
+          if (type !== "fallback" || u.owner === p) return;
+          eng.set(u, ownerUnits(gg, p).filter((t) => kw(t, "TYRANIDS") && gg.engagedWith(t).includes(u)));
+        });
+        g.on("unitFellBack", async (gg, u) => {
+          const list = eng.get(u);
+          eng.delete(u);
+          if (!list || u.owner === p) return;
+          for (const t of list) {
+            if (!U.alive(t).length || t.location !== "battlefield" || gg.engagedWith(t).length) continue;
+            if (!(await choose(gg, p, ["No mover", 'Mover 3"'], `Priority Predation: ${t.name} puede hacer un movimiento Normal de hasta 3"`)).startsWith("Mover")) continue;
+            const f0 = gg.tf(t), keep = { moved: f0.moved, advanced: f0.advanced, fellBack: f0.fellBack };
+            await gg.runMove(t, p, "normal", { maxFor: () => 3, passMVEnemies: true, after: () => gg.engagedNoAir && gg.engagedNoAir(t).length ? "Tras mover, la unidad debe estar sin enganchar" : null }, { mode: "normal", skies: false });
+            Object.assign(gg.tf(t), keep);
+          }
+        });
+      } });
+      var hatchStrike = (name, selKw, abil) => reg(name, { install(g, p) {
+        g.on("unitSelectedToShoot", async (gg, u, who) => {
+          if (who !== p || u.owner !== p || !selKw(u) || !gg.hatchesNear) return;
+          const hs = gg.hatchesNear(u, 1).filter((h) => h.open && gg.hatchSameSide(u, h));
+          if (!hs.length) return;
+          const en = [...new Set(hs.flatMap((h) => gg.hatchOppositeEnemies(u, h)))];
+          if (!en.length) return;
+          const t = await gg.ask("selectEnemyUnit", p, { units: en, reason: `${name}: unidad enemiga al otro lado del Hatchway (las armas a distancia ganan [${abil}] contra ella)` }, () => en[0]);
+          const tg = en.includes(t) ? t : en[0];
+          D.mkEff(gg, p, name, u, [{ k: "atk.abil", scope: "ranged", abil, cond: { fn: (g3, a, m, tt) => tt === tg } }], "phase");
+          await gg.notify(`${name}: las armas a distancia de ${u.name} tienen [${abil}] contra ${tg.name} hasta el final de la fase.`, p);
+        });
+      } });
+      hatchStrike("Purge-Sweep Protocols", (u) => kw(u, "MILITARUM TEMPESTUS"), "LETHAL HITS");
+      hatchStrike("Drive Home the Blade", (u) => kw(u, "ADEPTUS ASTARTES"), "SUSTAINED HITS 1");
+      reg("Brutal Entrance", { install(g, p) {
+        (g.baChargeModFns ||= []).push((u, ts) => {
+          const hh = u.owner === p && u.flags.baBrutal && u.flags.baBrutal.turn === g.turn ? u.flags.baBrutal.h : null;
+          return hh && (ts || []).length && ts.every((t) => g.hatchOppositeEnemies(u, hh).includes(t)) ? 1 : 0;
+        });
+        g.on("hatchwayOpened", async (gg, u, h, who) => {
+          if (u.owner !== p || !allKw(u, "KHORNE", "LEGIONES DAEMONICA")) return;
+          h.noClose = true;
+          u.flags.baBrutal = { turn: gg.turn, h };
+          await gg.notify(`Brutal Entrance: el Hatchway abierto por ${u.name} no podr\xE1 cerrarse el resto de la batalla.`, p);
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -62354,6 +62410,12 @@ Change first paragraph to:
             await this.operateHatchway(c.unit, p, c.hatch);
           }
         };
+        P.hatchSameSide = function(u, h) {
+          return !U.alive(u).some((m) => U.alive(u).some((o) => opposite(m, o, h)));
+        };
+        P.hatchOppositeEnemies = function(u, h) {
+          return this.units.filter((e) => e.owner !== u.owner && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((t) => U.alive(u).some((m) => opposite(m, t, h))));
+        };
         P.hatchesNear = function(u, d) {
           return hs(this.scenario).filter((h) => U.alive(u).some((m) => dist(m, h) <= d + 1e-9));
         };
@@ -62381,6 +62443,10 @@ Change first paragraph to:
           return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
         };
         P.closeHatch = async function(h, p) {
+          if (h.noClose) {
+            await this.notify(`Hatchway ${h.id || ""}: no puede cerrarse (Brutal Entrance).`, p);
+            return false;
+          }
           for (const x of this.units) if (x.location === "battlefield" && U.alive(x).some((m) => U.alive(x).some((o) => opposite(m, o, h)))) {
             await this.notify(`Hatchway ${h.id || ""}: no puede cerrarse, hay modelos de la misma unidad a ambos lados.`, p);
             return false;
@@ -64923,6 +64989,7 @@ Change first paragraph to:
           const f = this.tf(u);
           f.moved = true;
           f.fellBack = true;
+          await this.trigger("unitFellBack", u, p);
           if (mode === "desperate" && !u.battleShocked) {
             const r = U.battleShockRoll(u, this.dice);
             await this.notify(`${u.name}: battle-shock tras escape desesperado ${r.roll} \u2192 ${r.success ? "superada" : "fallada"}.`, p);
@@ -66327,6 +66394,7 @@ Change first paragraph to:
         const calcMax = (r) => {
           let m = r[0] + r[1];
           if (this.baChargeMod) m += this.baChargeMod(u, _baT);
+          for (const f2 of this.baChargeModFns || []) m += f2(u, _baT) || 0;
           if (u.flags.halveRolls) m = Math.ceil(m / 2);
           if (o.cap6) m = Math.min(6, m);
           if (o.modifier) m += o.modifier;

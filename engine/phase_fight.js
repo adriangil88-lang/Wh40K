@@ -40,7 +40,7 @@ P.resolveCharge = async function (u, p, o = {}) {
   const want = !freeRR && await this.ask('commandRerollCharge', p, { unit: u, rolls: roll }, () => false);
   if (want) { const def = this.stratagems.find(s => s.name === 'COMMAND RE-ROLL'); const strat = require('./strat'); if (def && this.players[p].cp >= def.cp && strat.canTarget(this, p, u, def.name)) { await strat.use(this, p, def, u, null, {}); roll = [this.dice.d6(), this.dice.d6()]; } }
   let _baT = [];
-  const calcMax = r => { let m = r[0] + r[1]; if (this.baChargeMod) m += this.baChargeMod(u, _baT); if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
+  const calcMax = r => { let m = r[0] + r[1]; if (this.baChargeMod) m += this.baChargeMod(u, _baT); for (const f of (this.baChargeModFns || [])) m += f(u, _baT) || 0; if (u.flags.halveRolls) m = Math.ceil(m / 2); if (o.cap6) m = Math.min(6, m);                      // Into the Fray
     if (o.modifier) m += o.modifier;
     if (u.flags.chargeMod && !(u.flags.chargeMod < 0 && u.flags.ignoreNegMods)) m += u.flags.chargeMod;
     if (u.flags.chargeDyn) m += u.flags.chargeDyn(this, u); if (skies && !U.unitHas(u, 'HOVER')) m = Math.max(0, m - 2); return m; };

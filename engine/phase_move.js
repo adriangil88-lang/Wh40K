@@ -142,6 +142,7 @@ P.moveFallback = async function (u, p) {
   const ok = await this.runMove(u, p, 'fallback', spec, { mode, skies });
   if (ok) {
     const f = this.tf(u); f.moved = true; f.fellBack = true;                         // no elegible para disparar, cargar ni acciones
+    await this.trigger('unitFellBack', u, p);
     if (mode === 'desperate' && !u.battleShocked) {   // FAQ v1.7: superar automáticamente el Desperate Escape test NO supera la tirada de battle-shock
       const r = U.battleShockRoll(u, this.dice); await this.notify(`${u.name}: battle-shock tras escape desesperado ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); }
   }
