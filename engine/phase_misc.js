@@ -210,6 +210,9 @@ P.ddThr = function (m) { let t = (m.unit && m.unit.flags && m.unit.flags.ddThres
 P.deployArmies = async function (defender) {
   const left = p => this.units.filter(u => u.owner === p && u.location === 'setup' && U.alive(u).length), skip = [0, 0]; let p = defender;
   while (left(0).length || left(1).length) {
+    // BA Insidious Ambushers / Auspex Ghosts: el oponente despliega todo su ejército antes de que el jugador con la regla despliegue nada (si ambos la tienen, despliegan con normalidad)
+    if (this.scenario && this.scenario.boarding) { if (!this._baLast) { const BD = require('./boarding_det'); this._baLast = [0, 1].map(q => BD.detsOf(this, q).some(d => ['Army Rule', 'Detachment Rule'].some(sec => /^(Insidious Ambushers|Auspex Ghosts)$/i.test(String((d.sections[sec] || [])[0] || '').trim())))); }
+      if (this._baLast[0] !== this._baLast[1]) { const last = this._baLast[0] ? 0 : 1; if (left(1 - last).length) p = 1 - last; } }
     if (!left(p).length) { p = 1 - p; continue; }
     if (skip[p] > 0 && left(1 - p).length) { skip[p]--; p = 1 - p; continue; }
     const opts = left(p), u0 = opts.length === 1 ? opts[0] : await this.ask('selectUnitToDeploy', p, { units: opts }, () => opts[0]); const u = opts.includes(u0) ? u0 : opts[0];

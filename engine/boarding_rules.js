@@ -223,6 +223,18 @@ reg('Fanatical Onslaught', { install(g, p) { const before = new Map(), rushed = 
       await gg.runMove(t, p, 'normal', { maxFor: () => 3, passMVEnemies: true, while: saved => { for (const m of U.alive(t)) { const s = saved.get(m.id); if (!s || (s.x === m.x && s.y === m.y)) continue; const d0 = Math.min(...U.alive(u).map(a => Math.hypot(s.x - a.x, s.y - a.y) - (m.r || 0) - (a.r || 0))), d1 = nd(m); if (d1 > d0 + 1e-9) return 'Cada modelo debe terminar lo más cerca posible de la unidad atacante'; } return null; } }, { mode: 'normal', skies: false }); } before.clear(); }); } });
 reg('Unerring Strike', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'AELDARI'))) u.flags.baMoveHatch = { reduce: 2, name: 'Unerring Strike: −2" al movimiento de cada modelo' }; }); } });
 reg('Beseechment Codes', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'VOIDFARERS'))) u.flags.baMoveHatch = { reduce: 0, name: 'Beseechment Codes' }; }); } });
+reg('Focused Ka’tah', { install(g, p) { (g.baFocusedKatah ||= {})[p] = true; const used = new Set(); (g._baFocusedStance ||= {});
+  const prev = g.baFocusedPick; g.baFocusedPick = async who => { if (prev) await prev(who); if (who !== p) return; g._baFocusedStance[p] = null;
+    const left = ['Dacatarai', 'Kaptaris', 'Rendax'].filter(x => !used.has(x)); if (!left.length) return;
+    const c = await choose(g, p, ['(ninguna)', ...left], 'Focused Ka’tah: Ka’tah Stance activa para todo tu ejército en esta fase de Lucha (cada una una vez por batalla)'); if (!left.includes(c)) return;
+    used.add(c); g._baFocusedStance[p] = c; await g.notify(`Focused Ka’tah: ${c.toUpperCase()} activa para tu ejército hasta el final de la fase.`, p); }; } });
+reg('Insidious Ambushers', { install(g, p) { for (const u of ownerUnits(g, p)) if (kw(u, 'GENESTEALER CULTS') && hasFaction(u, 'Cult Ambush')) BD.loseAbility(u, 'Cult Ambush'); } });   // el orden de despliegue se resuelve en phase_misc.js (deployArmies)
+reg('Auspex Ghosts', { install(g, p) { for (const u of ownerUnits(g, p)) for (const n of ['Synapse', 'Cult Ambush']) if (hasFaction(u, n)) BD.loseAbility(u, n); } });
+reg('Pre-Emptive Strike', { install(g, p) { let done = false;
+  g.on('startOfPhase', async (gg, ph, who) => { if (done || ph !== 'movement' || who !== p || gg.round !== 1) return; done = true;
+    const cand = ownerUnits(gg, p).filter(u => kw(u, 'GREY KNIGHTS') && u.location === 'reserves' && U.alive(u).length && U.alive(u).every(m => U.modelKw(m).includes('DEEP STRIKE') || (m.mods && m.mods.deepStrike))); if (!cand.length) return;
+    const u = await gg.ask('selectFriendlyUnit', p, { units: cand, reason: 'Pre-Emptive Strike: unidad GREY KNIGHTS en Reserves para Deep Strike en cualquier punto a más de 6" de los enemigos (opcional)' }, () => null); if (!u || !cand.includes(u)) return;
+    const ok = await gg.ingressMove(u, p, { awayDist: 6, noCharge: true, baForceDeep: true }); if (ok) await gg.notify(`Pre-Emptive Strike: ${u.name} llega por Deep Strike y no es elegible para declarar cargas este turno.`, p); }); } });
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

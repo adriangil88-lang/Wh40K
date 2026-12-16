@@ -33292,7 +33292,12 @@ ${rows.join("\n")}`, player);
             };
             const FAV = [[/heralds of the throne|emissaries imperatus/i, "Conservai"], [/talon sortie|solar watch/i, "Calistus"], [/gilded guardians|aquilan shield/i, "Salvus"], [/instruments of the emperor|dread host/i, "Dacatarai"], [/wardens of the dark cells|shadowkeepers/i, "Kaptaris"], [/magna imperator|emperor.s chosen/i, "Rendax"]];
             const fav = (k) => FAV.some(([re, n]) => n === k && re.test(det()));
+            const foc = () => !!(game.baFocusedKatah && game.baFocusedKatah[p]) && game.phase === "fight";
             const use = async (u, opts, reason) => {
+              if (foc()) {
+                const st = game._baFocusedStance && game._baFocusedStance[p];
+                return kat(u) && U.alive(u).length && st && opts.includes(st) ? st : null;
+              }
               if (!u.flags.readied || !U.alive(u).length) return null;
               const c = await game.ask("selectKatah", p, { unit: u, options: opts.concat(["(ninguno)"]), reason }, () => "(ninguno)");
               if (!opts.includes(c)) return null;
@@ -33358,7 +33363,8 @@ ${rows.join("\n")}`, player);
               return !!f;
             };
             game.on("startOfFight", async () => {
-              for (const u of mine().filter((x) => x.flags.readied)) {
+              if (game.baFocusedKatah && game.baFocusedKatah[p] && game.baFocusedPick) await game.baFocusedPick(p);
+              for (const u of mine().filter((x) => x.flags.readied || foc() && kat(x))) {
                 const c = await use(u, ["Dacatarai", "Kaptaris"], "Martial Ka\u2019tah (inicio de la fase de Lucha)");
                 if (!c) continue;
                 await game.applyKatahStance(u, c);
@@ -33369,7 +33375,7 @@ ${rows.join("\n")}`, player);
             });
             game.on("unitSelectedToFight", async (g, u, who) => {
               if (who !== p && u.owner !== p) return;
-              if (u.owner !== p || !u.flags.readied) return;
+              if (u.owner !== p || !u.flags.readied && !(foc() && kat(u))) return;
               if (!await use(u, ["Rendax"], "Martial Ka\u2019tah (selecci\xF3n para luchar)")) return;
               push(u, [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS", cond: { kw: ["MONSTER", "VEHICLE"] } }], "Rendax", "phase");
               if (fav("Rendax")) {
@@ -61952,6 +61958,43 @@ Change first paragraph to:
           for (const u of ownerUnits(gg, p).filter((x) => kw(x, "VOIDFARERS"))) u.flags.baMoveHatch = { reduce: 0, name: "Beseechment Codes" };
         });
       } });
+      reg("Focused Ka\u2019tah", { install(g, p) {
+        (g.baFocusedKatah ||= {})[p] = true;
+        const used = /* @__PURE__ */ new Set();
+        g._baFocusedStance ||= {};
+        const prev = g.baFocusedPick;
+        g.baFocusedPick = async (who) => {
+          if (prev) await prev(who);
+          if (who !== p) return;
+          g._baFocusedStance[p] = null;
+          const left = ["Dacatarai", "Kaptaris", "Rendax"].filter((x) => !used.has(x));
+          if (!left.length) return;
+          const c = await choose(g, p, ["(ninguna)", ...left], "Focused Ka\u2019tah: Ka\u2019tah Stance activa para todo tu ej\xE9rcito en esta fase de Lucha (cada una una vez por batalla)");
+          if (!left.includes(c)) return;
+          used.add(c);
+          g._baFocusedStance[p] = c;
+          await g.notify(`Focused Ka\u2019tah: ${c.toUpperCase()} activa para tu ej\xE9rcito hasta el final de la fase.`, p);
+        };
+      } });
+      reg("Insidious Ambushers", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (kw(u, "GENESTEALER CULTS") && hasFaction(u, "Cult Ambush")) BD.loseAbility(u, "Cult Ambush");
+      } });
+      reg("Auspex Ghosts", { install(g, p) {
+        for (const u of ownerUnits(g, p)) for (const n of ["Synapse", "Cult Ambush"]) if (hasFaction(u, n)) BD.loseAbility(u, n);
+      } });
+      reg("Pre-Emptive Strike", { install(g, p) {
+        let done = false;
+        g.on("startOfPhase", async (gg, ph, who) => {
+          if (done || ph !== "movement" || who !== p || gg.round !== 1) return;
+          done = true;
+          const cand = ownerUnits(gg, p).filter((u2) => kw(u2, "GREY KNIGHTS") && u2.location === "reserves" && U.alive(u2).length && U.alive(u2).every((m) => U.modelKw(m).includes("DEEP STRIKE") || m.mods && m.mods.deepStrike));
+          if (!cand.length) return;
+          const u = await gg.ask("selectFriendlyUnit", p, { units: cand, reason: 'Pre-Emptive Strike: unidad GREY KNIGHTS en Reserves para Deep Strike en cualquier punto a m\xE1s de 6" de los enemigos (opcional)' }, () => null);
+          if (!u || !cand.includes(u)) return;
+          const ok = await gg.ingressMove(u, p, { awayDist: 6, noCharge: true, baForceDeep: true });
+          if (ok) await gg.notify(`Pre-Emptive Strike: ${u.name} llega por Deep Strike y no es elegible para declarar cargas este turno.`, p);
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -65565,7 +65608,8 @@ Change first paragraph to:
         const each2 = (m) => banned(m) || each0(m);
         const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
         let baMode = null;
-        if (baZ) {
+        if (baZ && opts.baForceDeep) baMode = "deep";
+        else if (baZ) {
           const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some((z) => !this.boardingZoneOccupied(z));
           baMode = dsOK && freeEZ ? await this.ask("boardingIngressMode", p, { unit: u, options: ["ez", "deep"] }, () => "ez") === "deep" ? "deep" : "ez" : dsOK ? "deep" : "ez";
         }
@@ -65581,7 +65625,7 @@ Change first paragraph to:
             H.ignoreWalls = prevIW;
           }
         })();
-        if (ok && baDeep) this._baDeepTurn = this.turn;
+        if (ok && baDeep && !opts.baForceDeep) this._baDeepTurn = this.turn;
         if (!ok) return false;
         u.location = "battlefield";
         this.tf(u).setUp = true;
@@ -70824,6 +70868,16 @@ Change first paragraph to:
         const left = (p2) => this.units.filter((u) => u.owner === p2 && u.location === "setup" && U.alive(u).length), skip = [0, 0];
         let p = defender;
         while (left(0).length || left(1).length) {
+          if (this.scenario && this.scenario.boarding) {
+            if (!this._baLast) {
+              const BD = require_boarding_det();
+              this._baLast = [0, 1].map((q) => BD.detsOf(this, q).some((d) => ["Army Rule", "Detachment Rule"].some((sec) => /^(Insidious Ambushers|Auspex Ghosts)$/i.test(String((d.sections[sec] || [])[0] || "").trim()))));
+            }
+            if (this._baLast[0] !== this._baLast[1]) {
+              const last = this._baLast[0] ? 0 : 1;
+              if (left(1 - last).length) p = 1 - last;
+            }
+          }
           if (!left(p).length) {
             p = 1 - p;
             continue;

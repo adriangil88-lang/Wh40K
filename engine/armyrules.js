@@ -489,7 +489,8 @@ function install(game) {
       const push = (u, ops, label, duration, extra) => { const eff = { ops: ops.map(o => ({ ...o })), target: u, player: p, stratagem: label, undo: [], duration, turn: game.turn, ...(extra || {}) }; game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff); return eff; };
       const FAV = [[/heralds of the throne|emissaries imperatus/i, 'Conservai'], [/talon sortie|solar watch/i, 'Calistus'], [/gilded guardians|aquilan shield/i, 'Salvus'], [/instruments of the emperor|dread host/i, 'Dacatarai'], [/wardens of the dark cells|shadowkeepers/i, 'Kaptaris'], [/magna imperator|emperor.s chosen/i, 'Rendax']];
       const fav = k => FAV.some(([re, n]) => n === k && re.test(det()));
-      const use = async (u, opts, reason) => { if (!u.flags.readied || !U.alive(u).length) return null;
+      const foc = () => !!(game.baFocusedKatah && game.baFocusedKatah[p]) && game.phase === 'fight';   // BA Focused Ka’tah
+      const use = async (u, opts, reason) => { if (foc()) { const st = game._baFocusedStance && game._baFocusedStance[p]; return (kat(u) && U.alive(u).length && st && opts.includes(st)) ? st : null; } if (!u.flags.readied || !U.alive(u).length) return null;
         const c = await game.ask('selectKatah', p, { unit: u, options: opts.concat(['(ninguno)']), reason }, () => '(ninguno)'); if (!opts.includes(c)) return null;
         u.flags.readied = false; await game.notify(`Martial Ka’tah: ${u.name} usa ${c.toUpperCase()}${fav(c) ? ' (Favoured Ka’tah: efecto adicional)' : ''} y deja de estar readied.`, p); return c; };
       // Master of Ka’tahs (Once per battle round, per unit): «If this unit is not readied, you can use this ability. If you do, this unit is readied.» Sin momento fijado: se ofrece al inicio de cada fase.
@@ -522,12 +523,12 @@ function install(game) {
           const r = U.battleShockRoll(t, { twoD6: () => game.dice.twoD6() - 1 }); await game.notify(`Kaptaris: ${t.name} hace una tirada de battle-shock con -1: ${r.roll} → ${r.success ? 'superada' : 'fallada'}.`, p); } } } }
       };
       game.applyKatahStance = async (u, c) => { const f = game._katah && game._katah[u.owner]; if (f) await f(u, c); return !!f; };
-      game.on('startOfFight', async () => { for (const u of mine().filter(x => x.flags.readied)) {
+      game.on('startOfFight', async () => { if (game.baFocusedKatah && game.baFocusedKatah[p] && game.baFocusedPick) await game.baFocusedPick(p); for (const u of mine().filter(x => x.flags.readied || (foc() && kat(x)))) {
         const c = await use(u, ['Dacatarai', 'Kaptaris'], 'Martial Ka’tah (inicio de la fase de Lucha)'); if (!c) continue;
         await game.applyKatahStance(u, c); } });
       game.on('endOfFight', async () => { for (const u of game.units) if (u.owner === p && u.flags.dacFav) delete u.flags.dacFav; });
       // RENDAX: «Fight phase, when a friendly readied unit is selected to fight … melee attacks have [Lethal Hits: Monster/Vehicle]»
-      game.on('unitSelectedToFight', async (g, u, who) => { if (who !== p && u.owner !== p) return; if (u.owner !== p || !u.flags.readied) return;
+      game.on('unitSelectedToFight', async (g, u, who) => { if (who !== p && u.owner !== p) return; if (u.owner !== p || (!u.flags.readied && !(foc() && kat(u)))) return;
         if (!(await use(u, ['Rendax'], 'Martial Ka’tah (selección para luchar)'))) return;
         push(u, [{ k: 'atk.abil', scope: 'melee', abil: 'LETHAL HITS', cond: { kw: ['MONSTER', 'VEHICLE'] } }], 'Rendax', 'phase');
         if (fav('Rendax')) { const es = game.engagedWith(u).filter(e => U.unitKeywords(e).has('MONSTER') || U.unitKeywords(e).has('VEHICLE')); if (es.length) { const t = await game.ask('selectKatahTarget', p, { options: es, reason: 'Rendax (Favoured): tirada de heridas mortales' }, () => es[0]); if (t && es.includes(t)) { const r = game.dice.d6(), n = r <= 2 ? 1 : r <= 5 ? game.dice.expr('D3') : 3; await game.notify(`Rendax: D6 = ${r} → ${t.name} sufre ${n} heridas mortales.`, p); await require('./attack').mortalWoundsA(game.ctx(), t, n); await game.flushDestroyed(); } } } });
