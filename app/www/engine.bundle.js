@@ -28600,6 +28600,10 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: las armas a distancia de ${u.name} tienen BS 3+ e IGNORES COVER, pero solo pueden apuntar a unidades al alcance del objetivo ${ob.id ?? "elegido"}.`, p);
             continue;
           }
+          if (op.k === "bs.engaged") {
+            for (const v of game.engagedWith(u).filter((x) => x.owner !== u.owner)) await bsTest(game, v, eff.stratagem, op.n || 0);
+            continue;
+          }
           if (op.k === "eo.select") {
             const T2 = require_terrain(), cm = U.alive(u).filter((m) => U.modelKw(m).includes("TECH-PRIEST") || U.unitKeywords(u).has("TECH-PRIEST")), objs = (game.scenario && game.scenario.objectives || []).filter((ob2) => cm.some((m) => objNear(m, ob2, 24)));
             if (!objs.length) {
@@ -31798,6 +31802,9 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, ranged weapons equipped by models in your unit \(excluding ballistus grenade launchers\) have the \[?sustained hits 1\]? ability while targeting units within (\d+)["”″]\.?$/i, (m) => [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { within: +m[1], noWName: "ballistus grenade launcher" } }]);
       add(/^until the end of the phase, each time an attack targets your unit, subtract 1 from the hit roll and, if your unit has the incubi keyword, models in your unit have a 4\+ invulnerable save\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1 }, { k: "unit.inv", x: 4, needKw: "INCUBI" }]);
       add(/^in addition, each time a model in your unit makes a ranged attack, on a \[?critical wound\]?, improve the armour penetration characteristic of that attack by an additional 1\.?$/i, () => [{ k: "atk.apCrit", scope: "ranged", n: 1 }]);
+      add(/^the next time your unit is selected to move this phase, models in that unit can move through walls and closed hatchways as if they were not there, but when doing so, no model can move more than 6["”″]\.?$/i, () => [{ k: "unit.flag", flag: "baGhostMove", val: true }]);
+      add(/^each enemy unit within engagement range of your unit must take a \[?battle-shock test\]?, subtracting 1 from the result\.?$/i, () => [{ k: "bs.engaged", n: -1 }]);
+      add(/^each enemy unit within engagement range of your unit must take a \[?battle-shock test\]?\.?$/i, () => [{ k: "bs.engaged", n: 0 }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -62370,7 +62377,7 @@ Change first paragraph to:
       function moveError(m, p, q, sc) {
         if (!sc || !sc.boarding) return null;
         if (sc.baBlocked && sc.baBlocked(q[0], q[1], m, p)) return `El modelo ${m.id} no puede entrar en el Inaccessible Area`;
-        if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
+        if (blocks(p, q, sc) && !(m.unit && m.unit.flags && m.unit.flags.baGhostMove)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
         for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
         for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
         return null;
@@ -63149,6 +63156,17 @@ Change first paragraph to:
           if (!mv) continue;
           const max = spec.maxFor ? spec.maxFor(m) : Infinity, d = pathLen(m, spec.ignoreVert || unit.flags && unit.flags.ignoreVert ? { ...mv, vert: 0, noVertCheck: true } : mv);
           if (d > max + 1e-6) errs.push(`El modelo ${m.id} se mueve ${d.toFixed(2)}" (m\xE1x. ${max}")`);
+          if (sc.boarding && unit.flags.baGhostMove && d > 6 + 1e-6) {
+            const BAm = require_boarding();
+            let pp = [m.x, m.y];
+            for (const q of mv.path || []) {
+              if (BAm.blocks(pp, q, sc)) {
+                errs.push(`El modelo ${m.id} atraviesa un Wall o Hatchway cerrado: ning\xFAn modelo puede moverse m\xE1s de 6"`);
+                break;
+              }
+              pp = q;
+            }
+          }
           let p = [m.x, m.y];
           const flying = spec.fly && spec.fly(m);
           for (const q of mv.path || []) {
@@ -65531,6 +65549,7 @@ Change first paragraph to:
         const starts = new Map(U.alive(u).map((m) => [m, { x: m.x, y: m.y }]));
         if (u.flags.mtm && u.flags.mtm.tallRisk) delete u.flags.shTallCrossed;
         const ok = await this._runMove(u, p, type, spec, extra);
+        if (u.flags.baGhostMove) u.flags.baGhostMove = false;
         if (ok && bmh) await this.baMoveHatchAfter(u, p, starts, bmh);
         if (ok && this.baAfterMoveFns && this.baAfterMoveFns.length) for (const fn of this.baAfterMoveFns) await fn(this, u, p, type, starts);
         if (ok && u.flags.mtm && u.flags.mtm.tallRisk && u.flags.shTallCrossed && ["normal", "advance", "fallback"].includes(type)) {

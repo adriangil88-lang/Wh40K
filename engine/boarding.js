@@ -18,7 +18,7 @@ function blocks(p, q, sc) {
 function moveError(m, p, q, sc) {
   if (!sc || !sc.boarding) return null;
   if (sc.baBlocked && sc.baBlocked(q[0], q[1], m, p)) return `El modelo ${m.id} no puede entrar en el Inaccessible Area`;
-  if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
+  if (blocks(p, q, sc) && !(m.unit && m.unit.flags && m.unit.flags.baGhostMove)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;   // INSUBSTANTIAL ENTITIES y similares: atraviesa Walls y Hatchways cerrados (máx. 6")
   for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
   for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
   return null;

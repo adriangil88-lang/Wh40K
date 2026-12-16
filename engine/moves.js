@@ -25,6 +25,7 @@ function tryMove(game, unit, plan, spec) {
     const mv = mvs.get(m.id); if (!mv) continue;
     const max = spec.maxFor ? spec.maxFor(m) : Infinity, d = pathLen(m, (spec.ignoreVert || (unit.flags && unit.flags.ignoreVert)) ? { ...mv, vert: 0, noVertCheck: true } : mv);
     if (d > max + 1e-6) errs.push(`El modelo ${m.id} se mueve ${d.toFixed(2)}" (máx. ${max}")`);
+    if (sc.boarding && unit.flags.baGhostMove && d > 6 + 1e-6) { const BAm = require('./boarding'); let pp = [m.x, m.y]; for (const q of mv.path || []) { if (BAm.blocks(pp, q, sc)) { errs.push(`El modelo ${m.id} atraviesa un Wall o Hatchway cerrado: ningún modelo puede moverse más de 6"`); break; } pp = q; } }
     // recorrido: no atravesar peanas enemigas (salvo excepción), ni la frontera del campo
     let p = [m.x, m.y]; const flying = spec.fly && spec.fly(m);
     for (const q of mv.path || []) {

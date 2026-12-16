@@ -130,3 +130,13 @@ console.log('lote_boarding_rules ok');
     const d = BD.J.find(x => x.name === det), en = d && d.enhancements.find(e => e.name === name); if (!en) throw new Error('falta mejora ' + name);
     if (!DR.bespFor({ enhancement: { detachment: det, name } }, en)) throw new Error('mejora bespoke no registrada: ' + name); }
   console.log('lote 25 mejoras bespoke registradas'); }
+// lote 33: Insubstantial Entities (baGhostMove) y estratagemas de Battle-shock en Engagement Range
+{ const BAm = require('../boarding'), E = require('../effects');
+  const sc = { boarding: true, walls: [{ x1: 5, y1: 0, x2: 5, y2: 10 }], hatchways: [] };
+  const m = { id: 1, r: 0.5, unit: { flags: {} } };
+  if (!BAm.moveError(m, [4, 5], [6, 5], sc)) throw new Error('el Wall debería bloquear');
+  m.unit.flags.baGhostMove = true;
+  if (BAm.moveError(m, [4, 5], [6, 5], sc)) throw new Error('baGhostMove debería permitir atravesar el Wall');
+  const r = E.parseEffect('The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".');
+  if (!r.ops.length || r.unparsed.length) throw new Error('Insubstantial Entities no parsea');
+  console.log('lote 33 ghost move ok'); }
