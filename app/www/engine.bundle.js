@@ -29466,6 +29466,22 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: las armas cuerpo a cuerpo de ${att.name} tienen [HAZARDOUS] hasta el final de la fase.`, p);
             continue;
           }
+          if (op.k === "fr.mw") {
+            const foes = game.engagedWith(u).filter((x) => x.owner !== p && U.alive(x).length);
+            if (!foes.length) {
+              await game.notify(`${eff.stratagem}: ${u.name} no tiene unidades enemigas en Engagement Range.`, p);
+              continue;
+            }
+            const c = foes.length > 1 ? await game.ask("selectEnemyUnit", p, { units: foes, reason: eff.stratagem }, () => foes[0]) : foes[0];
+            const t = foes.includes(c) ? c : foes[0];
+            const r = game.dice.d6(), n = r >= 5 ? 2 : r >= 2 ? 1 : 0;
+            await game.notify(`${eff.stratagem}: tirada ${r} \u2192 ${t.name} sufre ${n} herida(s) mortal(es).`, p);
+            if (n) {
+              await require_attack().mortalWoundsA(game.ctx(), t, n);
+              await game.flushDestroyed();
+            }
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31908,6 +31924,10 @@ ${rows.join("\n")}`, player);
       add(/^in addition, until the end of the phase, each time you roll to determine the number of attacks made with a weapon equipped by a model in your unit, you can re-roll the result\.$/i, () => [{ k: "unit.flag", flag: "rrAttCountAll" }]);
       add(/^until the end of the phase, melee weapons equipped by models in that enemy unit have the \[?hazardous\]? ability\.$/i, () => [{ k: "hw.arm" }]);
       add(/^in addition, each time a model in your unit makes an attack, you can ignore any or all modifiers to that attack['’]s ballistic skill characteristic and\/or to the hit roll\.$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", skill: true, hit: true }, { k: "atk.ignoreMods", scope: "melee", hit: true }]);
+      add(/^select one enemy unit within engagement range of your unit and roll one d6: on a 2-4, that enemy unit suffers 1 \[?mortal wound\]?; on a 5\+, that enemy unit suffers 2 \[?mortal wounds\]?\.$/i, () => [{ k: "fr.mw" }]);
+      add(/^until the end of the phase, improve the strength and armour penetration characteristics of melee weapons equipped by models in your unit by 1\.$/i, () => [{ k: "atk.mod", scope: "melee", stat: "s", n: 1 }, { k: "atk.mod", scope: "melee", stat: "ap", n: 1 }]);
+      add(/^until the end of the phase, add 1 to the strength characteristic of avenger shuriken catapults, shuriken catapults, shuriken pistols and shuriken cannons equipped by models in your unit\.$/i, () => [{ k: "atk.mod", scope: "ranged", stat: "s", n: 1, cond: { fn: (g, a, m, t, w) => !!w && /^(avenger )?shuriken (catapult|pistol|cannon)/i.test(String(w.name || "").trim()) } }]);
+      add(/^until the end of the phase, each time your model makes an attack, you can re-roll the hit roll and you can re-roll the wound roll\.$/i, () => [{ k: "atk.rr", scope: "all", what: "hit", v: "all" }, { k: "atk.rr", scope: "all", what: "wound", v: "all" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
