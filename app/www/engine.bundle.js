@@ -5969,6 +5969,7 @@ var WH40K = (() => {
         return !qs.every((q) => ps.some((p) => !terrainBlocks(p, q, sc, nonDense)));
       }
       function visible(A, B, env) {
+        if (env.ignoreVis) env = Object.assign({}, env, { allModels: env.allModels.filter((c) => !env.ignoreVis(A, c)) });
         const sc = env.scenario;
         if (B.unit && U.unitHas(B.unit, "LONE OPERATIVE") && !B.unit.attached && !(B.unit.flags && B.unit.flags.noLoneOp)) {
           const d = B.unit.loneRange ?? 12;
@@ -7169,6 +7170,7 @@ ${rows.join("\n")}`, player);
         }
         game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: !!hi || !!co || !!choice._repeat });
         await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : "\u2014"}.`, player);
+        if (ctx && typeof ctx === "object") ctx.cpPaid = c;
         if (typeof game.trigger === "function") await game.trigger("stratagemUsed", def, player, target, ctx);
         const res = await def.apply(game, player, target, ctx, choice);
         if (typeof game.trigger === "function") await game.trigger("stratagemResolved", def, player, target, ctx);
@@ -33906,10 +33908,16 @@ ${rows.join("\n")}`, player);
               for (const e of game.units.filter((u) => u.owner !== p && u.location === "battlefield" && U.alive(u).length)) {
                 const near = game.units.some((s) => s.owner === p && s.location === "battlefield" && U.unitKeywords(s).has("SYNAPSE") && U.alive(s).length && game.unitDist(s, e) <= 6 + 1e-9);
                 const terror = game.units.some((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && (x.sheet && x.sheet.rules && x.sheet.rules.abilities || []).some((ab) => /^psychic terror$/i.test(String(ab.name).trim()))) ? -1 : 0;
-                const eff = { ops: [{ k: "sel.battleshock", mod: (near ? -1 : 0) + terror }], target: hold[0], selected: e, ctx: { enemy: e }, player: p, stratagem: "Shadow in the Warp", undo: [], duration: "phase", turn: game.turn };
+                const xt = game.baXenoTerror && game.baXenoTerror[p] ? -1 : 0;
+                const eff = { ops: [{ k: "sel.battleshock", mod: (near ? -1 : 0) + terror + xt }], target: hold[0], selected: e, ctx: { enemy: e }, player: p, stratagem: "Shadow in the Warp", undo: [], duration: "phase", turn: game.turn };
                 game.activeEffects = game.activeEffects || [];
                 game.activeEffects.push(eff);
+                const was = e.battleShocked;
                 await E2.applyAsync(game, eff);
+                if (xt && e.battleShocked && !was) {
+                  e.flags.baNoOwTurn = game.turn;
+                  await game.notify(`Xeno-Terror: ${e.name} falla el test y no puede hacer Fire Overwatch este turno.`, p);
+                }
               }
             });
           }
@@ -61630,6 +61638,81 @@ Change first paragraph to:
           for (const u of ownerUnits(gg, p).filter((x) => kw(x, "NECRONS"))) D.mkEff(gg, p, "Retribution Protocols", u, [{ k: "atk.rr", scope: "all", what: "hit", v: "all", cond: { fn: (g3, a, m, t) => marked.has(t) } }], "battle");
         });
       } });
+      reg("Xeno-Terror", { install(g, p) {
+        (g.baXenoTerror ||= {})[p] = true;
+      } });
+      reg("Get Down!", { install(g, p) {
+        g.on("unitSelectedToShoot", async (gg, u, who) => {
+          if (who !== p || u.owner !== p || !kw(u, "ASTRA MILITARUM")) return;
+          const cand = ownerUnits(gg, p).filter((c) => c !== u && c.location === "battlefield" && U.alive(c).length && kw(c, "ASTRA MILITARUM") && !kw(c, "OGRYN"));
+          if (!cand.length) return;
+          const f = await gg.ask("selectFriendlyUnit", p, { units: cand, reason: "Get Down!: unidad ASTRA MILITARUM amiga a ignorar para la visibilidad (opcional)" }, () => null);
+          if (!f || !cand.includes(f)) return;
+          (gg.baIgnoreVisFns ||= []).push((A, c) => !!A.unit && A.unit === u && c.unit === f);
+          gg._baGetDown = true;
+          await gg.notify(`Get Down!: ${u.name} ignora los modelos de ${f.name} para determinar la visibilidad hasta el final de la fase.`, p);
+        });
+        g.on("endOfPhase", async (gg) => {
+          if (gg._baGetDown) {
+            gg._baGetDown = false;
+            gg.baIgnoreVisFns = (gg.baIgnoreVisFns || []).filter((f) => f._keep);
+          }
+        });
+      } });
+      reg("Twisting Fate", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (hasFaction(u, "Cabal of Sorcerers")) BD.loseAbility(u, "Cabal of Sorcerers");
+        g.on("stratagemUsed", async (gg, def, player, target, ctx) => {
+          if (!ctx || !(ctx.cpPaid >= 1)) return;
+          const mine = (gg.scenario.objectives || []).filter((o) => o.controller === p).length, theirs = (gg.scenario.objectives || []).filter((o) => o.controller === 1 - p).length;
+          const asc = ownerUnits(gg, p).some((u) => kw(u, "THOUSAND SONS") && u.location === "battlefield" && U.alive(u).some((m) => U.modelKw(m).includes("PSYKER"))) && mine >= theirs;
+          const r = gg.dice.d6(), t = r + (asc ? 1 : 0);
+          await gg.notify(`Twisting Fate: D6 = ${r}${asc ? " +1 (Ascendance)" : ""} = ${t}${t <= 2 ? " \u2192 el oponente de Thousand Sons gana 1PC" : t >= 6 ? " \u2192 Thousand Sons gana 1PC" : ""}.`, p);
+          if (t <= 2) gg.players[1 - p].cp = (gg.players[1 - p].cp || 0) + 1;
+          else if (t >= 6) gg.players[p].cp = (gg.players[p].cp || 0) + 1;
+        });
+      } });
+      reg("Comin\u2019 Through", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "ORKS")))
+            D.mkEff(gg, p, "Comin\u2019 Through", u, [{ k: "unit.mtm", types: ["normal", "advance", "fallback"], models: true, enemyOnly: false, excl: [], terrain: false, ltT: true, autoDesp: true, merge: true }], "battle");
+        });
+      } });
+      reg("Void Combat Discipline", { install(g, p) {
+        g.players[p].voidCombat = true;
+        g.baIgnoreVisFns = g.baIgnoreVisFns || [];
+        const f = (A, c) => !!A.unit && A.unit.owner === p && A.unit.flags.baVCD && c.unit === A.unit && c !== A;
+        f._keep = true;
+        g.baIgnoreVisFns.push(f);
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "T\u2019AU EMPIRE", "T'AU EMPIRE"))) {
+            u.flags.baVCD = true;
+            u.flags.baTMAdv = ["Set Overwatch"];
+            u.flags.baTMFB = ["Set Overwatch"];
+          }
+        });
+      } });
+      reg("Markerlight Precision", { install() {
+      } });
+      reg("Unnatural Energies", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "LEGIONES DAEMONICA"))) {
+            u.flags.baTMAdv = ["Secure Site", "Set to Defend", "Set Overwatch"];
+            u.flags.baTMFB = ["Secure Site", "Set to Defend", "Set Overwatch"];
+          }
+        });
+      } });
+      reg("Musk of Torpidity", { install(g, p) {
+        for (const u of ownerUnits(g, p)) if (hasFaction(u, "Thrill Seekers")) {
+          BD.loseAbility(u, "Thrill Seekers");
+          u.flags.baTMFB = ["Secure Site", "Set to Defend", "Set Overwatch"];
+          g.on("startOfBattle", async (gg) => D.mkEff(gg, p, "Musk of Torpidity", u, [{ k: "unit.elig", do: "shoot and declare a charge", after: "fellback" }], "battle"));
+        }
+      } });
+      reg("Dark Purpose", { install(g, p) {
+        g.on("startOfBattle", async (gg) => {
+          for (const u of ownerUnits(gg, p).filter((x) => kw(x, "HERETIC ASTARTES"))) u.flags.baDarkPurpose = true;
+        });
+      } });
       function install(g) {
         if (g._baRulesInstalled) return;
         g._baRulesInstalled = true;
@@ -61886,9 +61969,20 @@ Change first paragraph to:
         };
         P.tacticalManoeuvres = async function(p) {
           if (!ba(this)) return;
+          const allowedTM = (u) => {
+            const f = this.tf(u);
+            let al = null;
+            if (f.advanced) al = u.flags.baTMAdv || [];
+            if (f.fellBack) {
+              const b = u.flags.baTMFB || [];
+              al = al ? al.filter((x) => b.includes(x)) : b;
+            }
+            return al;
+          };
           const cand = this.bf(p).filter((u) => {
             const f = this.tf(u);
-            return !u.flags.battleShocked && !this.engaged(u) && !f.advanced && !f.fellBack && !f.setUp && !f.arrivedNow;
+            const al = allowedTM(u);
+            return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && !f.setUp && !f.arrivedNow;
           });
           const used = /* @__PURE__ */ new Set();
           for (; ; ) {
@@ -61901,6 +61995,12 @@ Change first paragraph to:
             const bl = (U.unitKeywords(u).has("BATTLELINE") || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
             if (objs.length) opts.unshift("Secure Site");
             if (this.baMissionManoeuvres) opts.push(...this.baMissionManoeuvres(u, p));
+            {
+              const al = allowedTM(u);
+              if (al) {
+                for (let i = opts.length - 1; i >= 0; i--) if (!al.includes(opts[i])) opts.splice(i, 1);
+              }
+            }
             if (!opts.length) continue;
             const mode = await this.ask("tacticalManoeuvre", p, { unit: u, options: opts }, () => opts[0]);
             if (!mode || !opts.includes(mode)) continue;
@@ -61939,6 +62039,7 @@ Change first paragraph to:
           for (const w of this.bf(opp)) {
             if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue;
             if (this.turn !== w.flags.boardingOverwatch + 1) continue;
+            if (w.flags.baNoOwTurn === this.turn) continue;
             const used = w.flags._owUsed ||= /* @__PURE__ */ new Set();
             if (used.has(this.turn)) continue;
             if (!await this.ask("useOverwatchBA", opp, { unit: w, target }, () => true)) continue;
@@ -62359,7 +62460,7 @@ Change first paragraph to:
             for (const e of enemies) for (const em of U.alive(e)) {
               if (!em.onBattlefield) continue;
               const mtm = unit.flags.mtm;
-              const mtmOk = mtm && mtm.models && (!mtm.types || mtm.types.includes(spec.moveType)) && !(mtm.excl || []).some((k) => keyIn(em, [k]) || U.unitHas(em.unit, k));
+              const mtmOk = mtm && mtm.models && (!mtm.types || mtm.types.includes(spec.moveType)) && !(mtm.excl || []).some((k) => keyIn(em, [k]) || U.unitHas(em.unit, k)) && (!mtm.ltT || em.prof.T < m.prof.T);
               const pass = flying || spec.passAllModels || mtmOk || m.mods.moveOverNonTitanic && ["normal", "advance", "fallback"].includes(spec.moveType) && !keyIn(em, ["TITANIC"]) || (m.mods.moveThroughAll && ["normal", "advance", "fallback"].includes(spec.moveType) || m.mods.moveThroughAllC && ["normal", "advance", "fallback", "charge"].includes(spec.moveType)) || spec.moveType === "charge" && m.mods.chargeThroughNonMV && !keyIn(em, ["MONSTER", "VEHICLE"]) || spec.passEnemyModel && spec.passEnemyModel(em) || spec.passEnemy && spec.passEnemy(m) || keyIn(m, ["MONSTER", "VEHICLE"]) && spec.passMV !== false && spec.passMVEnemies && !keyIn(em, ["MONSTER", "VEHICLE"]);
               const air = U.unitHas(em.unit, "AIRCRAFT");
               if (pass || air) continue;
@@ -64170,7 +64271,7 @@ Change first paragraph to:
           return this.notifyFn(msg, player);
         }
         env() {
-          return { condDet: (this.activeEffects || []).filter((e) => e.condDet && !e.ended).map((e) => e.condDet), scenario: this.scenario, allModels: this.units.filter((u) => u.location === "battlefield").flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } };
+          return { ignoreVis: this.baIgnoreVisFns && this.baIgnoreVisFns.length ? ((A2, c) => this.baIgnoreVisFns.some((f) => f(A2, c))) : null, condDet: (this.activeEffects || []).filter((e) => e.condDet && !e.ended).map((e) => e.condDet), scenario: this.scenario, allModels: this.units.filter((u) => u.location === "battlefield").flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } };
         }
         on(name, fn) {
           (this.hooks[name] ||= []).push(fn);
@@ -66567,13 +66668,29 @@ Change first paragraph to:
         let mode, targets, obj;
         const near = this.enemies(p).filter((e) => this.unitDist(u, e) <= 3);
         const objs = (this.scenario.objectives || []).filter((o) => U.alive(u).some((m) => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));
+        let dpObj = false;
+        if (this.scenario.boarding && u.flags.baDarkPurpose && !eng.length && (this.scenario.objectives || []).length) {
+          const cl = this.scenario.objectives.map((o) => ({ o, d: Math.min(...U.alive(u).map((m) => Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)))) })).sort((x, y) => x.d - y.d)[0].o;
+          let use = true;
+          if (near.length) {
+            const c = await this.ask("chooseAbilityOption", p, { unit: u, ability: "Dark Purpose", options: ["objective", "engaging"] }, () => "objective");
+            use = c === "objective" || c === 0;
+          }
+          if (use) {
+            dpObj = true;
+            mode = "objective";
+            obj = cl;
+            await this.notify(`Dark Purpose: ${u.name} consolida hacia el objetivo marcador m\xE1s cercano.`, p);
+          }
+        }
         let forceObj = false;
-        if (u.flags.consolObjAny && objs.length && (eng.length || near.length)) {
+        if (!dpObj && u.flags.consolObjAny && objs.length && (eng.length || near.length)) {
           const opts = ["objective", eng.length ? "ongoing" : "engaging"];
           const c = await this.ask("chooseAbilityOption", p, { unit: u, ability: typeof u.flags.consolObjAny === "string" ? u.flags.consolObjAny : "Emperor\u2019s Domain", options: opts }, () => opts[0]);
           forceObj = c === "objective" || c === 0;
         }
-        if (forceObj) {
+        if (dpObj) {
+        } else if (forceObj) {
           mode = "objective";
           obj = await this.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]);
           if (!objs.includes(obj)) obj = objs[0];
@@ -66590,7 +66707,7 @@ Change first paragraph to:
           obj = await this.ask("selectObjective", p, { unit: u, options: objs }, () => objs[0]);
           if (!objs.includes(obj)) obj = objs[0];
         } else return false;
-        if (mode === "objective" && this.scenario.boarding) {
+        if (mode === "objective" && this.scenario.boarding && !dpObj) {
           await this.notify(`${u.name}: Boarding Actions \u2014 si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo m\xE1s cercano.`, p);
           return false;
         }

@@ -84,6 +84,7 @@ function goneToGround(A, B, sc) {
 }
 // 06.01 visibilidad modelo->modelo. observador A, observado B. ctx: {scenario, allModels, turnInfo}
 function visible(A, B, env) {
+  if (env.ignoreVis) env = Object.assign({}, env, { allModels: env.allModels.filter(c => !env.ignoreVis(A, c)) });   // BA Get Down!
   const sc = env.scenario;
   if (B.unit && U.unitHas(B.unit, 'LONE OPERATIVE') && !(B.unit.attached) && !(B.unit.flags && B.unit.flags.noLoneOp)) { const d = B.unit.loneRange ?? 12; if (G.hdist(A, B) > d) return false; }
   if (isHidden(B, sc, env.turnInfo) && G.hdist(A, B) > detection(B) + idBonus(B, env) + condBonus(B, env) - (goneToGround(A, B, sc) ? 3 : 0)) return false; // 13.09 / 13.11.01

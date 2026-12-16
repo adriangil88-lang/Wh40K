@@ -124,7 +124,8 @@ function install(P, T) {
   P.ezCommit = function (u) { if (u._ezPending) { (u._ezPending._deployed ||= []).push(u); delete u._ezPending; } };
   // Tactical Manoeuvres (inicio de la fase de Disparo)
   P.tacticalManoeuvres = async function (p) {
-    if (!ba(this)) return; const cand = this.bf(p).filter(u => { const f = this.tf(u); return !u.flags.battleShocked && !this.engaged(u) && !f.advanced && !f.fellBack && !f.setUp && !f.arrivedNow; });
+    if (!ba(this)) return; const allowedTM = u => { const f = this.tf(u); let al = null; if (f.advanced) al = u.flags.baTMAdv || []; if (f.fellBack) { const b = u.flags.baTMFB || []; al = al ? al.filter(x => b.includes(x)) : b; } return al; };   // BA: Unnatural Energies / Musk of Torpidity / Void Combat Discipline (Manoeuvres permitidas tras Advance/Fall Back)
+    const cand = this.bf(p).filter(u => { const f = this.tf(u); const al = allowedTM(u); return !u.flags.battleShocked && !this.engaged(u) && (al === null || al.length) && !f.setUp && !f.arrivedNow; });
     const used = new Set();
     for (;;) {
       const units = cand.filter(u => !used.has(u)); if (!units.length) return;
@@ -133,6 +134,7 @@ function install(P, T) {
       const bl = (U.unitKeywords(u).has('BATTLELINE') || u.flags.baBattleline || !!this.scenario.secureAny) && !u.flags.baNoSecure, objs = this.objectivesInRange(u).filter(o => o.controller === p && o.secured !== p && !o.noSecure && (bl || o.secureAny));
       if (objs.length) opts.unshift('Secure Site');
       if (this.baMissionManoeuvres) opts.push(...this.baMissionManoeuvres(u, p));
+      { const al = allowedTM(u); if (al) for (let i = opts.length - 1; i >= 0; i--) if (!al.includes(opts[i])) opts.splice(i, 1); }
       if (!opts.length) continue;
       const mode = await this.ask('tacticalManoeuvre', p, { unit: u, options: opts }, () => opts[0]); if (!mode || !opts.includes(mode)) continue;
       const f = this.tf(u); f.noShoot = true; f.noCharge = true; f.tacticalManoeuvre = mode; if (this.baManoeuvreSet) await this.baManoeuvreSet(u, p, mode);
@@ -150,7 +152,7 @@ function install(P, T) {
   // Overwatch: justo después de colocar una unidad enemiga o al terminar su movimiento/declarar carga/abrir un Hatchway
   P.boardingOverwatch = async function (target, p) {
     if (!ba(this)) return; const opp = 1 - p;
-    for (const w of this.bf(opp)) { if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue; if (this.turn !== w.flags.boardingOverwatch + 1) continue;
+    for (const w of this.bf(opp)) { if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue; if (this.turn !== w.flags.boardingOverwatch + 1) continue; if (w.flags.baNoOwTurn === this.turn) continue;   // BA Xeno-Terror
       const used = (w.flags._owUsed ||= new Set()); if (used.has(this.turn)) continue;
       if (!(await this.ask('useOverwatchBA', opp, { unit: w, target }, () => true))) continue; used.add(this.turn);
       if (this.baOverwatchBlocked && await this.baOverwatchBlocked(w, target, opp)) continue;   // BA Guerrilla Ambushers

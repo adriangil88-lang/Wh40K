@@ -116,3 +116,10 @@ console.log('lote_boarding_rules ok');
   const L3 = U.mkUnit({ owner: 0, name: 'Cap3', keywords: ['CHARACTER', 'INFANTRY'], models: [mkm(12, 9, ['CHARACTER'])] }); L3.enhancement = { detachment: 'Boarding Actions', name: 'Expert Breacher' }; g.units.push(L3); D.installEnhancements(g); await Promise.all(g._enhPromises || []);
   assert(L3.flags.expertBreacher, 'Expert Breacher'); console.log('mejoras BA ok');
 })().catch(e => { console.error(e); process.exit(1); });
+
+// ---- Lote 10 ----
+{ const R = require('../boarding_rules').REG, D = require('../boarding_det');
+  for (const n of ['Xeno-Terror', 'Get Down!', 'Twisting Fate', 'Comin’ Through', 'Void Combat Discipline', 'Markerlight Precision', 'Unnatural Energies', 'Musk of Torpidity', 'Dark Purpose'])
+    if (!R[D.norm(n)]) throw new Error('falta regla BA ' + n);
+  const fs = require('fs'); const m = fs.readFileSync(require('path').join(__dirname, '../moves.js'), 'utf8'); if (!/mtm\.ltT/.test(m)) throw new Error('ltT');
+  console.log('lote 10 reglas BA registradas'); }

@@ -30,7 +30,7 @@ function tryMove(game, unit, plan, spec) {
       if (q[0] - m.r < 0 || q[1] - m.r < 0 || q[0] + m.r > B.w || q[1] + m.r > B.h) errs.push(`El modelo ${m.id} cruza el borde del campo`);
       for (const e of enemies) for (const em of U.alive(e)) {
         if (!em.onBattlefield) continue;
-        const mtm = unit.flags.mtm; const mtmOk = mtm && mtm.models && (!mtm.types || mtm.types.includes(spec.moveType)) && !(mtm.excl || []).some(k => keyIn(em, [k]) || U.unitHas(em.unit, k));
+        const mtm = unit.flags.mtm; const mtmOk = mtm && mtm.models && (!mtm.types || mtm.types.includes(spec.moveType)) && !(mtm.excl || []).some(k => keyIn(em, [k]) || U.unitHas(em.unit, k)) && (!mtm.ltT || (em.prof.T < m.prof.T));   // ltT: BA Comin’ Through (solo enemigos con Resistencia inferior)
         const pass = flying || spec.passAllModels || mtmOk || (m.mods.moveOverNonTitanic && ['normal', 'advance', 'fallback'].includes(spec.moveType) && !keyIn(em, ['TITANIC'])) || ((m.mods.moveThroughAll && ['normal', 'advance', 'fallback'].includes(spec.moveType)) || (m.mods.moveThroughAllC && ['normal', 'advance', 'fallback', 'charge'].includes(spec.moveType))) || (spec.moveType === 'charge' && m.mods.chargeThroughNonMV && !keyIn(em, ['MONSTER', 'VEHICLE'])) || (spec.passEnemyModel && spec.passEnemyModel(em)) || (spec.passEnemy && spec.passEnemy(m)) || (keyIn(m, ['MONSTER', 'VEHICLE']) && spec.passMV !== false && spec.passMVEnemies && !keyIn(em, ['MONSTER', 'VEHICLE']));
         const air = U.unitHas(em.unit, 'AIRCRAFT'); // 23.02: se puede mover a través de AIRCRAFT
         if (pass || air) continue;

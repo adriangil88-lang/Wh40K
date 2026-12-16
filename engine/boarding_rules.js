@@ -119,6 +119,33 @@ reg('Retribution Protocols', { install(g, p) { const marked = new Set();
   g.on('modelDestroyed', async (gg, m) => { const u = m && m.unit; if (!u || u.owner !== p || !U.modelKw(m).includes('CRYPTEK')) return; const k = m.killedByAtk && m.killedByAtk.attackerUnit; if (k && k.owner !== p) { marked.add(k); await gg.notify(`Retribution Protocols: tus NECRONS pueden repetir la tirada de impacto contra ${k.name} hasta el final de la batalla.`, p); } });
   g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'NECRONS'))) D.mkEff(gg, p, 'Retribution Protocols', u, [{ k: 'atk.rr', scope: 'all', what: 'hit', v: 'all', cond: { fn: (g3, a, m, t) => marked.has(t) } }], 'battle'); }); } });
 
+// ---- Lote 10 ----
+reg('Xeno-Terror', { install(g, p) { (g.baXenoTerror ||= {})[p] = true; } });   // −1 al test de Shadow in the Warp (armyrules.js); el que falla no puede hacer Fire Overwatch ese turno (boarding.js)
+reg('Get Down!', { install(g, p) {
+  g.on('unitSelectedToShoot', async (gg, u, who) => { if (who !== p || u.owner !== p || !kw(u, 'ASTRA MILITARUM')) return;
+    const cand = ownerUnits(gg, p).filter(c => c !== u && c.location === 'battlefield' && U.alive(c).length && kw(c, 'ASTRA MILITARUM') && !kw(c, 'OGRYN'));
+    if (!cand.length) return; const f = await gg.ask('selectFriendlyUnit', p, { units: cand, reason: 'Get Down!: unidad ASTRA MILITARUM amiga a ignorar para la visibilidad (opcional)' }, () => null); if (!f || !cand.includes(f)) return;
+    (gg.baIgnoreVisFns ||= []).push((A, c) => !!A.unit && A.unit === u && c.unit === f); gg._baGetDown = true; await gg.notify(`Get Down!: ${u.name} ignora los modelos de ${f.name} para determinar la visibilidad hasta el final de la fase.`, p); });
+  g.on('endOfPhase', async gg => { if (gg._baGetDown) { gg._baGetDown = false; gg.baIgnoreVisFns = (gg.baIgnoreVisFns || []).filter(f => f._keep); } }); } });
+reg('Twisting Fate', { install(g, p) {
+  for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Cabal of Sorcerers')) BD.loseAbility(u, 'Cabal of Sorcerers');
+  g.on('stratagemUsed', async (gg, def, player, target, ctx) => { if (!ctx || !(ctx.cpPaid >= 1)) return;
+    const mine = (gg.scenario.objectives || []).filter(o => o.controller === p).length, theirs = (gg.scenario.objectives || []).filter(o => o.controller === 1 - p).length;
+    const asc = ownerUnits(gg, p).some(u => kw(u, 'THOUSAND SONS') && u.location === 'battlefield' && U.alive(u).some(m => U.modelKw(m).includes('PSYKER'))) && mine >= theirs;
+    const r = gg.dice.d6(), t = r + (asc ? 1 : 0);
+    await gg.notify(`Twisting Fate: D6 = ${r}${asc ? ' +1 (Ascendance)' : ''} = ${t}${t <= 2 ? ' → el oponente de Thousand Sons gana 1PC' : t >= 6 ? ' → Thousand Sons gana 1PC' : ''}.`, p);
+    if (t <= 2) gg.players[1 - p].cp = (gg.players[1 - p].cp || 0) + 1; else if (t >= 6) gg.players[p].cp = (gg.players[p].cp || 0) + 1; }); } });
+reg('Comin’ Through', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'ORKS')))
+  D.mkEff(gg, p, 'Comin’ Through', u, [{ k: 'unit.mtm', types: ['normal', 'advance', 'fallback'], models: true, enemyOnly: false, excl: [], terrain: false, ltT: true, autoDesp: true, merge: true }], 'battle'); }); } });   // Desperate Escape automático + atravesar modelos con Resistencia inferior
+reg('Void Combat Discipline', { install(g, p) { g.players[p].voidCombat = true;
+  g.baIgnoreVisFns = g.baIgnoreVisFns || []; const f = (A, c) => !!A.unit && A.unit.owner === p && A.unit.flags.baVCD && c.unit === A.unit && c !== A; f._keep = true; g.baIgnoreVisFns.push(f);
+  g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'T’AU EMPIRE', "T'AU EMPIRE"))) { u.flags.baVCD = true; u.flags.baTMAdv = ['Set Overwatch']; u.flags.baTMFB = ['Set Overwatch']; } }); } });
+reg('Markerlight Precision', { install() { /* implementada en detrules.js (COMBINE «Starfire Cadre») */ } });
+reg('Unnatural Energies', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'LEGIONES DAEMONICA'))) { u.flags.baTMAdv = ['Secure Site', 'Set to Defend', 'Set Overwatch']; u.flags.baTMFB = ['Secure Site', 'Set to Defend', 'Set Overwatch']; } }); } });
+reg('Musk of Torpidity', { install(g, p) { for (const u of ownerUnits(g, p)) if (hasFaction(u, 'Thrill Seekers')) { BD.loseAbility(u, 'Thrill Seekers'); u.flags.baTMFB = ['Secure Site', 'Set to Defend', 'Set Overwatch'];
+  g.on('startOfBattle', async gg => D.mkEff(gg, p, 'Musk of Torpidity', u, [{ k: 'unit.elig', do: 'shoot and declare a charge', after: 'fellback' }], 'battle')); } } });
+reg('Dark Purpose', { install(g, p) { g.on('startOfBattle', async gg => { for (const u of ownerUnits(gg, p).filter(x => kw(x, 'HERETIC ASTARTES'))) u.flags.baDarkPurpose = true; }); } });
+
 function install(g) {
   if (g._baRulesInstalled) return; g._baRulesInstalled = true;
   const rep = (g._baAdaptReport ||= []);

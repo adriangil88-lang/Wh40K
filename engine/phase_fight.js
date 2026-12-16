@@ -263,13 +263,19 @@ P.consolidate = async function (u, p) {
   const eng = this.engagedWith(u); let mode, targets, obj;
   const near = this.enemies(p).filter(e => this.unitDist(u, e) <= 3);
   const objs = (this.scenario.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, this.scenario) || Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y)) <= 3 + m.r));
-  let forceObj = false; if (u.flags.consolObjAny && objs.length && (eng.length || near.length)) { const opts = ['objective', eng.length ? 'ongoing' : 'engaging']; const c = await this.ask('chooseAbilityOption', p, { unit: u, ability: typeof u.flags.consolObjAny === 'string' ? u.flags.consolObjAny : 'Emperor’s Domain', options: opts }, () => opts[0]); forceObj = c === 'objective' || c === 0; }
-  if (forceObj) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
+  let dpObj = false;   // BA Dark Purpose: la unidad HERETIC ASTARTES no enganchada puede consolidar hacia el objetivo más cercano
+  if (this.scenario.boarding && u.flags.baDarkPurpose && !eng.length && (this.scenario.objectives || []).length) {
+    const cl = this.scenario.objectives.map(o => ({ o, d: Math.min(...U.alive(u).map(m => Math.hypot(m.x - (o.x ?? m.x), m.y - (o.y ?? m.y))))})).sort((x, y) => x.d - y.d)[0].o;
+    let use = true; if (near.length) { const c = await this.ask('chooseAbilityOption', p, { unit: u, ability: 'Dark Purpose', options: ['objective', 'engaging'] }, () => 'objective'); use = c === 'objective' || c === 0; }
+    if (use) { dpObj = true; mode = 'objective'; obj = cl; await this.notify(`Dark Purpose: ${u.name} consolida hacia el objetivo marcador más cercano.`, p); } }
+  let forceObj = false; if (!dpObj && u.flags.consolObjAny && objs.length && (eng.length || near.length)) { const opts = ['objective', eng.length ? 'ongoing' : 'engaging']; const c = await this.ask('chooseAbilityOption', p, { unit: u, ability: typeof u.flags.consolObjAny === 'string' ? u.flags.consolObjAny : 'Emperor’s Domain', options: opts }, () => opts[0]); forceObj = c === 'objective' || c === 0; }
+  if (dpObj) { /* ya fijado */ }
+  else if (forceObj) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
   else if (eng.length) { mode = 'ongoing'; targets = eng; }
   else if (near.length) { mode = 'engaging'; const s = await this.ask('selectConsolidateTargets', p, { unit: u, options: near }, () => near.slice(0, 1)); targets = (s || []).filter(x => near.includes(x)); if (!targets.length) return false; }
   else if (objs.length) { mode = 'objective'; obj = await this.ask('selectObjective', p, { unit: u, options: objs }, () => objs[0]); if (!objs.includes(obj)) obj = objs[0]; }
   else return false;
-  if (mode === 'objective' && this.scenario.boarding) { await this.notify(`${u.name}: Boarding Actions — si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo más cercano.`, p); return false; }
+  if (mode === 'objective' && this.scenario.boarding && !dpObj) { await this.notify(`${u.name}: Boarding Actions — si la unidad no puede terminar el movimiento en Engagement Range de una unidad enemiga y en Unit Coherency, no puede consolidar hacia el objetivo más cercano.`, p); return false; }
   const allEnemy = this.enemies(p);
   const startEng = new Map(U.alive(u).map(m => [m.id, new Set((targets || []).filter(t => U.alive(t).some(o => G.within(m, o, 2, 5))).map(t => t.id))]));
   const lc = mv => { const l = u.flags.looseCloser; return l && l.moves.includes(mv) ? l : null; };

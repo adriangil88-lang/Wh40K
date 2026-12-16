@@ -92,6 +92,7 @@ async function use(game, player, def, target, ctx, choice = {}) {
   { const tt = target && hasAbilRe(target, RE_TETHER); if (tt) { let r = game.dice.d6(); if (tt.text && RE_OFFB.test(tt.text) && game.units && game.unitDist && game.units.some(o => o !== target && o.owner === player && (o.keywords||[]).includes('OFFICER') && game.unitDist(o, target) <= 6)) r += 1; const thr = +((/on a ([35])\+/i.exec(tt.text || '') || [])[1] || 5); await game.notify(`${tt.name}: ${target.name} es objetivo de ${def.name}; tirada D6 = ${r} (${thr}+ gana 1PC).`, player); if (r >= thr) { game.players[player].cp += 1; await game.notify(`${tt.name}: J${player + 1} gana 1PC.`, player); } } }
   game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ':' + game.phase, round: game.round, active: game.active, allowRepeat: !!hi || !!co || !!choice._repeat });
   await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : '—'}.`, player);
+  if (ctx && typeof ctx === 'object') ctx.cpPaid = c;
   if (typeof game.trigger === 'function') await game.trigger('stratagemUsed', def, player, target, ctx);
   const res = await def.apply(game, player, target, ctx, choice);                      // paso 3
   if (typeof game.trigger === 'function') await game.trigger('stratagemResolved', def, player, target, ctx);

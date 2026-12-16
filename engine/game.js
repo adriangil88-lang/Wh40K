@@ -37,7 +37,7 @@ class Game {
     return r;
   }
   async notify(msg, player) { this.log.push(msg); return this.notifyFn(msg, player); }
-  env() { return { condDet: (this.activeEffects || []).filter(e => e.condDet && !e.ended).map(e => e.condDet), scenario: this.scenario, allModels: this.units.filter(u => u.location === 'battlefield').flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } }; }
+  env() { return { ignoreVis: (this.baIgnoreVisFns && this.baIgnoreVisFns.length) ? ((A, c) => this.baIgnoreVisFns.some(f => f(A, c))) : null, condDet: (this.activeEffects || []).filter(e => e.condDet && !e.ended).map(e => e.condDet), scenario: this.scenario, allModels: this.units.filter(u => u.location === 'battlefield').flatMap(U.alive), turnInfo: { turn: this.turn, prevTurn: this.turn - 1, identified: this.identifiedTerrain && this.identifiedTerrain.turn === this.turn ? this.identifiedTerrain : null } }; }
   on(name, fn) { (this.hooks[name] ||= []).push(fn); }
   async trigger(name, ...args) { for (const f of this.hooks[name] || []) await f(this, ...args); }
   mine(p) { return this.units.filter(u => u.owner === p && U.alive(u).length); }
