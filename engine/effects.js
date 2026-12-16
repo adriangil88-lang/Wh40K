@@ -1925,6 +1925,13 @@ async function applyAsync(game, eff) {
       const fn = async (gg, mu, mp, type, starts) => { if (mu !== u || gg.phase !== 'movement') return; const hs2 = gg.baHatchesMovedThrough(u, starts); if (!hs2.length) return;
         const names = ['No cerrar'].concat(hs2.map((x, i) => 'Hatchway ' + (x.id ?? i))), c = await gg.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem }, () => names[1]); const i = names.indexOf(c); if (i > 0) await gg.closeHatch(hs2[i - 1], p); };
       (game.baAfterMoveFns ||= []).push(fn); eff.undo.push(() => { game.baAfterMoveFns = (game.baAfterMoveFns || []).filter(z => z !== fn); }); continue; }
+    if (op.k === 'va.roll') {   // Voidship Gladiators: D6, con 2+ los enemigos no pueden disparar Overwatch a la unidad hasta final del turno
+      const r = game.dice.d6(); await game.notify(`${eff.stratagem}: tirada ${r}.`, p); if (r < 2) continue;
+      const e2 = { ops: [{ k: 'unit.flag', flag: 'baNoOverwatchAt', val: true }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: 'turn', turn: game.turn, round: game.round, phase: game.phase };
+      (game.activeEffects ||= []).push(e2); applyOps(game, e2); continue; }
+    if (op.k === 'gi.move') {   // Gleeful Invasion: movimiento Normal o Fall Back de hasta D6"
+      if (u.location !== 'battlefield' || !U.alive(u).length) continue; const mx = game.dice.d6(), type = game.engaged(u) ? 'fallback' : 'normal';
+      await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento ${type === 'normal' ? 'Normal' : 'de retirada'} de hasta ${mx}" (D6).`, p); await game.runMove(u, p, type, { maxFor: () => mx, passMVEnemies: false }, {}); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3018,6 +3025,9 @@ add(/^your unit can (?:attempt to )?operate that hatchway\.$/i, () => []);
 add(/^until the end of the phase, after your unit ends a move, you can select one open hatchway it moved through during that move; close that hatchway\.$/i, () => [{ k: 'ha.lockdown' }]);   // Lockdown (BA)
 add(/^until the end of the phase, you can re-roll saving throws of 1 made for models in your unit\.$/i, () => [{ k: 'unit.flag', flag: 'saveRr1' }]);   // Fate Syphoning (BA)
 add(/^until the end of the phase, each time an attack targets your unit, if the attacking model is wholly on the opposite side of a hatchway from your unit, subtract 1 from the wound roll\.$/i, () => [{ k: 'def.mod', stat: 'to wound', n: -1, cond: { fn: (g, a, m, t) => { const B = require('./boarding'); return !!m && !!t && g.hatchways().some(h => U.alive(t).length && U.alive(t).every(o => B.opposite(m, o, h))); } } }]);   // Guardian Constructs (BA)
+add(/^roll one d6: on a 2\+, until the end of the turn, enemy units cannot fire overwatch at your unit\.$/i, () => [{ k: 'va.roll' }]);   // Voidship Gladiators (BA)
+add(/^your unit can make a normal or fall back move of up to d6["”″]\.$/i, () => [{ k: 'gi.move' }]);   // Gleeful Invasion (BA)
+add(/^if your unit has the \[?battleline\]? keyword, those weapons have the \[?sustained hits 2\]? ability instead\.$/i, () => [{ k: 'atk.abil', scope: 'ranged', abil: 'SUSTAINED HITS 2', cond: { fn: (g, a, m) => !!m && U.unitKeywords(m.unit).has('BATTLELINE') } }]);   // Precognitated Firefields (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

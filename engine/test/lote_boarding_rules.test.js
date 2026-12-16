@@ -145,3 +145,9 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^(ACCESS OVERRIDES|IDLE HANDS|CRUDE SABOTAGE|PATH OF PESTILENCE|LOCKDOWN|FATE SYPHONING|GUARDIAN CONSTRUCTS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
   if (n !== 7) throw new Error('esperaba 7 estratagemas, hay ' + n);
   console.log('lote 34 estratagemas hatchway ok'); }
+// lote 35: Voidship Gladiators, Gleeful Invasion, Precognitated Firefields + 4 mejoras bespoke
+{ const BD = require('../boarding_det'), E = require('../effects'), D = require('../detrules'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(VOIDSHIP GLADIATORS|GLEEFUL INVASION|PRECOGNITATED FIREFIELDS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 3) throw new Error('esperaba 3, hay ' + n);
+  for (const [nm, det] of [['Speartip of the Chapter', 'Shield of the Void'], ['Thrallmaster', 'Devoted Thralls'], ['Limitless Resolve', 'Pious Protectors'], ['Pox-Bearer', 'Unclean Uprising']]) { if (!D.bespFor({ enhancement: { detachment: det } }, { name: nm })) throw new Error('mejora sin registrar: ' + nm); }
+  console.log('lote 35 estratagemas y mejoras ok'); }

@@ -29421,6 +29421,22 @@ ${rows.join("\n")}`, player);
             });
             continue;
           }
+          if (op.k === "va.roll") {
+            const r = game.dice.d6();
+            await game.notify(`${eff.stratagem}: tirada ${r}.`, p);
+            if (r < 2) continue;
+            const e2 = { ops: [{ k: "unit.flag", flag: "baNoOverwatchAt", val: true }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: "turn", turn: game.turn, round: game.round, phase: game.phase };
+            (game.activeEffects ||= []).push(e2);
+            applyOps(game, e2);
+            continue;
+          }
+          if (op.k === "gi.move") {
+            if (u.location !== "battlefield" || !U.alive(u).length) continue;
+            const mx = game.dice.d6(), type = game.engaged(u) ? "fallback" : "normal";
+            await game.notify(`${eff.stratagem}: ${u.name} hace un movimiento ${type === "normal" ? "Normal" : "de retirada"} de hasta ${mx}" (D6).`, p);
+            await game.runMove(u, p, type, { maxFor: () => mx, passMVEnemies: false }, {});
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31847,6 +31863,9 @@ ${rows.join("\n")}`, player);
         const B = require_boarding();
         return !!m && !!t && g.hatchways().some((h) => U.alive(t).length && U.alive(t).every((o) => B.opposite(m, o, h)));
       } } }]);
+      add(/^roll one d6: on a 2\+, until the end of the turn, enemy units cannot fire overwatch at your unit\.$/i, () => [{ k: "va.roll" }]);
+      add(/^your unit can make a normal or fall back move of up to d6["”″]\.$/i, () => [{ k: "gi.move" }]);
+      add(/^if your unit has the \[?battleline\]? keyword, those weapons have the \[?sustained hits 2\]? ability instead\.$/i, () => [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 2", cond: { fn: (g, a, m) => !!m && U.unitKeywords(m.unit).has("BATTLELINE") } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
@@ -59916,6 +59935,88 @@ Change first paragraph to:
         });
         return null;
       }, norm("Khaine\u2019s Arrow")]);
+      var baStartRound1 = (g, fn) => {
+        let done = false;
+        g.on("startOfRound", async (gg) => {
+          if (done || gg.round !== 1) return;
+          done = true;
+          await fn(gg);
+        });
+      };
+      ENH_BESP.push([/^speartip of the chapter$/i, async (g, u, en, bm) => {
+        baStartRound1(g, async (gg) => {
+          if (!U.alive(u).length || u.location !== "battlefield") return;
+          const mates = gg.baZoneMates(u);
+          let other = null;
+          if (mates.length) {
+            const c = await gg.ask("selectFriendlyUnit", u.owner, { units: mates, reason: en.name + ": otra unidad amiga de la misma Entry Zone (opcional)", optional: true }, () => null);
+            if (c && mates.includes(c)) other = c;
+          }
+          await baFreeMove(gg, u, 6, en.name);
+          if (other) await baFreeMove(gg, other, 6, en.name);
+        });
+        return null;
+      }, norm("Shield of the Void")]);
+      ENH_BESP.push([/^thrallmaster$/i, async (g, u, en, bm) => {
+        baStartRound1(g, async (gg) => {
+          if (!U.alive(u).length || u.location !== "battlefield") return;
+          const cs = gg.baZoneMates(u).filter((x) => {
+            const k = U.unitKeywords(x);
+            return k.has("THOUSAND SONS CULTISTS") || k.has("TZAANGORS");
+          });
+          if (!cs.length) return;
+          const c = await gg.ask("selectFriendlyUnit", u.owner, { units: cs, reason: en.name + ': unidad que hace un movimiento Normal de hasta 6"', optional: true }, () => null);
+          if (c && cs.includes(c)) await baFreeMove(gg, c, 6, en.name);
+        });
+        return null;
+      }, norm("Devoted Thralls")]);
+      ENH_BESP.push([/^limitless resolve$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        const apply = (x) => {
+          if (x.owner !== p || x._limRes) return;
+          const k = U.unitKeywords(x);
+          if (!k.has("ADEPTA SORORITAS") || k.has("ARCO-FLAGELLANTS") || k.has("REPENTIA SQUAD")) return;
+          x._limRes = true;
+          let own = x.flags.bsOC;
+          Object.defineProperty(x.flags, "bsOC", { configurable: true, enumerable: true, get: () => u.location === "battlefield" && U.alive(u).includes(bm) ? Math.max(own ?? 0, 1) : own, set: (v) => {
+            own = v;
+          } });
+        };
+        g.on("startOfBattle", async (gg) => {
+          for (const x of gg.units) apply(x);
+        });
+        for (const x of g.units) apply(x);
+        return null;
+      }, norm("Pious Protectors")]);
+      ENH_BESP.push([/^pox-bearer$/i, async (g, u, en, bm) => {
+        const p = u.owner;
+        let used = false;
+        g.on("endOfPhase", async (gg, ph, who) => {
+          if (used || ph !== "movement" || who !== p || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const G2 = require_geom(), T = require_terrain(), env = gg.env();
+          const cs = gg.units.filter((x) => x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("POXWALKERS") && x.models.some((m) => m.destroyed) && U.alive(x).some((m) => G2.hdist(m, bm) <= 9 + 1e-9 && T.visible(bm, m, env)));
+          if (!cs.length) return;
+          const c = await gg.ask("selectFriendlyUnit", p, { units: cs, reason: en.name + ": unidad POXWALKERS que recupera D3+2 modelos (una vez por batalla)", optional: true }, () => cs[0]);
+          if (!c || !cs.includes(c)) return;
+          used = true;
+          let n = gg.dice.expr("D3") + 2, back = 0;
+          for (let i = 0; i < n; i++) {
+            const dead = c.models.find((m) => m.destroyed);
+            if (!dead) break;
+            const pos = require_effects().returnSlot(gg, c, dead);
+            if (!pos) break;
+            dead.x = pos.x;
+            dead.y = pos.y;
+            dead.destroyed = false;
+            dead.wounds = dead.prof.W;
+            dead.onBattlefield = true;
+            dead.pendingRemoval = false;
+            back++;
+          }
+          await gg.notify(`${en.name}: ${c.name} recupera ${back} modelo(s) destruido(s) (D3+2 = ${n}).`, p);
+        });
+        return null;
+      }, norm("Unclean Uprising")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
@@ -62843,6 +62944,10 @@ Change first paragraph to:
         };
         P.hatchways = function() {
           return hs(this.scenario);
+        };
+        P.baZoneMates = function(u) {
+          const zs = (this.scenario && this.scenario.entryZones || []).filter((z) => U.alive(u).some((m) => zoneOf(m, z)));
+          return this.units.filter((x) => x !== u && x.owner === u.owner && x.location === "battlefield" && U.alive(x).length && zs.some((z) => U.alive(x).some((m) => zoneOf(m, z))));
         };
         P.boardingGuard = function(u, spec, kind) {
           const sc = this.scenario;

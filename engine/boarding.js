@@ -208,6 +208,8 @@ function install(P, T) {
     this.on('hatchwayOpened', async (g, u, h, p) => { await this.boardingOverwatch(u, p); });
   };
   P.hatchways = function () { return hs(this.scenario); };
+  P.baZoneMates = function (u) { const zs = ((this.scenario && this.scenario.entryZones) || []).filter(z => U.alive(u).some(m => zoneOf(m, z))); return this.units.filter(x => x !== u && x.owner === u.owner && x.location === 'battlefield' && U.alive(x).length && zs.some(z => U.alive(x).some(m => zoneOf(m, z))));   // unidades amigas en la misma Entry Zone
+  };
   // Reglas de Pile-in / Consolidation en Boarding Actions
   P.boardingGuard = function (u, spec, kind) {
     const sc = this.scenario; if (!sc || !sc.boarding) return;
