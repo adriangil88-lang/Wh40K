@@ -25655,6 +25655,7 @@ ${rows.join("\n")}`, player);
         if (c.blNearSelf && !blNear(game, attacker)) return false;
         if (c.wAbil && !(w && require_weapons().has(w, c.wAbil).length)) return false;
         if (c.wName && !(w && String(w.name || "").toLowerCase().includes(c.wName))) return false;
+        if (c.noWName && w && String(w.name || "").toLowerCase().includes(c.noWName)) return false;
         if (c.noWAbil && w && require_weapons().has(w, c.noWAbil).length) return false;
         if (c.tgtTHigher && !(model && model.prof && U.alive(target).some((t) => (t.prof.T || 0) > (model.prof.T || 0)))) return false;
         if (c.tgtPsyOrShocked && !(U.unitKeywords(target).has("PSYKER") || target.battleShocked)) return false;
@@ -26544,6 +26545,7 @@ ${rows.join("\n")}`, player);
             }
           }
           if (op.k === "unit.inv") for (const m of u.models) {
+            if (op.needKw && !U.unitKeywords(u).has(op.needKw)) continue;
             if (op.mkw && !mHas(u, m, op.mkw)) continue;
             if (op.ranged) {
               const oR = m.prof.InSvR;
@@ -31790,6 +31792,8 @@ ${rows.join("\n")}`, player);
       add(/^until the end of the phase, your model has the feel no pain 4\+ ability\.?$/i, () => [{ k: "unit.fnp", x: 4, vs: "all" }]);
       add(/^until the end of the phase, your model has a 4\+ invulnerable save\.?$/i, () => [{ k: "unit.inv", x: 4 }]);
       add(/^until the end of the phase, your unit is eligible to shoot or perform a tactical manoeuvre in a turn in which it fell back\.?$/i, () => [{ k: "unit.elig", do: "shoot", after: "fellback" }, { k: "unit.elig", do: "tactical", after: "fellback" }]);
+      add(/^until the end of the phase, ranged weapons equipped by models in your unit \(excluding ballistus grenade launchers\) have the \[?sustained hits 1\]? ability while targeting units within (\d+)["”″]\.?$/i, (m) => [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1", cond: { within: +m[1], noWName: "ballistus grenade launcher" } }]);
+      add(/^until the end of the phase, each time an attack targets your unit, subtract 1 from the hit roll and, if your unit has the incubi keyword, models in your unit have a 4\+ invulnerable save\.?$/i, () => [{ k: "def.mod", stat: "to hit", n: -1 }, { k: "unit.inv", x: 4, needKw: "INCUBI" }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);
