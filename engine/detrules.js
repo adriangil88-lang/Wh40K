@@ -2436,7 +2436,7 @@ function installEnhancements(game) {
     const r = parseEnhancement(en.text); if (!r.ops.length) { u.enhancement.pending = true; continue; }
     const bm = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0];
     const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
-    const ops = r.ops.filter(o => !o.k.startsWith('bearer.')).map(o => ({ ...o, ...(bearerOnly && bm && /^(?:atk\.|wep\.A)/.test(o.k) ? { onlyModel: bm } : {}) })); const eff = { ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' };
+    const ops = r.ops.filter(o => !o.k.startsWith('bearer.')).map(o => ({ ...o, ...(bearerOnly && bm && /^(?:atk\.|wep\.A|def\.dmg$)/.test(o.k) ? { onlyModel: bm } : {}) })); const eff = { ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' };
     game.activeEffects = game.activeEffects || []; game.activeEffects.push(eff); E.applyOps(game, eff);
     for (const o of r.ops) if (o.k.startsWith('bearer.')) { const m = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0]; if (!m) continue; const st = o.k.slice(7); if (st === 'W') { m.prof.W += o.n; m.wounds += o.n; } else if (st === 'T' || st === 'M' || st === 'OC') m.prof[st] = (m.prof[st] || 0) + o.n; else if (st === 'OCset') m.prof.OC = o.v; else if (st === 'Inv') { if (m.prof.InSv == null || o.v < m.prof.InSv) m.prof.InSv = o.v; } else if (st === 'Ld' || st === 'Sv') m.prof[st] = o.v; }
     if (r.unparsed.length) u.enhancement.pending = true;

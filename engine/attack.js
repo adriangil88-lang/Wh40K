@@ -319,7 +319,7 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
         if (go) { const nd = dice.expr(a.D); if (ctx.game && ctx.game.notify) await ctx.game.notify(`${a.attackerUnit ? a.attackerUnit.name : 'Ataque'}: repite la tirada de daño (${D}) → ${nd}.`, attOwner); D = nd; } }
       if (m.mods && m.mods.dmgTo1 && ctx.game && m.mods.dmgTo1 === ctx.game.turn + ':' + ctx.game.phase) D = 1;   // Auramite And Adamantine: cambia la característica de Daño a 1
       D = (await offer(ctx, attOwner, 'damage', { value: D, attack: a, unit: a.attackerUnit })) ?? D;
-      for (const x of a.damageModEx || []) if (!U.modelKw(m).includes(x.excl)) D += x.n;
+      for (const x of a.damageModEx || []) if (x.only ? m === x.only : !U.modelKw(m).includes(x.excl)) D += x.n;
       D = Math.max(0, D + (a.damageMod || 0)); if (a.dmgHalve) D = Math.ceil(D / 2);
       if (D > 0 && m.unit && m.unit.flags && m.unit.flags.adamantineMantle) { const W9 = require('./weapons'); D = (a.weapon && (W9.has(a.weapon, 'MELTA').length || W9.has(a.weapon, 'TORRENT').length)) ? 1 : Math.max(1, D - 1); }   // Adamantine Mantle (Firestorm, 11e): -1 Daño; MELTA/TORRENT → Daño 1
       if (dzNow) { D = 0; if (ctx.game && ctx.game.notify) await ctx.game.notify(`Destined By Fate: la característica de Daño de ese ataque pasa a 0.`, target.owner); }

@@ -6849,7 +6849,7 @@ ${rows.join("\n")}`, player);
             }
             if (m.mods && m.mods.dmgTo1 && ctx.game && m.mods.dmgTo1 === ctx.game.turn + ":" + ctx.game.phase) D = 1;
             D = await offer(ctx, attOwner, "damage", { value: D, attack: a, unit: a.attackerUnit }) ?? D;
-            for (const x of a.damageModEx || []) if (!U.modelKw(m).includes(x.excl)) D += x.n;
+            for (const x of a.damageModEx || []) if (x.only ? m === x.only : !U.modelKw(m).includes(x.excl)) D += x.n;
             D = Math.max(0, D + (a.damageMod || 0));
             if (a.dmgHalve) D = Math.ceil(D / 2);
             if (D > 0 && m.unit && m.unit.flags && m.unit.flags.adamantineMantle) {
@@ -27361,7 +27361,8 @@ ${rows.join("\n")}`, player);
           }
           if (op.k === "def.ap" && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;
           if (op.k === "def.ap") atk.AP = Math.min(0, atk.AP + op.n) === 0 && atk.AP + op.n > 0 ? 0 : atk.AP + op.n;
-          if (op.k === "def.dmg" && op.excl) (atk.damageModEx ||= []).push({ n: op.n, excl: op.excl });
+          if (op.k === "def.dmg" && op.onlyModel) (atk.damageModEx ||= []).push({ n: op.n, only: op.onlyModel });
+          else if (op.k === "def.dmg" && op.excl) (atk.damageModEx ||= []).push({ n: op.n, excl: op.excl });
           else if (op.k === "def.dmg") atk.damageMod = (atk.damageMod || 0) + op.n;
           if (op.k === "def.dmgHalve") atk.dmgHalve = true;
           if (op.k === "def.dmgSet") atk.dmgSet = op.n;
@@ -59832,7 +59833,7 @@ Change first paragraph to:
           }
           const bm = U.alive(u).find((x) => U.modelKw(x).includes("CHARACTER")) || U.alive(u)[0];
           const bearerOnly = /\b(?:the bearer|this model|the \[?bearer\]?)\b/i.test(en.text) && !/\b(?:the bearer|this model)(?:’|')?s? unit\b/i.test(en.text) && !/leading/i.test(en.text);
-          const ops = r.ops.filter((o) => !o.k.startsWith("bearer.")).map((o) => ({ ...o, ...bearerOnly && bm && /^(?:atk\.|wep\.A)/.test(o.k) ? { onlyModel: bm } : {} }));
+          const ops = r.ops.filter((o) => !o.k.startsWith("bearer.")).map((o) => ({ ...o, ...bearerOnly && bm && /^(?:atk\.|wep\.A|def\.dmg$)/.test(o.k) ? { onlyModel: bm } : {} }));
           const eff = { ops, target: u, player: u.owner, stratagem: "Mejora: " + en.name, undo: [], duration: "battle" };
           game.activeEffects = game.activeEffects || [];
           game.activeEffects.push(eff);

@@ -1331,7 +1331,8 @@ function modifyAttack(game, attacker, target, w, atk, melee, model) {
     if (op.k === 'def.mod') { if (op.stat === 'to hit') atk.hitMod = (atk.hitMod || 0) + op.n; else if (op.stat === 'ap') atk.AP = (atk.AP || 0) - op.n; else if (op.stat === 's') atk.S += op.n; else atk.woundMod = (atk.woundMod || 0) + op.n; }
     if (op.k === 'def.ap' && op.objRange && !(game.inObjectiveRange && game.inObjectiveRange(target))) continue;   // solo si el objetivo está en alcance de un objetivo
     if (op.k === 'def.ap') atk.AP = Math.min(0, atk.AP + op.n) === 0 && atk.AP + op.n > 0 ? 0 : atk.AP + op.n;   // worsen: AP -2 → -1 (nunca por encima de 0)
-    if (op.k === 'def.dmg' && op.excl) (atk.damageModEx ||= []).push({ n: op.n, excl: op.excl });   // por modelo asignado (p. ej. excluye PSYKER)
+    if (op.k === 'def.dmg' && op.onlyModel) (atk.damageModEx ||= []).push({ n: op.n, only: op.onlyModel });   // solo si el ataque se asigna al portador
+    else if (op.k === 'def.dmg' && op.excl) (atk.damageModEx ||= []).push({ n: op.n, excl: op.excl });   // por modelo asignado (p. ej. excluye PSYKER)
     else if (op.k === 'def.dmg') atk.damageMod = (atk.damageMod || 0) + op.n;
     if (op.k === 'def.dmgHalve') atk.dmgHalve = true;
     if (op.k === 'def.dmgSet') atk.dmgSet = op.n;
