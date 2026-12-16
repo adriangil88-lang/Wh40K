@@ -54,6 +54,9 @@ async function use(game, player, def, target, ctx, choice = {}) {
   if (def.oncePerTargetBattle && target) (game._stratTgt ||= new Set()).add(def.name + ':' + player + ':' + target.id);   // «no puedes usarlo sobre el mismo modelo más de una vez por batalla»
   if (def.upgradeCP && game.players[player].cp >= (def.cp || 0) + def.upgradeCP && choice.upgraded === undefined) { choice.upgraded = !!(await game.ask('upgradeStratagem', player, { stratagem: def.name, extraCP: def.upgradeCP, text: def.upText }, () => false)); if (choice.upgraded) choice.extraCP = (choice.extraCP || 0) + def.upgradeCP; }   // «+1CP — Or: …» (Hulking Brutes)
   let c = cost(game, def, player, choice);
+  if (def.name === 'BATTLEFIELD COMMAND' && c > 0 && target && game.scenario && game.scenario.boarding) {   // Peerless Leader: una vez por ronda, 0CP aunque ya hayas elegido otra unidad esta fase
+    const pl = baLeaderOf(game, player, target).find(l => l.enhancement && /^peerless leader$/i.test(l.enhancement.name) && (l.flags._peerless || 0) !== game.round);
+    if (pl) { pl.flags._peerless = game.round; c = 0; await game.notify(`Peerless Leader: ${pl.name} permite usar ${def.name} por 0PC.`, player); } }
   const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
   const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
   if (co && c > 0) { c -= 1; await game.notify(`${co.name}: ${target.name} puede ser objetivo de ${def.name} (−1PC).`, player); }
@@ -169,4 +172,22 @@ const core = [
   { name: 'COUNTEROFFENSIVE', cp: 2, windows: ['fight.afterEnemyResolved'], text: 'Una unidad elegible para luchar gana Fights First y debe ser la siguiente en luchar.',
     targets: (g, p, c) => (c.eligible || []).filter(u => u.owner === p), apply: async (g, p, t) => { t.flags.fightsFirstUntil = g.turn + ':fight'; g.mustFightNext = t; return true; } },
 ];
-module.exports = { core, offerWindow, commandReroll, canTarget, use, cost };
+
+// ---- Boarding Actions 11e: las únicas estratagemas básicas disponibles (texto literal: docs/literal/boarding_actions_11e_wahapedia.txt)
+const baLeaderOf = (g, p, body) => g.bf(p).filter(l => l !== body && l.sheet && /LEADER|SUPPORT/i.test(l.sheet.role || '') && ((l.sheet.leads || []).map(x => String(x).toUpperCase())).includes(String((body.sheet && body.sheet.name) || body.name).toUpperCase()) && U.alive(body).some(bm => U.alive(l).some(lm => require('./geom').hdist(bm, lm) <= 6 + 1e-9)));
+const boardingCore = [
+  { ...core[0], boarding: true },
+  { name: 'BATTLEFIELD COMMAND', cp: 1, boarding: true, windows: ['command.start', 'command.end', 'movement.start', 'movement.end', 'shooting.start', 'shooting.end', 'charge.start', 'charge.end', 'fight.start', 'fight.end'],
+    text: 'Elige una habilidad de Leader de un Leader; hasta el inicio de tu próxima fase de Mando, una unidad Bodyguard a 6" se trata como liderada por ese Leader a efectos de esa habilidad.',
+    targets: (g, p) => g.bf(p).filter(b => !(b.flags.bcLock && b.flags.bcLock >= g.turn - 0) && baLeaderOf(g, p, b).length && !(b.components || []).some(c => c.virtual)),
+    apply: async (g, p, t) => g.battlefieldCommand(t, p) },
+  { name: 'COUNTER-OFFENSIVE', cp: 2, boarding: true, windows: ['fight.afterEnemyResolved'], text: 'Una unidad en Engagement Range que aún no ha sido elegida para luchar lucha a continuación.',
+    targets: (g, p, c) => (c.eligible || []).filter(u => u.owner === p && g.engaged(u) && !g.pf(u).fought), apply: async (g, p, t) => { g.mustFightNext = t; return true; } },
+  { name: 'INSANE BRAVERY', cp: 1, boarding: true, windows: ['command.battleshock'], text: 'Esa prueba de battle-shock fallada se trata como superada.',
+    targets: (g, p, c) => c.unit && c.unit.owner === p ? [c.unit] : [], apply: async () => 'auto' },
+  { name: 'EXPLOSIVE CLEARANCE', cp: 1, boarding: true, windows: ['shooting.select'], text: 'Un modelo con arma [BLAST]: cuenta también modelos no visibles y puede asignar ataques a modelos no visibles hasta fin de fase.',
+    targets: (g, p) => g.bf(p).filter(u => !g.pf(u).shotSel && !g.pf(u).shot && U.alive(u).some(m => (m.weapons || []).some(w => /BLAST/i.test(JSON.stringify(w.abilities || w.keywords || []) + String(w.name)) && !/^melee/i.test(String(w.type || ''))))),
+    apply: async (g, p, t) => { const ms = U.alive(t).filter(m => (m.weapons || []).some(w => /BLAST/i.test(JSON.stringify(w.abilities || [])))); const mo = ms.map((x, i) => ({ name: (x.name || t.name) + ' #' + (i + 1), model: x })); const mc = await g.ask('explosiveClearanceModel', p, { unit: t, options: mo }, () => mo[0]); const m = mc && mc.model; if (!m || !ms.includes(m)) return false;
+      const ws = m.weapons.filter(w => /BLAST/i.test(JSON.stringify(w.abilities || []))); const wo = ws.map(x => ({ name: x.name, weapon: x })); const wc = ws.length > 1 ? await g.ask('explosiveClearanceWeapon', p, { unit: t, model: m, options: wo }, () => wo[0]) : wo[0]; const w = (wc && wc.weapon) || ws[0]; (g.explosiveClearance ||= []).push({ model: m, weapon: w.name, key: g.turn + ':' + g.phase }); return true; } },
+];
+module.exports = { boardingCore, baLeaderOf, core, offerWindow, commandReroll, canTarget, use, cost };

@@ -1,0 +1,1388 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancements), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Void Purge Force
+Whether striking into a warp-compromised vessel to annihilate all aboard, defending a vital Grey Knights warship from infernal threats, or removing allies or foes who know too much, these strike teams of Grey Knights hit hard and fast to ensure none escape their purge.
+Mustering a Boarding Patrol
+You can include up to two of the following unit (duplicates are not allowed):
+BROTHER-CAPTAIN
+BROTHER-CAPTAIN STERN
+BROTHERHOOD CHAMPION
+BROTHERHOOD CHAPLAIN
+BROTHERHOOD LIBRARIAN
+BROTHERHOOD TECH MARINE
+CASTELLAN CROWE
+GRAND MASTER
+GRAND MASTER VOLDUS
+KALDOR DRAIGO
+You can include up to three of the following unit:
+STRIKE SQUAD (5 or 10 models)
+You can include up to one of each of the following units:
+INTERCEPTOR SQUAD (5 or 10 model)
+PURIFIER SQUAD (5 model)
+You can include up to one of the following unit :
+BROTHERHOOD TERMINATOR SQUAD (5 model )
+PALADIN SQUAD (5 model )
+Rules Adaptations
+The BROTHERHOOD LIBRARIAN model loses the Vortex of Doom ability.
+The GRAND MASTER VOLDUS model loses the Hammer Aflame ability.
+The INTERCEPTOR SQUAD unit loses the Personal Teleporters ability.
+The KALDOR DRAIGO model loses the One With the Warp ability.
+The STRIKE SQUAD unit loses the Sanctifying Ritual ability.
+Army Rule
+Eye of the Prognosticars
+Forewarned of threats yet to manifest by the divinations of the Prognosticars, these Grey Knights are ready to exploit any eventuality.
+Units from your army with the Teleport Assault ability replace that ability with this one.
+Each time you target this unit with a Stratagem, roll one D6, adding 1 to the result if this unit is within range of an objective marker you control: on a 5+, you gain 1CP.
+Detachment Rule
+An Urgent Duty
+None can be allowed to reach an escape craft or get a distress call away - the purge must be swift and total. This knowledge lends the Grey Knights even greater urgency.
+Add 1 to Advance and Charge rolls made for GREY KNIGHTS units from your army.
+Enhancements
+Sigil of Warding
+This minute silver icon contains a personal teleport matrix and a vigilant machine spirit. Its precogitative psyroutines carefully watch for attacks from a distance, and at the sign of danger it transports its bearer away in a crack of energy.
+Once per battle, at the end of your Shooting phase, the bearer can use this Enhancement. If it does, it can make a Normal move of up to 3" and can then attempt to operate a Hatchway. The bearer is then not eligible to declare a charge this turn.
+Tactical Haruspexy
+Sanctioned psychic foretelling has determined the future whereabouts of this warrior’s primary target at a precise moment in time. It is a rendezvous only one will survive.
+Once per battle, when the bearer declares a charge, it can use this Enhancement. If it does, it can select units that are not visible to it as targets of that charge, provided they are within 9" of it.
+Stratagems
+BREACH-SHOCK
+1CP
+Void Purge Force – Strategic Ploy Stratagem
+So swift and overwhelming is a boarding assault by the Grey Knights that foes are overrun in short order before they even realise their peril.
+WHEN: Fight phase.
+TARGET: One GREY KNIGHTS unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3".
+HEXBANE WARDS
+1CP
+Void Purge Force – Battle Tactic Stratagem
+These unsettling hexagrammatic wards, inscribed on the Grey Knights' wargear before boarding, cause enemy weapons to falter and misfire as machine spirits are banished or tormented to madness.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One GREY KNIGHTS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, melee weapons equipped by models in that enemy unit have the [HAZARDOUS] ability.
+TRANSLOCATION
+1CP
+Void Purge Force – Strategic Ploy Stratagem
+Employing single-use microteleportation matrices or focused psychic powers, these Grey Knights step through the warp and back to realspace in an eyeblink.
+WHEN: Your Movement phase.
+TARGET: One INTERCEPTOR SQUAD or GREY KNIGHTS CHARACTER unit from your army that has not been selected to move this phase.
+EFFECT: The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".
+RESTRICTIONS: You can only use this Stratagem once.
+SANCTIFIED SLAUGHTER
+1CP
+Void Purge Force – Battle Tactic Stratagem
+With their foes cornered, the Grey Knights’ blades rise and fall, the purge thorough and unmerciful.
+WHEN: Your Fight phase.
+TARGET: One GREY KNIGHTS unit from your army that charged this turn.
+EFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability. If such a weapon already has that ability, until the end of the phase, each time an attack is made with that weapon, a successful unmodified Hit roll of 5+ scores a Critical Hit.
+Baneslayer Strike
+The infernal power of dire threats such as the Heretic Astartes, the Daemons of Chaos or the most abominable of xenos horrors is magnified within the close quarters of shipboard war. The Grey Knights have the tools to deal with even such arch-fiends, however, and they come clad in Terminator plate.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+BROTHER-CAPTAIN
+BROTHER-CAPTAIN STERN
+BROTHERHOOD CHAPLAIN
+BROTHERHOOD LIBRARIAN
+GRAND MASTER
+GRAND MASTER VOLDUS
+KALDOR DRAIGO
+You can include up to two of each of the following units:
+BROTHERHOOD TERMINATOR SQUAD (5 or 10 models)
+PALADIN SQUAD (5 or 10 models)
+Rules Adaptations
+The BROTHERHOOD LIBRARIAN model loses the Vortex of Doom ability.
+The GRAND MASTER VOLDUS model loses the Hammer Aflame ability.
+The KALDOR DRAIGO model loses the One With the Warp ability.
+Army Rule
+Eye of the Prognosticars
+Forewarned of threats yet to manifest by the divinations of the Prognosticars, these Grey Knights are ready to exploit any eventuality.
+Units from your army with the Teleport Assault ability replace that ability with this one.
+Each time you target this unit with a Stratagem, roll one D6, adding 1 to the result if this unit is within range of an objective marker you control: on a 5+, you gain 1CP.
+Detachment Rule
+Pre-Emptive Strike
+Employing ancient teleportation technologies, the Grey Knights are able to strike deep into enemy vessels or reposition with supernatural haste to defend vital sites on their own ships.
+In the Reinforcements step of your first Movement phase, you can set up on the battlefield one GREY KNIGHTS Reserves unit from your army using the Deep Strike ability. When doing so, you can set up that unit anywhere on the battlefield that is more than 6" horizontally away from all enemy models (measure this distance as you would normally for the Deep Strike ability). Until the end of the turn, that unit is not eligible to declare a charge.
+Enhancements
+Shield of Admonishment
+This ancient and heavily warded pauldron gleams with searing light in a range of empyric spectra that blind not only a foe’s physical sight, but also its intangible senses.
+Each time a melee attack targets the bearer, subtract 1 from the Hit roll.
+Close and Sanction
+Focused on closing the distance to their quarry, this warrior surges forward through enemy fire.
+In your opponent’s Shooting phase, each time an enemy unit is selected to shoot, after that unit has shot, if the bearer was hit by one or more of those attacks, the bearer can make a Dash move. To do so, roll one D6: the bearer can be moved a distance in inches up to the result, but it must finish that move as close as possible to the closest visible enemy unit. When doing so, it can be moved within Engagement Range of that enemy unit. The bearer can only make one Dash move per phase.
+Stratagems
+ARMOURED AEGIS
+1CP
+Baneslayer Strike – Epic Deed Stratagem
+This warrior stands indomitable, a shining tower of strength amidst a maelstrom of foes.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One GREY KNIGHTS CHARACTER model from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, your model has the Feel No Pain 4+ ability.
+SANCTIC CIRCLE
+2CP
+Baneslayer Strike – Epic Deed Stratagem
+Through focused psychic might, this warrior cleanses and wards a vital location against the foe.
+WHEN: Your Command phase.
+TARGET: One GREY KNIGHTS CHARACTER or PALADIN SQUAD unit from your army.
+EFFECT: Select one objective marker within 9” of and visible to your unit. If that objective marker does not have any enemy models within range of it (excluding Battle-shocked models), your unit must take a Leadership test, subtracting 1 from the result if that objective marker is Secured by your opponent’s army. If that test is passed, that objective marker is no longer considered Secured by your opponent’s army and is Secured by your army.
+RELENTLESS BOARDERS
+1CP
+Baneslayer Strike – Strategic Ploy Stratagem
+Once aboard the enemy vessel, the elite of the Grey Knights press forward relentlessly, even their momentary withdrawals only presaging another aggressive push into the next chamber.
+WHEN: Your Charge phase.
+TARGET: One GREY KNIGHTS unit from your army that has not been selected to charge this phase.
+EFFECT: Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Fell Back.
+PSYBOLT AMMUNITION
+1CP
+Baneslayer Strike – Wargear Stratagem
+By entreating the machine spirit of his weapon with psychic incantations, a battle-brother can infuse it's already deadly payload with explosive mental energy.
+WHEN: Your Shooting phase.
+TARGET: One GREY KNIGHTS unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, improve the Armour Penetration characteristic of storm bolters equipped by models in your unit by 1.
+Sigil of Exigence
+30 pts
+Sanctic Spearhead Detachment
+This powerful and ancient sorcerous ward reacts to imminent peril by wrenching the bearer momentarily out of sync with reality itself.
+GREY KNIGHTS model only. Once per battle, in your opponent’s Shooting phase, when the bearer’s unit is selected as the target of a ranged attack, you can remove the bearer’s unit from the battlefield and then set it back up again anywhere on the battlefield that is more than 8" horizontally away from all enemy units. If the bearer’s unit is no longer an eligible target, your opponent can then select new targets for any attacks that had targeted the bearer’s unit.
+Select Enhancements
+Select all of the enhancements you want to include from the detachments you selected and give each one to a different unit in your army. When you do, increase those units points values accordingly. The points values for enhancements can be found on faction pages.
+Unless otherwise stated:
+Only CHARACTER units can be given enhancements. If such a unit contains more than one model, select one CHARACTER model in that unit to have that enhancement.
+EPIC HEROES models cannot be given enhancements.
+Your army cannot include more than one of the same enhancement.
+Upgrades: Some enhancements are tagged with ’Upgrade’. Unlike other enhancements:
+These can be given to non-CHARACTER units.
+You can include up to three of the same Upgrade in your army (the second and third instances of the same Upgrade do not count towards the total number of enhancements in your army, but you must still spend the stated points cost each time).
+If you are playing an Incursion battle, you can select a 3DP detachment as your only detachment.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Grey Knights datasheets:
+Aircraft
+Stormhawk Interceptor
+Stormtalon Gunship
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Grey Knights datasheets:
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Grey Knights datasheets:
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DREADNOUGHT keyword is used in the following Grey Knights datasheets:
+Walker
+Grey Knights Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Grey Knights datasheets:
+Aircraft
+Stormhawk Interceptor
+Stormtalon Gunship
+Infantry
+Interceptor Squad
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Stormraven Gunship
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Grey Knights datasheets:
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Techmarine
+Grand Master
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Transport
+Land Raider Crusader
+Land Raider Redeemer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Aircraft
+Stormhawk Interceptor
+Stormtalon Gunship
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Servitors
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+Stormraven Gunship
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The IMPERIUM keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Aircraft
+Stormhawk Interceptor
+Stormtalon Gunship
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Servitors
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+Stormraven Gunship
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Servitors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LAND RAIDER keyword is used in the following Grey Knights datasheets:
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Grey Knights datasheets:
+Vehicle Character
+Venerable Dreadnought
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Aircraft
+Stormhawk Interceptor
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+Walker
+Grey Knights Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR keyword is used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Chaplain
+Brotherhood Librarian
+Grand Master
+Battleline
+Brotherhood Terminator Squad
+Infantry
+Paladin Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following Grey Knights datasheets:
+Titanic
+Grey Knights Thunderhawk Gunship
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Grey Knights datasheets:
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+Stormraven Gunship
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Grey Knights datasheets:
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Aircraft
+Stormhawk Interceptor
+Stormtalon Gunship
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+Stormraven Gunship
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Grey Knights datasheets:
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+Gate of Infinity
+Few can command the powers of the Warp with anything like the skill and control of the Grey Knights. So masterful is their sorcery that they can conjure glowing empyric gateways to step in and out of reality. In this way, they swiftly outflank their foes and redeploy their forces to counter threats, kept safe during their split-second Warp travel by the intricate wards worked into their wargear.
+If your Army Faction is GREY KNIGHTS, at the end of your opponent’s Fight phase, you can select a number of units (see below) from your army that are on the battlefield (excluding units that are within Engagement Range of one or more enemy units), provided every model in those units has this ability. The maximum number of units you can select depends on the battle size, as follows:
+BATTLE SIZENUMBER OF UNITS
+IncursionUp to 2 units
+Strike ForceUp to 3 units
+OnslaughtUp to 4 units
+Place those units in strategic reserves.
+Those units can make an ingress move in your next Movement phase (including in your first turn).
+Errata
+Army Rules, Gate of Infinity Army Rule, Last Paragraph
+Change to:
+Place those units in strategic reserves.
+Those units can make an ingress move in your next Movement phase (including in your first turn.)
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS and INFANTRY keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Servitors
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS, PSYKER and INFANTRY keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS and TERMINATOR keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Chaplain
+Brotherhood Librarian
+Grand Master
+Battleline
+Brotherhood Terminator Squad
+Infantry
+Paladin Squad
+HEROIC INTERVENTION15.11
+1CP
+Core Stratagem
+Voices raised in furious war cries, your warriors surge forth to meet the enemy’s onslaught head-on.
+WHEN: End of your opponent’s Charge phase.
+TARGET: One friendly unengaged unit within 12" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.
+EFFECT: Resolve a charge with your unit (11.02). While doing so, before making the charge roll, you must select one of the following modes:
+Leap to Defend: When selecting charge targets, you can only select enemy units that made a charge move this phase and are within the maximum distance.
++1CP
+Into the Fray:
+When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6.
+When selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+CLOSE-QUARTERS SHOOTING10.06
+ELIGIBLE IF: All of the following apply to your unit:
+Engaged and did not make an advance move this turn.
+Has one or more [CLOSE-QUARTERS] weapons or is a MONSTER/VEHICLE unit.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: Models in your unit can target enemy units your unit is engaged with.
+MONSTER/VEHICLE Models: Each time a MONSTER/VEHICLE model in your unit makes an attack:
+Unless that attack is made with a [CLOSE-QUARTERS] weapon and targets a unit your unit is engaged with, subtract 1 from the hit roll.
+If that attack is made with a [BLAST] weapon, it still cannot target a unit your unit is engaged with.
+Non-MONSTER/Non-VEHICLE Models: You can only select [CLOSE-QUARTERS] weapons to make attacks with and you can only select enemy units that are engaged with your unit as targets.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[CLOSE-QUARTERS]24.07
+Weapons designed for close-quarters fighting can be wielded effectively even in the press of melee combat.
+Units containing one or more models with a [CLOSE-QUARTERS] weapon can shoot using close-quarters shooting (10.06).
+When using another shooting type, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select one of the following to make attacks with:
+One or more of its [CLOSE-QUARTERS] weapons.
+One or more of its other ranged weapons.
+[PISTOL]24.27
+Pistols can be wielded even at point-blank range.
+[PISTOL] and [CLOSE-QUARTERS] are identical for all rules purposes. See [CLOSE-QUARTERS].
+Designer’s Note: [PISTOL] is a pre-existing ability that will be superseded by [CLOSE-QUARTERS] as this edition of Warhammer 40,000 progresses. Both are functionally the same, but the latter is a more suitable term for weapons that function in this way.
+[TWIN-LINKED]24.38
+Dual weapons are often grafted to the same targeting system for greater lethality.
+Each time an attack is made with a [TWIN-LINKED] weapon, you can re-roll the wound roll.
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+[PSYCHIC]24.29
+Some weapons can channel the bearer’s psychic might to empower their blows.
+Each time an attack is made with a [PSYCHIC] weapon, you can ignore any or all modifiers to that attack’s BS or WS characteristic and any or all modifiers to the hit roll. Attacks made with [PSYCHIC] weapons are known as psychic attacks (this can be important for the triggering of other rules).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS and PSYKER keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Battleline
+Brotherhood Terminator Squad
+Strike Squad
+Infantry
+Interceptor Squad
+Paladin Squad
+Purgation Squad
+Purifier Squad
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+[ANTI]24.03
+Certain weapons are the bane of particular foes.
+This ability always takes the form [ANTI-X Y+]. Each time an attack is made with an [ANTI] weapon, if the target unit has the keyword denoted by X, an unmodified wound roll of Y+ is a critical wound.
+Example: An attack made with an [ANTI-VEHICLE 4+] weapon against a VEHICLE unit will result in a critical wound on an unmodified wound roll of 4+, while an attack made with an [ANTI-PSYKER 2+] weapon against a PSYKER unit will result in a critical wound on an unmodified wound roll of 2+.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS and CHARACTER keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS and VEHICLE keywords are used in the following Grey Knights datasheets:
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Dedicated Transports
+Razorback
+Rhino
+Grey Knights Relic Razorback
+Aircraft
+Stormhawk Interceptor
+Stormtalon Gunship
+Titanic
+Grey Knights Thunderhawk Gunship
+Transport
+Land Raider
+Land Raider Crusader
+Land Raider Redeemer
+Stormraven Gunship
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+01.02.02 Persisting Rules Effects
+Some rules apply an effect that lasts until a certain duration has passed (e.g. until the start of your next turn). Such effects are known as persisting effects.
+If a persisting effect applies to a unit when you place it in strategic reserves or when it embarks within a TRANSPORT, make a note of that effect and its duration; if that unit is set up on the battlefield again, any persisting effects continue to apply to that unit for their full duration.
+If you have a rule that specifies when it is triggered (e.g. ‘In the Shooting phase’) and it does not specify how long it is active for, it is only active for the duration of that specified period (e.g. until the end of that Shooting phase). After that period, that effect is no longer applicable/active. 
+If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.
+18.04.01 Rapid Disembark And Limitations
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+18.03 Disembarking
+In the active player’s Movement phase, each friendly unit embarked within a TRANSPORT model can disembark from it by making a disembark move (see below).
+If a TRANSPORT model is destroyed, before removing it from the battlefield, the active player must make an emergency disembark move (see below) with each unit embarked within it.
+SEE ALSO
+Persisting Rules Effects 01.02.02
+Hazard Rolls 06.03
+Rapid Disembark And Limitations 18.04.01
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+FAQ
+Q:If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?
+A:
+Yes.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS, PSYKER and VEHICLE keywords are used in the following Grey Knights datasheets:
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS and WALKER keywords are used in the following Grey Knights datasheets:
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+Walker
+Nemesis Dreadknight
+Grey Knights Dreadnought
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+Hallowed Ground
+Warpbane Task Force Detachment
+Purging corrupted nodes of Warp energy, the Grey Knights establish an ever-expanding area of hallowed ground within which their psychic powers and indomitable resolve are greatly enhanced.
+Certain areas of the battlefield are within your army’s Hallowed Ground, as follows:
+Your deployment zone is always within your army’s Hallowed Ground.
+The area of the battlefield within 6" of one or more PURIFIER SQUAD units from your army is within your army’s Hallowed Ground.
+At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Hallowed Ground.
+At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Hallowed Ground.
+Each time a model in a GREY KNIGHTS unit from your army makes a ranged attack that targets a visible target or makes a melee attack, re-roll a Hit roll of 1. If that unit is a PURIFIER SQUAD and/or is wholly within your army’s Hallowed Ground, you can re-roll the Hit roll instead.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR and CHARACTER keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Chaplain
+Brotherhood Librarian
+Grand Master
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+D33
+Some of the rules will ask you to roll a D33. To do so, roll two D3s one after the other: the first dice result determines your ‘tens’ and the second your ‘units’. For example, if you rolled two D3s and the first result was a 2 and the second was a 1, then the D33 result is a 21.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER and GREY KNIGHTS keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+Vehicle Character
+Grand Master In Nemesis Dreadknight
+Venerable Dreadnought
+01.05.05 Roll Off
+Some rules instruct players to roll off.
+To do so, both players roll one D6, and whoever rolls highest wins the roll-off.
+If there is a tie for the highest roll, roll off again.
+RAPID INGRESS15.07
+1CP
+Core Stratagem
+Be it cunning strategy, potent technology or supernatural ritual, there are many means by which a commander may hasten their warriors’ onset.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unit that is in strategic reserves (excluding AIRCRAFT).
+EFFECT: Your unit makes an ingress move (20.04).
+RESTRICTIONS: You cannot use this stratagem during the first battle round.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREY KNIGHTS, INFANTRY and CHARACTER keywords are used in the following Grey Knights datasheets:
+Infantry Epic Hero
+Castellan Crowe
+Grand Master Voldus
+Brother-captain Stern
+Kaldor Draigo
+Infantry Character
+Brother-captain
+Brotherhood Champion
+Brotherhood Chaplain
+Brotherhood Librarian
+Brotherhood Techmarine
+Grand Master
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+PSYCHO-RECONDITIONING1RP
+After fighting forbidden foes alongside other Chapters, the Grey Knights often use a form of psychic adjustment to scour away their allies’ experiences and memories rather than exterminating such valuable warriors. A more nuanced form of this technique is sometimes used on the Grey Knights themselves to rapidly implant new skills and knowledge in place of old.
+Purchase this Requisition at any time. Select one GREY KNIGHTS PSYKER unit from your Crusade force. Select one Battle Trait that unit currently has (if that unit has a Psychic Fortitude Battle Trait, you must select that Battle Trait) and replace it with a different Grey Knights Battle Trait.
+LEADER 24.22 / SUPPORT 24.34
+Mighty heroes fight at the forefront of battle.
+Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.
+Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it.
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+ARMOURED RAIMENT1RP
+Whether it be a Brother-Captain promoted to the rank of Grand Master and offered the chance to pilot a Nemesis Dreadknight, or a champion of the Chapter laid low and interred within a Dreadnought sarcophagus, there are multiple paths to wielding such truesilver-armoured might.
+Purchase this Requisition before a battle. Do one of the following:
+Select one BROTHER-CAPTAIN unit from your Crusade force with the Heroic rank or higher. Remove that unit from your Crusade force and add one GRAND MASTER or GRAND MASTER IN NEMESIS DREADKNIGHT unit to your Crusade force.
+Select one GREY KNIGHTS INFANTRY CHARACTER or GRAND MASTER IN NEMESIS DREADKNIGHT unit from your Crusade force with the Heroic rank or higher that has one or more Battle Scars. Remove that unit from your Crusade force and add one GREY KNIGHTS VENERABLE DREADNOUGHT unit to your Crusade force.
+The new unit has the same Battle Honours and Battle Scars as the unit it replaced, and until this unit is removed from your Crusade force, each time this unit would gain one or more XP from Dealers of Death, if it destroyed one or more MONSTER or VEHICLE units during the battle, it gains 1 additional XP. You cannot purchase this Requisition if doing so would cause your Crusade force to exceed its current Supply Limit.
+NO WITNESSES
+True victory for the Grey Knights often encompasses not just the defeat of the foe but the utter annihilation of any who know of their existence or have been tainted by their corrupting touch.
+At the end of the battle, if there are no enemy units on the battlefield, each GREY KNIGHTS unit from your Crusade army that is on the battlefield gains 2XP instead, and, if you are combating a Chaos Incursion, you gain 1 Banishment point and 1RP.
+DESTROY THE INFERNAL
+The Grey Knights were created for a singular duty: to battle the Ruinous Powers and bring destruction to all those who work their insidious will.
+Each lime a GREY KNIGHTS unit from your Crusade army destroys a CHAOS unit, your unit gains 1XP (if the destroyed unit was a MONSTER or VEHICLE, your unit gains 2XP instead). A unit cannot gain more than 4XP per battle from this Agenda.
+If you are combating a Chaos Incursion, then at the end of the battle, if 3 or more units from your army gained XP from this Agenda, you gain D3 Banishment points.
+This datasheet does not meet the selection criteria (see Settings tab).
+The datasheets using DAEMON and PRIMARCH keywords can be found in the following Factions:
+Chaos: Death Guard, Emperor’s Children, Thousand Sons, World Eaters.
+The DAEMON and PRIMARCH keywords are used in the following datasheets:
+Monster Epic Hero
+Angron
+Monster Epic Hero
+Fulgrim
+Monster Epic Hero
+Magnus The Red
+Monster Epic Hero
+Mortarion
+MASTER AMONG MASTERS1RP
+Even by the inhumanly exacting standards of the Chapter, this warrior’s skill is remarkable to behold.
+Purchase this Requisition at any time. Select one GREY KNIGHTS CHARACTER unit from your Crusade force with 71XP or more. Each unit can only be selected for this Requisition once. The selected unit gains one additional Battle Trait; this does not count towards the maximum number of Battle Honours a unit can have.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Grey Knights
+Keywords
+Introduction
+Army Rules
+Gate of Infinity
+Strategic Commander
+Brotherhood Strike
+Detachment Rule
+Fury of Titan
+Enhancements
+Stratagems
+Hallowed Conclave
+Detachment Rule
+Duty Before All
+Enhancements
+Stratagems
+Banishers
+Detachment Rule
+Channelled Force
+Enhancements
+Stratagems
+Sanctic Spearhead
+Detachment Rule
+Mailed Fist
+Enhancements
+Stratagems
+Augurium Task Force
+Detachment Rule
+Prescient Redeployment
+Enhancements
+Stratagems
+Warpbane Task Force
+Detachment Rule
+Hallowed Ground
+Enhancements
+Stratagems
+Argent Assault
+Detachment Rules
+Dauntless Champions
+Enhancements
+Stratagems
+Fires of Purgation
+Detachment Rules
+Searing Soulflame
+Enhancements
+Stratagems
+Immaterial Interdiction
+Detachment Rules
+Echojump
+Enhancements
+Stratagems
+Crusade Rules
+Visions from the Augurium
+Chaos Incursion
+Gifts of the Prescient
+Agendas
+Requisitions
+Battle Traits
+Psychic Fortitudes
+Crusade Relics
+Crusade Badges
+Boarding Actions
+Void Purge Force
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Eye of the Prognosticars
+Detachment Rule
+An Urgent Duty
+Enhancements
+Stratagems
+Baneslayer Strike
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Eye of the Prognosticars
+Detachment Rule
+Pre-Emptive Strike
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

@@ -11,6 +11,7 @@ P.phase_movement = async function (p) {
   for (const x of this.units.filter(z => z.location === 'battlefield' && U.alive(z).length)) this.tf(x).engagedAtMoveStart = new Set(this.engagedWith(x));   // «within Engagement Range at the start of the phase» (Lethal Ruse)
   await this.trigger('startOfMovement', p);                                          // 09.01
   const pending = () => this.mine(p).filter(u => !this.tf(u).selectedToMove && u.location !== 'gone');
+  if (this.operateHatchways) await this.operateHatchways(p, 'start');                 // Boarding Actions: Expert Breacher (inicio de Move Units)
   // 09.02: hasta que todas las unidades hayan sido seleccionadas (incluidas reservas y embarcadas)
   while (pending().length) {
     const opts = pending();

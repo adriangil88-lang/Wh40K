@@ -193,6 +193,7 @@ P.declareFormations = async function (decl) {
     const cap = BS.points * 0.5, byOwner = {}, keep = []; for (const id of decl.reserves) { const u = this.units.find(x => x.id === id); if (!u) continue; const pass = (decl.embark || []).filter(e => e[1] === id).map(e => this.units.find(x => x.id === e[0])).filter(Boolean); const pts = (u.points || 0) + pass.reduce((a, x) => a + (x.points || 0), 0);
       byOwner[u.owner] = byOwner[u.owner] || 0; if (byOwner[u.owner] + pts > cap && !U.unitHas(u, 'AIRCRAFT')) { await this.notify(`${u.name} no puede ir a reservas: se superaría el 50 % de puntos (${cap}) del Apéndice 20.01.`, u.owner); continue; } byOwner[u.owner] += pts; keep.push(id); }
     decl.reserves = keep; } }
+  if (this.scenario && this.scenario.boarding) { const per = [0, 1].map(pp => this.units.filter(x => x.owner === pp && x.location !== 'gone' && U.alive(x).length).length), cnt = [0, 0]; decl.reserves = (decl.reserves || []).filter(id => { const x = this.units.find(y => y.id === id); if (!x) return false; const ds = U.alive(x).every(mm => U.modelKw(mm).includes('DEEP STRIKE') || (mm.mods && mm.mods.deepStrike)); if (!ds || cnt[x.owner] + 1 > Math.floor(per[x.owner] / 2)) return false; cnt[x.owner]++; return true; }); }   // Boarding Actions: solo unidades Deep Strike y como mucho la mitad del ejército
   for (const id of decl.reserves || []) { const u = this.units.find(x => x.id === id); if (u && !U.unitHas(u, 'FORTIFICATION')) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); } }   // 20.01
   for (const u of this.units) if (u.location === 'setup' && ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).some(a => /^(?:this model must start the battle in reserves, but neither it nor any units embarked within it are counted|(?:[•\-]\s*)?this unit must start the battle in strategic reserves\.)/i.test(String(a.text || '').replace(/\s+/g, ' ').trim()))) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.flags.ingressRound1 = true; u.flags.termiteAssault = true; u.flags.reserveExempt = true; }   // Termite Assault
   for (const u of this.units) if (u.location === 'setup' && ((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || []).some(a => /^this model must start the battle in reserves, but it is not counted towards any limits placed on the maximum number of reserves units you can start the battle with\./i.test(String(a.text || '').replace(/\s+/g, ' ').trim()))) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); u.flags.ingressRound1 = true; u.flags.reserveExempt = true; }   // Deathstorm Assault
@@ -212,12 +213,12 @@ P.deployArmies = async function (defender) {
     if (!left(p).length) { p = 1 - p; continue; }
     if (skip[p] > 0 && left(1 - p).length) { skip[p]--; p = 1 - p; continue; }
     const opts = left(p), u0 = opts.length === 1 ? opts[0] : await this.ask('selectUnitToDeploy', p, { units: opts }, () => opts[0]); const u = opts.includes(u0) ? u0 : opts[0];
-    let placed = false;
-    for (let t = 0; t < 8 && !placed; t++) {
+    let placed = false; const baFull = this.scenario.boarding && this.entryZones && this.entryZones(p).length && !this.ezFree(p, u).length;
+    for (let t = 0; t < 8 && !placed && !baFull; t++) {
       const plan = await this.ask('setUpUnit', p, { unit: u, kind: 'deploy' }, () => null); if (!plan) break;
       const baEZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
       const r = this.validateSetUp(u, plan, { each: baEZ ? null : (m => (this.inOwnZone ? this.inOwnZone(m, p) : true) ? null : 'Debe estar totalmente dentro de tu zona de despliegue'), ez: baEZ, deploy: true });
-      if (r.ok) { u.location = 'battlefield'; placed = true; } else { if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log('INVALID', r.errors, JSON.stringify(plan).slice(0,200)); await this.notify('Despliegue no válido: ' + r.errors.join('; '), p); }
+      if (r.ok) { u.location = 'battlefield'; placed = true; if (this.ezCommit) this.ezCommit(u); } else { if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log('INVALID', r.errors, JSON.stringify(plan).slice(0,200)); await this.notify('Despliegue no válido: ' + r.errors.join('; '), p); }
     }
     if (!placed) { u.location = 'reserves'; U.alive(u).forEach(m => m.onBattlefield = false); await this.notify(`${u.name} no pudo desplegarse y queda en reservas.`, p); }
     else if (U.unitHas(u, 'TITANIC')) skip[p] = 1;

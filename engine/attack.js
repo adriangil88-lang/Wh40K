@@ -272,11 +272,17 @@ async function resolveAttackDice(ctx, attacks, target, opts = {}) {
       while (order.length && order[0].models.every(m => m.destroyed)) order.shift();
       if (!order.length) break;
       let g = order[0]; const a = s.a;
+      let visOnly = null;   // Boarding Actions (Allocating Attacks): en una unidad sin heridas perdidas, el ataque a distancia solo puede asignarse a un modelo visible para alguno de la unidad atacante; si no hay, el ataque termina
+      if (ctx.game && ctx.game.scenario && ctx.game.scenario.boarding && !a.melee && !a.explosiveClearance && a.attackerUnit && U.alive(target).every(x => x.wounds >= x.prof.W)) {
+        const Tt = require('./terrain'), env = ctx.game.env(), shooters = U.alive(a.attackerUnit), vis = x => shooters.some(sm => Tt.visible(sm, x, env));
+        const gi = order.find(o => o.models.some(x => !x.destroyed && vis(x)));
+        if (!gi) { if (ctx.notify) await ctx.notify('Boarding Actions: ningún modelo del objetivo es visible; el ataque termina.', target.owner); continue; }
+        g = gi; visOnly = { ...gi, models: gi.models.filter(x => !x.destroyed && vis(x)) }; }
       if (a.precision && target.flags && target.flags.selflessBodyguard && g.models.some(x => !x.destroyed && U.modelKw(x).includes('CHARACTER'))) {   // Selfless Bodyguard
         const bg = order.filter(o => o !== g && o.models.some(x => !x.destroyed && !U.modelKw(x).includes('CHARACTER')));
         if (bg.length) { const r = dice.d6(); if (ctx.notify) await ctx.notify(`Selfless Bodyguard: tirada ${r} (2+) para asignar el ataque PRECISION a un Bodyguard en lugar del CHARACTER.`, target.owner); if (r >= 2) { const cg = bg.length > 1 ? await ctx.ask('precisionGroup', target.owner, { groups: bg }, () => bg[0]) : bg[0]; g = bg.includes(cg) ? cg : bg[0]; } } }
-      const pick = await ctx.ask('selectModel', target.owner, { group: g }, () => pickModel(g));
-      const m = (pick && !pick.destroyed) ? pick : pickModel(g);
+      const gSel = visOnly || g, pick = await ctx.ask('selectModel', target.owner, { group: gSel }, () => pickModel(gSel));
+      const m = (pick && !pick.destroyed && (!visOnly || visOnly.models.includes(pick))) ? pick : pickModel(gSel);
       if (a.melee && a.attackerUnit && m.unit.flags && m.unit.flags.brutalAttr) { const bc = m.unit.flags.brutalAttr.counts; bc.set(a.attackerUnit, (bc.get(a.attackerUnit) || 0) + 1); }   // Brutal Attrition: cuenta cada ataque cuerpo a cuerpo asignado
       if (a.melee && m.unit.flags && m.unit.flags.lethalIchor && a.attackerUnit && a.attackerUnit.flags) { const li = (m.unit.flags.ichorHits ||= new Map()); li.set(a.attackerUnit, (li.get(a.attackerUnit) || 0) + 1); }   // Lethal Ichor: ataque cuerpo a cuerpo asignado a esta unidad
       if (!a.melee && s.roll === 6 && m.unit.flags && m.unit.flags.repulsorGrid && a.attackerUnit && a.attackerUnit.flags) a.attackerUnit.flags._rgMW = (a.attackerUnit.flags._rgMW || 0) + 1;   // Repulsor Grid: salvación sin modificar de 6 → 1 mortal al atacante tras disparar

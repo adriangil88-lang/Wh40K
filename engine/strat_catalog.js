@@ -469,5 +469,14 @@ function toDef(c, factionKw) {
 function forDetachment(catalog, faction, detachment, edition) {   // edition '10e'/'11e': oculta las estratagemas marcadas solo para la otra edición (c.ed)
   return catalog.filter(c => (!edition || !c.ed || c.ed === edition) && c.faction === faction && (c.detachment || '').toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
 }
+
+// Boarding Actions 11e: estratagemas de destacamento (boarding_detachments_11e.json, texto literal de Wahapedia). Solo existen en partidas de Boarding Actions.
+function forBoardingDetachment(detachment) {
+  let d; try { d = require('./boarding_detachments_11e.json'); } catch (e) { return []; }
+  const n = x => String(x || '').replace(/[\u2019\u2018]/g, "'").toLowerCase();
+  const out = [];
+  for (const x of d) if (n(x.name) === n(detachment)) for (const s of x.stratagems) { const st = toDef({ name: s.name, detachment: x.name, faction: x.faction, type: s.type, cp: s.cp, when: s.when, target: s.target, effect: s.effect, restrictions: s.restrictions || null }); st.boarding = true; st.boardingDet = x.name; out.push(st); }
+  return out;
+}
 function detachments(catalog) { const m = {}; for (const c of catalog) if (c.faction && c.detachment && c.when && c.effect) (m[c.faction] ||= new Set()).add(c.detachment); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v]])); }
-module.exports = { toDef, forDetachment, detachments, windowsOf, kws };
+module.exports = { forBoardingDetachment, toDef, forDetachment, detachments, windowsOf, kws };

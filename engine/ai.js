@@ -93,6 +93,10 @@ class AI {
         case 'selectBaffleTarget': return self.pick('baffleT', pl.options, o => o.id || o.name, o => 0);
         case 'placeDeathstrikeMarker': return self.pick('dsMarker', pl.candidates || [], c => Math.round(c.x) + ',' + Math.round(c.y), c => c.score || 0);
         case 'placeHomerToken': return self.pick('homerTok', pl.candidates || [], c => Math.round(c.x) + ',' + Math.round(c.y), c => 0);
+        case 'battlefieldCommandLeader': return self.pick('bcLeader', pl.options, x => x.name, x => 0);
+        case 'explosiveClearanceModel': return self.pick('ecModel', pl.options, x => x.name, x => 0);
+        case 'explosiveClearanceWeapon': return self.pick('ecWeapon', pl.options, x => x.name, x => 0);
+        case 'boardingIngressMode': return self.pick('baIngressMode', pl.options, x => x, x => 0);
         case 'tacticalUnit': return self.pick('tacUnit', [null, ...pl.units], x => x ? 'u' : 'none', x => x ? 0.05 : 0);
         case 'tacticalManoeuvre': return self.pick('tacMan', pl.options, x => x, x => 0);
         case 'useOverwatchBA': return self.pick('owBA', [true, false], String, o => (o ? 0.1 : 0));
@@ -246,6 +250,7 @@ class AI {
   }
   // Despliegue: busca una formación en rejilla totalmente dentro de la zona propia
   planDeploy(game, pl) {
+    if (game.scenario.boarding && game.entryZones && game.entryZones(pl.unit.owner).length) { const fr = game.ezFree(pl.unit.owner, pl.unit); if (!fr.length) return null; const z = this.pick('ezDeploy', fr, x => x.id || 'z', () => 0); return game.ezCentrePlan(pl.unit, z); }
     const u = pl.unit, p = u.owner, ms = U.alive(u), B = game.scenario.board || { w: 60, h: 44 }, step = 2 * Math.max(...ms.map(m => m.r)) + 0.1, per = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
     const cands = [];
     for (let k = 0; k < 400 && cands.length < 10; k++) {
@@ -263,6 +268,7 @@ class AI {
     return { models: this.pick('deployPos', cands, lab, () => 0).models };
   }
   planSetUp(game, pl) {
+    if (pl.ez && game.entryZones) { const zs = game.entryZones(pl.unit.owner).filter(z => !game.boardingZoneOccupied(z)); if (!zs.length) return null; const z = this.pick('ezIngress', zs, x => x.id || 'z', () => 0); return game.ezCentrePlan(pl.unit, z); }
     const u = pl.unit, B = game.scenario.board || { w: 60, h: 44 }, ms = U.alive(u);
     if (pl.transport) {   // desembarco / desembarco de emergencia: colocarse completamente a menos de pl.dist del transporte
       const tms = pl.transport.models.filter(x => x.onBattlefield), prev = u.location, sv = ms.map(m => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield }));

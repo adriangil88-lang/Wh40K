@@ -17,6 +17,8 @@ echo "== 1f/6 Oráculo F (decisiones del jugador: popup, descriptor y respuesta 
 R=$(cd engine && node audit/oracle_f.js 3 $(( 5 + $(date +%j) )) 2>&1 | tail -12); echo "$R" | grep -q "OK (decisiones" && echo "  OK" || { echo "  VIOLACIONES"; echo "$R" | head -12 | sed 's/^/    /'; RC=1; }
 echo "== 1g/6 Oráculo G (escenarios dirigidos raros: transporte destruido con pasajeros y empates múltiples de objetivos)"
 R=$(cd engine && node audit/oracle_g.js $(( 3 + $(date +%j) )) 150 2>&1 | tail -12); echo "$R" | grep -q "OK (escenarios" && echo "  OK ($(echo "$R" | head -1))" || { echo "  VIOLACIONES"; echo "$R" | head -12 | sed 's/^/    /'; RC=1; }
+echo "== 1h/6 Oráculo H (Boarding Actions 11e: Walls, Entry Zones, Deep Strike, maniobras tácticas, Overwatch)"
+R=$(cd engine && node audit/oracle_h.js 3 $(( 11 + $(date +%j) )) 2>&1 | tail -12); echo "$R" | grep -q "ORÁCULO H OK" && echo "  OK" || { echo "  VIOLACIONES"; echo "$R" | head -12 | sed 's/^/    /'; RC=1; }
 echo "== 2/6 Suite de tests (solo cuentan los que no estaban ya en tools/known_failing_tests.txt)"
 ( cd engine; for f in test/*.test.js; do timeout 120 node $f >/dev/null 2>&1 || basename $f; done | sort > $OUT/bad.txt )
 NEW=$(comm -13 tools/known_failing_tests.txt $OUT/bad.txt); [ -n "$NEW" ] && { echo "  FALLAN (nuevos):"; echo "$NEW" | sed 's/^/    /'; RC=1; } || echo "  sin tests nuevos fallando ($(wc -l < $OUT/bad.txt) conocidos de 10e/entorno)"

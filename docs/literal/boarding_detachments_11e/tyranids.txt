@@ -1,0 +1,1839 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Tyranid Attack
+Amidst the dark of the void, the alien horror of the Tyranids is rendered all the more terrifying. Whether swarming forth to defend their own bio-ships or stalking their prey through the decks of voidships or star forts, the hunting swarms leave none alive.
+Mustering a Boarding Patrol
+You can include up to two of the following unit:
+WINGED TYRANID PRIME
+You can include up to two of each of the following units:
+TYRANID WARRIORS WITH MELEE BIO-WEAPONS (3 models)
+TYRANID WARRIORS WITH RANGED BIO-WEAPONS (3 models)
+You can include up to one of each of the following units:
+HORMAGAUNTS (10 models)
+NEUROGAUNTS (10 models)
+RIPPER SWARMS (3 models)
+TERMAGANTS (10 models)
+Forming Boarding Squads
+The following units do not split into separate units in the Form Boarding Squads step:
+HORMAGAUNTS 
+NEUROGAUNTS 
+TERMAGANTS
+Rules Adaptations
+ENDLESS MULTITUDE and RIPPER SWARMS units from your army are ignored for the purposes of determining visibility for friendly TYRANIDS models that do not have the ENDLESS MULTITUDE or RIPPER SWARMS keyword.
+You can give the TYRANID PRIME models in TYRANID WARRIORS WITH MELEE BIO-WEAPONS and TYRANID WARRIORS WITH RANGED BIO-WEAPONS units Enhancements as if they were CHARACTER models.
+TYRANID WARRIORS WITH MELEE BIO-WEAPONS and TYRANID WARRIORS WITH RANGED BIO-WEAPONS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+ENDLESS MULTITUDE units cannot perform the Secure Site Tactical Manoeuvre.
+The RIPPER SWARMS unit loses the Deep Strike ability.
+The TERMAGANTS unit loses the Skulking Horrors ability.
+The WINGED TYRANID PRIME model loses the Deep Strike ability.
+Army Rule
+Synaptic Web
+The internal structures of voidships are no obstacle to the insidious reach of the Hive Mind.
+Units from your army with the Shadow in the Warp ability retain that ability.
+Units from your army with the Synapse ability retain that ability and gain this one.
+When measuring whether a unit from your army is within Synapse Range of a friendly SYNAPSE model, Walls and closed Hatchways are ignored.
+Detachment Rule
+Xeno-Terror
+To be trapped within the hull of a voidship with swarming Tyranids, subjected to the focused horror of the Shadow in the Warp that wreathes them, is more than some can stand.
+When you unleash the Shadow in the Warp, subtract 1 from the Battle-shock test each enemy unit on the battlefield must take as a result. For each enemy unit that fails one of those tests, that enemy unit cannot Fire Overwatch this turn.
+Enhancements
+Synaptic Goad
+This gestalt colony of ganglean parasites amplifies the Hive Mind’s localised control over its leading warrior organisms, driving them on to greater speed and aggression.
+In your Command phase, select one friendly TYRANID WARRIORS WITH MELEE BIO-WEAPONS or TYRANID WARRIORS WITH RANGED BIO-WEAPONS unit within 6" of the bearer. Until the end of the turn, add 2" to the Move characteristic of models in that unit.
+Reinforced Carapace
+Threaded with molecular veins of absorbed alloys and minerals, this bioforms chitinous carapace has a dull glint that hints at its formidable resilience.
+Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack (note that if given to a TYRANID PRIME model, this only affects that model and not other models in its unit).
+Stratagems
+BIO-ACID SURGE
+1CP
+Tyranid Attack – Battle Tactic Stratagem
+Triggered by synaptic imperative, these warrior organisms'weapon limbs secrete dripping gouts of virulent bio-acid.
+WHEN: Fight phase.
+TARGET: One TYRANIDS unit from your army that is within Synapse Range of your army and has not been selected to fight this phase.
+EFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability.
+PHAGIC SPORES
+1CP
+Tyranid Attack – Wargear Stratagem
+In death, these warrior organisms release billowing clouds of hideously corrosive spores that reduce nearby prey to bubbling organic slicks.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One TYRANID WARRIORS WITH MELEE BIO-WEAPONS or TYRANID WARRIORS WITH RANGED BIO-WEAPONS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time a model in your unit is destroyed as a result of an attack, do not remove it from play; after the attacking unit has finished making its attacks, roll one D6: on a 3-5, the closest enemy unit within 3" of and visible to your unit suffers 1 mortal wound; on a 6, the closest enemy unit within 3" of and visible to your unit suffers 2 mortal wounds. The destroyed model is then removed from play.
+EXPENDABLE BIOMASS
+1CP
+Tyranid Attack – Strategic Ploy Stratagem
+The Tyranids will expend the lives of their lesser organisms in droves provided it results in their prey’s defeat.
+WHEN: Your Shooting phase.
+TARGET: One TYRANID WARRIORS WITH RANGED BIO-WEAPONS unit from your army that has not been selected to shoot this phase.
+EFFECT: Select one enemy unit that is visible to your unit and within Engagement Range of one or more friendly ENDLESS MULTITUDE or RIPPER SWARMS units. Until the end of the phase, your unit is eligible to make ranged attacks against that enemy unit as if it was not within Engagement Range of those friendly units. When doing so, each time a model in your unit makes a ranged attack, subtract 1 from the Hit roll and, after your unit has finished making its attacks, each of those friendly units that started the phase within Engagement Range of that enemy unit suffers D3 mortal wounds.
+HIVE SIGHT
+1CP
+Tyranid Attack – Strategic Ploy Stratagem
+It is whispered amongst the fearful prey species that if one Tyranid can see you, they all can...
+WHEN: Your Charge phase.
+TARGET: One TYRANIDS SYNAPSE unit from your army and one friendly TYRANIDS unit that has not declared a charge this phase.
+EFFECT: Select one enemy unit that is visible to your SYNAPSE unit. Until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the Charge roll.
+Boarding Swarm
+When Tyranid hive ships latch onto prey vessels, they unleash tailored swarms of swift vanguard organisms whose purpose is to sow terror amongst the defenders and strike for vital targets such as the enginarium and command bridge.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicate are not allowed):
+DEATHLEAPER
+LICTOR
+NEUROLICTOR
+You can include up to two of each of the following units:
+HORMAGAUNTS (10 models)
+RAVENERS (3 models)
+VON RYAN’S LEAPERS (3 models)
+Forming Boarding Squads
+Do not split HORMAGAUNTS units into separate units in the Form Boarding Squads step.
+Rules Adaptations
+HORMAGAUNTS units cannot perform the Secure Site Tactical Manoeuvre.
+The LICTOR model loses the Pheromone Trail ability.
+The RAVENERS unit loses the Death From Below ability.
+The VON RYAN’S LEAPERS unit loses the Pouncing Leap ability.
+Army Rule
+Synaptic Web
+The internal structures of voidships are no obstacle to the insidious reach of the Hive Mind.
+Units from your army with the Shadow in the Warp ability retain that ability.
+Units from your army with the Synapse ability retain that ability and gain this one.
+When measuring whether a unit from your army is within Synapse Range of a friendly SYNAPSE model, Walls and closed Hatchways are ignored.
+Detachment Rule
+Priority Predation
+As these cunning vanguard predators move deeper into the prey vessel, they adapt their hunting patterns at need. They run down those victims worthy of slaughter while leaving lesser enemies to flee into the dark even as the Tyranids move away in search of far worthier prey.
+Each time an enemy unit within Engagement Range of one or more TYRANIDS units from your army is selected to Fall Back, after that enemy unit has made that Fall Back move, for each of those TYRANIDS units, if there are no other enemy units within Engagement Range of it, it can make a Normal move of up to 3".
+Enhancements
+Monoform Predators
+These hunter organisms are already perfectly tailored to their task. The Hive Mind does not waste biomass in altering them further.
+TYRANIDS models in this Detachment cannot be given Enhancements.
+Stratagems
+LITHE KILLERS
+1CP
+Boarding Swarm – Battle Tactic Stratagem
+These warrior organisms employ agility and stealth in place of resilience, weaving around their victims' blows and exploiting the tangled internal structures of the voidship to their advantage.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, models in your unit have a 5+ invulnerable save.
+ADRENALISED SLAUGHTER
+1CP
+Boarding Swarm – Strategic Ploy Stratagem
+These organisms contain additional adrenal biomorphs, which send them into a final killing frenzy just before death.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6. On a 5+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.
+TALON-TIP SWARM
+1CP
+Boarding Swarm – Strategic Ploy Stratagem
+As they break the prey's lines, these organisms seek key strategic sites to tear apart.
+WHEN: Fight phase, just after a TYRANIDS unit from your army destroys an enemy unit.
+TARGET: That TYRANIDS unit.
+EFFECT: If your unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 3". After that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is Secured by your army.
+PREDATORY POUNCE
+1CP
+Boarding Swarm – Strategic Ploy Stratagem
+The internal hatchways of prey voidships make excellent ambush sites for vanguard organisms.
+WHEN: Your opponent’s Movement phase, just after an enemy unit opens a Hatchway.
+TARGET: One TYRANIDS unit from your army that is within 3" of that Hatchway and is not within Engagement Range of one or more enemy units.
+EFFECT: Your unit can make a Pounce move. To do so, your unit can be moved up to 3", but must end that move as close as possible to that Hatchway. When doing so, those models can be moved within Engagement Range of that enemy unit, but only that enemy unit.
+Biotide
+Whether responding to attacks by hostile boarding parties or spilling into an already-breached prey vessel, these unceasing waves of warrior organisms overrun their victims like a multiplying virus.
+Mustering a Boarding Patrol
+You can include up to two of the following unit:
+WINGED TYRANID PRIME
+You can include up to three of each of the following units:
+HORMAGAUNTS (10 models)
+NEUROGAUNTS (10 models)
+RIPPER SWARMS (3 models)
+TERMAGANTS (10 models)
+Forming Boarding Squads
+The following units do not split into separate units in the Form Boarding Squads step:
+HORMAGAUNTS 
+NEUROGAUNTS 
+TERMAGANTS
+Rules Adaptations
+The RIPPER SWARMS unit loses the Deep Strike ability.
+The TERMAGANTS unit loses the Skulking Horrors ability.
+The WINGED TYRANID PRIME model loses the Deep Strike ability.
+Army Rule
+Synaptic Web
+The internal structures of voidships are no obstacle to the insidious reach of the Hive Mind.
+Units from your army with the Shadow in the Warp ability retain that ability.
+Units from your army with the Synapse ability retain that ability and gain this one.
+When measuring whether a unit from your army is within Synapse Range of a friendly SYNAPSE model, Walls and closed Hatchways are ignored.
+Detachment Rule
+Unstoppable Swarm
+This massed swarm of warrior organisms spills over and around one another as they advance, chitinous killers packing corridors floor to ceiling and bursting open hatchways with sheer weight of numbers.
+Each time a TYRANIDS unit from your army moves, models in that unit can move through friendly TYRANIDS models as if they were not there. In addition, each time a TYRANIDS unit from your army attempts to operate a closed Hatchway, if your opponent tries to prevent it, add 1 to your result of the roll-off.
+Enhancements
+Synaptic Beacon
+Like a psionic fire burning in the depths of the void, this organisms mere presence unifies and anchors all the swarms flowing about it.
+While a friendly TYRANIDS unit is within 9" of the bearer (ignoring Walls and closed Hatchways), that unit is within Synapse Range of the bearer and of your army.
+Hypersurge Gland
+This internal symbiote can expend itself in a single flood of aggression stimulants and drive its host into a sudden, accelerated attack against a key target.
+Once per battle, at the end of your opponents Charge phase, the bearer can use this Enhancement. If it does, it can declare a charge as if it were your Charge phase.
+Stratagems
+LIVING AVALANCHE
+1CP
+Biotide – Strategic Ploy Stratagem
+This hatchway does not so much slide open as burst asunder like a breached dam, warrior organisms spilling forth from it in a heaving mass.
+WHEN: Your Movement phase, just after a TYRANIDS unit from your army has opened a Hatchway.
+TARGET: That TYRANIDS unit.
+EFFECT: Your unit can make a Swarm move. To do so, your unit can be moved up to 3", but at least one model from your unit must end that move on the opposite side of that Hatchway from the one it started the phase on. When doing so, those models can be moved within Engagement Range of enemy units.
+SQUIRMING MASSES
+1CP
+Biotide – Strategic Ploy Stratagem
+Like water flowing through every available gap and channel, the Tyranids squeeze through ducts and vents to spill out in the midst of the prey.
+WHEN: Your Movement phase, at the start of the Reinforcements step.
+TARGET: One ENDLESS MULTITUDE unit from your army that is in Reserves.
+EFFECT: Until the end of the phase, models in your unit have the Deep Strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units, provided they are also within Synapse Range of your army.
+RESTRICTIONS: You can only use this Stratagem once and, until the end of the turn, your unit is not eligible to declare a charge.
+SWARM HUNTERS
+1CP
+Biotide – Battle Tactic Stratagem
+These Termagants act like a single, many-limbed, many-weaponed organism, squirming around one another to level the most firepower possible.
+WHEN: Your Shooting phase.
+TARGET: One TERMAGANTS unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility. In addition, if your unit is within Synapse Range of your army, each time a model in your unit makes an attack, you can re-roll the Hit roll.
+ONRUSHING HORDE
+1CP
+Biotide – Battle Tactic Stratagem
+Surging toward their victims in a swift mass of screeching maws and lashing talons, the Tyranids are a panic-inducing sight.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One TYRANIDS unit from your army (excluding WINGED TYRANID PRIME units), that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+Infestation Swarm
+Many doomed voidships have been infested by Genestealers, their corridors and crawlways transformed into the hunting grounds and brood-lairs of monstrous vanguard organisms. Such infestations prove nightmarishly deadly to any unwise enough to board these apparent derelicts.
+Mustering a Boarding Patrol
+When selecting this Detachment, you must select either the TYRANIDS or GENESTEALER CULTS keyword.
+If you selected TYRANIDS, you can include up to one of the following unit:
+BROODLORD
+If you selected TYRANIDS, you can include up to three of the following unit:
+GENESTEALERS (5 or 10 models).
+If you selected GENESTEALER CULTS, you can include up to one of the following unit:
+PATRIARCH
+If you selected GENESTEALER CULTS, you can include up to three of the following unit:
+PURESTRAIN GENESTEALERS (5 or 10 models)
+Rules Adaptations
+GENESTEALERS and PURESTRAIN GENESTEALERS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+The PURESTRAIN GENESTEALERS unit loses the Swift and Deadly ability.
+All models lose the Deep Strike ability.
+Army Rule
+Auspex Ghosts
+All the enemy see are half-glimpsed darting shadows, or partial returns of contact blips on sensor-screens. At least, that is, until the Genestealers are in position to pounce...
+Units from your army with the SYNAPSE or Cult Ambush abilities replace those abilities with this one.
+In the Deploy Armies step, your opponent must set up their entire army before you set up any of your units. If both players have a rule that allows them to do this, both players set up their units normally.
+Detachment Rule
+Half-Glimpsed Shadows
+Possessed of alien cunning and unnatural stealth, Genestealers are able to fade back into the shadows or crawl across ceilings or under deck-plates, the better to evade notice by their prey.
+Each time a ranged attack targets a GREAT DEVOURER unit from your army, if the attacking model is not within 6" of that unit, subtract 1 from the Hit roll.
+Enhancements
+Stalking Menace
+Soon after this nightmarish predator vanishes from sight, its victims feel the hot reek of its breath upon the napes of their necks in the instant before it strikes.
+Once per battle, at the end of your opponent’s Fight phase, if the bearer is not within Engagement Range of one or more enemy units, it can use this Enhancement. If it does, remove the bearer from the battlefield and place it into Strategic Reserves. It will arrive back on the battlefield in the Reinforcements step of your next Movement phase as if it had the Deep Strike ability. If this is not possible, the bearer is destroyed. When the bearer is set back up on the battlefield, until the end of the turn, it cannot declare a charge.
+Psi-spoor Sensitivity
+Able to taste its prey’s terrified mental signatures like pheromones, there is nowhere to hide from this beast.
+Each time the bearer declares a charge, it can target enemy units that are not visible to it.
+Stratagems
+HYPERADRENAL REFLEXES
+1CP
+Infestation Swarm – Battle Tactic Stratagem
+Goaded by the biostimulants surging through their bodies, these warrior organisms evade their enemies'attacks with unbelievable swiftness.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One GREAT DEVOURER unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, models in your unit have a 4+ invulnerable save.
+PERVASIVE DREAD
+1CP
+Infestation Swarm – Strategic Ploy Stratagem
+With the death of their leader, the surviving prey feel an ominous sense of doom press down upon them, heightened by subtle psionic assault.
+WHEN: Fight phase, just after the enemy WARLORD is destroyed (and is not returned to the battlefield) by a GREAT DEVOURER unit from your army.
+TARGET: That GREAT DEVOURER unit.
+EFFECT: In your opponent’s next Command phase, each enemy unit on the battlefield must take a Battle-shock test, subtracting 1 from the result. This Stratagem cannot cause a unit to take two Battle-shock tests in the same phase.
+HUNTING GROUNDS
+1CP
+Infestation Swarm – Strategic Ploy Stratagem
+Genestealers on the hunt are relentless, squirming through hatches before they have even half opened.
+WHEN: Your Movement phase, just after a GREAT DEVOURER unit from your army opens a Hatchway.
+TARGET: That GREAT DEVOURER unit.
+EFFECT: Your unit can make a Normal move of up to 3", provided at least one of its models ends that move on the opposite side of that Hatchway from when your unit opened it.
+OUTFLANK
+1CP
+Infestation Swarm – Strategic Ploy Stratagem
+Swarms of Genestealers crawl through vents and ducts as they seek to outflank their prey.
+WHEN: End of your opponent’s Fight phase.
+TARGET: One GENESTEALERS or PURESTRAIN GENESTEALERS unit from your army that is wholly within an Entry Zone.
+EFFECT: Remove your unit from the battlefield and place it into Strategic Reserves. It will arrive back on the battlefield in the Reinforcements step of your next Movement phase. When doing so, if it was within one of your Entry Zones when it was removed, it must be set up wholly within another one of your Entry Zones. If it was within one of your opponent’s Entry Zones when it was removed, it must be set up wholly within another one of your opponent’s Entry Zones instead. If this is not possible, your unit is destroyed.
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VANGUARD INVADER keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+The Red Terror
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Winged Tyranid Prime
+Monster Character
+Winged Hive Tyrant
+Battleline
+Gargoyles
+Dedicated Transports
+Tyrannocyte
+Infantry
+Genestealers
+Lictor
+Neurolictor
+Raveners
+Von Ryan’s Leapers
+Monster
+Harpy
+Hive Crone
+Mawloc
+Trygon
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+LONE OPERATIVE24.24
+Assassins and other covert agents are difficult to pinpoint in the storm of battle.
+Unless part of an attached unit, this unit is not visible to enemy models unless they are within 12" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12" of this unit.
+If this ability takes the form Lone Operative X", unless part of an attached unit, this unit is not visible to enemy models unless they are within X" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X" of this unit.
+UNSEEN LURKERS
+1CP
+Vanguard Onslaught – Strategic Ploy Stratagem
+Hyper-attuned senses warn vanguard organisms when they are being targeted by the prey.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One VANGUARD INVADER unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18" or, if your unit has the Lone Operative ability, if the attacking model is within 6". Your opponent can select new targets for the attacking unit’s attacks.
+FAQ
+Q:What is the effect of the Unseen Lurkers Stratagem with respect to the Balance Dataslate ruling on Stratagems that prevent units from being targeted?
+A:
+The effect of the Unseen Lurkers Stratagem becomes:
+‘EFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18" or, if your unit has the Lone Operative ability, if the attacking model is within 6". Your opponent can select new targets for the attacking unit’s attacks.’
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TYRANIDS and CHARACTER keywords are used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Hunting Grounds
+30 pts
+Vanguard Onslaught Detachment
+This warrior organism has identified installations and routes of communication and supply vital to the prey. As the Tyranid invasion commences so the beast orchestrates ambushes and terror raids against these priority targets, ensuring that those enemy reinforcements who do reach the battlefield do so in bloodied disarray.
+TYRANIDS model only. While the bearer is on the battlefield, each time your opponent sets up a Reserves unit on the battlefield, roll one D6: on a 2+, that unit must take a Battle-shock test.
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SYNAPSE keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Infantry
+Neurolictor
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Zoanthropes
+Monster
+Maleceptor
+Norn Assimilator
+Norn Emissary
+Synapse
+Some Tyranids serve as synaptic conduits or nodal relays through which a portion of the Hive Mind’s iron will flows, overriding the natural instincts of the swarm to direct the teeming warrior-beasts to function as a single, gestalt organism on the battlefield.
+If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6" of one or more friendly SYNAPSE models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army: 
+Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6. 
+Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack.
+Errata
+Synapse Army Rule
+Change to: ‘If your Army Faction is TYRANIDS, while a TYRANIDS unit from your army is within 6" of one or more friendly SYNAPSE models, that TYRANIDS unit is said to be within Synapse Range of that model and of your army. While a TYRANIDS unit from your army is within Synapse Range of your army:
+Each time that unit takes a Battle-shock test, take that test on 3D6 instead of 2D6.
+Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack.’
+RAPID REGENERATION
+1CP
+Invasion Fleet – Battle Tactic Stratagem
+Prey stare in horror as chitinous armour regrows and flesh, muscle and sinew knots back together.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, models in your unit have the Feel No Pain 6+ ability. If your unit is within Synapse Range of your army, models in your unit have the Feel No Pain 5+ ability instead.
+FAQ
+Q:Can I use the Rapid Regeneration Stratagem when an ability like Doombolt or Vortex of Doom would inflict mortal wounds on a TYRANIDS unit from my army?
+A:
+No.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TYRANIDS and SYNAPSE keywords are used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Infantry
+Neurolictor
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Zoanthropes
+Monster
+Maleceptor
+Norn Assimilator
+Norn Emissary
+Psychostatic Disruption
+30 pts
+Synaptic Nexus Detachment
+A maelstrom of psychostatic disruption boils about this bioform. It degrades artificial and biological cognition alike, causing teleport signals to fluctuate, geopositioning cogitators to spew contradictory data, and onrushing enemy warriors to reel in confusion.
+TYRANIDS SYNAPSE model only. Enemy units that arrive on the battlefield from Reserves cannot be set up within 12" of the bearer. In addition, once per battle, during the first or second battle round, when your opponent declares that a unit will arrive on the battlefield from Strategic Reserves, the bearer can use this Enhancement. If it does, roll one D6: on a 4+, that enemy unit cannot arrive on the battlefield this turn.
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARVESTER keyword is used in the following Tyranids datasheets:
+Infantry
+Pyrovores
+Monster
+Haruspex
+Norn Assimilator
+Psychophage
+Swarm
+Ripper Swarms
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Infantry
+Barbgaunts
+Biovores
+Genestealers
+Hive Guard
+Lictor
+Neurogaunts
+Neurolictor
+Pyrovores
+Raveners
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Tyrant Guard
+Venomthropes
+Von Ryan’s Leapers
+Zoanthropes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ENDLESS MULTITUDE keyword is used in the following Tyranids datasheets:
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Infantry
+Neurogaunts
+Feed the Swarm
+Assimilation Swarm Detachment
+Even as the beasts of the Assimilation Swarm stalk across the battlefield they make use of the abundant biomass yielded up by the prey worlds slow demise. Warrior organisms heal even the most grievous wounds in moments, or stagger upright and return to the fight after they seemed slain. A strain of revolting vitality flows through the Tyranid broods as though leeched direct from their dismayed victims.
+In your Command phase, each HARVESTER unit from your army can Regenerate one friendly TYRANIDS unit that is within 6" of it. A unit can only be regenerated once per phase. Each time a unit regenerates, do one of the following:
+One model in that unit regains up to D3+1 lost wounds.
+One destroyed INFANTRY model (excluding CHARACTERS) is returned to that unit with its full wounds remaining. If that unit is an ENDLESS MULTITUDE unit, up to 3 destroyed models are returned instead.
+Errata
+Feed the Swarm Detachment Rule
+Change to:
+‘In your Command phase, each HARVESTER unit from your army can Regenerate one friendly TYRANIDS unit that is within 6" of it. A unit can only be regenerated once per phase. Each time a unit regenerates, do one of the following:
+One model in that unit regains up to D3+1 lost wounds.
+One destroyed INFANTRY model (excluding CHARACTERS) is returned to that unit with its full wounds remaining. If that unit is an ENDLESS MULTITUDE unit, up to 3 destroyed models are returned instead.’
+RECLAIM BIOMASS
+1CP
+Assimilation Swarm – Strategic Ploy Stratagem
+Dead Tyranids are consumed and reconstituted by the swarm just as readily as the lifeless carcasses of their prey.
+WHEN: Any phase, when a TYRANIDS unit from your army is destroyed, before the last model in it is removed from play.
+TARGET: One HARVESTER unit from your army that is within 6" of that destroyed unit.
+EFFECT: Regenerate one friendly TYRANIDS unit within 6" of your HARVESTER unit (See Feed the Swarm).
+FAQ
+Q:When using the Reclaim Biomass Stratagem, can the Stratagem effect be used on the unit that was just destroyed?
+A:
+No.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HIVE TYRANT keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Monster Character
+Hive Tyrant
+Winged Hive Tyrant
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+Insurmountable Odds
+Unending Swarm Detachment
+When Hormagaunts, Termagants and other such expendable warrior organisms attack en masse they make up for their comparative fragility with sheer numbers. Coupled with the speed and ferocity of their onslaught - which only seems to increase as the prey try to gun the creatures down or drive them back - the gathered broods soon overrun even the most determined defenders.
+In your opponent’s Shooting phase, when an enemy unit has shot, if a model from a friendly ENDLESS MULTITUDE unit was destroyed as a result of those attacks, that friendly unit can make a surge move of up to D6".
+Errata
+Insurmountable Odds Detachment Rule
+Change to:
+'In your opponent’s Shooting phase, when an enemy unit has shot, if a model from a friendly ENDLESS MULTITUDE unit was destroyed as a result of those attacks, that friendly unit can make a surge move of up to D6”.'
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+SYNAPTIC GOADING
+1CP
+Unending Swarm – Strategic Ploy Stratagem
+For a moment, a minuscule sliver of the Hive Mind’s ineffable will is focussed through these warrior organisms, driving them to pounce upon either valuable prey or else some vital strategic target.
+WHEN: Any phase, just before an ENDLESS MULTITUDE unit from your army that is within Synapse Range of your army makes a surge move.
+TARGET: That ENDLESS MULTITUDE unit.
+EFFECT: When making that surge move, you can re-roll the D6 to determine how far your unit moves, and your unit can end that move as close as possible to the closest objective marker (instead of as close as possible to the closest enemy unit]. All other rules for making surge moves still apply.
+FAQ / Errata
+FAQ
+Q:Does the Synaptic Goading Stratagem allow a unit to leave Engagement Range and move towards the closest objective marker?
+A:
+Yes.
+Errata
+Synaptic Goading Stratagem, When and Effect Sections
+Change to:
+‘WHEN: Any phase, just before an ENDLESS MULTITUDE unit from your army that is within Synapse Range of your army makes a surge move.
+EFFECT: When making that surge move, you can re-roll the D6 to determine how far your unit moves, and your unit can end that move as close as possible to the closest objective marker (instead of as close as possible to the closest enemy unit). All other rules for making surge moves still apply.’
+Shadow in the Warp
+Tyranids flood the battlefield with the psychic signature of the hive fleet - an icy, alien dread that gnaws at the minds of their prey and smothers even the most stalwart courage. When faced with such unfathomable horror, many are driven insane or suffer catastrophic neural damage.
+If your Army Faction is TYRANIDS, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle-shock test. Each time an enemy unit takes such a Battle-shock test, if it is within 6" of one or more SYNAPSE units from your army, subtract 1 from that test.
+FAQ / Errata
+FAQ
+Q:Can units targeted by the Shadow in the Warp army rule use the Insane Bravery Stratagem?
+A:
+No. Insane Bravery can only be used in your Command phase.
+Errata
+Shadow in the Warp Army Rule
+Change to: ‘If your Army Faction is TYRANIDS, once per battle, in either player’s Command phase, if one or more units from your army with this ability are on the battlefield, you can unleash the Shadow in the Warp. When you do, each enemy unit on the battlefield must take a Battle-shock test. Each time an enemy unit takes such a Battle-shock test, if it is within 6" of one or more SYNAPSE units from your army, subtract 1 from that test.’
+01.05.01 Automatically Successful/Passes/Hits/Wounds
+When a dice roll or test is automatically successful or automatically passes/hits/wounds, do not roll the dice and instead move to the next step of the sequence for that roll as if the required result had been rolled. Any rules that take effect on a particular dice result or roll result do not take effect.
+Example: If a hit roll is automatically successful, move straight to the Wound Rolls step for that attack. Such a hit roll is not a critical hit.
+Example: If a wound roll is automatically successful, move straight to the Save Rolls step for that attack. Such a wound roll is not a critical wound.
+INSANE BRAVERY15.04
+1CP
+Core Stratagem
+Indifferent to their own survival, these warriors hold their ground against seemingly impossible odds.
+WHEN: Battle-shock step of your Command phase, just before you make a battle-shock roll for a friendly unit.
+TARGET: That unit.
+EFFECT: That battle-shock roll is automatically successful.
+RESTRICTIONS: You cannot use this stratagem more than once per battle.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Tyranids datasheets:
+Monster
+Harpy
+Hive Crone
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Tyranids datasheets:
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEAST keyword is used in the following Tyranids datasheets:
+Beast
+Mucolid Spores
+Spore Mines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BURROWER keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Red Terror
+Infantry Character
+Hyperadapted Raveners
+Infantry
+Raveners
+Monster
+Mawloc
+Trygon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BURROWERS keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Red Terror
+Infantry Character
+Hyperadapted Raveners
+Infantry
+Raveners
+Monster
+Mawloc
+Trygon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Tyranids datasheets:
+Dedicated Transports
+Tyrannocyte
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ENDLESS MULTITUDE keyword is used in the following Tyranids datasheets:
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Infantry
+Neurogaunts
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Tyranids datasheets:
+Infantry Character
+Parasite Of Mortrex
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Neurotyrant
+Winged Hive Tyrant
+Battleline
+Gargoyles
+Dedicated Transports
+Tyrannocyte
+Beast
+Mucolid Spores
+Spore Mines
+Infantry
+Venomthropes
+Zoanthropes
+Monster
+Harpy
+Hive Crone
+Harridan
+Swarm
+Sky-slasher Swarms
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Tyranids datasheets:
+Dedicated Transports
+Tyrannocyte
+Monster
+Toxicrene
+Tyrannofex
+Hierophant
+Barbed Hierodule
+Dimachaeron
+Scythed Hierodule
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GREAT DEVOURER keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Dedicated Transports
+Tyrannocyte
+Beast
+Mucolid Spores
+Spore Mines
+Infantry
+Barbgaunts
+Biovores
+Genestealers
+Hive Guard
+Lictor
+Neurogaunts
+Neurolictor
+Pyrovores
+Raveners
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Tyrant Guard
+Venomthropes
+Von Ryan’s Leapers
+Zoanthropes
+Monster
+Carnifexes
+Exocrine
+Harpy
+Haruspex
+Hive Crone
+Maleceptor
+Mawloc
+Norn Assimilator
+Norn Emissary
+Psychophage
+Screamer-killer
+Sporocyst
+Toxicrene
+Trygon
+Tyrannofex
+Harridan
+Hierophant
+Barbed Hierodule
+Dimachaeron
+Scythed Hierodule
+Swarm
+Ripper Swarms
+Sky-slasher Swarms
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARVESTER keyword is used in the following Tyranids datasheets:
+Infantry
+Pyrovores
+Monster
+Haruspex
+Norn Assimilator
+Psychophage
+Swarm
+Ripper Swarms
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HIVE TYRANT keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Monster Character
+Hive Tyrant
+Winged Hive Tyrant
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Infantry
+Barbgaunts
+Biovores
+Genestealers
+Hive Guard
+Lictor
+Neurogaunts
+Neurolictor
+Pyrovores
+Raveners
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Tyrant Guard
+Venomthropes
+Von Ryan’s Leapers
+Zoanthropes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOBILE keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Red Terror
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Dedicated Transports
+Tyrannocyte
+Monster
+Carnifexes
+Exocrine
+Harpy
+Haruspex
+Hive Crone
+Maleceptor
+Mawloc
+Norn Assimilator
+Norn Emissary
+Psychophage
+Screamer-killer
+Sporocyst
+Toxicrene
+Trygon
+Tyrannofex
+Harridan
+Hierophant
+Barbed Hierodule
+Dimachaeron
+Scythed Hierodule
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Infantry Character
+Broodlord
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Infantry
+Zoanthropes
+Monster
+Maleceptor
+Norn Emissary
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Tyranids datasheets:
+Monster
+Psychophage
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SWARM keyword is used in the following Tyranids datasheets:
+Swarm
+Ripper Swarms
+Sky-slasher Swarms
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SYNAPSE keyword is used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Infantry
+Neurolictor
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Zoanthropes
+Monster
+Maleceptor
+Norn Assimilator
+Norn Emissary
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following Tyranids datasheets:
+Monster
+Harridan
+Hierophant
+22.05 Plunging Fire
+Each time a model makes a ranged attack that targets a visible unit containing one or more models on ground level, if one or more of the following conditions apply, improve the BS characteristic of that attack by 1:
+The attacking model is on a section of a terrain feature that is 3" or more in height.
+The attacking model has the TOWERING keyword and the target unit is within 12".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TOWERING keyword is used in the following Tyranids datasheets:
+Monster
+Hierophant
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Tyranids datasheets:
+Dedicated Transports
+Tyrannocyte
+Monster
+Harridan
+Hierophant
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TYRANIDS keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Dedicated Transports
+Tyrannocyte
+Beast
+Mucolid Spores
+Spore Mines
+Infantry
+Barbgaunts
+Biovores
+Genestealers
+Hive Guard
+Lictor
+Neurogaunts
+Neurolictor
+Pyrovores
+Raveners
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Tyrant Guard
+Venomthropes
+Von Ryan’s Leapers
+Zoanthropes
+Monster
+Carnifexes
+Exocrine
+Harpy
+Haruspex
+Hive Crone
+Maleceptor
+Mawloc
+Norn Assimilator
+Norn Emissary
+Psychophage
+Screamer-killer
+Sporocyst
+Toxicrene
+Trygon
+Tyrannofex
+Harridan
+Hierophant
+Barbed Hierodule
+Dimachaeron
+Scythed Hierodule
+Swarm
+Ripper Swarms
+Sky-slasher Swarms
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VANGUARD INVADER keyword is used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Monster Epic Hero
+The Red Terror
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Winged Tyranid Prime
+Monster Character
+Winged Hive Tyrant
+Battleline
+Gargoyles
+Dedicated Transports
+Tyrannocyte
+Infantry
+Genestealers
+Lictor
+Neurolictor
+Raveners
+Von Ryan’s Leapers
+Monster
+Harpy
+Hive Crone
+Mawloc
+Trygon
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+Hyper-adaptations
+Invasion Fleet Detachment
+Every warrior organism in the Tyranid race is fashioned by the ineffable alien will of the Hive Mind. Their flesh and chitin is endlessly mutable, honed into whatever form will prove most lethal to the prey.
+At the start of the first battle round, select one of the following Hyper-adaptations to be active for TYRANIDS units from your army until the end of the battle:
+Swarming Instincts
+Each time a TYRANIDS model with this Hyper-adaptation makes an attack that targets an INFANTRY or SWARM unit, that attack has the [SUSTAINED HITS 1] ability.
+Hyper-aggression
+Each time a TYRANIDS model with this Hyper-adaptation makes an attack that targets a MONSTER or VEHICLE unit, that attack has the [LETHAL HITS] ability.
+Hive Predators
+Each time a TYRANIDS model with this Hyper-adaptation makes an attack that targets a CHARACTER unit, on a Critical Hit, that attack has the [PRECISION] ability.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TYRANIDS and MONSTER keywords are used in the following Tyranids datasheets:
+Monster Epic Hero
+Old One Eye
+The Red Terror
+The Swarmlord
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Dedicated Transports
+Tyrannocyte
+Monster
+Carnifexes
+Exocrine
+Harpy
+Haruspex
+Hive Crone
+Maleceptor
+Mawloc
+Norn Assimilator
+Norn Emissary
+Psychophage
+Screamer-killer
+Sporocyst
+Toxicrene
+Trygon
+Tyrannofex
+Harridan
+Hierophant
+Barbed Hierodule
+Dimachaeron
+Scythed Hierodule
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+13.06.01 Solid Terrain and Movement
+If a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.
+13.06 Terrain and Movement
+Models can move through different categories of terrain feature as follows:
+Exposed/Light: All models can move horizontally and vertically through exposed and light terrain features.
+Dense:
+INFANTRY/BEASTS/SWARM/MOBILE models can move horizontally through dense terrain features.
+INFANTRY/BEASTS/SWARM models can move vertically through dense terrain features.
+Other models can move horizontally through dense terrain features provided that all sections of that terrain feature that the moving model’s base would move through are 2" or less in height. Otherwise, the moving model must move vertically to ascend or descend such sections. They cannot move through ceilings and floors while doing so, and they cannot end that move on any surface of that terrain feature that is not on ground level (see below).
+SEE ALSO
+Solid Terrain and Movement 13.06.01
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+02.06.01 Bearer
+The bearer of a weapon, enhancement or item of wargear is the model equipped with it.
+HEROIC INTERVENTION15.11
+1CP
+Core Stratagem
+Voices raised in furious war cries, your warriors surge forth to meet the enemy’s onslaught head-on.
+WHEN: End of your opponent’s Charge phase.
+TARGET: One friendly unengaged unit within 12" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.
+EFFECT: Resolve a charge with your unit (11.02). While doing so, before making the charge roll, you must select one of the following modes:
+Leap to Defend: When selecting charge targets, you can only select enemy units that made a charge move this phase and are within the maximum distance.
++1CP
+Into the Fray:
+When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6.
+When selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance.
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+Select Units
+Select all the units you want to include in your army. You can only select units with your faction keyword and units available to your army faction. Each time you include a unit in your army, it can take any wargear or options it has access to. Note on your army roster the number of models in the unit, any wargear and upgrades it has, and its points value.
+Select one CHARACTER unit to be your Warlord’s unit. This must be a unit that has the faction keyword you chose as your army faction. Then select one CHARACTER model in that unit to be your Warlord the supreme leader of your army and make a note of this on your army roster. That model gains the WARLORD keyword. Some units have a rule on their datasheet stating that they must be your WARLORD. If you want to include one or more of these units in your army, you must select one of them to be your WARLORD. Rules that state that a model cannot be your WARLORD take precedence over ones that require it to be your WARLORD.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VANGUARD INVADER and INFANTRY keywords are used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Winged Tyranid Prime
+Battleline
+Gargoyles
+Infantry
+Genestealers
+Lictor
+Neurolictor
+Raveners
+Von Ryan’s Leapers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TYRANIDS and INFANTRY keywords are used in the following Tyranids datasheets:
+Infantry Epic Hero
+Deathleaper
+Infantry Character
+Broodlord
+Hyperadapted Raveners
+Parasite Of Mortrex
+Tyranid Prime with Lash Whip
+Winged Tyranid Prime
+Malanthrope
+Battleline
+Gargoyles
+Hormagaunts
+Termagants
+Infantry
+Barbgaunts
+Biovores
+Genestealers
+Hive Guard
+Lictor
+Neurogaunts
+Neurolictor
+Pyrovores
+Raveners
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+Tyrant Guard
+Venomthropes
+Von Ryan’s Leapers
+Zoanthropes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TYRANIDS and PSYKER keywords are used in the following Tyranids datasheets:
+Monster Epic Hero
+The Swarmlord
+Infantry Character
+Broodlord
+Monster Character
+Hive Tyrant
+Neurotyrant
+Tervigon
+Winged Hive Tyrant
+Infantry
+Zoanthropes
+Monster
+Maleceptor
+Norn Emissary
+Synaptic Imperatives
+Synaptic Nexus Detachment
+The leader-beasts of these swarms act as conduits to the will of the Hive Mind. Irresistible imperatives lash out from them like whips that drive lesser bioforms to hurl themselves at the prey, to fight on through fatal wounds or to attack with redoubled savagery.
+At the start of the battle round, you can select one of the Synaptic Imperatives shown below. Until the end of the battle round, that Synaptic Imperative is active for your army and while a TYRANIDS unit from your army is within Synapse Range of your army, it will benefit from it. Each Synaptic Imperative can only be selected once per battle.
+Synaptic Augmentation: While this unit is within Synapse Range of your army, models in this unit have a 5+ invulnerable save.
+Surging Vitality: While this unit is within Synapse Range of your army, add 1 to Advance and Charge rolls made for this unit.
+Goaded to Slaughter: While this unit is within Synapse Range of your army, each time a model in this unit makes a melee attack, add 1 to the Hit roll.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+RAPID INGRESS15.07
+1CP
+Core Stratagem
+Be it cunning strategy, potent technology or supernatural ritual, there are many means by which a commander may hasten their warriors’ onset.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unit that is in strategic reserves (excluding AIRCRAFT).
+EFFECT: Your unit makes an ingress move (20.04).
+RESTRICTIONS: You cannot use this stratagem during the first battle round.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+Surprise Assault
+Subterranean Assault Detachment
+Burrowing Tyranid bioforms burst from the ground in all their horror.
+Each time a TYRANIDS model from your army makes an attack, re-roll a Hit roll of 1.
+Each time a BURROWER unit from your army is set up on the battlefield from Reserves, place a circular 40mm Tunnel Marker anywhere on the battlefield within 1" of that unit and more than 3" horizontally away from all enemy units.
+In the Reinforcements step of your Movement phase, when you set up a unit on the battlefield from Reserves, you can set that unit up wholly within 9" of one of your Tunnel Markers and more than 6" horizontally away from any enemy units.
+If an enemy model (excluding AIRCRAFT) ends any kind of move within 3" of one of your Tunnel Markers, that Tunnel Marker is removed from the battlefield.
+KEYWORDS
+MAWLOC and TRYGON units from your army have the BURROWER keyword.
+In the Muster Armies step, you can select up to 2 TRYGON models from your army. The selected units gain the CHARACTER keyword.
+Designer’s Note: This means that the selected models can be given Enhancements and one of them can be selected as your WARLORD.
+[ANTI]24.03
+Certain weapons are the bane of particular foes.
+This ability always takes the form [ANTI-X Y+]. Each time an attack is made with an [ANTI] weapon, if the target unit has the keyword denoted by X, an unmodified wound roll of Y+ is a critical wound.
+Example: An attack made with an [ANTI-VEHICLE 4+] weapon against a VEHICLE unit will result in a critical wound on an unmodified wound roll of 4+, while an attack made with an [ANTI-PSYKER 2+] weapon against a PSYKER unit will result in a critical wound on an unmodified wound roll of 2+.
+The TYRANID WARRIORS keywords are used in the following Tyranids datasheets:
+Infantry
+Tyranid Warriors With Melee Bio-weapons
+Tyranid Warriors With Ranged Bio-weapons
+14.03 Secured Objectives
+Some rules allow an objective to be secured by a player’s army. When an objective is secured by a player’s army, that objective remains under their control – even once they no longer have any units within range of it – until their opponent’s level of control over that objective is greater than theirs at the end of a phase.
+FAQ
+Q:If my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?
+A:
+Yes
+VANGUARD ADAPTATION1RP
+In the first stages of a Tyranid invasion, swift and adaptable broods of bioforms assess and then rapidly counteract the defences of the prey. Some organisms may already have infiltrated the target world, and only now burst from their hiding places to wreak bloody havoc. Others pour down from spore-blighted skies and flow into battle, the myriad heralds of yet greater horrors still to come.
+Purchase this Requisition before a battle once per world. Select two VANGUARD INVADER units (excluding CHARACTERS and MONSTERS) from your Order of Battle. For the next battle, you can swap these units’ Battle Traits (and change their Crusade point totals accordingly). After the battle, they must be swapped back.
+INFILTRATORS24.20
+Many armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.
+During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from your opponent’s deployment zone and all enemy units.
+INFESTATION1RP
+So thoroughly infested with Tyranid swarms has the prey world become, that broods prowl almost all environs and surge from every tangled thicket and blasted ruin to attack. Even defenders who consider themselves safe within formidable fortifications can be suddenly and violently disabused of that notion amidst a rush of chitinous bodies and stabbing talons from an unexpected quarter.
+Purchase this Requisition before a battle once per devoured world. Select one ENDLESS MULTITUDE unit from your Order of Battle. For the next battle only, that unit has the Infiltrators ability.
+GUARD AND CONSUME1RP
+As the Tyranid ecosystem takes hold, strange living structures sprout forth that are vital to the final consumption of the world. Those Tyranid organisms charged with protecting these grotesque bio-structures now become exceptionally aggressive even as vile eater-beasts devour every scrap of available biomass and ferry it back to the waiting assimilation structures.
+Purchase this Requisition after a battle once per devoured world. Choose a CHARACTER or MONSTER unit that was not destroyed in that battle; that unit immediately gains 5XP.
+INCREASE SUPPLY LIMIT1RP
+Information uncovered by your forces has revealed the growing importance of this war zone and the increasing threat posed by enemies. In response, high command has acceded to your urgent request for reinforcements.
+Purchase this Requisition at any time. Increase your Crusade force’s Supply Limit by 200 points.
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+THE NORN CROWN
+First named by Inquisitor Kryptman, the Norn Crown is a unique parasitic organism that burrows needle-like cerebral bores directly into the brain of its host, forming a neuro-synaptic link that acts as a hyper-conduit for the Hive Mind. Through this abhorrent union, the Hive Mind’s indomitable will can pour forth to augment and control the hordes of lesser Tyranids that scuttle in the leader-beast’s wake.
+While the bearer is on the battlefield, once per battle, you can use the Shadow in the Warp ability one additional time.
+While the bearer is on the battlefield, increase the range of friendly SYNAPSE units’ Synapse ability to 9".
+01.05.05 Roll Off
+Some rules instruct players to roll off.
+To do so, both players roll one D6, and whoever rolls highest wins the roll-off.
+If there is a tie for the highest roll, roll off again.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Genestealer Cults datasheets:
+Infantry Epic Hero
+Deathleaper
+Hell’s Last
+Monster Epic Hero
+The Red Terror
+Infantry Character
+Abominant
+Acolyte Iconward
+Benefictus
+Biophagus
+Clamavus
+Kelermorph
+Locus
+Magus
+Nexos
+Patriarch
+Primus
+Reductus Saboteur
+Sanctus
+Cadian Castellan
+Cadian Command Squad
+Catachan Command Squad
+Hyperadapted Raveners
+Krieg Command Squad
+Parasite Of Mortrex
+Primaris Psyker
+Winged Tyranid Prime
+Quartermaster Cadre Squad
+Monster Character
+Winged Hive Tyrant
+Mounted Character
+Jackal Alphus
+Death Rider Commissar
+Vehicle Character
+Leman Russ Commander
+Rogal Dorn Commander
+Cult Ambush
+Genestealer Cults keep their fighting strength carefully hidden from their oppressors until the glorious Day of Ascension arrives. When they finally emerge to fight, it is after long years of meticulous planning, and with an intimate knowledge of the battlefield that grants them a tactical advantage. Even as battle rages, reinforcements slip from the shadows or spill up from the dark places below, called to war by the Broodmind.
+If your Army Faction is GENESTEALER CULTS, you start the battle with a number of Resurgence points, depending on the battle size, as shown below.
+Incursion: 6 Resurgence points
+Strike Force: 10 Resurgence points
+Onslaught: 14 Resurgence points
+Each time a unit from your army is destroyed, if every model (excluding CHARACTER models) in that unit has this ability, you can spend the relevant number of Resurgence points shown below based on that unit’s Starting Strength (not including attached CHARACTER models).
+Aberrants
+5 models3 Resurgence points
+10 models6 Resurgence points
+Acolyte Hybrids with Autopistols, Acolyte Hybrids with Hand Flamers, Hybrid Metamorphs
+5 models2 Resurgence points
+10 models3 Resurgence points
+Atalan Jackals
+5 models2 Resurgence points
+9 models5 Resurgence points
+10 models5 Resurgence points
+Neophyte Hybrids
+10 models2 Resurgence points
+20 models5 Resurgence points
+Purestrain Genestealers
+5 models2 Resurgence points
+10 models5 Resurgence points
+If you do:
+Add a new unit to your army identical to your destroyed unit (excluding CHARACTER models), in Cult Ambush, at its Starting Strength, with all of its wounds remaining and any [ONE SHOT] weapons those models are equipped with considered as not having been shot.
+Place one Cult Ambush marker (see below) anywhere on the battlefield that is more than 8" horizontally away from all enemy units (if this is not possible, no marker is placed).
+Units in Cult Ambush
+Cult Ambush is a type of Strategic Reserves. Units in Cult Ambush cannot be targeted with the Rapid Ingress Stratagem, but can be set up on the battlefield using a Cult Ambush marker as described below, or by following the rules for Strategic Reserves in a subsequent turn (including in your first turn). Units in Cult Ambush are not automically destroyed at the end of the third battle round.
+Cult Ambush Markers
+Use a circular 32mm diameter marker for Cult Ambush markers. If an enemy model (excluding AIRCRAFT) ends any kind of move within 8" of a Cult Ambush marker you placed, that Cult Ambush marker is removed from the battlefield. At the end of your opponent’s next Movement phase, for each of your Cult Ambush markers still on the battlefield, you can select one unit from your army that is in Cult Ambush to make an ingress move. For that ingress move, set that unit up with at least one model in that unit in base contact with that Cult Ambush marker and all other models placed wholly within 3" of that Cult Ambush marker (that Cult Ambush marker is then removed from the battlefield). Units in Cult Ambush can make an ingress move in the first battle round using this rule.
+FAQ / Errata
+FAQ
+Q:When setting up a unit using the Cult Ambush army rule, if my opponent has an ability that places restrictions on where my Reserves units can be set up (e.g. a Space Marine Infiltrator Squad’s Omni-scramblers ability), do I have to meet those restrictions when setting up my unit (e.g. for Omni-scramblers, not within 12" of that Infiltrator Squad)?
+A:
+Yes.
+Q:Do I have to remove ‘unused’ Cult Ambush markers from the battlefield at the end of my opponent’s next Movement phase?
+A:
+No.
+Q:If I have no units in Cult Ambush, do I have to remove any remaining Cult Ambush markers from the battlefield?
+A:
+No.
+Errata
+GENESTEALER CULT Army Rules
+Add the following:
+‘Strategic Commander
+Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.
+At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.’
+Cult Ambush Army Rule, Resurgence Points Section, Update to Existing Errata
+Change to:
+Aberrants
+5 models 3 Resurgence points
+10 models 6 Resurgence points
+Acolyte Hybrids with Autopistols, Acolyte Hybrids with Hand Flamers, Hybrid Metamorphs
+5 models 2 Resurgence points
+10 models 3 Resurgence points
+Atalan Jackals
+5 models 2 Resurgence points
+9 models 5 Resurgence points
+10 models 5 Resurgence points
+Neophyte Hybrids
+10 models 2 Resurgence points
+20 models 5 Resurgence points
+Purestrain Genestealers
+5 models 2 Resurgence points
+10 models 5 Resurgence points
+Cult Ambush Army Rule, Units in Cult Ambush Section, Update to Existing Errata
+Change to:
+'Cult Ambush is a type of Strategic Reserves. Units in Cult Ambush cannot be targeted with the Rapid Ingress Stratagem, but can be set up on the battlefield using a Cult Ambush marker as described below, or by following the rules for Strategic Reserves in a subsequent turn (including in your first turn). Units in Cult Ambush are not automatically destroyed at the end of the third battle round.'
+Cult Ambush
+Change to:
+‘If your Army Faction is GENESTEALER CULTS, you start the battle with a number of Resurgence points, depending on the battle size, as shown below.
+Incursion: 6 Resurgence points
+Strike Force: 10 Resurgence points
+Onslaught: 14 Resurgence points
+Each time a unit from your army is destroyed, if every model (excluding CHARACTER models) in that unit has this ability, you can spend the relevant number of Resurgence points shown below based on that unit’s Starting Strength (not including attached CHARACTER models).
+Aberrants
+5 models 4 Resurgence points
+10 models 8 Resurgence points
+Acolyte Hybrids with Autopistols, Acolyte Hybrids with Hand Flamers, Hybrid Metamorphs
+5 models 2 Resurgence points
+10 models 4 Resurgence points
+Atalan Jackals
+5 models 2 Resurgence points
+10 models 6 Resurgence points
+Neophyte Hybrids
+10 models 3 Resurgence points
+20 models 6 Resurgence points
+Purestrain Genestealers
+5 models 2 Resurgence points
+10 models 6 Resurgence points
+If you do:
+Add a new unit to your army identical to your destroyed unit (excluding CHARACTER models), in Cult Ambush, at its Starting Strength, with all of its wounds remaining and any [ONE SHOT] weapons those models are equipped with considered as not having been shot.
+Place one Cult Ambush marker (see below) anywhere on the battlefield that is more than 8" horizontally away from all enemy units (if this is not possible, no marker is placed).
+UNITS IN CULT AMBUSH
+Cult Ambush is a type of Strategic Reserves. Units in Cult Ambush cannot be targeted with the Rapid Ingress Stratagem, but can be set up on the battlefield using a Cult Ambush marker as described below, or by following the rules for Strategic Reserves in a subsequent turn. Units in Cult Ambush are not automically destroyed at the end of the third battle round.
+CULT AMBUSH MARKERS
+Use a circular 32mm diameter marker for Cult Ambush markers. If an enemy model (excluding AIRCRAFT) ends any kind of move within 8" of a Cult Ambush marker you placed, that Cult Ambush marker is removed from the battlefield. At the end of your opponent’s next Movement phase, for each of your Cult Ambush markers still on the battlefield, you can select one unit from your army that is in Cult Ambush to make an ingress move. For that ingress move, set that unit up with at least one model in that unit in base contact with that Cult Ambush marker and all other models placed wholly within 3" of that Cult Ambush marker (that Cult Ambush marker is then removed from the battlefield). Units in Cult Ambush can make an ingress move in the first battle round using this rule.’
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Tyranids
+Keywords
+Introduction
+Army Rules
+Synapse
+Shadow in the Warp
+Strategic Commander
+Invasion Fleet
+Detachment Rule
+Hyper-adaptations
+Enhancements
+Stratagems
+Crusher Stampede
+Detachment Rule
+Enraged Behemoths
+Enhancements
+Stratagems
+Unending Swarm
+Detachment Rule
+Insurmountable Odds
+Enhancements
+Stratagems
+Assimilation Swarm
+Detachment Rule
+Feed the Swarm
+Enhancements
+Stratagems
+Vanguard Onslaught
+Detachment Rule
+Questing Tendrils
+Vanguard Prime
+Enhancements
+Stratagems
+Synaptic Nexus
+Detachment Rule
+Synaptic Imperatives
+Enhancements
+Stratagems
+Subterranean Assault
+Detachment Rule
+Surprise Assault
+Enhancements
+Stratagems
+Ambush Predators
+Detachment Rule
+Mindhunger
+Enhancements
+Stratagems
+Talons of the Norn Queen
+Detachment Rule
+Higher Imperatives
+Enhancements
+Stratagems
+Warrior Bioform Onslaught
+Detachment Rule
+Leader-beasts
+Enhancements
+Stratagems
+Crusade Rules
+Devouring Worlds
+Invasion
+Predation
+Consumption
+Biogenesis
+Agendas
+Requisitions
+Battle Traits
+Battle Scars
+Crusade Relics
+Crusade Badges
+Boarding Actions
+Tyranid Attack
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Synaptic Web
+Detachment Rule
+Xeno-Terror
+Enhancements
+Stratagems
+Boarding Swarm
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Synaptic Web
+Detachment Rule
+Priority Predation
+Enhancements
+Stratagems
+Biotide
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Synaptic Web
+Detachment Rule
+Unstoppable Swarm
+Enhancements
+Stratagems
+Infestation Swarm
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Auspex Ghosts
+Detachment Rule
+Half-Glimpsed Shadows
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

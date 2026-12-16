@@ -121,8 +121,50 @@ function validateRoster(roster, size, db, ctx = {}) {
 const BOARDING_PATROL = {
   'STARFIRE CADRE': { groups: [ { max: 2, dup: false, units: ['CADRE FIREBLADE', 'DARKSTRIDER', 'ETHEREAL'] }, { each: 3, units: [['BREACHER TEAM', 10], ['PATHFINDER TEAM', [5, 10]], ['STRIKE TEAM', 10]] }, { each: 1, units: [['KROOT CARNIVORES', 10], ['STEALTH BATTLESUITS', 3], ['VESPID STINGWINGS', 5]] }, { max: 1, units: [['CRISIS FIREKNIFE BATTLESUITS', 3], ['CRISIS STARSCYTHE BATTLESUITS', 3], ['CRISIS SUNFORGE BATTLESUITS', 3]] } ] },
   'KROOT RAIDING PARTY': { groups: [ { max: 2, dup: false, units: ['KROOT FLESH SHAPER', 'KROOT TRAIL SHAPER', 'KROOT WAR SHAPER'] }, { each: 3, units: [['KROOT CARNIVORES', 10]] } ], perCarnivores: [['KROOT FARSTALKERS', 12], ['KROOT HOUNDS', 5], ['KROOTOX RIDERS', 1]] } };
+// Boarding Actions 11e: «Mustering a Boarding Patrol» de los 57 destacamentos, interpretado del texto literal (boarding_detachments_11e.json).
+// Se aplican: máximos «up to N of [each of] the following», «duplicates are not allowed», tamaños de unidad y topes combinados («*»). Condiciones («if you include…») solo limitan por arriba.
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+const baN = x => String(x).replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim().toUpperCase();
+function parseBoardingMuster(lines) {
+  const groups = []; let g = null; const notes = [];
+  for (let raw of lines) { const l = String(raw).replace(/\s+/g, ' ').trim(); if (!l) continue;
+    let m = /^(?:if .*?,\s*)?you can include up (?:to|lo) (\w+)\s+(of each|of)?\s*(?:the following)?\s*(units?|\(duplicates? (?:are )?not allowed\))?.*?(\(duplicates? (?:are )?not allowed\))?\s*(?:if .*)?:?\s*$/i.exec(l);
+    if (/^(?:if .*?,\s*)?you can include up (?:to|lo) /i.test(l) && /following/i.test(l)) { const mm = /up (?:to|lo) (\w+)/i.exec(l); const n = NUMW[mm[1].toLowerCase()] ?? (+mm[1] || 1); g = { max: n, each: /of each/i.test(l), dup: !/duplicates? (?:are )?not allowed/i.test(l), cond: /^if |if you include/i.test(l) ? l : null, units: [] }; groups.push(g); continue; }
+    if (/^for each .* you include/i.test(l)) { g = { max: 99, each: true, dup: true, cond: l, units: [], perUnit: true }; groups.push(g); notes.push(l); continue; }
+    if (/^\*\s*the (?:combined )?total number|^\*\s*you can only include|^\*the combined/i.test(l) || /^when mustering your force|^if you include \w+ or more|^all of the adeptus astartes|^when selecting this detachment|^your army can include|^if you include only/i.test(l)) { notes.push(l); continue; }
+    if (!g) continue;
+    const um = /^([A-Z0-9\u00c0-\u017f'\u2019.\- ]+?)\s*(\*)?\s*(?:\(([^)]*)\))?\s*(\*)?\.?$/.exec(l.replace(/mode1/i, 'model').replace(/\bl\b/g, '1')); if (!um || !/[A-Z]/.test(um[1])) continue;
+    const sz = um[3] ? (um[3].match(/\d+/g) || []).map(Number) : []; const excl = /excluding/i.test(um[3] || '');
+    g.units.push({ name: baN(um[1]), sizes: excl ? [] : sz, star: !!(um[2] || um[4]), excl: excl ? um[3] : null }); }
+  return { groups: groups.filter(x => x.units.length), notes };
+}
+function boardingSpec(detachment) {
+  let d; try { d = require('./boarding_detachments_11e.json'); } catch (e) { return null; }
+  const x = d.find(y => baN(y.name) === baN(detachment)); if (!x) return null; const sec = x.sections['Mustering a Boarding Patrol']; if (!sec) return null; return parseBoardingMuster(sec);
+}
+function validateBoardingGeneric(detachment, roster) {
+  const spec = boardingSpec(detachment); if (!spec) return { ok: true, errors: [] };
+  const errors = [], key = e => baN(e.name), cnt = {}; for (const e of roster) cnt[key(e)] = (cnt[key(e)] || 0) + 1;
+  const kws = e => new Set([].concat(e.keywords || [], e.faction_keywords || []).map(baN));
+  const matches = (e, u) => key(e) === u.name || (u.excl && (() => { const k = kws(e); const base = u.name.replace(/\s*\(.*$/, ''); return k.size && base.split(' ').every(w => k.has(w)) && !(/excluding ([A-Z ]+)/i.exec(u.excl) || [, ''])[1].trim().split(/ and |, /).some(x => x && k.has(baN(x.replace(/ units?$| models?$/i, '')))); })());
+  const seen = new Set();
+  for (const g of spec.groups) { const members = roster.filter(e => g.units.some(u => matches(e, u))); members.forEach(e => seen.add(e));
+    if (g.perUnit) continue;
+    if (g.each) { for (const u of g.units) { const n = roster.filter(e => matches(e, u)).length; if (n > g.max) errors.push(`Boarding Patrol: como máximo ${g.max} unidad(es) de ${u.name}.`); } }
+    else if (members.length > g.max) errors.push(`Boarding Patrol: como máximo ${g.max} de ${g.units.map(u => u.name).join(' / ')} (hay ${members.length}).`);
+    if (!g.dup) for (const u of g.units) if (roster.filter(e => matches(e, u)).length > 1) errors.push(`Boarding Patrol: ${u.name} no puede repetirse.`);
+    for (const u of g.units) if (u.sizes.length) for (const e of roster.filter(x => matches(x, u))) if (e.models != null && !u.sizes.includes(e.models)) errors.push(`Boarding Patrol: ${u.name} debe tener ${u.sizes.join(' o ')} modelos.`);
+    for (const u of g.units) if (u.star) { /* tope combinado: se valida abajo */ } }
+  // topes combinados «*»: el total de las unidades con * no puede superar el de las unidades sin * del mismo destacamento (texto «cannot be more than the (total )?number of X units»)
+  for (const nt of spec.notes) { const m = /^\*\s*the (?:combined )?total number of (?:all of )?these units cannot be more than the (?:total )?number of ([A-Z ,'\u2019-]+?)(?: and ([A-Z' \u2019-]+?))? units?\.?$/i.exec(nt.replace(/\s+/g, ' ')); if (!m) continue;
+    const refs = nt.replace(/^.*number of /i, '').replace(/units?\.?$/i, '').split(/,| and /i).map(x => baN(x.replace(/units?$/i, ''))).filter(Boolean).map(x => x.replace(/ UNIT$/, '').replace(/CUSTODIAN WARDEN$/, 'CUSTODIAN WARDENS'));
+    const stars = spec.groups.flatMap(g => g.units.filter(u => u.star).map(u => u.name)); const nStar = roster.filter(e => stars.includes(key(e))).length, nRef = roster.filter(e => refs.some(r => key(e) === r || key(e) + 'S' === r || key(e) === r + 'S')).length;
+    if (nStar > nRef) errors.push(`Boarding Patrol: ${nStar} unidades con * superan el tope combinado (${nRef}).`); }
+  for (const e of roster) if (!seen.has(e)) errors.push(`Boarding Patrol: ${e.name} no puede incluirse en ${detachment}.`);
+  return { ok: !errors.length, errors };
+}
 function validateBoardingPatrol(detachment, roster) {
-  const spec = BOARDING_PATROL[String(detachment || '').replace(/\u2019/g, "'").toUpperCase()]; if (!spec) return { ok: true, errors: [] };
+  const spec = BOARDING_PATROL[String(detachment || '').replace(/\u2019/g, "'").toUpperCase()]; if (!spec) return validateBoardingGeneric(detachment, roster);
   const errors = [], N = e => String(e.name || '').replace(/\u2019/g, "'").toUpperCase(), seen = new Set(), cnt = {}; for (const e of roster) cnt[N(e)] = (cnt[N(e)] || 0) + 1;
   const sizeOk = (e, sz) => e.models == null || (Array.isArray(sz) ? sz.includes(e.models) : e.models === sz);
   for (const g of spec.groups) { const names = g.units.map(u => Array.isArray(u) ? u[0] : u); names.forEach(n => seen.add(n));
@@ -162,4 +204,4 @@ function validateAttach(pairs, army = []) {
   for (const s of army) if (/SUPPORT/i.test(effRole(s)) && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
   return { ok: !errors.length, errors };
 }
-module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq, validateBoardingPatrol };
+module.exports = { parseBoardingMuster, boardingSpec, validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq, validateBoardingPatrol };

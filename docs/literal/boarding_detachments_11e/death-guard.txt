@@ -1,0 +1,1643 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancements), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Vectors of Decay
+The Death Guard are well-practised in shipboard warfare and punishing boarding actions. Spearing deep in the enemy vessel like the tendrils of some nightmare parasite, they spread corruption and entropy through foes and mechanical systems alike.
+Mustering a Boarding Patrol
+You can include up to one of the following units:
+DEATH GUARD CHAOS LORD
+DEATH GUARD TERMINATOR SORCERER
+LORD OF CONTAGION
+LORD OF VIRULENCE
+MALIGNANT PLAGUECASTER
+TYPHUS
+You can include up to one of the following units:
+BIOLOGUS PUTRIFIER
+DEATH GUARD ICON BEARER
+FOUL BLIGHTSPAWN
+NOXIOUS BLIGHTBRINGER
+PLAGUE SURGEON
+TALLYMAN
+You can include up to three of each of the following units:
+DEATH GUARD CULTISTS* (10 models)
+PLAGUE MARINES (5, 7 or 10 models)
+POXWALKERS* (10 models)
+*The combined total number of all of these units cannot be more than the total number of PLAGUE MARINES units.
+You can include up to one of each of the following units:
+BLIGHTLORD TERMINATORS (5 models)
+DEATH GUARD CHAOS SPAWN (2 models)
+DEATHSHROUD TERMINATORS (3 models)
+Forming Boarding Squads
+POXWALKERS and DEATH GUARD CULTISTS units do not split into separate units in the Form Boarding Squads step.
+Rules Adaptations
+The BIOLOGUS PUTRIFIER model loses the Explosive Maladies ability.
+The DEATH GUARD CHAOS LORD model loses the Desiccation Conduit ability.
+The DEATH GUARD CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+The DEATH GUARD TERMINATOR SORCERER model loses the Pestilent Familiar ability.
+The LORD OF CONTAGION model loses the Abundance of Sickness ability.
+The PLAGUE SURGEON model loses the Tainted Narthecium ability.
+The TALLYMAN model loses the The Seven-fold Chant ability.
+The TYPHUS model loses the Tire Eater Plague ability.
+Army Rule
+Slow Decay
+Steady and inexorable, the dark gifts of the Plague God seep from the Death Guard to corrupt all.
+Units from your army with the Nurgle’s Gift ability retain that ability and gain this one.
+When measuring your units’ Contagion Range, Walls and closed Hatchways are ignored. In addition, Contagion Range changes over the course of the battle as shown below, instead of as specified in the Nurgle’s Gift ability.
+BATTLE ROUNDCONTAGION RANGE
+11"
+23"
+3+6"
+Detachment Rule
+Sevenfold Offerings
+Seven by seven the enemy fall, reaped like blighted crops or rotted from within. Seven by seven their souls are offered up to the Lord of Pestilence.
+For every seven enemy models that have been destroyed, add 2" to the Contagion Range of units from your army. Note that any increase to the Contagion Range of units from your army as a result of this rule does not take place while a unit from your army is attacking. In such an event, the increase will take effect after such a unit has finished making its attacks.
+Enhancements
+Foul Constitution
+Rancid with might, feverish with unclean power, this warrior’s diseased body is as unnaturally resilient as it is unfeeling of pain.
+Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack.
+Fountaining Filth
+Bloated fit to burst with noxious corruption, this champion’s straining body is like an overfilled pressure vessel ready to explode like a diseased warhead.
+When the bearer is destroyed, before removing it from the battlefield, select one enemy unit within Engagement Range of the bearer and roll one D6: on a 2-3, that enemy unit suffers 1 mortal wound; on a 4-5, that enemy unit suffers 2 mortal wounds; on a 6, that enemy unit suffers 3 mortal wounds.
+Stratagems
+CHINKS IN THE ARMOUR
+1CP
+Vectors of Decay – Battle Tactic Stratagem
+Even the slightest weakness is enough for the foulness of the Death Guard to find a way in.
+WHEN: Your Shooting phase or the Fight phase.
+TARGET: One DEATH GUARD unit from your army that has not been selected to shoot or fight this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack that targets a unit within Contagion Range of one or more units from your army, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6.
+GROTESQUE DEMISE
+1CP
+Vectors of Decay – Strategic Ploy Stratagem
+Many of the plague weapons and revolting diseases unleashed by the Death Guard inflict endings so hideous that the mere sight of them is enough to send unharmed enemies fleeing in horror.
+WHEN: Your Shooting phase or the Fight phase, just after a DEATH GUARD unit from your army (excluding CULTISTS and POXWALKERS units) has shot or fought.
+TARGET: That DEATH GUARD unit.
+EFFECT: Select one enemy unit that had one or more models destroyed as a result of those attacks. That enemy unit must take a Battle-shock test.
+INFESTATION
+1CP
+Embarked Regiment – Strategic Ploy Stratagem
+The taint left by the servants of Nurgle is not easily scoured from the stuff of realspace.
+WHEN: Start or end of any turn, when an enemy unit attempts to Seize an objective marker you have Secured.
+TARGET: One DEATH GUARD unit from your army (excluding CULTISTS and POXWALKERS units) within Contagion Range of that objective marker.
+EFFECT: Roll one D6: on a 5+, until the end of your next turn, that objective marker remains Secured by your army and you are considered to control it, regardless of how many enemy models are within range of it.
+RESTRICTIONS: You can only use this Stratagem once per battle round.
+SEEPING CORROSION
+1CP
+Vectors of Decay – Strategic Ploy Stratagem
+Crawling tendrils of foulness spread through the voidship at the touch of the Death Guard, poisoning and rotting luckless foes.
+WHEN: Your Movement phase, when a DEATH GUARD unit from your army (excluding CULTISTS and POXWALKERS units) attempts to open a Hatchway.
+TARGET: That DEATH GUARD unit.
+EFFECT: Select one enemy unit within 1" of your unit and on the opposite side of that Hatchway from your unit, and roll one D6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds. Until the end of the phase, if an enemy unit attempts to prevent that Hatchway from being opened, when rolling off, you can re-roll your result.
+Unclean Uprising
+Under the corrupting influence of Nurgle’s worshippers, voidships can sicken just like living bodies. Corridors awash with chanting, diseased cultists, chambers and vital systems clogged by rancid entities and plague-spawned filth, even the most redoubtable warship can sicken and die.
+Mustering a Boarding Patrol
+You can include up to one of the following units:
+DEATH GUARD CHAOS LORD
+DEATH GUARD TERMINATOR SORCERER
+LORD OF CONTAGION
+LORD OF VIRULENCE
+MALIGNANT PLAGUECASTER
+TYPHUS
+You can include up to one of the following units:
+BIOLOGUS PUTRIFIER
+DEATH GUARD ICON BEARER
+FOUL BLIGHTSPAWN
+NOXIOUS BLIGHTBRINGER
+PLAGUE SURGEON
+TALLYMAN
+You can include up to three of each of the following units:
+DEATH GUARD CULTISTS (10 models)
+POXWALKERS (10 models)
+You can include up to one of the following unit:
+DEATH GUARD CHAOS SPAWN (2 models)
+Forming Boarding Squads
+POXWALKERS units do not split into separate units in the Form Boarding Squads step.
+Rules Adaptations
+DEATH GUARD CULTISTS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+The BIOLOGUS PUTRIFIER model loses the Explosive Maladies ability.
+The DEATH GUARD CHAOS LORD model loses the Desiccation Conduit ability.
+The DEATH GUARD CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+The DEATH GUARD TERMINATOR SORCERER model loses the Pestilent Familiar ability.
+The LORD OF CONTAGION model loses the Abundance of Sickness ability.
+The PLAGUE SURGEON model loses the Tainted Narthecium ability.
+The TALLYMAN model loses the The Seven-fold Chant ability.
+The TYPHUS model loses the The Eater Plague ability.
+Army Rule
+Slow Decay
+Steady and inexorable, the dark gifts of the Plague God seep from the Death Guard to corrupt all.
+Units from your army with the Nurgle’s Gift ability retain that ability and gain this one.
+When measuring your units’ Contagion Range, Walls and closed Hatchways are ignored. In addition, Contagion Range changes over the course of the battle as shown below, instead of as specified in the Nurgle’s Gift ability.
+BATTLE ROUNDCONTAGION RANGE
+11"
+23"
+3+6"
+Detachment Rule
+Relentless Spread
+Like a virus seeking fresh hosts, the unclean worshippers of the Plague God spill through the ship’s corridors on the hunt for untainted souls.
+Each time a DEATH GUARD unit from your army makes a Consolidation move:
+It can move up to D3+3" instead of up to 3".
+If it cannot end that move within Engagement Range of one or more enemy units that are visible to it (and in Unit Coherency), it can still make that Consolidation move, and when doing so can move in any direction.
+Enhancements
+Pox-Bearer
+This foul champion is a living vector for the spread of the walking plague, a suppurating nexus of filthy unlife that cannot be cleansed.
+Once per battle, at the end of your Movement phase, the bearer can use this Enhancement. If it does, select one friendly POXWALKERS unit within 9" of and visible to the bearer; return up to D3+2 destroyed models to that unit.
+Hand of Nurgle
+Foul and foetid is the touch of this blessed being, seeping filth and rust-blooming fungi spilling from everything they lay their hands upon.
+In your Command phase, select one objective marker that you control and is within range of the bearer. Roll one D6: on a 2+, that objective marker is Secured by your army
+Stratagems
+POX FLARE
+1CP
+Unclean Uprising – Battle Tactic Stratagem
+Like fever heat bursting into unclean flame, the diseases infesting these Poxwalkers flare with sudden infectious vitality.
+WHEN: Fight phase.
+TARGET: One POXWALKERS unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, improve the Armour Penetration characteristic of melee weapons equipped by models in your unit by 1.
+PATH OF PESTILENCE
+1CP
+Unclean Uprising – Strategic Ploy Stratagem
+Long have lurking cultists planned the uprising and prepared the route for their plague-blessed masters to process to victory.
+WHEN: Your Movement phase.
+TARGET: One DEATH GUARD CULTISTS unit from your army that has not been selected to move this phase and is not within Engagement Range of one or more enemy units.
+EFFECT: Select one closed Hatchway within 1” of your unit. Your unit can attempt to operate that Hatchway.
+RESTRICTIONS: Until the end of the turn, your unit cannot attempt to operate a Hatchway again.
+THE DEAD RISE
+1CP
+Vectors of Decay – Strategic Ploy Stratagem
+What appeared moments before to be a mere carrion heap suddenly lurches into foul and grinning unlife.
+WHEN: Your Movement phase, at the start of the Reinforcements step.
+TARGET: One POXWALKERS unit from your army that is in Reserves.
+EFFECT: Until the end of the phase, your unit has the Deep Strike ability.
+RESTRICTIONS: You can only use this Stratagem once.
+SHAMBLING ONSLAUGHT
+1CP
+Unclean Uprising – Strategic Ploy Stratagem
+Relentless, untiring, the plague-rotted hordes press forward in a tide of grasping hands, stinking bodies and gnashing, splintered teeth.
+WHEN: Your opponent's Movement phase, just after an enemy unit is selected to Fall Back.
+TARGET: One POXWALKERS unit from your army within Engagement Range of that enemy unit.
+EFFECT: After that enemy unit ends that Fall Back move, if your unit is not within Engagement Range of one or more enemy units, your unit can make a Normal move.
+Arch-Contaminators
+Spearheading assaults onto enemy voidships or digging in to defend the most vital of their own plague ships’ systems and chambers, these chosen of Mortarion are as indomitable as they are foul. No foe can long endure their feculent ferocity.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+DEATH GUARD TERMINATOR SORCERER
+LORD OF CONTAGION
+LORD OF VIRULENCE
+TYPHUS
+You can include up to one of each of the following units:
+BLIGHTLORD TERMINATORS (5 models)
+DEATH GUARD CHAOS SPAWN (2 models)
+DEATHSHROUD TERMINATORS (3 models)
+Rules Adaptations
+BLIGHTLORD TERMINATORS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+The DEATH GUARD CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+The DEATH GUARD TERMINATOR SORCERER model loses the Pestilent Familiar ability.
+The LORD OF CONTAGION model loses the Abundance of Sickness ability.
+The TYPHUS model loses the The Eater Plague ability.
+Army Rule
+Slow Decay
+Steady and inexorable, the dark gifts of the Plague God seep from the Death Guard to corrupt all.
+Units from your army with the Nurgle’s Gift ability retain that ability and gain this one.
+When measuring your units’ Contagion Range, Walls and closed Hatchways are ignored. In addition, Contagion Range changes over the course of the battle as shown below, instead of as specified in the Nurgle’s Gift ability.
+BATTLE ROUNDCONTAGION RANGE
+11"
+23"
+3+6"
+Detachment Rule
+Inescapable Corruption
+The combined plague blessings of so many champions of the Plague God is universally contagious, a dreadful omnirot that infests flesh, metal and even the minds and souls of its victims.
+Each time an enemy unit is selected to perform a Tactical Manoeuvre, if that unit is within Contagion Range of one or more units from your army, that enemy unit must take a Leadership test. If that test is failed, that Tactical Manoeuvre has no effect (that enemy unit is still eligible to shoot and declare a charge this turn as normal).
+In addition, in your Command phase, roll one D6 for each objective marker that is within Contagion Range of one or more units from your army and is Secured by your opponent’s army: on a 5+, that objective marker is no longer Secured by your opponent’s army.
+Enhancements
+Miasmic Odour
+An omnipresent reek of decay wreathes this dark champion, mingling with swarms of parasitic plague flies and turgid clouds of infectious spores.
+Add 3" to the Contagion Range of the bearer.
+Disgusting Reinvigoration
+Grotesque maws and stabbing probosces burst from this champion’s bloated form to consume and corrupt the very life essence of their victims.
+Each time the bearer destroys an enemy model with a melee attack, roll one D6: on a 5+, the bearer regains one lost wound (to a maximum of two lost wounds per phase).
+Stratagems
+ALLIES OF ENTROPY
+1CP
+Arch-Contaminators – Strategic Ploy Stratagem
+The foul vitality that flows through these warriors is slow to depart, even in extremis.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One DEATH GUARD unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.
+SEED OF CORRUPTION
+1CP
+Arch-Contaminators – Strategic Ploy Stratagem
+Like infectious spores contaminating their victim, the warriors of the Death Guard teleport into battle then dig in as their foulness slowly spreads around them.
+WHEN: Your Shooting phase.
+TARGET: One DEATH GUARD TERMINATOR unit from your army that has not been selected to shoot this phase.
+EFFECT: If your unit was set up on the battlefield this turn, it can perform a Tactical Manoeuvre this phase as if it was not set up on the battlefield this turn.
+CORROSIVE CURSE
+1CP
+Arch-Contaminators – Strategic Ploy Stratagem
+Mere proximity to these repulsive plague champions is enough to see vital systems rust and crumble as the taint of Chaos consumes them.
+WHEN: Start of your Shooting phase.
+TARGET: One DEATH GUARD TERMINATOR unit from your army that is not within Engagement Range of one or more enemy units.
+EFFECT: Select one objective marker within Contagion Range of and visible to your unit. That objective marker is Secured by your army.
+RESTRICTIONS: You can only use this Stratagem once and, until the end of the turn, your unit is not eligible to shoot or declare a charge.
+CLOUD OF FLIES
+1CP
+Arch-Contaminators – Battle Tactic Stratagem
+Plague flies engulf these warriors in a storm of buzzing wings and pustulent bodies, soaking up incoming enemy fire and obscuring the Death Guard elite from the foe.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One DEATH GUARD unit from your army that was selected as the target of one or more of the attacking unit's attacks.
+EFFECT: Until the end of the turn, each time an attack targets your unit, subtract 1 from the Hit roll.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Battleline
+Plague Marines
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+Poxwalkers
+Death Guard Possessed
+Gellerpox Infected
+Swarm
+Mutoid Vermin
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+Helbrute
+Fortifications
+Miasmic Malignifier
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+SHAMBLING WALL
+1CP
+Shamblerot Vectorium – Strategic Ploy Stratagem
+Lacking even basic self-preservation instincts, Poxwalkers make excellent walking shields.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One DEATH GUARD unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly POXWALKERS unit within 3" of your unit and visible to both your unit and the attacking unit.
+EFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following:
+Select one wound.
+End the attack sequence for that wound.
+A number of models in your POXWALKERS unit equal to that attack’s D are destroyed.
+Your opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks.
+FAQ / Errata
+FAQ
+Q:When I use the Shambling Wall stratagem, what happens if an attack with D greater than 1 destroys the last POXWALKER model? Does the remaining damage 'spill over' to the target unit?
+A:
+No, the remaining damage is lost.
+Q:When I use the Shambling Wall stratagem, what happens to my opponent's [DEVASTATING WOUNDS] attacks?
+A:
+When an attack with [DEVASTATING WOUNDS] results in a critical wound, the attack sequence ends for that attack. Those wounds will not be in the 'pool' of wounds that your opponent resolves when you use this stratagem, and the mortal wounds that result from those attacks will still be suffered by the target unit (your POXWALKERS unit cannot 'absorb' them).
+Example: If your opponent's two [DEVASTATING WOUNDS] attacks result in one wound and one critical wound, your opponent would resolve the wound as described in your stratagem, but the attack sequence would end for the critical wound, and your opponent's target would suffer the mortal wounds from that attack.
+Errata
+Shambling Wall - Effect Section
+When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following:
+Select one wound.
+End the attack sequence for that wound.
+A number of models in your POXWALKERS unit equal to that attack's D are destroyed.
+Your opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks.
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+Skullsquirm Blight
+This horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.
+Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.
+Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.
+Nurgle’s Gift (Aura)
+The Death Guard are warriors of the Plague God Nurgle. Their bloated bodies are riddled with corruption, and their mere presence causes the foe to sicken and wither in the grip of supernatural diseases while the battlefield falls to rot and ruin around them.
+If your Army Faction is DEATH GUARD, while an enemy unit is within Contagion Range of one or more DEATH GUARD models from your army, it is Afflicted (see below).
+CONTAGION RANGE
+Contagion Range changes over the course of the battle:
+Contagion Range cannot be greater than 12" after modifiers.
+AFFLICTED
+During the Declare Battle Formations step, select one of the Plagues below. Until the end of the battle, while an enemy unit is Afflicted, subtract 1 from the Toughness characteristic of models in that unit, and that unit has the effect of your chosen Plague.
+Skullsquirm Blight
+This horrifying affliction sees the minds and senses of the victim gnawed gradually away from within.
+Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.
+Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.
+Rattlejoint Ague
+Limbs shuddering with fever palsy, bones turned brittle as glass, these warriors can barely act to defend themselves.
+Worsen the Save characteristic of models in this unit by 1.
+Scabrous Soulrot
+Victims of this insidious ailment become glassy eyed and morose as their very animus and essence decay.
+Worsen the Move, Leadership, and Objective Control characteristics of models in this unit by 1 (this rule can only worsen a model’s Objective Control characteristic to a minimum of 1).
+FAQ / Errata
+FAQ
+Q:Does my Skullsquirm Blight ability affect my units or the Afflicted enemy units?
+A:
+The Afflicted enemy units.
+Q:Does my Skullsquirm Blight ability affect my units or the Afflicted enemy units?
+A:
+The Afflicted enemy units.
+Errata
+Nurgle's Gift, Contagion Range Section
+Add 'Contagion Range cannot be greater than 12" after modifiers.'
+Nurgle's Gift, Skullsquirm Blight
+Change to:
+‘• Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.
+• Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.’
+05.04.05 Fight On Death
+Some rules enable models to attack after they have been destroyed. When a model under such an effect is destroyed, do not remove it from play. 
+Those models will stay on the battlefield until their unit is selected to attack and has attacked, or until the end of the phase (whichever comes first). Any rules triggered by those models being destroyed are resolved, and then those destroyed models are removed.
+If a rule instructs a destroyed model to fight immediately after the attacking unit, instead that model is not removed from the battlefield until that model’s unit has fought, or until the end of the phase (whichever comes first). This allows the models in the unit to fight all at once, and stratagems that target that unit will also affect that destroyed model.
+03.03 Coherency
+A unit that contains more than one model must be set up and end any kind of move in coherency. A unit is in coherency while both of the following apply to every model in that unit:
+Within 2" horizontally and 5" vertically of at least one other model in that unit.
+Within 9" horizontally and 5" vertically of every other model in that unit.
+REGAINING COHERENCY
+In the End of Turn step of each player’s turn, if one or more units on the battlefield are not in coherency, those units’ controlling players must remove models from them, one at a time, until they are in coherency again. Models removed in this way are destroyed, but they do not trigger rules that apply when a model is destroyed.
+WHAT IS COHERENCY?
+Coherency prevents models in the same unit from becoming too separated from each other while on the battlefield, ensuring they are set up and end every kind of move as a single group.
+COHERENCY
+Every model in this unit is within 2" of at least one other model in its unit, and every model is within 9" of every other model in its unit. This unit is therefore in coherency.
+FAQ
+Q:Do models destroyed when a unit is out of coherency count for mission objectives?
+A:
+Yes.
+Q:When checking coherency for my unit can my unit be in multiple groups?
+A:
+No, it must be in a single contiguous group as per Units and Models (01.02) and What is Coherency in the core rules.
+Q:When a move says that a model or unit must move in a way if it is able, can that requirement force the unit to end their move not in coherency?
+A:
+No, when a model or unit is making a move it must follow requirements while ending that move in coherency.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Death Guard datasheets:
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Death Guard datasheets:
+Battleline
+Plague Marines
+Plaguebearers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEAST keyword is used in the following Death Guard datasheets:
+Beast
+Beasts of Nurgle
+Chaos Spawn
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Rotigus
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Death Guard Chaos Lord In Terminator Armour
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Great Unclean One
+Battleline
+Plague Marines
+Plaguebearers
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Beasts of Nurgle
+Chaos Spawn
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+Poxwalkers
+Death Guard Cultists
+Death Guard Possessed
+Gellerpox Infected
+Mounted
+Plague Drones
+Swarm
+Nurglings
+Mutoid Vermin
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+Helbrute
+Fortifications
+Miasmic Malignifier
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS LORD keyword is used in the following Death Guard datasheets:
+Infantry Character
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Death Guard Chaos Lord In Terminator Armour
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Rotigus
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Death Guard Chaos Lord In Terminator Armour
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Great Unclean One
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+Rotigus
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Great Unclean One
+Battleline
+Plaguebearers
+Beast
+Beasts of Nurgle
+Infantry
+Death Guard Possessed
+Mounted
+Plague Drones
+Swarm
+Nurglings
+Vehicle
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON PRINCE keyword is used in the following Death Guard datasheets:
+Monster Character
+Daemon Prince of Nurgle
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON PRINCE WITH WINGS keyword is used in the following Death Guard datasheets:
+Monster Character
+Daemon Prince of Nurgle with Wings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAMNED keyword is used in the following Death Guard datasheets:
+Infantry
+Gellerpox Infected
+Swarm
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Battleline
+Plague Marines
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+Poxwalkers
+Death Guard Possessed
+Gellerpox Infected
+Swarm
+Mutoid Vermin
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+Helbrute
+Fortifications
+Miasmic Malignifier
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Rotigus
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+Monster Character
+Daemon Prince of Nurgle with Wings
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Mounted
+Plague Drones
+Vehicle
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Greater Blight Drone
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FORTIFICATION keyword is used in the following Death Guard datasheets:
+Fortifications
+Miasmic Malignifier
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Plagueburst Crawler
+Fortifications
+Miasmic Malignifier
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Sorcerer On Palanquin Of Nurgle
+Battleline
+Plague Marines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Death Guard Chaos Lord In Terminator Armour
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+Battleline
+Plague Marines
+Plaguebearers
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+Poxwalkers
+Death Guard Cultists
+Death Guard Possessed
+Gellerpox Infected
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LAND RAIDER keyword is used in the following Death Guard datasheets:
+Transport
+Chaos Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+Rotigus
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Great Unclean One
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Death Guard datasheets:
+Mounted
+Plague Drones
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The NURGLE keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Rotigus
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Death Guard Chaos Lord In Terminator Armour
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Great Unclean One
+Battleline
+Plague Marines
+Plaguebearers
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Hell Blade
+Hell Talon
+Beast
+Beasts of Nurgle
+Chaos Spawn
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+Poxwalkers
+Death Guard Cultists
+Gellerpox Infected
+Mounted
+Plague Drones
+Swarm
+Nurglings
+Mutoid Vermin
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+Helbrute
+Fortifications
+Miasmic Malignifier
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PALANQUIN OF NURGLE keyword is used in the following Death Guard datasheets:
+Infantry Character
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PLAGUE LEGIONS keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Rotigus
+Monster Character
+Great Unclean One
+Battleline
+Plaguebearers
+Beast
+Beasts of Nurgle
+Mounted
+Plague Drones
+Swarm
+Nurglings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The POSSESSED keyword is used in the following Death Guard datasheets:
+Infantry
+Death Guard Possessed
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PREDATOR ANNIHILATOR keyword is used in the following Death Guard datasheets:
+Vehicle
+Chaos Predator Annihilator
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PREDATOR DESTRUCTOR keyword is used in the following Death Guard datasheets:
+Vehicle
+Chaos Predator Destructor
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PRIMARCH keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Rotigus
+Infantry Character
+Malignant Plaguecaster
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Great Unclean One
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The RHINO keyword is used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Myphitic Blight-hauler
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SORCERER keyword is used in the following Death Guard datasheets:
+Infantry Character
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SPAWN keyword is used in the following Death Guard datasheets:
+Beast
+Chaos Spawn
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SUMMONED keyword is used in the following Death Guard datasheets:
+Monster Epic Hero
+Rotigus
+Monster Character
+Great Unclean One
+Battleline
+Plaguebearers
+Beast
+Beasts of Nurgle
+Mounted
+Plague Drones
+Swarm
+Nurglings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SWARM keyword is used in the following Death Guard datasheets:
+Swarm
+Nurglings
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR keyword is used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Infantry Character
+Lord of Contagion
+Lord of Virulence
+Death Guard Chaos Lord In Terminator Armour
+Death Guard Sorcerer In Terminator Armour
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THUNDERHAWK keyword is used in the following Death Guard datasheets:
+Aircraft
+Chaos Thunderhawk
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following Death Guard datasheets:
+Aircraft
+Chaos Thunderhawk
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Transport
+Chaos Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+Helbrute
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Death Guard datasheets:
+Walker
+Defiler
+Helbrute
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+14.03 Secured Objectives
+Some rules allow an objective to be secured by a player’s army. When an objective is secured by a player’s army, that objective remains under their control – even once they no longer have any units within range of it – until their opponent’s level of control over that objective is greater than theirs at the end of a phase.
+FAQ
+Q:If my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?
+A:
+Yes
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD and VEHICLE keywords are used in the following Death Guard datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+Helbrute
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD and MONSTER keywords are used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD and CHARACTER keywords are used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Monster Epic Hero
+Mortarion
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD and INFANTRY keywords are used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Battleline
+Plague Marines
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+Poxwalkers
+Death Guard Possessed
+Gellerpox Infected
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+LONE OPERATIVE24.24
+Assassins and other covert agents are difficult to pinpoint in the storm of battle.
+Unless part of an attached unit, this unit is not visible to enemy models unless they are within 12" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12" of this unit.
+If this ability takes the form Lone Operative X", unless part of an attached unit, this unit is not visible to enemy models unless they are within X" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X" of this unit.
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+LEADER 24.22 / SUPPORT 24.34
+Mighty heroes fight at the forefront of battle.
+Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.
+Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it.
+02.05.01 Using Keywords & Mixed Keywords in Units
+When using keywords, the following points apply:
+A unit has all the keywords of all models in that unit. A model only has its own keywords.
+If a rule specifies that it applies to a unit with a keyword, it applies to a unit which includes one or more models with that keyword.
+If a rule specifies that it applies to a model with a keyword, it only applies to a model with that keyword.
+If a rule specifies that it applies to ‘non-KEYWORD’ models/units, it only applies to models/units that do not have that keyword. For example, if a rule applies to non-VEHICLE units, it only applies to units that do not have the VEHICLE keyword.
+Some units can contain models that have different keywords. While this is the case, such a unit is considered to have all of the keywords of all of its models, and so is affected by any rule that applies to units with any of those keywords. Remember that attacks are made against units, not models.
+If a rule only applies to models with a specific keyword, then it instead only applies to models in such a unit that have the correct keyword.
+A rule with a comma-separated list of keywords, or a series of keywords separated by slashes (‘/’), or two keywords separated by the word ‘or’ (e.g. ‘an IMMORTALS, DEATHMARKS or LYCHGUARD unit’) refers to a model/unit that has any one of those keywords.
+A rule with multiple adjacent keywords (e.g. ‘an AELDARI GUARDIANS unit’) only refers to a model/unit that has all of those keywords.
+Some older rules use keywords without specifying model or unit: for example, MONSTER/VEHICLE or TRANSPORT. These rules refer to units with those keywords.
+Singular and plural instances of the same keyword function in the same way.
+Keywords
+Datasheets have a list of keywords, separated into faction keywords and other keywords. The former are used when deciding which models to include in your army, but otherwise both are functionally the same. Keywords appear in full capitals, in KEYWORD BOLD.
+Some rules are linked to one or more keywords. For example, a rule might say that it applies to INFANTRY units. This means it only applies to units that have the INFANTRY keyword. Singular and plural instances of the same keyword function in the same way.
+SEE ALSO
+Using Keywords & Mixed Keywords in Units 02.05.01
+FAQ
+Q:Do rules that affect a keyword include multi-word keywords that contain that keyword? For example, would rules that affect COMMISSAR units affect a unit that has the COMMISSAR GRAVES keyword?
+A:
+No.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PLAGUE LEGIONS and MONSTER keywords are used in the following Death Guard datasheets:
+Monster Epic Hero
+Rotigus
+Monster Character
+Great Unclean One
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+[HEAVY]24.16
+Heavy weapons are amongst the biggest guns on the battlefield, but require bracing to fire at full effect.
+In your Shooting phase, each time an attack is made with a [HEAVY] weapon, add 1 to the hit roll if all of the following apply to the attacking unit:
+That unit is unengaged.
+That unit was not set up on the battlefield this turn.
+No model in that unit has moved more than 3" this turn.
+The CONTAGION ENGINE keyword is used in the following Death Guard datasheets:
+Vehicle
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Walker
+Helbrute
+04.03.05 Fought
+When all of the attacks made with a melee weapon have been resolved, that weapon has fought.
+When all of a model’s selected melee weapons have fought, that model has fought. 
+When all models in a unit that are making melee attacks have resolved all of those attacks, that unit has fought. 
+If a unit was selected to fight and none of the models in it make any attacks, it has not fought.
+02.02.04 Healing Or Regaining Lost Wounds
+When a unit heals or regains a number of wounds, it regains up to that number of lost wounds. For each wound healed or regained, consult the following:
+If that unit has one or more models that does not have its full wounds remaining, select one of those models; that model regains one lost wound.
+If all models in that unit have their starting number of wounds, but one or more models from that unit are currently destroyed, revive one of those destroyed models (excluding CHARACTER models), with one wound remaining.
+This cannot cause a model to have more wounds remaining than it started the battle with.
+If a rule states that a model heals or regains a number of wounds, only that model can regain wounds up to its starting number of wounds. Any excess regained wounds are lost and do not cause a destroyed model from that unit to revive.
+13.06.01 Solid Terrain and Movement
+If a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.
+13.06 Terrain and Movement
+Models can move through different categories of terrain feature as follows:
+Exposed/Light: All models can move horizontally and vertically through exposed and light terrain features.
+Dense:
+INFANTRY/BEASTS/SWARM/MOBILE models can move horizontally through dense terrain features.
+INFANTRY/BEASTS/SWARM models can move vertically through dense terrain features.
+Other models can move horizontally through dense terrain features provided that all sections of that terrain feature that the moving model’s base would move through are 2" or less in height. Otherwise, the moving model must move vertically to ascend or descend such sections. They cannot move through ceilings and floors while doing so, and they cannot end that move on any surface of that terrain feature that is not on ground level (see below).
+SEE ALSO
+Solid Terrain and Movement 13.06.01
+04.01.05 Selected to Attack
+Some rules use the term selected to attack. If a unit is selected to fight, selected to shoot or chosen to make attacks, that unit is selected to attack.
+04.03.06 Finished Making Its Attacks
+When all of an attacking unit’s attacks have been resolved, it has finished making its attacks, and that unit has attacked.
+INFILTRATORS24.20
+Many armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.
+During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from your opponent’s deployment zone and all enemy units.
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+CLOSE-QUARTERS SHOOTING10.06
+ELIGIBLE IF: All of the following apply to your unit:
+Engaged and did not make an advance move this turn.
+Has one or more [CLOSE-QUARTERS] weapons or is a MONSTER/VEHICLE unit.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: Models in your unit can target enemy units your unit is engaged with.
+MONSTER/VEHICLE Models: Each time a MONSTER/VEHICLE model in your unit makes an attack:
+Unless that attack is made with a [CLOSE-QUARTERS] weapon and targets a unit your unit is engaged with, subtract 1 from the hit roll.
+If that attack is made with a [BLAST] weapon, it still cannot target a unit your unit is engaged with.
+Non-MONSTER/Non-VEHICLE Models: You can only select [CLOSE-QUARTERS] weapons to make attacks with and you can only select enemy units that are engaged with your unit as targets.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[CLOSE-QUARTERS]24.07
+Weapons designed for close-quarters fighting can be wielded effectively even in the press of melee combat.
+Units containing one or more models with a [CLOSE-QUARTERS] weapon can shoot using close-quarters shooting (10.06).
+When using another shooting type, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select one of the following to make attacks with:
+One or more of its [CLOSE-QUARTERS] weapons.
+One or more of its other ranged weapons.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY and CHARACTER keywords are used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Infantry Character
+Biologus Putrifier
+Foul Blightspawn
+Icon Bearer
+Lord of Contagion
+Lord of Poxes
+Lord of Virulence
+Malignant Plaguecaster
+Noxious Blightbringer
+Plague Surgeon
+Tallyman
+Chaos Lord On Palanquin Of Nurgle
+Death Guard Chaos Lord
+Death Guard Chaos Lord In Terminator Armour
+Death Guard Sorcerer In Terminator Armour
+Sorcerer On Palanquin Of Nurgle
+D33
+Some of the rules will ask you to roll a D33. To do so, roll two D3s one after the other: the first dice result determines your ‘tens’ and the second your ‘units’. For example, if you rolled two D3s and the first result was a 2 and the second was a 1, then the D33 result is a 21.
+INCREASE SUPPLY LIMIT1RP
+Information uncovered by your forces has revealed the growing importance of this war zone and the increasing threat posed by enemies. In response, high command has acceded to your urgent request for reinforcements.
+Purchase this Requisition at any time. Increase your Crusade force’s Supply Limit by 200 points.
+[TORRENT]24.37
+Torrent weapons project clouds of fire, gas or other lethal substances that few foes can hope to evade.
+Each time an attack is made with a [TORRENT] weapon, that attack automatically hits the target.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The NURGLE and DAEMON keywords are used in the following Death Guard datasheets:
+Monster Epic Hero
+Mortarion
+Rotigus
+Monster Character
+Daemon Prince of Nurgle
+Daemon Prince of Nurgle with Wings
+Great Unclean One
+Battleline
+Plaguebearers
+Beast
+Beasts of Nurgle
+Mounted
+Plague Drones
+Swarm
+Nurglings
+Vehicle
+Foetid Bloat-drone
+Foetid Bloat-drone with Heavy Blight Launcher
+Myphitic Blight-hauler
+Plagueburst Crawler
+Greater Blight Drone
+Walker
+Defiler
+PUTRID DETONATION
+1CP
+Virulent Vectorium – Strategic Ploy Stratagem
+Bloated with putrefaction and swilling with infectious poisons, the demise of this hulking entity is as revolting as it is explosively hazardous.
+WHEN: Any phase.
+TARGET: One DEATH GUARD VEHICLE or DEATH GUARD MONSTER model from your army with the Deadly Demise ability that was just destroyed. You can use this Stratagem on that model even though it was just destroyed.
+EFFECT: Do not roll one D6 to determine whether mortal wounds are inflicted by your model’s Deadly Demise ability. Instead, mortal wounds are automatically inflicted. In addition, any enemy units that suffer mortal wounds as a result of this Stratagem are Afflicted until the start of your next turn.
+EXPLOSIVES15.05
+1CP
+Core Stratagem
+Priming grenades or other explosives, these warriors draw back and hurl death into the enemy’s midst.
+WHEN: Your Shooting phase.
+TARGET: One friendly unengaged EXPLOSIVES/GRENADES unit that is eligible to shoot and did not make an advance move this turn.
+EFFECT: Resolve the following sequence:
+Select one EXPLOSIVES/GRENADES model in your unit.
+Select one unengaged enemy unit within 8" of and visible to that model.
+Roll six D6: for each 4+, that enemy unit suffers 1 mortal wound (06.02).
+Errata
+Grenades Stratagem
+The Grenade Stratagem is the same as the Explosives stratagem.
+01.05.05 Roll Off
+Some rules instruct players to roll off.
+To do so, both players roll one D6, and whoever rolls highest wins the roll-off.
+If there is a tie for the highest roll, roll off again.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEATH GUARD and TERMINATOR keywords are used in the following Death Guard datasheets:
+Infantry Epic Hero
+Typhus
+Infantry Character
+Lord of Contagion
+Lord of Virulence
+Infantry
+Blightlord Terminators
+Deathshroud Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Death Guard
+Keywords
+Introduction
+Army Rules
+Nurgle’s Gift (Aura)
+Pact of Decay
+Strategic Commander
+Virulent Vectorium
+Detachment Rule
+Worldblight
+Enhancements
+Stratagems
+Mortarion’s Hammer
+Detachment Rule
+Miasmic Bombardment
+Enhancements
+Stratagems
+Champions of Contagion
+Detachment Rule
+Manifold Maladies
+Enhancements
+Stratagems
+Tallyband Summoners
+Detachment Rule
+Reverberant Rancidity
+Enhancements
+Stratagems
+Shamblerot Vectorium
+Detachment Rule
+Numberless Horde
+Enhancements
+Stratagems
+Death Lord’s Chosen
+Detachment Rule
+Deadly Vectors
+Enhancements
+Stratagems
+Contagion Engines
+Detachment Rule
+Warped and Rusted Animus
+Enhancements
+Stratagems
+Flyblown Host
+Detachment Rule
+Verminous Haze
+Enhancements
+Stratagems
+Paragons of Putrescence
+Detachment Rule
+Hypervirulent Strains
+Enhancements
+Stratagems
+Crusade Rules
+Boons of Nurgle
+A Grand Plague
+Path of Contagion
+Alchemical Pathogens
+Battle Traits
+Agendas
+Requisitions
+Crusade Relics
+Crusade Badges
+Boarding Actions
+Vectors of Decay
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Slow Decay
+Detachment Rule
+Sevenfold Offerings
+Enhancements
+Stratagems
+Unclean Uprising
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Slow Decay
+Detachment Rule
+Relentless Spread
+Enhancements
+Stratagems
+Arch-Contaminators
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Slow Decay
+Detachment Rule
+Inescapable Corruption
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

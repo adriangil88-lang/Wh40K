@@ -1,0 +1,1161 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Voyagers in Darkness
+Some shield companies of the Adeptus Custodes set sail into the darkness between the stars, either guided by visions of the Emperor’s will or believing that they can do the most to defend Terra by seeking out and destroying distant threats.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+BLADE CHAMPION
+INFANTRY SHIELD-CAPTAIN
+TRAJANN VALORIS
+VALERIAN
+You can include up to three of the following unit:
+CUSTODIAN GUARD (4 or 5 models)
+You can include up to one of each of the following units:
+ALLARUS CUSTODIANS (2 or 3 models)
+CUSTODIAN WARDENS (4 or 5 models)
+You can include up to one of each of the following units:
+PROSECUTORS* (5 or 10 models)
+VIGILATORS* (5 or 10 models)
+WITCHSEEKERS* (5 or 10 models)
+* The total number of all of these units cannot be more than the total number of ALLARUS CUSTODIANS, CUSTODIAN GUARD and CUSTODIAN WARDEN units.
+Rules Adaptations
+ADEPTUS CUSTODES units cannot perform the Secure Site Tactical Manoeuvre.
+The ALLARUS CUSTODIANS unit loses the From Golden Light ability.
+The BLADE CHAMPION model loses the Martial Inspiration ability.
+The SHIELD-CAPTAIN model loses the Master of the Stances ability.
+Army Rule
+Focused Ka’tah
+In the claustrophobic battlegrounds of voidship interiors, even the lone champions of the Adeptus Custodes find benefit in focussing their efforts upon certain, particularly beneficial fighting styles.
+Units from your army with the Martial Ka’tah ability retain that ability and gain this one.
+However, you no longer select a Ka’tah Stance each time a unit with the Martial Ka’tah ability is selected to fight. Instead, at the start of the Fight phase, you can select one Ka’tah Stance. Until the end of the phase, the selected Stance is active for your army and units from your army with the Martial Ka’tah ability gain the relevant ability. Each Ka’tah Stance can only be selected once per battle.
+Detachment Rule
+Overwhelming Magnificence
+To confront the towering, auramite-clad warriors of the Adeptus Custodes across an open battlefield is terrifying enough. To meet them in the cramped confines of a voidship is so overwhelming as to render many foes witless.
+While an enemy unit is within Engagement Range of one or more ADEPTUS CUSTODES units from your army, subtract 1 from the Objective Control characteristic of models in that enemy unit.
+Enhancements
+Voidstrider
+At home in voidborne warfare, this superhuman warrior is able to move with marked purpose and speed.
+Add 2" to the bearer’s Move characteristic.
+Mantle of the Emissary
+This ancient cloak symbolises its wearer’s dedication to a vision-sent mission from the Emperor, and fills them with overwhelming purpose and determination.
+The bearer has an Objective Control characteristic of 5.
+Stratagems
+INESCAPABLE VENGEANCE
+1CP
+Voyagers in Darkness – Strategic Ploy Stratagem
+The incredible sensory acuity of the Custodians' wargear coupled with their superhuman senses means no foe can hide from them.
+WHEN: Your Movement phase.
+TARGET: One ADEPTUS CUSTODES unit from your army (excluding ANATHEMA PSYKANA units) that has not been selected to move this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can ignore Walls and other models for the purposes of determining which enemy units are visible to its own.
+BREACHING BEHEMOTHS
+1CP
+Voyagers in Darkness – Strategic Ploy Stratagem
+When unleashed aboard an enemy voidship, Custodians simply smash a path through any who stand against them by their sheer armoured might.
+WHEN: Your Movement phase.
+TARGET: One ADEPTUS CUSTODES unit from your army (excluding ANATHEMA PSYKANA units) that has not been selected to move this phase.
+EFFECT: Until the end of the phase, each time your unit makes a Normal, Advance or Fall Back move, models in your unit can move through other models as if they were not there. In addition, any Desperate Escape tests taken for models in your unit are automatically passed.
+ARTIFICER ROUNDS
+1CP
+Voyagers in Darkness – Battle Tactic Stratagem
+These hand-crafted bolt shells are made to fragment with particular ferocity, making them ideal for boarding actions.
+WHEN: Your Shooting phase.
+TARGET: One ADEPTUS CUSTODES unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, ranged weapons equipped by models in your unit (excluding ballistus grenade launchers) have the [SUSTAINED HITS 1] ability while targeting units within 6".
+AURIC STORM
+1CP
+Voyagers in Darkness – Strategic Ploy Stratagem
+Even the boldest foes falter before the sudden and unstoppable onslaught of the Allarus Terminators.
+WHEN: Your Charge phase, just after an ALLARUS CUSTODIANS unit from your army ends a Charge move.
+TARGET: That ALLARUS CUSTODIANS unit.
+EFFECT: Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from the result.
+Black Ship Guardians
+Whether fighting furiously to prevent enemies from boarding one of the sinister Black Ships and freeing its psyker inmates, or sweeping into an enemy vessel or installation to seize and imprison powerful witches, the Sisters of Silence are a force to be reckoned with in void warfare.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+ALEYA
+KNIGHT-CENTURA
+If you include only one other CHARACTER unit, you can include up to one of the following units:
+INFANTRY SHIELD-CAPTAIN
+VALERIAN
+You can include up to three of each of the following units:
+PROSECUTORS (5 or 10 models)
+VIGILATORS (5 or 10 models)
+You can include up to one of the following unit:
+WITCHSEEKERS (5 or 10 models)
+Rules Adaptations
+The SHIELD-CAPTAIN model loses the Master of the Stances ability.
+Army Rule
+Focused Ka’tah
+In the claustrophobic battlegrounds of voidship interiors, even the lone champions of the Adeptus Custodes find benefit in focussing their efforts upon certain, particularly beneficial fighting styles.
+Units from your army with the Martial Ka’tah ability retain that ability and gain this one.
+However, you no longer select a Ka’tah Stance each time a unit with the Martial Ka’tah ability is selected to fight. Instead, at the start of the Fight phase, you can select one Ka’tah Stance. Until the end of the phase, the selected Stance is active for your army and units from your army with the Martial Ka’tah ability gain the relevant ability. Each Ka’tah Stance can only be selected once per battle.
+Detachment Rule
+Priority Quarry
+With merciless efficiency, the Sisters of Silence mark their priority prey amidst the maelstrom of shiphoard combat, then focus on their elimination above all else.
+At the start of the first battle round, you can select up to two enemy units to be your army’s quarry, one of which must be your opponents WARLORD. Each time an ANATHEMA PSYKANA unit from your army makes an attack that targets one of your army’s quarries, re-roll a Hit roll of 1. Each time an ANATHEMA PSYKANA unit from your army declares a charge, it can include one or more of your army’s quarries as targets of that charge, even if they are not visible to it.
+Enhancements
+The Vratine Aquila (Aura)
+This ancient device is said to have been crafted for use during a vital conclave during the waning days of the Great Crusade, wreathing its bearer in energy veils.
+ANATHEMA PSYKANA model only. While a friendly ANATHEMA PSYKANA unit is within 3" of the bearer, models in that unit have a 4+ invulnerable save.
+Sinister Presence (Aura)
+So deeply unsettling is the null aura surrounding this warrior that it causes unreasoning paranoia to spread amongst her foes, shattering their focus.
+ANATHEMA PSYKANA model only. While an enemy unit is within 6" of the bearer (when measuring this distance, Walls and closed Hatchways are ignored), that unit cannot Seize objective markers and, in your opponent’s Command phase, that unit must take a Battle-shock lest. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.
+Stratagems
+BLADES OF THE VIGILATORS
+1CP
+Black Ship Guardians – Battle Tactic Stratagem
+Though intended for lopping the heads from witches, the Vigilators' long blades also allow for skilful parrying of incoming attacks.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One VIGILATORS, ALEYA or KNIGHT-CENTURA equipped with an executioner greatblade unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Wound roll.
+FOCUSED FEAR
+1CP
+Black Ship Guardians – Battle Tactic Stratagem
+Fighting in the confines of a voidship heightens the fearful aura of the Sisters of Silence, fouling their foes'aim and weakening their sword arms.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One ANATHEMA PSYKANA unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.
+CORNERED PREY
+1CP
+Black Ship Guardians – Strategic Ploy Stratagem
+Once they have their quarry trapped within a section of the voidship, the Silent Sisters relentlessly run them to ground.
+WHEN: Your Movement phase, just after an ANATHEMA PSYKANA unit from your army Falls Back.
+TARGET: That ANATHEMA PSYKANA unit.
+EFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back.
+PUNISHMENT OF THE PROSECUTORS
+1CP
+Black Ship Guardians – Battle Tactic Stratagem
+The Prosecutors cut down without mercy all who dare stand between the Silent Sisters and their prey.
+WHEN: Your Shooting phase.
+TARGET: One PROSECUTORS unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in your unit by 1. In addition, each time a model in your unit makes a ranged attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by an additional 1.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTUS CUSTODES keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Valerian
+Infantry Character
+Blade Champion
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+Aircraft
+Ares Gunship
+Infantry
+Allarus Custodians
+Aquilon Terminators with Solarite Power Gauntlets
+Aquilon Terminators with Solarite Power Talons
+Custodian Wardens
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+Custodian Guard Sodality with Adrasite Spears
+Custodian Guard Sodality with Pyrithite Spears
+Sagittarum Custodians Sodality
+Mounted
+Gyrfalcon Jetbike Sodality
+Vertus Praetors
+Transport
+Coronus Grav-Carrier
+Orion Assault Dropship
+Venerable Land Raider
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+Pallas Grav-Attack
+Walker
+Contemptor-Achillus Dreadnought
+Contemptor-Galatus Dreadnought
+Telemon Heavy Dreadnought
+Venerable Contemptor Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Adeptus Custodes datasheets:
+Aircraft
+Ares Gunship
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ANATHEMA PSYKANA keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Aleya
+Infantry Character
+Knight-Centura
+Dedicated Transports
+Anathema Psykana Rhino
+Infantry
+Prosecutor Squad
+Vigilator Squad
+Witchseeker Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Adeptus Custodes datasheets:
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CALADIUS keyword is used in the following Adeptus Custodes datasheets:
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Aleya
+Valerian
+Infantry Character
+Blade Champion
+Knight-Centura
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Adeptus Custodes datasheets:
+Dedicated Transports
+Anathema Psykana Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DREADNOUGHT keyword is used in the following Adeptus Custodes datasheets:
+Walker
+Contemptor-Achillus Dreadnought
+Contemptor-Galatus Dreadnought
+Telemon Heavy Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Aleya
+Valerian
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EXPLOSIVES keyword is used in the following Adeptus Custodes datasheets:
+Infantry
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Adeptus Custodes datasheets:
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+Aircraft
+Ares Gunship
+Infantry
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+Mounted
+Gyrfalcon Jetbike Sodality
+Vertus Praetors
+Transport
+Coronus Grav-Carrier
+Orion Assault Dropship
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+Pallas Grav-Attack
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Adeptus Custodes datasheets:
+Dedicated Transports
+Anathema Psykana Rhino
+Transport
+Coronus Grav-Carrier
+Venerable Land Raider
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+Pallas Grav-Attack
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRAV-ASSAULT keyword is used in the following Adeptus Custodes datasheets:
+Transport
+Coronus Grav-Carrier
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+Pallas Grav-Attack
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The IMPERIUM keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Aleya
+Valerian
+Infantry Character
+Blade Champion
+Knight-Centura
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+Dedicated Transports
+Anathema Psykana Rhino
+Aircraft
+Ares Gunship
+Infantry
+Allarus Custodians
+Aquilon Terminators with Solarite Power Gauntlets
+Aquilon Terminators with Solarite Power Talons
+Custodian Wardens
+Prosecutor Squad
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+Vigilator Squad
+Witchseeker Squad
+Custodian Guard Sodality with Adrasite Spears
+Custodian Guard Sodality with Pyrithite Spears
+Sagittarum Custodians Sodality
+Mounted
+Gyrfalcon Jetbike Sodality
+Vertus Praetors
+Transport
+Coronus Grav-Carrier
+Orion Assault Dropship
+Venerable Land Raider
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+Pallas Grav-Attack
+Walker
+Contemptor-Achillus Dreadnought
+Contemptor-Galatus Dreadnought
+Telemon Heavy Dreadnought
+Venerable Contemptor Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Aleya
+Valerian
+Infantry Character
+Blade Champion
+Knight-Centura
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+Infantry
+Allarus Custodians
+Aquilon Terminators with Solarite Power Gauntlets
+Aquilon Terminators with Solarite Power Talons
+Custodian Wardens
+Prosecutor Squad
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+Vigilator Squad
+Witchseeker Squad
+Custodian Guard Sodality with Adrasite Spears
+Custodian Guard Sodality with Pyrithite Spears
+Sagittarum Custodians Sodality
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUMP PACK keyword is used in the following Adeptus Custodes datasheets:
+Infantry
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Adeptus Custodes datasheets:
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+Mounted
+Gyrfalcon Jetbike Sodality
+Vertus Praetors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHIELD-CAPTAIN keyword is used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Valerian
+Infantry Character
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Adeptus Custodes datasheets:
+Dedicated Transports
+Anathema Psykana Rhino
+Transport
+Venerable Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR keyword is used in the following Adeptus Custodes datasheets:
+Infantry Character
+Shield-Captain in Allarus Terminator Armour
+Infantry
+Allarus Custodians
+Aquilon Terminators with Solarite Power Gauntlets
+Aquilon Terminators with Solarite Power Talons
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Adeptus Custodes datasheets:
+Dedicated Transports
+Anathema Psykana Rhino
+Transport
+Coronus Grav-Carrier
+Orion Assault Dropship
+Venerable Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRUSTED SENTINEL keyword is used in the following Adeptus Custodes datasheets:
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+Infantry
+Custodian Wardens
+Custodian Guard Sodality with Adrasite Spears
+Custodian Guard Sodality with Pyrithite Spears
+Sagittarum Custodians Sodality
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Adeptus Custodes datasheets:
+Dedicated Transports
+Anathema Psykana Rhino
+Aircraft
+Ares Gunship
+Transport
+Coronus Grav-Carrier
+Orion Assault Dropship
+Venerable Land Raider
+Vehicle
+Caladius Annihilator Grav-Tank
+Caladius Grav-Tank
+Pallas Grav-Attack
+Walker
+Contemptor-Achillus Dreadnought
+Contemptor-Galatus Dreadnought
+Telemon Heavy Dreadnought
+Venerable Contemptor Dreadnought
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Adeptus Custodes datasheets:
+Walker
+Contemptor-Achillus Dreadnought
+Contemptor-Galatus Dreadnought
+Telemon Heavy Dreadnought
+Venerable Contemptor Dreadnought
+01.02.09 Tokens
+Tokens are gaming aids that some rules instruct you to place next to model/unit to remind you and your opponent that a model/unit either has a limited-use ability or is under the effects of a particular rule. Tokens are not counted as models for any purposes (even if they are being represented by a model). If another model needs to move into the space occupied by a token, reposition the token to allow that move to be made.
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+01.02.11 All Types of Model
+When a rule mentions ‘all types of model’, this is inclusive of friendly and enemy models and all keywords, e.g. MONSTER/VEHICLE models.
+02.02.02 Ignore Modifiers
+Some rules enable a player, weapon, model or unit to ignore modifiers. When using such rules, the following points apply:
+Unless otherwise stated, that rule allows you to ignore modifiers to the unit’s rolls and the unit’s profile and weapon characteristics.
+When a rule states you can ignore modifiers to a stated roll or characteristic, you can choose to ignore all of those modifiers, or only some of them. For example, you can still choose to apply positive/beneficial modifiers while ignoring negative/detrimental modifiers.
+Example: Your unit can ignore characteristic modifiers and is under the effect of +2" M and -2" M. You can choose to ignore the -2" M, meaning that unit’s M characteristic will only be modified by the +2" M.
+Example: Your unit’s ranged attacks can ignore roll modifiers and are under the effect of +1 to hit rolls and -1 to hit rolls. You can choose to ignore the -1 to hit rolls, meaning those attacks will only be affected by the +1 to hit rolls.
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+Before selecting targets for this weapon, select one of its eligible profiles to make attacks with.
+[EXTRA ATTACKS]24.11
+Some warriors ride to battle atop trusty mounts that gore and trample nearby foes. Others wield combat weapons that deliver a frenzy of additional blows.
+Each time a unit containing one or more models with an [EXTRA ATTACKS] weapon fights, those models will make attacks with those weapons in addition to any others. In the Select Weapons step (04.01), for each of those models, you must select:
+All of that model’s [EXTRA ATTACKS] weapons.
+One of that model’s other melee weapons, if possible.
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTUS CUSTODES and INFANTRY keywords are used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Valerian
+Infantry Character
+Blade Champion
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+Infantry
+Allarus Custodians
+Aquilon Terminators with Solarite Power Gauntlets
+Aquilon Terminators with Solarite Power Talons
+Custodian Wardens
+Venatari with Kinetic Destroyers
+Venatari with Verutum Lances
+Custodian Guard Sodality with Adrasite Spears
+Custodian Guard Sodality with Pyrithite Spears
+Sagittarum Custodians Sodality
+Martial Ka’tah
+The Adeptus Custodes have developed many thousands of martial ka’tahs. Custodians are proficient in many of these arts, shifting stances according to the battlefield situation.
+At the start of your Command phase, friendly ADEPTUS CUSTODES units with this ability are readied. While a friendly unit is readied, you can select one of the ka’tah abilities presented below for that unit to use. If you do, that unit is no longer readied.
+Each ka’tah ability will tell you when that ka’tah ability can be used, and the effects that ka’tah ability has on the unit using it.
+We recommend placing a token next to each readied unit, removing it when that unit is no longer readied.
+Favoured Ka’tah
+Many of the most prominent shield hosts favour a specific martial ka’tah above all others.
+All detachments tagged ‘Unique: Shield Host’ state a Favoured Ka’tah. If you selected one of these detachments, the ka’tah ability that is the Favoured Ka’tah of that detachment grants the additional effect listed in that detachment.
+Example: If you selected the Solar Watch detachment, when you select the Calistus ka’tah ability for a readied unit, that unit has +2" M in addition to the normal effect of Calistus.
+CONSERVAI
+KA’TAH ABILITY
+WHEN: Your Command phase.
+TARGET: One friendly readied unit.
+EFFECT: Until the end of the turn:
+Being engaged/battle-shocked does not prevent your unit from being eligible to start an action.
+Starting an action does not prevent your unit from being eligible to shoot.
+CALISTUS
+KA’TAH ABILITY
+WHEN: Your Movement phase, when a friendly readied unit is selected to move.
+TARGET: That readied unit.
+EFFECT: When your unit makes a normal/advance/fall-back move, your unit can move through all types of model.
+SALVUS
+KA’TAH ABILITY
+WHEN: Your Shooting phase, when a friendly readied unit is selected to shoot.
+TARGET: That readied unit.
+EFFECT: Your unit can ignore modifiers to your unit’s:
+BS.
+Hit rolls and wound rolls.
+DACATARAI
+KA’TAH ABILITY
+WHEN: Start of the Fight phase.
+TARGET: One friendly readied unit.
+EFFECT: Your unit’s melee attacks that target an enemy unit (excluding MONSTER/VEHICLE units) can re-roll hit rolls of 1.
+KAPTARIS
+KA’TAH ABILITY
+WHEN: Start of the Fight phase.
+TARGET: One friendly readied unit.
+EFFECT: Melee attacks that target your unit have -1 to hit rolls.
+RENDAX
+KA’TAH ABILITY
+WHEN: Fight phase, when a friendly readied unit is selected to fight.
+TARGET: One friendly readied unit.
+EFFECT: Your unit’s melee attacks have [Lethal Hits: Monster/Vehicle].
+FAQ
+Q:If a unit that does not have the Martial Ka’tah army rule is readied, can that unit use ka’tah abilities?
+A:
+No.
+02.02.03 Random Characteristics
+Random Movement: When a unit with a random M characteristic is selected to move, determine the entire unit’s move distance by rolling the indicated number of dice.
+Random Attacks: If a weapon has a random A characteristic, that characteristic is determined when generating attacks for that weapon at the Resolve Attacks step (04.03). If several weapons with random A characteristics are making identical attacks, generate the attacks for each of those weapons individually, and group them all together.
+Random Damage: If a weapon has a random D characteristic, then each time an attack made with it inflicts damage, the controlling player determines that weapon’s characteristic when the opposing player has selected a model in the target unit to allocate that attack to.
+When determining a random D characteristic, the dice roll made is called a damage roll.
+Where a D characteristic includes an operator (e.g. a ‘+’, as in D6+1), the value after the operator is part of that D characteristic – it is not a modifier.
+Other Random Characteristics: For all other characteristics, roll to determine the value on an individual, per-model or per-weapon basis each time that characteristic is required.
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+The SHIELD HOST tag is used in the following Adeptus Custodes detachments:
+Aquilan Shield
+Dread Host
+Emissaries Imperatus
+Emperor’s Chosen
+Shadowkeepers
+Solar Watch
+02.02.04 Healing Or Regaining Lost Wounds
+When a unit heals or regains a number of wounds, it regains up to that number of lost wounds. For each wound healed or regained, consult the following:
+If that unit has one or more models that does not have its full wounds remaining, select one of those models; that model regains one lost wound.
+If all models in that unit have their starting number of wounds, but one or more models from that unit are currently destroyed, revive one of those destroyed models (excluding CHARACTER models), with one wound remaining.
+This cannot cause a model to have more wounds remaining than it started the battle with.
+If a rule states that a model heals or regains a number of wounds, only that model can regain wounds up to its starting number of wounds. Any excess regained wounds are lost and do not cause a destroyed model from that unit to revive.
+NORMAL SHOOTING10.04
+ELIGIBLE IF: Your unit is unengaged and did not make an advance move this turn.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+OVERRUN FIGHT12.06
+ELIGIBLE IF: Your unit is unengaged, or was unengaged at the start of the Fight step but became engaged during the Fight phase.
+EFFECT: Your unit can make one additional pile-in move, then fights as described in Making Attacks (04).
+OVERRUN FIGHTS
+When a unit makes an overrun fight, its models can be moved such that enemy units that were unengaged become engaged. Such enemy units become eligible to fight this phase (and may even be able to fight next if they are Fights First units).
+PILE-IN MOVE12.03
+MAXIMUM DISTANCE: 3".
+ELIGIBLE IF: It is the Fight phase and one or more of the following apply to your unit:
+It is engaged.
+It made a charge move this turn.
+It was selected to make an overrun fight this phase (12.06).
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select pile-in targets:
+If your unit is engaged, select every enemy unit it is engaged with.
+Otherwise, select one or more enemy units within 5" of your unit.
+WHILE MOVING:
+Models in base-contact with one or more enemy models cannot be moved.
+Each model that is moved must end its move closer to the closest pile-in target, and engaged with it if possible.
+AFTER MOVING:
+Your unit must be engaged.
+Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+[CLEAVE]24.06
+With sufficient might or skill, warriors may sweep blades or talons through their foes in long lethal arcs.
+This ability always takes the form [CLEAVE X]. Each time you gather attack dice for a [CLEAVE] weapon, if you only selected one target for all of that weapon’s attacks, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+Example: If a [CLEAVE 1] weapon with an A characteristic of 3 targets one unit containing 16 models, you would gather three additional attack dice for that weapon (for a total of six for that weapon).
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+04.01.05 Selected to Attack
+Some rules use the term selected to attack. If a unit is selected to fight, selected to shoot or chosen to make attacks, that unit is selected to attack.
+14.03 Secured Objectives
+Some rules allow an objective to be secured by a player’s army. When an objective is secured by a player’s army, that objective remains under their control – even once they no longer have any units within range of it – until their opponent’s level of control over that objective is greater than theirs at the end of a phase.
+FAQ
+Q:If my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?
+A:
+Yes
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+[ANTI]24.03
+Certain weapons are the bane of particular foes.
+This ability always takes the form [ANTI-X Y+]. Each time an attack is made with an [ANTI] weapon, if the target unit has the keyword denoted by X, an unmodified wound roll of Y+ is a critical wound.
+Example: An attack made with an [ANTI-VEHICLE 4+] weapon against a VEHICLE unit will result in a critical wound on an unmodified wound roll of 4+, while an attack made with an [ANTI-PSYKER 2+] weapon against a PSYKER unit will result in a critical wound on an unmodified wound roll of 2+.
+CHARGE MOVE11.04
+MAXIMUM DISTANCE: Charge roll.
+ELIGIBLE IF: Your unit declared a charge this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select one or more enemy units that are within 12" of your unit and within the maximum distance of your unit; until the end of this move, each of those enemy units is a charge target.
+WHILE MOVING:
+Each model must end its move closer to one or more charge targets.
+Each model that can end its move within 1" of one or more charge targets must do so.
+Each model that can end its move engaged with one or more charge targets must do so.
+AFTER MOVING:
+Your unit must be engaged with all of the charge targets.
+Your unit cannot be engaged with one or more enemy units that are not charge targets.
+Until the end of the turn, each model in your unit has the Fights First ability (24.13).
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTUS CUSTODES and SHIELD-CAPTAIN keywords are used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Valerian
+Infantry Character
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+HEROIC INTERVENTION15.11
+1CP
+Core Stratagem
+Voices raised in furious war cries, your warriors surge forth to meet the enemy’s onslaught head-on.
+WHEN: End of your opponent’s Charge phase.
+TARGET: One friendly unengaged unit within 12" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.
+EFFECT: Resolve a charge with your unit (11.02). While doing so, before making the charge roll, you must select one of the following modes:
+Leap to Defend: When selecting charge targets, you can only select enemy units that made a charge move this phase and are within the maximum distance.
++1CP
+Into the Fray:
+When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6.
+When selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance.
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTUS CUSTODES and CHARACTER keywords are used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Trajann Valoris
+Valerian
+Infantry Character
+Blade Champion
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+Mounted Character
+Shield-Captain on Dawneagle Jetbike
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+LONE OPERATIVE24.24
+Assassins and other covert agents are difficult to pinpoint in the storm of battle.
+Unless part of an attached unit, this unit is not visible to enemy models unless they are within 12" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12" of this unit.
+If this ability takes the form Lone Operative X", unless part of an attached unit, this unit is not visible to enemy models unless they are within X" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X" of this unit.
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTUS CUSTODES and TERMINATOR keywords are used in the following Adeptus Custodes datasheets:
+Infantry Character
+Shield-Captain in Allarus Terminator Armour
+Infantry
+Allarus Custodians
+Aquilon Terminators with Solarite Power Gauntlets
+Aquilon Terminators with Solarite Power Talons
+RAPID INGRESS15.07
+1CP
+Core Stratagem
+Be it cunning strategy, potent technology or supernatural ritual, there are many means by which a commander may hasten their warriors’ onset.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unit that is in strategic reserves (excluding AIRCRAFT).
+EFFECT: Your unit makes an ingress move (20.04).
+RESTRICTIONS: You cannot use this stratagem during the first battle round.
+Select Enhancements
+Select all of the enhancements you want to include from the detachments you selected and give each one to a different unit in your army. When you do, increase those units points values accordingly. The points values for enhancements can be found on faction pages.
+Unless otherwise stated:
+Only CHARACTER units can be given enhancements. If such a unit contains more than one model, select one CHARACTER model in that unit to have that enhancement.
+EPIC HEROES models cannot be given enhancements.
+Your army cannot include more than one of the same enhancement.
+Upgrades: Some enhancements are tagged with ’Upgrade’. Unlike other enhancements:
+These can be given to non-CHARACTER units.
+You can include up to three of the same Upgrade in your army (the second and third instances of the same Upgrade do not count towards the total number of enhancements in your army, but you must still spend the stated points cost each time).
+If you are playing an Incursion battle, you can select a 3DP detachment as your only detachment.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTUS CUSTODES and DREADNOUGHT keywords are used in the following Adeptus Custodes datasheets:
+Walker
+Contemptor-Achillus Dreadnought
+Contemptor-Galatus Dreadnought
+Telemon Heavy Dreadnought
+13.06.01 Solid Terrain and Movement
+If a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.
+13.06 Terrain and Movement
+Models can move through different categories of terrain feature as follows:
+Exposed/Light: All models can move horizontally and vertically through exposed and light terrain features.
+Dense:
+INFANTRY/BEASTS/SWARM/MOBILE models can move horizontally through dense terrain features.
+INFANTRY/BEASTS/SWARM models can move vertically through dense terrain features.
+Other models can move horizontally through dense terrain features provided that all sections of that terrain feature that the moving model’s base would move through are 2" or less in height. Otherwise, the moving model must move vertically to ascend or descend such sections. They cannot move through ceilings and floors while doing so, and they cannot end that move on any surface of that terrain feature that is not on ground level (see below).
+SEE ALSO
+Solid Terrain and Movement 13.06.01
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ANATHEMA PSYKANA and CHARACTER keywords are used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Aleya
+Infantry Character
+Knight-Centura
+[TORRENT]24.37
+Torrent weapons project clouds of fire, gas or other lethal substances that few foes can hope to evade.
+Each time an attack is made with a [TORRENT] weapon, that attack automatically hits the target.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY and SHIELD-CAPTAIN keywords are used in the following Adeptus Custodes datasheets:
+Infantry Epic Hero
+Valerian
+Infantry Character
+Shield-Captain
+Shield-Captain in Allarus Terminator Armour
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CUSTODIAN GUARD keyword is used in the following Adeptus Custodes datasheets:
+Battleline
+Custodian Guard Sodality
+Sentinel Guard Sodality
+Infantry
+Custodian Guard Sodality with Adrasite Spears
+Custodian Guard Sodality with Pyrithite Spears
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Keywords
+Army Rules
+Martial Ka’tah
+Aegis of the Emperor
+Aquila Commander
+Daughters of the Abyss
+Anathema Psykana
+Special Move Types
+Guardians of the Throne
+Detachment Rules
+Martial Mastery
+Enhancements
+Stratagems
+Aquilan Shield
+Detachment Rules
+Gilded Guardians
+Enhancements
+Stratagems
+Dread Host
+Detachment Rules
+Instruments of the Emperor’s Wrath
+Enhancements
+Stratagems
+Emperor’s Chosen
+Detachment Rules
+Magna Imperator
+Enhancements
+Stratagems
+Emissaries Imperatus
+Detachment Rules
+Heralds of the Throne
+Enhancements
+Stratagems
+Shadowkeepers
+Detachment Rules
+Wardens of the Dark Cells
+Enhancements
+Stratagems
+Solar Watch
+Detachment Rules
+Talon Sortie
+Enhancements
+Stratagems
+Honoured Companions
+Detachment Rules
+Companion’s Watch
+Enhancements
+Stratagems
+Auric Champions
+Detachment Rules
+Assemblage of Might
+Enhancements
+Stratagems
+Lions of the Emperor
+Detachment Rules
+On Gilded Wings
+Enhancements
+Stratagems
+Might of the Moritoi
+Detachment Rules
+Moritoi Ancients
+Enhancements
+Stratagems
+Grav-Assault Force
+Detachment Rules
+Flare Shields
+Enhancements
+Stratagems
+Null Maiden Vigil
+Detachment Rules
+Silent Sisterhood
+Enhancements
+Stratagems
+Boarding Actions
+Voyagers in Darkness
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Focused Ka’tah
+Detachment Rule
+Overwhelming Magnificence
+Enhancements
+Stratagems
+Black Ship Guardians
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Focused Ka’tah
+Detachment Rule
+Priority Quarry
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

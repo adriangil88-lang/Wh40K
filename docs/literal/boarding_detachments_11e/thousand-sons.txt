@@ -1,0 +1,1746 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Chosen Cabal
+At the command of the Thousand Sons Sorcerers, Rubric Marines and cultist thralls press through the labyrinthine corridors of enemy voidships with impossible precision, seizing objectives from under the noses of their confounded foes.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+AHRIMAN (excluding FLY)
+EXALTED SORCERER (excluding FLY)
+INFERNAL MASTER
+THOUSAND SONS SORCERER (excluding TERMINATOR)
+THOUSAND SONS TERMINATOR SORCERER
+You can include up to three of each of the following units:
+RUBRIC MARINES (5 or 10 models)
+THOUSAND SONS CULTISTS* (10 models)
+TZAANGORS* (10 models)
+* The combined total number of all of these units cannot be more than the number of RUBRIC MARINES units.
+You can include up to one of each of the following units:
+SCARAB OCCULT TERMINATORS (5 models)
+THOUSAND SONS CHAOS SPAWN (2 models)
+Forming Boarding Squads
+RUBRIC MARINES and SCARAB OCCULT TERMINATORS units that do not contain an Aspiring Sorcerer or Scarab Occult Sorcerer model after you have formed Boarding Squads lose the PSYKER keyword and any Psychic abilities they have.
+The following units do not split into separate units in the Form Boarding Squads step:
+THOUSAND SONS CULTISTS
+TZAANGORS
+Rules Adaptations
+The AHRIMAN model loses the Arch-Sorcerer of Tzeentch ability.
+The EXALTED SORCERER model loses the Rebind Rubricae ability.
+The THOUSAND SONS CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+The THOUSAND SONS CULTISTS unit loses the Pawns of Fate ability.
+The TZAANGORS unit loses the Relic Hunters ability
+Army Rule
+Twisting Fate
+The Thousand Sons are arch schemers, yet even their labyrinthine plots are subject to the whims of fate. Should they come to fruition, however, the rewards are glorious to behold.
+Units from your army with the Cabal of Sorcerers ability lose it and THOUSAND SONS units from your army gain this one.
+While a THOUSAND SONS PSYKER model from your army is on the battlefield and you control at least as many objective markers as your opponent does, your plan is considered to be in Ascendance. Each time you or your opponent spend one or more Command points to use a Stratagem, roll one D6, adding 1 if your plan is in Ascendance: on a 1-2, your opponent gains 1CP; on a 6+, you gain 1CP.
+Detachment Rule
+Witchsight
+Those who possess the favour of Tzeentch may gain the benefit of the Change Gods all-seeing eye. No foe can hope to conceal themselves from their piercing gaze.
+Ranged weapons equipped by THOUSAND SONS models from your army have the [iGNORES COvER] ability.
+Enhancements
+Warp Mastery
+This psyker is steeped in the malefic secrets of the warp. Their powers are manifested with a terrifying and destructive intensity.
+Each time you roll to determine the number of attacks made with a Psychic weapon equipped by the bearer, you can re-roll the result.
+Fires of Change
+Those struck by this psyker’s sorcery are engulfed in vibrant, flickering flames that inflict horrifying mutations upon their bodies.
+Each time the bearer shoots, after it has shot, select one enemy unit hit by one or more of those attacks made with a Psychic weapon. That unit must take a Battle-shock test, subtracting 1 from the result.
+Stratagems
+COSTLY BLESSING
+1CP
+Chosen Cabal – Epic Deed Stratagem
+Tzeentch's gifts may protect his followers, but such intervention never comes without cost.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One THOUSAND SONS PSYKER CHARACTER model from your army that was selected as the target of one or more of the attacking unit’s attacks. 
+EFFECT: Until the end of the phase, your model has a 3+ invulnerable save. At the end of the phase, your model suffers D3 mortal wounds.
+EMPYRIC DESECRATION
+1CP
+Chosen Cabal – Epic Deed Stratagem
+Powerful Sorcerers may use their mastery of the warp to corrupt areas of the battlefield and deny them to the foe.
+WHEN: End of your Fight phase.
+TARGET: One THOUSAND SONS PSYKER CHARACTER model from your army.
+EFFECT: Select one objective marker Secured by your opponent’s army that is within 6" of and visible to your model, then roll one D6: on a 2+, that objective marker is no longer considered Secured by your opponent’s army.
+INFERNO BOLTERS
+1CP
+Chosen Cabal – Strategic Ploy Stratagem
+The Thousand Sons inferno bolters make use of warp-imbued ammunition capable of burning through bulkheads to strike unsuspecting targets.
+WHEN: Your Shooting phase.
+TARGET: One RUBRIC MARINES or SCARAB OCCULT TERMINATORS unit from your army that has not been selected to shoot this phase.
+EFFECT: Select one closed Hatchway. Until the end of the phase, models in your unit can make attacks with ranged weapons (excluding Torrent weapons) that target enemy units within 1" of that Hatchway and that are wholly on the opposite side of it from your unit, as if that Hatchway was open. Each time a model does so, that attack has an Armour Penetration characteristic of 0.
+TZEENTCH’S BOON
+1CP
+Chosen Cabal – Battle Tactic Stratagem
+This psyker’s devotion to the God of Change has been rewarded with terrible destructive power.
+WHEN: Your Shooting phase.
+TARGET: One THOUSAND SONS PSYKER model from your army within range of an objective marker that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, each time your model makes a Psychic Attack, you can re-roll the Wound roll.
+Devoted Thralls
+Having boarded by deceit and infiltration or through conjured warp portals, the mortal cultists of Tzeentch surge through the vessels of voidships to unleash riotous displays of witchery and violence on behalf of their Thousand Sons masters.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+EXALTED SORCERER (excluding FLY)
+INFERNAL MASTER
+THOUSAND SONS SORCERER (excluding TERMINATOR)
+You can include up to three of each of the following units:
+THOUSAND SONS CULTISTS (10 models)
+TZAANGORS (10 models)
+You can include up to one of the following unit:
+THOUSAND SONS CHAOS SPAWN (2 models)
+Forming Boarding Squads
+Do not split THOUSAND SONS CULTISTS units into separate units in the Form Boarding Squads step.
+Rules Adaptations
+THOUSAND SONS CULTISTS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+The EXALTED SORCERER model loses the Rebind Rubricae ability.
+The THOUSAND SONS CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+The THOUSAND SONS CULTISTS unit loses the Pawns of Fate ability.
+The TZAANGORS unit loses the Relic Hunters ability.
+Army Rule
+Twisting Fate
+The Thousand Sons are arch schemers, yet even their labyrinthine plots are subject to the whims of fate. Should they come to fruition, however, the rewards are glorious to behold.
+Units from your army with the Cabal of Sorcerers ability lose it and THOUSAND SONS units from your army gain this one.
+While a THOUSAND SONS PSYKER model from your army is on the battlefield and you control at least as many objective markers as your opponent does, your plan is considered to be in Ascendance. Each time you or your opponent spend one or more Command points to use a Stratagem, roll one D6, adding 1 if your plan is in Ascendance: on a 1-2, your opponent gains 1CP; on a 6+, you gain 1CP.
+Detachment Rule
+Fervent Devotees
+The Human and mutant thralls of the Thousand Sons seek to earn the favour of their Chaos Space Marine masters by enacting rituals and offering sacrifices in the name of the Lord of Change. Thus do they hurl themselves upon the foe in frothing tides of wild aggression.
+Melee weapons equipped by THOUSAND SONS models from your army have the [SUSTAiNED HiTS 1] ability while targeting an enemy unit within range of an objective marker.
+Enhancements
+Thrallmaster
+In the eyes of this Sorcerer, thronging masses of cultists and Tzaangors are little more than cannon fodder to be used as living shield.
+At the start of the first battle round, you can select one friendly THOUSAND SONS CULTISTS or TZAANGORS unit within the same Entry Zone as the bearer. If you do, that unit can make a Normal move of up to 6".
+Prescient Authority
+This Sorcerer exerts their domineering will over their mortal charges and guides their hands as they lash out at the enemy with beak, blade and talon.
+Once per turn, when a friendly THOUSAND SONS CULTISTS or TZAANGORS unit within 3" of the bearer is selected to shoot or fight, the bearer can use this Enhancement. If it does, until the end of the phase, each time a model in that THOUSAND SONS CULTISTS or TZAANGORS unit makes an attack, re-roll a Wound roll of 1.
+Stratagems
+PSYCHIC INGRESS
+1CP
+Devoted Thralls – Epic Deed Stratagem
+The Sorcerers of the Thousand Sons can draw upon their powers to melt away hatches and bulkheads.
+WHEN: End of any phase.
+TARGET: One THOUSAND SONS PSYKER CHARACTER model from your army.
+EFFECT: Open every Hatchway within 3" of your model. When measuring this distance, ignore Walls and closed Hatchways.
+RESTRICTIONS: You can only use this Stratagem once.
+FLESH CHANGE
+1CP
+Devoted Thralls – Battle Tactic Stratagem
+Tzeentch’s mutagenic gifts lend resilience to those brave or fool hardy enough to embrace them.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One TZAANGORS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, models in your unit have the Feel No Pain 5+ ability.
+FELL SACRIFICE
+1CP
+Devoted Thralls – Strategic Ploy Stratagem
+As ritual violence gathers in intensity, the massed thralls of the Thousand Sons swell with the terrifying powers of the warp.
+WHEN: Your opponent’s Command phase, at the start of the Battle-shock step.
+TARGET: One THOUSAND SONS CHARACTER or TZAANGORS unit from your army.
+EFFECT: Select one enemy unit below its Starting Strength that is within Engagement Range of your unit. That enemy unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.
+BESTIAL SURGE
+1CP
+Devoted Thralls – Strategic Ploy Stratagem
+When struck by enemy fire, the bestial Tzaangors react with instinctive fury, surging towards their assailants in a vengeful flock.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has shot.
+TARGET: One TZAANGORS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Your unit can make a Bestial Surge move. To do so, roll one D6: your unit can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit. When doing so, those models can be moved within Engagement Range of that enemy unit, but only that enemy unit.
+Fateseekers
+Amidst the twisting corridors of voidships, upon the strange tides of the warp, many esoteric and powerful prizes wait to be claimed. Having scried the paths of fate that will lead them to these prizes, Thousand Sons Sorcerers set out with trusted coteries to claim them.
+Mustering a Boarding Patrol
+You can include up lo two of the following units (duplicates are not allowed):
+AHRIMAN (excluding FLY)
+EXALTED SORCERER (excluding FLY)
+INFERNAL MASTER
+THOUSAND SONS TERMINATOR SORCERER
+You can include up to two of each of the following units:
+SCARAB OCCULT TERMINATORS (5 or 10 models)
+THOUSAND SONS CHAOS SPAWN (2 models)
+Forming Boarding Squads
+SCARAB OCCULT TERMINATORS units that do not contain a Scarab Occult Sorcerer model after you have formed Boarding Squads lose the PSYKER keyword and any Psychic abilities they have.
+Rules Adaptations
+SCARAB OCCULT TERMINATORS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+The AHRIMAN model loses the Arch-Sorcerer of Tzeentch ability.
+The EXALTED SORCERER model loses the Rebind Rubricae ability.
+The THOUSAND SONS CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+Army Rule
+Twisting Fate
+The Thousand Sons are arch schemers, yet even their labyrinthine plots are subject to the whims of fate. Should they come to fruition, however, the rewards are glorious to behold.
+Units from your army with the Cabal of Sorcerers ability lose it and THOUSAND SONS units from your army gain this one.
+While a THOUSAND SONS PSYKER model from your army is on the battlefield and you control at least as many objective markers as your opponent does, your plan is considered to be in Ascendance. Each time you or your opponent spend one or more Command points to use a Stratagem, roll one D6, adding 1 if your plan is in Ascendance: on a 1-2, your opponent gains 1CP; on a 6+, you gain 1CP.
+Detachment Rule
+Methodical Conquest
+Too much is at stake and the prize too close to risk being reckless now. Instead, the Thousand Sons advance in steady and relentless lockstep, sweeping for threats and eliminating them as they arise.
+Each time a THOUSAND SONS model from your army makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6. In addition, SCARAB OCCULT TERMINATORS units from your army can perform the Set Overwatch Tactical Manoeuvre in the same turn as performing the Secure Site Tactical Manoeuvre.
+Enhancements
+Predestined Champion
+Many strands of fate intertwine about this Champion of Tzeentch, for it has been foretold that he may achieve greatness. Of course, fate is ever fickle...
+While the bearer is on the battlefield, you are considered to control one additional objective marker for the purposes of the Twisting Fate army rule.
+Astral Predation
+With a great psychic effort, this warrior savant projects his eldritch soul out from his mortal shell that it might pass through doorways into other futures and strike down his enemies before they have a chance to react.
+Once per battle, in your Movement phase, when the bearer is selected to move, it can use this Enhancement. If it does, select one closed Hatchway on the battlefield. Until the end of the phase, the bearer can move through that Hatchway as if it was open (note that this does not open that Hatchway - it remains closed).
+Stratagems
+ENDURING ANIMUS
+1CP
+Fateseekers – Strategic Ploy Stratagem
+The malefic spirit echoes bound within the armour of the Thousand Sons cling tenaciously to existence and are not banished easily.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One THOUSAND SONS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.
+STRATEGIC VISION
+1CP
+Fateseekers – Strategic Ploy Stratagem
+Flickering visions allow this Sorcerer to foresee enemy threats and direct the weapons of their thralls accordingly.
+WHEN: Your Shooting phase.
+TARGET: One THOUSAND SONS PSYKER unit from your army that is within Engagement Range of one or more enemy units and has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [PISTOL] ability, and models in your unit can target enemy units that are not within Engagement Range of them (as long as they are otherwise eligible targets).
+PHANTASMIC MUNITIONS
+1CP
+Fateseekers – Strategic Ploy Stratagem
+The Sorcerer renders the shells and blasts of their warriors ethereal, allowing them to pass through intervening targets before solidifying again to lethal effect.
+WHEN: Your Shooting phase.
+TARGET: One THOUSAND SONS PSYKER unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, models in your unit can ignore enemy models for the purposes of determining visibility.
+INVISIBLE ASSAILANTS
+1CP
+Fateseekers – Strategic Ploy Stratagem
+Flocking to the Sorcerer's summons, swarms of minor warp entities assail the enemy, wailing and clawing at them until they are driven to horrified distraction.
+WHEN: Start of your opponent’s Movement phase.
+TARGET: One THOUSAND SONS PSYKER model from your army.
+EFFECT: Select one enemy unit visible to your model. That unit must take a Leadership test, subtracting 1 from the result: if failed, until the start of your opponent’s next Movement phase, subtract 2" from the Move characteristic of models in that unit and subtract 2 from Advance and Charge rolls made for it; if passed, subtract 1" from the Move characteristic of models in that unit and subtract 1 from Advance and Charge rolls made for it.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Rubric Marines
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Infantry
+Scarab Occult Terminators
+Tzaangors
+Monster
+Mutalith Vortex Beast
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SCINTILLATING LEGIONS keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Monster Character
+Lord of Change
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+LONE OPERATIVE24.24
+Assassins and other covert agents are difficult to pinpoint in the storm of battle.
+Unless part of an attached unit, this unit is not visible to enemy models unless they are within 12" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12" of this unit.
+If this ability takes the form Lone Operative X", unless part of an attached unit, this unit is not visible to enemy models unless they are within X" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X" of this unit.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+Cabal of Sorcerers
+The Thousand Sons are wreathed in the energies of the Warp. It is the gift of their sorcerous leaders to channel this power through battlefield ritual, to divine forbidden knowledge, to weave illusory magicks or to ravage their foes with empyric fire and mutation.
+If your Army Faction is THOUSAND SONS, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals from those listed below. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test for that model by following the sequence below.
+PSYCHIC TEST SEQUENCE
+Roll 2D6
+Channel the Warp
+(Optional)
+Then, if one or more doubles or triples were rolled during this test, that model’s unit suffers D3 mortal wounds.
+If that model is not destroyed, the combined total of all the dice rolled during this test is the Psychic test result. If this equals or exceeds the Warp Charge value of the Ritual being attempted, that model manifests that Ritual and you resolve its effects.
+DESTINY’S RUIN (PSYCHIC)
+WARP CHARGE
+5
+Select one enemy unit within 24" of and visible to the manifesting model. Until the end of the phase, each time a THOUSAND SONS or SCINTILLATING LEGIONS model from your army makes an attack that targets that unit, re-roll a Hit roll of 1. If the Psychic test result for this Ritual was 10+, you can re-roll the Hit roll instead.
+TEMPORAL SURGE (PSYCHIC)
+WARP CHARGE
+6
+Select one friendly THOUSAND SONS or SCINTILLATING LEGIONS unit that is not within Engagement Range of one or more enemy units and is within 24" of and visible to the manifesting model. That unit can make a Normal move of up to D6". If the Psychic test result for this Ritual was 10+, that unit can make a Normal move of up to 6" instead. In either case, until the end of the turn, that unit is not eligible to declare a charge.
+DOOMBOLT (PSYCHIC)
+WARP CHARGE
+7
+Select one enemy unit within 24" of and visible to the manifesting model (excluding units with the Lone Operative ability that are not part of an Attached unit and are not within 12" of the manifesting model); that unit suffers D3 mortal wounds. If the Psychic test result for this Ritual was 11+, that unit suffers D3+3 mortal wounds instead.
+TWIST OF FATE (PSYCHIC)
+WARP CHARGE
+9
+Select one enemy unit within 24" of and visible to the manifesting model. Until the end of the phase, each time a THOUSAND SONS or SCINTILLATING LEGIONS model from your army makes an attack that targets that unit, improve the Armour Penetration characteristic of that attack by 1. If the Psychic test result for this Ritual was 12+, improve the Armour Penetration characteristic of that attack by 2 instead.
+FAQ / Errata
+FAQ
+Q:Do I need to sequence all of my Cabal of Sorcerers Rituals at the start of my Shooting phase?
+A:
+No, you just pick a model with the Cabal of Sorcerers rule, pick a Ritual to manifest, and attempt it, then repeat the process until you have run out of models or Rituals or both.
+Q:When using the Cabal of Sorcerers army rule, do I have to choose whether to Channel the Warp before rolling any dice?
+A:
+No.
+Q:When using the Cabal of Sorcerers army rule, if I roll one or more doubles or triples, does my model only suffer D3 mortal wounds if I chose to Channel the Warp?
+A:
+Yes.
+Errata
+Army Rule, Cabal of Sorcerers
+Change first paragraph to:
+‘If your Army Faction is THOUSAND SONS, at the start of your Shooting phase, one or more models from your army with this ability can attempt Rituals from those listed on the right. To do so, select one model from your army with this ability that has not yet attempted a Ritual this turn and select one Ritual no model from your army has attempted to manifest this turn, then take a Psychic test for that model by following the sequence below.’
+Destiny’s Ruin (Psychic)
+Change to:
+‘Select one enemy unit within 24" of and visible to the manifesting model. Until the end of the phase, each time a THOUSAND SONS or SCINTILLATING LEGIONS model from your army makes an attack that targets that unit, re-roll a Hit roll of 1. If the Psychic test result for this Ritual was 10+, you can re-roll the Hit roll instead.’
+Temporal Surge (Psychic)
+Change to:
+‘Select one friendly THOUSAND SONS or SCINTILLATING LEGIONS unit that is not within Engagement Range of one or more enemy units and is within 24" of and visible to the manifesting model. That unit can make a Normal move of up to D6". If the Psychic test result for this Ritual was 10+, that unit can make a Normal move of up to 6" instead. In either case, until the end of the turn, that unit is not eligible to declare a charge.’
+Twist of Fate (Psychic)
+Change to:
+‘Select one enemy unit within 24" of and visible to the manifesting model. Until the end of the phase, each time a THOUSAND SONS or SCINTILLATING LEGIONS model from your army makes an attack that targets that unit, improve the Armour Penetration characteristic of that attack by 1. If the Psychic test result for this Ritual was 12+, improve the Armour Penetration characteristic of that attack by 2 instead.’
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH and MUTANT keywords are used in the following Thousand Sons datasheets:
+Mounted Character
+Tzaangor Shaman
+Beast
+Chaos Spawn
+Infantry
+Tzaangors
+Monster
+Mutalith Vortex Beast
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+TOUCHED BY TZEENTCH
+1CP
+Warpmeld Pact – Strategic Ploy Stratagem
+The mutagenic vitality flowing through the Thousand Sons' twisted thralls can manifest in flickering bursts of supernatural speed.
+WHEN: Start of your Movement phase.
+TARGET: One TZEENTCH MUTANT unit from your army.
+EFFECT: Until the end of the turn, your unit is eligible to shoot or declare a charge in a turn in which it Advanced.
+FAQ
+Q:When using the Touched by Tzeentch Stratagem in the Warpmeld Pact Detachment, do I have to declare if my unit will shoot or charge after Advancing as soon as I use the Stratagem?
+A:
+No, you may decide later in the turn.
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Monster
+Mutalith Vortex Beast
+TWISTED MIRAGE
+1CP
+Warpmeld Pact – Strategic Ploy Stratagem
+The very flesh of a Warpmeld Pact's mutant abominations radiates a reality-twisting aura. They may appear in one place to their foes, but things are not always as they seem.
+WHEN: Reinforcements step of your Movement phase.
+TARGET: One TZEENTCH MUTANT unit from your army that is arriving from Strategic Reserves this phase.
+EFFECT: Your unit can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units, or anywhere on the battlefield that is more than 8" horizontally away from all enemy units if it is a MONSTER unit. In either case, until the end of the turn, it is not eligible to declare a charge.
+FAQ / Errata
+FAQ
+Q:When going second, can a Tzaangor unit that started the game on the battlefield and was placed into Strategic Reserves by its Ambushing Hunters ability then arrive during my first turn using the Twisted Mirage Stratagem?
+A:
+No.
+Errata
+Warpmeld Pact Detachment, Twisted Mirage Stratagem, Effect Section
+Change 3" to 6".
+Change 9" to 8".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The RUBRICAE keyword is used in the following Thousand Sons datasheets:
+Battleline
+Rubric Marines
+Infantry
+Scarab Occult Terminators
+INFILTRATORS24.20
+Many armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.
+During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from your opponent’s deployment zone and all enemy units.
+Risen Rubricae
+30 pts
+Rubricae Phalanx Detachment
+A plan decades in the making comes to fruition as hidden, silent Rubricae emerge at a fateful hour to deliver the killing blow.
+THOUSAND SONS model only. At the start of the Declare Battle Formations step, select either two RUBRICAE BATTLELINE units from your army or one other RUBRICAE unit from your army; models in the selected units have the Infiltrators ability.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Thousand Sons datasheets:
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Thousand Sons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+Rubric Marines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEAST keyword is used in the following Thousand Sons datasheets:
+Beast
+Chaos Spawn
+Screamers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLUE keyword is used in the following Thousand Sons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BRIMSTONE keyword is used in the following Thousand Sons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Blue Horrors
+Pink Horrors
+Rubric Marines
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Screamers
+Infantry
+Flamers
+Scarab Occult Terminators
+Tzaangors
+Monster
+Mutalith Vortex Beast
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS LORD keyword is used in the following Thousand Sons datasheets:
+Infantry Character
+Chaos Lord On Disc Of Tzeentch
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+Vehicle
+Heldrake
+Walker
+Defiler
+Forgefiend
+Maulerfiend
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON PRINCE keyword is used in the following Thousand Sons datasheets:
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DISC OF TZEENTCH keyword is used in the following Thousand Sons datasheets:
+Infantry Character
+Chaos Lord On Disc Of Tzeentch
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Screamers
+Infantry
+Flamers
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+Vehicle
+Heldrake
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Thousand Sons datasheets:
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Chaos Lord On Disc Of Tzeentch
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HORRORS keyword is used in the following Thousand Sons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Blue Horrors
+Pink Horrors
+Rubric Marines
+Infantry
+Flamers
+Scarab Occult Terminators
+Tzaangors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LAND RAIDER keyword is used in the following Thousand Sons datasheets:
+Transport
+Chaos Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Monster
+Mutalith Vortex Beast
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MUTANT keyword is used in the following Thousand Sons datasheets:
+Mounted Character
+Tzaangor Shaman
+Beast
+Chaos Spawn
+Infantry
+Tzaangors
+Monster
+Mutalith Vortex Beast
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PINK keyword is used in the following Thousand Sons datasheets:
+Battleline
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PREDATOR ANNIHILATOR keyword is used in the following Thousand Sons datasheets:
+Vehicle
+Chaos Predator Annihilator
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PREDATOR DESTRUCTOR keyword is used in the following Thousand Sons datasheets:
+Vehicle
+Chaos Predator Destructor
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PRIMARCH keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Rubric Marines
+Infantry
+Scarab Occult Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The RHINO keyword is used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The RUBRICAE keyword is used in the following Thousand Sons datasheets:
+Battleline
+Rubric Marines
+Infantry
+Scarab Occult Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SCINTILLATING LEGIONS keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Monster Character
+Lord of Change
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SORCERER keyword is used in the following Thousand Sons datasheets:
+Infantry Character
+Sorcerer
+Sorcerer In Terminator Armour
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SUMMONED keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Monster Character
+Lord of Change
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR keyword is used in the following Thousand Sons datasheets:
+Infantry Character
+Sorcerer In Terminator Armour
+Infantry
+Scarab Occult Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Rubric Marines
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Infantry
+Scarab Occult Terminators
+Tzaangors
+Monster
+Mutalith Vortex Beast
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THUNDERHAWK keyword is used in the following Thousand Sons datasheets:
+Aircraft
+Chaos Thunderhawk
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following Thousand Sons datasheets:
+Aircraft
+Chaos Thunderhawk
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Transport
+Chaos Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH keyword is used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Lord of Change
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Blue Horrors
+Pink Horrors
+Rubric Marines
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Screamers
+Infantry
+Flamers
+Scarab Occult Terminators
+Tzaangors
+Monster
+Mutalith Vortex Beast
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VINDICATOR keyword is used in the following Thousand Sons datasheets:
+Vehicle
+Chaos Vindicator
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Thousand Sons datasheets:
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EXALTED SORCERER keyword is used in the following Thousand Sons datasheets:
+Infantry Character
+Exalted Sorcerer
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and PSYKER keywords are used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Rubric Marines
+Infantry
+Scarab Occult Terminators
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+Imbued Manifestation
+Add 6" to the Range characteristic of ranged Psychic weapons equipped by THOUSAND SONS models from your army.
+Psychic Maelstrom
+Each time a THOUSAND SONS model from your army makes an attack with a Psychic weapon, add 1 to the Wound roll.
+Wrath of the Immaterium
+Psychic weapons equipped by THOUSAND SONS models from your army have the [devastating wounds] ability.
+Kindred Sorcery
+Grand Coven Detachment
+For an instant, the chanting voices of the Thousand Sons achieve eerie synchronisation. Their words of malign incantation roll out like the peal of some cursed bell amidst the Empyrean to signal the onset of the next fateful tide of ritual power.
+In your Command phase, you can select one of the abilities listed below to take effect until the start of your next Command phase. You can only select each of these abilities once per battle.
+Imbued Manifestation
+Add 6" to the Range characteristic of ranged Psychic weapons equipped by THOUSAND SONS models from your army.
+Psychic Maelstrom
+Each time a THOUSAND SONS model from your army makes an attack with a Psychic weapon, add 1 to the Wound roll.
+Wrath of the Immaterium
+Psychic weapons equipped by THOUSAND SONS models from your army have the [devastating wounds] ability.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SCINTILLATING LEGIONS and PSYKER keywords are used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Monster Character
+Lord of Change
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and INFANTRY keywords are used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Rubric Marines
+Infantry
+Scarab Occult Terminators
+Tzaangors
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SCINTILLATING LEGIONS and MONSTER keywords are used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Monster Character
+Lord of Change
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH, MUTANT and INFANTRY keywords are used in the following Thousand Sons datasheets:
+Mounted Character
+Tzaangor Shaman
+Infantry
+Tzaangors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH, MUTANT and MOUNTED keywords are used in the following Thousand Sons datasheets:
+Mounted Character
+Tzaangor Shaman
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+02.06.01 Bearer
+The bearer of a weapon, enhancement or item of wargear is the model equipped with it.
+SCOUTS24.31
+Scouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.
+This ability always takes the form Scouts X". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:
+If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.
+If that unit is wholly within your deployment zone, it can make a scout move (see below).
+If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.
+SCOUT MOVE24.32
+MAXIMUM DISTANCE: The X" in Scouts X".
+ELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be more than 8" horizontally from all enemy units.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and CHARACTER keywords are used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Chaos Lord On Disc Of Tzeentch
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+The RUBRICAE tag is used in the following Thousand Sons detachments:
+Ritual of Regeneration
+Rubricae Phalanx
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+[PSYCHIC]24.29
+Some weapons can channel the bearer’s psychic might to empower their blows.
+Each time an attack is made with a [PSYCHIC] weapon, you can ignore any or all modifiers to that attack’s BS or WS characteristic and any or all modifiers to the hit roll. Attacks made with [PSYCHIC] weapons are known as psychic attacks (this can be important for the triggering of other rules).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and VEHICLE keywords are used in the following Thousand Sons datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Chaos Vindicator
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Sekhetar Robots
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+The non-MONSTER THOUSAND SONS PSYKER keyword is used in the following Thousand Sons datasheets:
+Battleline
+Rubric Marines
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Sorcerer
+Sorcerer In Terminator Armour
+Exalted Sorcerer
+Infernal Master
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Infantry
+Scarab Occult Terminators
+02.02.04 Healing Or Regaining Lost Wounds
+When a unit heals or regains a number of wounds, it regains up to that number of lost wounds. For each wound healed or regained, consult the following:
+If that unit has one or more models that does not have its full wounds remaining, select one of those models; that model regains one lost wound.
+If all models in that unit have their starting number of wounds, but one or more models from that unit are currently destroyed, revive one of those destroyed models (excluding CHARACTER models), with one wound remaining.
+This cannot cause a model to have more wounds remaining than it started the battle with.
+If a rule states that a model heals or regains a number of wounds, only that model can regain wounds up to its starting number of wounds. Any excess regained wounds are lost and do not cause a destroyed model from that unit to revive.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY, THOUSAND SONS and PSYKER keywords are used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Battleline
+Rubric Marines
+Infantry
+Scarab Occult Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED, THOUSAND SONS and PSYKER keywords are used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY, THOUSAND SONS, PSYKER and CHARACTER keywords are used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED, THOUSAND SONS, PSYKER and CHARACTER keywords are used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+14.03 Secured Objectives
+Some rules allow an objective to be secured by a player’s army. When an objective is secured by a player’s army, that objective remains under their control – even once they no longer have any units within range of it – until their opponent’s level of control over that objective is greater than theirs at the end of a phase.
+FAQ
+Q:If my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?
+A:
+Yes
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+[CLEAVE]24.06
+With sufficient might or skill, warriors may sweep blades or talons through their foes in long lethal arcs.
+This ability always takes the form [CLEAVE X]. Each time you gather attack dice for a [CLEAVE] weapon, if you only selected one target for all of that weapon’s attacks, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+Example: If a [CLEAVE 1] weapon with an A characteristic of 3 targets one unit containing 16 models, you would gather three additional attack dice for that weapon (for a total of six for that weapon).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY and MUTANT keywords are used in the following Thousand Sons datasheets:
+Mounted Character
+Tzaangor Shaman
+Infantry
+Tzaangors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED and MUTANT keywords are used in the following Thousand Sons datasheets:
+Mounted Character
+Tzaangor Shaman
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+13.06.01 Solid Terrain and Movement
+If a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.
+13.06 Terrain and Movement
+Models can move through different categories of terrain feature as follows:
+Exposed/Light: All models can move horizontally and vertically through exposed and light terrain features.
+Dense:
+INFANTRY/BEASTS/SWARM/MOBILE models can move horizontally through dense terrain features.
+INFANTRY/BEASTS/SWARM models can move vertically through dense terrain features.
+Other models can move horizontally through dense terrain features provided that all sections of that terrain feature that the moving model’s base would move through are 2" or less in height. Otherwise, the moving model must move vertically to ascend or descend such sections. They cannot move through ceilings and floors while doing so, and they cannot end that move on any surface of that terrain feature that is not on ground level (see below).
+SEE ALSO
+Solid Terrain and Movement 13.06.01
+Flow of Magic
+Hexwarp Thrallband Detachment
+With each site seized by the thrallband’s warriors, the flow of arcane energies increases, and the veil between reality and the Warp erodes. The resultant influxes of Warp energy are potent enough to invoke the flesh-change and must be channelled carefully by the thrallband’s Sorcerers. With masterful skill, they wield these mutagenic energies, expertly syphoning excess magic to empower themselves and the warriors at their command while maintaining control of their ever-expanding ritual.
+Certain areas of the battlefield are within your army’s Flow of Magic, as follows:
+Your deployment zone is always within your army’s Flow of Magic.
+At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Flow of Magic.
+At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Flow of Magic.
+Each time a THOUSAND SONS model from your army makes a Psychic Attack, re-roll a Wound roll of 1. If a THOUSAND SONS model(excluding VEHICLE models) is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead.
+Errata
+Hexwarp Thrallband Detachment, Flow of Magic Detachment Rule, 3rd paragraph
+Change to:
+Each time a THOUSAND SONS model from your army makes a Psychic Attack, re-roll a Wound roll of 1. If a THOUSAND SONS model (excluding VEHICLE models) is wholly within your army’s Flow of Magic, each time it makes a Psychic Attack, add 1 to the Wound roll instead.
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+DIABOLIC RITUAL1RP
+Complete the ritual, make the offerings, speak the dark words and power untold shall be yours.
+Purchase this Requisition after a battle, in the Update Crusade Cards step. Select one THOUSAND SONS CHARACTER unit from your Crusade army, and deduct the Lore and Arcana points required for the next rank in its Great Cult from its Crusade card. That CHARACTER gains that rank and the associated reward.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and EPIC HERO keywords are used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+01.05.05 Roll Off
+Some rules instruct players to roll off.
+To do so, both players roll one D6, and whoever rolls highest wins the roll-off.
+If there is a tie for the highest roll, roll off again.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and MOUNTED keywords are used in the following Thousand Sons datasheets:
+Mounted Epic Hero
+Ahriman
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZAANGOR ENLIGHTENED keyword is used in the following Thousand Sons datasheets:
+Mounted
+Tzaangor Enlightened
+Tzaangor Enlightened with Fatecaster Greatbows
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+RAPID INGRESS15.07
+1CP
+Core Stratagem
+Be it cunning strategy, potent technology or supernatural ritual, there are many means by which a commander may hasten their warriors’ onset.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unit that is in strategic reserves (excluding AIRCRAFT).
+EFFECT: Your unit makes an ingress move (20.04).
+RESTRICTIONS: You cannot use this stratagem during the first battle round.
+D33
+Some of the rules will ask you to roll a D33. To do so, roll two D3s one after the other: the first dice result determines your ‘tens’ and the second your ‘units’. For example, if you rolled two D3s and the first result was a 2 and the second was a 1, then the D33 result is a 21.
+INCREASE SUPPLY LIMIT1RP
+Information uncovered by your forces has revealed the growing importance of this war zone and the increasing threat posed by enemies. In response, high command has acceded to your urgent request for reinforcements.
+Purchase this Requisition at any time. Increase your Crusade force’s Supply Limit by 200 points.
+FLESH-CHANGE1RP
+The climb to power amongst the Thousand Sons is precipitous, the price of failure always seething within the flesh of Magnus' scions. One slip, one misstep, and hideous damnation awaits.
+Purchase this Requisition either before or after a battle. Select one THOUSAND SONS CHARACTER unit from your Crusade force that has one or more Boons of Tzeentch (excluding DAEMON units). That unit immediately gains one additional Boon of Tzeentch and is then removed from your Order of Battle and replaced with one THOUSAND SONS CHAOS SPAWN unit containing 1 model (this new unit has the same points value as CHAOS SPAWN unit containing 2 models). The new unit has the same number of Battle Honours and XP as the unit it replaced, it loses all Arcana and Lore points it had (and can never gain any more by any means), and it gains the Lone Operative ability. The new unit also keeps any Boons of Tzeentch the unit it replaced had, even though CHAOS SPAWN units cannot normally have Boons of Tzeentch. Any Battle Scars the replaced unit had are not retained. You cannot purchase this Requisition if doing so would cause your Crusade force to exceed its current Supply Limit.
+Spawndom
+To court the favour of the Architect of Fate is to risk madness and mutation beyond reason. Many powerful champions have disappeared beneath an overabundance of gifts, ending their Path to Glory as mindless aberrations of insane mutation. These mindless beasts are then herded with other unfortunate Spawn and goaded towards the enemy to enact Tzeentch’s unfathomable plan.
+If a THOUSAND SONS unit from your Order of Battle suffers Spawndom, remove that unit from your Order of Battle, then add a new THOUSAND SONS CHAOS SPAWN unit to your Order of Battle. The new unit has the same number of Battle Honours and XP as the unit it replaced, it loses all Arcana and Lore points it had (and can never gain any more by any means). If adding this unit would cause your Crusade points total to exceed your Crusade force’s Supply Limit, you must first increase your Supply Limit (such as by using the Increase Supply Limit Requisition) or your unit is removed from your Order of Battle and no new unit is added in its place.
+DESTINED ASCENSION2RP
+The ultimate reward for a mortal servant of the Changer of the Ways, the mantle of daemonhood confers immortality and unimaginable dark power. However, its price is an eternity of servitude to Tzeentch’s will.
+Purchase this Requisition when a THOUSAND SONS CHARACTER unit from your Crusade force (excluding DAEMON units) that has three Boons of Tzeentch reaches the Heroic or Legendary rank. Remove that unit from your Order of Battle and replace it with one DAEMON PRINCE OF TZEENTCH or DAEMON PRINCE OF TZEENTCH WITH WINGS model. The new model has the same number of Battle Honours, XP, Arcana and Lore points as the unit it replaced. The new model can keep any Boons of Tzeentch the unit it replaced had, even though DAEMON models cannot normally have Boons of Tzeentch. Any Battle Scars the replaced unit had are not retained. You cannot purchase this Requisition if doing so would cause your Crusade force to exceed its current Supply Limit.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS and SORCERER keywords are used in the following Thousand Sons datasheets:
+Infantry Character
+Sorcerer
+Sorcerer In Terminator Armour
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THOUSAND SONS, PSYKER and CHARACTER keywords are used in the following Thousand Sons datasheets:
+Monster Epic Hero
+Magnus The Red
+Mounted Epic Hero
+Ahriman
+Infantry Character
+Exalted Sorcerer
+Infernal Master
+Sorcerer
+Sorcerer In Terminator Armour
+Monster Character
+Daemon Prince of Tzeentch
+Daemon Prince of Tzeentch with Wings
+Mounted Character
+Exalted Sorcerer on Disc of Tzeentch
+Tzaangor Shaman
+[TORRENT]24.37
+Torrent weapons project clouds of fire, gas or other lethal substances that few foes can hope to evade.
+Each time an attack is made with a [TORRENT] weapon, that attack automatically hits the target.
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+CLOSE-QUARTERS SHOOTING10.06
+ELIGIBLE IF: All of the following apply to your unit:
+Engaged and did not make an advance move this turn.
+Has one or more [CLOSE-QUARTERS] weapons or is a MONSTER/VEHICLE unit.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: Models in your unit can target enemy units your unit is engaged with.
+MONSTER/VEHICLE Models: Each time a MONSTER/VEHICLE model in your unit makes an attack:
+Unless that attack is made with a [CLOSE-QUARTERS] weapon and targets a unit your unit is engaged with, subtract 1 from the hit roll.
+If that attack is made with a [BLAST] weapon, it still cannot target a unit your unit is engaged with.
+Non-MONSTER/Non-VEHICLE Models: You can only select [CLOSE-QUARTERS] weapons to make attacks with and you can only select enemy units that are engaged with your unit as targets.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[CLOSE-QUARTERS]24.07
+Weapons designed for close-quarters fighting can be wielded effectively even in the press of melee combat.
+Units containing one or more models with a [CLOSE-QUARTERS] weapon can shoot using close-quarters shooting (10.06).
+When using another shooting type, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select one of the following to make attacks with:
+One or more of its [CLOSE-QUARTERS] weapons.
+One or more of its other ranged weapons.
+[PISTOL]24.27
+Pistols can be wielded even at point-blank range.
+[PISTOL] and [CLOSE-QUARTERS] are identical for all rules purposes. See [CLOSE-QUARTERS].
+Designer’s Note: [PISTOL] is a pre-existing ability that will be superseded by [CLOSE-QUARTERS] as this edition of Warhammer 40,000 progresses. Both are functionally the same, but the latter is a more suitable term for weapons that function in this way.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Thousand Sons
+Keywords
+Introduction
+Army Rules
+Cabal of Sorcerers
+Pact of Sorcery
+Strategic Commander
+Grand Coven
+Detachment Rule
+Kindred Sorcery
+Enhancements
+Stratagems
+Changehost of Deceit
+Detachment Rule
+Infernal Pacts
+Enhancements
+Stratagems
+Warpmeld Pact
+Detachment Rule
+Warpmeld Sacrifice
+Enhancements
+Stratagems
+Rubricae Phalanx
+Detachment Rule
+All is Dust
+Enhancements
+Stratagems
+Warpforged Cabal
+Detachment Rule
+Warpfire Infusion
+Enhancements
+Stratagems
+Ritual of Regeneration
+Detachment Rule
+Sorcerous Invigoration
+Enhancements
+Stratagems
+Sekhetar Cohort
+Detachment Rule
+Ensorcelled Animus
+Enhancements
+Stratagems
+Servants of Change
+Detachment Rule
+All-Seeing Mutant Hordes
+Enhancements
+Stratagems
+Hexwarp Thrallband
+Detachment Rule
+Flow of Magic
+Enhancements
+Stratagems
+Crusade Rules
+Brotherhood of Sorcerers
+Plots and Schemes
+Diabolic Rituals
+Agendas
+Requisitions
+Battle Traits
+Boons of Tzeentch
+Crusade Relics
+Crusade Badges
+Boarding Actions
+Chosen Cabal
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Twisting Fate
+Detachment Rule
+Witchsight
+Enhancements
+Stratagems
+Devoted Thralls
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Twisting Fate
+Detachment Rule
+Fervent Devotees
+Enhancements
+Stratagems
+Fateseekers
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Twisting Fate
+Detachment Rule
+Methodical Conquest
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

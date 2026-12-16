@@ -62,7 +62,7 @@ function install(P, T) {
   const ptInPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const zoneUnits = (g, z, except) => g.units.filter(x => x !== except && x.location === 'battlefield' && U.alive(x).some(m => zoneOf(m, z)));
   // Arranque (Boarding Actions): Movimiento máx. 9", sin Scouts (el vuelo ya se quita en unit.js)
-  P.boardingStart = function () { this.formBoardingSquads(); for (const u of this.units) for (const m of u.models) { if (m.prof && m.prof.M > 9) m.prof = { ...m.prof, M: 9 }; if (m.mods) delete m.mods.scouts; } };
+  P.boardingStart = function () { this.formBoardingSquads(); for (const u of this.units) for (const m of u.models) { if (m.prof && m.prof.M > 9) m.prof = { ...m.prof, M: 9 }; if (m.mods) delete m.mods.scouts; } this.guardReturns(); };
   // Form Boarding Squads: cada unidad con Starting Strength 10 se divide en dos de 5 (coste en puntos: mitad, redondeado hacia arriba)
   P.formBoardingSquads = function () {
     for (const u of this.units.slice()) { if (U.alive(u).length !== 10 || (u.startingStrength || 10) !== 10 || u.flags.splitOnce) continue;
@@ -71,15 +71,36 @@ function install(P, T) {
   };
   // Entry Zones: scenario.entryZones = [{id, owner, x,y,w,h | poly}]
   P.entryZones = function (p) { return ((this.scenario && this.scenario.entryZones) || []).filter(z => p == null || z.owner === p); };
+  P.boardingOverlapError = function (u) { for (const m of U.alive(u)) { const e = moveError(m, [m.x, m.y], [m.x, m.y], this.scenario); if (e) return e.replace('terminar el movimiento', 'colocarse'); } return null; };
   P.boardingZoneOccupied = function (z) { return zoneUnits(this, z).length > 0; };
+  const zCentre = z => z.poly ? [z.poly.reduce((s, q) => s + q[0], 0) / z.poly.length, z.poly.reduce((s, q) => s + q[1], 0) / z.poly.length] : [z.x + z.w / 2, z.y + z.h / 2];
+  const whollyIn = (m, z) => z.poly ? zoneOf(m, z) && minEdge(m, z.poly) >= 0 && edgeClear(m, z.poly) : (m.x - m.r >= z.x - 1e-9 && m.x + m.r <= z.x + z.w + 1e-9 && m.y - m.r >= z.y - 1e-9 && m.y + m.r <= z.y + z.h + 1e-9);
+  const edgeClear = (m, poly) => { for (let i = 0; i < poly.length; i++) if (ptSeg([m.x, m.y], poly[i], poly[(i + 1) % poly.length]) < m.r - 1e-9) return false; return true; };
+  // plan "lo más cerca del centro posible" (empaquetado hexagonal de dentro hacia fuera)
+  P.ezCentrePlan = function (u, z) {
+    const ms = U.alive(u), rr = Math.max(...ms.map(m => m.r || 0.6)), d = 2 * rr + 0.05, [cx, cy] = zCentre(z), pts = [];
+    for (let i = -25; i <= 25; i++) for (let j = -25; j <= 25; j++) pts.push([cx + (i + (j & 1 ? 0.5 : 0)) * d, cy + j * d * 0.866]);
+    pts.sort((p, q) => Math.hypot(p[0] - cx, p[1] - cy) - Math.hypot(q[0] - cx, q[1] - cy));
+    const order = ms.slice().sort((p, q) => (q.r || 0) - (p.r || 0));
+    return { models: order.map((m, k) => ({ id: m.id, x: pts[k][0], y: pts[k][1] })), centre: [cx, cy] };
+  };
+  P.ezFits = function (u, z) { const R = this.ezCentrePlan(u, z), by = new Map(U.alive(u).map(m => [m.id, m])); return R.models.every(q => whollyIn({ x: q.x, y: q.y, r: by.get(q.id).r || 0.6 }, z)); };
+  P.ezFree = function (p, u) {   // ¿hay una Entry Zone propia con hueco para esta unidad? (despliegue: 1 no-CHARACTER + 1 CHARACTER por zona; batalla: zona sin unidades)
+    const isC = U.alive(u).some(m => U.modelKw(m).includes('CHARACTER'));
+    return this.entryZones(p).filter(z => this.phase === 'deploy' || !this.battleStarted ? !(z._deployed || []).some(x => x !== u && U.alive(x).length && U.alive(x).some(m => U.modelKw(m).includes('CHARACTER')) === isC) : !this.boardingZoneOccupied(z));
+  };
   P.boardingSetUpError = function (u, o = {}) {
     if (!ba(this)) return null; const zs = this.entryZones(u.owner); if (!zs.length) return null;
-    const alive = U.alive(u), inf = u.flags && u.flags.infiltrators;
-    const z = zs.find(z => alive.every(m => zoneOf(m, z) || (o.deploy && inf && ezDist(m, z) <= 6 + 1e-9)));
-    if (!z) return 'Boarding Actions: la unidad debe quedar íntegramente dentro de una de tus Entry Zones';
-    const other = zoneUnits(this, z, u).filter(x => !o.deploy || true);
-    if (o.deploy) { const isC = U.alive(u).some(m => U.modelKw(m).includes('CHARACTER')); const n = (this.entryZones(u.owner).find(zz => zz === z), (z._deployed ||= []).filter(x => x !== u && U.alive(x).length)); if (n.some(x => U.alive(x).some(m => U.modelKw(m).includes('CHARACTER')) === isC)) return 'Boarding Actions: máximo una unidad no-CHARACTER y una CHARACTER por Entry Zone al desplegar'; u._ezPending = z; }
-    else if (other.length) return 'Boarding Actions: no se puede colocar una unidad en una Entry Zone en la que ya hay otra unidad';
+    const alive = U.alive(u), inf = alive.every(m => (m.mods && m.mods.infiltrators) || U.modelKw(m).includes('INFILTRATORS') || (u.flags && u.flags.infiltrators));
+    let z = zs.find(z => alive.every(m => whollyIn(m, z) || (o.deploy && inf && ezDist(m, z) <= 6 + 1e-9)));
+    if (!z) {   // «si no cabe íntegramente en la Entry Zone, todos sus modelos se colocan lo más cerca posible del centro»
+      const cx = alive.reduce((s, m) => s + m.x, 0) / alive.length, cy = alive.reduce((s, m) => s + m.y, 0) / alive.length;
+      const cz = zs.slice().sort((p, q) => Math.hypot(zCentre(p)[0] - cx, zCentre(p)[1] - cy) - Math.hypot(zCentre(q)[0] - cx, zCentre(q)[1] - cy))[0];
+      if (!this.ezFits(u, cz)) { const R = this.ezCentrePlan(u, cz), Rmax = Math.max(...R.models.map(q => Math.hypot(q.x - R.centre[0], q.y - R.centre[1]))); if (alive.every(m => Math.hypot(m.x - R.centre[0], m.y - R.centre[1]) <= Rmax + 0.25)) z = cz; } }
+    if (!z) return 'Boarding Actions: la unidad debe quedar íntegramente dentro de una de tus Entry Zones (o, si no cabe, lo más cerca posible de su centro)';
+    if (o.deploy) { const isC = alive.some(m => U.modelKw(m).includes('CHARACTER')); const n = (z._deployed ||= []).filter(x => x !== u && U.alive(x).length);
+      if (n.some(x => U.alive(x).some(m => U.modelKw(m).includes('CHARACTER')) === isC)) return 'Boarding Actions: máximo una unidad no-CHARACTER y una CHARACTER por Entry Zone al desplegar'; u._ezPending = z; }
+    else if (zoneUnits(this, z, u).length) return 'Boarding Actions: no se puede colocar una unidad en una Entry Zone en la que ya hay otra unidad';
     return null;
   };
   const ezDist = (m, z) => { if (z.poly) return zoneOf(m, z) ? 0 : 0.0 + minEdge(m, z.poly); const dx = Math.max(z.x - m.x, 0, m.x - (z.x + z.w)), dy = Math.max(z.y - m.y, 0, m.y - (z.y + z.h)); return Math.max(0, Math.hypot(dx, dy) - m.r); };
@@ -119,11 +140,35 @@ function install(P, T) {
   P.boardingClearOverwatch = function (p) { for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch; };
   P.objectivesInRange = function (u) { const sc = this.scenario; return (sc.objectives || []).filter(o => U.alive(u).some(m => T.inRange(m, o, sc))); };
   P.boardingTurnCheck = function () { const sc = this.scenario; for (const o of sc.objectives || []) o._turnEval = true; this.updateObjectives(); for (const o of sc.objectives || []) delete o._turnEval; };
+
+  // Battlefield Command (Boarding Actions): la unidad Bodyguard se trata como liderada por ese Leader (enlace virtual) hasta el inicio de tu próxima fase de Mando
+  P.battlefieldCommand = async function (body, p) {
+    const SM = require('./strat'); const ls = SM.baLeaderOf(this, p, body).filter(l => !(l.flags._bcFrom === this.turn)); if (!ls.length) return false;
+    const l = ls.length > 1 ? (await this.ask('battlefieldCommandLeader', p, { unit: body, units: ls, options: ls }, () => ls[0])) || ls[0] : ls[0];
+    (body.components ||= []).push({ unit: l, role: 'leader', virtual: true, models: [], keywords: [] }); body.flags.bcLink = l; body.flags.bcLock = this.turn;
+    await this.trigger('leaderLink'); await this.notify(`Battlefield Command: ${body.name} se trata como liderada por ${l.name} hasta el inicio de tu próxima fase de Mando.`, p); return true;
+  };
+  P.boardingExpireBC = async function (p) {
+    let ch = false; for (const u of this.units) if (u.owner === p && u.flags.bcLink) { u.components = (u.components || []).filter(c => !c.virtual); delete u.flags.bcLink; delete u.flags.bcLock; ch = true; }
+    if (ch) await this.trigger('leaderLink');
+  };
+  // Returning Destroyed Models: máximo un modelo devuelto por unidad y ronda de batalla
+  P.guardReturns = function () {
+    const g = this;
+    for (const u of this.units) for (const m of u.models) { if (m._retGuard) continue; let v = !!m.destroyed; m._retGuard = true;
+      Object.defineProperty(m, 'destroyed', { enumerable: true, configurable: true, get() { return v; }, set(nv) {
+        if (v && !nv && ba(g) && !(u.flags && u.flags.baReturnExempt)) {   // devolución de un modelo destruido: máx. 1 por unidad y ronda de batalla
+          const r = ((m.unit || u).flags._retRound ||= {}), k = g.round;
+          if (r[k]) { const snap = { wounds: m.wounds, onBattlefield: m.onBattlefield, pendingRemoval: m.pendingRemoval, x: m.x, y: m.y, z: m.z }; v = false; Promise.resolve().then(() => { v = true; Object.assign(m, { onBattlefield: false, pendingRemoval: false }); g.notify && g.notify(`Boarding Actions: no se puede devolver más de un modelo a ${(m.unit || u).name} por ronda de batalla.`, (m.unit || u).owner); }); return; }
+          r[k] = true; }
+        v = nv; } }); }
+  };
+  P.boardingReturnAllowed = function (u) { if (!ba(this)) return true; const k = this.round; const r = (u.flags._retRound ||= {}); if (r[k]) return false; r[k] = true; return true; };
   P.boardingInstall = function () {
     if (!ba(this) || this._baInstalled) return; this._baInstalled = true;
     this.boardingStart();
     this.on('startOfTurn', async () => this.boardingTurnCheck()); this.on('endOfTurn', async () => this.boardingTurnCheck());
-    this.on('startOfCommand', async (g, p) => { await this.boardingStartOfCommand(p);  });
+    this.on('startOfCommand', async (g, p) => { await this.boardingExpireBC(p); await this.boardingStartOfCommand(p);  });
     this.on('startOfPhase', async (g, ph, p) => { if (ph === 'shooting') await this.tacticalManoeuvres(p); });
     this.on('unitMoved', async (g, u, type) => { if (u.owner === this.active) await this.boardingOverwatch(u, u.owner); });
     this.on('chargeTargetsSelected', async (g, u, ts, p) => { await this.boardingOverwatch(u, p); });
@@ -142,14 +187,15 @@ function install(P, T) {
     spec.after = () => { const e = prev ? prev() : null; if (e) return e; const bad = this.engagedWith(u).find(x => !vis.has(x) && x !== sweep); return bad ? `Boarding Actions: no puede terminar el movimiento en Engagement Range de ${bad.name}, que no era visible para la unidad al empezar` : null; };
   };
   // Operate Hatchway: al final de Move Units, cada unidad no enganchada puede intentar operar un Hatchway a 1"
-  P.operateHatchways = async function (p) {
+  P.operateHatchways = async function (p, when = 'end') {
     const sc = this.scenario; if (!sc || !sc.boarding || !hs(sc).length) return;
-    const used = new Set();
+    const used = (this._hatchUsed ||= {}), key = this.round + ':' + this.turn; if (used._k !== key) { for (const k of Object.keys(used)) delete used[k]; used._k = key; }   // «cannot attempt to operate more than one Hatchway per turn»
+    const un = { has: u => !!used[u.id], add: u => { used[u.id] = 1; } };
     for (;;) {
-      const opts = []; for (const u of this.mine(p)) { if (used.has(u) || u.location !== 'battlefield' || !U.alive(u).length || this.engaged(u)) continue; for (const h of hs(sc)) if (U.alive(u).some(m => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ':' + (h.id || ''), name: `${u.name} → ${h.open ? 'cerrar' : 'abrir'} Hatchway ${h.id || ''}` }); }
+      const opts = []; for (const u of this.mine(p)) { if (un.has(u) || u.location !== 'battlefield' || !U.alive(u).length || this.engaged(u)) continue; if (when === 'start' && !(u.flags && u.flags.expertBreacher)) continue;  /* Expert Breacher: también al inicio de Move Units */ for (const h of hs(sc)) if (U.alive(u).some(m => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ':' + (h.id || ''), name: `${u.name} → ${h.open ? 'cerrar' : 'abrir'} Hatchway ${h.id || ''}` }); }
       if (!opts.length) return;
       const c = await this.ask('operateHatchway', p, { options: opts }, () => null); if (!c || !opts.includes(c)) return;
-      used.add(c.unit); await this.operateHatchway(c.unit, p, c.hatch);
+      un.add(c.unit); await this.operateHatchway(c.unit, p, c.hatch);
     }
   };
   P.operateHatchway = async function (u, p, h, opts = {}) {

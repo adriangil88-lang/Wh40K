@@ -32,6 +32,7 @@ P.validateSetUp = function (u, plan, o = {}) {
     }
   }
   if (o.after) { const e = o.after(); if (e) errs.push(e); }
+  if (this.scenario.boarding && this.boardingOverlapError) { const e = this.boardingOverlapError(u); if (e) errs.push(e); }   // Walls y Hatchways son infranqueables: no se puede colocar solapándolos
   if (o.ez && this.boardingSetUpError) { const e = this.boardingSetUpError(u, o); if (e) errs.push(e); }   // Boarding Actions: Entry Zones
   if (errs.length) { for (const m of U.alive(u)) Object.assign(m, saved.get(m.id)); u.location = prevLoc; return { ok: false, errors: [...new Set(errs)] }; }
   return { ok: true };
@@ -164,9 +165,12 @@ P.ingressMove = async function (u, p, opts = {}) {
   };
   const banned = m => { for (const b of (this.setupBans || [])) if (b.owner !== p && (!b.kw || U.unitHas(u, b.kw)) && (!b.when || b.when()) && (b.models ? b.models() : U.alive(b.unit)).some(o => G.hdist(m, o) <= b.dist + 1e-9)) return `No puede colocarse a ${b.dist}" o menos de ${b.unit.name} (efecto activo)`; return null; };
   const each0 = each; const each2 = m => banned(m) || each0(m);
-  const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length, baDeep = baZ && deep && this.round >= 2 && this._baDeepTurn !== this.turn;
+  const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
+  let baMode = null; if (baZ) { const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some(z => !this.boardingZoneOccupied(z));
+    baMode = dsOK && freeEZ ? ((await this.ask('boardingIngressMode', p, { unit: u, options: ['ez', 'deep'] }, () => 'ez')) === 'deep' ? 'deep' : 'ez') : (dsOK ? 'deep' : 'ez'); }
+  const baDeep = baMode === 'deep';
   if (baZ && !baDeep) opts = { ...opts, each: () => null, whollyFn: () => true, ez: true };   // las restricciones de distancia no impiden colocar en una Entry Zone
-  const ok = await (async () => { const H = G.hooks; const prevIW = H.ignoreWalls; if (baDeep) H.ignoreWalls = true; try { return await setUp(this, u, p, 'ingress', { ez: !!(baZ && !baDeep), wholly: opts.whollyFn ? opts.whollyFn : (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } }); } finally { H.ignoreWalls = prevIW; } })();
+  const ok = await (async () => { const H = G.hooks; const prevIW = H.ignoreWalls; if (baDeep) H.ignoreWalls = true; try { return await setUp(this, u, p, 'ingress', { ez: !!(baZ && !baDeep), wholly: opts.whollyFn ? opts.whollyFn : (opts.each || awayD != null) ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null, ez: !!(baZ && !baDeep) } }); } finally { H.ignoreWalls = prevIW; } })();
   if (ok && baDeep) this._baDeepTurn = this.turn;
   if (!ok) return false;
   u.location = 'battlefield'; this.tf(u).setUp = true; this.tf(u).movedKind = 'ingress'; this.tf(u).ingressDone = true;

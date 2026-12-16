@@ -1909,7 +1909,18 @@ function parseEnhancement(text) {
   const r = E.parseEffect(t2); return { ops: r.ops || [], unparsed: r.unparsed || [], duration: r.duration };
 }
 const fuzz = x => norm(x).replace(/L/g, 'I');   // el OCR confunde I/l
-function findEnhancement(det, name) { const d = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return d && d.enhancements.find(e => fuzz(e.name) === fuzz(name)); }
+const BA_ENH_GENERIC = [
+  { name: 'Superior Boarding Tactics', text: 'You start the battle with 2CP.' },
+  { name: 'Close-Quarters Killer', text: 'Each time the bearer makes a melee attack, you can re-roll the Wound roll.' },
+  { name: 'Peerless Leader', text: 'Once per battle round, the bearer can be targeted with the Battlefield Command Stratagem for 0CP, even if you have already targeted a different unit with that Stratagem this phase.' },
+  { name: 'Expert Breacher', text: 'The bearer’s unit can attempt to operate a Hatchway at the start or end of the Move Units step of your Movement phase. The bearer’s unit cannot attempt to operate more than one Hatchway per turn.' },
+  { name: 'Personal Teleporter', text: 'The bearer has the Deep Strike ability.' },
+  { name: 'Trademark Weapon', text: 'When you select this Enhancement, select one ranged weapon equipped by the bearer (excluding Torrent weapons) and make a note of this on your Army Roster. Add 1 to the Strength and Damage characteristics of that weapon.' } ];   // Boarding Actions 11e: mejoras genéricas (0 pts)
+const BA_GEN_DET = 'Boarding Actions';
+function baDet(det) { try { return require('./boarding_detachments_11e.json').find(x => fuzz(x.name) === fuzz(det)); } catch (e) { return null; } }
+function findEnhancement(det, name, ba) {
+  if (ba) { if (det === BA_GEN_DET) return BA_ENH_GENERIC.find(e => fuzz(e.name) === fuzz(name)); const d = baDet(det); return d && d.enhancements.find(e => fuzz(e.name) === fuzz(name)); }
+  const d = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return d && d.enhancements.find(e => fuzz(e.name) === fuzz(name)); }
 
 // Mejoras con reglas propias (no expresables como un patrón de texto).
 const G = require('./geom'), A = require('./attack');
@@ -2364,11 +2375,19 @@ ENH_BESP.push([/^soul link$/i, async (g, u, en, bm) => {   // (una vez por batal
       await g.notify(`Soul Link: ${m.name || u.name} vuelve a la mesa con ${m.wounds} heridas y el otro modelo deja de estar soul-linked.`, p); };
     g.on('endOfPhase', once); }); return null; }, norm('Deceptors')]);
 ENH_BESP.push([/^deeds that speak to the masses$/i, async (g, u) => { const pl = g.players[u.owner]; if (pl.res && pl.res.RESURGENCE != null) pl.res.RESURGENCE += 2; else pl.resurgenceExtra = (pl.resurgenceExtra || 0) + 2; return null; }, norm('Xenocreed Congregation')]);   // «You start the battle with 2 additional Resurgence points» (aplica el armyrules en startOfBattle)
+// ---- Boarding Actions 11e: mejoras genéricas con reglas propias ----
+ENH_BESP.push([/^superior boarding tactics$/i, async (g, u) => { const pl = g.players[u.owner]; pl.cp = Math.max(pl.cp || 0, 2); await g.notify(`Superior Boarding Tactics: empiezas la batalla con 2PC.`, u.owner); return null; }, norm('Boarding Actions')]);
+ENH_BESP.push([/^peerless leader$/i, async () => null, norm('Boarding Actions')]);   // el efecto vive en strat.use (coste 0CP de Battlefield Command)
+ENH_BESP.push([/^expert breacher$/i, async (g, u) => { u.flags.expertBreacher = true; for (const c of (u.components || [])) if (c.unit) c.unit.flags.expertBreacher = true; return null; }, norm('Boarding Actions')]);
+ENH_BESP.push([/^trademark weapon$/i, async (g, u, en, bm) => {
+  const ws = (bm.weapons || []).filter(w => typeof w.range === 'number' && !/torrent/i.test(JSON.stringify(w.abilities || '') + ' ' + JSON.stringify(w.keywords || []))); if (!ws.length) return null;
+  const w = ws.length === 1 ? ws[0] : (await g.ask('selectWeapon', u.owner, { options: ws, reason: 'Trademark Weapon: elige un arma a distancia del portador (excluye Torrent): +1 Fuerza y +1 Daño' }, () => ws[0])); const wp = ws.includes(w) ? w : ws[0];
+  const inc = v => /^\d+$/.test(String(v)) ? +v + 1 : v; wp.S = inc(wp.S); wp.D = inc(wp.D); await g.notify(`Trademark Weapon: ${wp.name} del portador gana +1 Fuerza y +1 Daño.`, u.owner); return null; }, norm('Boarding Actions')]);
 const bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, '-').replace(/\s*\((?:aura|upgrade)\)\s*$/i, '')) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
 async function installEnhBesp(game, u, en, bm) { const b = bespFor(u, en); return b ? await b[1](game, u, en, bm) : null; }
 function installEnhancements(game) {
   for (const u of game.units) if (u.enhancement && !u._enhDone) {
-    const en = findEnhancement(u.enhancement.detachment, u.enhancement.name); if (!en) continue; u._enhDone = true;
+    const en = findEnhancement(u.enhancement.detachment, u.enhancement.name, !!(game.scenario && game.scenario.boarding)); if (!en) continue; u._enhDone = true;
     if (bespFor(u, en)) { game._enhPending = (game._enhPending || []).concat([[u, en]]); const bm0 = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0]; const pr = installEnhBesp(game, u, en, bm0).then(r => { if (r && r.ops && r.ops.length) { const eff = { ops: r.ops, target: u, player: u.owner, stratagem: 'Mejora: ' + en.name, undo: [], duration: 'battle' }; (game.activeEffects ||= []).push(eff); E.applyOps(game, eff); } }); (game._enhPromises ||= []).push(pr); continue; }
     const r = parseEnhancement(en.text); if (!r.ops.length) { u.enhancement.pending = true; continue; }
     const bm = U.alive(u).find(x => U.modelKw(x).includes('CHARACTER')) || U.alive(u)[0];
@@ -2414,22 +2433,31 @@ function plainRestrictionOk(uk, r) {
   if (exc.some(x => phrase(x))) return false;
   return true;
 }
+// Boarding Actions: «Up to two CHARACTER models (excluding EPIC HERO) can be given one Enhancement each»; la de un destacamento BA solo a una unidad con la palabra clave de la facción de ese destacamento.
+function baEnhEligible(u, en) {
+  const uk = U.unitKeywords(u); if (!uk.has('CHARACTER') || uk.has('EPIC HERO')) return false;
+  if (((u.sheet && u.sheet.rules && u.sheet.rules.abilities) || (u.rules && u.rules.abilities) || []).some(a => /cannot be given (?:an )?enhancements?/i.test(String(a && a.text || '')))) return false;
+  if (!en._fac) return true; const N = x => String(x).replace(/[\u2019']/g, '').replace(/-/g, ' ').toUpperCase().trim();
+  const MAP = { 'SPACE MARINES': ['ADEPTUS ASTARTES'], 'CHAOS SPACE MARINES': ['HERETIC ASTARTES'], 'IMPERIAL AGENTS': ['AGENTS OF THE IMPERIUM'], 'CHAOS DAEMONS': ['LEGIONES DAEMONICA'] };
+  const fk = N(en._fac), want = MAP[fk] || [fk, fk.replace(/S$/, '')]; return [...uk].some(k => want.includes(N(k)));
+}
 async function assignEnhancements(game) {
   for (let p = 0; p < game.players.length; p++) {
     const dets = game.players[p].detachments || (game.players[p].detachment ? [game.players[p].detachment] : []); if (!dets.length) continue;
-    const d = { name: dets.join(' / '), enhancements: dets.flatMap(det => { const r = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return r ? (r.enhancements || []).filter(en => game.edition !== '10e' || !/11e/.test(String(en.src || ''))) : []; }) }; if (!d.enhancements.length) continue;
+    const BA = !!(game.scenario && game.scenario.boarding);
+    const d = BA ? { name: dets.join(' / '), enhancements: [...dets.flatMap(det => ((baDet(det) || {}).enhancements || []).map(en => ({ ...en, _det: baDet(det).name, _fac: baDet(det).faction }))), ...BA_ENH_GENERIC.map(en => ({ ...en, _det: BA_GEN_DET }))] } : { name: dets.join(' / '), enhancements: dets.flatMap(det => { const r = require('./detachments_raw.json').find(x => fuzz(x.name) === fuzz(det)); return r ? (r.enhancements || []).filter(en => game.edition !== '10e' || !/11e/.test(String(en.src || ''))) : []; }) }; if (!d.enhancements.length) continue;
     const mine = game.units.filter(u => u.owner === p);
     const used = new Set(mine.filter(u => u.enhancement).map(u => fuzz(u.enhancement.name)));
     let count = mine.filter(u => u.enhancement).length;
-    const MAXE = (require('./muster').BATTLE_SIZES[String(game.battleSize || '').toUpperCase()] || {}).enhancements ?? MAX_ENH;
+    const MAXE = BA ? 2 : (require('./muster').BATTLE_SIZES[String(game.battleSize || '').toUpperCase()] || {}).enhancements ?? MAX_ENH;   // BA: hasta dos CHARACTER (no EPIC HERO), una mejora cada una
     while (count < MAXE) {
       const opts = [];
-      for (const en of d.enhancements) { if (used.has(fuzz(en.name))) continue; const us = mine.filter(u => !u.enhancement && U.alive(u).length && enhEligible(u, en)); if (us.length) opts.push({ enhancement: en, units: us }); }
+      for (const en of d.enhancements) { if (used.has(fuzz(en.name))) continue; const us = mine.filter(u => !u.enhancement && U.alive(u).length && (BA ? baEnhEligible(u, en) : enhEligible(u, en))); if (us.length) opts.push({ enhancement: en, units: us }); }
       if (!opts.length) break;
       const pick = game.ask ? await game.ask('assignEnhancement', p, { detachment: d.name, options: opts, remaining: MAXE - count }, () => null) : null;
       if (!pick || !pick.enhancement || !pick.unit) break;
       const o = opts.find(x => fuzz(x.enhancement.name) === fuzz(pick.enhancement.name || pick.enhancement)); if (!o || !o.units.includes(pick.unit)) break;
-      pick.unit.enhancement = { detachment: d.name, name: o.enhancement.name }; used.add(fuzz(o.enhancement.name)); count++;
+      pick.unit.enhancement = { detachment: BA ? (o.enhancement._det || d.name) : d.name, name: o.enhancement.name }; used.add(fuzz(o.enhancement.name)); count++;
       await game.notify(`${pick.unit.name} lleva la mejora ${o.enhancement.name}.`, p);
     }
   }

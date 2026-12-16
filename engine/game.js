@@ -14,7 +14,7 @@ class Game {
     this.players.forEach((pl, pi) => { let v = pl.cp || 0; Object.defineProperty(pl, 'cp', { configurable: true, enumerable: true, get: () => v, set: nv => { const d = nv - v; v = nv; if (d > 0 && !this._cpRule && this._cpSpies.length) for (const s of this._cpSpies) s(pi, d); } }); });
     this.first = o.first ?? 0; this.round = 0; this.turn = 0; this.active = this.first; this.phase = null; this.step = null;
     this.maxRounds = o.maxRounds || 5; this.hooks = {}; this.log = []; this.stratUse = []; this.over = false; this.destroyedNow = [];
-    this.stratagems = o.stratagems || []; this.turnFlags = {}; this.battleFlags = { insaneBravery: [false, false] };
+    this.stratagems = o.stratagems || []; if (o.scenario && o.scenario.boarding) { const BS = require('./strat').boardingCore; this.stratagems = [...BS, ...this.stratagems.filter(s => s.boarding && !BS.some(b => b.name === s.name))]; } this.turnFlags = {}; this.battleFlags = { insaneBravery: [false, false] };
   }
   // ctx para attack.js
   ctx() { const g = this; return { dice: this.dice, game: this, ask: (k, p, pl, d) => this.ask(k, p, pl, d), notify: m => this.notify(m), get destroyedNow() { return g.destroyedNow; }, set destroyedNow(v) { g.destroyedNow = v; }, reroll: (kind, player, payload) => this.rerollOffer(kind, player, payload), precisionGroups: (order, atk) => this.precisionGroups(order, atk) }; }
@@ -126,7 +126,13 @@ class Game {
     await this.trigger('endOfCommand', p); await this.trigger('missionEndOfCommand', p); // 08.05
   }
   // ---- Estratagemas: ventanas (15) ----
-  stratagemsFor(window, player, ctx) { const ba = this.scenario && this.scenario.boarding; return this.stratagems.filter(s => (s.window === window || (s.windows && s.windows.includes(window))) && (!ba || /^(COMMAND RE-ROLL|INSANE BRAVERY|COUNTEROFFENSIVE|COUNTER-OFFENSIVE|EXPLOSIVE CLEARANCE|BATTLEFIELD COMMAND)$/i.test(s.name) || s.boarding)); }   // Boarding Actions: solo estas estratagemas (+ las del Detachment de Boarding Actions)
+  boardingDetStrats() {   // Boarding Actions: estratagemas de los destacamentos elegidos por los jugadores (carga perezosa: net.js fija players[p].detachment tras crear la partida)
+    const key = this.players.map(pl => [].concat(pl.detachments || pl.detachment || []).join('|')).join('#'); if (this._bdKey === key) return this._bdList || [];
+    const C = require('./strat_catalog'); const list = [];
+    this.players.forEach((pl, i) => { for (const dn of [].concat(pl.detachments || pl.detachment || [])) for (const st of C.forBoardingDetachment(dn)) { if (!list.some(x => x.name === st.name && x.detachment === st.detachment)) list.push(st); } });
+    this._bdKey = key; this._bdList = list; return list;
+  }
+  stratagemsFor(window, player, ctx) { if (this.scenario && this.scenario.boarding) { const extra = this.boardingDetStrats().filter(s => !this.stratagems.includes(s)); if (extra.length) this.stratagems = [...this.stratagems.filter(s => !s.boardingDet), ...extra]; } return this.stratagems.filter(s => s.window === window || (s.windows && s.windows.includes(window))); }
   async offerStratagemWindow(window, player, ctx) {
     const strat = require('./strat'); return strat.offerWindow(this, window, player, ctx);
   }

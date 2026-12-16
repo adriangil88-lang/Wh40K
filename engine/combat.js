@@ -116,7 +116,7 @@ P.attackCount = async function (it, params, tgt) {
   const nA = n;   // A del arma (antes de bonificaciones): [RAPID FIRE X] con X = A
   { const EF = require('./effects'); n += EF.attacksBonus(this, it.unit || (it.model && it.model.unit), w, it.model, tgt); }   // efectos activos: +N a Ataques
   let nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;
-  if (this.scenario.boarding && it.model && !isMelee(w) && !(it.unit || it.model.unit).flags.explosiveClearance) { const envB = this.env(); nT = Math.min(nT, U.alive(tgt).filter(t => T.visible(it.model, t, envB)).length); }   // Boarding Actions (Blast Weapons): solo cuentan los modelos visibles para el modelo atacante       // modelos en el objetivo en Select Targets
+  if (this.scenario.boarding && it.model && !isMelee(w) && !(this.explosiveClearance || []).some(e => e.model === it.model && e.weapon === w.name && e.key === this.turn + ':' + this.phase)) { const envB = this.env(); nT = Math.min(nT, U.alive(tgt).filter(t => T.visible(it.model, t, envB)).length); }   // Boarding Actions (Blast Weapons): solo cuentan los modelos visibles para el modelo atacante       // modelos en el objetivo en Select Targets
   const siegeUnit = (it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.siegeShieldUnit && this.engagedWith(it.unit || it.model.unit).includes(tgt);   // Siege Shield (unidad): el arma puede perder [BLAST] contra una unidad enganchada con ella
   const bl = (siegeUnit || ((it.unit || (it.model && it.model.unit)) && (it.unit || it.model.unit).flags.noBlast)) ? null : params.abil.BLAST; if (bl) n += (bl[0].x || 1) * Math.floor((tgt.flags && tgt.flags.blastFewer ? Math.min(nT, 4) : nT) / 5);                         // 24.05
   const rf = params.abil['RAPID FIRE']; if (rf && params.halfRange) {
@@ -182,6 +182,7 @@ P.attackParams = async function (u, it, tgt, o, env) {
   if (it.shieldPen) { hitMod -= 1; atk.woundMod = (atk.woundMod || 0) - 1; }   // Shield Of Honour: el modelo no eligió la unidad protegida como objetivo de TODOS sus ataques
   Object.assign(atk, { skill, baseSkill: skill, hitMod, noSave: false });
   require('./effects').modifyAttack(this, u, tgt, w, atk, melee, it.model);
+  if (this.scenario.boarding && !isMelee(w) && (this.explosiveClearance || []).some(e => e.model === m && e.weapon === w.name && e.key === this.turn + ':' + this.phase)) atk.explosiveClearance = true;   // Boarding Actions: Explosive Clearance
   if (coverBenefit && tgt.flags && tgt.flags.urbanWarfare) atk.damageMod = (atk.damageMod || 0) - 1;   // Urban Warfare: −1 al Daño de ataques a distancia si el objetivo tiene Benefit of Cover                                      // efectos activos (estratagemas/habilidades)
   const key = [atk.S, atk.AP, atk.D, atk.skill, atk.hitMod, atk.minHit || 0, !!atk.autoHit, !!atk.lethal, atk.sustained || 0, !!atk.devastating, !!atk.twinLinked, !!atk.precision, !!atk.psychic, atk.critWound || 0, atk.woundMod || 0, !!atk.noRerollHit, atk.failHitMax || 0, atk.dmgSet || 0, atk.damageMod || 0];
   return { atk, key, abil, halfRange };

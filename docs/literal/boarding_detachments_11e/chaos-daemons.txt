@@ -1,0 +1,2996 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Daemonic Incursion
+Warp travel is fraught with perils, the greatest of which is a breach of the voidship’s Geller fields. In but the beat of a mortal heart, scores of infernal entities manifest aboard the doomed ship, shrieking with predatory glee as they fall upon their victims.
+Mustering a Boarding Patrol
+When mustering your force, the following limitations apply:
+If you include one or more KHORNE units, you cannot include any SLAANESH units.
+If you include one or more NURGLE units, you cannot include any TZEENTCH units.
+You can include up to two of the following units (duplicates are not allowed):
+BLOODMASTER
+KARANAK
+SKULLTAKER
+CHANGECASTER
+EXALTED FLAMER
+THE CHANGELING
+EPIDEMIUS
+POXBRINGER
+SLOPPITY BILEPIPER
+SPOILPOX SCRIVENER
+CONTORTED EPITOME
+INFERNAL ENRAPTURESS
+THE MASQUE OF SLAANESH
+TRANCEWEAVER
+You can include up to three of each of the following units:
+BLOODLETTERS (10 models)
+BLUE HORRORS (10 models)
+PINK HORRORS (10 models)
+PLAGUEBEARERS (10 models)
+NURGLINGS (3 models)
+DAEMONETTES (10 models)
+You can include up to one of each of the following units:
+FLESH HOUNDS (5 models)
+FLAMERS (3 models)
+SCREAMERS (3 models)
+BEASTS OF NURGLE (l or 2 models)
+FIENDS (3 models)
+Forming Boarding Squads
+In the Form Boarding Squads step, a BEASTS OF NURGLE unit containing 2 models is split into two Boarding Squads, each containing 1 model.
+Rules Adaptations
+The BEASTS OF NURGLE unit loses the Grotesque Regeneration ability.
+The EPIDEMIUS model loses the Tally of Pestilence ability.
+The FIENDS unit loses the Soporific Musk ability.
+The FLESH HOUNDS unit loses the Pouncing Hunters ability.
+The INFERNAL ENRAPTURESS model loses the Harmonic Alignment ability.
+The NURGLINGS unit loses the Mischief Makers ability.
+The PLAGUEBEARERS unit loses the Infected Outbreak ability.
+The SCREAMERS unit loses the Slashing Dive ability.
+The THE CHANGELING model loses the Formless Horror ability.
+Army Rule
+Soul Hunters
+There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.
+Units from your army with the Shadow of Chaos ability replace that ability with this one.
+Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:
+Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.
+Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it.
+Detachment Rule
+Unnatural Energies
+Infernal power pours into the breached voidship like a floodtide, allowing the warp entities to reshape the rapidly denaturing stuff of reality itself to their whims.
+LEGIONES DAEMONICA units from your army can perform one of the following Tactical Manoeuvres in a turn in which they Advanced or Fell Back: Secure Site; Set To Defend; Set Overwatch.
+Enhancements
+Spite Made Manifest
+Simply striking back at the invading daemons under such conditions is an invitation for their spite and hate to manifest in vicious arcs of lethal retributive power.
+Each time an enemy unit is selected to fight, melee weapons equipped by models in that unit have the [HAZARDOUS] ability while targeting the bearer’s unit.
+Geller Breach
+Daemonic entities burst from rippling warp rents and directly into the heart of battle.
+Al the start of the first battle round, the bearer’s unit can make a Normal move of up to 6".
+Stratagems
+PARTING BLOWS
+1CP
+Daemonic Incursion – Strategic Ploy Stratagem
+Able to manifest with particular vehemence within these warp-cursed corridors, the daemons hold their corporeal forms together long enough to strike at those who banish them.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of the attacking unit's attacks.
+EFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove it from play. That destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.
+UNREAL SPEED
+1CP
+Daemonic Incursion – Strategic Ploy Stratagem
+Flickering in and out of reality like the image on a faulty vid-reel, the daemons advance with terrifying supernatural swiftness.
+WHEN: Your Charge phase.
+TARGET: One INFANTRY LEGIONES DAEMONICA unit from your army.
+EFFECT: Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Advanced or Fell Back.
+INSUBSTANTIAL ENTITIES
+1CP
+Daemonic Incursion – Strategic Ploy Stratagem
+Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.
+WHEN: Your Movement phase.
+TARGET: One LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".
+RESTRICTIONS: You can only use this Stratagem once.
+INCORPOREAL TERRORS
+1CP
+Daemonic Incursion – Battle Tactic Stratagem
+Even as enemy fire whips towards them, the daemons simply cease to inhabit corporeal space for a flickerbeat before solidifying once more.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of the attacking unit's attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+Infernal Onslaught
+Whether it be aboard the echoing corridors of a space hulk, storming through the gothic confines of a loyalist warship, or spilling from the warp into a xenos vessel, such close-quarters violence draws the daemons of Khorne in great number.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+BLOODMASTER
+KARANAK
+SKULLTAKER
+You can include up to three of the following unit:
+BLOODLETTERS (10 models)
+You can include up to one of the following unit:
+FLESH HOUNDS (5 or 10 models)
+Rules Adaptations
+The FLESH HOUNDS unit loses the Pouncing Hunters ability.
+Army Rule
+Soul Hunters
+There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.
+Units from your army with the Shadow of Chaos ability replace that ability with this one.
+Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:
+Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.
+Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it.
+Detachment Rule
+Brutal Entrance
+Obstructing hatches are smashed open by the rampaging daemons, some simply dissolving into molten metal or bursting apart in blood-wet showers.
+Each time a KHORNE LEGIONES DAEMONICA unit from your army opens a Hatchway, until the end of the battle, that Hatchway cannot be closed. In addition, until the end of the turn, each time that unit declares a charge, if every target of that charge is on the opposite side of that Hatchway from your unit, add 1 to the Charge roll.
+Enhancements
+Worthier Skulls
+The skulls of cowards who flee from battle have only so much value, and this entity will let them run in favour of hunting for more courageous prey.
+Each time an enemy unit within Engagement Range of the bearer Falls Back, after that unit has moved, if the bearer is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6".
+Unholy Fury
+So infused with hatred and warlike wrath is this daemon that it can sustain its corporeal shell through fury alone, even should it be terribly damaged.
+If the bearer is destroyed by a melee attack and it has not fought this phase, roll one D6: on a 2+, do not remove it from play. Ure destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.
+Stratagems
+UNSTOPPABLE SLAUGHTERERS
+1CP
+Infernal Onslaught – Strategic Ploy Stratagem
+Too furious to be halted by mortal barriers, these daemons manifest in a crimson haze beyond the hatchway, their vicious blows all too solid and real.
+WHEN: Fight phase.
+TARGET: One KHORNE LEGIONES DAEMONICA unit from your army that has not been selected to fight this phase.
+EFFECT: Select one closed Hatchway within 1" of your unit. Until the end of the phase, your unit is eligible to be selected to fight as if that Hatchway was open. When doing so, that unit can select targets as if that Hatchway was open (that Hatchway is only considered to be open for your unit, not for any other units).
+ABJECT HORROR
+1CP
+Infernal Onslaught – Strategic Ploy Stratagem
+Fighting for one's life against ferocious daemons of murder, tom straight from the pages of nightmare scripture, is a terrifying experience.
+WHEN: Start of the Fight phase.
+TARGET: One KHORNE LEGIONES DAEMONICA unit from your army.
+EFFECT: Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from the result.
+INSUBSTANTIAL ENTITIES
+1CP
+Infernal Onslaught – Strategic Ploy Stratagem
+Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.
+WHEN: Your Movement phase.
+TARGET: One KHORNE LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".
+RESTRICTIONS: You can only use this Stratagem once.
+SWIFT AS MURDER
+1CP
+Infernal Onslaught – Strategic Ploy Stratagem
+The very eagerness of these daemons to shed blood and reap skulls propels them all the quicker towards their foes.
+WHEN: Your Movement phase.
+TARGET: One KHORNE LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: Until the end of the phase, add 2" to the Move characteristic of models in your unit.
+Rotten and Rusted
+The daemons of the Plague God Nurgle slither through enemy voidships like seeping corruption given malevolent form. Their very touch breeds foulness, tendrils of rust spreading across bulkheads as the bodies of their slain foes squirm with pestilential vermin.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+EPIDEMIUS
+POXBRINGER
+SLOPPITY BILEPIPER
+SPOILPOX SCRIVENER
+You can include up to three of each of the following units:
+PLAGUEBEARERS (10 models)
+NURGLINGS (3 models)
+You can include up to one of the following unit:
+BEASTS OF NURGLE (1 or 2 models)
+Forming Boarding Squads
+In the Form Boarding Squads step, a BEASTS OF NURGLE unit containing 2 models is split into two Boarding Squads, each containing 1 model.
+Rules Adaptations
+The BEASTS OF NURGLE unit loses the Grotesque Regeneration ability.
+The EPIDEMIUS model loses the Tally of Pestilence ability.
+The NURGLINGS unit loses the Mischief Makers ability.
+The PLAGUEBEARERS unit loses the Infected Outbreak ability.
+Army Rule
+Soul Hunters
+There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.
+Units from your army with the Shadow of Chaos ability replace that ability with this one.
+Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:
+Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.
+Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it.
+Detachment Rule
+Toxic Miasma
+Between the corrosive filth that seeps from these daemons and the clouds of blinding flies that boil around them, foes find themselves crippled by disgust and disorientation.
+While an enemy unit is within 3" of one or more NURGLE LEGIONES DAEMONICA units from your army, halve the Move characteristic of models in that unit and subtract 1 from Advance and Charge rolls made for it. When measuring this distance, Walls and closed Hatchways are ignored.
+Enhancements
+Virulent Corruption
+To flee from this daemon is to invite an outbreak of spiritual corruption that rots its screaming victims from their souls outward.
+Each time an enemy unit within Engagement Range of the bearer is selected to Fall Back, models in that enemy unit must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.
+Endless Gift
+Bounteous and repulsive layers of rancid flab boil from within this entity’s grotesque form, bolstering it against even the most dolorous blows.
+Add 2 to the bearers Wounds characteristic.
+Stratagems
+FOUL RESILIENCE
+1CP
+Rotten and Rusted – Battle Tactic Stratagem
+So full of repulsive vitality are these daemons that their corporeal forms must be absolutely destroyed before they halt their advance.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One NURGLE LEGIONES DAEMONICA unit from your army (excluding NURGLINGS units) that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, models in your unit have the Feel No Pain 5+ ability.
+SICKLY CONTAMINANTS
+1CP
+Rotten and Rusted – Strategic Ploy Stratagem
+The filth that slops from these entities' wounds taints strategic locations in the Plague God's name.
+WHEN: End of the Fight phase, or your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One NURGLE LEGIONES DAEMONICA unit from your army. If this Stratagem is used in your opponent’s Shooting phase, it must target a unit that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Select one objective marker your unit is within range of. Your unit suffers D3 mortal wounds and that objective marker is Secured by your army. If your unit is a PLAGUEBEARERS unit, it only suffers 1 mortal wound, instead of D3.
+GLEEFUL INVASION
+1CP
+Rotten and Rusted – Strategic Ploy Stratagem
+Infesting every corridor and duct, Nurglings move in giggling, farting swarms whose capering peregrinations are impossible to predict.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has shot or fought.
+TARGET: One NURGLINGS unit from your army that was selected as the target of one of more of the attacking unit’s attacks.
+EFFECT: Your unit can make a Normal or Fall Back move of up to D6".
+INSUBSTANTIAL ENTITIES
+1CP
+Rotten and Rusted – Strategic Ploy Stratagem
+Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.
+WHEN: Your Movement phase.
+TARGET: One NURGLE LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".
+RESTRICTIONS: You can only use this Stratagem once.
+Dread Carnival
+Lithe and graceful, the daemons of Slaanesh cavort across the decks of enemy voidships, bombarding their victims’ senses with hypnotic dances and soporific aromas before butchering them in the most outlandishly gory fashion imaginable.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+CONTORTED EPITOME
+INFERNAL ENRAPTURESS
+THE MASQUE OF SLAANESH
+TRANCEWEAVER
+You can include up to three of the following unit:
+DAEMONETTES (10 models)
+You can include up to one of the following unit:
+FIENDS (3 models)
+Rules adaptations
+The FIENDS unit loses the Soporific Musk, ability.
+The INFERNAL ENRAPTURESS model loses the Harmonic Alignment ability.
+Army Rule
+Soul Hunters
+There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.
+Units from your army with the Shadow of Chaos ability replace that ability with this one.
+Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:
+Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.
+Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it.
+Detachment Rule
+Lithe Killers
+The daemons of Slaanesh move with an unsettling grace, dancing through the blades and guns of their foes with a supernatural agility.
+Each time a SLAANESH INFANTRY LEGIONES DAEMONICA unit from your army makes a Normal, Advance or Fall Back move, models in that unit can move through other models as if they were not there. When doing so, for each SLAANESH model that moves through one or more enemy models, roll one D6: on a 1-2, that models unit suffers 1 mortal wound.
+Enhancements
+Fatal Caress
+To this daemon, the act of murder is an art form. With a precision born of obsession it slaughters its foes in the most gory fashion possible.
+Each time the bearer makes a melee attack, a Critical Wound is scored on an unmodified Wound roll of 5+.
+Horrifying Visage
+This daemons alters its visage from alluring to repulsive at a whim, terrifying those who gaze upon it.
+Once per battle round, when an enemy unit within 9" of the bearer attempts to perform a Tactical Manoeuvre or attempts to operate a Hatchway within 9" of the bearer, the bearer can use this ability. If it does, that enemy unit must take a Leadership test, subtracting I from the result: if failed, that unit fails to perform that Tactical Manoeuvre or to operate that Hatchway and, until the start of your opponent’s next turn, that unit cannot perform Tactical Manoeuvres or operate Hatchways.
+Stratagems
+SEDUCTIVE WHISPERS
+1CP
+Dread Carnival – Battle Tactic Stratagem
+In the press of combat, these daemons utter beguiling susurrations that cloud the minds of their mortal foes.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One SLAANESH LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+SOPORIFIC SCENT
+1CP
+Dread Carnival – Battle Tactic Stratagem
+A cloud of sickly-sweet perfume surrounds these daemons, dulling the senses of the foe and preventing them from striking back.
+WHEN: Your Movement phase.
+TARGET: One SLAANESH LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: Until the end of the phase, Desperate Escape tests taken for models in your unit are automatically passed and your unit does not suffer mortal wounds from the Lithe Killers Detachment rule.
+DANCE OF DEATH
+1CP
+Dread Carnival – Strategic Ploy Stratagem
+Coiling like wind-rippled streamers between the blades of their foes, these daemons flicker momentarily out of the fray before slashing back in.
+WHEN: Your Movement phase, just after a SLAANESH LEGIONES DAEMONICA unit from your army
+Falls Back.
+TARGET: That SLAANESH unit.
+EFFECT: Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back.
+INSUBSTANTIAL ENTITIES
+1CP
+Dread Carnival – Strategic Ploy Stratagem
+Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.
+WHEN: Your Movement phase.
+TARGET: One SLAANESH LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".
+RESTRICTIONS: You can only use this Stratagem once.
+Pandaemoniac Inferno
+Once the daemons of Tzeentch are loose aboard a ship they spread like a kaleidoscopic firestorm. Their mad cackles meld with the screams of their victims as the daemons’ mutative touch twists both the infested voidship and the unfortunates who defend it, blending them amidst gruesome conflagrations of change.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+CHANGECASTER
+EXALTED FLAMER
+THE CHANGELING
+You can include up to three of each of the following units:
+BLUE HORRORS (10 models)
+PINK HORRORS (10 models)
+You can include up to one of each of the following units:
+FLAMERS (3 models)
+SCREAMERS (3 models)
+Rules Adaptations
+The SCREAMERS unit loses the Slashing Dive ability.
+The THE CHANGELING model loses the Formless Horror ability.
+Army Rule
+Soul Hunters
+There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.
+Units from your army with the Shadow of Chaos ability replace that ability with this one.
+Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:
+Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.
+Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it.
+Detachment Rule
+Living Flame
+The daemons cavort and gibber amidst an inferno whose unholy flames are formed of their madness and cruelty made manifest. Such a blaze of contradictions cannot harm the daemons, for it is of them as they are of it, yet it burns all the hotter in their presence.
+Each lime a TZEENTCH LEGIONES DAEMONICA unit from your army is selected to shoot, it can target enemy units within Engagement Range of other friendly TZEENTCH LEGIONES DAEMONICA units. Ranged weapons equipped by TZEENTCH LEGIONES DAEMONICA models have the [SUSTAiNED HiTS 1] ability while targeting a unit within Engagement Range of one or more friendly units.
+Enhancements
+Fulgurating Presence
+Warplight dances and glares around this entity, flares of blinding brightness thrown off its warped form as though from the facets of a crooked crystal.
+Each time an attack targets the bearer, subtract 1 from the Hit roll.
+Mutagenic Flames
+The warpflame of Tzeentch is fuelled by sanity and soulstuff, and cannot be easily extinguished. Worse, it does not merely burn its victims, but instead distorts and mutates them in ever more hideous ways.
+In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks. Until the start of your next Shooting phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll.
+Stratagems
+FATE SYPHONING
+1CP
+Pandaemoniac Inferno – Battle Tactic Stratagem
+The daemons feed upon the raw potentiality that dances around strategically pivotal locations in order to sustain their corporeal manifestations.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One TZEENTCH LEGIONES DAEMONICA unit from your army that is within range of an objective marker and was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, you can re-roll saving throws of 1 made for models in your unit.
+FICKLE BLESSINGS
+1CP
+Pandaemoniac Inferno – Strategic Ploy Stratagem
+Even the daemons of Tzeentch are not immune to the fundamentally unstable nature of their own magicks, which may twist and rupture their bodies as often as they lend terrible power.
+WHEN: Your Shooting phase.
+TARGET: One HORRORS unit from your army.
+EFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [PISTOL] and [HAZARDOUS] abilities.
+ILLUSORY PRESENCE
+1CP
+Pandaemoniac Inferno – Strategic Ploy Stratagem
+Enemies can never truly be sure that where the y daemons of Tzeentch are is where they really are.
+WHEN: Your Shooting phase, just after a TZEENTCH LEGIONES DAEMONICA unit from your army has shot.
+TARGET: That TZEENTCH unit.
+EFFECT: Your unit can make a Normal move of up to D6".
+RESTRICTIONS: Until the end of the turn, your unit is not eligible to declare a charge.
+INSUBSTANTIAL ENTITIES
+1CP
+Pandaemoniac Inferno – Strategic Ploy Stratagem
+Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.
+WHEN: Your Movement phase.
+TARGET: One TZEENTCH LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.
+EFFECT: The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".
+RESTRICTIONS: You can only use this Stratagem once.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+This datasheet does not meet the selection criteria (see Settings tab).
+The CHAOS KNIGHTS keyword is used in the following Chaos Knights datasheets:
+Vehicle Character
+Knight Abominant
+Knight Desecrator
+Knight Despoiler
+Knight Rampager
+Knight Ruinator
+Knight Tyrant
+Chaos Acastus Knight Asterius
+Chaos Acastus Knight Porphyrion
+Chaos Cerastus Knight Acheron
+Chaos Cerastus Knight Atrapos
+Chaos Cerastus Knight Castigator
+Chaos Cerastus Knight Lancer
+Chaos Questoris Knight Magaera
+Chaos Questoris Knight Styrix
+Walker
+War Dog Brigand
+War Dog Executioner
+War Dog Huntsman
+War Dog Karnivore
+War Dog Stalker
+War Dog Moirax
+This datasheet does not meet the selection criteria (see Settings tab).
+The datasheets using HERETIC ASTARTES keyword can be found in the following Factions:
+Chaos: Chaos Daemons, Chaos Knights, Chaos Space Marines.
+The HERETIC ASTARTES keyword is used in the following datasheets:
+Infantry Epic Hero
+Abaddon The Despoiler
+Cypher
+Fabius Bile
+Haarken Worldclaimer
+Huron Blackheart
+Kravek Morne
+Masters of the Maelstrom
+Monster Epic Hero
+Vashtorr The Arkifane
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Executions
+Master Of Possession
+Red Corsairs Reave-Captain
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Warpsmith
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Exalted Champion
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Infantry Character
+Cultist Firebrand
+Dark Commune
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KHORNE keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Skulltaker
+Monster Epic Hero
+Skarbrand
+An’ggrath the Unbound
+Infantry Character
+Bloodmaster
+Monster Character
+Bloodthirster
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+Chaos Lord On Juggernaut
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+Skull Cannon
+Fortifications
+Skull Altar
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Monster Epic Hero
+Kairos Fateweaver
+Aetaos’rau’keres
+Mounted Epic Hero
+The Blue Scribes
+Infantry Character
+Changecaster
+Exalted Flamer
+Chaos Lord On Disc Of Tzeentch
+Sorcerer On Disc Of Tzeentch
+Monster Character
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+Mounted
+Burning Chariot
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The NURGLE keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Monster Epic Hero
+Rotigus
+Scabeiathrax The Bloated
+Mounted Epic Hero
+Horticulous Slimux
+Infantry Character
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Great Unclean One
+Battleline
+Nurglings
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Plague Toads
+Infantry
+Gellerpox Infected
+Renegade Plague Ogryns
+Mounted
+Plague Drones
+Pox Riders
+Swarm
+Mutoid Vermin
+Fortifications
+Feculent Gnarlmaw
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SLAANESH keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Monster Epic Hero
+Shalaxi Helbane
+Syll’esske
+Zarakynel
+Infantry Character
+Contorted Epitome
+Infernal Enrapturess
+Tranceweaver
+Monster Character
+Keeper of Secrets
+Mounted Character
+Tormentbringer
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Daemonettes
+Beast
+Fiends
+Mounted
+Hellflayers
+Seekers
+Daemonic Pact
+When the mortal servants of the Dark Gods march to war, the most favoured may find daemonic entities accompanying them. 
+If every model from your army has the CHAOS KNIGHTS or HERETIC ASTARTES keyword, you can include LEGIONES DAEMONICA units in your army, even if they do not have the Faction keyword you selected in the Select Army Faction step. The combined points cost of such units you can include depends on your battle size, as shown below.
+IncursionUp to 250 pts
+Strike ForceUp to 500 pts
+OnslaughtUp to 750 pts
+None of these models can be your WARLORD, and they cannot be given Enhancements.
+In addition, for each of the following keywords, the number of non-BATTLELINE units with that keyword you include in this way cannot be greater than the number of BATTLELINE units with that keyword you include in this way:
+KHORNE
+TZEENTCH
+NURGLE
+SLAANESH
+FAQ
+Q:When using the Daemonic Pact rule to add LEGIONES DAEMONICA units to my army, are any of the Shadow of Chaos army rules in effect (including Daemonic Manifestation and Daemonic Terror)?
+A:
+No.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Infantry
+Flamers
+Furies
+Monster
+Giant Chaos Spawn
+Spined Chaos Beast
+Mounted
+Bloodcrushers
+Burning Chariot
+Hellflayers
+Plague Drones
+Seekers
+Skull Cannon
+and others...
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+02.02.04 Healing Or Regaining Lost Wounds
+When a unit heals or regains a number of wounds, it regains up to that number of lost wounds. For each wound healed or regained, consult the following:
+If that unit has one or more models that does not have its full wounds remaining, select one of those models; that model regains one lost wound.
+If all models in that unit have their starting number of wounds, but one or more models from that unit are currently destroyed, revive one of those destroyed models (excluding CHARACTER models), with one wound remaining.
+This cannot cause a model to have more wounds remaining than it started the battle with.
+If a rule states that a model heals or regains a number of wounds, only that model can regain wounds up to its starting number of wounds. Any excess regained wounds are lost and do not cause a destroyed model from that unit to revive.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+The Shadow of Chaos
+When daemons pour into realspace, maelstroms of warp energy spill through in their wake. Manifest emotion and unbridled, nightmarish forces twist all that they touch, reshaping the landscape into bizarre forms while tormenting mortal beings to madness. To be embroiled in such tempests is to endure conditions utterly anathema to the fundamental laws of reality, provoking primal terror in even the most emotionless warriors.
+If your Army Faction is LEGIONES DAEMONICA, certain areas of the battlefield are considered to be within your army’s Shadow of Chaos, as follows:
+Your deployment zone is always within your army’s Shadow of Chaos.
+At the start of any phase, if you control at least half of the objective markers within No Man’s Land, until the end of that phase, No Man’s Land is within your army’s Shadow of Chaos.
+At the start of any phase, if you control at least half of the objective markers within your opponent’s deployment zone, until the end of that phase, your opponent’s deployment zone is within your army’s Shadow of Chaos.
+DAEMONIC MANIFESTATION
+While a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).
+DAEMONIC TERROR
+While an enemy unit is within your army’s Shadow of Chaos and/or it is within 6" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds.
+FAQ
+Q:If there are no objective markers within No Man’s Land or within my opponent’s deployment zone, does The Shadow of Chaos affect those areas of the battlefield?
+A:
+No.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLUE keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+Warp Rifts
+Daemonic Incursion Detachment
+Daemonic legions tear through the fabric of realspace, malevolent entities flickering into being like phantasms from a nightmare. Worse still, as terror and panic take hold of their victims, so their mortal souls become ever easier prey for the entities pouring through from the warp.
+Each time a LEGIONES DAEMONICA unit from your army is set up on the battlefield using the Deep Strike ability, if it is set up wholly within your army’s Shadow of Chaos, and/or if it is set up wholly within 6" of one or more friendly BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units with which it shares the KHORNE, TZEENTCH, NURGLE or SLAANESH keyword, it can be set up anywhere that is more than 6" horizontally away from all enemy models, instead of more than 8".
+Errata
+Daemonic Incursion Detachment, Warp Rifts Rule
+Change 9" to: 8"
+01.05.01 Automatically Successful/Passes/Hits/Wounds
+When a dice roll or test is automatically successful or automatically passes/hits/wounds, do not roll the dice and instead move to the next step of the sequence for that roll as if the required result had been rolled. Any rules that take effect on a particular dice result or roll result do not take effect.
+Example: If a hit roll is automatically successful, move straight to the Wound Rolls step for that attack. Such a hit roll is not a critical hit.
+Example: If a wound roll is automatically successful, move straight to the Save Rolls step for that attack. Such a wound roll is not a critical wound.
+INSANE BRAVERY15.04
+1CP
+Core Stratagem
+Indifferent to their own survival, these warriors hold their ground against seemingly impossible odds.
+WHEN: Battle-shock step of your Command phase, just before you make a battle-shock roll for a friendly unit.
+TARGET: That unit.
+EFFECT: That battle-shock roll is automatically successful.
+RESTRICTIONS: You cannot use this stratagem more than once per battle.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEAST keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Renegade Ogryn Beast Handler
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEASTS keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Renegade Ogryn Beast Handler
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLUE keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BRIMSTONE keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS LORD keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CULT DEMAGOGUE keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Dark Commune
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Infantry Character
+Bloodmaster
+Changecaster
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Infantry
+Flamers
+Possessed
+Warp Talons
+Furies
+Mounted
+Bloodcrushers
+Burning Chariot
+Hellflayers
+Plague Drones
+Seekers
+Skull Cannon
+Pox Riders
+Walker
+Soul Grinder
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAMNED keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Cultist Firebrand
+Dark Commune
+Traitor Enforcer
+Renegade Enforcer
+Rogue Psyker
+Battleline
+Cultist Mob
+Cultist Mob with Firearms
+Beast
+Renegade Ogryn Beast Handler
+Infantry
+Accursed Cultists
+Fellgor Beastmen
+Traitor Guardsmen Squad
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+Swarm
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DISC OF TZEENTCH keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord On Disc Of Tzeentch
+Sorcerer On Disc Of Tzeentch
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Aetaos’rau’keres
+Mounted Epic Hero
+The Blue Scribes
+Infantry Character
+Exalted Flamer
+Chaos Lord with Jump Pack
+Chaos Lord On Disc Of Tzeentch
+Sorcerer On Disc Of Tzeentch
+Monster Character
+Bloodthirster
+Daemon Prince Of Chaos With Wings
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Beast
+Screamers
+Infantry
+Flamers
+Raptors
+Warp Talons
+Furies
+Mounted
+Burning Chariot
+Plague Drones
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FORTIFICATION keyword is used in the following Chaos Daemons datasheets:
+Fortifications
+Feculent Gnarlmaw
+Skull Altar
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Chaos Daemons datasheets:
+Fortifications
+Feculent Gnarlmaw
+Skull Altar
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Sorcerer
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Infantry
+Chosen
+Fellgor Beastmen
+Raptors
+Traitor Guardsmen Squad
+Warp Talons
+Renegade Heavy Weapons Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HERETIC ASTARTES keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Beast
+Renegade Ogryn Beast Handler
+Infantry
+Accursed Cultists
+Chaos Terminator Squad
+Chosen
+Fellgor Beastmen
+Havocs
+Possessed
+Raptors
+Traitor Guardsmen Squad
+Warp Talons
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+Swarm
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HORRORS keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Blue Horrors
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Pink Horrors
+Plaguebearers
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Infantry
+Flamers
+Accursed Cultists
+Chaos Terminator Squad
+Chosen
+Fellgor Beastmen
+Havocs
+Possessed
+Raptors
+Traitor Guardsmen Squad
+Warp Talons
+Furies
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUGGERNAUT keyword is used in the following Chaos Daemons datasheets:
+Mounted Character
+Chaos Lord On Juggernaut
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUMP PACK keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord with Jump Pack
+Infantry
+Raptors
+Warp Talons
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUMP PACKS keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord with Jump Pack
+Infantry
+Raptors
+Warp Talons
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KHORNE keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Skulltaker
+Monster Epic Hero
+Skarbrand
+An’ggrath the Unbound
+Infantry Character
+Bloodmaster
+Monster Character
+Bloodthirster
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+Chaos Lord On Juggernaut
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+Skull Cannon
+Fortifications
+Skull Altar
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA keyword is used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Infantry
+Flamers
+Furies
+Monster
+Giant Chaos Spawn
+Spined Chaos Beast
+Mounted
+Bloodcrushers
+Burning Chariot
+Hellflayers
+Plague Drones
+Seekers
+Skull Cannon
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Skarbrand
+Syll’esske
+Aetaos’rau’keres
+An’ggrath the Unbound
+Scabeiathrax The Bloated
+Zarakynel
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Monster
+Giant Chaos Spawn
+Spined Chaos Beast
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Chaos Daemons datasheets:
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Mounted
+Bloodcrushers
+Burning Chariot
+Hellflayers
+Plague Drones
+Seekers
+Skull Cannon
+Pox Riders
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The NURGLE keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Monster Epic Hero
+Rotigus
+Scabeiathrax The Bloated
+Mounted Epic Hero
+Horticulous Slimux
+Infantry Character
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Great Unclean One
+Battleline
+Nurglings
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Plague Toads
+Infantry
+Gellerpox Infected
+Renegade Plague Ogryns
+Mounted
+Plague Drones
+Pox Riders
+Swarm
+Mutoid Vermin
+Fortifications
+Feculent Gnarlmaw
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PALANQUIN OF NURGLE keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PINK keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Pink Horrors
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Monster Epic Hero
+Be’lakor
+Kairos Fateweaver
+Rotigus
+Shalaxi Helbane
+Syll’esske
+Aetaos’rau’keres
+Scabeiathrax The Bloated
+Zarakynel
+Infantry Character
+Changecaster
+Contorted Epitome
+Poxbringer
+Tranceweaver
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION keyword is used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Be’lakor
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Renegade Ogryn Beast Handler
+Infantry
+Flamers
+Accursed Cultists
+Chaos Terminator Squad
+Chosen
+Fellgor Beastmen
+Havocs
+Possessed
+Raptors
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SLAANESH keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Monster Epic Hero
+Shalaxi Helbane
+Syll’esske
+Zarakynel
+Infantry Character
+Contorted Epitome
+Infernal Enrapturess
+Tranceweaver
+Monster Character
+Keeper of Secrets
+Mounted Character
+Tormentbringer
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Daemonettes
+Beast
+Fiends
+Mounted
+Hellflayers
+Seekers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SORCERER keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Sorcerer
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Sorcerer On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The STEED OF SLAANESH keyword is used in the following Chaos Daemons datasheets:
+Mounted Character
+Chaos Lord On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SWARM keyword is used in the following Chaos Daemons datasheets:
+Battleline
+Nurglings
+Swarm
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord In Terminator Armour
+Sorcerer In Terminator Armour
+Infantry
+Chaos Terminator Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Aetaos’rau’keres
+An’ggrath the Unbound
+22.05 Plunging Fire
+Each time a model makes a ranged attack that targets a visible unit containing one or more models on ground level, if one or more of the following conditions apply, improve the BS characteristic of that attack by 1:
+The attacking model is on a section of a terrain feature that is 3" or more in height.
+The attacking model has the TOWERING keyword and the target unit is within 12".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TOWERING keyword is used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Aetaos’rau’keres
+An’ggrath the Unbound
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Monster Epic Hero
+Kairos Fateweaver
+Aetaos’rau’keres
+Mounted Epic Hero
+The Blue Scribes
+Infantry Character
+Changecaster
+Exalted Flamer
+Chaos Lord On Disc Of Tzeentch
+Sorcerer On Disc Of Tzeentch
+Monster Character
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+Mounted
+Burning Chariot
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The UNDIVIDED keyword is used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Beast
+Renegade Ogryn Beast Handler
+Infantry
+Accursed Cultists
+Chaos Terminator Squad
+Chosen
+Fellgor Beastmen
+Havocs
+Possessed
+Raptors
+Traitor Guardsmen Squad
+Warp Talons
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+Swarm
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Chaos Daemons datasheets:
+Walker
+Soul Grinder
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Chaos Daemons datasheets:
+Walker
+Soul Grinder
+Select Units
+Select all the units you want to include in your army. You can only select units with your faction keyword and units available to your army faction. Each time you include a unit in your army, it can take any wargear or options it has access to. Note on your army roster the number of models in the unit, any wargear and upgrades it has, and its points value.
+Select one CHARACTER unit to be your Warlord’s unit. This must be a unit that has the faction keyword you chose as your army faction. Then select one CHARACTER model in that unit to be your Warlord the supreme leader of your army and make a note of this on your army roster. That model gains the WARLORD keyword. Some units have a rule on their datasheet stating that they must be your WARLORD. If you want to include one or more of these units in your army, you must select one of them to be your WARLORD. Rules that state that a model cannot be your WARLORD take precedence over ones that require it to be your WARLORD.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KHORNE and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Skulltaker
+Monster Epic Hero
+Skarbrand
+An’ggrath the Unbound
+Infantry Character
+Bloodmaster
+Monster Character
+Bloodthirster
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+Skull Cannon
+Fortifications
+Skull Altar
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SLAANESH and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Monster Epic Hero
+Shalaxi Helbane
+Syll’esske
+Zarakynel
+Infantry Character
+Contorted Epitome
+Infernal Enrapturess
+Tranceweaver
+Monster Character
+Keeper of Secrets
+Mounted Character
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Battleline
+Daemonettes
+Beast
+Fiends
+Mounted
+Hellflayers
+Seekers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The NURGLE and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Monster Epic Hero
+Rotigus
+Scabeiathrax The Bloated
+Mounted Epic Hero
+Horticulous Slimux
+Infantry Character
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Monster Character
+Great Unclean One
+Battleline
+Nurglings
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Plague Toads
+Mounted
+Plague Drones
+Pox Riders
+Fortifications
+Feculent Gnarlmaw
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TZEENTCH and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Monster Epic Hero
+Kairos Fateweaver
+Aetaos’rau’keres
+Mounted Epic Hero
+The Blue Scribes
+Infantry Character
+Changecaster
+Exalted Flamer
+Monster Character
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+Mounted
+Burning Chariot
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS LORD keyword is used in the following Chaos Space Marines datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAMNED keyword is used in the following Chaos Space Marines datasheets:
+Infantry Character
+Cultist Firebrand
+Dark Commune
+Traitor Enforcer
+Renegade Enforcer
+Rogue Psyker
+Battleline
+Cultist Mob
+Cultist Mob with Firearms
+Beast
+Renegade Ogryn Beast Handler
+Infantry
+Accursed Cultists
+Fellgor Beastmen
+Traitor Guardsmen Squad
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+Swarm
+Mutoid Vermin
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONARIES keyword is used in the following Chaos Space Marines datasheets:
+Battleline
+Legionaries
+Infantry
+Nemesis Claw
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SORCERER keyword is used in the following Chaos Space Marines datasheets:
+Infantry Character
+Sorcerer
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Sorcerer On Steed Of Slaanesh
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and KHORNE keywords are used in the following Chaos Daemons datasheets:
+Infantry Character
+Bloodmaster
+Monster Character
+Bloodthirster
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+Chaos Lord On Juggernaut
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+Skull Cannon
+Fortifications
+Skull Altar
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and TZEENTCH keywords are used in the following Chaos Daemons datasheets:
+Infantry Character
+Changecaster
+Exalted Flamer
+Chaos Lord On Disc Of Tzeentch
+Sorcerer On Disc Of Tzeentch
+Monster Character
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+Mounted
+Burning Chariot
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and NURGLE keywords are used in the following Chaos Daemons datasheets:
+Infantry Character
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Monster Character
+Great Unclean One
+Battleline
+Nurglings
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Plague Toads
+Infantry
+Gellerpox Infected
+Renegade Plague Ogryns
+Mounted
+Plague Drones
+Pox Riders
+Swarm
+Mutoid Vermin
+Fortifications
+Feculent Gnarlmaw
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and SLAANESH keywords are used in the following Chaos Daemons datasheets:
+Infantry Character
+Contorted Epitome
+Infernal Enrapturess
+Tranceweaver
+Monster Character
+Keeper of Secrets
+Mounted Character
+Tormentbringer
+Chaos Lord On Steed Of Slaanesh
+Herald Of Slaanesh On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Daemonettes
+Beast
+Fiends
+Mounted
+Hellflayers
+Seekers
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and UNDIVIDED keywords are used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Beast
+Renegade Ogryn Beast Handler
+Infantry
+Accursed Cultists
+Chaos Terminator Squad
+Chosen
+Fellgor Beastmen
+Havocs
+Possessed
+Raptors
+Traitor Guardsmen Squad
+Warp Talons
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+Swarm
+Mutoid Vermin
+Dark Pacts
+Beseeching the Chaos Gods with fanatical fervour, the profane champions of the Heretic Astartes pray for diabolic boons, promising the vilest of offerings in return for their power.
+If your Army Faction is HERETIC ASTARTES, each time a unit with this ability is selected to shoot or fight, it can make a Dark Pact. If it does, it must first take a Leadership test before any effects of that Dark Pact are resolved; if that test is failed, that unit suffers D3 mortal wounds. Then, select one of the following abilities for that unit’s weapons to gain until the end of the phase:
+[LETHAL HITS]
+[SUSTAINED HITS 1]
+FAQ
+Q:Can I select a unit to shoot when there are no eligible targets so that unit can make a Dark Pact?
+A:
+No.
+Q:When I select a unit as the target of the Fire Overwatch Stratagem, can that unit make a Dark Pact?
+A:
+Yes, as the unit is selected to shoot.
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and HERETIC ASTARTES keywords are used in the following Chaos Daemons datasheets:
+Infantry Character
+Chaos Lord
+Chaos Lord In Terminator Armour
+Chaos Lord with Jump Pack
+Cultist Firebrand
+Dark Apostle
+Dark Commune
+Master Of Possession
+Sorcerer
+Sorcerer In Terminator Armour
+Traitor Enforcer
+Chaos Lord On Disc Of Tzeentch
+Chaos Lord On Palanquin Of Nurgle
+Renegade Enforcer
+Rogue Psyker
+Sorcerer On Disc Of Tzeentch
+Sorcerer On Palanquin Of Nurgle
+Mounted Character
+Chaos Lord On Juggernaut
+Chaos Lord On Steed Of Slaanesh
+Sorcerer On Steed Of Slaanesh
+Battleline
+Cultist Mob
+Legionaries
+Cultist Mob with Firearms
+Beast
+Renegade Ogryn Beast Handler
+Infantry
+Accursed Cultists
+Chaos Terminator Squad
+Chosen
+Fellgor Beastmen
+Havocs
+Possessed
+Raptors
+Traitor Guardsmen Squad
+Warp Talons
+Gellerpox Infected
+Negavolt Cultists
+Renegade Heavy Weapons Squad
+Renegade Ogryn Brutes
+Renegade Plague Ogryns
+Swarm
+Mutoid Vermin
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHADOW LEGION and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Be’lakor
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Monster Character
+Bloodthirster
+Daemon Prince of Chaos
+Daemon Prince Of Chaos With Wings
+Great Unclean One
+Keeper of Secrets
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Fiends
+Flesh Hounds
+Screamers
+Plague Toads
+Infantry
+Flamers
+Furies
+Monster
+Giant Chaos Spawn
+Spined Chaos Beast
+Mounted
+Bloodcrushers
+Burning Chariot
+Hellflayers
+Plague Drones
+Seekers
+Skull Cannon
+Pox Riders
+Walker
+Soul Grinder
+Fortifications
+Feculent Gnarlmaw
+Skull Altar
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+SCOUTS24.31
+Scouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.
+This ability always takes the form Scouts X". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:
+If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.
+If that unit is wholly within your deployment zone, it can make a scout move (see below).
+If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.
+SCOUT MOVE24.32
+MAXIMUM DISTANCE: The X" in Scouts X".
+ELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be more than 8" horizontally from all enemy units.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA and KHORNE keywords are used in the following Chaos Daemons datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Skulltaker
+Monster Epic Hero
+Skarbrand
+An’ggrath the Unbound
+Infantry Character
+Bloodmaster
+Monster Character
+Bloodthirster
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+Skull Cannon
+Fortifications
+Skull Altar
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, KHORNE and MONSTER keywords are used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Skarbrand
+An’ggrath the Unbound
+Monster Character
+Bloodthirster
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, KHORNE and INFANTRY keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Skulltaker
+Infantry Character
+Bloodmaster
+Battleline
+Bloodletters
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, KHORNE and MOUNTED keywords are used in the following Chaos Daemons datasheets:
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+Mounted
+Bloodcrushers
+Skull Cannon
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA and SLAANESH keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Monster Epic Hero
+Shalaxi Helbane
+Syll’esske
+Zarakynel
+Infantry Character
+Contorted Epitome
+Infernal Enrapturess
+Tranceweaver
+Monster Character
+Keeper of Secrets
+Mounted Character
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Battleline
+Daemonettes
+Beast
+Fiends
+Mounted
+Hellflayers
+Seekers
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, SLAANESH and MONSTER keywords are used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Shalaxi Helbane
+Syll’esske
+Zarakynel
+Monster Character
+Keeper of Secrets
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+DAEMONIC MANIFESTATION
+While a friendly LEGIONES DAEMONICA unit is within your army’s Shadow of Chaos, each time that unit makes a battle-shock roll, that unit has +1 to that battle-shock roll and, if that roll is successful, one model in that unit heals D3 wounds (if that unit is a BATTLELINE unit and that roll is successful, up to D3 destroyed models (excluding CHARACTER models) can be returned to that unit instead).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA and NURGLE keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Monster Epic Hero
+Rotigus
+Scabeiathrax The Bloated
+Mounted Epic Hero
+Horticulous Slimux
+Infantry Character
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Monster Character
+Great Unclean One
+Battleline
+Nurglings
+Plaguebearers
+Beast
+Beasts Of Nurgle
+Plague Toads
+Mounted
+Plague Drones
+Pox Riders
+Fortifications
+Feculent Gnarlmaw
+DAEMONIC TERROR
+While an enemy unit is within your army’s Shadow of Chaos and/or it is within 6" of one or more BLOODTHIRSTER, GREAT UNCLEAN ONE, KAIROS FATEWEAVER, KEEPER OF SECRETS, LORD OF CHANGE, ROTIGUS, SHALAXI HELBANE or SKARBRAND units from your army, each time that unit takes a Battle-shock test, subtract 1 from that test and, if that test is failed, that enemy unit suffers D3 mortal wounds.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, NURGLE and MONSTER keywords are used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Rotigus
+Scabeiathrax The Bloated
+Monster Character
+Great Unclean One
+02.02.05 Full Wounds Remaining
+A model has its full wounds remaining if it has the same number of wounds remaining as its W characteristic.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, NURGLE and INFANTRY keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Infantry Character
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Battleline
+Plaguebearers
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+Melancholic Miasma
+Plague Legion Detachment
+To fight the daemons of Nurgle is to endure their entropic assaults upon both the physical and spiritual battlefields. The horror of inevitable decay claws at the souls of their victims even as the daemons’ splintered talons rake their flesh, heralding nightmarish putrefaction and impending doom. 
+While an enemy unit is within 9" of one or more LEGIONES DAEMONICA NURGLE units from your army, that enemy unit is within your army’s Shadow of Chaos. In each player’s Command phase, select one enemy unit within your army’s Shadow of Chaos. That unit must take a Battle-shock test.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA and TZEENTCH keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Monster Epic Hero
+Kairos Fateweaver
+Aetaos’rau’keres
+Mounted Epic Hero
+The Blue Scribes
+Infantry Character
+Changecaster
+Exalted Flamer
+Monster Character
+Lord of Change
+Mounted Character
+Fateskimmer
+Fluxmaster
+Battleline
+Blue Horrors
+Pink Horrors
+Beast
+Screamers
+Infantry
+Flamers
+Mounted
+Burning Chariot
+Fates in Flux
+Scintillating Legion Detachment
+With every chance for change seized, every new fraying of fate’s weave, the daemons and their foes alike fuel the power of Tzeentch, however inadvertently. 
+You start the battle with three Flux tokens (we recommend using a dice to track how many Flux tokens you have). You can spend one Flux token just after an Advance roll, Hit roll, Wound roll, Damage roll, saving throw or Hazardous test is made for a LEGIONES DAEMONICA TZEENTCH model or LEGIONES DAEMONICA TZEENTCH unit from your army to re-roll the result of that roll, throw or test. Flux tokens can also be spent to enhance the effect of some Stratagems. Each time you spend a Flux token, reduce the number of Flux tokens you have by one and your opponent gains one Flux token.
+Whenever your opponent has one or more Flux tokens, they can spend one Flux token after an Advance roll, Hit roll, Wound roll or saving throw is made for a model or unit from their army, to re-roll the result of that roll or throw. If they do, they reduce the number of Flux tokens they have by one and you gain one Flux token. This is ignored if your opponent has the Fates in Flux Detachment rule.
+In your Command phase, if your opponent has one or more Flux tokens, you gain one Flux token.
+Designer’s Note: When using fast dice rolling, this rule can be used to spend any number of Flux tokens (up to the amount you have), to re-roll a number of dice up to the amount spent, after rolling multiple rolls or saving throws at once.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA, TZEENTCH and MONSTER keywords are used in the following Chaos Daemons datasheets:
+Monster Epic Hero
+Kairos Fateweaver
+Aetaos’rau’keres
+Monster Character
+Lord of Change
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA and MOUNTED keywords are used in the following Chaos Daemons datasheets:
+Mounted Epic Hero
+Horticulous Slimux
+The Blue Scribes
+Mounted Character
+Fateskimmer
+Fluxmaster
+Rendmaster On Blood Throne
+Skullmaster
+Tormentbringer
+Herald Of Slaanesh On Steed Of Slaanesh
+Mounted
+Bloodcrushers
+Burning Chariot
+Hellflayers
+Plague Drones
+Seekers
+Skull Cannon
+Pox Riders
+13.06.01 Solid Terrain and Movement
+If a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.
+13.06 Terrain and Movement
+Models can move through different categories of terrain feature as follows:
+Exposed/Light: All models can move horizontally and vertically through exposed and light terrain features.
+Dense:
+INFANTRY/BEASTS/SWARM/MOBILE models can move horizontally through dense terrain features.
+INFANTRY/BEASTS/SWARM models can move vertically through dense terrain features.
+Other models can move horizontally through dense terrain features provided that all sections of that terrain feature that the moving model’s base would move through are 2" or less in height. Otherwise, the moving model must move vertically to ascend or descend such sections. They cannot move through ceilings and floors while doing so, and they cannot end that move on any surface of that terrain feature that is not on ground level (see below).
+SEE ALSO
+Solid Terrain and Movement 13.06.01
+The non-MONSTER LEGIONES DAEMONICA CHARACTER keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Skulltaker
+Epidemius
+The Masque Of Slaanesh
+Mounted Epic Hero
+The Blue Scribes
+Horticulous Slimux
+Infantry Character
+Exalted Flamer
+Infernal Enrapturess
+Contorted Epitome
+Tranceweaver
+Bloodmaster
+Changecaster
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Beast Epic Hero
+Karanak
+Mounted Character
+Herald Of Slaanesh On Steed Of Slaanesh
+Rendmaster On Blood Throne
+Tormentbringer
+Skullmaster
+Fateskimmer
+Fluxmaster
+04.03.05 Fought
+When all of the attacks made with a melee weapon have been resolved, that weapon has fought.
+When all of a model’s selected melee weapons have fought, that model has fought. 
+When all models in a unit that are making melee attacks have resolved all of those attacks, that unit has fought. 
+If a unit was selected to fight and none of the models in it make any attacks, it has not fought.
+The non-MONSTER LEGIONES DAEMONICA CHARACTER SLAANESH keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Infantry Character
+Infernal Enrapturess
+Contorted Epitome
+Tranceweaver
+Mounted Character
+Herald Of Slaanesh On Steed Of Slaanesh
+Tormentbringer
+The non-MONSTER LEGIONES DAEMONICA KHORNE CHARACTER keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Skulltaker
+Infantry Character
+Bloodmaster
+Beast Epic Hero
+Karanak
+Mounted Character
+Rendmaster On Blood Throne
+Skullmaster
+The non-MONSTER LEGIONES DAEMONICA CHARACTER NURGLE keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Mounted Epic Hero
+Horticulous Slimux
+Infantry Character
+Chaos Lord On Palanquin Of Nurgle
+Sorcerer On Palanquin Of Nurgle
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+The non-MONSTER LEGIONES DAEMONICA CHARACTER TZEENTCH keyword is used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Changeling
+Mounted Epic Hero
+The Blue Scribes
+Infantry Character
+Chaos Lord On Disc Of Tzeentch
+Sorcerer On Disc Of Tzeentch
+Exalted Flamer
+Changecaster
+Mounted Character
+Fateskimmer
+Fluxmaster
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LEGIONES DAEMONICA and BATTLELINE keywords are used in the following Chaos Daemons datasheets:
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Nurglings
+Pink Horrors
+Plaguebearers
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+HEROIC INTERVENTION15.11
+1CP
+Core Stratagem
+Voices raised in furious war cries, your warriors surge forth to meet the enemy’s onslaught head-on.
+WHEN: End of your opponent’s Charge phase.
+TARGET: One friendly unengaged unit within 12" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.
+EFFECT: Resolve a charge with your unit (11.02). While doing so, before making the charge roll, you must select one of the following modes:
+Leap to Defend: When selecting charge targets, you can only select enemy units that made a charge move this phase and are within the maximum distance.
++1CP
+Into the Fray:
+When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6.
+When selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+Epidemius
+Skulltaker
+The Changeling
+The Masque Of Slaanesh
+Infantry Character
+Bloodmaster
+Changecaster
+Contorted Epitome
+Exalted Flamer
+Infernal Enrapturess
+Poxbringer
+Sloppity Bilepiper
+Spoilpox Scrivener
+Tranceweaver
+Battleline
+Bloodletters
+Blue Horrors
+Daemonettes
+Pink Horrors
+Plaguebearers
+Infantry
+Flamers
+Furies
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY, SLAANESH and LEGIONES DAEMONICA keywords are used in the following Chaos Daemons datasheets:
+Infantry Epic Hero
+The Masque Of Slaanesh
+Infantry Character
+Contorted Epitome
+Infernal Enrapturess
+Tranceweaver
+Battleline
+Daemonettes
+Lithe Killers
+Dread Carnival Detachment
+The daemons of Slaanesh move with an unsettling grace, dancing through the blades and guns of their foes with a supernatural agility.
+Each time a SLAANESH INFANTRY LEGIONES DAEMONICA unit from your army makes a Normal, Advance or Fall Back move, models in that unit can move through other models as if they were not there. When doing so, for each SLAANESH model that moves through one or more enemy models, roll one D6: on a 1-2, that models unit suffers 1 mortal wound.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+CLOSE-QUARTERS SHOOTING10.06
+ELIGIBLE IF: All of the following apply to your unit:
+Engaged and did not make an advance move this turn.
+Has one or more [CLOSE-QUARTERS] weapons or is a MONSTER/VEHICLE unit.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: Models in your unit can target enemy units your unit is engaged with.
+MONSTER/VEHICLE Models: Each time a MONSTER/VEHICLE model in your unit makes an attack:
+Unless that attack is made with a [CLOSE-QUARTERS] weapon and targets a unit your unit is engaged with, subtract 1 from the hit roll.
+If that attack is made with a [BLAST] weapon, it still cannot target a unit your unit is engaged with.
+Non-MONSTER/Non-VEHICLE Models: You can only select [CLOSE-QUARTERS] weapons to make attacks with and you can only select enemy units that are engaged with your unit as targets.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[CLOSE-QUARTERS]24.07
+Weapons designed for close-quarters fighting can be wielded effectively even in the press of melee combat.
+Units containing one or more models with a [CLOSE-QUARTERS] weapon can shoot using close-quarters shooting (10.06).
+When using another shooting type, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select one of the following to make attacks with:
+One or more of its [CLOSE-QUARTERS] weapons.
+One or more of its other ranged weapons.
+[PISTOL]24.27
+Pistols can be wielded even at point-blank range.
+[PISTOL] and [CLOSE-QUARTERS] are identical for all rules purposes. See [CLOSE-QUARTERS].
+Designer’s Note: [PISTOL] is a pre-existing ability that will be superseded by [CLOSE-QUARTERS] as this edition of Warhammer 40,000 progresses. Both are functionally the same, but the latter is a more suitable term for weapons that function in this way.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Chaos Daemons
+Keywords
+Army Rules
+The Shadow of Chaos
+Daemonic Pact
+Strategic Commander
+Daemonic Incursion
+Detachment Rule
+Warp Rifts
+Stratagems
+Enhancements
+Shadow Legion
+Detachment Rule
+Thralls of the First Prince
+First Prince of Chaos
+Stratagems
+Enhancements
+Blood Legion
+Detachment Rule
+Murdercall
+Blood Tainted
+Enhancements
+Stratagems
+Legion of Excess
+Detachment Rule
+Beguiling Aura
+Seductive Gambit
+Enhancements
+Stratagems
+Plague Legion
+Detachment Rule
+Melancholic Miasma
+Enhancements
+Stratagems
+Scintillating Legion
+Detachment Rule
+Fates in Flux
+Enhancements
+Stratagems
+Cavalcade of Chaos
+Detachment Rule
+Unholy Avalanche
+Enhancements
+Stratagems
+Lords of the Warp
+Detachment Rule
+Loci of Power
+Enhancements
+Stratagems
+Warptide
+Detachment Rule
+Shudderblink
+Enhancements
+Stratagems
+Boarding Actions
+Daemonic Incursion
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Soul Hunters
+Detachment Rule
+Unnatural Energies
+Enhancements
+Stratagems
+Infernal Onslaught
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Soul Hunters
+Detachment Rule
+Brutal Entrance
+Enhancements
+Stratagems
+Rotten and Rusted
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Soul Hunters
+Detachment Rule
+Toxic Miasma
+Enhancements
+Stratagems
+Dread Carnival
+Mustering a Boarding Patrol
+Rules adaptations
+Army Rule
+Soul Hunters
+Detachment Rule
+Lithe Killers
+Enhancements
+Stratagems
+Pandaemoniac Inferno
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Soul Hunters
+Detachment Rule
+Living Flame
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

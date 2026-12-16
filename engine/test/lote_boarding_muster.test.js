@@ -11,3 +11,12 @@ assert(v('Kroot Raiding Party', ['Kroot Flesh Shaper', 'Kroot War Shaper', 'Kroo
 assert(!v('Kroot Raiding Party', ['Kroot Farstalkers']).ok, 'sin Carnivores');
 assert(!v('Kroot Raiding Party', ['Kroot Carnivores', 'Kroot Farstalkers', 'Kroot Farstalkers']).ok);
 assert(v('Otro', ['X']).ok); console.log('boarding muster ok');
+{ // Boarding Patrol genérico de los 57 destacamentos Boarding Actions
+  const w = (dn, l) => M.validateBoardingPatrol(dn, l.map(x => typeof x === 'string' ? { name: x } : x));
+  assert(w('Penitents and Pilgrims', ['Ministorum Priest', 'Repentia Squad', 'Arco-Flagellants']).ok);
+  assert(!w('Penitents and Pilgrims', ['Ministorum Priest', 'Ministorum Priest', 'Ministorum Priest']).ok, 'máx. 2 sacerdotes');
+  assert(!w('Penitents and Pilgrims', [{ name: 'Repentia Squad', models: 7 }]).ok, 'tamaño 5 o 10');
+  assert(!w('Penitents and Pilgrims', ['Battle Sisters Squad']).ok, 'unidad no permitida');
+  assert(!w('Chosen Cabal', ['Tzaangors']).ok, 'tope combinado con *');
+  assert(w('Chosen Cabal', ['Rubric Marines', 'Tzaangors']).ok);
+  console.log('boarding muster genérico ok'); }

@@ -1,0 +1,1858 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Space Lane Raiders
+The Drukhari delight in launching piratical attacks on their victims’ voidships, gathering realspace raiding parties just as they would to assail an enemy world. Such close and nightmarish confines suit these raiding bands particularly well. Soon enough, the voidship rings to the screams of its defenders...
+Mustering a Boarding Patrol
+You can include up to one of the following unit if you include one or more KABALITE WARRIORS units:
+ARCHON
+You can include up to one of the following units if you include one or more WRACKS units:
+HAEMONCULUS (excluding URIEN RAKARTH)
+URIEN RAKARTH
+You can include up to one of the following units if you include one or more WYCHES units:
+LELITH HESPERAX
+SUCCUBUS (excluding LELITH HESPERAX)
+You can include up to three of each of the following units:
+KABALITE WARRIORS (10 models)
+WRACKS (5 or 10 models)
+WYCHES (10 models)
+You can include up to one of each of the following units:
+INCUBI (5 or 10 models)
+MANDRAKES (5 or 10 models)
+Rules Adaptations
+The ARCHON model loses the Devious Mastermind ability.
+The KABALITE WARRIORS unit loses the Sadistic RAIDERS ability.
+The LELITH HESPERAX model loses the Thrilling Spectacle ability.
+The MANDRAKES unit loses the Fade Away ability.
+The URIEN RAKARTH model loses the Fleshcraft ability.
+Army Rule
+Feast of Pain
+Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.
+Units from your army with the Power From Pain ability retain that ability and gain this one.
+At the start of the battle, you gain 1 Pain token.
+Detachment Rule
+Commorrite Rivalries
+Even in the midst of battle, the Drukhari indulge in politicking and factionalism, seeking to outdo their rivals and cover themselves in dark glory with every murderous triumph.
+Each time a DRUKHARI CHARACTER model from your army destroys an enemy CHARACTER unit, you gain 1 Pain token. In addition, each time you use the Battlefield Command Stratagem, you can expend 1 Pain token from your Pain token pool. If you do, decrease that Stratagems cost by 1CP for that usage.
+Enhancements
+Power and Greed
+This warrior is addicted to the heady rush of battle and suffering, each fresh taste driving them to crave more.
+The first time in each turn that the bearer is Empowered, roll one D6: on a 3+, you gain 1 Pain token.
+Spiteful Demise
+Knowing all too well that the carnage they cause during this void battle may be all that pays for their revivification by the Haemonculi, this warrior strikes out viciously until their very last breath.
+When the bearer is destroyed, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. The bearer can fight after the attacking unit has finished making its attacks, and is then removed from play.
+Stratagems
+SHIPBOARD SHADES
+1CP
+Space Lane Raiders – Battle Tactic Stratagem
+Amidst the strobing lumens and gouting steam of voidship combat, the Drukhari flicker and flit like malevolent, half-seen shadows.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One DRUKHARI unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+CREW-THIEVES
+1CP
+Space Lane Raiders – Battle Tactic Stratagem
+The fast-acting incapacitation toxins on the blades of these Wracks allow them to lay low the defenders, before dragging them away, alive but powerless, to a far more horrible fate than death.
+WHEN: Fight phase.
+TARGET: One WRACKS unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, melee weapons equipped by models in your unit have the [ANTI-INFANTRY 3+] ability.
+VOIDSHIP GLADIATORS
+1CP
+Space Lane Raiders – Strategic Ploy Stratagem
+Treating the vessel they have boarded as just another arena to perform in, these Wyches turn every iota of their skill and agility to the task.
+WHEN: Your Movement phase.
+TARGET: One WYCHES unit from your army that has not been selected to move this phase.
+EFFECT: Roll one D6: on a 2+, until the end of the turn, enemy units cannot fire Overwatch at your unit.
+VETERAN PIRATES
+1CP
+Space Lane Raiders – Strategic Ploy Stratagem
+No strangers to shipboard warfare, these warriors are skilled in loosing volleys then vanishing swiftly back behind corners and bulkheads to avoid reprisals.
+WHEN: Your Shooting phase, just after a KABALITE WARRIORS unit from your army has shot.
+TARGET: That KABALITE WARRIORS unit.
+EFFECT: Your unit can make a Normal move of up to 3".
+Kabalite Corsairs
+Every Drukhari Kabal is as much malevolent crime syndicate as it is private army, often with its own specialist areas of insidious expertise. Some Archons have a predilection for piratical boarding and raiding of voidships, their warbands honing their skills in these areas above all others.
+Mustering a Boarding Patrol
+You can include up to two of the following unit (duplicates are not allowed):
+ARCHON
+DRAZHAR
+You can include up to three of the following unit:
+KABALITE WARRIORS (10 models)
+You can include up to one of each of the following unit :
+COURT OF THE ARCHON (4 models)
+INCUBI (5 or 10 models)
+MANDRAKES (5 or 10 models)
+Rules Adaptations
+The ARCHON model loses the Devious Mastermind ability.
+The KABALITE WARRIORS unit loses the Sadistic RAIDERs ability.
+The MANDRAKES unit loses the Fade Away ability.
+Army Rule
+Feast of Pain
+Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.
+Units from your army with the Power From Pain ability retain that ability and gain this one.
+At the start of the battle, you gain 1 Pain token.
+Detachment Rule
+Raid and Pillage
+These warriors reap a bounty of both material plunder and precious pain during their raids, leaving only shattered storage reliquaries and the twisted bodies of tortured victims in their wake.
+Each time a DRUKHARI unit from your army destroys an enemy unit, if that enemy unit was within range of an objective marker controlled by your opponent at the start of the phase, you gain 1 Pain token. In addition, in your Command phase, you can select one objective marker you control that has one or more KABAL units from your army within range of it, then expend 1 Pain token from your Pain token pool. If you do, that objective marker is Secured by your army.
+Enhancements
+Dark Charisma
+The masters of such piratical Kabals lead by example, spitting scorn upon peril, standing tall as avatars of malevolent elan, and overcoming the odds with devilish daring time and again.
+The bearer has an Objective Control characteristic of 5 and you can re-roll Battle-shock tests taken for the bearer.
+Malevolent Cunning
+Having fought countless bloody battles aboard the voidships of their prey, this warrior knows well how to turn such environments against their prey. Swiftly deployed booby traps and devious ruses staged with inhuman speed and skill confound the foe at every turn.
+The first time in each battle round that your opponent targets a unit from their army that is within 3" of the bearer with a Stratagem, increase that Stratagems cost by 1CP for that usage.
+Stratagems
+ELUSIVE DUELLISTS
+1CP
+Kabalite Corsairs – Battle Tactic Stratagem
+These warriors delight in the close-quarters blade-duels of boarding actions, weaving around their enemies' blows and cutting them down in droves.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One DRUKHARI unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll and, if your unit has the INCUBI keyword, models in your unit have a 4+ invulnerable save.
+DECKPLATE SWEEPERS
+1CP
+Kabalite Corsairs – Battle Tactic Stratagem
+Indiscriminate hails of splinter fire fill chambers and corridors, leaving nowhere to hide in the enclosed space.
+WHEN: Your Shooting phase.
+TARGET: One KABAL unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, improve the Armour Penetration characteristic of splinter cannons, splinter rifles and splinter pistols equipped by models in your unit by 1.
+TAKE THEM ALIVE
+1CP
+Kabalite Corsairs – Strategic Ploy Stratagem
+Aiming to maim rather than slag, and employing psychotropic or paralysing venoms, the Kabalites seek to incapacitate their victims so that they too may be taken as plunder.
+WHEN: Your Shooting phase, just after a KABAL unit from your army has shot.
+TARGET: That KABAL unit.
+EFFECT: Select one enemy unit hit by one or more of your unit’s attacks this phase (excluding those made with Pistols). That enemy unit must take a Battle-shock test, subtracting 1 from the result if your unit is within 6” of it.
+OPPORTUNISTIC THIEVES
+1CP
+Kabalite Corsairs – Strategic Ploy Stratagem
+Any undefended source of riches or power is fair game to these fast-moving raiders.
+WHEN: End of your Fight phase.
+TARGET: One KABAL unit from your army that is not within Engagement Range of one or more enemy units.
+EFFECT: Select one objective marker you do not control that is visible to your unit. Your unit can make a Normal move of up to D6", but if it does, every model in that unit must end that move as close as possible to that objective marker.
+Ship-killer Cult
+Employing esoteric technologies to transmit their exploits back to debauched audiences in Commorragh, some Wych Cults board voidships as a kind of murderous death-sport. Here, the voidship becomes the arena, and the Wyches’ every violent action the entertainment for their baying fans.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+LELITH HESPERAX
+SUCCUBUS (excluding LELITH HESPERAX)
+You can include up to three of the following unit:
+WYCHES (10 models)
+You can include up to one of each of the following units:
+INCUBI (5 or 10 models)
+MANDRAKES (5 or 10 models)
+Rules Adaptations
+The LELITH HESPERAX model loses the Thrilling Spectacle ability.
+The MANDRAKES unit loses the Fade Away ability.
+Army Rule
+Feast of Pain
+Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.
+Units from your army with the Power From Pain ability retain that ability and gain this one.
+At the start of the battle, you gain 1 Pain token.
+Detachment Rule
+Appetite for Adulation
+Thriving upon the praise their sadistic deeds will earn from their twisted audience, the Wyches fight all the harder and inflict ever-more excessive torments upon their victims.
+In the Fight phase, if two or more enemy units were destroyed by DRUKHARI units from your army that phase, you gain 1 Pain token. In addition, each time a WYCH CULT unit from your army becomes Empowered in the Fight phase, until the end of the phase, melee weapons equipped by models in that unit have the [ANTi-iNFANTRY 4+] ability.
+Enhancements
+Stimm-Fervour
+Propelled like a living missile through the voidship’s corridors by a near-toxic cocktail of combat stimms, this Wych strikes like dark lightning and fights with blistering savagery.
+The bearer is eligible to declare a charge in a turn in which it Advanced.
+Blood-Drenched Champion
+This murderous star of the arenas delights in graphically and agonisingly taking their enemies to pieces, much to the delight of their audiences and the abject terror of surrounding foes.
+In the Battle-shock step of your opponent’s Command phase, for each enemy unit that is below its Starting Strength and is within Engagement Range of the bearer, that unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.
+Stratagems
+HYPERAGILITY
+1CP
+Ship-killer Cult – Battle Tactic Stratagem
+Driven by combat drugs and the elation of their victims'fear and pain, the Wyches weave around their enemies' blades with easy scorn.
+WHEN: Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One WYCH CULT unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll and subtract 1 from the Wound roll.
+TOYING WITH THE PREY
+1CP
+Ship-killer Cult – Strategic Ploy Stratagem
+More than simply besting their victims in combat, the Wyches slowly take them apart, one perfectly placed cut and slice at a time, making a terrifying example to shatter enemy morale.
+WHEN: Fight phase, just after a WYCH CULT unit from your army has fought.
+TARGET: That WYCH CULT unit.
+EFFECT: If your unit destroyed one or more enemy models this phase, select one of those enemy models. Until the end of your opponent’s next turn, subtract 1 from the Objective Control characteristic of models in that enemy model's unit (to a minimum of l).
+NO OBSTACLE
+1CP
+Ship-killer Cult – Strategic Ploy Stratagem
+Scenting their prey's fear sweat, tracking their fluttering heartbeats, the Wyches beardown unerringly on their victims through corridors and chambers.
+WHEN: Your Charge phase.
+TARGET: One WYCH CULT unit from your army that opened a Hatchway this turn.
+EFFECT: Until the end of the phase, your unit can declare a charge that includes one or more targets that are not visible to it, provided each of those units that are not visible to it are wholly on the opposite side of that Hatchway from your unit.
+PHANTASM GRENADES
+1CP
+Ship-killer Cult – Wargear Stratagem
+These hallucinogenic atomisers spew clouds of nightmare-inducing gasses that leave the foe glassy-eyed and reeling.
+WHEN: Your Movement phase, just after a WYCH CULT unit from your army ends a Normal move, before any enemy units fire Overwatch.
+TARGET: That WYCH CULT unit.
+EFFECT: Select one enemy unit within 9" of and visible to your unit. That enemy unit must take a Battle-shock test, subtracting 1 from the result: if failed, until the end of the turn, that enemy unit cannot fire Overwatch.
+Painbringers
+The twisted fleshcrafters of the Haemonculus Covens seek to seize fresh captives for their laboratories. Boarding enemy vessels, they rely upon their menageries of mutant creations to smash through bulkheads and rip open hatches. The Haemonculi and their creations are empowered by pain both given and received, and will fight on through injuries that would spell doom for lesser beings.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+HAEMONCULUS (excluding URIEN RAKARTH)
+URIEN RAKARTH
+You can include up to three of the following unit:
+WRACKS (5 or 10 models)
+You can include up to one of each of the following units:
+GROTESQUES (3 or 6 models)
+INCUBI (5 or 10 models)
+MANDRAKES (5 or 10 models)
+Forming Boarding Squads
+In the Form Boarding Squads step, GROTESQUES units containing 6 models are each split into two Boarding Squads, both containing 3 models.
+Rules Adaptations
+The MANDRAKES unit loses the Fade Away ability.
+The URIEN RAKARTH model loses the Fleshcraft ability.
+Army Rule
+Feast of Pain
+Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.
+Units from your army with the Power From Pain ability retain that ability and gain this one.
+At the start of the battle, you gain 1 Pain token.
+Detachment Rule
+Regenerative Agony
+The twisted physiologies of the Haemonculus fleshcrafters’ creations are inured to all but the most terrible injuries. The greater and more terrible the agonies inflicted upon their hideous forms, the more formidable their regenerative abilities become.
+Each time four or more Feel No Pain rolls are successful for HAEMONCULUS COVENS models from your army in a single phase, you gain 1 Pain token. In addition, each battle round, the first time a HAEMONCULUS COVENS unit from your army becomes Empowered in that battle round, roll one D6: on a 2-5, one model in that unit regains 1 lost wound or, if that unit has the WRACKS keyword, one destroyed model is returned to it with its full wounds remaining; on a 6, one model in that unit regains up to 2 lost wounds or, if that unit has the WRACKS keyword, one destroyed model is returned to it with its full wounds remaining.
+Enhancements
+Rending Chain-Flails
+This Haemonculus fleshcrafter has adorned their grotesque form with bladed chain-flails with which to ensnare fleeing foes and tear them to bloody shreds.
+Each time an enemy unit within Engagement Range of the bearer is selected to Fall Back, roll one D6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds.
+Vile Surgeon
+This cruel chirurgeon seeks out particularly worthy subjects upon whom to practice the most agonising surgical experiments.
+The bearers Haemonculus tools and scissorhands have a Damage characteristic of 3 while targeting CHARACTER units.
+Stratagems
+HORRIFYING FORM
+1CP
+Painbringers – Strategic Ploy Stratagem
+The hulking monsters of the Haemonculus Covens are terrifying indeed, cowing enemy warriors with their grotesque and intimidating forms.
+WHEN: End of any phase, when an objective marker Secured by your army would be Seized by an enemy unit.
+TARGET: One HAEMONCULUS COVENS unit from your army within range of that objective marker.
+EFFECT: Until the end of your next turn, while you have one or more DRUKHARI units within range of that objective marker (excluding Battle-shocked units), that objective marker remains Secured by your army and cannot be Seized by enemy units.
+RESTRICTIONS: You can only use this Stratagem once per battle round.
+UNFEELING ABOMINATIONS
+1CP
+Painbringers – Battle Tactic Stratagem
+The creations of the Haemonculi are capable of enduring terrible wounds and continuing to fight.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One HAEMONCULUS COVENS unit from your army that was selected as the target of one or more of the attacking unit's attacks.
+EFFECT: Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 if your unit has the GROTESQUES keyword: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.
+RESTRICTIONS: If your unit has the GROTESQUES keyword, until the end of the phase, it loses the Mindless Killing Machines ability.
+MOULDED MUSCULATURE
+1CP
+Painbringers – Battle Tactic Stratagem
+The muscular fleshcraft monstrosities fielded by the Haemonculi can punch through hatchways and bulkheads to reach their cowering victims.
+WHEN: Fight phase.
+TARGET: One HAEMONCULUS COVENS unit from your army that has not been selected to fight this phase.
+EFFECT: Select any number of models in your unit. Until the end of the phase, improve the Strength and Armour Penetration characteristics of melee weapons equipped by the selected models by 1, and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a Hatchway from them.
+TERRIFYING AURA
+1CP
+Painbringers – Strategic Ploy Stratagem
+The disturbing nature of these creatures causes weapons to quiver, even in the hands of veteran soldiers.
+WHEN: Your opponent's Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One HAEMONCULUS COVENS unit from your army that was selected as the target of one or more of the attacking unit's attacks and is within 6" of the attacking unit.
+EFFECT: That enemy unit must take a Leadership test, subtracting 1 if it is within 3" of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified Hit roll of 6 is required to score a hit, irrespective of the attacking weapon’s Ballistic Skill or any modifiers.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KABAL keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Lady Malys
+Infantry Character
+Archon
+Battleline
+Kabalite Warriors
+Infantry
+Hand of the Archon
+Court of the Archon
+Vehicle
+Ravager
+Reaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLADES FOR HIRE keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Infantry
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Mounted Character
+Beastmaster
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+Dedicated Transports
+Raider
+Venom
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Infantry
+Hand of the Archon
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Court of the Archon
+Grotesques
+Monster
+Cronos
+Talos
+Mounted
+Hellions
+Reavers
+Corsair Cloud Dancer Band
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Reaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and VEHICLE keywords are used in the following Drukhari datasheets:
+Dedicated Transports
+Raider
+Venom
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Reaper
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+DOUBLE-CROSS
+1CP
+Kabalite Cartel – Strategic Ploy Stratagem
+What better way to eliminate rivals than tricking them into taking the blade meant for your ribs?
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One KABAL or BLADES FOR HIRE unit from your army that was selected as the target of one or more of the attacking unit’s attacks, and one friendly DRUKHARI unit (excluding VEHICLES).
+EFFECT: When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following:
+Select one wound.
+End the attack sequence for that wound.
+Your DRUKHARI unit suffers a number of mortal wounds equal to that attack’s D.
+Your opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks.
+FAQ / Errata
+FAQ
+Q:When I use the Double-cross stratagem, what happens if my DRUKHARI unit has Feel No Pain?
+A:
+You will resolve the Feel No Pain rolls for your unit each time your opponent follows the steps in your stratagem.
+Example: If your opponent has three attacks that wound, each with D 3, they would end the attack sequence for one of those wounds, your unit would make three Feel No Pain rolls, and suffer one mortal wound for each of those rolls that failed. If your DRUKHARI unit is not destroyed, your opponent would end the attack sequence for the next wound, and so on.
+Q:When I use the Double-cross stratagem, what happens to my opponent's [DEVASTATING WOUNDS] attacks?
+A:
+When an attack with [DEVASTATING WOUNDS] results in a critical wound, the attack sequence ends for that attack. Those wounds will not be in the 'pool' of wounds that your opponent resolves when you use this stratagem, and the mortal wounds that result from those attacks will still be suffered by the target unit (your DRUKHARI unit cannot 'absorb' them).
+Example: If your opponent's two [DEVASTATING WOUNDS] attacks result in one wound and one critical wound, your opponent would resolve the wound as described in your stratagem, but the attack sequence would end for the critical wound, and your opponent's target would suffer the mortal wounds from that attack.
+Q:When I use the Double-cross stratagem, what happens if an attack with D greater than 1 destroys the last DRUKHARI model? Does the remaining damage 'spill over' to the target unit?
+A:
+No, the remaining damage is lost.
+Errata
+Double-cross - Effect Section
+When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that KABAL or BLADES FOR HIRE unit and if your DRUKHARI unit is engaged with the attacking unit, your opponent does the following:
+Select one wound.
+End the attack sequence for that wound.
+Your DRUKHARI unit suffers a number of mortal wounds equal to that attack's D.
+Your opponent repeats these steps until there are no wounds to resolve, or until your DRUKHARI unit is destroyed (whichever happens first). When your DRUKHARI unit is destroyed, the attack sequence continues for any remaining attacks.
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+01.02.04 Not On The Battlefield
+A unit that is embarked within a TRANSPORT or that is in strategic reserves is not on the battlefield. The following applies to such units:
+That unit is not visible to any other units (units are visible to themselves).
+Any other unit is not visible to that unit.
+Players cannot measure distances to or from that unit (units are within range of their own abilities).
+This means units not on the battlefield cannot be selected or targeted by any attack or rule that requires a unit to be visible or within a certain distance (other than their own abilities).
+Such units can still use their other rules, and are still units in the controlling player’s army and so can be affected by rules that require a player to select a unit from an army, as well as rules that affect all units in an army.
+The controlling player must make battle-shock rolls for units that are not on the battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength.
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+[ONE SHOT]24.26
+Some weapons are so rare, or so complex and slow to reload, that they can only be used once.
+Each weapon with this ability can only be selected to make attacks with once per battle.
+If a destroyed model is returned to a unit, all of its [ONE SHOT] weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again.
+If a new unit is added to an army, all [ONE SHOT] weapons in that unit can be selected to make attacks with once per battle.
+FIRING DECK24.14
+Some transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.
+This ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:
+Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).
+For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).
+Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.
+Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot.
+18.02 Embarking
+Once the first battle round has started, a friendly unit can embark within a friendly TRANSPORT model after making a normal, advance or fall-back move, if all of the following conditions apply:
+Each model in that unit is within 3" of that TRANSPORT.
+That unit was not set up on the battlefield this turn.
+That unit is eligible to embark within that TRANSPORT, as described on that TRANSPORT’s datasheet.
+That TRANSPORT has sufficient remaining transport capacity for each model in that unit.
+When a unit embarks, the active player removes that unit from the battlefield and places it to one side – it is now embarked within that TRANSPORT and is not on the battlefield.
+SEE ALSO
+Not on the Battlefield 01.02.04
+FAQ
+Q:Do a unit's abilities continue to function while they are embarked within a TRANSPORT?
+A:
+Yes, within the restrictions specified by the ability itself. Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail.
+Example: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability. While Azrael’s Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects ‘weapons equipped by models’ in Azrael’s unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead).
+Q:A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction?
+A:
+Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no.
+Q:If a rule says a unit can embark into a TRANSPORT in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AELDARI keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Solitaire
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Death Jester
+Shadowseer
+Troupe Master
+Mounted Character
+Beastmaster
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+Dedicated Transports
+Raider
+Venom
+Starweaver
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Infantry
+Hand of the Archon
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Troupe
+Corsair Reaver Band
+Court of the Archon
+Grotesques
+Monster
+Cronos
+Talos
+Mounted
+Hellions
+Reavers
+Skyweavers
+Corsair Cloud Dancer Band
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Voidweaver
+Reaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Drukhari datasheets:
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ANHRATHE keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Kharseth
+Prince Yriel
+Battleline
+Corsair Voidreavers
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Mounted
+Corsair Cloud Dancer Band
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ARCHON keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Lady Malys
+Infantry Character
+Archon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Kharseth
+Prince Yriel
+Battleline
+Corsair Voidreavers
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Mounted
+Corsair Cloud Dancer Band
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Drukhari datasheets:
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEASTS keyword is used in the following Drukhari datasheets:
+Mounted Character
+Beastmaster
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLADES FOR HIRE keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Infantry
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Solitaire
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Death Jester
+Shadowseer
+Troupe Master
+Mounted Character
+Beastmaster
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Drukhari datasheets:
+Dedicated Transports
+Raider
+Venom
+Starweaver
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Mounted Character
+Beastmaster
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+Dedicated Transports
+Raider
+Venom
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Infantry
+Hand of the Archon
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Court of the Archon
+Grotesques
+Monster
+Cronos
+Talos
+Mounted
+Hellions
+Reavers
+Corsair Cloud Dancer Band
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Reaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Solitaire
+Urien Rakarth
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Drukhari datasheets:
+Mounted Character
+Beastmaster
+Dedicated Transports
+Raider
+Venom
+Starweaver
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Infantry
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Monster
+Cronos
+Talos
+Mounted
+Hellions
+Reavers
+Skyweavers
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Voidweaver
+Reaper
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Drukhari datasheets:
+Dedicated Transports
+Raider
+Venom
+Starweaver
+Vehicle
+Ravager
+Voidweaver
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Drukhari datasheets:
+Infantry Character
+Shadowseer
+Troupe Master
+Battleline
+Wyches
+Corsair Voidreavers
+Infantry
+Hand of the Archon
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Troupe
+Corsair Reaver Band
+Mounted
+Corsair Cloud Dancer Band
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HAEMONCULUS COVENS keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Urien Rakarth
+Infantry Character
+Haemonculus
+Battleline
+Wracks
+Infantry
+Grotesques
+Monster
+Cronos
+Talos
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARLEQUINS keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Solitaire
+Infantry Character
+Death Jester
+Shadowseer
+Troupe Master
+Dedicated Transports
+Starweaver
+Infantry
+Troupe
+Mounted
+Skyweavers
+Vehicle
+Voidweaver
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Solitaire
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Death Jester
+Shadowseer
+Troupe Master
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+Infantry
+Hand of the Archon
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Troupe
+Corsair Reaver Band
+Court of the Archon
+Grotesques
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUMP PACK keyword is used in the following Drukhari datasheets:
+Infantry
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KABAL keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Lady Malys
+Infantry Character
+Archon
+Battleline
+Kabalite Warriors
+Infantry
+Hand of the Archon
+Court of the Archon
+Vehicle
+Ravager
+Reaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Drukhari datasheets:
+Monster
+Cronos
+Talos
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Drukhari datasheets:
+Mounted Character
+Beastmaster
+Mounted
+Hellions
+Reavers
+Skyweavers
+Corsair Cloud Dancer Band
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Kharseth
+Infantry Character
+Shadowseer
+Infantry
+Corsair Voidscarred
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SCOURGES keyword is used in the following Drukhari datasheets:
+Infantry
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Drukhari datasheets:
+Dedicated Transports
+Starweaver
+Mounted
+Skyweavers
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SUCCUBUS keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Lelith Hesperax
+Infantry Character
+Succubus
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Drukhari datasheets:
+Dedicated Transports
+Raider
+Venom
+Starweaver
+Transport
+Tantalus
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Drukhari datasheets:
+Dedicated Transports
+Raider
+Venom
+Starweaver
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Voidweaver
+Reaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WYCH CULT keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Lelith Hesperax
+Infantry Character
+Succubus
+Battleline
+Wyches
+Mounted
+Hellions
+Reavers
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+LEADER 24.22 / SUPPORT 24.34
+Mighty heroes fight at the forefront of battle.
+Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.
+Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it.
+02.05.01 Using Keywords & Mixed Keywords in Units
+When using keywords, the following points apply:
+A unit has all the keywords of all models in that unit. A model only has its own keywords.
+If a rule specifies that it applies to a unit with a keyword, it applies to a unit which includes one or more models with that keyword.
+If a rule specifies that it applies to a model with a keyword, it only applies to a model with that keyword.
+If a rule specifies that it applies to ‘non-KEYWORD’ models/units, it only applies to models/units that do not have that keyword. For example, if a rule applies to non-VEHICLE units, it only applies to units that do not have the VEHICLE keyword.
+Some units can contain models that have different keywords. While this is the case, such a unit is considered to have all of the keywords of all of its models, and so is affected by any rule that applies to units with any of those keywords. Remember that attacks are made against units, not models.
+If a rule only applies to models with a specific keyword, then it instead only applies to models in such a unit that have the correct keyword.
+A rule with a comma-separated list of keywords, or a series of keywords separated by slashes (‘/’), or two keywords separated by the word ‘or’ (e.g. ‘an IMMORTALS, DEATHMARKS or LYCHGUARD unit’) refers to a model/unit that has any one of those keywords.
+A rule with multiple adjacent keywords (e.g. ‘an AELDARI GUARDIANS unit’) only refers to a model/unit that has all of those keywords.
+Some older rules use keywords without specifying model or unit: for example, MONSTER/VEHICLE or TRANSPORT. These rules refer to units with those keywords.
+Singular and plural instances of the same keyword function in the same way.
+Keywords
+Datasheets have a list of keywords, separated into faction keywords and other keywords. The former are used when deciding which models to include in your army, but otherwise both are functionally the same. Keywords appear in full capitals, in KEYWORD BOLD.
+Some rules are linked to one or more keywords. For example, a rule might say that it applies to INFANTRY units. This means it only applies to units that have the INFANTRY keyword. Singular and plural instances of the same keyword function in the same way.
+SEE ALSO
+Using Keywords & Mixed Keywords in Units 02.05.01
+FAQ
+Q:Do rules that affect a keyword include multi-word keywords that contain that keyword? For example, would rules that affect COMMISSAR units affect a unit that has the COMMISSAR GRAVES keyword?
+A:
+No.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+01.02.02 Persisting Rules Effects
+Some rules apply an effect that lasts until a certain duration has passed (e.g. until the start of your next turn). Such effects are known as persisting effects.
+If a persisting effect applies to a unit when you place it in strategic reserves or when it embarks within a TRANSPORT, make a note of that effect and its duration; if that unit is set up on the battlefield again, any persisting effects continue to apply to that unit for their full duration.
+If you have a rule that specifies when it is triggered (e.g. ‘In the Shooting phase’) and it does not specify how long it is active for, it is only active for the duration of that specified period (e.g. until the end of that Shooting phase). After that period, that effect is no longer applicable/active. 
+If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.
+18.04.01 Rapid Disembark And Limitations
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+18.03 Disembarking
+In the active player’s Movement phase, each friendly unit embarked within a TRANSPORT model can disembark from it by making a disembark move (see below).
+If a TRANSPORT model is destroyed, before removing it from the battlefield, the active player must make an emergency disembark move (see below) with each unit embarked within it.
+SEE ALSO
+Persisting Rules Effects 01.02.02
+Hazard Rolls 06.03
+Rapid Disembark And Limitations 18.04.01
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+FAQ
+Q:If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?
+A:
+Yes.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+Power from Pain
+The Drukhari feed on suffering and terror. Every arc of blood that jets from a blade-slit artery, every scream of agonised horror, every vertiginous moment of shock or despair experienced by their prey surges through the Drukhari like an intoxicant. As the battle rages, the denizens of the Dark City drink deep of the floodtide of pain. Sinews singing with stolen strength, motions blurred to preternatural swiftness, they howl in exhilarated bloodlust and fight all the harder to extract yet sweeter agonies from those who dare resist them.
+Pain Abilities
+All DRUKHARI units have a Pain ability, tagged with the word ‘Pain’. Pain abilities only apply to a unit while it is Empowered. If your Army Faction is DRUKHARI, you can Empower units from your army with Pain abilities by spending Pain tokens (see below).
+Designer’s Note: You can also spend Pain tokens to activate additional effects in certain other rules such as Enhancements and Stratagems.
+Gaining Pain Tokens
+If your Army Faction is DRUKHARI, you gain Pain tokens as follows:
+2 Pain tokens at the start of the battle.
+1 Pain token at the start of your Command phase.
+1 Pain token each time an enemy unit is destroyed.
+1 Pain token each time an enemy unit fails a Battle-shock test.
+Each time you gain a Pain token, keep it to one side - this is your Pain token pool. Each time you spend a Pain token, reduce your Pain token pool by the same amount.
+Empowered Through Pain
+Each Pain ability will state when you can spend Pain tokens to Empower that unit. When you do, until the end of the phase, that unit is Empowered and all Pain abilities it has take effect. While an Attached unit is Empowered, the Pain abilities of all Leader and Bodyguard units in that unit take effect - you do not need to spend additional Pain tokens to activate each of those Pain abilities.
+Example: At the start of your Charge phase, you spend 1 Pain token to Empower a unit of Wyches. The unit becomes Empowered, and so its Acrobatic Gladiators ability takes effect until the end of the phase. A Succubus is leading the unit, and so its Lithe Agility ability also takes effect until the end of the phase (no additional Pain token is required to activate that ability as well).
+Errata
+Power From Pain Army Rule, Gaining Pain Tokens Section
+Change to:
+'If your Army Faction is DRUKHARI, you gain Pain tokens as follows: 
+2 Pain tokens at the start of the battle.
+1 Pain token at the start of your Command phase.
+1 Pain token each time an enemy unit is destroyed.
+1 Pain token each time an enemy unit fails a Battle-shock test.'
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HAEMONCULUS keyword is used in the following Drukhari datasheets:
+Infantry Epic Hero
+Urien Rakarth
+Infantry Character
+Haemonculus
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and BATTLELINE keywords are used in the following Drukhari datasheets:
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and TRANSPORT keywords are used in the following Drukhari datasheets:
+Dedicated Transports
+Raider
+Venom
+Transport
+Tantalus
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and INFANTRY keywords are used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+Infantry
+Hand of the Archon
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Court of the Archon
+Grotesques
+04.03.05 Fought
+When all of the attacks made with a melee weapon have been resolved, that weapon has fought.
+When all of a model’s selected melee weapons have fought, that model has fought. 
+When all models in a unit that are making melee attacks have resolved all of those attacks, that unit has fought. 
+If a unit was selected to fight and none of the models in it make any attacks, it has not fought.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+Combat Drugs
+Spectacle of Spite Detachment
+Wyches abuse an array of potentially lethal performance-enhancing combat stimms.
+At the start of your Command phase, select which Combat Drugs will be active for your army until the start of your next Command phase. To do so, either select one from the list below (you cannot select the same Combat Drug more than once per battle), or randomly select two by rolling two D6. When doing so randomly, Combat Drugs you have previously selected can become active again, but if you randomly select one that is already active for your army, it has no additional effect.
+1. Adrenalight
+Add 1 to the Attacks characteristic of melee weapons equipped by WYCH CULT models from your army.
+2. Hypex
+Add 2" to the Move characteristic of WYCH CULT models from your army.
+3. Serpentin
+Improve the Weapon Skill characteristic of melee weapons equipped by WYCH CULT models from your army by 1.
+4. Painbringer
+Add 1 to the Toughness characteristic of WYCH CULT models from your army.
+5. Grave Lotus
+Add 1 to the Strength characteristic of melee weapons equipped by WYCH CULT models from your army.
+6. Splintermind
+Improve the Leadership characteristic of WYCH CULT models from your army by 1, and improve the Ballistic Skill characteristic of ranged weapons equipped by WYCH CULT models from your army by 1.
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+[ANTI]24.03
+Certain weapons are the bane of particular foes.
+This ability always takes the form [ANTI-X Y+]. Each time an attack is made with an [ANTI] weapon, if the target unit has the keyword denoted by X, an unmodified wound roll of Y+ is a critical wound.
+Example: An attack made with an [ANTI-VEHICLE 4+] weapon against a VEHICLE unit will result in a critical wound on an unmodified wound roll of 4+, while an attack made with an [ANTI-PSYKER 2+] weapon against a PSYKER unit will result in a critical wound on an unmodified wound roll of 2+.
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+RAPID INGRESS15.07
+1CP
+Core Stratagem
+Be it cunning strategy, potent technology or supernatural ritual, there are many means by which a commander may hasten their warriors’ onset.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unit that is in strategic reserves (excluding AIRCRAFT).
+EFFECT: Your unit makes an ingress move (20.04).
+RESTRICTIONS: You cannot use this stratagem during the first battle round.
+INFILTRATORS24.20
+Many armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.
+During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from your opponent’s deployment zone and all enemy units.
+Murderous Agenda
+Kabalite Cartel Detachment
+Kabalite forces often prize particular targets amongst the enemy ranks, whether as a macabre trophy, the target of a contract killing, or for some other devious reason.
+At the start of the first battle round, select one of the Contracts below, then select one unit from your opponent’s army that matches the ‘Contract’ description in that Contract. Until that Contract is completed, that unit is your Contract unit and KABAL and BLADES FOR HIRE units from your army have the ability stated in that Contract. At the start of your Command phase, if your Contract unit is destroyed, that Contract is completed and you gain 3 Pain tokens.
+Trophy Hunters
+Contract: One CHARACTER unit.
+Ability: Each time a KABAL or BLADES FOR HIRE model in this unit makes an attack that targets the Contract unit, that attack has the [precision] ability.
+Sow Fear and Terror
+Contract: One INFANTRY or MOUNTED unit (excluding units containing only CHARACTER models). At the start of your Command phase, this Contract is completed if all non-CHARACTER models in that unit are destroyed.
+Ability: Each time a KABAL or BLADES FOR HIRE model in this unit makes an attack that targets an INFANTRY or MOUNTED unit, that attack has the [sustained hits 1] ability.
+Show of Strength
+Contract: One MONSTER or VEHICLE unit.
+Ability: Each time a KABAL or BLADES FOR HIRE model in this unit makes an attack that targets a MONSTER or VEHICLE unit, that attack has the [lethal hits] ability.
+Corsairs and Travelling Players
+If your Army Faction is DRUKHARI, you can include HARLEQUINS and ANHRATHE units in your army, even though they do not have the DRUKHARI Faction keyword. The combined points value of HARLEQUINS and/or ANHRATHE units you can include in your army depends on the battle size, as follows:
+Incursion: Up to 250 pts
+Strike Force: Up to 500 pts
+Onslaught: Up to 750 pts
+No HARLEQUINS or ANHRATHE models included in your army in this way can be your WARLORD, and they cannot be given Enhancements.
+Errata
+Army Rule Section
+Add the following:
+‘Corsairs and Travelling Players
+If your Army Faction is DRUKHARI, you can include HARLEQUINS and ANHRATHE units in your army, even though they do not have the DRUKHARI Faction keyword. The combined points value of HARLEQUINS and/or ANHRATHE units you can include in your army depends on the battle size, as follows:
+Incursion: Up to 250 pts
+Strike Force: Up to 500 pts
+Onslaught: Up to 750 pts
+No HARLEQUINS or ANHRATHE models included in your army in this way can be your WARLORD, and they cannot be given Enhancements.’
+SCOUTS24.31
+Scouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.
+This ability always takes the form Scouts X". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:
+If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.
+If that unit is wholly within your deployment zone, it can make a scout move (see below).
+If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.
+SCOUT MOVE24.32
+MAXIMUM DISTANCE: The X" in Scouts X".
+ELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be more than 8" horizontally from all enemy units.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARLEQUINS and INFANTRY keywords are used in the following Drukhari datasheets:
+Infantry Epic Hero
+Solitaire
+Infantry Character
+Death Jester
+Shadowseer
+Troupe Master
+Infantry
+Troupe
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+Territories
+Your influence increases with every victory secured in realspace, every bounty of dismayed captives, and priceless esoterica snatched back to Commorragh. Material wealth and reputation soon translate into paramilitary power, increasing your reach within the Dark City and allowing you to grasp more territory for yourself
+When you add an Ascendant Lord unit to your Order of Battle, it starts with 0 territories - you will need to play a battle to claim one.
+While you have an ASCENDANT LORD unit on your Order of Battle, after each battle, in the Update Crusade Cards step, roll one D6, adding 1 to the result if your ASCENDANT LORD was in your Crusade army, and adding 2 to the result if you were the Victor (for a total possible bonus of +3): on a 4+, your ASCENDANT LORD claims 1 territory (see right); on a 6+, your ASCENDANT LORD claims 2 territories.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and CHARACTER keywords are used in the following Drukhari datasheets:
+Infantry Epic Hero
+Drazhar
+Lady Malys
+Lelith Hesperax
+Kharseth
+Prince Yriel
+Urien Rakarth
+Infantry Character
+Archon
+Haemonculus
+Succubus
+Mounted Character
+Beastmaster
+When you start a Crusade force, if there are one or more DRUKHARI CHARACTERS on your Order of Battle (excluding EPIC HEROES), you can select one of them. That CHARACTER has the potential to become an Overlord of Commorragh and gains the ASCENDANT LORD keyword.
+Infantry Character
+Archon
+Succubus
+Haemonculus
+Mounted Character
+Beastmaster
+Claiming Territory
+Each time a rule instructs you to claim a territory, first roll one D6 to select one of the two tables below (on a 1-3, use table A; on a 4-6, use table B), before rolling a D66 to generate a territory on that table. If that territory is unclaimed, you claim it - make a note of that territory on your Order of Battle. Each territory is unique and cannot be generated more than once for your ASCENDANT LORD. If you randomly generate a territory that is already controlled by your ASCENDANT LORD, generate another. If you randomly generate a territory that is claimed by a Rival Lord, immediately resolve a Hostile Takeover (see below). Keep a note of any territories claimed on your Order of Battle.
+Hostile Takeovers
+To resolve a Hostile Takeover, roll one D6 for each lord that is involved in that takeover. If one of the lords has a higher Power than the other, add 1 to that lord’s result. Whichever lord has the highest result claims that territory. In the case of a tie, roll one further D6: on a 1-3, that territory remains claimed by the current owner; on a 4-6, the current owner loses that territory (it becomes unclaimed), and neither lord claims it.
+Weapon Forge
+This lord’s string of arcane armourers and energy-wreathed testing facilities give them access to exotic weapons technologies.
+At the start of the Declare Battle Formations step, select one DRUKHARI unit from your Crusade army (you cannot select an EPIC HERO or a unit that has the Weapon Modification Battle Honour). Until the end of the battle, one weapon equipped by one model in that unit has the Weapon Modification Battle Honour.
+Toxin Distillery
+Be they elegantly appointed venom salons in the spires of High Commorragh or shadowed oubliettes of the Haemonculi, these facilities provide a flow of refined poisons for use in battle.
+While your ASCENDANT LORD is leading a unit, weapons equipped by models in that unit have the [LETHAL HITS] ability.
+Arena
+The warriors of the Wych Cults will fight all the harder during realspace raids to impress their lordly patron and retain that beneficial patronage.
+In the Update Crusade Cards step, if a DRUKHARI unit from your Crusade army would gain XP from Dealers of Death, it gains 1 additional XP.
+Scourge Spire
+By winning the allegiance of the Scourges in their high eyries, a Drukhari lord ensures the support of skilled spies, messengers and gun-toting airborne murder squads.
+In the Update Crusade Cards step, if a SCOURGES unit from your Crusade army would gain XP from Battle Experience, it gains 1 additional XP.
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+Incubi Shrine
+It requires tact - with fearless arrogance and ready wealth - to truly secure the allegiance of even a single shrine of Incubi. The reward is a cadre of murderously skilled bodyguards well worth any expense.
+In the Declare Battle Formations step, your ASCENDANT LORD can be attached to an INCUBI unit (if your ASCENDANT LORD is an ARCHON, while it is leading an INCUBI unit, your ASCENDANT LORD model has the Feel No Pain 5+ ability). If your ASCENDANT LORD is attached to an INCUBI unit, at the end of the battle, unless all of those Bodyguard models have been destroyed, you can re-roll all Leadership tests required as the result of Assassination Attempts during that battle’s Rival Activities.
+Dock
+Control of trade in and out of Conimorragh’s many ports is essential to maintaining an iron grip over the rest of the city.
+After each battle, in the Update Crusade Cards step, roll one D6, adding 1 to the result if you were the victor: on a 4+, you gain 1 additional RP.
+Sprawl Slum
+When a deed needs doing, or machinations need putting into effect, it can be beneficial to have a ready supply of Drukhari desperate to elevate themselves no matter the risks.
+At the start of the Select Crusade Blessings step, roll one D6, adding 2 to the result if you are the Underdog: on a 6+, you can use one additional Crusade Blessing this battle (even if you are not the Underdog).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and MONSTER keywords are used in the following Drukhari datasheets:
+Monster
+Cronos
+Talos
+Flesh Market
+Many mundane and esoteric goods pass through these regions, exchanged with the masters of the haemonculus covens for their dubious services in surgery and resurrection through pain.
+Once at the end of each battle, you can re-roll one Out of Action test taken for one DRUKHARI INFANTRY or DRUKHARI MONSTER unit from your Crusade army.
+Shadow District
+There are many risks in dealing with the denizens of Aelindrach, and they are terrible. Yet there are few better spies or saboteurs than supernatural beings against whom no door can be barred, nor chamber warded.
+Each time a Rival Lord makes an Activity roll, you can subtract 1 from the result.
+Noble Spire
+Having such enviable estates means this lord is never short of trusted agents to help achieve their schemes and plots, whether through bribery, blandishment, intimidation, or making bloody examples.
+At the start of the Select Agendas step, roll one D6: on a 4+, you can select one additional Drukhari Agenda to use in that battle.
+Gang Territory
+There are those lordly residents who sneer at the idea of claiming territories in Low Commorragh. Those same arrogant fools are the first to have their heads hoisted atop a trophy rack when a less blinkered rival unleashes the fury of the many vicious gangs over which they rule.
+Each time your ASCENDANT LORD attempts a Hostile Takeover, add 1 to its D6 result and, if that ASCENDANT LORD claims a territory as a result, increase your Crusade forces Supply Limit by 50 points.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DRUKHARI and MOUNTED keywords are used in the following Drukhari datasheets:
+Mounted Character
+Beastmaster
+Mounted
+Hellions
+Reavers
+Corsair Cloud Dancer Band
+Raidcraft Workshop
+Commanding the finest workshops gives a lord of Commorragh access to exceptional anti-grav attack skiffs, which can be deployed to bear their warriors into battle at a breakneck pace.
+In the Declare Battle Formations step, you can select one DRUKHARI VEHICLE or DRUKHARI MOUNTED unit from your Crusade army. Until the end of the battle, that unit has the Scouts 6" ability.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The non-CHARACTER DRUKHARI keyword is used in the following Drukhari datasheets:
+Battleline
+Kabalite Warriors
+Wracks
+Wyches
+Corsair Voidreavers
+Dedicated Transports
+Raider
+Venom
+Aircraft
+Razorwing Jetfighter
+Voidraven Bomber
+Raven Strike Fighter
+Infantry
+Hand of the Archon
+Incubi
+Mandrakes
+Scourges with Heavy Weapons
+Scourges with Shardcarbines
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Court of the Archon
+Grotesques
+Monster
+Cronos
+Talos
+Mounted
+Hellions
+Reavers
+Corsair Cloud Dancer Band
+Transport
+Tantalus
+Vehicle
+Ravager
+Starfangs
+Reaper
+Death of a Lord
+If your ASCENDANT LORD is removed from your Order of Battle for any reason, you must select a new DRUKHARI CHARACTER model from your Order of Battle (excluding EPIC HEROES) to be your new ASCENDANT LORD. To represent the internecine intrigues that invariably follow such a transition of leadership, you must then immediately remove D6 randomly selected territories from your Order of Battle (to a minimum of 0). If your ASCENDANT LORD was removed from your Order of Battle as the result of the Price of Success rules (see above), you instead lose all of your territories except one, which you can choose.
+A Rival Lord is defeated when they have no territories remaining, at which point you must remove them from your 
+Rival Lords tracker. If all Rival Lords are defeated, at the end of your next battle, generate D3 new Rival Lords to replace them.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+[TWIN-LINKED]24.38
+Dual weapons are often grafted to the same targeting system for greater lethality.
+Each time an attack is made with a [TWIN-LINKED] weapon, you can re-roll the wound roll.
+POSTMORTALITY
+1CP
+Covenite Coterie – Epic Deed Stratagem
+To the greatest Haemonculi, death is but an intriguing and temporary state to be experienced.
+WHEN: Any phase.
+TARGET: One HAEMONCULUS model from your army that was just destroyed. You can use this Stratagem on that model even though it was just destroyed.
+EFFECT: Spend 1-3 Pain tokens. At the end of the phase, set up the destroyed model on the battlefield, unengaged and as close as possible to where it was destroyed. That model is not part of an attached unit and its unit has a starting strength of 1. That model has a number of wounds remaining equal to the number of Pain tokens you just spent.
+RESTRICTION: You cannot use this Stratagem if you have 0 Pain tokens, and you cannot target the same HAEMONCULUS model with this Stratagem more than once per battle.
+Errata
+Covenite Coterie Detachment, Postmortality Stratagem, Effect Section
+Change to:
+‘Spend 1-3 Pain tokens. At the end of the phase, set up the destroyed model on the battlefield, unengaged and as close as possible to where it was destroyed. That model is not part of an attached unit and its unit has a starting strength of 1. That model has a number of wounds remaining equal to the number of Pain tokens you just spent.’
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+[RAPID FIRE]24.30
+Rapid fire weapons are capable of long-ranged precision shots or controlled bursts at nearby targets.
+This ability always takes the form [RAPID FIRE X]. Each time you gather attack dice for a [RAPID FIRE] weapon, add X additional attack dice if the target unit was within half range of that weapon in the Select Targets step.
+Example: If a [RAPID FIRE 1] weapon with an A characteristic of 1 targets a unit that is within half range, you would gather one additional attack dice for that weapon (for a total of two for that weapon).
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+SOURCE OF DISAPPOINTMENT1RP
+Sometimes, an example needs to be made, and those who have failed their commander find themselves thrust into the arena to be slaughtered or disposed of in some other showily gruesome manner.
+Purchase this Requisition when a DRUKHARI unit from your Crusade force (excluding your ASCENDANT LORD) that has the Blooded rank or better gains a Battle Scar. Remove that unit from your Crusade force. Each other DRUKHARI unit from your Crusade force gains 1XP.
+KABALITE TRUEBORN
+Many kabals include amongst their ranks those who were born through natural means rather than by the accelerated processes of the Haemonculi. These so-called Trueborn consider themselves superior to all other Drukhari and are afforded better training and the finest wargear.
+KABALITE WARRIORS or HAND OF THE ARCHON unit only. Improve the Leadership characteristic of models in this unit by 1 and improve the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.
+HEKATRIX BLOODBRIDES
+In many wych cults, the most supremely skilled Hekatrixes band together to form units that answer to none but the highest authority of that cult. Often accompanying prestigious Succubi into battle, these paragons of the arena have mastered the killing arts, their esoteric fighting styles proving deadly to any who face them.
+WYCHES unit only. Improve the Leadership characteristic of models in this unit by 1 and improve the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.
+HAEMOXYTES
+Highly prized by their masters, the Haemoxytes consider themselves the pinnacle of the fieshcrafting art. Grafted with a bewildering array of internal augmentations derived from both Aeldari gene stock and that of other species, they exhibit enhanced abilities and are often tasked with particularly vital duties by their masters. Although they are viewed with disgust by other Drukhari, it is not unusual for a Wrack to viciously slay any rivals to secure a chance to become a Haemoxyte.
+WRACKS unit only. Improve the Leadership and Save characteristics of models in this unit by 1.
+SERVE ME OR DIE1RP
+Cruelly slaying a defeated rival provides a short-term thrill, and nothing says fear me like a bloodied head on a spike. Still, sometimes, there is wisdom - and spiteful satisfaction - in preserving an enemy’s life in exchange for their service.
+Purchase this Requisition when a Rival Lord is defeated or when you have just claimed a territory with a Hostile Takeover against a Rival Lord that has 0 Power. Roll one D6, adding 3 to the result if that Rival Lord was defeated: on a 4+, that Rival Lord loses all of its current territories (if any), which become unclaimed, and you can add one ARCHON, SUCCUBUS or HAEMONCULUS model to your Crusade force (this must match the lord type of the defeated Rival Lord). That model has 16XP (and therefore has the Battle-hardened rank). Select two Battle Honours for it. While that model is on your Order of Battle, for the purposes of Requisitions, your ASCENDANT LORD counts as having the same lord type as that new model (so, for example, if that new model is a SUCCUBUS, you could use the Patron of the Killing Arts Requisition, even if your ASCENDANT LORD is an ARCHON). You cannot purchase this Requisition if doing so would cause your Crusade force to exceed its current Supply Limit.
+BATTLEFIELD COMMAND
+1CP
+Boarding Actions – Strategic Ploy Stratagem
+The commander's authoritative tone cuts through the din of battle, guiding the actions of nearby troops.
+WHEN: Start or end of any phase.
+TARGET: One Leader unit from your army and one friendly Bodyguard unit within 6" of it that it could normally be attached to.
+EFFECT: Select one of your Leader unit’s Leader abilities. Until the start of your next Command phase, that Bodyguard unit is treated as being led by that Leader unit for the purposes of that Leader ability.
+RESTRICTIONS: Once you target a unit with this Stratagem, that unit cannot be targeted with it again until your next Command phase.
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+CLOSE-QUARTERS SHOOTING10.06
+ELIGIBLE IF: All of the following apply to your unit:
+Engaged and did not make an advance move this turn.
+Has one or more [CLOSE-QUARTERS] weapons or is a MONSTER/VEHICLE unit.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: Models in your unit can target enemy units your unit is engaged with.
+MONSTER/VEHICLE Models: Each time a MONSTER/VEHICLE model in your unit makes an attack:
+Unless that attack is made with a [CLOSE-QUARTERS] weapon and targets a unit your unit is engaged with, subtract 1 from the hit roll.
+If that attack is made with a [BLAST] weapon, it still cannot target a unit your unit is engaged with.
+Non-MONSTER/Non-VEHICLE Models: You can only select [CLOSE-QUARTERS] weapons to make attacks with and you can only select enemy units that are engaged with your unit as targets.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[CLOSE-QUARTERS]24.07
+Weapons designed for close-quarters fighting can be wielded effectively even in the press of melee combat.
+Units containing one or more models with a [CLOSE-QUARTERS] weapon can shoot using close-quarters shooting (10.06).
+When using another shooting type, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select one of the following to make attacks with:
+One or more of its [CLOSE-QUARTERS] weapons.
+One or more of its other ranged weapons.
+[PISTOL]24.27
+Pistols can be wielded even at point-blank range.
+[PISTOL] and [CLOSE-QUARTERS] are identical for all rules purposes. See [CLOSE-QUARTERS].
+Designer’s Note: [PISTOL] is a pre-existing ability that will be superseded by [CLOSE-QUARTERS] as this edition of Warhammer 40,000 progresses. Both are functionally the same, but the latter is a more suitable term for weapons that function in this way.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Drukhari
+Keywords
+Introduction
+Army Rules
+Power from Pain
+Corsairs and Travelling Players
+Strategic Commander
+Aerialist Reactions
+Realspace Raiders
+Detachment Rule
+Alliance of Agony
+Enhancements
+Stratagems
+Skysplinter Assault
+Detachment Rule
+Rain Of Cruelty
+Enhancements
+Stratagems
+Spectacle of Spite
+Detachment Rule
+Combat Drugs
+Enhancements
+Stratagems
+Covenite Coterie
+Detachment Rule
+Stitchflesh Abominations
+Enhancements
+Stratagems
+Kabalite Cartel
+Detachment Rule
+Murderous Agenda
+Enhancements
+Stratagems
+Reaper’s Wager
+Detachment Rule
+Callous Competition
+Enhancements
+Stratagems
+Exhibition of Slaughter
+Detachment Rule
+Exacting Cruelty
+Enhancements
+Stratagems
+Kabalite Agonysts
+Detachment Rule
+Contracted Harvest
+Enhancements
+Stratagems
+Tools of Torment
+Detachment Rule
+Darkest Artifice
+Enhancements
+Stratagems
+Crusade Rules
+Agendas
+Ascendant Lords
+Districts and Power
+Rival Lords
+Rival Activity
+Requisitions
+Crusade Relics
+Battle Traits
+Crusade Badges
+Boarding Actions
+Space Lane Raiders
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Feast of Pain
+Detachment Rule
+Commorrite Rivalries
+Enhancements
+Stratagems
+Kabalite Corsairs
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Feast of Pain
+Detachment Rule
+Raid and Pillage
+Enhancements
+Stratagems
+Ship-killer Cult
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Feast of Pain
+Detachment Rule
+Appetite for Adulation
+Enhancements
+Stratagems
+Painbringers
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Feast of Pain
+Detachment Rule
+Regenerative Agony
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

@@ -1,0 +1,2474 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancements), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Khaine’s Arrow
+Honed to a single, perfect point, the Aeldari Aspect Warriors streak across the void of space aboard Vampire Raiders before plunging deep into the heart of the enemy ship. Perhaps they strike the bridge. Maybe they pierce the defences of the enginarium. Wherever they hit home, they bring doom to the foe.
+Mustering a Boarding Patrol
+You can include up to one of the following units:
+ASURMEN*
+AUTARCH
+AUTARCH WAYLEAPER
+BAHARROTH*
+ELDRAD ULTHRAN
+FARSEER
+FUEGAN*
+JAIN ZAR*
+KARANDRAS*
+MAUGAN RA*
+*You can only include a PHOENIX LORD model if you also include one of the units it can normally be attached to.
+You can include up to one of the following units:
+WARLOCK
+WARLOCK CONCLAVE (2 or 4 models)
+You can include up to one of each of the following units:
+DIRE AVENGERS (5 or 10 models)
+FIRE DRAGONS (5 or 10 models)
+HOWLING BANSHEES (5 or 10 models)
+STRIKING SCORPIONS (5 or 10 models)
+You can include up to one of the following units:
+SWOOPING HAWKS (5 or 10 models)
+WARP SPIDERS (5 models)
+You can include up to one of the following unit:
+DARK REAPERS (5 or 10 models)
+Rules Adaptations
+The ASURMEN model loses the Tactical Acumen ability.
+The AUTARCH WAYLEAPER model loses the Deep Strike ability.
+The BAHARROTH model loses the Cloudstrider and Deep Strike abilities.
+The ELDRAD ULTHRAN model loses the Diviner of Futures ability.
+The FARSEER model loses the Branching Fates ability.
+The JAIN ZAR model loses the Whirling Death ability.
+The SWOOPING HAWKS unit loses the Skyleap and Deep Strike abilities.
+The WARP SPIDERS unit loses the Flickerjump ability.
+The WARLOCK CONCLAVE unit loses the Protect ability.
+Army Rule
+Seers’ Guidance
+The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.
+Units from your army with the Strands of Fate ability replace that ability with this one.
+Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP.
+Detachment Rule
+Unerring Strike
+Once loosed at their target, the warriors who make up the Arrow of Khaine focus all of their attentions upon their singular target, ’[hey move with all the balletic speed of their people, and let nothing slow their attack.
+In your Movement phase, each time an AELDARI unit from your army makes a Normal move, while making that move it can attempt to operate a closed Hatchway that is within 1" of it at any point during that move, provided there are no enemy units within 1" of that Hatchway. If that AELDARI unit does attempt to operate that Hatchway, reduce the distance each model in that unit can move this phase by 2" (if this makes it impossible for that unit to gel within 1" of that Hatchway it wishes to operate, then it cannot attempt to do so), and it cannot operate a Hatchway again this turn.
+Enhancements
+Runes of Sanctuary (Psychic)
+Before battle was even joined the runes were cast, and this forces safest and truest passage through their foes predicted then committed to heart.
+PSYKER model only. Once per turn, in your opponents Shooting phase, when a friendly AELDARI unit within 9" of and visible to the bearer is selected as the target of a ranged attack, the bearer can use this Enhancement. If it does, until the end of the phase, each time an attack targets that friendly AELDARI unit, worsen the Armour Penetration characteristic of that attack by 1.
+Shieldmaster
+This warrior exploits every detail of their environment to stave off pursuing or encircling foes.
+Once per turn, in your Movement phase, after the bearer has moved, you can close one open Hatchway it moved through this phase (this can be done in addition to operating a Hatchway using the Unerring Strike Detachment rule).
+Stratagems
+VOID GHOSTS
+1CP
+Khaine’s Arrow – Battle Tactic Stratagem
+Exploiting the fluctuating gravity of voidship fighting and flowing with the nigh-imperceptible movements of the vessel around them, the Aeldari acrobatically evade the blasts and blades of their foes.
+WHEN: Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One AELDARI unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+BLADEFOCUS
+1CP
+Khaine’s Arrow – Battle Tactic Stratagem
+Those Aspect Warriors best versed in close-quarters combat fight all the harder, knowing they must act as the piercing tip of their host's strike.
+WHEN: Fight phase.
+TARGET: One HOWLING BANSHEES or STRIKING SCORPIONS unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack, if it made a Charge move this turn, you can re-roll the Hit roll.
+CRITICAL CAPTURE
+1CP
+Khaine’s Arrow – Strategic Ploy Stratagem
+These warriors know precisely which strategic sites must be secured, and in what order.
+WHEN: Your Command phase.
+TARGET: One AELDARI unit from your army (excluding CHARACTER units).
+EFFECT: Until the start of your next Command phase, add 1 to the Objective Control characteristic of models in your unit. In addition, at the end of your turn, select one objective marker you control that your unit is within range of. That objective marker is Secured by your army.
+FOCUSED FUSILLADE
+1CP
+Khaine’s Arrow – Battle Tactic Stratagem
+The fiery passage of Khaine's Arrow scours the enemy away, leaving them nowhere to hide.
+WHEN: Your Shooting phase.
+TARGET: One DIRE AVENGERS, FIRE DRAGONS, SWOOPING HAWKS or WARP SPIDERS unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack, add 1 to the Wound roll.
+Protector Host
+The Aeldari fight furiously to defend their irreplaceable voidships - doubly so if the conflict threatens one of their spacefaring craftworlds. In such a battle they deploy their full might without a second thought, citizen soldiery and Aspect Warriors alike rallying to defend that which is precious to them.
+Mustering a Boarding Patrol
+You can include up to one of the following units:
+AUTARCH
+ELDRAD ULTHRAN
+FARSEER
+You can include up to one of the following units:
+WARLOCK
+WARLOCK CONCLAVE (2 or 4 models)
+You can include up to three of each of the following units:
+GUARDIAN DEFENDERS (11 models)
+STORM GUARDIANS (11 models)
+You can include up to two of the following unit:
+DIRE AVENGERS (5 or 10 models)
+Forming Boarding Squads
+In the Form Boarding Squads step, GUARDIAN DEFENDERS and STORM GUARDIANS units are each split into two Boarding Squads, one containing 6 models (including the Heavy Weapon Platform or Serpent’s Scale Platform) and the other containing the remaining 5 models.
+Rules Adaptations
+The ELDRAD ULTHRAN model loses the Diviner of Futures ability.
+The FARSEER model loses the Branching Fates ability.
+The GUARDIAN DEFENDERS unit loses the Defenders of Fate ability.
+The STORM GUARDIANS unit loses the Stormblades ability.
+The WARLOCK CONCLAVE unit loses the Protect ability.
+Army Rule
+Seers’ Guidance
+The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.
+Units from your army with the Strands of Fate ability replace that ability with this one.
+Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP.
+Detachment Rule
+Determined Defence
+All too aware of the value of that which they defend, these warriors fight harder than ever, weaving around incoming enemy fire and shrugging off wounds that might otherwise see them laid low.
+Each time an attack targets a GUARDIANS or DIRE AVENGERS unit from your army, if that unit is within range of an objective marker, add 1 to any armour saving throw made against that attack.
+Enhancements
+Grace of Khaine
+Fighting with lethal agility and perfect balance, this warrior places their every blow to inflict the maximum damage and scythe their enemies' every defence.
+Each time the bearer makes an attack, re-roll a Hit roll of 1, re-roll a Wound roll of 1 and re-roll a Damage roll of 1.
+Rallying Cry
+With well-chosen inspirational words, this war leader swiftly mobilises the Aeldari defence forces to protect their vessel.
+In the Deploy Armies step, when the bearer is set up in an Entry Zone, you can set up two friendly GUARDIANS units within that Entry Zone instead of any other units.
+Stratagems
+VOID GHOSTS
+1CP
+Protector Host – Battle Tactic Stratagem
+Exploiting the fluctuating gravity of voidship fighting and flowing with the nigh-imperceptible movements of the vessel around them, the Aeldari acrobatically evade the blasts and blades of their foes.
+WHEN: Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One AELDARI unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+SHURIKEN STORM
+1CP
+Protector Host – Battle Tactic Stratagem
+Shuriken weaponry fill corridors and chambers with inescapable hails of monomolecular discs and reduce enemy boarding parties to bloodied ruin.
+WHEN: Your Shooting phase.
+TARGET: One AELDARI unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, add 1 to the Strength characteristic of Avenger shuriken catapults, shuriken catapults, shuriken pistols and shuriken cannons equipped by models in your unit.
+SHIELD OF BLADES
+1CP
+Protector Host – Strategic Ploy Stratagem
+A discipline refined for shipboard battle, this feat of marksmanship sees the Aeldari overlap annihilating hails of defensive fire.
+WHEN: Your opponent’s Movement or Charge phase.
+TARGET: One DIRE AVENGERS or GUARDIAN DEFENDERS unit from your army that has not fired Overwatch this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.
+RAPID AMBUSH
+1CP
+Protector Host – Strategic Ploy Stratagem
+Reacting with a speed most mortal beings could not dream of, the Aeldari engulf emerging foes in a sudden hail of gunfire.
+WHEN: Your opponent’s Movement phase, just after an enemy unit opens a Hatchway.
+TARGET: One DIRE AVENGERS or GUARDIANS unit from your army that has not fired Overwatch this phase and is wholly on the opposite side of that Hatchway from that enemy unit.
+EFFECT: If that enemy unit is within 9" of and visible to your unit, roll one D6: on a 2-5, that enemy unit suffers 1 mortal wound; on a 6, that enemy unit suffers 2 mortal wounds. If that enemy unit suffers one or more mortal wounds in this way, your unit can then make a Normal move of up to D6”.
+RESTRICTIONS: Until the end of the turn, your unit cannot fire Overwatch.
+Wraiths of the Void
+When a void battle is sufficiently vital or desperate, the Aeldari awaken their wraith constructs. Resilient, powerful and utterly focused upon their duty, such ghost warriors are a force of unimaginable devastation amidst the close confines of a boarding battle.
+Mustering a Boarding Patrol
+You can include up to two of the following unit:
+SPIRITSEER
+You can include up to two of each of the following units:
+WRAITHBLADES (5 or 10 models)
+WRAITHGUARD (5 or 10 models)
+Rules Adaptations
+The SPIRITSEER model loses the Tears of Isha ability.
+The WRAITHGUARD unit loses the War Construct ability.
+Army Rule
+Seers’ Guidance
+The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.
+Units from your army with the Strands of Fate ability replace that ability with this one.
+Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP.
+Detachment Rule
+Wraith-Marked
+By harnessing and binding ethereal energies to strategically significant sites, this force is able to create spiritual waypoints that shine like beacons to the ghost warriors’ perceptions.
+In your Command phase, you can select one AELDARI unit from your army within range of an objective marker you control. That unit must take a Leadership test, subtracting 2 from the result if it has the WRAITH CONSTRUCT keyword: if passed, that objective marker is Secured by your army.
+Enhancements
+Direct Guidance
+Practised in the arts of warfare amidst tangled corridors and chambers, this seer knows how best to guide their spirit warriors to victory.
+At the end of your Movement phase, select one friendly WRAITH CONSTRUCT unit within 6" of and visible to the bearer. Until the end of the turn, that WRAITH CONSTRUCT unit is eligible to shoot and declare a charge in a turn in which it Fell Back.
+Song of Renewal
+Employing their potent arts, this seer is able to guide ghost warriors back from the very brink of oblivion.
+In your Command phase, the bearer can use this Enhancement. If it does, select one friendly WRAITH CONSTRUCT unit within 6" of and visible to the bearer. Return one destroyed model to that WRAITH CONSTRUCT unit with its full wounds remaining.
+The bearer can only use this Enhancement up to two times.
+Stratagems
+GUARDIAN CONSTRUCTS
+1CP
+Wraiths of the Void – Battle Tactic Stratagem
+Like graven sentinels the wraith constructs stand immovable, barring the enemy's path.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One WRAITH CONSTRUCT unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, if the attacking model is wholly on the opposite side of a Hatchway from your unit, subtract 1 from the Wound roll.
+WRAITHSIGHT
+1CP
+Wraiths of the Void – Battle Tactic Stratagem
+There are advantages to perceiving the foe as glimmering souls without the obstruction of intervening walls and bulkheads.
+WHEN: Your Shooting phase.
+TARGET: One AELDARI unit from your army that has not been selected to shoot this phase.
+EFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability. In addition, each time a model in your unit makes an attack, you can ignore any or all modifiers to that attack's Ballistic Skill characteristic and/or to the Hit roll.
+D-STRIKE
+1CP
+Wraiths of the Void – Strategic Ploy Stratagem
+Recognising the importance of liminal boundaries in void warfare, the ghost warriors unleash their fury upon such a space to the shock of their foes.
+WHEN: Your Shooting phase.
+TARGET: One WRAITH CONSTRUCT unit from your army that has not been selected to shoot this phase.
+EFFECT: Select one closed Hatchway that is visible to and within range of one or more of the ranged weapons equipped by models in your unit. Open that Hatchway and, until the end of the battle, that Hatchway cannot be closed. For each enemy unit within 3" of that Hatchway and wholly on the opposite side of it from your unit, until the start of your next Shooting phase, that enemy unit is stunned. While a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the Hit roll.
+RESTRICTIONS: Until the end of the phase, your unit is not eligible to shoot.
+UNFLINCHING FIRE
+1CP
+Wraiths of the Void – Strategic Ploy Stratagem
+None can match the calm, patient precision of those who have already known death and do not fear it.
+WHEN: Your opponent’s Movement or Charge phase.
+TARGET: One AELDARI unit from your army that has not fired Overwatch this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.
+Star-dancer Masque
+When Harlequins board an enemy ship they follow Saedath that cast them in the roles of void-soaring mythic hawks and serpents, or else the heroes Ulthanash and Eldanesh raiding the stronghold of some monstrous foe. They flow through the steps with blistering speed, laying low all who oppose them.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+DEATH JESTER
+SHADOWSEER
+TROUPE MASTER
+If you do not include any other CHARACTER models, you can include one of the following unit:
+SOLITAIRE
+You can include up to three of the following unit:
+TROUPE (5, 6 or 11 models)
+Forming Boarding Squads
+In the Form Boarding Squads step, TROUPE units containing 11 models are each split into two Boarding Squads, one containing 6 models and the other containing the remaining 5 models.
+Rules Adaptations
+The SOLITAIRE model loses the Blitz and Blur of Movement abilities.
+The TROUPE MASTER model loses the Cegorach’s Favour ability.
+Army Rule
+Seers’ Guidance
+The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.
+Units from your army with the Strands of Fate ability replace that ability with this one.
+Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP.
+Detachment Rule
+Faolchú’s Last Flight
+Even should they be struck down by the foe, the players remain in character, embodying in their final steps the doomed but deadly fall of winged Faolchii.
+Each time an AELDARI model from your army is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. The destroyed model can fight after the attacking model’s unit has finished making its attacks, and is then removed from play.
+Enhancements
+Prismatic Garb
+In the close confines of shipboard war, the bewildering effect of this Harlequin’s domino field is redoubled.
+Enemy units cannot fire Overwatch at the bearer.
+Path of Eldanesh
+Following the steps of the Path of Eldanesh, this player moves through their foes like a bladed wind, swift and unstoppable as that hero of myth.
+The bearer has the Fights First ability and, each time the bearer opens a Hatchway, until the end of the turn, improve the Armour Penetration characteristic of melee weapons equipped by the bearer by 1.
+Stratagems
+VOID GHOSTS
+1CP
+Star-dancer Masque – Battle Tactic Stratagem
+Exploiting the fluctuating gravity of voidship fighting and flowing with the nigh-imperceptible movements of the vessel around them, the Aeldari acrobatically evade the blasts and blades of their foes.
+WHEN: Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One AELDARI unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.
+DARTING STRIKES
+1CP
+Star-dancer Masque – Battle Tactic Stratagem
+Shuriken weaponry fill corridors and chambers with inescapable hails of monomolecular discs and reduce enemy boarding parties to bloodied ruin.
+WHEN: Fight phase.
+TARGET: One AELDARI unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Wound roll.
+SERPENT STRIKE
+1CP
+Star-dancer Masque – Strategic Ploy Stratagem
+A discipline refined for shipboard battle, this feat of marksmanship sees the Aeldari overlap annihilating hails of defensive fire.
+WHEN: Fight phase, just after an AELDARI unit from your army destroys an enemy unit.
+TARGET: That AELDARI unit.
+EFFECT: Until the end of the phase, each time your unit makes a Consolidation move, it can move up to D3+3" instead of up to 3" and, if it cannot end that move within Engagement Range of one or more enemy units that are visible to it (and in Unit Coherency), it can still make that Consolidation move, and when doing so can move in any direction.
+ACROBATIC LEAPS
+1CP
+Star-dancer Masque – Strategic Ploy Stratagem
+Reacting with a speed most mortal beings could not dream of, the Aeldari engulf emerging foes in a sudden hail of gunfire.
+WHEN: Your Movement phase.
+TARGET: One AELDARI unit from your army that has not been selected to move this phase.
+EFFECT: Until the end of the phase, Desperate Escape tests taken for models in your unit are automatically passed, and each time your unit makes a Normal, Advance or Fall Back move, models in your unit can move through other models as if they were not there.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI and MOUNTED keywords are used in the following Aeldari datasheets:
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+Mounted
+Dragon Knights
+Shining Spears
+Shroud Runners
+Warlock Skyrunners
+Windriders
+Corsair Cloud Dancer Band
+Ride the Wind
+Windrider Host Detachment
+These hosts strike from many quarters, employing their incredible speed and agility to evade and ambush the foe at every turn.
+In the Declare Battle Formations step you can set up ASURYANI MOUNTED and VYPER units from your army in Reserves. During the battle, such units can be set up on the battlefield as if they were arriving from Strategic Reserves. For the purposes of setting up ASURYANI MOUNTED or VYPER units from your army on the battlefield, treat the current battle round number as being one higher than it actually is.
+In addition, at the end of your opponent’s turn, you can select a number of ASURYANI MOUNTED or VYPER units from your army (excluding units within Engagement Range of one or more enemy units), then remove those units from the battlefield and place them into Strategic Reserves. The maximum number of units you can select depends on the battle size, as shown below.
+BATTLE SIZENUMBER OF UNITS
+Incursion1
+Strike Force2
+Onslaught3
+KEYWORDS
+WINDRIDERS units from your army gain the BATTLELINE keyword.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI and PSYKER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Eldrad Ulthran
+Kharseth
+Infantry Character
+Farseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Farseer Skyrunner
+Stonesinger
+Aircraft
+Hemlock Wraithfighter
+Infantry
+Corsair Voidscarred
+Warlock Conclave
+Monster
+Wraithseer
+Mounted
+Warlock Skyrunners
+Torc of Morai-Heg
+20 pts
+Seer Council Detachment
+Waves of malevolent energies roll from this article of warrior jewellery. Though they leave Aeldari systems and minds untouched, they cloud the enemy’s thoughts with doubt, lace their communications with mournful wails and scatter confusing sensor ghosts across their instruments.
+ASURYANI PSYKER model only. Once per turn, when your opponent targets a unit from their army within 12" of the bearer with a Stratagem, the bearer can use this Enhancement. If it does, increase the CP cost of that usage of that Stratagem by 1CP.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AELDARI keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Solitaire
+The Visarch
+Yvraine
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Monster Epic Hero
+Avatar of Khaine
+The Yncarne
+Infantry Character
+Autarch
+Autarch Wayleaper
+Death Jester
+Farseer
+Shadowseer
+Spiritseer
+Troupe Master
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Kabalite Warriors
+Ynnari Wyches
+Dedicated Transports
+Starweaver
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+Aircraft
+Crimson Hunter
+Hemlock Wraithfighter
+Nightwing
+Phoenix
+Vampire Hunter
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Troupe
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following Aeldari datasheets:
+Aircraft
+Crimson Hunter
+Hemlock Wraithfighter
+Nightwing
+Phoenix
+Vampire Hunter
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ANHRATHE keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Kharseth
+Prince Yriel
+Battleline
+Corsair Voidreavers
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+Mounted
+Corsair Cloud Dancer Band
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ARCHON keyword is used in the following Aeldari datasheets:
+Infantry Character
+Ynnari Archon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASPECT WARRIOR keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Fuegan
+Jain Zar
+Lhykhis
+Maugan Ra
+Aircraft
+Crimson Hunter
+Infantry
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Striking Scorpions
+Swooping Hawks
+Warp Spiders
+Mounted
+Shining Spears
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASPECT WARRIORS keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Fuegan
+Jain Zar
+Lhykhis
+Maugan Ra
+Aircraft
+Crimson Hunter
+Infantry
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Striking Scorpions
+Swooping Hawks
+Warp Spiders
+Mounted
+Shining Spears
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Monster Epic Hero
+Avatar of Khaine
+Infantry Character
+Autarch
+Autarch Wayleaper
+Farseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Dedicated Transports
+Wave Serpent
+Aircraft
+Crimson Hunter
+Hemlock Wraithfighter
+Nightwing
+Phoenix
+Vampire Hunter
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+Wraithblades
+Wraithguard
+Corsair Reaver Band
+Shadow Spectres
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Wraithlord
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+Wraithseer
+Mounted
+Dragon Knights
+Shining Spears
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Aeldari datasheets:
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Kabalite Warriors
+Ynnari Wyches
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Solitaire
+The Visarch
+Yvraine
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Monster Epic Hero
+Avatar of Khaine
+The Yncarne
+Infantry Character
+Autarch
+Autarch Wayleaper
+Death Jester
+Farseer
+Shadowseer
+Spiritseer
+Troupe Master
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON keyword is used in the following Aeldari datasheets:
+Monster Epic Hero
+Avatar of Khaine
+The Yncarne
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Aeldari datasheets:
+Dedicated Transports
+Starweaver
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Solitaire
+The Visarch
+Yvraine
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Monster Epic Hero
+Avatar of Khaine
+The Yncarne
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EXODITE keyword is used in the following Aeldari datasheets:
+Mounted Character
+Clanblade
+Leystalker
+Stonesinger
+Mounted
+Dragon Knights
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FARSEER keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Eldrad Ulthran
+Infantry Character
+Farseer
+Mounted Character
+Farseer Skyrunner
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Baharroth
+Lhykhis
+Irillyth
+Monster Epic Hero
+The Yncarne
+Infantry Character
+Autarch Wayleaper
+Mounted Character
+Farseer Skyrunner
+Autarch Skyrunner
+Dedicated Transports
+Starweaver
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+Aircraft
+Crimson Hunter
+Hemlock Wraithfighter
+Nightwing
+Phoenix
+Vampire Hunter
+Infantry
+Corsair Skyreavers
+Swooping Hawks
+Warp Spiders
+Shadow Spectres
+Monster
+Revenant Titan
+Mounted
+Shining Spears
+Shroud Runners
+Skyweavers
+Warlock Skyrunners
+Windriders
+Ynnari Reavers
+Titanic
+Cobra
+Scorpion
+Vampire Raider
+Transport
+Falcon
+Vehicle
+Fire Prism
+Night Spinner
+Starfangs
+Voidweaver
+Vypers
+Firestorm
+Hornet
+Lynx
+Warp Hunter
+Walker
+Wasp Assault Walker
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FORTIFICATION keyword is used in the following Aeldari datasheets:
+Fortifications
+Webway Gate
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Aeldari datasheets:
+Dedicated Transports
+Starweaver
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+Infantry
+D-cannon Platform
+Shadow Weaver Platform
+Vibro Cannon Platform
+Transport
+Falcon
+Vehicle
+Fire Prism
+Night Spinner
+Voidweaver
+Fortifications
+Webway Gate
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Fuegan
+Amallyn Shadowguide
+Infantry Character
+Autarch
+Autarch Wayleaper
+Shadowseer
+Troupe Master
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Wyches
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+Dire Avengers
+Fire Dragons
+Swooping Hawks
+Troupe
+Corsair Reaver Band
+Mounted
+Corsair Cloud Dancer Band
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GUARDIANS keyword is used in the following Aeldari datasheets:
+Battleline
+Guardian Defenders
+Storm Guardians
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARLEQUINS keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Solitaire
+Infantry Character
+Death Jester
+Shadowseer
+Troupe Master
+Dedicated Transports
+Starweaver
+Infantry
+Troupe
+Mounted
+Skyweavers
+Vehicle
+Voidweaver
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Solitaire
+The Visarch
+Yvraine
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Infantry Character
+Autarch
+Autarch Wayleaper
+Death Jester
+Farseer
+Shadowseer
+Spiritseer
+Troupe Master
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Kabalite Warriors
+Ynnari Wyches
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Troupe
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+Wraithblades
+Wraithguard
+Ynnari Incubi
+Corsair Reaver Band
+Shadow Spectres
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUMP PACK keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Baharroth
+Lhykhis
+Irillyth
+Infantry Character
+Autarch Wayleaper
+Infantry
+Corsair Skyreavers
+Swooping Hawks
+Warp Spiders
+Shadow Spectres
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOBILE keyword is used in the following Aeldari datasheets:
+Mounted Character
+Clanblade
+Leystalker
+Stonesinger
+Mounted
+Dragon Knights
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following Aeldari datasheets:
+Monster Epic Hero
+Avatar of Khaine
+The Yncarne
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Wraithlord
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+Wraithseer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Aeldari datasheets:
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+Mounted
+Dragon Knights
+Shining Spears
+Shroud Runners
+Skyweavers
+Warlock Skyrunners
+Windriders
+Ynnari Reavers
+Corsair Cloud Dancer Band
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PHOENIX LORD keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Fuegan
+Jain Zar
+Lhykhis
+Maugan Ra
+Irillyth
+Karandras
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Eldrad Ulthran
+Kharseth
+Yvraine
+Monster Epic Hero
+The Yncarne
+Infantry Character
+Farseer
+Shadowseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Farseer Skyrunner
+Stonesinger
+Aircraft
+Hemlock Wraithfighter
+Infantry
+Corsair Voidscarred
+Warlock Conclave
+Monster
+Wraithseer
+Mounted
+Warlock Skyrunners
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Aeldari datasheets:
+Dedicated Transports
+Starweaver
+Mounted
+Skyweavers
+Vehicle
+Starfangs
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SUCCUBUS keyword is used in the following Aeldari datasheets:
+Infantry Character
+Ynnari Succubus
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SUPPORT WEAPON keyword is used in the following Aeldari datasheets:
+Infantry
+D-cannon Platform
+Shadow Weaver Platform
+Vibro Cannon Platform
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following Aeldari datasheets:
+Aircraft
+Vampire Hunter
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+Titanic
+Cobra
+Scorpion
+Vampire Raider
+22.05 Plunging Fire
+Each time a model makes a ranged attack that targets a visible unit containing one or more models on ground level, if one or more of the following conditions apply, improve the BS characteristic of that attack by 1:
+The attacking model is on a section of a terrain feature that is 3" or more in height.
+The attacking model has the TOWERING keyword and the target unit is within 12".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TOWERING keyword is used in the following Aeldari datasheets:
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Aeldari datasheets:
+Dedicated Transports
+Starweaver
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+Titanic
+Vampire Raider
+Transport
+Falcon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Aeldari datasheets:
+Dedicated Transports
+Starweaver
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+Aircraft
+Crimson Hunter
+Hemlock Wraithfighter
+Nightwing
+Phoenix
+Vampire Hunter
+Titanic
+Cobra
+Scorpion
+Vampire Raider
+Transport
+Falcon
+Vehicle
+Fire Prism
+Night Spinner
+Starfangs
+Voidweaver
+Vypers
+Firestorm
+Hornet
+Lynx
+Warp Hunter
+Walker
+War Walkers
+Wasp Assault Walker
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Aeldari datasheets:
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Wraithlord
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+Wraithseer
+Walker
+War Walkers
+Wasp Assault Walker
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WARLOCKS keyword is used in the following Aeldari datasheets:
+Infantry Character
+Warlock
+Infantry
+Warlock Conclave
+Mounted
+Warlock Skyrunners
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WRAITH CONSTRUCT keyword is used in the following Aeldari datasheets:
+Aircraft
+Hemlock Wraithfighter
+Infantry
+Wraithblades
+Wraithguard
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Wraithlord
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+Wraithseer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The YNNARI keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+The Visarch
+Yvraine
+Monster Epic Hero
+The Yncarne
+Infantry Character
+Autarch
+Autarch Wayleaper
+Farseer
+Spiritseer
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Kabalite Warriors
+Ynnari Wyches
+Dedicated Transports
+Wave Serpent
+Ynnari Raider
+Ynnari Venom
+Aircraft
+Crimson Hunter
+Hemlock Wraithfighter
+Nightwing
+Phoenix
+Vampire Hunter
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+Wraithblades
+Wraithguard
+Ynnari Incubi
+Corsair Reaver Band
+Shadow Spectres
+Monster
+Wraithknight
+Wraithknight with Ghostglaive
+Wraithlord
+Phantom Titan
+Revenant Titan
+Skathach Wraithknight
+Wraithseer
+Mounted
+Dragon Knights
+Shining Spears
+Shroud Runners
+Warlock Skyrunners
+Windriders
+Ynnari Reavers
+and others...
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+02.05.01 Using Keywords & Mixed Keywords in Units
+When using keywords, the following points apply:
+A unit has all the keywords of all models in that unit. A model only has its own keywords.
+If a rule specifies that it applies to a unit with a keyword, it applies to a unit which includes one or more models with that keyword.
+If a rule specifies that it applies to a model with a keyword, it only applies to a model with that keyword.
+If a rule specifies that it applies to ‘non-KEYWORD’ models/units, it only applies to models/units that do not have that keyword. For example, if a rule applies to non-VEHICLE units, it only applies to units that do not have the VEHICLE keyword.
+Some units can contain models that have different keywords. While this is the case, such a unit is considered to have all of the keywords of all of its models, and so is affected by any rule that applies to units with any of those keywords. Remember that attacks are made against units, not models.
+If a rule only applies to models with a specific keyword, then it instead only applies to models in such a unit that have the correct keyword.
+A rule with a comma-separated list of keywords, or a series of keywords separated by slashes (‘/’), or two keywords separated by the word ‘or’ (e.g. ‘an IMMORTALS, DEATHMARKS or LYCHGUARD unit’) refers to a model/unit that has any one of those keywords.
+A rule with multiple adjacent keywords (e.g. ‘an AELDARI GUARDIANS unit’) only refers to a model/unit that has all of those keywords.
+Some older rules use keywords without specifying model or unit: for example, MONSTER/VEHICLE or TRANSPORT. These rules refer to units with those keywords.
+Singular and plural instances of the same keyword function in the same way.
+Keywords
+Datasheets have a list of keywords, separated into faction keywords and other keywords. The former are used when deciding which models to include in your army, but otherwise both are functionally the same. Keywords appear in full capitals, in KEYWORD BOLD.
+Some rules are linked to one or more keywords. For example, a rule might say that it applies to INFANTRY units. This means it only applies to units that have the INFANTRY keyword. Singular and plural instances of the same keyword function in the same way.
+SEE ALSO
+Using Keywords & Mixed Keywords in Units 02.05.01
+FAQ
+Q:Do rules that affect a keyword include multi-word keywords that contain that keyword? For example, would rules that affect COMMISSAR units affect a unit that has the COMMISSAR GRAVES keyword?
+A:
+No.
+01.05.02 Re-rolls
+Some rules allow you to re-roll a dice roll, which means you get to roll some or all of the dice again. When a rule lets you re-roll one or more dice, the following points apply:
+If a rule allows you to re-roll a dice roll that was made by adding several dice together (e.g. 2D6, 3D6, etc.) then you must re-roll all of those dice again.
+You can never re-roll a dice more than once, and re-rolls happen before modifiers (if any) are applied.
+A re-rolled dice is still considered to be a dice roll and, as such, any rules that can be triggered by a dice roll can also be triggered by a re-rolled dice.
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+Battle Focus
+In war, as in all things, the Aeldari bring the full might of their intellect, skill and agility to bear upon the task. Coupled with their exceptional technology, this ensures they move with swiftness and grace that is impossible for the foe to match.
+If your Army Faction is ASURYANI, at the start of the battle round, you receive a number of Battle Focus tokens based on the battle size, as shown in the table below.
+BATTLE SIZEBATTLE FOCUS TOKENS
+Incursion2
+Strike Force4
+Onslaught6
+Each time one of the triggers shown in the Agile Manoeuvres section below occurs, you can spend one Battle Focus token to enable the relevant eligible unit to perform that Agile Manoeuvre. A unit is eligible to perform an Agile Manoeuvre if it has this ability and has not already performed an Agile Manoeuvre in the same phase. Unless otherwise stated, you cannot trigger the same Agile Manoeuvre more than once per phase. At the end of the battle round, all unspent Battle Focus tokens are lost.
+AGILE MANOEUVRES
+SWIFT AS THE WIND
+TRIGGER: When an eligible unit from your army is selected to make a Normal, Advance or Fall Back move. You can trigger this Agile Manoeuvre more than once per phase (provided a different unit performs it each time).
+EFFECT: Until the end of the phase, add 2" to the Move characteristic of models in that unit.
+FLITTING SHADOWS
+TRIGGER: When an eligible unit from your army is selected to make a Normal, Advance or Fall Back move, is set up on the battlefield, or declares a charge.
+EFFECT: Until the end of the turn, enemy units cannot use the Fire Overwatch Stratagem to shoot at that unit.
+STAR ENGINES
+TRIGGER: When an eligible VEHICLE unit from your army is selected to make an Normal move.
+EFFECT: Until the end of the phase, add D6+1" to the Move characteristic of models in that unit.
+SUDDEN STRIKE
+TRIGGER: When an eligible unit from your army ends a charge move.
+EFFECT: Until the end of the turn, each time a model in that unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3".
+OPPORTUNITY SEIZED
+TRIGGER: When an enemy unit ends a Fall Back move.
+EFFECT: One eligible unit from your army (excluding TITANIC units) that started the phase within Engagement Range of that enemy unit can make a Normal move of up to D6+1".
+FADE BACK
+TRIGGER: In your opponent’s Shooting phase, just after an enemy unit has shot.
+EFFECT: One eligible unit from your army (excluding TITANIC units) that was hit by one or more of those attacks can make a Normal move of up to D6+1".
+Errata
+Battle Focus Army Rule, Agile Manoeuvres, Star Engines
+Remove errata, revert to original Codex wording:
+TRIGGER: When an eligible Vehicle unit from your army is selected to make a Normal move.
+EFFECT: Until the end of the phase, add D6+1" to the Move characteristic of models in that unit.
+Agile Manoeuvres, Sudden Strike
+Change to:
+‘TRIGGER: When an eligible unit from your army ends a charge move.
+EFFECT: Until the end of the turn, each time a model in that unit makes a pile-in or consolidation move, it can move up to 6" instead of up to 3".
+Agile Manoeuvres, Star Engines
+Change to:
+‘TRIGGER: When an eligible VEHICLE unit from your army is selected to make an Advance move.’
+‘EFFECT: Until the end of the turn, ranged weapons equipped by this unit have the [ASSAULT] ability.’
+SWIFT AS THE WIND
+TRIGGER: When an eligible unit from your army is selected to make a Normal, Advance or Fall Back move. You can trigger this Agile Manoeuvre more than once per phase (provided a different unit performs it each time).
+EFFECT: Until the end of the phase, add 2" to the Move characteristic of models in that unit.
+01.02.04 Not On The Battlefield
+A unit that is embarked within a TRANSPORT or that is in strategic reserves is not on the battlefield. The following applies to such units:
+That unit is not visible to any other units (units are visible to themselves).
+Any other unit is not visible to that unit.
+Players cannot measure distances to or from that unit (units are within range of their own abilities).
+This means units not on the battlefield cannot be selected or targeted by any attack or rule that requires a unit to be visible or within a certain distance (other than their own abilities).
+Such units can still use their other rules, and are still units in the controlling player’s army and so can be affected by rules that require a player to select a unit from an army, as well as rules that affect all units in an army.
+The controlling player must make battle-shock rolls for units that are not on the battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength.
+[ONE SHOT]24.26
+Some weapons are so rare, or so complex and slow to reload, that they can only be used once.
+Each weapon with this ability can only be selected to make attacks with once per battle.
+If a destroyed model is returned to a unit, all of its [ONE SHOT] weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again.
+If a new unit is added to an army, all [ONE SHOT] weapons in that unit can be selected to make attacks with once per battle.
+FIRING DECK24.14
+Some transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.
+This ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:
+Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).
+For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).
+Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.
+Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot.
+18.02 Embarking
+Once the first battle round has started, a friendly unit can embark within a friendly TRANSPORT model after making a normal, advance or fall-back move, if all of the following conditions apply:
+Each model in that unit is within 3" of that TRANSPORT.
+That unit was not set up on the battlefield this turn.
+That unit is eligible to embark within that TRANSPORT, as described on that TRANSPORT’s datasheet.
+That TRANSPORT has sufficient remaining transport capacity for each model in that unit.
+When a unit embarks, the active player removes that unit from the battlefield and places it to one side – it is now embarked within that TRANSPORT and is not on the battlefield.
+SEE ALSO
+Not on the Battlefield 01.02.04
+FAQ
+Q:Do a unit's abilities continue to function while they are embarked within a TRANSPORT?
+A:
+Yes, within the restrictions specified by the ability itself. Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail.
+Example: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability. While Azrael’s Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects ‘weapons equipped by models’ in Azrael’s unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead).
+Q:A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction?
+A:
+Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no.
+Q:If a rule says a unit can embark into a TRANSPORT in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)?
+A:
+Yes
+02.02.03 Random Characteristics
+Random Movement: When a unit with a random M characteristic is selected to move, determine the entire unit’s move distance by rolling the indicated number of dice.
+Random Attacks: If a weapon has a random A characteristic, that characteristic is determined when generating attacks for that weapon at the Resolve Attacks step (04.03). If several weapons with random A characteristics are making identical attacks, generate the attacks for each of those weapons individually, and group them all together.
+Random Damage: If a weapon has a random D characteristic, then each time an attack made with it inflicts damage, the controlling player determines that weapon’s characteristic when the opposing player has selected a model in the target unit to allocate that attack to.
+When determining a random D characteristic, the dice roll made is called a damage roll.
+Where a D characteristic includes an operator (e.g. a ‘+’, as in D6+1), the value after the operator is part of that D characteristic – it is not a modifier.
+Other Random Characteristics: For all other characteristics, roll to determine the value on an individual, per-model or per-weapon basis each time that characteristic is required.
+COMMAND RE-ROLL15.02
+1CP
+Core Stratagem
+A great commander can bend even the vagaries of fate and fortune to their will, the better to ensure victory.
+WHEN: Any phase, just after you make one of the following rolls for a friendly unit or model:
+Advance roll
+Charge roll
+Damage roll
+Hazard roll
+Hit roll
+Save roll
+Wound roll
+A roll to determine the number of attacks generated with a weapon.
+TARGET: That unit or model.
+EFFECT: You re-roll that roll. If you are rolling more than one dice together, select one of those dice to re-roll (excluding charge rolls, which you must re-roll in full).
+18.02.01 Able To Embark
+A unit is able to embark if it meets all of the conditions in Embarking (18.02). Note that one or more of these conditions may be modified by other rules, in which case a unit must satisfy those modified conditions in addition to any unmodified conditions to be able to embark.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI and INFANTRY keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Infantry Character
+Autarch
+Autarch Wayleaper
+Farseer
+Spiritseer
+Warlock
+Bonesinger
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+Wraithblades
+Wraithguard
+Corsair Reaver Band
+Shadow Spectres
+SCOUTS24.31
+Scouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.
+This ability always takes the form Scouts X". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:
+If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.
+If that unit is wholly within your deployment zone, it can make a scout move (see below).
+If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.
+SCOUT MOVE24.32
+MAXIMUM DISTANCE: The X" in Scouts X".
+ELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be more than 8" horizontally from all enemy units.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI, MOUNTED and PSYKER keywords are used in the following Aeldari datasheets:
+Mounted Character
+Farseer Skyrunner
+Stonesinger
+Mounted
+Warlock Skyrunners
+[ANTI]24.03
+Certain weapons are the bane of particular foes.
+This ability always takes the form [ANTI-X Y+]. Each time an attack is made with an [ANTI] weapon, if the target unit has the keyword denoted by X, an unmodified wound roll of Y+ is a critical wound.
+Example: An attack made with an [ANTI-VEHICLE 4+] weapon against a VEHICLE unit will result in a critical wound on an unmodified wound roll of 4+, while an attack made with an [ANTI-PSYKER 2+] weapon against a PSYKER unit will result in a critical wound on an unmodified wound roll of 2+.
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AELDARI and PSYKER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Eldrad Ulthran
+Kharseth
+Yvraine
+Monster Epic Hero
+The Yncarne
+Infantry Character
+Farseer
+Shadowseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Farseer Skyrunner
+Stonesinger
+Aircraft
+Hemlock Wraithfighter
+Infantry
+Corsair Voidscarred
+Warlock Conclave
+Monster
+Wraithseer
+Mounted
+Warlock Skyrunners
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GUARDIAN keyword is used in the following Aeldari datasheets:
+Battleline
+Guardian Defenders
+Storm Guardians
+INFILTRATORS24.20
+Many armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.
+During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from your opponent’s deployment zone and all enemy units.
+[BLAST]24.05
+High-explosive rounds can fell several warriors in a single blast, but firing them too close to comrades is unwise.
+Each time you gather attack dice for a [BLAST] weapon, add one additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+If this ability takes the form [BLAST X], each time you gather attack dice for such a weapon, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down) instead.
+Example: If a [BLAST 2] weapon with an A characteristic of 3 targets a unit containing 12 models, you would gather four additional attack dice for that weapon (for a total of seven for that weapon).
+CLOSE-QUARTERS SHOOTING10.06
+ELIGIBLE IF: All of the following apply to your unit:
+Engaged and did not make an advance move this turn.
+Has one or more [CLOSE-QUARTERS] weapons or is a MONSTER/VEHICLE unit.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: Models in your unit can target enemy units your unit is engaged with.
+MONSTER/VEHICLE Models: Each time a MONSTER/VEHICLE model in your unit makes an attack:
+Unless that attack is made with a [CLOSE-QUARTERS] weapon and targets a unit your unit is engaged with, subtract 1 from the hit roll.
+If that attack is made with a [BLAST] weapon, it still cannot target a unit your unit is engaged with.
+Non-MONSTER/Non-VEHICLE Models: You can only select [CLOSE-QUARTERS] weapons to make attacks with and you can only select enemy units that are engaged with your unit as targets.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[CLOSE-QUARTERS]24.07
+Weapons designed for close-quarters fighting can be wielded effectively even in the press of melee combat.
+Units containing one or more models with a [CLOSE-QUARTERS] weapon can shoot using close-quarters shooting (10.06).
+When using another shooting type, for each model in that unit (excluding MONSTER/VEHICLE models), you can only select one of the following to make attacks with:
+One or more of its [CLOSE-QUARTERS] weapons.
+One or more of its other ranged weapons.
+[PISTOL]24.27
+Pistols can be wielded even at point-blank range.
+[PISTOL] and [CLOSE-QUARTERS] are identical for all rules purposes. See [CLOSE-QUARTERS].
+Designer’s Note: [PISTOL] is a pre-existing ability that will be superseded by [CLOSE-QUARTERS] as this edition of Warhammer 40,000 progresses. Both are functionally the same, but the latter is a more suitable term for weapons that function in this way.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARLEQUINS and CHARACTER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Solitaire
+Infantry Character
+Death Jester
+Shadowseer
+Troupe Master
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARLEQUINS and INFANTRY keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Solitaire
+Infantry Character
+Death Jester
+Shadowseer
+Troupe Master
+Infantry
+Troupe
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The YNNARI and INFANTRY keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+The Visarch
+Yvraine
+Infantry Character
+Autarch
+Autarch Wayleaper
+Farseer
+Spiritseer
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Kabalite Warriors
+Ynnari Wyches
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+Wraithblades
+Wraithguard
+Ynnari Incubi
+Corsair Reaver Band
+Shadow Spectres
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The YNNARI and MOUNTED keywords are used in the following Aeldari datasheets:
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+Mounted
+Dragon Knights
+Shining Spears
+Shroud Runners
+Warlock Skyrunners
+Windriders
+Ynnari Reavers
+Corsair Cloud Dancer Band
+FADE BACK
+TRIGGER: In your opponent’s Shooting phase, just after an enemy unit has shot.
+EFFECT: One eligible unit from your army (excluding TITANIC units) that was hit by one or more of those attacks can make a Normal move of up to D6+1".
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WARLOCK keyword is used in the following Aeldari datasheets:
+Infantry Character
+Warlock
+Infantry
+Warlock Conclave
+Mounted
+Warlock Skyrunners
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+PRESENTIMENT OF DREAD
+1CP
+Seer Council – Strategic Ploy Stratagem
+The seer plucks fate to find the foe suffering a horrible death, then projects it into their minds.
+WHEN: Command phase.
+TARGET: One ASURYANI PSYKER model from your army.
+EFFECT: Select one enemy unit within 18" of and visible to your model. That enemy unit must take a Battle-shock test, subtracting 1 from that test.
+FOREWARNED
+1CP
+Seer Council – Strategic Ploy Stratagem
+Having foreseen already how this fight will play out, the seer projects their insights and warnings into the minds of the Aeldari who must fight it.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One ASURYANI INFANTRY unit from your army (excluding WRAITH CONSTRUCT units) that was selected as the target of one or more of the attacking unit’s attacks and is within 9" of one or more friendly ASURYANI PSYKER models.
+EFFECT: Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll and subtract 1 from the Wound roll.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+UNSHROUDED TRUTH
+1CP
+Seer Council – Strategic Ploy Stratagem
+Dispelling the psychosomatic mirage that has so far beguiled and assailed the foe, the seer reveals the true location of the warriors it was masquerading as.
+WHEN: Your Movement phase.
+TARGET: One ASURYANI INFANTRY unit from your army (excluding WRAITH CONSTRUCT units) that has not been selected to move this phase, was not set up on the battlefield this phase, and is within 9" of one or more friendly ASURYANI PSYKER models.
+EFFECT:
+Place your unit in strategic reserves.
+Your unit has Deep Strike.
+Your unit must make an ingress move this phase.
+RESTRICTIONS: Until the end of the phase, your unit is not eligible to be selected to move.
+Errata
+Seer Council Detachment, Unshrouded Truth Stratagem, Target and Effect Sections
+Change to:
+'TARGET: One ASURYANI INFANTRY unit from your army (excluding WRAITH CONSTRUCT units) that has not been selected to move this phase, was not set up on the battlefield this phase, and is within 9" of one or more friendly ASURYANI PSYKER models.
+Effect:
+Place your unit in strategic reserves.
+Your unit has Deep Strike.
+Your unit must make an ingress move this phase (including in your first turn).
+FATE INESCAPABLE
+1CP
+Seer Council – Battle Tactic Stratagem
+The Aeldari have already seen how best to lay low this enemy and strike in the sure knowledge the foe cannot evade their terrible fate.
+WHEN: Your Shooting phase.
+TARGET: One ASURYANI INFANTRY unit from your army (excluding WRAITH CONSTRUCT units) that has not been selected to shoot this phase and is within 9" of one or more friendly ASURYANI PSYKER models.
+EFFECT: Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability and each time a model in your unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1.
+ISHA’S FURY
+1CP
+Seer Council – Epic Deed Stratagem
+Leaping from the seer’s outstretched hand, this blast of empyric energy is a raw expression of the sorrow and bitterness suffered by the Aeldari people.
+WHEN: Your opponent’s Movement phase, just after an enemy unit ends a Normal, Advance or Fall Back move.
+TARGET: One ASURYANI PSYKER model from your army within 9" of that enemy unit.
+EFFECT: Roll six D6: for each 3+, that enemy unit suffers 1 mortal wound.
+PSYCHIC SHIELD
+1CP
+Seer Council – Strategic Ploy Stratagem
+A twist of the seer's psychic powers raises a whirling shield of empyric energy and psychokinetic debris to screen the Aeldari from enemy fire.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One ASURYANI INFANTRY unit from your army (excluding WRAITH CONSTRUCT units) that was selected as the target of one or more of the attacking unit’s attacks and is within 9" of one or more friendly ASURYANI PSYKER models.
+EFFECT: Until the end of the phase, your unit can only be selected as the target of a ranged attack if the attacking model is within 18".
+Strands of Fate
+Seer Council Detachment
+Though future sight is not a precise art, the Aeldari seers excel in its craft. Having read the strands of fate that twine and branch through the upcoming battle, they direct events down their favoured paths at the most opportune moments.
+At the start of the first battle round, you generate Fate dice by rolling a number of D6 based on the battle size, as shown below. Keep your Fate dice to one side - this is your Fate dice pool.
+BATTLE SIZENUMBER OF D6
+Incursion3
+Strike Force6
+Onslaught9
+Each time you use one of the Stratagems below, if your Fate dice pool contains one or more Fate dice showing the corresponding value in the table below, you can discard one of those corresponding Fate dice. If you do, reduce the CP cost of that usage of that Stratagem by 1CP.
+STRATAGEMFATE DICE VALUE
+Presentiment of Dread1
+Forewarned2
+Unshrouded Truth3
+Fate Inescapable4
+Isha’s Fury5
+Psychic Shield6
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AUTARCH keyword is used in the following Aeldari datasheets:
+Infantry Character
+Autarch
+Mounted Character
+Autarch Skyrunner
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+Path of the Warrior
+Aspect Host Detachment
+The teachings of Khaine’s martial aspects are diverse and highly specialised, each completely lethal in its own nuanced fashion.
+Each time an ASPECT WARRIORS or AVATAR OF KHAINE unit from your army is selected to shoot or fight, select one of the following abilities for it to gain until the end of the phase:
+Each time a model in this unit makes an attack, re-roll a Hit roll of 1.
+Each time a model in this unit makes an attack, re-roll a Wound roll of 1.
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AELDARI, PSYKER and CHARACTER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Eldrad Ulthran
+Kharseth
+Yvraine
+Monster Epic Hero
+The Yncarne
+Infantry Character
+Farseer
+Shadowseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Farseer Skyrunner
+Stonesinger
+LONE OPERATIVE24.24
+Assassins and other covert agents are difficult to pinpoint in the storm of battle.
+Unless part of an attached unit, this unit is not visible to enemy models unless they are within 12" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within 12" of this unit.
+If this ability takes the form Lone Operative X", unless part of an attached unit, this unit is not visible to enemy models unless they are within X" of this unit, and it cannot be targeted by [INDIRECT FIRE] weapons unless the attacking model is within X" of this unit.
+02.02.04 Healing Or Regaining Lost Wounds
+When a unit heals or regains a number of wounds, it regains up to that number of lost wounds. For each wound healed or regained, consult the following:
+If that unit has one or more models that does not have its full wounds remaining, select one of those models; that model regains one lost wound.
+If all models in that unit have their starting number of wounds, but one or more models from that unit are currently destroyed, revive one of those destroyed models (excluding CHARACTER models), with one wound remaining.
+This cannot cause a model to have more wounds remaining than it started the battle with.
+If a rule states that a model heals or regains a number of wounds, only that model can regain wounds up to its starting number of wounds. Any excess regained wounds are lost and do not cause a destroyed model from that unit to revive.
+04.03.05 Fought
+When all of the attacks made with a melee weapon have been resolved, that weapon has fought.
+When all of a model’s selected melee weapons have fought, that model has fought. 
+When all models in a unit that are making melee attacks have resolved all of those attacks, that unit has fought. 
+If a unit was selected to fight and none of the models in it make any attacks, it has not fought.
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+14.03 Secured Objectives
+Some rules allow an objective to be secured by a player’s army. When an objective is secured by a player’s army, that objective remains under their control – even once they no longer have any units within range of it – until their opponent’s level of control over that objective is greater than theirs at the end of a phase.
+FAQ
+Q:If my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The HARLEQUINS and VEHICLE keywords are used in the following Aeldari datasheets:
+Dedicated Transports
+Starweaver
+Vehicle
+Voidweaver
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+01.02.02 Persisting Rules Effects
+Some rules apply an effect that lasts until a certain duration has passed (e.g. until the start of your next turn). Such effects are known as persisting effects.
+If a persisting effect applies to a unit when you place it in strategic reserves or when it embarks within a TRANSPORT, make a note of that effect and its duration; if that unit is set up on the battlefield again, any persisting effects continue to apply to that unit for their full duration.
+If you have a rule that specifies when it is triggered (e.g. ‘In the Shooting phase’) and it does not specify how long it is active for, it is only active for the duration of that specified period (e.g. until the end of that Shooting phase). After that period, that effect is no longer applicable/active. 
+If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.
+18.04.01 Rapid Disembark And Limitations
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+18.03 Disembarking
+In the active player’s Movement phase, each friendly unit embarked within a TRANSPORT model can disembark from it by making a disembark move (see below).
+If a TRANSPORT model is destroyed, before removing it from the battlefield, the active player must make an emergency disembark move (see below) with each unit embarked within it.
+SEE ALSO
+Persisting Rules Effects 01.02.02
+Hazard Rolls 06.03
+Rapid Disembark And Limitations 18.04.01
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+FAQ
+Q:If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?
+A:
+Yes.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PRINCE YRIEL keyword is used in the following Aeldari datasheets:
+Infantry Epic Hero
+Kharseth
+Prince Yriel
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ANHRATHE and INFANTRY keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Kharseth
+Prince Yriel
+Battleline
+Corsair Voidreavers
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+Corsair Reaver Band
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AELDARI and INFANTRY keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Solitaire
+The Visarch
+Yvraine
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Infantry Character
+Autarch
+Autarch Wayleaper
+Death Jester
+Farseer
+Shadowseer
+Spiritseer
+Troupe Master
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Battleline
+Corsair Voidreavers
+Guardian Defenders
+Storm Guardians
+Ynnari Kabalite Warriors
+Ynnari Wyches
+Infantry
+Corsair Skyreavers
+Corsair Voidscarred
+D-cannon Platform
+Dark Reapers
+Dire Avengers
+Fire Dragons
+Howling Banshees
+Rangers
+Shadow Weaver Platform
+Striking Scorpions
+Swooping Hawks
+Troupe
+Vibro Cannon Platform
+Warlock Conclave
+Warp Spiders
+Wraithblades
+Wraithguard
+Ynnari Incubi
+Corsair Reaver Band
+Shadow Spectres
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ANHRATHE and CHARACTER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Kharseth
+Prince Yriel
+Other Modified Rules
+The following rules apply to various rules and effects found throughout the game.
+Detection range and Lone Operative cannot be better than 9" or worse than 30".
+A stratagem cannot have its CP increased by more than 1 or reduced to below 0 after all modifiers have been applied.
+[RAPID FIRE]24.30
+Rapid fire weapons are capable of long-ranged precision shots or controlled bursts at nearby targets.
+This ability always takes the form [RAPID FIRE X]. Each time you gather attack dice for a [RAPID FIRE] weapon, add X additional attack dice if the target unit was within half range of that weapon in the Select Targets step.
+Example: If a [RAPID FIRE 1] weapon with an A characteristic of 1 targets a unit that is within half range, you would gather one additional attack dice for that weapon (for a total of two for that weapon).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ASURYANI and CHARACTER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Monster Epic Hero
+Avatar of Khaine
+Infantry Character
+Autarch
+Autarch Wayleaper
+Farseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+FULCRUM OF FATE
+Having identified a fulcrum point around which destinies may turn, your forces must now leverage the events you desire to turn fate your way.
+Select one of your Crusade force’s Threads of Fate that has not already ended. The current stage of that Thread of Fate takes effect for this battle. At the end of the battle, if that Thread of Fate ended successfully this battle, select one unit from your Crusade army that is not destroyed. That unit gains 3XP.
+If that Thread of Fate did not end successfully, it moves to its next stage. If it was already at the Frayed stage when this happens, it ends in failure.
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AELDARI and CHARACTER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Asurmen
+Baharroth
+Eldrad Ulthran
+Fuegan
+Jain Zar
+Kharseth
+Lhykhis
+Maugan Ra
+Prince Yriel
+Solitaire
+The Visarch
+Yvraine
+Amallyn Shadowguide
+Illic Nightspear
+Irillyth
+Karandras
+Monster Epic Hero
+Avatar of Khaine
+The Yncarne
+Infantry Character
+Autarch
+Autarch Wayleaper
+Death Jester
+Farseer
+Shadowseer
+Spiritseer
+Troupe Master
+Warlock
+Ynnari Archon
+Ynnari Succubus
+Bonesinger
+Mounted Character
+Clanblade
+Farseer Skyrunner
+Leystalker
+Stonesinger
+Autarch Skyrunner
+SMOKESCREEN15.10
+1CP
+Core Stratagem
+Even the most skilled marksmen struggle to hit targets veiled by billowing screens of smoke.
+WHEN: Start of your opponent’s Shooting phase.
+TARGET: One friendly SMOKE unit.
+EFFECT: Until the end of the phase, each time an attack targets either your SMOKE unit, or a unit that is not fully visible to the attacking model because of one or more models in your SMOKE unit, the target has the benefit of cover against that attack (13.08).
+[HEAVY]24.16
+Heavy weapons are amongst the biggest guns on the battlefield, but require bracing to fire at full effect.
+In your Shooting phase, each time an attack is made with a [HEAVY] weapon, add 1 to the hit roll if all of the following apply to the attacking unit:
+That unit is unengaged.
+That unit was not set up on the battlefield this turn.
+No model in that unit has moved more than 3" this turn.
+[TORRENT]24.37
+Torrent weapons project clouds of fire, gas or other lethal substances that few foes can hope to evade.
+Each time an attack is made with a [TORRENT] weapon, that attack automatically hits the target.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+COMMAND RE-ROLL
+1CP
+Boarding Actions – Epic Deed Stratagem
+A great commander can bend even the vagaries of fate and fortune to their will, the better to ensure victory.
+WHEN: Any phase, just after you have made a Hit roll, a Wound roll, a Damage roll, a saving throw, an Advance roll, a Charge roll, a Desperate Escape test, a Hazardous test, or just after you have rolled the dice to determine the number of attacks made with a weapon, for an attack, model or unit from your army.
+TARGET: That unit or model from your army.
+EFFECT: You re-roll that roll, test or saving throw.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PSYKER and CHARACTER keywords are used in the following Aeldari datasheets:
+Infantry Epic Hero
+Eldrad Ulthran
+Kharseth
+Yvraine
+Monster Epic Hero
+The Yncarne
+Infantry Character
+Farseer
+Shadowseer
+Spiritseer
+Warlock
+Bonesinger
+Mounted Character
+Farseer Skyrunner
+Stonesinger
+Unerring Strike
+Khaine’s Arrow Detachment
+Once loosed at their target, the warriors who make up the Arrow of Khaine focus all of their attentions upon their singular target, ’[hey move with all the balletic speed of their people, and let nothing slow their attack.
+In your Movement phase, each time an AELDARI unit from your army makes a Normal move, while making that move it can attempt to operate a closed Hatchway that is within 1" of it at any point during that move, provided there are no enemy units within 1" of that Hatchway. If that AELDARI unit does attempt to operate that Hatchway, reduce the distance each model in that unit can move this phase by 2" (if this makes it impossible for that unit to gel within 1" of that Hatchway it wishes to operate, then it cannot attempt to do so), and it cannot operate a Hatchway again this turn.
+03.03 Coherency
+A unit that contains more than one model must be set up and end any kind of move in coherency. A unit is in coherency while both of the following apply to every model in that unit:
+Within 2" horizontally and 5" vertically of at least one other model in that unit.
+Within 9" horizontally and 5" vertically of every other model in that unit.
+REGAINING COHERENCY
+In the End of Turn step of each player’s turn, if one or more units on the battlefield are not in coherency, those units’ controlling players must remove models from them, one at a time, until they are in coherency again. Models removed in this way are destroyed, but they do not trigger rules that apply when a model is destroyed.
+WHAT IS COHERENCY?
+Coherency prevents models in the same unit from becoming too separated from each other while on the battlefield, ensuring they are set up and end every kind of move as a single group.
+COHERENCY
+Every model in this unit is within 2" of at least one other model in its unit, and every model is within 9" of every other model in its unit. This unit is therefore in coherency.
+FAQ
+Q:Do models destroyed when a unit is out of coherency count for mission objectives?
+A:
+Yes.
+Q:When checking coherency for my unit can my unit be in multiple groups?
+A:
+No, it must be in a single contiguous group as per Units and Models (01.02) and What is Coherency in the core rules.
+Q:When a move says that a model or unit must move in a way if it is able, can that requirement force the unit to end their move not in coherency?
+A:
+No, when a model or unit is making a move it must follow requirements while ending that move in coherency.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Aeldari
+Keywords
+Introduction
+Army Rules
+Battle Focus
+Disparate Paths
+Strategic Commander
+Strands of Fate
+Warhost
+Detachment Rule
+Martial Grace
+Enhancements
+Stratagems
+Windrider Host
+Detachment Rule
+Ride the Wind
+Enhancements
+Stratagems
+Spirit Conclave
+Detachment Rule
+Shepherds of the Dead
+Enhancements
+Stratagems
+Guardian Battlehost
+Detachment Rule
+Defend at All Costs
+Enhancements
+Stratagems
+Ghosts of the Webway
+Detachment Rule
+Acrobatic Onslaught
+Enhancements
+Stratagems
+Devoted of Ynnead
+Detachment Rule
+Strength from Death
+Enhancements
+Stratagems
+Seer Council
+Detachment Rule
+Strands of Fate
+Enhancements
+Stratagems
+Aspect Host
+Detachment Rule
+Path of the Warrior
+Enhancements
+Stratagems
+Armoured Warhost
+Detachment Rule
+Skilled Crews
+Enhancements
+Stratagems
+Fateful Performance
+Detachment Rule
+Acrobatic Onslaught
+Enhancements
+Stratagems
+Path of the Outcast
+Detachment Rule
+Far-Reaching Doom
+Enhancements
+Stratagems
+Twilight Flickers
+Detachment Rule
+Dance of Distortion
+Enhancements
+Stratagems
+Serpent’s Brood
+Detachment Rule
+Boons of the Brood
+Enhancements
+Stratagems
+Eldritch Raiders
+Detachment Rule
+Yriel’s Own
+Veterans of the Void
+Corsair Enhancements
+Stratagems
+Corsair Coterie
+Detachment Rule
+Relentless Raiders
+Veterans of the Void
+Corsair Enhancements
+Stratagems
+Crusade Rules
+Guiding Fate
+Results Stage
+The Aeldari Paths
+Agendas
+Requisitions
+Battle Traits
+Crusade Relics
+Crusade Badges
+Boarding Actions
+Khaine’s Arrow
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Seers’ Guidance
+Detachment Rule
+Unerring Strike
+Enhancements
+Stratagems
+Protector Host
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Seers’ Guidance
+Detachment Rule
+Determined Defence
+Enhancements
+Stratagems
+Wraiths of the Void
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Seers’ Guidance
+Detachment Rule
+Wraith-Marked
+Enhancements
+Stratagems
+Star-dancer Masque
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Seers’ Guidance
+Detachment Rule
+Faolchú’s Last Flight
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

@@ -58,508 +58,6 @@ var WH40K = (() => {
     }
   });
 
-  // boarding.js
-  var require_boarding = __commonJS({
-    "boarding.js"(exports, module) {
-      "use strict";
-      var G = require_geom();
-      var U = require_unit();
-      var segInter = (a, b, c, d) => {
-        const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-        const d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b);
-        return d1 * d2 < 0 && d3 * d4 < 0;
-      };
-      var hs = (sc) => sc && sc.hatchways || [];
-      var ptSeg = (p, a, b) => {
-        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
-        let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0;
-        t = Math.max(0, Math.min(1, t));
-        return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
-      };
-      var A = (h) => [h.x1, h.y1];
-      var B = (h) => [h.x2, h.y2];
-      function blocks(p, q, sc) {
-        if (!sc || !(sc.walls || sc.hatchways)) return false;
-        for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
-        for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) return true;
-        return false;
-      }
-      function moveError(m, p, q, sc) {
-        if (!sc || !sc.boarding) return null;
-        if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
-        for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
-        for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
-        return null;
-      }
-      var side = (m, h) => Math.sign((h.x2 - h.x1) * (m.y - h.y1) - (h.y2 - h.y1) * (m.x - h.x1));
-      var opposite = (m, o, h) => segInter([m.x, m.y], [o.x, o.y], A(h), B(h));
-      var unitsWhollyOpposite = (u, v, h) => U.alive(u).length && U.alive(v).length && U.alive(u).every((m) => U.alive(v).every((o) => opposite(m, o, h)));
-      var dist = (m, h) => Math.max(0, ptSeg([m.x, m.y], A(h), B(h)) - m.r);
-      function engagedThrough(m, o, sc) {
-        for (const h of hs(sc)) if (h.open && opposite(m, o, h) && G.hdist(m, o) <= 2 + 1e-9) return true;
-        return false;
-      }
-      function hatchVisibleTo(u, h, sc) {
-        const mid = [(h.x1 + h.x2) / 2, (h.y1 + h.y2) / 2];
-        return U.alive(u).some((m) => !blocks([m.x, m.y], mid, { ...sc, hatchways: hs(sc).filter((x) => x !== h) }));
-      }
-      var toughness = (u) => {
-        const m = U.alive(u)[0];
-        return m ? m.prof.T || 0 : 0;
-      };
-      function obstacles(sc) {
-        const o = [];
-        for (const w of sc.walls || []) o.push([[w.x1, w.y1], [w.x2, w.y2]]);
-        for (const h of hs(sc)) if (!h.open) o.push([A(h), B(h)]);
-        return o;
-      }
-      function pathLen(p, q, sc) {
-        const obs = obstacles(sc), o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]), onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9, incl = (a, b, c, d) => {
-          const d1 = o3(a, b, c), d2 = o3(a, b, d), d3 = o3(c, d, a), d4 = o3(c, d, b);
-          if ((d1 > 1e-12 && d2 < -1e-12 || d1 < -1e-12 && d2 > 1e-12) && (d3 > 1e-12 && d4 < -1e-12 || d3 < -1e-12 && d4 > 1e-12)) return true;
-          return Math.abs(d1) <= 1e-12 && onS(a, b, c) || Math.abs(d2) <= 1e-12 && onS(a, b, d) || Math.abs(d3) <= 1e-12 && onS(c, d, a) || Math.abs(d4) <= 1e-12 && onS(c, d, b);
-        }, cross = (a, b) => obs.some(([c, d]) => incl(a, b, c, d));
-        if (!cross(p, q)) return Math.hypot(p[0] - q[0], p[1] - q[1]);
-        const nodes = [p, q], E2 = 0.02;
-        for (const [c, d] of obs) {
-          const l = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1, ux = (d[0] - c[0]) / l, uy = (d[1] - c[1]) / l;
-          for (const [pt, s] of [[c, -1], [d, 1]]) for (const k of [0, 1]) nodes.push([pt[0] + ux * E2 * s - uy * E2 * (k ? 1 : -1), pt[1] + uy * E2 * s + ux * E2 * (k ? 1 : -1)]);
-        }
-        const n = nodes.length, dist2 = new Array(n).fill(Infinity), done = new Array(n).fill(false);
-        dist2[0] = 0;
-        for (let it = 0; it < n; it++) {
-          let i = -1;
-          for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist2[k] < dist2[i])) i = k;
-          if (i < 0 || dist2[i] === Infinity) break;
-          if (i === 1) break;
-          done[i] = true;
-          for (let k = 0; k < n; k++) if (!done[k]) {
-            const w = Math.hypot(nodes[i][0] - nodes[k][0], nodes[i][1] - nodes[k][1]);
-            if (dist2[i] + w < dist2[k] && !cross(nodes[i], nodes[k])) dist2[k] = dist2[i] + w;
-          }
-        }
-        return dist2[1];
-      }
-      function measure(m1, m2, d) {
-        const sc = G.hooks.sc;
-        if (!sc || !sc.boarding || !(sc.walls || sc.hatchways)) return d;
-        const pl = pathLen([m1.x, m1.y], [m2.x, m2.y], sc);
-        return pl === Infinity ? Infinity : Math.max(0, pl - m1.r - m2.r);
-      }
-      G.hooks.measure = measure;
-      function install(P, T) {
-        const ba = (g) => !!(g.scenario && g.scenario.boarding);
-        const inEZ = (m, z) => m.x >= z.x - 1e-9 && m.x <= z.x + z.w + 1e-9 && m.y >= z.y - 1e-9 && m.y <= z.y + z.h + 1e-9;
-        const zoneOf = (m, z) => z.poly ? ptInPoly([m.x, m.y], z.poly) : inEZ(m, z);
-        const ptInPoly = (p, poly) => {
-          let c = false;
-          for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-            const a = poly[i], b = poly[j];
-            if (a[1] > p[1] !== b[1] > p[1] && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
-          }
-          return c;
-        };
-        const zoneUnits = (g, z, except) => g.units.filter((x) => x !== except && x.location === "battlefield" && U.alive(x).some((m) => zoneOf(m, z)));
-        P.boardingStart = function() {
-          this.formBoardingSquads();
-          for (const u of this.units) for (const m of u.models) {
-            if (m.prof && m.prof.M > 9) m.prof = { ...m.prof, M: 9 };
-            if (m.mods) delete m.mods.scouts;
-          }
-        };
-        P.formBoardingSquads = function() {
-          for (const u of this.units.slice()) {
-            if (U.alive(u).length !== 10 || (u.startingStrength || 10) !== 10 || u.flags.splitOnce) continue;
-            const pts = u.points != null ? u.points : u.pts != null ? u.pts : null, nu = this.splitUnit(u);
-            if (pts != null && nu) {
-              const h = Math.ceil(pts / 2);
-              for (const x of [u, nu]) {
-                if (u.points != null) x.points = h;
-                else x.pts = h;
-              }
-            }
-          }
-        };
-        P.entryZones = function(p) {
-          return (this.scenario && this.scenario.entryZones || []).filter((z) => p == null || z.owner === p);
-        };
-        P.boardingZoneOccupied = function(z) {
-          return zoneUnits(this, z).length > 0;
-        };
-        P.boardingSetUpError = function(u, o = {}) {
-          if (!ba(this)) return null;
-          const zs = this.entryZones(u.owner);
-          if (!zs.length) return null;
-          const alive = U.alive(u), inf = u.flags && u.flags.infiltrators;
-          const z = zs.find((z2) => alive.every((m) => zoneOf(m, z2) || o.deploy && inf && ezDist(m, z2) <= 6 + 1e-9));
-          if (!z) return "Boarding Actions: la unidad debe quedar \xEDntegramente dentro de una de tus Entry Zones";
-          const other = zoneUnits(this, z, u).filter((x) => !o.deploy || true);
-          if (o.deploy) {
-            const isC = U.alive(u).some((m) => U.modelKw(m).includes("CHARACTER"));
-            const n = (this.entryZones(u.owner).find((zz) => zz === z), (z._deployed ||= []).filter((x) => x !== u && U.alive(x).length));
-            if (n.some((x) => U.alive(x).some((m) => U.modelKw(m).includes("CHARACTER")) === isC)) return "Boarding Actions: m\xE1ximo una unidad no-CHARACTER y una CHARACTER por Entry Zone al desplegar";
-            u._ezPending = z;
-          } else if (other.length) return "Boarding Actions: no se puede colocar una unidad en una Entry Zone en la que ya hay otra unidad";
-          return null;
-        };
-        const ezDist = (m, z) => {
-          if (z.poly) return zoneOf(m, z) ? 0 : 0 + minEdge(m, z.poly);
-          const dx = Math.max(z.x - m.x, 0, m.x - (z.x + z.w)), dy = Math.max(z.y - m.y, 0, m.y - (z.y + z.h));
-          return Math.max(0, Math.hypot(dx, dy) - m.r);
-        };
-        const minEdge = (m, poly) => {
-          let b = Infinity;
-          for (let i = 0; i < poly.length; i++) {
-            const a = poly[i], c = poly[(i + 1) % poly.length];
-            b = Math.min(b, ptSeg([m.x, m.y], a, c));
-          }
-          return Math.max(0, b - m.r);
-        };
-        P.ezCommit = function(u) {
-          if (u._ezPending) {
-            (u._ezPending._deployed ||= []).push(u);
-            delete u._ezPending;
-          }
-        };
-        P.tacticalManoeuvres = async function(p) {
-          if (!ba(this)) return;
-          const cand = this.bf(p).filter((u) => {
-            const f = this.tf(u);
-            return !u.flags.battleShocked && !this.engaged(u) && !f.advanced && !f.fellBack && !f.setUp && !f.arrivedNow;
-          });
-          const used = /* @__PURE__ */ new Set();
-          for (; ; ) {
-            const units = cand.filter((u2) => !used.has(u2));
-            if (!units.length) return;
-            const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
-            if (!u || !units.includes(u)) return;
-            used.add(u);
-            const opts = ["Set to Defend", "Set Overwatch"];
-            const bl = U.unitKeywords(u).has("BATTLELINE"), objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p);
-            if (bl && objs.length) opts.unshift("Secure Site");
-            const mode = await this.ask("tacticalManoeuvre", p, { unit: u, options: opts }, () => opts[0]);
-            if (!mode || !opts.includes(mode)) continue;
-            const f = this.tf(u);
-            f.noShoot = true;
-            f.noCharge = true;
-            f.tacticalManoeuvre = mode;
-            if (mode === "Set to Defend") u.flags.setToDefend = true;
-            if (mode === "Set Overwatch") u.flags.boardingOverwatch = this.turn;
-            if (mode === "Secure Site") {
-              const o = objs.length > 1 ? await this.ask("selectObjective", p, { options: objs }, () => objs[0]) : objs[0];
-              u.flags.secureSite = o;
-            }
-            await this.notify(`Maniobra t\xE1ctica: ${u.name} \u2192 ${mode}. No podr\xE1 disparar ni declarar cargas este turno.`, p);
-          }
-        };
-        P.boardingStartOfCommand = async function(p) {
-          if (!ba(this)) return;
-          for (const u of this.units) if (u.owner === p) {
-            delete u.flags.setToDefend;
-            const o = u.flags.secureSite;
-            if (o) {
-              delete u.flags.secureSite;
-              if (!u.flags.battleShocked && U.alive(u).length && this.objectivesInRange(u).includes(o) && o.controller === p) {
-                o.secured = p;
-                await this.notify(`Secure Site: ${o.name || o.id} queda Secured para el jugador ${p + 1}.`, p);
-              }
-            }
-          }
-        };
-        P.boardingOverwatch = async function(target, p) {
-          if (!ba(this)) return;
-          const opp = 1 - p;
-          for (const w of this.bf(opp)) {
-            if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue;
-            if (this.turn !== w.flags.boardingOverwatch + 1) continue;
-            const used = w.flags._owUsed ||= /* @__PURE__ */ new Set();
-            if (used.has(this.turn)) continue;
-            if (!await this.ask("useOverwatchBA", opp, { unit: w, target }, () => true)) continue;
-            used.add(this.turn);
-            if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true });
-          }
-        };
-        P.boardingClearOverwatch = function(p) {
-          for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch;
-        };
-        P.objectivesInRange = function(u) {
-          const sc = this.scenario;
-          return (sc.objectives || []).filter((o) => U.alive(u).some((m) => T.inRange(m, o, sc)));
-        };
-        P.boardingTurnCheck = function() {
-          const sc = this.scenario;
-          for (const o of sc.objectives || []) o._turnEval = true;
-          this.updateObjectives();
-          for (const o of sc.objectives || []) delete o._turnEval;
-        };
-        P.boardingInstall = function() {
-          if (!ba(this) || this._baInstalled) return;
-          this._baInstalled = true;
-          this.boardingStart();
-          this.on("startOfTurn", async () => this.boardingTurnCheck());
-          this.on("endOfTurn", async () => this.boardingTurnCheck());
-          this.on("startOfCommand", async (g, p) => {
-            await this.boardingStartOfCommand(p);
-          });
-          this.on("startOfPhase", async (g, ph, p) => {
-            if (ph === "shooting") await this.tacticalManoeuvres(p);
-          });
-          this.on("unitMoved", async (g, u, type) => {
-            if (u.owner === this.active) await this.boardingOverwatch(u, u.owner);
-          });
-          this.on("chargeTargetsSelected", async (g, u, ts, p) => {
-            await this.boardingOverwatch(u, p);
-          });
-          this.on("unitSetUp", async (g, u, p) => {
-            await this.ezCommit(u);
-            if (this.phase !== "deploy") await this.boardingOverwatch(u, p);
-          });
-          this.on("hatchwayOpened", async (g, u, h, p) => {
-            await this.boardingOverwatch(u, p);
-          });
-        };
-        P.hatchways = function() {
-          return hs(this.scenario);
-        };
-        P.boardingGuard = function(u, spec, kind) {
-          const sc = this.scenario;
-          if (!sc || !sc.boarding) return;
-          const enemies = this.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length);
-          const env = this.env();
-          const visibleTo = (e) => U.alive(u).some((m) => U.alive(e).some((o) => T.visible(m, o, env)));
-          const vis = new Set(enemies.filter(visibleTo));
-          let sweep = null;
-          if (kind === "consolidate" && u.flags.sweepAmbush) {
-            const cl = enemies.slice().sort((a, b) => this.unitDist(u, a) - this.unitDist(u, b))[0];
-            if (cl && !vis.has(cl)) sweep = cl;
-          }
-          const prev = spec.after;
-          spec.after = () => {
-            const e = prev ? prev() : null;
-            if (e) return e;
-            const bad = this.engagedWith(u).find((x) => !vis.has(x) && x !== sweep);
-            return bad ? `Boarding Actions: no puede terminar el movimiento en Engagement Range de ${bad.name}, que no era visible para la unidad al empezar` : null;
-          };
-        };
-        P.operateHatchways = async function(p) {
-          const sc = this.scenario;
-          if (!sc || !sc.boarding || !hs(sc).length) return;
-          const used = /* @__PURE__ */ new Set();
-          for (; ; ) {
-            const opts = [];
-            for (const u of this.mine(p)) {
-              if (used.has(u) || u.location !== "battlefield" || !U.alive(u).length || this.engaged(u)) continue;
-              for (const h of hs(sc)) if (U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
-            }
-            if (!opts.length) return;
-            const c = await this.ask("operateHatchway", p, { options: opts }, () => null);
-            if (!c || !opts.includes(c)) return;
-            used.add(c.unit);
-            await this.operateHatchway(c.unit, p, c.hatch);
-          }
-        };
-        P.operateHatchway = async function(u, p, h, opts = {}) {
-          const sc = this.scenario, opp = 1 - p;
-          const blockers = opts.explicit ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
-          let prevented = false;
-          if (blockers.length) {
-            const c = await this.ask("preventHatchway", opp, { hatch: h, units: blockers }, () => blockers[0]);
-            if (c && blockers.includes(c)) {
-              let a, b;
-              do {
-                a = this.dice.d6() + toughness(u);
-                b = this.dice.d6() + toughness(c);
-              } while (a === b);
-              await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
-              prevented = b > a;
-            }
-          }
-          if (prevented) {
-            await this.notify(`Hatchway ${h.id || ""}: ${u.name} no consigue operarlo.`, p);
-            return false;
-          }
-          return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
-        };
-        P.closeHatch = async function(h, p) {
-          for (const x of this.units) if (x.location === "battlefield" && U.alive(x).some((m) => U.alive(x).some((o) => opposite(m, o, h)))) {
-            await this.notify(`Hatchway ${h.id || ""}: no puede cerrarse, hay modelos de la misma unidad a ambos lados.`, p);
-            return false;
-          }
-          h.open = false;
-          await this.notify(`Hatchway ${h.id || ""}: cerrado.`, p);
-          return true;
-        };
-        P.openHatch = async function(h, p, u) {
-          h.open = true;
-          await this.notify(`Hatchway ${h.id || ""}: abierto.`, p);
-          if (u) {
-            this.tf(u).hatchOpenedNoCharge = true;
-            await this.trigger("hatchwayOpened", u, h, p);
-            await this.offerStratagemWindow("hatchway.opened", p, { unit: u, hatchway: h, active: p });
-          }
-          return true;
-        };
-      }
-      module.exports = { blocks, moveError, side, opposite, unitsWhollyOpposite, dist, engagedThrough, hatchVisibleTo, install, segInter };
-    }
-  });
-
-  // unit.js
-  var require_unit = __commonJS({
-    "unit.js"(exports, module) {
-      "use strict";
-      var G = require_geom();
-      var _id = 1;
-      function mkModel(o) {
-        return Object.assign(
-          { id: _id++, x: 0, y: 0, z: 0, r: 0.5, len: 0, rot: 0, h: 1, keywords: [], weapons: [], destroyed: false, onBattlefield: true, mods: {} },
-          o,
-          { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M, base0: Object.assign({}, o.prof) }
-        );
-      }
-      function mkUnit(o) {
-        const u = Object.assign({ id: _id++, owner: 0, name: "", models: [], keywords: [], battleShocked: false, flags: {}, location: "battlefield" }, o);
-        u.models.forEach((m) => m.unit = u);
-        u.startingStrength = u.startingStrength ?? u.models.length;
-        return u;
-      }
-      var alive = (u) => u.models.filter((m) => !m.destroyed);
-      var unitKeywords = (u) => {
-        let base = u.keywords;
-        if (u.components && u.components.length) {
-          const live = u.components.filter((c) => c && c.keywords && c.models && c.models.some((m) => !m.destroyed));
-          if (live.length) base = live.flatMap((c) => c.keywords);
-        }
-        const ks = /* @__PURE__ */ new Set([...base, ...alive(u).flatMap((m) => m.keywords)]);
-        if (U_B.sc && U_B.sc.boarding) ks.delete("FLY");
-        return ks;
-      };
-      var unitHas = (u, k) => unitKeywords(u).has(k);
-      var modelKw = (m) => {
-        const own = m.keywords || [], u = m.unit;
-        if (!u) return own;
-        const c = (u.components || []).find((x) => x && x.models && x.models.includes(m));
-        const src = c && c.keywords || u.keywords || [];
-        const r = own.length ? [.../* @__PURE__ */ new Set([...own, ...src])] : src;
-        return U_B.sc && U_B.sc.boarding ? r.filter((k) => k !== "FLY") : r;
-      };
-      var isChar = (m) => modelKw(m).includes("CHARACTER");
-      var isMV = (m) => {
-        const k = modelKw(m);
-        return k.includes("MONSTER") || k.includes("VEHICLE");
-      };
-      function strengthState(u) {
-        const S = u.startingStrength, a = alive(u);
-        if (S === 1) {
-          const m = a[0];
-          if (!m) return { atHalf: false, belowHalf: false, belowStart: true };
-          const W = m.prof.W, w = m.wounds;
-          return { atHalf: W % 2 === 0 && w === W / 2, belowHalf: w < W / 2, belowStart: w < W };
-        }
-        const n = a.length;
-        return { atHalf: S % 2 === 0 && n === S / 2, belowHalf: n < S / 2, belowStart: n < S };
-      }
-      var atOrBelowHalf = (u) => {
-        const s = strengthState(u);
-        return s.atHalf || s.belowHalf;
-      };
-      var cstat = (m, stat) => {
-        const live = m.prof[stat];
-        const f = m.unit && m.unit.flags;
-        if (f && f.ignoreAllMods && m.base0 && m.base0[stat] != null && live != null && typeof live === "number") {
-          const b = m.base0[stat];
-          if (stat === "Ld" ? live > b : live < b) return b;
-        }
-        return live;
-      };
-      function leadershipRoll(u, dice) {
-        const hs = bsHooks.filter((h) => h.ld && h.game.units.includes(u));
-        const roll = dice.twoD6() + hs.reduce((s, h) => s + (h.ld(u) || 0), 0), lds = alive(u).map((m) => cstat(m, "Ld")).filter((x) => x != null);
-        let r = { roll, success: lds.some((l) => roll >= l) };
-        if (!r.success && u.flags && u.flags.rrLeadership) {
-          const hs2 = hs.reduce((s, h) => s + (h.ld(u) || 0), 0), r2 = dice.twoD6() + hs2;
-          r = { roll: r2, success: lds.some((l) => r2 >= l), rerolled: roll };
-        }
-        return r;
-      }
-      var bsHooks = [];
-      function battleShockRoll(u, dice, extra = 0) {
-        if (u.flags && u.flags.bsAuto) return { roll: 12, success: true, auto: true };
-        const hs = bsHooks.filter((h) => h.game.units.includes(u));
-        const ign = !!(u.flags && u.flags.ignoreAllMods), adj = (v) => ign && v < 0 ? 0 : v;
-        let roll = dice.twoD6() + adj(extra);
-        roll += adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
-        const lds = alive(u).map((m) => cstat(m, "Ld")).filter((x) => x != null);
-        let r = { roll, success: lds.some((l) => roll >= l) };
-        if (!r.success && u.flags && u.flags.rrLeadership) {
-          const roll2 = dice.twoD6() + adj(extra) + adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
-          r = { roll: roll2, success: lds.some((l) => roll2 >= l), rerolled: roll };
-        }
-        if (!r.success) {
-          u.battleShocked = true;
-        }
-        for (const h of hs) if (h.after) h.after(u, r);
-        return r;
-      }
-      var ocHalvers = [];
-      var ocOf = (m) => {
-        if (m.unit.battleShocked) {
-          if (m.unit.flags && m.unit.flags.bsOCHalf) return Math.max(0, Math.ceil(cstat(m, "OC") / 2));
-          const bs = m.unit.flags && m.unit.flags.bsOC;
-          if (bs == null) return null;
-          const live = cstat(m, "OC"), b0 = m.base0 && typeof m.base0.OC === "number" ? m.base0.OC : null;
-          const bonus = b0 == null || typeof live !== "number" ? 0 : Math.max(0, live - b0);
-          return bs + bonus;
-        }
-        if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0;
-        const v = cstat(m, "OC") + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0);
-        return Math.max(0, ocHalvers.some((f) => f(m.unit)) ? Math.ceil(v / 2) : v);
-      };
-      function inCoherency(u) {
-        const a = alive(u).filter((m) => m.onBattlefield);
-        if (a.length < 2) return true;
-        if (!a.every((m) => a.some((o) => o !== m && G.within(m, o, 2, 5)) && a.every((o) => o === m || G.within(m, o, 9, 5)))) return false;
-        const seen = /* @__PURE__ */ new Set([a[0]]), q = [a[0]];
-        while (q.length) {
-          const c = q.pop();
-          for (const o of a) if (!seen.has(o) && G.within(c, o, 2, 5)) {
-            seen.add(o);
-            q.push(o);
-          }
-        }
-        return seen.size === a.length;
-      }
-      var engagedModels = (m, enemyUnits) => enemyUnits.flatMap((e) => alive(e)).filter((o) => o.onBattlefield && G.within(m, o, 2, 5));
-      var U_B = { sc: null };
-      function enemiesEngagedWith(u, allUnits) {
-        const out = /* @__PURE__ */ new Set();
-        for (const e of allUnits) {
-          if (e.owner === u.owner || e.location !== "battlefield") continue;
-          if (alive(u).some((m) => alive(e).some((o) => G.within(m, o, 2, 5) && !(U_B.sc && U_B.sc.boarding && require_boarding().blocks([m.x, m.y], [o.x, o.y], U_B.sc)) || U_B.sc && U_B.sc.boarding && require_boarding().engagedThrough(m, o, U_B.sc)))) out.add(e);
-        }
-        return [...out];
-      }
-      var isEngaged = (u, all) => u.location === "battlefield" && enemiesEngagedWith(u, all).length > 0;
-      function regainCoherency(u, choose) {
-        const removed = [];
-        while (!inCoherency(u)) {
-          const m = choose ? choose(alive(u)) : alive(u)[alive(u).length - 1];
-          m.destroyed = true;
-          m.silent = true;
-          m.onBattlefield = false;
-          removed.push(m);
-        }
-        return removed;
-      }
-      module.exports = { modelKw, setBoardingScenario: (s) => {
-        U_B.sc = s;
-        require_geom().hooks.sc = s && s.boarding ? s : null;
-      }, cstat, ocHalvers, resetIds: (n) => {
-        _id = n || 1;
-      }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
-    }
-  });
-
   // weapons.js
   var require_weapons = __commonJS({
     "weapons.js"(exports, module) {
@@ -1457,6 +955,17 @@ ${rows.join("\n")}`, player);
             if (!order.length) break;
             let g = order[0];
             const a = s.a;
+            let visOnly = null;
+            if (ctx.game && ctx.game.scenario && ctx.game.scenario.boarding && !a.melee && !a.explosiveClearance && a.attackerUnit && U.alive(target).every((x) => x.wounds >= x.prof.W)) {
+              const Tt = require_terrain(), env = ctx.game.env(), shooters = U.alive(a.attackerUnit), vis = (x) => shooters.some((sm) => Tt.visible(sm, x, env));
+              const gi = order.find((o) => o.models.some((x) => !x.destroyed && vis(x)));
+              if (!gi) {
+                if (ctx.notify) await ctx.notify("Boarding Actions: ning\xFAn modelo del objetivo es visible; el ataque termina.", target.owner);
+                continue;
+              }
+              g = gi;
+              visOnly = { ...gi, models: gi.models.filter((x) => !x.destroyed && vis(x)) };
+            }
             if (a.precision && target.flags && target.flags.selflessBodyguard && g.models.some((x) => !x.destroyed && U.modelKw(x).includes("CHARACTER"))) {
               const bg = order.filter((o) => o !== g && o.models.some((x) => !x.destroyed && !U.modelKw(x).includes("CHARACTER")));
               if (bg.length) {
@@ -1468,8 +977,8 @@ ${rows.join("\n")}`, player);
                 }
               }
             }
-            const pick = await ctx.ask("selectModel", target.owner, { group: g }, () => pickModel(g));
-            const m = pick && !pick.destroyed ? pick : pickModel(g);
+            const gSel = visOnly || g, pick = await ctx.ask("selectModel", target.owner, { group: gSel }, () => pickModel(gSel));
+            const m = pick && !pick.destroyed && (!visOnly || visOnly.models.includes(pick)) ? pick : pickModel(gSel);
             if (a.melee && a.attackerUnit && m.unit.flags && m.unit.flags.brutalAttr) {
               const bc = m.unit.flags.brutalAttr.counts;
               bc.set(a.attackerUnit, (bc.get(a.attackerUnit) || 0) + 1);
@@ -1665,6 +1174,1114 @@ ${rows.join("\n")}`, player);
         return out;
       }
       module.exports = { destroyModel, loseWounds, woundNeeded, hitRoll, woundRoll, makeGroups, validOrder, defaultOrder, mortalWounds, mortalWoundsA, hazardRolls, hazardRollsA, resolveAttackDice, sixChanger };
+    }
+  });
+
+  // strat.js
+  var require_strat = __commonJS({
+    "strat.js"(exports, module) {
+      "use strict";
+      var U = require_unit();
+      var G = require_geom();
+      var sheetAbils = (u) => [u, ...u.components || []].flatMap((x) => x && x.sheet && x.sheet.rules && x.sheet.rules.abilities || []);
+      var RE_TL = /once per battle round, per army\)?:? when you target this unit with a core stratagem, that use is -1 ?cp/i;
+      var RE_DOF = /when you use the fire overwatch\/counter-?offensive stratagem, if you target this unit with that stratagem, that use is -1 ?cp/i;
+      var RE_CPRED = /once per (battle round|turn), (?:one (?:unit|model) from your army with this ability can use it when (?:it|its unit) is targeted with a stratagem\. if it does, |you can target this model['’]s unit with a stratagem\. if it does, |when you target this model with a stratagem, you may )reduce the (?:cp )?cost of that (?:(?:usage|use) of that stratagem|stratagem) by 1 ?cp/i;
+      var RE_TETHER = /each time you (?:select this unit as the target of|target (?:this unit|this model['’]s unit|the bearer['’]s unit) with) a stratagem, roll one d6(?:, adding 1 to the result if there are one or more friendly officer models within 6"|): on a ([35])\+, you gain 1 ?cp/i;
+      var RE_OFFB = /adding 1 to the result if there are one or more friendly officer models within 6"/i;
+      var RE_HI = /you can target this unit with the heroic intervention stratagem, regardless of any other uses of that stratagem this phase\. if you do: that use is -1 ?cp/i;
+      var RE_CO = /you can target this unit with the counter-offensive stratagem, regardless of any other uses of that stratagem this phase\. if you do: (?:• ?)?that use is -1 ?cp/i;
+      var hasAbilRe = (u, re) => u && sheetAbils(u).find((a) => re.test(String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ")));
+      function freeRepeatAbil(game, unit, name) {
+        if (!unit || !unit.keywords) return null;
+        for (const a of sheetAbils(unit)) {
+          const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ");
+          const mm = /you can target (?:this|that) (?:unit|model) with the ([a-z' ]+?) stratagem for [0o] ?cp, and can do so even if [^.]*?this (?:phase|turn)/i.exec(t) || /you can target (?:this|that) (?:unit|model) with the ([a-z' ]+?) stratagem,? regardless of any other uses of that stratagem this phase/i.exec(t) || /select one unit from your army with this ability as the target of the ([a-z' ]+?) stratagem for [0o] ?cp, provided that unit has not already been the target of that stratagem this phase\. this can allow you to use the \1 stratagem for a second time this phase/i.exec(t) || /one unit from your army with this ability can be targeted with the ([a-z' ]+?) stratagem for [0o] ?cp, even if you have already used that stratagem on a different unit this phase/i.exec(t);
+          if (!mm || mm[1].toLowerCase() !== String(name).toLowerCase()) continue;
+          if (/^once per battle/i.test(t) && (game._abilUsed || /* @__PURE__ */ new Set()).has("stcost:" + unit.id + ":" + a.name)) continue;
+          return a;
+        }
+        return null;
+      }
+      var canTarget = (game, player, unit, name) => {
+        if (!unit) return false;
+        if (unit.name === "SIR HEKHTUR" && !core.some((x) => String(x.name).toLowerCase() === String(name).toLowerCase())) return false;
+        if (unit.battleShocked) {
+          const RE_LEAD = /while this model is leading a unit, you can target that unit with stratagems even (?:while|when) it is battle-? ?shocked/i, RE_OFF = /while this unit contains an officer, you can target this unit with stratagems even (?:while|when) it is battle-? ?shocked/i;
+          const ok = hasAbilRe(unit, RE_OFF) && U.alive(unit).some((m) => U.modelKw(m).includes("OFFICER") || U.unitKeywords(unit).has("OFFICER")) || (unit.components || []).some((c) => c.unit !== unit && c.role === "leader" && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));
+          if (!ok) return false;
+        }
+        const ph = game.turn + ":" + game.phase;
+        const used = game.stratUse.filter((s) => s.player === player && s.phaseKey === ph);
+        if (used.some((s) => s.name === name && !s.allowRepeat) && !(/^heroic intervention$/i.test(name) && hasAbilRe(unit, RE_HI)) && !(/^counter-offensive$/i.test(name) && hasAbilRe(unit, RE_CO)) && !freeRepeatAbil(game, unit, name) && !(game.stratRepeat || []).some((f) => f(unit, name, player))) return false;
+        if (used.some((s) => s.target === unit && !s.allowMulti)) return false;
+        return true;
+      };
+      var onceBattleUsed = (game, player, name) => game.stratUse.some((s) => s.player === player && s.name === name);
+      var RE_CPAURA = /once per battle round, (?:one (?:model|unit) from your army with this ability can use it when|when) an? friendly ([A-Za-z' ]+?) unit within (\d+)" of (?:that|this) (?:model|unit) is targeted with a stratagem[.,](?: this model can use this ability\.)? if it does, reduce the cp cost of that (?:use|usage) of that stratagem by 1 ?cp/i;
+      var RE_CPTG = /once per battle round, one friendly ([A-Za-z' ]+?) unit within (\d+)" of this model can be targeted with a stratagem\. if it does, reduce the cp cost of that (?:use|usage) of that stratagem by 1 ?cp/i;
+      function cpAuraSource(game, player, target) {
+        const U2 = require_unit();
+        if (!target || !target.keywords || !game.units || !game.unitDist) return null;
+        const kws = U2.unitKeywords(target);
+        for (const f of game.units) {
+          if (f.owner !== player || f.location !== "battlefield" || !U2.alive(f).length || f.battleShocked && false) continue;
+          for (const a of sheetAbils(f)) {
+            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/[”“]/g, '"').replace(/\s+/g, " ");
+            const m = RE_CPAURA.exec(t) || RE_CPTG.exec(t);
+            if (!m) continue;
+            if (!kws.has(m[1].trim().toUpperCase())) continue;
+            if (game.unitDist(f, target) > +m[2] + 1e-9) continue;
+            return { src: f, name: a.name };
+          }
+        }
+        return null;
+      }
+      function cost(game, def, player, opts = {}) {
+        let c = def.cp + (opts.extraCP || 0);
+        if (opts.reduce) c -= opts.reduce;
+        return Math.max(0, c);
+      }
+      function chargeOkG(game, player, target, t) {
+        const m = /each time an enemy unit ends a charge move engaged with one or more friendly ([a-z ]+?) units and within (\d+)["”] of this unit/i.exec(String(t || "").replace(/\s+/g, " "));
+        if (!m) return true;
+        const ws = m[1].toUpperCase().split(/\s+/), N = +m[2];
+        return game.units.some((e) => e.owner !== player && e.location === "battlefield" && U.alive(e).length && game.tf(e).charged && game.unitDist(e, target) <= N + 1e-9 && game.engagedWith(e).some((f) => f.owner === player && ws.every((w) => [...U.unitKeywords(f)].join(" ").includes(w))));
+      }
+      async function use(game, player, def, target, ctx, choice = {}) {
+        if (target) (game._phaseTgt ||= []).push({ name: def.name, id: target.id, round: game.round, turn: game.turn, phase: game.phase });
+        if (def.oncePerTargetBattle && target) (game._stratTgt ||= /* @__PURE__ */ new Set()).add(def.name + ":" + player + ":" + target.id);
+        if (def.upgradeCP && game.players[player].cp >= (def.cp || 0) + def.upgradeCP && choice.upgraded === void 0) {
+          choice.upgraded = !!await game.ask("upgradeStratagem", player, { stratagem: def.name, extraCP: def.upgradeCP, text: def.upText }, () => false);
+          if (choice.upgraded) choice.extraCP = (choice.extraCP || 0) + def.upgradeCP;
+        }
+        let c = cost(game, def, player, choice);
+        if (def.name === "BATTLEFIELD COMMAND" && c > 0 && target && game.scenario && game.scenario.boarding) {
+          const pl = baLeaderOf(game, player, target).find((l) => l.enhancement && /^peerless leader$/i.test(l.enhancement.name) && (l.flags._peerless || 0) !== game.round);
+          if (pl) {
+            pl.flags._peerless = game.round;
+            c = 0;
+            await game.notify(`Peerless Leader: ${pl.name} permite usar ${def.name} por 0PC.`, player);
+          }
+        }
+        const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
+        const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
+        if (co && c > 0) {
+          c -= 1;
+          await game.notify(`${co.name}: ${target.name} puede ser objetivo de ${def.name} (\u22121PC).`, player);
+        }
+        if (hi && c > 0) {
+          c -= 1;
+          await game.notify(`${hasAbilRe(target, RE_HI).name}: ${target.name} puede ser objetivo de ${def.name} (\u22121PC).`, player);
+        }
+        {
+          const nm = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, ""), isCore = core.some((x) => nm(x.name) === nm(def.name));
+          const tl = c > 0 && isCore && target && hasAbilRe(target, RE_TL), kTL = "tleader:" + player + ":" + game.round;
+          if (tl && !(game._abilUsed || /* @__PURE__ */ new Set()).has(kTL)) {
+            const yes = await game.ask("useCpReduce", player, { unit: target, ability: tl.name || "Tactical Leader", stratagem: def.name }, () => true);
+            if (yes) {
+              (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kTL);
+              c -= 1;
+              await game.notify(`Tactical Leader: ${target.name} reduce en 1PC el coste de ${def.name} (una vez por ronda de batalla, por ej\xE9rcito).`, player);
+            }
+          }
+          const dd = c > 0 && /^(fire overwatch|counter-?offensive)$/i.test(def.name) && target && hasAbilRe(target, RE_DOF);
+          if (dd) {
+            c -= 1;
+            await game.notify(`${dd.name || "Destroyer of Futures"}: ${target.name} reduce en 1PC el coste de ${def.name}.`, player);
+          }
+        }
+        const red = c > 0 && target && hasAbilRe(target, RE_CPRED);
+        const per = red && /once per turn/i.test(red.text.replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-")) ? "t" + game.turn : "r" + game.round;
+        const rk = red && "cpred:" + target.id + ":" + red.name + ":" + per;
+        if (red && !(game._abilUsed || /* @__PURE__ */ new Set()).has(rk)) {
+          const yes = await game.ask("useCpReduce", player, { unit: target, ability: red.name, stratagem: def.name }, () => true);
+          if (yes) {
+            (game._abilUsed ||= /* @__PURE__ */ new Set()).add(rk);
+            c -= 1;
+            await game.notify(`${red.name}: ${target.name} reduce en 1PC el coste de ${def.name} (una vez por ronda).`, player);
+          }
+        }
+        if (c > 0 && target) {
+          const au = cpAuraSource(game, player, target);
+          if (au) {
+            const k2 = "cpred:" + au.src.id + ":" + au.name + ":" + game.round;
+            if (!(game._abilUsed || /* @__PURE__ */ new Set()).has(k2)) {
+              const yes = await game.ask("useCpReduce", player, { unit: au.src, ability: au.name, stratagem: def.name }, () => true);
+              if (yes) {
+                (game._abilUsed ||= /* @__PURE__ */ new Set()).add(k2);
+                c -= 1;
+                await game.notify(`${au.name}: ${au.src.name} reduce en 1PC el coste de ${def.name} (una vez por ronda).`, player);
+              }
+            }
+          }
+        }
+        if (/^rapid ingress$/i.test(def.name) && target && target.flags && target.flags.homer && !target.flags.homerUse) {
+          const h = target.flags.homer;
+          if (await game.ask("useUnitAbility", player, { unit: target, ability: "Teleport Homer", text: "Rapid Ingress con la ficha de Teleport Homer (" + (h.free ? "0PC" : "-1PC") + ")" }, () => true)) {
+            target.flags.homerUse = true;
+            c = h.free ? 0 : Math.max(0, c - 1);
+          }
+        }
+        if (c > 0 && target && target.keywords && !hi && !co) {
+          const sa = sheetAbils(target).find((a) => {
+            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ");
+            const mm = /you can target (?:this|that) (?:unit|model(?:'s unit)?) with the ([a-z' /]+?) stratagem(?: for [0o] ?cp)?/i.exec(t) || /when you target (?:this|that) unit with the ([a-z' /]+?) stratagem, that use is -1 ?cp/i.exec(t) || /select one (?:model|unit) from your army with this ability as the target of the ([a-z' ]+?) stratagem for [0o] ?cp/i.exec(t) || /one unit from your army with this ability can be targeted with the ([a-z' ]+?) stratagem for [0o] ?cp, even if/i.exec(t) || /you can target one model with this ability with the ([a-z' ]+?) stratagem for [0o] ?cp/i.exec(t);
+            return mm && mm[1].toLowerCase().split(/\s*\/\s*|\s+or(?: the)?\s+/).map((s) => s.trim()).includes(def.name.toLowerCase()) && (!/leading a unit/i.test(t) || (target.components || []).length > 1) && (/for [0o] ?cp/i.test(t) || /that use is -1 ?cp/i.test(t)) && chargeOkG(game, player, target, t);
+          });
+          if (sa) {
+            const t = String(sa.text).replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-"), once = /^once per battle/i.test(t), onceT = /^once per turn/i.test(t) || /can only be targeted with that stratagem once per turn/i.test(t), onceR = /^once per battle round/i.test(t), kr = "strd:" + target.id + ":" + sa.name + ":" + game.round, k3 = "stcost:" + target.id + ":" + sa.name, kt = "sttn:" + target.id + ":" + sa.name + ":" + game.turn, kph = "stph:" + target.id + ":" + sa.name + ":" + game.turn + ":" + game.phase, perPhase = /has not already been the target of that stratagem this phase/i.test(t) || /^[^:]*\(once per phase, per unit\)/i.test(t);
+            if (!(once && (game._abilUsed || /* @__PURE__ */ new Set()).has(k3)) && !(onceT && (game._abilUsed || /* @__PURE__ */ new Set()).has(kt)) && !(onceR && (game._abilUsed || /* @__PURE__ */ new Set()).has(kr)) && !(perPhase && (game._abilUsed || /* @__PURE__ */ new Set()).has(kph))) {
+              const free = /for [0o] ?cp/i.test(t);
+              const yes = await game.ask("useUnitAbility", player, { unit: target, ability: sa.name, text: free ? `${def.name} cuesta 0PC` : `${def.name} cuesta \u22121PC` }, () => true);
+              if (yes) {
+                if (once) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(k3);
+                if (perPhase) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kph);
+                if (onceT) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kt);
+                if (onceR) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kr);
+                if (/each time you use this ability, one bodyguard model in that unit is destroyed/i.test(t)) {
+                  const bg = (target.components || []).filter((cc) => cc.role !== "leader").flatMap((cc) => cc.unit.models || []).filter((mo) => !mo.destroyed && mo.wounds > 0);
+                  if (bg.length) {
+                    const mo = bg[bg.length - 1];
+                    mo.wounds = 0;
+                    require_attack().destroyModel(game.ctx(), mo, false);
+                    await game.flushDestroyed();
+                    await game.notify(`${sa.name}: un Bodyguard de ${target.name} es destruido.`, player);
+                  }
+                }
+                if (/even if (?:you have already targeted|another unit from your army has already been targeted)|can allow you to use the [a-z' ]+ stratagem for a second time this phase|regardless of any other uses of that stratagem this phase/i.test(t)) choice._repeat = true;
+                if (/re-roll the subsequent charge roll/i.test(t) && game.units.some((f) => f.owner === player && f.location === "battlefield" && require_unit().alive(f).length && require_unit().unitKeywords(f).has("ADEPTUS TITANICUS"))) {
+                  const had = !!target.flags.rrCharge;
+                  target.flags.rrCharge = true;
+                  const fin = async () => {
+                    if (!had) target.flags.rrCharge = false;
+                  };
+                  game.on("endOfPhase", fin);
+                  await game.notify(`${sa.name}: ${target.name} puede repetir la tirada de carga posterior.`, player);
+                }
+                c = free ? 0 : c - 1;
+                await game.notify(`${sa.name}: ${def.name} sobre ${target.name} cuesta ${c}PC.`, player);
+              }
+            }
+          }
+        }
+        {
+          const rz = c > 0 && target && hasAbilRe(target, /once per battle round, one unit from your army with this ability can be targeted with a stratagem for [0o] ?cp, even if another unit from your army has already been targeted with that stratagem this phase/i);
+          if (rz) {
+            const k4 = "rz0:" + player + ":" + rz.name + ":" + game.round;
+            if (!(game._abilUsed || /* @__PURE__ */ new Set()).has(k4)) {
+              const yes = await game.ask("useUnitAbility", player, { unit: target, ability: rz.name, text: `${def.name} cuesta 0PC (una vez por ronda de batalla)` }, () => true);
+              if (yes) {
+                (game._abilUsed ||= /* @__PURE__ */ new Set()).add(k4);
+                c = 0;
+                await game.notify(`${rz.name}: ${def.name} cuesta 0PC.`, player);
+              }
+            }
+          }
+        }
+        for (const fn of game.cpReducers || []) {
+          if (c <= 0) break;
+          c -= await fn(def, target, player, c) || 0;
+        }
+        if (target && target.flags && target.flags.stratCostMult > 1 && U.alive(target).length) {
+          const ex = (target.flags.stratCostMult - 1) * (def.cp || 0);
+          if (ex > 0) {
+            c += ex;
+            await game.notify(`${target.name}: ${def.name} cuesta ${target.flags.stratCostMult} veces su coste (+${ex}PC).`, player);
+          }
+        }
+        if (game._cpRepeat) {
+          choice._repeat = true;
+          game._cpRepeat = false;
+        }
+        if (target) for (const tx of game.cpTaxes || []) {
+          if (tx.owner === player || !U.alive(tx.unit).length || tx.unit.location !== "battlefield") continue;
+          if (typeof tx.when === "function" && !tx.when()) continue;
+          if (tx.oncePerTurn && tx.last === game.turn) continue;
+          if (U.alive(target).some((tm) => (tx.models ? tx.models.filter((sm) => !sm.destroyed && sm.wounds > 0 && sm.onBattlefield !== false) : U.alive(tx.unit)).some((sm) => G.hdist(tm, sm) <= tx.dist + 1e-9))) {
+            c += tx.n;
+            if (tx.oncePerTurn) tx.last = game.turn;
+            await game.notify(`${tx.name}: ${def.name} cuesta +${tx.n}PC (${target.name} a ${tx.dist}" de ${tx.unit.name}).`, player);
+          }
+        }
+        for (const st of game.stratTaxes || []) if (st.player === player && String(st.name).toLowerCase() === String(def.name).toLowerCase()) {
+          c += st.n;
+          await game.notify(`${st.src}: ${def.name} cuesta +${st.n}PC para J${player + 1}.`, player);
+        }
+        for (const f of game.stratDiscountFns || []) {
+          const n = await f(player, def, target);
+          if (n) c = Math.max(0, c + n);
+        }
+        if (game.players[player].cp < c) {
+          if (c > cost(game, def, player, choice) && game.players[player].cp >= cost(game, def, player, choice)) {
+            game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: false });
+            await game.notify(`${def.name}: no hay PC suficientes tras el aumento de coste (${c}PC); no se gasta ning\xFAn PC y cuenta como usada esta fase.`, player);
+          }
+          return false;
+        }
+        game.players[player].cp -= c;
+        {
+          const tt = target && hasAbilRe(target, RE_TETHER);
+          if (tt) {
+            let r = game.dice.d6();
+            if (tt.text && RE_OFFB.test(tt.text) && game.units && game.unitDist && game.units.some((o) => o !== target && o.owner === player && (o.keywords || []).includes("OFFICER") && game.unitDist(o, target) <= 6)) r += 1;
+            const thr = +((/on a ([35])\+/i.exec(tt.text || "") || [])[1] || 5);
+            await game.notify(`${tt.name}: ${target.name} es objetivo de ${def.name}; tirada D6 = ${r} (${thr}+ gana 1PC).`, player);
+            if (r >= thr) {
+              game.players[player].cp += 1;
+              await game.notify(`${tt.name}: J${player + 1} gana 1PC.`, player);
+            }
+          }
+        }
+        game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: !!hi || !!co || !!choice._repeat });
+        await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : "\u2014"}.`, player);
+        if (typeof game.trigger === "function") await game.trigger("stratagemUsed", def, player, target, ctx);
+        const res = await def.apply(game, player, target, ctx, choice);
+        if (typeof game.trigger === "function") await game.trigger("stratagemResolved", def, player, target, ctx);
+        return res;
+      }
+      async function offerWindow(game, window, player, ctx) {
+        ctx = Object.assign({}, ctx || {}, { window });
+        const options = [];
+        for (const def of game.stratagems) {
+          if (!(def.window === window || (def.windows || []).includes(window))) continue;
+          if (game.players[player].cp < def.cp) continue;
+          if (def.source === "catalog" && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some((x) => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;
+          if (def.source === "catalog" && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
+          if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
+          if (def.cooldownNextCmd) {
+            const last = game.stratUse.filter((s) => s.player === player && s.name === def.name).slice(-1)[0];
+            if (last) {
+              const t0 = +String(last.phaseKey).split(":")[0], nextOwn = last.active === player ? t0 + 2 : t0 + 1;
+              if (game.turn < nextOwn || game.turn === nextOwn && game.active === player && ["start", "command"].includes(game.phase)) continue;
+            }
+          }
+          if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some((t) => !(game._stratTgt || /* @__PURE__ */ new Set()).has(def.name + ":" + player + ":" + t.id))) continue;
+          if (def.notRound1 && game.round === 1) continue;
+          if (def.minRound && game.round < def.minRound) continue;
+          if (def.maxRound && game.round > def.maxRound) continue;
+          {
+            const dm = ctx && ctx.destroyedKw && /destroys an? \[?([A-Z][A-Z' ]*(?: or [A-Z][A-Z' ]*)*)\]?(?:\s*\])? unit/.exec(String(def.whenText || "").replace(/\]|\[/g, ""));
+            if (dm) {
+              const want = dm[1].split(/ or /i).map((x) => x.trim().toUpperCase()), have = new Set(ctx.destroyedKw.map((x) => String(x).toUpperCase()));
+              if (!want.some((w) => have.has(w))) continue;
+            }
+          }
+          {
+            const dm2 = ctx && ctx.destroyedKw && /just after an? \[?([A-Z][A-Z' ]*?)\]? unit from your army/.exec(String(def.whenText || "").replace(/\]|\[/g, ""));
+            if (dm2) {
+              const want = dm2[1].trim().split(" ").map((x) => x.toUpperCase()), have = new Set(ctx.destroyedKw.map((x) => String(x).toUpperCase()));
+              if (!want.every((w) => have.has(w))) continue;
+            }
+          }
+          if (/unravelling/i.test(String(def.when || def.text || "")) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;
+          const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || ""));
+          const ts = (def.targets ? def.targets(game, player, ctx) : []).filter((t) => canTarget(game, player, t, def.name)).filter((t) => !(def.oncePerTargetBattle && (game._stratTgt || /* @__PURE__ */ new Set()).has(def.name + ":" + player + ":" + t.id))).filter((t) => !(def.mutex && (game._phaseTgt || []).some((e) => e.name === def.mutex && e.id === t.id && e.round === game.round && e.turn === game.turn && e.phase === game.phase))).filter((t) => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));
+          if (ts.length) options.push({ def, targets: ts });
+        }
+        if (!options.length) return null;
+        const pick = await game.ask("useStratagem", player, { window, options: options.map((o2) => ({ name: o2.def.name, cp: o2.def.cp, targets: o2.targets, text: o2.def.text })) }, () => null);
+        if (!pick) return null;
+        const o = options.find((x) => x.def.name === pick.name);
+        if (!o) return null;
+        const target = pick.target && o.targets.includes(pick.target) ? pick.target : o.targets[0];
+        return use(game, player, o.def, target, ctx, pick.choice || {});
+      }
+      var REROLLABLE = /* @__PURE__ */ new Set(["advance", "charge", "damage", "hazard", "hit", "save", "wound", "attacks"]);
+      async function commandReroll(game, kind, player, payload) {
+        let ch = null;
+        if (game.actOfFaith && payload && payload.rolls) {
+          ch = await game.actOfFaith(kind, player, payload);
+          if (ch) payload = Object.assign({}, payload, { rolls: ch });
+        }
+        const r = await commandReroll0(game, kind, player, payload);
+        return r || ch || null;
+      }
+      async function commandReroll0(game, kind, player, payload) {
+        const def = game.stratagems.find((s) => s.name === "COMMAND RE-ROLL");
+        if (!def || !REROLLABLE.has(kind)) return null;
+        if (game.players[player].cp < def.cp) return null;
+        const unit = payload.unit;
+        if (!canTarget(game, player, unit, def.name)) return null;
+        if (!payload.rolls && payload.value === void 0) return null;
+        const pick = await game.ask("commandReroll", player, { kind, rolls: payload.rolls, value: payload.value, unit }, () => null);
+        if (pick === null || pick === void 0) return null;
+        const ok = await use(game, player, def, unit, null, {});
+        if (ok === false) return null;
+        if (payload.rolls) {
+          if (kind === "charge") return null;
+          const i = pick;
+          const out = payload.rolls.slice();
+          out[i] = game.dice.d6();
+          return out;
+        }
+        if (payload.value !== void 0) {
+          return typeof pick === "number" ? game.dice.expr(payload.expr || "D6") : null;
+        }
+        return null;
+      }
+      var core = [
+        { name: "COMMAND RE-ROLL", cp: 1, windows: ["roll"], text: "Repite una tirada de ese tipo (si son varios dados, uno; la de carga se repite entera).", targets: () => [], apply: async () => true },
+        {
+          name: "EPIC CHALLENGE",
+          cp: 1,
+          windows: ["fight.afterSelect"],
+          text: "Un modelo CHARACTER de tu unidad: sus armas cuerpo a cuerpo tienen [PRECISION] hasta fin de fase.",
+          targets: (g, p, c) => c.unit && c.unit.owner === p && U.unitHas(c.unit, "CHARACTER") ? [c.unit] : [],
+          apply: async (g, p, t, c, ch) => {
+            const ms = U.alive(t).filter(U.isChar);
+            if (!ms.length) return false;
+            const m = await g.ask("epicChallengeModel", p, { models: ms }, () => ms[0]);
+            if (!m) return false;
+            m.mods.precisionMelee = g.turn + ":" + g.phase;
+            return true;
+          }
+        },
+        {
+          name: "INSANE BRAVERY",
+          cp: 1,
+          windows: ["command.battleshock"],
+          oncePerBattle: true,
+          text: "Esa tirada de battle-shock se supera autom\xE1ticamente.",
+          targets: (g, p, c) => c.unit && c.unit.owner === p ? [c.unit] : [],
+          apply: async () => "auto"
+        },
+        {
+          name: "EXPLOSIVES",
+          cp: 1,
+          windows: ["shooting.select"],
+          text: 'Un modelo EXPLOSIVES/GRENADES: 6D6, cada 4+ = 1 herida mortal a una unidad enemiga a 8" visible y sin enganchar.',
+          targets: (g, p) => g.bf(p).filter((u) => U.unitHas(u, "EXPLOSIVES") || U.unitHas(u, "GRENADES")).filter((u) => !g.engaged(u) && !g.tf(u).advanced && !g.pf(u).shot),
+          apply: async (g, p, t, c) => g.explosives(t, p)
+        },
+        {
+          name: "CRUSHING IMPACT",
+          cp: 1,
+          windows: ["charge.afterMove"],
+          text: "Tras una carga de MONSTER/VEHICLE: tira T D6; cada 1 hiere a tu unidad, cada 5+ al enemigo (m\xE1x. 6 mortales).",
+          targets: (g, p, c) => c.unit && c.unit.owner === p && (U.unitHas(c.unit, "MONSTER") || U.unitHas(c.unit, "VEHICLE")) ? [c.unit] : [],
+          apply: async (g, p, t, c) => g.crushingImpact(t, p)
+        },
+        {
+          name: "RAPID INGRESS",
+          cp: 1,
+          windows: ["movement.endOpp"],
+          notRound1: true,
+          text: "Una unidad en reservas estrat\xE9gicas (no AIRCRAFT) hace un movimiento de ingreso.",
+          targets: (g, p) => g.mine(p).filter((u) => u.location === "reserves" && !U.unitHas(u, "AIRCRAFT")),
+          apply: async (g, p, t) => {
+            const h = t.flags && t.flags.homer;
+            if (h && t.flags.homerUse) {
+              const G0 = require_geom();
+              const enemy = g.enemies(p);
+              delete t.flags.homerUse;
+              const ok = await g.ingressMove(t, p, { each: (m) => G0.hdist(m, { x: h.x, y: h.y, r: 0 }) + m.r > h.near + 1e-9 ? `Todos los modelos deben quedar a ${h.near}" o menos de la ficha de Teleport Homer` : enemy.some((e) => U.alive(e).some((o) => G0.hdist(m, o) <= h.away + 1e-9)) ? `Debe quedar a m\xE1s de ${h.away}" de todos los enemigos` : null });
+              if (ok) delete t.flags.homer;
+              return ok;
+            }
+            return g.ingressMove(t, p);
+          }
+        },
+        {
+          name: "FIRE OVERWATCH",
+          cp: 1,
+          windows: ["movement.endOpp"],
+          text: "Una unidad no enganchada (no TITANIC) dispara con snap shooting.",
+          targets: (g, p) => g.bf(p).filter((u) => !g.engaged(u) && !U.unitHas(u, "TITANIC") && !u.flags.noOverwatch),
+          apply: async (g, p, t) => g.snapShoot(t, p)
+        },
+        {
+          name: "SMOKESCREEN",
+          cp: 1,
+          windows: ["shooting.startOpp"],
+          text: "Una unidad SMOKE: hasta fin de fase, los ataques contra ella (o contra unidades que no ve por sus modelos) dan beneficio de cobertura.",
+          targets: (g, p) => g.bf(p).filter((u) => U.unitHas(u, "SMOKE")),
+          apply: async (g, p, t) => {
+            t.flags.smokeUntil = g.turn + ":shooting";
+            return true;
+          }
+        },
+        {
+          name: "HEROIC INTERVENTION",
+          cp: 1,
+          windows: ["charge.endOpp"],
+          text: 'Una unidad no enganchada a 12" de enemigos hace una carga (Leap to Defend / Into the Fray +1PC).',
+          targets: (g, p) => g.bf(p).filter((u) => !g.engaged(u) && g.tf(u).disembarked !== "rapid" && g.enemies(p).some((e) => g.unitDist(u, e) <= 12) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER")))),
+          apply: async (g, p, t, c, ch) => g.heroicIntervention(t, p, ch)
+        },
+        {
+          name: "COUNTEROFFENSIVE",
+          cp: 2,
+          windows: ["fight.afterEnemyResolved"],
+          text: "Una unidad elegible para luchar gana Fights First y debe ser la siguiente en luchar.",
+          targets: (g, p, c) => (c.eligible || []).filter((u) => u.owner === p),
+          apply: async (g, p, t) => {
+            t.flags.fightsFirstUntil = g.turn + ":fight";
+            g.mustFightNext = t;
+            return true;
+          }
+        }
+      ];
+      var baLeaderOf = (g, p, body) => g.bf(p).filter((l) => l !== body && l.sheet && /LEADER|SUPPORT/i.test(l.sheet.role || "") && (l.sheet.leads || []).map((x) => String(x).toUpperCase()).includes(String(body.sheet && body.sheet.name || body.name).toUpperCase()) && U.alive(body).some((bm) => U.alive(l).some((lm) => require_geom().hdist(bm, lm) <= 6 + 1e-9)));
+      var boardingCore = [
+        { ...core[0], boarding: true },
+        {
+          name: "BATTLEFIELD COMMAND",
+          cp: 1,
+          boarding: true,
+          windows: ["command.start", "command.end", "movement.start", "movement.end", "shooting.start", "shooting.end", "charge.start", "charge.end", "fight.start", "fight.end"],
+          text: 'Elige una habilidad de Leader de un Leader; hasta el inicio de tu pr\xF3xima fase de Mando, una unidad Bodyguard a 6" se trata como liderada por ese Leader a efectos de esa habilidad.',
+          targets: (g, p) => g.bf(p).filter((b) => !(b.flags.bcLock && b.flags.bcLock >= g.turn - 0) && baLeaderOf(g, p, b).length && !(b.components || []).some((c) => c.virtual)),
+          apply: async (g, p, t) => g.battlefieldCommand(t, p)
+        },
+        {
+          name: "COUNTER-OFFENSIVE",
+          cp: 2,
+          boarding: true,
+          windows: ["fight.afterEnemyResolved"],
+          text: "Una unidad en Engagement Range que a\xFAn no ha sido elegida para luchar lucha a continuaci\xF3n.",
+          targets: (g, p, c) => (c.eligible || []).filter((u) => u.owner === p && g.engaged(u) && !g.pf(u).fought),
+          apply: async (g, p, t) => {
+            g.mustFightNext = t;
+            return true;
+          }
+        },
+        {
+          name: "INSANE BRAVERY",
+          cp: 1,
+          boarding: true,
+          windows: ["command.battleshock"],
+          text: "Esa prueba de battle-shock fallada se trata como superada.",
+          targets: (g, p, c) => c.unit && c.unit.owner === p ? [c.unit] : [],
+          apply: async () => "auto"
+        },
+        {
+          name: "EXPLOSIVE CLEARANCE",
+          cp: 1,
+          boarding: true,
+          windows: ["shooting.select"],
+          text: "Un modelo con arma [BLAST]: cuenta tambi\xE9n modelos no visibles y puede asignar ataques a modelos no visibles hasta fin de fase.",
+          targets: (g, p) => g.bf(p).filter((u) => !g.pf(u).shotSel && !g.pf(u).shot && U.alive(u).some((m) => (m.weapons || []).some((w) => /BLAST/i.test(JSON.stringify(w.abilities || w.keywords || []) + String(w.name)) && !/^melee/i.test(String(w.type || ""))))),
+          apply: async (g, p, t) => {
+            const ms = U.alive(t).filter((m2) => (m2.weapons || []).some((w2) => /BLAST/i.test(JSON.stringify(w2.abilities || []))));
+            const mo = ms.map((x, i) => ({ name: (x.name || t.name) + " #" + (i + 1), model: x }));
+            const mc = await g.ask("explosiveClearanceModel", p, { unit: t, options: mo }, () => mo[0]);
+            const m = mc && mc.model;
+            if (!m || !ms.includes(m)) return false;
+            const ws = m.weapons.filter((w2) => /BLAST/i.test(JSON.stringify(w2.abilities || [])));
+            const wo = ws.map((x) => ({ name: x.name, weapon: x }));
+            const wc = ws.length > 1 ? await g.ask("explosiveClearanceWeapon", p, { unit: t, model: m, options: wo }, () => wo[0]) : wo[0];
+            const w = wc && wc.weapon || ws[0];
+            (g.explosiveClearance ||= []).push({ model: m, weapon: w.name, key: g.turn + ":" + g.phase });
+            return true;
+          }
+        }
+      ];
+      module.exports = { boardingCore, baLeaderOf, core, offerWindow, commandReroll, canTarget, use, cost };
+    }
+  });
+
+  // boarding.js
+  var require_boarding = __commonJS({
+    "boarding.js"(exports, module) {
+      "use strict";
+      var G = require_geom();
+      var U = require_unit();
+      var segInter = (a, b, c, d) => {
+        const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+        const d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b);
+        return d1 * d2 < 0 && d3 * d4 < 0;
+      };
+      var hs = (sc) => sc && sc.hatchways || [];
+      var ptSeg = (p, a, b) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+      };
+      var A = (h) => [h.x1, h.y1];
+      var B = (h) => [h.x2, h.y2];
+      function blocks(p, q, sc) {
+        if (!sc || !(sc.walls || sc.hatchways)) return false;
+        for (const w of sc.walls || []) if (segInter([p[0], p[1]], [q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2])) return true;
+        for (const h of hs(sc)) if (!h.open && segInter([p[0], p[1]], [q[0], q[1]], A(h), B(h))) return true;
+        return false;
+      }
+      function moveError(m, p, q, sc) {
+        if (!sc || !sc.boarding) return null;
+        if (blocks(p, q, sc)) return `El modelo ${m.id} no puede atravesar un Wall o un Hatchway cerrado`;
+        for (const w of sc.walls || []) if (ptSeg([q[0], q[1]], [w.x1, w.y1], [w.x2, w.y2]) < m.r - 1e-6) return `El modelo ${m.id} no puede terminar el movimiento solapando un Wall`;
+        for (const h of hs(sc)) if (ptSeg([q[0], q[1]], A(h), B(h)) < m.r - 1e-6) return h.open ? `El modelo ${m.id} no puede terminar el movimiento con la peana en medio de un Hatchway abierto` : `El modelo ${m.id} no puede terminar el movimiento solapando un Hatchway cerrado`;
+        return null;
+      }
+      var side = (m, h) => Math.sign((h.x2 - h.x1) * (m.y - h.y1) - (h.y2 - h.y1) * (m.x - h.x1));
+      var opposite = (m, o, h) => segInter([m.x, m.y], [o.x, o.y], A(h), B(h));
+      var unitsWhollyOpposite = (u, v, h) => U.alive(u).length && U.alive(v).length && U.alive(u).every((m) => U.alive(v).every((o) => opposite(m, o, h)));
+      var dist = (m, h) => Math.max(0, ptSeg([m.x, m.y], A(h), B(h)) - m.r);
+      function engagedThrough(m, o, sc) {
+        for (const h of hs(sc)) if (h.open && opposite(m, o, h) && G.hdist(m, o) <= 2 + 1e-9) return true;
+        return false;
+      }
+      function hatchVisibleTo(u, h, sc) {
+        const mid = [(h.x1 + h.x2) / 2, (h.y1 + h.y2) / 2];
+        return U.alive(u).some((m) => !blocks([m.x, m.y], mid, { ...sc, hatchways: hs(sc).filter((x) => x !== h) }));
+      }
+      var toughness = (u) => {
+        const m = U.alive(u)[0];
+        return m ? m.prof.T || 0 : 0;
+      };
+      function obstacles(sc) {
+        const o = [];
+        for (const w of sc.walls || []) o.push([[w.x1, w.y1], [w.x2, w.y2]]);
+        for (const h of hs(sc)) if (!h.open) o.push([A(h), B(h)]);
+        return o;
+      }
+      function pathLen(p, q, sc) {
+        const obs = obstacles(sc), o3 = (p1, q1, r1) => (q1[0] - p1[0]) * (r1[1] - p1[1]) - (q1[1] - p1[1]) * (r1[0] - p1[0]), onS = (p1, q1, r1) => Math.min(p1[0], q1[0]) - 1e-9 <= r1[0] && r1[0] <= Math.max(p1[0], q1[0]) + 1e-9 && Math.min(p1[1], q1[1]) - 1e-9 <= r1[1] && r1[1] <= Math.max(p1[1], q1[1]) + 1e-9, incl = (a, b, c, d) => {
+          const d1 = o3(a, b, c), d2 = o3(a, b, d), d3 = o3(c, d, a), d4 = o3(c, d, b);
+          if ((d1 > 1e-12 && d2 < -1e-12 || d1 < -1e-12 && d2 > 1e-12) && (d3 > 1e-12 && d4 < -1e-12 || d3 < -1e-12 && d4 > 1e-12)) return true;
+          return Math.abs(d1) <= 1e-12 && onS(a, b, c) || Math.abs(d2) <= 1e-12 && onS(a, b, d) || Math.abs(d3) <= 1e-12 && onS(c, d, a) || Math.abs(d4) <= 1e-12 && onS(c, d, b);
+        }, cross = (a, b) => obs.some(([c, d]) => incl(a, b, c, d));
+        if (!cross(p, q)) return Math.hypot(p[0] - q[0], p[1] - q[1]);
+        const nodes = [p, q], E2 = 0.02;
+        for (const [c, d] of obs) {
+          const l = Math.hypot(d[0] - c[0], d[1] - c[1]) || 1, ux = (d[0] - c[0]) / l, uy = (d[1] - c[1]) / l;
+          for (const [pt, s] of [[c, -1], [d, 1]]) for (const k of [0, 1]) nodes.push([pt[0] + ux * E2 * s - uy * E2 * (k ? 1 : -1), pt[1] + uy * E2 * s + ux * E2 * (k ? 1 : -1)]);
+        }
+        const n = nodes.length, dist2 = new Array(n).fill(Infinity), done = new Array(n).fill(false);
+        dist2[0] = 0;
+        for (let it = 0; it < n; it++) {
+          let i = -1;
+          for (let k = 0; k < n; k++) if (!done[k] && (i < 0 || dist2[k] < dist2[i])) i = k;
+          if (i < 0 || dist2[i] === Infinity) break;
+          if (i === 1) break;
+          done[i] = true;
+          for (let k = 0; k < n; k++) if (!done[k]) {
+            const w = Math.hypot(nodes[i][0] - nodes[k][0], nodes[i][1] - nodes[k][1]);
+            if (dist2[i] + w < dist2[k] && !cross(nodes[i], nodes[k])) dist2[k] = dist2[i] + w;
+          }
+        }
+        return dist2[1];
+      }
+      function measure(m1, m2, d) {
+        const sc = G.hooks.sc;
+        if (!sc || !sc.boarding || !(sc.walls || sc.hatchways)) return d;
+        const pl = pathLen([m1.x, m1.y], [m2.x, m2.y], sc);
+        return pl === Infinity ? Infinity : Math.max(0, pl - m1.r - m2.r);
+      }
+      G.hooks.measure = measure;
+      function install(P, T) {
+        const ba = (g) => !!(g.scenario && g.scenario.boarding);
+        const inEZ = (m, z) => m.x >= z.x - 1e-9 && m.x <= z.x + z.w + 1e-9 && m.y >= z.y - 1e-9 && m.y <= z.y + z.h + 1e-9;
+        const zoneOf = (m, z) => z.poly ? ptInPoly([m.x, m.y], z.poly) : inEZ(m, z);
+        const ptInPoly = (p, poly) => {
+          let c = false;
+          for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const a = poly[i], b = poly[j];
+            if (a[1] > p[1] !== b[1] > p[1] && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+          }
+          return c;
+        };
+        const zoneUnits = (g, z, except) => g.units.filter((x) => x !== except && x.location === "battlefield" && U.alive(x).some((m) => zoneOf(m, z)));
+        P.boardingStart = function() {
+          this.formBoardingSquads();
+          for (const u of this.units) for (const m of u.models) {
+            if (m.prof && m.prof.M > 9) m.prof = { ...m.prof, M: 9 };
+            if (m.mods) delete m.mods.scouts;
+          }
+          this.guardReturns();
+        };
+        P.formBoardingSquads = function() {
+          for (const u of this.units.slice()) {
+            if (U.alive(u).length !== 10 || (u.startingStrength || 10) !== 10 || u.flags.splitOnce) continue;
+            const pts = u.points != null ? u.points : u.pts != null ? u.pts : null, nu = this.splitUnit(u);
+            if (pts != null && nu) {
+              const h = Math.ceil(pts / 2);
+              for (const x of [u, nu]) {
+                if (u.points != null) x.points = h;
+                else x.pts = h;
+              }
+            }
+          }
+        };
+        P.entryZones = function(p) {
+          return (this.scenario && this.scenario.entryZones || []).filter((z) => p == null || z.owner === p);
+        };
+        P.boardingOverlapError = function(u) {
+          for (const m of U.alive(u)) {
+            const e = moveError(m, [m.x, m.y], [m.x, m.y], this.scenario);
+            if (e) return e.replace("terminar el movimiento", "colocarse");
+          }
+          return null;
+        };
+        P.boardingZoneOccupied = function(z) {
+          return zoneUnits(this, z).length > 0;
+        };
+        const zCentre = (z) => z.poly ? [z.poly.reduce((s, q) => s + q[0], 0) / z.poly.length, z.poly.reduce((s, q) => s + q[1], 0) / z.poly.length] : [z.x + z.w / 2, z.y + z.h / 2];
+        const whollyIn = (m, z) => z.poly ? zoneOf(m, z) && minEdge(m, z.poly) >= 0 && edgeClear(m, z.poly) : m.x - m.r >= z.x - 1e-9 && m.x + m.r <= z.x + z.w + 1e-9 && m.y - m.r >= z.y - 1e-9 && m.y + m.r <= z.y + z.h + 1e-9;
+        const edgeClear = (m, poly) => {
+          for (let i = 0; i < poly.length; i++) if (ptSeg([m.x, m.y], poly[i], poly[(i + 1) % poly.length]) < m.r - 1e-9) return false;
+          return true;
+        };
+        P.ezCentrePlan = function(u, z) {
+          const ms = U.alive(u), rr = Math.max(...ms.map((m) => m.r || 0.6)), d = 2 * rr + 0.05, [cx, cy] = zCentre(z), pts = [];
+          for (let i = -25; i <= 25; i++) for (let j = -25; j <= 25; j++) pts.push([cx + (i + (j & 1 ? 0.5 : 0)) * d, cy + j * d * 0.866]);
+          pts.sort((p, q) => Math.hypot(p[0] - cx, p[1] - cy) - Math.hypot(q[0] - cx, q[1] - cy));
+          const order = ms.slice().sort((p, q) => (q.r || 0) - (p.r || 0));
+          return { models: order.map((m, k) => ({ id: m.id, x: pts[k][0], y: pts[k][1] })), centre: [cx, cy] };
+        };
+        P.ezFits = function(u, z) {
+          const R = this.ezCentrePlan(u, z), by = new Map(U.alive(u).map((m) => [m.id, m]));
+          return R.models.every((q) => whollyIn({ x: q.x, y: q.y, r: by.get(q.id).r || 0.6 }, z));
+        };
+        P.ezFree = function(p, u) {
+          const isC = U.alive(u).some((m) => U.modelKw(m).includes("CHARACTER"));
+          return this.entryZones(p).filter((z) => this.phase === "deploy" || !this.battleStarted ? !(z._deployed || []).some((x) => x !== u && U.alive(x).length && U.alive(x).some((m) => U.modelKw(m).includes("CHARACTER")) === isC) : !this.boardingZoneOccupied(z));
+        };
+        P.boardingSetUpError = function(u, o = {}) {
+          if (!ba(this)) return null;
+          const zs = this.entryZones(u.owner);
+          if (!zs.length) return null;
+          const alive = U.alive(u), inf = alive.every((m) => m.mods && m.mods.infiltrators || U.modelKw(m).includes("INFILTRATORS") || u.flags && u.flags.infiltrators);
+          let z = zs.find((z2) => alive.every((m) => whollyIn(m, z2) || o.deploy && inf && ezDist(m, z2) <= 6 + 1e-9));
+          if (!z) {
+            const cx = alive.reduce((s, m) => s + m.x, 0) / alive.length, cy = alive.reduce((s, m) => s + m.y, 0) / alive.length;
+            const cz = zs.slice().sort((p, q) => Math.hypot(zCentre(p)[0] - cx, zCentre(p)[1] - cy) - Math.hypot(zCentre(q)[0] - cx, zCentre(q)[1] - cy))[0];
+            if (!this.ezFits(u, cz)) {
+              const R = this.ezCentrePlan(u, cz), Rmax = Math.max(...R.models.map((q) => Math.hypot(q.x - R.centre[0], q.y - R.centre[1])));
+              if (alive.every((m) => Math.hypot(m.x - R.centre[0], m.y - R.centre[1]) <= Rmax + 0.25)) z = cz;
+            }
+          }
+          if (!z) return "Boarding Actions: la unidad debe quedar \xEDntegramente dentro de una de tus Entry Zones (o, si no cabe, lo m\xE1s cerca posible de su centro)";
+          if (o.deploy) {
+            const isC = alive.some((m) => U.modelKw(m).includes("CHARACTER"));
+            const n = (z._deployed ||= []).filter((x) => x !== u && U.alive(x).length);
+            if (n.some((x) => U.alive(x).some((m) => U.modelKw(m).includes("CHARACTER")) === isC)) return "Boarding Actions: m\xE1ximo una unidad no-CHARACTER y una CHARACTER por Entry Zone al desplegar";
+            u._ezPending = z;
+          } else if (zoneUnits(this, z, u).length) return "Boarding Actions: no se puede colocar una unidad en una Entry Zone en la que ya hay otra unidad";
+          return null;
+        };
+        const ezDist = (m, z) => {
+          if (z.poly) return zoneOf(m, z) ? 0 : 0 + minEdge(m, z.poly);
+          const dx = Math.max(z.x - m.x, 0, m.x - (z.x + z.w)), dy = Math.max(z.y - m.y, 0, m.y - (z.y + z.h));
+          return Math.max(0, Math.hypot(dx, dy) - m.r);
+        };
+        const minEdge = (m, poly) => {
+          let b = Infinity;
+          for (let i = 0; i < poly.length; i++) {
+            const a = poly[i], c = poly[(i + 1) % poly.length];
+            b = Math.min(b, ptSeg([m.x, m.y], a, c));
+          }
+          return Math.max(0, b - m.r);
+        };
+        P.ezCommit = function(u) {
+          if (u._ezPending) {
+            (u._ezPending._deployed ||= []).push(u);
+            delete u._ezPending;
+          }
+        };
+        P.tacticalManoeuvres = async function(p) {
+          if (!ba(this)) return;
+          const cand = this.bf(p).filter((u) => {
+            const f = this.tf(u);
+            return !u.flags.battleShocked && !this.engaged(u) && !f.advanced && !f.fellBack && !f.setUp && !f.arrivedNow;
+          });
+          const used = /* @__PURE__ */ new Set();
+          for (; ; ) {
+            const units = cand.filter((u2) => !used.has(u2));
+            if (!units.length) return;
+            const u = await this.ask("tacticalUnit", p, { units, optional: true }, () => null);
+            if (!u || !units.includes(u)) return;
+            used.add(u);
+            const opts = ["Set to Defend", "Set Overwatch"];
+            const bl = U.unitKeywords(u).has("BATTLELINE"), objs = this.objectivesInRange(u).filter((o) => o.controller === p && o.secured !== p);
+            if (bl && objs.length) opts.unshift("Secure Site");
+            const mode = await this.ask("tacticalManoeuvre", p, { unit: u, options: opts }, () => opts[0]);
+            if (!mode || !opts.includes(mode)) continue;
+            const f = this.tf(u);
+            f.noShoot = true;
+            f.noCharge = true;
+            f.tacticalManoeuvre = mode;
+            if (mode === "Set to Defend") u.flags.setToDefend = true;
+            if (mode === "Set Overwatch") u.flags.boardingOverwatch = this.turn;
+            if (mode === "Secure Site") {
+              const o = objs.length > 1 ? await this.ask("selectObjective", p, { options: objs }, () => objs[0]) : objs[0];
+              u.flags.secureSite = o;
+            }
+            await this.notify(`Maniobra t\xE1ctica: ${u.name} \u2192 ${mode}. No podr\xE1 disparar ni declarar cargas este turno.`, p);
+          }
+        };
+        P.boardingStartOfCommand = async function(p) {
+          if (!ba(this)) return;
+          for (const u of this.units) if (u.owner === p) {
+            delete u.flags.setToDefend;
+            const o = u.flags.secureSite;
+            if (o) {
+              delete u.flags.secureSite;
+              if (!u.flags.battleShocked && U.alive(u).length && this.objectivesInRange(u).includes(o) && o.controller === p) {
+                o.secured = p;
+                await this.notify(`Secure Site: ${o.name || o.id} queda Secured para el jugador ${p + 1}.`, p);
+              }
+            }
+          }
+        };
+        P.boardingOverwatch = async function(target, p) {
+          if (!ba(this)) return;
+          const opp = 1 - p;
+          for (const w of this.bf(opp)) {
+            if (!w.flags.boardingOverwatch || U.alive(w).length === 0 || this.engaged(w)) continue;
+            if (this.turn !== w.flags.boardingOverwatch + 1) continue;
+            const used = w.flags._owUsed ||= /* @__PURE__ */ new Set();
+            if (used.has(this.turn)) continue;
+            if (!await this.ask("useOverwatchBA", opp, { unit: w, target }, () => true)) continue;
+            used.add(this.turn);
+            if (this.snapShoot) await this.snapShoot(w, opp, { onlyTarget: target, boarding: true });
+          }
+        };
+        P.boardingClearOverwatch = function(p) {
+          for (const u of this.units) if (u.owner === p) delete u.flags.boardingOverwatch;
+        };
+        P.objectivesInRange = function(u) {
+          const sc = this.scenario;
+          return (sc.objectives || []).filter((o) => U.alive(u).some((m) => T.inRange(m, o, sc)));
+        };
+        P.boardingTurnCheck = function() {
+          const sc = this.scenario;
+          for (const o of sc.objectives || []) o._turnEval = true;
+          this.updateObjectives();
+          for (const o of sc.objectives || []) delete o._turnEval;
+        };
+        P.battlefieldCommand = async function(body, p) {
+          const SM = require_strat();
+          const ls = SM.baLeaderOf(this, p, body).filter((l2) => !(l2.flags._bcFrom === this.turn));
+          if (!ls.length) return false;
+          const l = ls.length > 1 ? await this.ask("battlefieldCommandLeader", p, { unit: body, units: ls, options: ls }, () => ls[0]) || ls[0] : ls[0];
+          (body.components ||= []).push({ unit: l, role: "leader", virtual: true, models: [], keywords: [] });
+          body.flags.bcLink = l;
+          body.flags.bcLock = this.turn;
+          await this.trigger("leaderLink");
+          await this.notify(`Battlefield Command: ${body.name} se trata como liderada por ${l.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, p);
+          return true;
+        };
+        P.boardingExpireBC = async function(p) {
+          let ch = false;
+          for (const u of this.units) if (u.owner === p && u.flags.bcLink) {
+            u.components = (u.components || []).filter((c) => !c.virtual);
+            delete u.flags.bcLink;
+            delete u.flags.bcLock;
+            ch = true;
+          }
+          if (ch) await this.trigger("leaderLink");
+        };
+        P.guardReturns = function() {
+          const g = this;
+          for (const u of this.units) for (const m of u.models) {
+            if (m._retGuard) continue;
+            let v = !!m.destroyed;
+            m._retGuard = true;
+            Object.defineProperty(m, "destroyed", { enumerable: true, configurable: true, get() {
+              return v;
+            }, set(nv) {
+              if (v && !nv && ba(g) && !(u.flags && u.flags.baReturnExempt)) {
+                const r = (m.unit || u).flags._retRound ||= {}, k = g.round;
+                if (r[k]) {
+                  const snap = { wounds: m.wounds, onBattlefield: m.onBattlefield, pendingRemoval: m.pendingRemoval, x: m.x, y: m.y, z: m.z };
+                  v = false;
+                  Promise.resolve().then(() => {
+                    v = true;
+                    Object.assign(m, { onBattlefield: false, pendingRemoval: false });
+                    g.notify && g.notify(`Boarding Actions: no se puede devolver m\xE1s de un modelo a ${(m.unit || u).name} por ronda de batalla.`, (m.unit || u).owner);
+                  });
+                  return;
+                }
+                r[k] = true;
+              }
+              v = nv;
+            } });
+          }
+        };
+        P.boardingReturnAllowed = function(u) {
+          if (!ba(this)) return true;
+          const k = this.round;
+          const r = u.flags._retRound ||= {};
+          if (r[k]) return false;
+          r[k] = true;
+          return true;
+        };
+        P.boardingInstall = function() {
+          if (!ba(this) || this._baInstalled) return;
+          this._baInstalled = true;
+          this.boardingStart();
+          this.on("startOfTurn", async () => this.boardingTurnCheck());
+          this.on("endOfTurn", async () => this.boardingTurnCheck());
+          this.on("startOfCommand", async (g, p) => {
+            await this.boardingExpireBC(p);
+            await this.boardingStartOfCommand(p);
+          });
+          this.on("startOfPhase", async (g, ph, p) => {
+            if (ph === "shooting") await this.tacticalManoeuvres(p);
+          });
+          this.on("unitMoved", async (g, u, type) => {
+            if (u.owner === this.active) await this.boardingOverwatch(u, u.owner);
+          });
+          this.on("chargeTargetsSelected", async (g, u, ts, p) => {
+            await this.boardingOverwatch(u, p);
+          });
+          this.on("unitSetUp", async (g, u, p) => {
+            await this.ezCommit(u);
+            if (this.phase !== "deploy") await this.boardingOverwatch(u, p);
+          });
+          this.on("hatchwayOpened", async (g, u, h, p) => {
+            await this.boardingOverwatch(u, p);
+          });
+        };
+        P.hatchways = function() {
+          return hs(this.scenario);
+        };
+        P.boardingGuard = function(u, spec, kind) {
+          const sc = this.scenario;
+          if (!sc || !sc.boarding) return;
+          const enemies = this.enemies(u.owner).filter((e) => e.location === "battlefield" && U.alive(e).length);
+          const env = this.env();
+          const visibleTo = (e) => U.alive(u).some((m) => U.alive(e).some((o) => T.visible(m, o, env)));
+          const vis = new Set(enemies.filter(visibleTo));
+          let sweep = null;
+          if (kind === "consolidate" && u.flags.sweepAmbush) {
+            const cl = enemies.slice().sort((a, b) => this.unitDist(u, a) - this.unitDist(u, b))[0];
+            if (cl && !vis.has(cl)) sweep = cl;
+          }
+          const prev = spec.after;
+          spec.after = () => {
+            const e = prev ? prev() : null;
+            if (e) return e;
+            const bad = this.engagedWith(u).find((x) => !vis.has(x) && x !== sweep);
+            return bad ? `Boarding Actions: no puede terminar el movimiento en Engagement Range de ${bad.name}, que no era visible para la unidad al empezar` : null;
+          };
+        };
+        P.operateHatchways = async function(p, when = "end") {
+          const sc = this.scenario;
+          if (!sc || !sc.boarding || !hs(sc).length) return;
+          const used = this._hatchUsed ||= {}, key = this.round + ":" + this.turn;
+          if (used._k !== key) {
+            for (const k of Object.keys(used)) delete used[k];
+            used._k = key;
+          }
+          const un = { has: (u) => !!used[u.id], add: (u) => {
+            used[u.id] = 1;
+          } };
+          for (; ; ) {
+            const opts = [];
+            for (const u of this.mine(p)) {
+              if (un.has(u) || u.location !== "battlefield" || !U.alive(u).length || this.engaged(u)) continue;
+              if (when === "start" && !(u.flags && u.flags.expertBreacher)) continue;
+              for (const h of hs(sc)) if (U.alive(u).some((m) => dist(m, h) <= 1 + 1e-9)) opts.push({ unit: u, hatch: h, id: u.id + ":" + (h.id || ""), name: `${u.name} \u2192 ${h.open ? "cerrar" : "abrir"} Hatchway ${h.id || ""}` });
+            }
+            if (!opts.length) return;
+            const c = await this.ask("operateHatchway", p, { options: opts }, () => null);
+            if (!c || !opts.includes(c)) return;
+            un.add(c.unit);
+            await this.operateHatchway(c.unit, p, c.hatch);
+          }
+        };
+        P.operateHatchway = async function(u, p, h, opts = {}) {
+          const sc = this.scenario, opp = 1 - p;
+          const blockers = opts.explicit ? [] : this.units.filter((e) => e.owner === opp && e.location === "battlefield" && U.alive(e).length && U.alive(e).some((m) => dist(m, h) <= 1 + 1e-9) && U.alive(e).some((m) => U.alive(u).some((o) => opposite(m, o, h))));
+          let prevented = false;
+          if (blockers.length) {
+            const c = await this.ask("preventHatchway", opp, { hatch: h, units: blockers }, () => blockers[0]);
+            if (c && blockers.includes(c)) {
+              let a, b;
+              do {
+                a = this.dice.d6() + toughness(u);
+                b = this.dice.d6() + toughness(c);
+              } while (a === b);
+              await this.notify(`Hatchway ${h.id || ""}: tirada enfrentada ${u.name} ${a} contra ${c.name} ${b}.`, p);
+              prevented = b > a;
+            }
+          }
+          if (prevented) {
+            await this.notify(`Hatchway ${h.id || ""}: ${u.name} no consigue operarlo.`, p);
+            return false;
+          }
+          return h.open ? this.closeHatch(h, p) : this.openHatch(h, p, u);
+        };
+        P.closeHatch = async function(h, p) {
+          for (const x of this.units) if (x.location === "battlefield" && U.alive(x).some((m) => U.alive(x).some((o) => opposite(m, o, h)))) {
+            await this.notify(`Hatchway ${h.id || ""}: no puede cerrarse, hay modelos de la misma unidad a ambos lados.`, p);
+            return false;
+          }
+          h.open = false;
+          await this.notify(`Hatchway ${h.id || ""}: cerrado.`, p);
+          return true;
+        };
+        P.openHatch = async function(h, p, u) {
+          h.open = true;
+          await this.notify(`Hatchway ${h.id || ""}: abierto.`, p);
+          if (u) {
+            this.tf(u).hatchOpenedNoCharge = true;
+            await this.trigger("hatchwayOpened", u, h, p);
+            await this.offerStratagemWindow("hatchway.opened", p, { unit: u, hatchway: h, active: p });
+          }
+          return true;
+        };
+      }
+      module.exports = { blocks, moveError, side, opposite, unitsWhollyOpposite, dist, engagedThrough, hatchVisibleTo, install, segInter };
+    }
+  });
+
+  // unit.js
+  var require_unit = __commonJS({
+    "unit.js"(exports, module) {
+      "use strict";
+      var G = require_geom();
+      var _id = 1;
+      function mkModel(o) {
+        return Object.assign(
+          { id: _id++, x: 0, y: 0, z: 0, r: 0.5, len: 0, rot: 0, h: 1, keywords: [], weapons: [], destroyed: false, onBattlefield: true, mods: {} },
+          o,
+          { wounds: o.wounds ?? o.prof.W, M0: o.prof && o.prof.M, base0: Object.assign({}, o.prof) }
+        );
+      }
+      function mkUnit(o) {
+        const u = Object.assign({ id: _id++, owner: 0, name: "", models: [], keywords: [], battleShocked: false, flags: {}, location: "battlefield" }, o);
+        u.models.forEach((m) => m.unit = u);
+        u.startingStrength = u.startingStrength ?? u.models.length;
+        return u;
+      }
+      var alive = (u) => u.models.filter((m) => !m.destroyed);
+      var unitKeywords = (u) => {
+        let base = u.keywords;
+        if (u.components && u.components.length) {
+          const live = u.components.filter((c) => c && c.keywords && c.models && c.models.some((m) => !m.destroyed));
+          if (live.length) base = live.flatMap((c) => c.keywords);
+        }
+        const ks = /* @__PURE__ */ new Set([...base, ...alive(u).flatMap((m) => m.keywords)]);
+        if (U_B.sc && U_B.sc.boarding) ks.delete("FLY");
+        return ks;
+      };
+      var unitHas = (u, k) => unitKeywords(u).has(k);
+      var modelKw = (m) => {
+        const own = m.keywords || [], u = m.unit;
+        if (!u) return own;
+        const c = (u.components || []).find((x) => x && x.models && x.models.includes(m));
+        const src = c && c.keywords || u.keywords || [];
+        const r = own.length ? [.../* @__PURE__ */ new Set([...own, ...src])] : src;
+        return U_B.sc && U_B.sc.boarding ? r.filter((k) => k !== "FLY") : r;
+      };
+      var isChar = (m) => modelKw(m).includes("CHARACTER");
+      var isMV = (m) => {
+        const k = modelKw(m);
+        return k.includes("MONSTER") || k.includes("VEHICLE");
+      };
+      function strengthState(u) {
+        const S = u.startingStrength, a = alive(u);
+        if (S === 1) {
+          const m = a[0];
+          if (!m) return { atHalf: false, belowHalf: false, belowStart: true };
+          const W = m.prof.W, w = m.wounds;
+          return { atHalf: W % 2 === 0 && w === W / 2, belowHalf: w < W / 2, belowStart: w < W };
+        }
+        const n = a.length;
+        return { atHalf: S % 2 === 0 && n === S / 2, belowHalf: n < S / 2, belowStart: n < S };
+      }
+      var atOrBelowHalf = (u) => {
+        const s = strengthState(u);
+        return s.atHalf || s.belowHalf;
+      };
+      var cstat = (m, stat) => {
+        const live = m.prof[stat];
+        const f = m.unit && m.unit.flags;
+        if (f && f.ignoreAllMods && m.base0 && m.base0[stat] != null && live != null && typeof live === "number") {
+          const b = m.base0[stat];
+          if (stat === "Ld" ? live > b : live < b) return b;
+        }
+        return live;
+      };
+      function leadershipRoll(u, dice) {
+        const hs = bsHooks.filter((h) => h.ld && h.game.units.includes(u));
+        const roll = dice.twoD6() + hs.reduce((s, h) => s + (h.ld(u) || 0), 0), lds = alive(u).map((m) => cstat(m, "Ld")).filter((x) => x != null);
+        let r = { roll, success: lds.some((l) => roll >= l) };
+        if (!r.success && u.flags && u.flags.rrLeadership) {
+          const hs2 = hs.reduce((s, h) => s + (h.ld(u) || 0), 0), r2 = dice.twoD6() + hs2;
+          r = { roll: r2, success: lds.some((l) => r2 >= l), rerolled: roll };
+        }
+        return r;
+      }
+      var bsHooks = [];
+      function battleShockRoll(u, dice, extra = 0) {
+        if (u.flags && u.flags.bsAuto) return { roll: 12, success: true, auto: true };
+        const hs = bsHooks.filter((h) => h.game.units.includes(u));
+        const ign = !!(u.flags && u.flags.ignoreAllMods), adj = (v) => ign && v < 0 ? 0 : v;
+        let roll = dice.twoD6() + adj(extra);
+        roll += adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
+        const lds = alive(u).map((m) => cstat(m, "Ld")).filter((x) => x != null);
+        let r = { roll, success: lds.some((l) => roll >= l) };
+        if (!r.success && u.flags && u.flags.rrLeadership) {
+          const roll2 = dice.twoD6() + adj(extra) + adj(hs.reduce((s, h) => s + (h.mod ? h.mod(u) || 0 : 0), 0));
+          r = { roll: roll2, success: lds.some((l) => roll2 >= l), rerolled: roll };
+        }
+        if (!r.success) {
+          u.battleShocked = true;
+        }
+        for (const h of hs) if (h.after) h.after(u, r);
+        return r;
+      }
+      var ocHalvers = [];
+      var ocOf = (m) => {
+        if (m.unit.battleShocked) {
+          if (m.unit.flags && m.unit.flags.bsOCHalf) return Math.max(0, Math.ceil(cstat(m, "OC") / 2));
+          const bs = m.unit.flags && m.unit.flags.bsOC;
+          if (bs == null) return null;
+          const live = cstat(m, "OC"), b0 = m.base0 && typeof m.base0.OC === "number" ? m.base0.OC : null;
+          const bonus = b0 == null || typeof live !== "number" ? 0 : Math.max(0, live - b0);
+          return bs + bonus;
+        }
+        if (m.unit.flags && m.unit.flags.ocFn && m.unit.flags.ocFn() === 0) return 0;
+        const v = cstat(m, "OC") + (m.unit.flags && m.unit.flags.ocBonusFn ? m.unit.flags.ocBonusFn(m) : 0) + (m.mods && m.mods.ocBonusFn ? m.mods.ocBonusFn(m) : 0);
+        return Math.max(0, ocHalvers.some((f) => f(m.unit)) ? Math.ceil(v / 2) : v);
+      };
+      function inCoherency(u) {
+        const a = alive(u).filter((m) => m.onBattlefield);
+        if (a.length < 2) return true;
+        if (!a.every((m) => a.some((o) => o !== m && G.within(m, o, 2, 5)) && a.every((o) => o === m || G.within(m, o, 9, 5)))) return false;
+        const seen = /* @__PURE__ */ new Set([a[0]]), q = [a[0]];
+        while (q.length) {
+          const c = q.pop();
+          for (const o of a) if (!seen.has(o) && G.within(c, o, 2, 5)) {
+            seen.add(o);
+            q.push(o);
+          }
+        }
+        return seen.size === a.length;
+      }
+      var engagedModels = (m, enemyUnits) => enemyUnits.flatMap((e) => alive(e)).filter((o) => o.onBattlefield && G.within(m, o, 2, 5));
+      var U_B = { sc: null };
+      function enemiesEngagedWith(u, allUnits) {
+        const out = /* @__PURE__ */ new Set();
+        for (const e of allUnits) {
+          if (e.owner === u.owner || e.location !== "battlefield") continue;
+          if (alive(u).some((m) => alive(e).some((o) => G.within(m, o, 2, 5) && !(U_B.sc && U_B.sc.boarding && require_boarding().blocks([m.x, m.y], [o.x, o.y], U_B.sc)) || U_B.sc && U_B.sc.boarding && require_boarding().engagedThrough(m, o, U_B.sc)))) out.add(e);
+        }
+        return [...out];
+      }
+      var isEngaged = (u, all) => u.location === "battlefield" && enemiesEngagedWith(u, all).length > 0;
+      function regainCoherency(u, choose) {
+        const removed = [];
+        while (!inCoherency(u)) {
+          const m = choose ? choose(alive(u)) : alive(u)[alive(u).length - 1];
+          m.destroyed = true;
+          m.silent = true;
+          m.onBattlefield = false;
+          removed.push(m);
+        }
+        return removed;
+      }
+      module.exports = { modelKw, setBoardingScenario: (s) => {
+        U_B.sc = s;
+        require_geom().hooks.sc = s && s.boarding ? s : null;
+      }, cstat, ocHalvers, resetIds: (n) => {
+        _id = n || 1;
+      }, mkModel, mkUnit, alive, unitKeywords, unitHas, isChar, isMV, strengthState, atOrBelowHalf, leadershipRoll, battleShockRoll, bsHooks, ocOf, inCoherency, enemiesEngagedWith, isEngaged, regainCoherency, engagedModels };
     }
   });
 
@@ -2526,7 +3143,7 @@ ${rows.join("\n")}`, player);
             } else if (!inR && cur.has(f)) off(g, f);
           }
         };
-        for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "endOfMovement", "endOfFight", "chargeMoveEnded", "battleShockFailed"]) game.on(ev, async (g) => {
+        for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "endOfMovement", "endOfFight", "chargeMoveEnded", "battleShockFailed"]) game.on(ev, async (g) => {
           try {
             refresh(g);
           } catch (e) {
@@ -2550,7 +3167,7 @@ ${rows.join("\n")}`, player);
           }
           if (host && !cur) cur = { host, undo: apply(host) };
         };
-        for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+        for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
           sync();
         });
         sync();
@@ -2837,7 +3454,7 @@ ${rows.join("\n")}`, player);
             }
           }
         };
-        for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+        for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
           try {
             refresh(g);
           } catch (e) {
@@ -3178,7 +3795,7 @@ ${rows.join("\n")}`, player);
               u.keywords.push("VEHICLE");
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
             sync();
           });
           sync();
@@ -5772,7 +6389,7 @@ ${rows.join("\n")}`, player);
                 }
               }
             };
-            for (const ev of ["startOfBattle", "startOfRound", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
+            for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
               try {
                 refresh();
               } catch (e) {
@@ -6640,7 +7257,7 @@ ${rows.join("\n")}`, player);
               m2.prof.InSv = m2.prof.InSv != null ? Math.min(m2.prof.InSv, 4) : 4;
             }
           };
-          for (const ev of ["startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed"]) game.on(ev, async () => {
+          for (const ev of ["leaderLink", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed"]) game.on(ev, async () => {
             sync();
           });
           sync();
@@ -8579,7 +9196,7 @@ ${rows.join("\n")}`, player);
                   }
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
                 try {
                   refresh(g);
                 } catch (e) {
@@ -8627,7 +9244,7 @@ ${rows.join("\n")}`, player);
                   }
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async () => {
                 try {
                   refresh();
                 } catch (e) {
@@ -8778,7 +9395,7 @@ ${rows.join("\n")}`, player);
                   if (cur) on(cur);
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -8864,7 +9481,7 @@ ${rows.join("\n")}`, player);
                   };
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -9517,7 +10134,7 @@ ${rows.join("\n")}`, player);
                   stEff(g, u, ALL.flatMap((d) => (g.combatDoctrineOps[d] || []).map((o) => ({ ...o }))));
                 }
               };
-              for (const ev of ["startOfBattle", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
                 setAll(g);
               });
               setAll(game);
@@ -9632,7 +10249,7 @@ ${rows.join("\n")}`, player);
                 await g.notify(`${a.name}: ${u.name} tiene invulnerable 5+ y OC 3 mientras est\xE9 a alcance del marcador elegido (si no est\xE1 en Battle-shock).`, u.owner);
                 sync();
               });
-              for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase", "chargeMoveEnded", "battleShockFailed", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase", "chargeMoveEnded", "battleShockFailed", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async () => {
                 try {
                   sync();
                 } catch (e) {
@@ -10513,7 +11130,7 @@ ${rows.join("\n")}`, player);
                 if (want) E2.applyOps(game, dyn);
                 else dyn.undo.splice(0).reverse().forEach((f) => f());
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfCharge", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfCharge", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               return true;
@@ -10777,7 +11394,7 @@ ${rows.join("\n")}`, player);
                 eff.ops = [{ k: "unit.fnp", x: 5, models: ld.flatMap((c) => c.models) }];
                 E2.applyOps(game, eff);
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase", "unitSetUp"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase", "unitSetUp"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -10842,7 +11459,7 @@ ${rows.join("\n")}`, player);
                   if (want) E2.applyOps(game, eff);
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -11006,7 +11623,7 @@ ${rows.join("\n")}`, player);
                   eff.target = want ? u : NONE;
                   if (want) E2.applyOps(game, eff);
                 };
-                for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase"]) game.on(ev, async () => {
+                for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "endOfPhase"]) game.on(ev, async () => {
                   sync();
                 });
                 sync();
@@ -11164,7 +11781,7 @@ ${rows.join("\n")}`, player);
                   }
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -11263,7 +11880,7 @@ ${rows.join("\n")}`, player);
                   m2.prof.M = 10;
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfCharge", "startOfFight", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfCharge", "startOfFight", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -11543,7 +12160,7 @@ ${rows.join("\n")}`, player);
                   u.flags.gsAdded = false;
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -11619,7 +12236,7 @@ ${rows.join("\n")}`, player);
                   u.flags.mbAdded = false;
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -12654,7 +13271,7 @@ ${rows.join("\n")}`, player);
                   stEff(g, u, SET.flatMap((d) => (g.combatDoctrineOps[d] || []).map((o) => ({ ...o }))));
                 }
               };
-              for (const ev of ["startOfBattle", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight"]) game.on(ev, async (g) => {
                 setAll(g);
               });
               setAll(game);
@@ -12711,7 +13328,7 @@ ${rows.join("\n")}`, player);
                     cur = null;
                   }
                 };
-                for (const ev of ["startOfBattle", "startOfMovement", "startOfCharge", "modelDestroyed", "unitDestroyed"]) game.on(ev, async () => {
+                for (const ev of ["leaderLink", "startOfBattle", "startOfMovement", "startOfCharge", "modelDestroyed", "unitDestroyed"]) game.on(ev, async () => {
                   sync();
                 });
                 sync();
@@ -12886,7 +13503,7 @@ ${rows.join("\n")}`, player);
                   cur = null;
                 }
               };
-              for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "modelDestroyed", "unitDestroyed", "battleShockFailed", "endOfPhase"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "modelDestroyed", "unitDestroyed", "battleShockFailed", "endOfPhase"]) game.on(ev, async () => {
                 sync();
               });
               sync();
@@ -13462,7 +14079,7 @@ ${rows.join("\n")}`, player);
                 }
               };
               sync();
-              for (const ev of ["startOfRound", "startOfTurn", "startOfMovement", "unitMoved"]) game.on(ev, async () => {
+              for (const ev of ["leaderLink", "startOfRound", "startOfTurn", "startOfMovement", "unitMoved"]) game.on(ev, async () => {
                 sync();
               });
               return true;
@@ -14218,7 +14835,7 @@ ${rows.join("\n")}`, player);
               cur = null;
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
             try {
               refresh(g);
             } catch (e) {
@@ -14246,7 +14863,7 @@ ${rows.join("\n")}`, player);
               cur = null;
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
             try {
               refresh(g);
             } catch (e) {
@@ -14510,7 +15127,7 @@ ${rows.join("\n")}`, player);
               }
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
             try {
               refresh();
             } catch (e) {
@@ -14579,7 +15196,7 @@ ${rows.join("\n")}`, player);
             await g.notify(`${a.name}: ${u.name} gana +1 OC hasta el final de la batalla mientras no est\xE9 en battle-shock.`, u.owner);
             refresh();
           });
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfFight", "battleShockFailed", "unitMoved", "endOfPhase", "modelDestroyed"]) game.on(ev, async () => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfFight", "battleShockFailed", "unitMoved", "endOfPhase", "modelDestroyed"]) game.on(ev, async () => {
             try {
               refresh();
             } catch (e) {
@@ -14674,7 +15291,7 @@ ${rows.join("\n")}`, player);
               cur = null;
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase"]) game.on(ev, async () => {
             try {
               refresh();
             } catch (e) {
@@ -14743,7 +15360,7 @@ ${rows.join("\n")}`, player);
               }
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded", "endOfMovement", "endOfFight"]) game.on(ev, async (g) => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded", "endOfMovement", "endOfFight"]) game.on(ev, async (g) => {
             try {
               refresh(g);
             } catch (e) {
@@ -14849,7 +15466,7 @@ ${rows.join("\n")}`, player);
               u.flags.svBonus = Math.max(0, (u.flags.svBonus || 0) - 1);
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase", "endOfMovement", "endOfFight"]) game.on(ev, async (g) => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase", "endOfMovement", "endOfFight"]) game.on(ev, async (g) => {
             try {
               refresh(g);
             } catch (e) {
@@ -15005,7 +15622,7 @@ ${rows.join("\n")}`, player);
               E2.applyOps(g, cur);
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "unitMoved", "unitSetUp", "endOfPhase"]) game.on(ev, async (g) => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "endOfCommand", "startOfMovement", "unitMoved", "unitSetUp", "endOfPhase"]) game.on(ev, async (g) => {
             try {
               refresh(g);
             } catch (e) {
@@ -16033,7 +16650,7 @@ ${rows.join("\n")}`, player);
                 u.flags[tag] = false;
               }
             };
-            for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "endOfMovement", "chargeMoveEnded"]) game.on(ev, async () => {
+            for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "endOfMovement", "chargeMoveEnded"]) game.on(ev, async () => {
               sync();
             });
             sync();
@@ -17471,7 +18088,7 @@ ${rows.join("\n")}`, player);
                   eff2.target = h || NONE;
                   if (h) E2.applyOps(game, eff2);
                 };
-                for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
+                for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "modelDestroyed", "unitDestroyed", "endOfPhase"]) game.on(ev, async () => {
                   sync();
                 });
                 sync();
@@ -17819,7 +18436,7 @@ ${rows.join("\n")}`, player);
               }
             }
           };
-          for (const ev of ["startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase", "unitSelectedToShoot", "unitSelectedToFight"]) game.on(ev, async (g) => {
+          for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfTurn", "startOfCommand", "startOfMovement", "startOfShooting", "startOfCharge", "startOfFight", "unitMoved", "unitSetUp", "modelDestroyed", "endOfPhase", "unitSelectedToShoot", "unitSelectedToFight"]) game.on(ev, async (g) => {
             sync(g);
           });
           return true;
@@ -19026,7 +19643,7 @@ ${rows.join("\n")}`, player);
             cur = null;
           }
         };
-        for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+        for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
           try {
             refresh(g);
           } catch (e) {
@@ -19175,7 +19792,7 @@ ${rows.join("\n")}`, player);
             cur = null;
           }
         };
-        for (const ev of ["startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
+        for (const ev of ["leaderLink", "startOfBattle", "startOfRound", "startOfCommand", "endOfCommand", "unitMoved", "unitSetUp", "modelDestroyed", "unitDestroyed", "endOfPhase", "chargeMoveEnded"]) game.on(ev, async (g) => {
           try {
             refresh(g);
           } catch (e) {
@@ -47821,6 +48438,5515 @@ Change first paragraph to:
     }
   });
 
+  // boarding_detachments_11e.json
+  var require_boarding_detachments_11e = __commonJS({
+    "boarding_detachments_11e.json"(exports, module) {
+      module.exports = [
+        {
+          faction: "adepta-sororitas",
+          name: "Pious Protectors",
+          intro: "The Adepta Sororitas are no strangers to void combat. Boltguns, flamers and melta weapons make excellent tools for cleansing obstinate foes from the decks of a vessel.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "CANONESS",
+              "DAEMONIFUGE",
+              "PALATINE",
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "AESTRED THURGA",
+              "DIALOGUS",
+              "DOGMATA",
+              "HOSPITALLER",
+              "IMAGIFIER",
+              "MINISTORUM PRIEST",
+              "You can include up to three of each of the following units:",
+              "BATTLE SISTERS SQUAD (10 models)",
+              "DOMINION SQUAD (5 or 10 models)",
+              "SISTERS NOVITIATE SQUAD (10 models)",
+              "You can include up to one of each of the following units:",
+              "ARCO-FLAGELLANTS (5 or 10 models)",
+              "CELESTIAN SACRESANTS (5 or 10 models)",
+              "REPENTIA SQUAD (5 or 10 models)",
+              "You can include up to one of the following units:",
+              "SERAPHIM SQUAD (5 models)",
+              "ZEPHYRIM SQUAD (5 models)"
+            ],
+            "Forming Boarding Squads": [
+              "When splitting a BATTLE SISTERS SQUAD or DOMINION SQUAD unit, select one of the resulting Boarding Squads to gain the Cherub token. The Boarding Squad without the Cherub token loses the Cherub ability.",
+              "Do not split SISTERS NOVITIATE SQUAD units into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "The BATTLE SISTERS SQUAD unit loses the Defenders of the Faith ability.",
+              "The JUMP PACK CANONESS model loses the Deep Strike ability.",
+              "The DAEMONIFUGE unit loses the Holy Judgement ability.",
+              "The DOMINION SQUAD unit loses the Righteous Awareness ability.",
+              "The PALATINE model loses the Rapturous Blows ability.",
+              "The SERAPHIM SQUAD unit loses the Angelic Ascent and Deep Strike abilities.",
+              "The ZEPHYRIM SQUAD unit loses the Deep Strike ability."
+            ],
+            "Army Rule": [
+              "Minor Miracles",
+              "The greatest miracles occur when the armies of the faithful gather en masse. Yet wherever they do battle, manifestations of the Emperors divinity may turn the prospect of crushing defeat to glorious victory.",
+              "Units from your army with the Acts of Faith ability retain that ability and gain this one.",
+              "When gaining a Miracle dice at the start of the turn from the Acts of Faith ability, you only do so in your turn, not your opponent\u2019s. In addition, each time you gain a Miracle dice for any reason, improve the value of that Miracle dice by 1 (to a maximum of 6)."
+            ],
+            "Detachment Rule": [
+              "The Emperor Protects",
+              "The Adepta Sororitas fight to defend the Imperial faith from those who would seek to bring about its ruin. The Battle Sisters believe that the light of the Emperor falls upon those who defend his sacred realm, lending them divine protection from the blades and bullets of the enemy.",
+              "Each time an attack targets an ADEPTA SORORITAS unit from your army (excluding ARCO-FLAGELLANTS and REPENTIA SQUAD units), if that unit is within range of an objective marker, models in that unit have a 4+ invulnerable save against that attack. If that unit also performed the Secure Site Tactical Manoeuvre in your previous Shooting phase, models in it have a 3+ invulnerable save against that attack instead."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Martial Discipline",
+              flavor: "Allied to their faith, the Adepta Sororitas possess discipline and training beyond that of most warriors. This leader is an expert in close-range combat and boarding actions, ordering their troops to lure the enemy into punishing fusillades and gun down fleeing foes with ruthless efficiency.",
+              text: 'At the start of your Shooting phase, you can select one friendly ADEPTA SORORITAS unit within 6" of the bearer. Until the end of the phase, that unit is eligible to shoot in a turn in which it Advanced or Fell Back.'
+            },
+            {
+              name: "Limitless Resolve",
+              flavor: "This leader is a bombastic commander whose faith is matched by their boundless charisma. With the intonation of a single battle-psalm they may restore order and morale to a shattered formation.",
+              text: "While the bearer is on the battlefield, friendly Battle-shocked ADEPTA SORORITAS models (excluding ARCO-FLAGELLANTS and REPENTIA SQUAD models) have an Objective Control characteristic of 1."
+            }
+          ],
+          stratagems: [
+            {
+              name: "FINAL TESTAMENT",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The Sisters of Battle expect to die in battle. They strive to take as many blasphemers as possible with them to the grave.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ADEPTA SORORITAS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "You can discard 1 Miracle dice. Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 to the result if you discarded a Miracle dice: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "PRAYER OF PRECISION",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "A whispered prayer prior to aiming steadies the hand and ensures each round strikes its mark.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTA SORORITAS unit from your army that has not been selected to shoot this phase.",
+              effect: "You can discard 1 Miracle dice. Until the end of the phase, each time a model in your unit makes an attack, re-roll a Hit roll of 1. If you discarded a Miracle dice, you can re-roll the Hit roll instead.",
+              restrictions: ""
+            },
+            {
+              name: "REPEL BOARDERS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Adepta Sororitas purgation teams excel at repelling boarding parties, repelling wave after wave of boarders with stoic defiance.",
+              when: "Your opponent\u2019s Movement or Charge phase.",
+              target: "One ADEPTA SORORITAS unit from your army that has not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6. In addition, until the end of the phase, each time you roll to determine the number of attacks made with a weapon equipped by a model in your unit, you can re-roll the result.",
+              restrictions: ""
+            },
+            {
+              name: "RADIANT ILLUMINATION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "As the enemy hurl themselves forth, the Emperor's divine light shines upon his faithful, blinding the unbelievers with its radiant glare.",
+              when: "Your opponent\u2019s Charge phase, just after an enemy unit has declared a charge.",
+              target: "One ADEPTA SORORITAS unit from your army (excluding ARCO-FLAGELLANTS and REPENTIA SQUAD units) that was selected as a target of that charge.",
+              effect: "You can discard 1 Miracle dice. Until the end of the phase, subtract 1 from Charge rolls made for that enemy unit. If you discarded a Miracle dice, subtract 2 from Charge rolls made forthat enemy unit instead.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "adepta-sororitas",
+          name: "Penitents and Pilgrims",
+          intro: "The Ecclesiarchy\u2019s priests travel huge distances in service to the God-Emperor, often to visit holy shrines or take part in Wars of Faith. The penitents and pilgrims who comprise their travelling flocks are zealously devoted to the faith, and relish the opportunity to prove their faith in battle.",
+          sections: {
+            "Army Rule": [
+              "Minor Miracles",
+              "The greatest miracles occur when the armies of the faithful gather en masse. Yet wherever they do battle, manifestations of the Emperors divinity may turn the prospect of crushing defeat to glorious victory.",
+              "Units from your army with the Acts of Faith ability retain that ability and gain this one.",
+              "When gaining a Miracle dice at the start of the turn from the Acts of Faith ability, you only do so in your turn, not your opponent\u2019s. In addition, each time you gain a Miracle dice for any reason, improve the value of that Miracle dice by 1 (to a maximum of 6)."
+            ],
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit:",
+              "MINISTORUM PRIEST",
+              "You can include up to three of each of the following units:",
+              "ARCO-FLAGELLANTS (5 or 10 models)",
+              "REPENTIA SQUAD (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "None"
+            ],
+            "Detachment Rule": [
+              "Bloody Redemption",
+              "Absolution can only be earned by spilling the blood of the enemy. Most will only find redemption in death, their last acts of violence absolving them of their sins against the Imperial faith.",
+              "The first time each turn that you gain 1 Miracle dice as the result of an ARCO-FLAGELLANTS or REPENTIA SQUAD unit from your army being destroyed, do not roll a D6; that Miracle dice has a value of 6 instead."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Fervent Ferocity",
+              flavor: "So inflamed by their own fiery rhetoric is this priest, that terrible wounds go unnoticed as they hurl themselves towards the foe.",
+              text: "The bearer has the Feel No Pain 4+ ability."
+            },
+            {
+              name: "Sanctification Rituals",
+              flavor: "As their forces seize territory, this pious leader leads holy rituals intended to purify and ward captured ground against the blasphemer.",
+              text: "The bearer can perform the Secure Site Tactical Manoeuvre as if it had the BATTLELINE keyword."
+            }
+          ],
+          stratagems: [
+            {
+              name: "SLICK WITH GORE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "With chainsword and fist these warriors cut through the enemy until their bodies are coated in viscera and the foe quail before their bloody advance.",
+              when: "Fight phase, just after an ADEPTA SORORITAS unit from your army destroys an enemy unit.",
+              target: "That ADEPTA SORORITAS unit.",
+              effect: `Until the end of the battle, your unit is slick with gore. In the Battle-shock step of your opponent's Command phase, if an enemy unit that is below its Starting Strength is within 6" of and visible to a unit from your army that is slick with gore, that enemy unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This cannot cause a unit to take two Battle-shock tests in the same phase.`,
+              restrictions: "You cannot use this Stratagem while a unit from your army that is slick with gore is on the battlefield."
+            },
+            {
+              name: "CONTEMPT FOR DEATH",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The desire for absolution lends the penitent hosts unnatural resilience in the face of superior foes.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ADEPTA SORORITAS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "FEVERED ZEALOTS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Driven on by the depths of their own zeal, these warriors pile through hatchways and bulkheads, desperate to slaughter the blasphemers.",
+              when: "Your Movement phase, just after an ADEPTA SORORITAS unit from your army opens a Hatchway.",
+              target: "That ADEPTA SORORITAS unit.",
+              effect: "Until the end of the turn, your unit has the Fights First ability.",
+              restrictions: ""
+            },
+            {
+              name: "SAVAGE FRENZY",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "A tide of screaming zealots swarms over the enemy, flailing wildly with deadly weapons and slaughtering any who attempt to flee.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit is selected to Fall Back.",
+              target: "One ARCO-FLAGELLANTS or REPENTIA SQUAD unit from your army within Engagement Range of that enemy unit.",
+              effect: "Until the end of the phase, when that enemy unit Falls Back, models in it must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "adeptus-custodes",
+          name: "Voyagers in Darkness",
+          intro: "Some shield companies of the Adeptus Custodes set sail into the darkness between the stars, either guided by visions of the Emperor\u2019s will or believing that they can do the most to defend Terra by seeking out and destroying distant threats.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "BLADE CHAMPION",
+              "INFANTRY SHIELD-CAPTAIN",
+              "TRAJANN VALORIS",
+              "VALERIAN",
+              "You can include up to three of the following unit:",
+              "CUSTODIAN GUARD (4 or 5 models)",
+              "You can include up to one of each of the following units:",
+              "ALLARUS CUSTODIANS (2 or 3 models)",
+              "CUSTODIAN WARDENS (4 or 5 models)",
+              "You can include up to one of each of the following units:",
+              "PROSECUTORS* (5 or 10 models)",
+              "VIGILATORS* (5 or 10 models)",
+              "WITCHSEEKERS* (5 or 10 models)",
+              "* The total number of all of these units cannot be more than the total number of ALLARUS CUSTODIANS, CUSTODIAN GUARD and CUSTODIAN WARDEN units."
+            ],
+            "Rules Adaptations": [
+              "ADEPTUS CUSTODES units cannot perform the Secure Site Tactical Manoeuvre.",
+              "The ALLARUS CUSTODIANS unit loses the From Golden Light ability.",
+              "The BLADE CHAMPION model loses the Martial Inspiration ability.",
+              "The SHIELD-CAPTAIN model loses the Master of the Stances ability."
+            ],
+            "Army Rule": [
+              "Focused Ka\u2019tah",
+              "In the claustrophobic battlegrounds of voidship interiors, even the lone champions of the Adeptus Custodes find benefit in focussing their efforts upon certain, particularly beneficial fighting styles.",
+              "Units from your army with the Martial Ka\u2019tah ability retain that ability and gain this one.",
+              "However, you no longer select a Ka\u2019tah Stance each time a unit with the Martial Ka\u2019tah ability is selected to fight. Instead, at the start of the Fight phase, you can select one Ka\u2019tah Stance. Until the end of the phase, the selected Stance is active for your army and units from your army with the Martial Ka\u2019tah ability gain the relevant ability. Each Ka\u2019tah Stance can only be selected once per battle."
+            ],
+            "Detachment Rule": [
+              "Overwhelming Magnificence",
+              "To confront the towering, auramite-clad warriors of the Adeptus Custodes across an open battlefield is terrifying enough. To meet them in the cramped confines of a voidship is so overwhelming as to render many foes witless.",
+              "While an enemy unit is within Engagement Range of one or more ADEPTUS CUSTODES units from your army, subtract 1 from the Objective Control characteristic of models in that enemy unit."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Voidstrider",
+              flavor: "At home in voidborne warfare, this superhuman warrior is able to move with marked purpose and speed.",
+              text: 'Add 2" to the bearer\u2019s Move characteristic.'
+            },
+            {
+              name: "Mantle of the Emissary",
+              flavor: "This ancient cloak symbolises its wearer\u2019s dedication to a vision-sent mission from the Emperor, and fills them with overwhelming purpose and determination.",
+              text: "The bearer has an Objective Control characteristic of 5."
+            }
+          ],
+          stratagems: [
+            {
+              name: "INESCAPABLE VENGEANCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The incredible sensory acuity of the Custodians' wargear coupled with their superhuman senses means no foe can hide from them.",
+              when: "Your Movement phase.",
+              target: "One ADEPTUS CUSTODES unit from your army (excluding ANATHEMA PSYKANA units) that has not been selected to move this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can ignore Walls and other models for the purposes of determining which enemy units are visible to its own.",
+              restrictions: ""
+            },
+            {
+              name: "BREACHING BEHEMOTHS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "When unleashed aboard an enemy voidship, Custodians simply smash a path through any who stand against them by their sheer armoured might.",
+              when: "Your Movement phase.",
+              target: "One ADEPTUS CUSTODES unit from your army (excluding ANATHEMA PSYKANA units) that has not been selected to move this phase.",
+              effect: "Until the end of the phase, each time your unit makes a Normal, Advance or Fall Back move, models in your unit can move through other models as if they were not there. In addition, any Desperate Escape tests taken for models in your unit are automatically passed.",
+              restrictions: ""
+            },
+            {
+              name: "ARTIFICER ROUNDS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "These hand-crafted bolt shells are made to fragment with particular ferocity, making them ideal for boarding actions.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS CUSTODES unit from your army that has not been selected to shoot this phase.",
+              effect: 'Until the end of the phase, ranged weapons equipped by models in your unit (excluding ballistus grenade launchers) have the [SUSTAINED HITS 1] ability while targeting units within 6".',
+              restrictions: ""
+            },
+            {
+              name: "AURIC STORM",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Even the boldest foes falter before the sudden and unstoppable onslaught of the Allarus Terminators.",
+              when: "Your Charge phase, just after an ALLARUS CUSTODIANS unit from your army ends a Charge move.",
+              target: "That ALLARUS CUSTODIANS unit.",
+              effect: "Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from the result.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "adeptus-custodes",
+          name: "Black Ship Guardians",
+          intro: "Whether fighting furiously to prevent enemies from boarding one of the sinister Black Ships and freeing its psyker inmates, or sweeping into an enemy vessel or installation to seize and imprison powerful witches, the Sisters of Silence are a force to be reckoned with in void warfare.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "ALEYA",
+              "KNIGHT-CENTURA",
+              "If you include only one other CHARACTER unit, you can include up to one of the following units:",
+              "INFANTRY SHIELD-CAPTAIN",
+              "VALERIAN",
+              "You can include up to three of each of the following units:",
+              "PROSECUTORS (5 or 10 models)",
+              "VIGILATORS (5 or 10 models)",
+              "You can include up to one of the following unit:",
+              "WITCHSEEKERS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The SHIELD-CAPTAIN model loses the Master of the Stances ability."
+            ],
+            "Army Rule": [
+              "Focused Ka\u2019tah",
+              "In the claustrophobic battlegrounds of voidship interiors, even the lone champions of the Adeptus Custodes find benefit in focussing their efforts upon certain, particularly beneficial fighting styles.",
+              "Units from your army with the Martial Ka\u2019tah ability retain that ability and gain this one.",
+              "However, you no longer select a Ka\u2019tah Stance each time a unit with the Martial Ka\u2019tah ability is selected to fight. Instead, at the start of the Fight phase, you can select one Ka\u2019tah Stance. Until the end of the phase, the selected Stance is active for your army and units from your army with the Martial Ka\u2019tah ability gain the relevant ability. Each Ka\u2019tah Stance can only be selected once per battle."
+            ],
+            "Detachment Rule": [
+              "Priority Quarry",
+              "With merciless efficiency, the Sisters of Silence mark their priority prey amidst the maelstrom of shiphoard combat, then focus on their elimination above all else.",
+              "At the start of the first battle round, you can select up to two enemy units to be your army\u2019s quarry, one of which must be your opponents WARLORD. Each time an ANATHEMA PSYKANA unit from your army makes an attack that targets one of your army\u2019s quarries, re-roll a Hit roll of 1. Each time an ANATHEMA PSYKANA unit from your army declares a charge, it can include one or more of your army\u2019s quarries as targets of that charge, even if they are not visible to it."
+            ]
+          },
+          enhancements: [
+            {
+              name: "The Vratine Aquila (Aura)",
+              flavor: "This ancient device is said to have been crafted for use during a vital conclave during the waning days of the Great Crusade, wreathing its bearer in energy veils.",
+              text: 'ANATHEMA PSYKANA model only. While a friendly ANATHEMA PSYKANA unit is within 3" of the bearer, models in that unit have a 4+ invulnerable save.'
+            },
+            {
+              name: "Sinister Presence (Aura)",
+              flavor: "So deeply unsettling is the null aura surrounding this warrior that it causes unreasoning paranoia to spread amongst her foes, shattering their focus.",
+              text: 'ANATHEMA PSYKANA model only. While an enemy unit is within 6" of the bearer (when measuring this distance, Walls and closed Hatchways are ignored), that unit cannot Seize objective markers and, in your opponent\u2019s Command phase, that unit must take a Battle-shock lest. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "BLADES OF THE VIGILATORS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Though intended for lopping the heads from witches, the Vigilators' long blades also allow for skilful parrying of incoming attacks.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One VIGILATORS, ALEYA or KNIGHT-CENTURA equipped with an executioner greatblade unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "FOCUSED FEAR",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Fighting in the confines of a voidship heightens the fearful aura of the Sisters of Silence, fouling their foes'aim and weakening their sword arms.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ANATHEMA PSYKANA unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the attacking unit has finished making its attacks, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
+              restrictions: ""
+            },
+            {
+              name: "CORNERED PREY",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Once they have their quarry trapped within a section of the voidship, the Silent Sisters relentlessly run them to ground.",
+              when: "Your Movement phase, just after an ANATHEMA PSYKANA unit from your army Falls Back.",
+              target: "That ANATHEMA PSYKANA unit.",
+              effect: "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "PUNISHMENT OF THE PROSECUTORS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The Prosecutors cut down without mercy all who dare stand between the Silent Sisters and their prey.",
+              when: "Your Shooting phase.",
+              target: "One PROSECUTORS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in your unit by 1. In addition, each time a model in your unit makes a ranged attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by an additional 1.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "adeptus-mechanicus",
+          name: "Electromartyrs",
+          intro: "When precious technoreliquaries must be protected or rare archeotech seized in shipboard battles, Tech-Priests quickly cast aside whatever restraint they may have had. Lesser underlings are expended without a care and perilous technologies unleashed in the quest for higher knowledge.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "TECH-PRIEST DOMINUS",
+              "TECH-PRIEST ENGINSEER",
+              "TECH-PRIEST MANIPULUS",
+              "TECHNOARCHEOLOGIST",
+              "You can include up to one of the following unit:",
+              "SKITARII MARSHAL",
+              "You can include up to three of each of the following units:",
+              "SKITARII RANGERS (5 or 10 models)",
+              "SKITARII VANGUARD (5 or 10 models)",
+              "You can include up to one of each of the following units:",
+              "CORPUSCARII ELECTRO-PRIESTS (5 or 10 models)",
+              "FULGURITE ELECTRO-PRIESTS (5 or 10 models)",
+              "KATAPHRON BREACHERS (3 models)",
+              "KATAPHRON DESTROYERS (3 models)",
+              "SICARIAN INFILTRATORS (5 or 10 models)",
+              "SICARIAN RUSTSTALKERS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The SKITARII RANGERS unit loses the Objective Scouted ability.",
+              "The TECH-PRIEST DOMINUS model loses the Dataspike ability."
+            ],
+            "Army Rule": [
+              "Close-quarters Doctrinas",
+              "These specialised datapsalmic subroutines draw upon combat data harvested from countless battles amidst the close confines of voidships and bunker complexes.",
+              "Units from your army with the Doctrina Imperatives ability replace that ability with this one.",
+              "At the start of the battle round, select one of the following weapon abilities: [ASSAULT]; [IGNORES COVER]; [PISTOL]. Until the end of the battle round, ranged weapons equipped by models from your army with this ability have that weapon ability."
+            ],
+            "Detachment Rule": [
+              "Overload Machine Spirits",
+              "In extremis, Tech-Magi will commit the lesser sin of goading lower-order machine spirits to devastating madness in order to protect greater prizes.",
+              "Each time an ADEPTUS MECHANICUS unit from your army is selected to shoot, it can use this ability. If it does, until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in that unit by 1 and those weapons have the [HAzARDOUS] ability."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Remote Lockdown",
+              flavor: "The Tech-Priest noospherically harmonises with the machine spirit of a nearby hatchway and seeks to render it stubbornly uncompliant to the foe.",
+              text: 'Once per battle round, when an enemy unit attempts to operate a Hatchway, if that Hatchway is within 9" of and visible to the bearer, it can use this Enhancement. If it does, it can attempt to prevent that unit from operating that Hatchway as if the bearer was within 1" of that Hatchway.'
+            },
+            {
+              name: "Multi-dimensional Auspex",
+              flavor: "No physical barrier can deny the omniscient datasight of the Omnissiah and its blessed servants.",
+              text: 'Once per battle, in your Shooting phase, when the bearer is selected to shoot, it can use this Enhancement. If it does, until the end of the phase, it can ignore Walls and closed Hatchways for the purposes of determining visibility, and the Range characteristic of ranged weapons it is equipped with is changed to 6".'
+            }
+          ],
+          stratagems: [
+            {
+              name: "AUTO-VENGEANCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Inbuilt subroutines fire synapses and muscular fibre bundles, allowing dying warriors to strike out and take their killers with them.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ADEPTUS MECHANICUS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 3+, do not remove it from play. That destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "BALLISTIC SYNCHRONY",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Unified datachoristry sees the servants of the Omnissiah meld their firepower to perfection.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS MECHANICUS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [LETHAL HITS] ability.",
+              restrictions: ""
+            },
+            {
+              name: "OMNI-TARGETERS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Predictive gunnery subroutines take over, allowing greater reactions and accuracy at close range than any flesh-and-blood soldier could manage.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS MECHANICUS unit from your army that has not been selected to shoot this phase.",
+              effect: 'Until the end of the phase, ranged weapons equipped by models in your unit have the [PISTOL] ability. If one or more of those weapons already have this ability, then until the end of the phase, each time an attack is made with such a weapon that targets a unit within 6", add 1 to the Hit roll.',
+              restrictions: ""
+            },
+            {
+              name: "SAVIOUR SYSTEMS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Many warriors of the Adeptus Mechanicus have defensive measures suited to close-quarters battle built into their flesh-and-metal frames.",
+              when: "Your opponent\u2019s Shooting phase.",
+              target: "One ADEPTUS MECHANICUS unit from your army (excluding KATAPHRON units) that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Wound roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "adeptus-mechanicus",
+          name: "Response Clade",
+          intro: "Just as white blood cells will defend a Human body, so the clades of Skitarii embedded on Adeptus Mechanicus vessels respond with systematic aggression to enemy intrusions. Once their own ship is secure, they are capable of counterboarding operations to destroy the threat at its source.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up lo two of the following unit:",
+              "SKITARII MARSHAL",
+              "You can include up to three of each of the following units:",
+              "SKITARII RANGERS (5 or 10 models)",
+              "SKITARII VANGUARD (5 or 10 models)",
+              "You can include up to one of each of the following units:",
+              "SICARIAN INFILTRATORS (5 or 10 models)",
+              "SICARIAN RUSTSTALKERS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The SKITARII RANGERS unit loses the Objective Scouted ability."
+            ],
+            "Army Rule": [
+              "Close-quarters Doctrinas",
+              "These specialised datapsalmic subroutines draw upon combat data harvested from countless battles amidst the close confines of voidships and bunker complexes.",
+              "Units from your army with the Doctrina Imperatives ability replace that ability with this one.",
+              "At the start of the battle round, select one of the following weapon abilities: [ASSAULT]; [IGNORES COVER]; [PISTOL]. Until the end of the battle round, ranged weapons equipped by models from your army with this ability have that weapon ability."
+            ],
+            "Detachment Rule": [
+              "Procedural Elimination",
+              "Triangulating via their fellow squads and any compliant shipboard augurs, the Skitarii hone their targeting data and overlap fields of fire.",
+              "At the start of the battle round, select either melee attacks or ranged attacks. Until the end of the battle round, each time a SKITARII model from your army makes an attack of the selected type, re-roll a Hit roll of l."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Admonissor Shunt",
+              flavor: "Senior Skitarii officers can be augmented with cybernetic override emitters that release protocol blurts to force compliance from their footsoldiers.",
+              text: "Once per battle, at the start of any phase, if the bearer is on the battlefield, you can select one friendly SKITARII unit that is Battle-shocked. That unit is no longer Battle-shocked."
+            },
+            {
+              name: "Optimised Cogitators",
+              flavor: "Skitarii Marshals of shipboard clades often share partial data-symbiosis with the master cogitators of the ship they serve on. This allows them to defend their vessel with nigh-instinctive strategic insight.",
+              text: "Once per battle round, when you target the bearer with a Stratagem, that use of that Stratagem costs 1 less CP than normal."
+            }
+          ],
+          stratagems: [
+            {
+              name: "RESPONSIVE SHIELDING",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "Key shipboard power nodes detect the proximity of Skitarii defenders and activate temporary energy shields to protect them.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One SKITARII unit from your army that is within range of an objective marker and was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have a 4+ invulnerable save.",
+              restrictions: ""
+            },
+            {
+              name: "ACCESS OVERRIDES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The machine spirits of the vessel\u2019s hatchways open willingly to permit these defenders to pass.",
+              when: "Your Movement phase.",
+              target: "One ADEPTUS MECHANICUS unit from your army that has not been selected to move this phase and is not within Engagement Range of one or more enemy units.",
+              effect: 'Select one closed Hatchway within 1" of your unit. Your unit can attempt to operate that Hatchway.',
+              restrictions: "Until the end of the turn, your unit cannot attempt to operate a Hatchway again."
+            },
+            {
+              name: "PRECOGNITATED FIREFIELDS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The Skitarii have datamapped every distance, angle and optimised fire field of their ship in advance, and can access this targeting intelligence at will.",
+              when: "Your Shooting phase.",
+              target: "One SKITARII unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability. If your unit has the BATTLELINE keyword, those weapons have the [SUSTAINED HITS 2] ability instead.",
+              restrictions: ""
+            },
+            {
+              name: "INTEGRATIVE WITHDRAWAL",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Employing their servo-symbiotic link to the machine spirits of their vessel, the Skitarii perform a fighting retreat aided by the systems of the ship itself.",
+              when: "Your Shooting phase.",
+              target: "One SKITARII unit from your army that has not been selected to shoot this phase.",
+              effect: 'Until the end of the phase, your unit is eligible to shoot in a turn in which it Fell Back. In addition, after your unit has shot this phase, if it is within 1" of an open Hatchway and is not within Engagement Range of one or more enemy units, you can close that Hatchway.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "adeptus-mechanicus",
+          name: "Machine Cult",
+          intro: "The voidships of the Adeptus Mechanicus are as much spacegoing temples to the Omnissiah as they are floating forges or esoteric warships. The teeming tech-clergy aboard such ships form zealous armies in their own right, responding with fanatical aggression to any foe.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "TECH-PRIEST DOMINUS",
+              "TECH-PRIEST ENGINSEER",
+              "TECH-PRIEST MANIPULUS",
+              "TECHNOARCHEOLOGIST",
+              "You can include up to one of each of the following units:",
+              "CORPUSCARII ELECTRO-PRIESTS (5 or 10 models)",
+              "FULGURITE ELECTRO-PRIESTS (5 or 10 models)",
+              "KATAPHRON BREACHERS (3 models)",
+              "KATAPHRON DESTROYERS (3 models)"
+            ],
+            "Rules Adaptations": [
+              "ELECTRO-PRIESTS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The TECH-PRIEST DOMINUS model loses the Dataspike ability."
+            ],
+            "Army Rule": [
+              "Close-quarters Doctrinas",
+              "These specialised datapsalmic subroutines draw upon combat data harvested from countless battles amidst the close confines of voidships and bunker complexes.",
+              "Units from your army with the Doctrina Imperatives ability replace that ability with this one.",
+              "At the start of the battle round, select one of the following weapon abilities: [ASSAULT]; [IGNORES COVER]; [PISTOL]. Until the end of the battle round, ranged weapons equipped by models from your army with this ability have that weapon ability."
+            ],
+            "Detachment Rule": [
+              "Canticles of the Omnissiah",
+              "Chanting avidly in blaring binharic, the servants of the Omnissiah surge into battle as though possessed by wrathful datagheists.",
+              "Add 1 to Advance rolls, Charge rolls and Battle-shock tests taken for TECH-PRIEST and ELECTRO-PRIESTS units from your army."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Beseech the Machine Spirits",
+              flavor: "With acts of electroflagellation, the faithful seek the aid of the vessels systems.",
+              text: 'At the end of the Move Units step of your Movement phase, the bearer can attempt to operate a Hatchway that is visible to and within 9" of it, instead of one within 1". When doing so, if your opponent attempts to prevent it, add the bearers Toughness characteristic to your result of the roll-off, instead of that of a friendly model within 1" of that Hatchway.'
+            },
+            {
+              name: "Harmonic Discordator",
+              flavor: "Voices cyber-modulated to hideously unsettling pitches, the faithful of the Omnissiah weaponise their hymnals.",
+              text: 'In the Battle-shock step of your opponents Command phase, if an enemy unit that is below its Starting Strength is within 3" of the bearer, that unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "ELECTROGHEIST VISITATIONS",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "The faithful summon leaping electrogheists whose arcing energies interfere with enemy targeting and swat hostile projectiles from the air.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ELECTRO-PRIESTS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, if the attacking model is within 6\u201D of your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "OMNISSIAH\u2019S GUIDANCE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "By surrendering all control to the Omnissiah, the faithful are able to target their foes with near-omniscient accuracy.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS MECHANICUS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility.",
+              restrictions: ""
+            },
+            {
+              name: "POWER OF THE MOTIVE FORCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Seized by overwhelming holy energies, these auto-fanatics hurl themselves into the fight with tendon-straining, inhuman haste.",
+              when: "Your Charge phase.",
+              target: "One ELECTRO-PRIESTS unit from your army.",
+              effect: "Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Advanced.",
+              restrictions: ""
+            },
+            {
+              name: "TETHER-TENDRILS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Weaponised mechadendrites burst from the rapturous faithful, ensnaring and electrocuting foes seeking to flee.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit is selected to Fall Back.",
+              target: "One TECH-PRIEST or ELECTRO-PRIESTS unit from your army that is within Engagement Range of that enemy unit.",
+              effect: "Until the end of the phase, when that enemy unit Falls Back, models in it must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "aeldari",
+          name: "Khaine\u2019s Arrow",
+          intro: "Honed to a single, perfect point, the Aeldari Aspect Warriors streak across the void of space aboard Vampire Raiders before plunging deep into the heart of the enemy ship. Perhaps they strike the bridge. Maybe they pierce the defences of the enginarium. Wherever they hit home, they bring doom to the foe.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "ASURMEN*",
+              "AUTARCH",
+              "AUTARCH WAYLEAPER",
+              "BAHARROTH*",
+              "ELDRAD ULTHRAN",
+              "FARSEER",
+              "FUEGAN*",
+              "JAIN ZAR*",
+              "KARANDRAS*",
+              "MAUGAN RA*",
+              "*You can only include a PHOENIX LORD model if you also include one of the units it can normally be attached to.",
+              "You can include up to one of the following units:",
+              "WARLOCK",
+              "WARLOCK CONCLAVE (2 or 4 models)",
+              "You can include up to one of each of the following units:",
+              "DIRE AVENGERS (5 or 10 models)",
+              "FIRE DRAGONS (5 or 10 models)",
+              "HOWLING BANSHEES (5 or 10 models)",
+              "STRIKING SCORPIONS (5 or 10 models)",
+              "You can include up to one of the following units:",
+              "SWOOPING HAWKS (5 or 10 models)",
+              "WARP SPIDERS (5 models)",
+              "You can include up to one of the following unit:",
+              "DARK REAPERS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The ASURMEN model loses the Tactical Acumen ability.",
+              "The AUTARCH WAYLEAPER model loses the Deep Strike ability.",
+              "The BAHARROTH model loses the Cloudstrider and Deep Strike abilities.",
+              "The ELDRAD ULTHRAN model loses the Diviner of Futures ability.",
+              "The FARSEER model loses the Branching Fates ability.",
+              "The JAIN ZAR model loses the Whirling Death ability.",
+              "The SWOOPING HAWKS unit loses the Skyleap and Deep Strike abilities.",
+              "The WARP SPIDERS unit loses the Flickerjump ability.",
+              "The WARLOCK CONCLAVE unit loses the Protect ability."
+            ],
+            "Army Rule": [
+              "Seers\u2019 Guidance",
+              "The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.",
+              "Units from your army with the Strands of Fate ability replace that ability with this one.",
+              "Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP."
+            ],
+            "Detachment Rule": [
+              "Unerring Strike",
+              "Once loosed at their target, the warriors who make up the Arrow of Khaine focus all of their attentions upon their singular target, \u2019[hey move with all the balletic speed of their people, and let nothing slow their attack.",
+              'In your Movement phase, each time an AELDARI unit from your army makes a Normal move, while making that move it can attempt to operate a closed Hatchway that is within 1" of it at any point during that move, provided there are no enemy units within 1" of that Hatchway. If that AELDARI unit does attempt to operate that Hatchway, reduce the distance each model in that unit can move this phase by 2" (if this makes it impossible for that unit to gel within 1" of that Hatchway it wishes to operate, then it cannot attempt to do so), and it cannot operate a Hatchway again this turn.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Runes of Sanctuary (Psychic)",
+              flavor: "Before battle was even joined the runes were cast, and this forces safest and truest passage through their foes predicted then committed to heart.",
+              text: 'PSYKER model only. Once per turn, in your opponents Shooting phase, when a friendly AELDARI unit within 9" of and visible to the bearer is selected as the target of a ranged attack, the bearer can use this Enhancement. If it does, until the end of the phase, each time an attack targets that friendly AELDARI unit, worsen the Armour Penetration characteristic of that attack by 1.'
+            },
+            {
+              name: "Shieldmaster",
+              flavor: "This warrior exploits every detail of their environment to stave off pursuing or encircling foes.",
+              text: "Once per turn, in your Movement phase, after the bearer has moved, you can close one open Hatchway it moved through this phase (this can be done in addition to operating a Hatchway using the Unerring Strike Detachment rule)."
+            }
+          ],
+          stratagems: [
+            {
+              name: "VOID GHOSTS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Exploiting the fluctuating gravity of voidship fighting and flowing with the nigh-imperceptible movements of the vessel around them, the Aeldari acrobatically evade the blasts and blades of their foes.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One AELDARI unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "BLADEFOCUS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Those Aspect Warriors best versed in close-quarters combat fight all the harder, knowing they must act as the piercing tip of their host's strike.",
+              when: "Fight phase.",
+              target: "One HOWLING BANSHEES or STRIKING SCORPIONS unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, if it made a Charge move this turn, you can re-roll the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "CRITICAL CAPTURE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These warriors know precisely which strategic sites must be secured, and in what order.",
+              when: "Your Command phase.",
+              target: "One AELDARI unit from your army (excluding CHARACTER units).",
+              effect: "Until the start of your next Command phase, add 1 to the Objective Control characteristic of models in your unit. In addition, at the end of your turn, select one objective marker you control that your unit is within range of. That objective marker is Secured by your army.",
+              restrictions: ""
+            },
+            {
+              name: "FOCUSED FUSILLADE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The fiery passage of Khaine's Arrow scours the enemy away, leaving them nowhere to hide.",
+              when: "Your Shooting phase.",
+              target: "One DIRE AVENGERS, FIRE DRAGONS, SWOOPING HAWKS or WARP SPIDERS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, add 1 to the Wound roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "aeldari",
+          name: "Protector Host",
+          intro: "The Aeldari fight furiously to defend their irreplaceable voidships - doubly so if the conflict threatens one of their spacefaring craftworlds. In such a battle they deploy their full might without a second thought, citizen soldiery and Aspect Warriors alike rallying to defend that which is precious to them.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "AUTARCH",
+              "ELDRAD ULTHRAN",
+              "FARSEER",
+              "You can include up to one of the following units:",
+              "WARLOCK",
+              "WARLOCK CONCLAVE (2 or 4 models)",
+              "You can include up to three of each of the following units:",
+              "GUARDIAN DEFENDERS (11 models)",
+              "STORM GUARDIANS (11 models)",
+              "You can include up to two of the following unit:",
+              "DIRE AVENGERS (5 or 10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, GUARDIAN DEFENDERS and STORM GUARDIANS units are each split into two Boarding Squads, one containing 6 models (including the Heavy Weapon Platform or Serpent\u2019s Scale Platform) and the other containing the remaining 5 models."
+            ],
+            "Rules Adaptations": [
+              "The ELDRAD ULTHRAN model loses the Diviner of Futures ability.",
+              "The FARSEER model loses the Branching Fates ability.",
+              "The GUARDIAN DEFENDERS unit loses the Defenders of Fate ability.",
+              "The STORM GUARDIANS unit loses the Stormblades ability.",
+              "The WARLOCK CONCLAVE unit loses the Protect ability."
+            ],
+            "Army Rule": [
+              "Seers\u2019 Guidance",
+              "The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.",
+              "Units from your army with the Strands of Fate ability replace that ability with this one.",
+              "Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP."
+            ],
+            "Detachment Rule": [
+              "Determined Defence",
+              "All too aware of the value of that which they defend, these warriors fight harder than ever, weaving around incoming enemy fire and shrugging off wounds that might otherwise see them laid low.",
+              "Each time an attack targets a GUARDIANS or DIRE AVENGERS unit from your army, if that unit is within range of an objective marker, add 1 to any armour saving throw made against that attack."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Grace of Khaine",
+              flavor: "Fighting with lethal agility and perfect balance, this warrior places their every blow to inflict the maximum damage and scythe their enemies' every defence.",
+              text: "Each time the bearer makes an attack, re-roll a Hit roll of 1, re-roll a Wound roll of 1 and re-roll a Damage roll of 1."
+            },
+            {
+              name: "Rallying Cry",
+              flavor: "With well-chosen inspirational words, this war leader swiftly mobilises the Aeldari defence forces to protect their vessel.",
+              text: "In the Deploy Armies step, when the bearer is set up in an Entry Zone, you can set up two friendly GUARDIANS units within that Entry Zone instead of any other units."
+            }
+          ],
+          stratagems: [
+            {
+              name: "VOID GHOSTS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Exploiting the fluctuating gravity of voidship fighting and flowing with the nigh-imperceptible movements of the vessel around them, the Aeldari acrobatically evade the blasts and blades of their foes.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One AELDARI unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "SHURIKEN STORM",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Shuriken weaponry fill corridors and chambers with inescapable hails of monomolecular discs and reduce enemy boarding parties to bloodied ruin.",
+              when: "Your Shooting phase.",
+              target: "One AELDARI unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, add 1 to the Strength characteristic of Avenger shuriken catapults, shuriken catapults, shuriken pistols and shuriken cannons equipped by models in your unit.",
+              restrictions: ""
+            },
+            {
+              name: "SHIELD OF BLADES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "A discipline refined for shipboard battle, this feat of marksmanship sees the Aeldari overlap annihilating hails of defensive fire.",
+              when: "Your opponent\u2019s Movement or Charge phase.",
+              target: "One DIRE AVENGERS or GUARDIAN DEFENDERS unit from your army that has not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.",
+              restrictions: ""
+            },
+            {
+              name: "RAPID AMBUSH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Reacting with a speed most mortal beings could not dream of, the Aeldari engulf emerging foes in a sudden hail of gunfire.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit opens a Hatchway.",
+              target: "One DIRE AVENGERS or GUARDIANS unit from your army that has not fired Overwatch this phase and is wholly on the opposite side of that Hatchway from that enemy unit.",
+              effect: 'If that enemy unit is within 9" of and visible to your unit, roll one D6: on a 2-5, that enemy unit suffers 1 mortal wound; on a 6, that enemy unit suffers 2 mortal wounds. If that enemy unit suffers one or more mortal wounds in this way, your unit can then make a Normal move of up to D6\u201D.',
+              restrictions: "Until the end of the turn, your unit cannot fire Overwatch."
+            }
+          ]
+        },
+        {
+          faction: "aeldari",
+          name: "Wraiths of the Void",
+          intro: "When a void battle is sufficiently vital or desperate, the Aeldari awaken their wraith constructs. Resilient, powerful and utterly focused upon their duty, such ghost warriors are a force of unimaginable devastation amidst the close confines of a boarding battle.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit:",
+              "SPIRITSEER",
+              "You can include up to two of each of the following units:",
+              "WRAITHBLADES (5 or 10 models)",
+              "WRAITHGUARD (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The SPIRITSEER model loses the Tears of Isha ability.",
+              "The WRAITHGUARD unit loses the War Construct ability."
+            ],
+            "Army Rule": [
+              "Seers\u2019 Guidance",
+              "The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.",
+              "Units from your army with the Strands of Fate ability replace that ability with this one.",
+              "Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP."
+            ],
+            "Detachment Rule": [
+              "Wraith-Marked",
+              "By harnessing and binding ethereal energies to strategically significant sites, this force is able to create spiritual waypoints that shine like beacons to the ghost warriors\u2019 perceptions.",
+              "In your Command phase, you can select one AELDARI unit from your army within range of an objective marker you control. That unit must take a Leadership test, subtracting 2 from the result if it has the WRAITH CONSTRUCT keyword: if passed, that objective marker is Secured by your army."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Direct Guidance",
+              flavor: "Practised in the arts of warfare amidst tangled corridors and chambers, this seer knows how best to guide their spirit warriors to victory.",
+              text: 'At the end of your Movement phase, select one friendly WRAITH CONSTRUCT unit within 6" of and visible to the bearer. Until the end of the turn, that WRAITH CONSTRUCT unit is eligible to shoot and declare a charge in a turn in which it Fell Back.'
+            },
+            {
+              name: "Song of Renewal",
+              flavor: "Employing their potent arts, this seer is able to guide ghost warriors back from the very brink of oblivion.",
+              text: 'In your Command phase, the bearer can use this Enhancement. If it does, select one friendly WRAITH CONSTRUCT unit within 6" of and visible to the bearer. Return one destroyed model to that WRAITH CONSTRUCT unit with its full wounds remaining. The bearer can only use this Enhancement up to two times.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "GUARDIAN CONSTRUCTS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Like graven sentinels the wraith constructs stand immovable, barring the enemy's path.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One WRAITH CONSTRUCT unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, if the attacking model is wholly on the opposite side of a Hatchway from your unit, subtract 1 from the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "WRAITHSIGHT",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "There are advantages to perceiving the foe as glimmering souls without the obstruction of intervening walls and bulkheads.",
+              when: "Your Shooting phase.",
+              target: "One AELDARI unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [IGNORES COVER] ability. In addition, each time a model in your unit makes an attack, you can ignore any or all modifiers to that attack's Ballistic Skill characteristic and/or to the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "D-STRIKE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Recognising the importance of liminal boundaries in void warfare, the ghost warriors unleash their fury upon such a space to the shock of their foes.",
+              when: "Your Shooting phase.",
+              target: "One WRAITH CONSTRUCT unit from your army that has not been selected to shoot this phase.",
+              effect: 'Select one closed Hatchway that is visible to and within range of one or more of the ranged weapons equipped by models in your unit. Open that Hatchway and, until the end of the battle, that Hatchway cannot be closed. For each enemy unit within 3" of that Hatchway and wholly on the opposite side of it from your unit, until the start of your next Shooting phase, that enemy unit is stunned. While a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the Hit roll.',
+              restrictions: "Until the end of the phase, your unit is not eligible to shoot."
+            },
+            {
+              name: "UNFLINCHING FIRE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "None can match the calm, patient precision of those who have already known death and do not fear it.",
+              when: "Your opponent\u2019s Movement or Charge phase.",
+              target: "One AELDARI unit from your army that has not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "aeldari",
+          name: "Star-dancer Masque",
+          intro: "When Harlequins board an enemy ship they follow Saedath that cast them in the roles of void-soaring mythic hawks and serpents, or else the heroes Ulthanash and Eldanesh raiding the stronghold of some monstrous foe. They flow through the steps with blistering speed, laying low all who oppose them.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "DEATH JESTER",
+              "SHADOWSEER",
+              "TROUPE MASTER",
+              "If you do not include any other CHARACTER models, you can include one of the following unit:",
+              "SOLITAIRE",
+              "You can include up to three of the following unit:",
+              "TROUPE (5, 6 or 11 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, TROUPE units containing 11 models are each split into two Boarding Squads, one containing 6 models and the other containing the remaining 5 models."
+            ],
+            "Rules Adaptations": [
+              "The SOLITAIRE model loses the Blitz and Blur of Movement abilities.",
+              "The TROUPE MASTER model loses the Cegorach\u2019s Favour ability."
+            ],
+            "Army Rule": [
+              "Seers\u2019 Guidance",
+              "The rune-sighted wisdom of the Farseers helps to guide the killing strikes of the Aeldari warhosts.",
+              "Units from your army with the Strands of Fate ability replace that ability with this one.",
+              "Once per battle round, you can target one unit from your army with this ability with the Command Re-roll Stratagem for 0CP."
+            ],
+            "Detachment Rule": [
+              "Faolch\xFA\u2019s Last Flight",
+              "Even should they be struck down by the foe, the players remain in character, embodying in their final steps the doomed but deadly fall of winged Faolchii.",
+              "Each time an AELDARI model from your army is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 3+, do not remove it from play. The destroyed model can fight after the attacking model\u2019s unit has finished making its attacks, and is then removed from play."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Prismatic Garb",
+              flavor: "In the close confines of shipboard war, the bewildering effect of this Harlequin\u2019s domino field is redoubled.",
+              text: "Enemy units cannot fire Overwatch at the bearer."
+            },
+            {
+              name: "Path of Eldanesh",
+              flavor: "Following the steps of the Path of Eldanesh, this player moves through their foes like a bladed wind, swift and unstoppable as that hero of myth.",
+              text: "The bearer has the Fights First ability and, each time the bearer opens a Hatchway, until the end of the turn, improve the Armour Penetration characteristic of melee weapons equipped by the bearer by 1."
+            }
+          ],
+          stratagems: [
+            {
+              name: "VOID GHOSTS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Exploiting the fluctuating gravity of voidship fighting and flowing with the nigh-imperceptible movements of the vessel around them, the Aeldari acrobatically evade the blasts and blades of their foes.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One AELDARI unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "DARTING STRIKES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Shuriken weaponry fill corridors and chambers with inescapable hails of monomolecular discs and reduce enemy boarding parties to bloodied ruin.",
+              when: "Fight phase.",
+              target: "One AELDARI unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "SERPENT STRIKE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "A discipline refined for shipboard battle, this feat of marksmanship sees the Aeldari overlap annihilating hails of defensive fire.",
+              when: "Fight phase, just after an AELDARI unit from your army destroys an enemy unit.",
+              target: "That AELDARI unit.",
+              effect: 'Until the end of the phase, each time your unit makes a Consolidation move, it can move up to D3+3" instead of up to 3" and, if it cannot end that move within Engagement Range of one or more enemy units that are visible to it (and in Unit Coherency), it can still make that Consolidation move, and when doing so can move in any direction.',
+              restrictions: ""
+            },
+            {
+              name: "ACROBATIC LEAPS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Reacting with a speed most mortal beings could not dream of, the Aeldari engulf emerging foes in a sudden hail of gunfire.",
+              when: "Your Movement phase.",
+              target: "One AELDARI unit from your army that has not been selected to move this phase.",
+              effect: "Until the end of the phase, Desperate Escape tests taken for models in your unit are automatically passed, and each time your unit makes a Normal, Advance or Fall Back move, models in your unit can move through other models as if they were not there.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "astra-militarum",
+          name: "Embarked Regiment",
+          intro: "Astra Militarum regiments spend months, even years, travelling aboard voidships between war zones. Many fortify their billets during such long periods of inactivity, whether against the danger of hostile boarders, or to hide illicit activities from prying discipline masters!",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "CADIAN CASTELLAN",
+              "CADIAN COMMAND SQUAD",
+              "GAUNT\u2019S GHOSTS",
+              "'IRON HAND' STRAKEN",
+              "PLATOON COMMAND SQUAD",
+              "SLY MARBO",
+              "URSULA CREED",
+              "You can include up to one of the following units:",
+              "COMMISSAR",
+              "OGRYN BODYGUARD",
+              "NORK DEDDOG",
+              "PRIMARIS PSYKER",
+              "REGIMENTAL ENGINSEER",
+              "REGIMENTAL PREACHER",
+              "SERGEANT HARKER",
+              "You can include up to three of each of the following units:",
+              "CADIAN SHOCKTROOPS (10 models)",
+              "CATACHAN JUNGLE FIGHTERS (10 models)",
+              "DEATH KORPS OF KRIEG (10 models)",
+              "INFANTRY SQUAD (10 models)",
+              "You can include up to one of each of the following units:",
+              "BULLGRYN SQUAD (3 models)",
+              "KASRKIN (5 or 10 models)",
+              "RATLING SNIPERS (5 models)",
+              "OGRYN SQUAD (3 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, you must attach any LOYAL PROTECTOR models in your Boarding Patrol to a COMMAND SQUAD unit as specified in its Loyal Protector rule.",
+              "The following units do not split into separate units in the Form Boarding Squads step:",
+              "CADIAN SHOCKTROOPS",
+              "CATACHAN JUNGLE FIGHTERS",
+              "DEATH KORPS OF KRIEG",
+              "INFANTRY SQUAD"
+            ],
+            "Rules Adaptations": [
+              'The Master Vox wargear ability only allows the unit\u2019s OFFICER to issue Orders to units up to 12" away, instead of up to 24" away, but when doing so Walls and closed Hatchways are ignored.',
+              "The CADIAN SHOCKTROOPS unit loses the Shock Troops ability.",
+              "The GAUNT\u2019S GHOSTS unit loses the Covert Stealth Team ability.",
+              "The NORK DEDDOG model loses the Thunderous Head-butt ability.",
+              "The RATLING SNIPERS unit loses the Shoot Sharp and Scarper ability.",
+              "The SLY MARBO model loses the Like Fighting a Shadow ability;",
+              "The URSULA CREED model loses the Tactical Genius ability."
+            ],
+            "Army Rule": [
+              "Direct Orders",
+              "Amidst the point-blank mayhem of shipboard battle, officers often find themselves directing scratch formations of hastily rallied soldiery.",
+              "Units from your army with the Voice of Command ability retain that ability and gain this one.",
+              "Each time an OFFICER model in this unit issues an Order, that Order can be issued to any one friendly ASTRA MILITARUM unit within range, regardless of any keywords that unit is normally required to have."
+            ],
+            "Detachment Rule": [
+              "Get Down!",
+              "At a shouted command from their superiors, Imperial Guardsmen throw themselves flat to the decks, allowing the ranks behind to fire over their heads.",
+              "Each time an ASTRA MILITARUM unit from your army is selected to shoot, you can select one other friendly ASTRA MILITARUM unit (excluding OGRYN units). Until the end of the phase, models in the attacking unit can ignore models in that friendly unit for the purposes of determining visibility."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Rigged Blind Grenades",
+              flavor: "Whether intending to defend some contraband stash or as a precaution to slow down enemy boarding parties, the Imperial Guardsmen have booby trapped this hatch with a bundle of blind grenades.",
+              text: "Once per battle, when an enemy unit opens a Hatchway, if the bearer is on the battlefield, it can use this Enhancement. If it does, roll one D6: on a 2+, that enemy unit is Battle-shocked."
+            },
+            {
+              name: "Shipboard Veteran",
+              flavor: "This officer has coordinated more than their fair share of boarding actions and voidship defence actions, and knows precisely which strategic gambits will bring them victory in such conditions.",
+              text: "Each time you target an ASTRA MILITARUM unit from your army with a Stratagem, if that unit is visible to the bearer, roll one D6: on a 4+, you gain 1CP."
+            }
+          ],
+          stratagems: [
+            {
+              name: "AGAINST THE ODDS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Imperial Guardsmen faced by nightmarish foes in the close quarters of a boarding action may be driven to fight as never before to survive.",
+              when: "Your Shooting phase or the Fight phase.",
+              target: "One ASTRA MILITARUM unit from your army (excluding OGRYN units) that has not been selected to shoot or fight this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 2.",
+              restrictions: ""
+            },
+            {
+              name: "DUCK AND COVER",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Between training and the Human instinct for self-preservation, these soldiers manage to make the most of the available cover.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ASTRA MILITARUM unit from your army (excluding OGRYN units) that was selected as the target of one or more of the attacking unit\u2019s attacks and has one or more models on the opposite side of an open Hatchway from one or more models in the attacking unit.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "IDLE HANDS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Spending a long time stuck in one section of a voidship leads bored soldiers to explore their surroundings and discover useful shortcuts in case of emergency.",
+              when: "Your Movement phase.",
+              target: "One ASTRA MILITARUM unit from your army that has not been selected to move this phase and is not within Engagement Range of one or more enemy units.",
+              effect: 'Select one closed Hatchway within 1" of your unit. Your unit can operate that Hatchway.',
+              restrictions: "Until the end of the turn, your unit cannot operate a Hatchway again."
+            },
+            {
+              name: "BRUTAL CHOKE POINT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Tactica Imperialis teaches well how to exploit choke points to slaughter the foe. Its lessons transfer well to voidship corridors and chambers.",
+              when: "Your opponent's Movement or Charge phase.",
+              target: "One ASTRA MILITARUM unit from your army (excluding OGRYN units) that has not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "astra-militarum",
+          name: "Tempestus Boarding Regiment",
+          intro: "The Militarum Tempestus excel in high-intensity, fast-moving raids. Some of their regiments further refine these specialisms towards the boarding of voidships, storming vital locations to seize and scuttle the vessel or extract vital personnel from the foe\u2019s clutches.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following unit:",
+              "MILITARUM TEMPESTUS COMMAND SQUAD",
+              "You can include up to one of the following units:",
+              "COMMISSAR",
+              "OGRYN BODYGUARD",
+              "PRIMARIS PSYKER",
+              "REGIMENTAL ENGINSEER",
+              "REGIMENTAL PREACHER",
+              "You can include up to three of the following unit:",
+              "TEMPESTUS SCIONS (5 or 10 models)",
+              "You can include up to one of the following unit:",
+              "BULLGRYN SQUAD (3 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, you must attach a LOYAL PROTECTOR model to a COMMAND SQUAD unit as specified in its Loyal Protector rule."
+            ],
+            "Rules Adaptations": [
+              "TEMPESTUS SCIONS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The MILITARUM TEMPESTUS unit loses the Deep Strike ability."
+            ],
+            "Army Rule": [
+              "Direct Orders",
+              "Amidst the point-blank mayhem of shipboard battle, officers often find themselves directing scratch formations of hastily rallied soldiery.",
+              "Units from your army with the Voice of Command ability retain that ability and gain this one.",
+              "Each time an OFFICER model in this unit issues an Order, that Order can be issued to any one friendly ASTRA MILITARUM unit within range, regardless of any keywords that unit is normally required to have."
+            ],
+            "Detachment Rule": [
+              "Purge-Sweep Protocols",
+              "Tempestus Scions are drilled to progress through voidships chamber by chamber, corridor by corridor, clearing each with blitzing firepower before sweeping on to the next.",
+              'Each time a MILITARUM TEMPESTUS unit from your army is selected to shoot, if one or more models in that unit are within 1" of an open Hatchway and every model in that unit is on the same side of that Hatchway, select one enemy unit on the opposite side of that Hatchway from that unit. Until the end of the phase, ranged weapons equipped by models in that unit have the [LETHAL HiTS] ability while targeting that enemy unit.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Covert Breach",
+              flavor: "Moving with stealth and urgency, these Scions have already bypassed the enemy\u2019s outer defences before their presence is even detected.",
+              text: 'At the start of the first battle round, the bearer\u2019s unit can make a Normal move of up to 6".'
+            },
+            {
+              name: "Elimination Force",
+              flavor: "Tasked with the destruction of a specific enemy asset, the Tempestus Scions focus their most lethal attentions against it as per their explicit orders.",
+              text: "At the start of the first battle round, select one enemy unit. Each time a model in the bearer\u2019s unit makes an attack that targets that enemy unit, if the Strength characteristic of that attack is less than the Toughness characteristic of that enemy unit, add 1 to the Wound roll."
+            }
+          ],
+          stratagems: [
+            {
+              name: "BRUTAL TRAINING",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Tempestus Scions are trained in a range of specialist hand-to-hand combat techniques. Coupled with combat stimms, these make them bruising foes.",
+              when: "Fight phase.",
+              target: "One MILITARUM TEMPESTUS unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, add 1 to the Attacks and Strength characteristics of melee weapons equipped by models in your unit.",
+              restrictions: ""
+            },
+            {
+              name: "COORDINATED STRIKE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Employing coordinated helm chronos, the Scions execute a pre-arranged simultaneous tactical manoeuvre.",
+              when: "Start of your Command phase.",
+              target: "One OFFICER model from your army.",
+              effect: "Select one Order your model can issue. Every ASTRA MILITARUM unit from your army is issued that Order (regardless of any keywords those units are normally required to have).",
+              restrictions: "Until the end of the turn, OFFICER models from your army cannot issue Orders. You can only use this Stratagem once."
+            },
+            {
+              name: "LOCKDOWN",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Voidborne Scions are trained to swiftly goad the machine spirits of bulkheads and hatches, slamming them shut in their wake to trap the foe.",
+              when: "Your Movement phase.",
+              target: "One ASTRA MILITARUM unit from your army that has not been selected to move this phase.",
+              effect: "Until the end of the phase, after your unit ends a move, you can select one open Hatchway it moved through during that move; close that Hatchway.",
+              restrictions: ""
+            },
+            {
+              name: "FIRE-PATTERN HURRICANUS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Emptying the magazines of their weapons in an indiscriminate hail of fire, the Scions create a zone of lethality that foes will struggle to advance into.",
+              when: "Your Shooting phase, just after a MILITARUM TEMPESTUS unit from your army has shot.",
+              target: "That MILITARUM TEMPESTUS unit.",
+              effect: "Select one enemy unit hit by one or more of those attacks. Until the start of your next Shooting phase, subtract 2 from the Move characteristic of models in that enemy unit, and subtract 2 from Advance and Charge rolls made for it.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "chaos-daemons",
+          name: "Daemonic Incursion",
+          intro: "Warp travel is fraught with perils, the greatest of which is a breach of the voidship\u2019s Geller fields. In but the beat of a mortal heart, scores of infernal entities manifest aboard the doomed ship, shrieking with predatory glee as they fall upon their victims.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "When mustering your force, the following limitations apply:",
+              "If you include one or more KHORNE units, you cannot include any SLAANESH units.",
+              "If you include one or more NURGLE units, you cannot include any TZEENTCH units.",
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "BLOODMASTER",
+              "KARANAK",
+              "SKULLTAKER",
+              "CHANGECASTER",
+              "EXALTED FLAMER",
+              "THE CHANGELING",
+              "EPIDEMIUS",
+              "POXBRINGER",
+              "SLOPPITY BILEPIPER",
+              "SPOILPOX SCRIVENER",
+              "CONTORTED EPITOME",
+              "INFERNAL ENRAPTURESS",
+              "THE MASQUE OF SLAANESH",
+              "TRANCEWEAVER",
+              "You can include up to three of each of the following units:",
+              "BLOODLETTERS (10 models)",
+              "BLUE HORRORS (10 models)",
+              "PINK HORRORS (10 models)",
+              "PLAGUEBEARERS (10 models)",
+              "NURGLINGS (3 models)",
+              "DAEMONETTES (10 models)",
+              "You can include up to one of each of the following units:",
+              "FLESH HOUNDS (5 models)",
+              "FLAMERS (3 models)",
+              "SCREAMERS (3 models)",
+              "BEASTS OF NURGLE (l or 2 models)",
+              "FIENDS (3 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, a BEASTS OF NURGLE unit containing 2 models is split into two Boarding Squads, each containing 1 model."
+            ],
+            "Rules Adaptations": [
+              "The BEASTS OF NURGLE unit loses the Grotesque Regeneration ability.",
+              "The EPIDEMIUS model loses the Tally of Pestilence ability.",
+              "The FIENDS unit loses the Soporific Musk ability.",
+              "The FLESH HOUNDS unit loses the Pouncing Hunters ability.",
+              "The INFERNAL ENRAPTURESS model loses the Harmonic Alignment ability.",
+              "The NURGLINGS unit loses the Mischief Makers ability.",
+              "The PLAGUEBEARERS unit loses the Infected Outbreak ability.",
+              "The SCREAMERS unit loses the Slashing Dive ability.",
+              "The THE CHANGELING model loses the Formless Horror ability."
+            ],
+            "Army Rule": [
+              "Soul Hunters",
+              "There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.",
+              "Units from your army with the Shadow of Chaos ability replace that ability with this one.",
+              'Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:',
+              "Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.",
+              "Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it."
+            ],
+            "Detachment Rule": [
+              "Unnatural Energies",
+              "Infernal power pours into the breached voidship like a floodtide, allowing the warp entities to reshape the rapidly denaturing stuff of reality itself to their whims.",
+              "LEGIONES DAEMONICA units from your army can perform one of the following Tactical Manoeuvres in a turn in which they Advanced or Fell Back: Secure Site; Set To Defend; Set Overwatch."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Spite Made Manifest",
+              flavor: "Simply striking back at the invading daemons under such conditions is an invitation for their spite and hate to manifest in vicious arcs of lethal retributive power.",
+              text: "Each time an enemy unit is selected to fight, melee weapons equipped by models in that unit have the [HAZARDOUS] ability while targeting the bearer\u2019s unit."
+            },
+            {
+              name: "Geller Breach",
+              flavor: "Daemonic entities burst from rippling warp rents and directly into the heart of battle.",
+              text: 'Al the start of the first battle round, the bearer\u2019s unit can make a Normal move of up to 6".'
+            }
+          ],
+          stratagems: [
+            {
+              name: "PARTING BLOWS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Able to manifest with particular vehemence within these warp-cursed corridors, the daemons hold their corporeal forms together long enough to strike at those who banish them.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove it from play. That destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "UNREAL SPEED",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Flickering in and out of reality like the image on a faulty vid-reel, the daemons advance with terrifying supernatural swiftness.",
+              when: "Your Charge phase.",
+              target: "One INFANTRY LEGIONES DAEMONICA unit from your army.",
+              effect: "Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Advanced or Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "INSUBSTANTIAL ENTITIES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.",
+              when: "Your Movement phase.",
+              target: "One LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "INCORPOREAL TERRORS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Even as enemy fire whips towards them, the daemons simply cease to inhabit corporeal space for a flickerbeat before solidifying once more.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.",
+              target: "One LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "chaos-daemons",
+          name: "Infernal Onslaught",
+          intro: "Whether it be aboard the echoing corridors of a space hulk, storming through the gothic confines of a loyalist warship, or spilling from the warp into a xenos vessel, such close-quarters violence draws the daemons of Khorne in great number.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "BLOODMASTER",
+              "KARANAK",
+              "SKULLTAKER",
+              "You can include up to three of the following unit:",
+              "BLOODLETTERS (10 models)",
+              "You can include up to one of the following unit:",
+              "FLESH HOUNDS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The FLESH HOUNDS unit loses the Pouncing Hunters ability."
+            ],
+            "Army Rule": [
+              "Soul Hunters",
+              "There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.",
+              "Units from your army with the Shadow of Chaos ability replace that ability with this one.",
+              'Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:',
+              "Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.",
+              "Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it."
+            ],
+            "Detachment Rule": [
+              "Brutal Entrance",
+              "Obstructing hatches are smashed open by the rampaging daemons, some simply dissolving into molten metal or bursting apart in blood-wet showers.",
+              "Each time a KHORNE LEGIONES DAEMONICA unit from your army opens a Hatchway, until the end of the battle, that Hatchway cannot be closed. In addition, until the end of the turn, each time that unit declares a charge, if every target of that charge is on the opposite side of that Hatchway from your unit, add 1 to the Charge roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Worthier Skulls",
+              flavor: "The skulls of cowards who flee from battle have only so much value, and this entity will let them run in favour of hunting for more courageous prey.",
+              text: 'Each time an enemy unit within Engagement Range of the bearer Falls Back, after that unit has moved, if the bearer is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6".'
+            },
+            {
+              name: "Unholy Fury",
+              flavor: "So infused with hatred and warlike wrath is this daemon that it can sustain its corporeal shell through fury alone, even should it be terribly damaged.",
+              text: "If the bearer is destroyed by a melee attack and it has not fought this phase, roll one D6: on a 2+, do not remove it from play. Ure destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+            }
+          ],
+          stratagems: [
+            {
+              name: "UNSTOPPABLE SLAUGHTERERS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Too furious to be halted by mortal barriers, these daemons manifest in a crimson haze beyond the hatchway, their vicious blows all too solid and real.",
+              when: "Fight phase.",
+              target: "One KHORNE LEGIONES DAEMONICA unit from your army that has not been selected to fight this phase.",
+              effect: 'Select one closed Hatchway within 1" of your unit. Until the end of the phase, your unit is eligible to be selected to fight as if that Hatchway was open. When doing so, that unit can select targets as if that Hatchway was open (that Hatchway is only considered to be open for your unit, not for any other units).',
+              restrictions: ""
+            },
+            {
+              name: "ABJECT HORROR",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Fighting for one's life against ferocious daemons of murder, tom straight from the pages of nightmare scripture, is a terrifying experience.",
+              when: "Start of the Fight phase.",
+              target: "One KHORNE LEGIONES DAEMONICA unit from your army.",
+              effect: "Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from the result.",
+              restrictions: ""
+            },
+            {
+              name: "INSUBSTANTIAL ENTITIES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.",
+              when: "Your Movement phase.",
+              target: "One KHORNE LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "SWIFT AS MURDER",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The very eagerness of these daemons to shed blood and reap skulls propels them all the quicker towards their foes.",
+              when: "Your Movement phase.",
+              target: "One KHORNE LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: 'Until the end of the phase, add 2" to the Move characteristic of models in your unit.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "chaos-daemons",
+          name: "Rotten and Rusted",
+          intro: "The daemons of the Plague God Nurgle slither through enemy voidships like seeping corruption given malevolent form. Their very touch breeds foulness, tendrils of rust spreading across bulkheads as the bodies of their slain foes squirm with pestilential vermin.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "EPIDEMIUS",
+              "POXBRINGER",
+              "SLOPPITY BILEPIPER",
+              "SPOILPOX SCRIVENER",
+              "You can include up to three of each of the following units:",
+              "PLAGUEBEARERS (10 models)",
+              "NURGLINGS (3 models)",
+              "You can include up to one of the following unit:",
+              "BEASTS OF NURGLE (1 or 2 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, a BEASTS OF NURGLE unit containing 2 models is split into two Boarding Squads, each containing 1 model."
+            ],
+            "Rules Adaptations": [
+              "The BEASTS OF NURGLE unit loses the Grotesque Regeneration ability.",
+              "The EPIDEMIUS model loses the Tally of Pestilence ability.",
+              "The NURGLINGS unit loses the Mischief Makers ability.",
+              "The PLAGUEBEARERS unit loses the Infected Outbreak ability."
+            ],
+            "Army Rule": [
+              "Soul Hunters",
+              "There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.",
+              "Units from your army with the Shadow of Chaos ability replace that ability with this one.",
+              'Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:',
+              "Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.",
+              "Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it."
+            ],
+            "Detachment Rule": [
+              "Toxic Miasma",
+              "Between the corrosive filth that seeps from these daemons and the clouds of blinding flies that boil around them, foes find themselves crippled by disgust and disorientation.",
+              'While an enemy unit is within 3" of one or more NURGLE LEGIONES DAEMONICA units from your army, halve the Move characteristic of models in that unit and subtract 1 from Advance and Charge rolls made for it. When measuring this distance, Walls and closed Hatchways are ignored.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Virulent Corruption",
+              flavor: "To flee from this daemon is to invite an outbreak of spiritual corruption that rots its screaming victims from their souls outward.",
+              text: "Each time an enemy unit within Engagement Range of the bearer is selected to Fall Back, models in that enemy unit must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests."
+            },
+            {
+              name: "Endless Gift",
+              flavor: "Bounteous and repulsive layers of rancid flab boil from within this entity\u2019s grotesque form, bolstering it against even the most dolorous blows.",
+              text: "Add 2 to the bearers Wounds characteristic."
+            }
+          ],
+          stratagems: [
+            {
+              name: "FOUL RESILIENCE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "So full of repulsive vitality are these daemons that their corporeal forms must be absolutely destroyed before they halt their advance.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One NURGLE LEGIONES DAEMONICA unit from your army (excluding NURGLINGS units) that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have the Feel No Pain 5+ ability.",
+              restrictions: ""
+            },
+            {
+              name: "SICKLY CONTAMINANTS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The filth that slops from these entities' wounds taints strategic locations in the Plague God's name.",
+              when: "End of the Fight phase, or your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.",
+              target: "One NURGLE LEGIONES DAEMONICA unit from your army. If this Stratagem is used in your opponent\u2019s Shooting phase, it must target a unit that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Select one objective marker your unit is within range of. Your unit suffers D3 mortal wounds and that objective marker is Secured by your army. If your unit is a PLAGUEBEARERS unit, it only suffers 1 mortal wound, instead of D3.",
+              restrictions: ""
+            },
+            {
+              name: "GLEEFUL INVASION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Infesting every corridor and duct, Nurglings move in giggling, farting swarms whose capering peregrinations are impossible to predict.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has shot or fought.",
+              target: "One NURGLINGS unit from your army that was selected as the target of one of more of the attacking unit\u2019s attacks.",
+              effect: 'Your unit can make a Normal or Fall Back move of up to D6".',
+              restrictions: ""
+            },
+            {
+              name: "INSUBSTANTIAL ENTITIES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.",
+              when: "Your Movement phase.",
+              target: "One NURGLE LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            }
+          ]
+        },
+        {
+          faction: "chaos-daemons",
+          name: "Dread Carnival",
+          intro: "Lithe and graceful, the daemons of Slaanesh cavort across the decks of enemy voidships, bombarding their victims\u2019 senses with hypnotic dances and soporific aromas before butchering them in the most outlandishly gory fashion imaginable.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "CONTORTED EPITOME",
+              "INFERNAL ENRAPTURESS",
+              "THE MASQUE OF SLAANESH",
+              "TRANCEWEAVER",
+              "You can include up to three of the following unit:",
+              "DAEMONETTES (10 models)",
+              "You can include up to one of the following unit:",
+              "FIENDS (3 models)",
+              "Rules adaptations",
+              "The FIENDS unit loses the Soporific Musk, ability.",
+              "The INFERNAL ENRAPTURESS model loses the Harmonic Alignment ability."
+            ],
+            "Army Rule": [
+              "Soul Hunters",
+              "There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.",
+              "Units from your army with the Shadow of Chaos ability replace that ability with this one.",
+              'Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:',
+              "Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.",
+              "Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it."
+            ],
+            "Detachment Rule": [
+              "Lithe Killers",
+              "The daemons of Slaanesh move with an unsettling grace, dancing through the blades and guns of their foes with a supernatural agility.",
+              "Each time a SLAANESH INFANTRY LEGIONES DAEMONICA unit from your army makes a Normal, Advance or Fall Back move, models in that unit can move through other models as if they were not there. When doing so, for each SLAANESH model that moves through one or more enemy models, roll one D6: on a 1-2, that models unit suffers 1 mortal wound."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Fatal Caress",
+              flavor: "To this daemon, the act of murder is an art form. With a precision born of obsession it slaughters its foes in the most gory fashion possible.",
+              text: "Each time the bearer makes a melee attack, a Critical Wound is scored on an unmodified Wound roll of 5+."
+            },
+            {
+              name: "Horrifying Visage",
+              flavor: "This daemons alters its visage from alluring to repulsive at a whim, terrifying those who gaze upon it.",
+              text: 'Once per battle round, when an enemy unit within 9" of the bearer attempts to perform a Tactical Manoeuvre or attempts to operate a Hatchway within 9" of the bearer, the bearer can use this ability. If it does, that enemy unit must take a Leadership test, subtracting I from the result: if failed, that unit fails to perform that Tactical Manoeuvre or to operate that Hatchway and, until the start of your opponent\u2019s next turn, that unit cannot perform Tactical Manoeuvres or operate Hatchways.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "SEDUCTIVE WHISPERS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "In the press of combat, these daemons utter beguiling susurrations that cloud the minds of their mortal foes.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One SLAANESH LEGIONES DAEMONICA unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "SOPORIFIC SCENT",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "A cloud of sickly-sweet perfume surrounds these daemons, dulling the senses of the foe and preventing them from striking back.",
+              when: "Your Movement phase.",
+              target: "One SLAANESH LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: "Until the end of the phase, Desperate Escape tests taken for models in your unit are automatically passed and your unit does not suffer mortal wounds from the Lithe Killers Detachment rule.",
+              restrictions: ""
+            },
+            {
+              name: "DANCE OF DEATH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Coiling like wind-rippled streamers between the blades of their foes, these daemons flicker momentarily out of the fray before slashing back in.",
+              when: "Your Movement phase, just after a SLAANESH LEGIONES DAEMONICA unit from your army Falls Back.",
+              target: "That SLAANESH unit.",
+              effect: "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "INSUBSTANTIAL ENTITIES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.",
+              when: "Your Movement phase.",
+              target: "One SLAANESH LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            }
+          ]
+        },
+        {
+          faction: "chaos-daemons",
+          name: "Pandaemoniac Inferno",
+          intro: "Once the daemons of Tzeentch are loose aboard a ship they spread like a kaleidoscopic firestorm. Their mad cackles meld with the screams of their victims as the daemons\u2019 mutative touch twists both the infested voidship and the unfortunates who defend it, blending them amidst gruesome conflagrations of change.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "CHANGECASTER",
+              "EXALTED FLAMER",
+              "THE CHANGELING",
+              "You can include up to three of each of the following units:",
+              "BLUE HORRORS (10 models)",
+              "PINK HORRORS (10 models)",
+              "You can include up to one of each of the following units:",
+              "FLAMERS (3 models)",
+              "SCREAMERS (3 models)"
+            ],
+            "Rules Adaptations": [
+              "The SCREAMERS unit loses the Slashing Dive ability.",
+              "The THE CHANGELING model loses the Formless Horror ability."
+            ],
+            "Army Rule": [
+              "Soul Hunters",
+              "There can be no hiding from entities that can scent the telltale stuff of souls, that can taste fear and follow trails of desperation, lies and futile hope.",
+              "Units from your army with the Shadow of Chaos ability replace that ability with this one.",
+              'Enemy units within 7" of this unit are Hunted by it. While an enemy unit is Hunted by this unit:',
+              "Ranged weapons equipped by models in this unit have the [iGNORES COvER] ability while targeting that enemy unit.",
+              "Each time this unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it."
+            ],
+            "Detachment Rule": [
+              "Living Flame",
+              "The daemons cavort and gibber amidst an inferno whose unholy flames are formed of their madness and cruelty made manifest. Such a blaze of contradictions cannot harm the daemons, for it is of them as they are of it, yet it burns all the hotter in their presence.",
+              "Each lime a TZEENTCH LEGIONES DAEMONICA unit from your army is selected to shoot, it can target enemy units within Engagement Range of other friendly TZEENTCH LEGIONES DAEMONICA units. Ranged weapons equipped by TZEENTCH LEGIONES DAEMONICA models have the [SUSTAiNED HiTS 1] ability while targeting a unit within Engagement Range of one or more friendly units."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Fulgurating Presence",
+              flavor: "Warplight dances and glares around this entity, flares of blinding brightness thrown off its warped form as though from the facets of a crooked crystal.",
+              text: "Each time an attack targets the bearer, subtract 1 from the Hit roll."
+            },
+            {
+              name: "Mutagenic Flames",
+              flavor: "The warpflame of Tzeentch is fuelled by sanity and soulstuff, and cannot be easily extinguished. Worse, it does not merely burn its victims, but instead distorts and mutates them in ever more hideous ways.",
+              text: "In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks. Until the start of your next Shooting phase, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+            }
+          ],
+          stratagems: [
+            {
+              name: "FATE SYPHONING",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The daemons feed upon the raw potentiality that dances around strategically pivotal locations in order to sustain their corporeal manifestations.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One TZEENTCH LEGIONES DAEMONICA unit from your army that is within range of an objective marker and was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, you can re-roll saving throws of 1 made for models in your unit.",
+              restrictions: ""
+            },
+            {
+              name: "FICKLE BLESSINGS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Even the daemons of Tzeentch are not immune to the fundamentally unstable nature of their own magicks, which may twist and rupture their bodies as often as they lend terrible power.",
+              when: "Your Shooting phase.",
+              target: "One HORRORS unit from your army.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [PISTOL] and [HAZARDOUS] abilities.",
+              restrictions: ""
+            },
+            {
+              name: "ILLUSORY PRESENCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Enemies can never truly be sure that where the y daemons of Tzeentch are is where they really are.",
+              when: "Your Shooting phase, just after a TZEENTCH LEGIONES DAEMONICA unit from your army has shot.",
+              target: "That TZEENTCH unit.",
+              effect: 'Your unit can make a Normal move of up to D6".',
+              restrictions: "Until the end of the turn, your unit is not eligible to declare a charge."
+            },
+            {
+              name: "INSUBSTANTIAL ENTITIES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Physical barriers are no obstacle to creatures that can will their desires into being with but a twist of their supernatural powers.",
+              when: "Your Movement phase.",
+              target: "One TZEENTCH LEGIONES DAEMONICA unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            }
+          ]
+        },
+        {
+          faction: "chaos-space-marines",
+          name: "Infernal Reavers",
+          intro: "Many Chaos Space Marines warbands ply established void routes, preying upon passing shipping. These cruel raiders excel in shipboard combat, seizing plunder and slaughtering entire crews as bloody offerings to their Dark Gods.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "ABADDON THE DESPOILER",
+              "CHAOS LORD",
+              "CHAOS LORD IN TERMINATOR ARMOUR",
+              "CHAOS LORD WITH JUMP PACK",
+              "CYPHER",
+              "DARK APOSTLE",
+              "FABIUS BILE",
+              "HAARKEN WORLDCLAIMER",
+              "HURON BLACKHEART",
+              "MASTER OF EXECUTIONS",
+              "MASTER OF POSSESSION",
+              "SORCERER (excluding TERMINATOR units)",
+              "SORCERER IN TERMINATOR ARMOUR",
+              "WARPSMITH",
+              "You can include up to one of the following units:",
+              "CULTIST FIREBRAND",
+              "DARK COMMUNE",
+              "TRAITOR ENFORCER",
+              "You can include up to three of each of the following units:",
+              "ACCURSED CULTISTS (8 models)*",
+              "CULTIST MOB*(10 models)",
+              "FELLGOR BEASTMEN (10 models)*",
+              "LEGIONARIES (5 or 10 models)",
+              "TRAITOR GUARDSMEN SQUAD (10 models)*",
+              "*The combined total number of all of these units cannot be more than the total number of LEGIONARIES units.",
+              "You can include up to one of each of the following units:",
+              "CHAOS TERMINATOR SQUAD (5 models)",
+              "CHOSEN (5 models)",
+              "You can include up to one of the following units:",
+              "CHAOS SPAWN (2 models)",
+              "POSSESSED (5 models)",
+              "RAPTORS (5 or 10 models)",
+              "WARP TALONS (5 or 10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "The following units do not split into separate units in the Form Boarding Squads step:",
+              "CULTIST MOB",
+              "FELLGOR BEASTMEN",
+              "TRAITOR GUARDSMEN SQUAD"
+            ],
+            "Rules Adaptations": [
+              "The ACCURSED CULTISTS unit loses the Howling Horde ability.",
+              "The CHAOS LORD WITH JUMP PACK model loses the Deep Strike ability.",
+              "The CULTIST FIREBRAND model loses the Fiery Faith ability.",
+              "The CULTIST MOB unit loses the For the Dark Gods ability.",
+              "The CYPHER model loses the Agent of Discord ability.",
+              "The DARK APOSTLE unit loses the Malign Sacrifice ability.",
+              "The HURON BLACKHEART model loses the Red Corsairs ability.",
+              "The FABIUS BILE unit loses the Enhanced Warriors ability.",
+              "The RAPTORS unit loses the Deep Strike ability.",
+              "The SORCERER model loses the Gift of Chaos ability.",
+              "The TRAITOR ENFORCER model loses the Brutal Example ability.",
+              "The WARP TALONS unit loses the Deep Strike and Warp Strike abilities."
+            ],
+            "Army Rule": [
+              "The Forsaken",
+              "Only the strong may retain the favour of the Dark Gods. The weak are cast aside, condemned to an existence of paltry mortality.",
+              "Units from your army with the Dark Pacts ability retain that ability and gain this one.",
+              "Each time this unit takes a Leadership test for the Dark Pacts ability, if that test is failed, this unit is Forsaken and, until the end of the battle, this unit loses the Dark Pacts ability."
+            ],
+            "Detachment Rule": [
+              "Dark Rewards",
+              "By swearing their souls to malefic warp powers, the most debased and powerful of the warband may be granted knowledge and foresight beyond the ken of mere mortals.",
+              "Each lime a HERETIC ASTARTES unit from your army takes a Leadership test for the Dark Pacts ability, on a 9+, you gain 1CP."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Voice of the Octed",
+              flavor: "Voice booming out in fervent prayer to the Chaos Gods, this dark champion\u2019s devotions are unusually fervent and potent.",
+              text: "Each time the bearer\u2019s unit makes a Dark Pact, until the end of the phase, weapons equipped by models in that unit gain both abilities conferred by that Dark Pact (instead of only one)."
+            },
+            {
+              name: "Swollen with Power",
+              flavor: "The dark power of the warp runs through this warriors twisted veins, enhancing their already transhuman physique to lend them grotesque strength and resilience.",
+              text: "Add 1 to the bearers Toughness characteristic. Each time the bearer\u2019s unit attempts to operate a Hatchway that an enemy unit is trying to prevent, and each time the bearer\u2019s unit tries to prevent an enemy unit from operating a Hatchway, in the resulting roll off, you can re-roll your result."
+            }
+          ],
+          stratagems: [
+            {
+              name: "INVETERATE MURDERERS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "So long have these warriors fought and killed their way across the galaxy that they have become experts in finding the weak spots of even the hardiest foes.",
+              when: "Fight phase.",
+              target: "One HERETIC ASTARTES unit from your army (excluding DAMNED units) that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, if the Strength characteristic of that attack is less than or equal to the Toughness characteristic of the target, add 1 to the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "LOW CUNNING",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Disabused of such notions as honour or self-sacrifice, Chaos Space Marines use every trick and cunning ruse to ensure their own survival.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One HERETIC ASTARTES unit from your army (excluding DAMNED units) that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "NEXT PRIZE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Long Waris gruelling and requires endless captured materiel to wage. Thus this warband are forever searching for the next cache of arms or riches to loot with rapacious eagerness.",
+              when: "Your Command phase, just after a HERETIC ASTARTES unit from your army has Secured an objective marker, or your Movement phase, just after a HERETIC ASTARTES unit from your army has opened a Hatchway.",
+              target: "That HERETIC ASTARTES unit.",
+              effect: 'Your unit can make a Normal move of up to 3". If this Stratagem is used in your Movement phase, at least one model from your unit must end that move on the opposite side of the Hatchway from the one it started the phase on.',
+              restrictions: ""
+            },
+            {
+              name: "CRUEL EXECUTION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Veteran killers all, these warriors will exploit the slightest enemy misstep to simply move back and gun their victims down in cold blood.",
+              when: "Your Shooting phase.",
+              target: "One HERETIC ASTARTES unit from your army (excluding DAMNED units).",
+              effect: "Until the end of the phase, your unit is eligible to shoot in a turn in which it Fell Back.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "chaos-space-marines",
+          name: "Underdeck Uprising",
+          intro: "It takes only the slightest seed of corruption to spread sedition and heresy through the downtrodden and desperate crew-serfs packed into many voidships\u2019 bilges and gun decks. Whipped into a traitorous frenzy by demagogues promises of power, mutants and madmen rise up en masse to seize the ship.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following unit:",
+              "DARK APOSTLE",
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "CULTIST FIREBRAND",
+              "DARK COMMUNE",
+              "You can include up to three of each of the following units:",
+              "ACCURSED CULTISTS (8 models)",
+              "CULTIST MOB (10 models)",
+              "FELLGOR BEASTMEN (10 model)",
+              "You can include up to two of the following unit:",
+              "CHAOS SPAWN (2 model)"
+            ],
+            "Forming Boarding Squads": [
+              "The following units do not split into separate units in the Form Boarding Squads step:",
+              "CULTIST MOB",
+              "FELLGOR BEASTMEN"
+            ],
+            "Rules Adaptations": [
+              "The ACCURSED CULTISTS unit loses the Howling Horde ability.",
+              "The CULTIST FIREBRAND model loses the Fiery Faith ability.",
+              "The CULTIST MOB unit loses the For the Dark Gods ability.",
+              "The DARK APOSTLE model loses the Malign Sacrifice ability."
+            ],
+            "Army Rule": [
+              "The Forsaken",
+              "Only the strong may retain the favour of the Dark Gods. The weak are cast aside, condemned to an existence of paltry mortality.",
+              "Units from your army with the Dark Pacts ability retain that ability and gain this one.",
+              "Each time this unit takes a Leadership test for the Dark Pacts ability, if that test is failed, this unit is Forsaken and, until the end of the battle, this unit loses the Dark Pacts ability."
+            ],
+            "Detachment Rule": [
+              "Fanatical Onslaught",
+              "Knowing their only options are victory or death, the heretic hordes pack corridors with their bodies as they surge forward into the teeth of the enemy guns like a zealous food tide.",
+              'In your opponent\u2019s Shooting phase, each time an enemy unit has shot, if one or more models from one or more HERETIC ASTARTES units from your army were destroyed as a result of those attacks, each such unit can make a Rush move. To do so, that unit can be moved up to 3", but must end that move as close as possible to the attacking unit. When doing so, those models can be moved within Engagement Range of enemy units. A unit cannot make a Rush move while it is Battle-shocked, and can only make one Rush move per turn.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Rabble Rouser",
+              flavor: "This warriors impassioned heretic oratory whips their dreg followers into a violent frenzy.",
+              text: 'Once per turn, when a friendly CULTIST MOB or FELLGOR BEASTMEN unit within 6" of the bearer is selected to shoot or fight, the bearer can use this Enhancement. If it does, until the end of the phase, add 1 to the Attacks characteristic of weapons equipped by models in that friendly unit.'
+            },
+            {
+              name: "Vox Malevolus",
+              flavor: "This grotesque biomechanoid helm amplifies its wearer\u2019s words through a daemonic grille-maw that fills their followers with supernatural aggression and urgency.",
+              text: "In the first battle round, if the bearer is on the battlefield, you can re-roll Advance rolls made for HERETIC ASTARTES units from your army."
+            }
+          ],
+          stratagems: [
+            {
+              name: "INFERNAL ALTARS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Whether heretical fanes unveiled amidst the rebellion or heaped corpses and votive offerings, these ritual foci lend the faithful supernatural protection.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One DAMNED unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, if your unit is within range of an objective marker, models in your unit have the Feel No Pain 5+ ability against that attack. If your unit has the CULTIST MOB keyword, models in it have the Feel No Pain 4+ ability against that attack instead.",
+              restrictions: ""
+            },
+            {
+              name: "FLEETING MIGHT",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "For one tantalising instant, the dark prayers of these fanatics are answered by some infernal warp patron, placing the power to slay champions in their hands.",
+              when: "Your Shooting phase or the Fight phase, just after a DAMNED unit from your army makes a Dark Pact.",
+              target: "That DAMNED unit.",
+              effect: "Until the end of the phase, weapons equipped by models in your unit have the [DEVASTATING WOUNDS] ability.",
+              restrictions: ""
+            },
+            {
+              name: "CRUDE SABOTAGE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Using charged rigged from scavenged junk and pollutant runoff, the fanatical masses blast open the hatchways that bar their paths to ascension.",
+              when: "Your Movement phase.",
+              target: "One CULTIST MOB or DAMNED CHARACTER unit from your army that has not been selected to move this phase and is not within Engagement Range of one or more enemy units.",
+              effect: "Select one closed Hatchway within 1\u201C of your unit. Your unit can attempt to operate that Hatchway.",
+              restrictions: "Until the end of the turn, your unit cannot attempt to operate a Hatchway again."
+            },
+            {
+              name: "STORM THE BRIDGE!",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Seizing their opportunity to strike a fatal blow against those who have oppressed them for so long - and please the Dark Gods in the process - these heretics surge forwards with zealous ferocity.",
+              when: "Your Charge phase.",
+              target: "One DAMNED or CHAOS SPAWN unit from your army.",
+              effect: "Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Advanced.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "chaos-space-marines",
+          name: "Champions of Chaos",
+          intro: "Every Chaos Lord has a cadre of chosen warriors and dread lieutenants to enforce their will. When the mightiest enemy flagships must be taken, or the bridge of their own vessel held at all costs, it is these chosen champions of the Chaos Gods who step forth to fight.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "ABADDON THE DESPOILER",
+              "CHAOS LORD IN TERMINATOR ARMOUR",
+              "SORCERER IN TERMINATOR ARMOUR",
+              "You can include up to two of each of the following units:",
+              "CHAOS TERMINATOR SQUAD (5 or 10 models)",
+              "CHOSEN (5 models)",
+              "You can include up to one of the following units:",
+              "CHAOS SPAWN (2 models)"
+            ],
+            "Rules Adaptations": [
+              "CHAOS TERMINATOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword."
+            ],
+            "Army Rule": [
+              "The Forsaken",
+              "Only the strong may retain the favour of the Dark Gods. The weak are cast aside, condemned to an existence of paltry mortality.",
+              "Units from your army with the Dark Pacts ability retain that ability and gain this one.",
+              "Each time this unit takes a Leadership test for the Dark Pacts ability, if that test is failed, this unit is Forsaken and, until the end of the battle, this unit loses the Dark Pacts ability."
+            ],
+            "Detachment Rule": [
+              "Dark Purpose",
+              "Once they have set themselves to the task of conquest, warriors such as these neither hesitate nor turn aside.",
+              "Each time a HERETIC ASTARTES unit from your army Consolidates, if it is not within Engagement Range of one or more enemy units, then until the end of the phase, each time a model in that unit makes a Consolidation move, it can move towards the closest objective marker, but only if, after all models have done so, that unit is within range of that objective marker and in Unit Coherency."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Manifest Vengeance",
+              flavor: "A chosen warrior does not die easily, and rarely without striking a last spiteful blow at those who ended their path to glory.",
+              text: "When the bearer is destroyed, if it has not shot or fought this phase, roll one D6, adding 1 to the result if it was destroyed by a melee attack: on a 4+, do not remove it from play. The bearer can shoot or fight after the attacking unit has finished making its attacks, and is then removed from play."
+            },
+            {
+              name: "Dark Majesty",
+              flavor: "The unholy power of this warrior radiates from them in a dark and malevolent nimbus that disorientates and dismays the foe.",
+              text: "Each time the bearer ends a Charge move, select one enemy unit within Engagement Range of it. Until the start of your next Charge phase, that enemy unit is stunned. While a unit is stunned, each time a model in that unit makes an attack, subtract 1 from the Hit roll."
+            }
+          ],
+          stratagems: [
+            {
+              name: "IMPERIOUS ADVANCE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Attempting to bar the path of these chosen warriors only fills them with a cruel and arrogant desire to crush those who stand in their way.",
+              when: "Fight phase.",
+              target: "One HERETIC ASTARTES TERMINATOR unit from your army that has not been selected to fight this phase.",
+              effect: "Select any number of models in your unit. Until the end of the phase, add 1 to the Attacks characteristic of melee weapons equipped by the selected models, and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a Hatchway from them.",
+              restrictions: ""
+            },
+            {
+              name: "MALIGN WILL",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These warriors' will to conquer and despoil is so great that it manifests through the dark power of the warp into a corporeal blight upon realspace.",
+              when: "Your Shooting phase or the Fight phase.",
+              target: "One HERETIC ASTARTES unit from your army that has not been selected to shoot or fight this phase.",
+              effect: 'Until the end of the phase, each time your unit takes a Leadership test for the Dark Pacts ability, subtract 1 from the result and, if passed, select one objective marker within 6" of your unit. If there are no enemy units within range of that objective marker (excluding Battle-shocked units], that objective marker is Secured by your army.',
+              restrictions: ""
+            },
+            {
+              name: "INFERNAL PATRONS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Many chosen warriors of the Dark Gods have forged pacts with minor daemonic entities, gaining their insidious aid to terrify and disorient the foe in battle.",
+              when: "Any phase, just after your opponent targets a unit from their army with a Stratagem.",
+              target: 'One HERETIC ASTARTES unit from your army within 3" of and visible to that enemy unit.',
+              effect: "That enemy unit must take a Leadership test; if failed, that usage of that Stratagem has no effect (your opponent cannot use that Stratagem again this phase).",
+              restrictions: ""
+            },
+            {
+              name: "AGGRESSIVE STRIKE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Veterans of countless teleport assaults, these warriors burst from the warp already striding, firing and bellowing praise to the Dark Gods",
+              when: "End of your Movement phase.",
+              target: "One HERETIC ASTARTES unit from your army that arrived using the Deep Strike ability this turn.",
+              effect: 'Your unit can make a Normal move of up to 6".',
+              restrictions: `Until the end of the turn, your unit is not eligible to declare a charge. 01.02.04 Not On The Battlefield A unit that is embarked within a TRANSPORT or that is in strategic reserves is not on the battlefield. The following applies to such units: That unit is not visible to any other units (units are visible to themselves). Any other unit is not visible to that unit. Players cannot measure distances to or from that unit (units are within range of their own abilities). This means units not on the battlefield cannot be selected or targeted by any attack or rule that requires a unit to be visible or within a certain distance (other than their own abilities). Such units can still use their other rules, and are still units in the controlling player\u2019s army and so can be affected by rules that require a player to select a unit from an army, as well as rules that affect all units in an army. The controlling player must make battle-shock rolls for units that are not on the battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength. 06.01 Visibility Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model\u2019s unit and in the observed model\u2019s unit are ignored. Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07). Model Visible If any part of another model is visible to the observing model, that model is visible. Model Fully Visible If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible. Unit Visible If one or more models in a unit are visible to the observing model, that unit is visible. Unit Fully Visible If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit. FAQ Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them? A: Line of sight is drawn from any part of the observing model to any part of the model being observed. Q:When a model overhangs the edge of the battlefield, how does that affect its visibility? A: That model\u2019s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model. 05.04.04 Destroyed Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed. When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit\u2019s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules. Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army. [ONE SHOT]24.26 Some weapons are so rare, or so complex and slow to reload, that they can only be used once. Each weapon with this ability can only be selected to make attacks with once per battle. If a destroyed model is returned to a unit, all of its [ONE SHOT] weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again. If a new unit is added to an army, all [ONE SHOT] weapons in that unit can be selected to make attacks with once per battle. FIRING DECK24.14 Some transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions. This ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence: Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase). For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons). Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons. Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot. 18.02 Embarking Once the first battle round has started, a friendly unit can embark within a friendly TRANSPORT model after making a normal, advance or fall-back move, if all of the following conditions apply: Each model in that unit is within 3" of that TRANSPORT. That unit was not set up on the battlefield this turn. That unit is eligible to embark within that TRANSPORT, as described on that TRANSPORT\u2019s datasheet. That TRANSPORT has sufficient remaining transport capacity for each model in that unit. When a unit embarks, the active player removes that unit from the battlefield and places it to one side \u2013 it is now embarked within that TRANSPORT and is not on the battlefield. SEE ALSO Not on the Battlefield 01.02.04 FAQ Q:Do a unit's abilities continue to function while they are embarked within a TRANSPORT? A: Yes, within the restrictions specified by the ability itself. Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail. Example: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability. While Azrael\u2019s Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects \u2018weapons equipped by models\u2019 in Azrael\u2019s unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead). Q:A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction? A: Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no. Q:If a rule says a unit can embark into a TRANSPORT in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)? A: Yes`
+            }
+          ]
+        },
+        {
+          faction: "death-guard",
+          name: "Vectors of Decay",
+          intro: "The Death Guard are well-practised in shipboard warfare and punishing boarding actions. Spearing deep in the enemy vessel like the tendrils of some nightmare parasite, they spread corruption and entropy through foes and mechanical systems alike.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "DEATH GUARD CHAOS LORD",
+              "DEATH GUARD TERMINATOR SORCERER",
+              "LORD OF CONTAGION",
+              "LORD OF VIRULENCE",
+              "MALIGNANT PLAGUECASTER",
+              "TYPHUS",
+              "You can include up to one of the following units:",
+              "BIOLOGUS PUTRIFIER",
+              "DEATH GUARD ICON BEARER",
+              "FOUL BLIGHTSPAWN",
+              "NOXIOUS BLIGHTBRINGER",
+              "PLAGUE SURGEON",
+              "TALLYMAN",
+              "You can include up to three of each of the following units:",
+              "DEATH GUARD CULTISTS* (10 models)",
+              "PLAGUE MARINES (5, 7 or 10 models)",
+              "POXWALKERS* (10 models)",
+              "*The combined total number of all of these units cannot be more than the total number of PLAGUE MARINES units.",
+              "You can include up to one of each of the following units:",
+              "BLIGHTLORD TERMINATORS (5 models)",
+              "DEATH GUARD CHAOS SPAWN (2 models)",
+              "DEATHSHROUD TERMINATORS (3 models)"
+            ],
+            "Forming Boarding Squads": [
+              "POXWALKERS and DEATH GUARD CULTISTS units do not split into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "The BIOLOGUS PUTRIFIER model loses the Explosive Maladies ability.",
+              "The DEATH GUARD CHAOS LORD model loses the Desiccation Conduit ability.",
+              "The DEATH GUARD CHAOS SPAWN unit loses the Regenerating Monstrosities ability.",
+              "The DEATH GUARD TERMINATOR SORCERER model loses the Pestilent Familiar ability.",
+              "The LORD OF CONTAGION model loses the Abundance of Sickness ability.",
+              "The PLAGUE SURGEON model loses the Tainted Narthecium ability.",
+              "The TALLYMAN model loses the The Seven-fold Chant ability.",
+              "The TYPHUS model loses the Tire Eater Plague ability."
+            ],
+            "Army Rule": [
+              "Slow Decay",
+              "Steady and inexorable, the dark gifts of the Plague God seep from the Death Guard to corrupt all.",
+              "Units from your army with the Nurgle\u2019s Gift ability retain that ability and gain this one.",
+              "When measuring your units\u2019 Contagion Range, Walls and closed Hatchways are ignored. In addition, Contagion Range changes over the course of the battle as shown below, instead of as specified in the Nurgle\u2019s Gift ability.",
+              "BATTLE ROUNDCONTAGION RANGE",
+              '11"',
+              '23"',
+              '3+6"'
+            ],
+            "Detachment Rule": [
+              "Sevenfold Offerings",
+              "Seven by seven the enemy fall, reaped like blighted crops or rotted from within. Seven by seven their souls are offered up to the Lord of Pestilence.",
+              'For every seven enemy models that have been destroyed, add 2" to the Contagion Range of units from your army. Note that any increase to the Contagion Range of units from your army as a result of this rule does not take place while a unit from your army is attacking. In such an event, the increase will take effect after such a unit has finished making its attacks.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Foul Constitution",
+              flavor: "Rancid with might, feverish with unclean power, this warrior\u2019s diseased body is as unnaturally resilient as it is unfeeling of pain.",
+              text: "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack."
+            },
+            {
+              name: "Fountaining Filth",
+              flavor: "Bloated fit to burst with noxious corruption, this champion\u2019s straining body is like an overfilled pressure vessel ready to explode like a diseased warhead.",
+              text: "When the bearer is destroyed, before removing it from the battlefield, select one enemy unit within Engagement Range of the bearer and roll one D6: on a 2-3, that enemy unit suffers 1 mortal wound; on a 4-5, that enemy unit suffers 2 mortal wounds; on a 6, that enemy unit suffers 3 mortal wounds."
+            }
+          ],
+          stratagems: [
+            {
+              name: "CHINKS IN THE ARMOUR",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Even the slightest weakness is enough for the foulness of the Death Guard to find a way in.",
+              when: "Your Shooting phase or the Fight phase.",
+              target: "One DEATH GUARD unit from your army that has not been selected to shoot or fight this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack that targets a unit within Contagion Range of one or more units from your army, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6.",
+              restrictions: ""
+            },
+            {
+              name: "GROTESQUE DEMISE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Many of the plague weapons and revolting diseases unleashed by the Death Guard inflict endings so hideous that the mere sight of them is enough to send unharmed enemies fleeing in horror.",
+              when: "Your Shooting phase or the Fight phase, just after a DEATH GUARD unit from your army (excluding CULTISTS and POXWALKERS units) has shot or fought.",
+              target: "That DEATH GUARD unit.",
+              effect: "Select one enemy unit that had one or more models destroyed as a result of those attacks. That enemy unit must take a Battle-shock test.",
+              restrictions: ""
+            },
+            {
+              name: "INFESTATION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The taint left by the servants of Nurgle is not easily scoured from the stuff of realspace.",
+              when: "Start or end of any turn, when an enemy unit attempts to Seize an objective marker you have Secured.",
+              target: "One DEATH GUARD unit from your army (excluding CULTISTS and POXWALKERS units) within Contagion Range of that objective marker.",
+              effect: "Roll one D6: on a 5+, until the end of your next turn, that objective marker remains Secured by your army and you are considered to control it, regardless of how many enemy models are within range of it.",
+              restrictions: "You can only use this Stratagem once per battle round."
+            },
+            {
+              name: "SEEPING CORROSION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Crawling tendrils of foulness spread through the voidship at the touch of the Death Guard, poisoning and rotting luckless foes.",
+              when: "Your Movement phase, when a DEATH GUARD unit from your army (excluding CULTISTS and POXWALKERS units) attempts to open a Hatchway.",
+              target: "That DEATH GUARD unit.",
+              effect: 'Select one enemy unit within 1" of your unit and on the opposite side of that Hatchway from your unit, and roll one D6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds. Until the end of the phase, if an enemy unit attempts to prevent that Hatchway from being opened, when rolling off, you can re-roll your result.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "death-guard",
+          name: "Unclean Uprising",
+          intro: "Under the corrupting influence of Nurgle\u2019s worshippers, voidships can sicken just like living bodies. Corridors awash with chanting, diseased cultists, chambers and vital systems clogged by rancid entities and plague-spawned filth, even the most redoubtable warship can sicken and die.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "DEATH GUARD CHAOS LORD",
+              "DEATH GUARD TERMINATOR SORCERER",
+              "LORD OF CONTAGION",
+              "LORD OF VIRULENCE",
+              "MALIGNANT PLAGUECASTER",
+              "TYPHUS",
+              "You can include up to one of the following units:",
+              "BIOLOGUS PUTRIFIER",
+              "DEATH GUARD ICON BEARER",
+              "FOUL BLIGHTSPAWN",
+              "NOXIOUS BLIGHTBRINGER",
+              "PLAGUE SURGEON",
+              "TALLYMAN",
+              "You can include up to three of each of the following units:",
+              "DEATH GUARD CULTISTS (10 models)",
+              "POXWALKERS (10 models)",
+              "You can include up to one of the following unit:",
+              "DEATH GUARD CHAOS SPAWN (2 models)"
+            ],
+            "Forming Boarding Squads": [
+              "POXWALKERS units do not split into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "DEATH GUARD CULTISTS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The BIOLOGUS PUTRIFIER model loses the Explosive Maladies ability.",
+              "The DEATH GUARD CHAOS LORD model loses the Desiccation Conduit ability.",
+              "The DEATH GUARD CHAOS SPAWN unit loses the Regenerating Monstrosities ability.",
+              "The DEATH GUARD TERMINATOR SORCERER model loses the Pestilent Familiar ability.",
+              "The LORD OF CONTAGION model loses the Abundance of Sickness ability.",
+              "The PLAGUE SURGEON model loses the Tainted Narthecium ability.",
+              "The TALLYMAN model loses the The Seven-fold Chant ability.",
+              "The TYPHUS model loses the The Eater Plague ability."
+            ],
+            "Army Rule": [
+              "Slow Decay",
+              "Steady and inexorable, the dark gifts of the Plague God seep from the Death Guard to corrupt all.",
+              "Units from your army with the Nurgle\u2019s Gift ability retain that ability and gain this one.",
+              "When measuring your units\u2019 Contagion Range, Walls and closed Hatchways are ignored. In addition, Contagion Range changes over the course of the battle as shown below, instead of as specified in the Nurgle\u2019s Gift ability.",
+              "BATTLE ROUNDCONTAGION RANGE",
+              '11"',
+              '23"',
+              '3+6"'
+            ],
+            "Detachment Rule": [
+              "Relentless Spread",
+              "Like a virus seeking fresh hosts, the unclean worshippers of the Plague God spill through the ship\u2019s corridors on the hunt for untainted souls.",
+              "Each time a DEATH GUARD unit from your army makes a Consolidation move:",
+              'It can move up to D3+3" instead of up to 3".',
+              "If it cannot end that move within Engagement Range of one or more enemy units that are visible to it (and in Unit Coherency), it can still make that Consolidation move, and when doing so can move in any direction."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Pox-Bearer",
+              flavor: "This foul champion is a living vector for the spread of the walking plague, a suppurating nexus of filthy unlife that cannot be cleansed.",
+              text: 'Once per battle, at the end of your Movement phase, the bearer can use this Enhancement. If it does, select one friendly POXWALKERS unit within 9" of and visible to the bearer; return up to D3+2 destroyed models to that unit.'
+            },
+            {
+              name: "Hand of Nurgle",
+              flavor: "Foul and foetid is the touch of this blessed being, seeping filth and rust-blooming fungi spilling from everything they lay their hands upon.",
+              text: "In your Command phase, select one objective marker that you control and is within range of the bearer. Roll one D6: on a 2+, that objective marker is Secured by your army"
+            }
+          ],
+          stratagems: [
+            {
+              name: "POX FLARE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Like fever heat bursting into unclean flame, the diseases infesting these Poxwalkers flare with sudden infectious vitality.",
+              when: "Fight phase.",
+              target: "One POXWALKERS unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, improve the Armour Penetration characteristic of melee weapons equipped by models in your unit by 1.",
+              restrictions: ""
+            },
+            {
+              name: "PATH OF PESTILENCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Long have lurking cultists planned the uprising and prepared the route for their plague-blessed masters to process to victory.",
+              when: "Your Movement phase.",
+              target: "One DEATH GUARD CULTISTS unit from your army that has not been selected to move this phase and is not within Engagement Range of one or more enemy units.",
+              effect: "Select one closed Hatchway within 1\u201D of your unit. Your unit can attempt to operate that Hatchway.",
+              restrictions: "Until the end of the turn, your unit cannot attempt to operate a Hatchway again."
+            },
+            {
+              name: "THE DEAD RISE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "What appeared moments before to be a mere carrion heap suddenly lurches into foul and grinning unlife.",
+              when: "Your Movement phase, at the start of the Reinforcements step.",
+              target: "One POXWALKERS unit from your army that is in Reserves.",
+              effect: "Until the end of the phase, your unit has the Deep Strike ability.",
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "SHAMBLING ONSLAUGHT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Relentless, untiring, the plague-rotted hordes press forward in a tide of grasping hands, stinking bodies and gnashing, splintered teeth.",
+              when: "Your opponent's Movement phase, just after an enemy unit is selected to Fall Back.",
+              target: "One POXWALKERS unit from your army within Engagement Range of that enemy unit.",
+              effect: "After that enemy unit ends that Fall Back move, if your unit is not within Engagement Range of one or more enemy units, your unit can make a Normal move.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "death-guard",
+          name: "Arch-Contaminators",
+          intro: "Spearheading assaults onto enemy voidships or digging in to defend the most vital of their own plague ships\u2019 systems and chambers, these chosen of Mortarion are as indomitable as they are foul. No foe can long endure their feculent ferocity.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "DEATH GUARD TERMINATOR SORCERER",
+              "LORD OF CONTAGION",
+              "LORD OF VIRULENCE",
+              "TYPHUS",
+              "You can include up to one of each of the following units:",
+              "BLIGHTLORD TERMINATORS (5 models)",
+              "DEATH GUARD CHAOS SPAWN (2 models)",
+              "DEATHSHROUD TERMINATORS (3 models)"
+            ],
+            "Rules Adaptations": [
+              "BLIGHTLORD TERMINATORS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The DEATH GUARD CHAOS SPAWN unit loses the Regenerating Monstrosities ability.",
+              "The DEATH GUARD TERMINATOR SORCERER model loses the Pestilent Familiar ability.",
+              "The LORD OF CONTAGION model loses the Abundance of Sickness ability.",
+              "The TYPHUS model loses the The Eater Plague ability."
+            ],
+            "Army Rule": [
+              "Slow Decay",
+              "Steady and inexorable, the dark gifts of the Plague God seep from the Death Guard to corrupt all.",
+              "Units from your army with the Nurgle\u2019s Gift ability retain that ability and gain this one.",
+              "When measuring your units\u2019 Contagion Range, Walls and closed Hatchways are ignored. In addition, Contagion Range changes over the course of the battle as shown below, instead of as specified in the Nurgle\u2019s Gift ability.",
+              "BATTLE ROUNDCONTAGION RANGE",
+              '11"',
+              '23"',
+              '3+6"'
+            ],
+            "Detachment Rule": [
+              "Inescapable Corruption",
+              "The combined plague blessings of so many champions of the Plague God is universally contagious, a dreadful omnirot that infests flesh, metal and even the minds and souls of its victims.",
+              "Each time an enemy unit is selected to perform a Tactical Manoeuvre, if that unit is within Contagion Range of one or more units from your army, that enemy unit must take a Leadership test. If that test is failed, that Tactical Manoeuvre has no effect (that enemy unit is still eligible to shoot and declare a charge this turn as normal).",
+              "In addition, in your Command phase, roll one D6 for each objective marker that is within Contagion Range of one or more units from your army and is Secured by your opponent\u2019s army: on a 5+, that objective marker is no longer Secured by your opponent\u2019s army."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Miasmic Odour",
+              flavor: "An omnipresent reek of decay wreathes this dark champion, mingling with swarms of parasitic plague flies and turgid clouds of infectious spores.",
+              text: 'Add 3" to the Contagion Range of the bearer.'
+            },
+            {
+              name: "Disgusting Reinvigoration",
+              flavor: "Grotesque maws and stabbing probosces burst from this champion\u2019s bloated form to consume and corrupt the very life essence of their victims.",
+              text: "Each time the bearer destroys an enemy model with a melee attack, roll one D6: on a 5+, the bearer regains one lost wound (to a maximum of two lost wounds per phase)."
+            }
+          ],
+          stratagems: [
+            {
+              name: "ALLIES OF ENTROPY",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The foul vitality that flows through these warriors is slow to depart, even in extremis.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One DEATH GUARD unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "SEED OF CORRUPTION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Like infectious spores contaminating their victim, the warriors of the Death Guard teleport into battle then dig in as their foulness slowly spreads around them.",
+              when: "Your Shooting phase.",
+              target: "One DEATH GUARD TERMINATOR unit from your army that has not been selected to shoot this phase.",
+              effect: "If your unit was set up on the battlefield this turn, it can perform a Tactical Manoeuvre this phase as if it was not set up on the battlefield this turn.",
+              restrictions: ""
+            },
+            {
+              name: "CORROSIVE CURSE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Mere proximity to these repulsive plague champions is enough to see vital systems rust and crumble as the taint of Chaos consumes them.",
+              when: "Start of your Shooting phase.",
+              target: "One DEATH GUARD TERMINATOR unit from your army that is not within Engagement Range of one or more enemy units.",
+              effect: "Select one objective marker within Contagion Range of and visible to your unit. That objective marker is Secured by your army.",
+              restrictions: "You can only use this Stratagem once and, until the end of the turn, your unit is not eligible to shoot or declare a charge."
+            },
+            {
+              name: "CLOUD OF FLIES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Plague flies engulf these warriors in a storm of buzzing wings and pustulent bodies, soaking up incoming enemy fire and obscuring the Death Guard elite from the foe.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.",
+              target: "One DEATH GUARD unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the turn, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "drukhari",
+          name: "Space Lane Raiders",
+          intro: "The Drukhari delight in launching piratical attacks on their victims\u2019 voidships, gathering realspace raiding parties just as they would to assail an enemy world. Such close and nightmarish confines suit these raiding bands particularly well. Soon enough, the voidship rings to the screams of its defenders...",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following unit if you include one or more KABALITE WARRIORS units:",
+              "ARCHON",
+              "You can include up to one of the following units if you include one or more WRACKS units:",
+              "HAEMONCULUS (excluding URIEN RAKARTH)",
+              "URIEN RAKARTH",
+              "You can include up to one of the following units if you include one or more WYCHES units:",
+              "LELITH HESPERAX",
+              "SUCCUBUS (excluding LELITH HESPERAX)",
+              "You can include up to three of each of the following units:",
+              "KABALITE WARRIORS (10 models)",
+              "WRACKS (5 or 10 models)",
+              "WYCHES (10 models)",
+              "You can include up to one of each of the following units:",
+              "INCUBI (5 or 10 models)",
+              "MANDRAKES (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The ARCHON model loses the Devious Mastermind ability.",
+              "The KABALITE WARRIORS unit loses the Sadistic RAIDERS ability.",
+              "The LELITH HESPERAX model loses the Thrilling Spectacle ability.",
+              "The MANDRAKES unit loses the Fade Away ability.",
+              "The URIEN RAKARTH model loses the Fleshcraft ability."
+            ],
+            "Army Rule": [
+              "Feast of Pain",
+              "Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.",
+              "Units from your army with the Power From Pain ability retain that ability and gain this one.",
+              "At the start of the battle, you gain 1 Pain token."
+            ],
+            "Detachment Rule": [
+              "Commorrite Rivalries",
+              "Even in the midst of battle, the Drukhari indulge in politicking and factionalism, seeking to outdo their rivals and cover themselves in dark glory with every murderous triumph.",
+              "Each time a DRUKHARI CHARACTER model from your army destroys an enemy CHARACTER unit, you gain 1 Pain token. In addition, each time you use the Battlefield Command Stratagem, you can expend 1 Pain token from your Pain token pool. If you do, decrease that Stratagems cost by 1CP for that usage."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Power and Greed",
+              flavor: "This warrior is addicted to the heady rush of battle and suffering, each fresh taste driving them to crave more.",
+              text: "The first time in each turn that the bearer is Empowered, roll one D6: on a 3+, you gain 1 Pain token."
+            },
+            {
+              name: "Spiteful Demise",
+              flavor: "Knowing all too well that the carnage they cause during this void battle may be all that pays for their revivification by the Haemonculi, this warrior strikes out viciously until their very last breath.",
+              text: "When the bearer is destroyed, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. The bearer can fight after the attacking unit has finished making its attacks, and is then removed from play."
+            }
+          ],
+          stratagems: [
+            {
+              name: "SHIPBOARD SHADES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Amidst the strobing lumens and gouting steam of voidship combat, the Drukhari flicker and flit like malevolent, half-seen shadows.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One DRUKHARI unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "CREW-THIEVES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The fast-acting incapacitation toxins on the blades of these Wracks allow them to lay low the defenders, before dragging them away, alive but powerless, to a far more horrible fate than death.",
+              when: "Fight phase.",
+              target: "One WRACKS unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [ANTI-INFANTRY 3+] ability.",
+              restrictions: ""
+            },
+            {
+              name: "VOIDSHIP GLADIATORS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Treating the vessel they have boarded as just another arena to perform in, these Wyches turn every iota of their skill and agility to the task.",
+              when: "Your Movement phase.",
+              target: "One WYCHES unit from your army that has not been selected to move this phase.",
+              effect: "Roll one D6: on a 2+, until the end of the turn, enemy units cannot fire Overwatch at your unit.",
+              restrictions: ""
+            },
+            {
+              name: "VETERAN PIRATES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "No strangers to shipboard warfare, these warriors are skilled in loosing volleys then vanishing swiftly back behind corners and bulkheads to avoid reprisals.",
+              when: "Your Shooting phase, just after a KABALITE WARRIORS unit from your army has shot.",
+              target: "That KABALITE WARRIORS unit.",
+              effect: 'Your unit can make a Normal move of up to 3".',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "drukhari",
+          name: "Kabalite Corsairs",
+          intro: "Every Drukhari Kabal is as much malevolent crime syndicate as it is private army, often with its own specialist areas of insidious expertise. Some Archons have a predilection for piratical boarding and raiding of voidships, their warbands honing their skills in these areas above all others.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit (duplicates are not allowed):",
+              "ARCHON",
+              "DRAZHAR",
+              "You can include up to three of the following unit:",
+              "KABALITE WARRIORS (10 models)",
+              "You can include up to one of each of the following unit :",
+              "COURT OF THE ARCHON (4 models)",
+              "INCUBI (5 or 10 models)",
+              "MANDRAKES (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The ARCHON model loses the Devious Mastermind ability.",
+              "The KABALITE WARRIORS unit loses the Sadistic RAIDERs ability.",
+              "The MANDRAKES unit loses the Fade Away ability."
+            ],
+            "Army Rule": [
+              "Feast of Pain",
+              "Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.",
+              "Units from your army with the Power From Pain ability retain that ability and gain this one.",
+              "At the start of the battle, you gain 1 Pain token."
+            ],
+            "Detachment Rule": [
+              "Raid and Pillage",
+              "These warriors reap a bounty of both material plunder and precious pain during their raids, leaving only shattered storage reliquaries and the twisted bodies of tortured victims in their wake.",
+              "Each time a DRUKHARI unit from your army destroys an enemy unit, if that enemy unit was within range of an objective marker controlled by your opponent at the start of the phase, you gain 1 Pain token. In addition, in your Command phase, you can select one objective marker you control that has one or more KABAL units from your army within range of it, then expend 1 Pain token from your Pain token pool. If you do, that objective marker is Secured by your army."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Dark Charisma",
+              flavor: "The masters of such piratical Kabals lead by example, spitting scorn upon peril, standing tall as avatars of malevolent elan, and overcoming the odds with devilish daring time and again.",
+              text: "The bearer has an Objective Control characteristic of 5 and you can re-roll Battle-shock tests taken for the bearer."
+            },
+            {
+              name: "Malevolent Cunning",
+              flavor: "Having fought countless bloody battles aboard the voidships of their prey, this warrior knows well how to turn such environments against their prey. Swiftly deployed booby traps and devious ruses staged with inhuman speed and skill confound the foe at every turn.",
+              text: 'The first time in each battle round that your opponent targets a unit from their army that is within 3" of the bearer with a Stratagem, increase that Stratagems cost by 1CP for that usage.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "ELUSIVE DUELLISTS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "These warriors delight in the close-quarters blade-duels of boarding actions, weaving around their enemies' blows and cutting them down in droves.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One DRUKHARI unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll and, if your unit has the INCUBI keyword, models in your unit have a 4+ invulnerable save.",
+              restrictions: ""
+            },
+            {
+              name: "DECKPLATE SWEEPERS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Indiscriminate hails of splinter fire fill chambers and corridors, leaving nowhere to hide in the enclosed space.",
+              when: "Your Shooting phase.",
+              target: "One KABAL unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, improve the Armour Penetration characteristic of splinter cannons, splinter rifles and splinter pistols equipped by models in your unit by 1.",
+              restrictions: ""
+            },
+            {
+              name: "TAKE THEM ALIVE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Aiming to maim rather than slag, and employing psychotropic or paralysing venoms, the Kabalites seek to incapacitate their victims so that they too may be taken as plunder.",
+              when: "Your Shooting phase, just after a KABAL unit from your army has shot.",
+              target: "That KABAL unit.",
+              effect: "Select one enemy unit hit by one or more of your unit\u2019s attacks this phase (excluding those made with Pistols). That enemy unit must take a Battle-shock test, subtracting 1 from the result if your unit is within 6\u201D of it.",
+              restrictions: ""
+            },
+            {
+              name: "OPPORTUNISTIC THIEVES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Any undefended source of riches or power is fair game to these fast-moving raiders.",
+              when: "End of your Fight phase.",
+              target: "One KABAL unit from your army that is not within Engagement Range of one or more enemy units.",
+              effect: 'Select one objective marker you do not control that is visible to your unit. Your unit can make a Normal move of up to D6", but if it does, every model in that unit must end that move as close as possible to that objective marker.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "drukhari",
+          name: "Ship-killer Cult",
+          intro: "Employing esoteric technologies to transmit their exploits back to debauched audiences in Commorragh, some Wych Cults board voidships as a kind of murderous death-sport. Here, the voidship becomes the arena, and the Wyches\u2019 every violent action the entertainment for their baying fans.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "LELITH HESPERAX",
+              "SUCCUBUS (excluding LELITH HESPERAX)",
+              "You can include up to three of the following unit:",
+              "WYCHES (10 models)",
+              "You can include up to one of each of the following units:",
+              "INCUBI (5 or 10 models)",
+              "MANDRAKES (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The LELITH HESPERAX model loses the Thrilling Spectacle ability.",
+              "The MANDRAKES unit loses the Fade Away ability."
+            ],
+            "Army Rule": [
+              "Feast of Pain",
+              "Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.",
+              "Units from your army with the Power From Pain ability retain that ability and gain this one.",
+              "At the start of the battle, you gain 1 Pain token."
+            ],
+            "Detachment Rule": [
+              "Appetite for Adulation",
+              "Thriving upon the praise their sadistic deeds will earn from their twisted audience, the Wyches fight all the harder and inflict ever-more excessive torments upon their victims.",
+              "In the Fight phase, if two or more enemy units were destroyed by DRUKHARI units from your army that phase, you gain 1 Pain token. In addition, each time a WYCH CULT unit from your army becomes Empowered in the Fight phase, until the end of the phase, melee weapons equipped by models in that unit have the [ANTi-iNFANTRY 4+] ability."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Stimm-Fervour",
+              flavor: "Propelled like a living missile through the voidship\u2019s corridors by a near-toxic cocktail of combat stimms, this Wych strikes like dark lightning and fights with blistering savagery.",
+              text: "The bearer is eligible to declare a charge in a turn in which it Advanced."
+            },
+            {
+              name: "Blood-Drenched Champion",
+              flavor: "This murderous star of the arenas delights in graphically and agonisingly taking their enemies to pieces, much to the delight of their audiences and the abject terror of surrounding foes.",
+              text: "In the Battle-shock step of your opponent\u2019s Command phase, for each enemy unit that is below its Starting Strength and is within Engagement Range of the bearer, that unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase."
+            }
+          ],
+          stratagems: [
+            {
+              name: "HYPERAGILITY",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Driven by combat drugs and the elation of their victims'fear and pain, the Wyches weave around their enemies' blades with easy scorn.",
+              when: "Your opponent's Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One WYCH CULT unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll and subtract 1 from the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "TOYING WITH THE PREY",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "More than simply besting their victims in combat, the Wyches slowly take them apart, one perfectly placed cut and slice at a time, making a terrifying example to shatter enemy morale.",
+              when: "Fight phase, just after a WYCH CULT unit from your army has fought.",
+              target: "That WYCH CULT unit.",
+              effect: "If your unit destroyed one or more enemy models this phase, select one of those enemy models. Until the end of your opponent\u2019s next turn, subtract 1 from the Objective Control characteristic of models in that enemy model's unit (to a minimum of l).",
+              restrictions: ""
+            },
+            {
+              name: "NO OBSTACLE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Scenting their prey's fear sweat, tracking their fluttering heartbeats, the Wyches beardown unerringly on their victims through corridors and chambers.",
+              when: "Your Charge phase.",
+              target: "One WYCH CULT unit from your army that opened a Hatchway this turn.",
+              effect: "Until the end of the phase, your unit can declare a charge that includes one or more targets that are not visible to it, provided each of those units that are not visible to it are wholly on the opposite side of that Hatchway from your unit.",
+              restrictions: ""
+            },
+            {
+              name: "PHANTASM GRENADES",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "These hallucinogenic atomisers spew clouds of nightmare-inducing gasses that leave the foe glassy-eyed and reeling.",
+              when: "Your Movement phase, just after a WYCH CULT unit from your army ends a Normal move, before any enemy units fire Overwatch.",
+              target: "That WYCH CULT unit.",
+              effect: 'Select one enemy unit within 9" of and visible to your unit. That enemy unit must take a Battle-shock test, subtracting 1 from the result: if failed, until the end of the turn, that enemy unit cannot fire Overwatch.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "drukhari",
+          name: "Painbringers",
+          intro: "The twisted fleshcrafters of the Haemonculus Covens seek to seize fresh captives for their laboratories. Boarding enemy vessels, they rely upon their menageries of mutant creations to smash through bulkheads and rip open hatches. The Haemonculi and their creations are empowered by pain both given and received, and will fight on through injuries that would spell doom for lesser beings.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "HAEMONCULUS (excluding URIEN RAKARTH)",
+              "URIEN RAKARTH",
+              "You can include up to three of the following unit:",
+              "WRACKS (5 or 10 models)",
+              "You can include up to one of each of the following units:",
+              "GROTESQUES (3 or 6 models)",
+              "INCUBI (5 or 10 models)",
+              "MANDRAKES (5 or 10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, GROTESQUES units containing 6 models are each split into two Boarding Squads, both containing 3 models."
+            ],
+            "Rules Adaptations": [
+              "The MANDRAKES unit loses the Fade Away ability.",
+              "The URIEN RAKARTH model loses the Fleshcraft ability."
+            ],
+            "Army Rule": [
+              "Feast of Pain",
+              "Rooting out every last defender aboard a voidship and devouring their fear and agony is an epicurean delight over which the Drukhari take their time.",
+              "Units from your army with the Power From Pain ability retain that ability and gain this one.",
+              "At the start of the battle, you gain 1 Pain token."
+            ],
+            "Detachment Rule": [
+              "Regenerative Agony",
+              "The twisted physiologies of the Haemonculus fleshcrafters\u2019 creations are inured to all but the most terrible injuries. The greater and more terrible the agonies inflicted upon their hideous forms, the more formidable their regenerative abilities become.",
+              "Each time four or more Feel No Pain rolls are successful for HAEMONCULUS COVENS models from your army in a single phase, you gain 1 Pain token. In addition, each battle round, the first time a HAEMONCULUS COVENS unit from your army becomes Empowered in that battle round, roll one D6: on a 2-5, one model in that unit regains 1 lost wound or, if that unit has the WRACKS keyword, one destroyed model is returned to it with its full wounds remaining; on a 6, one model in that unit regains up to 2 lost wounds or, if that unit has the WRACKS keyword, one destroyed model is returned to it with its full wounds remaining."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Rending Chain-Flails",
+              flavor: "This Haemonculus fleshcrafter has adorned their grotesque form with bladed chain-flails with which to ensnare fleeing foes and tear them to bloody shreds.",
+              text: "Each time an enemy unit within Engagement Range of the bearer is selected to Fall Back, roll one D6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds."
+            },
+            {
+              name: "Vile Surgeon",
+              flavor: "This cruel chirurgeon seeks out particularly worthy subjects upon whom to practice the most agonising surgical experiments.",
+              text: "The bearers Haemonculus tools and scissorhands have a Damage characteristic of 3 while targeting CHARACTER units."
+            }
+          ],
+          stratagems: [
+            {
+              name: "HORRIFYING FORM",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The hulking monsters of the Haemonculus Covens are terrifying indeed, cowing enemy warriors with their grotesque and intimidating forms.",
+              when: "End of any phase, when an objective marker Secured by your army would be Seized by an enemy unit.",
+              target: "One HAEMONCULUS COVENS unit from your army within range of that objective marker.",
+              effect: "Until the end of your next turn, while you have one or more DRUKHARI units within range of that objective marker (excluding Battle-shocked units), that objective marker remains Secured by your army and cannot be Seized by enemy units.",
+              restrictions: "You can only use this Stratagem once per battle round."
+            },
+            {
+              name: "UNFEELING ABOMINATIONS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The creations of the Haemonculi are capable of enduring terrible wounds and continuing to fight.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One HAEMONCULUS COVENS unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 if your unit has the GROTESQUES keyword: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: "If your unit has the GROTESQUES keyword, until the end of the phase, it loses the Mindless Killing Machines ability."
+            },
+            {
+              name: "MOULDED MUSCULATURE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The muscular fleshcraft monstrosities fielded by the Haemonculi can punch through hatchways and bulkheads to reach their cowering victims.",
+              when: "Fight phase.",
+              target: "One HAEMONCULUS COVENS unit from your army that has not been selected to fight this phase.",
+              effect: "Select any number of models in your unit. Until the end of the phase, improve the Strength and Armour Penetration characteristics of melee weapons equipped by the selected models by 1, and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a Hatchway from them.",
+              restrictions: ""
+            },
+            {
+              name: "TERRIFYING AURA",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The disturbing nature of these creatures causes weapons to quiver, even in the hands of veteran soldiers.",
+              when: "Your opponent's Shooting phase, just after an enemy unit has selected its targets.",
+              target: `One HAEMONCULUS COVENS unit from your army that was selected as the target of one or more of the attacking unit's attacks and is within 6" of the attacking unit.`,
+              effect: 'That enemy unit must take a Leadership test, subtracting 1 if it is within 3" of your unit: if failed, until the end of the phase, each time a model in that enemy unit makes an attack that targets your unit, an unmodified Hit roll of 6 is required to score a hit, irrespective of the attacking weapon\u2019s Ballistic Skill or any modifiers.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "emperors-children",
+          name: "Sublime Strike",
+          intro: "When an Emperor\u2019s Children boarding party attacks, its warriors aim to humiliate the enemy by demonstrating their glaring superiority. What need of massed onslaught or brute force have the scions of Fulgrim when a mere handful of their best warriors can seize and destroy the enemy\u2019s command bridge, their enginarium, or whatever vital target will bring swift and total victory? By moving quickly and employing the full gamut of their dark gifts, the warriors of a boarding party take the enemy out of the fight with a single, expertly aimed blow.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units:",
+              "LORD KAKOPHONIST",
+              "LUCIUS THE ETERNAL",
+              "You can include up to two of each of the following units:",
+              "FLAWLESS BLADES (3 or 6 models)",
+              "TERMINATOR SQUAD (5 models)"
+            ],
+            "Rules Adaptations": [
+              "TERMINATOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword."
+            ],
+            "Army Rule": [
+              "Musk of Torpidity",
+              "A perfumed miasma billows about the warriors, oozing from their pores and flowinfrgom vents in their armour. The merest touch of these psychotropic fumes dulls their enemies\u2019 wits and bewilders their senses, leaving the Emperor\u2019s Children free to weave gleefully around victims rendered glassy-eyed and lethargic.",
+              "Units from your army with the Thrill Seekers ability lose that ability and gain this one.",
+              "This unit is eligible to perform a Tactical Manoeuvre in a turn in which it Fell Back or is eligible to shoot and declare a charge in a turn in which it Fell Back."
+            ],
+            "Detachment Rule": [
+              "Dark Radiance",
+              "So potent is the disdainful arrogance of these Slaaneshi chosen that it manifests as a Warp-tainted aura that blinds and cows even the most obdurate enemies, forcing them to give way before the advance of the Emperor\u2019s Children like unworthy dregs.",
+              "Each time an EMPEROR\u2019S CHILDREN unit from your army makes a Normal, Advance or Fall Back move, models in that unit can move through friendly and enemy models."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Venom of the Six-fanged Serpent",
+              flavor: "This preening Slaaneshi champion has anointed their weapons with corrosive hyperstimulants milked from the maw of a foul daemonic entity. The merest drop can burn out the nervous systems of their victims with flash floods of unbearable sensation.",
+              text: "Add 1 to the Strength and Damage characteristics of the bearer\u2019s melee weapons and improve the Armour Penetration characteristic of those weapons by 2."
+            },
+            {
+              name: "Daemonshrieker",
+              flavor: "Carved with imprisoning runes and bristling with needle barbs, this vile device houses a bound Slaaneshi daemon. Through agonising ritual surgery, it is implanted into the throat of a chosen champion, allowing them to channel the trapped entity\u2019s desperate rage into blasting war shouts that can shatter any barred gateway or locked hatch.",
+              text: 'In your Shooting phase, you can select one closed Hatchway within 12" of and visible to the bearer. If you do, roll one D6: on a 2+, open that Hatchway and, until the end of the battle, that Hatchway cannot be closed.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "ALLURING GROTESQUERIE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Physically and spiritually distorted by the blessings of Slaanesh, these warriors can project an aura that fascinates and revolts their enemies on a level so instinctual that it drives some to madness.",
+              when: "Start of the Fight phase.",
+              target: "One EMPEROR\u2019S CHILDREN unit from your army.",
+              effect: "Each enemy unit within Engagement Range of your unit must take a Battle-shock test. Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "CLOYING CORRUPTION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The mere presence of these Slaaneshi chosen is enough to taint the fabric of reality, saturating it with lingering spiritual corruption.",
+              when: "Start of your Movement phase.",
+              target: "One FLAWLESS BLADES unit from your army.",
+              effect: "Select one objective marker you control that your unit is within range of. That objective marker is Secured by your army.",
+              restrictions: ""
+            },
+            {
+              name: "EAGER FOR MORE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Never sated, no matter the ferocity of the fight, the Emperor's Children maintain a manic momentum as they drive toward their primary target at a breakneck pace.",
+              when: "Your Movement phase, just after an EMPEROR\u2019S CHILDREN unit from your army opens a Hatchway.",
+              target: "That EMPEROR\u2019S CHILDREN unit.",
+              effect: 'Your unit can make a Normal move of up to 3".',
+              restrictions: ""
+            },
+            {
+              name: "VYING FOR VICTORY",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Sweeping their enemies aside almost as an afterthought, these warriors press on with all haste, obsessed with staying ahead of their rivals within the boarding party.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit ends a Fall Back move.",
+              target: "One EMPEROR\u2019S CHILDREN unit from your army that was within Engagement Range of that enemy unit at the start of the phase.",
+              effect: 'Your unit can make a Normal move of up to 3".',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "genestealer-cults",
+          name: "Cult Unveiled",
+          intro: "Many Genestealer Cults seek to spread beyond their birth worlds by smuggling broods of the faithful onto departing voidships. Though cunning, some such cult cells are discovered before they reach their destinations. In such circumstances, they will fight furiously to overtake their host vessel entirely.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "MAGUS",
+              "PRIMUS",
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "ACOLYTE ICONWARD",
+              "CLAMAVUS",
+              "KELERMORPH",
+              "LOCUS",
+              "SANCTUS",
+              "You can include up to three of each of the following units:",
+              "ACOLYTE HYBRIDS WITH AUTOPISTOLS (5 or 10 models)",
+              "NEOPHYTE HYBRIDS (10 models)",
+              "You can include up to one of the following unit:",
+              "ACOLYTE HYBRIDS WITH HAND FLAMERS (5 or 10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "Do not split NEOPHYTE HYBRIDS units into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "GENESTEALER CULTS units lose the Deep Strike ability.",
+              "The ACOLYTE HYBRIDS WITH AUTOPISTOLS unit loses the Claimed for the Cult ability.",
+              "The ACOLYTE ICONWARD model loses the Summon the Cult ability.",
+              "The NEOPHYTE HYBRIDS unit loses the A Plan Generations in the Making ability.",
+              "The PRIMUS model loses the Decoys and Misdirection ability."
+            ],
+            "Army Rule": [
+              "Insidious Ambushers",
+              "Genestealer Cults survive and spread through a combination of stealth and sudden, decisive violence. These traits make them especially nightmarish foes to face in the confines of a voidship, where they spring seemingly from nowhere to attack.",
+              "Units from your army with the Cult Ambush ability lose that ability and GENESTEALER CULTS units from your army gain this one.",
+              "In the Deploy Armies step, your opponent must set up their entire army before you set up any of your units. If both players have a rule that allows them to do this, both players set up their units normally."
+            ],
+            "Detachment Rule": [
+              "Harassing Fire",
+              "Focusing on hit-and-fade tactics to wear their enemies down, the guerrilla fighters of the cult hammer the foe with swift volleys before vanishing back behind closing hatches.",
+              'At the encl of your Shooting phase, you can select one GENESTEALER CULTS unit from your army that is not within Engagement Range of one or more enemy units. If you do, that unit can attempt to operate one open Hatchway it is within 1" of (if there is one), and can then make a Normal move of up to 3" (regardless of whether it attempted to operate a Hatchway or not). Until the end of the turn, that unit is not eligible to declare a charge.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Master Saboteur",
+              flavor: "This cult leader is skilled in the arts of covert sabotage, and has pre-emptively employed these skills against a key strategic target on this deck.",
+              text: "The first time in the battle that your opponent\u2019s army Secures an objective marker while the bearer is on the battlefield, roll one D6: on a 3+, that objective marker is not Secured by your opponent\u2019s army."
+            },
+            {
+              name: "Primary Detonator",
+              flavor: "A chunky technological device with a deviant machine spirit and an array of triggers, this jury-rigged detonator connects to multiple explosive charges laced through this deck. By pumping one of the triggers, its wielder can set off a powerful detonation.",
+              text: "Once per battle, when an enemy unit opens a closed Hatchway, if the bearer is on the battlefield, it can use this Enhancement. If it does, roll one D6: on a 3-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds."
+            }
+          ],
+          stratagems: [
+            {
+              name: "PLANNED EXTRACTION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Driven by the Broodmind and their own guerrilla training, these cultists refuse open battle, instead firing hails of cover fire as they retreat into the shadows.",
+              when: "Your Shooting phase.",
+              target: "One GENESTEALER CULTS unit from your army.",
+              effect: "Until the end of the phase, your unit is eligible to shoot in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "OUT OF HIDING",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Wary of detection, the cult has concealed cells of the faithful through the structure of the ship. Now they emerge into the fight like insects from their cocoon.",
+              when: "Your Movement phase, at the start of the Reinforcements step.",
+              target: "One NEOPHYTE HYBRIDS unit from your army that is in Reserves.",
+              effect: "Until the end of the phase, models in your unit have the Deep Strike ability.",
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "FOR THE BROOD",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Fanatical, and with wills suborned by the insidious Broodmind, these cultists will gladly die amidst hails of their comrades\u2019fire if it means victory.",
+              when: "Your Shooting phase.",
+              target: "One GENESTEALER CULTS unit from your army that has not been selected to shoot this phase.",
+              effect: "Select one enemy unit within Engagement Range of one or more friendly GENESTEALER CULTS units. Until the end of the phase, your unit can make ranged attacks that target that enemy unit. If it does, after your unit has finished making those attacks, roll one D6 for each of those friendly units: on a 2-4, that friendly unit suffers 1 mortal wound; on a 5+, that friendly unit suffers 2 mortal wounds.",
+              restrictions: ""
+            },
+            {
+              name: "LURKING MENACE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Foes find their aim confounded as the Genestealer Cultists prowl through gloom and drifting steam, rarely presenting themselves as targets.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.",
+              target: "One GENESTEALER CULTS unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: 'Until the end of the phase, each time an attack targets your unit, if the attacking model is not within 3", subtract 1 from the Hit roll.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "genestealer-cults",
+          name: "Genespawn Onslaught",
+          intro: "Unleashed by a voidborne cult as a deadly boarding spearhead, or boiling up from the depths of a host vessel as the first blow struck by a cult rising in its underdecks, this tide of horrors crushes all before it. Blessed by the Star Children, these favoured of the cult can be relied upon to wreak absolute havoc.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "ABOMINANT",
+              "BENEFICTUS",
+              "BIOPHAGUS",
+              "You can include up to two of the following unit:",
+              "ABERRANTS (5 or 10 models)",
+              "You can include up to one the following unit:",
+              "HYBRID METAMORPHS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "GENESTEALER CULTS units lose the Deep Strike ability.",
+              "The HYBRID METAMORPHS unit loses the Brood Surge ability."
+            ],
+            "Army Rule": [
+              "Insidious Ambushers",
+              "Genestealer Cults survive and spread through a combination of stealth and sudden, decisive violence. These traits make them especially nightmarish foes to face in the confines of a voidship, where they spring seemingly from nowhere to attack.",
+              "Units from your army with the Cult Ambush ability lose that ability and GENESTEALER CULTS units from your army gain this one.",
+              "In the Deploy Armies step, your opponent must set up their entire army before you set up any of your units. If both players have a rule that allows them to do this, both players set up their units normally."
+            ],
+            "Detachment Rule": [
+              "Blessed Visages",
+              "To the faithful of the cult, these warriors appear as the blessed and beatific chosen of the Star Children. To all others they are grotesque hybrid horrors whose unnatural aspect triggers repulsion and aversion in equal measure.",
+              "Each time an enemy unit declares a charge that targets one or more GENESTEALER CULTS units from your army, that enemy unit must take a Leadership test. If failed, until the end of the turn, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Spiteful Imp",
+              flavor: "This Abominant\u2019s familiar is of an especially vicious breed. Not content to lead its lumpen companion into the fight, it also exploits enemies\u2019fearful distraction to strike barbed blows of its own.",
+              text: 'ABOMINANT model only. Each time an enemy unit opens a Hatchway, if the bearer is within 1" of that Hatchway, roll one D6: on a 3-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds.'
+            },
+            {
+              name: "Miasmic Fumes",
+              flavor: "So potent are the bubbling toxins and tinctures carried into battle by the Biophagus that they choke the ship\u2019s corridors with gene-corrosive fumes that choke foes and obscure their bearer from view.",
+              text: "BIOPHAGUS model only. Each time an attack targets the bearer, subtract 1 from the Hit roll and subtract 1 from the Wound roll."
+            }
+          ],
+          stratagems: [
+            {
+              name: "MONSTROUS MOMENTUM",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Not content with slaying their immediate prey, these warriors press on in search of more before the bodies have even stopped twitching.",
+              when: "Fight phase, just after a GENESTEALER CULTS unit from your army destroys an enemy unit.",
+              target: "That GENESTEALER CULTS unit.",
+              effect: "If your unit is not within Engagement Range of one or more enemy units, until the end of the phase, each time your unit Consolidates, models in your unit can end that move as close as possible to the nearest Hatchway instead of the nearest visible enemy unit. Your unit can then attempt to operate that Hatchway.",
+              restrictions: ""
+            },
+            {
+              name: "UNSTOPPABLE BRUTES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Bulked out with enormous slabs of twisted muscle, Aberrants and Abominants simply smash aside hatches and bulkheads that block their paths.",
+              when: "Your Movement or Charge phase.",
+              target: "One ABOMINANT or ABERRANTS unit from your army that has not been selected to move this phase and has not declared a charge this phase.",
+              effect: 'Until the end of the phase, when makinga Normal, Advance or Charge move, your unit can move through a single closed Hatchway as if it was open. When doing so, that Hatchway is opened and cannot be closed for the rest of the battle. This can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1" of that Hatchway and wholly on the opposite side of it from your unit.',
+              restrictions: "You can only use this Stratagem once per turn."
+            },
+            {
+              name: "SOLDIERS OF THE STAR CHILDREN",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "For all their grotesque appearance, Hybrid Metamorphs are amongst the most skilled and ruthlessly efficient of the cult\u2019s warriors.",
+              when: "Your Shooting phase, just after a HYBRID METAMORPHS unit from your army is selected to perform the Set Overwatch Tactical Manoeuvre.",
+              target: "That HYBRID METAMORPHS unit.",
+              effect: "Select one objective marker you control that your unit is within range of. That objective marker is Secured by your army.",
+              restrictions: ""
+            },
+            {
+              name: "GROWING DREAD",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The more enemies see of the gene-wrought terrors they are fighting against, the more their tactical cohesion is drowned by horror and panic.",
+              when: "Your opponent's Shooting phase, just after an enemy unit is selected to perform a Tactical Manoeuvre.",
+              target: 'One GENESTEALER CULTS unit from your army that is within 9" of and visible to that enemy unit.',
+              effect: "That enemy unit must take a Leadership test, subtracting 1 from the result: if failed, that enemy unit does not perform that Tactical Manoeuvre and it cannot perform anotherTactical Manoeuvre this turn (but can otherwise act normally).",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "genestealer-cults",
+          name: "Infestation Swarm",
+          intro: "Many doomed voidships have been infested by Genestealers, their corridors and crawlways transformed into the hunting grounds and brood-lairs of monstrous vanguard organisms. Such infestations prove nightmarishly deadly to any unwise enough to board these apparent derelicts.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "When selecting this Detachment, you must select either the TYRANIDS or GENESTEALER CULTS keyword.",
+              "If you selected TYRANIDS, you can include up to one of the following unit:",
+              "BROODLORD",
+              "If you selected TYRANIDS, you can include up to three of the following unit:",
+              "GENESTEALERS (5 or 10 models).",
+              "If you selected GENESTEALER CULTS, you can include up to one of the following unit:",
+              "PATRIARCH",
+              "If you selected GENESTEALER CULTS, you can include up to three of the following unit:",
+              "PURESTRAIN GENESTEALERS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "GENESTEALERS and PURESTRAIN GENESTEALERS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The PURESTRAIN GENESTEALERS unit loses the Swift and Deadly ability.",
+              "All models lose the Deep Strike ability."
+            ],
+            "Army Rule": [
+              "Auspex Ghosts",
+              "All the enemy see are half-glimpsed darting shadows, or partial returns of contact blips on sensor-screens. At least, that is, until the Genestealers are in position to pounce...",
+              "Units from your army with the SYNAPSE or Cult Ambush abilities replace those abilities with this one.",
+              "In the Deploy Armies step, your opponent must set up their entire army before you set up any of your units. If both players have a rule that allows them to do this, both players set up their units normally."
+            ],
+            "Detachment Rule": [
+              "Half-Glimpsed Shadows",
+              "Possessed of alien cunning and unnatural stealth, Genestealers are able to fade back into the shadows or crawl across ceilings or under deck-plates, the better to evade notice by their prey.",
+              'Each time a ranged attack targets a GREAT DEVOURER unit from your army, if the attacking model is not within 6" of that unit, subtract 1 from the Hit roll.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Stalking Menace",
+              flavor: "Soon after this nightmarish predator vanishes from sight, its victims feel the hot reek of its breath upon the napes of their necks in the instant before it strikes.",
+              text: "Once per battle, at the end of your opponent\u2019s Fight phase, if the bearer is not within Engagement Range of one or more enemy units, it can use this Enhancement. If it does, remove the bearer from the battlefield and place it into Strategic Reserves. It will arrive back on the battlefield in the Reinforcements step of your next Movement phase as if it had the Deep Strike ability. If this is not possible, the bearer is destroyed. When the bearer is set back up on the battlefield, until the end of the turn, it cannot declare a charge."
+            },
+            {
+              name: "Psi-spoor Sensitivity",
+              flavor: "Able to taste its prey\u2019s terrified mental signatures like pheromones, there is nowhere to hide from this beast.",
+              text: "Each time the bearer declares a charge, it can target enemy units that are not visible to it."
+            }
+          ],
+          stratagems: [
+            {
+              name: "HYPERADRENAL REFLEXES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Goaded by the biostimulants surging through their bodies, these warrior organisms evade their enemies'attacks with unbelievable swiftness.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One GREAT DEVOURER unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have a 4+ invulnerable save.",
+              restrictions: ""
+            },
+            {
+              name: "PERVASIVE DREAD",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "With the death of their leader, the surviving prey feel an ominous sense of doom press down upon them, heightened by subtle psionic assault.",
+              when: "Fight phase, just after the enemy WARLORD is destroyed (and is not returned to the battlefield) by a GREAT DEVOURER unit from your army.",
+              target: "That GREAT DEVOURER unit.",
+              effect: "In your opponent\u2019s next Command phase, each enemy unit on the battlefield must take a Battle-shock test, subtracting 1 from the result. This Stratagem cannot cause a unit to take two Battle-shock tests in the same phase.",
+              restrictions: ""
+            },
+            {
+              name: "HUNTING GROUNDS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Genestealers on the hunt are relentless, squirming through hatches before they have even half opened.",
+              when: "Your Movement phase, just after a GREAT DEVOURER unit from your army opens a Hatchway.",
+              target: "That GREAT DEVOURER unit.",
+              effect: 'Your unit can make a Normal move of up to 3", provided at least one of its models ends that move on the opposite side of that Hatchway from when your unit opened it.',
+              restrictions: ""
+            },
+            {
+              name: "OUTFLANK",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Swarms of Genestealers crawl through vents and ducts as they seek to outflank their prey.",
+              when: "End of your opponent\u2019s Fight phase.",
+              target: "One GENESTEALERS or PURESTRAIN GENESTEALERS unit from your army that is wholly within an Entry Zone.",
+              effect: "Remove your unit from the battlefield and place it into Strategic Reserves. It will arrive back on the battlefield in the Reinforcements step of your next Movement phase. When doing so, if it was within one of your Entry Zones when it was removed, it must be set up wholly within another one of your Entry Zones. If it was within one of your opponent\u2019s Entry Zones when it was removed, it must be set up wholly within another one of your opponent\u2019s Entry Zones instead. If this is not possible, your unit is destroyed.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "grey-knights",
+          name: "Void Purge Force",
+          intro: "Whether striking into a warp-compromised vessel to annihilate all aboard, defending a vital Grey Knights warship from infernal threats, or removing allies or foes who know too much, these strike teams of Grey Knights hit hard and fast to ensure none escape their purge.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit (duplicates are not allowed):",
+              "BROTHER-CAPTAIN",
+              "BROTHER-CAPTAIN STERN",
+              "BROTHERHOOD CHAMPION",
+              "BROTHERHOOD CHAPLAIN",
+              "BROTHERHOOD LIBRARIAN",
+              "BROTHERHOOD TECH MARINE",
+              "CASTELLAN CROWE",
+              "GRAND MASTER",
+              "GRAND MASTER VOLDUS",
+              "KALDOR DRAIGO",
+              "You can include up to three of the following unit:",
+              "STRIKE SQUAD (5 or 10 models)",
+              "You can include up to one of each of the following units:",
+              "INTERCEPTOR SQUAD (5 or 10 model)",
+              "PURIFIER SQUAD (5 model)",
+              "You can include up to one of the following unit :",
+              "BROTHERHOOD TERMINATOR SQUAD (5 model )",
+              "PALADIN SQUAD (5 model )"
+            ],
+            "Rules Adaptations": [
+              "The BROTHERHOOD LIBRARIAN model loses the Vortex of Doom ability.",
+              "The GRAND MASTER VOLDUS model loses the Hammer Aflame ability.",
+              "The INTERCEPTOR SQUAD unit loses the Personal Teleporters ability.",
+              "The KALDOR DRAIGO model loses the One With the Warp ability.",
+              "The STRIKE SQUAD unit loses the Sanctifying Ritual ability."
+            ],
+            "Army Rule": [
+              "Eye of the Prognosticars",
+              "Forewarned of threats yet to manifest by the divinations of the Prognosticars, these Grey Knights are ready to exploit any eventuality.",
+              "Units from your army with the Teleport Assault ability replace that ability with this one.",
+              "Each time you target this unit with a Stratagem, roll one D6, adding 1 to the result if this unit is within range of an objective marker you control: on a 5+, you gain 1CP."
+            ],
+            "Detachment Rule": [
+              "An Urgent Duty",
+              "None can be allowed to reach an escape craft or get a distress call away - the purge must be swift and total. This knowledge lends the Grey Knights even greater urgency.",
+              "Add 1 to Advance and Charge rolls made for GREY KNIGHTS units from your army."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Sigil of Warding",
+              flavor: "This minute silver icon contains a personal teleport matrix and a vigilant machine spirit. Its precogitative psyroutines carefully watch for attacks from a distance, and at the sign of danger it transports its bearer away in a crack of energy.",
+              text: 'Once per battle, at the end of your Shooting phase, the bearer can use this Enhancement. If it does, it can make a Normal move of up to 3" and can then attempt to operate a Hatchway. The bearer is then not eligible to declare a charge this turn.'
+            },
+            {
+              name: "Tactical Haruspexy",
+              flavor: "Sanctioned psychic foretelling has determined the future whereabouts of this warrior\u2019s primary target at a precise moment in time. It is a rendezvous only one will survive.",
+              text: 'Once per battle, when the bearer declares a charge, it can use this Enhancement. If it does, it can select units that are not visible to it as targets of that charge, provided they are within 9" of it.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "BREACH-SHOCK",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "So swift and overwhelming is a boarding assault by the Grey Knights that foes are overrun in short order before they even realise their peril.",
+              when: "Fight phase.",
+              target: "One GREY KNIGHTS unit from your army that has not been selected to fight this phase.",
+              effect: 'Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3".',
+              restrictions: ""
+            },
+            {
+              name: "HEXBANE WARDS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "These unsettling hexagrammatic wards, inscribed on the Grey Knights' wargear before boarding, cause enemy weapons to falter and misfire as machine spirits are banished or tormented to madness.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One GREY KNIGHTS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, melee weapons equipped by models in that enemy unit have the [HAZARDOUS] ability.",
+              restrictions: ""
+            },
+            {
+              name: "TRANSLOCATION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Employing single-use microteleportation matrices or focused psychic powers, these Grey Knights step through the warp and back to realspace in an eyeblink.",
+              when: "Your Movement phase.",
+              target: "One INTERCEPTOR SQUAD or GREY KNIGHTS CHARACTER unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "SANCTIFIED SLAUGHTER",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "With their foes cornered, the Grey Knights\u2019 blades rise and fall, the purge thorough and unmerciful.",
+              when: "Your Fight phase.",
+              target: "One GREY KNIGHTS unit from your army that charged this turn.",
+              effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability. If such a weapon already has that ability, until the end of the phase, each time an attack is made with that weapon, a successful unmodified Hit roll of 5+ scores a Critical Hit.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "grey-knights",
+          name: "Baneslayer Strike",
+          intro: "The infernal power of dire threats such as the Heretic Astartes, the Daemons of Chaos or the most abominable of xenos horrors is magnified within the close quarters of shipboard war. The Grey Knights have the tools to deal with even such arch-fiends, however, and they come clad in Terminator plate.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "BROTHER-CAPTAIN",
+              "BROTHER-CAPTAIN STERN",
+              "BROTHERHOOD CHAPLAIN",
+              "BROTHERHOOD LIBRARIAN",
+              "GRAND MASTER",
+              "GRAND MASTER VOLDUS",
+              "KALDOR DRAIGO",
+              "You can include up to two of each of the following units:",
+              "BROTHERHOOD TERMINATOR SQUAD (5 or 10 models)",
+              "PALADIN SQUAD (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The BROTHERHOOD LIBRARIAN model loses the Vortex of Doom ability.",
+              "The GRAND MASTER VOLDUS model loses the Hammer Aflame ability.",
+              "The KALDOR DRAIGO model loses the One With the Warp ability."
+            ],
+            "Army Rule": [
+              "Eye of the Prognosticars",
+              "Forewarned of threats yet to manifest by the divinations of the Prognosticars, these Grey Knights are ready to exploit any eventuality.",
+              "Units from your army with the Teleport Assault ability replace that ability with this one.",
+              "Each time you target this unit with a Stratagem, roll one D6, adding 1 to the result if this unit is within range of an objective marker you control: on a 5+, you gain 1CP."
+            ],
+            "Detachment Rule": [
+              "Pre-Emptive Strike",
+              "Employing ancient teleportation technologies, the Grey Knights are able to strike deep into enemy vessels or reposition with supernatural haste to defend vital sites on their own ships.",
+              'In the Reinforcements step of your first Movement phase, you can set up on the battlefield one GREY KNIGHTS Reserves unit from your army using the Deep Strike ability. When doing so, you can set up that unit anywhere on the battlefield that is more than 6" horizontally away from all enemy models (measure this distance as you would normally for the Deep Strike ability). Until the end of the turn, that unit is not eligible to declare a charge.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Shield of Admonishment",
+              flavor: "This ancient and heavily warded pauldron gleams with searing light in a range of empyric spectra that blind not only a foe\u2019s physical sight, but also its intangible senses.",
+              text: "Each time a melee attack targets the bearer, subtract 1 from the Hit roll."
+            },
+            {
+              name: "Close and Sanction",
+              flavor: "Focused on closing the distance to their quarry, this warrior surges forward through enemy fire.",
+              text: "In your opponent\u2019s Shooting phase, each time an enemy unit is selected to shoot, after that unit has shot, if the bearer was hit by one or more of those attacks, the bearer can make a Dash move. To do so, roll one D6: the bearer can be moved a distance in inches up to the result, but it must finish that move as close as possible to the closest visible enemy unit. When doing so, it can be moved within Engagement Range of that enemy unit. The bearer can only make one Dash move per phase."
+            }
+          ],
+          stratagems: [
+            {
+              name: "ARMOURED AEGIS",
+              cp: 1,
+              type: "Epic Deed Stratagem",
+              flavor: "This warrior stands indomitable, a shining tower of strength amidst a maelstrom of foes.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One GREY KNIGHTS CHARACTER model from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, your model has the Feel No Pain 4+ ability.",
+              restrictions: ""
+            },
+            {
+              name: "SANCTIC CIRCLE",
+              cp: 2,
+              type: "Epic Deed Stratagem",
+              flavor: "Through focused psychic might, this warrior cleanses and wards a vital location against the foe.",
+              when: "Your Command phase.",
+              target: "One GREY KNIGHTS CHARACTER or PALADIN SQUAD unit from your army.",
+              effect: "Select one objective marker within 9\u201D of and visible to your unit. If that objective marker does not have any enemy models within range of it (excluding Battle-shocked models), your unit must take a Leadership test, subtracting 1 from the result if that objective marker is Secured by your opponent\u2019s army. If that test is passed, that objective marker is no longer considered Secured by your opponent\u2019s army and is Secured by your army.",
+              restrictions: ""
+            },
+            {
+              name: "RELENTLESS BOARDERS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Once aboard the enemy vessel, the elite of the Grey Knights press forward relentlessly, even their momentary withdrawals only presaging another aggressive push into the next chamber.",
+              when: "Your Charge phase.",
+              target: "One GREY KNIGHTS unit from your army that has not been selected to charge this phase.",
+              effect: "Until the end of the phase, your unit is eligible to declare a charge in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "PSYBOLT AMMUNITION",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "By entreating the machine spirit of his weapon with psychic incantations, a battle-brother can infuse it's already deadly payload with explosive mental energy.",
+              when: "Your Shooting phase.",
+              target: "One GREY KNIGHTS unit from your army that has not been selected to shoot this phase.",
+              effect: 'Until the end of the phase, improve the Armour Penetration characteristic of storm bolters equipped by models in your unit by 1. Sigil of Exigence 30 pts Sanctic Spearhead Detachment This powerful and ancient sorcerous ward reacts to imminent peril by wrenching the bearer momentarily out of sync with reality itself. GREY KNIGHTS model only. Once per battle, in your opponent\u2019s Shooting phase, when the bearer\u2019s unit is selected as the target of a ranged attack, you can remove the bearer\u2019s unit from the battlefield and then set it back up again anywhere on the battlefield that is more than 8" horizontally away from all enemy units. If the bearer\u2019s unit is no longer an eligible target, your opponent can then select new targets for any attacks that had targeted the bearer\u2019s unit. Select Enhancements Select all of the enhancements you want to include from the detachments you selected and give each one to a different unit in your army. When you do, increase those units points values accordingly. The points values for enhancements can be found on faction pages. Unless otherwise stated: Only CHARACTER units can be given enhancements. If such a unit contains more than one model, select one CHARACTER model in that unit to have that enhancement. EPIC HEROES models cannot be given enhancements. Your army cannot include more than one of the same enhancement. Upgrades: Some enhancements are tagged with \u2019Upgrade\u2019. Unlike other enhancements: These can be given to non-CHARACTER units. You can include up to three of the same Upgrade in your army (the second and third instances of the same Upgrade do not count towards the total number of enhancements in your army, but you must still spend the stated points cost each time). If you are playing an Incursion battle, you can select a 3DP detachment as your only detachment.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "imperial-agents",
+          name: "Voidship\u2019s Company",
+          intro: "Comprising the shipboard garrison and those who command them, this is a balanced force specialising in both the defence of, and boarding of voidships. Going chamber by chamber to secure and control vital systems and locations, this naval complement know their business all too well.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit:",
+              "ROGUE TRADER ENTOURAGE (4 models)",
+              "You can include up to three of the following unit:",
+              "IMPERIAL NAVY BREACHERS (10 models)",
+              "You can include up to six of the following unit:",
+              "VOIDSMEN-AT-ARMS (6 models)",
+              "You can include up to one of the following unit:",
+              "INFANTRY INQUISITOR",
+              "If you include an INQUISITOR model, you can include one of the following unit:",
+              "INQUISITORIAL AGENTS (6 or 12 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, split INQUISITORIAL AGENTS units containing 12 models into two units, each containing 6 models."
+            ],
+            "Rules Adaptations": [
+              "VOIDSMEN-AT-ARMS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELiNE keyword.",
+              "The IMPERIAL NAVY BREACHERS unit loses the Gheistskull ability and loses the BATTLELINE keyword.",
+              "The ROGUE TRADER ENTOURAGE unit loses the Backroom Deals and Warrant of Trade abilities.",
+              "INQUISITORIAL AGENTS units lose the Loyal Henchmen rule.",
+              "VOIDSMEN-AT-ARMS units lose the Navy Bodyguard rule."
+            ],
+            "Army Rule": [
+              "Imperial Insights",
+              "The militarised agents of the Imperium may be disparate but they share one thing in common: the valuable insights and specialist skills to be uniquely useful and efficient in service to the God-Emperor. This is as true amidst shipboard warfare as anywhere else.",
+              "Units from your army with the Assigned Agents ability replace that ability with this one.",
+              'Each time this unit performs the Secure Site Tactical Manoeuvre, the objective marker you select for that Tactical Manoeuvre is immediately Secured by your army, instead of at the start of your next Command phase. This unit can then make a Normal move of up to D6" (but is still not eligible to shoot or declare a charge this turn).'
+            ],
+            "Detachment Rule": [
+              "Beseechment Codes",
+              "Key to the duty of dedicated shipboard soldiery is the ability to move easily through even code-locked hatchways, or those whose machine spirits are corrupted or heretical. Dataspikes loaded with potent codes to appease or banish such troublesome gatekeepers allow them the swift progress they need.",
+              'In your Movement phase, each time a VOIDFARERS unit from your army makes a Normal move, while that unit is moving it can attempt to operate a closed Hatchway that it is within 1" of at any point during the move. It cannot do this, however, if there are one or more enemy units also within 1" of that Hatchway. If that VOIDFARERS unit does attempt to operate that Hatchway, it cannot operate a Hatchway again this turn.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Lathimon\u2019s Flock",
+              flavor: "This unique flock of artificer servo-skulls can rapidly map every twist and turn of even the largest voidships, before providing their master with comprehensive data on enemy strengths and movements.",
+              text: "VOIDFARERS model only. In the Deploy Armies step, your opponent must deploy their entire army before you deploy yours. If both players have this rule, they must roll off and deploy their armies normally. In addition, IMPERIAL NAVY BREACHERS units from your army gain the Infiltrators ability."
+            },
+            {
+              name: "Heirloom Blade",
+              flavor: "Passed through generations of Rogue Traders, this archeotech weapon can sustain short but tremendously potent bursts of disruptor-field overcharge.",
+              text: "VOIDFARERS model only. Once per battle, when the bearer\u2019s unit is selected to light, it can use this Enhancement. If it does, until the end of the phase, improve every characteristic of the bearer\u2019s monomolecular cane-rapier by 1."
+            }
+          ],
+          stratagems: [
+            {
+              name: "BREACH AND CLEAR",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Naval armsmen of every stripe train extensively in the tactics of chamber-by-chamber combat, clearing one space of foes before pressing on to the next.",
+              when: "Your Movement phase, just after an IMPERIAL NAVY BREACHERS unit from yourarmy opens a Hatchway.",
+              target: "That IMPERIAL NAVY BREACHERS unit.",
+              effect: "Until the end of the turn, each time a model in your unit makes an attack, if that model is on the opposite side of the Hatchway from the side it started the turn on, add 1 to the Hit roll and add 1 to the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "AMMO RATIONS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Many Navis officers carry limited quantities of specialist ammunition such as hellfire or manstopper rounds, to be issued to their squads in the face of especially formidable opposition.",
+              when: "Start of your Shooting phase.",
+              target: "One or more VOIDFARERS units from your army.",
+              effect: "Select one enemy unit. Until the end of the phase, each time a model in one of your units makes an attack that targets that enemy unit, improve the Armour Penetration characteristic of that attack by 1.",
+              restrictions: ""
+            },
+            {
+              name: "BOARDING DRILL",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Exhaustively trained in the strategy and tactics of shipboard warfare, these warriors never miss an opportunity to seize the advantage over their foes.",
+              when: "Start of your Shooting phase.",
+              target: "One VOIDFARERS unit from your army.",
+              effect: "Until the end of the phase, your unit is eligible to shoot or perform a Tactical Manoeuvre in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "SHIP\u2019S WATCH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Navis Imperialis prides itself on the ironclad discipline and keen watchfulness of its warriors.",
+              when: "Your opponent's Movement or Charge phase.",
+              target: "Up to two VOIDSMEN-AT-ARMS units from your army that have not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in one of your units makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6. When doing so, models in your units can ignore other models in their unit for the purposes of visibility, and each time a model in one of your units makes an attack, if that unit contains a Canid model, a successful unmodified Hit roll of 5+ scores a Critical Hit.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "imperial-agents",
+          name: "Interdiction Team",
+          intro: "Whether boarding a vessel smuggling unsanctioned psyker-mutants, eliminating the unholy allies of some corrupt Planetary Governor, or moving swiftly to snatch proscribed interstellar contraband, Adeptus Arbites Interdiction Teams handle the most perilous of void crimes with extreme prejudice.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit:",
+              "EXACTION SQUAD (11 models)",
+              "You can include up to three of each of the following units:",
+              "SUBDUCTOR SQUAD (11 models)",
+              "VIGILANT SQUAD (11 models)",
+              "You can include up to one of the following unit:",
+              "INFANTRY INQUISITOR",
+              "If you include an INQUISITOR model, you can include one of the following unit:",
+              "INQUISITORIAL AGENTS (6 or 12 models)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, split any units containing 11 models into two units, one containing 6 models and the other containing 5 models.",
+              "In the Form Boarding Squads step, split INQUISITORIAL AGENTS units containing 12 models into two units, each containing 6 models."
+            ],
+            "Rules Adaptations": [
+              "You can give the Proctor-Exactant models in EXACTION SQUAD units Enhancements as if they were CHARACTER models. In the Deploy Armies step, when setting up EXACTION SQUAD units that contain a Proctor-Exactant model, you can set them up in Entry Zones as if they had the CHARACTER keyword.",
+              "SUBDUCTOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword, and models in those units have an Objective Control characteristic of 2.",
+              "INQUISITORIAL AGENTS units lose the Loyal Henchmen rule.",
+              'The Nuncio Aquila ability is changed to \u2018Nuncio Aquila (Aura): While an enemy unit is within 3" of the bearer, each time that unit takes a Battle-shock test, subtract 1 from that test.\u2019'
+            ],
+            "Army Rule": [
+              "Imperial Insights",
+              "The militarised agents of the Imperium may be disparate but they share one thing in common: the valuable insights and specialist skills to be uniquely useful and efficient in service to the God-Emperor. This is as true amidst shipboard warfare as anywhere else.",
+              "Units from your army with the Assigned Agents ability replace that ability with this one.",
+              'Each time this unit performs the Secure Site Tactical Manoeuvre, the objective marker you select for that Tactical Manoeuvre is immediately Secured by your army, instead of at the start of your next Command phase. This unit can then make a Normal move of up to D6" (but is still not eligible to shoot or declare a charge this turn).'
+            ],
+            "Detachment Rule": [
+              "Chastisor Auto-Vox",
+              "Booming admonishments ring from vox-amps and laud hailers built into the Arbitrators\u2019 wargear, demanding foes lay down arms and submit.",
+              'In your opponent\u2019s Command phase, each enemy unit within 3" of one or more ADEPTUS ARBITES units from your army must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This Detachment rule cannot cause a unit to take two Battle-shock tests in the same phase.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Manhunter\u2019s Helm",
+              flavor: "This unique flock of artificer servo-skulls can rapidly map every twist and turn of even the largest voidships, before providing their master with comprehensive data on enemy strengths and movements.",
+              text: "PROCTOR-EXACTANT model only. At the start of the first battle round, select one enemy unit to be your Priority Target. Each time an ADEPTUS ARBITES model from your army makes an attack that targets your Priority Target, if the bearer is on the battlefield, add 1 to the Wound roll. Each time your Priority Target is destroyed, if the bearer is on the battlefield, you can select a new enemy unit to be your Priority Target."
+            },
+            {
+              name: "Vasov\u2019s Auto-Oppressor",
+              flavor: "This ancient device emits focused grav-pulses that forces its targets to their knees in obeisance.",
+              text: "PROCTOR-EXACTANT model only. At the end of your Movement phase, you can select one enemy unit visible to the bearer. Until the start of your next Movement phase, halve the Move characteristic of models in that unit and halve Advance and Charge rolls made for it."
+            }
+          ],
+          stratagems: [
+            {
+              name: "CRACKDOWN",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Veterans of close-quarters brutality, these warriors know how to swiftly incapacitate enemies in the close-quarters confines of voidships and the like.",
+              when: "Fight phase.",
+              target: "One ADEPTUS ARBITES unit from your army.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "DUTY AND DEATH",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "So important are the targets of Adeptus Arbites voidship raids that the Arbitrators will not let themselves fall until they know their duty is done.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ADEPTUS ARBITES unit from your army that was selected as the target of one or more of the attacking unit's attacks.",
+              effect: "Until the end of the phase, models in your unit have the Feel No Pain 4+ ability.",
+              restrictions: ""
+            },
+            {
+              name: "ARBITRARY EXECUTION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Well practised in bringing down their targets with effective head shots, the Arbitrators wield their sidearms to deadly effect.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS ARBITES unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, Arbites shotpistols equipped by models in your unit have an Attacks characteristic of 2 and the [LETHAL HITS] ability, and models in your unit can target enemy units that are not within Engagement Range of them (provided they are otherwise eligible targets).",
+              restrictions: ""
+            },
+            {
+              name: "INESCAPABLE JUDGEMENT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Attempting to flee from the implacable Arbitrators and their ferocious cybercanids only exposes the foe to a swift and brutal end.",
+              when: "Your opponent's Movement phase, just after an enemy unit is selected to Fall Back.",
+              target: "One ADEPTUS ARBITES unit from your army within Engagement Range of that enemy unit.",
+              effect: "Until the end of the phase, when that enemy unit Falls Back, models in it must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "necrons",
+          name: "Tomb Ship Complement",
+          intro: "The phaerons of the Necron dynasties possess some of the most powerful voidships in the known galaxy. These gigantic vessels carry full complements of Necron Warriors, Lychguard, Canoptek constructs and other lethal assets that can repel boarders or slaughter enemy crews with ease.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to one of the following units:",
+              "HEXMARK DESTROYER",
+              "IMOTEKH THE STORMLORD",
+              "OVERLORD",
+              "ROYAL WARDEN",
+              "SKORPEKH LORD",
+              "TRAZYN THE INFINITE",
+              "You can include up to one of the following units:",
+              "CHRONOMANCER",
+              "ILLUMINOR SZERAS",
+              "ORIKAN THE DIVINER",
+              "PLASMANCER",
+              "PSYCHOMANCER",
+              "TECHNOMANCER",
+              "You can include up to three of each of the following units:",
+              "IMMORTALS (5 or 10 models)",
+              "NECRON WARRIORS (10 models)",
+              "You can include up to one of each of the following units:",
+              "DEATHMARKS (5 or 10 models)",
+              "FLAYED ONES (5 or 10 models)",
+              "LYCHGUARD (5 or 10 models)",
+              "SKORPEKH DESTROYERS (3 models)",
+              "You can include up to one of the following units:",
+              "CANOPTEK SCARAB SWARMS (3 models)",
+              "OPHYDIAN DESTROYERS (3 models)",
+              "TRIARCH PRAETORIANS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "When setting up ILLUMINOR SZERAS or a SKORPEKH LORD on the battlefield, no other units can be set up within the same Entry Zone they are set up in.",
+              "The CANOPTEK SCARAB SWARMS unit loses the Self-destruction ability.",
+              "The CHRONOMANCER model loses the Chronometron ability.",
+              "DESTROYER CULT units lose the Plasmacyte ability.",
+              "The HEXMARK DESTROYER model loses the Inescapable Death ability.",
+              "The IMOTEKH THE STORMLORD model loses the Grand Strategist and Lord of the Storm abilities.",
+              "The OPHYDIAN DESTROYERS unit loses the Tunnelling Horrors ability.",
+              "The ORIKAN THE DIVINER model loses the The Stars are Right ability.",
+              "The OVERLORD WITH TRANSLOCATION SHROUD model loses the Translocation Shroud ability.",
+              "The PLASMANCER model loses the Living Lightning ability.",
+              "The PSYCHOMANCER model loses the Harbinger of Despair ability.",
+              "The SKORPEKH LORD model loses the Crimson Harvest ability.",
+              "The TECHNOMANCER model loses the Technomancer ability.",
+              "The TRIARCH PRAETORIANS unit loses the Deep Strike ability.",
+              "The TRAZYN THE INFINITE model loses the Ancient Collector ability."
+            ],
+            "Army Rule": [
+              "Transdimensional Reinforcement",
+              "Necron voidships possess dimensional translocators that allow Cryptek engineers to withdraw damaged assets from the field and replace them in short order.",
+              "Units from your army with the Reanimation Protocols ability lose that ability. Such units, if they are not CHARACTER units, then gain this one.",
+              "Once per battle, in your Command phase, this unit can request reinforcement. When it does, roll one D6 for each destroyed model in this unit: for each 5+, return 1 destroyed model to this unit with its full wounds remaining.",
+              "If this unit is destroyed without having requested reinforcement, after removing the last model from the battlefield, it immediately requests reinforcement as above. If one or more destroyed models are returned to this unit, set it back up on the battlefield wholly within one of your Entry Zones, containing just the returned models. If this is not possible, the unit remains destroyed.",
+              "Designer\u2019s Note: Rules that refer to Reanimation Protocols activating do not apply to this rule, and have no effect."
+            ],
+            "Detachment Rule": [
+              "Conquest Protocols",
+              "The Necron commander seeks to regain lost ground from their upstart foe. Those who seek to prevent the dynasty from reclaiming that which is rightfully theirs are marked for immediate termination.",
+              "Each time a NECRONS model from your army makes an attack, if that model is within range of an objective marker or the target of that attack is within range of an objective marker, on a Critical Wound, improve the Armour Penetration characteristic of that attack by 1."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Resurrection Protocols",
+              flavor: "This Necron commanders body has been fitted with a miniaturised resurrection field. This device greatly enhances the bearer\u2019s regenerative abilities.",
+              text: "The first time the bearer is destroyed, roll one D6 at the end of the phase. On a 2+, set the bearer back up on the battlefield, as close as possible to where it was destroyed and not within Engagement Range of any enemy units, with D3 wounds remaining."
+            },
+            {
+              name: "Mindshackle Scarabs",
+              flavor: "Mindshackle scarabs burrow into the brains of a living host and wrest control of their faculties.",
+              text: 'CRYPTEK model only. In your Command phase, select one enemy unit within 12" of and visible to the bearer. That enemy unit must take a Leadership test, subtracting 1 from the result: if failed, until the start of your next Command phase, subtract 2" from the Move characteristic of models in that enemy unit and subtract 2 from Advance and Charge rolls made for it.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "DISRUPTION FIELDS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Fitted by ingenious Cryptek engineers, disruption fields lend Necron infantry greater killing power.",
+              when: "Fight phase.",
+              target: "One NECRONS unit from your army.",
+              effect: "Until the end of the phase, add 1 to the Strength characteristic of melee weapons equipped by models in your unit.",
+              restrictions: ""
+            },
+            {
+              name: "UNWAVERING DEFENCE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "When tasked with defending a position, Necron infantry will fight with unwavering determination and uncanny skill.",
+              when: "Fight phase.",
+              target: "One NECRONS unit from your army that is Set to Defend and has not fought this phase.",
+              effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [SUSTAINED HITS 2] ability.",
+              restrictions: ""
+            },
+            {
+              name: "CONCENTRATED ATOMISATION",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Concentrated gauss fire is exceptionally difficult to avoid in the tight confines of a voidship.",
+              when: "Your Shooting phase.",
+              target: "One NECRON WARRIORS or IMMORTALS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack, you can re-roll the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "DISINTEGRATION BEAMS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Necron boarding parties are often fitted with disintegrator tools, perfect for breaching solid metal to strike hidden foes.",
+              when: "Your Movement phase, just after an enemy unit attempts to prevent a NECRONS unit from you army from operating a closed Hatchway.",
+              target: "That NECRONS unit.",
+              effect: "Roll one D6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "necrons",
+          name: "Deranged Outcasts",
+          intro: "Whilst the minds of many Necrons have been afflicted by the Great Sleep, the outcast Destroyer Cults and Flayed Ones have lost all semblance of sanity. Necron commanders often unleash these insane killers on their most hated foes, trusting that they will slaughter every last living being.",
+          sections: {
+            "Army Rule": [
+              "Transdimensional Reinforcement",
+              "Necron voidships possess dimensional translocators that allow Cryptek engineers to withdraw damaged assets from the field and replace them in short order.",
+              "Units from your army with the Reanimation Protocols ability lose that ability. Such units, if they are not CHARACTER units, then gain this one.",
+              "Once per battle, in your Command phase, this unit can request reinforcement. When it does, roll one D6 for each destroyed model in this unit: for each 5+, return 1 destroyed model to this unit with its full wounds remaining.",
+              "If this unit is destroyed without having requested reinforcement, after removing the last model from the battlefield, it immediately requests reinforcement as above. If one or more destroyed models are returned to this unit, set it back up on the battlefield wholly within one of your Entry Zones, containing just the returned models. If this is not possible, the unit remains destroyed.",
+              "Designer\u2019s Note: Rules that refer to Reanimation Protocols activating do not apply to this rule, and have no effect."
+            ],
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "HEXMARK DESTROYER",
+              "SKORPEKH LORD",
+              "You can include up to two of each of the following units:",
+              "FLAYED ONES (5 or 10 models)",
+              "OPHYDIAN DESTROYERS (3 models)",
+              "SKORPEKH DESTROYERS (3 models)"
+            ],
+            "Rules Adaptations": [
+              "When setting up a SKORPEKH LORD on the battlefield, no other units can be set up within the same Entry Zone they are set up in.",
+              "DESTROYER CULT units lose the Plasmacyte ability.",
+              "The HEXMARK DESTROYER model loses the Inescapable Death ability.",
+              "The OPHYDIAN DESTROYERS unit loses the Tunnelling Horrors ability.",
+              "The SKORPEKH LORD model loses the Crimson Harvest ability."
+            ],
+            "Detachment Rule": [
+              "Terrifying Charge",
+              "The murderous onslaughts of the Destroyer Cults and the hideous skin-wearing Flayed Ones are utterly terrifying to their living victims. To witness their bloody advance is an experience that can break the will of even the most hardened veteran.",
+              "Each time a NECRONS unit from your army declares a charge, each enemy unit that is a target of that charge must take a Leadership test: if failed, until the end of the turn, each time a model in that enemy unit makes an attack, subtract 1 from the Hit roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Inured to Damage",
+              flavor: "Those who lead the Destroyer Cults will brook no impediment to slaughter. Thus, many of their number bid the Crypteks remove all protective systems, allowing the Destroyer to fight until the very moment their broken form is phased back to their stasis-tomb.",
+              text: "The bearer has the Feel No Pain 6+ ability. Once the bearer has destroyed one or more enemy units, it has the Feel No Pain 5+ ability instead."
+            },
+            {
+              name: "Domineering Presence",
+              flavor: "This monstrous Lord has long transcended their limiting Necron form and been wrought anew as a monstrously intimidating killing machine.",
+              text: 'In your opponent\u2019s Command phase, at the start of the Battle-shock step, select one enemy unit within 3" of the bearer; that enemy unit must take a Battle-shock test. When doing so, if that enemy unit is Below Half-strength, subtract 1 from that test. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "BATHED IN BLOOD",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Destroyer Cults leave only blood, yore and butchered bodies to mark the decks they have taken.",
+              when: "Fight phase, just after an enemy unit is destroyed by a DESTROYER CULT unit from your army",
+              target: "That DESTROYER CULT unit.",
+              effect: "Select one objective marker that your unit or the destroyed unit was within range of at the start of the phase. That objective marker is Secured by your army.",
+              restrictions: ""
+            },
+            {
+              name: "SHADOW STALKERS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Flayed Ones stalk the shadowy perimeters of the battlefield, descending upon the unwary to spill blood and harvest trophies from their corpses.",
+              when: "Your Movement phase, at the start of the Reinforcements step.",
+              target: "One FLAYED ONES unit from your army that is in Reserves.",
+              effect: "Until the end of the phase, models in your unit have the Deep Strike ability.",
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "RUSH TO SLAUGHTER",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Often drawn to the same blood-soaked environs, Flayed Ones and Destroyers weave around one another in their desire to kill.",
+              when: "Your Movement phase.",
+              target: "One NECRONS unit from your army that has not been selected to move this phase.",
+              effect: "Until the end of the phase, if your unit has the FLAYED ONES keyword, each time it moves, models in that unit can move through friendly DESTROYER CULT models as if they were not there. If your unit has the DESTROYER CULT keyword, models in it can move through friendly FLAYED ONES models as if they were not there.",
+              restrictions: ""
+            },
+            {
+              name: "TERRIFYING AMBUSH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The sudden appearance through a bulkhead or a hatchway of a blood-slick Necron Destroyer is enough to cause the boldest warrior to quiver.",
+              when: "Your Movement phase, just after a DESTROYER CULT unit from your army opens a Hatchway.",
+              target: "That DESTROYER CULT unit.",
+              effect: 'For each enemy unit within 3" of that Hatchway, if that Hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit, that unit must take a Leadership test, subtracting 2 from the result: if failed, until the end of the phase, that enemy unit cannot fire Overwatch.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "necrons",
+          name: "Canoptek Harvesters",
+          intro: "Created to defend the Necrons\u2019 tomb worlds, Canoptek constructs are often repurposed to harvest valuable resources for their Cryptek overseers. These murderous automatons will phase through walls, atomise deck plates and obliterate the living in order to achieve their masters\u2019 goals.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to three of the following units (duplicates are not allowed):",
+              "CHRONOMANCER",
+              "ILLUMINOR SZERAS",
+              "ORIKAN THE DIVINER",
+              "PLASMANCER",
+              "PSYCHOMANCER",
+              "TECHNOMANCER",
+              "You can include up to two of each of the following units:",
+              "CANOPTEK WRAITHS (3 models)",
+              "CANOPTEK SCARAB SWARMS (3 models)",
+              "NECRON WARRIORS (10 models)"
+            ],
+            "Rules Adaptations": [
+              "CRYPTEK units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "When setting up ILLUMINOR SZERAS on the battlefield, no other units can be set up within the same Entry Zone they are set up in.",
+              "The CANOPTEK SCARAB SWARMS unit loses the Self-destruction ability.",
+              "The CANOPTEK WRAITHS unit loses the Wraith Form ability.",
+              "The CHRONOMANCER model loses the Chronometron ability.",
+              "The ORIKAN THE DIVINER model loses the The Stars are Right ability.",
+              "The PLASMANCER model loses the Living Lightning ability.",
+              "The PSYCHOMANCER model loses the Harbinger of Despair ability.",
+              "The TECHNOMANCER model loses the Technomancer ability."
+            ],
+            "Army Rule": [
+              "Transdimensional Reinforcement",
+              "Necron voidships possess dimensional translocators that allow Cryptek engineers to withdraw damaged assets from the field and replace them in short order.",
+              "Units from your army with the Reanimation Protocols ability lose that ability. Such units, if they are not CHARACTER units, then gain this one.",
+              "Once per battle, in your Command phase, this unit can request reinforcement. When it does, roll one D6 for each destroyed model in this unit: for each 5+, return 1 destroyed model to this unit with its full wounds remaining.",
+              "If this unit is destroyed without having requested reinforcement, after removing the last model from the battlefield, it immediately requests reinforcement as above. If one or more destroyed models are returned to this unit, set it back up on the battlefield wholly within one of your Entry Zones, containing just the returned models. If this is not possible, the unit remains destroyed.",
+              "Designer\u2019s Note: Rules that refer to Reanimation Protocols activating do not apply to this rule, and have no effect."
+            ],
+            "Detachment Rule": [
+              "Retribution Protocols",
+              "Those Canoptek constructs and Necron Warriors that serve the Crypteks are inloaded with instructions to defend their master. Should a Crypteks physical form be destroyed, a vengeful wrath will awaken within their followers.",
+              "Each time an enemy unit destroys a CRYPTEK model from your army, until the end of the battle, each time a NECRONS model from your army makes an attack that targets that enemy unit, you can re-roll the Hit roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Nanoscarab Reconstitution",
+              flavor: "This Crypteks living metal form crawls with nanoscarabs, further enhancing its regenerative properties.",
+              text: "In each player\u2019s Command phase, the bearer regains 1 lost wound."
+            },
+            {
+              name: "Impromptu Translocation",
+              flavor: "Many Necrons make use of dimensional translocation technology to traverse the battlefield. This miniaturised translocator allows a Cryptek to make a single dimensional leap, taking them out of harm\u2019s way.",
+              text: 'Once per battle, after the bearer has shot, it can make a Normal move of up to 6".'
+            }
+          ],
+          stratagems: [
+            {
+              name: "TARGETING ALGORITHMS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "A Cryptek's enhanced oculars possess exceptional visual acuity. Even in pitch-dark corridors, there can be no hiding from a Cryptek's wrath.",
+              when: "Your Shooting phase or the Fight phase.",
+              target: "One CRYPTEK model from your army that has not been selected to shoot or fight this phase.",
+              effect: "Until the end of the phase, each time your model makes an attack, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+              restrictions: ""
+            },
+            {
+              name: "QUANTUM FLARE-SHIELD",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "Crypteks enhance their living metal forms with all manner of reactive defences, including single-use quantum shields that flare into life to deflect incoming fire.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One CRYPTEK model from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, your model has a 4+ invulnerable save.",
+              restrictions: ""
+            },
+            {
+              name: "PHASE-SHIFT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "A Canoptek Wraith's dimensional destabilisation matrix allows it to phase through solid matter to breach sealed hatches and even solid walls.",
+              when: "Your Movement phase.",
+              target: "One CANOPTEK WRAITHS unit from your army that has not been selected to move this phase.",
+              effect: 'The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".',
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "NANOSCARAB VIRUS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Necrons possess swarms of minute nanoscarabs that burrow into power networks and wrest control of cogitator systems.",
+              when: "End of your Movement phase.",
+              target: "One CRYPTEK unit from your army.",
+              effect: 'For each open Hatchway within 3" of your unit, you can close that Hatchway.',
+              restrictions: "You can only use this Stratagem once."
+            }
+          ]
+        },
+        {
+          faction: "necrons",
+          name: "Harbinger Cabal",
+          intro: "Ominous heralds on missions of acquisition for their dynastic betters or the Nekrosor itself, cabals of Crypteks wield technosorcerous ingenuity. The space lanes and hidden sites of Ultramar are preyed upon by many such groups whose unliving soldiery attack with reality-warping augmentations.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to three of the following units (duplicates are not allowed):",
+              "CHRONOMANCER",
+              "GEOMANCER",
+              "ILLUMINOR SZERAS",
+              "ORIKAN THE DIVINER",
+              "PLASMANCER",
+              "PSYCHOMANCER",
+              "TECHNOMANCER",
+              "You can include up to three of each of the following units:",
+              "IMMORTALS (5 or 10 models)",
+              "NECRON WARRIORS (10 models)"
+            ],
+            "Rules Adaptations": [
+              "When setting up ILLUMINOR SZERAS on the battlefield, no other units can be set up within the same Entry Zone they are set up in.",
+              "The CHRONOMANCER model loses the Chronometron ability.",
+              "The GEOMANCER model loses the Molecular Breach ability.",
+              "The ORIKAN THE DIVINER model loses the The Stars are Right ability.",
+              "The PLASMANCER model loses the Living Lightning ability.",
+              "The PSYCHOMANCER model loses the Harbinger of Despair ability.",
+              "The TECHNOMANCER model loses the Technomancer ability."
+            ],
+            "Army Rule": [
+              "Transdimensional Reinforcement",
+              "Necron voidships possess dimensional translocators that allow Cryptek engineers to withdraw damaged assets from the field and replace them in short order.",
+              "Units from your army with the Reanimation Protocols ability lose that ability. Such units, if they are not CHARACTER units, then gain this one.",
+              "Once per battle, in your Command phase, this unit can request reinforcement. When it does, roll one D6 for each destroyed model in this unit: for each 5+, return 1 destroyed model to this unit with its full wounds remaining.",
+              "If this unit is destroyed without having requested reinforcement, after removing the last model from the battlefield, it immediately requests reinforcement as above. If one or more destroyed models are returned to this unit, set it back up on the battlefield wholly within one of your Entry Zones, containing just the returned models. If this is not possible, the unit remains destroyed.",
+              "Designer\u2019s Note: Rules that refer to Reanimation Protocols activating do not apply to this rule, and have no effect."
+            ],
+            "Detachment Rule": [
+              "Arcanoscientific Expertise",
+              "Dispatched to acquire eldritch artefacts in the deadliest of confines, Crypteks augment their immortal retinues with their arcane technical knowledge and devices, ensuring they are sufficient to dominate the vessels and complexes they invade.",
+              "In your Command phase, for each CRYPTEK unit in your army, select one of the following abilities. Until the start of your next Command phase, your unit has that ability.",
+              'Hyperlocation Stutter (Aura): While a friendly NECRONS unit is within 6" of this model, add 2 to Advance rolls made for that unit.',
+              'Transharmonic Disruption (Aura): While a friendly NECRONS unit is within 6" of this model, add 1 to the Strength characteristic of weapons equipped by models in that unit.',
+              'Quantum Interface (Aura): While a friendly NECRONS unit is within 6" of this model, models in that unit have a 5+ invulnerable save.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Cryptometric Experimentation",
+              flavor: "This Cryptek's living metal body has long been the foundation for their most ingenious alterations.",
+              text: "Add 1 to the Toughness and Wounds characteristics of the bearer. The bearer has a 4+ invulnerable save."
+            },
+            {
+              name: "Portal Transmuter",
+              flavor: "With a gesture, the bearer of this device can cosmically link one doorway to somewhere else entirely.",
+              text: 'Once per turn, when the bearer ends a Normal, Advance or Fall Back move within 3" of an open Hatchway or when the bearer opens a Hatchway, it can, before any units decide if they wish to fire Overwatch, use this ability. If it does, remove the bearer from the battlefield and set it back up on the battlefield wholly within 3" of another open Hatchway and not within Engagement Range of one or more enemy units. When doing so, if the bearer cannot be set back up on the battlefield, it is destroyed.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "DYNAMIC RECONFIGURATION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "When a Cryptek's foes threaten to thwart their schemes, rapid reassessment of the situation ensures the most effective technoarcana is employed.",
+              when: "Start of any phase.",
+              target: "One CRYPTEK unit from your army.",
+              effect: "Select one of the abilities from the Arcanoscientific Expertise Detachment rule. Until the start of your next Command phase, your unit has that ability instead of any others from the Detachment Rule.",
+              restrictions: ""
+            },
+            {
+              name: "HOLOGYRIC SIMULATION",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "By creating a bubble of cycling holographic simulations, a Cryptek can analyse thousands of minutely varying outcomes in a moment, ensuring they or their servants can exploit their foes' weaknesses.",
+              when: "Your Shooting phase or the Fight phase.",
+              target: "One NECRONS unit from your army that has not been selected to shoot or fight this phase.",
+              effect: 'Until the end of the phase, each time a model in your unit makes an attack, if your unit is within 6" of a friendly CRYPTEK unit, you can re-roll the Hit roll. If your unit has the CRYPTEK keyword, you can re-roll the Wound roll as well.',
+              restrictions: ""
+            },
+            {
+              name: "ANTI-PROXIMAL SUBROUTINES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "To counter the close-quarters threats in the depths of enemy vessels, Necrons employ firing patterns to scour enemy positions regardless of their proximity.",
+              when: "Your Shooting phase.",
+              target: "One NECRONS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [PISTOL] ability.",
+              restrictions: ""
+            },
+            {
+              name: "CONTINUUM REALIGNMENT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Crypteks use strange technologies beyond the ken of other species, and are capable of altering space-time itself to ensure they are exactly where they need to be.",
+              when: "End of your Fight phase.",
+              target: "One CRYPTEK unit from your army.",
+              effect: 'Your unit can make a Normal move of up to 3". Reanimation Protocols The Necron dynasties benefit from the nigh-on supernatural technologies that once saw them dominate the galaxy, perhaps the most unsettling of which are their reanimation protocols. Should a Necron be slain, its body becomes wreathed in an eerie glow. Crawling limbs reattach. Sundered torsos and smashed skulls reform amidst emerald sparks. Witch lights flare back to life within dead eye-lenses and the Necron rises again, shambling back into their battle line. Those Necrons too catastrophically damaged to reform vanish instead, teleported away to their tombs for repair. If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: When a unit\u2019s Reanimation Protocols activate, that unit heals D3 wounds. Example: A unit of Lokhust Destroyers (which have a Wounds characteristic of 3) activates its Reanimation Protocols. The unit had a Starting Strength of 3, but currently contains 2 models, and one of those models has lost 1 wound. A 3 is rolled to see how many wounds are reanimated. The first of these reanimated wounds restores the wounded Lokhust Destroyer back to 3 wounds. The second of these reanimated wounds returns the destroyed Lokhust Destroyer to the battlefield with 1 wound remaining. The third of these reanimated wounds restores one of the remaining lost wounds to the same Lokhust Destroyer that was just returned. The unit now contains 3 models, two of which have 3 wounds remaining and one of which has 2 wounds remaining. Errata Reanimation Protocols Army Rule Change to: If your Army Faction is NECRONS, in your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: When a unit\u2019s Reanimation Protocols activate, that unit heals D3 wounds. Army Rules, Reanimation Protocols Army Rule Change to: \u2018If your Army Faction is NECRONS, at the end of your Command phase, each friendly unit with this ability that is on the battlefield activates its Reanimation Protocols: When a unit\u2019s Reanimation Protocols activate, that unit heals D3 wounds.\u2019 03.04 Engagement A model\u2019s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it. While a friendly model is within engagement range of one or more enemy models, those models \u2013 and the units they belong to \u2013 are engaged with each other. While a unit contains no engaged models, that unit is unengaged. WHAT IS ENGAGEMENT? While opposing models are within each other\u2019s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes\u2019 reach. ENGAGEMENT These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other. FAQ Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move? A: No NORMAL MOVE09.05 MAXIMUM DISTANCE: Your unit\u2019s M characteristic. ELIGIBLE IF: Your unit is on the battlefield and unengaged.Your unit moves as described in Moving (03). AFTER MOVING: Your unit must be unengaged. ADVANCE MOVE09.06 MAXIMUM DISTANCE: Advance roll + your unit\u2019s M characteristic. ELIGIBLE IF: Your unit is on the battlefield and unengaged.Your unit moves as described in Moving (03). BEFORE MOVING: Make an advance roll by rolling one D6. AFTER MOVING: Your unit must be unengaged. Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action. [HAZARDOUS]24.15 Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them. Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step. 06.02.01 Normal Damage Normal Damage is damage that was inflicted on a model as a result of a weapon\u2019s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack. 06.02 Mortal Wounds Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed: Select Model: Select one model in that unit by following the first instruction below that applies: If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model. Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models. Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models. Otherwise, you must select one CHARACTER model in that unit. Resolve Damage: The selected model loses 1 wound. If this reduces that model\u2019s remaining wounds to 0, it is destroyed. MORTAL WOUNDS AND NORMAL DAMAGE When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds. SEE ALSO Normal Damage 06.02.01 FAQ Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen? A: When you select a model in the Select Model step of Mortal Wounds (06.02). 06.03 Hazard Rolls To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously. FAQ Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons? A: No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.) Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll? A: No, the unit would make 1 single hazard roll. FALL-BACK MOVE09.07 MAXIMUM DISTANCE: Your unit\u2019s M characteristic. ELIGIBLE IF: Your unit is engaged.Your unit moves as described in Moving (03). BEFORE MOVING: Select fall-back mode: Ordered Retreat: If your unit is not battle-shocked, you can select this mode. Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03). WHILE MOVING: Desperate Escape: Each model that is moved can be moved through enemy models. AFTER MOVING: Your unit must be unengaged. Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action. Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "orks",
+          name: "Ramship Raiders",
+          intro: "When Ork void fleets attack enemy shipping, they often lead the assault with ramships. These pugnacious craft slam headlong into the foes\u2019 vessels, burying themselves in the superstructure of larger enemy ships before filling them with rampaging Ork boarders.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "BEASTBOSS",
+              "BIG MEK",
+              "BIG MEK WITH SHOKK ATTACK GUN",
+              "BOSS SNIKROT",
+              "INFANTRY WARBOSS",
+              "MEK",
+              "PAINBOSS",
+              "PAINBOY",
+              "WEIRDBOY",
+              "WURRBOY",
+              "ZODGROD WORTSNAGGA",
+              "You can include up to three of each of the following units:",
+              "BEAST SNAGGA BOYZ( 10 models)",
+              "BOYZ (10 models)",
+              "You can include up to one of each of the following units:",
+              "BURNA BOYZ (5 or 10 models)",
+              "FLASH GITZ (5 or 10 models)",
+              "GRETCHIN (11 models)",
+              "KOMMANDOS (10 models)",
+              "NOBZ (5 models)",
+              "STORMBOYZ (5 or 10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "Do not split GRETCHIN units into separate units in the Form Boarding Squads step.",
+              "When splitting a KOMMANDOS unit, select one of the resulting Boarding Squads to gain the Distraction Grot token (if equipped with one). The Boarding Squad without the Distraction Grot token loses the Distraction Grot ability."
+            ],
+            "Rules Adaptations": [
+              "The BIG MEK model loses the Shokk-boosta ability.",
+              "The BOSS SNIKROT model loses the Kunnin\u2019 Infiltrator ability.",
+              "The BOYZ unit loses the Get Da Good Bitz ability.",
+              "The KOMMANDOS unit loses the Sneaky Gitz and Bomb SQUIG abilities.",
+              "The STORMBOYZ unit loses the Deep Strike and Full Throttle abilities.",
+              "The WEIRDBOY model loses the Waaagh! Energy\u2019 and Da Jump abilities.",
+              "The WURRBOY model loses the Unstable Oracle ability.",
+              "The ZODGROD WORTSNAGGA model loses the Special Dose ability."
+            ],
+            "Army Rule": [
+              "Void WAAAGH!",
+              "For all the noise and mayhem of a boarding action, it can be harder to build up a full head of steam when trying to navigate sealed bulkheads and winding corridors.",
+              "Units from your army with the Waaagh! ability retain that ability and gain this one.",
+              "Once per battle, at the start of the battle round, you can call a Void Waaagh!. If you do, until the start of the next battle round, the Void Waaagh! is active for your army and:",
+              "Add 1 to the Strength and Attacks characteristics of melee weapons equipped by models from your army with this ability.",
+              "Models from your army with this ability have a 5+ invulnerable save. A Void Waaagh! counts as a Waaagh! for any datasheet abilities."
+            ],
+            "Detachment Rule": [
+              "Belligerent Boarders",
+              "Between the excitement of smashing their way through the all-too-lootable interior of an enemy warship and their natural tendency to overlook their own mortal hurts - sometimes for hours at a time - Ork boarding parties can prove nightmarishly tough.",
+              "Each time an attack targets an ORKS unit from your army (excluding GROTS units), if the Strength characteristic of that attack is greater than the Toughness characteristic of that ORKS unit, subtract 1 from the Wound roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Living Battering Ram",
+              flavor: "There is something uniquely terrifying to the foe about a nine-foot-tall, four-hundred-pound Ork who prefers to open hatchways with their head while running full tilt and bellowing like a battle tank.",
+              text: 'Each time the bearer attempts to operate a closed Hatchway, your opponent cannot try to prevent it. In addition, each time the bearer opens a Hatchway, each enemy unit within 6" of that Hatchway and wholly on the opposite side of it from the bearer must take a Battle-shock test.'
+            },
+            {
+              name: "Scarred Brute",
+              flavor: "A veteran of many boarding actions, this monstrous Ork has been shot, stabbed and ejected into hard vacuum many times, and has all the toughened scarring and bionik wotnots to show for it.",
+              text: "The bearer has the Feel No Pain 5+ ability."
+            }
+          ],
+          stratagems: [
+            {
+              name: "PILE THROUGH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Orks react to the sudden availability of a good scrap with immediate and enthusiastic aggression.",
+              when: "Your Movement phase, just after an ORKS unit from your army opens a Hatchway.",
+              target: "That ORKS unit.",
+              effect: "Until the end of the turn, your unit has the Fights First ability.",
+              restrictions: ""
+            },
+            {
+              name: "RAMBOYZ RAMPAGE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These ramship-riding Orks emulate the actions of their warship by barrelling full-tilt towards the enemy while roaring like lunatics then crashing into them head-on.",
+              when: "Your Movement phase.",
+              target: "One BOYZ unit from your army that has not been selected to move this phase.",
+              effect: 'Until the end of the turn, your unit is eligible to declare a charge in a turn in which it Advanced and each time your unit Advances, do not make an Advance roll; instead, until the end of the phase, add 6" to the Move characteristic of models in your unit.',
+              restrictions: ""
+            },
+            {
+              name: "EAGER TO FIGHT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Impatient from being bottled up aboard their voidships with no one to clobber, this mob cannot wait to get stuck in to a proper scrap.",
+              when: "Your Movement phase, in the Reinforcements step, just after an ORKS unit from your army is set up in an Entry Zone.",
+              target: "That ORKS unit.",
+              effect: "Your unit can make an Advance move.",
+              restrictions: ""
+            },
+            {
+              name: "ENRAGED RUSH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Shooting this mob only serves to attract their attention while simultaneously making them angry at such a blatant attempt to deny them a good punch up.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has shot.",
+              target: "One BOYZ unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Your unit can make an Enraged Rush move. To do so, roll one D6: your unit can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit. When doing so, those models can be moved within Engagement Range of that enemy unit, but only that enemy unit.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "orks",
+          name: "Kaptin Killers",
+          intro: "Regardless of the wider objectives of a void war, once a Warboss and his best Boyz get aboard an enemy ship their top priority is nearly always finding the enemy shipmaster and beating them to a pulp. If that leads to capturing the vessel in the process, so much the better!",
+          sections: {
+            "Army Rule": [
+              "Void WAAAGH!",
+              "For all the noise and mayhem of a boarding action, it can be harder to build up a full head of steam when trying to navigate sealed bulkheads and winding corridors.",
+              "Units from your army with the Waaagh! ability retain that ability and gain this one.",
+              "Once per battle, at the start of the battle round, you can call a Void Waaagh!. If you do, until the start of the next battle round, the Void Waaagh! is active for your army and:",
+              "Add 1 to the Strength and Attacks characteristics of melee weapons equipped by models from your army with this ability.",
+              "Models from your army with this ability have a 5+ invulnerable save. A Void Waaagh! counts as a Waaagh! for any datasheet abilities."
+            ],
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "BIG MEK IN MEGA ARMOUR",
+              "INFANTRY WARBOSS (excluding WARBOSS IN MEGA ARMOUR)",
+              "WARBOSS IN MEGA ARMOUR",
+              "You can include up to two of each of the following units:",
+              "MEGANOBZ (3 models)",
+              "NOBZ (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "The BIG MEK IN MEGA ARMOUR model loses the Fix Dat Armour Up ability.",
+              "The MEGANOBZ unit loses the Krumpin\u2019 Time ability."
+            ],
+            "Detachment Rule": [
+              "Comin\u2019 Through",
+              "Very little can prevent a hulking Ork from smashing a path through a voidship\u2019s decks to wherever he is trying to go. It is generally considered deeply unwise bordering on suicidal to try...",
+              "In your Movement phase, Desperate Escape tests taken for ORKS models from your army are automatically passed and each time an ORKS unit from your army makes a Normal, Advance or Fall Back move, it can move through other models as if they were not there, provided those other models have a lower Toughness characteristic than it."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Tellyporta",
+              flavor: "Employing madcap tellyporta arrays, Ork Meks can beam massively armoured Nobz through the warp and onto an enemy vessel, much to the horror of the defenders.",
+              text: "In the Deploy Armies step, select one MEGANOBZ unit from your army. Until the end of the battle, models in that unit have the Deep Strike ability."
+            },
+            {
+              name: "Gnasher Squig Crates",
+              flavor: "This Warboss has ordered his ladz to bring armoured crates of vicious gnasher squigs aboard. Upended into strategically vital areas, they create a dangerous infestation that enemies will struggle to remove.",
+              text: 'WARBOSS model only. In your Command phase, you can select one NOBZ or MEGANOBZ unit from your army (excluding Battle-shocked units) that is within 6" of the bearer and is within range of an objective marker. If there are no enemy models within range of that objective marker, it is Secured by your army.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "LOOT ON THE MOVE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Not only does ripping a door hatch right off its hinges allow for ease of progress, but the resultant large slab of bulletproof metal can make a handy temporary shield.",
+              when: "Your Movement phase, just after an ORKS unit from your army opens a Hatchway.",
+              target: "That ORKS unit.",
+              effect: "Until the end of the battle, that Hatchway cannot be closed. Until the end of the turn, each time an attack targets your unit, worsen the Armour Penetration characteristic of that attack by 1.",
+              restrictions: ""
+            },
+            {
+              name: "PILE THROUGH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Orks react to the sudden availability of a good scrap with immediate and enthusiastic aggression.",
+              when: "Your Movement phase, just after an ORKS unit from your army opens a Hatchway.",
+              target: "That ORKS unit.",
+              effect: "Until the end of the turn, your unit has the Fights First ability.",
+              restrictions: ""
+            },
+            {
+              name: "PIT FIGHTER",
+              cp: 1,
+              type: "Epic Deed Stratagem",
+              flavor: "This Warboss is a terror of the fighting pits, single-mindedly battering his way through lesser foes or simply sweeping them aside as he carves a path towards his true quarry.",
+              when: "Your Charge phase.",
+              target: "One WARBOSS model from your army.",
+              effect: "Until the end of the phase, your model is eligible to declare a charge in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "CORNERED AND KRUMPED",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "It is no easy thing to disentangle from a mob of ferocious Orks and retreat in good order, especially when cornered by them within the claustrophobic confines of a voidship.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit is selected to Fall Back.",
+              target: "One ORKS unit from your army that is within Engagement Range of that enemy unit.",
+              effect: "Your unit can fight as if it were the Fight phase, but when doing so, models in your unit can only target that enemy unit (and only if it is an eligible target) and each time a model in your unit makes an attack, an unmodified Hit roll of 6 is required to score a hit.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "space-marines",
+          name: "Boarding Strike",
+          intro: "Space Marines excel in the sort of fast-paced, ferociously violent battles that erupt during voidship boarding assaults. Moving fast and hitting hard, they swiftly secure enemy vessels, or else sweep impertinent foes from their own warships\u2019 decks.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "All of the ADEPTUS ASTARTES models in your Boarding Patrol must be drawn from the same Chapter.",
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "INFANTRY CHARACTER (excluding TERMINATOR models)",
+              "PRIMARCH",
+              "You can include up to three of each of the following units:",
+              "ASSAULT INTERCESSOR SQUAD (5 or 10 models)",
+              "BLOOD CLAWS (5 or 10 models)",
+              "CRUSADER SQUAD (5 or 10 models)",
+              "DEATHWATCH VETERANS (5 or 10 models)",
+              "GREY HUNTERS (5 or 10 models)",
+              "HEAVY INTERCESSOR SQUAD (5 or 10 models)",
+              "INTERCESSOR SQUAD (5 or 10 models)",
+              "PRIMARIS CRUSADER SQUAD (10 models)",
+              "TACTICAL SQUAD (10 models)",
+              "You can include up to one of each of the following units:",
+              "AGGRESSOR SQUAD (3 models)",
+              "BLADEGUARD VETERAN SQUAD (3 models)",
+              "COMPANY HEROES (5 models)",
+              "DEATH COMPANY MARINES WITH BOLT RIFLES (5 or 10 models)",
+              "DEATH COMPANY MARINES (5 or 10 models)",
+              "INFERNUS SQUAD (5 or 10 models)",
+              "INNER CIRCLE COMPANIONS (3 models)",
+              "PRIMARIS SWORD BRETHREN (5 or 10 models)",
+              "STERNGUARD VETERAN SQUAD (5 or 10 models)",
+              "WOLF GUARD (5 or 10 models)",
+              "WULFEN (5 or 10 models)",
+              "You can include up to one of the following units:",
+              "ERADICATOR SQUAD (3 models)",
+              "HELLBLASTER SQUAD (5 models)",
+              "You can include up to one of the following units:",
+              "ASSAULT INTERCESSORS WITH JUMP PACKS (5 or 10 models)",
+              "DEATH COMPANY MARINES WITH JUMP PACKS (5 or 10 models)",
+              "FENRISIAN WOLVES (5 models)",
+              "SANGUINARY GUARD (3 models)",
+              "SKYCLAWS (5 or 10 models)",
+              "VANGUARD VETERAN SQUAD WITH JUMP PACKS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "Units that can FLY lose the Deep Strike ability.",
+              "The APOTHECARY model loses the Narlhecium and Gene-seed Recovery abilities.",
+              "The ASSAULT INTERCESSORS WITH JUMP PACKS unit loses the Hammer of Wrath ability.",
+              "The CHAPLAIN WITH JUMP PACK model loses the Exhortation of Rage ability.",
+              "The CHIEF LIBRARIAN TIGURIUS model loses the Master of Prescience ability.",
+              "The HELLBLASTER SQUAD unit loses the For the Chapter! ability.",
+              "The INTERCESSOR SQUAD unit loses the Objective Secured ability.",
+              "The MARNEUS CALGAR unit loses the Master Tactician ability.",
+              "The ROBOUTE GUILLIMAN model loses the Armour of Fate ability.",
+              "The SICARIUS model loses the Knight Champion of Macragge ability.",
+              "The URIEL VENTRIS model loses the Master of the Fleet ability.",
+              "The CHIEF LIBRARIAN MEPHISTON model loses the The Quickening ability.",
+              "The DEATH COMPANY CAPTAIN models lose the Death Vision of Sanguinius ability.",
+              "The DEATH COMPANY MARINES WITH BOLT RIFLES unit loses the Visions of Heresy ability.",
+              "The THE SANGUINOR model loses the Miraculous Saviour ability."
+            ],
+            "Army Rule": [
+              "Units from your army with the Oath of Moment ability retain that ability."
+            ],
+            "Detachment Rule": [
+              "Drive Home the Blade",
+              "The Adeptus Astartes launch their shipboard strikes with precision and lethal momentum, sweeping aside each new obstruct ion to their progress and pressing ever forward.",
+              'Each time an ADEPTUS ASTARTES unit from your army is selected to shoot, if one or more models from that unit are within 1" of an open Hatchway and every model in that unit is on the same side of that Hatchway, select one enemy unit on the opposite side of that Hatchway from your unit. Until the end of the phase, ranged weapons equipped by models in your unit have the [sustained hits 1] ability while targeting that enemy unit.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Adamantine Mantle",
+              flavor: "Bestowed as a mark of honour, this venerated relic lends an extra layer of armour protection that proves especially useful amidst vicious void war.",
+              text: "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack."
+            },
+            {
+              name: "Clavitine Reliquary",
+              flavor: "A timeless and unique example of Chapter artifice, this device rapidly synchronises with the data spirits of locking devices and renders them quiescent.",
+              text: 'In your Movement phase, each time the bearer is selected to make a Normal or Advance move, if it is within 1" of a Hatchway, it can attempt to operate that Hatchway. If it does, it cannot attempt to operate a Hatchway again this turn.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "IN THE EMPEROR\u2019S NAME",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Space Marines will suffer any hardship and endure the savagery of the most monstrous foes to see their duty done.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ADEPTUS ASTARTES BATTLELINE unit from your army that is within range of an objective marker and was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have the Feel No Pain 5+ ability.",
+              restrictions: ""
+            },
+            {
+              name: "CERAMITE BULWARK",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The Space Marines present a wall of ceramite and plasteel shoulder guards to the breach as they force passage through.",
+              when: "Fight phase.",
+              target: "One ADEPTUS ASTARTES BATTLELINE unit from your army that has not been selected to fight this phase.",
+              effect: "Select any number of models in your unit. Until the end of the phase, add 1 to the Attacks and Strength characteristics of melee weapons equipped by the selected models and each time you select targets for attacks made by those models, they must target an enemy unit that is wholly on the opposite side of a Hatchway from them.",
+              restrictions: ""
+            },
+            {
+              name: "DUTY AND DEFIANCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Even when wounded unto death, still the Adeptus Astartes fight on in hopes their final efforts will spell the difference between defeat and victory.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One ADEPTUS ASTARTES unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 to the result if your unit has the BATTLELINE keyword: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "VOX-AMPLIFIED ROAR",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "In the echoing confines of a voidship, the deafening battle cries of the Space Marines evoke terror in the foe.",
+              when: "Your Charge phase, just after an ADEPTUS ASTARTES unit from your army declares a charge.",
+              target: "That ADEPTUS ASTARTES unit.",
+              effect: "Each target of that charge must take a Battle-shock test.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "space-marines",
+          name: "Pilum Strike Team",
+          intro: "Comprising veterans in the theatre of ship-to-ship void war, pilum strike teams are cast through the void like a spear aboard shrouded boarding torpedoes to infiltrate key enemy warships. Once aboard, the Phobos-armoured Space Marines wage a terror campaign to destabilise the target vessel from within.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "All of the ADEPTUS ASTARTES models in your Boarding Patrol must be drawn from the same Chapter.",
+              "You can include up to three of the following units (duplicates are not allowed):",
+              "KAYVAAN SHRIKE",
+              "LIEUTENANT IN REIVER ARMOUR",
+              "LIEUTENANT WITH COMBI-WEAPON",
+              "PHOBOS CAPTAIN",
+              "PHOBOS LIBRARIAN",
+              "PHOBOS LIEUTENANT",
+              "You can include up to three of each of the following units:",
+              "INCURSOR SQUAD (5 or 10 models)",
+              "INFILTRATOR SQUAD (5 or 10 models)",
+              "REIVER SQUAD (5 or 10 models)",
+              "You can include up to one of the following unit:",
+              "HOUNDS OF MORKAI (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "INCURSOR SQUAD and INFILTRATOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "All units with the Deep Strike ability lose it.",
+              "The KAYVAAN SHRIKE model loses the Echo of the Ravenspire ability.",
+              "The INCURSOR SQUAD unit loses the Haywire Mine ability.",
+              "The LIEUTENANT WITH COMBI-WEAPON model loses the Evade and Survive ability.",
+              "The REIVER SQUAD unit loses the Reiver grav-chute ability."
+            ],
+            "Army Rule": [
+              "Units from your army with the Oath of Moment ability retain that ability."
+            ],
+            "Detachment Rule": [
+              "Relentless Salvoes",
+              "These vanguard specialists stay on the move, laying down hails of fire to harass and disrupt their foes even as they hit-and-fade through chambers and corridors.",
+              "ADEPTUS ASTARTES units from your army are eligible to shoot in a turn in which they Advanced or Fell Back."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Omni-Structural Auspex",
+              flavor: "A rare device with a potent and knowledgeable machine spirit, this implement analyses the integrity of foes\u2019 armour and isolates weaknesses to exploit.",
+              text: "In your Shooting phase, after the bearer has shot, select one enemy unit hit by one or more of those attacks. Until the end of the phase, each time a friendly ADEPTUS ASTARTES model (excluding CHARACTER models) makes an attack that targets that unit, improve the Armour Penetration characteristic of that attack by 1."
+            },
+            {
+              name: "Void Warrior",
+              flavor: "Having mastered the arts of shipboard warfare over many battles, this warrior moves swiftly through them and strikes with unerring skill.",
+              text: "You can re-roll Advance and Charge rolls made for the bearer. In addition, the bearer is eligible to declare a charge in a turn in which it Advanced."
+            }
+          ],
+          stratagems: [
+            {
+              name: "KNIFE WORK",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "These warriors strike at their enemies'weak spots, aiming to silence the foe without raising the alarm.",
+              when: "Fight phase.",
+              target: "One ADEPTUS ASTARTES unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, improve the Strength and Armour Penetration characteristics of melee weapons equipped by models in your unit by 1.",
+              restrictions: ""
+            },
+            {
+              name: "ENHANCED EFFICIENCY",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Moving with alacrity, clearing each new space with exceptional speed and skill, the warriors of the strike team advance on their main objective.",
+              when: "Your Movement phase.",
+              target: "One ADEPTUS ASTARTES unit from your army that has not been selected to move this phase.",
+              effect: "Until the end of the phase, each time your unit is selected to make a Normal or Advance move, it can attempt to operate one Hatchway it is within 1\u201D of either at the start or end of that move. If it does, it cannot attempt to operate a Hatchway again this turn.",
+              restrictions: ""
+            },
+            {
+              name: "FIGHTING RETREAT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These warriors employ cover fire and frag charges to batter the foe as they fall back to new positions.",
+              when: "Your Movement phase, just after an ADEPTUS ASTARTES unit from your army is selected to Fall Back.",
+              target: "That ADEPTUS ASTARTES unit.",
+              effect: "Select one enemy unit within Engagement Range of your unit and roll one D6: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds.",
+              restrictions: ""
+            },
+            {
+              name: "MASTER MARKSMEN",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Every shot these warriors fire is placed for maximum impact and swift, decisive kills.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS ASTARTES unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [DEVASTATING WOUNDS] ability.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "space-marines",
+          name: "Terminator Assault",
+          intro: "The Imperium has no finer or more perfectly suited warriors for cleansing the claustrophobic decks of voidships than Terminators. Each battle-brother is an army unto themself. Their armoured resilience is second to none, while their massive firepower allows them to turn gloomy corridors into killing grounds.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "All of the ADEPTUS ASTARTES models in your Boarding Patrol must be drawn from the same Chapter.",
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "ARJAC ROCKFIST",
+              "BELIAL",
+              "DARNATH LYSANDER",
+              "LOGAN GRIMNAR",
+              "NJAL STORMCALLER",
+              "TERMINATOR ANCIENT",
+              "TERMINATOR CAPTAIN",
+              "TERMINATOR CHAPLAIN",
+              "TERMINATOR LIBRARIAN",
+              "WOLF GUARD BATTLE LEADER IN TERMINATOR ARMOUR",
+              "WOLF GUARD PACK LEADER IN TERMINATOR ARMOUR",
+              "You can include up to two of each of the following units:",
+              "DEATHWING KNIGHTS (5 models)",
+              "DEATHWING TERMINATOR SQUAD (5 or 10 models)",
+              "DEATHWATCH TERMINATOR SQUAD (5 or 10 models)",
+              "TERMINATOR ASSAULT SQUAD (5 or 10 models)",
+              "TERMINATOR SQUAD (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "TERMINATOR ASSAULT SQUAD and TERMINATOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "All units with the Teleport Homer ability lose it.",
+              "The ARJAC ROCKFIST model loses the Champion of the Kingsguard ability.",
+              "The BELIAL model loses the Strikes of Retribution ability.",
+              "The DEATHWING KNIGHTS unit loses the INNER CIRCLE ability.",
+              "The LOGAN GRIMNAR model loses the The Great Wolf ability.",
+              "The WOLF GUARD unit loses the Chosen Companions ability.",
+              "The WOLF GUARD PACK LEADER IN TERMINATOR ARMOUR model loses the Pack Leader ability."
+            ],
+            "Army Rule": [
+              "Units from your army with the Oath of Moment ability retain that ability."
+            ],
+            "Detachment Rule": [
+              "Sacred Oath",
+              "Space Marine Chapters do not lightly commit their precious suits of Terminator armour to battle, nor the storied veterans who wear them. When they go to war, they always do so with a vital duty and a crucial target.",
+              "Once per battle, at the start of your Command phase, when you select a target for Oath of Moment, you can use this Detachment rule. If you do, until the start of your next Command phase, each time an ADEPTUS ASTARTES model from your army makes an attack that targets your Oath of Moment target, you can re-roll the Wound roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Seal of Indomitability",
+              flavor: "This ancient honour is said to fortify the machine spirit of a suit of Terminator plate against even the most dolorous of blows.",
+              text: "Once per battle, when the bearer\u2019s unit is selected as the target of one or more attacks, it can use this Enhancement. If it does, until the end of the phase, the bearer has a 3+ invulnerable save."
+            },
+            {
+              name: "Resolute",
+              flavor: "Allowing nothing to bar his path, this champion of the Chapter ploughs a bloody path through the foe.",
+              text: "The bearer is eligible to declare a charge in a turn in which it Fell Back. In addition, Desperate Escape tests taken for the bearer are automatically passed, and each time the bearer makes a Fall Back move, it can move through enemy models as if they were not there."
+            }
+          ],
+          stratagems: [
+            {
+              name: "TOWER OF STRENGTH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Each individual Terminator is a walking fortress. When they stand together they are truly indomitable.",
+              when: "Start or end of any phase.",
+              target: "One ADEPTUS ASTARTES TERMINATOR unit from your army.",
+              effect: "Until the end of your next Command phase, add 1 to the Objective Control characteristic of models in your unit.",
+              restrictions: "Each time you use this Stratagem, you cannot use it again until after your next Command phase."
+            },
+            {
+              name: "FOCUSING SHRINE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "An ancient device built into the structure of the teleportarium, this relic allows for incredibly accurate teleport assaults.",
+              when: "Your Movement phase, at the start of the Reinforcements step.",
+              target: "One ADEPTUS ASTARTES TERMINATOR unit from your army that is in Reserves.",
+              effect: 'Until the end of the phase, when setting up your unit on the battlefield using its Deep Strike ability, you can set it up unit anywhere on the battlefield that is more than 6" horizontally away from all enemy models (measure this distance as you would normally for the Deep Strike ability, ignoring Walls and closed Hatchways).',
+              restrictions: "Until the end of the turn, your unit is not eligible to declare a charge."
+            },
+            {
+              name: "CARVE A PATH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Power fists, chainfists, and sheer servo-actuated armoured mass ensure that Terminators\u2019 paths are never barred for long.",
+              when: "Your Movement phase or your Charge phase.",
+              target: "One TERMINATOR ASSAULT SQUAD unit from your army that has not been selected to move this phase and has not declared a charge this phase.",
+              effect: 'Until the end of the phase, when making a Normal, Advance or Charge move, your unit can move through a single closed Hatchway as if it was open. When doing so, that Hatchway is opened and cannot be closed for the rest of the battle. This can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1" of that Hatchway and wholly on the opposite side of it from your unit.',
+              restrictions: "You cannot use this Stratagem more than once per turn."
+            },
+            {
+              name: "CLEANSING SWEEP",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Refined during the clearance of infested space hulks, these methodical tactics ensure no angle of approach goes undefended.",
+              when: "Your opponent's Movement or Charge phase.",
+              target: "One TERMINATOR SQUAD unit from your army that has not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "space-marines",
+          name: "Shield of the Void",
+          intro: "The Reclamation of Ultramar saw the Shield Chapters conquer countless threats in the void with the tactically divergent warriors at hand. They alloyed these into lethal ly effective forces that struck at enemy vessels using coordinated aggression and methodical precision to purge the foe deck by deck.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "Your army can include ULTRAMARINES units, but it cannot include any ADEPTUS ASTARTES units drawn from any other Chapter.",
+              "You can include up to two of the following (duplicates are not allowed):",
+              "Up to two different INFANTRY CHARACTER units",
+              "PRIMARCH",
+              "You can include up to one of each of the following units:",
+              "AGGRESSOR SQUAD (3 models)",
+              "ASSAULT INTERCESSOR SQUAD (5 or 10 models)",
+              "ASSAULT INTERCESSORS WITH JUMP PACKS (5 or 10 models)",
+              "BLADEGUARD VETERAN SQUAD (3 models)",
+              "COMPANY HEROES (4 models)",
+              "ERADICATOR SQUAD (3 models)",
+              "HEAVY INTERCESSOR SQUAD (5 or 10 models)",
+              "HELLBLASTER SQUAD (5 models)",
+              "INCURSOR SQUAD (5 or 10 models)",
+              "INFERNUS SQUAD (5 or 10 models)",
+              "INFILTRATOR SQUAD (5 or 10 models)",
+              "INTERCESSOR SQUAD (5 or 10 models)",
+              "REIVER SQUAD (5 or 10 models)",
+              "STERNGUARD VETERAN SQUAD (5 or 10 models)",
+              "TACTICAL SQUAD (10 models)",
+              "TERMINATOR ASSAULT SQUAD (5 or 10 models)",
+              "TERMINATOR SQUAD (5 or 10 models)",
+              "VANGUARD VETERAN SQUAD WITH JUMP PACKS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "Units that can FLY lose the Deep Strike ability.",
+              "Units with the Teleport Homer ability lose it.",
+              "The APOTHECARY model loses the Narthecium and Gene-seed Recovery abilities.",
+              "The ASSAULT INTERCESSORS WITH JUMP PACKS unit loses the Hammer of Wrath ability.",
+              "The CHAPLAIN WITH JUMP PACK model loses the Exhortation of Rage ability.",
+              "The CHIEF LIBRARIAN TIGURIUS model loses the Master of Prescience ability.",
+              "The COMPANY HEROES unit loses the Company Heroes rule.",
+              "The HELLBLASTER SQUAD unit loses the For the Chapter! ability.",
+              "The INCURSOR SQUAD unit loses the Haywire Mine ability.",
+              "The INTERCESSOR SQUAD unit loses the Objective Secured ability.",
+              "The LIEUTENANT WITH COMBI-WEAPON model loses the Evade and Survive ability.",
+              "The MARNEUS CALGAR unit loses the Master Tactician ability.",
+              "The REIVER SQUAD unit loses the Reiver grav-chute ability.",
+              "The ROBOUTE GUILLIMAN model loses the Armour of Fate ability.",
+              "The CAPTAIN SICARIUS model loses the Knight Champion of Macragge ability.",
+              "The URIEL VENTRIS model loses the Master of the Fleet ability."
+            ],
+            "Army Rule": [
+              "Units from your army with the Oath of Moment ability retain that ability."
+            ],
+            "Detachment Rule": [
+              "Focused Response",
+              "The battle-brothers of the Shield Chapters commit their boarding strikes with a measured and meticulous application of force. They storm one section after the next while maintaining heightened awareness of lurking threats, and readying themselves to launch devastating counterattacks.",
+              "Each time an ADEPTUS ASTARTES model from your army makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.",
+              "Each time an enemy unit makes an attack that targets an ADEPTUS ASTARTES unit from your army that is Set To Defend, subtract 1 from the Hit roll."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Speartip of the Chapter",
+              flavor: "A veteran of countless boarding strikes, this warrior leads their battle-brothers in a vanguard breach that drives into the foe's heart.",
+              text: 'At the start of the first battle round, the bearer\u2019s unit and up to one other friendly unit within the same Entry Zone can each make a Normal move of up to 6".'
+            },
+            {
+              name: "Tolorek Data Djinn",
+              flavor: "Gifted by the Tech-Priests of Tolorek for the cleansing of Ultramar, this powerful cyberspirit uses brute force technoscreed when entreated to overwhelm the systems of enemy ships, conquering them and yoking their protocols to the bearer's will.",
+              text: "In your Command phase, select one objective marker that you control and is within range of the bearer. Roll one D6: on a 2+, that objective marker is Secured by your army."
+            }
+          ],
+          stratagems: [
+            {
+              name: "CODEX WARFARE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Codex Astartes is held as a hallowed work of martial genius by the Shield Chapters. Its tenets prescribe tactical adaptability and fighting on the move, advancing from one adversary to the next in a series of deadly redeployments.",
+              when: "Your Movement phase.",
+              target: "One ADEPTUS ASTARTES unit from your army.",
+              effect: "Until the end of the turn, your unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "OVERCHARGED BREACH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "With a well-placed volley of high-powered ammunition or a dedicated melta charge, specially equipped Space Marines can effect a permanent access route.",
+              when: "Start of your Shooting phase.",
+              target: "One ADEPTUS ASTARTES unit from your army that is not within Engagement Range of one or more enemy units.",
+              effect: 'Select one closed Hatchway within 9" of and visible to your unit. Open that Hatchway and, until the end of the battle, that Hatchway cannot be closed.',
+              restrictions: "You cannot use this Stratagem more than once."
+            },
+            {
+              name: "ADAPTIVE PURGE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Whatever hidden horrors lurk in the vessels the Shield Chapters must conquer, the warriors are able to adapt their firing tactics to ensure their destruction.",
+              when: "Your Shooting phase.",
+              target: "One ADEPTUS ASTARTES unit from your army that has not been selected to shoot this phase.",
+              effect: "Select one of the following abilities: [LETHAL HITS], [IGNORES COVER] or [SUSTAINED HITS 1]. Until the end of the phase, ranged weapons equipped by models in your unit have that ability.",
+              restrictions: ""
+            },
+            {
+              name: "RAPID TAKEOVER",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "With one foe reeling in disarray, the battle-brothers instantly refocus on their next target, their rapid yet methodical progress capitalising on the enemy's every move.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit Falls Back.",
+              target: "One ADEPTUS ASTARTES unit from your army that was within Engagement Range of that enemy unit at the start of the phase.",
+              effect: 'Your unit can make a Normal move of up to D3+1".',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "tau-empire",
+          name: "Starfire Cadre",
+          intro: "When mobilised en masse for shipboard warfare, the interconnected teams of a Starfire Cadre are swiftly moved into position by Air caste assets before commencing aggressive sweep-and-clear operations.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit (duplicate are not allowed):",
+              "CADRE FIREBLADE",
+              "DARKSTRIDER",
+              "ETHEREAL",
+              "You can include up to three of each of the following units:",
+              "BREACHER TEAM (10 model)",
+              "PATHFINDER TEAM (5 or 10 models)",
+              "STRIKE TEAM (10 model)",
+              "You can include up to one of each of the following unit:",
+              "KROOT CARNIVORES (10 model)",
+              "STEALTH BATTLESUITS (3 mode1)",
+              "VESPID STINGWINGS (5 model)",
+              "You can include up to one of the following unit :",
+              "CRISIS FIREKNIFE BATTLESUITS (3 model)",
+              "CRISIS STARSCYTHE BATTLESUITS (3 model)",
+              "CRISIS SUNFORGE BATTLESUITS (3 model)"
+            ],
+            "Forming Boarding Squads": [
+              "FIRE WARRIOR units that do not contain a Fire Warrior Shas\u2019ui or Breacher Fire Warrior Shas\u2019ui model after you have formed Boarding Squads lose the MARKERLIGHT keyword."
+            ],
+            "Rules Adaptations": [
+              "Rules that refer to Observer, Guided and/or Spotted units have no effect.",
+              "CRISIS BATTLESUITS units lose the Deep Strike ability.",
+              "The KROOT CARNIVORES unit loses the Fieldcraft ability.",
+              "The STEALTH BATTLESUITS unit loses the Homing Beacon ability.",
+              "The VESPID STINGWINGS unit loses the Deep Strike and Airborne Agility abilities."
+            ],
+            "Army Rule": [
+              "Void Combat Discipline",
+              "Highly drilled and bonded Fire caste teams and guerrilla Kroot excel amidst the confines and open sight lines of shipboard conflict, filling corridors with blistering hails of inescapable fire.",
+              "Units from your army with the For the Greater Good ability lose that ability and T\u2019AU EMPIRE units from your army gain this one.",
+              "Each time a model in this unit makes a ranged attack, it can ignore other model in this unit for the purpose of determining visibility. In addition, this unit is eligible to perform the Set Overwatch Tactical Manoeuvre in a turn in which it Advanced or Fell Back."
+            ],
+            "Detachment Rule": [
+              "Markerlight Precision",
+              "The inescapable data-beams of markerlights stab out through the venting steam and boiling smoke of the boarding action, questing to paint enemy targets and direct Tan firepower against them.",
+              "Each time a T\u2019AU EMPIRE unit from your army (excluding KROOT units) is selected to shoot, ranged weapons equipped by models in your unit have their Ballistic Skill characteristic improved by 1 and have the [SUSTAINED HITS 1] ability while targeting an enemy unit that is visible to one or more friendly MARKERLIGHT units that are not within Engagement Range of one or more enemy models."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Target Optimisation Microdrones",
+              flavor: "A swarm of tiny experimental drones swarm about this warrior, analysing weaknesses in enemy wargear.",
+              text: 'CADRE FIREBLADE model only. Once per turn, in your Shooting phase, when a friendly FIRE WARRIOR, PATHFINDER TEAM or CADRE FIREBLADE unit within 6" of the bearer is selected to shoot, the bearer can use this Enhancement. If it does, until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in that unit by 1.'
+            },
+            {
+              name: "Duty\u2019s Echo",
+              flavor: "This tech-inlaid stave glows with the light of the T\u2019au\u2019va, inspiring nearby warriors to greater efforts.",
+              text: 'ETHEREAL model only. At the end of your Shooting phase, you can select one friendly FIRE WARRIOR or PATHFINDER TEAM unit within 6" of the bearer. If you do, that unit can make a Normal move of up to 3" and then counts as having performed the Set Overwatch Tactical Manoeuvre this turn.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "FIRING LINE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Should the foe break through one line of Fire caste defence, the next is ready to push them back from vital sites aboard the contested ship.",
+              when: "Fight phase, just after an enemy unit destroys a T\u2019AU EMPIRE unit from your army.",
+              target: 'One FIRE WARRIOR or PATHFINDER TEAM unit from your army that is not within Engagement Range of one or more enemy units, has not fired Overwatch this turn and is within 9" of that enemy unit.',
+              effect: "Your unit can shoot as if it were your Shooting phase, but when doing so, models in your unit can only target that enemy unit (and only if it is an eligible target) and, each time a model in your unit makes an attack, an unmodified Hit roll of 5+ is required to score a hit.",
+              restrictions: ""
+            },
+            {
+              name: "RETREATING FIRE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Collapsing lines of infantry provide a defence in depth through the shipboard confines, allowing the enemy to overextend even as retreating T'au continue to pour fire into them.",
+              when: "Your Shooting phase.",
+              target: "One FIRE WARRIOR or PATHFINDER TEAM unit from your army.",
+              effect: "Until the end of the phase, your unit is eligible to shoot in a turn in which it Fell Back.",
+              restrictions: ""
+            },
+            {
+              name: "RESPONSIVE VOLLEY",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Should enemy forces be suddenly revealed during such close-confines combat, Fire caste soldiery are trained to loose immediate, punishing firepower.",
+              when: "Your Movement phase, just after a FIRE WARRIOR or PATHFINDER TEAM unit from your army opens a Hatchway.",
+              target: "That FIRE WARRIOR or PATHFINDER TEAM unit.",
+              effect: "Until the end of the turn, each time a model in your unit makes a ranged attack that targets an enemy unit wholly on the opposite side of that Hatchway from them, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6.",
+              restrictions: ""
+            },
+            {
+              name: "PULSE BARRAGE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The tight confines of voidship warfare funnel the enemy right into the waiting T'au guns.",
+              when: "Your opponent\u2019s Movement or Charge phase.",
+              target: "One FIRE WARRIOR or PATHFINDER TEAM unit from your army that has not fired Overwatch this phase.",
+              effect: "Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "tau-empire",
+          name: "Kroot Raiding Party",
+          intro: "The Kroot are frighteningly effective combatants amidst the cramped conditions of a boarding action. Spilling from the Warspheres in fast-moving raiding parties, they hunt their victims deck by deck and leave carnage in their wake.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "KROOT FLESH SHAPER",
+              "KROOT TRAIL SHAPER",
+              "KROOT WAR SHAPER",
+              "You can include up to three of the following unit:",
+              "KROOT CARNIVORES (10 models)",
+              "For each KROOT CARNIVORES unit you include, you can include up to one of each the following units:",
+              "KROOT FARSTALKERS (12 models)",
+              "KROOT HOUNDS (5 models)",
+              "KROOTOX RIDERS (1 model)"
+            ],
+            "Forming Boarding Squads": [
+              "In the Form Boarding Squads step, a KROOT FARSTALKERS unit is split into two Boarding Squads, each containing 6 models."
+            ],
+            "Rules Adaptations": [
+              "KROOT CARNIVORES units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "Each time you set up a KROOT CARNIVORES unit in an Entry Zone, you can also set up a KROOT HOUNDS unit and/or a KROOTOX RIDERS unit in that same Entry Zone.",
+              "If a KROOT CARNIVORES or KROOT FARSTALKERS unit from your army destroys an enemy unit while receiving the benefits of the KROOT FLESH SHAPER\u2019S Rites of Feasting ability, the Feel No Pain 5+ ability they gain stays in effect, even after they stop receiving the benefit of that ability.",
+              "The KROOT CARNIVORES unit loses the Fieldcraft ability.",
+              "The KROOT HOUNDS unit loses the Loping Pounce ability.",
+              "The KROOTOX RIDERS unit loses the Kroot Packmates ability."
+            ],
+            "Army Rule": [
+              "Void Combat Discipline",
+              "Highly drilled and bonded Fire caste teams and guerrilla Kroot excel amidst the confines and open sight lines of shipboard conflict, filling corridors with blistering hails of inescapable fire.",
+              "Units from your army with the For the Greater Good ability lose that ability and T\u2019AU EMPIRE units from your army gain this one.",
+              "Each time a model in this unit makes a ranged attack, it can ignore other model in this unit for the purpose of determining visibility. In addition, this unit is eligible to perform the Set Overwatch Tactical Manoeuvre in a turn in which it Advanced or Fell Back."
+            ],
+            "Detachment Rule": [
+              "Guerrilla Ambushers",
+              "So stealthy and swift are Kroot on the hunt they are often able to pounce upon their victims before the foe is even aware of their peril.",
+              "Each time an enemy unit is selected to fire Overwatch, roll one D6: on a 4+, until the end of the turn, that unit cannot make Overwatch attacks that target KROOT units from your army."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Experienced Leader",
+              flavor: "This Shaper has defeated - and quite possibly devoured - such foes before. They are well able to advise their warriors on how to fight them.",
+              text: "At the start of the first battle round, select one enemy unit on the battlefield. Until the end of the battle, each time a KROOT model from your army makes an attack that targets that enemy unit, if the bearer is on the battlefield, you can re-roll the Wound roll."
+            },
+            {
+              name: "Quill Marker",
+              flavor: "Subtly adapted through careful shaping, this warrior can use their pheromone dart-quills to mark prey that their raiding party then descend upon with predatory fury.",
+              text: 'At the start of your Charge phase, select one enemy unit within 12" of the bearer. Until the end of the phase, each time a KROOT unit from your army declares a charge, if it is within 6" of that enemy unit, it can include that enemy unit as a target of that charge, even if it is not visible to it.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "BOARDING BLADES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Expecting close-quarters carnage, these Kroot have adapted the blades on their weapons to slice through even thick armour.",
+              when: "Fight phase.",
+              target: "One KROOT unit from your army that has not been selected to fight this phase.",
+              effect: "Until the end of the phase, improve the Armour Penetration characteristic of melee weapons equipped by models in your unit by 1. In addition, each time a model in your unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by an additional 1.",
+              restrictions: ""
+            },
+            {
+              name: "SWEEPING AMBUSH",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Once they spring their ambush these Kroot move fast, hacking through one band of foes and pouncing on the next before the enemy can regain their footing.",
+              when: "Fight phase.",
+              target: "One KROOT unit from your army that has not been selected to fight this phase.",
+              effect: 'Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3". In addition, when making a Consolidation move, that model can end that move within Engagement Range of the closest enemy unit that was not visible to its unit when it started that move.',
+              restrictions: ""
+            },
+            {
+              name: "BRUTE FORCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Where cunning will not suffice, the brutal strength of Krootox sees hatchways and bulkheads smashed to pieces, filling the corridors beyond with whickering shrapnel.",
+              when: "Your Movement phase, just after a KROOTOX RIDERS unit from your army opens a Hatchway.",
+              target: "That KROOTOX RIDERS unit.",
+              effect: 'Roll one D6 for each unit that is within 3" of that Hatchway, if that Hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds.',
+              restrictions: ""
+            },
+            {
+              name: "TANGLEBOMB BOLAS",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "Sent spinning in to entangle their targets, these weapons leave their victims easy prey for the screeching Kroot.",
+              when: "Your Shooting phase.",
+              target: "One KROOT unit from your army.",
+              effect: 'Select one enemy unit within 9" of and visible to your unit and roll one D6: on a 2+, until the start of your next Shooting phase, halve the Move characteristic of models in that enemy unit and halve Advance and Charge rolls made for it.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "thousand-sons",
+          name: "Chosen Cabal",
+          intro: "At the command of the Thousand Sons Sorcerers, Rubric Marines and cultist thralls press through the labyrinthine corridors of enemy voidships with impossible precision, seizing objectives from under the noses of their confounded foes.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "AHRIMAN (excluding FLY)",
+              "EXALTED SORCERER (excluding FLY)",
+              "INFERNAL MASTER",
+              "THOUSAND SONS SORCERER (excluding TERMINATOR)",
+              "THOUSAND SONS TERMINATOR SORCERER",
+              "You can include up to three of each of the following units:",
+              "RUBRIC MARINES (5 or 10 models)",
+              "THOUSAND SONS CULTISTS* (10 models)",
+              "TZAANGORS* (10 models)",
+              "* The combined total number of all of these units cannot be more than the number of RUBRIC MARINES units.",
+              "You can include up to one of each of the following units:",
+              "SCARAB OCCULT TERMINATORS (5 models)",
+              "THOUSAND SONS CHAOS SPAWN (2 models)"
+            ],
+            "Forming Boarding Squads": [
+              "RUBRIC MARINES and SCARAB OCCULT TERMINATORS units that do not contain an Aspiring Sorcerer or Scarab Occult Sorcerer model after you have formed Boarding Squads lose the PSYKER keyword and any Psychic abilities they have.",
+              "The following units do not split into separate units in the Form Boarding Squads step:",
+              "THOUSAND SONS CULTISTS",
+              "TZAANGORS"
+            ],
+            "Rules Adaptations": [
+              "The AHRIMAN model loses the Arch-Sorcerer of Tzeentch ability.",
+              "The EXALTED SORCERER model loses the Rebind Rubricae ability.",
+              "The THOUSAND SONS CHAOS SPAWN unit loses the Regenerating Monstrosities ability.",
+              "The THOUSAND SONS CULTISTS unit loses the Pawns of Fate ability.",
+              "The TZAANGORS unit loses the Relic Hunters ability"
+            ],
+            "Army Rule": [
+              "Twisting Fate",
+              "The Thousand Sons are arch schemers, yet even their labyrinthine plots are subject to the whims of fate. Should they come to fruition, however, the rewards are glorious to behold.",
+              "Units from your army with the Cabal of Sorcerers ability lose it and THOUSAND SONS units from your army gain this one.",
+              "While a THOUSAND SONS PSYKER model from your army is on the battlefield and you control at least as many objective markers as your opponent does, your plan is considered to be in Ascendance. Each time you or your opponent spend one or more Command points to use a Stratagem, roll one D6, adding 1 if your plan is in Ascendance: on a 1-2, your opponent gains 1CP; on a 6+, you gain 1CP."
+            ],
+            "Detachment Rule": [
+              "Witchsight",
+              "Those who possess the favour of Tzeentch may gain the benefit of the Change Gods all-seeing eye. No foe can hope to conceal themselves from their piercing gaze.",
+              "Ranged weapons equipped by THOUSAND SONS models from your army have the [iGNORES COvER] ability."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Warp Mastery",
+              flavor: "This psyker is steeped in the malefic secrets of the warp. Their powers are manifested with a terrifying and destructive intensity.",
+              text: "Each time you roll to determine the number of attacks made with a Psychic weapon equipped by the bearer, you can re-roll the result."
+            },
+            {
+              name: "Fires of Change",
+              flavor: "Those struck by this psyker\u2019s sorcery are engulfed in vibrant, flickering flames that inflict horrifying mutations upon their bodies.",
+              text: "Each time the bearer shoots, after it has shot, select one enemy unit hit by one or more of those attacks made with a Psychic weapon. That unit must take a Battle-shock test, subtracting 1 from the result."
+            }
+          ],
+          stratagems: [
+            {
+              name: "COSTLY BLESSING",
+              cp: 1,
+              type: "Epic Deed Stratagem",
+              flavor: "Tzeentch's gifts may protect his followers, but such intervention never comes without cost.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One THOUSAND SONS PSYKER CHARACTER model from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, your model has a 3+ invulnerable save. At the end of the phase, your model suffers D3 mortal wounds.",
+              restrictions: ""
+            },
+            {
+              name: "EMPYRIC DESECRATION",
+              cp: 1,
+              type: "Epic Deed Stratagem",
+              flavor: "Powerful Sorcerers may use their mastery of the warp to corrupt areas of the battlefield and deny them to the foe.",
+              when: "End of your Fight phase.",
+              target: "One THOUSAND SONS PSYKER CHARACTER model from your army.",
+              effect: 'Select one objective marker Secured by your opponent\u2019s army that is within 6" of and visible to your model, then roll one D6: on a 2+, that objective marker is no longer considered Secured by your opponent\u2019s army.',
+              restrictions: ""
+            },
+            {
+              name: "INFERNO BOLTERS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Thousand Sons inferno bolters make use of warp-imbued ammunition capable of burning through bulkheads to strike unsuspecting targets.",
+              when: "Your Shooting phase.",
+              target: "One RUBRIC MARINES or SCARAB OCCULT TERMINATORS unit from your army that has not been selected to shoot this phase.",
+              effect: 'Select one closed Hatchway. Until the end of the phase, models in your unit can make attacks with ranged weapons (excluding Torrent weapons) that target enemy units within 1" of that Hatchway and that are wholly on the opposite side of it from your unit, as if that Hatchway was open. Each time a model does so, that attack has an Armour Penetration characteristic of 0.',
+              restrictions: ""
+            },
+            {
+              name: "TZEENTCH\u2019S BOON",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "This psyker\u2019s devotion to the God of Change has been rewarded with terrible destructive power.",
+              when: "Your Shooting phase.",
+              target: "One THOUSAND SONS PSYKER model from your army within range of an objective marker that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, each time your model makes a Psychic Attack, you can re-roll the Wound roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "thousand-sons",
+          name: "Devoted Thralls",
+          intro: "Having boarded by deceit and infiltration or through conjured warp portals, the mortal cultists of Tzeentch surge through the vessels of voidships to unleash riotous displays of witchery and violence on behalf of their Thousand Sons masters.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicates are not allowed):",
+              "EXALTED SORCERER (excluding FLY)",
+              "INFERNAL MASTER",
+              "THOUSAND SONS SORCERER (excluding TERMINATOR)",
+              "You can include up to three of each of the following units:",
+              "THOUSAND SONS CULTISTS (10 models)",
+              "TZAANGORS (10 models)",
+              "You can include up to one of the following unit:",
+              "THOUSAND SONS CHAOS SPAWN (2 models)"
+            ],
+            "Forming Boarding Squads": [
+              "Do not split THOUSAND SONS CULTISTS units into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "THOUSAND SONS CULTISTS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The EXALTED SORCERER model loses the Rebind Rubricae ability.",
+              "The THOUSAND SONS CHAOS SPAWN unit loses the Regenerating Monstrosities ability.",
+              "The THOUSAND SONS CULTISTS unit loses the Pawns of Fate ability.",
+              "The TZAANGORS unit loses the Relic Hunters ability."
+            ],
+            "Army Rule": [
+              "Twisting Fate",
+              "The Thousand Sons are arch schemers, yet even their labyrinthine plots are subject to the whims of fate. Should they come to fruition, however, the rewards are glorious to behold.",
+              "Units from your army with the Cabal of Sorcerers ability lose it and THOUSAND SONS units from your army gain this one.",
+              "While a THOUSAND SONS PSYKER model from your army is on the battlefield and you control at least as many objective markers as your opponent does, your plan is considered to be in Ascendance. Each time you or your opponent spend one or more Command points to use a Stratagem, roll one D6, adding 1 if your plan is in Ascendance: on a 1-2, your opponent gains 1CP; on a 6+, you gain 1CP."
+            ],
+            "Detachment Rule": [
+              "Fervent Devotees",
+              "The Human and mutant thralls of the Thousand Sons seek to earn the favour of their Chaos Space Marine masters by enacting rituals and offering sacrifices in the name of the Lord of Change. Thus do they hurl themselves upon the foe in frothing tides of wild aggression.",
+              "Melee weapons equipped by THOUSAND SONS models from your army have the [SUSTAiNED HiTS 1] ability while targeting an enemy unit within range of an objective marker."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Thrallmaster",
+              flavor: "In the eyes of this Sorcerer, thronging masses of cultists and Tzaangors are little more than cannon fodder to be used as living shield.",
+              text: 'At the start of the first battle round, you can select one friendly THOUSAND SONS CULTISTS or TZAANGORS unit within the same Entry Zone as the bearer. If you do, that unit can make a Normal move of up to 6".'
+            },
+            {
+              name: "Prescient Authority",
+              flavor: "This Sorcerer exerts their domineering will over their mortal charges and guides their hands as they lash out at the enemy with beak, blade and talon.",
+              text: 'Once per turn, when a friendly THOUSAND SONS CULTISTS or TZAANGORS unit within 3" of the bearer is selected to shoot or fight, the bearer can use this Enhancement. If it does, until the end of the phase, each time a model in that THOUSAND SONS CULTISTS or TZAANGORS unit makes an attack, re-roll a Wound roll of 1.'
+            }
+          ],
+          stratagems: [
+            {
+              name: "PSYCHIC INGRESS",
+              cp: 1,
+              type: "Epic Deed Stratagem",
+              flavor: "The Sorcerers of the Thousand Sons can draw upon their powers to melt away hatches and bulkheads.",
+              when: "End of any phase.",
+              target: "One THOUSAND SONS PSYKER CHARACTER model from your army.",
+              effect: 'Open every Hatchway within 3" of your model. When measuring this distance, ignore Walls and closed Hatchways.',
+              restrictions: "You can only use this Stratagem once."
+            },
+            {
+              name: "FLESH CHANGE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Tzeentch\u2019s mutagenic gifts lend resilience to those brave or fool hardy enough to embrace them.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One TZAANGORS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have the Feel No Pain 5+ ability.",
+              restrictions: ""
+            },
+            {
+              name: "FELL SACRIFICE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "As ritual violence gathers in intensity, the massed thralls of the Thousand Sons swell with the terrifying powers of the warp.",
+              when: "Your opponent\u2019s Command phase, at the start of the Battle-shock step.",
+              target: "One THOUSAND SONS CHARACTER or TZAANGORS unit from your army.",
+              effect: "Select one enemy unit below its Starting Strength that is within Engagement Range of your unit. That enemy unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This Enhancement cannot cause a unit to take two Battle-shock tests in the same phase.",
+              restrictions: ""
+            },
+            {
+              name: "BESTIAL SURGE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "When struck by enemy fire, the bestial Tzaangors react with instinctive fury, surging towards their assailants in a vengeful flock.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has shot.",
+              target: "One TZAANGORS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Your unit can make a Bestial Surge move. To do so, roll one D6: your unit can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit. When doing so, those models can be moved within Engagement Range of that enemy unit, but only that enemy unit.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "thousand-sons",
+          name: "Fateseekers",
+          intro: "Amidst the twisting corridors of voidships, upon the strange tides of the warp, many esoteric and powerful prizes wait to be claimed. Having scried the paths of fate that will lead them to these prizes, Thousand Sons Sorcerers set out with trusted coteries to claim them.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up lo two of the following units (duplicates are not allowed):",
+              "AHRIMAN (excluding FLY)",
+              "EXALTED SORCERER (excluding FLY)",
+              "INFERNAL MASTER",
+              "THOUSAND SONS TERMINATOR SORCERER",
+              "You can include up to two of each of the following units:",
+              "SCARAB OCCULT TERMINATORS (5 or 10 models)",
+              "THOUSAND SONS CHAOS SPAWN (2 models)"
+            ],
+            "Forming Boarding Squads": [
+              "SCARAB OCCULT TERMINATORS units that do not contain a Scarab Occult Sorcerer model after you have formed Boarding Squads lose the PSYKER keyword and any Psychic abilities they have."
+            ],
+            "Rules Adaptations": [
+              "SCARAB OCCULT TERMINATORS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The AHRIMAN model loses the Arch-Sorcerer of Tzeentch ability.",
+              "The EXALTED SORCERER model loses the Rebind Rubricae ability.",
+              "The THOUSAND SONS CHAOS SPAWN unit loses the Regenerating Monstrosities ability."
+            ],
+            "Army Rule": [
+              "Twisting Fate",
+              "The Thousand Sons are arch schemers, yet even their labyrinthine plots are subject to the whims of fate. Should they come to fruition, however, the rewards are glorious to behold.",
+              "Units from your army with the Cabal of Sorcerers ability lose it and THOUSAND SONS units from your army gain this one.",
+              "While a THOUSAND SONS PSYKER model from your army is on the battlefield and you control at least as many objective markers as your opponent does, your plan is considered to be in Ascendance. Each time you or your opponent spend one or more Command points to use a Stratagem, roll one D6, adding 1 if your plan is in Ascendance: on a 1-2, your opponent gains 1CP; on a 6+, you gain 1CP."
+            ],
+            "Detachment Rule": [
+              "Methodical Conquest",
+              "Too much is at stake and the prize too close to risk being reckless now. Instead, the Thousand Sons advance in steady and relentless lockstep, sweeping for threats and eliminating them as they arise.",
+              "Each time a THOUSAND SONS model from your army makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6. In addition, SCARAB OCCULT TERMINATORS units from your army can perform the Set Overwatch Tactical Manoeuvre in the same turn as performing the Secure Site Tactical Manoeuvre."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Predestined Champion",
+              flavor: "Many strands of fate intertwine about this Champion of Tzeentch, for it has been foretold that he may achieve greatness. Of course, fate is ever fickle...",
+              text: "While the bearer is on the battlefield, you are considered to control one additional objective marker for the purposes of the Twisting Fate army rule."
+            },
+            {
+              name: "Astral Predation",
+              flavor: "With a great psychic effort, this warrior savant projects his eldritch soul out from his mortal shell that it might pass through doorways into other futures and strike down his enemies before they have a chance to react.",
+              text: "Once per battle, in your Movement phase, when the bearer is selected to move, it can use this Enhancement. If it does, select one closed Hatchway on the battlefield. Until the end of the phase, the bearer can move through that Hatchway as if it was open (note that this does not open that Hatchway - it remains closed)."
+            }
+          ],
+          stratagems: [
+            {
+              name: "ENDURING ANIMUS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The malefic spirit echoes bound within the armour of the Thousand Sons cling tenaciously to existence and are not banished easily.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One THOUSAND SONS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6. On a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "STRATEGIC VISION",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Flickering visions allow this Sorcerer to foresee enemy threats and direct the weapons of their thralls accordingly.",
+              when: "Your Shooting phase.",
+              target: "One THOUSAND SONS PSYKER unit from your army that is within Engagement Range of one or more enemy units and has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, ranged weapons equipped by models in your unit have the [PISTOL] ability, and models in your unit can target enemy units that are not within Engagement Range of them (as long as they are otherwise eligible targets).",
+              restrictions: ""
+            },
+            {
+              name: "PHANTASMIC MUNITIONS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Sorcerer renders the shells and blasts of their warriors ethereal, allowing them to pass through intervening targets before solidifying again to lethal effect.",
+              when: "Your Shooting phase.",
+              target: "One THOUSAND SONS PSYKER unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, models in your unit can ignore enemy models for the purposes of determining visibility.",
+              restrictions: ""
+            },
+            {
+              name: "INVISIBLE ASSAILANTS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Flocking to the Sorcerer's summons, swarms of minor warp entities assail the enemy, wailing and clawing at them until they are driven to horrified distraction.",
+              when: "Start of your opponent\u2019s Movement phase.",
+              target: "One THOUSAND SONS PSYKER model from your army.",
+              effect: 'Select one enemy unit visible to your model. That unit must take a Leadership test, subtracting 1 from the result: if failed, until the start of your opponent\u2019s next Movement phase, subtract 2" from the Move characteristic of models in that unit and subtract 2 from Advance and Charge rolls made for it; if passed, subtract 1" from the Move characteristic of models in that unit and subtract 1 from Advance and Charge rolls made for it.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "tyranids",
+          name: "Tyranid Attack",
+          intro: "Amidst the dark of the void, the alien horror of the Tyranids is rendered all the more terrifying. Whether swarming forth to defend their own bio-ships or stalking their prey through the decks of voidships or star forts, the hunting swarms leave none alive.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit:",
+              "WINGED TYRANID PRIME",
+              "You can include up to two of each of the following units:",
+              "TYRANID WARRIORS WITH MELEE BIO-WEAPONS (3 models)",
+              "TYRANID WARRIORS WITH RANGED BIO-WEAPONS (3 models)",
+              "You can include up to one of each of the following units:",
+              "HORMAGAUNTS (10 models)",
+              "NEUROGAUNTS (10 models)",
+              "RIPPER SWARMS (3 models)",
+              "TERMAGANTS (10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "The following units do not split into separate units in the Form Boarding Squads step:",
+              "HORMAGAUNTS",
+              "NEUROGAUNTS",
+              "TERMAGANTS"
+            ],
+            "Rules Adaptations": [
+              "ENDLESS MULTITUDE and RIPPER SWARMS units from your army are ignored for the purposes of determining visibility for friendly TYRANIDS models that do not have the ENDLESS MULTITUDE or RIPPER SWARMS keyword.",
+              "You can give the TYRANID PRIME models in TYRANID WARRIORS WITH MELEE BIO-WEAPONS and TYRANID WARRIORS WITH RANGED BIO-WEAPONS units Enhancements as if they were CHARACTER models.",
+              "TYRANID WARRIORS WITH MELEE BIO-WEAPONS and TYRANID WARRIORS WITH RANGED BIO-WEAPONS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "ENDLESS MULTITUDE units cannot perform the Secure Site Tactical Manoeuvre.",
+              "The RIPPER SWARMS unit loses the Deep Strike ability.",
+              "The TERMAGANTS unit loses the Skulking Horrors ability.",
+              "The WINGED TYRANID PRIME model loses the Deep Strike ability."
+            ],
+            "Army Rule": [
+              "Synaptic Web",
+              "The internal structures of voidships are no obstacle to the insidious reach of the Hive Mind.",
+              "Units from your army with the Shadow in the Warp ability retain that ability.",
+              "Units from your army with the Synapse ability retain that ability and gain this one.",
+              "When measuring whether a unit from your army is within Synapse Range of a friendly SYNAPSE model, Walls and closed Hatchways are ignored."
+            ],
+            "Detachment Rule": [
+              "Xeno-Terror",
+              "To be trapped within the hull of a voidship with swarming Tyranids, subjected to the focused horror of the Shadow in the Warp that wreathes them, is more than some can stand.",
+              "When you unleash the Shadow in the Warp, subtract 1 from the Battle-shock test each enemy unit on the battlefield must take as a result. For each enemy unit that fails one of those tests, that enemy unit cannot Fire Overwatch this turn."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Synaptic Goad",
+              flavor: "This gestalt colony of ganglean parasites amplifies the Hive Mind\u2019s localised control over its leading warrior organisms, driving them on to greater speed and aggression.",
+              text: 'In your Command phase, select one friendly TYRANID WARRIORS WITH MELEE BIO-WEAPONS or TYRANID WARRIORS WITH RANGED BIO-WEAPONS unit within 6" of the bearer. Until the end of the turn, add 2" to the Move characteristic of models in that unit.'
+            },
+            {
+              name: "Reinforced Carapace",
+              flavor: "Threaded with molecular veins of absorbed alloys and minerals, this bioforms chitinous carapace has a dull glint that hints at its formidable resilience.",
+              text: "Each time an attack is allocated to the bearer, subtract 1 from the Damage characteristic of that attack (note that if given to a TYRANID PRIME model, this only affects that model and not other models in its unit)."
+            }
+          ],
+          stratagems: [
+            {
+              name: "BIO-ACID SURGE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Triggered by synaptic imperative, these warrior organisms'weapon limbs secrete dripping gouts of virulent bio-acid.",
+              when: "Fight phase.",
+              target: "One TYRANIDS unit from your army that is within Synapse Range of your army and has not been selected to fight this phase.",
+              effect: "Until the end of the phase, melee weapons equipped by models in your unit have the [SUSTAINED HITS 1] ability.",
+              restrictions: ""
+            },
+            {
+              name: "PHAGIC SPORES",
+              cp: 1,
+              type: "Wargear Stratagem",
+              flavor: "In death, these warrior organisms release billowing clouds of hideously corrosive spores that reduce nearby prey to bubbling organic slicks.",
+              when: "Your opponent\u2019s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+              target: "One TYRANID WARRIORS WITH MELEE BIO-WEAPONS or TYRANID WARRIORS WITH RANGED BIO-WEAPONS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: 'Until the end of the phase, each time a model in your unit is destroyed as a result of an attack, do not remove it from play; after the attacking unit has finished making its attacks, roll one D6: on a 3-5, the closest enemy unit within 3" of and visible to your unit suffers 1 mortal wound; on a 6, the closest enemy unit within 3" of and visible to your unit suffers 2 mortal wounds. The destroyed model is then removed from play.',
+              restrictions: ""
+            },
+            {
+              name: "EXPENDABLE BIOMASS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The Tyranids will expend the lives of their lesser organisms in droves provided it results in their prey\u2019s defeat.",
+              when: "Your Shooting phase.",
+              target: "One TYRANID WARRIORS WITH RANGED BIO-WEAPONS unit from your army that has not been selected to shoot this phase.",
+              effect: "Select one enemy unit that is visible to your unit and within Engagement Range of one or more friendly ENDLESS MULTITUDE or RIPPER SWARMS units. Until the end of the phase, your unit is eligible to make ranged attacks against that enemy unit as if it was not within Engagement Range of those friendly units. When doing so, each time a model in your unit makes a ranged attack, subtract 1 from the Hit roll and, after your unit has finished making its attacks, each of those friendly units that started the phase within Engagement Range of that enemy unit suffers D3 mortal wounds.",
+              restrictions: ""
+            },
+            {
+              name: "HIVE SIGHT",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "It is whispered amongst the fearful prey species that if one Tyranid can see you, they all can...",
+              when: "Your Charge phase.",
+              target: "One TYRANIDS SYNAPSE unit from your army and one friendly TYRANIDS unit that has not declared a charge this phase.",
+              effect: "Select one enemy unit that is visible to your SYNAPSE unit. Until the end of the phase, each time your other unit declares a charge, it can include that enemy unit as a target of that charge, even if it is not visible to it, and when doing so, add 1 to the Charge roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "tyranids",
+          name: "Boarding Swarm",
+          intro: "When Tyranid hive ships latch onto prey vessels, they unleash tailored swarms of swift vanguard organisms whose purpose is to sow terror amongst the defenders and strike for vital targets such as the enginarium and command bridge.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units (duplicate are not allowed):",
+              "DEATHLEAPER",
+              "LICTOR",
+              "NEUROLICTOR",
+              "You can include up to two of each of the following units:",
+              "HORMAGAUNTS (10 models)",
+              "RAVENERS (3 models)",
+              "VON RYAN\u2019S LEAPERS (3 models)"
+            ],
+            "Forming Boarding Squads": [
+              "Do not split HORMAGAUNTS units into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "HORMAGAUNTS units cannot perform the Secure Site Tactical Manoeuvre.",
+              "The LICTOR model loses the Pheromone Trail ability.",
+              "The RAVENERS unit loses the Death From Below ability.",
+              "The VON RYAN\u2019S LEAPERS unit loses the Pouncing Leap ability."
+            ],
+            "Army Rule": [
+              "Synaptic Web",
+              "The internal structures of voidships are no obstacle to the insidious reach of the Hive Mind.",
+              "Units from your army with the Shadow in the Warp ability retain that ability.",
+              "Units from your army with the Synapse ability retain that ability and gain this one.",
+              "When measuring whether a unit from your army is within Synapse Range of a friendly SYNAPSE model, Walls and closed Hatchways are ignored."
+            ],
+            "Detachment Rule": [
+              "Priority Predation",
+              "As these cunning vanguard predators move deeper into the prey vessel, they adapt their hunting patterns at need. They run down those victims worthy of slaughter while leaving lesser enemies to flee into the dark even as the Tyranids move away in search of far worthier prey.",
+              'Each time an enemy unit within Engagement Range of one or more TYRANIDS units from your army is selected to Fall Back, after that enemy unit has made that Fall Back move, for each of those TYRANIDS units, if there are no other enemy units within Engagement Range of it, it can make a Normal move of up to 3".'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Monoform Predators",
+              flavor: "These hunter organisms are already perfectly tailored to their task. The Hive Mind does not waste biomass in altering them further.",
+              text: "TYRANIDS models in this Detachment cannot be given Enhancements."
+            }
+          ],
+          stratagems: [
+            {
+              name: "LITHE KILLERS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "These warrior organisms employ agility and stealth in place of resilience, weaving around their victims' blows and exploiting the tangled internal structures of the voidship to their advantage.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have a 5+ invulnerable save.",
+              restrictions: ""
+            },
+            {
+              name: "ADRENALISED SLAUGHTER",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These organisms contain additional adrenal biomorphs, which send them into a final killing frenzy just before death.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One TYRANIDS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6. On a 5+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.",
+              restrictions: ""
+            },
+            {
+              name: "TALON-TIP SWARM",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "As they break the prey's lines, these organisms seek key strategic sites to tear apart.",
+              when: "Fight phase, just after a TYRANIDS unit from your army destroys an enemy unit.",
+              target: "That TYRANIDS unit.",
+              effect: 'If your unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 3". After that move, if your unit is within range of an objective marker and no enemy units are within range of that objective marker, that objective marker is Secured by your army.',
+              restrictions: ""
+            },
+            {
+              name: "PREDATORY POUNCE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "The internal hatchways of prey voidships make excellent ambush sites for vanguard organisms.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit opens a Hatchway.",
+              target: 'One TYRANIDS unit from your army that is within 3" of that Hatchway and is not within Engagement Range of one or more enemy units.',
+              effect: 'Your unit can make a Pounce move. To do so, your unit can be moved up to 3", but must end that move as close as possible to that Hatchway. When doing so, those models can be moved within Engagement Range of that enemy unit, but only that enemy unit.',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "tyranids",
+          name: "Biotide",
+          intro: "Whether responding to attacks by hostile boarding parties or spilling into an already-breached prey vessel, these unceasing waves of warrior organisms overrun their victims like a multiplying virus.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following unit:",
+              "WINGED TYRANID PRIME",
+              "You can include up to three of each of the following units:",
+              "HORMAGAUNTS (10 models)",
+              "NEUROGAUNTS (10 models)",
+              "RIPPER SWARMS (3 models)",
+              "TERMAGANTS (10 models)"
+            ],
+            "Forming Boarding Squads": [
+              "The following units do not split into separate units in the Form Boarding Squads step:",
+              "HORMAGAUNTS",
+              "NEUROGAUNTS",
+              "TERMAGANTS"
+            ],
+            "Rules Adaptations": [
+              "The RIPPER SWARMS unit loses the Deep Strike ability.",
+              "The TERMAGANTS unit loses the Skulking Horrors ability.",
+              "The WINGED TYRANID PRIME model loses the Deep Strike ability."
+            ],
+            "Army Rule": [
+              "Synaptic Web",
+              "The internal structures of voidships are no obstacle to the insidious reach of the Hive Mind.",
+              "Units from your army with the Shadow in the Warp ability retain that ability.",
+              "Units from your army with the Synapse ability retain that ability and gain this one.",
+              "When measuring whether a unit from your army is within Synapse Range of a friendly SYNAPSE model, Walls and closed Hatchways are ignored."
+            ],
+            "Detachment Rule": [
+              "Unstoppable Swarm",
+              "This massed swarm of warrior organisms spills over and around one another as they advance, chitinous killers packing corridors floor to ceiling and bursting open hatchways with sheer weight of numbers.",
+              "Each time a TYRANIDS unit from your army moves, models in that unit can move through friendly TYRANIDS models as if they were not there. In addition, each time a TYRANIDS unit from your army attempts to operate a closed Hatchway, if your opponent tries to prevent it, add 1 to your result of the roll-off."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Synaptic Beacon",
+              flavor: "Like a psionic fire burning in the depths of the void, this organisms mere presence unifies and anchors all the swarms flowing about it.",
+              text: 'While a friendly TYRANIDS unit is within 9" of the bearer (ignoring Walls and closed Hatchways), that unit is within Synapse Range of the bearer and of your army.'
+            },
+            {
+              name: "Hypersurge Gland",
+              flavor: "This internal symbiote can expend itself in a single flood of aggression stimulants and drive its host into a sudden, accelerated attack against a key target.",
+              text: "Once per battle, at the end of your opponents Charge phase, the bearer can use this Enhancement. If it does, it can declare a charge as if it were your Charge phase."
+            }
+          ],
+          stratagems: [
+            {
+              name: "LIVING AVALANCHE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "This hatchway does not so much slide open as burst asunder like a breached dam, warrior organisms spilling forth from it in a heaving mass.",
+              when: "Your Movement phase, just after a TYRANIDS unit from your army has opened a Hatchway.",
+              target: "That TYRANIDS unit.",
+              effect: 'Your unit can make a Swarm move. To do so, your unit can be moved up to 3", but at least one model from your unit must end that move on the opposite side of that Hatchway from the one it started the phase on. When doing so, those models can be moved within Engagement Range of enemy units.',
+              restrictions: ""
+            },
+            {
+              name: "SQUIRMING MASSES",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Like water flowing through every available gap and channel, the Tyranids squeeze through ducts and vents to spill out in the midst of the prey.",
+              when: "Your Movement phase, at the start of the Reinforcements step.",
+              target: "One ENDLESS MULTITUDE unit from your army that is in Reserves.",
+              effect: 'Until the end of the phase, models in your unit have the Deep Strike ability and, when setting them upon the battlefield using that ability, they can be set up anywhere on the battlefield that is more than 6" horizontally away from all enemy units, provided they are also within Synapse Range of your army.',
+              restrictions: "You can only use this Stratagem once and, until the end of the turn, your unit is not eligible to declare a charge."
+            },
+            {
+              name: "SWARM HUNTERS",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "These Termagants act like a single, many-limbed, many-weaponed organism, squirming around one another to level the most firepower possible.",
+              when: "Your Shooting phase.",
+              target: "One TERMAGANTS unit from your army that has not been selected to shoot this phase.",
+              effect: "Until the end of the phase, models in your unit can ignore other models in their unit for the purposes of determining visibility. In addition, if your unit is within Synapse Range of your army, each time a model in your unit makes an attack, you can re-roll the Hit roll.",
+              restrictions: ""
+            },
+            {
+              name: "ONRUSHING HORDE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Surging toward their victims in a swift mass of screeching maws and lashing talons, the Tyranids are a panic-inducing sight.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.",
+              target: "One TYRANIDS unit from your army (excluding WINGED TYRANID PRIME units), that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack targets your unit, subtract 1 from the Hit roll.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "tyranids",
+          name: "Infestation Swarm",
+          intro: "Many doomed voidships have been infested by Genestealers, their corridors and crawlways transformed into the hunting grounds and brood-lairs of monstrous vanguard organisms. Such infestations prove nightmarishly deadly to any unwise enough to board these apparent derelicts.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "When selecting this Detachment, you must select either the TYRANIDS or GENESTEALER CULTS keyword.",
+              "If you selected TYRANIDS, you can include up to one of the following unit:",
+              "BROODLORD",
+              "If you selected TYRANIDS, you can include up to three of the following unit:",
+              "GENESTEALERS (5 or 10 models).",
+              "If you selected GENESTEALER CULTS, you can include up to one of the following unit:",
+              "PATRIARCH",
+              "If you selected GENESTEALER CULTS, you can include up to three of the following unit:",
+              "PURESTRAIN GENESTEALERS (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "GENESTEALERS and PURESTRAIN GENESTEALERS units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The PURESTRAIN GENESTEALERS unit loses the Swift and Deadly ability.",
+              "All models lose the Deep Strike ability."
+            ],
+            "Army Rule": [
+              "Auspex Ghosts",
+              "All the enemy see are half-glimpsed darting shadows, or partial returns of contact blips on sensor-screens. At least, that is, until the Genestealers are in position to pounce...",
+              "Units from your army with the SYNAPSE or Cult Ambush abilities replace those abilities with this one.",
+              "In the Deploy Armies step, your opponent must set up their entire army before you set up any of your units. If both players have a rule that allows them to do this, both players set up their units normally."
+            ],
+            "Detachment Rule": [
+              "Half-Glimpsed Shadows",
+              "Possessed of alien cunning and unnatural stealth, Genestealers are able to fade back into the shadows or crawl across ceilings or under deck-plates, the better to evade notice by their prey.",
+              'Each time a ranged attack targets a GREAT DEVOURER unit from your army, if the attacking model is not within 6" of that unit, subtract 1 from the Hit roll.'
+            ]
+          },
+          enhancements: [
+            {
+              name: "Stalking Menace",
+              flavor: "Soon after this nightmarish predator vanishes from sight, its victims feel the hot reek of its breath upon the napes of their necks in the instant before it strikes.",
+              text: "Once per battle, at the end of your opponent\u2019s Fight phase, if the bearer is not within Engagement Range of one or more enemy units, it can use this Enhancement. If it does, remove the bearer from the battlefield and place it into Strategic Reserves. It will arrive back on the battlefield in the Reinforcements step of your next Movement phase as if it had the Deep Strike ability. If this is not possible, the bearer is destroyed. When the bearer is set back up on the battlefield, until the end of the turn, it cannot declare a charge."
+            },
+            {
+              name: "Psi-spoor Sensitivity",
+              flavor: "Able to taste its prey\u2019s terrified mental signatures like pheromones, there is nowhere to hide from this beast.",
+              text: "Each time the bearer declares a charge, it can target enemy units that are not visible to it."
+            }
+          ],
+          stratagems: [
+            {
+              name: "HYPERADRENAL REFLEXES",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Goaded by the biostimulants surging through their bodies, these warrior organisms evade their enemies'attacks with unbelievable swiftness.",
+              when: "Fight phase, just after an enemy unit has selected its targets.",
+              target: "One GREAT DEVOURER unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, models in your unit have a 4+ invulnerable save.",
+              restrictions: ""
+            },
+            {
+              name: "PERVASIVE DREAD",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "With the death of their leader, the surviving prey feel an ominous sense of doom press down upon them, heightened by subtle psionic assault.",
+              when: "Fight phase, just after the enemy WARLORD is destroyed (and is not returned to the battlefield) by a GREAT DEVOURER unit from your army.",
+              target: "That GREAT DEVOURER unit.",
+              effect: "In your opponent\u2019s next Command phase, each enemy unit on the battlefield must take a Battle-shock test, subtracting 1 from the result. This Stratagem cannot cause a unit to take two Battle-shock tests in the same phase.",
+              restrictions: ""
+            },
+            {
+              name: "HUNTING GROUNDS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Genestealers on the hunt are relentless, squirming through hatches before they have even half opened.",
+              when: "Your Movement phase, just after a GREAT DEVOURER unit from your army opens a Hatchway.",
+              target: "That GREAT DEVOURER unit.",
+              effect: 'Your unit can make a Normal move of up to 3", provided at least one of its models ends that move on the opposite side of that Hatchway from when your unit opened it.',
+              restrictions: ""
+            },
+            {
+              name: "OUTFLANK",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Swarms of Genestealers crawl through vents and ducts as they seek to outflank their prey.",
+              when: "End of your opponent\u2019s Fight phase.",
+              target: "One GENESTEALERS or PURESTRAIN GENESTEALERS unit from your army that is wholly within an Entry Zone.",
+              effect: 'Remove your unit from the battlefield and place it into Strategic Reserves. It will arrive back on the battlefield in the Reinforcements step of your next Movement phase. When doing so, if it was within one of your Entry Zones when it was removed, it must be set up wholly within another one of your Entry Zones. If it was within one of your opponent\u2019s Entry Zones when it was removed, it must be set up wholly within another one of your opponent\u2019s Entry Zones instead. If this is not possible, your unit is destroyed. 13.09 Hidden A model is hidden while all of the following apply to it: That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features. That model\u2019s unit did not make one or more ranged attacks during this turn or during the previous turn. While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model\u2019s detection range is 15". FAQ / Errata FAQ Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden? A: Yes. Errata 13.09 - Change to First Bullet Point Change to: \u2018That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.\u2019',
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "world-eaters",
+          name: "Boarding Butchers",
+          intro: "Whether attacking an enemy voidship, or counterassaulting foes unwise enough to board a World Eaters vessel, these blood-drenched slaughterers reduce their victims to headless carcasses with shocking speed. Such close confines suit these murderous berzerkers perfectly.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units:",
+              "KH\xC2RN THE BETRAYER",
+              "WORLD EATERS MASTER OF EXECUTIONS",
+              "You can include up to three of each of the following units:",
+              "KHORNE BERZERKERS (5 or 10 models)",
+              "JAKHALS* (10 models)",
+              "* The combined total number of these units cannot be more than the number of KHORNE BERZERKERS units.",
+              "You can include up to one of the following units:",
+              "EIGHTBOUND (3 models)",
+              "EXALTED EIGHTBOUND (3 models)",
+              "You can include up to one of each of the following units:",
+              "WORLD EATERS CHAOS SPAWN (2 models)",
+              "WORLD EATERS TERMINATOR SQUAD (5 models)"
+            ],
+            "Forming Boarding Squads": [
+              "Do not split JAKHALS units into separate units in the Form Boarding Squads step."
+            ],
+            "Rules Adaptations": [
+              "The EXALTED EIGHTBOUND unit loses the Overwhelming Wrath ability.",
+              "The JAKHALS unit loses the Objective Ravaged ability.",
+              "The KH\xC2RN THE BETRAYER model loses the lire Betrayer ability.",
+              "The KHORNE BERZERKERS unit loses the Blood Surge ability.",
+              "The WORLD EATERS CHAOS SPAWN unit loses the Regenerating Monstrosities ability."
+            ],
+            "Army Rule": [
+              "Slaughterers\u2019 Glory",
+              "Though not locked in the sorts of immense and epic bloodbaths believed to best draw the eye of Khorne, still these shipboard warbands aspire to earn the Blood God\u2019s favour.",
+              "Units from your army with the Blessings of Khorne ability retain that ability and gain this one.",
+              "At the start of the battle round, when making a Blessings of Khorne roll, roll four D6 instead of eight D6. You can only activate one Blessing of Khorne per battle round, instead of up to 2."
+            ],
+            "Detachment Rule": [
+              "Focused Ferocity",
+              "In the close confines of shipboard warfare, with their battle cries reverberating along corpse-strewn corridors, the charge of World Eaters is an elementally terrifying and seemingly unstoppable force.",
+              "Each time a WORLD EATERS unit from your army declares a charge, each target of that charge must take a Battle-shock test."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Chosen of Khorne",
+              flavor: "Many are the skulls this warrior has taken and offered up in the Blood God\u2019s name, which has its rewards.",
+              text: "Once the bearer has destroyed one or more enemy units, until the end of the battle, each time you make a Blessings of Khorne roll, if the bearer is on the battlefield, you can re-roll all of the dice (if you do, you must re-roll every dice)."
+            },
+            {
+              name: "Battle Lust",
+              flavor: "Foes attempting to gun this warrior down only stoke his berserk rage still higher.",
+              text: "Each time an enemy unit is selected to shoot, after that unit has shot, if the bearer was the target of one or more of those attacks, it can make a Battle Lust move. To do so, roll one D6: the bearer can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit. When doing so, the bearer can be moved within Engagement Range of that enemy unit, but only that enemy unit."
+            }
+          ],
+          stratagems: [
+            {
+              name: "TERRIFYING SCREAMS",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These warriors dismember their victims with such apocalyptic violence that the agonised screams of the dying ring throughout the ship.",
+              when: "Fight phase, just after a WORLD EATERS unit from your army destroys an enemy unit.",
+              target: "That WORLD EATERS unit.",
+              effect: "Until the end of your opponent\u2019s next Command phase, subtract 1 from Battle-shock and Leadership tests taken for all enemy units.",
+              restrictions: ""
+            },
+            {
+              name: "UNSTOPPABLE RAGE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Charging headlong into battle, these warriors simply smash hatches from their housings as they bull their way through, often straight into unsuspecting foes waiting in corridors and chambers beyond.",
+              when: "Your Movement phase, just after a WORLD EATERS unit from your army (excluding JAKHAL units) opens a Hatchway.",
+              target: "That WORLD EATERS unit.",
+              effect: 'For each enemy unit within 3" of that Hatchway and wholly on the opposite side of it from your unit, until the start of your next Movement phase, that enemy unit is stunned. While a unit is stunned, each time a model in it makes an attack, subtract 1 from the Hit roll.',
+              restrictions: ""
+            },
+            {
+              name: "SAVAGE RESILIENCE",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "Lost to blood madness, these warriors cannot be halted even by ruinous salvoes of enemy fire.",
+              when: "Your opponent\u2019s Shooting phase, just after an enemy unit has selected its targets.",
+              target: "One WORLD EATERS unit from your army that was selected as the target of one or more of the attacking unit\u2019s attacks.",
+              effect: "Until the end of the phase, each time an attack is allocated to a model in your unit, subtract 1 from the Damage characteristic of that attack.",
+              restrictions: ""
+            },
+            {
+              name: "COWARDS\u2019 BANE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Disgusted by those who seek to flee their axes, the World Eaters cut them down without mercy.",
+              when: "Your opponent\u2019s Movement phase, just after an enemy unit is selected to Fall Back.",
+              target: "One WORLD EATERS unit from your army (excluding JAKHAL units) within Engagement Range of that enemy unit.",
+              effect: "Until the end of the phase, each time that enemy unit Falls Back, models in it must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.",
+              restrictions: ""
+            }
+          ]
+        },
+        {
+          faction: "world-eaters",
+          name: "Skullsworn",
+          intro: "The elite of the World Eaters burn with the unholy blessings of Khorne. However, such might is not given freely. Storming headlong into the close-quarters carnage of a boarding action is the ideal way in which such empowered warriors can claim the tithe of skulls they owe their Dark God.",
+          sections: {
+            "Mustering a Boarding Patrol": [
+              "You can include up to two of the following units:",
+              "KH\xC2RN THE BETRAYER",
+              "WORLD EATERS MASTER OF EXECUTIONS",
+              "You can include up to two of each of the following units:",
+              "EIGHTBOUND (3 models)",
+              "EXALTED EIGHTBOUND (3 models)",
+              "WORLD EATERS TERMINATOR SQUAD (5 or 10 models)"
+            ],
+            "Rules Adaptations": [
+              "WORLD EATERS TERMINATOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.",
+              "The EXALTED EIGHTBOUND unit loses the Overwhelming Wrath ability.",
+              "The KH\xC2RN THE BETRAYER model loses the The Betrayer ability."
+            ],
+            "Army Rule": [
+              "Slaughterers\u2019 Glory",
+              "Though not locked in the sorts of immense and epic bloodbaths believed to best draw the eye of Khorne, still these shipboard warbands aspire to earn the Blood God\u2019s favour.",
+              "Units from your army with the Blessings of Khorne ability retain that ability and gain this one.",
+              "At the start of the battle round, when making a Blessings of Khorne roll, roll four D6 instead of eight D6. You can only activate one Blessing of Khorne per battle round, instead of up to 2."
+            ],
+            "Detachment Rule": [
+              "Reap the Tally",
+              "Nothing, not even death, can prevent these ferocious killers from claiming the skulls that are the Blood Gods due.",
+              "Each time a WORLD EATERS model from your army (excluding KH\xC2RN THE BETRAYER) is destroyed by a melee attack and it has not fought this phase, roll one D6: on a 5+, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+            ]
+          },
+          enhancements: [
+            {
+              name: "Frenzied",
+              flavor: "So gripped is this warrior by the need to kill and kill again in Khornes name, that they never for even a moment pause in their endless hunt for fresh victims.",
+              text: "You can re-roll Advance and Charge rolls made for the bearer, and the bearer is eligible to declare a charge in a turn in which it Advanced."
+            },
+            {
+              name: "Carmine Corona",
+              flavor: "As this murderous champion butchers his foes, so a blazing crown of rage, hate and agony blazes to life about his brows. None can look upon this ghastly spectacle without their eyes bleeding and a bleak despair gripping their hearts.",
+              text: "When the bearer destroys an enemy unit for the first time, until the end of the battle, the bearer has an Objective Control characteristic of 5."
+            }
+          ],
+          stratagems: [
+            {
+              name: "BLOOD RITE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Ground upon which Khorne\u2019s champions have shed the blood of their foes is indelibly stained with the mark of their wrathful god.",
+              when: "Fight phase, just after a WORLD EATERS TERMINATOR, EIGHTBOUND or EXALTED EIGHTBOUND unit from your army destroys an enemy unit.",
+              target: "That unit.",
+              effect: "Select one objective marker that your unit or the destroyed unit was within range of at the start of the phase. That objective marker is Secured by your army.",
+              restrictions: ""
+            },
+            {
+              name: "FURIOUS MOMENTUM",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "Gripped by supernatural levels of fury, these warriors surge through the raging heart of battle like a bloody tide.",
+              when: "Fight phase.",
+              target: "One WORLD EATERS unit from your army that has not been selected to fight this phase.",
+              effect: 'Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3".',
+              restrictions: ""
+            },
+            {
+              name: "RUINOUS RAMPAGE",
+              cp: 1,
+              type: "Strategic Ploy Stratagem",
+              flavor: "These berserk warriors smash through armoured hatchways as though they were no more durable than parchment.",
+              when: "Your Movement or Charge phase.",
+              target: "One WORLD EATERS TERMINATOR, EIGHTBOUND or EXALTED EIGHTBOUND unit from your army that has not been selected to move this phase and has not declared a charge this phase.",
+              effect: 'Until the end of the phase, when making a Normal, Advance or Charge move, your unit can move through a single closed Hatchway as if it was open. When doing so, that Hatchway is opened and cannot be closed for the rest of the battle. This can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1" of that Hatchway and wholly on the opposite side of it from your unit.',
+              restrictions: "You can only use this Stratagem once per turn."
+            },
+            {
+              name: "SHOCKING ONSLAUGHT",
+              cp: 1,
+              type: "Battle Tactic Stratagem",
+              flavor: "The horrifying onset of these warriors can paralyse enemies with fear at the crucial moment.",
+              when: "Your Movement or Charge phase, just after an enemy unit is selected to fire Overwatch.",
+              target: "One WORLD EATERS unit from your army.",
+              effect: "Until the end of the phase, each time an enemy unit is selected to fire Overwatch, it must take a Leadership test, subtracting 1 from the result: if failed, that enemy unit cannot fire Overwatch at your unit this phase.",
+              restrictions: ""
+            }
+          ]
+        }
+      ];
+    }
+  });
+
   // detachment_tags.json
   var require_detachment_tags = __commonJS({
     "detachment_tags.json"(exports, module) {
@@ -48110,9 +54236,100 @@ Change first paragraph to:
         "STARFIRE CADRE": { groups: [{ max: 2, dup: false, units: ["CADRE FIREBLADE", "DARKSTRIDER", "ETHEREAL"] }, { each: 3, units: [["BREACHER TEAM", 10], ["PATHFINDER TEAM", [5, 10]], ["STRIKE TEAM", 10]] }, { each: 1, units: [["KROOT CARNIVORES", 10], ["STEALTH BATTLESUITS", 3], ["VESPID STINGWINGS", 5]] }, { max: 1, units: [["CRISIS FIREKNIFE BATTLESUITS", 3], ["CRISIS STARSCYTHE BATTLESUITS", 3], ["CRISIS SUNFORGE BATTLESUITS", 3]] }] },
         "KROOT RAIDING PARTY": { groups: [{ max: 2, dup: false, units: ["KROOT FLESH SHAPER", "KROOT TRAIL SHAPER", "KROOT WAR SHAPER"] }, { each: 3, units: [["KROOT CARNIVORES", 10]] }], perCarnivores: [["KROOT FARSTALKERS", 12], ["KROOT HOUNDS", 5], ["KROOTOX RIDERS", 1]] }
       };
+      var NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+      var baN = (x) => String(x).replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, " ").trim().toUpperCase();
+      function parseBoardingMuster(lines) {
+        const groups = [];
+        let g = null;
+        const notes = [];
+        for (let raw of lines) {
+          const l = String(raw).replace(/\s+/g, " ").trim();
+          if (!l) continue;
+          let m = /^(?:if .*?,\s*)?you can include up (?:to|lo) (\w+)\s+(of each|of)?\s*(?:the following)?\s*(units?|\(duplicates? (?:are )?not allowed\))?.*?(\(duplicates? (?:are )?not allowed\))?\s*(?:if .*)?:?\s*$/i.exec(l);
+          if (/^(?:if .*?,\s*)?you can include up (?:to|lo) /i.test(l) && /following/i.test(l)) {
+            const mm = /up (?:to|lo) (\w+)/i.exec(l);
+            const n = NUMW[mm[1].toLowerCase()] ?? (+mm[1] || 1);
+            g = { max: n, each: /of each/i.test(l), dup: !/duplicates? (?:are )?not allowed/i.test(l), cond: /^if |if you include/i.test(l) ? l : null, units: [] };
+            groups.push(g);
+            continue;
+          }
+          if (/^for each .* you include/i.test(l)) {
+            g = { max: 99, each: true, dup: true, cond: l, units: [], perUnit: true };
+            groups.push(g);
+            notes.push(l);
+            continue;
+          }
+          if (/^\*\s*the (?:combined )?total number|^\*\s*you can only include|^\*the combined/i.test(l) || /^when mustering your force|^if you include \w+ or more|^all of the adeptus astartes|^when selecting this detachment|^your army can include|^if you include only/i.test(l)) {
+            notes.push(l);
+            continue;
+          }
+          if (!g) continue;
+          const um = /^([A-Z0-9\u00c0-\u017f'\u2019.\- ]+?)\s*(\*)?\s*(?:\(([^)]*)\))?\s*(\*)?\.?$/.exec(l.replace(/mode1/i, "model").replace(/\bl\b/g, "1"));
+          if (!um || !/[A-Z]/.test(um[1])) continue;
+          const sz = um[3] ? (um[3].match(/\d+/g) || []).map(Number) : [];
+          const excl = /excluding/i.test(um[3] || "");
+          g.units.push({ name: baN(um[1]), sizes: excl ? [] : sz, star: !!(um[2] || um[4]), excl: excl ? um[3] : null });
+        }
+        return { groups: groups.filter((x) => x.units.length), notes };
+      }
+      function boardingSpec(detachment) {
+        let d;
+        try {
+          d = require_boarding_detachments_11e();
+        } catch (e) {
+          return null;
+        }
+        const x = d.find((y) => baN(y.name) === baN(detachment));
+        if (!x) return null;
+        const sec = x.sections["Mustering a Boarding Patrol"];
+        if (!sec) return null;
+        return parseBoardingMuster(sec);
+      }
+      function validateBoardingGeneric(detachment, roster) {
+        const spec = boardingSpec(detachment);
+        if (!spec) return { ok: true, errors: [] };
+        const errors = [], key = (e) => baN(e.name), cnt = {};
+        for (const e of roster) cnt[key(e)] = (cnt[key(e)] || 0) + 1;
+        const kws = (e) => new Set([].concat(e.keywords || [], e.faction_keywords || []).map(baN));
+        const matches = (e, u) => key(e) === u.name || u.excl && (() => {
+          const k = kws(e);
+          const base = u.name.replace(/\s*\(.*$/, "");
+          return k.size && base.split(" ").every((w) => k.has(w)) && !(/excluding ([A-Z ]+)/i.exec(u.excl) || [, ""])[1].trim().split(/ and |, /).some((x) => x && k.has(baN(x.replace(/ units?$| models?$/i, ""))));
+        })();
+        const seen = /* @__PURE__ */ new Set();
+        for (const g of spec.groups) {
+          const members = roster.filter((e) => g.units.some((u) => matches(e, u)));
+          members.forEach((e) => seen.add(e));
+          if (g.perUnit) continue;
+          if (g.each) {
+            for (const u of g.units) {
+              const n = roster.filter((e) => matches(e, u)).length;
+              if (n > g.max) errors.push(`Boarding Patrol: como m\xE1ximo ${g.max} unidad(es) de ${u.name}.`);
+            }
+          } else if (members.length > g.max) errors.push(`Boarding Patrol: como m\xE1ximo ${g.max} de ${g.units.map((u) => u.name).join(" / ")} (hay ${members.length}).`);
+          if (!g.dup) {
+            for (const u of g.units) if (roster.filter((e) => matches(e, u)).length > 1) errors.push(`Boarding Patrol: ${u.name} no puede repetirse.`);
+          }
+          for (const u of g.units) if (u.sizes.length) {
+            for (const e of roster.filter((x) => matches(x, u))) if (e.models != null && !u.sizes.includes(e.models)) errors.push(`Boarding Patrol: ${u.name} debe tener ${u.sizes.join(" o ")} modelos.`);
+          }
+          for (const u of g.units) if (u.star) {
+          }
+        }
+        for (const nt of spec.notes) {
+          const m = /^\*\s*the (?:combined )?total number of (?:all of )?these units cannot be more than the (?:total )?number of ([A-Z ,'\u2019-]+?)(?: and ([A-Z' \u2019-]+?))? units?\.?$/i.exec(nt.replace(/\s+/g, " "));
+          if (!m) continue;
+          const refs = nt.replace(/^.*number of /i, "").replace(/units?\.?$/i, "").split(/,| and /i).map((x) => baN(x.replace(/units?$/i, ""))).filter(Boolean).map((x) => x.replace(/ UNIT$/, "").replace(/CUSTODIAN WARDEN$/, "CUSTODIAN WARDENS"));
+          const stars = spec.groups.flatMap((g) => g.units.filter((u) => u.star).map((u) => u.name));
+          const nStar = roster.filter((e) => stars.includes(key(e))).length, nRef = roster.filter((e) => refs.some((r) => key(e) === r || key(e) + "S" === r || key(e) === r + "S")).length;
+          if (nStar > nRef) errors.push(`Boarding Patrol: ${nStar} unidades con * superan el tope combinado (${nRef}).`);
+        }
+        for (const e of roster) if (!seen.has(e)) errors.push(`Boarding Patrol: ${e.name} no puede incluirse en ${detachment}.`);
+        return { ok: !errors.length, errors };
+      }
       function validateBoardingPatrol(detachment, roster) {
         const spec = BOARDING_PATROL[String(detachment || "").replace(/\u2019/g, "'").toUpperCase()];
-        if (!spec) return { ok: true, errors: [] };
+        if (!spec) return validateBoardingGeneric(detachment, roster);
         const errors = [], N = (e) => String(e.name || "").replace(/\u2019/g, "'").toUpperCase(), seen = /* @__PURE__ */ new Set(), cnt = {};
         for (const e of roster) cnt[N(e)] = (cnt[N(e)] || 0) + 1;
         const sizeOk = (e, sz) => e.models == null || (Array.isArray(sz) ? sz.includes(e.models) : e.models === sz);
@@ -48180,7 +54397,7 @@ Change first paragraph to:
         for (const s of army) if (/SUPPORT/i.test(effRole(s)) && !att.has(s)) errors.push(`${s.name} (Support) debe adjuntarse a una unidad guardia (24.34).`);
         return { ok: !errors.length, errors };
       }
-      module.exports = { validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq, validateBoardingPatrol };
+      module.exports = { parseBoardingMuster, boardingSpec, validateAttach, validateDetachmentTags, TAGS, BATTLE_SIZES, validate, validateArmy, validateRoster, validateDetachmentReq, validateBoardingPatrol };
     }
   });
 
@@ -52400,7 +58617,28 @@ Change first paragraph to:
         return { ops: r.ops || [], unparsed: r.unparsed || [], duration: r.duration };
       }
       var fuzz = (x) => norm(x).replace(/L/g, "I");
-      function findEnhancement(det, name) {
+      var BA_ENH_GENERIC = [
+        { name: "Superior Boarding Tactics", text: "You start the battle with 2CP." },
+        { name: "Close-Quarters Killer", text: "Each time the bearer makes a melee attack, you can re-roll the Wound roll." },
+        { name: "Peerless Leader", text: "Once per battle round, the bearer can be targeted with the Battlefield Command Stratagem for 0CP, even if you have already targeted a different unit with that Stratagem this phase." },
+        { name: "Expert Breacher", text: "The bearer\u2019s unit can attempt to operate a Hatchway at the start or end of the Move Units step of your Movement phase. The bearer\u2019s unit cannot attempt to operate more than one Hatchway per turn." },
+        { name: "Personal Teleporter", text: "The bearer has the Deep Strike ability." },
+        { name: "Trademark Weapon", text: "When you select this Enhancement, select one ranged weapon equipped by the bearer (excluding Torrent weapons) and make a note of this on your Army Roster. Add 1 to the Strength and Damage characteristics of that weapon." }
+      ];
+      var BA_GEN_DET = "Boarding Actions";
+      function baDet(det) {
+        try {
+          return require_boarding_detachments_11e().find((x) => fuzz(x.name) === fuzz(det));
+        } catch (e) {
+          return null;
+        }
+      }
+      function findEnhancement(det, name, ba) {
+        if (ba) {
+          if (det === BA_GEN_DET) return BA_ENH_GENERIC.find((e) => fuzz(e.name) === fuzz(name));
+          const d2 = baDet(det);
+          return d2 && d2.enhancements.find((e) => fuzz(e.name) === fuzz(name));
+        }
         const d = require_detachments_raw().find((x) => fuzz(x.name) === fuzz(det));
         return d && d.enhancements.find((e) => fuzz(e.name) === fuzz(name));
       }
@@ -53933,6 +60171,29 @@ Change first paragraph to:
         else pl.resurgenceExtra = (pl.resurgenceExtra || 0) + 2;
         return null;
       }, norm("Xenocreed Congregation")]);
+      ENH_BESP.push([/^superior boarding tactics$/i, async (g, u) => {
+        const pl = g.players[u.owner];
+        pl.cp = Math.max(pl.cp || 0, 2);
+        await g.notify(`Superior Boarding Tactics: empiezas la batalla con 2PC.`, u.owner);
+        return null;
+      }, norm("Boarding Actions")]);
+      ENH_BESP.push([/^peerless leader$/i, async () => null, norm("Boarding Actions")]);
+      ENH_BESP.push([/^expert breacher$/i, async (g, u) => {
+        u.flags.expertBreacher = true;
+        for (const c of u.components || []) if (c.unit) c.unit.flags.expertBreacher = true;
+        return null;
+      }, norm("Boarding Actions")]);
+      ENH_BESP.push([/^trademark weapon$/i, async (g, u, en, bm) => {
+        const ws = (bm.weapons || []).filter((w2) => typeof w2.range === "number" && !/torrent/i.test(JSON.stringify(w2.abilities || "") + " " + JSON.stringify(w2.keywords || [])));
+        if (!ws.length) return null;
+        const w = ws.length === 1 ? ws[0] : await g.ask("selectWeapon", u.owner, { options: ws, reason: "Trademark Weapon: elige un arma a distancia del portador (excluye Torrent): +1 Fuerza y +1 Da\xF1o" }, () => ws[0]);
+        const wp = ws.includes(w) ? w : ws[0];
+        const inc = (v) => /^\d+$/.test(String(v)) ? +v + 1 : v;
+        wp.S = inc(wp.S);
+        wp.D = inc(wp.D);
+        await g.notify(`Trademark Weapon: ${wp.name} del portador gana +1 Fuerza y +1 Da\xF1o.`, u.owner);
+        return null;
+      }, norm("Boarding Actions")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
@@ -53940,7 +60201,7 @@ Change first paragraph to:
       }
       function installEnhancements(game) {
         for (const u of game.units) if (u.enhancement && !u._enhDone) {
-          const en = findEnhancement(u.enhancement.detachment, u.enhancement.name);
+          const en = findEnhancement(u.enhancement.detachment, u.enhancement.name, !!(game.scenario && game.scenario.boarding));
           if (!en) continue;
           u._enhDone = true;
           if (bespFor(u, en)) {
@@ -54040,11 +60301,22 @@ Change first paragraph to:
         if (exc.some((x) => phrase(x))) return false;
         return true;
       }
+      function baEnhEligible(u, en) {
+        const uk = U.unitKeywords(u);
+        if (!uk.has("CHARACTER") || uk.has("EPIC HERO")) return false;
+        if ((u.sheet && u.sheet.rules && u.sheet.rules.abilities || u.rules && u.rules.abilities || []).some((a) => /cannot be given (?:an )?enhancements?/i.test(String(a && a.text || "")))) return false;
+        if (!en._fac) return true;
+        const N = (x) => String(x).replace(/[\u2019']/g, "").replace(/-/g, " ").toUpperCase().trim();
+        const MAP = { "SPACE MARINES": ["ADEPTUS ASTARTES"], "CHAOS SPACE MARINES": ["HERETIC ASTARTES"], "IMPERIAL AGENTS": ["AGENTS OF THE IMPERIUM"], "CHAOS DAEMONS": ["LEGIONES DAEMONICA"] };
+        const fk = N(en._fac), want = MAP[fk] || [fk, fk.replace(/S$/, "")];
+        return [...uk].some((k) => want.includes(N(k)));
+      }
       async function assignEnhancements(game) {
         for (let p = 0; p < game.players.length; p++) {
           const dets = game.players[p].detachments || (game.players[p].detachment ? [game.players[p].detachment] : []);
           if (!dets.length) continue;
-          const d = { name: dets.join(" / "), enhancements: dets.flatMap((det) => {
+          const BA = !!(game.scenario && game.scenario.boarding);
+          const d = BA ? { name: dets.join(" / "), enhancements: [...dets.flatMap((det) => ((baDet(det) || {}).enhancements || []).map((en) => ({ ...en, _det: baDet(det).name, _fac: baDet(det).faction }))), ...BA_ENH_GENERIC.map((en) => ({ ...en, _det: BA_GEN_DET }))] } : { name: dets.join(" / "), enhancements: dets.flatMap((det) => {
             const r = require_detachments_raw().find((x) => fuzz(x.name) === fuzz(det));
             return r ? (r.enhancements || []).filter((en) => game.edition !== "10e" || !/11e/.test(String(en.src || ""))) : [];
           }) };
@@ -54052,12 +60324,12 @@ Change first paragraph to:
           const mine = game.units.filter((u) => u.owner === p);
           const used = new Set(mine.filter((u) => u.enhancement).map((u) => fuzz(u.enhancement.name)));
           let count = mine.filter((u) => u.enhancement).length;
-          const MAXE = (require_muster().BATTLE_SIZES[String(game.battleSize || "").toUpperCase()] || {}).enhancements ?? MAX_ENH;
+          const MAXE = BA ? 2 : (require_muster().BATTLE_SIZES[String(game.battleSize || "").toUpperCase()] || {}).enhancements ?? MAX_ENH;
           while (count < MAXE) {
             const opts = [];
             for (const en of d.enhancements) {
               if (used.has(fuzz(en.name))) continue;
-              const us = mine.filter((u) => !u.enhancement && U.alive(u).length && enhEligible(u, en));
+              const us = mine.filter((u) => !u.enhancement && U.alive(u).length && (BA ? baEnhEligible(u, en) : enhEligible(u, en)));
               if (us.length) opts.push({ enhancement: en, units: us });
             }
             if (!opts.length) break;
@@ -54065,7 +60337,7 @@ Change first paragraph to:
             if (!pick || !pick.enhancement || !pick.unit) break;
             const o = opts.find((x) => fuzz(x.enhancement.name) === fuzz(pick.enhancement.name || pick.enhancement));
             if (!o || !o.units.includes(pick.unit)) break;
-            pick.unit.enhancement = { detachment: d.name, name: o.enhancement.name };
+            pick.unit.enhancement = { detachment: BA ? o.enhancement._det || d.name : d.name, name: o.enhancement.name };
             used.add(fuzz(o.enhancement.name));
             count++;
             await game.notify(`${pick.unit.name} lleva la mejora ${o.enhancement.name}.`, p);
@@ -55983,444 +62255,1105 @@ Change first paragraph to:
     }
   });
 
-  // strat.js
-  var require_strat = __commonJS({
-    "strat.js"(exports, module) {
+  // strat_catalog.js
+  var require_strat_catalog = __commonJS({
+    "strat_catalog.js"(exports, module) {
       "use strict";
       var U = require_unit();
-      var G = require_geom();
-      var sheetAbils = (u) => [u, ...u.components || []].flatMap((x) => x && x.sheet && x.sheet.rules && x.sheet.rules.abilities || []);
-      var RE_TL = /once per battle round, per army\)?:? when you target this unit with a core stratagem, that use is -1 ?cp/i;
-      var RE_DOF = /when you use the fire overwatch\/counter-?offensive stratagem, if you target this unit with that stratagem, that use is -1 ?cp/i;
-      var RE_CPRED = /once per (battle round|turn), (?:one (?:unit|model) from your army with this ability can use it when (?:it|its unit) is targeted with a stratagem\. if it does, |you can target this model['’]s unit with a stratagem\. if it does, |when you target this model with a stratagem, you may )reduce the (?:cp )?cost of that (?:(?:usage|use) of that stratagem|stratagem) by 1 ?cp/i;
-      var RE_TETHER = /each time you (?:select this unit as the target of|target (?:this unit|this model['’]s unit|the bearer['’]s unit) with) a stratagem, roll one d6(?:, adding 1 to the result if there are one or more friendly officer models within 6"|): on a ([35])\+, you gain 1 ?cp/i;
-      var RE_OFFB = /adding 1 to the result if there are one or more friendly officer models within 6"/i;
-      var RE_HI = /you can target this unit with the heroic intervention stratagem, regardless of any other uses of that stratagem this phase\. if you do: that use is -1 ?cp/i;
-      var RE_CO = /you can target this unit with the counter-offensive stratagem, regardless of any other uses of that stratagem this phase\. if you do: (?:• ?)?that use is -1 ?cp/i;
-      var hasAbilRe = (u, re) => u && sheetAbils(u).find((a) => re.test(String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ")));
-      function freeRepeatAbil(game, unit, name) {
-        if (!unit || !unit.keywords) return null;
-        for (const a of sheetAbils(unit)) {
-          const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ");
-          const mm = /you can target (?:this|that) (?:unit|model) with the ([a-z' ]+?) stratagem for [0o] ?cp, and can do so even if [^.]*?this (?:phase|turn)/i.exec(t) || /you can target (?:this|that) (?:unit|model) with the ([a-z' ]+?) stratagem,? regardless of any other uses of that stratagem this phase/i.exec(t) || /select one unit from your army with this ability as the target of the ([a-z' ]+?) stratagem for [0o] ?cp, provided that unit has not already been the target of that stratagem this phase\. this can allow you to use the \1 stratagem for a second time this phase/i.exec(t) || /one unit from your army with this ability can be targeted with the ([a-z' ]+?) stratagem for [0o] ?cp, even if you have already used that stratagem on a different unit this phase/i.exec(t);
-          if (!mm || mm[1].toLowerCase() !== String(name).toLowerCase()) continue;
-          if (/^once per battle/i.test(t) && (game._abilUsed || /* @__PURE__ */ new Set()).has("stcost:" + unit.id + ":" + a.name)) continue;
-          return a;
+      var E2 = require_effects();
+      var PHASES = { command: /command phase/i, movement: /movement phase/i, shooting: /shooting phase/i, charge: /charge phase/i, fight: /fight phase/i };
+      var kws = (s) => [...String(s || "").matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].toUpperCase());
+      function windowsOf(when, target) {
+        const w = [];
+        const t = String(when || "");
+        if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ["fight.consolidateSelected"];
+        if (/has just \[?destroyed\]? the unit you selected at the start of your \[?command phase\]? as the target of your \[?assemblage of might\]?/i.test(t + " " + String(target || ""))) return ["unit.destroyed"];
+        if (/when the last model in a unit is \[?destroyed\]?, before removing it from play/i.test(t)) return ["model.destroyed"];
+        if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ["surge.before"];
+        if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
+        if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
+        if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ["command.battleshockStep"];
+        if (/^\s*\[?fight phase\]?, just after an? [^,]*? (?:unit )?from your army has selected its targets/i.test(t)) return ["fight.ownTargetsSelected"];
+        if (/^\s*\[?fight phase\]?, just after an? [^,]*? unit from your army has \[?fought/i.test(t)) return ["fight.ownAfterFought"];
+        if (/just after you \[?complete a contract/i.test(t)) return ["command.contractCompleted"];
+        if (/^\s*start of your \[?movement\]? or \[?charge phase/i.test(t)) return ["movement.start", "charge.start"];
+        if (/your \[?command phase\]?, when a friendly .*unit uses an? \[?bondsman\]? ability/i.test(t)) return ["command.bondsmanUsed"];
+        if (/shooting phase\]?, just after an? [^,]*? model from your army has shot/i.test(t)) return ["shooting.ownAfterShot"];
+        if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ["charge.ownDeclared"];
+        if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ["model.destroyed"];
+        if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ["movement.fallBackSelected"];
+        if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit has shot\.?$/i.test(t.trim())) return ["shooting.afterShot"];
+        if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit targets a friendly/i.test(t)) return ["shooting.targetsSelected"];
+        if (/your opponent['’]s \[?charge phase\]?, just after an enemy unit has \[?declared a charge/i.test(t)) return ["charge.targetsSelected"];
+        if (/your opponent['’]s \[?movement phase\]?, just after an enemy unit .*is selected to \[?fall back/i.test(t)) return ["movement.fallBackSelected"];
+        if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ["ability.usedOnce"];
+        if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ["transport.ddSix"];
+        if (/just after an enemy unit destroys an? \[?genestealer cults character\]? model from your army/i.test(t)) return ["model.destroyed"];
+        if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
+        if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
+        if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
+        if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
+        if (/^\s*end of your opponent['’]s turn\.?\s*$/i.test(t)) return ["fight.end"];
+        if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ["model.destroyed"];
+        if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
+        if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
+        if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
+        if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
+        if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
+        if (/just after an enemy unit ends a move within \d+" of one or more of your \[?cult ambush\]? markers/i.test(t)) return ["cultAmbush.enemyMoved"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
+        if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
+        if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
+        if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
+        if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
+        if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
+        if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
+        if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ["movement.fallBackSelected"];
+        if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ["movement.fallBackSelected"];
+        if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ["movement.afterEnemyMove"];
+        if (/movement phase/i.test(t) && /(?:just after an enemy unit ends an? |when an enemy unit ends a move)/i.test(t)) return ["movement.afterEnemyMove"];
+        if (/charge phase/i.test(t) && /just after an enemy unit ends a \[?charge move/i.test(t)) return ["charge.afterEnemyCharge"];
+        if (/movement\/charge phase/i.test(t) && /friendly .*unit is selected to move or declares a charge/i.test(t)) return ["movement.ownMoveSelected", "charge.ownDeclared"];
+        if (/charge phase/i.test(t) && /when a friendly .*unit ends a charge move/i.test(t) && !/enemy/i.test(t)) return ["charge.afterMove"];
+        if (/movement phase/i.test(t) && /friendly .*unit is selected to make an? .*(?:advance|fall)/i.test(t) && !/enemy/i.test(t)) return ["movement.ownMoveSelected"];
+        if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall|move)/i.test(t) && !/enemy/i.test(t)) return ["movement.afterOwnMove"];
+        if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ["action.started"];
+        if (/when an enemy unit targets a friendly/i.test(t)) {
+          const ws = [];
+          if (/shooting phase|any phase/i.test(t)) ws.push("shooting.targetsSelected");
+          if (/fight phase|any phase/i.test(t)) ws.push("fight.targetsSelected");
+          if (ws.length) return ws;
         }
-        return null;
+        if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
+        if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
+        if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
+        if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
+        if (/just after a saving throw is failed for/i.test(t)) return ["save.failed"];
+        if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*(?:unit )?from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
+        if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ["shooting.enemySelect", "fight.enemySelect"];
+        if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ["charge.targetsSelected"];
+        if (/^\s*\[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
+        if (/just after an enemy unit has selected (?:its|ts) targets/i.test(t)) {
+          const ws = [];
+          if (/shooting phase/i.test(t)) ws.push("shooting.targetsSelected");
+          if (/fight phase/i.test(t)) ws.push("fight.targetsSelected");
+          if (ws.length) return ws;
+        }
+        if (/(?:just after|when) an enemy unit(?: that targeted an? [^,]*?)? has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ["shooting.afterShot"];
+        if (/selected to shoot/i.test(t) && /shooting phase/i.test(t)) return ["shooting.select"];
+        if (/selected to fight/i.test(t) && /fight phase/i.test(t) && !/enemy/i.test(t)) return ["fight.afterSelect"];
+        let any = /any (?:of your )?phases?/i.test(t);
+        const startOnly = /^\s*start of/i.test(t), endOnly = /^\s*end of/i.test(t);
+        for (const [ph, re] of Object.entries(PHASES)) if (re.test(t) || any) {
+          if (!endOnly) w.push(ph + ".start");
+          if (!startOnly) w.push(ph + ".end");
+        }
+        return [...new Set(w)];
       }
-      var canTarget = (game, player, unit, name) => {
-        if (!unit) return false;
-        if (unit.name === "SIR HEKHTUR" && !core.some((x) => String(x.name).toLowerCase() === String(name).toLowerCase())) return false;
-        if (unit.battleShocked) {
-          const RE_LEAD = /while this model is leading a unit, you can target that unit with stratagems even (?:while|when) it is battle-? ?shocked/i, RE_OFF = /while this unit contains an officer, you can target this unit with stratagems even (?:while|when) it is battle-? ?shocked/i;
-          const ok = hasAbilRe(unit, RE_OFF) && U.alive(unit).some((m) => U.modelKw(m).includes("OFFICER") || U.unitKeywords(unit).has("OFFICER")) || (unit.components || []).some((c) => c.unit !== unit && c.role === "leader" && U.alive(c.unit).length && hasAbilRe(c.unit, RE_LEAD));
-          if (!ok) return false;
-        }
-        const ph = game.turn + ":" + game.phase;
-        const used = game.stratUse.filter((s) => s.player === player && s.phaseKey === ph);
-        if (used.some((s) => s.name === name && !s.allowRepeat) && !(/^heroic intervention$/i.test(name) && hasAbilRe(unit, RE_HI)) && !(/^counter-offensive$/i.test(name) && hasAbilRe(unit, RE_CO)) && !freeRepeatAbil(game, unit, name) && !(game.stratRepeat || []).some((f) => f(unit, name, player))) return false;
-        if (used.some((s) => s.target === unit && !s.allowMulti)) return false;
-        return true;
+      var objNeeded = (c) => /within range of an? \[?objective/i.test(String(c.target || "") + " " + String(c.when || ""));
+      var coversKw = (uk, kk) => {
+        let r = " " + kk + " ";
+        for (const w of [...uk].sort((x, y) => y.length - x.length)) r = r.split(" " + w + " ").join("  ");
+        return !r.trim();
       };
-      var onceBattleUsed = (game, player, name) => game.stratUse.some((s) => s.player === player && s.name === name);
-      var RE_CPAURA = /once per battle round, (?:one (?:model|unit) from your army with this ability can use it when|when) an? friendly ([A-Za-z' ]+?) unit within (\d+)" of (?:that|this) (?:model|unit) is targeted with a stratagem[.,](?: this model can use this ability\.)? if it does, reduce the cp cost of that (?:use|usage) of that stratagem by 1 ?cp/i;
-      var RE_CPTG = /once per battle round, one friendly ([A-Za-z' ]+?) unit within (\d+)" of this model can be targeted with a stratagem\. if it does, reduce the cp cost of that (?:use|usage) of that stratagem by 1 ?cp/i;
-      function cpAuraSource(game, player, target) {
-        const U2 = require_unit();
-        if (!target || !target.keywords || !game.units || !game.unitDist) return null;
-        const kws = U2.unitKeywords(target);
-        for (const f of game.units) {
-          if (f.owner !== player || f.location !== "battlefield" || !U2.alive(f).length || f.battleShocked && false) continue;
-          for (const a of sheetAbils(f)) {
-            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/[”“]/g, '"').replace(/\s+/g, " ");
-            const m = RE_CPAURA.exec(t) || RE_CPTG.exec(t);
-            if (!m) continue;
-            if (!kws.has(m[1].trim().toUpperCase())) continue;
-            if (game.unitDist(f, target) > +m[2] + 1e-9) continue;
-            return { src: f, name: a.name };
-          }
-        }
-        return null;
+      var matchKw = (uk, k) => String(k).split("/").some((kk) => {
+        kk = kk.trim();
+        return kk.split(" ").every((w) => uk.has(w)) || uk.has(kk) || coversKw(uk, kk);
+      });
+      var canT = (...a) => require_strat().canTarget(...a);
+      var opponentsTurn = (when) => /your opponent[’']s/i.test(when || "");
+      function targetFilter(target, detKeywordsHint) {
+        const t = String(target || "").split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];
+        const k = kws(t).map((x) => x.replace(/^UNENGAGED /, "")).filter((x) => x && !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
+        const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t) && !/^\s*(?:one |up to \w+ |any number of )?friendly\b/i.test(t);
+        return { kws: k, enemy };
       }
-      function cost(game, def, player, opts = {}) {
-        let c = def.cp + (opts.extraCP || 0);
-        if (opts.reduce) c -= opts.reduce;
-        return Math.max(0, c);
+      var ALTS = {
+        "Archeotech Munitions": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "ranged", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }] }],
+        "Grizzled Killers": [{ label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }] }, { label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }] }],
+        "Anathema Blademastery": [{ label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }],
+        "Purgation Sweep": [{ label: "Ataques [TORRENT]: +1 Ataques", ops: [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT" }] }, { label: "Contra PSYKER / battle-shock: +2 Ataques", ops: [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT", nFn: (g, u, model, w, tgt) => !!(tgt && (U.unitKeywords(tgt).has("PSYKER") || tgt.battleShocked)) ? 2 : 1 }] }],
+        "Pious Enmity": [{ label: "Ataques cuerpo a cuerpo: repetir impactos de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1 }] }, { label: "Contra MONSTER/VEHICLE: repetir impactos y heridas de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }, { k: "atk.rr", scope: "melee", what: "wound", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }] }],
+        "Augmented Targeting": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "Entrenched: [LETHAL HITS] y [SUSTAINED HITS 1]", entrenched: true, ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }, { k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }],
+        "Stand To The End": [{ label: "Ataques con S mayor que tu T: -1 a herir", ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }, { label: "Entrenched: todos los ataques -1 a herir", entrenched: true, ops: [{ k: "def.mod", stat: "to wound", n: -1 }] }],
+        "Evasive Repositioning": [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: "move", type: "normal", dist: "D6", unengaged: false }, { k: "unit.flag", flag: "noEmbark" }], duration: "turn" }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: "move", type: "normal", dist: "D3+3", unengaged: false }, { k: "unit.flag", flag: "noEmbark" }], duration: "turn" }]
+      };
+      function attackedFilter(game, c, ctx, pool) {
+        const at = ctx && ctx.attacker;
+        if (!at || !pool.length || ctx.window !== "shooting.afterShot" || !at.flags.woundedUnits) return pool;
+        const tx = String(c.target || "").replace(/\[|\]/g, ""), wx = String(c.when || "").replace(/\[|\]/g, "");
+        const key = game.turn + ":" + game.phase, tgtd = (u) => !!(u.flags && u.flags.attackedBy && u.flags.attackedBy.get(at) === key), killed = (u) => u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at);
+        let out = pool;
+        if (/\blost (?:a|one or more) wounds?\b/i.test(tx)) out = out.filter((u) => at.flags.woundedUnits.has(u));
+        if (/\b(?:had one or more (?:of its )?models destroyed|lost one or more models|had one or more models destroyed)\b/i.test(tx) || /those attacks destroyed a model in a friendly/i.test(wx)) out = out.filter(killed);
+        if (/\bhit by (?:one or more|those|the attacking)/i.test(tx)) out = out.filter((u) => at.flags.hitUnits && at.flags.hitUnits.has(u));
+        if (/\b(?:was|were) (?:selected as )?the target(?:ed)? of|\bthat was the target of|\bwas selected as the target/i.test(tx) || /enemy unit that targeted an? /i.test(wx)) out = out.filter(tgtd);
+        return out;
       }
-      function chargeOkG(game, player, target, t) {
-        const m = /each time an enemy unit ends a charge move engaged with one or more friendly ([a-z ]+?) units and within (\d+)["”] of this unit/i.exec(String(t || "").replace(/\s+/g, " "));
-        if (!m) return true;
-        const ws = m[1].toUpperCase().split(/\s+/), N = +m[2];
-        return game.units.some((e) => e.owner !== player && e.location === "battlefield" && U.alive(e).length && game.tf(e).charged && game.unitDist(e, target) <= N + 1e-9 && game.engagedWith(e).some((f) => f.owner === player && ws.every((w) => [...U.unitKeywords(f)].join(" ").includes(w))));
-      }
-      async function use(game, player, def, target, ctx, choice = {}) {
-        if (target) (game._phaseTgt ||= []).push({ name: def.name, id: target.id, round: game.round, turn: game.turn, phase: game.phase });
-        if (def.oncePerTargetBattle && target) (game._stratTgt ||= /* @__PURE__ */ new Set()).add(def.name + ":" + player + ":" + target.id);
-        if (def.upgradeCP && game.players[player].cp >= (def.cp || 0) + def.upgradeCP && choice.upgraded === void 0) {
-          choice.upgraded = !!await game.ask("upgradeStratagem", player, { stratagem: def.name, extraCP: def.upgradeCP, text: def.upText }, () => false);
-          if (choice.upgraded) choice.extraCP = (choice.extraCP || 0) + def.upgradeCP;
-        }
-        let c = cost(game, def, player, choice);
-        const hi = /^heroic intervention$/i.test(def.name) && target && hasAbilRe(target, RE_HI) && chargeOkG(game, player, target, hasAbilRe(target, RE_HI).text);
-        const co = !hi && /^counter-offensive$/i.test(def.name) && target && hasAbilRe(target, RE_CO);
-        if (co && c > 0) {
-          c -= 1;
-          await game.notify(`${co.name}: ${target.name} puede ser objetivo de ${def.name} (\u22121PC).`, player);
-        }
-        if (hi && c > 0) {
-          c -= 1;
-          await game.notify(`${hasAbilRe(target, RE_HI).name}: ${target.name} puede ser objetivo de ${def.name} (\u22121PC).`, player);
-        }
-        {
-          const nm = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, ""), isCore = core.some((x) => nm(x.name) === nm(def.name));
-          const tl = c > 0 && isCore && target && hasAbilRe(target, RE_TL), kTL = "tleader:" + player + ":" + game.round;
-          if (tl && !(game._abilUsed || /* @__PURE__ */ new Set()).has(kTL)) {
-            const yes = await game.ask("useCpReduce", player, { unit: target, ability: tl.name || "Tactical Leader", stratagem: def.name }, () => true);
-            if (yes) {
-              (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kTL);
-              c -= 1;
-              await game.notify(`Tactical Leader: ${target.name} reduce en 1PC el coste de ${def.name} (una vez por ronda de batalla, por ej\xE9rcito).`, player);
+      function toDef(c, factionKw) {
+        const f = targetFilter(c.target);
+        return {
+          minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || "") ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || "") ? 2 : 0,
+          name: c.name.toUpperCase(),
+          cp: c.cp ?? 1,
+          targetText: c.target,
+          whenText: c.when,
+          windows: windowsOf(c.when, c.target),
+          detachment: c.detachment,
+          faction: c.faction,
+          type: c.type,
+          source: "catalog",
+          maxRound: /cannot use this stratagem during the fourth or fifth \[?battle rounds?\]?/i.test(c.restrictions || "") ? 3 : null,
+          cooldownNextCmd: /until the end of your next \[?command phase\]?, you cannot use this stratagem again/i.test(c.restrictions || ""),
+          oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ""),
+          mutex: ((/a unit cannot be targeted by this stratagem and the ([a-z' ]+?) stratagem in the same phase/i.exec(String(c.effect || "") + " " + String(c.restrictions || "")) || [])[1] || "").toUpperCase() || null,
+          oncePerTargetBattle: /cannot use this stratagem on the same .+? more than once per battle/i.test(c.restrictions || ""),
+          upgradeCP: /\+\s?1\s?CP\s*Or:/i.test(String(c.effect || "")) ? 1 : 0,
+          upText: (/\+\s?1\s?CP\s*Or:\s*([\s\S]*)$/i.exec(String(c.effect || "")) || [])[1] || null,
+          text: [c.when && "CU\xC1NDO: " + c.when, c.target && "OBJETIVO: " + c.target, c.effect && "EFECTO: " + c.effect, c.restrictions && "RESTRICCIONES: " + c.restrictions].filter(Boolean).join(" "),
+          when: c.when,
+          opp: opponentsTurn(c.when),
+          targets(game, player, ctx) {
+            let base = attackedFilter(game, c, ctx, this.targetsBase(game, player, ctx));
+            if (/\[?unengaged\b/i.test(String(c.target || "")) && game.engaged) base = base.filter((u) => !game.engaged(u));
+            if (/\[entrenched /i.test(String(c.when || "")) && game.isEntrenched) base = base.filter((u) => game.isEntrenched(u));
+            if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || "") + " " + String(c.restrictions || ""))) base = base.filter((u) => !game.engaged(u));
+            return objNeeded(c) && game.inObjectiveRange ? base.filter((u) => game.inObjectiveRange(u)) : base;
+          },
+          targetsBase(game, player, ctx) {
+            const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ""));
+            const pool = game.units.filter((u) => (fromReserves ? u.location === "reserves" && game.canIngress(u) : u.location === "battlefield") && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
+            if (String(this.name).toUpperCase() === "SLAYER OF CHAMPIONS") {
+              const d = ctx.unit;
+              if (!d || !game.assemblageTarget || game.assemblageTarget[player] !== d) return [];
+              const killers = new Set(d.models.filter((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit).map((m) => m.killedByAtk.attackerUnit));
+              return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS CUSTODES") && U.unitKeywords(x).has("CHARACTER") && (killers.has(x) || (x.components || []).some((cc) => killers.has(cc.unit))));
             }
-          }
-          const dd = c > 0 && /^(fire overwatch|counter-?offensive)$/i.test(def.name) && target && hasAbilRe(target, RE_DOF);
-          if (dd) {
-            c -= 1;
-            await game.notify(`${dd.name || "Destroyer of Futures"}: ${target.name} reduce en 1PC el coste de ${def.name}.`, player);
-          }
-        }
-        const red = c > 0 && target && hasAbilRe(target, RE_CPRED);
-        const per = red && /once per turn/i.test(red.text.replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-")) ? "t" + game.turn : "r" + game.round;
-        const rk = red && "cpred:" + target.id + ":" + red.name + ":" + per;
-        if (red && !(game._abilUsed || /* @__PURE__ */ new Set()).has(rk)) {
-          const yes = await game.ask("useCpReduce", player, { unit: target, ability: red.name, stratagem: def.name }, () => true);
-          if (yes) {
-            (game._abilUsed ||= /* @__PURE__ */ new Set()).add(rk);
-            c -= 1;
-            await game.notify(`${red.name}: ${target.name} reduce en 1PC el coste de ${def.name} (una vez por ronda).`, player);
-          }
-        }
-        if (c > 0 && target) {
-          const au = cpAuraSource(game, player, target);
-          if (au) {
-            const k2 = "cpred:" + au.src.id + ":" + au.name + ":" + game.round;
-            if (!(game._abilUsed || /* @__PURE__ */ new Set()).has(k2)) {
-              const yes = await game.ask("useCpReduce", player, { unit: au.src, ability: au.name, stratagem: def.name }, () => true);
-              if (yes) {
-                (game._abilUsed ||= /* @__PURE__ */ new Set()).add(k2);
-                c -= 1;
-                await game.notify(`${au.name}: ${au.src.name} reduce en 1PC el coste de ${def.name} (una vez por ronda).`, player);
+            if (String(this.name).toUpperCase() === "SUMMONED BY SLAUGHTER") {
+              if (!ctx.last || !ctx.model) return [];
+              return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("BLOODLETTERS"));
+            }
+            if (String(this.name).toUpperCase() === "ELDRITCH SUPPRESSION") {
+              const b = ctx.unit;
+              if (!b || b.owner !== player || !U.alive(b).length || !(U.unitKeywords(b).has("RANGERS") || U.unitKeywords(b).has("SHROUD RUNNERS")) || !b.flags.hitUnits || !b.flags.hitUnits.size) return [];
+              return [b];
+            }
+            if (String(this.name).toUpperCase() === "KHAINE\u2019S VENGEANCE" || String(this.name).toUpperCase() === "KHAINE'S VENGEANCE") {
+              const mv = ctx.mover;
+              if (!mv || mv.owner === player) return [];
+              const K = U.unitKeywords(mv);
+              if (K.has("MONSTER") || K.has("VEHICLE")) return [];
+              return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("ASPECT WARRIORS") || U.unitKeywords(x).has("AVATAR OF KHAINE")) && game.engagedWith(x).includes(mv));
+            }
+            if (String(this.name).toUpperCase() === "COMBAT EMBARKATION") {
+              if (!ctx.targets || !ctx.attacker) return [];
+              return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("T\u2019AU EMPIRE") && U.unitKeywords(x).has("INFANTRY") && game.units.some((t) => t.owner === player && t.location === "battlefield" && t !== x && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(x, t, { dist: 3 })));
+            }
+            {
+              const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && (U.modelKw(m).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
+              if (NM === "PROTOCOL OF THE ETERNAL REVENANT") {
+                const m = ctx.model;
+                if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
+                const ks = /* @__PURE__ */ new Set([...U.modelKw(m), ...U.unitKeywords(m.unit || ctx.unit)]);
+                if (!ks.has("NECRONS") || !ks.has("INFANTRY") || !ks.has("CHARACTER") || m.flags && m.flags.eternalRev) return [];
+                return [ctx.unit];
+              }
+              if (NM === "BLOOD-FUELLED CRUELTY") {
+                const mv = ctx.mover;
+                if (!mv || mv.owner === player || ctx.moveType !== "fallback") return [];
+                return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("DESTROYER CULT") || U.unitKeywords(x).has("FLAYED ONES")) && game.tf(x).engagedAtMoveStart && game.tf(x).engagedAtMoveStart.has(mv));
+              }
+              if (NM === "CYNOSURE OF ERADICATION") return pool.filter((x) => (U.unitKeywords(x).has("CRYPTEK") || U.unitKeywords(x).has("CANOPTEK")) && game.players[player].areaWholly && game.players[player].areaWholly(x));
+              if (NM === "SOLAR PULSE" || NM === "SYNERGISTIC EMPOWERMENT") return pool.filter((x) => U.unitKeywords(x).has("CRYPTEK"));
+              if (NM === "CURSE OF THE CRYPTEK") {
+                const at = ctx.attacker, m = ctx.model;
+                if (!at || at.owner === player) return [];
+                const dead = game.units.filter((x) => x.owner === player && x.models.some((mm) => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && U.modelKw(mm).includes("CRYPTEK") && mm.killedAt === game.turn + ":" + game.phase && !(mm.flags && mm.flags.curseCrypt)));
+                return dead;
+              }
+              {
+                const NMo = String(this.name).toUpperCase().replace(/’/g, "'");
+                if (NMo === "MORTAL THRALLS") {
+                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
+                  const T3 = require_terrain(), env3 = game.env();
+                  return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.units.some((d) => d.owner === player && d !== x && d.location === "battlefield" && U.alive(d).length && U.unitKeywords(d).has("DAMNED") && game.unitDist(x, d) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(d).some((o) => T3.visible(m, o, env3))) && U.alive(ctx.attacker).some((m) => U.alive(d).some((o) => T3.visible(m, o, env3)))));
+                }
+                if (NMo === "DETONATOR") {
+                  const dm = ctx.model;
+                  if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || U.modelKw(dm).includes("TITANIC") || U.unitKeywords(dm.unit).has("TITANIC")) return [];
+                  const G3 = require_geom();
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && U.unitKeywords(x).has("CHARACTER") && U.alive(x).some((o) => G3.hdist(dm, o) <= 18 + 1e-9));
+                }
+                if (NMo === "BRUTE FORCE") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("KROOTOX RIDERS") ? [cu] : [];
+                }
+                if (NMo === "RESPONSIVE VOLLEY") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && (U.unitKeywords(cu).has("FIRE WARRIOR") || U.unitKeywords(cu).has("PATHFINDER TEAM")) ? [cu] : [];
+                }
+                if (NMo === "WARP-TWISTED TERRORS") {
+                  const mu = ctx.unit;
+                  return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has("WARP TALONS") ? [mu] : [];
+                }
+                if (NMo === "DIABOLIC REGENERATION") return pool.filter((x) => x.models.some((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER")));
+                if (NMo === "PRECISION ONSLAUGHT") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("SICARIAN") ? [cu] : [];
+                }
+                if (NMo === "GUIDED RETREAT") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && ctx.ownMove === "fallback" && U.alive(cu).length && U.unitKeywords(cu).has("ADEPTUS MECHANICUS") ? [cu] : [];
+                }
+                if (NMo === "INFOSLAVE SKULL" || NMo === "EXTINCTION ORDER") return pool.filter((x) => U.alive(x).some((m) => U.modelKw(m).includes("TECH-PRIEST")) || U.unitKeywords(x).has("TECH-PRIEST"));
+                if (NMo === "AUTO-DIVINATORY TARGETING") return pool.filter((x) => U.unitKeywords(x).has("LEGIO CYBERNETICA") || U.unitKeywords(x).has("ADEPTUS MECHANICUS") && U.unitKeywords(x).has("VEHICLE"));
+                if (NMo === "POISONER'S ART") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("HAEMONCULUS COVENS") ? [cu] : [];
+                }
+                if (NMo === "ENEMIES WITHOUT NUMBER") {
+                  const pl = game.players[player];
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ARCHON") && pl.warlord && x.models.includes(pl.warlord));
+                }
+                if (NMo === "VICIOUS BLADES") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("DRUKHARI") && U.unitKeywords(cu).has("TRANSPORT") ? [cu] : [];
+                }
+                if (NMo === "EXEMPLAR'S WISDOM") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("IMPERIAL KNIGHTS") && U.unitKeywords(cu).has("TITANIC") && game.units.some((a) => a.owner === player && U.alive(a).length && U.unitKeywords(a).has("ARMIGER") && a.flags.bondsman) ? [cu] : [];
+                }
+                if (NMo === "HELM CONDITIONING") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length ? [cu] : [];
+                }
+                if (NMo === "FORTRESS OF INTIMIDATION") {
+                  const fl = game.players[player].foundations;
+                  return pool.filter((x) => U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC") && fl && fl.objs && fl.unitOnLine(x));
+                }
+                if (NMo === "MOMENT OF GLORY") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("IMPERIAL KNIGHTS") && U.unitKeywords(cu).has("TITANIC") ? [cu] : [];
+                }
+                if (NMo === "HERO'S TREAD") {
+                  const T4 = require_terrain();
+                  return pool.filter((x) => U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC") && (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(x).some((m) => T4.inRange(m, o, game.scenario))));
+                }
+                if (NMo === "SQUIRES OFTHE HUNT") return pool.filter((x) => (U.unitKeywords(x).has("ARMIGER") || U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC")) && game.units.some((a) => a.owner === player && U.alive(a).length && U.unitKeywords(a).has("ARMIGER") && a.flags.bondsman));
+                if (NMo === "SHADOW OF ANARCH") return pool.filter((x) => ctx.mover && U.alive(x).length && game.unitDist(x, ctx.mover) <= 8 + 1e-9 && !game.engaged(x));
+                if (NMo === "HEXWROUGHT REPRISAL") {
+                  const tag = game.turn + ":" + game.phase;
+                  return pool.filter((x) => x.location === "battlefield" && (x.flags.mwLog || []).some((r) => r.k === tag) && (x.flags.mwLog || []).some((r) => r.k === tag && r.src && r.src.owner !== x.owner && r.src.location === "battlefield" && U.alive(r.src).length));
+                }
+                if (NMo === "HALLOWED BEACON") return pool.filter((x) => x.location === "reserves" && U.unitKeywords(x).has("GREY KNIGHTS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("TERMINATOR") && U.alive(x).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods.deepStrike) && game.canIngress(x));
+                if (NMo === "THROUGH THE VEIL") return pool.filter((x) => x.location === "reserves" && (U.unitKeywords(x).has("RUBRIC MARINES") || /scarab occult terminator/i.test(x.name)));
+                if (NMo === "ARCANE FOCUS") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && ctx.model && U.unitKeywords(cu).has("THOUSAND SONS") ? [cu] : [];
+                }
+                if (NMo === "DESTINED BY FATE") {
+                  const cu = ctx.unit, m = ctx.model;
+                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && (U.modelKw(m).includes("PSYKER") || U.unitKeywords(cu).has("PSYKER")) ? [cu] : [];
+                }
+                if (NMo === "GIFT OF CHANGE") {
+                  const cu = ctx.unit, m = ctx.model;
+                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && (U.modelKw(m).includes("CHARACTER") || U.unitKeywords(cu).has("CHARACTER")) && !U.modelKw(m).includes("MONSTER") && !U.unitKeywords(cu).has("MONSTER") ? [cu] : [];
+                }
+                if (NMo === "REVENGE OF THE RUBRICAE") {
+                  const m = ctx.model, G9 = require_geom();
+                  if (!m || !ctx.unit || ctx.unit.owner !== player || game.phase !== "shooting" || game.active === player || !ctx.attacker || !U.unitKeywords(ctx.unit).has("THOUSAND SONS") || !(U.modelKw(m).includes("PSYKER") || U.unitKeywords(ctx.unit).has("PSYKER"))) return [];
+                  return pool.filter((x) => x !== ctx.unit && U.unitKeywords(x).has("RUBRICAE") && U.alive(x).some((xm) => G9.hdist(xm, m) <= 6 + 1e-9));
+                }
+                if (NMo === "INFERNAL FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("PSYKER") && !game.tf(x).shot && !game.tf(x).shootSelected);
+                if (NMo === "MALEVOLENT ANIMUS") return pool.filter((x) => U.unitKeywords(x).has("VEHICLE") && game.units.some((y) => y !== x && y.owner === player && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has("THOUSAND SONS") && U.unitKeywords(y).has("PSYKER") && game.unitDist(x, y) <= 6 + 1e-9));
+                if (NMo === "ANIMALISTIC RAGE") {
+                  const cu = ctx.unit;
+                  return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has("WAR DOG") && ctx.attacker && ["shooting", "fight"].includes(game.phase) && (game.phase === "fight" || game.active !== player) && !game.tf(cu).shot && !game.tf(cu).fought && !game.tf(cu).shootSelected ? [cu] : [];
+                }
+                if (NMo === "PROFANE SYMBIOSIS") return pool.filter((x) => !x.flags.empowered);
+                if (NMo === "MERCILESS FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("TITANIC") && !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected);
+                if (NMo === "UNBOUND ARROGANCE" || NMo === "SUSTAINED BY AGONY") {
+                  const cu = ctx.unit;
+                  return cu && cu.owner === player && U.alive(cu).length && (U.unitKeywords(cu).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(cu).has("EMPEROR'S CHILDREN")) ? [cu] : [];
+                }
+                if (NMo === "DARK APPARITIONS") return pool.filter((x) => U.unitKeywords(x).has("DAEMONETTES") && !game.engaged(x));
+                if (NMo === "DEVOTED DUELLISTS") return pool.filter((x) => !game.tf(x).fought && !(game.pf && game.pf(x).fought));
+                if (NMo === "SPITEFUL DEMISE" && /shadow legion/i.test(String(c.target || ""))) {
+                  const cu = ctx.unit;
+                  return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has("SHADOW LEGION") ? [cu] : [];
+                }
+                if (NMo === "THE REALM OF CHAOS") return pool.filter((x) => U.unitKeywords(x).has("LEGIONES DAEMONICA") && !game.engaged(x));
+                if (NMo === "BINDING SHADOW") return pool.filter((x) => U.unitKeywords(x).has("SHADOW LEGION") && (U.unitKeywords(x).has("HERETIC ASTARTES") || U.unitKeywords(x).has("LEGIONES DAEMONICA")) && !game.engaged(x));
+                if (NMo === "FLYIN' HEADBUTT") {
+                  if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
+                  return [ctx.unit];
+                }
+                if (NMo === "WHERE D'YA FINK YOU'RE GOING?") {
+                  const mv = ctx.mover;
+                  if (!mv || mv.owner === player) return [];
+                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("BEAST SNAGGA") && game.engagedWith(x).includes(mv));
+                }
+                if (NMo === "GROT SHIELDS") {
+                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
+                  const orks = ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("GRETCHIN"));
+                  if (!orks.length) return [];
+                  return game.units.filter((g2) => g2.owner === player && g2.location === "battlefield" && U.alive(g2).length && U.unitKeywords(g2).has("GRETCHIN") && orks.some((o) => game.unitDist(g2, o) <= 3 + 1e-9));
+                }
+                if (NMo === "KEEP IT RUNNIN") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && !game.engaged(x) && (game.pf(x).fought || game.pf(x).engagedAtStart || game.tf(x).charged || game.tf(x).eligibleToFightThisPhase) && game.units.some((t) => t.owner === player && t !== x && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(x, t, { dist: 6 })));
+                if (NMo === "MOB MENTALITY") return pool.filter((x) => U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && U.alive(x).length >= 13);
+                if (NMo === "DELICIOUS EATING SQUIGS") return pool.filter((x) => U.unitKeywords(x).has("RUKKATRUKK SQUIGBUGGIES"));
+              }
+              if (NM === "SHIELD OF FAITH") {
+                const b = ctx.unit;
+                if (!b || b.owner !== player || !U.unitKeywords(b).has("ADEPTA SORORITAS") || !U.alive(b).length) return [];
+                return [b].concat(game.units.filter((x) => x !== b && x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("JUMP PACK") && game.unitDist(b, x) <= 3 + 1e-9));
+              }
+              if (NM === "BLINDING RADIANCE" && ctx.targets) {
+                const inf = ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("INFANTRY"));
+                if (!inf.length) return [];
+                const jp = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("JUMP PACK") && inf.some((i) => i !== x && game.unitDist(i, x) <= 3 + 1e-9));
+                return [...new Set(inf.concat(jp))];
+              }
+              if (NM === "DIVINE INTERVENTION") {
+                const m = ctx.model;
+                if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
+                const ks = /* @__PURE__ */ new Set([...U.modelKw(m), ...U.unitKeywords(m.unit || ctx.unit)]);
+                if (!ks.has("ADEPTA SORORITAS") || !ks.has("CHARACTER") || /saint celestine/i.test(String(m.name || m.unit && m.unit.name || "")) || m.flags && m.flags.divineInt || !(game.players[player].miracle || []).length) return [];
+                return [ctx.unit];
+              }
+              if (NM === "EMP GRENADES") {
+                const at = ctx.attacker;
+                if (!at || at.owner === player || !U.unitKeywords(at).has("VEHICLE")) return [];
+                return pool.filter((x) => U.unitKeywords(x).has("KROOT GRENADES") && game.unitDist(x, at) <= 8 + 1e-9);
+              }
+              if (NM === "PHOTON GRENADES") {
+                if (!ctx.targets || !ctx.attacker) return [];
+                return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("GRENADES") && !game.engaged(x));
+              }
+              if (NM === "FOCUSED FIRE") {
+                const g2 = pool.filter((x) => ["T\u2019AU EMPIRE", "TAU EMPIRE"].some((k) => U.unitKeywords(x).has(k)) && !game.tf(x).shot);
+                return g2.length >= 2 && game.enemies(player).some((e) => e.location === "battlefield" && U.alive(e).length) ? g2 : [];
+              }
+              if (NM === "FIRING LINE") {
+                const at = ctx.attacker;
+                if (!at || game.phase !== "fight") return [];
+                return pool.filter((x) => (U.unitKeywords(x).has("FIRE WARRIOR") || U.unitKeywords(x).has("PATHFINDER TEAM")) && !game.engaged(x) && !(x.flags && x.flags.overwatchedTurn === game.turn) && game.unitDist(x, at) <= 9 + 1e-9);
+              }
+              if (NM === "THE TORCHSTAR GAMBIT") return pool.filter((x) => U.unitKeywords(x).has("BATTLESUIT") && U.unitKeywords(x).has("FLY") && game.tf(x).shot);
+              if (NM === "COORDINATE TO ENGAGE") return pool.filter((x) => game.units.some((e) => e._spotted && e._spotted.by === x));
+              if (NM === "SAINTLY PAROXYSM") {
+                if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || game.phase !== "fight" || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
+                return [ctx.unit];
+              }
+              if (NM === "VENGEANCE FOR THE MARTYR!") {
+                if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || !["shooting", "fight"].includes(game.phase) || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
+                return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).some((m) => m !== ctx.model && gscChar(m)));
+              }
+              if (NM === "SYMBIOTIC DESTRUCTION") {
+                const ok = (x) => !game.tf(x).shot && !game.tf(x).fought;
+                const am = pool.filter((x) => U.unitKeywords(x).has("ASTRA MILITARUM") && ok(x)), gs = pool.filter((x) => U.unitKeywords(x).has("GENESTEALER CULTS") && ok(x));
+                return am.length && gs.length ? am.concat(gs) : [];
+              }
+              if (NM === "COORDINATED TRAP") {
+                const g2 = pool.filter((x) => U.unitKeywords(x).has("GENESTEALER CULTS") && !game.tf(x).shot && !game.tf(x).fought);
+                return g2.length >= 2 ? g2 : [];
               }
             }
-          }
-        }
-        if (/^rapid ingress$/i.test(def.name) && target && target.flags && target.flags.homer && !target.flags.homerUse) {
-          const h = target.flags.homer;
-          if (await game.ask("useUnitAbility", player, { unit: target, ability: "Teleport Homer", text: "Rapid Ingress con la ficha de Teleport Homer (" + (h.free ? "0PC" : "-1PC") + ")" }, () => true)) {
-            target.flags.homerUse = true;
-            c = h.free ? 0 : Math.max(0, c - 1);
-          }
-        }
-        if (c > 0 && target && target.keywords && !hi && !co) {
-          const sa = sheetAbils(target).find((a) => {
-            const t = String(a.text || "").replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-").replace(/\s+/g, " ");
-            const mm = /you can target (?:this|that) (?:unit|model(?:'s unit)?) with the ([a-z' /]+?) stratagem(?: for [0o] ?cp)?/i.exec(t) || /when you target (?:this|that) unit with the ([a-z' /]+?) stratagem, that use is -1 ?cp/i.exec(t) || /select one (?:model|unit) from your army with this ability as the target of the ([a-z' ]+?) stratagem for [0o] ?cp/i.exec(t) || /one unit from your army with this ability can be targeted with the ([a-z' ]+?) stratagem for [0o] ?cp, even if/i.exec(t) || /you can target one model with this ability with the ([a-z' ]+?) stratagem for [0o] ?cp/i.exec(t);
-            return mm && mm[1].toLowerCase().split(/\s*\/\s*|\s+or(?: the)?\s+/).map((s) => s.trim()).includes(def.name.toLowerCase()) && (!/leading a unit/i.test(t) || (target.components || []).length > 1) && (/for [0o] ?cp/i.test(t) || /that use is -1 ?cp/i.test(t)) && chargeOkG(game, player, target, t);
-          });
-          if (sa) {
-            const t = String(sa.text).replace(/[’‘]/g, "'").replace(/[‐‑‒–]/g, "-"), once = /^once per battle/i.test(t), onceT = /^once per turn/i.test(t) || /can only be targeted with that stratagem once per turn/i.test(t), onceR = /^once per battle round/i.test(t), kr = "strd:" + target.id + ":" + sa.name + ":" + game.round, k3 = "stcost:" + target.id + ":" + sa.name, kt = "sttn:" + target.id + ":" + sa.name + ":" + game.turn, kph = "stph:" + target.id + ":" + sa.name + ":" + game.turn + ":" + game.phase, perPhase = /has not already been the target of that stratagem this phase/i.test(t) || /^[^:]*\(once per phase, per unit\)/i.test(t);
-            if (!(once && (game._abilUsed || /* @__PURE__ */ new Set()).has(k3)) && !(onceT && (game._abilUsed || /* @__PURE__ */ new Set()).has(kt)) && !(onceR && (game._abilUsed || /* @__PURE__ */ new Set()).has(kr)) && !(perPhase && (game._abilUsed || /* @__PURE__ */ new Set()).has(kph))) {
-              const free = /for [0o] ?cp/i.test(t);
-              const yes = await game.ask("useUnitAbility", player, { unit: target, ability: sa.name, text: free ? `${def.name} cuesta 0PC` : `${def.name} cuesta \u22121PC` }, () => true);
-              if (yes) {
-                if (once) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(k3);
-                if (perPhase) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kph);
-                if (onceT) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kt);
-                if (onceR) (game._abilUsed ||= /* @__PURE__ */ new Set()).add(kr);
-                if (/each time you use this ability, one bodyguard model in that unit is destroyed/i.test(t)) {
-                  const bg = (target.components || []).filter((cc) => cc.role !== "leader").flatMap((cc) => cc.unit.models || []).filter((mo) => !mo.destroyed && mo.wounds > 0);
-                  if (bg.length) {
-                    const mo = bg[bg.length - 1];
-                    mo.wounds = 0;
-                    require_attack().destroyModel(game.ctx(), mo, false);
-                    await game.flushDestroyed();
-                    await game.notify(`${sa.name}: un Bodyguard de ${target.name} es destruido.`, player);
+            {
+              const NMq = String(this.name).toUpperCase().replace(/’/g, "'");
+              if (NMq === "SEER'S EYE") {
+                const G = require_geom();
+                return pool.filter((x) => U.unitKeywords(x).has("WRAITH CONSTRUCT") && !game.tf(x).shot && !game.tf(x).fought && game.units.some((f2) => f2.owner === player && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has("AELDARI") && U.unitKeywords(f2).has("PSYKER") && U.alive(f2).some((fm) => U.alive(x).some((um) => G.hdist(um, fm) <= 12 + 1e-9))));
+              }
+              if (NMq === "SOUL BRIDGE") {
+                if (!game.units.some((f2) => f2.owner === player && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has("ASURYANI") && U.unitKeywords(f2).has("PSYKER"))) return [];
+                return pool.filter((x) => ["WRAITHBLADES", "WRAITHGUARD", "WRAITHLORD"].some((k) => U.unitKeywords(x).has(k)));
+              }
+            }
+            if (String(this.name).toUpperCase() === "SWARMING ASSAULT") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("MONSTER") && game.tf(u).ingressDone);
+            if (String(this.name).toUpperCase() === "INVISIBLE HUNTER") return pool.filter((u) => (U.unitKeywords(u).has("VANGUARD INVADER") || U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("INFANTRY")) && game.enemies(player).every((e) => !U.alive(e).length || e.location !== "battlefield" || game.unitDist(u, e) > 3 + 1e-9));
+            if (String(this.name).toUpperCase() === "IRRESISTIBLE WILL") return pool.filter((u) => U.unitKeywords(u).has("SYNAPSE") && !game.tf(u).shot && !game.tf(u).fought && game.enemies(player).some((e) => e.location === "battlefield" && U.alive(e).length && game.unitDist(u, e) <= 24 + 1e-9));
+            if (String(this.name).toUpperCase() === "IMPERATIVE DOMINANCE") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && game.synapseRange && game.synapseRange(u));
+            if (String(this.name).toUpperCase() === "PREDATORY IMPERATIVE") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS"));
+            {
+              const NMU = String(this.name).toUpperCase(), kwu = (x) => U.unitKeywords(x), mine = (x) => x.owner === player && U.alive(x).length;
+              if (NMU === "VOX-RELAY") return game.units.filter((x) => mine(x) && x.embarkedIn && kwu(x).has("INFANTRY") && kwu(x).has("OFFICER"));
+              if (NMU === "IMPOSING ARRIVAL") return game.round >= 2 ? game.units.filter((x) => mine(x) && x.location === "reserves" && kwu(x).has("ASTRA MILITARUM") && kwu(x).has("TITANIC")) : [];
+              if (NMU === "STALWART PROTECTOR") return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("ASTRA MILITARUM") && kwu(x).has("VEHICLE"));
+              if (NMU === "FINAL HOUR") return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("SQUADRON") && !kwu(x).has("OFFICER") && U.strengthState(x).belowHalf);
+              if (NMU === "FIELDS OF FIRE") return game.units.filter((x) => mine(x) && x.location === "battlefield" && (kwu(x).has("REGIMENT") || kwu(x).has("SQUADRON")) && !game.tf(x).shot);
+              if (NMU === "COORDINATED ACTION") {
+                const G0 = require_geom(), T0 = require_terrain(), env0 = game.env();
+                const sq = game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("SQUADRON"));
+                return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("REGIMENT") && sq.some((q) => game.unitDist(x, q) <= 6 + 1e-9 && U.alive(q).some((qm) => U.alive(x).some((xm) => T0.visible(xm, qm, env0)))));
+              }
+              if (NMU === "NO RETREAT!") return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("ASTRA MILITARUM") && (game.activeEffects || []).some((e) => e.target === x && !e.ended && e.duration !== "expired" && /Order( \(Warrior Elite\))? – Duty and Honour!/.test(e.stratagem || "")));
+            }
+            if (String(this.name).toUpperCase() === "SYNAPTIC GOADING") return ctx.unit && ctx.unit.owner === player && game.synapseRange && game.synapseRange(ctx.unit) ? [ctx.unit] : [];
+            if (String(this.name).toUpperCase() === "OVERRIDE INSTINCTS") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS") && game.tf(x).fellBack && game.synapseRange && game.synapseRange(x));
+            if (String(this.name).toUpperCase() === "GILDED CHAMPION") {
+              const o = ctx.opb, u = ctx.unit;
+              return o && u && u.owner === player && o.scope === "unit" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS CUSTODES") && U.unitKeywords(u).has("CHARACTER") ? [u] : [];
+            }
+            if (String(this.name).toUpperCase() === "SUPERHUMAN RESERVES") {
+              const o = ctx.opb, u = ctx.unit, w = game.players[player].warlordUnit;
+              return o && u && u === w && u.owner === player && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS CUSTODES") ? [u] : [];
+            }
+            if (String(this.name).toUpperCase() === "MACHINE WRATH") return ctx.ddSix && ctx.unit && ctx.unit.owner === player ? [ctx.unit] : [];
+            if (String(this.name).toUpperCase() === "BURNING VENGEANCE" && /embarked/i.test(String(c.target || ""))) {
+              const at = ctx.attacker;
+              if (!at) return [];
+              const key = game.turn + ":" + game.phase;
+              return game.units.filter((u) => u.owner === player && u.embarkedIn && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES") && U.unitKeywords(u.embarkedIn).has("ADEPTUS ASTARTES") && U.unitKeywords(u.embarkedIn).has("TRANSPORT") && u.embarkedIn.flags && u.embarkedIn.flags.attackedBy && u.embarkedIn.flags.attackedBy.get(at) === key);
+            }
+            if (String(this.name).toUpperCase() === "ESTABLISH SUPREMACY") return ctx.unit && ctx.unit.owner === player && ctx.unit.location === "battlefield" && U.alive(ctx.unit).length ? [ctx.unit] : [];
+            if (["ALONG SHADOWED TRAILS", "EVASIVE VANGUARD"].includes(String(this.name).toUpperCase())) {
+              const m = ctx.markers || [];
+              const first = game.units.find((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length);
+              return m.length && first ? [first] : [];
+            }
+            if (String(this.name).toUpperCase() === "IN THE SHADOW OF IRON" && !(ctx.markers && ctx.markers.length)) return [];
+            if (ctx.ownMove) {
+              const w = String(c.when || "");
+              const ok = /selected to move/i.test(w) || (ctx.ownMove === "advance" ? /advance/i.test(w) : ctx.ownMove === "fallback" ? /fall/i.test(w) : /normal/i.test(w));
+              if (!ok) return [];
+            }
+            if (ctx.mover && /just after an enemy unit \[?falls back/i.test(c.when) && ctx.moveType !== "fallback") return [];
+            if (ctx.mover) {
+              const tt = String(c.target || "") + " " + String(c.when || "");
+              const dm = /within (\d+)"/.exec(tt), dist = dm ? +dm[1] : null;
+              const types = /normal/i.test(c.when) ? ctx.moveType === "normal" || /\[?normal\]?, \[?advance\]? or \[?fall/i.test(c.when) : true;
+              if (/ends an? \[?(normal|advance|fall)/i.test(c.when) && ctx.moveType) {
+                const allowed = [...String(c.when).matchAll(/\[?(Normal|Advance|Fall Back|Fall back)\]?/g)].map((x) => x[1].toLowerCase().replace(" ", ""));
+                const mt = ctx.moveType === "fallback" ? "fallback" : ctx.moveType;
+                if (allowed.length && !allowed.map((x) => x === "fallback" ? "fallback" : x).includes(mt)) return [];
+              }
+              const unengaged = /not within \[?engagement range|unengaged/i.test(tt), engagedWithMover = /within \[?engagement range\]? of that enemy|engaged with your unit/i.test(tt + " " + String(c.when || ""));
+              const pool1 = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && !f.enemy);
+              return pool1.filter((u) => (dist == null || game.unitDist(u, ctx.mover) <= dist) && (!unengaged || !game.engaged(u)) && (!engagedWithMover || game.engagedWith(u).includes(ctx.mover)) && (!f.kws.length || f.kws.some((k) => {
+                const uk = U.unitKeywords(u);
+                return matchKw(uk, k);
+              })));
+            }
+            if (ctx.unit && !ctx.targets) return ctx.unit.owner === player && !f.enemy && (ctx.allowDead || U.alive(ctx.unit).length) && (!f.kws.length || f.kws.some((k) => {
+              const uk = ctx.allowDead ? /* @__PURE__ */ new Set([...ctx.unit.keywords || [], ...ctx.unit.models.flatMap((m) => m.keywords || [])]) : U.unitKeywords(ctx.unit);
+              return matchKw(uk, k);
+            })) ? [ctx.unit] : [];
+            if (ctx.targets) {
+              const pool0 = ctx.targets.filter((u) => u.owner === player && !f.enemy && U.alive(u).length);
+              return f.kws.length ? pool0.filter((u) => {
+                const uk = U.unitKeywords(u);
+                return f.kws.some((k) => matchKw(uk, k));
+              }) : pool0;
+            }
+            if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
+            if (String(this.name).toUpperCase() === "SEEDED BROODS") return game.units.filter((u) => u.owner === player && u.location === "reserves" && U.alive(u).length && (U.unitKeywords(u).has("TYRANIDS") || U.unitKeywords(u).has("VANGUARD INVADER")));
+            if (String(this.name).toUpperCase() === "SELFLESS SERVICE") return pool.filter((u) => !game.engaged(u) && game.enemies(player).some((e) => U.alive(e).length && e.location === "battlefield" && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER"))));
+            if (String(this.name).toUpperCase() === "REANIMATION CRYPTS") {
+              const w = game.players[player].warlordUnit;
+              return w && U.alive(w).length && w.location === "battlefield" && U.unitKeywords(w).has("NECRONS") ? [w] : [];
+            }
+            if (String(this.name).toUpperCase() === "DUTY IS NEVER DONE") {
+              const G = require_geom();
+              return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && U.unitKeywords(u).has("INFANTRY") && !game.engaged(u) && game.tf(u).eligibleToFightThisPhase && game.units.some((t) => t !== u && t.owner === player && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && U.alive(u).every((m) => U.alive(t).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(u, t)));
+            }
+            if (String(this.name).toUpperCase() === "TUNNEL NETWORK") {
+              const G = require_geom(), st = game.players[player] && game.players[player].tunnels || [];
+              const whollyNear = (u, t) => U.alive(u).every((m) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9);
+              return st.length >= 2 ? pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && !game.engaged(u) && st.some((t) => whollyNear(u, t))) : [];
+            }
+            if (String(this.name).toUpperCase() === "REGIMENTAL REINFORCEMENTS") {
+              const d = ctx.dead;
+              return d && d.owner === player && U.unitHas(d, "ASTRA MILITARUM") && U.unitHas(d, "INFANTRY") && U.unitHas(d, "REGIMENT") && !U.unitHas(d, "ARTILLERY") && !U.unitHas(d, "CHARACTER") ? [d] : [];
+            }
+            if (["LYING IN WAIT", "THE DOWNTRODDEN RISE"].includes(String(this.name).toUpperCase())) {
+              const lw = String(this.name).toUpperCase() === "LYING IN WAIT";
+              return game.units.filter((u) => u.owner === player && u.location === "reserves" && u.flags.inAmbush && U.alive(u).length && (lw ? U.unitKeywords(u).has("GENESTEALER CULTS") && U.unitKeywords(u).has("BATTLELINE") : ["ACOLYTE HYBRIDS", "HYBRID METAMORPHS", "NEOPHYTE HYBRIDS"].some((k) => String(u.sheet && u.sheet.name || u.name).toUpperCase() === k || U.unitKeywords(u).has(k))));
+            }
+            if (String(this.name).toUpperCase() === "HYPERPHASIC RECALL") {
+              const at = ctx.attacker;
+              if (!at) return [];
+              const hasMono = game.units.some((t) => t.owner === player && t.location === "battlefield" && U.alive(t).length && U.unitHas(t, "MONOLITH"));
+              return hasMono ? pool.filter((u) => U.unitKeywords(u).has("NECRONS") && U.unitKeywords(u).has("INFANTRY") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
+            }
+            if (["DOMINATOR BEACON", "A DEADLY PRIZE", "MORTIS SNARES"].includes(String(this.name).toUpperCase())) {
+              const T = require_terrain();
+              return pool.filter((u) => (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(u).some((m) => T.inRange(m, o, game.scenario))));
+            }
+            if (String(this.name).toUpperCase() === "GRIM RETRIBUTION") {
+              const at = ctx.attacker;
+              return at ? pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
+            }
+            if (this.detachment === "Librarius Conclave" && ["FIERY SHIELD", "IRON ARM"].includes(String(this.name).toUpperCase())) {
+              const G = require_geom();
+              const ps = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("PSYKER")).flatMap((x) => U.alive(x).filter((m) => U.modelKw(m).includes("PSYKER") || U.unitKeywords(x).has("PSYKER")));
+              const iron = String(this.name).toUpperCase() === "IRON ARM";
+              return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && (iron ? U.unitKeywords(u).has("INFANTRY") && !game.pf(u).fought && !game.tf(u).selectedToFight : U.unitKeywords(u).has("INFANTRY") || U.unitKeywords(u).has("MOUNTED")) && U.alive(u).some((m) => ps.some((pm) => G.hdist(m, pm) <= 18 + 1e-9)));
+            }
+            if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
+            if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
+            if (!f.kws.length) return pool;
+            return pool.filter((u) => {
+              const uk = U.unitKeywords(u);
+              return f.kws.some((k) => k.split(/ (?:or|OR) /).some((kk) => uk.has(kk.trim()) || [...uk].some((x) => x === kk.trim()))) || f.kws.some((k) => k.split(" ").every((w) => uk.has(w))) || f.kws.some((k) => matchKw(uk, k));
+            });
+          },
+          async apply(game, player, target, ctx, choice) {
+            if (this.detachment === "Librarius Conclave") {
+              const NM = String(this.name).toUpperCase(), dis = (n) => !!(game.librarius && game.librarius[player] === n + " Discipline"), G = require_geom(), T = require_terrain(), env = game.env();
+              const psy = U.alive(target).filter((m) => U.modelKw(m).includes("PSYKER") || U.unitKeywords(target).has("PSYKER")), seen = (e) => U.alive(e).some((t) => psy.some((m) => T.visible(m, t, env)));
+              const near = (e) => U.alive(e).some((em) => psy.some((m) => G.hdist(m, em) <= 18 + 1e-9));
+              const push = (ops) => {
+                const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+                return eff2;
+              };
+              if (NM === "PRESCIENT PRECISION") {
+                const ops = [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }];
+                if (dis("Divination")) ops.push({ k: "atk.abil", scope: "all", abil: "IGNORES COVER" });
+                push(ops);
+                await game.notify(`Prescient Precision: los ataques de ${target.name} tienen LETHAL HITS${dis("Divination") ? " e IGNORES COVER (Divination activa)" : ""} hasta el final de la fase.`, player);
+                return true;
+              }
+              if (NM === "IRON ARM") {
+                const n = dis("Biomancy") ? 2 : 1;
+                push([{ k: "atk.mod", scope: "melee", stat: "s", n }]);
+                await game.notify(`Iron Arm: las armas cuerpo a cuerpo de ${target.name} suman ${n} a la Fuerza hasta el final de la fase${n === 2 ? " (Biomancy activa)" : ""}.`, player);
+                return true;
+              }
+              if (NM === "FIERY SHIELD") {
+                const ops = [{ k: "def.mod", stat: "to hit", n: -1 }];
+                const at = ctx.attacker;
+                let hz = false;
+                if (dis("Pyromancy") && at) {
+                  hz = true;
+                  const o = at.flags.hazardMelee;
+                  at.flags.hazardMelee = true;
+                  const eff2 = push(ops);
+                  eff2.undo.push(() => {
+                    if (o === void 0) delete at.flags.hazardMelee;
+                    else at.flags.hazardMelee = o;
+                  });
+                } else push(ops);
+                await game.notify(`Fiery Shield: los ataques contra ${target.name} restan 1 a la tirada de impacto${hz ? " y las armas que la apuntan tienen HAZARDOUS (Pyromancy activa)" : ""} hasta el final de la fase.`, player);
+                return true;
+              }
+              if (NM === "ASSAIL") {
+                const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield" && !U.unitKeywords(e).has("LONE OPERATIVE") && near(e) && seen(e));
+                if (!foes.length) {
+                  await game.notify('Assail: no hay unidad enemiga a \u226418" y visible.', player);
+                  return false;
+                }
+                const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Assail: unidad enemiga", optional: false }, () => foes[0]);
+                const foe = foes.includes(f0) ? f0 : foes[0];
+                const bonus = dis("Telekinesis") ? 1 : 0;
+                const rolls = Array.from({ length: 6 }, () => game.dice.d6()), n = rolls.filter((r) => r + bonus >= 4).length;
+                await game.notify(`Assail: ${foe.name} \u2014 tiradas ${rolls.join(", ")}${bonus ? " (+1 por Telekinesis)" : ""} \u2192 ${n} herida(s) mortal(es).`, player);
+                if (n) await require_attack().mortalWoundsA(game.ctx(), foe, n);
+                await game.flushDestroyed();
+                return true;
+              }
+              if (NM === "SENSORY ASSAULT") {
+                const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield" && near(e) && seen(e));
+                if (!foes.length) {
+                  await game.notify('Sensory Assault: no hay unidad enemiga a \u226418" y visible.', player);
+                  return false;
+                }
+                const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Sensory Assault: unidad enemiga", optional: false }, () => foes[0]);
+                const foe = foes.includes(f0) ? f0 : foes[0];
+                const eff2 = { ctx, stratagem: this.name, player, target: foe, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "unit.moveBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }], duration: "nextCommand", undo: [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+                await game.notify(`Sensory Assault: ${foe.name} queda inmovilizada (pinned): \u22122" de Movimiento y \u22122 a las cargas hasta el inicio de tu pr\xF3ximo turno.`, player);
+                if (dis("Telepathy")) {
+                  await game.notify(`Sensory Assault (Telepathy activa): ${foe.name} debe hacer una prueba de battle-shock con \u22121.`, player);
+                  await E2.bsTest(game, foe, "Sensory Assault", -1);
+                }
+                return true;
+              }
+            }
+            if (String(this.name).toUpperCase() === "ILLUMINATING FIRE") {
+              const G = require_geom();
+              const foes = (ctx.enemyTargets || []).filter((e) => U.alive(e).length && U.alive(e).some((em) => U.alive(target).some((m) => G.hdist(m, em) <= 12 + 1e-9)));
+              if (!foes.length) return false;
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Illuminating Fire: enemigo marcado", optional: false }, () => foes[0]);
+              const sel = foes.includes(foe) ? foe : foes[0];
+              const eff2 = { ctx, stratagem: this.name, player, target: sel, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "def.atk", byKw: "DEATHWING", mod: { stat: "to wound", n: 1 } }], duration: "phase", undo: [] };
+              (game.activeEffects ||= []).push(eff2);
+              E2.applyOps(game, eff2);
+              await game.notify(`Illuminating Fire: ${sel.name} recibe +1 a herir de las unidades DEATHWING hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "MARKED FOR DESTRUCTION") {
+              const G = require_geom(), T = require_terrain(), env = game.env();
+              const pool = game.units.filter((u) => u !== target && u.owner === player && u.location === "battlefield" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES") && !U.unitKeywords(u).has("BEASTS") && !game.tf(u).shot && !game.tf(u).selectedToShoot);
+              if (!pool.length) {
+                await game.notify("Marked For Destruction: no hay una segunda unidad v\xE1lida.", player);
+                return false;
+              }
+              const sees = (u, e) => U.alive(e).some((t) => U.alive(u).some((m) => T.visible(m, t, env)));
+              const second = pool.length === 1 ? pool[0] : await game.ask("selectFriendlyUnit", player, { units: pool, reason: "Marked For Destruction: segunda unidad", optional: false }, () => pool[0]);
+              const u2 = pool.includes(second) ? second : pool[0];
+              const foes = game.enemies(player).filter((e) => U.alive(e).length && sees(target, e) && sees(u2, e));
+              if (!foes.length) {
+                await game.notify("Marked For Destruction: ning\xFAn enemigo es visible para ambas unidades.", player);
+                return false;
+              }
+              const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Marked For Destruction: enemigo marcado", optional: false }, () => foes[0]);
+              const foe = foes.includes(f0) ? f0 : foes[0];
+              for (const u of [target, u2]) {
+                const prev = u.flags.shootOnly;
+                u.flags.shootOnly = foe;
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }], duration: "phase", undo: [() => {
+                  if (prev === void 0) delete u.flags.shootOnly;
+                  else u.flags.shootOnly = prev;
+                }] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+              await game.notify(`Marked For Destruction: ${target.name} y ${u2.name} solo pueden disparar a ${foe.name} y repiten las tiradas de herir de 1 hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "REANIMATION CRYPTS") {
+              const rs = game.units.filter((u) => u.owner === player && u.location === "reserves" && U.alive(u).length + u.models.filter((m) => m.destroyed).length > 0 && U.unitKeywords(u).has("NECRONS"));
+              if (!rs.length) {
+                await game.notify("Reanimation Crypts: no hay unidades NECRONS en Reservas.", player);
+                return false;
+              }
+              for (const u of rs) await game.reanimate(u, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "DUTY IS NEVER DONE") {
+              const G = require_geom();
+              const ts = game.units.filter((t2) => t2 !== target && t2.owner === player && t2.location === "battlefield" && U.alive(t2).length && t2.capacity && U.unitKeywords(t2).has("TRANSPORT") && U.alive(target).every((m) => U.alive(t2).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(target, t2));
+              if (!ts.length) return false;
+              const pk = ts.length === 1 ? ts[0] : await game.ask("selectFriendlyUnit", player, { units: ts, reason: "Duty Is Never Done: TRANSPORT donde embarcar", optional: false }, () => ts[0]);
+              const t = ts.includes(pk) ? pk : ts[0];
+              await game.embark(target, t);
+              await game.notify(`Duty Is Never Done: ${target.name} embarca en ${t.name}.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "TUNNEL NETWORK") {
+              const G = require_geom(), st2 = game.players[player].tunnels || [];
+              const near = (m, t) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9;
+              const src = st2.filter((t) => U.alive(target).every((m) => near(m, t))), dst = st2.filter((t) => !src.includes(t));
+              if (!dst.length) {
+                await game.notify("Tunnel Network: no hay otro Tunnel Marker.", player);
+                return false;
+              }
+              const saved = U.alive(target).map((m) => [m, m.x, m.y]);
+              const enemies = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield");
+              target.location = "reserves";
+              U.alive(target).forEach((m) => {
+                m.onBattlefield = false;
+              });
+              const ok = await game.ingressMove(target, player, { each: (m) => !dst.some((t) => near(m, t)) ? 'Debe quedar entera a 9" o menos de otro Tunnel Marker' : enemies.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a m\xE1s de 6" de todos los enemigos' : null });
+              if (target.location !== "battlefield") {
+                target.location = "battlefield";
+                for (const [m, x, y] of saved) {
+                  m.x = x;
+                  m.y = y;
+                  m.onBattlefield = true;
+                }
+                await game.notify("Tunnel Network: no se pudo recolocar; la unidad permanece donde estaba.", player);
+                return false;
+              }
+              await game.notify(`Tunnel Network: ${target.name} reaparece junto a otro Tunnel Marker.`, player);
+              return true;
+            }
+            if (["ALONG SHADOWED TRAILS", "EVASIVE VANGUARD", "IN THE SHADOW OF IRON"].includes(String(this.name).toUpperCase())) {
+              const G = require_geom(), iron = String(this.name).toUpperCase() === "IN THE SHADOW OF IRON", ms = ctx.markers || [];
+              if (!ms.length) return false;
+              const k0 = ms.length === 1 ? ms[0] : await game.ask("selectAmbushMarker", player, { options: ms, reason: this.name }, () => ms[0]);
+              const k = ms.includes(k0) ? k0 : ms[0];
+              const foes = game.units.filter((x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive), Bd = game.scenario && game.scenario.board || { w: 60, h: 44 };
+              const okPt = (x, y, dist = 8) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= dist + 1e-9) && (!iron || U.alive(target).every((m) => G.hdist(m, { x, y, r: 0 }) <= 6 + 1e-9));
+              let pt = await game.ask("placeAmbushMarker", player, { radius: iron ? 6 : 12, reason: this.name }, () => null);
+              if (!pt || !okPt(pt.x, pt.y)) {
+                pt = null;
+                const c0 = iron ? U.alive(target)[0] : k;
+                for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
+                  const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
+                  if (okPt(x, y, 9)) pt = { x, y };
+                }
+              }
+              if (!pt) for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
+                const ang = q * Math.PI / 12, x = (iron ? U.alive(target)[0] : k).x + Math.cos(ang) * rad, y = (iron ? U.alive(target)[0] : k).y + Math.sin(ang) * rad;
+                if (okPt(x, y)) pt = { x, y };
+              }
+              if (!pt) {
+                await game.notify(`${this.name}: no hay posici\xF3n v\xE1lida para el marcador.`, player);
+                return false;
+              }
+              k.x = pt.x;
+              k.y = pt.y;
+              const dm = Math.min(...U.alive(ctx.mover).map((m) => G.hdist(m, { x: pt.x, y: pt.y, r: 0 })));
+              await game.notify(`${this.name}: un marcador de Cult Ambush se recoloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})${dm <= 9 + 1e-9 ? ' pero queda a 9" o menos de la unidad que se movi\xF3, as\xED que se retirar\xE1 igualmente' : " y sobrevive a la retirada"}.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "REGIMENTAL REINFORCEMENTS") {
+              const r = game.dice.d6();
+              await game.notify(`Regimental Reinforcements: D6 = ${r}${r >= 3 ? " (3+): \xE9xito" : ": fallo"}.`, player);
+              if (r < 3) return true;
+              const res = game.addAmbushUnit && await game.addAmbushUnit(player, target, "Regimental Reinforcements");
+              if (res) await game.notify(`Regimental Reinforcements: ${res.nu.name} a\xF1adida en Cult Ambush con todas sus heridas.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "LYING IN WAIT") {
+              target.flags.lyingInWait = game.turn;
+              await game.notify(`Lying In Wait: ${target.name} se colocar\xE1 entera a 6" o menos de su marcador y fuera de Engagement Range hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "THE DOWNTRODDEN RISE") {
+              const G = require_geom();
+              const foes = game.units.filter((x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length);
+              const ok = await game.ingressMove(target, player, { each: (m) => foes.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a m\xE1s de 6" horizontales de todos los enemigos' : null });
+              if (target.location !== "battlefield") {
+                await game.notify("The Downtrodden Rise: no se pudo colocar la unidad; sigue en Cult Ambush.", player);
+                return false;
+              }
+              target.flags.inAmbush = false;
+              target.hasIngressed = true;
+              await game.notify(`The Downtrodden Rise: ${target.name} sale de Cult Ambush sin usar marcador.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "HYPERPHASIC RECALL") {
+              const G = require_geom();
+              const mons = game.units.filter((t) => t.owner === player && t.location === "battlefield" && U.alive(t).length && U.unitHas(t, "MONOLITH"));
+              if (!mons.length) return false;
+              const mo = mons.length === 1 ? mons[0] : await game.ask("selectFriendlyUnit", player, { units: mons, reason: "Hyperphasic Recall: MONOLITH", optional: false }, () => mons[0]);
+              const mono = mons.includes(mo) ? mo : mons[0];
+              const saved = U.alive(target).map((m) => [m, m.x, m.y]);
+              const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield");
+              target.location = "reserves";
+              U.alive(target).forEach((m) => {
+                m.onBattlefield = false;
+              });
+              await game.ingressMove(target, player, { allowEngaged: false, each: (m) => !U.alive(mono).some((t) => G.hdist(m, t) + 2 * m.r <= 6 + 1e-9 || G.hdist(m, t) <= 6 - 2 * m.r + 1e-9) ? 'Debe quedar entera a 6" o menos del MONOLITH' : foes.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 1 + 1e-9)) ? "No puede quedar en Engagement Range de enemigos" : null });
+              if (target.location !== "battlefield") {
+                target.location = "battlefield";
+                for (const [m, x, y] of saved) {
+                  m.x = x;
+                  m.y = y;
+                  m.onBattlefield = true;
+                }
+                await game.notify("Hyperphasic Recall: no se pudo recolocar; la unidad permanece donde estaba.", player);
+                return false;
+              }
+              await game.notify(`Hyperphasic Recall: ${target.name} reaparece junto a ${mono.name}.`, player);
+              return true;
+            }
+            {
+              const NM = String(this.name).toUpperCase(), DET = ["CLOSE-RANGE DETECTION", "EYES OF THE CULT", "SKYBORNE SURVEILLANCE", "DATA-LINK AUGURY", "COURSING THRALLS"];
+              if (DET.includes(NM)) {
+                const G = require_geom(), T = require_terrain(), env = game.env(), live = (x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length;
+                const near = (x, d, vis) => U.alive(x).some((m) => U.alive(target).some((t) => G.hdist(m, t) <= d + 1e-9 && (!vis || T.visible(t, m, env))));
+                let foes = [], n = 3, label = this.name, until = null;
+                if (NM === "CLOSE-RANGE DETECTION") {
+                  (game.activeEffects ||= []).push({ ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: "phase", undo: [], condDet: { player, src: target, d: 6, n: 3 } });
+                  await game.notify(`${this.name}: mientras una unidad enemiga visible est\xE9 a 6" de ${target.name}, tiene +3" de detection range hasta el final de la fase.`, player);
+                  return true;
+                } else if (NM === "SKYBORNE SURVEILLANCE") foes = game.units.filter((x) => live(x) && near(x, 6, true));
+                else if (NM === "EYES OF THE CULT") {
+                  n = 6;
+                  const ars = require_terrain().areaOf(U.alive(target)[0], game.scenario);
+                  if (!ars.length) return false;
+                  const ar = ars[0];
+                  foes = game.units.filter((x) => live(x) && U.alive(x).some((m) => ars.length && require_terrain().inArea(m, ar)));
+                } else {
+                  n = 6;
+                  const cand = game.units.filter((x) => live(x) && near(x, NM === "DATA-LINK AUGURY" ? 24 : 12, NM === "COURSING THRALLS"));
+                  if (!cand.length) {
+                    await game.notify(`${this.name}: no hay unidad enemiga v\xE1lida.`, player);
+                    return false;
                   }
+                  const e0 = cand.length === 1 ? cand[0] : await game.ask("selectEnemyUnit", player, { units: cand, reason: this.name, optional: false }, () => cand[0]);
+                  foes = [cand.includes(e0) ? e0 : cand[0]];
+                  if (NM === "DATA-LINK AUGURY") until = target;
                 }
-                if (/even if (?:you have already targeted|another unit from your army has already been targeted)|can allow you to use the [a-z' ]+ stratagem for a second time this phase|regardless of any other uses of that stratagem this phase/i.test(t)) choice._repeat = true;
-                if (/re-roll the subsequent charge roll/i.test(t) && game.units.some((f) => f.owner === player && f.location === "battlefield" && require_unit().alive(f).length && require_unit().unitKeywords(f).has("ADEPTUS TITANICUS"))) {
-                  const had = !!target.flags.rrCharge;
-                  target.flags.rrCharge = true;
-                  const fin = async () => {
-                    if (!had) target.flags.rrCharge = false;
-                  };
-                  game.on("endOfPhase", fin);
-                  await game.notify(`${sa.name}: ${target.name} puede repetir la tirada de carga posterior.`, player);
+                if (!foes.length) {
+                  await game.notify(`${this.name}: ninguna unidad enemiga cumple la condici\xF3n; sin efecto.`, player);
+                  return true;
                 }
-                c = free ? 0 : c - 1;
-                await game.notify(`${sa.name}: ${def.name} sobre ${target.name} cuesta ${c}PC.`, player);
+                const effs = foes.map((f2) => {
+                  const eff2 = { ctx, stratagem: this.name, player, target: f2, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "unit.detection", n }], duration: "phase", undo: [] };
+                  (game.activeEffects ||= []).push(eff2);
+                  E2.applyOps(game, eff2);
+                  return eff2;
+                });
+                if (until) {
+                  let done = false;
+                  game.on("afterShooting", async (g, u) => {
+                    if (done || u !== until) return;
+                    done = true;
+                    for (const e of effs) {
+                      e.undo.splice(0).reverse().forEach((f2) => f2());
+                      e.ended = true;
+                    }
+                  });
+                }
+                await game.notify(`${this.name}: ${foes.map((f2) => f2.name).join(", ")} ${foes.length > 1 ? "tienen" : "tiene"} +${n}" de detection range${until ? " hasta que tu unidad dispare" : " hasta el final de la fase"}.`, player);
+                return true;
               }
             }
-          }
-        }
-        {
-          const rz = c > 0 && target && hasAbilRe(target, /once per battle round, one unit from your army with this ability can be targeted with a stratagem for [0o] ?cp, even if another unit from your army has already been targeted with that stratagem this phase/i);
-          if (rz) {
-            const k4 = "rz0:" + player + ":" + rz.name + ":" + game.round;
-            if (!(game._abilUsed || /* @__PURE__ */ new Set()).has(k4)) {
-              const yes = await game.ask("useUnitAbility", player, { unit: target, ability: rz.name, text: `${def.name} cuesta 0PC (una vez por ronda de batalla)` }, () => true);
-              if (yes) {
-                (game._abilUsed ||= /* @__PURE__ */ new Set()).add(k4);
-                c = 0;
-                await game.notify(`${rz.name}: ${def.name} cuesta 0PC.`, player);
+            if (["DOMINATOR BEACON", "A DEADLY PRIZE", "MORTIS SNARES"].includes(String(this.name).toUpperCase())) {
+              const NM = String(this.name).toUpperCase(), T = require_terrain();
+              const obs = (game.scenario.objectives || []).filter((o) => o.controller === player && U.alive(target).some((m) => T.inRange(m, o, game.scenario)));
+              if (!obs.length) return false;
+              const o0 = obs.length === 1 ? obs[0] : await game.ask("selectObjective", player, { options: obs, reason: this.name }, () => obs[0]);
+              const ob = obs.includes(o0) ? o0 : obs[0];
+              if (NM === "DOMINATOR BEACON") ob.secured = player;
+              if (NM === "A DEADLY PRIZE") ob.securedTurn = player;
+              if (NM === "A DEADLY PRIZE") (ob.traps ||= []).push({ owner: player, name: "A Deadly Prize", mw: "D3", once: false, needCtl: true, types: ["normal", "advance", "fallback", "charge"] });
+              if (NM === "MORTIS SNARES") (ob.traps ||= []).push({ owner: player, name: "Mortis Snares", mw: "D6", once: true, needCtl: false, types: null });
+              await game.notify(`${this.name}: el objetivo ${ob.id ?? ""} ${NM === "MORTIS SNARES" ? "queda trampeado (D6 heridas mortales con 2+ al primer enemigo que acabe un movimiento a su alcance)" : "permanece bajo tu control hasta que el rival lo controle"}${NM === "A DEADLY PRIZE" ? " y es saboteado (D3 heridas mortales con 2+ a enemigos que acaben un movimiento a su alcance)" : ""}.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "A LONG LEASH") {
+              const pool = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && u !== target && U.unitKeywords(u).has("WAR DOG"));
+              const dogs = [];
+              for (let i = 0; i < 2 && pool.length; i++) {
+                const rest = pool.filter((x) => !dogs.includes(x));
+                if (!rest.length) break;
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "A Long Leash: unidad WAR DOG (" + (i + 1) + "/2)", optional: i > 0 }, () => rest[0]);
+                if (!pk || !rest.includes(pk)) break;
+                dogs.push(pk);
+              }
+              if (!dogs.length) return false;
+              const lk = { src: target, dogs: new Set(dogs) };
+              (game.leashes ||= []).push(lk);
+              const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: "nextCommand", undo: [() => {
+                const i = (game.leashes || []).indexOf(lk);
+                if (i >= 0) game.leashes.splice(i, 1);
+              }] };
+              (game.activeEffects ||= []).push(eff2);
+              for (const ev of ["unitMoved"]) {
+              }
+              await game.trigger("unitMoved", dogs[0]);
+              await game.notify(`A Long Leash: ${dogs.map((d) => d.name).join(" y ")} se tratan como dentro del alcance de las Aura de ${target.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, player);
+              return true;
+            }
+            if (["FLUSH THE QUARRY", "MERCILESS FUSILLADE"].includes(String(this.name).toUpperCase())) {
+              const isF = String(this.name).toUpperCase() === "FLUSH THE QUARRY", maxD = isF ? 3 : 2, key = game.round + ":" + game.turn + ":" + game.phase;
+              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("WAR DOG") && (isF ? game.unitDist(x, target) <= 9 + 1e-9 : !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected));
+              const dogs = [];
+              for (let i = 0; i < maxD && cand.length; i++) {
+                const rest = cand.filter((x) => !dogs.includes(x));
+                if (!rest.length) break;
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: this.name + ": unidad WAR DOG (" + (i + 1) + "/" + maxD + ")", optional: true }, () => rest[0]);
+                if (!pk || !rest.includes(pk)) break;
+                dogs.push(pk);
+              }
+              const mk = (u, ops, undo) => {
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: undo || [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              };
+              if (isF) {
+                if (!dogs.length) return false;
+                for (const u of dogs) mk(u, [{ k: "unit.abil", abil: "MOBILE" }]);
+                await game.notify(`Flush The Quarry: ${dogs.map((d) => d.name).join(", ")} tienen MOBILE hasta el final de la fase.`, player);
+                return true;
+              }
+              const kn = [target, ...dogs];
+              const types = (u) => game.shootingTypes ? game.shootingTypes(u) : [];
+              const elig = (u, e) => game.phase === "fight" ? game.engagedWith(u).includes(e) : types(u).length > 0 && U.alive(u).some((m) => game.shootableWeapons(u, m, types(u)[0]).some((w) => !game.targetError(u, m, w, e, { kind: types(u)[0] })));
+              const foes = game.enemies(player).filter((e) => e.location === "battlefield" && U.alive(e).length && kn.every((k) => elig(k, e)));
+              if (!foes.length) {
+                await game.notify("Merciless Fusillade: ninguna unidad enemiga es objetivo elegible para todas esas unidades.", player);
+                return false;
+              }
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Merciless Fusillade: unidad enemiga elegida", optional: false }, () => foes[0]);
+              for (const u of kn) mk(u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }]);
+              await game.notify(`Merciless Fusillade: ${kn.map((k) => k.name).join(", ")} tienen [SUSTAINED HITS 1] en los ataques contra ${foe.name} hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "DEVOTED DUELLISTS") {
+              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CHARACTER") && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && !(game.pf && game.pf(x).fought));
+              const us = [target];
+              while (cand.some((x) => !us.includes(x))) {
+                const rest = cand.filter((x) => !us.includes(x));
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Devoted Duellists: otra unidad CHARACTER (opcional)", optional: true }, () => null);
+                if (!pk || !rest.includes(pk)) break;
+                us.push(pk);
+              }
+              const foes = game.enemies(player).filter((e) => e.location === "battlefield" && U.alive(e).length);
+              if (!foes.length) return false;
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Devoted Duellists: unidad enemiga elegida", optional: false }, () => foes[0]);
+              for (const u of us) {
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }], duration: "phase", undo: [] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+              await game.notify(`Devoted Duellists: las armas cuerpo a cuerpo de ${us.map((x) => x.name).join(", ")} tienen [SUSTAINED HITS 1] contra ${foe.name} hasta el final de la fase.`, player);
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "OUTFLANKING STRIKE") {
+              const us = [target];
+              if (U.unitKeywords(target).has("DEDICATED TRANSPORT")) {
+                const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("DEDICATED TRANSPORT") && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")));
+                if (rest.length) {
+                  const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Outflanking Strike: segundo DEDICATED TRANSPORT (opcional)", optional: true }, () => null);
+                  if (pk && rest.includes(pk)) us.push(pk);
+                }
+              }
+              const B = game.scenario.board || { w: 60, h: 44 }, edge = (m) => Math.min(m.x - m.r, B.w - m.x - m.r, m.y - m.r, B.h - m.y - m.r);
+              let n = 0;
+              for (const u of us) {
+                if (!U.alive(u).every((m) => edge(m) <= 9 + 1e-9)) {
+                  await game.notify(`Outflanking Strike: ${u.name} no est\xE1 totalmente a 9" o menos de un borde; no pasa a Reservas.`, player);
+                  continue;
+                }
+                u.location = "reserves";
+                U.alive(u).forEach((m) => {
+                  m.onBattlefield = false;
+                });
+                n++;
+                await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
+              }
+              return n > 0;
+            }
+            if (String(this.name).toUpperCase() === "BINDING SHADOW") {
+              const kwOf = (x) => U.unitKeywords(x).has("LEGIONES DAEMONICA") ? "LEGIONES DAEMONICA" : "HERETIC ASTARTES";
+              const us = [target], k0 = kwOf(target);
+              const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("SHADOW LEGION") && U.unitKeywords(x).has(k0 === "LEGIONES DAEMONICA" ? "HERETIC ASTARTES" : "LEGIONES DAEMONICA") && !U.unitKeywords(x).has(k0) && !game.engaged(x));
+              if (rest.length) {
+                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Binding Shadow: segunda unidad (opcional)", optional: true }, () => null);
+                if (pk && rest.includes(pk)) us.push(pk);
+              }
+              for (const u of us) {
+                u.location = "reserves";
+                U.alive(u).forEach((m) => {
+                  m.onBattlefield = false;
+                });
+                await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
+              }
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "THE REALM OF CHAOS") {
+              const sh = game.shadowOfChaos && game.shadowOfChaos[player], inSh = (x) => !!(sh && sh.within(x));
+              const us = [target];
+              if (inSh(target)) {
+                const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("LEGIONES DAEMONICA") && inSh(x) && !game.engaged(x));
+                if (rest.length) {
+                  const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "The Realm Of Chaos: segunda unidad dentro de la Shadow of Chaos (opcional)", optional: true }, () => null);
+                  if (pk && rest.includes(pk)) us.push(pk);
+                }
+              }
+              for (const u of us) {
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "reserves" }, { k: "reserves.arrive", must: true }], duration: "phase", undo: [] };
+                await E2.applyAsync(game, eff2);
+              }
+              return true;
+            }
+            if (String(this.name).toUpperCase() === "HUNGRY FOR COMBAT") {
+              const foes = game.engagedWith(target).filter((e) => U.alive(e).length);
+              if (!foes.length) return false;
+              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Hungry For Combat: enemigo al que se limitan los WAR DOG", optional: false }, () => foes[0]);
+              const dogs = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && U.unitKeywords(u).has("WAR DOG") && game.engagedWith(u).includes(foe));
+              for (const u of dogs) {
+                (u.flags ||= {}).onlyEnemy = { unit: foe, key: game.round + ":" + game.turn + ":" + game.phase };
+                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.crit", what: "hit", n: 5 }], duration: "phase", undo: [() => {
+                  if (u.flags.onlyEnemy) delete u.flags.onlyEnemy;
+                }] };
+                (game.activeEffects ||= []).push(eff2);
+                E2.applyOps(game, eff2);
+              }
+              await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Cr\xEDticos con 5+ hasta el final de la fase.`, player);
+              return true;
+            }
+            let ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find((k) => k.toUpperCase() === String(this.name).toUpperCase())];
+            if (ALT && String(this.name).toUpperCase() === "PIOUS ENMITY" && !/\bor:/i.test(String(c.effect))) ALT = null;
+            if (ALT) {
+              const ent = !!(game.isEntrenched && target && game.isEntrenched(target));
+              const av = ALT.filter((o) => !o.entrenched || ent);
+              let ch = av[0];
+              if (av.length > 1) {
+                const r = await game.ask("chooseAbilityOption", player, { unit: target, ability: this.name, options: av.map((o) => o.label) }, () => 0);
+                const k = typeof r === "number" ? r : av.findIndex((o) => o.label === r);
+                ch = av[k >= 0 ? k : 0];
+              }
+              const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: ch.ops.map((o) => ({ ...o })), duration: ch.duration || "phase", undo: [] };
+              (game.activeEffects ||= []).push(eff2);
+              E2.applyOps(game, eff2);
+              await E2.applyAsync(game, eff2);
+              await game.notify(`${this.name}: ${ch.label}${ch.manual ? ". A resolver por el jugador: " + ch.manual : " (aplicado autom\xE1ticamente)"}`, player);
+              return true;
+            }
+            const upg = !!(choice && choice.upgraded && this.upText);
+            const eff0 = this.upgradeCP ? upg ? this.upText : String(c.effect).replace(/\s*\+\s?1\s?CP\s*Or:[\s\S]*$/i, "") : c.effect;
+            const parsed = upg ? this.parsedUp ||= E2.parseEffect(eff0) : this.upgradeCP ? this.parsedBase ||= E2.parseEffect(eff0) : this.parsed ||= E2.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? " " + c.restrictions : ""));
+            const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map((o) => ({ ...o })), duration: parsed.duration || "phase", undo: [] };
+            (game.activeEffects ||= []).push(eff);
+            E2.applyOps(game, eff);
+            await E2.applyAsync(game, eff);
+            const mt = /(^|, or )(?:up to (two|three)|(any number of)) \[?([A-Z][^\]]*?)\]? units from your army/i.exec(String(c.target || "").trim());
+            if (mt && target) {
+              const maxN = mt[3] ? 99 : mt[2].toLowerCase() === "two" ? 2 : 3, chosen = [target];
+              while (chosen.length < maxN) {
+                const pool = this.targetsBase(game, player, ctx).filter((u) => !chosen.includes(u) && canT(game, player, u, this.name) && (!mt[1] || matchKw(U.unitKeywords(u), mt[4].trim().toUpperCase())) && (this.name.toUpperCase() !== "PREDATORY IMPERATIVE" || game.synapseRange && game.synapseRange(u)));
+                if (!pool.length || mt[1] && !matchKw(U.unitKeywords(target), mt[4].trim().toUpperCase()) || this.name.toUpperCase() === "PREDATORY IMPERATIVE" && !(game.synapseRange && game.synapseRange(target))) break;
+                const none = { id: "none", name: "\u2014 ninguna m\xE1s \u2014", _none: true };
+                const pick = await game.ask("selectFriendlyUnit", player, { units: [...pool, none], reason: this.name + " (objetivo adicional)" }, () => none);
+                if (!pick || pick._none || !pool.includes(pick)) break;
+                chosen.push(pick);
+                const e2 = { ...eff, target: pick, ops: parsed.ops.map((o2) => ({ ...o2 })), undo: [] };
+                (game.activeEffects ||= []).push(e2);
+                E2.applyOps(game, e2);
+                await E2.applyAsync(game, e2);
+                await game.notify(`${this.name}: tambi\xE9n aplicada a ${pick.name}.`, player);
               }
             }
-          }
-        }
-        for (const fn of game.cpReducers || []) {
-          if (c <= 0) break;
-          c -= await fn(def, target, player, c) || 0;
-        }
-        if (target && target.flags && target.flags.stratCostMult > 1 && U.alive(target).length) {
-          const ex = (target.flags.stratCostMult - 1) * (def.cp || 0);
-          if (ex > 0) {
-            c += ex;
-            await game.notify(`${target.name}: ${def.name} cuesta ${target.flags.stratCostMult} veces su coste (+${ex}PC).`, player);
-          }
-        }
-        if (game._cpRepeat) {
-          choice._repeat = true;
-          game._cpRepeat = false;
-        }
-        if (target) for (const tx of game.cpTaxes || []) {
-          if (tx.owner === player || !U.alive(tx.unit).length || tx.unit.location !== "battlefield") continue;
-          if (typeof tx.when === "function" && !tx.when()) continue;
-          if (tx.oncePerTurn && tx.last === game.turn) continue;
-          if (U.alive(target).some((tm) => (tx.models ? tx.models.filter((sm) => !sm.destroyed && sm.wounds > 0 && sm.onBattlefield !== false) : U.alive(tx.unit)).some((sm) => G.hdist(tm, sm) <= tx.dist + 1e-9))) {
-            c += tx.n;
-            if (tx.oncePerTurn) tx.last = game.turn;
-            await game.notify(`${tx.name}: ${def.name} cuesta +${tx.n}PC (${target.name} a ${tx.dist}" de ${tx.unit.name}).`, player);
-          }
-        }
-        for (const st of game.stratTaxes || []) if (st.player === player && String(st.name).toLowerCase() === String(def.name).toLowerCase()) {
-          c += st.n;
-          await game.notify(`${st.src}: ${def.name} cuesta +${st.n}PC para J${player + 1}.`, player);
-        }
-        for (const f of game.stratDiscountFns || []) {
-          const n = await f(player, def, target);
-          if (n) c = Math.max(0, c + n);
-        }
-        if (game.players[player].cp < c) {
-          if (c > cost(game, def, player, choice) && game.players[player].cp >= cost(game, def, player, choice)) {
-            game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: false });
-            await game.notify(`${def.name}: no hay PC suficientes tras el aumento de coste (${c}PC); no se gasta ning\xFAn PC y cuenta como usada esta fase.`, player);
-          }
-          return false;
-        }
-        game.players[player].cp -= c;
-        {
-          const tt = target && hasAbilRe(target, RE_TETHER);
-          if (tt) {
-            let r = game.dice.d6();
-            if (tt.text && RE_OFFB.test(tt.text) && game.units && game.unitDist && game.units.some((o) => o !== target && o.owner === player && (o.keywords || []).includes("OFFICER") && game.unitDist(o, target) <= 6)) r += 1;
-            const thr = +((/on a ([35])\+/i.exec(tt.text || "") || [])[1] || 5);
-            await game.notify(`${tt.name}: ${target.name} es objetivo de ${def.name}; tirada D6 = ${r} (${thr}+ gana 1PC).`, player);
-            if (r >= thr) {
-              game.players[player].cp += 1;
-              await game.notify(`${tt.name}: J${player + 1} gana 1PC.`, player);
+            const st = /and one friendly (.+?) unit within (\d+)["”] of it/i.exec(String(c.target || ""));
+            if (st && target) {
+              const kl = kws(st[1]), U2 = U;
+              const pool = game.units.filter((u) => u.owner === player && u !== target && u.location === "battlefield" && U2.alive(u).length && game.unitDist(u, target) <= +st[2] + 1e-9 && kl.some((k) => matchKw(U2.unitKeywords(u), k)) && canT(game, player, u, this.name));
+              if (pool.length) {
+                const none = { id: "none", name: "\u2014 ninguna \u2014", _none: true };
+                const pick = await game.ask("selectFriendlyUnit", player, { units: [...pool, none], reason: this.name + " (segunda unidad)" }, () => pool[0]);
+                if (pick && !pick._none && pool.includes(pick)) {
+                  const e2 = { ...eff, target: pick, ops: parsed.ops.map((o2) => ({ ...o2 })), undo: [] };
+                  (game.activeEffects ||= []).push(e2);
+                  E2.applyOps(game, e2);
+                  await E2.applyAsync(game, e2);
+                  await game.notify(`${this.name}: tambi\xE9n aplicada a ${pick.name}.`, player);
+                }
+              }
             }
-          }
-        }
-        game.stratUse.push({ name: def.name, player, target, phaseKey: game.turn + ":" + game.phase, round: game.round, active: game.active, allowRepeat: !!hi || !!co || !!choice._repeat });
-        await game.notify(`J${player + 1} usa la estratagema ${def.name} (${c}PC) sobre ${target ? target.name : "\u2014"}.`, player);
-        if (typeof game.trigger === "function") await game.trigger("stratagemUsed", def, player, target, ctx);
-        const res = await def.apply(game, player, target, ctx, choice);
-        if (typeof game.trigger === "function") await game.trigger("stratagemResolved", def, player, target, ctx);
-        return res;
-      }
-      async function offerWindow(game, window, player, ctx) {
-        ctx = Object.assign({}, ctx || {}, { window });
-        const options = [];
-        for (const def of game.stratagems) {
-          if (!(def.window === window || (def.windows || []).includes(window))) continue;
-          if (game.players[player].cp < def.cp) continue;
-          if (def.source === "catalog" && def.detachment && game.players[player].detachment && !(game.players[player].detachments || [game.players[player].detachment]).some((x) => String(x).toLowerCase() === String(def.detachment).toLowerCase())) continue;
-          if (def.source === "catalog" && def.faction && game.players[player].detFaction && game.players[player].detFaction !== def.faction) continue;
-          if (def.oncePerBattle && onceBattleUsed(game, player, def.name)) continue;
-          if (def.cooldownNextCmd) {
-            const last = game.stratUse.filter((s) => s.player === player && s.name === def.name).slice(-1)[0];
-            if (last) {
-              const t0 = +String(last.phaseKey).split(":")[0], nextOwn = last.active === player ? t0 + 2 : t0 + 1;
-              if (game.turn < nextOwn || game.turn === nextOwn && game.active === player && ["start", "command"].includes(game.phase)) continue;
-            }
-          }
-          if (def.oncePerTargetBattle && !(def.targets ? def.targets(game, player, ctx) : []).some((t) => !(game._stratTgt || /* @__PURE__ */ new Set()).has(def.name + ":" + player + ":" + t.id))) continue;
-          if (def.notRound1 && game.round === 1) continue;
-          if (def.minRound && game.round < def.minRound) continue;
-          if (def.maxRound && game.round > def.maxRound) continue;
-          {
-            const dm = ctx && ctx.destroyedKw && /destroys an? \[?([A-Z][A-Z' ]*(?: or [A-Z][A-Z' ]*)*)\]?(?:\s*\])? unit/.exec(String(def.whenText || "").replace(/\]|\[/g, ""));
-            if (dm) {
-              const want = dm[1].split(/ or /i).map((x) => x.trim().toUpperCase()), have = new Set(ctx.destroyedKw.map((x) => String(x).toUpperCase()));
-              if (!want.some((w) => have.has(w))) continue;
-            }
-          }
-          {
-            const dm2 = ctx && ctx.destroyedKw && /just after an? \[?([A-Z][A-Z' ]*?)\]? unit from your army/.exec(String(def.whenText || "").replace(/\]|\[/g, ""));
-            if (dm2) {
-              const want = dm2[1].trim().split(" ").map((x) => x.toUpperCase()), have = new Set(ctx.destroyedKw.map((x) => String(x).toUpperCase()));
-              if (!want.every((w) => have.has(w))) continue;
-            }
-          }
-          if (/unravelling/i.test(String(def.when || def.text || "")) && ctx && ctx.mover && !(ctx.mover.flags && ctx.mover.flags.unravelling)) continue;
-          const nearM = /within (\d+)["”] of that \[?[A-Z ]*\]? ?[a-z]* ?unit/i.exec(String(def.targetText || ""));
-          const ts = (def.targets ? def.targets(game, player, ctx) : []).filter((t) => canTarget(game, player, t, def.name)).filter((t) => !(def.oncePerTargetBattle && (game._stratTgt || /* @__PURE__ */ new Set()).has(def.name + ":" + player + ":" + t.id))).filter((t) => !(def.mutex && (game._phaseTgt || []).some((e) => e.name === def.mutex && e.id === t.id && e.round === game.round && e.turn === game.turn && e.phase === game.phase))).filter((t) => !(nearM && ctx && ctx.unit && t !== ctx.unit && game.unitDist(t, ctx.unit) > +nearM[1] + 1e-9));
-          if (ts.length) options.push({ def, targets: ts });
-        }
-        if (!options.length) return null;
-        const pick = await game.ask("useStratagem", player, { window, options: options.map((o2) => ({ name: o2.def.name, cp: o2.def.cp, targets: o2.targets, text: o2.def.text })) }, () => null);
-        if (!pick) return null;
-        const o = options.find((x) => x.def.name === pick.name);
-        if (!o) return null;
-        const target = pick.target && o.targets.includes(pick.target) ? pick.target : o.targets[0];
-        return use(game, player, o.def, target, ctx, pick.choice || {});
-      }
-      var REROLLABLE = /* @__PURE__ */ new Set(["advance", "charge", "damage", "hazard", "hit", "save", "wound", "attacks"]);
-      async function commandReroll(game, kind, player, payload) {
-        let ch = null;
-        if (game.actOfFaith && payload && payload.rolls) {
-          ch = await game.actOfFaith(kind, player, payload);
-          if (ch) payload = Object.assign({}, payload, { rolls: ch });
-        }
-        const r = await commandReroll0(game, kind, player, payload);
-        return r || ch || null;
-      }
-      async function commandReroll0(game, kind, player, payload) {
-        const def = game.stratagems.find((s) => s.name === "COMMAND RE-ROLL");
-        if (!def || !REROLLABLE.has(kind)) return null;
-        if (game.players[player].cp < def.cp) return null;
-        const unit = payload.unit;
-        if (!canTarget(game, player, unit, def.name)) return null;
-        if (!payload.rolls && payload.value === void 0) return null;
-        const pick = await game.ask("commandReroll", player, { kind, rolls: payload.rolls, value: payload.value, unit }, () => null);
-        if (pick === null || pick === void 0) return null;
-        const ok = await use(game, player, def, unit, null, {});
-        if (ok === false) return null;
-        if (payload.rolls) {
-          if (kind === "charge") return null;
-          const i = pick;
-          const out = payload.rolls.slice();
-          out[i] = game.dice.d6();
-          return out;
-        }
-        if (payload.value !== void 0) {
-          return typeof pick === "number" ? game.dice.expr(payload.expr || "D6") : null;
-        }
-        return null;
-      }
-      var core = [
-        { name: "COMMAND RE-ROLL", cp: 1, windows: ["roll"], text: "Repite una tirada de ese tipo (si son varios dados, uno; la de carga se repite entera).", targets: () => [], apply: async () => true },
-        {
-          name: "EPIC CHALLENGE",
-          cp: 1,
-          windows: ["fight.afterSelect"],
-          text: "Un modelo CHARACTER de tu unidad: sus armas cuerpo a cuerpo tienen [PRECISION] hasta fin de fase.",
-          targets: (g, p, c) => c.unit && c.unit.owner === p && U.unitHas(c.unit, "CHARACTER") ? [c.unit] : [],
-          apply: async (g, p, t, c, ch) => {
-            const ms = U.alive(t).filter(U.isChar);
-            if (!ms.length) return false;
-            const m = await g.ask("epicChallengeModel", p, { models: ms }, () => ms[0]);
-            if (!m) return false;
-            m.mods.precisionMelee = g.turn + ":" + g.phase;
+            const manual = parsed.unparsed.filter((x) => !/^(designer's note|or:?)$/i.test(x));
+            await game.notify(manual.length ? `${this.name}: aplicado autom\xE1ticamente ${parsed.ops.length} efecto(s). A resolver por el jugador: ${manual.join(" ")}` : `${this.name}: ${c.effect} (aplicado autom\xE1ticamente)`, player);
             return true;
           }
-        },
-        {
-          name: "INSANE BRAVERY",
-          cp: 1,
-          windows: ["command.battleshock"],
-          oncePerBattle: true,
-          text: "Esa tirada de battle-shock se supera autom\xE1ticamente.",
-          targets: (g, p, c) => c.unit && c.unit.owner === p ? [c.unit] : [],
-          apply: async () => "auto"
-        },
-        {
-          name: "EXPLOSIVES",
-          cp: 1,
-          windows: ["shooting.select"],
-          text: 'Un modelo EXPLOSIVES/GRENADES: 6D6, cada 4+ = 1 herida mortal a una unidad enemiga a 8" visible y sin enganchar.',
-          targets: (g, p) => g.bf(p).filter((u) => U.unitHas(u, "EXPLOSIVES") || U.unitHas(u, "GRENADES")).filter((u) => !g.engaged(u) && !g.tf(u).advanced && !g.pf(u).shot),
-          apply: async (g, p, t, c) => g.explosives(t, p)
-        },
-        {
-          name: "CRUSHING IMPACT",
-          cp: 1,
-          windows: ["charge.afterMove"],
-          text: "Tras una carga de MONSTER/VEHICLE: tira T D6; cada 1 hiere a tu unidad, cada 5+ al enemigo (m\xE1x. 6 mortales).",
-          targets: (g, p, c) => c.unit && c.unit.owner === p && (U.unitHas(c.unit, "MONSTER") || U.unitHas(c.unit, "VEHICLE")) ? [c.unit] : [],
-          apply: async (g, p, t, c) => g.crushingImpact(t, p)
-        },
-        {
-          name: "RAPID INGRESS",
-          cp: 1,
-          windows: ["movement.endOpp"],
-          notRound1: true,
-          text: "Una unidad en reservas estrat\xE9gicas (no AIRCRAFT) hace un movimiento de ingreso.",
-          targets: (g, p) => g.mine(p).filter((u) => u.location === "reserves" && !U.unitHas(u, "AIRCRAFT")),
-          apply: async (g, p, t) => {
-            const h = t.flags && t.flags.homer;
-            if (h && t.flags.homerUse) {
-              const G0 = require_geom();
-              const enemy = g.enemies(p);
-              delete t.flags.homerUse;
-              const ok = await g.ingressMove(t, p, { each: (m) => G0.hdist(m, { x: h.x, y: h.y, r: 0 }) + m.r > h.near + 1e-9 ? `Todos los modelos deben quedar a ${h.near}" o menos de la ficha de Teleport Homer` : enemy.some((e) => U.alive(e).some((o) => G0.hdist(m, o) <= h.away + 1e-9)) ? `Debe quedar a m\xE1s de ${h.away}" de todos los enemigos` : null });
-              if (ok) delete t.flags.homer;
-              return ok;
-            }
-            return g.ingressMove(t, p);
-          }
-        },
-        {
-          name: "FIRE OVERWATCH",
-          cp: 1,
-          windows: ["movement.endOpp"],
-          text: "Una unidad no enganchada (no TITANIC) dispara con snap shooting.",
-          targets: (g, p) => g.bf(p).filter((u) => !g.engaged(u) && !U.unitHas(u, "TITANIC") && !u.flags.noOverwatch),
-          apply: async (g, p, t) => g.snapShoot(t, p)
-        },
-        {
-          name: "SMOKESCREEN",
-          cp: 1,
-          windows: ["shooting.startOpp"],
-          text: "Una unidad SMOKE: hasta fin de fase, los ataques contra ella (o contra unidades que no ve por sus modelos) dan beneficio de cobertura.",
-          targets: (g, p) => g.bf(p).filter((u) => U.unitHas(u, "SMOKE")),
-          apply: async (g, p, t) => {
-            t.flags.smokeUntil = g.turn + ":shooting";
-            return true;
-          }
-        },
-        {
-          name: "HEROIC INTERVENTION",
-          cp: 1,
-          windows: ["charge.endOpp"],
-          text: 'Una unidad no enganchada a 12" de enemigos hace una carga (Leap to Defend / Into the Fray +1PC).',
-          targets: (g, p) => g.bf(p).filter((u) => !g.engaged(u) && g.tf(u).disembarked !== "rapid" && g.enemies(p).some((e) => g.unitDist(u, e) <= 12) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER")))),
-          apply: async (g, p, t, c, ch) => g.heroicIntervention(t, p, ch)
-        },
-        {
-          name: "COUNTEROFFENSIVE",
-          cp: 2,
-          windows: ["fight.afterEnemyResolved"],
-          text: "Una unidad elegible para luchar gana Fights First y debe ser la siguiente en luchar.",
-          targets: (g, p, c) => (c.eligible || []).filter((u) => u.owner === p),
-          apply: async (g, p, t) => {
-            t.flags.fightsFirstUntil = g.turn + ":fight";
-            g.mustFightNext = t;
-            return true;
-          }
+        };
+      }
+      function forDetachment(catalog, faction, detachment, edition) {
+        return catalog.filter((c) => (!edition || !c.ed || c.ed === edition) && c.faction === faction && (c.detachment || "").toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
+      }
+      function forBoardingDetachment(detachment) {
+        let d;
+        try {
+          d = require_boarding_detachments_11e();
+        } catch (e) {
+          return [];
         }
-      ];
-      module.exports = { core, offerWindow, commandReroll, canTarget, use, cost };
+        const n = (x) => String(x || "").replace(/[\u2019\u2018]/g, "'").toLowerCase();
+        const out = [];
+        for (const x of d) if (n(x.name) === n(detachment)) for (const s of x.stratagems) {
+          const st = toDef({ name: s.name, detachment: x.name, faction: x.faction, type: s.type, cp: s.cp, when: s.when, target: s.target, effect: s.effect, restrictions: s.restrictions || null });
+          st.boarding = true;
+          st.boardingDet = x.name;
+          out.push(st);
+        }
+        return out;
+      }
+      function detachments(catalog) {
+        const m = {};
+        for (const c of catalog) if (c.faction && c.detachment && c.when && c.effect) (m[c.faction] ||= /* @__PURE__ */ new Set()).add(c.detachment);
+        return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v]]));
+      }
+      module.exports = { forBoardingDetachment, toDef, forDetachment, detachments, windowsOf, kws };
     }
   });
 
@@ -56466,6 +63399,10 @@ Change first paragraph to:
           this.over = false;
           this.destroyedNow = [];
           this.stratagems = o.stratagems || [];
+          if (o.scenario && o.scenario.boarding) {
+            const BS = require_strat().boardingCore;
+            this.stratagems = [...BS, ...this.stratagems.filter((s) => s.boarding && !BS.some((b) => b.name === s.name))];
+          }
           this.turnFlags = {};
           this.battleFlags = { insaneBravery: [false, false] };
         }
@@ -56733,11 +63670,27 @@ Change first paragraph to:
           await this.trigger("missionEndOfCommand", p);
         }
         // ---- Estratagemas: ventanas (15) ----
-        stratagemsFor(window, player, ctx) {
-          const ba = this.scenario && this.scenario.boarding;
-          return this.stratagems.filter((s) => (s.window === window || s.windows && s.windows.includes(window)) && (!ba || /^(COMMAND RE-ROLL|INSANE BRAVERY|COUNTEROFFENSIVE|COUNTER-OFFENSIVE|EXPLOSIVE CLEARANCE|BATTLEFIELD COMMAND)$/i.test(s.name) || s.boarding));
+        boardingDetStrats() {
+          const key = this.players.map((pl) => [].concat(pl.detachments || pl.detachment || []).join("|")).join("#");
+          if (this._bdKey === key) return this._bdList || [];
+          const C = require_strat_catalog();
+          const list = [];
+          this.players.forEach((pl, i) => {
+            for (const dn of [].concat(pl.detachments || pl.detachment || [])) for (const st of C.forBoardingDetachment(dn)) {
+              if (!list.some((x) => x.name === st.name && x.detachment === st.detachment)) list.push(st);
+            }
+          });
+          this._bdKey = key;
+          this._bdList = list;
+          return list;
         }
-        // Boarding Actions: solo estas estratagemas (+ las del Detachment de Boarding Actions)
+        stratagemsFor(window, player, ctx) {
+          if (this.scenario && this.scenario.boarding) {
+            const extra = this.boardingDetStrats().filter((s) => !this.stratagems.includes(s));
+            if (extra.length) this.stratagems = [...this.stratagems.filter((s) => !s.boardingDet), ...extra];
+          }
+          return this.stratagems.filter((s) => s.window === window || s.windows && s.windows.includes(window));
+        }
         async offerStratagemWindow(window, player, ctx) {
           const strat = require_strat();
           return strat.offerWindow(this, window, player, ctx);
@@ -56783,6 +63736,7 @@ Change first paragraph to:
         for (const x of this.units.filter((z) => z.location === "battlefield" && U.alive(z).length)) this.tf(x).engagedAtMoveStart = new Set(this.engagedWith(x));
         await this.trigger("startOfMovement", p);
         const pending = () => this.mine(p).filter((u) => !this.tf(u).selectedToMove && u.location !== "gone");
+        if (this.operateHatchways) await this.operateHatchways(p, "start");
         while (pending().length) {
           const opts = pending();
           const u = await this.ask("selectUnitToMove", p, { units: opts }, () => opts[0]);
@@ -57209,6 +64163,10 @@ Change first paragraph to:
           const e = o.after();
           if (e) errs.push(e);
         }
+        if (this.scenario.boarding && this.boardingOverlapError) {
+          const e = this.boardingOverlapError(u);
+          if (e) errs.push(e);
+        }
         if (o.ez && this.boardingSetUpError) {
           const e = this.boardingSetUpError(u, o);
           if (e) errs.push(e);
@@ -57492,14 +64450,20 @@ Change first paragraph to:
         };
         const each0 = each;
         const each2 = (m) => banned(m) || each0(m);
-        const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length, baDeep = baZ && deep && this.round >= 2 && this._baDeepTurn !== this.turn;
+        const baZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
+        let baMode = null;
+        if (baZ) {
+          const dsOK = deep && this.round >= 2 && this._baDeepTurn !== this.turn, freeEZ = this.entryZones(p).some((z) => !this.boardingZoneOccupied(z));
+          baMode = dsOK && freeEZ ? await this.ask("boardingIngressMode", p, { unit: u, options: ["ez", "deep"] }, () => "ez") === "deep" ? "deep" : "ez" : dsOK ? "deep" : "ez";
+        }
+        const baDeep = baMode === "deep";
         if (baZ && !baDeep) opts = { ...opts, each: () => null, whollyFn: () => true, ez: true };
         const ok = await (async () => {
           const H = G.hooks;
           const prevIW = H.ignoreWalls;
           if (baDeep) H.ignoreWalls = true;
           try {
-            return await setUp(this, u, p, "ingress", { ez: !!(baZ && !baDeep), wholly: opts.whollyFn ? opts.whollyFn : opts.each || awayD != null ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null } });
+            return await setUp(this, u, p, "ingress", { ez: !!(baZ && !baDeep), wholly: opts.whollyFn ? opts.whollyFn : opts.each || awayD != null ? (() => true) : wholly, each: opts.each || each2, after: opts.after, allowEngaged: !!opts.allowEngaged, info: { dist: awayD ?? 6, deep: awayD != null ? true : deep, stratagem: awayD != null, ez: !!(baZ && !baDeep) } });
           } finally {
             H.ignoreWalls = prevIW;
           }
@@ -57831,7 +64795,7 @@ Change first paragraph to:
           n += EF.attacksBonus(this, it.unit || it.model && it.model.unit, w, it.model, tgt);
         }
         let nT = it.startCount ? it.startCount.get(tgt) ?? U.alive(tgt).length : U.alive(tgt).length;
-        if (this.scenario.boarding && it.model && !isMelee(w) && !(it.unit || it.model.unit).flags.explosiveClearance) {
+        if (this.scenario.boarding && it.model && !isMelee(w) && !(this.explosiveClearance || []).some((e) => e.model === it.model && e.weapon === w.name && e.key === this.turn + ":" + this.phase)) {
           const envB = this.env();
           nT = Math.min(nT, U.alive(tgt).filter((t) => T.visible(it.model, t, envB)).length);
         }
@@ -57971,6 +64935,7 @@ Change first paragraph to:
         }
         Object.assign(atk, { skill, baseSkill: skill, hitMod, noSave: false });
         require_effects().modifyAttack(this, u, tgt, w, atk, melee, it.model);
+        if (this.scenario.boarding && !isMelee(w) && (this.explosiveClearance || []).some((e) => e.model === m && e.weapon === w.name && e.key === this.turn + ":" + this.phase)) atk.explosiveClearance = true;
         if (coverBenefit && tgt.flags && tgt.flags.urbanWarfare) atk.damageMod = (atk.damageMod || 0) - 1;
         const key = [atk.S, atk.AP, atk.D, atk.skill, atk.hitMod, atk.minHit || 0, !!atk.autoHit, !!atk.lethal, atk.sustained || 0, !!atk.devastating, !!atk.twinLinked, !!atk.precision, !!atk.psychic, atk.critWound || 0, atk.woundMod || 0, !!atk.noRerollHit, atk.failHitMax || 0, atk.dmgSet || 0, atk.damageMod || 0];
         return { atk, key, abil, halfRange };
@@ -61829,6 +68794,17 @@ Change first paragraph to:
             decl.reserves = keep;
           }
         }
+        if (this.scenario && this.scenario.boarding) {
+          const per = [0, 1].map((pp) => this.units.filter((x) => x.owner === pp && x.location !== "gone" && U.alive(x).length).length), cnt = [0, 0];
+          decl.reserves = (decl.reserves || []).filter((id) => {
+            const x = this.units.find((y) => y.id === id);
+            if (!x) return false;
+            const ds = U.alive(x).every((mm) => U.modelKw(mm).includes("DEEP STRIKE") || mm.mods && mm.mods.deepStrike);
+            if (!ds || cnt[x.owner] + 1 > Math.floor(per[x.owner] / 2)) return false;
+            cnt[x.owner]++;
+            return true;
+          });
+        }
         for (const id of decl.reserves || []) {
           const u = this.units.find((x) => x.id === id);
           if (u && !U.unitHas(u, "FORTIFICATION")) {
@@ -61920,7 +68896,8 @@ Change first paragraph to:
           const opts = left(p), u0 = opts.length === 1 ? opts[0] : await this.ask("selectUnitToDeploy", p, { units: opts }, () => opts[0]);
           const u = opts.includes(u0) ? u0 : opts[0];
           let placed = false;
-          for (let t = 0; t < 8 && !placed; t++) {
+          const baFull = this.scenario.boarding && this.entryZones && this.entryZones(p).length && !this.ezFree(p, u).length;
+          for (let t = 0; t < 8 && !placed && !baFull; t++) {
             const plan = await this.ask("setUpUnit", p, { unit: u, kind: "deploy" }, () => null);
             if (!plan) break;
             const baEZ = this.scenario.boarding && this.entryZones && this.entryZones(p).length;
@@ -61928,6 +68905,7 @@ Change first paragraph to:
             if (r.ok) {
               u.location = "battlefield";
               placed = true;
+              if (this.ezCommit) this.ezCommit(u);
             } else {
               if ((typeof process !== "undefined" ? process.env : {}).NETDBG) console.log("INVALID", r.errors, JSON.stringify(plan).slice(0, 200));
               await this.notify("Despliegue no v\xE1lido: " + r.errors.join("; "), p);
@@ -62124,6 +69102,10 @@ Change first paragraph to:
         useBaffling: { type: "yesno", title: 'BAFFLING DATA SCREED: \xBFusas la habilidad con esta unidad (D6: con 2+ eliges un VEHICLE enemigo a 12" que hace battle-shock con -1)?' },
         tacticalUnit: { type: "one", from: "units", optional: true, title: "Boarding Actions: Tactical Manoeuvres \u2014 \xBFelegir una unidad (no podr\xE1 disparar ni declarar cargas este turno)?" },
         tacticalManoeuvre: { type: "one", from: "options", title: "Boarding Actions: elige la maniobra t\xE1ctica (Secure Site / Set to Defend / Set Overwatch)" },
+        battlefieldCommandLeader: { type: "one", from: "units", title: "Battlefield Command: elige el Leader cuya habilidad pasa a la unidad Bodyguard" },
+        boardingIngressMode: { type: "one", from: "options", title: "Boarding Actions: \xBFllegar de Reservas por una Entry Zone o con Deep Strike?" },
+        explosiveClearanceModel: { type: "one", from: "options", title: "EXPLOSIVE CLEARANCE: elige el modelo con arma [BLAST]" },
+        explosiveClearanceWeapon: { type: "one", from: "options", title: "EXPLOSIVE CLEARANCE: elige el arma [BLAST]" },
         useOverwatchBA: { type: "yesno", title: "Boarding Actions: \xBFdisparar Overwatch contra esta unidad? (solo impactos con 6 sin modificar)" },
         operateHatchway: { type: "one", from: "options", optional: true, title: 'Boarding Actions: \xBFoperar un Hatchway (abrirlo o cerrarlo) con una unidad a 1"? (fin de Move Units)' },
         preventHatchway: { type: "one", from: "units", optional: true, title: 'Boarding Actions: \xBFintentas impedir que operen el Hatchway con una unidad al otro lado a 1"? (tirada enfrentada + Resistencia)' },
@@ -62499,6 +69481,14 @@ Change first paragraph to:
                 return self.pick("dsMarker", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => c.score || 0);
               case "placeHomerToken":
                 return self.pick("homerTok", pl.candidates || [], (c) => Math.round(c.x) + "," + Math.round(c.y), (c) => 0);
+              case "battlefieldCommandLeader":
+                return self.pick("bcLeader", pl.options, (x) => x.name, (x) => 0);
+              case "explosiveClearanceModel":
+                return self.pick("ecModel", pl.options, (x) => x.name, (x) => 0);
+              case "explosiveClearanceWeapon":
+                return self.pick("ecWeapon", pl.options, (x) => x.name, (x) => 0);
+              case "boardingIngressMode":
+                return self.pick("baIngressMode", pl.options, (x) => x, (x) => 0);
               case "tacticalUnit":
                 return self.pick("tacUnit", [null, ...pl.units], (x) => x ? "u" : "none", (x) => x ? 0.05 : 0);
               case "tacticalManoeuvre":
@@ -62859,6 +69849,12 @@ Change first paragraph to:
         }
         // Despliegue: busca una formación en rejilla totalmente dentro de la zona propia
         planDeploy(game, pl) {
+          if (game.scenario.boarding && game.entryZones && game.entryZones(pl.unit.owner).length) {
+            const fr = game.ezFree(pl.unit.owner, pl.unit);
+            if (!fr.length) return null;
+            const z = this.pick("ezDeploy", fr, (x) => x.id || "z", () => 0);
+            return game.ezCentrePlan(pl.unit, z);
+          }
           const u = pl.unit, p = u.owner, ms = U.alive(u), B = game.scenario.board || { w: 60, h: 44 }, step = 2 * Math.max(...ms.map((m) => m.r)) + 0.1, per = Math.max(1, Math.ceil(Math.sqrt(ms.length)));
           const cands = [];
           for (let k = 0; k < 400 && cands.length < 10; k++) {
@@ -62880,6 +69876,12 @@ Change first paragraph to:
           return { models: this.pick("deployPos", cands, lab, () => 0).models };
         }
         planSetUp(game, pl) {
+          if (pl.ez && game.entryZones) {
+            const zs = game.entryZones(pl.unit.owner).filter((z2) => !game.boardingZoneOccupied(z2));
+            if (!zs.length) return null;
+            const z = this.pick("ezIngress", zs, (x) => x.id || "z", () => 0);
+            return game.ezCentrePlan(pl.unit, z);
+          }
           const u = pl.unit, B = game.scenario.board || { w: 60, h: 44 }, ms = U.alive(u);
           if (pl.transport) {
             const tms = pl.transport.models.filter((x) => x.onBattlefield), prev = u.location, sv = ms.map((m) => ({ m, x: m.x, y: m.y, z: m.z, rot: m.rot, on: m.onBattlefield }));
@@ -63413,1091 +70415,6 @@ Change first paragraph to:
         return L;
       }
       module.exports = { inTerritory, objectivesOf, LAYOUTS, SHAPES, inZone, modelWithin, attach, pip };
-    }
-  });
-
-  // strat_catalog.js
-  var require_strat_catalog = __commonJS({
-    "strat_catalog.js"(exports, module) {
-      "use strict";
-      var U = require_unit();
-      var E2 = require_effects();
-      var PHASES = { command: /command phase/i, movement: /movement phase/i, shooting: /shooting phase/i, charge: /charge phase/i, fight: /fight phase/i };
-      var kws = (s) => [...String(s || "").matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].toUpperCase());
-      function windowsOf(when, target) {
-        const w = [];
-        const t = String(when || "");
-        if (/fight phase\]?, when a friendly .*unit is selected to make a \[?consolidation move/i.test(t)) return ["fight.consolidateSelected"];
-        if (/has just \[?destroyed\]? the unit you selected at the start of your \[?command phase\]? as the target of your \[?assemblage of might\]?/i.test(t + " " + String(target || ""))) return ["unit.destroyed"];
-        if (/when the last model in a unit is \[?destroyed\]?, before removing it from play/i.test(t)) return ["model.destroyed"];
-        if (/just before an \[?endless multitude\]? unit from your army that is within \[?synapse range\]? of your army makes a \[?surge move\]?/i.test(t)) return ["surge.before"];
-        if (/just before an? \[?[A-Z ]+\]? unit from your army \[?consolidates\]?/i.test(t)) return ["fight.consolidateSelected"];
-        if (/shooting phase\]?, (?:just after|when) an? (?:friendly )?[^,]*? unit (?:from your army )?has \[?shot/i.test(t) && !/enemy unit/i.test(t)) return ["shooting.ownAfterShot"];
-        if (/start of the \[?battle-shock step\]? of your \[?command phase/i.test(t)) return ["command.battleshockStep"];
-        if (/^\s*\[?fight phase\]?, just after an? [^,]*? (?:unit )?from your army has selected its targets/i.test(t)) return ["fight.ownTargetsSelected"];
-        if (/^\s*\[?fight phase\]?, just after an? [^,]*? unit from your army has \[?fought/i.test(t)) return ["fight.ownAfterFought"];
-        if (/just after you \[?complete a contract/i.test(t)) return ["command.contractCompleted"];
-        if (/^\s*start of your \[?movement\]? or \[?charge phase/i.test(t)) return ["movement.start", "charge.start"];
-        if (/your \[?command phase\]?, when a friendly .*unit uses an? \[?bondsman\]? ability/i.test(t)) return ["command.bondsmanUsed"];
-        if (/shooting phase\]?, just after an? [^,]*? model from your army has shot/i.test(t)) return ["shooting.ownAfterShot"];
-        if (/your \[?charge phase\]?, just after an? [^,]*? unit from your army \[?declares a charge/i.test(t)) return ["charge.ownDeclared"];
-        if (/any phase, when a friendly \[?orks aircraft\]? unit is \[?destroyed\]?, before rolling for any \[?deadly demise\]?/i.test(t)) return ["model.destroyed"];
-        if (/your opponent['’]s \[?movement phase\]?, when an enemy unit is selected to make a \[?fall-back move\]?, if that enemy unit is \[?engaged\]? with a friendly/i.test(t)) return ["movement.fallBackSelected"];
-        if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit has shot\.?$/i.test(t.trim())) return ["shooting.afterShot"];
-        if (/your opponent['’]s \[?shooting phase\]?, when an enemy unit targets a friendly/i.test(t)) return ["shooting.targetsSelected"];
-        if (/your opponent['’]s \[?charge phase\]?, just after an enemy unit has \[?declared a charge/i.test(t)) return ["charge.targetsSelected"];
-        if (/your opponent['’]s \[?movement phase\]?, just after an enemy unit .*is selected to \[?fall back/i.test(t)) return ["movement.fallBackSelected"];
-        if (/has used an? \(?once per battle, per unit\)? datasheet ability|has used an ability on its datasheet or from an enhancement that says it can only be used once per battle/i.test(t)) return ["ability.usedOnce"];
-        if (/just after an? \[?heavy transport\]? unit from your army with the \[?deadly demise\]? ability is \[?destroyed/i.test(t)) return ["transport.ddSix"];
-        if (/just after an enemy unit destroys an? \[?genestealer cults character\]? model from your army/i.test(t)) return ["model.destroyed"];
-        if (/just after an? .*model.* (?:from your army )?(?:with the .*ability.* )?is \[?destroyed/i.test(t)) return ["model.destroyed"];
-        if (/shooting phase\]? or the \[?fight phase\]?, when a friendly .*unit is \[?selected to attack/i.test(t)) return ["shooting.select", "fight.afterSelect"];
-        if (/just after an? \[?necrons monster\]? unit from your army destroys an enemy unit/i.test(t)) return ["necrons.monsterKill"];
-        if (/movement phase/i.test(t) && /friendly .*unit.* is selected to make an? \[?ingress move/i.test(t)) return ["movement.ingressSelected"];
-        if (/^\s*end of your opponent['’]s turn\.?\s*$/i.test(t)) return ["fight.end"];
-        if (/just after a \[?shadow legion\]? unit from your army is \[?destroyed\]?, before removing the last model in that unit from the battlefield and before rolling any dice for the \[?deadly demise\]? ability/i.test(t)) return ["model.destroyed"];
-        if (/just after an? \[?war dog\]? unit from your army that has not been \[?selected to attack\]? this phase is \[?destroyed/i.test(t)) return ["model.destroyed"];
-        if (/just after an? \[?emperor.s children\]? unit from your army destroys an enemy unit/i.test(t)) return ["unit.ownKill"];
-        if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
-        if (/just after an enemy unit fails a \[?battle-shock test/i.test(t)) return ["battleshock.failed"];
-        if (/your opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an? .*unit from your army .*is \[?destroyed/i.test(t)) return ["mine.destroyedByEnemy"];
-        if (/just after an enemy unit ends a move within \d+" of one or more of your \[?cult ambush\]? markers/i.test(t)) return ["cultAmbush.enemyMoved"];
-        if (/^\s*any phase\.?\s*$/i.test(t) && /character\]? model from your army.*that was just \[?destroyed/i.test(String(target || ""))) return ["model.destroyed"];
-        if (/just after an? \[?adepta sororitas\]? unit from your army suffers a \[?mortal wound\]?/i.test(t)) return ["unit.mortalSuffered"];
-        if (/just after an? .*unit.*is destroyed/i.test(t) && !/your opponent/i.test(t)) return ["unit.destroyed"];
-        if (/just after an? .*unit from your army opens an? \[?hatchway\]?/i.test(t)) return ["hatchway.opened"];
-        if (/when a friendly \[?[A-Z' ]+\]? unit \[?embarked\]? within an? \[?transport\]? is \[?selected to move\]?/i.test(t)) return ["disembark.selected"];
-        if (/^\s*any phase\.?\s*$/i.test(t) && /with the \[?deadly demise\]? ability that was just destroyed/i.test(String(target || ""))) return ["model.destroyed"];
-        if (/^\s*any phase\.?\s*$/i.test(t) && /was just destroyed/i.test(String(target || ""))) return ["unit.destroyed"];
-        if (/your \[?movement phase/i.test(t) && /just after an? .*unit from your army \[?falls back/i.test(t)) return ["movement.afterOwnFallBack"];
-        if (/when an enemy unit engaged with your unit is selected to make a fall-back move/i.test(t)) return ["movement.fallBackSelected"];
-        if (/your opponent['’]s \[?movement phase\]?, when an \[?unravelling\]? enemy unit is selected to \[?fall back\]?/i.test(t)) return ["movement.fallBackSelected"];
-        if (/movement phase/i.test(t) && /just after an enemy unit \[?falls back/i.test(t)) return ["movement.afterEnemyMove"];
-        if (/movement phase/i.test(t) && /(?:just after an enemy unit ends an? |when an enemy unit ends a move)/i.test(t)) return ["movement.afterEnemyMove"];
-        if (/charge phase/i.test(t) && /just after an enemy unit ends a \[?charge move/i.test(t)) return ["charge.afterEnemyCharge"];
-        if (/movement\/charge phase/i.test(t) && /friendly .*unit is selected to move or declares a charge/i.test(t)) return ["movement.ownMoveSelected", "charge.ownDeclared"];
-        if (/charge phase/i.test(t) && /when a friendly .*unit ends a charge move/i.test(t) && !/enemy/i.test(t)) return ["charge.afterMove"];
-        if (/movement phase/i.test(t) && /friendly .*unit is selected to make an? .*(?:advance|fall)/i.test(t) && !/enemy/i.test(t)) return ["movement.ownMoveSelected"];
-        if (/movement phase/i.test(t) && /friendly .*unit ends an? \[?(?:normal|advance|fall|move)/i.test(t) && !/enemy/i.test(t)) return ["movement.afterOwnMove"];
-        if (/shooting phase/i.test(t) && /friendly .*unit \[?starts an action/i.test(t)) return ["action.started"];
-        if (/when an enemy unit targets a friendly/i.test(t)) {
-          const ws = [];
-          if (/shooting phase|any phase/i.test(t)) ws.push("shooting.targetsSelected");
-          if (/fight phase|any phase/i.test(t)) ws.push("fight.targetsSelected");
-          if (ws.length) return ws;
-        }
-        if (/shooting phase\]? or the \[?fight phase\]?, just after an enemy unit has shot or fought/i.test(t)) return ["shooting.afterShot", "fight.afterEnemyResolved"];
-        if (/fight phase/i.test(t) && /when an enemy unit has fought/i.test(t)) return ["fight.afterEnemyResolved"];
-        if (/^\s*any phase, just after an enemy unit has selected its targets/i.test(t)) return ["shooting.targetsSelected", "fight.targetsSelected"];
-        if (/just after you take a psychic test for/i.test(t)) return ["shooting.ritualTest"];
-        if (/just after a saving throw is failed for/i.test(t)) return ["save.failed"];
-        if (/shooting phase\]?(?: or the \[?fight phase\]?)?, just after an? .*(?:unit )?from your army has selected its targets/i.test(t) && !/enemy unit has/i.test(t)) return /fight phase/i.test(t) ? ["shooting.ownTargetsSelected", "fight.ownTargetsSelected"] : ["shooting.ownTargetsSelected"];
-        if (/opponent['’]s \[?shooting phase\]? or the \[?fight phase\]?, just after an enemy \[?vehicle\]? unit is \[?selected to shoot or fight\]?/i.test(t)) return ["shooting.enemySelect", "fight.enemySelect"];
-        if (/opponent['’]s \[?charge phase\]?, just after an enemy unit has selected its charge target/i.test(t)) return ["charge.targetsSelected"];
-        if (/^\s*\[?fight phase\]?, just after an enemy unit destroys an? .*unit from your army/i.test(t)) return ["mine.destroyedByEnemy"];
-        if (/just after an enemy unit has selected (?:its|ts) targets/i.test(t)) {
-          const ws = [];
-          if (/shooting phase/i.test(t)) ws.push("shooting.targetsSelected");
-          if (/fight phase/i.test(t)) ws.push("fight.targetsSelected");
-          if (ws.length) return ws;
-        }
-        if (/(?:just after|when) an enemy unit(?: that targeted an? [^,]*?)? has (?:shot|resolved its attacks)/i.test(t) && /shooting phase/i.test(t) && !/destroyed/i.test(t)) return ["shooting.afterShot"];
-        if (/selected to shoot/i.test(t) && /shooting phase/i.test(t)) return ["shooting.select"];
-        if (/selected to fight/i.test(t) && /fight phase/i.test(t) && !/enemy/i.test(t)) return ["fight.afterSelect"];
-        let any = /any (?:of your )?phases?/i.test(t);
-        const startOnly = /^\s*start of/i.test(t), endOnly = /^\s*end of/i.test(t);
-        for (const [ph, re] of Object.entries(PHASES)) if (re.test(t) || any) {
-          if (!endOnly) w.push(ph + ".start");
-          if (!startOnly) w.push(ph + ".end");
-        }
-        return [...new Set(w)];
-      }
-      var objNeeded = (c) => /within range of an? \[?objective/i.test(String(c.target || "") + " " + String(c.when || ""));
-      var coversKw = (uk, kk) => {
-        let r = " " + kk + " ";
-        for (const w of [...uk].sort((x, y) => y.length - x.length)) r = r.split(" " + w + " ").join("  ");
-        return !r.trim();
-      };
-      var matchKw = (uk, k) => String(k).split("/").some((kk) => {
-        kk = kk.trim();
-        return kk.split(" ").every((w) => uk.has(w)) || uk.has(kk) || coversKw(uk, kk);
-      });
-      var canT = (...a) => require_strat().canTarget(...a);
-      var opponentsTurn = (when) => /your opponent[’']s/i.test(when || "");
-      function targetFilter(target, detKeywordsHint) {
-        const t = String(target || "").split(/,? and one (?:friendly |\[?[A-Z' ]+\]? )?\[?[A-Z ]*TRANSPORT|,? and one friendly [^.]*? within \d+"/i)[0];
-        const k = kws(t).map((x) => x.replace(/^UNENGAGED /, "")).filter((x) => x && !/^(ENGAGED|BATTLE-SHOCKED|DESTROYED|SELECTED|ADVANCED|STRATEGIC|FLOW|OBJECTIVE)/.test(x));
-        const enemy = /enemy unit/i.test(t) && !/from your army/i.test(t) && !/^\s*(?:one |up to \w+ |any number of )?friendly\b/i.test(t);
-        return { kws: k, enemy };
-      }
-      var ALTS = {
-        "Archeotech Munitions": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "ranged", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "ranged", abil: "SUSTAINED HITS 1" }] }],
-        "Grizzled Killers": [{ label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1" }] }, { label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "melee", abil: "LETHAL HITS" }] }],
-        "Anathema Blademastery": [{ label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }],
-        "Purgation Sweep": [{ label: "Ataques [TORRENT]: +1 Ataques", ops: [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT" }] }, { label: "Contra PSYKER / battle-shock: +2 Ataques", ops: [{ k: "wep.A", scope: "ranged", n: 1, has: "TORRENT", nFn: (g, u, model, w, tgt) => !!(tgt && (U.unitKeywords(tgt).has("PSYKER") || tgt.battleShocked)) ? 2 : 1 }] }],
-        "Pious Enmity": [{ label: "Ataques cuerpo a cuerpo: repetir impactos de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1 }] }, { label: "Contra MONSTER/VEHICLE: repetir impactos y heridas de 1", ops: [{ k: "atk.rr", scope: "melee", what: "hit", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }, { k: "atk.rr", scope: "melee", what: "wound", v: 1, cond: { fn: (g, att, model, tgt) => !!tgt && (U.unitKeywords(tgt).has("MONSTER") || U.unitKeywords(tgt).has("VEHICLE")) } }] }],
-        "Augmented Targeting": [{ label: "[LETHAL HITS]", ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }] }, { label: "[SUSTAINED HITS 1]", ops: [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }, { label: "Entrenched: [LETHAL HITS] y [SUSTAINED HITS 1]", entrenched: true, ops: [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }, { k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1" }] }],
-        "Stand To The End": [{ label: "Ataques con S mayor que tu T: -1 a herir", ops: [{ k: "def.mod", stat: "to wound", n: -1, cond: "S>T" }] }, { label: "Entrenched: todos los ataques -1 a herir", entrenched: true, ops: [{ k: "def.mod", stat: "to wound", n: -1 }] }],
-        "Evasive Repositioning": [{ label: 'Movimiento Normal de hasta D6"', ops: [{ k: "move", type: "normal", dist: "D6", unengaged: false }, { k: "unit.flag", flag: "noEmbark" }], duration: "turn" }, { label: 'Entrenched: movimiento Normal de hasta D3+3"', entrenched: true, ops: [{ k: "move", type: "normal", dist: "D3+3", unengaged: false }, { k: "unit.flag", flag: "noEmbark" }], duration: "turn" }]
-      };
-      function attackedFilter(game, c, ctx, pool) {
-        const at = ctx && ctx.attacker;
-        if (!at || !pool.length || ctx.window !== "shooting.afterShot" || !at.flags.woundedUnits) return pool;
-        const tx = String(c.target || "").replace(/\[|\]/g, ""), wx = String(c.when || "").replace(/\[|\]/g, "");
-        const key = game.turn + ":" + game.phase, tgtd = (u) => !!(u.flags && u.flags.attackedBy && u.flags.attackedBy.get(at) === key), killed = (u) => u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at);
-        let out = pool;
-        if (/\blost (?:a|one or more) wounds?\b/i.test(tx)) out = out.filter((u) => at.flags.woundedUnits.has(u));
-        if (/\b(?:had one or more (?:of its )?models destroyed|lost one or more models|had one or more models destroyed)\b/i.test(tx) || /those attacks destroyed a model in a friendly/i.test(wx)) out = out.filter(killed);
-        if (/\bhit by (?:one or more|those|the attacking)/i.test(tx)) out = out.filter((u) => at.flags.hitUnits && at.flags.hitUnits.has(u));
-        if (/\b(?:was|were) (?:selected as )?the target(?:ed)? of|\bthat was the target of|\bwas selected as the target/i.test(tx) || /enemy unit that targeted an? /i.test(wx)) out = out.filter(tgtd);
-        return out;
-      }
-      function toDef(c, factionKw) {
-        const f = targetFilter(c.target);
-        return {
-          minRound: /cannot use this stratagem during the first or second \[?battle rounds?\]?/i.test(c.restrictions || "") ? 3 : /cannot use this stratagem during the first \[?battle round\]?/i.test(c.restrictions || "") ? 2 : 0,
-          name: c.name.toUpperCase(),
-          cp: c.cp ?? 1,
-          targetText: c.target,
-          whenText: c.when,
-          windows: windowsOf(c.when, c.target),
-          detachment: c.detachment,
-          faction: c.faction,
-          type: c.type,
-          source: "catalog",
-          maxRound: /cannot use this stratagem during the fourth or fifth \[?battle rounds?\]?/i.test(c.restrictions || "") ? 3 : null,
-          cooldownNextCmd: /until the end of your next \[?command phase\]?, you cannot use this stratagem again/i.test(c.restrictions || ""),
-          oncePerBattle: /only (?:use this stratagem )?once per battle|cannot use this stratagem more than once per battle/i.test(c.restrictions || ""),
-          mutex: ((/a unit cannot be targeted by this stratagem and the ([a-z' ]+?) stratagem in the same phase/i.exec(String(c.effect || "") + " " + String(c.restrictions || "")) || [])[1] || "").toUpperCase() || null,
-          oncePerTargetBattle: /cannot use this stratagem on the same .+? more than once per battle/i.test(c.restrictions || ""),
-          upgradeCP: /\+\s?1\s?CP\s*Or:/i.test(String(c.effect || "")) ? 1 : 0,
-          upText: (/\+\s?1\s?CP\s*Or:\s*([\s\S]*)$/i.exec(String(c.effect || "")) || [])[1] || null,
-          text: [c.when && "CU\xC1NDO: " + c.when, c.target && "OBJETIVO: " + c.target, c.effect && "EFECTO: " + c.effect, c.restrictions && "RESTRICCIONES: " + c.restrictions].filter(Boolean).join(" "),
-          when: c.when,
-          opp: opponentsTurn(c.when),
-          targets(game, player, ctx) {
-            let base = attackedFilter(game, c, ctx, this.targetsBase(game, player, ctx));
-            if (/\[?unengaged\b/i.test(String(c.target || "")) && game.engaged) base = base.filter((u) => !game.engaged(u));
-            if (/\[entrenched /i.test(String(c.when || "")) && game.isEntrenched) base = base.filter((u) => game.isEntrenched(u));
-            if (/you cannot select a unit that is within \[?engagement range/i.test(String(c.effect || "") + " " + String(c.restrictions || ""))) base = base.filter((u) => !game.engaged(u));
-            return objNeeded(c) && game.inObjectiveRange ? base.filter((u) => game.inObjectiveRange(u)) : base;
-          },
-          targetsBase(game, player, ctx) {
-            const fromReserves = /set (?:your unit )?up anywhere on the battlefield|can be set up anywhere on the battlefield/i.test(String(c.effect || ""));
-            const pool = game.units.filter((u) => (fromReserves ? u.location === "reserves" && game.canIngress(u) : u.location === "battlefield") && U.alive(u).length && (f.enemy ? u.owner !== player : u.owner === player));
-            if (String(this.name).toUpperCase() === "SLAYER OF CHAMPIONS") {
-              const d = ctx.unit;
-              if (!d || !game.assemblageTarget || game.assemblageTarget[player] !== d) return [];
-              const killers = new Set(d.models.filter((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit).map((m) => m.killedByAtk.attackerUnit));
-              return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS CUSTODES") && U.unitKeywords(x).has("CHARACTER") && (killers.has(x) || (x.components || []).some((cc) => killers.has(cc.unit))));
-            }
-            if (String(this.name).toUpperCase() === "SUMMONED BY SLAUGHTER") {
-              if (!ctx.last || !ctx.model) return [];
-              return game.units.filter((x) => x.owner === player && x.location === "reserves" && U.alive(x).length && U.unitKeywords(x).has("BLOODLETTERS"));
-            }
-            if (String(this.name).toUpperCase() === "ELDRITCH SUPPRESSION") {
-              const b = ctx.unit;
-              if (!b || b.owner !== player || !U.alive(b).length || !(U.unitKeywords(b).has("RANGERS") || U.unitKeywords(b).has("SHROUD RUNNERS")) || !b.flags.hitUnits || !b.flags.hitUnits.size) return [];
-              return [b];
-            }
-            if (String(this.name).toUpperCase() === "KHAINE\u2019S VENGEANCE" || String(this.name).toUpperCase() === "KHAINE'S VENGEANCE") {
-              const mv = ctx.mover;
-              if (!mv || mv.owner === player) return [];
-              const K = U.unitKeywords(mv);
-              if (K.has("MONSTER") || K.has("VEHICLE")) return [];
-              return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("ASPECT WARRIORS") || U.unitKeywords(x).has("AVATAR OF KHAINE")) && game.engagedWith(x).includes(mv));
-            }
-            if (String(this.name).toUpperCase() === "COMBAT EMBARKATION") {
-              if (!ctx.targets || !ctx.attacker) return [];
-              return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("T\u2019AU EMPIRE") && U.unitKeywords(x).has("INFANTRY") && game.units.some((t) => t.owner === player && t.location === "battlefield" && t !== x && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(x, t, { dist: 3 })));
-            }
-            {
-              const NM = String(this.name).toUpperCase(), gscChar = (m) => !!m && U.unitKeywords(m.unit || {}).has("GENESTEALER CULTS") && (U.modelKw(m).includes("CHARACTER") || U.unitKeywords(m.unit || {}).has("CHARACTER"));
-              if (NM === "PROTOCOL OF THE ETERNAL REVENANT") {
-                const m = ctx.model;
-                if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
-                const ks = /* @__PURE__ */ new Set([...U.modelKw(m), ...U.unitKeywords(m.unit || ctx.unit)]);
-                if (!ks.has("NECRONS") || !ks.has("INFANTRY") || !ks.has("CHARACTER") || m.flags && m.flags.eternalRev) return [];
-                return [ctx.unit];
-              }
-              if (NM === "BLOOD-FUELLED CRUELTY") {
-                const mv = ctx.mover;
-                if (!mv || mv.owner === player || ctx.moveType !== "fallback") return [];
-                return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && (U.unitKeywords(x).has("DESTROYER CULT") || U.unitKeywords(x).has("FLAYED ONES")) && game.tf(x).engagedAtMoveStart && game.tf(x).engagedAtMoveStart.has(mv));
-              }
-              if (NM === "CYNOSURE OF ERADICATION") return pool.filter((x) => (U.unitKeywords(x).has("CRYPTEK") || U.unitKeywords(x).has("CANOPTEK")) && game.players[player].areaWholly && game.players[player].areaWholly(x));
-              if (NM === "SOLAR PULSE" || NM === "SYNERGISTIC EMPOWERMENT") return pool.filter((x) => U.unitKeywords(x).has("CRYPTEK"));
-              if (NM === "CURSE OF THE CRYPTEK") {
-                const at = ctx.attacker, m = ctx.model;
-                if (!at || at.owner === player) return [];
-                const dead = game.units.filter((x) => x.owner === player && x.models.some((mm) => mm.destroyed && mm.killedByAtk && mm.killedByAtk.attackerUnit === at && U.modelKw(mm).includes("CRYPTEK") && mm.killedAt === game.turn + ":" + game.phase && !(mm.flags && mm.flags.curseCrypt)));
-                return dead;
-              }
-              {
-                const NMo = String(this.name).toUpperCase().replace(/’/g, "'");
-                if (NMo === "MORTAL THRALLS") {
-                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
-                  const T3 = require_terrain(), env3 = game.env();
-                  return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && game.units.some((d) => d.owner === player && d !== x && d.location === "battlefield" && U.alive(d).length && U.unitKeywords(d).has("DAMNED") && game.unitDist(x, d) <= 3 + 1e-9 && U.alive(x).some((m) => U.alive(d).some((o) => T3.visible(m, o, env3))) && U.alive(ctx.attacker).some((m) => U.alive(d).some((o) => T3.visible(m, o, env3)))));
-                }
-                if (NMo === "DETONATOR") {
-                  const dm = ctx.model;
-                  if (!dm || !dm.unit || dm.unit.owner === player || (dm.mods.deadlyDemise ?? dm.deadlyDemise) == null || U.modelKw(dm).includes("TITANIC") || U.unitKeywords(dm.unit).has("TITANIC")) return [];
-                  const G3 = require_geom();
-                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("HERETIC ASTARTES") && U.unitKeywords(x).has("CHARACTER") && U.alive(x).some((o) => G3.hdist(dm, o) <= 18 + 1e-9));
-                }
-                if (NMo === "BRUTE FORCE") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && U.unitKeywords(cu).has("KROOTOX RIDERS") ? [cu] : [];
-                }
-                if (NMo === "RESPONSIVE VOLLEY") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && ctx.hatchway && (U.unitKeywords(cu).has("FIRE WARRIOR") || U.unitKeywords(cu).has("PATHFINDER TEAM")) ? [cu] : [];
-                }
-                if (NMo === "WARP-TWISTED TERRORS") {
-                  const mu = ctx.unit;
-                  return mu && mu.owner === player && U.alive(mu).length && U.unitKeywords(mu).has("WARP TALONS") ? [mu] : [];
-                }
-                if (NMo === "DIABOLIC REGENERATION") return pool.filter((x) => x.models.some((m) => m.destroyed && !U.modelKw(m).includes("CHARACTER")));
-                if (NMo === "PRECISION ONSLAUGHT") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("SICARIAN") ? [cu] : [];
-                }
-                if (NMo === "GUIDED RETREAT") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && ctx.ownMove === "fallback" && U.alive(cu).length && U.unitKeywords(cu).has("ADEPTUS MECHANICUS") ? [cu] : [];
-                }
-                if (NMo === "INFOSLAVE SKULL" || NMo === "EXTINCTION ORDER") return pool.filter((x) => U.alive(x).some((m) => U.modelKw(m).includes("TECH-PRIEST")) || U.unitKeywords(x).has("TECH-PRIEST"));
-                if (NMo === "AUTO-DIVINATORY TARGETING") return pool.filter((x) => U.unitKeywords(x).has("LEGIO CYBERNETICA") || U.unitKeywords(x).has("ADEPTUS MECHANICUS") && U.unitKeywords(x).has("VEHICLE"));
-                if (NMo === "POISONER'S ART") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("HAEMONCULUS COVENS") ? [cu] : [];
-                }
-                if (NMo === "ENEMIES WITHOUT NUMBER") {
-                  const pl = game.players[player];
-                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ARCHON") && pl.warlord && x.models.includes(pl.warlord));
-                }
-                if (NMo === "VICIOUS BLADES") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("DRUKHARI") && U.unitKeywords(cu).has("TRANSPORT") ? [cu] : [];
-                }
-                if (NMo === "EXEMPLAR'S WISDOM") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("IMPERIAL KNIGHTS") && U.unitKeywords(cu).has("TITANIC") && game.units.some((a) => a.owner === player && U.alive(a).length && U.unitKeywords(a).has("ARMIGER") && a.flags.bondsman) ? [cu] : [];
-                }
-                if (NMo === "HELM CONDITIONING") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length ? [cu] : [];
-                }
-                if (NMo === "FORTRESS OF INTIMIDATION") {
-                  const fl = game.players[player].foundations;
-                  return pool.filter((x) => U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC") && fl && fl.objs && fl.unitOnLine(x));
-                }
-                if (NMo === "MOMENT OF GLORY") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && U.unitKeywords(cu).has("IMPERIAL KNIGHTS") && U.unitKeywords(cu).has("TITANIC") ? [cu] : [];
-                }
-                if (NMo === "HERO'S TREAD") {
-                  const T4 = require_terrain();
-                  return pool.filter((x) => U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC") && (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(x).some((m) => T4.inRange(m, o, game.scenario))));
-                }
-                if (NMo === "SQUIRES OFTHE HUNT") return pool.filter((x) => (U.unitKeywords(x).has("ARMIGER") || U.unitKeywords(x).has("IMPERIAL KNIGHTS") && U.unitKeywords(x).has("TITANIC")) && game.units.some((a) => a.owner === player && U.alive(a).length && U.unitKeywords(a).has("ARMIGER") && a.flags.bondsman));
-                if (NMo === "SHADOW OF ANARCH") return pool.filter((x) => ctx.mover && U.alive(x).length && game.unitDist(x, ctx.mover) <= 8 + 1e-9 && !game.engaged(x));
-                if (NMo === "HEXWROUGHT REPRISAL") {
-                  const tag = game.turn + ":" + game.phase;
-                  return pool.filter((x) => x.location === "battlefield" && (x.flags.mwLog || []).some((r) => r.k === tag) && (x.flags.mwLog || []).some((r) => r.k === tag && r.src && r.src.owner !== x.owner && r.src.location === "battlefield" && U.alive(r.src).length));
-                }
-                if (NMo === "HALLOWED BEACON") return pool.filter((x) => x.location === "reserves" && U.unitKeywords(x).has("GREY KNIGHTS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("TERMINATOR") && U.alive(x).every((m) => m.keywords.includes("DEEP STRIKE") || m.mods.deepStrike) && game.canIngress(x));
-                if (NMo === "THROUGH THE VEIL") return pool.filter((x) => x.location === "reserves" && (U.unitKeywords(x).has("RUBRIC MARINES") || /scarab occult terminator/i.test(x.name)));
-                if (NMo === "ARCANE FOCUS") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && ctx.model && U.unitKeywords(cu).has("THOUSAND SONS") ? [cu] : [];
-                }
-                if (NMo === "DESTINED BY FATE") {
-                  const cu = ctx.unit, m = ctx.model;
-                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && (U.modelKw(m).includes("PSYKER") || U.unitKeywords(cu).has("PSYKER")) ? [cu] : [];
-                }
-                if (NMo === "GIFT OF CHANGE") {
-                  const cu = ctx.unit, m = ctx.model;
-                  return cu && m && cu.owner === player && U.unitKeywords(cu).has("THOUSAND SONS") && (U.modelKw(m).includes("CHARACTER") || U.unitKeywords(cu).has("CHARACTER")) && !U.modelKw(m).includes("MONSTER") && !U.unitKeywords(cu).has("MONSTER") ? [cu] : [];
-                }
-                if (NMo === "REVENGE OF THE RUBRICAE") {
-                  const m = ctx.model, G9 = require_geom();
-                  if (!m || !ctx.unit || ctx.unit.owner !== player || game.phase !== "shooting" || game.active === player || !ctx.attacker || !U.unitKeywords(ctx.unit).has("THOUSAND SONS") || !(U.modelKw(m).includes("PSYKER") || U.unitKeywords(ctx.unit).has("PSYKER"))) return [];
-                  return pool.filter((x) => x !== ctx.unit && U.unitKeywords(x).has("RUBRICAE") && U.alive(x).some((xm) => G9.hdist(xm, m) <= 6 + 1e-9));
-                }
-                if (NMo === "INFERNAL FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("PSYKER") && !game.tf(x).shot && !game.tf(x).shootSelected);
-                if (NMo === "MALEVOLENT ANIMUS") return pool.filter((x) => U.unitKeywords(x).has("VEHICLE") && game.units.some((y) => y !== x && y.owner === player && y.location === "battlefield" && U.alive(y).length && U.unitKeywords(y).has("THOUSAND SONS") && U.unitKeywords(y).has("PSYKER") && game.unitDist(x, y) <= 6 + 1e-9));
-                if (NMo === "ANIMALISTIC RAGE") {
-                  const cu = ctx.unit;
-                  return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has("WAR DOG") && ctx.attacker && ["shooting", "fight"].includes(game.phase) && (game.phase === "fight" || game.active !== player) && !game.tf(cu).shot && !game.tf(cu).fought && !game.tf(cu).shootSelected ? [cu] : [];
-                }
-                if (NMo === "PROFANE SYMBIOSIS") return pool.filter((x) => !x.flags.empowered);
-                if (NMo === "MERCILESS FUSILLADE") return pool.filter((x) => U.unitKeywords(x).has("TITANIC") && !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected);
-                if (NMo === "UNBOUND ARROGANCE" || NMo === "SUSTAINED BY AGONY") {
-                  const cu = ctx.unit;
-                  return cu && cu.owner === player && U.alive(cu).length && (U.unitKeywords(cu).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(cu).has("EMPEROR'S CHILDREN")) ? [cu] : [];
-                }
-                if (NMo === "DARK APPARITIONS") return pool.filter((x) => U.unitKeywords(x).has("DAEMONETTES") && !game.engaged(x));
-                if (NMo === "DEVOTED DUELLISTS") return pool.filter((x) => !game.tf(x).fought && !(game.pf && game.pf(x).fought));
-                if (NMo === "SPITEFUL DEMISE" && /shadow legion/i.test(String(c.target || ""))) {
-                  const cu = ctx.unit;
-                  return ctx.last && cu && cu.owner === player && U.unitKeywords(cu).has("SHADOW LEGION") ? [cu] : [];
-                }
-                if (NMo === "THE REALM OF CHAOS") return pool.filter((x) => U.unitKeywords(x).has("LEGIONES DAEMONICA") && !game.engaged(x));
-                if (NMo === "BINDING SHADOW") return pool.filter((x) => U.unitKeywords(x).has("SHADOW LEGION") && (U.unitKeywords(x).has("HERETIC ASTARTES") || U.unitKeywords(x).has("LEGIONES DAEMONICA")) && !game.engaged(x));
-                if (NMo === "FLYIN' HEADBUTT") {
-                  if (!ctx.last || !ctx.unit || ctx.unit.owner !== player || !U.unitKeywords(ctx.unit).has("ORKS") || !U.unitKeywords(ctx.unit).has("AIRCRAFT")) return [];
-                  return [ctx.unit];
-                }
-                if (NMo === "WHERE D'YA FINK YOU'RE GOING?") {
-                  const mv = ctx.mover;
-                  if (!mv || mv.owner === player) return [];
-                  return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("BEAST SNAGGA") && game.engagedWith(x).includes(mv));
-                }
-                if (NMo === "GROT SHIELDS") {
-                  if (!ctx.targets || !ctx.attacker || ctx.attacker.owner === player) return [];
-                  const orks = ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && !U.unitKeywords(x).has("GRETCHIN"));
-                  if (!orks.length) return [];
-                  return game.units.filter((g2) => g2.owner === player && g2.location === "battlefield" && U.alive(g2).length && U.unitKeywords(g2).has("GRETCHIN") && orks.some((o) => game.unitDist(g2, o) <= 3 + 1e-9));
-                }
-                if (NMo === "KEEP IT RUNNIN") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && !game.engaged(x) && (game.pf(x).fought || game.pf(x).engagedAtStart || game.tf(x).charged || game.tf(x).eligibleToFightThisPhase) && game.units.some((t) => t.owner === player && t !== x && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && game.canEmbark(x, t, { dist: 6 })));
-                if (NMo === "MOB MENTALITY") return pool.filter((x) => U.unitKeywords(x).has("ORKS") && U.unitKeywords(x).has("INFANTRY") && U.alive(x).length >= 13);
-                if (NMo === "DELICIOUS EATING SQUIGS") return pool.filter((x) => U.unitKeywords(x).has("RUKKATRUKK SQUIGBUGGIES"));
-              }
-              if (NM === "SHIELD OF FAITH") {
-                const b = ctx.unit;
-                if (!b || b.owner !== player || !U.unitKeywords(b).has("ADEPTA SORORITAS") || !U.alive(b).length) return [];
-                return [b].concat(game.units.filter((x) => x !== b && x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("JUMP PACK") && game.unitDist(b, x) <= 3 + 1e-9));
-              }
-              if (NM === "BLINDING RADIANCE" && ctx.targets) {
-                const inf = ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("INFANTRY"));
-                if (!inf.length) return [];
-                const jp = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTA SORORITAS") && U.unitKeywords(x).has("JUMP PACK") && inf.some((i) => i !== x && game.unitDist(i, x) <= 3 + 1e-9));
-                return [...new Set(inf.concat(jp))];
-              }
-              if (NM === "DIVINE INTERVENTION") {
-                const m = ctx.model;
-                if (!m || !ctx.unit || ctx.unit.owner !== player) return [];
-                const ks = /* @__PURE__ */ new Set([...U.modelKw(m), ...U.unitKeywords(m.unit || ctx.unit)]);
-                if (!ks.has("ADEPTA SORORITAS") || !ks.has("CHARACTER") || /saint celestine/i.test(String(m.name || m.unit && m.unit.name || "")) || m.flags && m.flags.divineInt || !(game.players[player].miracle || []).length) return [];
-                return [ctx.unit];
-              }
-              if (NM === "EMP GRENADES") {
-                const at = ctx.attacker;
-                if (!at || at.owner === player || !U.unitKeywords(at).has("VEHICLE")) return [];
-                return pool.filter((x) => U.unitKeywords(x).has("KROOT GRENADES") && game.unitDist(x, at) <= 8 + 1e-9);
-              }
-              if (NM === "PHOTON GRENADES") {
-                if (!ctx.targets || !ctx.attacker) return [];
-                return ctx.targets.filter((x) => x.owner === player && U.alive(x).length && U.unitKeywords(x).has("GRENADES") && !game.engaged(x));
-              }
-              if (NM === "FOCUSED FIRE") {
-                const g2 = pool.filter((x) => ["T\u2019AU EMPIRE", "TAU EMPIRE"].some((k) => U.unitKeywords(x).has(k)) && !game.tf(x).shot);
-                return g2.length >= 2 && game.enemies(player).some((e) => e.location === "battlefield" && U.alive(e).length) ? g2 : [];
-              }
-              if (NM === "FIRING LINE") {
-                const at = ctx.attacker;
-                if (!at || game.phase !== "fight") return [];
-                return pool.filter((x) => (U.unitKeywords(x).has("FIRE WARRIOR") || U.unitKeywords(x).has("PATHFINDER TEAM")) && !game.engaged(x) && !(x.flags && x.flags.overwatchedTurn === game.turn) && game.unitDist(x, at) <= 9 + 1e-9);
-              }
-              if (NM === "THE TORCHSTAR GAMBIT") return pool.filter((x) => U.unitKeywords(x).has("BATTLESUIT") && U.unitKeywords(x).has("FLY") && game.tf(x).shot);
-              if (NM === "COORDINATE TO ENGAGE") return pool.filter((x) => game.units.some((e) => e._spotted && e._spotted.by === x));
-              if (NM === "SAINTLY PAROXYSM") {
-                if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || game.phase !== "fight" || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
-                return [ctx.unit];
-              }
-              if (NM === "VENGEANCE FOR THE MARTYR!") {
-                if (!ctx.model || !ctx.attacker || ctx.attacker.owner === player || !["shooting", "fight"].includes(game.phase) || !gscChar(ctx.model) || ctx.unit.owner !== player) return [];
-                return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).some((m) => m !== ctx.model && gscChar(m)));
-              }
-              if (NM === "SYMBIOTIC DESTRUCTION") {
-                const ok = (x) => !game.tf(x).shot && !game.tf(x).fought;
-                const am = pool.filter((x) => U.unitKeywords(x).has("ASTRA MILITARUM") && ok(x)), gs = pool.filter((x) => U.unitKeywords(x).has("GENESTEALER CULTS") && ok(x));
-                return am.length && gs.length ? am.concat(gs) : [];
-              }
-              if (NM === "COORDINATED TRAP") {
-                const g2 = pool.filter((x) => U.unitKeywords(x).has("GENESTEALER CULTS") && !game.tf(x).shot && !game.tf(x).fought);
-                return g2.length >= 2 ? g2 : [];
-              }
-            }
-            {
-              const NMq = String(this.name).toUpperCase().replace(/’/g, "'");
-              if (NMq === "SEER'S EYE") {
-                const G = require_geom();
-                return pool.filter((x) => U.unitKeywords(x).has("WRAITH CONSTRUCT") && !game.tf(x).shot && !game.tf(x).fought && game.units.some((f2) => f2.owner === player && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has("AELDARI") && U.unitKeywords(f2).has("PSYKER") && U.alive(f2).some((fm) => U.alive(x).some((um) => G.hdist(um, fm) <= 12 + 1e-9))));
-              }
-              if (NMq === "SOUL BRIDGE") {
-                if (!game.units.some((f2) => f2.owner === player && f2.location === "battlefield" && U.alive(f2).length && U.unitKeywords(f2).has("ASURYANI") && U.unitKeywords(f2).has("PSYKER"))) return [];
-                return pool.filter((x) => ["WRAITHBLADES", "WRAITHGUARD", "WRAITHLORD"].some((k) => U.unitKeywords(x).has(k)));
-              }
-            }
-            if (String(this.name).toUpperCase() === "SWARMING ASSAULT") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("MONSTER") && game.tf(u).ingressDone);
-            if (String(this.name).toUpperCase() === "INVISIBLE HUNTER") return pool.filter((u) => (U.unitKeywords(u).has("VANGUARD INVADER") || U.unitKeywords(u).has("TYRANIDS") && U.unitKeywords(u).has("INFANTRY")) && game.enemies(player).every((e) => !U.alive(e).length || e.location !== "battlefield" || game.unitDist(u, e) > 3 + 1e-9));
-            if (String(this.name).toUpperCase() === "IRRESISTIBLE WILL") return pool.filter((u) => U.unitKeywords(u).has("SYNAPSE") && !game.tf(u).shot && !game.tf(u).fought && game.enemies(player).some((e) => e.location === "battlefield" && U.alive(e).length && game.unitDist(u, e) <= 24 + 1e-9));
-            if (String(this.name).toUpperCase() === "IMPERATIVE DOMINANCE") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && game.synapseRange && game.synapseRange(u));
-            if (String(this.name).toUpperCase() === "PREDATORY IMPERATIVE") return pool.filter((u) => U.unitKeywords(u).has("TYRANIDS"));
-            {
-              const NMU = String(this.name).toUpperCase(), kwu = (x) => U.unitKeywords(x), mine = (x) => x.owner === player && U.alive(x).length;
-              if (NMU === "VOX-RELAY") return game.units.filter((x) => mine(x) && x.embarkedIn && kwu(x).has("INFANTRY") && kwu(x).has("OFFICER"));
-              if (NMU === "IMPOSING ARRIVAL") return game.round >= 2 ? game.units.filter((x) => mine(x) && x.location === "reserves" && kwu(x).has("ASTRA MILITARUM") && kwu(x).has("TITANIC")) : [];
-              if (NMU === "STALWART PROTECTOR") return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("ASTRA MILITARUM") && kwu(x).has("VEHICLE"));
-              if (NMU === "FINAL HOUR") return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("SQUADRON") && !kwu(x).has("OFFICER") && U.strengthState(x).belowHalf);
-              if (NMU === "FIELDS OF FIRE") return game.units.filter((x) => mine(x) && x.location === "battlefield" && (kwu(x).has("REGIMENT") || kwu(x).has("SQUADRON")) && !game.tf(x).shot);
-              if (NMU === "COORDINATED ACTION") {
-                const G0 = require_geom(), T0 = require_terrain(), env0 = game.env();
-                const sq = game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("SQUADRON"));
-                return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("REGIMENT") && sq.some((q) => game.unitDist(x, q) <= 6 + 1e-9 && U.alive(q).some((qm) => U.alive(x).some((xm) => T0.visible(xm, qm, env0)))));
-              }
-              if (NMU === "NO RETREAT!") return game.units.filter((x) => mine(x) && x.location === "battlefield" && kwu(x).has("ASTRA MILITARUM") && (game.activeEffects || []).some((e) => e.target === x && !e.ended && e.duration !== "expired" && /Order( \(Warrior Elite\))? – Duty and Honour!/.test(e.stratagem || "")));
-            }
-            if (String(this.name).toUpperCase() === "SYNAPTIC GOADING") return ctx.unit && ctx.unit.owner === player && game.synapseRange && game.synapseRange(ctx.unit) ? [ctx.unit] : [];
-            if (String(this.name).toUpperCase() === "OVERRIDE INSTINCTS") return game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("TYRANIDS") && game.tf(x).fellBack && game.synapseRange && game.synapseRange(x));
-            if (String(this.name).toUpperCase() === "GILDED CHAMPION") {
-              const o = ctx.opb, u = ctx.unit;
-              return o && u && u.owner === player && o.scope === "unit" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS CUSTODES") && U.unitKeywords(u).has("CHARACTER") ? [u] : [];
-            }
-            if (String(this.name).toUpperCase() === "SUPERHUMAN RESERVES") {
-              const o = ctx.opb, u = ctx.unit, w = game.players[player].warlordUnit;
-              return o && u && u === w && u.owner === player && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS CUSTODES") ? [u] : [];
-            }
-            if (String(this.name).toUpperCase() === "MACHINE WRATH") return ctx.ddSix && ctx.unit && ctx.unit.owner === player ? [ctx.unit] : [];
-            if (String(this.name).toUpperCase() === "BURNING VENGEANCE" && /embarked/i.test(String(c.target || ""))) {
-              const at = ctx.attacker;
-              if (!at) return [];
-              const key = game.turn + ":" + game.phase;
-              return game.units.filter((u) => u.owner === player && u.embarkedIn && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES") && U.unitKeywords(u.embarkedIn).has("ADEPTUS ASTARTES") && U.unitKeywords(u.embarkedIn).has("TRANSPORT") && u.embarkedIn.flags && u.embarkedIn.flags.attackedBy && u.embarkedIn.flags.attackedBy.get(at) === key);
-            }
-            if (String(this.name).toUpperCase() === "ESTABLISH SUPREMACY") return ctx.unit && ctx.unit.owner === player && ctx.unit.location === "battlefield" && U.alive(ctx.unit).length ? [ctx.unit] : [];
-            if (["ALONG SHADOWED TRAILS", "EVASIVE VANGUARD"].includes(String(this.name).toUpperCase())) {
-              const m = ctx.markers || [];
-              const first = game.units.find((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length);
-              return m.length && first ? [first] : [];
-            }
-            if (String(this.name).toUpperCase() === "IN THE SHADOW OF IRON" && !(ctx.markers && ctx.markers.length)) return [];
-            if (ctx.ownMove) {
-              const w = String(c.when || "");
-              const ok = /selected to move/i.test(w) || (ctx.ownMove === "advance" ? /advance/i.test(w) : ctx.ownMove === "fallback" ? /fall/i.test(w) : /normal/i.test(w));
-              if (!ok) return [];
-            }
-            if (ctx.mover && /just after an enemy unit \[?falls back/i.test(c.when) && ctx.moveType !== "fallback") return [];
-            if (ctx.mover) {
-              const tt = String(c.target || "") + " " + String(c.when || "");
-              const dm = /within (\d+)"/.exec(tt), dist = dm ? +dm[1] : null;
-              const types = /normal/i.test(c.when) ? ctx.moveType === "normal" || /\[?normal\]?, \[?advance\]? or \[?fall/i.test(c.when) : true;
-              if (/ends an? \[?(normal|advance|fall)/i.test(c.when) && ctx.moveType) {
-                const allowed = [...String(c.when).matchAll(/\[?(Normal|Advance|Fall Back|Fall back)\]?/g)].map((x) => x[1].toLowerCase().replace(" ", ""));
-                const mt = ctx.moveType === "fallback" ? "fallback" : ctx.moveType;
-                if (allowed.length && !allowed.map((x) => x === "fallback" ? "fallback" : x).includes(mt)) return [];
-              }
-              const unengaged = /not within \[?engagement range|unengaged/i.test(tt), engagedWithMover = /within \[?engagement range\]? of that enemy|engaged with your unit/i.test(tt + " " + String(c.when || ""));
-              const pool1 = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && !f.enemy);
-              return pool1.filter((u) => (dist == null || game.unitDist(u, ctx.mover) <= dist) && (!unengaged || !game.engaged(u)) && (!engagedWithMover || game.engagedWith(u).includes(ctx.mover)) && (!f.kws.length || f.kws.some((k) => {
-                const uk = U.unitKeywords(u);
-                return matchKw(uk, k);
-              })));
-            }
-            if (ctx.unit && !ctx.targets) return ctx.unit.owner === player && !f.enemy && (ctx.allowDead || U.alive(ctx.unit).length) && (!f.kws.length || f.kws.some((k) => {
-              const uk = ctx.allowDead ? /* @__PURE__ */ new Set([...ctx.unit.keywords || [], ...ctx.unit.models.flatMap((m) => m.keywords || [])]) : U.unitKeywords(ctx.unit);
-              return matchKw(uk, k);
-            })) ? [ctx.unit] : [];
-            if (ctx.targets) {
-              const pool0 = ctx.targets.filter((u) => u.owner === player && !f.enemy && U.alive(u).length);
-              return f.kws.length ? pool0.filter((u) => {
-                const uk = U.unitKeywords(u);
-                return f.kws.some((k) => matchKw(uk, k));
-              }) : pool0;
-            }
-            if (this.opp ? ctx.active === player : ctx.active !== player && !/any phase/i.test(this.when)) return [];
-            if (String(this.name).toUpperCase() === "SEEDED BROODS") return game.units.filter((u) => u.owner === player && u.location === "reserves" && U.alive(u).length && (U.unitKeywords(u).has("TYRANIDS") || U.unitKeywords(u).has("VANGUARD INVADER")));
-            if (String(this.name).toUpperCase() === "SELFLESS SERVICE") return pool.filter((u) => !game.engaged(u) && game.enemies(player).some((e) => U.alive(e).length && e.location === "battlefield" && game.unitDist(u, e) <= 6 + 1e-9) && (!U.unitHas(u, "VEHICLE") || (U.unitHas(u, "CHARACTER") || U.unitHas(u, "WALKER"))));
-            if (String(this.name).toUpperCase() === "REANIMATION CRYPTS") {
-              const w = game.players[player].warlordUnit;
-              return w && U.alive(w).length && w.location === "battlefield" && U.unitKeywords(w).has("NECRONS") ? [w] : [];
-            }
-            if (String(this.name).toUpperCase() === "DUTY IS NEVER DONE") {
-              const G = require_geom();
-              return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && U.unitKeywords(u).has("INFANTRY") && !game.engaged(u) && game.tf(u).eligibleToFightThisPhase && game.units.some((t) => t !== u && t.owner === player && t.location === "battlefield" && U.alive(t).length && t.capacity && U.unitKeywords(t).has("TRANSPORT") && U.alive(u).every((m) => U.alive(t).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(u, t)));
-            }
-            if (String(this.name).toUpperCase() === "TUNNEL NETWORK") {
-              const G = require_geom(), st = game.players[player] && game.players[player].tunnels || [];
-              const whollyNear = (u, t) => U.alive(u).every((m) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9);
-              return st.length >= 2 ? pool.filter((u) => U.unitKeywords(u).has("TYRANIDS") && !game.engaged(u) && st.some((t) => whollyNear(u, t))) : [];
-            }
-            if (String(this.name).toUpperCase() === "REGIMENTAL REINFORCEMENTS") {
-              const d = ctx.dead;
-              return d && d.owner === player && U.unitHas(d, "ASTRA MILITARUM") && U.unitHas(d, "INFANTRY") && U.unitHas(d, "REGIMENT") && !U.unitHas(d, "ARTILLERY") && !U.unitHas(d, "CHARACTER") ? [d] : [];
-            }
-            if (["LYING IN WAIT", "THE DOWNTRODDEN RISE"].includes(String(this.name).toUpperCase())) {
-              const lw = String(this.name).toUpperCase() === "LYING IN WAIT";
-              return game.units.filter((u) => u.owner === player && u.location === "reserves" && u.flags.inAmbush && U.alive(u).length && (lw ? U.unitKeywords(u).has("GENESTEALER CULTS") && U.unitKeywords(u).has("BATTLELINE") : ["ACOLYTE HYBRIDS", "HYBRID METAMORPHS", "NEOPHYTE HYBRIDS"].some((k) => String(u.sheet && u.sheet.name || u.name).toUpperCase() === k || U.unitKeywords(u).has(k))));
-            }
-            if (String(this.name).toUpperCase() === "HYPERPHASIC RECALL") {
-              const at = ctx.attacker;
-              if (!at) return [];
-              const hasMono = game.units.some((t) => t.owner === player && t.location === "battlefield" && U.alive(t).length && U.unitHas(t, "MONOLITH"));
-              return hasMono ? pool.filter((u) => U.unitKeywords(u).has("NECRONS") && U.unitKeywords(u).has("INFANTRY") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
-            }
-            if (["DOMINATOR BEACON", "A DEADLY PRIZE", "MORTIS SNARES"].includes(String(this.name).toUpperCase())) {
-              const T = require_terrain();
-              return pool.filter((u) => (game.scenario.objectives || []).some((o) => o.controller === player && U.alive(u).some((m) => T.inRange(m, o, game.scenario))));
-            }
-            if (String(this.name).toUpperCase() === "GRIM RETRIBUTION") {
-              const at = ctx.attacker;
-              return at ? pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && u.models.some((m) => m.destroyed && m.killedByAtk && m.killedByAtk.attackerUnit === at)) : [];
-            }
-            if (this.detachment === "Librarius Conclave" && ["FIERY SHIELD", "IRON ARM"].includes(String(this.name).toUpperCase())) {
-              const G = require_geom();
-              const ps = game.units.filter((x) => x.owner === player && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("ADEPTUS ASTARTES") && U.unitKeywords(x).has("PSYKER")).flatMap((x) => U.alive(x).filter((m) => U.modelKw(m).includes("PSYKER") || U.unitKeywords(x).has("PSYKER")));
-              const iron = String(this.name).toUpperCase() === "IRON ARM";
-              return pool.filter((u) => U.unitKeywords(u).has("ADEPTUS ASTARTES") && (iron ? U.unitKeywords(u).has("INFANTRY") && !game.pf(u).fought && !game.tf(u).selectedToFight : U.unitKeywords(u).has("INFANTRY") || U.unitKeywords(u).has("MOUNTED")) && U.alive(u).some((m) => ps.some((pm) => G.hdist(m, pm) <= 18 + 1e-9)));
-            }
-            if (String(this.name).toUpperCase() === "A LONG LEASH") return pool.filter((u) => U.unitKeywords(u).has("ABHORRENT"));
-            if (/favoured champions/i.test(String(c.target || ""))) return pool.filter((u) => game.isFavoured && game.isFavoured(u));
-            if (!f.kws.length) return pool;
-            return pool.filter((u) => {
-              const uk = U.unitKeywords(u);
-              return f.kws.some((k) => k.split(/ (?:or|OR) /).some((kk) => uk.has(kk.trim()) || [...uk].some((x) => x === kk.trim()))) || f.kws.some((k) => k.split(" ").every((w) => uk.has(w))) || f.kws.some((k) => matchKw(uk, k));
-            });
-          },
-          async apply(game, player, target, ctx, choice) {
-            if (this.detachment === "Librarius Conclave") {
-              const NM = String(this.name).toUpperCase(), dis = (n) => !!(game.librarius && game.librarius[player] === n + " Discipline"), G = require_geom(), T = require_terrain(), env = game.env();
-              const psy = U.alive(target).filter((m) => U.modelKw(m).includes("PSYKER") || U.unitKeywords(target).has("PSYKER")), seen = (e) => U.alive(e).some((t) => psy.some((m) => T.visible(m, t, env)));
-              const near = (e) => U.alive(e).some((em) => psy.some((m) => G.hdist(m, em) <= 18 + 1e-9));
-              const push = (ops) => {
-                const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: [] };
-                (game.activeEffects ||= []).push(eff2);
-                E2.applyOps(game, eff2);
-                return eff2;
-              };
-              if (NM === "PRESCIENT PRECISION") {
-                const ops = [{ k: "atk.abil", scope: "all", abil: "LETHAL HITS" }];
-                if (dis("Divination")) ops.push({ k: "atk.abil", scope: "all", abil: "IGNORES COVER" });
-                push(ops);
-                await game.notify(`Prescient Precision: los ataques de ${target.name} tienen LETHAL HITS${dis("Divination") ? " e IGNORES COVER (Divination activa)" : ""} hasta el final de la fase.`, player);
-                return true;
-              }
-              if (NM === "IRON ARM") {
-                const n = dis("Biomancy") ? 2 : 1;
-                push([{ k: "atk.mod", scope: "melee", stat: "s", n }]);
-                await game.notify(`Iron Arm: las armas cuerpo a cuerpo de ${target.name} suman ${n} a la Fuerza hasta el final de la fase${n === 2 ? " (Biomancy activa)" : ""}.`, player);
-                return true;
-              }
-              if (NM === "FIERY SHIELD") {
-                const ops = [{ k: "def.mod", stat: "to hit", n: -1 }];
-                const at = ctx.attacker;
-                let hz = false;
-                if (dis("Pyromancy") && at) {
-                  hz = true;
-                  const o = at.flags.hazardMelee;
-                  at.flags.hazardMelee = true;
-                  const eff2 = push(ops);
-                  eff2.undo.push(() => {
-                    if (o === void 0) delete at.flags.hazardMelee;
-                    else at.flags.hazardMelee = o;
-                  });
-                } else push(ops);
-                await game.notify(`Fiery Shield: los ataques contra ${target.name} restan 1 a la tirada de impacto${hz ? " y las armas que la apuntan tienen HAZARDOUS (Pyromancy activa)" : ""} hasta el final de la fase.`, player);
-                return true;
-              }
-              if (NM === "ASSAIL") {
-                const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield" && !U.unitKeywords(e).has("LONE OPERATIVE") && near(e) && seen(e));
-                if (!foes.length) {
-                  await game.notify('Assail: no hay unidad enemiga a \u226418" y visible.', player);
-                  return false;
-                }
-                const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Assail: unidad enemiga", optional: false }, () => foes[0]);
-                const foe = foes.includes(f0) ? f0 : foes[0];
-                const bonus = dis("Telekinesis") ? 1 : 0;
-                const rolls = Array.from({ length: 6 }, () => game.dice.d6()), n = rolls.filter((r) => r + bonus >= 4).length;
-                await game.notify(`Assail: ${foe.name} \u2014 tiradas ${rolls.join(", ")}${bonus ? " (+1 por Telekinesis)" : ""} \u2192 ${n} herida(s) mortal(es).`, player);
-                if (n) await require_attack().mortalWoundsA(game.ctx(), foe, n);
-                await game.flushDestroyed();
-                return true;
-              }
-              if (NM === "SENSORY ASSAULT") {
-                const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield" && near(e) && seen(e));
-                if (!foes.length) {
-                  await game.notify('Sensory Assault: no hay unidad enemiga a \u226418" y visible.', player);
-                  return false;
-                }
-                const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Sensory Assault: unidad enemiga", optional: false }, () => foes[0]);
-                const foe = foes.includes(f0) ? f0 : foes[0];
-                const eff2 = { ctx, stratagem: this.name, player, target: foe, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "unit.moveBonus", n: -2 }, { k: "unit.chargeMod", n: -2 }], duration: "nextCommand", undo: [] };
-                (game.activeEffects ||= []).push(eff2);
-                E2.applyOps(game, eff2);
-                await game.notify(`Sensory Assault: ${foe.name} queda inmovilizada (pinned): \u22122" de Movimiento y \u22122 a las cargas hasta el inicio de tu pr\xF3ximo turno.`, player);
-                if (dis("Telepathy")) {
-                  await game.notify(`Sensory Assault (Telepathy activa): ${foe.name} debe hacer una prueba de battle-shock con \u22121.`, player);
-                  await E2.bsTest(game, foe, "Sensory Assault", -1);
-                }
-                return true;
-              }
-            }
-            if (String(this.name).toUpperCase() === "ILLUMINATING FIRE") {
-              const G = require_geom();
-              const foes = (ctx.enemyTargets || []).filter((e) => U.alive(e).length && U.alive(e).some((em) => U.alive(target).some((m) => G.hdist(m, em) <= 12 + 1e-9)));
-              if (!foes.length) return false;
-              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Illuminating Fire: enemigo marcado", optional: false }, () => foes[0]);
-              const sel = foes.includes(foe) ? foe : foes[0];
-              const eff2 = { ctx, stratagem: this.name, player, target: sel, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "def.atk", byKw: "DEATHWING", mod: { stat: "to wound", n: 1 } }], duration: "phase", undo: [] };
-              (game.activeEffects ||= []).push(eff2);
-              E2.applyOps(game, eff2);
-              await game.notify(`Illuminating Fire: ${sel.name} recibe +1 a herir de las unidades DEATHWING hasta el final de la fase.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "MARKED FOR DESTRUCTION") {
-              const G = require_geom(), T = require_terrain(), env = game.env();
-              const pool = game.units.filter((u) => u !== target && u.owner === player && u.location === "battlefield" && U.alive(u).length && U.unitKeywords(u).has("ADEPTUS ASTARTES") && !U.unitKeywords(u).has("BEASTS") && !game.tf(u).shot && !game.tf(u).selectedToShoot);
-              if (!pool.length) {
-                await game.notify("Marked For Destruction: no hay una segunda unidad v\xE1lida.", player);
-                return false;
-              }
-              const sees = (u, e) => U.alive(e).some((t) => U.alive(u).some((m) => T.visible(m, t, env)));
-              const second = pool.length === 1 ? pool[0] : await game.ask("selectFriendlyUnit", player, { units: pool, reason: "Marked For Destruction: segunda unidad", optional: false }, () => pool[0]);
-              const u2 = pool.includes(second) ? second : pool[0];
-              const foes = game.enemies(player).filter((e) => U.alive(e).length && sees(target, e) && sees(u2, e));
-              if (!foes.length) {
-                await game.notify("Marked For Destruction: ning\xFAn enemigo es visible para ambas unidades.", player);
-                return false;
-              }
-              const f0 = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Marked For Destruction: enemigo marcado", optional: false }, () => foes[0]);
-              const foe = foes.includes(f0) ? f0 : foes[0];
-              for (const u of [target, u2]) {
-                const prev = u.flags.shootOnly;
-                u.flags.shootOnly = foe;
-                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.rr", scope: "all", what: "wound", v: 1 }], duration: "phase", undo: [() => {
-                  if (prev === void 0) delete u.flags.shootOnly;
-                  else u.flags.shootOnly = prev;
-                }] };
-                (game.activeEffects ||= []).push(eff2);
-                E2.applyOps(game, eff2);
-              }
-              await game.notify(`Marked For Destruction: ${target.name} y ${u2.name} solo pueden disparar a ${foe.name} y repiten las tiradas de herir de 1 hasta el final de la fase.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "REANIMATION CRYPTS") {
-              const rs = game.units.filter((u) => u.owner === player && u.location === "reserves" && U.alive(u).length + u.models.filter((m) => m.destroyed).length > 0 && U.unitKeywords(u).has("NECRONS"));
-              if (!rs.length) {
-                await game.notify("Reanimation Crypts: no hay unidades NECRONS en Reservas.", player);
-                return false;
-              }
-              for (const u of rs) await game.reanimate(u, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "DUTY IS NEVER DONE") {
-              const G = require_geom();
-              const ts = game.units.filter((t2) => t2 !== target && t2.owner === player && t2.location === "battlefield" && U.alive(t2).length && t2.capacity && U.unitKeywords(t2).has("TRANSPORT") && U.alive(target).every((m) => U.alive(t2).some((tm) => G.hdist(m, tm) <= 6 + 1e-9)) && game.canEmbark(target, t2));
-              if (!ts.length) return false;
-              const pk = ts.length === 1 ? ts[0] : await game.ask("selectFriendlyUnit", player, { units: ts, reason: "Duty Is Never Done: TRANSPORT donde embarcar", optional: false }, () => ts[0]);
-              const t = ts.includes(pk) ? pk : ts[0];
-              await game.embark(target, t);
-              await game.notify(`Duty Is Never Done: ${target.name} embarca en ${t.name}.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "TUNNEL NETWORK") {
-              const G = require_geom(), st2 = game.players[player].tunnels || [];
-              const near = (m, t) => Math.hypot(m.x - t.x, m.y - t.y) + m.r <= 9 + 1e-9;
-              const src = st2.filter((t) => U.alive(target).every((m) => near(m, t))), dst = st2.filter((t) => !src.includes(t));
-              if (!dst.length) {
-                await game.notify("Tunnel Network: no hay otro Tunnel Marker.", player);
-                return false;
-              }
-              const saved = U.alive(target).map((m) => [m, m.x, m.y]);
-              const enemies = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield");
-              target.location = "reserves";
-              U.alive(target).forEach((m) => {
-                m.onBattlefield = false;
-              });
-              const ok = await game.ingressMove(target, player, { each: (m) => !dst.some((t) => near(m, t)) ? 'Debe quedar entera a 9" o menos de otro Tunnel Marker' : enemies.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a m\xE1s de 6" de todos los enemigos' : null });
-              if (target.location !== "battlefield") {
-                target.location = "battlefield";
-                for (const [m, x, y] of saved) {
-                  m.x = x;
-                  m.y = y;
-                  m.onBattlefield = true;
-                }
-                await game.notify("Tunnel Network: no se pudo recolocar; la unidad permanece donde estaba.", player);
-                return false;
-              }
-              await game.notify(`Tunnel Network: ${target.name} reaparece junto a otro Tunnel Marker.`, player);
-              return true;
-            }
-            if (["ALONG SHADOWED TRAILS", "EVASIVE VANGUARD", "IN THE SHADOW OF IRON"].includes(String(this.name).toUpperCase())) {
-              const G = require_geom(), iron = String(this.name).toUpperCase() === "IN THE SHADOW OF IRON", ms = ctx.markers || [];
-              if (!ms.length) return false;
-              const k0 = ms.length === 1 ? ms[0] : await game.ask("selectAmbushMarker", player, { options: ms, reason: this.name }, () => ms[0]);
-              const k = ms.includes(k0) ? k0 : ms[0];
-              const foes = game.units.filter((x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length).flatMap(U.alive), Bd = game.scenario && game.scenario.board || { w: 60, h: 44 };
-              const okPt = (x, y, dist = 8) => x >= 0 && y >= 0 && x <= Bd.w && y <= Bd.h && !foes.some((em) => G.hdist(em, { x, y, r: 0 }) <= dist + 1e-9) && (!iron || U.alive(target).every((m) => G.hdist(m, { x, y, r: 0 }) <= 6 + 1e-9));
-              let pt = await game.ask("placeAmbushMarker", player, { radius: iron ? 6 : 12, reason: this.name }, () => null);
-              if (!pt || !okPt(pt.x, pt.y)) {
-                pt = null;
-                const c0 = iron ? U.alive(target)[0] : k;
-                for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
-                  const ang = q * Math.PI / 12, x = c0.x + Math.cos(ang) * rad, y = c0.y + Math.sin(ang) * rad;
-                  if (okPt(x, y, 9)) pt = { x, y };
-                }
-              }
-              if (!pt) for (let rad = 0; rad <= 40 && !pt; rad += 2) for (let q = 0; q < 24 && !pt; q++) {
-                const ang = q * Math.PI / 12, x = (iron ? U.alive(target)[0] : k).x + Math.cos(ang) * rad, y = (iron ? U.alive(target)[0] : k).y + Math.sin(ang) * rad;
-                if (okPt(x, y)) pt = { x, y };
-              }
-              if (!pt) {
-                await game.notify(`${this.name}: no hay posici\xF3n v\xE1lida para el marcador.`, player);
-                return false;
-              }
-              k.x = pt.x;
-              k.y = pt.y;
-              const dm = Math.min(...U.alive(ctx.mover).map((m) => G.hdist(m, { x: pt.x, y: pt.y, r: 0 })));
-              await game.notify(`${this.name}: un marcador de Cult Ambush se recoloca en (${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})${dm <= 9 + 1e-9 ? ' pero queda a 9" o menos de la unidad que se movi\xF3, as\xED que se retirar\xE1 igualmente' : " y sobrevive a la retirada"}.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "REGIMENTAL REINFORCEMENTS") {
-              const r = game.dice.d6();
-              await game.notify(`Regimental Reinforcements: D6 = ${r}${r >= 3 ? " (3+): \xE9xito" : ": fallo"}.`, player);
-              if (r < 3) return true;
-              const res = game.addAmbushUnit && await game.addAmbushUnit(player, target, "Regimental Reinforcements");
-              if (res) await game.notify(`Regimental Reinforcements: ${res.nu.name} a\xF1adida en Cult Ambush con todas sus heridas.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "LYING IN WAIT") {
-              target.flags.lyingInWait = game.turn;
-              await game.notify(`Lying In Wait: ${target.name} se colocar\xE1 entera a 6" o menos de su marcador y fuera de Engagement Range hasta el final de la fase.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "THE DOWNTRODDEN RISE") {
-              const G = require_geom();
-              const foes = game.units.filter((x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length);
-              const ok = await game.ingressMove(target, player, { each: (m) => foes.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 6 + 1e-9)) ? 'Debe quedar a m\xE1s de 6" horizontales de todos los enemigos' : null });
-              if (target.location !== "battlefield") {
-                await game.notify("The Downtrodden Rise: no se pudo colocar la unidad; sigue en Cult Ambush.", player);
-                return false;
-              }
-              target.flags.inAmbush = false;
-              target.hasIngressed = true;
-              await game.notify(`The Downtrodden Rise: ${target.name} sale de Cult Ambush sin usar marcador.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "HYPERPHASIC RECALL") {
-              const G = require_geom();
-              const mons = game.units.filter((t) => t.owner === player && t.location === "battlefield" && U.alive(t).length && U.unitHas(t, "MONOLITH"));
-              if (!mons.length) return false;
-              const mo = mons.length === 1 ? mons[0] : await game.ask("selectFriendlyUnit", player, { units: mons, reason: "Hyperphasic Recall: MONOLITH", optional: false }, () => mons[0]);
-              const mono = mons.includes(mo) ? mo : mons[0];
-              const saved = U.alive(target).map((m) => [m, m.x, m.y]);
-              const foes = game.enemies(player).filter((e) => U.alive(e).length && e.location === "battlefield");
-              target.location = "reserves";
-              U.alive(target).forEach((m) => {
-                m.onBattlefield = false;
-              });
-              await game.ingressMove(target, player, { allowEngaged: false, each: (m) => !U.alive(mono).some((t) => G.hdist(m, t) + 2 * m.r <= 6 + 1e-9 || G.hdist(m, t) <= 6 - 2 * m.r + 1e-9) ? 'Debe quedar entera a 6" o menos del MONOLITH' : foes.some((e) => U.alive(e).some((o) => G.hdist(m, o) <= 1 + 1e-9)) ? "No puede quedar en Engagement Range de enemigos" : null });
-              if (target.location !== "battlefield") {
-                target.location = "battlefield";
-                for (const [m, x, y] of saved) {
-                  m.x = x;
-                  m.y = y;
-                  m.onBattlefield = true;
-                }
-                await game.notify("Hyperphasic Recall: no se pudo recolocar; la unidad permanece donde estaba.", player);
-                return false;
-              }
-              await game.notify(`Hyperphasic Recall: ${target.name} reaparece junto a ${mono.name}.`, player);
-              return true;
-            }
-            {
-              const NM = String(this.name).toUpperCase(), DET = ["CLOSE-RANGE DETECTION", "EYES OF THE CULT", "SKYBORNE SURVEILLANCE", "DATA-LINK AUGURY", "COURSING THRALLS"];
-              if (DET.includes(NM)) {
-                const G = require_geom(), T = require_terrain(), env = game.env(), live = (x) => x.owner !== player && x.location === "battlefield" && U.alive(x).length;
-                const near = (x, d, vis) => U.alive(x).some((m) => U.alive(target).some((t) => G.hdist(m, t) <= d + 1e-9 && (!vis || T.visible(t, m, env))));
-                let foes = [], n = 3, label = this.name, until = null;
-                if (NM === "CLOSE-RANGE DETECTION") {
-                  (game.activeEffects ||= []).push({ ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: "phase", undo: [], condDet: { player, src: target, d: 6, n: 3 } });
-                  await game.notify(`${this.name}: mientras una unidad enemiga visible est\xE9 a 6" de ${target.name}, tiene +3" de detection range hasta el final de la fase.`, player);
-                  return true;
-                } else if (NM === "SKYBORNE SURVEILLANCE") foes = game.units.filter((x) => live(x) && near(x, 6, true));
-                else if (NM === "EYES OF THE CULT") {
-                  n = 6;
-                  const ars = require_terrain().areaOf(U.alive(target)[0], game.scenario);
-                  if (!ars.length) return false;
-                  const ar = ars[0];
-                  foes = game.units.filter((x) => live(x) && U.alive(x).some((m) => ars.length && require_terrain().inArea(m, ar)));
-                } else {
-                  n = 6;
-                  const cand = game.units.filter((x) => live(x) && near(x, NM === "DATA-LINK AUGURY" ? 24 : 12, NM === "COURSING THRALLS"));
-                  if (!cand.length) {
-                    await game.notify(`${this.name}: no hay unidad enemiga v\xE1lida.`, player);
-                    return false;
-                  }
-                  const e0 = cand.length === 1 ? cand[0] : await game.ask("selectEnemyUnit", player, { units: cand, reason: this.name, optional: false }, () => cand[0]);
-                  foes = [cand.includes(e0) ? e0 : cand[0]];
-                  if (NM === "DATA-LINK AUGURY") until = target;
-                }
-                if (!foes.length) {
-                  await game.notify(`${this.name}: ninguna unidad enemiga cumple la condici\xF3n; sin efecto.`, player);
-                  return true;
-                }
-                const effs = foes.map((f2) => {
-                  const eff2 = { ctx, stratagem: this.name, player, target: f2, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "unit.detection", n }], duration: "phase", undo: [] };
-                  (game.activeEffects ||= []).push(eff2);
-                  E2.applyOps(game, eff2);
-                  return eff2;
-                });
-                if (until) {
-                  let done = false;
-                  game.on("afterShooting", async (g, u) => {
-                    if (done || u !== until) return;
-                    done = true;
-                    for (const e of effs) {
-                      e.undo.splice(0).reverse().forEach((f2) => f2());
-                      e.ended = true;
-                    }
-                  });
-                }
-                await game.notify(`${this.name}: ${foes.map((f2) => f2.name).join(", ")} ${foes.length > 1 ? "tienen" : "tiene"} +${n}" de detection range${until ? " hasta que tu unidad dispare" : " hasta el final de la fase"}.`, player);
-                return true;
-              }
-            }
-            if (["DOMINATOR BEACON", "A DEADLY PRIZE", "MORTIS SNARES"].includes(String(this.name).toUpperCase())) {
-              const NM = String(this.name).toUpperCase(), T = require_terrain();
-              const obs = (game.scenario.objectives || []).filter((o) => o.controller === player && U.alive(target).some((m) => T.inRange(m, o, game.scenario)));
-              if (!obs.length) return false;
-              const o0 = obs.length === 1 ? obs[0] : await game.ask("selectObjective", player, { options: obs, reason: this.name }, () => obs[0]);
-              const ob = obs.includes(o0) ? o0 : obs[0];
-              if (NM === "DOMINATOR BEACON") ob.secured = player;
-              if (NM === "A DEADLY PRIZE") ob.securedTurn = player;
-              if (NM === "A DEADLY PRIZE") (ob.traps ||= []).push({ owner: player, name: "A Deadly Prize", mw: "D3", once: false, needCtl: true, types: ["normal", "advance", "fallback", "charge"] });
-              if (NM === "MORTIS SNARES") (ob.traps ||= []).push({ owner: player, name: "Mortis Snares", mw: "D6", once: true, needCtl: false, types: null });
-              await game.notify(`${this.name}: el objetivo ${ob.id ?? ""} ${NM === "MORTIS SNARES" ? "queda trampeado (D6 heridas mortales con 2+ al primer enemigo que acabe un movimiento a su alcance)" : "permanece bajo tu control hasta que el rival lo controle"}${NM === "A DEADLY PRIZE" ? " y es saboteado (D3 heridas mortales con 2+ a enemigos que acaben un movimiento a su alcance)" : ""}.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "A LONG LEASH") {
-              const pool = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && u !== target && U.unitKeywords(u).has("WAR DOG"));
-              const dogs = [];
-              for (let i = 0; i < 2 && pool.length; i++) {
-                const rest = pool.filter((x) => !dogs.includes(x));
-                if (!rest.length) break;
-                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "A Long Leash: unidad WAR DOG (" + (i + 1) + "/2)", optional: i > 0 }, () => rest[0]);
-                if (!pk || !rest.includes(pk)) break;
-                dogs.push(pk);
-              }
-              if (!dogs.length) return false;
-              const lk = { src: target, dogs: new Set(dogs) };
-              (game.leashes ||= []).push(lk);
-              const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [], duration: "nextCommand", undo: [() => {
-                const i = (game.leashes || []).indexOf(lk);
-                if (i >= 0) game.leashes.splice(i, 1);
-              }] };
-              (game.activeEffects ||= []).push(eff2);
-              for (const ev of ["unitMoved"]) {
-              }
-              await game.trigger("unitMoved", dogs[0]);
-              await game.notify(`A Long Leash: ${dogs.map((d) => d.name).join(" y ")} se tratan como dentro del alcance de las Aura de ${target.name} hasta el inicio de tu pr\xF3xima fase de Mando.`, player);
-              return true;
-            }
-            if (["FLUSH THE QUARRY", "MERCILESS FUSILLADE"].includes(String(this.name).toUpperCase())) {
-              const isF = String(this.name).toUpperCase() === "FLUSH THE QUARRY", maxD = isF ? 3 : 2, key = game.round + ":" + game.turn + ":" + game.phase;
-              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("WAR DOG") && (isF ? game.unitDist(x, target) <= 9 + 1e-9 : !game.tf(x).shot && !game.tf(x).fought && !game.tf(x).shootSelected));
-              const dogs = [];
-              for (let i = 0; i < maxD && cand.length; i++) {
-                const rest = cand.filter((x) => !dogs.includes(x));
-                if (!rest.length) break;
-                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: this.name + ": unidad WAR DOG (" + (i + 1) + "/" + maxD + ")", optional: true }, () => rest[0]);
-                if (!pk || !rest.includes(pk)) break;
-                dogs.push(pk);
-              }
-              const mk = (u, ops, undo) => {
-                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops, duration: "phase", undo: undo || [] };
-                (game.activeEffects ||= []).push(eff2);
-                E2.applyOps(game, eff2);
-              };
-              if (isF) {
-                if (!dogs.length) return false;
-                for (const u of dogs) mk(u, [{ k: "unit.abil", abil: "MOBILE" }]);
-                await game.notify(`Flush The Quarry: ${dogs.map((d) => d.name).join(", ")} tienen MOBILE hasta el final de la fase.`, player);
-                return true;
-              }
-              const kn = [target, ...dogs];
-              const types = (u) => game.shootingTypes ? game.shootingTypes(u) : [];
-              const elig = (u, e) => game.phase === "fight" ? game.engagedWith(u).includes(e) : types(u).length > 0 && U.alive(u).some((m) => game.shootableWeapons(u, m, types(u)[0]).some((w) => !game.targetError(u, m, w, e, { kind: types(u)[0] })));
-              const foes = game.enemies(player).filter((e) => e.location === "battlefield" && U.alive(e).length && kn.every((k) => elig(k, e)));
-              if (!foes.length) {
-                await game.notify("Merciless Fusillade: ninguna unidad enemiga es objetivo elegible para todas esas unidades.", player);
-                return false;
-              }
-              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Merciless Fusillade: unidad enemiga elegida", optional: false }, () => foes[0]);
-              for (const u of kn) mk(u, [{ k: "atk.abil", scope: "all", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }]);
-              await game.notify(`Merciless Fusillade: ${kn.map((k) => k.name).join(", ")} tienen [SUSTAINED HITS 1] en los ataques contra ${foe.name} hasta el final de la fase.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "DEVOTED DUELLISTS") {
-              const cand = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CHARACTER") && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")) && !(game.pf && game.pf(x).fought));
-              const us = [target];
-              while (cand.some((x) => !us.includes(x))) {
-                const rest = cand.filter((x) => !us.includes(x));
-                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Devoted Duellists: otra unidad CHARACTER (opcional)", optional: true }, () => null);
-                if (!pk || !rest.includes(pk)) break;
-                us.push(pk);
-              }
-              const foes = game.enemies(player).filter((e) => e.location === "battlefield" && U.alive(e).length);
-              if (!foes.length) return false;
-              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Devoted Duellists: unidad enemiga elegida", optional: false }, () => foes[0]);
-              for (const u of us) {
-                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.abil", scope: "melee", abil: "SUSTAINED HITS 1", cond: { fn: (g2, att, m2, tg) => tg === foe } }], duration: "phase", undo: [] };
-                (game.activeEffects ||= []).push(eff2);
-                E2.applyOps(game, eff2);
-              }
-              await game.notify(`Devoted Duellists: las armas cuerpo a cuerpo de ${us.map((x) => x.name).join(", ")} tienen [SUSTAINED HITS 1] contra ${foe.name} hasta el final de la fase.`, player);
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "OUTFLANKING STRIKE") {
-              const us = [target];
-              if (U.unitKeywords(target).has("DEDICATED TRANSPORT")) {
-                const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("DEDICATED TRANSPORT") && (U.unitKeywords(x).has("EMPEROR\u2019S CHILDREN") || U.unitKeywords(x).has("EMPEROR'S CHILDREN")));
-                if (rest.length) {
-                  const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Outflanking Strike: segundo DEDICATED TRANSPORT (opcional)", optional: true }, () => null);
-                  if (pk && rest.includes(pk)) us.push(pk);
-                }
-              }
-              const B = game.scenario.board || { w: 60, h: 44 }, edge = (m) => Math.min(m.x - m.r, B.w - m.x - m.r, m.y - m.r, B.h - m.y - m.r);
-              let n = 0;
-              for (const u of us) {
-                if (!U.alive(u).every((m) => edge(m) <= 9 + 1e-9)) {
-                  await game.notify(`Outflanking Strike: ${u.name} no est\xE1 totalmente a 9" o menos de un borde; no pasa a Reservas.`, player);
-                  continue;
-                }
-                u.location = "reserves";
-                U.alive(u).forEach((m) => {
-                  m.onBattlefield = false;
-                });
-                n++;
-                await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
-              }
-              return n > 0;
-            }
-            if (String(this.name).toUpperCase() === "BINDING SHADOW") {
-              const kwOf = (x) => U.unitKeywords(x).has("LEGIONES DAEMONICA") ? "LEGIONES DAEMONICA" : "HERETIC ASTARTES";
-              const us = [target], k0 = kwOf(target);
-              const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("SHADOW LEGION") && U.unitKeywords(x).has(k0 === "LEGIONES DAEMONICA" ? "HERETIC ASTARTES" : "LEGIONES DAEMONICA") && !U.unitKeywords(x).has(k0) && !game.engaged(x));
-              if (rest.length) {
-                const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "Binding Shadow: segunda unidad (opcional)", optional: true }, () => null);
-                if (pk && rest.includes(pk)) us.push(pk);
-              }
-              for (const u of us) {
-                u.location = "reserves";
-                U.alive(u).forEach((m) => {
-                  m.onBattlefield = false;
-                });
-                await game.notify(`${u.name} pasa a Reservas Estrat\xE9gicas.`, player);
-              }
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "THE REALM OF CHAOS") {
-              const sh = game.shadowOfChaos && game.shadowOfChaos[player], inSh = (x) => !!(sh && sh.within(x));
-              const us = [target];
-              if (inSh(target)) {
-                const rest = game.units.filter((x) => x.owner === player && x !== target && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("LEGIONES DAEMONICA") && inSh(x) && !game.engaged(x));
-                if (rest.length) {
-                  const pk = await game.ask("selectFriendlyUnit", player, { units: rest, reason: "The Realm Of Chaos: segunda unidad dentro de la Shadow of Chaos (opcional)", optional: true }, () => null);
-                  if (pk && rest.includes(pk)) us.push(pk);
-                }
-              }
-              for (const u of us) {
-                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "reserves" }, { k: "reserves.arrive", must: true }], duration: "phase", undo: [] };
-                await E2.applyAsync(game, eff2);
-              }
-              return true;
-            }
-            if (String(this.name).toUpperCase() === "HUNGRY FOR COMBAT") {
-              const foes = game.engagedWith(target).filter((e) => U.alive(e).length);
-              if (!foes.length) return false;
-              const foe = foes.length === 1 ? foes[0] : await game.ask("selectEnemyUnit", player, { units: foes, reason: "Hungry For Combat: enemigo al que se limitan los WAR DOG", optional: false }, () => foes[0]);
-              const dogs = game.units.filter((u) => u.owner === player && u.location === "battlefield" && U.alive(u).length && U.unitKeywords(u).has("WAR DOG") && game.engagedWith(u).includes(foe));
-              for (const u of dogs) {
-                (u.flags ||= {}).onlyEnemy = { unit: foe, key: game.round + ":" + game.turn + ":" + game.phase };
-                const eff2 = { ctx, stratagem: this.name, player, target: u, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: [{ k: "atk.crit", what: "hit", n: 5 }], duration: "phase", undo: [() => {
-                  if (u.flags.onlyEnemy) delete u.flags.onlyEnemy;
-                }] };
-                (game.activeEffects ||= []).push(eff2);
-                E2.applyOps(game, eff2);
-              }
-              await game.notify(`Hungry For Combat: ${dogs.length} unidades WAR DOG solo pueden atacar a ${foe.name} y obtienen Cr\xEDticos con 5+ hasta el final de la fase.`, player);
-              return true;
-            }
-            let ALT = ALTS[this.name] || ALTS[String(c.name)] || ALTS[Object.keys(ALTS).find((k) => k.toUpperCase() === String(this.name).toUpperCase())];
-            if (ALT && String(this.name).toUpperCase() === "PIOUS ENMITY" && !/\bor:/i.test(String(c.effect))) ALT = null;
-            if (ALT) {
-              const ent = !!(game.isEntrenched && target && game.isEntrenched(target));
-              const av = ALT.filter((o) => !o.entrenched || ent);
-              let ch = av[0];
-              if (av.length > 1) {
-                const r = await game.ask("chooseAbilityOption", player, { unit: target, ability: this.name, options: av.map((o) => o.label) }, () => 0);
-                const k = typeof r === "number" ? r : av.findIndex((o) => o.label === r);
-                ch = av[k >= 0 ? k : 0];
-              }
-              const eff2 = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: ch.ops.map((o) => ({ ...o })), duration: ch.duration || "phase", undo: [] };
-              (game.activeEffects ||= []).push(eff2);
-              E2.applyOps(game, eff2);
-              await E2.applyAsync(game, eff2);
-              await game.notify(`${this.name}: ${ch.label}${ch.manual ? ". A resolver por el jugador: " + ch.manual : " (aplicado autom\xE1ticamente)"}`, player);
-              return true;
-            }
-            const upg = !!(choice && choice.upgraded && this.upText);
-            const eff0 = this.upgradeCP ? upg ? this.upText : String(c.effect).replace(/\s*\+\s?1\s?CP\s*Or:[\s\S]*$/i, "") : c.effect;
-            const parsed = upg ? this.parsedUp ||= E2.parseEffect(eff0) : this.upgradeCP ? this.parsedBase ||= E2.parseEffect(eff0) : this.parsed ||= E2.parseEffect(c.effect + (c.restrictions && /^note that/i.test(String(c.restrictions).trim()) ? " " + c.restrictions : ""));
-            const eff = { ctx, stratagem: this.name, player, target, round: game.round, turn: game.turn, phase: game.phase, text: c.effect, ops: parsed.ops.map((o) => ({ ...o })), duration: parsed.duration || "phase", undo: [] };
-            (game.activeEffects ||= []).push(eff);
-            E2.applyOps(game, eff);
-            await E2.applyAsync(game, eff);
-            const mt = /(^|, or )(?:up to (two|three)|(any number of)) \[?([A-Z][^\]]*?)\]? units from your army/i.exec(String(c.target || "").trim());
-            if (mt && target) {
-              const maxN = mt[3] ? 99 : mt[2].toLowerCase() === "two" ? 2 : 3, chosen = [target];
-              while (chosen.length < maxN) {
-                const pool = this.targetsBase(game, player, ctx).filter((u) => !chosen.includes(u) && canT(game, player, u, this.name) && (!mt[1] || matchKw(U.unitKeywords(u), mt[4].trim().toUpperCase())) && (this.name.toUpperCase() !== "PREDATORY IMPERATIVE" || game.synapseRange && game.synapseRange(u)));
-                if (!pool.length || mt[1] && !matchKw(U.unitKeywords(target), mt[4].trim().toUpperCase()) || this.name.toUpperCase() === "PREDATORY IMPERATIVE" && !(game.synapseRange && game.synapseRange(target))) break;
-                const none = { id: "none", name: "\u2014 ninguna m\xE1s \u2014", _none: true };
-                const pick = await game.ask("selectFriendlyUnit", player, { units: [...pool, none], reason: this.name + " (objetivo adicional)" }, () => none);
-                if (!pick || pick._none || !pool.includes(pick)) break;
-                chosen.push(pick);
-                const e2 = { ...eff, target: pick, ops: parsed.ops.map((o2) => ({ ...o2 })), undo: [] };
-                (game.activeEffects ||= []).push(e2);
-                E2.applyOps(game, e2);
-                await E2.applyAsync(game, e2);
-                await game.notify(`${this.name}: tambi\xE9n aplicada a ${pick.name}.`, player);
-              }
-            }
-            const st = /and one friendly (.+?) unit within (\d+)["”] of it/i.exec(String(c.target || ""));
-            if (st && target) {
-              const kl = kws(st[1]), U2 = U;
-              const pool = game.units.filter((u) => u.owner === player && u !== target && u.location === "battlefield" && U2.alive(u).length && game.unitDist(u, target) <= +st[2] + 1e-9 && kl.some((k) => matchKw(U2.unitKeywords(u), k)) && canT(game, player, u, this.name));
-              if (pool.length) {
-                const none = { id: "none", name: "\u2014 ninguna \u2014", _none: true };
-                const pick = await game.ask("selectFriendlyUnit", player, { units: [...pool, none], reason: this.name + " (segunda unidad)" }, () => pool[0]);
-                if (pick && !pick._none && pool.includes(pick)) {
-                  const e2 = { ...eff, target: pick, ops: parsed.ops.map((o2) => ({ ...o2 })), undo: [] };
-                  (game.activeEffects ||= []).push(e2);
-                  E2.applyOps(game, e2);
-                  await E2.applyAsync(game, e2);
-                  await game.notify(`${this.name}: tambi\xE9n aplicada a ${pick.name}.`, player);
-                }
-              }
-            }
-            const manual = parsed.unparsed.filter((x) => !/^(designer's note|or:?)$/i.test(x));
-            await game.notify(manual.length ? `${this.name}: aplicado autom\xE1ticamente ${parsed.ops.length} efecto(s). A resolver por el jugador: ${manual.join(" ")}` : `${this.name}: ${c.effect} (aplicado autom\xE1ticamente)`, player);
-            return true;
-          }
-        };
-      }
-      function forDetachment(catalog, faction, detachment, edition) {
-        return catalog.filter((c) => (!edition || !c.ed || c.ed === edition) && c.faction === faction && (c.detachment || "").toLowerCase() === detachment.toLowerCase() && c.when && c.effect).map(toDef);
-      }
-      function detachments(catalog) {
-        const m = {};
-        for (const c of catalog) if (c.faction && c.detachment && c.when && c.effect) (m[c.faction] ||= /* @__PURE__ */ new Set()).add(c.detachment);
-        return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, [...v]]));
-      }
-      module.exports = { toDef, forDetachment, detachments, windowsOf, kws };
     }
   });
 

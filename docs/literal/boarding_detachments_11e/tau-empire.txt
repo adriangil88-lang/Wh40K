@@ -1,0 +1,1566 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Starfire Cadre
+When mobilised en masse for shipboard warfare, the interconnected teams of a Starfire Cadre are swiftly moved into position by Air caste assets before commencing aggressive sweep-and-clear operations.
+Mustering a Boarding Patrol
+You can include up to two of the following unit (duplicate are not allowed):
+CADRE FIREBLADE
+DARKSTRIDER
+ETHEREAL
+You can include up to three of each of the following units:
+BREACHER TEAM (10 model)
+PATHFINDER TEAM (5 or 10 models)
+STRIKE TEAM (10 model)
+You can include up to one of each of the following unit:
+KROOT CARNIVORES (10 model)
+STEALTH BATTLESUITS (3 mode1)
+VESPID STINGWINGS (5 model)
+You can include up to one of the following unit :
+CRISIS FIREKNIFE BATTLESUITS (3 model)
+CRISIS STARSCYTHE BATTLESUITS (3 model)
+CRISIS SUNFORGE BATTLESUITS (3 model)
+Forming Boarding Squads
+FIRE WARRIOR units that do not contain a Fire Warrior Shas’ui or Breacher Fire Warrior Shas’ui model after you have formed Boarding Squads lose the MARKERLIGHT keyword.
+Rules Adaptations
+Rules that refer to Observer, Guided and/or Spotted units have no effect.
+CRISIS BATTLESUITS units lose the Deep Strike ability.
+The KROOT CARNIVORES unit loses the Fieldcraft ability.
+The STEALTH BATTLESUITS unit loses the Homing Beacon ability.
+The VESPID STINGWINGS unit loses the Deep Strike and Airborne Agility abilities.
+Army Rule
+Void Combat Discipline
+Highly drilled and bonded Fire caste teams and guerrilla Kroot excel amidst the confines and open sight lines of shipboard conflict, filling corridors with blistering hails of inescapable fire.
+Units from your army with the For the Greater Good ability lose that ability and T’AU EMPIRE units from your army gain this one.
+Each time a model in this unit makes a ranged attack, it can ignore other model in this unit for the purpose of determining visibility. In addition, this unit is eligible to perform the Set Overwatch Tactical Manoeuvre in a turn in which it Advanced or Fell Back. 
+Detachment Rule
+Markerlight Precision
+The inescapable data-beams of markerlights stab out through the venting steam and boiling smoke of the boarding action, questing to paint enemy targets and direct Tan firepower against them.
+Each time a T’AU EMPIRE unit from your army (excluding KROOT units) is selected to shoot, ranged weapons equipped by models in your unit have their Ballistic Skill characteristic improved by 1 and have the [SUSTAINED HITS 1] ability while targeting an enemy unit that is visible to one or more friendly MARKERLIGHT units that are not within Engagement Range of one or more enemy models.
+Enhancements
+Target Optimisation Microdrones
+A swarm of tiny experimental drones swarm about this warrior, analysing weaknesses in enemy wargear.
+CADRE FIREBLADE model only. Once per turn, in your Shooting phase, when a friendly FIRE WARRIOR, PATHFINDER TEAM or CADRE FIREBLADE unit within 6" of the bearer is selected to shoot, the bearer can use this Enhancement. If it does, until the end of the phase, improve the Armour Penetration characteristic of ranged weapons equipped by models in that unit by 1.
+Duty’s Echo
+This tech-inlaid stave glows with the light of the T’au’va, inspiring nearby warriors to greater efforts.
+ETHEREAL model only. At the end of your Shooting phase, you can select one friendly FIRE WARRIOR or PATHFINDER TEAM unit within 6" of the bearer. If you do, that unit can make a Normal move of up to 3" and then counts as having performed the Set Overwatch Tactical Manoeuvre this turn.
+Stratagems
+FIRING LINE
+1CP
+Starfire Cadre – Strategic Ploy Stratagem
+Should the foe break through one line of Fire caste defence, the next is ready to push them back from vital sites aboard the contested ship.
+WHEN: Fight phase, just after an enemy unit destroys a T’AU EMPIRE unit from your army.
+TARGET: One FIRE WARRIOR or PATHFINDER TEAM unit from your army that is not within Engagement Range of one or more enemy units, has not fired Overwatch this turn and is within 9" of that enemy unit.
+EFFECT: Your unit can shoot as if it were your Shooting phase, but when doing so, models in your unit can only target that enemy unit (and only if it is an eligible target) and, each time a model in your unit makes an attack, an unmodified Hit roll of 5+ is required to score a hit.
+RETREATING FIRE
+1CP
+Starfire Cadre – Strategic Ploy Stratagem
+Collapsing lines of infantry provide a defence in depth through the shipboard confines, allowing the enemy to overextend even as retreating T'au continue to pour fire into them.
+WHEN: Your Shooting phase.
+TARGET: One FIRE WARRIOR or PATHFINDER TEAM unit from your army.
+EFFECT: Until the end of the phase, your unit is eligible to shoot in a turn in which it Fell Back.
+RESPONSIVE VOLLEY
+1CP
+Starfire Cadre – Battle Tactic Stratagem
+Should enemy forces be suddenly revealed during such close-confines combat, Fire caste soldiery are trained to loose immediate, punishing firepower.
+WHEN: Your Movement phase, just after a FIRE WARRIOR or PATHFINDER TEAM unit from your army opens a Hatchway.
+TARGET: That FIRE WARRIOR or PATHFINDER TEAM unit.
+EFFECT: Until the end of the turn, each time a model in your unit makes a ranged attack that targets an enemy unit wholly on the opposite side of that Hatchway from them, a Critical Hit is scored on an unmodified Hit roll of 5+, instead of only a 6.
+PULSE BARRAGE
+1CP
+Starfire Cadre – Battle Tactic Stratagem
+The tight confines of voidship warfare funnel the enemy right into the waiting T'au guns.
+WHEN: Your opponent’s Movement or Charge phase.
+TARGET: One FIRE WARRIOR or PATHFINDER TEAM unit from your army that has not fired Overwatch this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6.
+Kroot Raiding Party
+The Kroot are frighteningly effective combatants amidst the cramped conditions of a boarding action. Spilling from the Warspheres in fast-moving raiding parties, they hunt their victims deck by deck and leave carnage in their wake.
+Mustering a Boarding Patrol
+You can include up to two of the following units (duplicates are not allowed):
+KROOT FLESH SHAPER
+KROOT TRAIL SHAPER
+KROOT WAR SHAPER
+You can include up to three of the following unit:
+KROOT CARNIVORES (10 models)
+For each KROOT CARNIVORES unit you include, you can include up to one of each the following units:
+KROOT FARSTALKERS (12 models)
+KROOT HOUNDS (5 models)
+KROOTOX RIDERS (1 model)
+Forming Boarding Squads
+In the Form Boarding Squads step, a KROOT FARSTALKERS unit is split into two Boarding Squads, each containing 6 models.
+Rules Adaptations
+KROOT CARNIVORES units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+Each time you set up a KROOT CARNIVORES unit in an Entry Zone, you can also set up a KROOT HOUNDS unit and/or a KROOTOX RIDERS unit in that same Entry Zone.
+If a KROOT CARNIVORES or KROOT FARSTALKERS unit from your army destroys an enemy unit while receiving the benefits of the KROOT FLESH SHAPER’S Rites of Feasting ability, the Feel No Pain 5+ ability they gain stays in effect, even after they stop receiving the benefit of that ability.
+The KROOT CARNIVORES unit loses the Fieldcraft ability.
+The KROOT HOUNDS unit loses the Loping Pounce ability.
+The KROOTOX RIDERS unit loses the Kroot Packmates ability.
+Army Rule
+Void Combat Discipline
+Highly drilled and bonded Fire caste teams and guerrilla Kroot excel amidst the confines and open sight lines of shipboard conflict, filling corridors with blistering hails of inescapable fire.
+Units from your army with the For the Greater Good ability lose that ability and T’AU EMPIRE units from your army gain this one.
+Each time a model in this unit makes a ranged attack, it can ignore other model in this unit for the purpose of determining visibility. In addition, this unit is eligible to perform the Set Overwatch Tactical Manoeuvre in a turn in which it Advanced or Fell Back. 
+Detachment Rule
+Guerrilla Ambushers
+So stealthy and swift are Kroot on the hunt they are often able to pounce upon their victims before the foe is even aware of their peril.
+Each time an enemy unit is selected to fire Overwatch, roll one D6: on a 4+, until the end of the turn, that unit cannot make Overwatch attacks that target KROOT units from your army.
+Enhancements
+Experienced Leader
+This Shaper has defeated - and quite possibly devoured - such foes before. They are well able to advise their warriors on how to fight them.
+At the start of the first battle round, select one enemy unit on the battlefield. Until the end of the battle, each time a KROOT model from your army makes an attack that targets that enemy unit, if the bearer is on the battlefield, you can re-roll the Wound roll.
+Quill Marker
+Subtly adapted through careful shaping, this warrior can use their pheromone dart-quills to mark prey that their raiding party then descend upon with predatory fury.
+At the start of your Charge phase, select one enemy unit within 12" of the bearer. Until the end of the phase, each time a KROOT unit from your army declares a charge, if it is within 6" of that enemy unit, it can include that enemy unit as a target of that charge, even if it is not visible to it.
+Stratagems
+BOARDING BLADES
+1CP
+Kroot Raiding Party – Battle Tactic Stratagem
+Expecting close-quarters carnage, these Kroot have adapted the blades on their weapons to slice through even thick armour.
+WHEN: Fight phase.
+TARGET: One KROOT unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, improve the Armour Penetration characteristic of melee weapons equipped by models in your unit by 1. In addition, each time a model in your unit makes an attack, on a Critical Wound, improve the Armour Penetration characteristic of that attack by an additional 1.
+SWEEPING AMBUSH
+1CP
+Kroot Raiding Party – Strategic Ploy Stratagem
+Once they spring their ambush these Kroot move fast, hacking through one band of foes and pouncing on the next before the enemy can regain their footing.
+WHEN: Fight phase.
+TARGET: One KROOT unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3". In addition, when making a Consolidation move, that model can end that move within Engagement Range of the closest enemy unit that was not visible to its unit when it started that move.
+BRUTE FORCE
+1CP
+Kroot Raiding Party – Strategic Ploy Stratagem
+Where cunning will not suffice, the brutal strength of Krootox sees hatchways and bulkheads smashed to pieces, filling the corridors beyond with whickering shrapnel.
+WHEN: Your Movement phase, just after a KROOTOX RIDERS unit from your army opens a Hatchway.
+TARGET: That KROOTOX RIDERS unit.
+EFFECT: Roll one D6 for each unit that is within 3" of that Hatchway, if that Hatchway is visible to that unit and that unit is wholly on the opposite side of it from your unit: on a 2-4, that enemy unit suffers 1 mortal wound; on a 5+, that enemy unit suffers 2 mortal wounds.
+TANGLEBOMB BOLAS
+1CP
+Kroot Raiding Party – Wargear Stratagem
+Sent spinning in to entangle their targets, these weapons leave their victims easy prey for the screeching Kroot.
+WHEN: Your Shooting phase.
+TARGET: One KROOT unit from your army.
+EFFECT: Select one enemy unit within 9" of and visible to your unit and roll one D6: on a 2+, until the start of your next Shooting phase, halve the Move characteristic of models in that enemy unit and halve Advance and Charge rolls made for it.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KROOT and INFANTRY keywords are used in the following T’au Empire datasheets:
+Infantry Character
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+Infantry Character
+Cadre Fireblade
+Ethereal
+Firesight Team
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Mounted Character
+Kroot Lone-Spear
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+JOIN THE HUNT
+2CP
+Kroot Hunting Pack – Battle Tactic Stratagem
+When a Kroot Hunting Pack closes in on its prey, there are often other hunters waiting to join in the fray and take their share of any spoils.
+WHEN: Any phase.
+TARGET: One KROOT INFANTRY or KROOT HOUNDS unit from your army that was just destroyed. You can use this Stratagem on that unit even though it was just destroyed.
+EFFECT: Add a new unit to your army identical to your destroyed unit, in Strategic Reserves, at its Starting Strength.
+RESTRICTIONS: This Stratagem cannot be used to return destroyed CHARACTER units to Attached units. You can only use this Stratagem once per battle.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ETHEREAL keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Aun’shi
+Aun’va
+Infantry Character
+Ethereal
+01.02.04 Not On The Battlefield
+A unit that is embarked within a TRANSPORT or that is in strategic reserves is not on the battlefield. The following applies to such units:
+That unit is not visible to any other units (units are visible to themselves).
+Any other unit is not visible to that unit.
+Players cannot measure distances to or from that unit (units are within range of their own abilities).
+This means units not on the battlefield cannot be selected or targeted by any attack or rule that requires a unit to be visible or within a certain distance (other than their own abilities).
+Such units can still use their other rules, and are still units in the controlling player’s army and so can be affected by rules that require a player to select a unit from an army, as well as rules that affect all units in an army.
+The controlling player must make battle-shock rolls for units that are not on the battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength.
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+[ONE SHOT]24.26
+Some weapons are so rare, or so complex and slow to reload, that they can only be used once.
+Each weapon with this ability can only be selected to make attacks with once per battle.
+If a destroyed model is returned to a unit, all of its [ONE SHOT] weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again.
+If a new unit is added to an army, all [ONE SHOT] weapons in that unit can be selected to make attacks with once per battle.
+FIRING DECK24.14
+Some transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.
+This ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:
+Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).
+For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).
+Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.
+Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot.
+18.02 Embarking
+Once the first battle round has started, a friendly unit can embark within a friendly TRANSPORT model after making a normal, advance or fall-back move, if all of the following conditions apply:
+Each model in that unit is within 3" of that TRANSPORT.
+That unit was not set up on the battlefield this turn.
+That unit is eligible to embark within that TRANSPORT, as described on that TRANSPORT’s datasheet.
+That TRANSPORT has sufficient remaining transport capacity for each model in that unit.
+When a unit embarks, the active player removes that unit from the battlefield and places it to one side – it is now embarked within that TRANSPORT and is not on the battlefield.
+SEE ALSO
+Not on the Battlefield 01.02.04
+FAQ
+Q:Do a unit's abilities continue to function while they are embarked within a TRANSPORT?
+A:
+Yes, within the restrictions specified by the ability itself. Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail.
+Example: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability. While Azrael’s Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects ‘weapons equipped by models’ in Azrael’s unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead).
+Q:A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction?
+A:
+Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no.
+Q:If a rule says a unit can embark into a TRANSPORT in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following T’au Empire datasheets:
+Dedicated Transports
+Devilfish
+Aircraft
+Manta
+Orca Dropship
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following T’au Empire datasheets:
+Aircraft
+Razorshark Strike Fighter
+Sun Shark Bomber
+AX-1-0 Tiger Shark
+Manta
+Tiger Shark
+Barracuda
+Orca Dropship
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following T’au Empire datasheets:
+Battleline
+Breacher Team
+Strike Team
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLESUIT keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Infantry
+Stealth Battlesuits
+Walker
+Broadside Battlesuits
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+Y’vahra Battlesuit
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEASTS keyword is used in the following T’au Empire datasheets:
+Beast
+Kroot Hounds
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+Infantry Character
+Cadre Fireblade
+Ethereal
+Firesight Team
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Mounted Character
+Kroot Lone-Spear
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CRISIS keyword is used in the following T’au Empire datasheets:
+Walker
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Crisis Battlesuits
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following T’au Empire datasheets:
+Dedicated Transports
+Devilfish
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ETHEREAL keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Aun’shi
+Aun’va
+Infantry Character
+Ethereal
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FIRE WARRIOR keyword is used in the following T’au Empire datasheets:
+Battleline
+Breacher Team
+Strike Team
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Dedicated Transports
+Devilfish
+Aircraft
+Razorshark Strike Fighter
+Sun Shark Bomber
+AX-1-0 Tiger Shark
+Manta
+Tiger Shark
+Barracuda
+Orca Dropship
+Infantry
+Stealth Battlesuits
+Vespid Stingwings
+Vehicle
+Hammerhead Gunship
+Piranhas
+Sky Ray Gunship
+Heavy Gun Drones
+Remora Stealth Drones
+Tetras
+Tx42 Piranha
+Walker
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+Y’vahra Battlesuit
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FORTIFICATION keyword is used in the following T’au Empire datasheets:
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+Drone Sentry Turret
+Remote Sensor Tower
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following T’au Empire datasheets:
+Dedicated Transports
+Devilfish
+Aircraft
+Razorshark Strike Fighter
+Sun Shark Bomber
+Manta
+Monster
+Great Knarloc
+Titanic
+Ta’unar Supremacy Armour
+Vehicle
+Hammerhead Gunship
+Piranhas
+Sky Ray Gunship
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+Drone Sentry Turret
+Remote Sensor Tower
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following T’au Empire datasheets:
+Infantry Character
+Cadre Fireblade
+Battleline
+Breacher Team
+Strike Team
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Pathfinder Team
+Stealth Battlesuits
+Mounted
+Krootox Rampagers
+Krootox Riders
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Infantry Character
+Cadre Fireblade
+Ethereal
+Firesight Team
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Battleline
+Breacher Team
+Strike Team
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Pathfinder Team
+Stealth Battlesuits
+Vespid Stingwings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KROOT keyword is used in the following T’au Empire datasheets:
+Infantry Character
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Mounted Character
+Kroot Lone-Spear
+Beast
+Kroot Hounds
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Monster
+Great Knarloc
+Mounted
+Krootox Rampagers
+Krootox Riders
+Knarloc Riders
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MARKERLIGHT keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Darkstrider
+Vehicle Epic Hero
+Shas’o R’alai
+Infantry Character
+Firesight Team
+Battleline
+Breacher Team
+Strike Team
+Aircraft
+Manta
+Infantry
+Pathfinder Team
+Stealth Battlesuits
+Vehicle
+Sky Ray Gunship
+Remora Stealth Drones
+Tetras
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following T’au Empire datasheets:
+Monster
+Great Knarloc
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following T’au Empire datasheets:
+Mounted Character
+Kroot Lone-Spear
+Mounted
+Krootox Rampagers
+Krootox Riders
+Knarloc Riders
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SHAPER keyword is used in the following T’au Empire datasheets:
+Infantry Character
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following T’au Empire datasheets:
+Walker
+Ghostkeel Battlesuit
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The T’AU EMPIRE keyword is used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+Infantry Character
+Cadre Fireblade
+Ethereal
+Firesight Team
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Mounted Character
+Kroot Lone-Spear
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Battleline
+Breacher Team
+Strike Team
+Dedicated Transports
+Devilfish
+Aircraft
+Razorshark Strike Fighter
+Sun Shark Bomber
+AX-1-0 Tiger Shark
+Manta
+Tiger Shark
+Barracuda
+Orca Dropship
+Beast
+Kroot Hounds
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Pathfinder Team
+Stealth Battlesuits
+Vespid Stingwings
+Monster
+Great Knarloc
+Mounted
+Krootox Rampagers
+Krootox Riders
+Knarloc Riders
+Titanic
+Stormsurge
+Ta’unar Supremacy Armour
+Vehicle
+Hammerhead Gunship
+Piranhas
+Sky Ray Gunship
+Heavy Gun Drones
+Remora Stealth Drones
+Tetras
+Tx42 Piranha
+Walker
+Broadside Battlesuits
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following T’au Empire datasheets:
+Aircraft
+Manta
+Orca Dropship
+Titanic
+Stormsurge
+Ta’unar Supremacy Armour
+22.05 Plunging Fire
+Each time a model makes a ranged attack that targets a visible unit containing one or more models on ground level, if one or more of the following conditions apply, improve the BS characteristic of that attack by 1:
+The attacking model is on a section of a terrain feature that is 3" or more in height.
+The attacking model has the TOWERING keyword and the target unit is within 12".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TOWERING keyword is used in the following T’au Empire datasheets:
+Titanic
+Stormsurge
+Ta’unar Supremacy Armour
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following T’au Empire datasheets:
+Dedicated Transports
+Devilfish
+Aircraft
+Manta
+Orca Dropship
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following T’au Empire datasheets:
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Dedicated Transports
+Devilfish
+Aircraft
+Razorshark Strike Fighter
+Sun Shark Bomber
+AX-1-0 Tiger Shark
+Manta
+Tiger Shark
+Barracuda
+Orca Dropship
+Titanic
+Stormsurge
+Ta’unar Supremacy Armour
+Vehicle
+Hammerhead Gunship
+Piranhas
+Sky Ray Gunship
+Heavy Gun Drones
+Remora Stealth Drones
+Tetras
+Tx42 Piranha
+Walker
+Broadside Battlesuits
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+Y’vahra Battlesuit
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+Drone Sentry Turret
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following T’au Empire datasheets:
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Titanic
+Stormsurge
+Ta’unar Supremacy Armour
+Walker
+Broadside Battlesuits
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+Y’vahra Battlesuit
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+This datasheet does not meet the selection criteria (see Settings tab).
+The datasheets using FORTIFICATION keyword can be found in the following Factions:
+Chaos: Chaos Daemons, Chaos Space Marines, Death Guard.
+Imperium: Adepta Sororitas, Astra Militarum, Space Marines.
+Xenos: Aeldari, Genestealer Cults, Necrons, Orks, T’au Empire.
+The FORTIFICATION keyword is used in the following datasheets:
+Fortifications
+Aegis Defence Line
+Earthshaker Platform
+Hydra Platform
+Manticore Platform
+Sabre Weapons Battery
+Fortifications
+Aegis Defence Line
+Earthshaker Platform
+Hydra Platform
+Manticore Platform
+Sabre Weapons Battery
+Tectonic Fragdrill
+Fortifications
+Big’ed Bossbunka
+Mekboy Workshop
+Fortifications
+Convergence Of Dominion
+Gauss Pylon
+Sentry Pylon
+Tomb Citadel Walls
+Fortifications
+Feculent Gnarlmaw
+Skull Altar
+Fortifications
+Miasmic Malignifier
+Fortifications
+Noctilith Crown
+Fortifications
+Tidewall Droneport
+Tidewall Gunrig
+Tidewall Shieldline
+Drone Sentry Turret
+Remote Sensor Tower
+Fortifications
+Battle Sanctum
+Fortifications
+Hammerfall Bunker
+Fortifications
+Webway Gate
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+For the Greater Good
+The Hunter Cadres battle for the betterment of the T’au Empire, not for personal gain or egotistic accomplishments. This burning commitment allows for prodigiously effective covering fire. Enemies are pinned in place by deadly bursts of pulse blasts, or the infamous T’au markerlight is used to expose even well-fortified enemy positions, allowing other T’au warriors to fall on the vulnerable enemies with murderous force.
+If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.
+During your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding FORTIFICATION and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.
+Units from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.
+Until the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the MARKERLIGHT keyword, that attack has the [IGNORES COVER] ability.
+Errata
+Army Rules, For the Greater Good
+Change to:
+‘If your Army Faction is T’AU EMPIRE, at the start of your Shooting phase you can select units from your army with this ability to become Observer units.
+During your Shooting phase, for each Observer unit from your army that has not been selected to shoot this phase and is eligible to shoot (excluding FORTIFICATION and Battle-shocked units) select one enemy unit that is visible to be marked as their Spotted unit until the end of the phase. Each enemy unit can only be marked as a Spotted unit once per phase.
+Units from your army with the For the Greater Good ability (excluding Observer units) are Guided units while targeting one or more Spotted units.
+Until the end of the phase, each time a model from your army in a Guided unit makes an attack that targets a Spotted unit, improve the Ballistic Skill characteristic of that attack by 1 and, if the Spotted unit was marked by an Observer unit that has the Markerlight keyword, that attack has the [IGNORES COVER] ability.’
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KROOT and SHAPER keywords are used in the following T’au Empire datasheets:
+Infantry Character
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Patient Hunter
+Kauyon Detachment
+The tactical philosophy known as the Kauyon allows for T’au commanders to draw the enemy into a deadly trap, springing it at the perfect moment to deliver a storm of fatal strikes against which none can escape.
+During the third, fourth and fifth battle rounds, ranged weapons equipped by T’AU EMPIRE models from your army have the [SUSTAINED HITS 1] ability. During the third, fourth and fifth battle rounds, while a unit is a Guided unit (see For the Greater Good), each time a ranged attack is made by a model in that unit that targets a Spotted unit, you can ignore any or all modifiers to that attack’s Ballistic skill characteristics and/or all modifiers to the Hit roll.
+Errata
+Kauyon Detachment, Patient Hunter Detachment Rule
+Change to:
+'During the third, fourth and fifth battle rounds, ranged weapons equipped by T'AU EMPIRE models from your army have the [SUSTAINED HITS 1] ability. During the third, fourth and fifth battle rounds, while a unit is a Guided unit (see For the Greater Good), each time a ranged attack is made by a model in that unit that targets a Spotted unit, you can ignore any or all modifiers to that attack’s Ballistic skill characteristics and/or all modifiers to the Hit roll.'
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The T’AU EMPIRE and INFANTRY keywords are used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Infantry Character
+Cadre Fireblade
+Ethereal
+Firesight Team
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Battleline
+Breacher Team
+Strike Team
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Pathfinder Team
+Stealth Battlesuits
+Vespid Stingwings
+18.01 Transport Capacity
+TRANSPORT models have a transport capacity listed on their datasheet. This determines the type and maximum number of friendly models that are eligible to embark within them. More than one unit can be embarked within the same TRANSPORT model at the same time, provided it has sufficient transport capacity.
+Before the battle, in the Declare Battle Formations step, your units can start embarked within any friendly TRANSPORT model that has sufficient transport capacity remaining for the whole unit.
+A friendly unit must be embarked within each friendly DEDICATED TRANSPORT model. At the end of this step, each friendly DEDICATED TRANSPORT model without an embarked unit is destroyed, but they do not trigger rules that are triggered when a model is destroyed.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The T’AU EMPIRE and GRENADES keywords are used in the following T’au Empire datasheets:
+Infantry Character
+Cadre Fireblade
+Battleline
+Breacher Team
+Strike Team
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Pathfinder Team
+Stealth Battlesuits
+Mounted
+Krootox Rampagers
+Krootox Riders
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+Killing Blow
+Mont’ka Detachment
+Mont’ka is the most aggressive style of T’au warfare. Its singular focus is the art of identifying a target of opportunity and attacking it swiftly with an overwhelming application of force.
+During the first, second and third battle rounds, ranged weapons equipped by T’AU EMPIRE models from your army have the [ASSAULT] ability. During the first, second and third battle rounds, while a unit is a Guided unit, its ranged weapons have the [LETHAL HITS] ability.
+SCOUTS24.31
+Scouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.
+This ability always takes the form Scouts X". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:
+If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.
+If that unit is wholly within your deployment zone, it can make a scout move (see below).
+If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.
+SCOUT MOVE24.32
+MAXIMUM DISTANCE: The X" in Scouts X".
+ELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be more than 8" horizontally from all enemy units.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+01.02.02 Persisting Rules Effects
+Some rules apply an effect that lasts until a certain duration has passed (e.g. until the start of your next turn). Such effects are known as persisting effects.
+If a persisting effect applies to a unit when you place it in strategic reserves or when it embarks within a TRANSPORT, make a note of that effect and its duration; if that unit is set up on the battlefield again, any persisting effects continue to apply to that unit for their full duration.
+If you have a rule that specifies when it is triggered (e.g. ‘In the Shooting phase’) and it does not specify how long it is active for, it is only active for the duration of that specified period (e.g. until the end of that Shooting phase). After that period, that effect is no longer applicable/active. 
+If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.
+18.04.01 Rapid Disembark And Limitations
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+18.03 Disembarking
+In the active player’s Movement phase, each friendly unit embarked within a TRANSPORT model can disembark from it by making a disembark move (see below).
+If a TRANSPORT model is destroyed, before removing it from the battlefield, the active player must make an emergency disembark move (see below) with each unit embarked within it.
+SEE ALSO
+Persisting Rules Effects 01.02.02
+Hazard Rolls 06.03
+Rapid Disembark And Limitations 18.04.01
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+FAQ
+Q:If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?
+A:
+Yes.
+The BATTLESUIT tag is used in the following T’au Empire detachments:
+Experimental Prototype Cadre
+Retaliation Cadre
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The T’AU EMPIRE and BATTLESUIT keywords are used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Infantry
+Stealth Battlesuits
+Walker
+Broadside Battlesuits
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+Y’vahra Battlesuit
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The T’AU EMPIRE, BATTLESUIT and FLY keywords are used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+Infantry
+Stealth Battlesuits
+Walker
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Ghostkeel Battlesuit
+Riptide Battlesuit
+Crisis Battlesuits
+R’varna Battlesuit
+Xv9 Hazard Battlesuits
+Y’vahra Battlesuit
+The AUXILIARY tag is used in the following T’au Empire detachments:
+Auxiliary Cadre
+Kroot Hunting Pack
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KROOT and GRENADES keywords are used in the following T’au Empire datasheets:
+Infantry
+Kroot Carnivores
+Kroot Farstalkers
+Mounted
+Krootox Rampagers
+Krootox Riders
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+14.03 Secured Objectives
+Some rules allow an objective to be secured by a player’s army. When an objective is secured by a player’s army, that objective remains under their control – even once they no longer have any units within range of it – until their opponent’s level of control over that objective is greater than theirs at the end of a phase.
+FAQ
+Q:If my unit has taken control of an objective at the end of my movement phase and that unit has as an ability that secures an objective they control, can they secure that objective?
+A:
+Yes
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The T’AU EMPIRE and CHARACTER keywords are used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Darkstrider
+Aun’shi
+Aun’va
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Longstrike
+Shas’o R’alai
+Infantry Character
+Cadre Fireblade
+Ethereal
+Firesight Team
+Kroot Flesh Shaper
+Kroot Trail Shaper
+Kroot War Shaper
+Mounted Character
+Kroot Lone-Spear
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+04.01.05 Selected to Attack
+Some rules use the term selected to attack. If a unit is selected to fight, selected to shoot or chosen to make attacks, that unit is selected to attack.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLESUIT and CHARACTER keywords are used in the following T’au Empire datasheets:
+Infantry Epic Hero
+Commander Shadowsun
+Vehicle Epic Hero
+Commander Farsight
+The Twin Lance
+Shas’o R’alai
+Vehicle Character
+Commander In Coldstar Battlesuit
+Commander In Enforcer Battlesuit
+Commander In Crisis Battlesuit
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+Before selecting targets for this weapon, select one of its eligible profiles to make attacks with.
+[TWIN-LINKED]24.38
+Dual weapons are often grafted to the same targeting system for greater lethality.
+Each time an attack is made with a [TWIN-LINKED] weapon, you can re-roll the wound roll.
+SET UP SUPPLY LINES1RP/2RP
+The T’au make little distinction between void fleets intended for military conquest and those set up for rapid colonisation. When an enemy world is brought to heel, therefore, all the necessary Earth, Air and Water caste assets are already on hand to establish new supply lines.
+Purchase this Requisition after your Crusade force takes over the Core World in your active star system. Select one of the planets in your active star system to incorporate into your supply lines. The Supply Line Effect of that planet takes effect.
+If you selected a Core World for this Requisition, this Requisition costs 1RP; otherwise, it costs 2RP.
+After purchasing this Requisition, generate a new active star system for your Crusade force.
+SHOW OF FORCE1RP
+Should local defenders begin to waver, and an opportunity be spotted to shatter their morale without further bloodshed, then the Air and Fire castes will gladly engage in the necessary theatrics. Sometimes all it takes is a little posturing and implied threat to see the hostile forces stand down and peace talks begin in earnest.
+Purchase this Requisition after a battle you won. If your Crusade force has 2 or more Military points, your Crusade force loses 2 Military points and gains 2 Diplomat points.
+FRESH RECRUITS1-4RP
+As wars grind on into deadlier phases, vital missions require larger numbers of troops. Embedding warriors into experienced formations is an intensive and costly exercise, but the victories that result speak for themselves.
+Purchase this Requisition at any time. Select one unit from your Order of Battle. You can add additional models to that unit, up to the maximum listed on its datasheet. Recalculate the unit’s points value as a result of any of these changes and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for every 2 Battle Honours the unit has, rounding up (to a maximum of 4RP).
+Example: If this Requisition was used to add additional models to a unit with three Battle Honours, it would cost 3RP.
+REARM AND RESUPPLY1RP
+The changing nature of the war zone and the demands from high command necessitate the opening of arms caches and wargear vaults to ensure your warriors face the enemy with the most effective killing tools.
+Purchase this Requisition before a battle. Select one unit from your Order of Battle. You can change any wargear options models in that unit are equipped with as described on that unit’s datasheet. If you replace a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or any Weapon Modifications are lost. Recalculate the unit’s points value as a result of any of these changes and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+REPAIR AND RECUPERATE1-5RP
+Amid gore-streaked medicae facilities and clamorous forge-shrines, the damage worked by the foe upon warriors and war engines is undone before they are discharged to seek vengeance.
+Purchase this Requisition after a battle. Select one unit from your Order of Battle that has one or more Battle Scars. Select one of that unit’s Battle Scars and remove it from its Crusade card (for each Battle Scar removed, that unit’s Crusade points total will increase by 1).
+This Requisition costs 1RP plus 1 additional RP for each Battle Honour that unit has (to a maximum of 5RP).
+Example: If this Requisition was used to remove a Battle Scar from a unit with three Battle Honours, it would cost 4RP.
+HEROIC INTERVENTION15.11
+1CP
+Core Stratagem
+Voices raised in furious war cries, your warriors surge forth to meet the enemy’s onslaught head-on.
+WHEN: End of your opponent’s Charge phase.
+TARGET: One friendly unengaged unit within 12" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.
+EFFECT: Resolve a charge with your unit (11.02). While doing so, before making the charge roll, you must select one of the following modes:
+Leap to Defend: When selecting charge targets, you can only select enemy units that made a charge move this phase and are within the maximum distance.
++1CP
+Into the Fray:
+When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6.
+When selecting charge targets, you can select any enemy units that are within 6" of your unit and within the maximum distance.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+[EXTRA ATTACKS]24.11
+Some warriors ride to battle atop trusty mounts that gore and trample nearby foes. Others wield combat weapons that deliver a frenzy of additional blows.
+Each time a unit containing one or more models with an [EXTRA ATTACKS] weapon fights, those models will make attacks with those weapons in addition to any others. In the Select Weapons step (04.01), for each of those models, you must select:
+All of that model’s [EXTRA ATTACKS] weapons.
+One of that model’s other melee weapons, if possible.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CRISIS and BATTLESUIT keywords are used in the following T’au Empire datasheets:
+Walker
+Crisis Fireknife Battlesuits
+Crisis Starscythe Battlesuits
+Crisis Sunforge Battlesuits
+Crisis Battlesuits
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: T’au Empire
+Keywords
+Introduction
+Army Rules
+For the Greater Good
+Strategic Commander
+Kauyon
+Detachment Rule
+Patient Hunter
+Enhancements
+Stratagems
+Mont’ka
+Detachment Rule
+Killing Blow
+Enhancements
+Stratagems
+Retaliation Cadre
+Detachment Rule
+Bonded Heroes
+Enhancements
+Stratagems
+Kroot Hunting Pack
+Detachment Rule
+Hunter’s Instincts
+Skirmish Fighters
+Enhancements
+Stratagems
+Advanced Acquisition Cadre
+Detachment Rules
+Expert Fieldcraft
+Enhancements
+Stratagems
+Auxiliary Cadre
+Detachment Rule
+Integrated Command Structure
+Enhancements
+Stratagems
+Experimental Prototype Cadre
+Detachment Rule
+Superior Craftsmanship
+Enhancements
+Stratagems
+Drones
+Crusade Rules
+Expanding The Empire
+Determine The Temperament Of The System’s Inhabitants
+Determine The Number Of Planets
+Determine Each Planet’s Type
+Taking Over a Planet
+Agendas
+Requisitions
+Battle Traits
+Crusade Relics
+Crusade Badges
+Crusade tracker card
+Boarding Actions
+Starfire Cadre
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Void Combat Discipline
+Detachment Rule
+Markerlight Precision
+Enhancements
+Stratagems
+Kroot Raiding Party
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Void Combat Discipline
+Detachment Rule
+Guerrilla Ambushers
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

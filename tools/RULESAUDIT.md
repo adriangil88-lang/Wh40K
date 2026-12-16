@@ -411,4 +411,268 @@ Implementado (solo activo con `scenario.boarding`; test `engine/test/lote_boardi
 - Sin FLY, M máx. 9", sin Scouts, rango de objetivo 1" horizontal, los modelos de la propia unidad bloquean visibilidad.
 - Form Boarding Squads (10 → 5+5, puntos a la mitad redondeados arriba), Entry Zones (`scenario.entryZones`; despliegue y refuerzos, una unidad por EZ, restricciones de distancia no impiden colocar en EZ), Deep Strike (1 por turno desde la 2ª ronda), Leaders no se unen.
 - Tactical Manoeuvres (Secure Site, Set to Defend, Set Overwatch), Overwatch BA (solo 6 sin modificar, crítico solo con 6, 1 vez por turno), Seize/Secured (se pierde solo al inicio/fin de turno), cargas solo contra unidades visibles, BLAST y Benefit of Cover por visibilidad, filtro de estratagemas.
-Huecos conocidos (documentados, no aproximados): «al menos la mitad de las unidades colocadas normalmente» al declarar reservas; «si no cabe en la EZ, lo más cerca del centro»; asignación de ataques solo a modelos visibles (y Explosive Clearance); Battlefield Command (habilidades de Leader a Bodyguard); máx. 1 modelo devuelto por unidad y ronda; Benefit of Cover se evalúa a nivel de unidad, no por modelo asignado; estratagemas/Enhancements del Detachment de Boarding Actions y misiones/Entry Zones concretas no están en el catálogo.
+Cerrado (2026-12-16, sin push): reservas ≤ mitad de las unidades y solo DEEP STRIKE; «si no cabe en la EZ, lo más cerca del centro» (`ezCentrePlan`); ataques a distancia solo a modelos visibles + estratagema EXPLOSIVE CLEARANCE; Battlefield Command (componente virtual de Leader, caduca al inicio de tu fase de Mando); máx. 1 modelo devuelto por unidad y ronda (`guardReturns`); solapes con Walls al colocar (`boardingOverlapError`, hallado por el Oráculo H); catálogo BA propio (COMMAND RE-ROLL, BATTLEFIELD COMMAND, COUNTER-OFFENSIVE, INSANE BRAVERY, EXPLOSIVE CLEARANCE); 57 destacamentos BA extraídos literalmente (`engine/boarding_detachments_11e.json`, `docs/literal/boarding_detachments_11e/`), sus estratagemas se ofrecen en partida BA (`strat_catalog.forBoardingDetachment`) y el Boarding Patrol de los 57 se valida desde su texto (`muster.parseBoardingMuster`); 6 mejoras genéricas (Superior Boarding Tactics, Close-Quarters Killer, Peerless Leader, Expert Breacher, Personal Teleporter, Trademark Weapon), máx. 2 CHARACTER no EPIC HERO y la de destacamento solo para su facción. Oráculo H (`engine/audit/oracle_h.js`, paso 1h de `audit_all.sh`).
+Resolución de Benefit of Cover en BA: en 11e el cover empeora la BS en el impacto, a nivel de unidad (13.08), por lo que no se puede aplicar tras asignar; «unless fully visible to one or more models in the attacking unit» se evalúa a nivel de unidad (cover si ningún modelo objetivo es totalmente visible para algún atacante).
+Huecos que SIGUEN abiertos (no aproximados, sin implementar): (1) efectos de 147 de las 228 estratagemas de destacamento BA y de 107 de las 113 mejoras de destacamento BA no se parsean a reglas (solo se muestra su texto literal; la mejora queda `pending`); lista generada abajo; (2) reglas de ejército/destacamento y «Rules Adaptations» de los 57 destacamentos BA (solo texto, sin lógica); (3) Battlefield Command aplica todas las habilidades del Leader y no una elegida; (4) misiones BA concretas (Access Junction Primus… Corrupt the Machine Spirit): sus mapas (Walls, Entry Zones, objetivos etiquetados, sectores) son imágenes sin texto, por lo que la geometría no puede obtenerse; (5) PC iniciales (solo vía Superior Boarding Tactics/Underdog) sin confirmar en texto; (6) los 3 destacamentos de Imperial Knights/Chaos Knights/Votann/Titanicus no existen en Wahapedia BA.
+
+
+## Pendiente de automatizar (generado)
+
+Estratagemas totalmente parseadas: 81/228; mejoras: 6/113.
+ Estratagemas BA sin efecto parseable (se ofrecen con su texto literal; resolución del texto por el jugador):
+- Pious Protectors / FINAL TESTAMENT
+- Pious Protectors / PRAYER OF PRECISION
+- Pious Protectors / REPEL BOARDERS
+- Pious Protectors / RADIANT ILLUMINATION
+- Penitents and Pilgrims / SLICK WITH GORE
+- Penitents and Pilgrims / SAVAGE FRENZY
+- Voyagers in Darkness / INESCAPABLE VENGEANCE
+- Voyagers in Darkness / BREACHING BEHEMOTHS
+- Voyagers in Darkness / ARTIFICER ROUNDS
+- Voyagers in Darkness / AURIC STORM
+- Black Ship Guardians / PUNISHMENT OF THE PROSECUTORS
+- Electromartyrs / OMNI-TARGETERS
+- Response Clade / ACCESS OVERRIDES
+- Response Clade / PRECOGNITATED FIREFIELDS
+- Response Clade / INTEGRATIVE WITHDRAWAL
+- Machine Cult / ELECTROGHEIST VISITATIONS
+- Machine Cult / OMNISSIAH’S GUIDANCE
+- Machine Cult / TETHER-TENDRILS
+- Khaine’s Arrow / BLADEFOCUS
+- Khaine’s Arrow / CRITICAL CAPTURE
+- Protector Host / SHURIKEN STORM
+- Protector Host / RAPID AMBUSH
+- Wraiths of the Void / GUARDIAN CONSTRUCTS
+- Wraiths of the Void / WRAITHSIGHT
+- Wraiths of the Void / D-STRIKE
+- Star-dancer Masque / SERPENT STRIKE
+- Star-dancer Masque / ACROBATIC LEAPS
+- Embarked Regiment / AGAINST THE ODDS
+- Embarked Regiment / IDLE HANDS
+- Tempestus Boarding Regiment / COORDINATED STRIKE
+- Tempestus Boarding Regiment / LOCKDOWN
+- Tempestus Boarding Regiment / FIRE-PATTERN HURRICANUS
+- Daemonic Incursion / INSUBSTANTIAL ENTITIES
+- Infernal Onslaught / UNSTOPPABLE SLAUGHTERERS
+- Infernal Onslaught / ABJECT HORROR
+- Infernal Onslaught / INSUBSTANTIAL ENTITIES
+- Infernal Onslaught / SWIFT AS MURDER
+- Rotten and Rusted / SICKLY CONTAMINANTS
+- Rotten and Rusted / GLEEFUL INVASION
+- Rotten and Rusted / INSUBSTANTIAL ENTITIES
+- Dread Carnival / SOPORIFIC SCENT
+- Dread Carnival / INSUBSTANTIAL ENTITIES
+- Pandaemoniac Inferno / FATE SYPHONING
+- Pandaemoniac Inferno / INSUBSTANTIAL ENTITIES
+- Infernal Reavers / INVETERATE MURDERERS
+- Infernal Reavers / NEXT PRIZE
+- Underdeck Uprising / INFERNAL ALTARS
+- Underdeck Uprising / CRUDE SABOTAGE
+- Champions of Chaos / IMPERIOUS ADVANCE
+- Champions of Chaos / MALIGN WILL
+- Champions of Chaos / INFERNAL PATRONS
+- Vectors of Decay / CHINKS IN THE ARMOUR
+- Vectors of Decay / GROTESQUE DEMISE
+- Vectors of Decay / INFESTATION
+- Vectors of Decay / SEEPING CORROSION
+- Unclean Uprising / PATH OF PESTILENCE
+- Unclean Uprising / SHAMBLING ONSLAUGHT
+- Arch-Contaminators / SEED OF CORRUPTION
+- Arch-Contaminators / CORROSIVE CURSE
+- Space Lane Raiders / VOIDSHIP GLADIATORS
+- Kabalite Corsairs / ELUSIVE DUELLISTS
+- Kabalite Corsairs / DECKPLATE SWEEPERS
+- Kabalite Corsairs / TAKE THEM ALIVE
+- Kabalite Corsairs / OPPORTUNISTIC THIEVES
+- Ship-killer Cult / TOYING WITH THE PREY
+- Ship-killer Cult / NO OBSTACLE
+- Ship-killer Cult / PHANTASM GRENADES
+- Painbringers / HORRIFYING FORM
+- Painbringers / UNFEELING ABOMINATIONS
+- Painbringers / MOULDED MUSCULATURE
+- Painbringers / TERRIFYING AURA
+- Sublime Strike / ALLURING GROTESQUERIE
+- Sublime Strike / CLOYING CORRUPTION
+- Cult Unveiled / FOR THE BROOD
+- Cult Unveiled / LURKING MENACE
+- Genespawn Onslaught / MONSTROUS MOMENTUM
+- Genespawn Onslaught / UNSTOPPABLE BRUTES
+- Genespawn Onslaught / SOLDIERS OF THE STAR CHILDREN
+- Genespawn Onslaught / GROWING DREAD
+- Infestation Swarm / PERVASIVE DREAD
+- Infestation Swarm / HUNTING GROUNDS
+- Infestation Swarm / OUTFLANK
+- Void Purge Force / HEXBANE WARDS
+- Void Purge Force / TRANSLOCATION
+- Void Purge Force / SANCTIFIED SLAUGHTER
+- Baneslayer Strike / ARMOURED AEGIS
+- Baneslayer Strike / SANCTIC CIRCLE
+- Baneslayer Strike / PSYBOLT AMMUNITION
+- Voidship’s Company / BREACH AND CLEAR
+- Voidship’s Company / AMMO RATIONS
+- Voidship’s Company / BOARDING DRILL
+- Voidship’s Company / SHIP’S WATCH
+- Interdiction Team / ARBITRARY EXECUTION
+- Interdiction Team / INESCAPABLE JUDGEMENT
+- Deranged Outcasts / BATHED IN BLOOD
+- Deranged Outcasts / RUSH TO SLAUGHTER
+- Deranged Outcasts / TERRIFYING AMBUSH
+- Canoptek Harvesters / TARGETING ALGORITHMS
+- Canoptek Harvesters / QUANTUM FLARE-SHIELD
+- Canoptek Harvesters / PHASE-SHIFT
+- Canoptek Harvesters / NANOSCARAB VIRUS
+- Harbinger Cabal / DYNAMIC RECONFIGURATION
+- Harbinger Cabal / HOLOGYRIC SIMULATION
+- Harbinger Cabal / CONTINUUM REALIGNMENT
+- Ramship Raiders / RAMBOYZ RAMPAGE
+- Ramship Raiders / EAGER TO FIGHT
+- Ramship Raiders / ENRAGED RUSH
+- Kaptin Killers / LOOT ON THE MOVE
+- Kaptin Killers / PIT FIGHTER
+- Kaptin Killers / CORNERED AND KRUMPED
+- Boarding Strike / CERAMITE BULWARK
+- Boarding Strike / VOX-AMPLIFIED ROAR
+- Pilum Strike Team / KNIFE WORK
+- Pilum Strike Team / ENHANCED EFFICIENCY
+- Pilum Strike Team / FIGHTING RETREAT
+- Terminator Assault / TOWER OF STRENGTH
+- Terminator Assault / FOCUSING SHRINE
+- Terminator Assault / CARVE A PATH
+- Shield of the Void / OVERCHARGED BREACH
+- Shield of the Void / ADAPTIVE PURGE
+- Chosen Cabal / COSTLY BLESSING
+- Chosen Cabal / EMPYRIC DESECRATION
+- Chosen Cabal / INFERNO BOLTERS
+- Chosen Cabal / TZEENTCH’S BOON
+- Devoted Thralls / PSYCHIC INGRESS
+- Devoted Thralls / FELL SACRIFICE
+- Devoted Thralls / BESTIAL SURGE
+- Fateseekers / STRATEGIC VISION
+- Fateseekers / PHANTASMIC MUNITIONS
+- Fateseekers / INVISIBLE ASSAILANTS
+- Tyranid Attack / PHAGIC SPORES
+- Tyranid Attack / EXPENDABLE BIOMASS
+- Tyranid Attack / HIVE SIGHT
+- Boarding Swarm / TALON-TIP SWARM
+- Boarding Swarm / PREDATORY POUNCE
+- Biotide / LIVING AVALANCHE
+- Biotide / SQUIRMING MASSES
+- Biotide / SWARM HUNTERS
+- Infestation Swarm / PERVASIVE DREAD
+- Infestation Swarm / HUNTING GROUNDS
+- Infestation Swarm / OUTFLANK
+- Boarding Butchers / TERRIFYING SCREAMS
+- Boarding Butchers / UNSTOPPABLE RAGE
+- Boarding Butchers / COWARDS’ BANE
+- Skullsworn / BLOOD RITE
+- Skullsworn / RUINOUS RAMPAGE
+- Skullsworn / SHOCKING ONSLAUGHT
+
+Mejoras BA sin efecto parseable:
+- Pious Protectors / Martial Discipline
+- Pious Protectors / Limitless Resolve
+- Penitents and Pilgrims / Sanctification Rituals
+- Voyagers in Darkness / Voidstrider
+- Black Ship Guardians / The Vratine Aquila (Aura)
+- Black Ship Guardians / Sinister Presence (Aura)
+- Electromartyrs / Remote Lockdown
+- Electromartyrs / Multi-dimensional Auspex
+- Response Clade / Admonissor Shunt
+- Response Clade / Optimised Cogitators
+- Machine Cult / Beseech the Machine Spirits
+- Machine Cult / Harmonic Discordator
+- Khaine’s Arrow / Runes of Sanctuary (Psychic)
+- Khaine’s Arrow / Shieldmaster
+- Protector Host / Grace of Khaine
+- Protector Host / Rallying Cry
+- Wraiths of the Void / Direct Guidance
+- Wraiths of the Void / Song of Renewal
+- Star-dancer Masque / Prismatic Garb
+- Star-dancer Masque / Path of Eldanesh
+- Embarked Regiment / Rigged Blind Grenades
+- Embarked Regiment / Shipboard Veteran
+- Tempestus Boarding Regiment / Covert Breach
+- Tempestus Boarding Regiment / Elimination Force
+- Daemonic Incursion / Spite Made Manifest
+- Daemonic Incursion / Geller Breach
+- Infernal Onslaught / Worthier Skulls
+- Infernal Onslaught / Unholy Fury
+- Rotten and Rusted / Virulent Corruption
+- Rotten and Rusted / Endless Gift
+- Dread Carnival / Fatal Caress
+- Dread Carnival / Horrifying Visage
+- Pandaemoniac Inferno / Mutagenic Flames
+- Infernal Reavers / Voice of the Octed
+- Infernal Reavers / Swollen with Power
+- Underdeck Uprising / Rabble Rouser
+- Underdeck Uprising / Vox Malevolus
+- Champions of Chaos / Manifest Vengeance
+- Champions of Chaos / Dark Majesty
+- Vectors of Decay / Fountaining Filth
+- Unclean Uprising / Pox-Bearer
+- Unclean Uprising / Hand of Nurgle
+- Arch-Contaminators / Miasmic Odour
+- Arch-Contaminators / Disgusting Reinvigoration
+- Space Lane Raiders / Power and Greed
+- Space Lane Raiders / Spiteful Demise
+- Kabalite Corsairs / Dark Charisma
+- Kabalite Corsairs / Malevolent Cunning
+- Ship-killer Cult / Stimm-Fervour
+- Ship-killer Cult / Blood-Drenched Champion
+- Painbringers / Rending Chain-Flails
+- Painbringers / Vile Surgeon
+- Sublime Strike / Venom of the Six-fanged Serpent
+- Sublime Strike / Daemonshrieker
+- Cult Unveiled / Master Saboteur
+- Cult Unveiled / Primary Detonator
+- Genespawn Onslaught / Spiteful Imp
+- Genespawn Onslaught / Miasmic Fumes
+- Infestation Swarm / Stalking Menace
+- Infestation Swarm / Psi-spoor Sensitivity
+- Void Purge Force / Sigil of Warding
+- Void Purge Force / Tactical Haruspexy
+- Baneslayer Strike / Shield of Admonishment
+- Baneslayer Strike / Close and Sanction
+- Voidship’s Company / Lathimon’s Flock
+- Voidship’s Company / Heirloom Blade
+- Interdiction Team / Manhunter’s Helm
+- Interdiction Team / Vasov’s Auto-Oppressor
+- Tomb Ship Complement / Resurrection Protocols
+- Tomb Ship Complement / Mindshackle Scarabs
+- Deranged Outcasts / Inured to Damage
+- Deranged Outcasts / Domineering Presence
+- Canoptek Harvesters / Nanoscarab Reconstitution
+- Canoptek Harvesters / Impromptu Translocation
+- Harbinger Cabal / Cryptometric Experimentation
+- Harbinger Cabal / Portal Transmuter
+- Ramship Raiders / Living Battering Ram
+- Kaptin Killers / Tellyporta
+- Kaptin Killers / Gnasher Squig Crates
+- Boarding Strike / Clavitine Reliquary
+- Pilum Strike Team / Omni-Structural Auspex
+- Pilum Strike Team / Void Warrior
+- Terminator Assault / Seal of Indomitability
+- Terminator Assault / Resolute
+- Shield of the Void / Speartip of the Chapter
+- Shield of the Void / Tolorek Data Djinn
+- Starfire Cadre / Target Optimisation Microdrones
+- Starfire Cadre / Duty’s Echo
+- Kroot Raiding Party / Experienced Leader
+- Kroot Raiding Party / Quill Marker
+- Chosen Cabal / Warp Mastery
+- Chosen Cabal / Fires of Change
+- Devoted Thralls / Thrallmaster
+- Devoted Thralls / Prescient Authority
+- Fateseekers / Predestined Champion
+- Fateseekers / Astral Predation
+- Tyranid Attack / Synaptic Goad
+- Tyranid Attack / Reinforced Carapace
+- Boarding Swarm / Monoform Predators
+- Biotide / Synaptic Beacon
+- Biotide / Hypersurge Gland
+- Infestation Swarm / Stalking Menace
+- Infestation Swarm / Psi-spoor Sensitivity
+- Boarding Butchers / Chosen of Khorne
+- Boarding Butchers / Battle Lust
+- Skullsworn / Frenzied
+- Skullsworn / Carmine Corona

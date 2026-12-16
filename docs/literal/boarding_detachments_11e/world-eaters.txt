@@ -1,0 +1,1636 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancements), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Boarding Butchers
+Whether attacking an enemy voidship, or counterassaulting foes unwise enough to board a World Eaters vessel, these blood-drenched slaughterers reduce their victims to headless carcasses with shocking speed. Such close confines suit these murderous berzerkers perfectly.
+Mustering a Boarding Patrol
+You can include up to two of the following units:
+KHÂRN THE BETRAYER
+WORLD EATERS MASTER OF EXECUTIONS
+You can include up to three of each of the following units:
+KHORNE BERZERKERS (5 or 10 models)
+JAKHALS* (10 models)
+* The combined total number of these units cannot be more than the number of KHORNE BERZERKERS units.
+You can include up to one of the following units:
+EIGHTBOUND (3 models)
+EXALTED EIGHTBOUND (3 models)
+You can include up to one of each of the following units:
+WORLD EATERS CHAOS SPAWN (2 models)
+WORLD EATERS TERMINATOR SQUAD (5 models)
+Forming Boarding Squads
+Do not split JAKHALS units into separate units in the Form Boarding Squads step.
+Rules Adaptations
+The EXALTED EIGHTBOUND unit loses the Overwhelming Wrath ability.
+The JAKHALS unit loses the Objective Ravaged ability.
+The KHÂRN THE BETRAYER model loses the lire Betrayer ability.
+The KHORNE BERZERKERS unit loses the Blood Surge ability.
+The WORLD EATERS CHAOS SPAWN unit loses the Regenerating Monstrosities ability.
+Army Rule
+Slaughterers’ Glory
+Though not locked in the sorts of immense and epic bloodbaths believed to best draw the eye of Khorne, still these shipboard warbands aspire to earn the Blood God’s favour.
+Units from your army with the Blessings of Khorne ability retain that ability and gain this one.
+At the start of the battle round, when making a Blessings of Khorne roll, roll four D6 instead of eight D6. You can only activate one Blessing of Khorne per battle round, instead of up to 2.
+Detachment Rule
+Focused Ferocity
+In the close confines of shipboard warfare, with their battle cries reverberating along corpse-strewn corridors, the charge of World Eaters is an elementally terrifying and seemingly unstoppable force.
+Each time a WORLD EATERS unit from your army declares a charge, each target of that charge must take a Battle-shock test.
+Enhancements
+Chosen of Khorne
+Many are the skulls this warrior has taken and offered up in the Blood God’s name, which has its rewards.
+Once the bearer has destroyed one or more enemy units, until the end of the battle, each time you make a Blessings of Khorne roll, if the bearer is on the battlefield, you can re-roll all of the dice (if you do, you must re-roll every dice).
+Battle Lust
+Foes attempting to gun this warrior down only stoke his berserk rage still higher.
+Each time an enemy unit is selected to shoot, after that unit has shot, if the bearer was the target of one or more of those attacks, it can make a Battle Lust move. To do so, roll one D6: the bearer can be moved a distance in inches up to the result, but must end that move as close as possible to the attacking unit. When doing so, the bearer can be moved within Engagement Range of that enemy unit, but only that enemy unit.
+Stratagems
+TERRIFYING SCREAMS
+1CP
+Boarding Butchers – Strategic Ploy Stratagem
+These warriors dismember their victims with such apocalyptic violence that the agonised screams of the dying ring throughout the ship.
+WHEN: Fight phase, just after a WORLD EATERS unit from your army destroys an enemy unit.
+TARGET: That WORLD EATERS unit.
+EFFECT: Until the end of your opponent’s next Command phase, subtract 1 from Battle-shock and Leadership tests taken for all enemy units.
+UNSTOPPABLE RAGE
+1CP
+Boarding Butchers – Strategic Ploy Stratagem
+Charging headlong into battle, these warriors simply smash hatches from their housings as they bull their way through, often straight into unsuspecting foes waiting in corridors and chambers beyond.
+WHEN: Your Movement phase, just after a WORLD EATERS unit from your army (excluding JAKHAL units) opens a Hatchway.
+TARGET: That WORLD EATERS unit.
+EFFECT: For each enemy unit within 3" of that Hatchway and wholly on the opposite side of it from your unit, until the start of your next Movement phase, that enemy unit is stunned. While a unit is stunned, each time a model in it makes an attack, subtract 1 from the Hit roll.
+SAVAGE RESILIENCE
+1CP
+Boarding Butchers – Battle Tactic Stratagem
+Lost to blood madness, these warriors cannot be halted even by ruinous salvoes of enemy fire.
+WHEN: Your opponent’s Shooting phase, just after an enemy unit has selected its targets.
+TARGET: One WORLD EATERS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack is allocated to a model in your unit, subtract 1 from the Damage characteristic of that attack.
+COWARDS’ BANE
+1CP
+Boarding Butchers – Strategic Ploy Stratagem
+Disgusted by those who seek to flee their axes, the World Eaters cut them down without mercy.
+WHEN: Your opponent’s Movement phase, just after an enemy unit is selected to Fall Back.
+TARGET: One WORLD EATERS unit from your army (excluding JAKHAL units) within Engagement Range of that enemy unit.
+EFFECT: Until the end of the phase, each time that enemy unit Falls Back, models in it must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.
+Skullsworn
+The elite of the World Eaters burn with the unholy blessings of Khorne. However, such might is not given freely. Storming headlong into the close-quarters carnage of a boarding action is the ideal way in which such empowered warriors can claim the tithe of skulls they owe their Dark God.
+Mustering a Boarding Patrol
+You can include up to two of the following units:
+KHÂRN THE BETRAYER
+WORLD EATERS MASTER OF EXECUTIONS
+You can include up to two of each of the following units:
+EIGHTBOUND (3 models)
+EXALTED EIGHTBOUND (3 models)
+WORLD EATERS TERMINATOR SQUAD (5 or 10 models)
+Rules Adaptations
+WORLD EATERS TERMINATOR SQUAD units can perform the Secure Site Tactical Manoeuvre as if they had the BATTLELINE keyword.
+The EXALTED EIGHTBOUND unit loses the Overwhelming Wrath ability.
+The KHÂRN THE BETRAYER model loses the The Betrayer ability.
+Army Rule
+Slaughterers’ Glory
+Though not locked in the sorts of immense and epic bloodbaths believed to best draw the eye of Khorne, still these shipboard warbands aspire to earn the Blood God’s favour.
+Units from your army with the Blessings of Khorne ability retain that ability and gain this one.
+At the start of the battle round, when making a Blessings of Khorne roll, roll four D6 instead of eight D6. You can only activate one Blessing of Khorne per battle round, instead of up to 2.
+Detachment Rule
+Reap the Tally
+Nothing, not even death, can prevent these ferocious killers from claiming the skulls that are the Blood Gods due.
+Each time a WORLD EATERS model from your army (excluding KHÂRN THE BETRAYER) is destroyed by a melee attack and it has not fought this phase, roll one D6: on a 5+, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.
+Enhancements
+Frenzied
+So gripped is this warrior by the need to kill and kill again in Khornes name, that they never for even a moment pause in their endless hunt for fresh victims.
+You can re-roll Advance and Charge rolls made for the bearer, and the bearer is eligible to declare a charge in a turn in which it Advanced.
+Carmine Corona
+As this murderous champion butchers his foes, so a blazing crown of rage, hate and agony blazes to life about his brows. None can look upon this ghastly spectacle without their eyes bleeding and a bleak despair gripping their hearts.
+When the bearer destroys an enemy unit for the first time, until the end of the battle, the bearer has an Objective Control characteristic of 5.
+Stratagems
+BLOOD RITE
+1CP
+Skullsworn – Strategic Ploy Stratagem
+Ground upon which Khorne’s champions have shed the blood of their foes is indelibly stained with the mark of their wrathful god.
+WHEN: Fight phase, just after a WORLD EATERS TERMINATOR, EIGHTBOUND or EXALTED EIGHTBOUND unit from your army destroys an enemy unit.
+TARGET: That unit.
+EFFECT: Select one objective marker that your unit or the destroyed unit was within range of at the start of the phase. That objective marker is Secured by your army.
+FURIOUS MOMENTUM
+1CP
+Skullsworn – Strategic Ploy Stratagem
+Gripped by supernatural levels of fury, these warriors surge through the raging heart of battle like a bloody tide.
+WHEN: Fight phase.
+TARGET: One WORLD EATERS unit from your army that has not been selected to fight this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3".
+RUINOUS RAMPAGE
+1CP
+Skullsworn – Strategic Ploy Stratagem
+These berserk warriors smash through armoured hatchways as though they were no more durable than parchment.
+WHEN: Your Movement or Charge phase.
+TARGET: One WORLD EATERS TERMINATOR, EIGHTBOUND or EXALTED EIGHTBOUND unit from your army that has not been selected to move this phase and has not declared a charge this phase.
+EFFECT: Until the end of the phase, when making a Normal, Advance or Charge move, your unit can move through a single closed Hatchway as if it was open. When doing so, that Hatchway is opened and cannot be closed for the rest of the battle. This can allow that unit to declare a charge against enemy units that are not visible to it, but to do so those enemy units must be within 1" of that Hatchway and wholly on the opposite side of it from your unit.
+RESTRICTIONS: You can only use this Stratagem once per turn.
+SHOCKING ONSLAUGHT
+1CP
+Skullsworn – Battle Tactic Stratagem
+The horrifying onset of these warriors can paralyse enemies with fear at the crucial moment.
+WHEN: Your Movement or Charge phase, just after an enemy unit is selected to fire Overwatch.
+TARGET: One WORLD EATERS unit from your army.
+EFFECT: Until the end of the phase, each time an enemy unit is selected to fire Overwatch, it must take a Leadership test, subtracting 1 from the result: if failed, that enemy unit cannot fire Overwatch at your unit this phase.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Transport
+Chaos Land Raider
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+01.02.02 Persisting Rules Effects
+Some rules apply an effect that lasts until a certain duration has passed (e.g. until the start of your next turn). Such effects are known as persisting effects.
+If a persisting effect applies to a unit when you place it in strategic reserves or when it embarks within a TRANSPORT, make a note of that effect and its duration; if that unit is set up on the battlefield again, any persisting effects continue to apply to that unit for their full duration.
+If you have a rule that specifies when it is triggered (e.g. ‘In the Shooting phase’) and it does not specify how long it is active for, it is only active for the duration of that specified period (e.g. until the end of that Shooting phase). After that period, that effect is no longer applicable/active. 
+If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.
+18.04.01 Rapid Disembark And Limitations
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+18.03 Disembarking
+In the active player’s Movement phase, each friendly unit embarked within a TRANSPORT model can disembark from it by making a disembark move (see below).
+If a TRANSPORT model is destroyed, before removing it from the battlefield, the active player must make an emergency disembark move (see below) with each unit embarked within it.
+SEE ALSO
+Persisting Rules Effects 01.02.02
+Hazard Rolls 06.03
+Rapid Disembark And Limitations 18.04.01
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+FAQ
+Q:If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?
+A:
+Yes.
+SUMMONED BY SLAUGHTER
+1CP
+Khorne Daemonkin – Strategic Ploy Stratagem
+As blood is spilt, the veil between reality and the Warp is eroded, and Khorne’s daemonic legions spill forth at will.
+WHEN: Any phase, when the last model in a unit is destroyed, before removing it from play. (If that unit is a TRANSPORT, any units embarked within that TRANSPORT model must disembark first.)
+TARGET: One BLOODLETTERS unit from your army that is in Reserves.
+EFFECT: Set your unit up anywhere on the battlefield wholly within 9" of that destroyed model and more than 6" horizontally away from all enemy units, then remove the destroyed model from play.
+RESTRICTIONS: You cannot use this Stratagem more than once per battle round.
+FAQ / Errata
+FAQ
+Q:Can I use the Summoned by Slaughter Stratagem to deploy Bloodletters in the first battle round?
+A:
+Bloodletter units that started the battle in Reserves cannot deploy in the first battle round using the Summoned by Slaughter Stratagem. Bloodletter units that started the battle on the battlefield and have subsequently been placed into Strategic Reserves can deploy in the first battle round.
+Errata
+Summoned by Slaughter Stratagem
+Change to:
+‘WHEN: Any phase, when the last model in a unit is destroyed, before removing it from play. (If that unit is a TRANSPORT, any units embarked within that TRANSPORT model must disembark first.)
+TARGET: One BLOODLETTERS unit from your army that is in Reserves.
+EFFECT: Set your unit up anywhere on the battlefield wholly within 9" of that destroyed model and more than 6" horizontally away from all enemy units, then remove the destroyed model from play.
+RESTRICTIONS: You cannot use this Stratagem more than once per battle round.’
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and CHARACTER keywords are used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Mounted Epic Hero
+Lord Invocatus
+Infantry Character
+Master of Executions
+Slaughterbound
+Monster Character
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Mounted Character
+Lord on Juggernaut
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Skarbrand
+Mounted Epic Hero
+Lord Invocatus
+Wrath of Khorne
+Vessels of Wrath Detachment
+Every Khornate champion treads a personal Path to Glory. Through carnage and bloodshed, they earn empowering boons of martial might.
+When a friendly WORLD EATERS CHARACTER unit (excluding EPIC HERO units) is selected to fight, that unit’s CHARACTER models’ melee attacks can have:
+[CLEAVE 1].
+Or: +1 AP.
+LEADER 24.22 / SUPPORT 24.34
+Mighty heroes fight at the forefront of battle.
+Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it.
+Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Skarbrand
+Mounted Epic Hero
+Lord Invocatus
+Infantry Character
+Master of Executions
+Slaughterbound
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Mounted Character
+Lord on Juggernaut
+02.06.01 Bearer
+The bearer of a weapon, enhancement or item of wargear is the model equipped with it.
+DEEP STRIKE24.09
+There are many ways by which to deploy troops to the field of battle including tunnels, teleportation devices and other esoteric means of transportation.
+Each time this unit makes an ingress move (20.04), if every model in this unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from all enemy units, even if that is within your opponent’s deployment zone.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLOOD LEGIONS keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Skarbrand
+Monster Character
+Bloodthirster
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+02.05.01 Using Keywords & Mixed Keywords in Units
+When using keywords, the following points apply:
+A unit has all the keywords of all models in that unit. A model only has its own keywords.
+If a rule specifies that it applies to a unit with a keyword, it applies to a unit which includes one or more models with that keyword.
+If a rule specifies that it applies to a model with a keyword, it only applies to a model with that keyword.
+If a rule specifies that it applies to ‘non-KEYWORD’ models/units, it only applies to models/units that do not have that keyword. For example, if a rule applies to non-VEHICLE units, it only applies to units that do not have the VEHICLE keyword.
+Some units can contain models that have different keywords. While this is the case, such a unit is considered to have all of the keywords of all of its models, and so is affected by any rule that applies to units with any of those keywords. Remember that attacks are made against units, not models.
+If a rule only applies to models with a specific keyword, then it instead only applies to models in such a unit that have the correct keyword.
+A rule with a comma-separated list of keywords, or a series of keywords separated by slashes (‘/’), or two keywords separated by the word ‘or’ (e.g. ‘an IMMORTALS, DEATHMARKS or LYCHGUARD unit’) refers to a model/unit that has any one of those keywords.
+A rule with multiple adjacent keywords (e.g. ‘an AELDARI GUARDIANS unit’) only refers to a model/unit that has all of those keywords.
+Some older rules use keywords without specifying model or unit: for example, MONSTER/VEHICLE or TRANSPORT. These rules refer to units with those keywords.
+Singular and plural instances of the same keyword function in the same way.
+Keywords
+Datasheets have a list of keywords, separated into faction keywords and other keywords. The former are used when deciding which models to include in your army, but otherwise both are functionally the same. Keywords appear in full capitals, in KEYWORD BOLD.
+Some rules are linked to one or more keywords. For example, a rule might say that it applies to INFANTRY units. This means it only applies to units that have the INFANTRY keyword. Singular and plural instances of the same keyword function in the same way.
+SEE ALSO
+Using Keywords & Mixed Keywords in Units 02.05.01
+FAQ
+Q:Do rules that affect a keyword include multi-word keywords that contain that keyword? For example, would rules that affect COMMISSAR units affect a unit that has the COMMISSAR GRAVES keyword?
+A:
+No.
+Disciple of Khorne
+15 pts
+LEADER: BLOODCRUSHERS, FLESH HOUNDS
+Khorne Daemonkin Detachment
+This puissant master of carnage has earned the right to lead Khornes immortal legions to war.
+LORD ON JUGGERNAUT model only. The bearer has the Deep Strike ability and it has the BLOOD LEGIONS Faction keyword instead of the WORLD EATERS Faction keyword.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+Blessings of Khorne
+Khorne is the Chaos god of warfare and slaughter to whom all World Eaters are devoted. He blesses those who spill blood and take skulls in his infernal name.
+If your Army Faction is WORLD EATERS, at the start of the battle round, you can make a Blessings of Khorne roll. To do so, roll eight D6. You can then use those dice to activate up to two Blessings of Khorne (see below). Each Blessing of Khorne specifies the dice results it requires (where a number is specified, a double or triple of that value or higher is required). You can only activate each Blessing of Khorne once per battle round. Any unused dice from the Blessings of Khorne roll are then discarded. Once activated, each Blessing of Khorne applies to all units from your army with this ability until the end of the battle round.
+Example: Ash makes a Blessings of Khorne roll, getting the following: 1, 2, 2, 2, 3, 4, 6, 6. First they use the two 6s to activate Warp Blades (which requires a double 5+), leaving the following dice: 1,2, 2, 2, 3, 4. They then use the two 2s to activate Unbridled Bloodlust. Now that two Blessings of Khorne have been activated, no more can be activated and the remaining dice are discarded.
+UNBRIDLED BLOODLUST
+This unit has +1 to charge rolls
+RAGE-FUELLED INVIGORATION
+Each time a model in this unit makes a Pile-in or Consolidation move, it can move up to 6" instead of up to 3".
+TOTAL CARNAGE
+Each time a model in this unit is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 4+, do not remove it from play. The destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.
+MARTIAL EXCELLENCE
+Melee weapons equipped by models in this unit have the [SUSTAINED HITS 1] ability.
+WARP BLADES
+Melee weapons equipped by models in this unit have the [LETHAL HITS] ability.
+DECAPITATING STRIKES
+Each time a model in this unit makes a melee attack that targets an INFANTRY unit, that attack has the [DEVASTATING WOUNDS] ability.
+Errata
+Blessings of Khorne, Unbridled Bloodlust
+Change to:
+‘This unit has +1 to charge rolls.’
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The AIRCRAFT keyword is used in the following World Eaters datasheets:
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following World Eaters datasheets:
+Battleline
+Bloodletters
+Khorne Berzerkers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BEAST keyword is used in the following World Eaters datasheets:
+Beast
+Chaos Spawn
+Flesh Hounds
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BERZERKERS keyword is used in the following World Eaters datasheets:
+Battleline
+Khorne Berzerkers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BLOOD LEGIONS keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Skarbrand
+Monster Character
+Bloodthirster
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHAOS keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Skarbrand
+Mounted Epic Hero
+Lord Invocatus
+Infantry Character
+Master of Executions
+Slaughterbound
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Mounted Character
+Lord on Juggernaut
+Battleline
+Bloodletters
+Khorne Berzerkers
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Flesh Hounds
+Infantry
+Chaos Terminators
+Eightbound
+Exalted Eightbound
+Goremongers
+Jakhals
+Mounted
+Bloodcrushers
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Blood Slaughterer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Skarbrand
+Mounted Epic Hero
+Lord Invocatus
+Infantry Character
+Master of Executions
+Slaughterbound
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Mounted Character
+Lord on Juggernaut
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Angron
+Skarbrand
+Infantry Character
+Slaughterbound
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Infantry
+Eightbound
+Exalted Eightbound
+Mounted
+Bloodcrushers
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Vehicle
+Heldrake
+Walker
+Defiler
+Forgefiend
+Maulerfiend
+Blood Slaughterer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON PRINCE keyword is used in the following World Eaters datasheets:
+Monster Character
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Skarbrand
+Mounted Epic Hero
+Lord Invocatus
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Angron
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne with Wings
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Vehicle
+Heldrake
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Walker
+Blood Slaughterer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Battleline
+Khorne Berzerkers
+Infantry
+Goremongers
+Jakhals
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Infantry Character
+Master of Executions
+Slaughterbound
+Battleline
+Bloodletters
+Khorne Berzerkers
+Infantry
+Chaos Terminators
+Eightbound
+Exalted Eightbound
+Goremongers
+Jakhals
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The KHORNE keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Skarbrand
+Mounted Epic Hero
+Lord Invocatus
+Infantry Character
+Master of Executions
+Slaughterbound
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Mounted Character
+Lord on Juggernaut
+Battleline
+Bloodletters
+Khorne Berzerkers
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Flesh Hounds
+Infantry
+Chaos Terminators
+Eightbound
+Exalted Eightbound
+Goremongers
+Jakhals
+Mounted
+Bloodcrushers
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Blood Slaughterer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LAND RAIDER keyword is used in the following World Eaters datasheets:
+Transport
+Chaos Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The LORD OF SKULLS keyword is used in the following World Eaters datasheets:
+Titanic
+Khorne Lord of Skulls
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MONSTER keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Angron
+Skarbrand
+Monster Character
+Bloodthirster
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following World Eaters datasheets:
+Mounted Epic Hero
+Lord Invocatus
+Mounted Character
+Lord on Juggernaut
+Mounted
+Bloodcrushers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The POSSESSED keyword is used in the following World Eaters datasheets:
+Infantry Character
+Slaughterbound
+Infantry
+Eightbound
+Exalted Eightbound
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PREDATOR ANNIHILATOR keyword is used in the following World Eaters datasheets:
+Vehicle
+Chaos Predator Annihilator
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PREDATOR DESTRUCTOR keyword is used in the following World Eaters datasheets:
+Vehicle
+Chaos Predator Destructor
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PRIMARCH keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Angron
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The RHINO keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SPAWN keyword is used in the following World Eaters datasheets:
+Beast
+Chaos Spawn
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SUMMONED keyword is used in the following World Eaters datasheets:
+Monster Epic Hero
+Skarbrand
+Monster Character
+Bloodthirster
+Battleline
+Bloodletters
+Beast
+Flesh Hounds
+Mounted
+Bloodcrushers
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR keyword is used in the following World Eaters datasheets:
+Infantry
+Chaos Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TERMINATOR SQUAD keyword is used in the following World Eaters datasheets:
+Infantry
+Chaos Terminators
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The THUNDERHAWK keyword is used in the following World Eaters datasheets:
+Aircraft
+Chaos Thunderhawk
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TITANIC keyword is used in the following World Eaters datasheets:
+Aircraft
+Chaos Thunderhawk
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+22.05 Plunging Fire
+Each time a model makes a ranged attack that targets a visible unit containing one or more models on ground level, if one or more of the following conditions apply, improve the BS characteristic of that attack by 1:
+The attacking model is on a section of a terrain feature that is 3" or more in height.
+The attacking model has the TOWERING keyword and the target unit is within 12".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TOWERING keyword is used in the following World Eaters datasheets:
+Titanic
+Khorne Lord of Skulls
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Transport
+Chaos Land Raider
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Blood Slaughterer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following World Eaters datasheets:
+Titanic
+Greater Brass Scorpion
+Kytan Ravager
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Blood Slaughterer
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS keyword is used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Mounted Epic Hero
+Lord Invocatus
+Infantry Character
+Master of Executions
+Slaughterbound
+Monster Character
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Mounted Character
+Lord on Juggernaut
+Battleline
+Khorne Berzerkers
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Beast
+Chaos Spawn
+Infantry
+Chaos Terminators
+Eightbound
+Exalted Eightbound
+Goremongers
+Jakhals
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Blood Slaughterer
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+[EXTRA ATTACKS]24.11
+Some warriors ride to battle atop trusty mounts that gore and trample nearby foes. Others wield combat weapons that deliver a frenzy of additional blows.
+Each time a unit containing one or more models with an [EXTRA ATTACKS] weapon fights, those models will make attacks with those weapons in addition to any others. In the Select Weapons step (04.01), for each of those models, you must select:
+All of that model’s [EXTRA ATTACKS] weapons.
+One of that model’s other melee weapons, if possible.
+UNBRIDLED BLOODLUST
+This unit has +1 to charge rolls
+04.03.04 Shot
+When all of the attacks made with a ranged weapon have been resolved, that weapon has shot.
+When all of a model’s ranged weapons have shot, that model has shot.
+When all models in a unit that are making ranged attacks have resolved all of those attacks, that unit has shot. 
+If a unit was selected to shoot and none of the models in it make any attacks, it has not shot.
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and TITANIC keywords are used in the following World Eaters datasheets:
+Aircraft
+Chaos Thunderhawk
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and MONSTER keywords are used in the following World Eaters datasheets:
+Monster Epic Hero
+Angron
+Monster Character
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+22.01 Aura Abilities
+Abilities that affect models or units within a stated range are aura abilities, and are tagged with the word ‘Aura’.
+While a model with an aura ability is on the battlefield, it is always within range of its own aura ability.
+A unit can be affected by more than one aura ability at a time, but if a unit is within range of the same aura ability more than once, that aura ability only applies to that unit once.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and INFANTRY keywords are used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Infantry Character
+Master of Executions
+Slaughterbound
+Battleline
+Khorne Berzerkers
+Infantry
+Chaos Terminators
+Eightbound
+Exalted Eightbound
+Goremongers
+Jakhals
+INFILTRATORS24.20
+Many armies employ reconnaissance units who can sit concealed, waiting for the right moment to strike.
+During deployment, if every model in a unit has this ability, it can be set up anywhere on the battlefield that is more than 8" horizontally from your opponent’s deployment zone and all enemy units.
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+Idols of Khorne
+Cult of Blood Detachment
+Titanic Khornate war engines draw teeming masses of cultists to war.
+At the start of your Command phase, you can select one of the Idols of Khorne abilities listed below. Until the start of your next Command phase, that ability is active and its effects apply to all WORLD EATERS TITANIC and WORLD EATERS MONSTER units from your army. You can only select each Idols of Khorne ability once per battle.
+Idol of Infinite Rage (Aura)
+While a friendly JAKHALS or GOREMONGERS unit is within 6" of this model (or within 9" if this model is TITANIC), each time a model in that unit makes an attack, add 1 to the Hit roll and add 1 to the Wound roll.
+Idol of Burning Wrath (Aura)
+While a friendly JAKHALS or GOREMONGERS unit is within 6" of this model (or within 9" if this model is TITANIC), add 1" to the Move characteristic of models in that unit and add 1 to Advance and Charge rolls made for that unit.
+Idol of Blessed Blood (Aura)
+While a friendly JAKHALS or GOREMONGERS unit is within 6" of this model (or within 9" if this model is TITANIC), models in that unit have a 4+ invulnerable save.
+KEYWORDS
+JAKHALS and GOREMONGERS units from your army have the BATTLELINE keyword.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+Blood Tithe
+Khorne Daemonkin Detachment
+To call forth the blood legions requires the spilling of oceans of crimson gore.
+Each time a BLOOD LEGIONS or WORLD EATERS unit from your army destroys an enemy unit, roll one D6: on a 3+, you gain 1 Blood Tithe point (BTP). At the start of the Command phase, you can spend one or more of your BTP to activate one of the following abilities until the end of the battle:
+Enraged Abjuration [2BTP]
+BLOOD LEGIONS and WORLD EATERS models from your army have the Feel No Pain 5+ ability against Psychic Attacks and mortal wounds.
+Daemonic Rage [3BTP]
+Melee weapons equipped by BLOOD LEGIONS units from your army have the [lance] ability.
+Boon of Blood [4BTP]
+BLOOD LEGIONS units from your army have a 4+ invulnerable save.
+Might of Khorne [5BTP]
+BLOOD LEGIONS units from your army gain the Blessings of Khorne ability.
+RESTRICTIONS
+You can include the BLOOD LEGIONS units in your army. The combined points cost of such units you can include in your army is:
+Incursion: Up to 500 pts
+Strike Force: Up to 1000 pts
+Onslaught: Up to 1500 pts
+No BLOOD LEGIONS model from your army can be your WARLORD.
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+[TWIN-LINKED]24.38
+Dual weapons are often grafted to the same targeting system for greater lethality.
+Each time an attack is made with a [TWIN-LINKED] weapon, you can re-roll the wound roll.
+02.02.05 Full Wounds Remaining
+A model has its full wounds remaining if it has the same number of wounds remaining as its W characteristic.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and POSSESSED keywords are used in the following World Eaters datasheets:
+Infantry Character
+Slaughterbound
+Infantry
+Eightbound
+Exalted Eightbound
+Brazen Fury
+Possessed Slaughterband Detachment
+Incoming fire serves only to fan the flames of daemonic fury, driving Khorne’s possessed into a malicious rage.
+WORLD EATERS POSSESSED units from your army have the following ability:
+Brazen Fury: In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit was destroyed as a result of those attacks, this unit can make a surge move of up to D6". That surge move is a Brazen Fury move.
+Errata
+Brazen Fury Detachment Rule
+Change to:
+'In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit was destroyed as a result of those attacks, this unit can make a surge move of up to D6”. That surge move is a Brazen Fury move.'
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and DAEMON keywords are used in the following World Eaters datasheets:
+Monster Epic Hero
+Angron
+Infantry Character
+Slaughterbound
+Monster Character
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+Infantry
+Eightbound
+Exalted Eightbound
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Vehicle
+Heldrake
+Walker
+Defiler
+Forgefiend
+Maulerfiend
+Blood Slaughterer
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+FIRE OVERWATCH15.08
+1CP
+Core Stratagem
+A hail of fire can drive back advancing foes.
+WHEN: End of your opponent’s Movement phase.
+TARGET: One friendly unengaged unit (excluding TITANIC units).
+EFFECT: Your unit shoots using snap shooting.
+01.02.04 Not On The Battlefield
+A unit that is embarked within a TRANSPORT or that is in strategic reserves is not on the battlefield. The following applies to such units:
+That unit is not visible to any other units (units are visible to themselves).
+Any other unit is not visible to that unit.
+Players cannot measure distances to or from that unit (units are within range of their own abilities).
+This means units not on the battlefield cannot be selected or targeted by any attack or rule that requires a unit to be visible or within a certain distance (other than their own abilities).
+Such units can still use their other rules, and are still units in the controlling player’s army and so can be affected by rules that require a player to select a unit from an army, as well as rules that affect all units in an army.
+The controlling player must make battle-shock rolls for units that are not on the battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength.
+[ONE SHOT]24.26
+Some weapons are so rare, or so complex and slow to reload, that they can only be used once.
+Each weapon with this ability can only be selected to make attacks with once per battle.
+If a destroyed model is returned to a unit, all of its [ONE SHOT] weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again.
+If a new unit is added to an army, all [ONE SHOT] weapons in that unit can be selected to make attacks with once per battle.
+FIRING DECK24.14
+Some transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.
+This ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:
+Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).
+For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).
+Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.
+Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot.
+18.02 Embarking
+Once the first battle round has started, a friendly unit can embark within a friendly TRANSPORT model after making a normal, advance or fall-back move, if all of the following conditions apply:
+Each model in that unit is within 3" of that TRANSPORT.
+That unit was not set up on the battlefield this turn.
+That unit is eligible to embark within that TRANSPORT, as described on that TRANSPORT’s datasheet.
+That TRANSPORT has sufficient remaining transport capacity for each model in that unit.
+When a unit embarks, the active player removes that unit from the battlefield and places it to one side – it is now embarked within that TRANSPORT and is not on the battlefield.
+SEE ALSO
+Not on the Battlefield 01.02.04
+FAQ
+Q:Do a unit's abilities continue to function while they are embarked within a TRANSPORT?
+A:
+Yes, within the restrictions specified by the ability itself. Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail.
+Example: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability. While Azrael’s Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects ‘weapons equipped by models’ in Azrael’s unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead).
+Q:A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction?
+A:
+Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no.
+Q:If a rule says a unit can embark into a TRANSPORT in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)?
+A:
+Yes
+SCOUTS24.31
+Scouts form the vanguard of many armies. Unnoticed by the enemy, they range ahead of the main force.
+This ability always takes the form Scouts X". In the Resolve Pre-battle Abilities step, if every model in a unit has this ability, you can do one of the following:
+If that unit is in strategic reserves, you can set up that unit anywhere that is wholly within your deployment zone.
+If that unit is wholly within your deployment zone, it can make a scout move (see below).
+If that unit is embarked within a DEDICATED TRANSPORT that is wholly within your deployment zone, and if every model embarked within that DEDICATED TRANSPORT has the Scouts ability, that DEDICATED TRANSPORT can make a scout move.
+SCOUT MOVE24.32
+MAXIMUM DISTANCE: The X" in Scouts X".
+ELIGIBLE IF: It is the Resolve Pre-battle Abilities step, and your unit is wholly within your deployment zone.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be more than 8" horizontally from all enemy units.
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and VEHICLE keywords are used in the following World Eaters datasheets:
+Dedicated Transports
+Chaos Rhino
+Aircraft
+Chaos Thunderhawk
+Hell Blade
+Hell Talon
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Transport
+Chaos Land Raider
+Vehicle
+Chaos Predator Annihilator
+Chaos Predator Destructor
+Heldrake
+Walker
+Defiler
+Forgefiend
+Helbrute
+Maulerfiend
+Blood Slaughterer
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DAEMON and VEHICLE keywords are used in the following World Eaters datasheets:
+Titanic
+Khorne Lord of Skulls
+Greater Brass Scorpion
+Kytan Ravager
+Vehicle
+Heldrake
+Walker
+Defiler
+Forgefiend
+Maulerfiend
+Blood Slaughterer
+[CLEAVE]24.06
+With sufficient might or skill, warriors may sweep blades or talons through their foes in long lethal arcs.
+This ability always takes the form [CLEAVE X]. Each time you gather attack dice for a [CLEAVE] weapon, if you only selected one target for all of that weapon’s attacks, add X additional attack dice for every five models that were in the target unit in the Select Targets step (rounding down).
+Example: If a [CLEAVE 1] weapon with an A characteristic of 3 targets one unit containing 16 models, you would gather three additional attack dice for that weapon (for a total of six for that weapon).
+04.01.05 Selected to Attack
+Some rules use the term selected to attack. If a unit is selected to fight, selected to shoot or chosen to make attacks, that unit is selected to attack.
+02.02.02 Ignore Modifiers
+Some rules enable a player, weapon, model or unit to ignore modifiers. When using such rules, the following points apply:
+Unless otherwise stated, that rule allows you to ignore modifiers to the unit’s rolls and the unit’s profile and weapon characteristics.
+When a rule states you can ignore modifiers to a stated roll or characteristic, you can choose to ignore all of those modifiers, or only some of them. For example, you can still choose to apply positive/beneficial modifiers while ignoring negative/detrimental modifiers.
+Example: Your unit can ignore characteristic modifiers and is under the effect of +2" M and -2" M. You can choose to ignore the -2" M, meaning that unit’s M characteristic will only be modified by the +2" M.
+Example: Your unit’s ranged attacks can ignore roll modifiers and are under the effect of +1 to hit rolls and -1 to hit rolls. You can choose to ignore the -1 to hit rolls, meaning those attacks will only be affected by the +1 to hit rolls.
+13.06.01 Solid Terrain and Movement
+If a terrain feature has the Solid rule (13.11), as dense terrain features do, a model cannot end a move such that any part of it is through any enclosed part of that terrain feature that is 3" or less from ground level – not even through small openings such as doors and windows. This ensures that protruding elements of models cannot be used to circumvent the visibility restrictions of the Solid rule.
+13.06 Terrain and Movement
+Models can move through different categories of terrain feature as follows:
+Exposed/Light: All models can move horizontally and vertically through exposed and light terrain features.
+Dense:
+INFANTRY/BEASTS/SWARM/MOBILE models can move horizontally through dense terrain features.
+INFANTRY/BEASTS/SWARM models can move vertically through dense terrain features.
+Other models can move horizontally through dense terrain features provided that all sections of that terrain feature that the moving model’s base would move through are 2" or less in height. Otherwise, the moving model must move vertically to ascend or descend such sections. They cannot move through ceilings and floors while doing so, and they cannot end that move on any surface of that terrain feature that is not on ground level (see below).
+SEE ALSO
+Solid Terrain and Movement 13.06.01
+04.03.06 Finished Making Its Attacks
+When all of an attacking unit’s attacks have been resolved, it has finished making its attacks, and that unit has attacked.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and DAEMON PRINCE keywords are used in the following World Eaters datasheets:
+Monster Character
+Daemon Prince of Khorne
+Daemon Prince of Khorne with Wings
+This datasheet does not meet the selection criteria (see Settings tab).
+The datasheets using EPIC HERO keyword can be found in the following Factions:
+Chaos: Chaos Daemons, Chaos Space Marines, Death Guard, Emperor’s Children, Thousand Sons, World Eaters.
+Imperium: Adepta Sororitas, Adeptus Custodes, Adeptus Mechanicus, Astra Militarum, Grey Knights, Imperial Agents, Imperial Knights, Space Marines.
+Xenos: Aeldari, Drukhari, Genestealer Cults, Leagues of Votann, Necrons, Orks, T’au Empire, Tyranids.
+The EPIC HERO keyword is used in the following datasheets:
+Beast Epic Hero
+Karanak
+Infantry Epic Hero
+Abaddon The Despoiler
+Cypher
+Fabius Bile
+Haarken Worldclaimer
+Huron Blackheart
+Kravek Morne
+Masters of the Maelstrom
+Infantry Epic Hero
+Adrax Agatone
+Aethon Shaan
+Caanok Var
+Captain Titus
+Cato Sicarius
+Chief Librarian Tigurius
+Darnath Lysander
+Iron Father Feirros
+Kaius Konorius
+Kayvaan Shrike
+Kor’sarro Khan
+Marneus Calgar
+Tor Garadon
+Victrix Honour Guard
+Vulkan He’stan
+Wardens of Ultramar
+Chaplain Grimaldus
+High Marshal Helbrecht
+Astorath
+Chief Librarian Mephiston
+Commander Dante
+Lemartes
+The Sanguinor
+Asmodai
+Azrael
+Belial
+Ezekiel
+Lazarus
+Watch Captain Artemis
+Arjac Rockfist
+Logan Grimnar
+Njal Stormcaller
+Ragnar Blackmane
+Ulrik The Slayer
+Kill Team Cassius
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+and others...
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WORLD EATERS and EPIC HERO keywords are used in the following World Eaters datasheets:
+Infantry Epic Hero
+Khârn The Betrayer
+Monster Epic Hero
+Angron
+Mounted Epic Hero
+Lord Invocatus
+Legendary Skulls
+Enemy EPIC HERO units, and enemy units with the Legendary rank, do not award your units with normal Skull points. Instead, each time such a unit is destroyed by a melee attack made by a World Eaters unit from your army, that unit gains 1 Legendary Skull point.
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+BOON OF KHORNE
+Khorne warps the flesh and bone of his faithful, turning them into twisted, monstrous killers worthy of fighting in his name.
+If your unit is a CHARACTER (excluding DAEMON PRINCES), it gains one Boon of Khorne of your choice. Otherwise, your unit gains 5XP.
+Spawndom
+To court the favour of the Blood God is to risk Khorne’s wrath. Many powerful champions have disappeared beneath an overabundance of gifts, ending their Path to Glory as mindless aberrations of insane mutation. These mindless beasts are then herded together with other unfortunate Spawn and goaded towards the enemy to spill blood in their dark masters name.
+If a WORLD EATERS model from your Crusade force suffers Spawndom, remove that model’s unit from your Crusade force, then add a new WORLD EATERS CHAOS SPAWN unit to your Crusade force. The new unit has the same number of Battle Honours, Battle Scars, XP, Skull points and Legendary Skull points as the unit it replaced. If adding this unit would cause your Crusade points total to exceed your Crusade force’s Supply Limit, you must first increase your Supply Limit (such as by using the Increase Supply Limit Requisition) or your unit is removed from your Crusade force and no new unit is added in its place.
+D33
+Some of the rules will ask you to roll a D33. To do so, roll two D3s one after the other: the first dice result determines your ‘tens’ and the second your ‘units’. For example, if you rolled two D3s and the first result was a 2 and the second was a 1, then the D33 result is a 21.
+INCREASE SUPPLY LIMIT1RP
+Information uncovered by your forces has revealed the growing importance of this war zone and the increasing threat posed by enemies. In response, high command has acceded to your urgent request for reinforcements.
+Purchase this Requisition at any time. Increase your Crusade force’s Supply Limit by 200 points.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+ENTER THE CAGE1RP
+To enter the eightcage is to invite a horrific demise. Yet, the rewards are well worth the price for those who possess the willpower and fury to survive such a process.
+Purchase this Requisition before a battle. Select one of the following:
+Select one KHORNE BERZERKERS or WORLD EATERS TERMINATOR SQUAD unit from your Crusade force. Remove that unit from your Crusade force and add either one EIGHTBOUND unit or one EXALTED EIGHTBOUND unit to your Crusade force.
+Select one WORLD EATERS CHARACTER unit (excluding DAEMON units) from your Crusade force. Remove that unit from your Crusade force and add one SLAUGHTERBOUND unit to your Crusade force.
+In either case, until this new unit is removed from your Crusade force, each time this unit is Marked for Greatness, it gains 5XP instead of 3XP. The new unit has the same number of Battle Honours, XP, Skull points and Legendary Skull points as the unit it replaced. You cannot purchase this Requisition if doing so would cause you to exceed your Crusade force’s Supply Limit.
+BLOOD-SOAKED ASCENSION2RP
+The ultimate prize for those dedicated to Khorne is to ascend to the immortal ranks of daemonhood. These blessed few ally their newfound infernal might with centuries of combat experience.
+Purchase this Requisition when a WORLD EATERS CHARACTER unit from your Crusade force (excluding DAEMON units) that has three Boons of Khorne reaches the Heroic or Legendary rank. Remove that unit from your Crusade force and replace it with one WORLD EATERS DAEMON PRINCE or WORLD EATERS DAEMON PRINCE WITH WINGS.
+The new unit can keep any Boons of Khorne the unit it replaced had, even though DAEMON models cannot normally have Boons of Khorne. Any Battle Scars the replaced unit had are not retained. The new unit has the same number of Battle Honours, XP, Skull points and Legendary Skull points as the unit it replaced. You cannot purchase this Requisition if doing so would cause you to exceed your Crusade force’s Supply Limit.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: World Eaters
+Keywords
+Introduction
+Army Rules
+Pact of Blood
+Blessings of Khorne
+Strategic Commander
+Berzerker Warband
+Detachment Rule
+Relentless Rage
+Enhancements
+Stratagems
+Cult of Blood
+Detachment Rule
+Idols of Khorne
+Enhancements
+Stratagems
+Khorne Daemonkin
+Detachment Rule
+Blood Tithe
+Enhancements
+Stratagems
+Possessed Slaughterband
+Detachment Rule
+Brazen Fury
+Enhancements
+Stratagems
+Goretrack Onslaught
+Detachment Rule
+Rush to the Fray
+Enhancements
+Stratagems
+Brazen Engines
+Detachment Rule
+Rampaging Terrors
+Enhancements
+Stratagems
+Butchers of Khorne
+Detachment Rule
+Adamantine Avalanche
+Enhancements
+Stratagems
+Vessels of Wrath
+Detachment Rule
+Wrath of Khorne
+Enhancements
+Stratagems
+Crusade Rules
+The Skull Harvest
+Judgement of the Blood God
+Lesser Rewards of Khorne
+Greater Rewards of Khorne
+Agendas
+Requisitions
+Boons of Khorne
+Crusade Relics
+Battle Traits
+Crusade Badges
+Boarding Actions
+Boarding Butchers
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Slaughterers’ Glory
+Detachment Rule
+Focused Ferocity
+Enhancements
+Stratagems
+Skullsworn
+Mustering a Boarding Patrol
+Rules Adaptations
+Army Rule
+Slaughterers’ Glory
+Detachment Rule
+Reap the Tally
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

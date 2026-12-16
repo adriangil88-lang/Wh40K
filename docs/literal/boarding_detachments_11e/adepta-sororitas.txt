@@ -1,0 +1,1407 @@
+id="Boarding-Actions" class="outline_header">Boarding Actions
+Introduction
+Within the following pages you will find numerous Boarding Actions Detachments that can be used in your Boarding Actions games. Each lists which units you can include in your army, any modifications to those units’ army rule as presented in their Codex or Index, a Detachment rule unique to that Detachment, and a number of Enhancements and Stratagems that you can use.
+ARMY FACTION
+A keyword that will be shared by all units in your army.
+MUSTERING RULES
+Which units you are allowed to include in your army.
+FORMING BOARDING SQUADS
+Any additional rules that will apply in the missions Form Boarding Squads step. Note that not all Detachments will have these.
+RULES ADAPTATIONS
+Some units will be unable to use certain abilities in Boarding Actions battles. Where this is the case, these units and their relevant abilities will be listed here.
+ARMY RULE
+Due to the distinct nature of close-quarters battle in Boarding Actions, most army rules require some modifications to their effects. Where this is the case, these will be described here.
+DETACHMENT RULE
+Each faction will have a number of different Detachments to choose from, each with its own Detachment rule to reflect the unique fighting methods of such forces.
+ENHANCEMENTS
+Further Enhancements that you can give to CHARACTER models from your army, beyond those(Boarding Actions Enhancments), will be found here.
+STRATAGEMS
+Additional Stratagems that you can use, in addition to those (Boarding Actions Stratagems), will be found here.
+Pious Protectors
+The Adepta Sororitas are no strangers to void combat. Boltguns, flamers and melta weapons make excellent tools for cleansing obstinate foes from the decks of a vessel.
+Mustering a Boarding Patrol
+You can include up to one of the following units:
+CANONESS
+DAEMONIFUGE
+PALATINE
+You can include up to two of the following units (duplicates are not allowed):
+AESTRED THURGA
+DIALOGUS
+DOGMATA
+HOSPITALLER
+IMAGIFIER
+MINISTORUM PRIEST
+You can include up to three of each of the following units:
+BATTLE SISTERS SQUAD (10 models)
+DOMINION SQUAD (5 or 10 models)
+SISTERS NOVITIATE SQUAD (10 models)
+You can include up to one of each of the following units:
+ARCO-FLAGELLANTS (5 or 10 models)
+CELESTIAN SACRESANTS (5 or 10 models)
+REPENTIA SQUAD (5 or 10 models)
+You can include up to one of the following units:
+SERAPHIM SQUAD (5 models)
+ZEPHYRIM SQUAD (5 models)
+Forming Boarding Squads
+When splitting a BATTLE SISTERS SQUAD or DOMINION SQUAD unit, select one of the resulting Boarding Squads to gain the Cherub token. The Boarding Squad without the Cherub token loses the Cherub ability.
+Do not split SISTERS NOVITIATE SQUAD units into separate units in the Form Boarding Squads step.
+Rules Adaptations
+The BATTLE SISTERS SQUAD unit loses the Defenders of the Faith ability.
+The JUMP PACK CANONESS model loses the Deep Strike ability.
+The DAEMONIFUGE unit loses the Holy Judgement ability.
+The DOMINION SQUAD unit loses the Righteous Awareness ability.
+The PALATINE model loses the Rapturous Blows ability.
+The SERAPHIM SQUAD unit loses the Angelic Ascent and Deep Strike abilities.
+The ZEPHYRIM SQUAD unit loses the Deep Strike ability.
+Army Rule
+Minor Miracles
+The greatest miracles occur when the armies of the faithful gather en masse. Yet wherever they do battle, manifestations of the Emperors divinity may turn the prospect of crushing defeat to glorious victory.
+Units from your army with the Acts of Faith ability retain that ability and gain this one.
+When gaining a Miracle dice at the start of the turn from the Acts of Faith ability, you only do so in your turn, not your opponent’s. In addition, each time you gain a Miracle dice for any reason, improve the value of that Miracle dice by 1 (to a maximum of 6).
+Detachment Rule
+The Emperor Protects
+The Adepta Sororitas fight to defend the Imperial faith from those who would seek to bring about its ruin. The Battle Sisters believe that the light of the Emperor falls upon those who defend his sacred realm, lending them divine protection from the blades and bullets of the enemy.
+Each time an attack targets an ADEPTA SORORITAS unit from your army (excluding ARCO-FLAGELLANTS and REPENTIA SQUAD units), if that unit is within range of an objective marker, models in that unit have a 4+ invulnerable save against that attack. If that unit also performed the Secure Site Tactical Manoeuvre in your previous Shooting phase, models in it have a 3+ invulnerable save against that attack instead.
+Enhancements
+Martial Discipline
+Allied to their faith, the Adepta Sororitas possess discipline and training beyond that of most warriors. This leader is an expert in close-range combat and boarding actions, ordering their troops to lure the enemy into punishing fusillades and gun down fleeing foes with ruthless efficiency.
+At the start of your Shooting phase, you can select one friendly ADEPTA SORORITAS unit within 6" of the bearer. Until the end of the phase, that unit is eligible to shoot in a turn in which it Advanced or Fell Back.
+Limitless Resolve
+This leader is a bombastic commander whose faith is matched by their boundless charisma. With the intonation of a single battle-psalm they may restore order and morale to a shattered formation.
+While the bearer is on the battlefield, friendly Battle-shocked ADEPTA SORORITAS models (excluding ARCO-FLAGELLANTS and REPENTIA SQUAD models) have an Objective Control characteristic of 1.
+Stratagems
+FINAL TESTAMENT
+1CP
+Pious Protectors – Battle Tactic Stratagem
+The Sisters of Battle expect to die in battle. They strive to take as many blasphemers as possible with them to the grave.
+WHEN: Fight phase, just after an enemy unit has selected its targets.
+TARGET: One ADEPTA SORORITAS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: You can discard 1 Miracle dice. Until the end of the phase, each time a model in your unit is destroyed, if that model has not fought this phase, roll one D6, adding 1 to the result if you discarded a Miracle dice: on a 4+, do not remove the destroyed model from play; it can fight after the attacking unit has finished making its attacks, and is then removed from play.
+PRAYER OF PRECISION
+1CP
+Pious Protectors – Battle Tactic Stratagem
+A whispered prayer prior to aiming steadies the hand and ensures each round strikes its mark.
+WHEN: Your Shooting phase.
+TARGET: One ADEPTA SORORITAS unit from your army that has not been selected to shoot this phase.
+EFFECT: You can discard 1 Miracle dice. Until the end of the phase, each time a model in your unit makes an attack, re-roll a Hit roll of 1. If you discarded a Miracle dice, you can re-roll the Hit roll instead.
+REPEL BOARDERS
+1CP
+Pious Protectors – Strategic Ploy Stratagem
+Adepta Sororitas purgation teams excel at repelling boarding parties, repelling wave after wave of boarders with stoic defiance.
+WHEN: Your opponent’s Movement or Charge phase.
+TARGET: One ADEPTA SORORITAS unit from your army that has not fired Overwatch this phase.
+EFFECT: Until the end of the phase, each time a model in your unit makes an attack while firing Overwatch, an unmodified Hit roll of 5+ is required to score a hit, instead of an unmodified 6. In addition, until the end of the phase, each time you roll to determine the number of attacks made with a weapon equipped by a model in your unit, you can re-roll the result.
+RADIANT ILLUMINATION
+1CP
+Pious Protectors – Strategic Ploy Stratagem
+As the enemy hurl themselves forth, the Emperor's divine light shines upon his faithful, blinding the unbelievers with its radiant glare.
+WHEN: Your opponent’s Charge phase, just after an enemy unit has declared a charge.
+TARGET: One ADEPTA SORORITAS unit from your army (excluding ARCO-FLAGELLANTS and REPENTIA SQUAD units) that was selected as a target of that charge.
+EFFECT: You can discard 1 Miracle dice. Until the end of the phase, subtract 1 from Charge rolls made for that enemy unit. If you discarded a Miracle dice, subtract 2 from Charge rolls made forthat enemy unit instead.
+Penitents and Pilgrims
+The Ecclesiarchy’s priests travel huge distances in service to the God-Emperor, often to visit holy shrines or take part in Wars of Faith. The penitents and pilgrims who comprise their travelling flocks are zealously devoted to the faith, and relish the opportunity to prove their faith in battle.
+Army Rule
+Minor Miracles
+The greatest miracles occur when the armies of the faithful gather en masse. Yet wherever they do battle, manifestations of the Emperors divinity may turn the prospect of crushing defeat to glorious victory.
+Units from your army with the Acts of Faith ability retain that ability and gain this one.
+When gaining a Miracle dice at the start of the turn from the Acts of Faith ability, you only do so in your turn, not your opponent’s. In addition, each time you gain a Miracle dice for any reason, improve the value of that Miracle dice by 1 (to a maximum of 6).
+Mustering a Boarding Patrol
+You can include up to two of the following unit:
+MINISTORUM PRIEST
+You can include up to three of each of the following units:
+ARCO-FLAGELLANTS (5 or 10 models)
+REPENTIA SQUAD (5 or 10 models)
+Rules Adaptations
+None
+Detachment Rule
+Bloody Redemption
+Absolution can only be earned by spilling the blood of the enemy. Most will only find redemption in death, their last acts of violence absolving them of their sins against the Imperial faith.
+The first time each turn that you gain 1 Miracle dice as the result of an ARCO-FLAGELLANTS or REPENTIA SQUAD unit from your army being destroyed, do not roll a D6; that Miracle dice has a value of 6 instead.
+Enhancements
+Fervent Ferocity
+So inflamed by their own fiery rhetoric is this priest, that terrible wounds go unnoticed as they hurl themselves towards the foe.
+The bearer has the Feel No Pain 4+ ability.
+Sanctification Rituals
+As their forces seize territory, this pious leader leads holy rituals intended to purify and ward captured ground against the blasphemer.
+The bearer can perform the Secure Site Tactical Manoeuvre as if it had the BATTLELINE keyword.
+Stratagems
+SLICK WITH GORE
+1CP
+Penitents and Pilgrims – Battle Tactic Stratagem
+With chainsword and fist these warriors cut through the enemy until their bodies are coated in viscera and the foe quail before their bloody advance.
+WHEN: Fight phase, just after an ADEPTA SORORITAS unit from your army destroys an enemy unit.
+TARGET: That ADEPTA SORORITAS unit.
+EFFECT: Until the end of the battle, your unit is slick with gore. In the Battle-shock step of your opponent's Command phase, if an enemy unit that is below its Starting Strength is within 6" of and visible to a unit from your army that is slick with gore, that enemy unit must take a Battle-shock test. If that enemy unit is also Below Half-strength, subtract 1 from that test. This cannot cause a unit to take two Battle-shock tests in the same phase.
+RESTRICTIONS: You cannot use this Stratagem while a unit from your army that is slick with gore is on the battlefield.
+CONTEMPT FOR DEATH
+1CP
+Penitents and Pilgrims – Battle Tactic Stratagem
+The desire for absolution lends the penitent hosts unnatural resilience in the face of superior foes.
+WHEN: Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.
+TARGET: One ADEPTA SORORITAS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.
+EFFECT: Until the end of the phase, each time an attack targets your unit, if the Strength characteristic of that attack is greater than the Toughness characteristic of your unit, subtract 1 from the Wound roll.
+FEVERED ZEALOTS
+1CP
+Penitents and Pilgrims – Strategic Ploy Stratagem
+Driven on by the depths of their own zeal, these warriors pile through hatchways and bulkheads, desperate to slaughter the blasphemers.
+WHEN: Your Movement phase, just after an ADEPTA SORORITAS unit from your army opens a Hatchway.
+TARGET: That ADEPTA SORORITAS unit.
+EFFECT: Until the end of the turn, your unit has the Fights First ability.
+SAVAGE FRENZY
+1CP
+Penitents and Pilgrims – Strategic Ploy Stratagem
+A tide of screaming zealots swarms over the enemy, flailing wildly with deadly weapons and slaughtering any who attempt to flee.
+WHEN: Your opponent’s Movement phase, just after an enemy unit is selected to Fall Back.
+TARGET: One ARCO-FLAGELLANTS or REPENTIA SQUAD unit from your army within Engagement Range of that enemy unit.
+EFFECT: Until the end of the phase, when that enemy unit Falls Back, models in it must take Desperate Escape tests as if their unit was Battle-shocked. When doing so, if that enemy unit is also Battle-shocked by other means, subtract 1 from each of those Desperate Escape tests.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS and CHARACTER keywords are used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+05.04.04 Destroyed
+Throughout a battle, models will suffer damage, lose wounds and be destroyed. When every model in a unit has been destroyed, that unit is destroyed.
+When a model is destroyed, first resolve any rules that are triggered when it is destroyed, then it is removed from the battlefield. If any such rules apply, and if the model was destroyed as the result of an attack, unless otherwise stated, those rules are only resolved and that model is only removed after the attacking unit’s attacks have been resolved. Unless otherwise stated, destroyed models and units cannot use abilities or be selected or targeted by rules.
+Some rules only trigger if an enemy model or unit was destroyed by you, or by a model or unit from your army. This means that the enemy model or unit was destroyed by an attack made by a model from your army, or by a player rule you have. Enemy models or units that are destroyed by any other means are not destroyed by you, or by a model or unit from your army.
+Acts of Faith
+It is said the Emperor’s benediction touches the Adepta Sororitas, manifesting as a nimbus of holy light in which his power is revealed in miraculous deeds of fortitude and divine strength.
+If your Army Faction is ADEPTA SORORITAS, each unit from your army with this ability can perform one Act of Faith per phase. This is done using Miracle dice.
+GAINING MIRACLE DICE
+If your Army Faction is ADEPTA SORORITAS, you gain 1 Miracle dice:
+At the start of each turn.
+Each time an ADEPTA SORORITAS unit from your army is destroyed.
+Each time you gain a Miracle dice, roll one D6. The number you roll is the value of that Miracle dice. This value cannot be changed or re-rolled, unless a rule specifically states otherwise. Keep your Miracle dice to one side - this is your Miracle dice pool.
+FAQ / Errata
+FAQ
+Q:Can a Miracle dice be used as part of a re-roll?
+A:
+Yes.
+Q:If I re-roll a roll in which I substituted a dice with a Miracle dice, do I get to use the Miracle dice in that re-roll (e.g. when re-rolling a Charge roll)?
+A:
+No, that Miracle dice is lost. Note that your unit has still performed an Act of Faith.
+Q:How do Miracle Dice work during the attack sequence?
+A:
+During the attack sequence, an Adepta Sororitas player’s attacking unit can use an Act of Faith when making hit rolls (where they can substitute a dice from any given group of attacks before making the roll), wound rolls (where they can substitute a dice from any given group of hits before making the roll) or damage rolls (when they can substitute a dice for a single damage roll before making the roll). An Adepta Sororitas player’s target unit can use an Act of Faith when making save rolls (where they can substitute a dice for any given group of wounding attacks before making the roll).
+Errata
+Army Rules
+Add the following:
+‘Strategic Commander
+Through experience, instinct or artifice, some leaders are capable of orchestrating exceptional strategic conquests.
+At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP.’
+Acts of Faith, Gaining Miracle Dice Section
+Change to:
+‘If your Army Faction is ADEPTA SORORITAS, you gain 1 Miracle dice:
+At the start of each turn.
+Each time an ADEPTA SORORITAS unit from your army is destroyed.
+Each time you gain a Miracle dice, roll one D6. The number you roll is the value of that Miracle dice. This value cannot be changed or re-rolled, unless a rule specifically states otherwise. Keep your Miracle dice to one side – this is your Miracle dice pool.’
+PERFORMING AN ACT OF FAITH
+Before making a dice roll for a model or unit from your army with the Acts of Faith ability, if you have one or more dice in your Miracle dice pool, that unit can perform an Act of Faith. If it does, select one of the dice from your Miracle dice pool to substitute that dice roll (if a roll involves more than one dice, e.g. a Charge roll or Battle-shock test, only a single dice can be substituted). The dice that is being substituted is not rolled; instead, the value of the selected Miracle dice is used as if it had been rolled ( this counts as an unmodified dice roll of that value for all rules purposes). Each Miracle dice can only be selected for substitution once. Once all Miracle dice substitutions have been made, remove the chosen Miracle dice from your Miracle dice pool, and roll all remaining, unsubstituted dice that are a part of the dice roll. You can use Miracle dice when a unit performs an Act of Faith for any of the following types of dice roll:
+Advance roll
+Battle-shock test
+Charge roll
+Damage roll
+Hit roll
+Saving throw
+Wound roll
+Example: Instead of rolling 2D6 to take a unit’s Battle-shock test, you could use one dice from your Miracle dice pool. If the value of that dice was 4, the unit’s Battle-shock test would be determined by rolling one D6 and adding 4 to it (i.e. it would be D6+4).
+03.04 Engagement
+A model’s engagement range is the area of the battlefield within 2" horizontally and 5" vertically of it.
+While a friendly model is within engagement range of one or more enemy models, those models – and the units they belong to – are engaged with each other.
+While a unit contains no engaged models, that unit is unengaged.
+WHAT IS ENGAGEMENT?
+While opposing models are within each other’s engagement range, they are able to fight in vicious melee, so unless they are seeking to make melee attacks, models should keep out of their foes’ reach.
+ENGAGEMENT
+These two units have at least one model within 2" of the opposing unit, and are therefore engaged with each other.
+FAQ
+Q:Does my model or unit become engaged while moving through a enemy units engagement range during a move?
+A:
+No
+01.04.03 As Close As Possible
+If a rule instructs you to move a model as close as possible to a unit or model you must end that model’s move in base contact with that unit or model if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If a model is already as close as possible to a unit or model when it is instructed to make a move as close as possible towards a unit or model, that model cannot be moved, but still counts as having made the move in question.
+If a rule instructs you to move a model as close as possible to an objective you must end that model’s move within range of an objective if its move is sufficient to do so without breaking any other restrictions (such as coherency), or as close as you can achieve if its move is not sufficient.
+If that model is already within range of an objective it can move up to the maximum distance of that move but must end its move still within range of that objective.
+01.02.01 Starting Strength and Half-Strength
+The number of models a unit contains at the start of the first battle round is its starting strength. The starting strength of an attached unit is the number of models that unit contains at the start of the first battle round.
+Some rules refer to units being below starting strength, or at – or below – half-strength. The meaning of these terms varies depending on a unit’s starting strength, as shown below.
+UNIT STRENGTH
+STARTING STRENGTH OF 1STARTING STRENGTH OF 2 OR MORE
+BELOW STARTING STRENGTHModel’s remaining wounds are less than its W characteristic.Number of remaining models in the unit is less than its starting strength.
+AT HALF-STRENGTHModel’s remaining wounds are half of its W characteristic.Number of remaining models in the unit is half of its starting strength.
+BELOW HALF-STRENGTHModel’s remaining wounds are less than half of its W characteristic.Number of remaining models in the unit is less than half of its starting strength.
+Example: A Captain (1 model) is attached to a unit of Intercessors (5 models). This attached unit has a starting strength of 6. If three Intercessors were destroyed, the unit would be at half-strength. If four Intercessors were destroyed, the unit would be below half-strength. If all of the Intercessors were destroyed, the remaining Captain would be below half-strength, despite having his full wounds remaining.
+SOME UNITS CANNOT BE AT HALF-STRENGTH
+If a model’s W characteristic or a unit’s starting strength cannot be evenly divided in half, that model or unit cannot be at half-strength (but can be below half-strength as described above).
+DIVINE INTERVENTION
+1CP
+Hallowed Martyrs – Epic Deed Stratagem
+The pious believe that, in their moment of greatest need, the Emperor protects.
+WHEN: Any phase.
+TARGET: One ADEPTA SORORITAS CHARACTER model from your army that was just destroyed. You can use this Stratagem on that model even though it was just destroyed.
+EFFECT: You can discard 1-3 Miracle dice. At the end of the phase, set up that model on the battlefield, unengaged and as close as possible to where it was destroyed. That model is not part of an attached unit and its unit has a starting strength of 1. Roll one D3, adding 1 to the result for each Miracle dice you discarded. That model has that number of wounds remaining (up to its starting number of wounds).
+RESTRICTION: You cannot select SAINT CELESTINE as the target of this Stratagem. You cannot select the same CHARACTER as the target of this Stratagem more than once per battle.
+FAQ / Errata
+FAQ
+Q:When using the Divine Intervention stratagem, can I use any of the Miracle dice that were generated when that CHARACTER was destroyed as part of the Miracle dice I can discard to set that CHARACTER back up?
+A:
+Yes.
+Errata
+Hallowed Martyrs Detachment, Divine Intervention Stratagem, Target and Effect section
+Change to:
+‘TARGET: One ADEPTA SORORITAS CHARACTER model from your army that was just destroyed. You can use this Stratagem on that model even though it was just destroyed.
+EFFECT: You can discard 1-3 Miracle dice. At the end of the phase, set up that model on the battlefield, unengaged and as close as possible to where it was destroyed. That model is not part of an attached unit and its unit has a starting strength of 1. Roll one D3, adding 1 to the result for each Miracle dice you discarded. That model has that number of wounds remaining (up to its starting number of wounds).’
+Hallowed Martyrs Detachment, Divine Intervention Stratagem, Effect Section
+Change to
+'You can discard 1-3 Miracle dice. At the end of the phase, set up one destroyed CHARACTER model from your unit on the battlefield, unengaged and as close as possible to where it was destroyed. That model is not part of an attached unit and its unit has a starting strength of 1. Roll one D3, adding 1 to the result for each Miracle dice you discarded. That model has that number of wounds remaining (up to its starting number of wounds).'
+[LETHAL HITS]24.23
+Many deadly weapons can inflict fatal injuries on any foe, no matter their resilience.
+Each time an attack made with a [LETHAL HITS] weapon results in a critical hit, you can choose for that attack to automatically wound the target.
+Designer’s Note: Choosing to automatically wound the target means that no wound roll is made for that attack. You may decide against this, as it means that attack cannot result in a critical wound and so cannot trigger other abilities such as [DEVASTATING WOUNDS].
+06.01 Visibility
+Line of sight is used to determine visibility between models. For an observing model to have line of sight, it must be possible to draw an imaginary straight line, 1 mm wide, from any part of that model to any part of the model being observed. This line is the line of sight. While doing so, other models in the observing model’s unit and in the observed model’s unit are ignored.
+Other models and units can be either visible or fully visible to the observing model, as shown below. Note that terrain applies additional rules to visibility (13.07).
+Model Visible
+If any part of another model is visible to the observing model, that model is visible.
+Model Fully Visible
+If every part of another model that is facing the observing model is visible to the observing model (so the only thing blocking visibility to any part of that other model is that model itself), that model is fully visible.
+Unit Visible
+If one or more models in a unit are visible to the observing model, that unit is visible.
+Unit Fully Visible
+If every model in a unit is fully visible to the observing model, that unit is fully visible. When determining this, the observing model can see through other models in that unit.
+FAQ
+Q:When checking line of sight from one model to another, is this drawn between the bases of those models, or between any part of them?
+A:
+Line of sight is drawn from any part of the observing model to any part of the model being observed.
+Q:When a model overhangs the edge of the battlefield, how does that affect its visibility?
+A:
+That model’s controlling player can draw line of sight from any part of that model that is not overhanging the edge of the battlefield. Their opponent can draw line of sight to any part of that model.
+SNAP SHOOTING15.09
+ELIGIBLE IF: As stated in the rule allowing this shooting type.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING:
+You can only target one visible enemy unit within 24" of your unit (and only if it is an eligible target).
+Each attack only hits on an unmodified hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers). Those hits are not critical hits.
+You cannot re-roll hit rolls.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+Hit Roll
+Make one hit roll for each attack dice by rolling one D6. For each result, check if it fails or is a hit by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL HIT
+Equal to or greater than that attack’s BS/WS characteristicHIT
+Any other resultFAILS
+CRITICAL HITS
+Critical hits are still hits. In addition, other rules can be triggered by a critical hit, such as [LETHAL HITS] (24).
+FAQ
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+. Does this work when snap shooting?
+A:
+Unless otherwise stated, no: when snap shooting, each attack only hits on a roll of 6.
+Q:My attack has a rule that means it results in a critical hit on a hit roll of 4+, and I would otherwise need a 5+ to hit. Does a 4+ hit?
+A:
+Yes, except when snap shooting: when snap shooting, each attack only hits on a roll of 6.
+[DEVASTATING WOUNDS]24.10
+The most potent weapons strike with such power that they make a mockery of armour and can cleave through several foes.
+Each time an attack made with a [DEVASTATING WOUNDS] weapon results in a critical wound, the attack sequence for that attack ends and the target unit suffers a number of mortal wounds equal to the D characteristic of that weapon. These are inflicted after resolving any normal damage inflicted by those attacks.
+Mortal wounds inflicted by [DEVASTATING WOUNDS] weapons can damage a maximum of one model for each critical wound; any remaining mortal wounds inflicted by that attack are lost.
+Example: An attack made with a [DEVASTATING WOUNDS] weapon with a D characteristic of 3 results in a critical wound against an Intercessor Squad, so inflicts 3 mortal wounds. The first 2 mortal wounds are sufficient to destroy 1 Intercessor model, so the remaining mortal wound is lost.
+05.02.01 Multiple Toughness Characteristics
+When resolving attacks that target a unit in which the models have two or more different T characteristics, follow the first instruction that applies from below:
+If the target unit is an attached unit, use the highest T characteristic amongst bodyguard models in that unit that are on the battlefield.
+Use the highest T characteristic amongst models in that unit that are on the battlefield.
+Wound Roll
+Make one wound roll for each hit by rolling one D6. For each result, check if it fails or is a wound by matching the first condition below that applies:
+Unmodified 
+FAILS
+Unmodified 
+CRITICAL WOUND
+Equal to or greater than the required result below:WOUND
+ATTACK’S STRENGTH VS TARGET’S TOUGHNESSREQUIRED RESULT
+Strength is TWICE (or more than twice) the Toughness
+ +
+Strength is GREATER than the Toughness
+ +
+Strength is EQUAL to the Toughness
+ +
+Strength is LESS than the Toughness
+ +
+Strength is HALF (or less than half) the Toughness
+ +
+Any other resultFAILS
+CRITICAL WOUNDS
+Critical wounds are still wounds. In addition, other rules can be triggered by a critical wound, such as [DEVASTATING WOUNDS] (24).
+SEE ALSO
+Multiple Toughness Characteristics 05.02.01
+02.02.03 Random Characteristics
+Random Movement: When a unit with a random M characteristic is selected to move, determine the entire unit’s move distance by rolling the indicated number of dice.
+Random Attacks: If a weapon has a random A characteristic, that characteristic is determined when generating attacks for that weapon at the Resolve Attacks step (04.03). If several weapons with random A characteristics are making identical attacks, generate the attacks for each of those weapons individually, and group them all together.
+Random Damage: If a weapon has a random D characteristic, then each time an attack made with it inflicts damage, the controlling player determines that weapon’s characteristic when the opposing player has selected a model in the target unit to allocate that attack to.
+When determining a random D characteristic, the dice roll made is called a damage roll.
+Where a D characteristic includes an operator (e.g. a ‘+’, as in D6+1), the value after the operator is part of that D characteristic – it is not a modifier.
+Other Random Characteristics: For all other characteristics, roll to determine the value on an individual, per-model or per-weapon basis each time that characteristic is required.
+Save Rolls
+The opposing player resolves the following sequence:
+Create Groups: Divide all models in the target unit into the following groups, as many times as required:
+One group for each CHARACTER model.
+One group for all other models with the same W, Sv and InSv characteristics.
+Allocation Order: Declare the order in which those groups will have attacks allocated to them, applying all of the following:
+If a non-CHARACTER group contains a model that has lost one or more wounds, that group must be first in the allocation order.
+No CHARACTER group can be earlier in the allocation order than a non-CHARACTER group.
+CHARACTER groups containing a model that has lost one or more wounds must be earlier in the allocation order than CHARACTER groups containing no wounded models.
+Make Save Rolls: The opposing player makes one save roll for each attack that wounded the target by rolling one D6.
+FAQ
+Q:When declaring the allocation order of groups in my unit I have more than one non-CHARACTER groups that contain a model with a missing wound, how must I select the order?
+A:
+Those groups can be selected in an order of your choosing but must be in an order that makes them come before any non-CHARACTER groups that do not contain a model with a missing wound.
+Q:I have a unit being attacked with weapons that will modify some of their save rolls to be worse then 6 should I make those save rolls?
+A:
+Yes, because other models in your unit may have Sv’s that are better those models you’ve mentioned, this means that enough save rolls could be allocated to the those models that the rest of the results are not greater then the Sv’s of the other models in your unit.
+Q:Can I group or allocate a wound to a destroyed model?
+A:
+No.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+Saintly Example
+10 pts
+Hallowed Martyrs Detachment
+With her final breath is another heroine elevated to the ranks of sainthood, her death stirring her greatest companions to finish what she started.
+ADEPTA SORORITAS model only. When the bearer is destroyed, you gain an additional D3 Miracle dice.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PENITENT keyword is used in the following Adepta Sororitas datasheets:
+Vehicle Epic Hero
+Intranzia Fraye
+Infantry Character
+Ministorum Priest
+Infantry
+Arco-flagellants
+Repentia Squad
+Walker
+Mortifiers
+Penitent Engines
+Desperate for Redemption
+Penitent Host Detachment
+The penitent masses vow to wash clean their dishonour with their foe’s blood. With psalms on their lips, the faithful hurl themselves forward. The penitents smite the Emperor’s foes with unmatched zeal. Even the most grievous wound cannot stop a penitent warrior in their quest to earn redemption in the eyes of the Emperor.
+At the start of your Command phase, you can select one of the following Vows of Atonement to be active for your army until the start of your next Command phase. You can only select each Vow of Atonement once per battle.
+The Path of the Penitent
+With psalms on their lips, the faithful hurl themselves forward.
+Add 3" to the Move characteristic of PENITENT models from your army.
+Absolution in Battle
+The penitents smite the Emperor's foes with unmatched zeal.
+Each time a unit from your army is selected to fight, if that unit made a Charge move this turn, until the end of the phase, add 1 to the Attacks and Strength characteristics of melee weapons equipped by PENITENT models in that unit.
+Death Before Disgrace
+Even the most grievous wound cannot stop a penitent warrior in their quest to earn redemption in the eyes of the Emperor.
+Each time a PENITENT model from your army is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 2+, do not remove it from play; the destroyed model can fight after the attacking unit has finished making its attacks, and is then removed from play.
+Errata
+Penitent Host Detachment, Desperate for Redemption Detachment Rule
+Change first paragraph to:
+‘At the start of your Command phase, you can select one of the following Vows of Atonement to be active for your army until the start of your next Command phase. You can only select each Vow of Atonement once per battle.'
+Verse of Holy Piety
+15 pts
+Penitent Host Detachment
+As the sanctified verses of the Ecclesiarchy’s holy psalms roar across the battlefield, divine might infuses the devout.
+PENITENT model only. Once per battle, at the start of the battle round, select one Vow of Atonement. Until the start of the next battle round, that Vow of Atonement is active for the bearer’s unit in addition to any that is active for your army, even if you have already selected that Vow of Atonement this battle.
+05.04.01 Current Allocation Group
+The first group in the allocation order begins as the current group. Once all models in an allocation group are destroyed, the next group in the allocation order becomes the current one.
+[PRECISION]24.28
+Precision attacks can pick high-value targets out in a crowd.
+While resolving attacks made with one or more [PRECISION] weapons, at the start of the Allocation Order step (05.03), if the target unit contains one or more CHARACTER models visible to one or more of the attacking models, the active player can select one allocation group that contains one of those visible CHARACTER models. If they do, until those attacks are resolved, or until that CHARACTER group is destroyed (whichever happens first), that CHARACTER group is the current allocation group.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+Battleline
+Battle Sisters Squad
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+Infantry
+Arco-flagellants
+Celestian Insidiants
+Celestian Sacresants
+Dominion Squad
+Repentia Squad
+Retributor Squad
+Sanctifiers
+Seraphim Squad
+Sisters Novitiate Squad
+Zephyrim Squad
+Crusaders
+Death Cult Assassins
+Vehicle
+Castigator
+Exorcist
+Walker
+Mortifiers
+Paragon Warsuits
+Penitent Engines
+Fortifications
+Battle Sanctum
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+Battleline
+Battle Sisters Squad
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+Infantry
+Arco-flagellants
+Celestian Insidiants
+Celestian Sacresants
+Dominion Squad
+Repentia Squad
+Retributor Squad
+Sanctifiers
+Seraphim Squad
+Sisters Novitiate Squad
+Zephyrim Squad
+Crusaders
+Death Cult Assassins
+Vehicle
+Castigator
+Exorcist
+Walker
+Mortifiers
+Paragon Warsuits
+Penitent Engines
+Fortifications
+Battle Sanctum
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The BATTLELINE keyword is used in the following Adepta Sororitas datasheets:
+Battleline
+Battle Sisters Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CELESTIAN keyword is used in the following Adepta Sororitas datasheets:
+Infantry
+Celestian Insidiants
+Celestian Sacresants
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CHARACTER keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The DEDICATED TRANSPORT keyword is used in the following Adepta Sororitas datasheets:
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The EPIC HERO keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FLY keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Saint Celestine
+Mounted Epic Hero
+Junith Eruita
+Infantry Character
+Canoness with Jump Pack
+Infantry
+Seraphim Squad
+Zephyrim Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FORTIFICATION keyword is used in the following Adepta Sororitas datasheets:
+Fortifications
+Battle Sanctum
+13.01 Placing Terrain
+Before the battle, place a selection of terrain features on the battlefield using one or more of the following methods:
+Place a well-defined boundary (such as a base or mat) in each location you want to furnish with terrain, then place one or more terrain features wholly within that boundary.
+Place one terrain feature directly on the battlefield.
+Place two or more terrain features directly on the battlefield in such a way that together they define the boundary of an area.
+In each case, the area of the battlefield occupied by that boundary or terrain feature is known as a terrain area. A mission’s deployment map may define the location and dimensions of each terrain area. Otherwise, players must agree on this before the battle.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+17.02 Frame
+Some models do not have a base; many of these are MONSTER/VEHICLE models. Such models have the FRAME keyword, as do some other large models. Whenever a rule refers to a model’s position in relation to anything else on the battlefield (e.g. when measuring distances), if that model has the FRAME keyword, unless otherwise stated, measure to and from the closest point on that model (so not necessarily from its base, if it has one).
+When rotating a FRAME model as part of a move, if that model does not have a base, turn it any amount around its central axis, while keeping it upright.
+FAQ
+Q:Are models that are within the boundary of a terrain area, but not on the ground floor of a terrain area (e.g. overhanging parts of FRAME VEHICLES or models on terrain features that are within that terrain area) within that terrain area?
+A:
+Yes
+Q:When are two FRAME models in base-to-base contact?
+A:
+When a point on one of those models (including a base, if it has one) is touching any point on the other model (including a base, if it has one).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The FRAME keyword is used in the following Adepta Sororitas datasheets:
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+Vehicle
+Castigator
+Exorcist
+Fortifications
+Battle Sanctum
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The GRENADES keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dogmata
+Imagifier
+Palatine
+Battleline
+Battle Sisters Squad
+Infantry
+Celestian Insidiants
+Celestian Sacresants
+Dominion Squad
+Repentia Squad
+Retributor Squad
+Sanctifiers
+Seraphim Squad
+Sisters Novitiate Squad
+Zephyrim Squad
+Walker
+Paragon Warsuits
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The IMPERIUM keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Mounted Epic Hero
+Junith Eruita
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+Battleline
+Battle Sisters Squad
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+Infantry
+Arco-flagellants
+Celestian Insidiants
+Celestian Sacresants
+Dominion Squad
+Repentia Squad
+Retributor Squad
+Sanctifiers
+Seraphim Squad
+Sisters Novitiate Squad
+Zephyrim Squad
+Crusaders
+Death Cult Assassins
+Vehicle
+Castigator
+Exorcist
+Walker
+Mortifiers
+Paragon Warsuits
+Penitent Engines
+Fortifications
+Battle Sanctum
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The INFANTRY keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+Battleline
+Battle Sisters Squad
+Infantry
+Arco-flagellants
+Celestian Insidiants
+Celestian Sacresants
+Dominion Squad
+Repentia Squad
+Retributor Squad
+Sanctifiers
+Seraphim Squad
+Sisters Novitiate Squad
+Zephyrim Squad
+Crusaders
+Death Cult Assassins
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The JUMP PACK keyword is used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Saint Celestine
+Infantry Character
+Canoness with Jump Pack
+Infantry
+Seraphim Squad
+Zephyrim Squad
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The MOUNTED keyword is used in the following Adepta Sororitas datasheets:
+Mounted Epic Hero
+Junith Eruita
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The PENITENT keyword is used in the following Adepta Sororitas datasheets:
+Vehicle Epic Hero
+Intranzia Fraye
+Infantry Character
+Ministorum Priest
+Infantry
+Arco-flagellants
+Repentia Squad
+Walker
+Mortifiers
+Penitent Engines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The SMOKE keyword is used in the following Adepta Sororitas datasheets:
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+Vehicle
+Castigator
+Exorcist
+22.05 Plunging Fire
+Each time a model makes a ranged attack that targets a visible unit containing one or more models on ground level, if one or more of the following conditions apply, improve the BS characteristic of that attack by 1:
+The attacking model is on a section of a terrain feature that is 3" or more in height.
+The attacking model has the TOWERING keyword and the target unit is within 12".
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TOWERING keyword is used in the following Adepta Sororitas datasheets:
+Fortifications
+Battle Sanctum
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The TRANSPORT keyword is used in the following Adepta Sororitas datasheets:
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The VEHICLE keyword is used in the following Adepta Sororitas datasheets:
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+Vehicle
+Castigator
+Exorcist
+Walker
+Mortifiers
+Paragon Warsuits
+Penitent Engines
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The WALKER keyword is used in the following Adepta Sororitas datasheets:
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Walker
+Mortifiers
+Paragon Warsuits
+Penitent Engines
+Battle Honours
+Each time a unit gains a rank, it can gain one Battle Honour. Units can also gain additional Battle Honours by other means (such as by winning certain missions, fulfilling certain Agendas, etc.). Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (if the unit is TITANIC, increase its Crusade points total by 2 instead). Make a note of each Battle Honour a unit has on its Crusade card. A unit can never have more than three Battle Honours unless it is a CHARACTER, in which case it can have up to six Battle Honours. Once the maximum is reached, each time a unit gains a new Battle Honour it must first remove one of its existing Battle Honours.
+There are several categories of Battle Honours that can be bestowed upon a unit, such as Battle Traits, Weapon Modifications and Crusade Relics. Other categories of Battle Honour may be found in other publications. Each time a unit gains a Battle Honour, you can select from any category.
+Once a unit gains enough XP it will gain a rank.
+Only CHARACTER units can gain the Heroic or Legendary ranks.
+Each time a unit gains a rank, it can gain a Battle Honour.
+There are several categories of Battle Honours, which include:
+Battle Traits: New skills and abilities.
+Weapon Modifications: Upgrade an item of wargear.
+Crusade Relic: Gain a rare and powerful artefact.
+Each time a unit gains a Battle Honour, increase its Crusade points total by 1 (or by 2 if TITANIC).
+RENOWNED HEROES1-3RP
+The greatest warriors, most cunning tacticians and seers lead their armies to war possessed of hard-won skills and powerful artefacts that mark them out as legendary commanders.
+When you first start a Crusade force, you can purchase this Requisition the first time you add a CHARACTER unit to your Order of Battle. After that point, you can purchase this Requisition each time a unit from your Order of Battle gains a rank. In either case, you cannot select an EPIC HERO unit, a unit that already has an Enhancement, or a unit that has either the Disgraced or Mark of Shame Battle Scars.
+You can select one Enhancement that unit has access to (if using this Requisition when that unit gains a rank, this is instead of it gaining a Battle Honour). When doing so, that unit has access to any Enhancements described within any Detachment rules that it could use, even though you have not yet started to muster your army and so have not selected any Detachment rules yet.
+If the selected Enhancement replaces a weapon that is a Crusade Relic or a weapon upgraded by Weapon Modifications, that Crusade Relic or Weapon Modifications are lost. Recalculate the unit’s points value as a result of gaining this Enhancement and update its Crusade card. You cannot make any changes that would cause you to exceed your Supply Limit.
+This Requisition costs 1RP plus 1 additional RP for each other Enhancement that your Order of Battle contains (to a maximum of 3RP).
+Example: If this Requisition was used to give a unit an Enhancement and one other unit in your Order of Battle already had an Enhancement, it would cost 2RP.
+01.05.02 Re-rolls
+Some rules allow you to re-roll a dice roll, which means you get to roll some or all of the dice again. When a rule lets you re-roll one or more dice, the following points apply:
+If a rule allows you to re-roll a dice roll that was made by adding several dice together (e.g. 2D6, 3D6, etc.) then you must re-roll all of those dice again.
+You can never re-roll a dice more than once, and re-rolls happen before modifiers (if any) are applied.
+A re-rolled dice is still considered to be a dice roll and, as such, any rules that can be triggered by a dice roll can also be triggered by a re-rolled dice.
+01.07.01 Battlefield Morale
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+01.07.02 Battle-shock Test
+The term Battle-shock test is the same as battle-shock roll.
+01.07 Battle-shock Rolls
+To make a battle-shock roll for a unit, its controlling player makes a leadership roll for it (see above).
+If that roll succeeds, that unit does not become battle-shocked.
+If that roll fails, that unit, and each model in it, is battle-shocked.
+While a unit is battle-shocked:
+The Objective Control (OC) characteristic of all of its models is modified to ‘-’ (02.02).
+Its controlling player cannot target that unit with stratagems (15).
+It is not eligible to start an action (16), and any action it has started cannot be completed.
+SEE ALSO
+Battlefield Morale 01.07.01
+Battle-shock Test 01.07.02
+BATTLEFIELD MORALE
+The morale and organisation of troops can waver and break during battle. This is checked using battle-shock rolls, most commonly in the Command phase. Failing such a roll represents the unit’s courage faltering due to taking casualties or through other disruption, reducing its battlefield effectiveness. Similarly, some rules will require you to check a unit’s readiness by making a leadership roll.
+FAQ
+Q:If a unit has a rule that allows it to start an action when it is battle-shocked can it also continue doing that action if it becomes battle-shocked after starting an action?
+A:
+Yes
+Q:If a unit becomes battle-shocked after starting an action does it stop performing that action?
+A:
+Yes
+ADVANCE MOVE09.06
+MAXIMUM DISTANCE: Advance roll + your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Make an advance roll by rolling one D6.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to declare a charge or start an action.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The CANONESS keyword is used in the following Adepta Sororitas datasheets:
+Infantry Character
+Canoness
+Canoness with Jump Pack
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS and INFANTRY keywords are used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Aestred Thurga And Agathae Dolan
+Daemonifuge
+Saint Celestine
+Triumph Of Saint Katherine
+Celestian Sacresant Aveline
+Infantry Character
+Canoness
+Canoness with Jump Pack
+Dialogus
+Dogmata
+Hospitaller
+Imagifier
+Ministorum Priest
+Palatine
+Battleline
+Battle Sisters Squad
+Infantry
+Arco-flagellants
+Celestian Insidiants
+Celestian Sacresants
+Dominion Squad
+Repentia Squad
+Retributor Squad
+Sanctifiers
+Seraphim Squad
+Sisters Novitiate Squad
+Zephyrim Squad
+Crusaders
+Death Cult Assassins
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS and WALKER keywords are used in the following Adepta Sororitas datasheets:
+Vehicle Epic Hero
+Intranzia Fraye
+Morvenn Vahl
+Walker
+Mortifiers
+Paragon Warsuits
+Penitent Engines
+06.02.01 Normal Damage
+Normal Damage is damage that was inflicted on a model as a result of a weapon’s D characteristic, rather than by other means such as mortal wounds. Mortal wounds dealt in addition to normal damage from an attack are part of that same attack.
+06.02 Mortal Wounds
+Some attacks or rules inflict mortal wounds on units. Each time a unit suffers one or more mortal wounds, its controlling player must resolve the following sequence for each of those mortal wounds, until either all of them have been inflicted or that unit is destroyed:
+Select Model: Select one model in that unit by following the first instruction below that applies:
+If a non-CHARACTER model in that unit has lost one or more wounds, you must select that model.
+Otherwise, if that unit contains one or more non-CHARACTER models, you must select one of those models.
+Otherwise, if one or more CHARACTER models in that unit have lost one or more wounds, you must select one of those models.
+Otherwise, you must select one CHARACTER model in that unit.
+Resolve Damage: The selected model loses 1 wound. If this reduces that model’s remaining wounds to 0, it is destroyed.
+MORTAL WOUNDS AND NORMAL DAMAGE
+When resolving attack dice, if those attacks inflict a mixture of both mortal wounds and normal damage, resolve all of the normal damage first, then resolve all of the mortal wounds.
+SEE ALSO
+Normal Damage 06.02.01
+FAQ
+Q:I have a rule that triggers when a mortal wound is allocated to a model, when does this happen?
+A:
+When you select a model in the Select Model step of Mortal Wounds (06.02).
+[HAZARDOUS]24.15
+Weapons powered by unstable and dangerous energy sources pose a substantial risk to the wielder and those that stand beside them.
+Each time a unit is selected to shoot or selected to fight, after that unit has resolved all of its attacks, make a number of hazard rolls (06.03) for that unit equal to the number of [HAZARDOUS] weapons you selected in the Select Weapons step.
+06.03 Hazard Rolls
+To make a hazard roll for a unit, roll one D6: on a 1-2, that roll fails and that unit suffers 1 mortal wound, or 3 mortal wounds instead if each model in that unit is a MONSTER/VEHICLE model. If more than one hazard roll is required for a unit, make all of those rolls simultaneously.
+FAQ
+Q:I failed hazard rolls from [Hazardous] weapons, do those mortal wounds have to be allocated to the models with the [HAZARDOUS] weapons?
+A:
+No, you allocate the mortal wounds to the unit as per Mortal Wounds (06.02). (This represents Bob the guardsmen picking up his fallen squad mates plasma gun or that the twisting power of James the Chaos Sorcerer pulling his followers into the warp.)
+Q:If a rule says my unit must make a hazard roll does every model in the unit make a hazard roll?
+A:
+No, the unit would make 1 single hazard roll.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+DEADLY DEMISE24.08
+From detonating ammo stores to corrosive innards or frenzied death throes, some targets are deadly even in defeat.
+This ability always takes the form Deadly Demise X. Each time a model with this ability is destroyed, after the units embarked within it (if any) have made their emergency disembark moves, roll one D6. On a 6, that model suffers a deadly demise; each unit within 6" of that model suffers a number of mortal wounds denoted by X (if this is a random number, roll separately for each unit within 6").
+02.06.01 Bearer
+The bearer of a weapon, enhancement or item of wargear is the model equipped with it.
+FEEL NO PAIN24.12
+The hardiest warriors refuse to be laid low, even by wounds that should by all rights prove lethal.
+This ability always takes the form Feel No Pain X+. Each time a model with this ability would lose a wound, roll one D6: on an X+, that wound is not lost.
+Surge Move
+SURGE MOVE21.02
+MAXIMUM DISTANCE: As stated in the rule allowing this move type.
+ELIGIBLE IF: All of the following apply:
+The rule allowing this move type has been triggered.
+Your unit is not battle-shocked.
+Your unit is unengaged.
+Your unit has not moved this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select the closest enemy unit to be the surge target.
+WHILE MOVING:
+Each model must end its move engaged with the surge target if possible.
+Each model that cannot end its move engaged with the surge target must end its move as close as possible to the surge target.
+AFTER MOVING:
+Your unit cannot be engaged with one or more enemy units that were not the surge target.
+Your unit cannot move again this phase.
+ASSAULT SHOOTING10.05
+ELIGIBLE IF: All of the following apply to your unit:
+Unengaged and made an advance move this turn.
+Has one or more [ASSAULT] weapons.
+EFFECT: Your unit shoots as described in Making Attacks (04).
+WHILE SHOOTING: You can only select [ASSAULT] weapons to make attacks with.
+AFTER SHOOTING: Until the end of the phase, your unit is not eligible to start an action.
+[ASSAULT]24.04
+Folding stocks, shortened barrels or lightweight construction enable some weapons to be easily fired on the move.
+Units containing one or more models with an [ASSAULT] weapon can shoot using assault shooting (10.05).
+[TORRENT]24.37
+Torrent weapons project clouds of fire, gas or other lethal substances that few foes can hope to evade.
+Each time an attack is made with a [TORRENT] weapon, that attack automatically hits the target.
+[SUSTAINED HITS]24.36
+Some weapons possess a punishing rate of fire, or can land devastating flurries of blows, tearing the foe apart with relentless ferocity.
+This ability always takes the form [SUSTAINED HITS X]. Each time an attack made with a [SUSTAINED HITS] weapon results in a critical hit, that attack results in a number of additional hits on the target as denoted by X.
+Example: An attack made with a [SUSTAINED HITS 2] weapon results in a critical hit. That attack therefore hits the target three times (once from the critical hit, and twice more from the [SUSTAINED HITS 2] ability).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS and TRANSPORT keywords are used in the following Adepta Sororitas datasheets:
+Dedicated Transports
+Immolator
+Sororitas Rhino
+Repressor
+FALL-BACK MOVE09.07
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is engaged.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select fall-back mode:
+Ordered Retreat: If your unit is not battle-shocked, you can select this mode.
+Desperate Escape: Otherwise, you must select this mode. Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING:
+Desperate Escape: Each model that is moved can be moved through enemy models.
+AFTER MOVING:
+Your unit must be unengaged.
+Until the end of the turn, unless otherwise stated, your unit is not eligible to shoot, declare a charge or start an action.
+Desperate Escape: If your unit is not battle-shocked, you must make a battle-shock roll for your unit (01.07).
+NORMAL MOVE09.05
+MAXIMUM DISTANCE: Your unit’s M characteristic.
+ELIGIBLE IF: Your unit is on the battlefield and unengaged.
+EFFECT: Your unit moves as described in Moving (03).
+AFTER MOVING: Your unit must be unengaged.
+INGRESS MOVE20.04
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is in strategic reserves (excluding units that are embarked within TRANSPORTS that are themselves in strategic reserves).
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Your unit is set up as described in Set Up (03.02).
+WHILE MOVING: Set up your unit wholly within the set-up distance of one or more battlefield edges and more than 8" horizontally from all enemy units.
+Before the Third Battle Round: While doing so, no models can be set up within your opponent’s deployment zone.
+AFTER MOVING: Unless otherwise stated, until the start of the next Charge phase, your unit is not eligible to make any other type of move.
+Moving a Model in a Straight Line
+Each time you move a model in a straight line, move it horizontally across the battlefield. Measure from the same point on its base at the start and end of that move, and add that distance to any other distance it has moved since its unit began that move. The distance moved cannot be greater than the maximum distance of that move type.
+Rotating a Model
+Each time you rotate a model, turn it any amount around the centre of its base, while keeping it upright. Note that rotating a model does not count towards the distance it has moved.
+REMAIN STATIONARY09.04
+MAXIMUM DISTANCE: ‘–’
+ELIGIBLE IF: Any unit.
+EFFECT: No models are moved (either in straight lines or rotated). Units that remain stationary do not trigger any rules that are triggered when a unit starts or ends a move.
+01.02.02 Persisting Rules Effects
+Some rules apply an effect that lasts until a certain duration has passed (e.g. until the start of your next turn). Such effects are known as persisting effects.
+If a persisting effect applies to a unit when you place it in strategic reserves or when it embarks within a TRANSPORT, make a note of that effect and its duration; if that unit is set up on the battlefield again, any persisting effects continue to apply to that unit for their full duration.
+If you have a rule that specifies when it is triggered (e.g. ‘In the Shooting phase’) and it does not specify how long it is active for, it is only active for the duration of that specified period (e.g. until the end of that Shooting phase). After that period, that effect is no longer applicable/active. 
+If a rule or effect is given to a unit and it does not specify how long it is active for, it is only active for the phase in which it was given.
+18.04.01 Rapid Disembark And Limitations
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+18.03 Disembarking
+In the active player’s Movement phase, each friendly unit embarked within a TRANSPORT model can disembark from it by making a disembark move (see below).
+If a TRANSPORT model is destroyed, before removing it from the battlefield, the active player must make an emergency disembark move (see below) with each unit embarked within it.
+SEE ALSO
+Persisting Rules Effects 01.02.02
+Hazard Rolls 06.03
+Rapid Disembark And Limitations 18.04.01
+DISEMBARK MOVE18.04
+SET-UP DISTANCE:
+ - Rapid/Tactical Disembark: 3"
+ - Combat Disembark: 6"
+ELIGIBLE IF: All of the following apply to your unit:
+Embarked within a TRANSPORT model that is on the battlefield.
+Did not embark within that TRANSPORT this phase.
+That TRANSPORT has not made an advance or fall-back move this phase.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Select disembark mode:
+Rapid Disembark:
+ If that TRANSPORT made a normal or ingress move this phase, you must select this mode.
+Tactical Disembark:
+ Otherwise, If that TRANSPORT remained stationary or has not yet been selected to move this phase, and if you can set up your unit as described below, you must select this mode.
+Combat Disembark:
+ Otherwise, you must select this mode. Make a hazard roll for each model in your unit.
+WHILE MOVING: Set up each model in your unit wholly within the set-up distance of that TRANSPORT.
+Rapid Disembark:
+ If that TRANSPORT made an ingress move this turn, each model must follow the same rules that TRANSPORT had to follow while resolving that move.
+Combat Disembark:
+ Each model can be set up engaged with one or more enemy units that TRANSPORT is engaged with.
+AFTER MOVING:
+Rapid Disembark:
+ Until the end of the turn, your unit is not eligible to declare a charge.
+Tactical Disembark:
+ Select your unit to make a normal or advance move.
+Combat Disembark:
+ Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+RAPID DISEMBARK
+When a unit uses the rapid disembark mode after its TRANSPORT makes an ingress move, the models must follow the same rules and restrictions as that TRANSPORT did. For example, if that TRANSPORT had to be set up more than 8" from all enemy units and not within your opponent’s deployment zone, the same applies to the disembarking unit.
+EMERGENCY DISEMBARK MOVE18.05
+SET-UP DISTANCE: 6"
+ELIGIBLE IF: Your unit is embarked within a TRANSPORT model that was just destroyed.
+EFFECT: Your unit is set up as described in Set Up (03.02).
+BEFORE MOVING: Make a hazard roll for each model in your unit (06.03).
+WHILE MOVING: Set up each model in your unit: (1) Wholly within the set-up distance of that TRANSPORT, and as close as possible to that TRANSPORT. OR: (2) If the above is not possible while remaining unengaged, set up that model wholly within the set-up distance of that TRANSPORT, as close as possible to that TRANSPORT, and engaged. Each model that still cannot be set up is destroyed.
+AFTER MOVING: Your unit is battle-shocked and, until the end of the turn, it is not eligible to declare a charge.
+ASSAULT DISEMBARK MOVE18.06
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+That TRANSPORT has not made an advance/fall-back move this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+FAQ
+Q:If a unit makes any disembark move in a turn (i.e. Disembark move, Emergency Disembark move etc.) has it disembarked that turn?
+A:
+Yes.
+SHOCK DISEMBARK MOVE18.07
+SET-UP DISTANCE: 3"
+ELIGIBLE IF:
+Embarked within a TRANSPORT on the battlefield
+Did not embark within that TRANSPORT this phase
+EFFECT: Set up as described in Set Up (03.02).
+WHILE MOVING: Set up each model wholly within the set-up distance of that TRANSPORT.
+AFTER MOVING: Your unit is not eligible to declare a charge until the end of the turn.
+01.02.04 Not On The Battlefield
+A unit that is embarked within a TRANSPORT or that is in strategic reserves is not on the battlefield. The following applies to such units:
+That unit is not visible to any other units (units are visible to themselves).
+Any other unit is not visible to that unit.
+Players cannot measure distances to or from that unit (units are within range of their own abilities).
+This means units not on the battlefield cannot be selected or targeted by any attack or rule that requires a unit to be visible or within a certain distance (other than their own abilities).
+Such units can still use their other rules, and are still units in the controlling player’s army and so can be affected by rules that require a player to select a unit from an army, as well as rules that affect all units in an army.
+The controlling player must make battle-shock rolls for units that are not on the battlefield in their Command phase if they are battle-shocked, or if they are at or below half-strength.
+[ONE SHOT]24.26
+Some weapons are so rare, or so complex and slow to reload, that they can only be used once.
+Each weapon with this ability can only be selected to make attacks with once per battle.
+If a destroyed model is returned to a unit, all of its [ONE SHOT] weapons that have already been selected to make attacks with during the battle cannot be selected to make attacks with again.
+If a new unit is added to an army, all [ONE SHOT] weapons in that unit can be selected to make attacks with once per battle.
+FIRING DECK24.14
+Some transports have dedicated platforms or firing ports from which embarked passengers can lay down a withering hail of munitions.
+This ability always takes the form Firing Deck X. In your Shooting phase, each time this TRANSPORT is selected to shoot, if one or more units are embarked within it, resolve the following sequence:
+Select up to X models embarked within this TRANSPORT (excluding models whose units have already been selected to shoot this phase).
+For each selected model, select one of its ranged weapons (excluding [ONE SHOT] weapons).
+Until this TRANSPORT has resolved all of its attacks, it has all of those selected weapons in addition to its other weapons.
+Until the end of the turn, units embarked within this TRANSPORT are not eligible to shoot.
+18.02 Embarking
+Once the first battle round has started, a friendly unit can embark within a friendly TRANSPORT model after making a normal, advance or fall-back move, if all of the following conditions apply:
+Each model in that unit is within 3" of that TRANSPORT.
+That unit was not set up on the battlefield this turn.
+That unit is eligible to embark within that TRANSPORT, as described on that TRANSPORT’s datasheet.
+That TRANSPORT has sufficient remaining transport capacity for each model in that unit.
+When a unit embarks, the active player removes that unit from the battlefield and places it to one side – it is now embarked within that TRANSPORT and is not on the battlefield.
+SEE ALSO
+Not on the Battlefield 01.02.04
+FAQ
+Q:Do a unit's abilities continue to function while they are embarked within a TRANSPORT?
+A:
+Yes, within the restrictions specified by the ability itself. Embarked units are Not On The Battlefield (01.02.04), so any ability requiring visibility or measurement to another unit will fail.
+Example: Azrael is attached to an Intercessor Squad unit and embarked within a TRANSPORT, and that TRANSPORT is making a shooting attack using the Firing Deck ability. While Azrael’s Supreme Grand Master ability is still technically active, it will have no effect, as the requirements of the ability are not met (the ability affects ‘weapons equipped by models’ in Azrael’s unit, and for the purposes of Firing Deck, the TRANSPORT itself is equipped with those weapons instead).
+Q:A unit cannot normally embark in a turn it was set up (e.g. because it disembarked from a TRANSPORT earlier that turn). Can a stratagem/ability overrule this restriction?
+A:
+Yes, if the stratagem/ability explicitly states this (e.g. the Venom's Aerialists ability). Otherwise, no.
+Q:If a rule says a unit can embark into a TRANSPORT in a turn that unit disembarked, does this ignore the core rules restriction on embarking in a turn that unit made a set up move (see 18.02)?
+A:
+Yes
+01.06 Leadership Rolls
+To make a leadership roll for a unit, its controlling player rolls 2D6: if the result is equal to or greater than one or more of the Ld characteristics in that unit, that roll succeeds. Otherwise, that roll fails. The rule that instructed you to make that leadership roll will describe the effects of that roll succeeding or failing.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS and JUMP PACK keywords are used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Saint Celestine
+Infantry Character
+Canoness with Jump Pack
+Infantry
+Seraphim Squad
+Zephyrim Squad
+[LANCE]24.21
+With the momentum of a warrior at full-tilt, lance weapons are deadly on the charge.
+Each time an attack is made with a [LANCE] weapon, if the attacking model’s unit made a charge move this turn, add 1 to the wound roll.
+The REVEREND tag is used in the following Adepta Sororitas detachments:
+Champions of Faith
+Sacred Champions
+Righteous Purpose
+Champions of Faith Detachment
+Whether high-ranking clergy must be rescued, a priceless relic recovered, or some archheretic slain, these warriors know that to fail after promising victory to the God-Emperor would be infinitely worse than death; this knowledge fills them with righteous purpose and the unflinching will to succeed no matter the odds.
+In your Command phase, you can select up to 3 ADEPTA SORORITAS units from your army (including units that are embarked within TRANSPORTS), until the start of your next Command phase, those units are Righteous. While a unit is Righteous:
+Add 1" to the Move characteristic of models in that unit.
+Improve the Leadership characteristic of models in that unit by 1.
+Improve the Weapon Skill and Ballistic Skill characteristics of weapons equipped by BATTLE SISTERS SQUAD, CELESTIAN INSIDIANTS, CELESTIAN SACRESANTS and PARAGON WARSUITS models in that unit by 1.
+Keywords
+While a CELESTIAN SACRESANTS unit from your army is not Battle-shocked, add 1 to the Objective Control characteristic of Celestian Sacresants models in that unit.
+CONSOLIDATION MOVE12.08
+MAXIMUM DISTANCE: 3"
+ELIGIBLE IF: It is the Fight phase and your unit was eligible to fight this phase.
+EFFECT: Your unit moves as described in Moving (03).
+BEFORE MOVING: Select consolidation mode:
+Ongoing Consolidation:
+ If your unit is engaged, you must select this mode and select every enemy unit it is engaged with.
+Engaging Consolidation:
+ Otherwise, if your unit is within 3" of one or more enemy units, you must select this mode and select one or more of those enemy units.
+Objective Consolidation:
+ Otherwise, if your unit is within 3" of one or more objectives, you must select this mode and select one of those objectives.
+WHILE MOVING:
+Ongoing Consolidation:
+ Models in base-contact with one or more enemy models cannot be moved. Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Engaging Consolidation:
+ Each model that is moved must end its move closer to the closest selected enemy unit, and engaged with it if possible.
+Objective Consolidation:
+ Each model that is moved must end its move within range of the selected objective if possible, or closer to it if not.
+AFTER MOVING:
+Ongoing Consolidation:
+ Each model that started this move engaged with an enemy unit must still be engaged with that enemy unit. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Engaging Consolidation:
+ Your unit must be engaged with all of the selected enemy units. If one or more enemy units engaged with your unit have not been selected to fight this phase, your opponent must select each of those units, one at a time; when each is selected, it becomes eligible to fight and is selected to fight (12.04).
+Objective Consolidation:
+ Your unit must be unengaged and within range of the selected objective.
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+The ADEPTA SORORITAS, INFANTRY and FLY keywords are used in the following Adepta Sororitas datasheets:
+Infantry Epic Hero
+Saint Celestine
+Infantry Character
+Canoness with Jump Pack
+Infantry
+Seraphim Squad
+Zephyrim Squad
+13.09 Hidden
+A model is hidden while all of the following apply to it:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.
+That model’s unit did not make one or more ranged attacks during this turn or during the previous turn.
+While a model is hidden, it can only be visible to enemy models that are within its detection range. Unless otherwise stated, a model’s detection range is 15".
+FAQ / Errata
+FAQ
+Q:When I select a unit to shoot, if that unit makes no attacks, is it still hidden?
+A:
+Yes.
+Errata
+13.09 - Change to First Bullet Point
+Change to: ‘That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area that contains one or more light/dense terrain features.’
+13.08 Benefit of Cover
+Each time a ranged attack targets a unit, if every model in that unit meets one or more of the following conditions, that unit has the benefit of cover against that attack:
+That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area.
+That model is not fully visible to the attacking model due to one or more intervening terrain features and/or one or more intervening obscuring terrain areas (see below).
+Each time a ranged attack targets a unit that has the benefit of cover against it, worsen the BS characteristic of that attack by 1.
+FAQ
+Q:When my unit shoots at another unit, how does it work if some models in the target unit are fully visible to some models in my unit, while others are within a terrain area/not fully visible?
+A:
+For each attacking model in your unit, determine whether the target unit has the benefit of cover, as described in Terrain and Visibility. In this scenario, the target unit will likely have the benefit of cover against some of the attacking models, but not all.
+This means that, in an example unit where all attacking models are using the same weapon, when you get to the Resolve Attacks step of the Attack Sequence, you will collect dice for attacks made by models against which the target unit has the benefit of cover separately from the dice for attacks made by models against which the target unit does not have the benefit of cover.
+STEALTH24.33
+The stealthiest warriors can evade the attentions, and the bullets, of their foes.
+If every model in a unit has this ability, each time a ranged attack targets that unit, that unit has the benefit of cover against that attack (13.08).
+[IGNORES COVER]24.18
+Some weapons are designed to root enemy formations out of entrenched positions.
+Each time an attack is made with an [IGNORES COVER] weapon, the target cannot have the benefit of cover against that attack (13.08), including from rules that give a model or unit the benefit of cover (e.g. Stealth).
+LEGENDARY VETERANS3RP
+Occasionally, a group of warriors will climb the ranks across a score of battles, forging a legendary reputation that is known by friend and foe. Such veterans possess skills and honours to rival those of the most glorified heroes.
+Purchase this Requisition when a unit from your Order of Battle (excluding CHARACTER units) reaches 30XP. That unit’s Experience points total is no longer limited to a maximum of 30 and it can now be promoted above the Battle-hardened rank. In addition, the maximum number of Battle Honours that unit can have is increased to 6.
+GLORIOUS REDEMPTION1RP
+Those who have trod the path to redemption are revered figures within the Orders Militant, their dedication and unswerving faith a shining beacon to all.
+Purchase this Requisition before a battle. Select one REPENTIA SQUAD unit on your Order of Battle that has 3 Redemption points (see the Atonement in Battle Agenda). Remove that unit from your Order of Battle and add a SERAPHIM SQUAD, ZEPHYRIM SQUAD, CELESTIAN SACRESANTS or PARAGON WARSUITS unit to your Order of Battle. The new unit has the same Battle Honours and Battle Scars as the unit it replaced, and gains one Battle Trait of your choice (this must be a Battle Trait it can have, but does not count towards the maximum number of Battle Traits a unit can have). If the Legendary Veterans Requisition is used on this unit, that Requisition only costs you 1RP.*
+[MELTA]24.25
+Melta weapons are powerful heat rays whose fury is magnified at close range.
+This ability always takes the form [MELTA X]. Each time a model makes an attack with a [MELTA] weapon, if the target unit was within half range of that weapon in the Select Targets step, until the attacking unit’s attacks have been resolved, add X to that weapon’s D characteristic.
+Example: A model targets a unit that is within half range of a [MELTA 2] weapon with a D characteristic of D6. While resolving those attacks, that weapon has a D characteristic of D6+2.
+01.05.05 Roll Off
+Some rules instruct players to roll off.
+To do so, both players roll one D6, and whoever rolls highest wins the roll-off.
+If there is a tie for the highest roll, roll off again.
+1RP
+FORTIFICATION NETWORK
+The strategic brilliance of a strike forces commanders means Space Marines can often ensure the enemy fights them only on their terms, drawing the Imperium’s foes into carefully chosen battle sites. Utilising the full extent of their siegecraft, the Space Marines erect solid redoubts, fortified walls and dedicated kill zones. Any forces attempting to invade the area find their advance swiftly halted by these masterful creations and their determined defenders.
+Purchase this Requisition before a battle. Do not roll off to determine the Attacker and Defender for that battle. Instead, you are automatically the Defender. If your opponent uses the same or a similar rule to become the Defender, ignore both rules and instead determine the Attacker and Defender normally.
+22.03.01 Psychic Abilities with a Psychic Level
+When using psychic abilities with a psychic level, a PSYKER unit cannot use the same psychic ability more than once per phase.
+22.03 Psychic Abilities
+Abilities tagged with the word ‘Psychic’ are psychic abilities. If a psychic ability causes a model to lose one or more wounds, each of those wounds is said to be inflicted by a psychic attack (this can be important for the triggering of other rules).
+SEE ALSO
+Psychic Abilities with a Psychic Level (22.03.01)
+[ANTI]24.03
+Certain weapons are the bane of particular foes.
+This ability always takes the form [ANTI-X Y+]. Each time an attack is made with an [ANTI] weapon, if the target unit has the keyword denoted by X, an unmodified wound roll of Y+ is a critical wound.
+Example: An attack made with an [ANTI-VEHICLE 4+] weapon against a VEHICLE unit will result in a critical wound on an unmodified wound roll of 4+, while an attack made with an [ANTI-PSYKER 2+] weapon against a PSYKER unit will result in a critical wound on an unmodified wound roll of 2+.
+ASCENSION TO THE ORDER2RP
+Those Sisters Novitiate who have served bravely may ascend into the ranks of the Orders Militant, earning the right to don their blessed power armour.
+Purchase this Requisition before a battle. Select one SISTERS NOVITIATES SQUAD unit on your Order of Battle with the Blooded rank or higher. Remove that unit from your Order of Battle and add one BATTLE SISTERS SQUAD, DOMINION SQUAD or RETRIBUTOR SQUAD unit to your Order of Battle. The new unit has the same Battle Honours and Battle Scars as the unit it replaced, and has 5 more XP than the unit it replaced.*
+THE PENITENT PATH2RP
+For the devout, any failing is a shame that cannot be borne and must be redeemed through deeds of great bravery and butchery.
+Purchase this Requisition before a battle. Select one of the following:
+Select one BATTLE SISTERS SQUAD, DOMINION SQUAD or RETRIBUTOR SQUAD unit on your Order of Battle that has suffered a Devastating Blow result. Remove that unit from your Order of Battle and add one REPENTIA SQUAD unit to your Order of Battle.
+Select one REPENTIA SQUAD unit on your Order of Battle that has suffered a Devastating Blow result. Remove that unit from your Order of Battle and add one MORTIFIERS unit to your Order of Battle. 
+In either case, the new unit has the same Battle Honours, Battle Scars and XP as the unit it replaced, and until it is removed from your Order of Battle, it will gain 2XP from Dealers of Death, instead of just 1XP.*
+FIGHTS FIRST24.13
+Those possessed of lightning-fast reactions may strike before the opponent can react.
+While every model in a unit has this ability, that unit is a Fights First unit.
+See the Resolve Fights First Combats step in the Fight phase (12.04).
+This datasheet does not meet the selection criteria (see Filter combo-box or Settings tab).
+Contents
+Books
+FAQ
+Faction Pack: Adepta Sororitas
+Keywords
+Introduction
+Army Rules
+Acts of Faith
+Strategic Commander
+Hallowed Martyrs
+Detachment Rule
+The Blood of Martyrs
+Enhancements
+Stratagems
+Penitent Host
+Detachment Rule
+Desperate for Redemption
+Enhancements
+Stratagems
+Bringers of Flame
+Detachment Rule
+Fervent Purgation
+Enhancements
+Stratagems
+Army of Faith
+Detachment Rule
+Sacred Rites
+Enhancements
+Stratagems
+Champions of Faith
+Detachment Rule
+Righteous Purpose
+Enhancements
+Stratagems
+Chorus of Condemnation
+Detachment Rules
+Angelic Judgement
+Enhancements
+Stratagems
+Sacred Champions
+Detachment Rules
+Holy Quest
+Enhancements
+Stratagems
+Sanctified Orators
+Detachment Rules
+Hymns of Battle
+Enhancements
+Crusade Rules
+Trials of a Living Saint
+Agendas
+Requisitions
+Battle Traits
+Crusade Relics
+Crusade Badges
+Boarding Actions
+Pious Protectors
+Mustering a Boarding Patrol
+Forming Boarding Squads
+Rules Adaptations
+Army Rule
+Minor Miracles
+Detachment Rule
+The Emperor Protects
+Enhancements
+Stratagems
+Penitents and Pilgrims
+Army Rule
+Minor Miracles
+Mustering a Boarding Patrol
+Rules Adaptations
+Detachment Rule
+Bloody Redemption
+Enhancements
+Stratagems
+Disable Ads
+E-mail: 
+Pin code: Disable Ads
+Get new pin code
+Boosty subscribers may disable ads:
+1. Enter e-mail you have used to login on Boosty.
+2. Press Get new pin code button (if you don’t have it already)
+3. Enter pin code.
+Note that login database updated once a day. So, if you are a new booster - try tomorrow. And thank you!
+© Vyacheslav Maltsev 2013-2026

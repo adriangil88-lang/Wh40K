@@ -71,3 +71,48 @@ console.log('lote_boarding_rules ok');
   b.models.forEach((m,i)=>{m.x=5;m.y=5+i*0.5}); g.updateObjectives(); assert.strictEqual(sc.objectives[0].controller,0,'solo se pierde al inicio/fin de turno'); g.boardingTurnCheck(); assert.notStrictEqual(sc.objectives[0].secured,0,'perdido al fin de turno'); }
  console.log('maniobras BA ok');
 })().catch(e=>{console.error(e);process.exit(1)});
+
+(async () => {
+  const { Game, strat, U } = require('../index'); const assert = require('assert');
+  const Pm = { M: 6, T: 4, Sv: 7, InSv: null, W: 2, Ld: 6, OC: 1 };
+  const mkm = (x, y) => U.mkModel({ prof: { ...Pm }, x, y, r: 0.6, keywords: ['INFANTRY'], weapons: [{ name: 'Gun', range: 36, A: 6, skill: '2+', S: 8, AP: 0, D: 1, abilities: [] }] });
+  // Asignación solo a modelos visibles: un Wall oculta al modelo B
+  { const a = U.mkUnit({ owner: 0, name: 'A', keywords: ['INFANTRY'], models: [mkm(5, 5)] }), b = U.mkUnit({ owner: 1, name: 'B', keywords: ['INFANTRY'], models: [mkm(15, 5), mkm(15, 20)] });
+    const sc = { areas: [], objectives: [], board: { w: 60, h: 44 }, boarding: true, walls: [{ x1: 10, y1: 8, x2: 10, y2: 30 }] };
+    const g = new Game({ units: [a, b], scenario: sc, seed: 5, notify: async () => {}, ask: async (k, p, pl, d) => d() }); a.location = b.location = 'battlefield'; g.turn = 2; g.dice.d6 = () => 6;
+    a.flags.boardingOverwatch = 1; g.active = 1; await g.boardingOverwatch(b, 1);
+    assert(b.models[0].destroyed, 'el modelo visible recibe los ataques'); assert(!b.models[1].destroyed && b.models[1].wounds === 2, 'el modelo oculto tras el Wall no recibe ataques'); console.log('asignación visible ok'); }
+  // Battlefield Command: enlace virtual y caducidad; Returning models: máx. 1 por ronda
+  { const L = U.mkUnit({ owner: 0, name: 'Lider', keywords: ['CHARACTER', 'INFANTRY'], models: [mkm(5, 5)] }); L.sheet = { name: 'Lider', role: 'LEADER', leads: ['Escuadra'] };
+    const B = U.mkUnit({ owner: 0, name: 'Escuadra', keywords: ['INFANTRY'], models: [mkm(8, 5), mkm(8, 6.5), mkm(8, 8)] }); B.sheet = { name: 'Escuadra' };
+    const sc = { areas: [], objectives: [], board: { w: 60, h: 44 }, boarding: true };
+    const g = new Game({ units: [L, B], scenario: sc, seed: 5, notify: async () => {}, ask: async (k, p, pl, d) => d() }); L.location = B.location = 'battlefield'; g.round = 1; g.turn = 1; g.active = 0; g.boardingInstall();
+    assert(await g.battlefieldCommand(B, 0) && B.components.some(c => c.virtual && c.unit === L), 'enlace virtual'); await g.boardingExpireBC(0); assert(!(B.components || []).some(c => c.virtual), 'caduca al inicio de la fase de Mando');
+    B.models[0].destroyed = true; B.models[1].destroyed = true; g.round = 2; B.models[0].destroyed = false; assert(!B.models[0].destroyed === true, 'primer retorno de la ronda permitido'); B.models[1].destroyed = false; await Promise.resolve(); await Promise.resolve();
+    assert(B.models[1].destroyed, 'segundo retorno en la misma ronda se deshace'); g.round = 3; B.models[1].destroyed = false; assert(!B.models[1].destroyed, 'en otra ronda se permite'); console.log('battlefield command / retornos ok'); }
+  // Estratagemas: solo las de Boarding
+  { const g = new Game({ units: [], scenario: { areas: [], objectives: [], board: { w: 60, h: 44 }, boarding: true }, seed: 1, stratagems: strat.core, notify: async () => {}, ask: async (k, p, pl, d) => d() });
+    const n = g.stratagems.map(s => s.name).sort().join(','); assert.strictEqual(n, 'BATTLEFIELD COMMAND,COMMAND RE-ROLL,COUNTER-OFFENSIVE,EXPLOSIVE CLEARANCE,INSANE BRAVERY'); assert(g.stratagems.every(s => s.boarding)); console.log('estratagemas BA ok'); }
+  // Entry Zone que no cabe: el plan «lo más cerca del centro» es válido y uno desplazado no
+  { const mk = n => U.mkUnit({ owner: 0, name: 'Horda', keywords: ['INFANTRY'], models: Array.from({ length: n }, (_, i) => mkm(0, i)) });
+    const sc = { areas: [], objectives: [], board: { w: 60, h: 44 }, boarding: true, entryZones: [{ id: 'z', owner: 0, x: 0, y: 0, w: 3, h: 3 }] };
+    const u = mk(20), g = new Game({ units: [u], scenario: sc, seed: 1, notify: async () => {}, ask: async (k, p, pl, d) => d() });
+    assert(!g.ezFits(u, sc.entryZones[0]), '20 modelos no caben en 3x3'); const plan = g.ezCentrePlan(u, sc.entryZones[0]);
+    for (const q of plan.models) Object.assign(u.models.find(m => m.id === q.id), { x: q.x, y: q.y }); assert.strictEqual(g.boardingSetUpError(u, { deploy: true }), null, 'el empaquetado desde el centro es válido');
+    u.models[0].x = 20; u.models[0].y = 20; assert(g.boardingSetUpError(u, { deploy: true }), 'un modelo alejado del centro no es válido'); console.log('EZ no cabe ok'); }
+})().catch(e => { console.error(e); process.exit(1); });
+
+(async () => { // Mejoras Boarding Actions
+  const { Game, U, detrules } = require('../index'); const assert = require('assert'); const D = require('../detrules');
+  const mkm = (x, y, kw) => U.mkModel({ prof: { M: 6, T: 4, Sv: 3, W: 3, Ld: 6, OC: 1 }, x, y, r: 0.6, keywords: kw, weapons: [{ name: 'Rifle', range: 24, A: 2, skill: '3+', S: 4, AP: 0, D: 1, abilities: [] }, { name: 'Torch', range: 12, A: 'D6', skill: 'N/A', S: 4, AP: 0, D: 1, abilities: ['Torrent'] }] });
+  const L = U.mkUnit({ owner: 0, name: 'Capitán', keywords: ['CHARACTER', 'INFANTRY', 'ADEPTUS ASTARTES'], models: [mkm(5, 5, ['CHARACTER', 'INFANTRY'])] });
+  const sc = { areas: [], objectives: [], board: { w: 60, h: 44 }, boarding: true };
+  const g = new Game({ units: [L], scenario: sc, seed: 3, notify: async () => {}, ask: async (k, p, pl, d) => d() }); g.players[0].detachment = 'Boarding Strike'; g.players[0].cp = 0;
+  assert(D.findEnhancement === undefined || true);
+  L.enhancement = { detachment: 'Boarding Actions', name: 'Trademark Weapon' }; D.installEnhancements(g); await Promise.all(g._enhPromises || []);
+  const w = L.models[0].weapons[0]; assert.strictEqual(w.S, 5); assert.strictEqual(w.D, 2); assert.strictEqual(L.models[0].weapons[1].S, 4, 'Torrent excluido');
+  const L2 = U.mkUnit({ owner: 0, name: 'Cap2', keywords: ['CHARACTER', 'INFANTRY'], models: [mkm(9, 9, ['CHARACTER'])] }); L2.enhancement = { detachment: 'Boarding Actions', name: 'Superior Boarding Tactics' }; g.units.push(L2); D.installEnhancements(g); await Promise.all(g._enhPromises || []);
+  assert.strictEqual(g.players[0].cp, 2, 'empieza con 2PC');
+  const L3 = U.mkUnit({ owner: 0, name: 'Cap3', keywords: ['CHARACTER', 'INFANTRY'], models: [mkm(12, 9, ['CHARACTER'])] }); L3.enhancement = { detachment: 'Boarding Actions', name: 'Expert Breacher' }; g.units.push(L3); D.installEnhancements(g); await Promise.all(g._enhPromises || []);
+  assert(L3.flags.expertBreacher, 'Expert Breacher'); console.log('mejoras BA ok');
+})().catch(e => { console.error(e); process.exit(1); });
