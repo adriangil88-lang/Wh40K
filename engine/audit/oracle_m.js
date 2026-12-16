@@ -18,7 +18,7 @@ const o3 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - 
 const crosses = (a, b, c, d) => { const d1 = o3(a, b, c), d2 = o3(a, b, d), d3 = o3(c, d, a), d4 = o3(c, d, b); return d1 * d2 < 0 && d3 * d4 < 0; };
 async function oneGame(seed) {
   const rng = rng0(seed * 7919 + 3), slugs = [FACS[Math.floor(rng() * FACS.length)], FACS[Math.floor(rng() * FACS.length)]], arm = slugs.map(s => army(s, rng)); if (arm.some(a => a.list.length < 2)) return;
-  const BM = require('../boarding_missions'), keys = Object.keys(BM.MISSIONS), key = keys[seed % keys.length], lay = Object.keys(D)[0], init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: 5, dets: [[], []], edition: '11e', boardingMission: key });
+  const BM = require('../boarding_missions'), keys = Object.keys(BM.MISSIONS), key = keys[seed % keys.length], lay = Object.keys(D)[0], init = N.makeInit({ lists: arm.map(a => a.list), layout: lay, seed, first: seed % 2, maxRounds: 5, dets: slugs.map(sl => { const c = require('../boarding_detachments_11e.json').filter(x => x.faction === sl); return c.length ? [{ detachment: c[Math.floor(rng() * c.length)].name, faction: sl }] : []; }), edition: '11e', boardingMission: key });
   const ais = [new AI(0, {}, { rng }), new AI(1, {}, { rng })]; const g = N.createGame(init, { W, db, D, ask: null, notify: null }); const hs = ais.map(a => a.handler(g));
   const sc = g.scenario; require('../unit').setBoardingScenario(sc); g.askFn = async (k, p, pl, d) => hs[p](k, p, pl, d); g.showTables = false; g.pointsLimit = [LIMIT, LIMIT];
   ais.forEach(a => a.startBattle && a.startBattle(g)); bump(key);

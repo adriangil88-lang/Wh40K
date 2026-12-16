@@ -78,9 +78,11 @@ function install(P, T) {
   P.boardingStart = function () { this.formBoardingSquads(); for (const u of this.units) for (const m of u.models) { if (m.prof && m.prof.M > 9) m.prof = { ...m.prof, M: 9 }; if (m.mods) delete m.mods.scouts; } this.guardReturns(); };
   // Form Boarding Squads: cada unidad con Starting Strength 10 se divide en dos de 5 (coste en puntos: mitad, redondeado hacia arriba)
   P.formBoardingSquads = function () {
+    const bd = require('./boarding_det'); if (!this._baAdapted) { this._baAdapted = true; bd.applyAdaptations(this); } bd.formSquads(this);   // destacamentos BA: Rules Adaptations + Forming Boarding Squads
     for (const u of this.units.slice()) { if (U.alive(u).length !== 10 || (u.startingStrength || 10) !== 10 || u.flags.splitOnce) continue;
       const pts = u.points != null ? u.points : (u.pts != null ? u.pts : null), nu = this.splitUnit(u);
       if (pts != null && nu) { const h = Math.ceil(pts / 2); for (const x of [u, nu]) { if (u.points != null) x.points = h; else x.pts = h; } } }
+    require('./boarding_det').afterSquads(this);
   };
   // Entry Zones: scenario.entryZones = [{id, owner, x,y,w,h | poly}]
   P.entryZones = function (p) { return ((this.scenario && this.scenario.entryZones) || []).filter(z => (p == null || z.owner === p) && !((z.deployOnly || z.underdog) && this.battleStarted) && !(this.baEZAllowed && !this.baEZAllowed(z))); };
@@ -187,7 +189,7 @@ function install(P, T) {
   P.boardingReturnAllowed = function (u) { if (!ba(this)) return true; const k = this.round; const r = (u.flags._retRound ||= {}); if (r[k]) return false; r[k] = true; return true; };
   P.boardingInstall = function () {
     if (!ba(this) || this._baInstalled) return; this._baInstalled = true;
-    this.boardingStart();
+    this.boardingStart(); require('./boarding_rules').install(this);
     this.on('startOfTurn', async () => this.boardingTurnCheck()); this.on('endOfTurn', async () => this.boardingTurnCheck());
     this.on('startOfCommand', async (g, p) => { await this.boardingExpireBC(p); await this.boardingStartOfCommand(p);  });
     this.on('startOfPhase', async (g, ph, p) => { if (ph === 'shooting') await this.tacticalManoeuvres(p); });
