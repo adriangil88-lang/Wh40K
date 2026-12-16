@@ -59753,6 +59753,48 @@ Change first paragraph to:
         });
         return null;
       }, norm("Painbringers")]);
+      for (const [rx, det] of [[/^hand of nurgle$/i, "Unclean Uprising"], [/^tolorek data djinn$/i, "Shield of the Void"]]) ENH_BESP.push([rx, async (g, u, en, bm) => {
+        const p = u.owner;
+        g.on("startOfCommand", async (gg, who) => {
+          if (who !== p || u.location !== "battlefield" || !U.alive(u).includes(bm)) return;
+          const os = gg.objectivesInRange(u).filter((o2) => o2.controller === p && o2.secured !== p);
+          if (!os.length) return;
+          const o = os.length > 1 ? await gg.ask("selectObjective", p, { options: os }, () => os[0]) : os[0], t = os.includes(o) ? o : os[0], r = gg.dice.d6();
+          await gg.notify(`${en.name}: ${t.name || t.id} D6 = ${r}${r >= 2 ? " \u2192 queda Secured por tu ej\xE9rcito" : " \u2192 sin efecto"}.`, p);
+          if (r >= 2) t.secured = p;
+        });
+        return null;
+      }, norm(det)]);
+      ENH_BESP.push([/^inured to damage$/i, async (g, u, en, bm) => {
+        g.on("unitDestroyed", async (gg, dead) => {
+          const mm = dead.models.find((m) => m.killedByAtk && m.killedByAtk.attackerModel === bm);
+          if (mm && dead.owner !== u.owner && !bm.destroyed) {
+            bm.mods.fnp = Math.min(bm.mods.fnp || 7, 5);
+            await gg.notify(`Inured to Damage: ${u.name} tiene ahora Feel No Pain 5+.`, u.owner);
+          }
+        });
+        return { ops: [{ k: "unit.fnp", x: 6, vs: "all", models: [bm] }] };
+      }, norm("Deranged Outcasts")]);
+      ENH_BESP.push([/^disgusting reinvigoration$/i, async (g, u, en, bm) => {
+        let key = null, n = 0;
+        g.on("modelDestroyed", async (gg, m) => {
+          const a = m.killedByAtk;
+          if (!a || !a.melee || a.attackerModel !== bm || m.unit.owner === u.owner || bm.destroyed) return;
+          const k = gg.turn + ":" + gg.phase;
+          if (k !== key) {
+            key = k;
+            n = 0;
+          }
+          const r = gg.dice.d6();
+          await gg.notify(`Disgusting Reinvigoration: D6 = ${r}.`, u.owner);
+          if (r >= 5 && n < 2 && bm.wounds < bm.prof.W) {
+            bm.wounds += 1;
+            n++;
+            await gg.notify(`Disgusting Reinvigoration: ${u.name} recupera 1 herida.`, u.owner);
+          }
+        });
+        return null;
+      }, norm("Arch-Contaminators")]);
       var bespFor = (u, en) => ENH_BESP.find(([re, , det]) => re.test(String(en.name).replace(/’/g, "'").replace(/[\u2010-\u2015]/g, "-").replace(/\s*\((?:aura|upgrade)\)\s*$/i, "")) && (!det || det === norm(u.enhancement && u.enhancement.detachment)));
       async function installEnhBesp(game, u, en, bm) {
         const b = bespFor(u, en);
