@@ -1917,6 +1917,14 @@ async function applyAsync(game, eff) {
       const e2 = { ops: [{ k: 'atk.crit', what: 'hit', n: 5, scope: 'ranged', cond: { fn: (g, a, m, t) => !!t && !!m && U.alive(t).length > 0 && U.alive(t).every(o => B.opposite(m, o, hw)) } }], target: u, player: p, stratagem: eff.stratagem, undo: [], duration: 'turn', turn: game.turn, round: game.round, phase: game.phase };
       (game.activeEffects ||= []).push(e2); applyOps(game, e2); await game.notify(`${eff.stratagem}: los ataques a distancia de ${u.name} contra unidades enemigas totalmente al otro lado del Hatchway causan Impacto Crítico con 5+ sin modificar.`, p); continue;
     }
+    if (op.k === 'ha.operate') {   // Access Overrides / Idle Hands / Crude Sabotage / Path of Pestilence: operar un Hatchway cerrado a ≤1"
+      const hs = game.hatchesNear(u, 1).filter(h => !h.open); if (!hs.length) { await game.notify(`${eff.stratagem}: no hay ningún Hatchway cerrado a 1" de ${u.name}.`, p); continue; }
+      let h = hs[0]; if (hs.length > 1) { const names = hs.map((x, i) => 'Hatchway ' + (x.id ?? i)), c = await game.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem }, () => names[0]); h = hs[Math.max(0, names.indexOf(c))]; }
+      await game.operateHatchway(u, p, h); continue; }
+    if (op.k === 'ha.lockdown') {   // Lockdown: tras acabar un movimiento, cerrar un Hatchway abierto atravesado
+      const fn = async (gg, mu, mp, type, starts) => { if (mu !== u || gg.phase !== 'movement') return; const hs2 = gg.baHatchesMovedThrough(u, starts); if (!hs2.length) return;
+        const names = ['No cerrar'].concat(hs2.map((x, i) => 'Hatchway ' + (x.id ?? i))), c = await gg.ask('selectAbilityMode', p, { options: names, reason: eff.stratagem }, () => names[1]); const i = names.indexOf(c); if (i > 0) await gg.closeHatch(hs2[i - 1], p); };
+      (game.baAfterMoveFns ||= []).push(fn); eff.undo.push(() => { game.baAfterMoveFns = (game.baAfterMoveFns || []).filter(z => z !== fn); }); continue; }
     if (op.k === 'bastion.select') { const pool = game.units.filter(x => x !== u && x.owner === p && x.location === 'battlefield' && U.alive(x).length && U.unitKeywords(x).has('CELESTIAN SACRESANTS') && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9); eff.bastion = null;
       if (!pool.length) { await game.notify(`${eff.stratagem}: no hay otra unidad CELESTIAN SACRESANTS elegible a ≤6".`, p); continue; }
       const c = await game.ask('selectFriendlyUnit', p, { units: pool, reason: eff.stratagem }, () => pool[0]); eff.bastion = pool.includes(c) ? c : pool[0]; continue; }
@@ -3005,6 +3013,11 @@ add(/^in addition, each time a model in your unit makes a ranged attack, on a \[
 add(/^the next time your unit is selected to move this phase, models in that unit can move through walls and closed hatchways as if they were not there, but when doing so, no model can move more than 6["”″]\.?$/i, () => [{ k: 'unit.flag', flag: 'baGhostMove', val: true }]);   // Insubstantial Entities / Translocation (BA)
 add(/^each enemy unit within engagement range of your unit must take a \[?battle-shock test\]?, subtracting 1 from the result\.?$/i, () => [{ k: 'bs.engaged', n: -1 }]);   // Auric Storm / Abject Horror (BA)
 add(/^each enemy unit within engagement range of your unit must take a \[?battle-shock test\]?\.?$/i, () => [{ k: 'bs.engaged', n: 0 }]);   // Alluring Grotesquerie (BA)
+add(/^select one closed hatchway within 1["”“″] of your unit\.$/i, () => [{ k: 'ha.operate' }]);   // Access Overrides / Idle Hands / Crude Sabotage / Path of Pestilence (BA)
+add(/^your unit can (?:attempt to )?operate that hatchway\.$/i, () => []);
+add(/^until the end of the phase, after your unit ends a move, you can select one open hatchway it moved through during that move; close that hatchway\.$/i, () => [{ k: 'ha.lockdown' }]);   // Lockdown (BA)
+add(/^until the end of the phase, you can re-roll saving throws of 1 made for models in your unit\.$/i, () => [{ k: 'unit.flag', flag: 'saveRr1' }]);   // Fate Syphoning (BA)
+add(/^until the end of the phase, each time an attack targets your unit, if the attacking model is wholly on the opposite side of a hatchway from your unit, subtract 1 from the wound roll\.$/i, () => [{ k: 'def.mod', stat: 'to wound', n: -1, cond: { fn: (g, a, m, t) => { const B = require('./boarding'); return !!m && !!t && g.hatchways().some(h => U.alive(t).length && U.alive(t).every(o => B.opposite(m, o, h))); } } }]);   // Guardian Constructs (BA)
 module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
 
 // Lote 99

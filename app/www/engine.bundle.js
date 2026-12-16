@@ -6725,6 +6725,11 @@ ${rows.join("\n")}`, player);
             }
             if (!a.melee && s.roll === 6 && m.unit.flags && m.unit.flags.repulsorGrid && a.attackerUnit && a.attackerUnit.flags) a.attackerUnit.flags._rgMW = (a.attackerUnit.flags._rgMW || 0) + 1;
             let fails, swPox = null;
+            if (s.roll === 1 && m.unit.flags && m.unit.flags.saveRr1) {
+              const r2 = dice.d6();
+              if (ctx.game) await ctx.game.notify(`${m.unit.name}: salvaci\xF3n de 1 repetida \u2192 ${r2}.`, target.owner);
+              s.roll = r2;
+            }
             if (!swPox && s.roll === 1 && m.unit.flags && m.unit.flags.invRr1 && m.prof.InSv != null && m.prof.InSv < m.prof.Sv - (a.AP || 0)) {
               const r2 = dice.d6();
               if (ctx.game) await ctx.game.notify(`${m.unit.name}: salvaci\xF3n invulnerable de 1 repetida \u2192 ${r2}.`, target.owner);
@@ -29387,6 +29392,35 @@ ${rows.join("\n")}`, player);
             await game.notify(`${eff.stratagem}: los ataques a distancia de ${u.name} contra unidades enemigas totalmente al otro lado del Hatchway causan Impacto Cr\xEDtico con 5+ sin modificar.`, p);
             continue;
           }
+          if (op.k === "ha.operate") {
+            const hs = game.hatchesNear(u, 1).filter((h2) => !h2.open);
+            if (!hs.length) {
+              await game.notify(`${eff.stratagem}: no hay ning\xFAn Hatchway cerrado a 1" de ${u.name}.`, p);
+              continue;
+            }
+            let h = hs[0];
+            if (hs.length > 1) {
+              const names = hs.map((x, i) => "Hatchway " + (x.id ?? i)), c = await game.ask("selectAbilityMode", p, { options: names, reason: eff.stratagem }, () => names[0]);
+              h = hs[Math.max(0, names.indexOf(c))];
+            }
+            await game.operateHatchway(u, p, h);
+            continue;
+          }
+          if (op.k === "ha.lockdown") {
+            const fn = async (gg, mu, mp, type, starts) => {
+              if (mu !== u || gg.phase !== "movement") return;
+              const hs2 = gg.baHatchesMovedThrough(u, starts);
+              if (!hs2.length) return;
+              const names = ["No cerrar"].concat(hs2.map((x, i2) => "Hatchway " + (x.id ?? i2))), c = await gg.ask("selectAbilityMode", p, { options: names, reason: eff.stratagem }, () => names[1]);
+              const i = names.indexOf(c);
+              if (i > 0) await gg.closeHatch(hs2[i - 1], p);
+            };
+            (game.baAfterMoveFns ||= []).push(fn);
+            eff.undo.push(() => {
+              game.baAfterMoveFns = (game.baAfterMoveFns || []).filter((z) => z !== fn);
+            });
+            continue;
+          }
           if (op.k === "bastion.select") {
             const pool = game.units.filter((x) => x !== u && x.owner === p && x.location === "battlefield" && U.alive(x).length && U.unitKeywords(x).has("CELESTIAN SACRESANTS") && !x.battleShocked && game.unitDist(u, x) <= 6 + 1e-9);
             eff.bastion = null;
@@ -31805,6 +31839,14 @@ ${rows.join("\n")}`, player);
       add(/^the next time your unit is selected to move this phase, models in that unit can move through walls and closed hatchways as if they were not there, but when doing so, no model can move more than 6["”″]\.?$/i, () => [{ k: "unit.flag", flag: "baGhostMove", val: true }]);
       add(/^each enemy unit within engagement range of your unit must take a \[?battle-shock test\]?, subtracting 1 from the result\.?$/i, () => [{ k: "bs.engaged", n: -1 }]);
       add(/^each enemy unit within engagement range of your unit must take a \[?battle-shock test\]?\.?$/i, () => [{ k: "bs.engaged", n: 0 }]);
+      add(/^select one closed hatchway within 1["”“″] of your unit\.$/i, () => [{ k: "ha.operate" }]);
+      add(/^your unit can (?:attempt to )?operate that hatchway\.$/i, () => []);
+      add(/^until the end of the phase, after your unit ends a move, you can select one open hatchway it moved through during that move; close that hatchway\.$/i, () => [{ k: "ha.lockdown" }]);
+      add(/^until the end of the phase, you can re-roll saving throws of 1 made for models in your unit\.$/i, () => [{ k: "unit.flag", flag: "saveRr1" }]);
+      add(/^until the end of the phase, each time an attack targets your unit, if the attacking model is wholly on the opposite side of a hatchway from your unit, subtract 1 from the wound roll\.$/i, () => [{ k: "def.mod", stat: "to wound", n: -1, cond: { fn: (g, a, m, t) => {
+        const B = require_boarding();
+        return !!m && !!t && g.hatchways().some((h) => U.alive(t).length && U.alive(t).every((o) => B.opposite(m, o, h)));
+      } } }]);
       module.exports = { bsTest, OVERRIDES, RECON_AUGURY, AUGMENTATIONS, regenerate, returnDead, regenHeal, clampChar, returnSlot, hasState, processEndGains, runShootNow, runPostMove, grantedAbilities, rangeBonus, attacksSet, attacksBonus, condOk, applyAsync, eligible, parseEffect, splitSentences, durationOf, applyOps, modifyAttack, expire, effectsOn };
       add(/^each time the bearer makes a ranged attack, you can ignore any or all modifiers to the \[?hit roll\]?\.?$/i, () => [{ k: "atk.ignoreMods", scope: "ranged", hit: true }]);
       add(/^each time a ranged attack targets your unit, models in (?:it|your unit) have the benefit of cover against that attack\.?$/i, () => [{ k: "unit.flag", flag: "benefitCover" }]);

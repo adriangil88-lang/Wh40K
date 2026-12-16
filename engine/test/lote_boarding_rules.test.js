@@ -140,3 +140,8 @@ console.log('lote_boarding_rules ok');
   const r = E.parseEffect('The next time your unit is selected to move this phase, models in that unit can move through Walls and closed Hatchways as if they were not there, but when doing so, no model can move more than 6".');
   if (!r.ops.length || r.unparsed.length) throw new Error('Insubstantial Entities no parsea');
   console.log('lote 33 ghost move ok'); }
+// lote 34: estratagemas de Hatchway / re-roll de salvaciones de 1 / Guardian Constructs
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^(ACCESS OVERRIDES|IDLE HANDS|CRUDE SABOTAGE|PATH OF PESTILENCE|LOCKDOWN|FATE SYPHONING|GUARDIAN CONSTRUCTS)$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.length) throw new Error('sin parsear: ' + s.name); n++; }
+  if (n !== 7) throw new Error('esperaba 7 estratagemas, hay ' + n);
+  console.log('lote 34 estratagemas hatchway ok'); }
