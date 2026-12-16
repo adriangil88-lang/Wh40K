@@ -205,7 +205,7 @@ function install(P, T) {
     this.on('unitMoved', async (g, u, type) => { if (u.owner === this.active) await this.boardingOverwatch(u, u.owner); });
     this.on('chargeTargetsSelected', async (g, u, ts, p) => { await this.boardingOverwatch(u, p); });
     this.on('unitSetUp', async (g, u, p) => { await this.ezCommit(u); if (this.phase !== 'deploy') await this.boardingOverwatch(u, p); });
-    this.on('hatchwayOpened', async (g, u, h, p) => { await this.boardingOverwatch(u, p); });
+    this.on('hatchwayOpened', async (g, u, h, p) => { u.flags.baOpenedHatch = { h, turn: g.turn }; await this.boardingOverwatch(u, p); });   // No Obstacle: Hatchway abierto por la unidad este turno
   };
   P.hatchways = function () { return hs(this.scenario); };
   P.baZoneMates = function (u) { const zs = ((this.scenario && this.scenario.entryZones) || []).filter(z => U.alive(u).some(m => zoneOf(m, z))); return this.units.filter(x => x !== u && x.owner === u.owner && x.location === 'battlefield' && U.alive(x).length && zs.some(z => U.alive(x).some(m => zoneOf(m, z))));   // unidades amigas en la misma Entry Zone

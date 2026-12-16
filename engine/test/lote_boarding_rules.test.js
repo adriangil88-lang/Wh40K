@@ -215,3 +215,8 @@ console.log('lote_boarding_rules ok');
   for (const d of BD.J) for (const s of d.stratagems) if (/^UNFEELING ABOMINATIONS$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'fod.grot')) throw new Error('Unfeeling Abominations mal'); n++; }
   if (n !== 1) throw new Error('Unfeeling Abominations no encontrada');
   console.log('lote 50 ok'); }
+// lote 51: No Obstacle
+{ const BD = require('../boarding_det'), E = require('../effects'); let n = 0;
+  for (const d of BD.J) for (const s of d.stratagems) if (/^NO OBSTACLE$/i.test(s.name)) { const r = E.parseEffect(s.effect); if (r.unparsed.length || !r.ops.some(o => o.k === 'noob.arm')) throw new Error('No Obstacle mal'); n++; }
+  if (n !== 1) throw new Error('No Obstacle no encontrada');
+  console.log('lote 51 ok'); }
